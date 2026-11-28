@@ -750,22 +750,23 @@ enum EtelSheet: Identifiable {
     }
 }
 
-/// What the Receptek tab's sheet shows.
+/// What the Receptek tab's sheet shows (a recipe itself is a page: `RecipePageRef`).
 enum RecipeSheet: Identifiable {
-    case detail(UUID)
     case importer(RecipeImportModel.Mode)
     case workshop
     /// „Ezt főztem" (mezo-r36n9.63).
     case cooked(CookedStart)
     var id: String {
         switch self {
-        case .detail(let id): "detail-\(id)"
         case .importer(let m): "import-\(m)"
         case .workshop: "workshop"
         case .cooked: "cooked"
         }
     }
 }
+
+/// The recipe whose page is open.
+struct RecipePageRef: Identifiable { let id: UUID }
 
 /// What the Kamra tab's sheet shows: a food, one of the four add routes, or „Pontosítom" on a food through one reader.
 enum KamraSheet: Identifiable {
@@ -819,7 +820,9 @@ struct EtelRoom: View {
     @Environment(\.scenePhase) private var scenePhase
     /// The dimension whose sheet is open (page level, boop-ios.md §9).
     @State private var dimension: DimensionSelection?
-    /// The Receptek tab's sheet: a recipe, an import, or the workshop (one at a time, page level).
+    /// The recipe whose own page is open over the room (`mezo-r36n9.226`, page level).
+    @State private var recipePage: RecipePageRef?
+    /// The Receptek tab's sheet: an import, the workshop or „Ezt főztem” (one at a time, page level).
     @State private var recipeSheet: RecipeSheet?
     /// The Kamra tab's sheet (a food, or an add route) and the Hét tab's opened day (page level, one at a time each).
     @State private var kamraSheet: KamraSheet?
@@ -879,6 +882,9 @@ struct EtelRoom: View {
                 }
                 .environment(evad)
             }
+            .fullScreenCover(item: Binding(get: { [p = recipePage] in p }, set: { recipePage = $0 })) { ref in
+                RecipeDetailPage(recipeId: ref.id, store: store, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
+            }
             .onAppear {
                 guard !tookEntry, let e = roomEntry, e.hue == .fuel else { return }
                 tookEntry = true
@@ -911,7 +917,7 @@ struct EtelRoom: View {
             case .receptek:
                 EtelReceptek(store: store, onImport: { recipeSheet = .importer($0) }, onWorkshop: { recipeSheet = .workshop },
                              onCooked: { recipeSheet = .cooked(.input) },
-                             onOpen: { recipeSheet = .detail($0.id) }, onRetry: { Task { await reload() } }, menuOnly: $menuOnly)
+                             onOpen: { recipePage = RecipePageRef(id: $0.id) }, onRetry: { Task { await reload() } }, menuOnly: $menuOnly)
             case .kamra:
                 EtelKamra(store: store, onAdd: { kamraSheet = .add($0) }, onOpen: { kamraSheet = .item($0) }, onRetry: { Task { await reload() } },
                           onSheet: { etelSheet = $0 })
@@ -951,8 +957,6 @@ struct EtelRoom: View {
         .sheet(item: Binding(get: { [r = recipeSheet] in r }, set: { recipeSheet = $0 })) { sheet in
             Group {
                 switch sheet {
-                case .detail(let id):
-                    RecipeDetailSheet(recipeId: id, store: store, onToast: { toast = $0 }, onLogged: { Task { await reload() } })
                 case .importer(let mode):
                     RecipeImportHost(mode: mode, food: food, profile: store.profile) { saved($0) }
                 case .workshop:
@@ -1020,13 +1024,13 @@ struct EtelRoom: View {
         }
         .task { await reload() }
         #if DEBUG
-        // Review hooks (`-etelSheet detail|import|text|workshop`): open the Receptek sheets without tapping.
+        // Review hooks (`-etelSheet detail|import|text|workshop`): open a recipe's page or the Receptek sheets without tapping.
         .task {
             guard let which = UserDefaults.standard.string(forKey: "etelSheet") else { return }
             try? await Task.sleep(for: .milliseconds(1200))
             switch which {
-            case "detail": recipeSheet = .detail(UUID(uuidString: "7d2a0c74-3e5f-4a2a-9c74-9f1f6e3c2d03")!)
-            case "detail2": recipeSheet = .detail(UUID(uuidString: "2f5c8b96-6b21-4d5c-9b96-c2b39b6f5a06")!)
+            case "detail": recipePage = RecipePageRef(id: UUID(uuidString: "7d2a0c74-3e5f-4a2a-9c74-9f1f6e3c2d03")!)
+            case "detail2": recipePage = RecipePageRef(id: UUID(uuidString: "2f5c8b96-6b21-4d5c-9b96-c2b39b6f5a06")!)
             case "import": recipeSheet = .importer(.link)
             case "text": recipeSheet = .importer(.text)
             case "workshop": recipeSheet = .workshop
