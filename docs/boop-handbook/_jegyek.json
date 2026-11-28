@@ -2418,5 +2418,16 @@
     "munkamenet": "receptertekeles-gyors",
     "mit_kapsz": "Az AI kevesebbet gondolkodik a recept szövegén, így hamarabb kész. Előtte három recepten összevetjük a minőséget a mostanival.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.226": {
+    "cim": "A recept külön oldalon nyílik, az értékelés lehúzása nem zárja be",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "recept-kulon-oldal",
+    "mit_kapsz": "A recept saját oldalon nyílik. Ha Boop értékelésének egyik részletezőjét lehúzod, csak az zárul be, a recept nyitva marad.",
+    "szulo": "mezo-r36n9"
   }
 }
