@@ -688,7 +688,7 @@
     },
     "kezikonyv:06-etel/05-receptek": {
       "page_id": "4168968e-752b-816b-af92-d893e20f59e2",
-      "hash": "c239668eba7f"
+      "hash": "6cf740073d9a"
     },
     "kezikonyv:06-etel/06-kamra": {
       "page_id": "4168968e-752b-81cc-96d5-c3f0fa42540c",
@@ -3588,7 +3588,7 @@
     },
     "jegyek:mezo-r36n9.199": {
       "page_id": "4268968e-752b-81ac-8fb7-dc57a188f408",
-      "hash": "787c6aa4131a"
+      "hash": "5960ac4687ae"
     },
     "jegyek:mezo-r36n9.212": {
       "page_id": "4268968e-752b-8156-91bd-f0dc2946e2b4",
@@ -3692,7 +3692,7 @@
     },
     "jegyek:mezo-r36n9.219": {
       "page_id": "4268968e-752b-8128-a392-e0ad326140fe",
-      "hash": "4554c59bc723"
+      "hash": "50684f0a6393"
     },
     "dontesek:d-2026-11-28-munkamenet-fa": {
       "page_id": "4268968e-752b-8180-bb50-ef6b7f52a850",
@@ -3757,6 +3757,30 @@
     "jegyek:mezo-r36n9.224": {
       "page_id": "4268968e-752b-81dd-9aba-cc657f711699",
       "hash": "7403f4df2b49"
+    },
+    "jegyek:mezo-r36n9.226": {
+      "page_id": "4268968e-752b-81cd-b703-c0b38a6d3ad4",
+      "hash": "537206d53fa8"
+    },
+    "jegyek:mezo-r36n9.225": {
+      "page_id": "4268968e-752b-8184-bd4e-c9f73890c717",
+      "hash": "0f413f881434"
+    },
+    "jegyek:mezo-r36n9.228": {
+      "page_id": "4268968e-752b-8160-a6fd-df3513f4a88d",
+      "hash": "2af2b119821a"
+    },
+    "dontesek:d-2026-11-28-recept-kulon-oldal": {
+      "page_id": "4268968e-752b-813a-b6a1-fb12170b7990",
+      "hash": "774580aead16"
+    },
+    "kiadasok:51c6c477d": {
+      "page_id": "4268968e-752b-81aa-93ff-e1450ceafa59",
+      "hash": "d2ea7db30378"
+    },
+    "kiadasok:53ee9d409": {
+      "page_id": "4268968e-752b-8141-be6c-df35bbf7384b",
+      "hash": "df39f888dc36"
     }
   }
 }
