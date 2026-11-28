@@ -46,6 +46,8 @@ struct EtelPill: View {
     let text: String
     var glyph: String? = nil
     var tone: Tone = .plain
+    /// At accessibility sizes a long pill wraps inside its row instead of running off the screen.
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let amber = Color(red: 0.96, green: 0.78, blue: 0.38)
 
     private var ink: Color {
@@ -61,7 +63,7 @@ struct EtelPill: View {
     var body: some View {
         HStack(spacing: 5) {
             if let glyph { NKGlyph(glyph, ink, size: 11) }
-            Text(text).nkFont(11.5, .medium).foregroundStyle(ink).lineLimit(1)
+            Text(text).nkFont(11.5, .medium).foregroundStyle(ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         }
         .padding(.horizontal, 9).frame(minHeight: 24)
         .background {
@@ -74,7 +76,7 @@ struct EtelPill: View {
             case .muted: Capsule().stroke(.white.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
             }
         }
-        .fixedSize()
+        .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
     }
 }
 
@@ -92,8 +94,11 @@ extension EtelPill {
 struct EtelMacroTiles: View {
     let kcal: Double?, p: Double?, c: Double?, f: Double?
 
+    /// Four across; 2 × 2 at accessibility sizes, where four would cut the numbers.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
             tile(kcal.map { huInt(Int($0.rounded())) }, "kcal", "energia", lit: true)
             tile(p.map(grams), "g", "fehérje")
             tile(c.map(grams), "g", "szénhidrát")

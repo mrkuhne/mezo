@@ -26,7 +26,8 @@ osszefoglalo: A saját receptjeid pontszámmal és címkékkel; új receptet elm
   mutatja. Évad nélkül a kapcsoló nem látszik; ha a recept nem fér az évad szabályaiba, a kapcsoló helyett az ok áll;
   internet nélkül a koppintás ezt mondja: „Ehhez internet kell.” Két gyors koppintás is mindkettőt megtartja.
 
-**A receptlap:** címkék (étkezés, idő, adag, feldolgozottság), négy makró-csempe egy adagra, „Megeszem 1 adagot”;
+**A receptlap** külön oldal (2026-11-28 óta, nem felhúzható lap): felül a fotód, a bal felső nyíl visz vissza a
+Receptekhez. Rajta: címkék (étkezés, idő, adag, feldolgozottság), négy makró-csempe egy adagra, „Megeszem 1 adagot”;
 „Amire figyelsz” soronként a figyelt allergénekkel; hozzávalók, számozott lépések, és hogy eddig mikor etted.
 
 **Boop értékelése** (2026-11-28 óta, az Étel színeivel: zöld, méz, korall):
@@ -39,8 +40,9 @@ osszefoglalo: A saját receptjeid pontszámmal és címkékkel; új receptet elm
 - **Ha ma megennéd** — a mai napod eddigi kalóriája és makrói, és hová jutnál ezzel az adaggal; ha túllépnéd a keretet,
   azt is megmondja („120 kcal felett”), kímélő napon keret nélkül;
 - **Miből áll össze** — nyolc csempe, a leggyengébb sárga ponttal; egy csempére koppintva az oldal elhomályosul, és
-  egy részletes lap jön fel: mit mér, miért ennyi, a számok, **honnan jön** (melyik hozzávaló hozza a sót, a cukrot, a
-  telített zsírt, a rostot) és hogyan javítható; koppintás mellé bezárja;
+  egy felhúzható részletező jön fel (a receptlapon csak ez ilyen): mit mér, miért ennyi, a számok, **honnan jön**
+  (melyik hozzávaló hozza a sót, a cukrot, a telített zsírt, a rostot) és hogyan javítható; lehúzva, mellé koppintva
+  vagy a „Kész” gombbal csak ez zárul be, a recept nyitva marad;
 - **A receptjeid között** — hányadik a pontszáma a receptjeid közül, miben a legjobb, és hányszor etted;
 - **Így lenne jobb** — konkrét csere mennyiséggel, mellette, melyik szemponton javít;
 - **Hasznos volt?** — Igen / Nem, Boop ebből tanul.

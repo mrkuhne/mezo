@@ -1995,5 +1995,17 @@
     "miert": "A kártyában lévő kártyák dobozt adnak a dobozban; a lapok maguk az üvegkártyák.",
     "kovetkezmeny": "Az Edzés oldalain azonnal így lett; minden új képernyő eleve így készül.",
     "levaltotta": "A lapozó sorok egy nagy kártyába zárva."
+  },
+  "d-2026-11-28-recept-kulon-oldal": {
+    "datum": "2026-11-28",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "A recept külön oldalon nyílik",
+    "suly": "Kicsi",
+    "valasztas": "A recept saját oldalt kap, nem felhúzható lapot. Felhúzható lap csak Boop értékelésének részletezője.",
+    "miert": "Két egymáson lévő lapnál az értékelés lehúzása a receptet is bezárta.",
+    "kovetkezmeny": "A részletező lehúzásakor a recept nyitva marad; a receptből a bal felső nyíllal lépsz vissza.",
+    "levaltotta": "A recept felhúzható lapként."
   }
 }

@@ -2,8 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// One dimension of the recipe evaluation in full (mezo-r36n9.199, spec §5.4.4): rises from the bottom over the blurred
-// recipe sheet. MIT MÉR (fixed copy) · MIÉRT ENNYI (the AI paragraph, else the engine's sentence) · A SZÁMOK (the
+// One dimension of the recipe evaluation in full (mezo-r36n9.199, spec §5.4.4): the recipe page's one drawer, over the
+// blurred page. MIT MÉR (fixed copy) · MIÉRT ENNYI (the AI paragraph, else the engine's sentence) · A SZÁMOK (the
 // envelope's own payload) · HONNAN JÖN (per-ingredient, computed on the server) · ÍGY JAVÍTHATÓ (tips for this one).
 
 /// What each template dimension measures — fixed copy, the same for every recipe.
@@ -38,60 +38,52 @@ struct RecipeDimensionDetail: View {
     private var d: ScoreDimension { dimension }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Capsule().fill(.white.opacity(0.3)).frame(width: 38, height: 5).frame(maxWidth: .infinity).padding(.top, 10)
-                .accessibilityHidden(true)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    header
-                    ScoreBar(fraction: Double(d.points ?? 0) / 100, color: c, height: 10)
-                    NKFlowRow(spacing: 6, rowSpacing: 6) {
-                        if isWeak { EtelPill(text: "a recept leggyengébb pontja", tone: .warn) }
-                        if isStrong { EtelPill(text: "a recept legerősebb pontja", tone: .hue) }
-                        if d.weight > 0 { EtelPill(text: "súlya a pontszámban \(Int((d.weight * 100).rounded()))%") }
-                        if let cov = d.coverage { EtelPill(text: "az adag \(Int((cov * 100).rounded()))%-át láttam") }
-                    }
-                    block("MIT MÉR", recipeDimensionMeasures(d.id))
-                    block("MIÉRT ENNYI", d.points == nil
-                          ? "Még tanulom: ennél a receptnél nincs elég adat hozzá, a pontszám nélküle számol."
-                          : d.detail)
-                    if d.points != nil, hasNumbers { numbers }
-                    if d.points != nil, !d.contributors.isEmpty { sources }
-                    if !tips.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            NKMono("ÍGY JAVÍTHATÓ")
-                            ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
-                                HStack(alignment: .top, spacing: 10) {
-                                    NKGlyph("spark-cream", EtelPalette.honey, size: 15).padding(.top, 2).accessibilityHidden(true)
-                                    Text(tip.text).nkFont(14.5).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
-                                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+                ScoreBar(fraction: Double(d.points ?? 0) / 100, color: c, height: 10)
+                NKFlowRow(spacing: 6, rowSpacing: 6) {
+                    if isWeak { EtelPill(text: "a recept leggyengébb pontja", tone: .warn) }
+                    if isStrong { EtelPill(text: "a recept legerősebb pontja", tone: .hue) }
+                    if d.weight > 0 { EtelPill(text: "súlya a pontszámban \(Int((d.weight * 100).rounded()))%") }
+                    if let cov = d.coverage { EtelPill(text: "az adag \(Int((cov * 100).rounded()))%-át láttam") }
+                }
+                block("MIT MÉR", recipeDimensionMeasures(d.id))
+                block("MIÉRT ENNYI", d.points == nil
+                      ? "Még tanulom: ennél a receptnél nincs elég adat hozzá, a pontszám nélküle számol."
+                      : d.detail)
+                if d.points != nil, hasNumbers { numbers }
+                if d.points != nil, !d.contributors.isEmpty { sources }
+                if !tips.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        NKMono("ÍGY JAVÍTHATÓ")
+                        ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
+                            HStack(alignment: .top, spacing: 10) {
+                                NKGlyph("spark-cream", EtelPalette.honey, size: 15).padding(.top, 2).accessibilityHidden(true)
+                                Text(tip.text).nkFont(14.5).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
-                    if let note = d.note, !note.isEmpty {
-                        block("BOOP MEGJEGYZÉSE", note)
-                    }
-                    Button(action: close) {
-                        Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(.white.opacity(0.95)))
-                    }
-                    .buttonStyle(.plain)
                 }
-                .padding(22).padding(.bottom, 20)
+                if let note = d.note, !note.isEmpty {
+                    block("BOOP MEGJEGYZÉSE", note)
+                }
+                Button(action: close) {
+                    Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(.white.opacity(0.95)))
+                }
+                .buttonStyle(.plain)
             }
-            .scrollIndicators(.hidden)
+            .padding(22).padding(.top, 8).padding(.bottom, 20)
         }
-        .frame(maxHeight: 720)
-        .background(
-            UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous)
-                .fill(NK.ground.opacity(0.94))
-                .overlay(alignment: .top) {
-                    LinearGradient(colors: [c.opacity(0.22), .clear], startPoint: .top, endPoint: .center)
-                        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
-                }
-        )
-        .ignoresSafeArea(edges: .bottom)
-        .accessibilityAddTraits(.isModal)
+        .scrollIndicators(.hidden)
+        .background(LinearGradient(colors: [c.opacity(0.22), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea())
+        // One height only: a drag-down closes it, it never just steps down.
+        .presentationDetents([.fraction(0.85)])
+        .presentationBackground(NK.ground)
+        .presentationCornerRadius(34)
+        .presentationDragIndicator(.visible)
+        .preferredColorScheme(.dark)
     }
 
     private var header: some View {

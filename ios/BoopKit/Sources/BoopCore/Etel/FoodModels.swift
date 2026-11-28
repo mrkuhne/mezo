@@ -129,7 +129,7 @@ public struct Meal: Equatable, Sendable, Identifiable {
 
 /// One of the weighted dimensions of a meal's score. `score` is 0…1 as the server writes it; a dimension with weight 0
 /// could not see the plate at all (it degraded) and reads "nincs adat", never 0.
-public struct ScoreDimension: Equatable, Sendable {
+public struct ScoreDimension: Equatable, Sendable, Identifiable {
     /// macro | micro | nova | context | who | fat_quality | plant_diversity | energy_density | portion
     public var id: String
     public var label: String

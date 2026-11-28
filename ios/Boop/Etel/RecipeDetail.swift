@@ -3,8 +3,9 @@ import UIKit
 import BoopCore
 import BoopDesign
 
-// The recipe's detail page (a sheet at the room's page level): the owner's photo, what is in it and how it is made, the
-// numbers per serving with the recipe's own score, the times it went into a meal, and the one tap that logs a serving.
+// The recipe's own page (a full-screen cover like a logged meal's, mezo-r36n9.226 — never a drawer): the owner's photo
+// in the head, what is in it and how it is made, the numbers per serving with the recipe's own score, the times it went
+// into a meal, and the one tap that logs a serving. The only drawer over it is one dimension of Boop's evaluation.
 
 /// The last time a recipe was logged, the way the page says it.
 func recipeLogLine(_ log: RecipeLog, now: Date = Date(), calendar: Calendar = .current) -> String {
@@ -18,14 +19,15 @@ func recipeBreakdownRows(_ b: MealBreakdown) -> [DimensionEntry] {
     b.dimensions.map { DimensionEntry(id: $0.id, name: $0.label, points: $0.points, dimension: $0) }
 }
 
-struct RecipeDetailSheet: View {
+struct RecipeDetailPage: View {
     let recipeId: UUID
     let store: EtelStore
-    let onToast: (String) -> Void
     /// Called after a serving was logged, so the room reloads its day.
     let onLogged: () -> Void
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
 
+    /// The page covers the room, so the room's toast cannot show over it: it keeps its own.
+    @State private var toast: String?
     @State private var logs: [RecipeLog]?
     @State private var logsProblem = false
     @State private var breakdown: RecipeBreakdown?
@@ -36,10 +38,10 @@ struct RecipeDetailSheet: View {
     @State private var showCamera = false
     @State private var busyPhoto = false
     @State private var askRemove = false
-    /// The dimension whose explanation is open (a sheet over this sheet).
+    /// The dimension whose explanation is open (the page's own drawer).
     @State private var openDim: ScoreDimension?
     @State private var vote: Bool?
-    /// He tapped a vote in this sheet: the stored one read later must not overwrite it.
+    /// He tapped a vote on this page: the stored one read later must not overwrite it.
     @State private var voteTouched = false
     @State private var voteWrite: Task<Void, Never>?
     /// The re-fetch for the background explanation ran out of time (~3 min): stop saying it is being written.
@@ -50,12 +52,12 @@ struct RecipeDetailSheet: View {
 
     private var recipe: Recipe? { store.recipes.first { $0.id == recipeId } }
 
-    /// The card is shown and Boop is still writing its words — the sheet re-fetches until they arrive.
+    /// The card is shown and Boop is still writing its words — the page re-fetches until they arrive.
     private var proseWriting: Bool { !proseGaveUp && RecipeProsePoll.awaitingProse(breakdown) }
 
     var body: some View {
         if let recipe {
-            NKSheetFrame(hue: .fuel, eyebrow: "RECEPT", title: recipe.name) {
+            page(title: recipe.name, photo: store.recipeImages[recipe.id]) {
                 header(recipe)
                 score(recipe)
                 sensitivity(recipe)
@@ -64,10 +66,11 @@ struct RecipeDetailSheet: View {
                 history
             }
             .blur(radius: openDim == nil ? 0 : 14)
-            .accessibilityHidden(openDim != nil)
-            .overlay { dimensionDetail }
+            .animation(reduceMotion ? nil : .snappy, value: openDim == nil)
+            // A real sheet, never a panel drawn over the page: its drag-down may close only itself (mezo-r36n9.226).
+            .sheet(item: Binding(get: { [d = openDim] in d }, set: { openDim = $0 })) { dimensionDrawer($0) }
             .mealPhotoLibrary(isPresented: $showLibrary) { data in
-                guard let data else { onToast("Ezt a képet nem tudom megnyitni"); return }
+                guard let data else { show("Ezt a képet nem tudom megnyitni"); return }
                 Task { await setPhoto(data, recipe) }
             }
             .fullScreenCover(isPresented: $showCamera) {
@@ -75,51 +78,56 @@ struct RecipeDetailSheet: View {
                              onCancel: { showCamera = false }).ignoresSafeArea()
             }
             .confirmationDialog("Letöröljem a recept fotóját?", isPresented: $askRemove, titleVisibility: .visible) {
-                Button("Törlöm a fotót", role: .destructive) { Task { onToast(await store.removeRecipeImage(recipe.id)) } }
+                Button("Törlöm a fotót", role: .destructive) { Task { show(await store.removeRecipeImage(recipe.id)) } }
                 Button("Mégsem", role: .cancel) {}
             } message: { Text("A recept marad, csak a fotója törlődik.") }
             .task(id: recipeId) { await loadExtras(recipe) }
+            .nkToast($toast)
             .task(id: proseWriting) { if proseWriting { await pollProse(recipe) } }
         } else {
-            NKSheetFrame(hue: .fuel, eyebrow: "RECEPT", title: "Nincs meg ez a recept") {
+            page(title: "Nincs meg ez a recept") {
                 Text("Úgy tűnik, már nincs a könyvtáradban.").nkFont(14).foregroundStyle(.white.opacity(0.7))
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             }
         }
     }
 
+    private func page(title: String, photo: UIImage? = nil, @ViewBuilder content: () -> some View) -> some View {
+        let blocks = content()
+        return NKAreaSubPage(hue: .fuel, crumb: "Receptek", eyebrow: "Recept", title: title,
+                             photo: photo.map { Image(uiImage: $0) }, onBack: { onClose() }) {
+            VStack(spacing: 12) { blocks }
+        }
+    }
+
     // MARK: header
 
-    /// The photo, the recipe in pills, its macros per serving, and the one tap that logs a serving.
+    /// The recipe in pills, its macros per serving, and the one tap that logs a serving.
     private func header(_ r: Recipe) -> some View {
         let s = r.perServing
-        return VStack(alignment: .leading, spacing: 0) {
-            if let image = store.recipeImages[r.id] { NKCardPhoto(Image(uiImage: image), hue: .fuel, height: 190) }
-            VStack(alignment: .leading, spacing: 14) {
-                NKFlowRow(spacing: 6, rowSpacing: 6) {
-                    EtelPill(text: etelSlotLabel(r.category), glyph: "bowl-cream", tone: .hue)
-                    if let time = recipeTimeText(r) {
-                        if let prep = r.prepMins, let cook = r.cookMins, prep > 0, cook > 0 {
-                            EtelPill(text: "\(time) · \(prep) előkészítés, \(cook) főzés", glyph: "clock-ink")
-                        } else {
-                            EtelPill(text: time, glyph: "clock-ink")
-                        }
+        return VStack(alignment: .leading, spacing: 14) {
+            NKFlowRow(spacing: 6, rowSpacing: 6) {
+                EtelPill(text: etelSlotLabel(r.category), glyph: "bowl-cream", tone: .hue)
+                if let time = recipeTimeText(r) {
+                    if let prep = r.prepMins, let cook = r.cookMins, prep > 0, cook > 0 {
+                        EtelPill(text: "\(time) · \(prep) előkészítés, \(cook) főzés", glyph: "clock-ink")
+                    } else {
+                        EtelPill(text: time, glyph: "clock-ink")
                     }
-                    EtelPill(text: "\(r.servings) adag")
-                    EtelPill(text: "NOVA \(r.nova)", tone: r.nova >= 3 ? .outline : .plain)
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    NKMono("EGY ADAG")
-                    EtelMacroTiles(kcal: s.kcal, p: s.p, c: s.c, f: s.f)
-                }
-                NKPill(logging ? "Rögzítem…" : "Megeszem 1 adagot", glyph: "plate-deep") { Task { await log(r) } }.disabled(logging)
-                EtelMenuToggleRow(recipe: r, showsProblem: true)
-                photoControls(r)
+                EtelPill(text: "\(r.servings) adag")
+                EtelPill(text: "NOVA \(r.nova)", tone: r.nova >= 3 ? .outline : .plain)
             }
-            .padding(18)
+            VStack(alignment: .leading, spacing: 8) {
+                NKMono("EGY ADAG")
+                EtelMacroTiles(kcal: s.kcal, p: s.p, c: s.c, f: s.f)
+            }
+            NKPill(logging ? "Rögzítem…" : "Megeszem 1 adagot", glyph: "plate-deep") { Task { await log(r) } }.disabled(logging)
+            EtelMenuToggleRow(recipe: r, showsProblem: true)
+            photoControls(r)
         }
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .nkGlass()
     }
 
@@ -177,30 +185,19 @@ struct RecipeDetailSheet: View {
                 RecipeScoreCard(recipe: r, breakdown: breakdown, day: store.day,
                                 todayYmd: store.currentFood?.ymd(Date()) ?? "", recipes: store.recipes, logs: logs, vote: vote,
                                 onVote: { setVote($0, r) },
-                                onOpen: { d in withAnimation(reduceMotion ? nil : .snappy) { openDim = d } },
+                                onOpen: { openDim = $0 },
                                 proseWriting: proseWriting)
             }
         }
     }
 
-    /// The tapped dimension in full, rising over the blurred sheet; a tap on the dim background closes it.
-    @ViewBuilder
-    private var dimensionDetail: some View {
-        if let d = openDim, let b = breakdown?.breakdown {
-            let ex = dimensionExtremes(b.dimensions)
-            ZStack(alignment: .bottom) {
-                Color.black.opacity(0.45).ignoresSafeArea()
-                    .onTapGesture { closeDetail() }
-                    .accessibilityLabel("Bezárás").accessibilityAddTraits(.isButton)
-                RecipeDimensionDetail(dimension: d, isWeak: d.id == ex.weakest, isStrong: d.id == ex.strongest,
-                                      tips: b.improve.filter { $0.dimension == d.id }, close: closeDetail)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-            }
-            .transition(.opacity)
-        }
+    /// The tapped dimension in full, in its own drawer over the blurred page.
+    private func dimensionDrawer(_ d: ScoreDimension) -> some View {
+        let b = breakdown?.breakdown
+        let ex = dimensionExtremes(b?.dimensions ?? [])
+        return RecipeDimensionDetail(dimension: d, isWeak: d.id == ex.weakest, isStrong: d.id == ex.strongest,
+                                     tips: (b?.improve ?? []).filter { $0.dimension == d.id }, close: { openDim = nil })
     }
-
-    private func closeDetail() { withAnimation(reduceMotion ? nil : .snappy) { openDim = nil } }
 
     /// Optimistic vote; on failure it snaps back and says so. Writes are serialized (a fast toggle never lands out of
     /// order on the server), and once he has tapped, a late read of the stored vote no longer overwrites his choice.
@@ -211,10 +208,10 @@ struct RecipeDetailSheet: View {
         let previous = voteWrite
         voteWrite = Task {
             await previous?.value
-            guard let food = store.currentFood else { vote = before; onToast("Nem sikerült elmenteni"); return }
+            guard let food = store.currentFood else { vote = before; show("Nem sikerült elmenteni"); return }
             do { try await food.setBreakdownVote(recipeId: r.id, up: value) } catch {
                 if vote == value { vote = before }
-                onToast("Nem sikerült elmenteni")
+                show("Nem sikerült elmenteni")
             }
         }
     }
@@ -313,12 +310,14 @@ struct RecipeDetailSheet: View {
 
     // MARK: actions
 
+    private func show(_ text: String) { toast = text }
+
     private func loadExtras(_ r: Recipe) async {
         guard let food = store.currentFood else { breakdownState = .unavailable; logsProblem = true; return }
         async let l: Result<[RecipeLog], Error> = { do { return .success(try await food.recipeLogs(r.id)) } catch { return .failure(error) } }()
         async let b: Result<RecipeBreakdown, Error> = { do { return .success(try await food.recipeBreakdown(r.id)) } catch { return .failure(error) } }()
         let (gotLogs, gotBreakdown) = await (l, b)
-        // A load the sheet restarted (the library refreshed under it) must not leave its cancellation as "unavailable".
+        // A load the page restarted (the library refreshed under it) must not leave its cancellation as "unavailable".
         if Task.isCancelled { return }
         switch gotLogs { case .success(let v): logs = v; logsProblem = false; case .failure: logsProblem = true }
         switch gotBreakdown {
@@ -341,7 +340,7 @@ struct RecipeDetailSheet: View {
     }
 
     /// Boop writes the explanation in the background (~2 min on the server, mezo-r36n9.219): re-fetch every ~8 s until
-    /// it arrives, for at most ~3 min. A failed fetch just waits for the next round; closing the sheet cancels it.
+    /// it arrives, for at most ~3 min. A failed fetch just waits for the next round; closing the page cancels it.
     private func pollProse(_ r: Recipe) async {
         let started = Date()
         while RecipeProsePoll.shouldPoll(breakdown, elapsed: Date().timeIntervalSince(started)) {
@@ -363,15 +362,15 @@ struct RecipeDetailSheet: View {
     private func log(_ r: Recipe) async {
         guard !logging else { return }
         logging = true; defer { logging = false }
-        let toast = await store.logRecipe(r, clientRef: logRef)
-        if toast.ok { logRef = UUID(); onLogged() }
-        onToast(toast.text)
-        if toast.ok, let food = store.currentFood { logs = (try? await food.recipeLogs(r.id)) ?? logs }
+        let logged = await store.logRecipe(r, clientRef: logRef)
+        if logged.ok { logRef = UUID(); onLogged() }
+        show(logged.text)
+        if logged.ok, let food = store.currentFood { logs = (try? await food.recipeLogs(r.id)) ?? logs }
     }
 
     private func setPhoto(_ data: Data, _ r: Recipe) async {
         busyPhoto = true; defer { busyPhoto = false }
-        onToast(await store.setRecipeImage(data, recipeId: r.id))
+        show(await store.setRecipeImage(data, recipeId: r.id))
     }
 }
 
