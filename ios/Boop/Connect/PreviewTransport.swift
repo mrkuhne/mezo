@@ -191,6 +191,14 @@ struct PreviewTransport: ClientTransport {
         UIColor(white: 0.96, alpha: 0.9).setFill(); cg.fillEllipse(in: CGRect(x: 110, y: 20, width: 260, height: 200))
         UIColor(red: 0.85, green: 0.72, blue: 0.5, alpha: 1).setFill(); cg.fillEllipse(in: CGRect(x: 150, y: 50, width: 180, height: 140))
     }
+    /// What the phone's camera really sends: an upright 1200×1600 photo (`-etelDay photo`, mezo-r36n9.227).
+    private static let uprightPhoto: Data = {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 1600), format: format).jpegData(withCompressionQuality: 0.8) { ctx in
+            UIColor(red: 0.55, green: 0.38, blue: 0.26, alpha: 1).setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 1200, height: 1600))
+            UIColor(white: 0.96, alpha: 0.9).setFill(); ctx.cgContext.fillEllipse(in: CGRect(x: 150, y: 350, width: 900, height: 900))
+        }
+    }()
     /// The eight dimensions of a scored plate. `degraded` lists the ids that could not see it (weight 0 = "nincs adat").
     private static func dimensions(_ scores: [String: Double], degraded: Set<String> = []) -> String {
         let spec: [(String, String, String)] = [
@@ -332,7 +340,7 @@ struct PreviewTransport: ClientTransport {
         case "putMealPhoto": return json(#"{"bytes":\#(pixel.count),"width":1,"height":1}"#)
         case "getMealPhoto":
             var h = HTTPFields(); h[.contentType] = "image/png"
-            return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(pixel))
+            return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(UserDefaults.standard.string(forKey: "etelDay") == "photo" ? uprightPhoto : pixel))
         case "deleteMealPhoto", "deleteAllMealPhotos", "deleteIntake": return (HTTPResponse(status: .noContent), nil)
         case "logWater":
             let obj = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any]
