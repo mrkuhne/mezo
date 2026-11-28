@@ -45,6 +45,14 @@ struct EtelMa: View {
                 MealDetailPage(store: store, initial: m, label: label(of: m), onSaved: { onRetry() },
                                onDelete: onDelete, onClose: { detailMeal = nil })
             }
+            #if DEBUG
+            // Review hook (`-etelSheet meal`): opens the day's last meal, the same way its row does.
+            .task(id: store.day?.meals.last?.id) {
+                guard UserDefaults.standard.string(forKey: "etelSheet") == "meal", let m = store.day?.meals.last else { return }
+                try? await Task.sleep(for: .milliseconds(1200))
+                detailMeal = m
+            }
+            #endif
         if let day = store.day, !etelDrinks(day).isEmpty {
             card("ITALOK", trailing: "\(huInt(etelDrinkKcal(day))) kcal") { drinks(etelDrinks(day)) }
         }

@@ -303,7 +303,9 @@ struct PreviewTransport: ClientTransport {
                 return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":{"kcal":0,"p":0,"c":0,"f":0,"water":0},"meals":[],"skippedKcal":0}"#)
             }
             let over = etelDay == "over" ? [#"{"id":"0e0e0e0e-0000-4000-8000-000000000001","slot":"lunch","loggedAt":"\#(date)T12:30:00+01:00","mealDate":"\#(date)","title":"Rántott hús hasábburgonyával","macros":\#(macros(2100, 78, 210, 98)),"score":{"value":0.41,"breakdown":null},"items":[],"hasPhoto":false}"#] : []
-            let all = ([seedMeal(date: date)] + over + previewDrinks(date: date) + foodMeals).compactMap { m -> String? in
+            // `-etelDay photo`: a photographed meal of estimates only, claimed by no window (mezo-r36n9.227).
+            let photo = etelDay == "photo" ? [#"{"id":"0e0e0e0e-0000-4000-8000-000000000002","slot":"dinner","loggedAt":"\#(date)T20:30:00+01:00","mealDate":"\#(date)","title":"Csirkés tortilla salátával","macros":\#(macros(640, 41, 58, 24)),"score":{"value":0.67,"breakdown":\#(breakdown(0.67, ["macro": 0.72, "micro": 0.5, "who": 0.6, "fat_quality": 0.64, "nova": 0.55, "plant_diversity": 0.6, "energy_density": 0.7, "context": 0.8]))},"items":[{"source":"estimate","amount":150,"unit":"g","lineOrder":0,"name":"Csirkemell","contribution":\#(macros(248, 33, 0, 5))},{"source":"estimate","amount":2,"unit":"db","lineOrder":1,"name":"Tortilla lap","contribution":\#(macros(392, 8, 58, 19))}],"hasPhoto":true}"#] : []
+            let all = ([seedMeal(date: date)] + over + photo + previewDrinks(date: date) + foodMeals).compactMap { m -> String? in
                 let id = mealId(of: m)
                 return foodDeleted.contains(id) ? nil : (foodEdits[id] ?? m)
             }
