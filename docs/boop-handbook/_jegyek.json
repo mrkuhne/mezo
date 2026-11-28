@@ -2429,5 +2429,16 @@
     "munkamenet": "recept-kulon-oldal",
     "mit_kapsz": "A recept saját oldalon nyílik. Ha Boop értékelésének egyik részletezőjét lehúzod, csak az zárul be, a recept nyitva marad.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.228": {
+    "cim": "Pár automata teszt elbukik, ha a gép nagyon leterhelt",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "recept-kulon-oldal",
+    "mit_kapsz": "Az ellenőrzések leterhelt gépen is megbízhatók, nem jeleznek nem létező hibát.",
+    "szulo": "mezo-r36n9"
   }
 }
