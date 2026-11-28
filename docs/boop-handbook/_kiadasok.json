@@ -1404,5 +1404,19 @@
       "mezo-r36n9.188"
     ],
     "mi_valtozott": "A Sport gömb az Edzés mellett áll a kezdőkörön. Ha egy napon edzés és sport is van, a napoldalon (A napod sorai és a görbe) és a Ma falon két külön tételként látod őket, és az egyik rögzítése nem pipálja ki a másikat. Sportnapon, amikor nincs termi edzés, az Edzés szoba „Ma sport van”-t ír egy ajtóval a Sporthoz, sosem pihenőnapot. A + lap Sport gombja a teljes sport-naplót nyitja (az óra edzésével előtöltve, Mikor sorral)."
+  },
+  "51c6c477d": {
+    "cim": "Receptértékelés: Boop szövege akkor is megmarad, ha az AI válasza kicsit elcsúszik",
+    "datum": "2026-11-28",
+    "verzio": "3.53.1",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B4 Étel",
+    "jegyek": [
+      "mezo-r36n9.219"
+    ],
+    "mi_valtozott": "Az AI válaszából néha hiányzott egy záró jel, ezért a szerver eldobta a kész magyarázatot. Most ezt a hibát javítja, és elmenti a szöveget."
   }
 }

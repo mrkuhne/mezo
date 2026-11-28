@@ -2407,5 +2407,16 @@
     "mit_kapsz": "Ha két dolog fél órán belül van (például röpi 19:00-kor és vacsora 19:30-kor), a görbén a jelölőik és a feliratuk nem takarják egymást.",
     "szulo": "mezo-r36n9",
     "munkamenet": "sport-lezaras"
+  },
+  "mezo-r36n9.225": {
+    "cim": "Receptértékelés: gyorsabban készüljön el Boop szövege",
+    "tipus": "Feladat",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "receptertekeles-gyors",
+    "mit_kapsz": "Az AI kevesebbet gondolkodik a recept szövegén, így hamarabb kész. Előtte három recepten összevetjük a minőséget a mostanival.",
+    "szulo": "mezo-r36n9"
   }
 }
