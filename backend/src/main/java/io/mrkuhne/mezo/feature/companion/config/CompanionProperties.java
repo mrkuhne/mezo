@@ -110,7 +110,7 @@ public record CompanionProperties(
             public Tier {
                 featureModels = featureModels == null ? Map.of() : featureModels;
                 callKindModels = callKindModels == null ? Map.of() : callKindModels;
-                reasoningEffort = reasoningEffort == null ? new ReasoningEffort(null, null) : reasoningEffort;
+                reasoningEffort = reasoningEffort == null ? new ReasoningEffort(null, null, null) : reasoningEffort;
             }
 
             /**
@@ -130,8 +130,17 @@ public record CompanionProperties(
                 // values are: 'none', 'low', 'medium', 'high', and 'xhigh'"), so allowing them here
                 // only moved a boot-time typo failure to a run-time outage.
                 @Pattern(regexp = "(none|low|medium|high|xhigh)?") String chat,
-                @Pattern(regexp = "(none|low|medium|high|xhigh)?") String smart
-            ) {}
+                @Pattern(regexp = "(none|low|medium|high|xhigh)?") String smart,
+                /**
+                 * {@code LlmCallContext.feature()} -> effort; wins over the tier value
+                 * (mezo-r36n9.225). Bracket-quote the key in YAML. Unmatched or blank = the tier's.
+                 */
+                Map<String, @Pattern(regexp = "(none|low|medium|high|xhigh)?") String> features
+            ) {
+                public ReasoningEffort {
+                    features = features == null ? Map.of() : features;
+                }
+            }
         }
     }
 

@@ -1,0 +1,122 @@
+{
+  "type": "object",
+  "properties": {
+    "tagline": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "fitsFor": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "details": {
+      "type": "object",
+      "properties": {
+        "macro": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "micro": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "who": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fat_quality": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nova": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plant_diversity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "energy_density": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "portion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "macro",
+        "micro",
+        "who",
+        "fat_quality",
+        "nova",
+        "plant_diversity",
+        "energy_density",
+        "portion"
+      ],
+      "additionalProperties": false
+    },
+    "improve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "macro",
+              "micro",
+              "who",
+              "fat_quality",
+              "nova",
+              "plant_diversity",
+              "energy_density",
+              "portion"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "impact",
+          "dimension"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "tagline",
+    "summary",
+    "fitsFor",
+    "details",
+    "improve"
+  ],
+  "additionalProperties": false
+}

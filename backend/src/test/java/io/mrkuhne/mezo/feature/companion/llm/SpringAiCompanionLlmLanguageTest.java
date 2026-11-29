@@ -161,7 +161,7 @@ class SpringAiCompanionLlmLanguageTest {
             }
         };
         CompanionProperties.Llm.Tier tier = new CompanionProperties.Llm.Tier("flash", "pro", null, Map.of(),
-            Map.of(), new CompanionProperties.Llm.Tier.ReasoningEffort(null, null));
+            Map.of(), new CompanionProperties.Llm.Tier.ReasoningEffort(null, null, null));
         return new GeminiCompanionLlm(model, new LlmModelRouter(tier, tier, contextHolder), records::add,
             contextHolder, new GoogleGenAiUsageExtractor(), language);
     }
