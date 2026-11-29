@@ -219,6 +219,7 @@ public struct NKAreaAction: Identifiable {
 /// is the number inside it, and an area with a level but no score worth printing simply leaves it out — a 0 is
 /// never shown.
 public struct NKAreaPage<Content: View>: View {
+    @Environment(\.nkRoomLook) private var look
     let hue: Hue, name: String, eyebrow: String
     /// The glyph in front of the eyebrow — the area's own mark (the spike's area pages all carry one).
     let glyph: String?
@@ -297,6 +298,12 @@ public struct NKAreaPage<Content: View>: View {
         ZStack(alignment: .top) {
             Color.clear.frame(height: 346)
                 .overlay { NKPhotoSky(sky: .room(hue), photo: photo) }
+                .overlay {
+                    if let shade = look.headShade {
+                        LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.48), .init(color: shade, location: 0.64)],
+                                       startPoint: .top, endPoint: .bottom)
+                    }
+                }
                 .clipped()
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.58), .init(color: .clear, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
@@ -304,17 +311,17 @@ public struct NKAreaPage<Content: View>: View {
                 HStack(spacing: 10) {
                     if let onBack {
                         Button(action: onBack) {
-                            Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(.white)
+                            Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(look.headInk ?? .white)
                                 .frame(width: 44, height: 44)
                         }
                         .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                         .accessibilityLabel("Vissza")
                     }
-                    Text(name).nkFont(15, .medium).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                    Text(name).nkFont(15, .medium).foregroundStyle(look.headInk ?? .white.opacity(0.85)).lineLimit(1)
                     Spacer(minLength: 8)
                     ForEach(actions) { a in
                         Button(action: a.action) {
-                            NKGlyph(a.glyph, .white, size: 17).frame(width: 40, height: 40)
+                            NKGlyph(a.glyph, look.headInk ?? .white, size: 17).frame(width: 40, height: 40)
                         }
                         .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                         .accessibilityLabel(a.label)

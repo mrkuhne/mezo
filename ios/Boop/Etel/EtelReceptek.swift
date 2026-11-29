@@ -356,7 +356,7 @@ struct EtelReceptek: View {
                 if seasonId != nil {
                     Button { menuOnly.toggle() } label: {
                         Text("Menübe jöhet · \(menuAllowed.count)").nkFont(13.5, menuOnly ? .semibold : .regular)
-                            .foregroundStyle(menuOnly ? NK.ground : .white.opacity(0.85))
+                            .foregroundStyle(menuOnly ? AnyShapeStyle(NK.ground) : AnyShapeStyle(.etelSoft))
                             .padding(.horizontal, 13).padding(.vertical, 8)
                             .background(Capsule().fill(menuOnly ? .white.opacity(0.92) : .white.opacity(0.1)))
                     }

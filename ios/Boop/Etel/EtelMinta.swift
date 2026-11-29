@@ -47,6 +47,8 @@ enum EtelMinta {
             meal(7, "snack", 16, 15, nil, 265, 9, 28, 14, 0.91, [item("Alma"), item("Mandula"), item("Kefir")]),
             meal(8, "snack", 14, 30, "Étcsokoládé", 110, 2, 9, 8, 0.42),
         ]
+        // The sample day stays just inside its budget, so the hero's numbers agree with the cards.
+        d.targets.kcal = 3600
         if hard {
             let scores: [Double?] = [0.05, 0.25, 0.50, 0.75, 1, nil, 0.91, 0.42]
             for k in d.meals.indices {
@@ -67,6 +69,7 @@ enum EtelMinta {
     static func plan(_ real: FuelPlan) -> FuelPlan {
         guard on else { return real }
         var p = real
+        p.remaining?.kcal = 325
         let logged: [String: [Int]] = ["Reggeli": [1], "Tízórai": [2, 3], "Ebéd": [4, 5, 6], "Uzsonna": [7]]
         p.windows = p.windows.map { w in
             var w = w

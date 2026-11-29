@@ -125,8 +125,8 @@ struct EtelMa: View {
     private func heroStat(_ value: String, _ label: String, sub: String?, lit: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(value).font(.custom(Lagy.outfitFamily, size: 24, relativeTo: .title2).weight(.medium))
-                .foregroundStyle(lit ? Color(hex: 0xFFB59E) : .white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(lit ? Color(hex: 0xFFC9B6) : .white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).nkFont(12.5, .medium).foregroundStyle(.etelSoft)
             if let sub { Text(sub).nkFont(11.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true) }
         }
         .accessibilityElement(children: .combine)
@@ -137,7 +137,7 @@ struct EtelMa: View {
     private func heroMacro(_ name: String, _ eaten: Double, _ target: Double, _ color: Color) -> some View {
         let line = guidance ? "\(huInt(Int(eaten.rounded()))) g" : "\(huInt(Int(eaten.rounded())))/\(huInt(Int(target.rounded()))) g"
         return VStack(alignment: .leading, spacing: 6) {
-            Text(name).nkFont(12, .medium).foregroundStyle(.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(name).nkFont(12, .medium).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
             Capsule().fill(.black.opacity(0.24)).frame(height: 9)
                 .overlay(alignment: .leading) {
                     if !guidance {
@@ -534,7 +534,7 @@ struct EtelMa: View {
                     EtelDish(art: etelFoodArt(mealTitle(m, slotLabel: "Ital"), slot: "drink"), tone: .drink, size: 44)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(mealTitle(m, slotLabel: "Ital")).nkFont(15, .medium).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                        Text("\(timeText(m.loggedAt)) · \(huInt(Int(m.macros.kcal.rounded()))) kcal · \(Int(m.macros.p.rounded())) g fehérje")
+                        Text("\(timeText(m.loggedAt)) · \(huInt(Int(m.macros.kcal.rounded()))) kcal · \(Int(m.macros.p.rounded()))\u{00A0}g\u{00A0}fehérje")
                             .nkFont(12.5).foregroundStyle(.etelSoft)
                     }
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }

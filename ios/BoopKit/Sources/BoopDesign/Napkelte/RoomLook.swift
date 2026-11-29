@@ -24,6 +24,10 @@ public struct NKRoomLook: Equatable, Sendable {
     public var landOpacity = 0.28
     /// The mirrored land fades out at its lower edge too, so the page does not end in a line.
     public var landFades = false
+    /// nil = white. The area head's name and icons, where they lie on the light top of the sky.
+    public var headInk: Color?
+    /// nil = no shade. A soft shade over the lower half of the area head's sky, behind its words.
+    public var headShade: Color?
     public init() {}
     func soft(_ own: Double, _ contrast: ColorSchemeContrast) -> Color {
         guard let soft else { return .white.opacity(own) }

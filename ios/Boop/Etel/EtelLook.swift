@@ -21,6 +21,8 @@ enum EtelLook {
         l.naturalPhotos = true
         l.landOpacity = pick(0.4, 0.55)
         l.landFades = true
+        l.headInk = Color(hex: 0x0B2B27)
+        l.headShade = Color(hex: 0x0F2F2B).opacity(0.68)
         return l
     }
 }
