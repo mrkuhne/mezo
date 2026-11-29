@@ -1391,7 +1391,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `TimingProperties`, `TrainOwnerZoneProperties`, `TrainProperties`, `TrainStyleProperties`,
     `TrainSubstituteProperties`, `TrainTechniqueProperties`, `VolumeProperties`, `YearPlanProperties`
   - **events/listeners:** `MesocycleClosed`
-  - **other:** `ClosingBlockGate`, `ExerciseCatalogLoader`, `GymExerciseJson`, `GymWeekChanged`,
+  - **other:** `BlockDaysChanged`, `ClosingBlockGate`, `ExerciseCatalogLoader`, `GymExerciseJson`, `GymWeekChanged`,
     `HypertrophyDriveGate`, `MesoContextJson`, `MesoDayJson`, `MesoReportJson`, `MesoReviewGate`, `MesocycleActivated`,
     `MesocycleStarted`, `ProvenanceEnvelope`, `RestoreEntryJson`, `RunningBlockStructure`, `RunningSeedData`,
     `SeasonGatePort`, `SportHealthPort`, `SportInterference`, `SportLoadRule`, `SportMath`, `SportMuscleTable`,
