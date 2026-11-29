@@ -724,7 +724,7 @@
     },
     "kezikonyv:07-edzes/03-edzeslejatszo": {
       "page_id": "4168968e-752b-8153-a900-cd5b2e535717",
-      "hash": "49c63079de94"
+      "hash": "f52dad99dfd3"
     },
     "kezikonyv:07-edzes/04-progresszio-motor": {
       "page_id": "4168968e-752b-819d-94a9-cbea5d321e46",
@@ -3764,7 +3764,7 @@
     },
     "jegyek:mezo-r36n9.225": {
       "page_id": "4268968e-752b-8184-bd4e-c9f73890c717",
-      "hash": "010d9bcc7681"
+      "hash": "a5c1ad128cd2"
     },
     "jegyek:mezo-r36n9.228": {
       "page_id": "4268968e-752b-8160-a6fd-df3513f4a88d",
@@ -3785,6 +3785,30 @@
     "kiadasok:05a87aba0": {
       "page_id": "4278968e-752b-8148-a9cc-f288614334b2",
       "hash": "082ce9afd884"
+    },
+    "jegyek:mezo-r36n9.233": {
+      "page_id": "4278968e-752b-8176-b26e-c7c93020854b",
+      "hash": "7b7838bde06f"
+    },
+    "jegyek:mezo-r36n9.232": {
+      "page_id": "4278968e-752b-8121-9086-e0d1d0702229",
+      "hash": "a0d46a2db332"
+    },
+    "jegyek:mezo-r36n9.231": {
+      "page_id": "4278968e-752b-816b-8eb2-c43411126b04",
+      "hash": "73c5344d2a9a"
+    },
+    "jegyek:mezo-r36n9.235": {
+      "page_id": "4278968e-752b-8112-8aeb-c7c524a5c8bc",
+      "hash": "76af608f2990"
+    },
+    "jegyek:mezo-r36n9.234": {
+      "page_id": "4278968e-752b-8177-92d4-d9e717708886",
+      "hash": "25d0060576cb"
+    },
+    "kiadasok:ab9989fd0": {
+      "page_id": "4278968e-752b-81a7-9b6a-d5ecca0a9c01",
+      "hash": "97d7566e399b"
     }
   }
 }
