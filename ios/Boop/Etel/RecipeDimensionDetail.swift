@@ -33,6 +33,9 @@ struct RecipeDimensionDetail: View {
     let isStrong: Bool
     let tips: [MealImprove]
     let close: () -> Void
+    var forMeal = false   // spike: a logged meal's dimension
+    var coachNote: String? = nil
+    private var subject: String { forMeal ? "az étkezés" : "a recept" }
 
     private var c: Color { EtelPalette.dimension(dimension.id) }
     private var d: ScoreDimension { dimension }
@@ -43,14 +46,14 @@ struct RecipeDimensionDetail: View {
                 header
                 ScoreBar(fraction: Double(d.points ?? 0) / 100, color: c, height: 10)
                 NKFlowRow(spacing: 6, rowSpacing: 6) {
-                    if isWeak { EtelPill(text: "a recept leggyengébb pontja", tone: .warn) }
-                    if isStrong { EtelPill(text: "a recept legerősebb pontja", tone: .hue) }
+                    if isWeak { EtelPill(text: "\(subject) leggyengébb pontja", tone: .warn) }
+                    if isStrong { EtelPill(text: "\(subject) legerősebb pontja", tone: .hue) }
                     if d.weight > 0 { EtelPill(text: "súlya a pontszámban \(Int((d.weight * 100).rounded()))%") }
-                    if let cov = d.coverage { EtelPill(text: "az adag \(Int((cov * 100).rounded()))%-át láttam") }
+                    if let cov = d.coverage { EtelPill(text: "\(forMeal ? "a tányér" : "az adag") \(Int((cov * 100).rounded()))%-át láttam") }
                 }
-                block("MIT MÉR", recipeDimensionMeasures(d.id))
+                block("MIT MÉR", forMeal ? dimensionExplanation(d, coachNote: nil).what : recipeDimensionMeasures(d.id))
                 block("MIÉRT ENNYI", d.points == nil
-                      ? "Még tanulom: ennél a receptnél nincs elég adat hozzá, a pontszám nélküle számol."
+                      ? "Még tanulom: ennél \(forMeal ? "az étkezésnél" : "a receptnél") nincs elég adat hozzá, a pontszám nélküle számol."
                       : d.detail)
                 if d.points != nil, hasNumbers { numbers }
                 if d.points != nil, !d.contributors.isEmpty { sources }
@@ -65,7 +68,7 @@ struct RecipeDimensionDetail: View {
                         }
                     }
                 }
-                if let note = d.note, !note.isEmpty {
+                if let note = [coachNote, d.note].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
                     block("BOOP MEGJEGYZÉSE", note)
                 }
                 Button(action: close) {
@@ -88,7 +91,7 @@ struct RecipeDimensionDetail: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
-            ZStack { Circle().fill(c.opacity(0.2)).frame(width: 54, height: 54); NKGlyph(RecipeDimensionLook.glyph(d.id), c, size: 26) }
+            ZStack { Circle().fill(c.opacity(0.2)).frame(width: 54, height: 54); NKGlyph(d.id == "context" ? "clock-ink" : RecipeDimensionLook.glyph(d.id), c, size: 26) }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 NKMono("EGY SZEMPONT")
