@@ -76,7 +76,7 @@ public class EffectivePlanService {
         EffectiveSession adjustment = ledger.effectiveSession(owner, date).orElse(null);
         int delta = dayAdjustments.findByCreatedByAndDateAndDeletedFalse(owner, date)
             .map(a -> (int) a.getSetDelta()).orElse(0);
-        LocalDate planDay = adjustment != null && adjustment.movedIn() ? adjustment.movedInFrom() : date;
+        LocalDate planDay = adjustment != null && adjustment.movedInPlanned() ? adjustment.movedInFrom() : date;
         int dow = planDay.getDayOfWeek().getValue() - 1; // 0=Hét..6=Vas (schedule-slot convention)
         LocalTime plannedTime = gymSlots.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner).stream()
             .filter(s -> s.getDayOfWeek() != null && s.getDayOfWeek() == dow && s.getTime() != null)
@@ -85,7 +85,7 @@ public class EffectivePlanService {
             .findFirst().orElse(null);
         Integer minutes = adjustment != null && adjustment.minutes() != null ? adjustment.minutes()
             : template.get().getDurationEst();
-        String label = adjustment != null && adjustment.movedIn()
+        String label = adjustment != null && adjustment.movedInPlanned()
             ? WorkoutService.HU_DAY_LABELS.get(date.getDayOfWeek().getValue() - 1) : template.get().getDayLabel();
         return Optional.of(new PlannedSession(template.get(), label, planned, plannedTime,
             adjustment == null ? null : adjustment.time(), minutes, delta, adjustment));

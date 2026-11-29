@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -65,10 +66,12 @@ public class DayAdjustmentService {
     private final WearableProperties wearable;
     private final ObjectProvider<Clock> clock;
     private final CapacityLock lock;
+    private final BlockPlan blockPlan;
 
     public DayAdjustmentService(DayAdjustmentRepository rows, CapacityProposalRepository proposals,
                                 CapacityTrainPort train, CapacitySkipPort skips, WearableProperties wearable,
-                                ObjectProvider<Clock> clock, CapacityLock lock) {
+                                ObjectProvider<Clock> clock, CapacityLock lock, BlockPlan blockPlan) {
+        this.blockPlan = blockPlan;
         this.lock = lock;
         this.rows = rows;
         this.proposals = proposals;
@@ -305,7 +308,9 @@ public class DayAdjustmentService {
      *   <li>a live move still fits only while its session still stands on its old day (or, once that day passed, is
      *   still a template day of the running block) and its target day did not gain a session — else it expires;</li>
      *   <li>on a new block a session time shift or shortening from today on was decided for the old block's session:
-     *   today's settles {@code done} when today's session is already trained, every other one expires.</li>
+     *   today's settles {@code done} when today's session is already trained, every other one expires;</li>
+     *   <li>on a new block every {@code done} move hands its days from today on to that block
+     *   ({@link #handOverDays}, mezo-kpe9s).</li>
      * </ol>
      * Every other kind (bedtime, meal energy, calendar to-dos, lighten, skip) is not about which template the day
      * holds. Runs inside the caller's transaction (the same request reads the ledger right after) and never marks it
@@ -343,7 +348,40 @@ public class DayAdjustmentService {
             }
         }
         settled.addAll(rows.saveAll(changed).stream().map(DayAdjustmentService::view).toList());
+        if (newBlock) {
+            handOverDays(owner, today, now);
+        }
         return settled;
+    }
+
+    /**
+     * A done move never hides another block's session (mezo-kpe9s): its days from today on belong to the block that
+     * starts now, saved on the row ({@link MoveDayOwners}); the readers give such a day back to the plan where that
+     * block trains. Passed days are history and stay as they are. When the move's own block runs again, its days
+     * return to the move. The state never changes. Only a real block start decides this — it is the only moment that
+     * says when a block began to run.
+     */
+    private void handOverDays(UUID owner, LocalDate today, Instant now) {
+        List<DayAdjustmentEntity> changed = new ArrayList<>();
+        // A done move's earlier day is never ahead of today and its days share a week: both lie within six days.
+        for (DayAdjustmentEntity e : rows
+                .findByCreatedByAndStateInAndDateBetweenAndDeletedFalseOrderByDateAscCreatedAtAsc(owner,
+                    List.of(AdjustmentState.DONE.wire()), today.minusDays(6), today.plusDays(6))) {
+            try {
+                if (view(e).payload() instanceof MoveSessionDay m) {
+                    Map<String, Object> handed = MoveDayOwners.handOver(e.getPayload(), m, today,
+                        blockPlan.runningBlockOtherThanOf(owner, m.templateSessionId()));
+                    if (!handed.equals(e.getPayload())) {
+                        e.setPayload(handed);
+                        e.setUpdatedAt(now);
+                        changed.add(e);
+                    }
+                }
+            } catch (RuntimeException ex) {
+                log.warn("Day adjustment {} could not be handed over to the new block; left as it is", e.getId(), ex);
+            }
+        }
+        rows.saveAll(changed);
     }
 
     private boolean moveStillFits(UUID owner, MoveSessionDay m, LocalDate today) {

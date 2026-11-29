@@ -146,4 +146,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSessionEn
     /** The owner's CUSTOM (saját) workout templates, oldest first (mezo-ws2x). */
     List<WorkoutSessionEntity> findByCreatedByAndOriginAndTemplateSessionIdIsNullOrderByCreatedAtAsc(
         UUID createdBy, String origin);
+
+    /** The template's block even when the template is soft-deleted (native: the entity's restriction hides it). */
+    @Query(value = "SELECT mesocycle_id FROM workout_session WHERE id = :id AND created_by = :owner",
+        nativeQuery = true)
+    Optional<UUID> findMesocycleIdIncludingDeleted(@Param("id") UUID id, @Param("owner") UUID owner);
 }

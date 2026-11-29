@@ -13,11 +13,9 @@ import io.mrkuhne.mezo.feature.capacity.service.AdjustmentPayload.ShortenSession
 import io.mrkuhne.mezo.feature.meal.port.MealDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.season.port.SeasonAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
-import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -42,8 +40,9 @@ import org.springframework.stereotype.Component;
  * {@code expired} and {@code waiting} rows are invisible to every reader; calendar to-dos never touch a reader.
  *
  * <p><b>A done move never hides another block's session (mezo-kpe9s).</b> Its template belongs to the block it was
- * decided in. Where a newer running block has its own session on one of the move's two days, that day belongs to the
- * plan; the other day keeps the move ({@link #planTakes}).
+ * decided in. Where a newer block took one of the move's days over when it started ({@link MoveDayOwners}) and has its
+ * own session there, that day belongs to the plan; the other day keeps the move. A session already trained on its new
+ * day still counts there ({@code newerBlockTrains}): only the planned session is the new block's.
  */
 @Slf4j
 @Component
@@ -56,14 +55,11 @@ public class LedgerReadAdapter
         List.of(AdjustmentState.ACTIVE.wire(), AdjustmentState.DONE.wire());
 
     private final DayAdjustmentRepository repository;
-    private final ActiveBlockPlan activeBlock;
-    private final WearableProperties wearable;
+    private final BlockPlan blockPlan;
 
-    public LedgerReadAdapter(DayAdjustmentRepository repository, ActiveBlockPlan activeBlock,
-                             WearableProperties wearable) {
+    public LedgerReadAdapter(DayAdjustmentRepository repository, BlockPlan blockPlan) {
         this.repository = repository;
-        this.activeBlock = activeBlock;
-        this.wearable = wearable;
+        this.blockPlan = blockPlan;
     }
 
     // ── train ─────────────────────────────────────────────────────────────────
@@ -79,12 +75,14 @@ public class LedgerReadAdapter
         for (Row row : rows(owner, from.minusDays(MOVE_REACH_DAYS), to.plusDays(MOVE_REACH_DAYS))) {
             switch (row.payload()) {
                 case MoveSessionDay m -> {
-                    if (!planTakes(owner, row, m, m.toDate())) {
+                    boolean newerBlockTrains = planTakesNewDay(owner, row, m);
+                    if (!newerBlockTrains || blockPlan.trainedOn(owner, m.templateSessionId(), m.toDate())) {
                         Builder target = days.computeIfAbsent(m.toDate(), d -> new Builder());
                         target.movedInTemplateId = m.templateSessionId();
                         target.movedInFrom = m.fromDate();
+                        target.newerBlockTrains = newerBlockTrains;
                     }
-                    if (!planTakes(owner, row, m, m.fromDate())) {
+                    if (!planTakesOldDay(owner, row, m)) {
                         days.computeIfAbsent(m.fromDate(), d -> new Builder()).movedAwayTo = m.toDate();
                     }
                 }
@@ -99,8 +97,8 @@ public class LedgerReadAdapter
         Map<LocalDate, EffectiveSession> out = new LinkedHashMap<>();
         days.forEach((date, b) -> {
             if (!date.isBefore(from) && !date.isAfter(to)) {
-                out.put(date, new EffectiveSession(b.movedInTemplateId, b.movedInFrom, b.movedAwayTo, b.time,
-                    b.minutes, b.setsFactor));
+                out.put(date, new EffectiveSession(b.movedInTemplateId, b.movedInFrom, b.newerBlockTrains, b.movedAwayTo,
+                    b.time, b.minutes, b.setsFactor));
             }
         });
         return out;
@@ -109,6 +107,7 @@ public class LedgerReadAdapter
     private static final class Builder {
         private UUID movedInTemplateId;
         private LocalDate movedInFrom;
+        private boolean newerBlockTrains;
         private LocalDate movedAwayTo;
         private LocalTime time;
         private Integer minutes;
@@ -137,7 +136,7 @@ public class LedgerReadAdapter
         for (Row row : rows(owner, from.minusDays(MOVE_REACH_DAYS), to)) {
             if (row.payload() instanceof MoveSessionDay m
                 && (inside(m.fromDate(), from, to) || inside(m.toDate(), from, to))) {
-                out.add(new Move(m.fromDate(), m.toDate(), planTakes(owner, row, m, m.fromDate())));
+                out.add(new Move(m.fromDate(), m.toDate(), planTakesOldDay(owner, row, m)));
             }
         }
         return out;
@@ -158,15 +157,16 @@ public class LedgerReadAdapter
 
     // ── shared ────────────────────────────────────────────────────────────────
 
-    /**
-     * The plan owns {@code day} of a done move: the running block is another one and has its own session that day. A
-     * move is settled at the latest when a new block starts ({@link NewBlockListener}), so the day it was settled on
-     * bounds the new block's real start from below. An active move needs no such check: the block start expires it.
-     */
-    private boolean planTakes(UUID owner, Row row, MoveSessionDay m, LocalDate day) {
-        return AdjustmentState.DONE.wire().equals(row.entity().getState())
-            && activeBlock.anotherBlockTrainsOn(owner, m.templateSessionId(), day,
-                LocalDate.ofInstant(row.entity().getUpdatedAt(), ZoneId.of(wearable.zone())));
+    /** A newer block took the move's old day over ({@link MoveDayOwners}) and has its own session there. */
+    private boolean planTakesOldDay(UUID owner, Row row, MoveSessionDay m) {
+        return MoveDayOwners.ofFromDay(row.entity().getPayload())
+            .filter(block -> blockPlan.trainsOn(owner, block, m.fromDate())).isPresent();
+    }
+
+    /** The same for the move's new day. */
+    private boolean planTakesNewDay(UUID owner, Row row, MoveSessionDay m) {
+        return MoveDayOwners.ofToDay(row.entity().getPayload())
+            .filter(block -> blockPlan.trainsOn(owner, block, m.toDate())).isPresent();
     }
 
     private List<AdjustmentPayload> payloads(UUID owner, LocalDate from, LocalDate to) {

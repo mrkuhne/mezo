@@ -34,7 +34,7 @@ public class CapacityTrainAdapter implements CapacityTrainPort {
     private final SportScheduleSlotRepository sportSlots;
     private final MesocycleRepository mesocycles;
     private final WorkoutSessionRepository workoutSessions;
-    private final ActiveBlockPlan activeBlock;
+    private final BlockPlan blockPlan;
 
     @Override
     public Map<LocalDate, List<Session>> sessions(UUID owner, LocalDate from, LocalDate to) {
@@ -86,7 +86,7 @@ public class CapacityTrainAdapter implements CapacityTrainPort {
 
     @Override
     public Optional<UUID> plannedTemplate(UUID owner, LocalDate date) {
-        return activeBlock.plannedTemplate(owner, date);
+        return blockPlan.plannedTemplate(owner, date);
     }
 
     @Override

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.api.dto.WorkoutAsPlannedRequest;
 import io.mrkuhne.mezo.feature.capacity.entity.AdjustmentState;
 import io.mrkuhne.mezo.feature.capacity.entity.CapacityProposalEntity;
+import io.mrkuhne.mezo.feature.capacity.mapper.CapacityAdjustmentMapper;
 import io.mrkuhne.mezo.feature.capacity.repository.CapacityProposalRepository;
 import io.mrkuhne.mezo.feature.capacity.repository.DayAdjustmentRepository;
 import io.mrkuhne.mezo.feature.capacity.service.AdjustmentDraft;
@@ -16,6 +17,8 @@ import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.GymWeekChanged;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.service.MesocycleDiscardService;
@@ -38,6 +41,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -47,6 +51,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
@@ -90,6 +95,8 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
     @Autowired private PlannedBlockStarter blockStarter;
     @Autowired private WorkoutService workouts;
     @Autowired private TrainService trainService;
+    @Autowired private WorkoutSessionRepository workoutSessions;
+    @Autowired private ApplicationEventPublisher events;
     @Autowired private MesocycleDiscardService discardService;
     @Autowired private WorkoutWindowQueryService windows;
     @Autowired private EffectivePlanService effectivePlan;
@@ -434,5 +441,127 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
 
         assertThat(plannedGymDates(4)).containsExactly(WED);
         assertThat(adherenceGymDays()).containsExactly(WED);
+    }
+
+    // ── the day's owner is saved when the block really starts ─────────────────
+
+    /** Already trained on the day the new block starts: its own session shows, the trained one keeps its window. */
+    @Test
+    void trainedOnTheStartDayKeepsTheWindowAndShowsTheNewBlocksSession() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", MON.plusWeeks(1));
+        WorkoutSessionEntity fresh = session(next, WED);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+
+        trainService.activateMesocycle(owner, next.getId()); // by hand, the same evening
+
+        assertMoveIsDone();
+        assertThat(workouts.findPlannedTemplateForDate(owner, WED)).map(WorkoutSessionEntity::getId)
+            .contains(fresh.getId());
+        assertThat(effectivePlan.plannedSession(owner, WED)).hasValueSatisfying(p ->
+            assertThat(p.plannedTime()).isNull()); // Wednesday's own slot (none), not Friday's 17:30
+        assertThat(windows.windowsFor(owner, WED)).filteredOn(w -> "gym".equals(w.kind()))
+            .singleElement().satisfies(w -> assertThat(w.done()).isTrue());
+        assertThat(plannedGymDates(4)).containsExactly(WED);
+    }
+
+    /** A third block never rewrites a day that has passed, even when it rests on that weekday. */
+    @Test
+    void aLaterBlockNeverChangesAPassedDay() {
+        fridayTrainedOnWednesdayThenNewBlock();
+        MesocycleEntity third = block("planned", SUN);
+        session(third, SUN);
+
+        at(SUN);
+        blockStarter.startDue(owner);
+
+        assertThat(mesocycles.findById(third.getId()).orElseThrow().getStatus()).isEqualTo("active");
+        assertThat(plannedGymDates(4)).containsExactlyInAnyOrder(WED, FRI);
+        assertThat(adherenceGymDays()).containsExactly(WED, FRI);
+    }
+
+    /** The move's own block runs again before the old day: that day is empty again. */
+    @Test
+    void reactivatingTheMovesOwnBlockEmptiesTheOldDayAgain() {
+        fridayTrainedOnWednesdayThenNewBlock();
+
+        trainService.activateMesocycle(owner, oldBlock.getId());
+
+        assertMoveIsDone();
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).isEmpty();
+        assertThat(gymStarts(FRI)).isEmpty();
+    }
+
+    /** The new block gets its session on the old day only after it started. */
+    @Test
+    void aSessionAddedToTheNewBlockLaterIsNotHidden() {
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        startDue(THU, next);
+
+        WorkoutSessionEntity fresh = session(next, FRI);
+
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).map(WorkoutSessionEntity::getId)
+            .contains(fresh.getId());
+    }
+
+    /** A gym week rewritten inside one block may replace the template row of the session he already did. */
+    @Test
+    void aTemplateReplacedInTheSameBlockNeverBringsTheSessionBack() {
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        ledger.expireStale(owner, WED);
+        workoutSessions.delete(old); // soft delete
+        session(oldBlock, FRI);
+
+        events.publishEvent(new GymWeekChanged(owner));
+
+        assertMoveIsDone();
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).isEmpty();
+
+        // ... not even when that same block is archived and started again.
+        MesocycleEntity other = block("planned", THU);
+        startDue(THU, other);
+        trainService.activateMesocycle(owner, oldBlock.getId());
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).isEmpty();
+    }
+
+    /** ... and a replaced template still belongs to the old block when a new one starts. */
+    @Test
+    void aReplacedTemplatesMoveNeverHidesTheNewBlocksSession() {
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        WorkoutSessionEntity fresh = session(next, FRI);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        ledger.expireStale(owner, WED);
+        workoutSessions.delete(old);
+
+        startDue(THU, next);
+
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).map(WorkoutSessionEntity::getId)
+            .contains(fresh.getId());
+    }
+
+    /** The mark is the server's own: the app still gets exactly the contract's three fields. */
+    @Test
+    void theSavedMarkNeverReachesTheApi() {
+        fridayTrainedOnWednesdayThenNewBlock();
+
+        assertThat(adjustments.findAll().stream().filter(r -> owner.equals(r.getCreatedBy())))
+            .singleElement().satisfies(r -> assertThat(r.getPayload()).hasSizeGreaterThan(3));
+        assertThat(ledger.list(owner, MON, SUN)).singleElement().satisfies(v ->
+            assertThat(CapacityAdjustmentMapper.toDto(v).getPayload())
+                .isEqualTo(Map.of("templateSessionId", ((MoveSessionDay) v.payload()).templateSessionId().toString(),
+                    "fromDate", FRI.toString(), "toDate", WED.toString())));
     }
 }

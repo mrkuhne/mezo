@@ -14,12 +14,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * The running block's raw plan, never the day-adjustment ledger. Repository only, on purpose: both
+ * The blocks' raw plans, never the day-adjustment ledger. Repository only, on purpose: both
  * {@link CapacityTrainAdapter} and {@link LedgerReadAdapter} read it, and the latter sits under train's services.
  */
 @Component
 @RequiredArgsConstructor
-class ActiveBlockPlan {
+class BlockPlan {
 
     private final MesocycleRepository mesocycles;
     private final WorkoutSessionRepository workoutSessions;
@@ -33,37 +33,37 @@ class ActiveBlockPlan {
      * made every day a gym day, so no move was ever possible).
      */
     Optional<UUID> plannedTemplate(UUID owner, LocalDate date) {
-        return active(owner).flatMap(block -> plannedTemplate(owner, block, date));
+        return active(owner).flatMap(block -> plannedTemplate(owner, block.getId(), date));
+    }
+
+    /** {@code blockId} (running or not) has its own session on {@code date}'s weekday; a rest day has none. */
+    boolean trainsOn(UUID owner, UUID blockId, LocalDate date) {
+        return plannedTemplate(owner, blockId, date).isPresent();
     }
 
     /**
-     * The running block is another one than {@code templateSessionId}'s, and has its own session on {@code date}
-     * (mezo-kpe9s). Only from the block's start on, and never before {@code notBefore}: a block can start later than
-     * its stored start date, and the days before it started are history. A template that is gone, or that belongs to
-     * no block, cannot be told apart from the running block's own, so it never counts as another block's.
+     * The running block, when it is another one than {@code templateSessionId}'s. The template may be gone: its block
+     * was thrown away, or a re-arranged week replaced it — its row still names its block. A template without a block
+     * belongs to no plan, so nothing takes over from it.
      */
-    boolean anotherBlockTrainsOn(UUID owner, UUID templateSessionId, LocalDate date, LocalDate notBefore) {
-        if (date.isBefore(notBefore)) {
-            return false;
-        }
-        return active(owner)
-            .filter(block -> !date.isBefore(block.getStartDate()))
-            .filter(block -> workoutSessions.findById(templateSessionId)
-                .filter(s -> owner.equals(s.getCreatedBy()))
-                .map(WorkoutSessionEntity::getMesocycleId)
-                .filter(id -> !id.equals(block.getId()))
-                .isPresent())
-            .flatMap(block -> plannedTemplate(owner, block, date))
-            .isPresent();
+    Optional<UUID> runningBlockOtherThanOf(UUID owner, UUID templateSessionId) {
+        return workoutSessions.findMesocycleIdIncludingDeleted(templateSessionId, owner)
+            .flatMap(own -> active(owner).map(MesocycleEntity::getId).filter(id -> !id.equals(own)));
+    }
+
+    /** The template was trained on {@code date}. */
+    boolean trainedOn(UUID owner, UUID templateSessionId, LocalDate date) {
+        return workoutSessions.findDoneInstancesBetween(owner, date, date).stream()
+            .anyMatch(s -> templateSessionId.equals(s.getTemplateSessionId()));
     }
 
     private Optional<MesocycleEntity> active(UUID owner) {
         return mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, "active").stream().findFirst();
     }
 
-    private Optional<UUID> plannedTemplate(UUID owner, MesocycleEntity block, LocalDate date) {
+    private Optional<UUID> plannedTemplate(UUID owner, UUID blockId, LocalDate date) {
         String label = WorkoutService.HU_DAY_LABELS.get(date.getDayOfWeek().getValue() - 1);
-        return workoutSessions.findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(owner, List.of(block.getId()))
+        return workoutSessions.findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(owner, List.of(blockId))
             .stream()
             .filter(s -> s.getTemplateSessionId() == null && label.equals(s.getDayLabel()))
             .findFirst()
