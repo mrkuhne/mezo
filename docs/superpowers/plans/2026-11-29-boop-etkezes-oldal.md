@@ -65,11 +65,11 @@ public func glucoseResponse(of meal: Meal) -> GlucoseResponse?
 public func glucoseNext(_ r: GlucoseResponse, coachTips: [GlucoseTip]?) -> GlucoseNext?
 ```
 
-- [ ] **Step 1: Port every case of `glycemicBand.test.ts`**, with the same numbers and expected texts. Read it with
+- [x] **Step 1: Port every case of `glycemicBand.test.ts`**, with the same numbers and expected texts. Read it with
   `git show 'a88c6327a^:frontend/src/features/fuel/logic/glycemicBand.test.ts'`. It covers the band edges (with
   c 100 and sugar 0, fibre 24.05 → low, 24 → mid, 18.05 → mid, 18 → high), unknown carbs → nil, estimated and known
   sugar, the four facts, every tip, the banned and blaming words (check the `improve` texts too), and `improve`.
-- [ ] **Step 2: Add the app's own cases:**
+- [x] **Step 2: Add the app's own cases:**
 
 ```swift
 private func fiber(_ r: GlucoseResponse?) -> String? { r?.facts.first { $0.label == "rost" }?.value }
@@ -114,14 +114,14 @@ private func meal(_ items: [MealItem]) -> Meal {
 }
 ```
 
-- [ ] **Step 3: Run the BoopKit command** (*Gates*) with `-only-testing:BoopCoreTests/GlucoseResponseTests` added.
+- [x] **Step 3: Run the BoopKit command** (*Gates*) with `-only-testing:BoopCoreTests/GlucoseResponseTests` added.
   Expected: a compile failure, because the functions do not exist yet.
-- [ ] **Step 4: Implement.** Port `indexOf`, `levelOf`, `candidates` and `improveFor` in the same order of operations,
+- [x] **Step 4: Implement.** Port `indexOf`, `levelOf`, `candidates` and `improveFor` in the same order of operations,
   and apply the best two swaps in sequence. Sort by (gain descending, original position), because Swift's `sorted`
   does not promise to be stable. Use half-up rounding in the facts. Keep all texts in this file. No index may be
   public or stored.
-- [ ] **Step 5: Re-run.** Expected: all pass, and **the number of tests run is above zero**.
-- [ ] **Step 6: Commit** `feat(boop): blood-sugar response rule ported from the web app (mezo-r36n9.227)`.
+- [x] **Step 5: Re-run.** Expected: all pass, and **the number of tests run is above zero**.
+- [x] **Step 6: Commit** `feat(boop): blood-sugar response rule ported from the web app (mezo-r36n9.227)`.
 
 ### Task 2 (2/4): Shared score blocks and one dimension drawer
 
