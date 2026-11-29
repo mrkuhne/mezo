@@ -93,11 +93,13 @@ func dimensionExtremes(_ dims: [ScoreDimension]) -> (weakest: String?, strongest
 }
 
 /// When the recipe sheet re-fetches the evaluation while Boop writes its explanation in the background
-/// (mezo-r36n9.219): every ~8 s, for at most ~3 minutes, only while the server says it is still writing and no
+/// (mezo-r36n9.219): every ~8 s, for at most 5.5 minutes, only while the server says it is still writing and no
 /// summary has arrived. The sheet closing cancels it.
 enum RecipeProsePoll {
     static let interval: Duration = .seconds(8)
-    static let maxWait: TimeInterval = 180
+    /// Two of the server's 150 s attempts and the pause between them (`request-timeouts`, mezo-r36n9.231): raise the two
+    /// together.
+    static let maxWait: TimeInterval = 330
 
     /// The explanation is on its way: the server says so and there is a card without a summary yet.
     static func awaitingProse(_ b: RecipeBreakdown?) -> Bool {

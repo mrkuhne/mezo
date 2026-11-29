@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [ios, etel-ma, meal-detail, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-11-29 — The recipe explanation is waited out (`mezo-r36n9.231`).** A production text took 243 s, but the phone stopped at 180 s, so the writing line vanished and the text only showed on reopening. `RecipeProsePoll.maxWait` is now 330 s (two of the server's 150 s attempts and the pause between them). If the server is still writing after that, `RecipeScoreCard` says „A magyarázat a szokásosnál lassabban készül.” with „Megnézem újra”: one fetch, and the automatic wait restarts if the text is still being written. If the server gave up, a toast says so. Server side: [`recipe.md`](recipe.md).
 
 > **2026-11-29 — Recipe evaluation text quality (`mezo-r36n9.225`, server only, no app build).** Prose v3: the AI gets the engine's own facts, explanations no longer carry suggestions, tips must be concrete and cookable, and the Hungarian follows sentence patterns. The card also says the meal's fibre share and the plant categories in Hungarian (`mezo-r36n9.220`). Older texts are rewritten on the next open. Details and the blind comparison: [`recipe.md`](recipe.md).
 

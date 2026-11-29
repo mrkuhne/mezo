@@ -93,7 +93,7 @@ class LlmModelRouterTest {
     @Test
     void testReasoningEffortFor_shouldUseTheFeatureOverride_onlyForThatFeature() {
         LlmModelRouter router = router(new Tier("luna", "terra", null, Map.of(), Map.of(),
-            new Tier.ReasoningEffort("high", "high", Map.of("recipe_breakdown", "low", "blank_one", " "))));
+            new Tier.ReasoningEffort("high", "high", Map.of("recipe_breakdown", "low", "blank_one", " ")), null));
 
         assertThat(effortFor(router, "recipe_breakdown")).isEqualTo("low");
         assertThat(effortFor(router, "meal_coach")).isEqualTo("high");
@@ -111,7 +111,7 @@ class LlmModelRouterTest {
     }
 
     private static Tier gemini() {
-        return new Tier("flash", "pro", null, Map.of(), Map.of(), new Tier.ReasoningEffort(null, null, null));
+        return new Tier("flash", "pro", null, Map.of(), Map.of(), new Tier.ReasoningEffort(null, null, null), null);
     }
 
     private static Tier tier(Map<String, String> featureModels, Map<CallKind, String> callKindModels) {
@@ -121,7 +121,7 @@ class LlmModelRouterTest {
     private static Tier tier(String degradeModel, Map<String, String> featureModels,
                              Map<CallKind, String> callKindModels) {
         return new Tier("luna", "terra", degradeModel, featureModels, callKindModels,
-            new Tier.ReasoningEffort("low", "medium", null));
+            new Tier.ReasoningEffort("low", "medium", null), null);
     }
 
     /** A holder whose gate reports one fixed level — the router only ever reads the bound level. */

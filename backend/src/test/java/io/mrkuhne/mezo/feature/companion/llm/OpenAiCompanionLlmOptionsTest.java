@@ -11,6 +11,7 @@ import io.mrkuhne.mezo.feature.companion.config.ModelTier;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmActorResolver;
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -122,6 +123,22 @@ class OpenAiCompanionLlmOptionsTest {
         assertThat(formatFor(llm, "meal_coach", false)).isNull();
     }
 
+    /** mezo-r36n9.231: at the client's 60 s default a long recipe text was dropped and restarted. */
+    @Test
+    void testOptionsFor_shouldCarryTheFeaturesOwnTimeout_andLeaveTheOthersAlone() {
+        OpenAiCompanionLlm llm = adapter(new Tier("gpt-5.6-luna", "gpt-5.6-terra", null, Map.of(), Map.of(),
+            null, Map.of("recipe_breakdown", Duration.ofSeconds(150))));
+        assertThat(timeoutFor(llm, "recipe_breakdown")).isEqualTo(Duration.ofSeconds(150));
+        assertThat(timeoutFor(llm, "meal_coach"))
+            .isEqualTo(OpenAiChatOptions.builder().build().getTimeout());
+    }
+
+    private Duration timeoutFor(OpenAiCompanionLlm llm, String feature) {
+        return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
+            () -> ((OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, false).build())
+                .getTimeout());
+    }
+
     private OpenAiChatModel.ResponseFormat formatFor(OpenAiCompanionLlm llm, String feature, boolean tools) {
         return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
             () -> ((OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, tools).build())
@@ -139,7 +156,7 @@ class OpenAiCompanionLlmOptionsTest {
 
     private OpenAiCompanionLlm adapter(Tier openai, UUID actor) {
         Tier gemini = new Tier("gemini-2.5-flash", "gemini-2.5-pro", null, Map.of(), Map.of(),
-            new Tier.ReasoningEffort(null, null, null));
+            new Tier.ReasoningEffort(null, null, null), null);
         LlmModelRouter router = new LlmModelRouter(gemini, openai, contextHolder);
         // Neither the ChatModel nor the recorder is ever reached: only the options hook is exercised.
         ChatModel chatModel = new ChatModel() {
@@ -172,6 +189,6 @@ class OpenAiCompanionLlmOptionsTest {
     }
 
     private static Tier tier(Tier.ReasoningEffort reasoningEffort) {
-        return new Tier("gpt-5.6-luna", "gpt-5.6-terra", null, Map.of(), Map.of(), reasoningEffort);
+        return new Tier("gpt-5.6-luna", "gpt-5.6-terra", null, Map.of(), Map.of(), reasoningEffort, null);
     }
 }

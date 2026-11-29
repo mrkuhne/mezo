@@ -31,6 +31,10 @@ struct RecipeScoreCard: View {
     /// Boop is still writing the explanation in the background (mezo-r36n9.219): the numbers are all here, a quiet
     /// line says the words are coming.
     var proseWriting: Bool = false
+    /// The automatic wait ran out while the server was still writing: say so and offer a look by hand (mezo-r36n9.231).
+    var proseLate = false
+    var proseChecking = false
+    var onCheckProse: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -88,6 +92,18 @@ struct RecipeScoreCard: View {
             } else if proseWriting {
                 Text("Boop most írja a részletes magyarázatot…").nkFont(13).foregroundStyle(.white.opacity(0.5))
                     .fixedSize(horizontal: false, vertical: true)
+            } else if proseLate {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("A magyarázat a szokásosnál lassabban készül.").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(action: onCheckProse) {
+                        Text(proseChecking ? "Megnézem…" : "Megnézem újra").nkFont(13, .semibold).foregroundStyle(.white)
+                            .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 44)
+                            .background(Capsule().stroke(.white.opacity(0.4)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain).disabled(proseChecking)
+                }
             }
         }
     }
