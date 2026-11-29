@@ -1458,5 +1458,19 @@
       "mezo-r36n9.233"
     ],
     "mi_valtozott": "Ha edzés közben hozzáadsz egy szettet, a speciális szett marad az utolsó; ha elveszel egyet, sima szett marad el. A lejárt pihenő értesítésére vagy a zárolt képernyő edzéskártyájára koppintva a futó edzéshez jutsz vissza."
+  },
+  "8f6b22659": {
+    "cim": "Az új blokk edzését nem takarja el egy régi áttétel",
+    "datum": "2026-11-29",
+    "verzio": "3.54.1",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B7 Napi kapacitás",
+    "jegyek": [
+      "mezo-kpe9s"
+    ],
+    "mi_valtozott": "Ha egy edzést áttettél, és közben új blokk indul, az új blokk saját edzése akkor is látszik, ha a régi áttétel valamelyik napjára esik. Boop akkor jegyzi fel, melyik nap kié, amikor a blokk valóban elindul, ezért az elmúlt napok nem változnak. A már letolt edzések megmaradnak a saját napjukon."
   }
 }
