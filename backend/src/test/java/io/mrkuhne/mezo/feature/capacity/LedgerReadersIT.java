@@ -581,10 +581,12 @@ class LedgerReadersIT extends AbstractIntegrationTest {
         train.createExercise(owner, fresh.getId(), "Fekvenyomás", 0);
         events.publishEvent(new MesocycleStarted(owner, next.getId(), today));
 
+        // On a Sunday movedTo is this week's Monday, already past: that move settles done (expireStale), not expired.
+        String moved = today.getDayOfWeek() == DayOfWeek.SUNDAY ? "done" : "expired";
         assertThat(adjustments.findAll().stream().filter(r -> owner.equals(r.getCreatedBy())))
             .extracting(DayAdjustmentEntity::getKind, DayAdjustmentEntity::getState)
             .containsExactlyInAnyOrder(
-                org.assertj.core.groups.Tuple.tuple("MOVE_SESSION_DAY", "expired"),
+                org.assertj.core.groups.Tuple.tuple("MOVE_SESSION_DAY", moved),
                 org.assertj.core.groups.Tuple.tuple("SHORTEN_SESSION", "expired"),
                 org.assertj.core.groups.Tuple.tuple("SHIFT_SESSION_TIME", "expired"),
                 org.assertj.core.groups.Tuple.tuple("SHIFT_BEDTIME", "active"));
