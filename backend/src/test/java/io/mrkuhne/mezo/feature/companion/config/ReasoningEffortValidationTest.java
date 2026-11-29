@@ -25,7 +25,7 @@ class ReasoningEffortValidationTest {
     private static boolean valid(String chat, String smart) {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             Validator validator = factory.getValidator();
-            return validator.validate(new ReasoningEffort(chat, smart)).isEmpty();
+            return validator.validate(new ReasoningEffort(chat, smart, null)).isEmpty();
         }
     }
 

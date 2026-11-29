@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.llmlog.service.LlmActorResolver;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecorder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -107,6 +108,12 @@ public class OpenAiCompanionLlm extends SpringAiCompanionLlm {
         String cacheKey = promptCacheKey();
         if (cacheKey != null) {
             builder.promptCacheKey(cacheKey);
+        }
+        LlmCallContext context = llmCallContextHolder.get();
+        String schema = carriesTools || context == null ? null : LlmResponseSchemas.forFeature(context.feature());
+        if (schema != null) {
+            builder.responseFormat(OpenAiChatModel.ResponseFormat.builder()
+                .type(OpenAiChatModel.ResponseFormat.Type.JSON_SCHEMA).jsonSchema(schema).strict(true).build());
         }
         String effort = carriesTools ? "none" : llmModelRouter.reasoningEffortFor(LlmProvider.OPENAI, tier);
         return effort == null ? builder : builder.reasoningEffort(effort);

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 
 /**
@@ -70,7 +71,7 @@ class OpenAiCompanionLlmOptionsTest {
     /** Unset in yml = send no effort key at all, leaving the provider's own default (mezo-641c). */
     @Test
     void testOptionsFor_shouldSendNoEffortAtAll_whenTheTierLeavesItUnset() {
-        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort(null, null)));
+        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort(null, null, null)));
 
         OpenAiChatOptions options = (OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, false).build();
 
@@ -88,7 +89,7 @@ class OpenAiCompanionLlmOptionsTest {
     @Test
     void testOptionsFor_shouldSetPromptCacheKeyFromFeatureAndActor_whenAnActorIsResolved() {
         UUID actor = UUID.fromString("00000000-0000-0000-0000-0000000000aa");
-        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium")), actor);
+        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)), actor);
 
         OpenAiChatOptions options = contextHolder.runWith(
             new LlmCallContext("companion_chat", "send", "conversation", UUID.randomUUID()),
@@ -100,7 +101,7 @@ class OpenAiCompanionLlmOptionsTest {
     /** A cron thread has no principal — the feature slug alone is then the honest key. */
     @Test
     void testOptionsFor_shouldFallBackToTheFeatureAlone_whenNoActorIsResolved() {
-        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium")), null);
+        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)), null);
 
         OpenAiChatOptions options = contextHolder.runWith(
             new LlmCallContext("companion_chat", "send", null, null),
@@ -109,8 +110,26 @@ class OpenAiCompanionLlmOptionsTest {
         assertThat(options.getPromptCacheKey()).isEqualTo("companion_chat");
     }
 
+    @Test
+    void testOptionsFor_shouldRequireTheSchema_onlyForAFeatureThatHasOne() {
+        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("high", "high", null)));
+
+        var recipe = formatFor(llm, "recipe_breakdown", false);
+        assertThat(recipe.getType()).isEqualTo(OpenAiChatModel.ResponseFormat.Type.JSON_SCHEMA);
+        assertThat(recipe.getStrict()).isTrue();
+        assertThat(recipe.getJsonSchema()).contains("\"improve\"", "\"energy_density\"");
+        assertThat(formatFor(llm, "recipe_breakdown", true)).isNull();
+        assertThat(formatFor(llm, "meal_coach", false)).isNull();
+    }
+
+    private OpenAiChatModel.ResponseFormat formatFor(OpenAiCompanionLlm llm, String feature, boolean tools) {
+        return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
+            () -> ((OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, tools).build())
+                .getResponseFormat());
+    }
+
     private OpenAiChatOptions optionsFor(String model, ModelTier tier, boolean carriesTools) {
-        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium")));
+        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)));
         return (OpenAiChatOptions) llm.optionsFor(model, tier, carriesTools).build();
     }
 
@@ -120,7 +139,7 @@ class OpenAiCompanionLlmOptionsTest {
 
     private OpenAiCompanionLlm adapter(Tier openai, UUID actor) {
         Tier gemini = new Tier("gemini-2.5-flash", "gemini-2.5-pro", null, Map.of(), Map.of(),
-            new Tier.ReasoningEffort(null, null));
+            new Tier.ReasoningEffort(null, null, null));
         LlmModelRouter router = new LlmModelRouter(gemini, openai, contextHolder);
         // Neither the ChatModel nor the recorder is ever reached: only the options hook is exercised.
         ChatModel chatModel = new ChatModel() {

@@ -77,6 +77,11 @@ public class LlmModelRouter {
     /** {@code null} = send no reasoning effort at all, leaving the provider's own default in place. */
     public String reasoningEffortFor(LlmProvider provider, ModelTier tier) {
         CompanionProperties.Llm.Tier.ReasoningEffort effort = configOf(provider).reasoningEffort();
+        // A feature may state its own level (mezo-r36n9.225); blank or unmatched = the tier's.
+        String byFeature = effort.features().get(llmCallContextHolder.get().feature());
+        if (StringUtils.hasText(byFeature)) {
+            return byFeature.trim();
+        }
         String value = tier == ModelTier.SMART ? effort.smart() : effort.chat();
         return StringUtils.hasText(value) ? value.trim() : null;
     }
