@@ -2430,6 +2430,17 @@
     "mit_kapsz": "A recept saját oldalon nyílik. Ha Boop értékelésének egyik részletezőjét lehúzod, csak az zárul be, a recept nyitva marad.",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.230": {
+    "cim": "A felső gombok (vissza, …) sokszor nem reagálnak",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "felso-gombok",
+    "mit_kapsz": "A vissza és a többi felső gomb első koppintásra működik. Az okát még keressük.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.228": {
     "cim": "Pár automata teszt elbukik, ha a gép nagyon leterhelt",
     "tipus": "Hiba",

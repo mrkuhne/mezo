@@ -1,0 +1,65 @@
+diff --git a/ios/Boop/Edzes/WorkoutPlayer.swift b/ios/Boop/Edzes/WorkoutPlayer.swift
+index 7829a21b1..a999f0b36 100644
+--- a/ios/Boop/Edzes/WorkoutPlayer.swift
++++ b/ios/Boop/Edzes/WorkoutPlayer.swift
+@@ -180,7 +180,7 @@ struct WorkoutPlayer: View {
+     private var header: some View {
+         VStack(spacing: 10) {
+             HStack(spacing: 12) {
+-                Button(action: onMinimise) {
++                Button(action: { nkTapProbe("min"); if !nkProbeOnly { onMinimise() } }) {
+                     Image(systemName: "chevron.down").nkFont(16, .semibold).foregroundStyle(.white)
+                         .frame(width: 42, height: 42)
+                 }
+@@ -199,7 +199,7 @@ struct WorkoutPlayer: View {
+                 // 2026-11-17). It lived beside the exercise for a round, which put it out of reach on the
+                 // rest screen — the exercise head is not on that screen at all. It still acts on the
+                 // exercise he is on, rest or no rest.
+-                Button { if let id = session.currentExerciseId { sheet = .exerciseMenu(id) } } label: {
++                Button { nkTapProbe("menu"); if !nkProbeOnly, let id = session.currentExerciseId { sheet = .exerciseMenu(id) } } label: {
+                     Image(systemName: "ellipsis").nkFont(16, .semibold).foregroundStyle(.white)
+                         .frame(width: 42, height: 42)
+                 }
+diff --git a/ios/BoopKit/Sources/BoopDesign/Napkelte/Area.swift b/ios/BoopKit/Sources/BoopDesign/Napkelte/Area.swift
+index ea8099f5c..0c32b7283 100644
+--- a/ios/BoopKit/Sources/BoopDesign/Napkelte/Area.swift
++++ b/ios/BoopKit/Sources/BoopDesign/Napkelte/Area.swift
+@@ -301,7 +301,7 @@ public struct NKAreaPage<Content: View>: View {
+             VStack(spacing: 0) {
+                 HStack(spacing: 10) {
+                     if let onBack {
+-                        Button(action: onBack) {
++                        Button(action: { nkTapProbe("back"); if !nkProbeOnly { onBack() } }) {
+                             Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(.white)
+                                 .frame(width: 44, height: 44)
+                         }
+@@ -311,7 +311,7 @@ public struct NKAreaPage<Content: View>: View {
+                     Text(name).nkFont(15, .medium).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                     Spacer(minLength: 8)
+                     ForEach(actions) { a in
+-                        Button(action: a.action) {
++                        Button(action: { nkTapProbe("action-" + a.label); if !nkProbeOnly { a.action() } }) {
+                             NKGlyph(a.glyph, .white, size: 17).frame(width: 40, height: 40)
+                         }
+                         .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
+@@ -491,7 +491,7 @@ public struct NKAreaSubPage<Content: View>: View {
+                     VStack(alignment: .leading, spacing: 0) {
+                         HStack(spacing: 10) {
+                             if let onBack {
+-                                Button(action: onBack) {
++                                Button(action: { nkTapProbe("subback"); if !nkProbeOnly { onBack() } }) {
+                                     Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(.white)
+                                         .frame(width: 44, height: 44)
+                                 }
+@@ -535,3 +535,11 @@ public struct NKAreaSubPage<Content: View>: View {
+         .preferredColorScheme(.dark)
+     }
+ }
++
++// TEMP PROBE mezo-r36n9.230
++import Foundation
++public var nkProbeOnly: Bool { UserDefaults.standard.bool(forKey: "probeOnly") }
++public func nkTapProbe(_ n: String) {
++    let h = FileHandle(forWritingAtPath: "/tmp/boop-tap-probe.log")
++    h?.seekToEndOfFile(); h?.write(Data((n + "\n").utf8)); try? h?.close()
++}
