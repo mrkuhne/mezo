@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -293,7 +293,7 @@ Head status: `no_data` with fewer than 4 weigh-in days in the last 21 (or no tre
 **Moved sessions (Boop B7 K3, `mezo-r36n9.17`).** The plan the adherence judges has the capacity ledger's accepted
 moves applied (`SeasonAdjustmentPort.movedSessions` → `AdherenceService.withMoves`). A gym session moved to another day
 of its week leaves its old day and is planned on its new one. It counts once: not missed on the old day, not doubled
-on the new one. Details: [`capacity.md`](capacity.md) §4.
+on the new one. Details: [`capacity.md`](capacity.md) §4. When another block's plan has taken the old day over (`Move.emptiesFrom = false`, `mezo-kpe9s`), the session still counts on its new day and the old day keeps its own.
 
 `AdherenceService.range(owner, from, to)` (`GET /api/seasons/adherence`) judges every day, **with or without a
 season** (without one the food budget is simply the goal's served target). The food side reads

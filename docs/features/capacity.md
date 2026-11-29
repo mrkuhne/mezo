@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -15,6 +15,8 @@ key_files:
   - ios/Boop/Nap/DayCapacity.swift
 related: [boop-ios, companion, _platform-language, train]
 ---
+
+> **2026-11-29 — a carried-out move no longer hides a new block's session (`mezo-kpe9s`).** A `done` `MOVE_SESSION_DAY` emptied its old day by date alone, so when another block started before that day, the new block's own session there disappeared from every reader (today's session, windows, skips, missed-workout rules, adherence). On a real block start (`settleForPlanChange(newBlock = true)` → `releaseReplannedDays`) a `done` move whose old day is today or later and whose template is not in the running block now gets `fromDayReplanned: true` in its jsonb payload (absent when false; no migration; taken back when its own block runs again). `LedgerReadAdapter` then keeps the moved-in half and drops the moved-away half; the season's `Move.emptiesFrom` is false. Past days, the row's state, accept/undo and a gym-week change inside one block are untouched. The mark is recorded at the change because a block's stored start date does not say when it really started running. Tests: `LedgerReadersIT` (weekday-independent).
 
 > **2026-11-28 — reviewed after Boop Sport S2 (`mezo-r36n9.202`, no capacity change).** `BoopWorkoutKinds` moved to `train/service/sport/SportWorkoutKinds` (`BoopDayAssembler` imports it from there); behaviour unchanged.
 
@@ -98,7 +100,7 @@ GET /api/boop/brief → BoopBriefService → BoopCapacityPort.read → BoopCapac
 - **Fuel.** No `FuelDayService` change: `pendingMovementKcal` comes from `movementOn`, so the expected extra follows the session. The target still rises only on a logged session (mezo-tb3s2). A session logged on its new day counts as *planned* there.
 - **Day plan.** `DayPlanService.moveEnergy` adds each slot's `MOVE_MEAL_ENERGY` delta to that slot's first budgeted window (carbs follow at 4 kcal/g, floored at 0 g) in both `plan` and `skeleton`. The day total is unchanged. That night's `SHIFT_BEDTIME` replaces the anchor's bed time, so the last window and the bedtime gate move with it. The move applies whole or not at all: if a slot is missing or a window would go below 0 kcal, nothing changes.
 - **Brief.** `BoopDayAssembler`: `bedtimeTarget` is the `SHIFT_BEDTIME` of the night starting that day. The session's planned time comes from the plan day's slot. `SHIFT_SESSION_TIME` **wins over** the older `workout_time_override` (both are read, no migration). Lines and minutes follow lighten/shorten.
-- **Season.** `AdherenceService.withMoves`: the gym session leaves its old day and is planned on its new one, so it counts once.
+- **Season.** `AdherenceService.withMoves`: the gym session leaves its old day and is planned on its new one, so it counts once (a move with `emptiesFrom = false` leaves the old day's plan alone, `mezo-kpe9s`).
 - Deliberately unread: `SWAP_SESSION_KIND`. No reader shows a walk or mobility session instead of the gym, and the generator does not produce it. The chat context's bedtime chip still shows the sleep goal: companion cannot read boop's port. `SKIP_SESSION` needs no reader: it is a real planned skip.
 
 ### Proposals: generator, cross-effects, words (K3)

@@ -581,10 +581,12 @@ class LedgerReadersIT extends AbstractIntegrationTest {
         train.createExercise(owner, fresh.getId(), "Fekvenyomás", 0);
         events.publishEvent(new MesocycleStarted(owner, next.getId(), today));
 
+        // On a Sunday movedTo is this week's Monday, already past: that move settles done (expireStale), not expired.
+        String moved = today.getDayOfWeek() == DayOfWeek.SUNDAY ? "done" : "expired";
         assertThat(adjustments.findAll().stream().filter(r -> owner.equals(r.getCreatedBy())))
             .extracting(DayAdjustmentEntity::getKind, DayAdjustmentEntity::getState)
             .containsExactlyInAnyOrder(
-                org.assertj.core.groups.Tuple.tuple("MOVE_SESSION_DAY", "expired"),
+                org.assertj.core.groups.Tuple.tuple("MOVE_SESSION_DAY", moved),
                 org.assertj.core.groups.Tuple.tuple("SHORTEN_SESSION", "expired"),
                 org.assertj.core.groups.Tuple.tuple("SHIFT_SESSION_TIME", "expired"),
                 org.assertj.core.groups.Tuple.tuple("SHIFT_BEDTIME", "active"));
@@ -620,6 +622,93 @@ class LedgerReadersIT extends AbstractIntegrationTest {
             .containsExactlyInAnyOrder(
                 org.assertj.core.groups.Tuple.tuple("MOVE_SESSION_DAY", "done"),
                 org.assertj.core.groups.Tuple.tuple("SHORTEN_SESSION", shortened));
+    }
+
+    /** mezo-kpe9s: a carried-out move stays on its new day, but its old day belongs to the block that started since. */
+    @Test
+    void aDoneMoveNeverHidesTheNewBlocksSession() {
+        owner("meso-done-move");
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate sunday = monday.plusDays(6); // today or later on every weekday
+        WorkoutSessionEntity old = templateOn(sunday);
+        train.createGymSlot(owner, dow(sunday), "17:30");
+        ledger(new MoveSessionDay(old.getId(), sunday, monday), AdjustmentState.DONE);
+        assertThat(workoutService.findPlannedTemplateForDate(owner, sunday)).isEmpty(); // same block: it left the day
+        assertThat(gym(sunday)).isEmpty();
+
+        WorkoutSessionEntity fresh = startNextBlock(old, sunday);
+
+        assertThat(workoutService.findPlannedTemplateForDate(owner, sunday))
+            .map(WorkoutSessionEntity::getId).contains(fresh.getId());
+        assertThat(gym(sunday)).hasSize(1);
+        assertThat(gym(monday)).hasSize(1); // the carried-out session keeps its new day
+        AdherenceService.Result r = adherence.range(owner, monday, sunday);
+        assertThat(r.days().stream().filter(AdherenceDay::sessionPlanned).map(AdherenceDay::date))
+            .containsExactly(monday, sunday);
+
+        // The move's own block runs again: the session he already did does not come back on its old day.
+        mesocycles.findById(fresh.getMesocycleId()).ifPresent(m -> {
+            m.setStatus("archived");
+            mesocycles.saveAndFlush(m);
+        });
+        mesocycles.findById(old.getMesocycleId()).ifPresent(m -> {
+            m.setStatus("active");
+            mesocycles.saveAndFlush(m);
+        });
+        events.publishEvent(new MesocycleStarted(owner, old.getMesocycleId(), today));
+        assertThat(workoutService.findPlannedTemplateForDate(owner, sunday)).isEmpty();
+        assertThat(gym(sunday)).isEmpty();
+    }
+
+    /** The other half of the ruling: a day already behind him stays history, whatever the new block's start date says. */
+    @Test
+    void aNewBlockNeverPutsADoneMoveBackOnAPastDay() {
+        owner("meso-past-move");
+        LocalDate from = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1);
+        LocalDate to = from.plusDays(2);
+        WorkoutSessionEntity old = templateOn(from);
+        train.createGymSlot(owner, dow(from), "17:30");
+        ledger(new MoveSessionDay(old.getId(), from, to), AdjustmentState.DONE);
+
+        startNextBlock(old, from); // the fixture block's start date is long before the move
+
+        assertThat(workoutService.findPlannedTemplateForDate(owner, from)).isEmpty();
+        assertThat(gym(from)).isEmpty();
+        assertThat(adherence.range(owner, from, from.plusDays(6)).days().stream()
+            .filter(AdherenceDay::sessionPlanned).map(AdherenceDay::date)).containsExactly(to);
+    }
+
+    /** A re-written gym week inside the same block is no new block: the carried-out session does not come back. */
+    @Test
+    void aGymWeekChangeKeepsTheSameBlocksDoneMove() {
+        owner("same-block-move");
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate sunday = monday.plusDays(6);
+        WorkoutSessionEntity session = templateOn(sunday);
+        ledger(new MoveSessionDay(session.getId(), sunday, monday), AdjustmentState.DONE);
+        // The re-arranging replaced the session's template row (same block, same weekday).
+        session.setDeleted(true);
+        workoutSessions.saveAndFlush(session);
+        train.createWorkoutSession(owner, session.getMesocycleId(), label(sunday), "Pull 1", 0, "active");
+
+        gymSchedule.replaceSchedule(owner, List.of(GymScheduleSlotInput.builder().dayOfWeek(dow(sunday))
+            .time("18:00").build()));
+
+        assertThat(workoutService.findPlannedTemplateForDate(owner, sunday)).isEmpty();
+        assertThat(gym(sunday)).isEmpty();
+    }
+
+    /** The old block is archived, the next one is active with its own session on {@code day}'s weekday. */
+    private WorkoutSessionEntity startNextBlock(WorkoutSessionEntity old, LocalDate day) {
+        mesocycles.findById(old.getMesocycleId()).ifPresent(m -> {
+            m.setStatus("archived");
+            mesocycles.saveAndFlush(m);
+        });
+        var next = train.createMesocycle(owner, "Next block", "active");
+        WorkoutSessionEntity fresh = train.createWorkoutSession(owner, next.getId(), label(day), "Push 1", 0, "active");
+        train.createExercise(owner, fresh.getId(), "Fekvenyomás", 0);
+        events.publishEvent(new MesocycleStarted(owner, next.getId(), today));
+        return fresh;
     }
 
     @Test

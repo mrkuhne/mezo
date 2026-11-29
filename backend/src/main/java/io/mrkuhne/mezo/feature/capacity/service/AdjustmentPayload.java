@@ -33,14 +33,31 @@ public sealed interface AdjustmentPayload {
 
     Map<String, Object> toMap();
 
-    /** This week's occurrence of a planned gym session re-dated within the same Mon–Sun week, onto a day with no gym. */
-    record MoveSessionDay(UUID templateSessionId, LocalDate fromDate, LocalDate toDate) implements AdjustmentPayload {
+    /**
+     * This week's occurrence of a planned gym session re-dated within the same Mon–Sun week, onto a day with no gym.
+     * {@code fromDayReplanned} (mezo-kpe9s; absent in the jsonb when false) marks a carried-out move whose old day
+     * another block's plan has taken over: the session keeps its new day, but no longer empties the old one. Only
+     * {@link DayAdjustmentService#settleForPlanChange} sets it — a draft never carries it.
+     */
+    record MoveSessionDay(UUID templateSessionId, LocalDate fromDate, LocalDate toDate, boolean fromDayReplanned)
+            implements AdjustmentPayload {
+        static final String FROM_DAY_REPLANNED = "fromDayReplanned";
+        public MoveSessionDay(UUID templateSessionId, LocalDate fromDate, LocalDate toDate) {
+            this(templateSessionId, fromDate, toDate, false);
+        }
+        MoveSessionDay withFromDayReplanned(boolean replanned) {
+            return new MoveSessionDay(templateSessionId, fromDate, toDate, replanned);
+        }
         public AdjustmentKind kind() { return AdjustmentKind.MOVE_SESSION_DAY; }
         public LocalDate day() { return fromDate; }
         @Override public List<LocalDate> touchedDays() { return List.of(fromDate, toDate); }
         public Map<String, Object> toMap() {
-            return map("templateSessionId", templateSessionId.toString(), "fromDate", fromDate.toString(),
-                "toDate", toDate.toString());
+            Map<String, Object> out = map("templateSessionId", templateSessionId.toString(),
+                "fromDate", fromDate.toString(), "toDate", toDate.toString());
+            if (fromDayReplanned) {
+                out.put(FROM_DAY_REPLANNED, true);
+            }
+            return out;
         }
     }
 
@@ -128,7 +145,8 @@ public sealed interface AdjustmentPayload {
         Map<String, Object> p = raw == null ? Map.of() : raw;
         return switch (kind) {
             case MOVE_SESSION_DAY -> {
-                var m = new MoveSessionDay(uuid(p, "templateSessionId"), date(p, "fromDate"), date(p, "toDate"));
+                var m = new MoveSessionDay(uuid(p, "templateSessionId"), date(p, "fromDate"), date(p, "toDate"),
+                    Boolean.TRUE.equals(p.get(MoveSessionDay.FROM_DAY_REPLANNED)));
                 if (m.fromDate().equals(m.toDate())) {
                     throw invalid("toDate");
                 }

@@ -36,7 +36,8 @@ import org.springframework.stereotype.Component;
  * would close a circular bean graph. Every read is a plain query plus pure mapping.
  *
  * <p><b>Which rows count.</b> {@code active} rows, plus {@code done} moves (a move whose session was carried out on
- * its new day — the session still belongs to that day, or past weeks would count it missed). {@code undone},
+ * its new day — the session still belongs to that day, or past weeks would count it missed; its old day stays empty
+ * unless a newer block took that day over, {@code MoveSessionDay.fromDayReplanned}). {@code undone},
  * {@code expired} and {@code waiting} rows are invisible to every reader; calendar to-dos never touch a reader.
  */
 @Slf4j
@@ -71,7 +72,9 @@ public class LedgerReadAdapter
                     Builder target = days.computeIfAbsent(m.toDate(), d -> new Builder());
                     target.movedInTemplateId = m.templateSessionId();
                     target.movedInFrom = m.fromDate();
-                    days.computeIfAbsent(m.fromDate(), d -> new Builder()).movedAwayTo = m.toDate();
+                    if (!m.fromDayReplanned()) { // else the old day is a newer block's own (mezo-kpe9s)
+                        days.computeIfAbsent(m.fromDate(), d -> new Builder()).movedAwayTo = m.toDate();
+                    }
                 }
                 case ShiftSessionTime s -> days.computeIfAbsent(s.date(), d -> new Builder()).time = s.time();
                 case ShortenSession s -> days.computeIfAbsent(s.date(), d -> new Builder()).minutes = s.minutes();
@@ -121,7 +124,7 @@ public class LedgerReadAdapter
         List<Move> out = new ArrayList<>();
         for (AdjustmentPayload p : payloads(owner, from.minusDays(MOVE_REACH_DAYS), to)) {
             if (p instanceof MoveSessionDay m && (inside(m.fromDate(), from, to) || inside(m.toDate(), from, to))) {
-                out.add(new Move(m.fromDate(), m.toDate()));
+                out.add(new Move(m.fromDate(), m.toDate(), !m.fromDayReplanned()));
             }
         }
         return out;

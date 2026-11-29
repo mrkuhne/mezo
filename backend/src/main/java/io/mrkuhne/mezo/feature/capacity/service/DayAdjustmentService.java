@@ -305,7 +305,9 @@ public class DayAdjustmentService {
      *   <li>a live move still fits only while its session still stands on its old day (or, once that day passed, is
      *   still a template day of the running block) and its target day did not gain a session — else it expires;</li>
      *   <li>on a new block a session time shift or shortening from today on was decided for the old block's session:
-     *   today's settles {@code done} when today's session is already trained, every other one expires.</li>
+     *   today's settles {@code done} when today's session is already trained, every other one expires;</li>
+     *   <li>on a new block a {@code done} move whose old day is today or later keeps that day empty only when its
+     *   session belongs to the block that now runs ({@link #releaseReplannedDays}, mezo-kpe9s).</li>
      * </ol>
      * Every other kind (bedtime, meal energy, calendar to-dos, lighten, skip) is not about which template the day
      * holds. Runs inside the caller's transaction (the same request reads the ledger right after) and never marks it
@@ -343,7 +345,43 @@ public class DayAdjustmentService {
             }
         }
         settled.addAll(rows.saveAll(changed).stream().map(DayAdjustmentService::view).toList());
+        if (newBlock) {
+            releaseReplannedDays(owner, today, now);
+        }
         return settled;
+    }
+
+    /**
+     * A carried-out move is history on its new day, but its old day — when that is still ahead — belongs to the block
+     * that runs now: another block's own session there must not stay hidden (mezo-kpe9s). Recorded on the row at the
+     * change, because a block's stored start date does not say when it really started running (a re-activated run
+     * keeps its old one); a day already behind him is never touched. Re-activating the move's own block takes the mark
+     * back. Only a real block start decides this: a gym week re-written inside one block may replace the template row
+     * of the very session he already did. The state does not change.
+     */
+    private void releaseReplannedDays(UUID owner, LocalDate today, Instant now) {
+        List<DayAdjustmentEntity> changed = new ArrayList<>();
+        // A move is filed under its old day.
+        for (DayAdjustmentEntity e : rows.findByCreatedByAndStateInAndDeletedFalse(owner,
+                List.of(AdjustmentState.DONE.wire()))) {
+            if (e.getDate().isBefore(today) || !AdjustmentKind.MOVE_SESSION_DAY.name().equals(e.getKind())) {
+                continue;
+            }
+            try {
+                if (view(e).payload() instanceof MoveSessionDay m) {
+                    boolean replanned = !train.templateInActiveBlock(owner, m.templateSessionId());
+                    if (replanned != m.fromDayReplanned()) {
+                        e.setPayload(m.withFromDayReplanned(replanned).toMap());
+                        e.setUpdatedAt(now);
+                        changed.add(e);
+                    }
+                }
+            } catch (RuntimeException ex) {
+                log.warn("Day adjustment {} could not be judged against the changed plan; left as it is", e.getId(),
+                    ex);
+            }
+        }
+        rows.saveAll(changed);
     }
 
     private boolean moveStillFits(UUID owner, MoveSessionDay m, LocalDate today) {
