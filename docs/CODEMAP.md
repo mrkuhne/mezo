@@ -139,7 +139,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### boop
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-11-28, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-11-28, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-11-29, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
   - **sub-features:** `port`
@@ -165,7 +165,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### capacity
 
-*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-11-28, done)
+*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-11-29, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/capacity`
   - **sub-features:** `port`
@@ -175,7 +175,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `DayAdjustmentEntity`→`day_adjustment`
   - **repositories:** `CalendarEventScoreRepository`, `CapacityEventFeedbackRepository`, `CapacityLiveStateRepository`,
     `CapacityPatternRepository`, `CapacityProposalRepository`, `DayAdjustmentRepository`
-  - **services:** `AdjustmentDraft`, `AdjustmentPayload`, `AdjustmentRules`, `BoopCapacityAdapter`,
+  - **services:** `ActiveBlockPlan`, `AdjustmentDraft`, `AdjustmentPayload`, `AdjustmentRules`, `BoopCapacityAdapter`,
     `CalendarTodoWatcher`, `CapacityCalculator`, `CapacityCalendarAdapter`, `CapacityCheckinAdapter`,
     `CapacityContextAdapter`, `CapacityContextRenderer`, `CapacityDay`, `CapacityDayService`,
     `CapacityLearningService`, `CapacityLock`, `CapacityMealAdapter`, `CapacityMetricsAdapter`, `CapacityPatterns`,
@@ -197,11 +197,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/capacity/adjustments · DELETE /api/capacity/adjustments/{id} · GET /api/capacity/week ·
     POST /api/capacity/proposals/regenerate · POST /api/capacity/proposals/{id}/accept ·
     POST /api/capacity/proposals/{id}/decline
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 17 IT + 15 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 18 IT + 15 unit
   - **ITs:** `CalendarTodoWatcherIT`, `CapacityAdjustmentApiIT`, `CapacityApiIT`, `CapacityContextAdapterIT`,
     `CapacityDayServiceIT`, `CapacityFeedbackIT`, `CapacityLearningIT`, `CapacityRepositoryIT`, `CapacitySeasonIT`,
-    `CrossEffectCalculatorIT`, `DayAdjustmentServiceIT`, `EventScoringBackgroundIT`, `EventScoringServiceIT`,
-    `LedgerReadersIT`, `LiveReplanListenerIT`, `ProposalAllEffectsFailureIT`, `ProposalRephraseIT`
+    `CrossEffectCalculatorIT`, `DayAdjustmentServiceIT`, `DoneMoveAcrossBlocksIT`, `EventScoringBackgroundIT`,
+    `EventScoringServiceIT`, `LedgerReadersIT`, `LiveReplanListenerIT`, `ProposalAllEffectsFailureIT`,
+    `ProposalRephraseIT`
   - **populators:** `BiometricProfilePopulator`, `CalendarEventPopulator`, `DailyMetricPopulator`, `DatabasePopulator`,
     `GoalPopulator`, `RecoveryPeriodPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `TrainPopulator`,
     `WeightLogPopulator`, `WorkoutTimeOverridePopulator`
@@ -1494,7 +1495,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### wearable
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-11-28, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-11-28, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-11-29, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`
   - **entities→tables:** `CalendarEventEntity`→`calendar_event`, `DailyMetricEntity`→`daily_metric`,

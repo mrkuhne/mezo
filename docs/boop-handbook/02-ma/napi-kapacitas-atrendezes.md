@@ -79,7 +79,8 @@ Négy lépésben épült: alap (címkézés és becslés), reggel és Évad, Át
   részén is az új napon látszik, egyszer számolva. Egy megbeszélés áttétele teendő lesz, ami magától „kész”, amikor a
   naptáradban átkerült.
 - Ha közben az Évad oldalon módosítod az edzésnapjaidat, vagy új blokk indul, a terv nyer: a már nem illő áttételek
-  lejárnak, a már letolt edzések viszont megmaradnak a múltban.
+  lejárnak, a már letolt edzések viszont megmaradnak a múltban. Ha az új blokknak is van edzése egy régi áttétel
+  valamelyik napján, az új blokk edzése is látszik: a régi áttétel nem takarja el.
 
 - **Előrejelzés:** vasárnap esti átnézés, a korábbi áttételek kimenete, a tanult minták az Átrendezésen, az Évadban
   és az Új évadnál, és a könnyebb hét előrehozásáról szóló kártya.
