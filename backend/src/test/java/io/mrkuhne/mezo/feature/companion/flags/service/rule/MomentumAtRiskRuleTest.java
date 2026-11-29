@@ -98,7 +98,7 @@ class MomentumAtRiskRuleTest {
         when(plannedSkips.excusedDates(USER, Kind.GYM, recentFrom, recentTo)).thenReturn(Set.of());
         when(dayAdjustments.effectiveSessions(USER, recentFrom, recentTo)).thenReturn(Map.of(recentFrom,
             new io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort.EffectiveSession(
-                null, null, TODAY, null, null, null)));
+                null, null, false, TODAY, null, null, null)));
 
         FlagVerdict verdict = rule.evaluate(USER, TODAY);
 

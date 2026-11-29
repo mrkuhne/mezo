@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.api.dto.GymExercise;
 import io.mrkuhne.mezo.api.dto.VolumeBaseline;
 import io.mrkuhne.mezo.api.dto.VolumeProfile;
 import io.mrkuhne.mezo.feature.train.config.VolumeProperties;
+import io.mrkuhne.mezo.feature.train.BlockDaysChanged;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.MesocycleActivated;
 import io.mrkuhne.mezo.feature.train.MesocycleClosed;
@@ -603,6 +604,7 @@ public class TrainService {
             saved = exerciseRepository.saveAll(fresh);
         }
         volumeLedger.sync(createdBy, mesoId);
+        eventPublisher.publishEvent(new BlockDaysChanged(createdBy));
         return toDay(day, saved, mediaByCatalogOf(saved), block, stability);
     }
 

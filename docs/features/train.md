@@ -2,7 +2,7 @@
 title: Train
 type: feature-domain
 status: done
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [train, season, running, sport, frontend, backend, data-layer, progression, hypertrophy]
 key_files:
   - api/feature/train/train.yml
@@ -13,6 +13,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/train
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
+
+> **2026-11-29 — A done move never hides a new block's session (`mezo-kpe9s`).** `effectiveTemplate` and `EffectivePlanService.plannedSession` use a moved-in session only when `EffectiveSession.movedInPlanned()`. Otherwise the session was already trained there and a newer block trains that day too, so the planned session is the new block's. `WorkoutSessionRepository.findMesocycleIdIncludingDeleted` finds a template's block even when the template is soft-deleted. `gymStartsOn` and `plannedGymDates` also consider that day's own gym slot. `replaceDayExercises` and `MesocycleDiscardService.discard` publish the synchronous `BlockDaysChanged`, so the ledger refreshes its saved days. The rule: [`capacity.md`](capacity.md) §4.
 
 > **2026-11-26 — Ledger-aware catch-up and skip undo (Boop B7 K3 final review, `mezo-r36n9.17`).** `completeAsPlanned` refuses a template the day-adjustment ledger moved to another day of the date's Mon–Sun week: 409 `TRAIN_AS_PLANNED_MOVED` („Ezt az edzést áttetted egy másik napra — azon a napon pótold.”); booked on its effective day it carries that day's label (`newInstance` is an instance method again and labels by the instance's own date). `PlannedSkipService.undo` (public `DELETE /api/train/skips/{id}`) refuses a `KAPACITAS` skip with 409 `TRAIN_SKIP_CAPACITY_OWNED` (contract updated); capacity's undo goes through `undoForCapacity`. A block that starts running (`MesocycleStarted`) or a re-written gym week (`GymWeekChanged`, new record in `feature/train/`, published by `GymScheduleService.replaceSchedule` and `BlockDayArrangeService.apply`) settles capacity's live session changes against the new plan in the same transaction (see [`capacity.md`](capacity.md)). Tests: `LedgerReadersIT`, `CapacityApiIT`.
 

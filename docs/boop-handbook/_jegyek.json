@@ -2495,5 +2495,17 @@
     "munkamenet": "Edzés — edzés közbeni javítások",
     "mit_kapsz": "Ha egy gyakorlat több napon is szerepel, minden napon saját rekordja van.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-kpe9s": {
+    "cim": "Egy régi áttett edzés ne takarja el az új blokk edzését",
+    "tipus": "Hiba",
+    "szakasz": "B7 Napi kapacitás",
+    "terulet": [
+      "Ma",
+      "Évad"
+    ],
+    "munkamenet": "done-move-block-fix",
+    "mit_kapsz": "Ha egy edzést áttettél, és közben új blokk indul, az új blokk saját edzése akkor is megjelenik, ha az áttett edzés egyik napjára esik.",
+    "szulo": "mezo-r36n9"
   }
 }
