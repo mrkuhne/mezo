@@ -162,7 +162,10 @@ struct RootView: View {
                 // A review launch starts the day over. The workout in progress is written to the user's own
                 // folder, not to the preview's scratch root, so without this a workout left running on one
                 // run sent the next one straight into the player — and the briefing could not be seen again.
-                try? FileManager.default.removeItem(at: previewFolder.appendingPathComponent("workout.json"))
+                // `-previewKeepWorkout YES` keeps it, for a cold launch back into a running workout.
+                if !UserDefaults.standard.bool(forKey: "previewKeepWorkout") {
+                    try? FileManager.default.removeItem(at: previewFolder.appendingPathComponent("workout.json"))
+                }
                 workoutFolder = previewFolder
                 BackgroundSyncHost.ritmus = ritmus
                 return

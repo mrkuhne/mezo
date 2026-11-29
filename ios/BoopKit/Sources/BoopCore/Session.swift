@@ -54,7 +54,10 @@ public final class Session {
     #if DEBUG
     /// Simulator review only (launch argument `-preview onboarding|shell`); not compiled into release builds.
     public func debugPreview(_ name: String) {
-        let me = Me(id: UUID(), name: "Dani", email: "dani@pelda.hu", onboarded: name == "shell", timezone: "Europe/Budapest")
+        // `-previewKeepWorkout YES`: the same user on every launch, so a running workout is found again.
+        let id = UserDefaults.standard.bool(forKey: "previewKeepWorkout")
+            ? UUID(uuidString: "00000000-0000-4000-8000-000000000233")! : UUID()
+        let me = Me(id: id, name: "Dani", email: "dani@pelda.hu", onboarded: name == "shell", timezone: "Europe/Budapest")
         state = name == "shell" ? .ready(me) : .needsOnboarding(me)
     }
     #endif

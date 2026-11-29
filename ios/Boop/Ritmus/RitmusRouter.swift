@@ -55,6 +55,31 @@ final class RitmusRouter {
     /// Bumped when a review is marked done, so the Ma wall (which reads the done log from UserDefaults) redraws.
     var reviewDoneTick = 0
 
+    /// „Back to the workout" (`mezo-r36n9.233`): the rest-over notification and the Lock Screen card ask for it. The
+    /// Edzés room takes it once its saved session is read and nothing of the shell's is in the way.
+    private(set) var workoutAsked = false
+    /// The shell has a sheet or cover up; the player waits until it closes, so nothing half-typed is lost.
+    var shellCovered = false
+    var workoutReady: Bool { workoutAsked && !shellCovered }
+    private var workoutRooms = 0
+    func workoutRoomAppeared() { workoutRooms += 1 }
+    func workoutRoomDisappeared() { workoutRooms = max(0, workoutRooms - 1) }
+    func openWorkout() {
+        workoutAsked = true
+        // A room already on screen opens its own player: going there again would close and reopen it.
+        if workoutRooms == 0 { go(.room(RoomEntry(.mozgas))) }
+    }
+    /// Opens the workout when `route` is its route; false for every other one.
+    @discardableResult func openWorkout(route: String) -> Bool {
+        guard route == RestEndSignal.route else { return false }
+        openWorkout()
+        return true
+    }
+    func takeWorkout() -> Bool {
+        defer { workoutAsked = false }
+        return workoutAsked
+    }
+
     /// Takes the cover that is asked for but not shown yet (a notification tap that landed before the shell was up, or
     /// while a sheet was open) and clears it, so the shell can present it once nothing else is in the way.
     func takePending() -> RitmusCover? {

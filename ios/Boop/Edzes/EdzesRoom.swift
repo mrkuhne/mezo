@@ -64,6 +64,7 @@ struct EdzesRoom: View {
     @Environment(EvadStore.self) private var evad: EvadStore?
     /// Évad › Terv's year strip opens this room on the Éves terv (`mezo-r36n9.196`): taken once.
     @Environment(\.roomEntry) private var roomEntry
+    @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @State private var tookEntry = false
     @SceneStorage("edzes.tab") private var selected: String = EdzesTab.ma.rawValue
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -161,7 +162,12 @@ struct EdzesRoom: View {
         // The per-user folders are built when the session signs in, which can land a render
         // after this room first appears — so the store is pointed at it whenever it arrives,
         // not once in `.task`. Without this a workout in progress was never written down.
-        .onChange(of: workoutFolder, initial: true) { store?.attach(folder: workoutFolder) }
+        .onChange(of: workoutFolder, initial: true) { store?.attach(folder: workoutFolder); resumeAsked() }
+        // „Back to the workout" from a notification or the Lock Screen card (mezo-r36n9.233).
+        .onAppear { router?.workoutRoomAppeared() }
+        .onDisappear { router?.workoutRoomDisappeared() }
+        .onChange(of: router?.workoutReady) { _, ready in if ready == true { resumeAsked() } }
+        .onChange(of: covered) { _, now in if !now { resumeAsked() } }
         // The sub-page is presented at page level (boop-ios.md §9) and over a room the ring
         // opened with no navigation stack under it.
         .fullScreenCover(item: $page) { p in
@@ -276,6 +282,8 @@ struct EdzesRoom: View {
             Task {
                 await store?.load(force: true)
                 if phase != .ceremony { store?.endIfFinishedOnServer() }
+            // Nothing is running any more: the ask is spent, so it can't open a later workout by itself.
+            if store?.session == nil { _ = router?.takeWorkout() }
                 await loadWeek(); await morning?.load(date: Date())
             }
         }
@@ -290,6 +298,7 @@ struct EdzesRoom: View {
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
             if store == nil { store = EdzesStore(client: train, cache: cache, folder: workoutFolder) }
+            resumeAsked()
             await store?.load()
             // The app closed while the ceremony was open: the finish had gone out, so the server's word ends it here.
             if phase != .ceremony { store?.endIfFinishedOnServer() }
@@ -769,6 +778,21 @@ struct EdzesRoom: View {
     private var openWorkoutDay: BlockBuilderModel.LockedDay? {
         guard let w = workout, running || w.open?.status == .active else { return nil }
         return .init(dayId: (w.open?.templateSessionId ?? w.templateSessionId)?.uuidString, weekday: w.dayLabel)
+    }
+
+    /// Something of the room's own is open over it; pages where he may be editing are never closed for him.
+    private var covered: Bool {
+        page != nil || yearPlan != nil || mezoFlow.cover != nil || mezoFlow.sheet != nil
+            || showGym || showRestEnd || showOtherDays
+    }
+
+    /// Opens the player a notification or the Lock Screen card asked for, once the saved session is here and
+    /// nothing is over the room. The finished workout's ceremony stays.
+    private func resumeAsked() {
+        guard let router, router.workoutReady, store?.session != nil else { return }
+        showGym = false; showRestEnd = false; showOtherDays = false
+        guard !covered, router.takeWorkout() else { return }
+        if phase != .ceremony { phase = .playing }
     }
 
     /// „Indítás" when nothing is running, „Folytatom" when something is. Starting also tells

@@ -121,6 +121,10 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
     /// saved by an older build still restores.
     public var discomfort: Bool?
 
+    /// Where the special set was started: a set added or dropped later never moves it. Optional so an older save
+    /// still restores.
+    public var specialAt: Int?
+
     public var isChallenge: Bool { challenge ?? false }
 
     /// The technique **today's prescription** carries — not the stored pick the server echoes even when the block's
@@ -143,10 +147,19 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
     /// How many sets this exercise has today, after what he added or dropped in the gym.
     public var setCount: Int { max(logged.count, planned.count + adjustment) }
 
-    /// The plan for one set, falling back to the last planned set when he added one in the gym.
+    /// The plan for one set. **The special set is always the last one** (owner, 2026-11-29, `mezo-r36n9.232`): a set
+    /// he adds in the gym is a plain one before it, and dropping a set takes a plain one. Once it is started it
+    /// stays where he did it, and whatever comes after is plain. An added set repeats the last plain set's plan.
     public func plan(at index: Int) -> PrescribedSet? {
-        if planned.indices.contains(index) { return planned[index] }
-        return planned.last
+        guard let special = planned.last, special.isSpecial else {
+            return planned.indices.contains(index) ? planned[index] : planned.last
+        }
+        let at = specialAt ?? logged.firstIndex { $0.technique != nil } ?? setCount - 1
+        if index == at { return special }
+        let plain = planned.dropLast()
+        guard let last = plain.last else { return special.withoutTechnique }
+        let i = index < at ? index : index - 1
+        return plain.indices.contains(i) ? plain[i] : last
     }
 
     public var isDone: Bool { skipped || logged.count >= setCount }
@@ -305,9 +318,9 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
         let plan = exercise.plan(at: index)
         var set = SessionSet(kind: plan?.kind ?? .working, kg: kg, reps: reps, rir: rir, at: now,
                              verdict: Self.verdict(kg: kg, reps: reps, plan: plan, exercise: exercise))
-        // **A technique set is not done when its main part is.** Only the planned set itself carries it — a set
-        // he added in the gym falls back to the last plan and must not repeat the technique.
-        if exercise.planned.indices.contains(index), let plan, plan.isTechnique, let t = plan.technique {
+        if plan?.isSpecial == true { exercises[id]?.specialAt = index }
+        // **A technique set is not done when its main part is.** `plan(at:)` gives the technique to one set only.
+        if let plan, plan.isTechnique, let t = plan.technique {
             var main = set
             main.technique = t
             technique = TechniqueRun(exerciseId: id, technique: t, main: main, plan: plan.legs, legs: [])
@@ -315,7 +328,7 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
             restTotal = nil
             return beginNextLeg(now: now)
         }
-        if exercise.planned.indices.contains(index), plan?.technique == .topPause {
+        if plan?.technique == .topPause {
             set.technique = .topPause
         }
         return append(set, to: id, plan: plan, now: now)
@@ -453,7 +466,7 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
         return moveOn(from: id, now: now)
     }
 
-    /// „+" and „−" in the gym. Never below what he has already logged: a set he did is a fact.
+    /// „+" and „−" in the gym; the special set stays last either way (`SessionExercise.plan(at:)`). Never below what he has already logged: a set he did is a fact.
     public mutating func addSet(to id: UUID) {
         exercises[id]?.adjustment += 1
     }

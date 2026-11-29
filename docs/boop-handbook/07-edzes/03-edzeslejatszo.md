@@ -109,6 +109,10 @@ játékosít, és egy edzés itt nincs leosztályozva ötből.
   a csúcsod. Ha megdöntöd, aranyra vált, és a „Hogy ment?” résznél ott áll: „Új csúcs: 9 félismétlés · eddig 7”.
 - A sorozat **egyben megy fel a szerverre**, a lépéseivel együtt, amikor a technika véget ért. A rekordokba és a következő edzés
   súlyába csak a főrész számít.
+- **A speciális sorozat mindig az utolsó** (2026-11-29 óta). Ha edzés közben hozzáadsz egy szettet, az sima szettként elé kerül;
+  ha elveszel egyet, sima szett marad el. Ha a speciális már megvolt, az új szett utána jön, simán.
+- **A „Lejárt a pihenő” értesítésére koppintva** (2026-11-29 óta) a futó edzéshez jutsz vissza, akkor is, ha az app közben bezárult.
+  A zárolt képernyő edzéskártyájára koppintva ugyanez történik. Ha épp mást írsz be, előbb azt fejezheted be.
 - **A sorozatok közti pihenő** stílusos blokkban annyi, amennyit a szerver előír (máskor 90 másodperc).
 
 **A tulajdonos tíz észrevétele után (2026-11-23):**
