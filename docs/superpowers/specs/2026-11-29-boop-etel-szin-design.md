@@ -1,6 +1,6 @@
 # Boop Étel — colour and life across the whole area
 
-> bd `mezo-r36n9.229` · epic `mezo-r36n9` · decisions #140, #144, #145 · 2026-11-29 · **waits for the owner's spec OK**
+> bd `mezo-r36n9.229` · epic `mezo-r36n9` · decisions #140, #144, #145 · 2026-11-29 · **spec OK 2026-11-29**
 
 ## 1. Intent — why
 Owner, 2026-11-29: every Étel page, main and sub, feels „nagyon sötét és élettelen és színtelen"; the green
@@ -25,7 +25,7 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
 | **B (picked)** | A + tinted cards, food art, colour to the page end | Medium; needs an Étel exception and new art |
 | C | Light cards, dark text | Largest; breaks with the other rooms, glare at night |
 
-## 5. Design — proposals for the owner's spec OK
+## 5. Design (owner OK 2026-11-29)
 - **Meal tones:** breakfast honey, morning snack peach, lunch green, afternoon snack coral, dinner rose. The current
   meal has the strongest tint; skipped and still-ahead meals are softer but still coloured. Drinks and water: mint.
 - **Macros, everywhere in Étel:** kcal green, protein coral, carbs honey, fat mint (`EtelPalette.dayMacro`), always
