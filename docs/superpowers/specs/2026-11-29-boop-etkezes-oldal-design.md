@@ -1,7 +1,7 @@
 # Boop Étel — the meal page in the recipe page's look, with the blood-sugar response card
 
 > bd `mezo-r36n9.227` · epic `mezo-r36n9` · B4 Étel · 2026-11-29
-> **Look approved** (spike round 2, decision #144 on this branch: „Igen, jó így”). **The plan is not approved yet.**
+> **Look approved** (spike round 2, decision #144 on this branch: „Igen, jó így”). **Plan approved 2026-11-29**: „Igen, jó a terv”.
 > Visual reference only, never merged: `spike/boop-meal-page`. Plan: `../plans/2026-11-29-boop-etkezes-oldal.md`.
 
 ## 1. Why

@@ -3,8 +3,8 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (inline, the munkamenet default) to
 > implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **NOT APPROVED YET.** The owner approved the look (#144), not this plan. Do not build before the fő session records
-> the owner's OK in `mezo-r36n9.227`.
+> **Plan approved by the owner, 2026-11-29** („Igen, jó a terv”). The look was approved earlier (#144). Execute inline,
+> in a new al-session started by the fő session.
 
 **Goal:** The logged meal's page gets the recipe page's style, all eight dimensions, and a tappable blood-sugar card.
 
