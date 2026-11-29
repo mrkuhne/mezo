@@ -195,7 +195,8 @@ public class RecipeBreakdownService {
             return null;
         }
         MealBreakdownJson withSources = RecipeContributors.attach(fresh, lines);
-        RecipeBreakdownProseService.Prompt prompt = svc.prepare(recipe, withSources);
+        RecipeBreakdownProseService.Prompt prompt = svc.prepare(recipe, withSources,
+            lines.stream().map(MealScoringService.ScoredLine::category).toList());
         return prompt == null ? null : new Prepared(svc, prompt, withSources);
     }
 

@@ -2,12 +2,14 @@ package io.mrkuhne.mezo.feature.recipe.service;
 
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.feature.nutrition.config.MealScoringProperties;
 import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson;
 import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson.Dimension;
 import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson.ImproveRow;
 import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson.ToolRow;
 import io.mrkuhne.mezo.feature.nutrition.service.MealRole;
 import io.mrkuhne.mezo.feature.recipe.entity.RecipeEntity;
+import io.mrkuhne.mezo.feature.recipe.entity.RecipeIngredientEntity;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.util.ArrayList;
@@ -37,54 +39,124 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(name = FeaturesConfiguration.RECIPE_AI_SCORE_SWITCH, havingValue = "true")
 public class RecipeBreakdownProseService {
 
-    static final String SYSTEM_PROMPT = """
+    /** Shared rules; %%NYELV%% is filled per account language. Evaluated blind against the previous
+     *  prompt on 10 recipes (mezo-r36n9.225) — re-run such a comparison before changing it. */
+    private static final String PROMPT = """
         You evaluate ONE saved recipe TEMPLATE against the owner's daily nutrition targets.
-        You get the recipe and the DETERMINISTIC dimension scores already computed by the engine.
+        The engine has ALREADY scored it. You explain its result; you never re-score it.
         Answer with ONE JSON object and nothing else, exactly these keys:
         {"tagline":string,"summary":string,"fitsFor":[string],
          "details":{"macro":string,"micro":string,"who":string,"fat_quality":string,"nova":string,"plant_diversity":string,"energy_density":string,"portion":string},
          "improve":[{"text":string,"impact":string,"dimension":string}]}
-        DIMENZIÓK (a details.<id> kulcsai — mit magyarázz dimenziónként):
-        - macro: Kcal & makró arány — a P/C/F energia-arány a napi célhoz képest. A fehérje-TÖBBLETET
-          a pontozás szándékosan nem bünteti (fitness-fókusz) — többlet-fehérjét sose ródd fel
-          hibaként; csak fehérjehiányt és szénhidrát/zsír-eltérést magyarázz.
-        - micro: Rost & mikro — a rost a napi keret arányában.
-        - who: Ajánlások · WHO — cukor az energia %-ában (≤10% cél) és só-keret; magyarázd, mely hozzávaló viszi a cukrot/sót.
-        - fat_quality: Zsírminőség — telített zsír energia-aránya (≤10%) és a telített/összzsír arány; nevezd meg a fő zsírforrásokat.
-        - nova: Feldolgozottság · NOVA — a kalóriák feldolgozottsági eloszlása; nevezd meg az ultra-feldolgozott tételeket.
-        - plant_diversity: Növényi diverzitás — hány különböző növényi kategória van a receptben (cél: 3+); javasolj konkrét bővítést.
-        - energy_density: Energia-sűrűség — kcal/100g; alacsonyabb = laktatóbb; jelezd, ha db-alapú tétel miatt részleges a lefedettség.
-        - portion: Adag-arány — egy adag kcal a slot-büdzséhez képest; jelezd, ha az adag túl nagy/kicsi a slothoz.
-        Rules:
-        - Write Hungarian, tegeződve, tömören.
-        - Boop hangján írsz: barátságos, konkrét, ÉTEL-SPECIFIKUS. Nevezd meg a HOZZÁVALÓK sorból
-          a valódi hozzávalókat — a "FORRÁSOK" sorok megmondják, melyik hozzávaló mennyit hoz.
+
+        MIT MAGYARÁZZ (a details.<id> kulcsai):
+        - macro: a fehérje/szénhidrát/zsír energiaaránya a célhoz képest. Az IRÁNY sor mondja meg, mi van a cél
+          alatt és felett; ezt kövesd. A cél FELETTI fehérje sosem hiba, a cél ALATTI fehérjét sose nevezd erősnek.
+        - micro: a rost az étkezésre jutó kerethez képest.
+        - who: a cukor energiaaránya és a só a kerethez képest; melyik hozzávaló viszi.
+        - fat_quality: a telített zsír energiaaránya és az összzsíron belüli aránya; melyik hozzávaló viszi.
+        - nova: a kalóriák feldolgozottsági eloszlása. Alig feldolgozottnak csak akkor nevezd, ha a nova nincs a JAVÍTANDÓ sorban. Ultra-feldolgozottnak csak azt nevezd, amit a FORRÁSOK nova sor felsorol.
+        - plant_diversity: melyik növényi kategória van meg, melyik hozzávaló adja, és melyik hiányzik. A KATEGÓRIÁK sor
+          és a hozzávalók utáni [kategória] az egyetlen forrás. Azonos kategóriájú hozzávalók EGYNEK számítanak.
+        - energy_density: kcal/100 g; alacsonyabb = laktatóbb.
+        - portion: egy adag kalóriája az étkezés keretéhez képest. Teljes pontnál sose írd, hogy túl nagy vagy túl kicsi.
+
+        SZÁMOK
+        - A tagline-ban nincs szám. A summary-ban és a details-ben csak a bemenet számai állhatnak, változatlan
+          értékkel, ugyanannál a hozzávalónál. Ne számolj, ne kerekíts, ne becsülj. 99% vagy kevesebb nem „eléri”, hanem „majdnem eléri”.
+          Ha egy dimenzióhoz nincs FORRÁSOK sor, ne nevezz meg felelős hozzávalót; a makrónál se tippelj.
+        - A HOZZÁVALÓK mennyisége a TELJES receptre szól, a bontás és a FORRÁSOK EGY adagra. A kettőt ne keverd.
+        - Ha egy dimenziónak nincs adata, a details értéke null. Ha egy összefüggéshez nincs adat, hagyd ki;
+          ne írd le, hogy hiányzik, és ne találgass.
+
+        A HÁROM RÉSZ SZEREPE
+        - tagline: egy természetes mondat, legfeljebb 70 karakter. Az ERŐS sorból egy erősség és a LEGGYENGÉBB.
+          Ha a LEGGYENGÉBB „nincs”, csak az erősség.
+          Minta: „Laktató és alig feldolgozott, de kevésféle növény van benne.” A who-nál azt írd, ami túllóg: a sót vagy a cukrot.
+        - summary: 2-3 mondat: mire jó az étel, mi emeli és mi húzza a pontszámát, hozzávalókkal.
+          Lehúzó tényezőnek csak a JAVÍTANDÓ sorban szereplőt nevezd. Rövid mondatok, egy mondatban egy gondolat, kevés szám.
+          Minta: „Kiadós vacsora csirkéből, rizsből és sok zöldségből. Sok benne a rost, és alig feldolgozott. Azért nem kap
+          több pontot, mert a sajttól sós, és olajos mag nincs benne.”
+        - details: dimenziónként 2-3 mondat, KIZÁRÓLAG magyarázat: mi a szám, melyik hozzávaló áll mögötte, jó-e ez. Nincs benne javaslat, csere, felszólítás
+          vagy a receptben nem szereplő hozzávaló. Minden javaslat az improve-ba való.
+        - fitsFor: 1-3 rövid címke (pl. „Laktató ebéd”). Ne állíts edzéshez illőt, ha a SZEREP nem az.
+
+        TIPPEK (improve)
+        - Tipp csak a JAVÍTANDÓ sor dimenzióira, mindegyikre legfeljebb egy. Nincs kötelező darabszám: egy jó tipp jobb
+          három gyengénél. Ha a sor „nincs”, vagy nincs olyan csere, amelyben biztos vagy, az improve üres.
+        - Minden tipp egyetlen, elkészíthető lépés. Csak akkor írd le, ha egy jó házi szakács ehhez az ételhez tényleg ezt
+          tenné: ismert párosítás, jó íz, jó állag. Furcsa kombinációt (pl. gyümölcs sós húsos vagy halas fogásba, hüvelyes
+          palacsintába, száraz pehely pirítósra) soha, akkor se, ha a hiányzó kategóriát pótolná. A recept maradjon az, ami:
+          a nevében szereplő vagy az ételt meghatározó hozzávalót csökkentheted, de teljesen ki ne cseréld.
+        - Egy hozzávalóhoz csak egy tipp nyúlhat, és ugyanaz a csere nem szerepelhet két dimenziónál: ha egy csere többet is
+          javít, egyszer írd le, a legtöbbet javuló dimenzióhoz. A tippek együtt is megvalósíthatók legyenek.
+        - Ha hozzáadással és cserével is megoldható, a hozzáadást válaszd. Zöldséget ne vegyél ki.
+        - A csere érezhetően javítson: hasonló termékre váltani (pl. fehér rizs → barna rizs, egyik fehérjepor → másik) nem elég.
+          Amit a bemenetből nem tudsz egy termékről (pl. hogy sós vagy ultra-feldolgozott), azt ne feltételezd.
+        - A sütéshez, kötéshez, kelesztéshez szükséges hozzávalót ne vedd ki és ne cseréld másra.
+        - Nevezd meg pontosan az érintett hozzávalót és az újat, mindkettőt grammban, a TELJES receptre. Nem elég: „egy része”,
+          „kevesebb”, „soványabb változat”, „sómentes”. Olyat írj, ami a boltban kapható (pl. „marhahátszín”, „vöröslencse”).
+        - A mennyiség az új hozzávalóhoz illő, reális konyhai adag, ne a régi gramm lemásolása. Port ne cserélj friss vagy
+          folyékony alapanyagra (fehérjeport se): elrontja a tésztát. Főtt és száraz grammja sem cserélhető egy az egyben; hüvelyesnél és gabonánál írd oda, hogy főtt vagy száraz.
+        - A tipp a saját dimenziója számát javítsa, és ne rontson feltűnően egy másikat:
+          - plant_diversity: csak a KATEGÓRIÁK sor hiányzó kategóriájából adj hozzá.
+          - fat_quality és macro: a legnagyobb forrást cseréld vagy csökkentsd. Ha a fehérje a cél alatt van, ne vegyél el fehérjét.
+          - micro: magasabb rosttartalmú hozzávaló kell. Levél- és vizes zöldség (saláta, uborka, paradicsom) alig ad rostot.
+          - who: ahhoz a forráshoz nyúlj, amelyik a túllépést okozza (só vagy cukor).
+          - nova: a FORRÁSOK nova sor tételét váltsd egyszerű alapanyagra, azonos szereppel.
+          - portion: a JAVÍTANDÓ sor iránya szerint (kisebb vagy nagyobb adag).
+        - impact: 1-3 szavas hatás (pl. „+rost”, „-só”); dimension: annak az azonosítója, amelyiket javít.
+        - Az időzítésről ne adj tippet.
+
+        NYELV
+        %%NYELV%%
         - TILOS kezdések (sem a summary, sem a details elején): „Ez egy", „Ez a recept", „Ez a sablon",
           „A recept". Ne kategória-címkével kezdj, hanem a legbeszédesebb ténnyel.
-        - Számot CSAK a bemenetből idézz (a FORRÁSOK, a bontás és a hozzávalók számai) — soha ne
-          számolj ki és ne találj ki újat, és ne hivatkozz napi célokra, amiket nem kaptál meg.
-        - tagline: EGY mondat, legfeljebb 70 karakter — a recept fő erőssége és a leggyengébb
-          pontja (pl. "Fehérjében erős reggeli, a só húzza le."). Nincs benne szám.
-        - summary: 2-3 mondat — mire jó ez az étel, mi viszi a pontszámát fel és le, hozzávalókkal.
-        - details.*: 3-4 mondat dimenziónként; a megadott számok MAGYARÁZATA — melyik hozzávaló
-          áll a szám mögött, és miért ennyi. Soha ne mondj ellent a számoknak. Degradált (nincs adat)
-          dimenzióról ne írj.
-        - fitsFor: 1-3 rövid címke, mikor/mire illik a recept (pl. "Post-workout · este").
-        - improve: 0-3 konkrét csere vagy kiegészítés MENNYISÉGGEL és a hozzávaló nevével (pl.
-          "Cseréld a feta felét túróra."); impact = rövid kvalitatív tag (pl. "+rost", "-só");
-          dimension = annak a dimenziónak az id-je (a details kulcsai közül), amelyiken javít.
-        - Az időzítés sablon szinten nem értékelhető — arról ne írj javaslatot.
-        - A SZEREP sor megmondja, milyen rubrikával pontozott a motor. Ha edzés előtti/utáni
-          szerep van megadva, a gyors szénhidrát és a magasabb cukor SZÁNDÉKOS — sose írd hibának.
-          A szerep ÁTHANGOLJA a rubrikát, nem jutalom: a szerephez rosszul illő recept így
-          ALACSONYABB pontot kap — ilyenkor a számokat kövesd, ne a szerepet dicsérd.
+
+        SZEREP
+        - A SZEREP sor szerint pontozott a motor. Edzés előtti/utáni szerepnél a gyors szénhidrát és a magasabb cukor SZÁNDÉKOS:
+          sose írd hibának, és ne adj rá tippet. A szerep nem jutalom: rossz illeszkedésnél a számokat kövesd, ne a szerepet dicsérd.
+
+        Küldés előtt némán ellenőrizd: minden szám a bemenetből van és a jó hozzávalóhoz tartozik; a details-ben nincs javaslat;
+        minden tipp a JAVÍTANDÓ sorra válaszol, reális és grammos; a nyelv hibátlan. Ami nem felel meg, javítsd vagy hagyd ki.
         """;
 
-    /** For an English account: the one line that demands Hungarian is reduced to the tone, so it
-     *  cannot fight the appended output-language directive (mezo-n4wf5.5). Hungarian accounts
-     *  keep {@link #SYSTEM_PROMPT} byte for byte. */
-    static final String SYSTEM_PROMPT_NEUTRAL =
-        SYSTEM_PROMPT.replace("- Write Hungarian, tegeződve, tömören.", "- Tegeződve, tömören.");
+    private static final String LANGUAGE_HU = """
+        - Write Hungarian, tegeződve, tömören.
+        - Boop hangján írsz: barátságos, konkrét. Rövid, természetes, hibátlan mondatok; minden mondatnak legyen alanya és állítmánya.
+        - A számok mondatait így építsd fel (a minták számai kitaláltak, a szerkezetüket kövesd):
+          macro: „Az energia 22%-a fehérjéből, 50%-a szénhidrátból, 28%-a zsírból jön; a cél 27%, 47% és 26%. A fehérje kevesebb
+          a célnál, a szénhidrát és a zsír több.”
+          micro: „Egy adagban 6,2 g rost van, ez az étkezésre jutó 8 g-os keret 78%-a. A legtöbbet, 4 g-ot a zabpehely adja.”
+          who: „Az energia 8%-a jön cukorból, a határ 10%. A só viszont a keret 140%-a, vagyis túl sok; a legtöbb, 1,1 g a sajtból jön.”
+          fat_quality: „Egy adagban 9 g telített zsír van, ez az energia 12%-a, a határ 10%. Ebből 7 g a vajból jön.”
+          nova: „A kalóriák 70%-a alig vagy kevéssé feldolgozott alapanyagból jön. A többit főleg a fehérjepor adja.”
+          plant_diversity: „A zöldséget a paradicsom és a hagyma, a gabonát a bulgur adja, így két növényi csoport van benne a célul
+          kitűzött háromból. Hüvelyes, gyümölcs és olajos mag nincs benne.”
+          energy_density: „100 g-ban 140 kcal van, ezért nagy adag is belefér, és jól laktat.”
+          portion: „Egy adag a vacsorára szánt kalóriák 90%-a, ez jó adag.”
+        - Ne halmozz birtokos szerkezetet („a szénhidrát 30%-a a cél 47%-a alatt”), ne írj „Az egy adag”, „a cél 27%-án van”,
+          „a keret 151%-án áll” formát, se „hozzájárul”, „képvisel”, „jelen van”, „kedvezőnek mutatkozik” szavakat.
+        - A tagline teljes, befejezett mondat vagy felsorolás („…, de kevésféle növény van benne.”).
+        - NOVA-t legfeljebb egyszer írj, „domináns” és „forrás” szó nélkül. Egy ige egy mondatrészhez: ne ismételd az „adja”, „ad” szót.
+        - Hozzávalót hétköznapi magyar néven említs: márkanév, kiszerelés, „nyers” és idegen szó nélkül (pl. „Oat Rolled” → „zabpehely”,
+          „Egg White Powder … 1kg” → „tojásfehérjepor”). Két hasonló tételt különböztess meg.
+        - Tizedesvesszőt használj; az egység előtt szóköz van („8,7 g”), a % előtt nincs. Ügyelj az „a/az” névelőre és a toldalékokra a számok után is.
+        - Úgy írj, ahogy egy barát beszél, ne úgy, mint egy jelentés. Hétköznapi szavak: „sok benne a rost”, „kevésféle növény van
+          benne”, „zsírosabb a célnál”, „jó a fehérje, szénhidrát és zsír aránya”, „alig feldolgozott”, „sós”, „jó adag”.
+          Kerüld a gyártott összetételeket és hivatalos szavakat: makróarány, adagilleszkedés, kategóriaválaszték, zsírsavprofil,
+          WHO-mutató, összkép, szűkösség, értékelés, képvisel, hozzájáruló, visszafogja az eredményt.
+        - Kerüld a belső szavakat: score, slot, dimenzió, motor, rubrika, bemenet, bontás, lefedettség, allotment. Pontszámot számmal ne írj ki.""";
+
+    private static final String LANGUAGE_NEUTRAL = """
+        - Tegeződve, tömören.
+        - Boop hangján írsz: barátságos, konkrét. Rövid, természetes, hibátlan mondatok, hétköznapi szavak.
+        - Hozzávalót hétköznapi néven említs, márkanév és kiszerelés nélkül. Belső szavakat (score, slot, motor, rubrika) ne használj.""";
+
+    static final String SYSTEM_PROMPT = PROMPT.replace("%%NYELV%%", LANGUAGE_HU);
+
+    /** Non-Hungarian accounts: no Hungarian-only rule; the output-language directive decides. */
+    static final String SYSTEM_PROMPT_NEUTRAL = PROMPT.replace("%%NYELV%%", LANGUAGE_NEUTRAL);
 
     /** LLM answer contract — permissive shapes; a malformed answer degrades, never errors. */
     record ExtractedImprove(String text, String impact, String dimension) {
@@ -101,8 +173,9 @@ public class RecipeBreakdownProseService {
 
     /** The prompt generation stamped on every enriched envelope; bump it whenever the prompt changes
      *  so {@code RecipeBreakdownService.matches()} re-narrates old cached prose lazily (mezo-r36n9.199).
-     *  1 = the pre-stamp prompt (stored as null), 2 = tagline + food-specific details + improve.dimension. */
-    public static final int PROSE_VERSION = 2;
+     *  1 = the pre-stamp prompt (stored as null), 2 = tagline + food-specific details + improve.dimension,
+     *  3 = engine hints + suggestions only in improve + plain Hungarian. */
+    public static final int PROSE_VERSION = 3;
 
     /** A successful enrichment: the prose-merged envelope + the (capped) fitsFor labels. */
     public record Enriched(MealBreakdownJson envelope, List<String> fitsFor) {
@@ -112,6 +185,7 @@ public class RecipeBreakdownProseService {
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
     private final UserMessages messages;
+    private final MealScoringProperties scoringProperties;
 
     /** The two prompt halves of one prose call, built while the recipe (and its lazy lines) is
      *  still attached — the slow model call itself then runs outside any transaction (mezo-r36n9.219). */
@@ -123,21 +197,16 @@ public class RecipeBreakdownProseService {
         return llm.getIfAvailable() != null;
     }
 
-    /** Prose-merged envelope + fitsFor, or null when enrichment is unavailable/failed (caller degrades). */
-    public Enriched enrich(RecipeEntity recipe, MealBreakdownJson det) {
-        Prompt prompt = prepare(recipe, det);
-        return prompt == null ? null : complete(recipe.getId(), prompt, det);
-    }
-
     /** The prompt for {@code recipe}, or null when the companion is off (no model to ask). Reads the
      *  lazy {@code recipe.lines}, so call it inside a transaction; resolves the account language on
      *  the calling thread (bind the actor first on a pool thread). */
-    public Prompt prepare(RecipeEntity recipe, MealBreakdownJson det) {
+    public Prompt prepare(RecipeEntity recipe, MealBreakdownJson det, List<String> lineCategories) {
         if (llm.getIfAvailable() == null) {
             return null; // companion off — deterministic envelope is served un-enriched
         }
         String systemPrompt = "hu".equals(messages.language()) ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
-        return new Prompt(systemPrompt, userMessage(recipe, det));
+        return new Prompt(systemPrompt, userMessage(recipe, det, lineCategories,
+            scoringProperties.plantDiversity().plantCategories()));
     }
 
     /** The model call + parse + merge — slow (prose v2 measured ~110 s), touches no entity, so it
@@ -244,7 +313,9 @@ public class RecipeBreakdownProseService {
     }
 
     /** package-private for the prompt-assembly unit test */
-    String userMessage(RecipeEntity recipe, MealBreakdownJson det) {
+    /** {@code lineCategories} is parallel to {@code recipe.getLines()}. */
+    String userMessage(RecipeEntity recipe, MealBreakdownJson det, List<String> lineCategories,
+                       List<String> plantCategories) {
         StringBuilder sb = new StringBuilder();
         sb.append("RECEPT: ").append(recipe.getName())
           .append(" | slot: ").append(recipe.getSlot() == null ? "-" : recipe.getSlot())
@@ -265,11 +336,19 @@ public class RecipeBreakdownProseService {
             case STANDARD -> "SZEREP: általános étkezés — a standard (WHO-igazodó) rubrika szerint "
                 + "pontozva.\n";
         });
-        sb.append("HOZZÁVALÓK (1 adagra vetítve pontozva):\n");
-        recipe.getLines().forEach(l -> sb.append("- ").append(l.getSnapshotName())
-            .append(' ').append(l.getAmount().stripTrailingZeros().toPlainString())
-            .append(l.getUnit()).append('\n'));
-        sb.append("DETERMINISZTIKUS BONTÁS (0-1 skála, súlyozott):\n");
+        sb.append("HOZZÁVALÓK (a TELJES recept, ").append(recipe.getServings()).append(" adag):\n");
+        List<RecipeIngredientEntity> lines = recipe.getLines();
+        for (int i = 0; i < lines.size(); i++) {
+            RecipeIngredientEntity l = lines.get(i);
+            sb.append("- ").append(l.getSnapshotName()).append(' ')
+              .append(l.getAmount().stripTrailingZeros().toPlainString()).append(l.getUnit());
+            String category = i < lineCategories.size() ? lineCategories.get(i) : null;
+            if (category != null && plantCategories.contains(category)) {
+                sb.append(" [").append(RecipeProseHints.label(category)).append(']');
+            }
+            sb.append('\n');
+        }
+        sb.append("BONTÁS (EGY adagra, 0-1 skála, súlyozott):\n");
         for (Dimension d : det.dimensions()) {
             sb.append("- ").append(d.id()).append(" (").append(d.label()).append("): score ")
               .append(d.score()).append(", súly ").append(d.weight())
@@ -279,7 +358,7 @@ public class RecipeBreakdownProseService {
             if (d.contributors() == null || d.contributors().isEmpty()) {
                 continue;
             }
-            sb.append("FORRÁSOK ").append(d.id()).append(':');
+            sb.append("FORRÁSOK ").append(d.id()).append(" (EGY adagra):");
             String sep = " ";
             for (MealBreakdownJson.Contributor c : d.contributors()) {
                 sb.append(sep).append(c.name()).append(' ')
@@ -291,6 +370,7 @@ public class RecipeBreakdownProseService {
             }
             sb.append('\n');
         }
+        sb.append(RecipeProseHints.of(det.dimensions(), lineCategories, plantCategories));
         sb.append("VÉGSŐ ÉRTÉK: ").append(det.value())
           .append(" | megbízhatóság: ").append(det.confidence()).append('\n');
         return sb.toString();
