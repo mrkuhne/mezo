@@ -175,17 +175,17 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `DayAdjustmentEntity`→`day_adjustment`
   - **repositories:** `CalendarEventScoreRepository`, `CapacityEventFeedbackRepository`, `CapacityLiveStateRepository`,
     `CapacityPatternRepository`, `CapacityProposalRepository`, `DayAdjustmentRepository`
-  - **services:** `ActiveBlockPlan`, `AdjustmentDraft`, `AdjustmentPayload`, `AdjustmentRules`, `BoopCapacityAdapter`,
+  - **services:** `AdjustmentDraft`, `AdjustmentPayload`, `AdjustmentRules`, `BlockPlan`, `BoopCapacityAdapter`,
     `CalendarTodoWatcher`, `CapacityCalculator`, `CapacityCalendarAdapter`, `CapacityCheckinAdapter`,
     `CapacityContextAdapter`, `CapacityContextRenderer`, `CapacityDay`, `CapacityDayService`,
     `CapacityLearningService`, `CapacityLock`, `CapacityMealAdapter`, `CapacityMetricsAdapter`, `CapacityPatterns`,
     `CapacityReasonFacts`, `CapacitySeasonAdapter`, `CapacitySkipAdapter`, `CapacitySleepAdapter`,
     `CapacityTrainAdapter`, `CrossEffectCalculator`, `DayAdjustmentService`, `DayAdjustmentView`, `DemandCalculator`,
     `DraftWeek`, `Effects`, `EventFeedbackService`, `EventScore`, `EventScoringRunner`, `EventScoringService`,
-    `HuDays`, `LearningState`, `LedgerReadAdapter`, `LiveReplanListener`, `NewBlockListener`, `OutcomeJob`,
-    `ProposalCompareLines`, `ProposalDraft`, `ProposalFingerprint`, `ProposalGenerator`, `ProposalService`,
-    `ProposalWordingWriter`, `RuleEventScore`, `SeasonLoadModel`, `SeasonLoadService`, `SundayPreviewJob`, `Verdicts`,
-    `WeekPicture`, `WeekPictureService`
+    `HuDays`, `LearningState`, `LedgerReadAdapter`, `LiveReplanListener`, `MoveDayOwners`, `NewBlockListener`,
+    `OutcomeJob`, `ProposalCompareLines`, `ProposalDraft`, `ProposalFingerprint`, `ProposalGenerator`,
+    `ProposalService`, `ProposalWordingWriter`, `RuleEventScore`, `SeasonLoadModel`, `SeasonLoadService`,
+    `SundayPreviewJob`, `Verdicts`, `WeekPicture`, `WeekPictureService`
   - **controllers→contract:** `CapacityController`→`CapacityApi`
   - **mappers:** `CapacityAdjustmentMapper`, `CapacityProposalMapper`, `CapacitySeasonMapper`
   - **config:** `CapacityProperties`
@@ -639,7 +639,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-11-28, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-11-29, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -1277,7 +1277,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-11-28, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-11-29, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1328,7 +1328,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-11-28, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-11-28, in-progress) ·
+  [docs/features/season.md](features/season.md) (updated 2026-11-29, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-11-28, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
