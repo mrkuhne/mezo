@@ -25,6 +25,8 @@ enum RestEndMode: String, Codable, Sendable {
 @MainActor
 final class RestEndSignal {
     nonisolated static let notificationId = "boop.rest"
+    /// What a tap on the notification (or on the Lock Screen card) opens: the running workout.
+    nonisolated static let route = "boop://workout"
     static let title = "Lejárt a pihenő"
 
     private let alarms: AlarmScheduling
@@ -93,13 +95,15 @@ final class RestEndSignal {
         switch mode() {
         case .vibrate:
             await alarms.cancelRest()
-            try? await center.scheduleAt(id: Self.notificationId, fireAt: t.fireAt, title: Self.title, body: t.body)
+            try? await center.scheduleAt(id: Self.notificationId, fireAt: t.fireAt, title: Self.title, body: t.body,
+                                            route: Self.route)
         case .alarm:
             if foreground { await alarms.cancelRest(); return }
             do { try await alarms.scheduleRest(at: t.fireAt, title: Self.title, tint: Hue.mozgas.glow) }
             catch {
                 // The system refused: a quiet notification beats silence.
-                try? await center.scheduleAt(id: Self.notificationId, fireAt: t.fireAt, title: Self.title, body: t.body)
+                try? await center.scheduleAt(id: Self.notificationId, fireAt: t.fireAt, title: Self.title, body: t.body,
+                                            route: Self.route)
             }
         }
     }

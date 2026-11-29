@@ -2451,5 +2451,49 @@
     "munkamenet": "recept-kulon-oldal",
     "mit_kapsz": "Az ellenőrzések leterhelt gépen is megbízhatók, nem jeleznek nem létező hibát.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.232": {
+    "cim": "Edzés közben hozzáadott szett a speciális utolsó szett elé kerüljön",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha edzés közben hozzáadsz egy szettet, a speciális szett marad az utolsó. Ha elveszel egyet, nem a speciális tűnik el.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.233": {
+    "cim": "A lejárt pihenő értesítése az edzéshez vigyen vissza",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha a lejárt pihenő értesítésére koppintasz, rögtön a futó edzésnél vagy.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.234": {
+    "cim": "Technika videó hozzáadása edzés közben",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Edzés közben linkkel videót adhatsz egy gyakorlathoz, és onnan meg is nézheted.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.235": {
+    "cim": "Napi rekord a héten többször szereplő gyakorlatokhoz",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha egy gyakorlat több napon is szerepel, minden napon saját rekordja van.",
+    "szulo": "mezo-r36n9"
   }
 }

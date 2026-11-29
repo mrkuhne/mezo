@@ -20,6 +20,37 @@ struct BoopDestinationTests {
         #expect(r.takeDestination() == nil)
     }
 
+    // MARK: - Back to the running workout (mezo-r36n9.233)
+
+    @MainActor @Test func askingForTheWorkoutOpensTheEdzesRoomAndIsTakenOnce() {
+        let r = RitmusRouter()
+        r.openWorkout()
+        #expect(r.takeDestination() == .room(RoomEntry(.mozgas)))
+        #expect(r.takeWorkout())
+        #expect(!r.takeWorkout())
+    }
+
+    /// The room already on screen must not be closed and opened again under the player.
+    @MainActor @Test func askingWithTheRoomUpLeavesTheRouteAlone() {
+        let r = RitmusRouter()
+        r.workoutRoomAppeared()
+        r.openWorkout()
+        #expect(r.destination == nil)
+        #expect(r.takeWorkout())
+        r.workoutRoomDisappeared()
+        r.openWorkout()
+        #expect(r.destination == .room(RoomEntry(.mozgas)))
+    }
+
+    /// Both the rest notification and the Lock Screen card carry the route.
+    @MainActor @Test func theWorkoutRouteReachesTheRouter() {
+        let r = RitmusRouter()
+        #expect(r.openWorkout(route: RestEndSignal.route))
+        #expect(r.takeWorkout())
+        #expect(!r.openWorkout(route: "boop://este"))
+        #expect(!r.takeWorkout())
+    }
+
     @Test func homeAsksForNoRoute() {
         #expect(KezdolapRoute(.home) == nil)
         #expect(KezdolapRoute(.chat) == .chat)

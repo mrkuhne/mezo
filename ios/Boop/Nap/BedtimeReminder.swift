@@ -21,7 +21,7 @@ protocol ReminderCenter: Sendable {
     func scheduleOnce(id: String, on day: DateComponents, hour: Int, minute: Int, title: String, body: String, route: String) async throws
     /// A one-time notification at an exact moment (second precision — a rest end is not on a minute). The default falls
     /// back to the minute-precision `scheduleOnce`; the system centre overrides it.
-    func scheduleAt(id: String, fireAt: Date, title: String, body: String) async throws
+    func scheduleAt(id: String, fireAt: Date, title: String, body: String, route: String) async throws
     func cancel(id: String)
     /// Whether a request with this id is still waiting to ring.
     func isPending(id: String) async -> Bool
@@ -37,9 +37,9 @@ protocol ReminderCenter: Sendable {
 extension ReminderCenter {
     func removeDelivered(withPrefix prefix: String) {}
 
-    func scheduleAt(id: String, fireAt: Date, title: String, body: String) async throws {
+    func scheduleAt(id: String, fireAt: Date, title: String, body: String, route: String) async throws {
         let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireAt)
-        try await scheduleOnce(id: id, on: c, hour: c.hour ?? 0, minute: c.minute ?? 0, title: title, body: body, route: "")
+        try await scheduleOnce(id: id, on: c, hour: c.hour ?? 0, minute: c.minute ?? 0, title: title, body: body, route: route)
     }
 }
 
@@ -88,11 +88,12 @@ struct SystemReminderCenter: ReminderCenter {
         try await UNUserNotificationCenter.current().add(request)
     }
 
-    func scheduleAt(id: String, fireAt: Date, title: String, body: String) async throws {
+    func scheduleAt(id: String, fireAt: Date, title: String, body: String, route: String) async throws {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
+        content.userInfo = ["route": route]
         let request = UNNotificationRequest(identifier: id, content: content,
                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, fireAt.timeIntervalSinceNow), repeats: false))
         try await UNUserNotificationCenter.current().add(request)
@@ -197,6 +198,7 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
     @MainActor func handleTap(route: String?) {
         guard let route else { return }
         if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
+        else if RitmusRouter.shared.openWorkout(route: route) {}
         else if route == WeeklyReviewReminder.route { RitmusRouter.shared.openReview() }
         else if ReminderRoute(route: route) != nil { RitmusRouter.shared.openReminders() }
     }

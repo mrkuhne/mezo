@@ -261,9 +261,7 @@ struct WorkoutPlayer: View {
                     TechniqueStepCard(technique: t, lines: card.lines, current: 0, remaining: nil, total: nil, hue: hue)
                 }
 
-                if e.planned.indices.contains(e.logged.count),
-                   e.planned[e.logged.count].technique == .topPause,
-                   let seconds = e.planned[e.logged.count].topHoldSec {
+                if let plan = e.plan(at: e.logged.count), plan.technique == .topPause, let seconds = plan.topHoldSec {
                     HStack(alignment: .top, spacing: 10) {
                         PlanMark(.timer, color: hue.glow, size: 20)
                         Text("Minden ismétlés tetején tartsd meg \(seconds) másodpercig.")
@@ -329,9 +327,7 @@ struct WorkoutPlayer: View {
 
     /// The plan of the set he is on, when it is a technique set the player walks through.
     private func techniquePlan(_ e: SessionExercise) -> PrescribedSet? {
-        let i = e.logged.count
-        guard e.planned.indices.contains(i), e.planned[i].isTechnique else { return nil }
-        return e.planned[i]
+        e.plan(at: e.logged.count).flatMap { $0.isTechnique ? $0 : nil }
     }
 
     private func liftLabel(_ e: SessionExercise) -> String {
@@ -431,9 +427,8 @@ struct WorkoutPlayer: View {
                          reserve: plan?.targetRIR.map { "\($0)" } ?? "–",
                          mark: i == e.logged.count ? .now : .planned, hue: hue)
                 // The technique set is marked in the list, so he sees it coming.
-                if e.planned.indices.contains(i),
-                   let note = TechniqueLines.rowNote(plan: e.planned[i], logged: nil) {
-                    techniqueNote(note, e.planned[i].technique)
+                if let plan, let note = TechniqueLines.rowNote(plan: plan, logged: nil) {
+                    techniqueNote(note, plan.technique)
                 }
             }
         }
@@ -635,7 +630,7 @@ struct WorkoutPlayer: View {
     }
 
     private func techniquePlanOfRun(_ e: SessionExercise) -> PrescribedSet? {
-        e.planned.indices.contains(e.logged.count) ? e.planned[e.logged.count] : nil
+        e.plan(at: e.logged.count)
     }
 
     private var techniqueRemaining: TimeInterval {
