@@ -212,7 +212,7 @@ struct GlucoseCard: View   // response: GlucoseResponse, open: () -> Void
 struct GlucoseDetail: View // response: GlucoseResponse, coachTips: [GlucoseTip]?, close: () -> Void
 ```
 
-- [ ] **Step 1: Write the failing logic tests:**
+- [x] **Step 1: Write the failing logic tests:**
 
 ```swift
 private func meal(score: Double?, breakdown: MealBreakdown? = nil) -> BoopCore.Meal {
@@ -243,15 +243,15 @@ private func envelope(tagline: String?) -> MealBreakdown {
 }
 ```
 
-- [ ] **Step 2: Write the failing hosted tests** on the pattern of `RecipeDetailPageTests` (serialized suite,
+- [x] **Step 2: Write the failing hosted tests** on the pattern of `RecipeDetailPageTests` (serialized suite,
   `UIWindow` host, `defer` that resets `UserDefaults`). Host `MealDetailPage` in a `fullScreenCover`, with the
   preview meal from `-etelDay photo`:
   `testDimensionDrawer_closesWithoutClosingTheMeal` (`mealDim` = `context`) and
   `testGlucoseDrawer_closesWithoutClosingTheMeal` (`mealDim` = `glucose`). Each checks that the drawer has a
   `sheetPresentationController`, and that after dismissing it `cover.open` is true and the page is still presented.
-- [ ] **Step 3: Run both suites.** Expected: a compile failure. Add stub signatures, and run again to see the tests
+- [x] **Step 3: Run both suites.** Expected: a compile failure. Add stub signatures, and run again to see the tests
   themselves fail.
-- [ ] **Step 4: Implement the logic, then `GlucoseViews`,** from `GlucoseSpike.swift`:
+- [x] **Step 4: Implement the logic, then `GlucoseViews`,** from `GlucoseSpike.swift`:
   - the exact `GLY_CURVE` paths, fill back to `(232, 78)` and `(8, 78)`; labels „evés · +1 ó · +2 ó · +3 ó” only;
     colours low `EtelPalette.main`, mid `EtelPalette.honey`, high lilac;
   - card: „VÉRCUKOR-VÁLASZ”, the word, a chevron and the curve in one button. VoiceOver says „Vércukor-válasz:
@@ -259,7 +259,7 @@ private func envelope(tagline: String?) -> MealBreakdown {
     drawer it reads „A várható vércukor-válasz alakja három órán át: <shape>”;
   - drawer, in the spike's order: heading, curve, facts, estimate note when `sugarEstimated`, MIT ÉRZEL MAJD, MOST,
     LEGKÖZELEBB ÍGY LESZ LAPOSABB (from `glucoseNext`), closing note, „Kész”. An 85 % sheet, no curve animation.
-- [ ] **Step 5: Rebuild `MealDetailPage`** in spec §3's order. `MealScoreLogic` supplies the words, and `dimensionRow`
+- [x] **Step 5: Rebuild `MealDetailPage`** in spec §3's order. `MealScoreLogic` supplies the words, and `dimensionRow`
   always supplies the eight tiles. `dimensionExtremes` gets only the dimensions in `etelDimensionOrder`.
   - One `.sheet(item:)` over `@State private var drawer: MealDrawer?`, with the state read in `body`
     (`Binding(get: { [d = drawer] in d }, …)`); keep the composer's own sheet. Blur 14, animation off with
@@ -269,14 +269,14 @@ private func envelope(tagline: String?) -> MealBreakdown {
   - Leave out the card when `glucoseResponse(of:)` is nil. Put the ingredient amounts under the name at accessibility
     sizes. Keep Javítás, Törlés, back, the toast and the offline line as they are, with Törlés on `NK.ground`.
   - DEBUG hook, like `receptDim`: `-mealDim <dimension id>|glucose` opens that drawer.
-- [ ] **Step 6: Add preview data, then delete dead code.** `-mealCase` changes the `-etelDay photo` meal: `low` ·
+- [x] **Step 6: Add preview data, then delete dead code.** `-mealCase` changes the `-etelDay photo` meal: `low` ·
   `mid` · `sweet` (high, known sugar, coach tips nil) · `nofibre` · `zerocarb` · `noitems` · `noscore` ·
   `noenvelope` · `nocoach` (coach call fails) · `missing` (2 dimensions left out, 2 at weight 0) · `english` ·
   `parts` · `longtitle` · `drink`. Invented data only. Document it and `-mealDim` in `ios/README.md`. Re-check the
   callers with `grep -rnwE 'MealCard|MealDetail' ios/Boop ios/BoopTests`, then delete those two structs.
-- [ ] **Step 7: Run** `MealScoreLogicTests`, `MealDetailPageTests`, `EtelMaTests`, `ScoreBlocksTests` and
+- [x] **Step 7: Run** `MealScoreLogicTests`, `MealDetailPageTests`, `EtelMaTests`, `ScoreBlocksTests` and
   `RecipeDetailPageTests`. Expected: all pass, and more than zero tests run.
-- [ ] **Step 8: Commit** `feat(boop): meal page in the recipe page's look with the blood-sugar card (mezo-r36n9.227)`.
+- [x] **Step 8: Commit** `feat(boop): meal page in the recipe page's look with the blood-sugar card (mezo-r36n9.227)`.
 
 ### Task 4 (4/4): Check, document, ship
 

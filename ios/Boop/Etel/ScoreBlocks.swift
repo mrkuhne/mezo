@@ -118,17 +118,24 @@ struct EtelIngredientRow: View {
     let name: String
     let amount: String
     var detail: String? = nil
+    /// The amount goes under the name (the meal page at the accessibility text sizes); the recipe page keeps one line.
+    var stacked: Bool = false
 
     var body: some View {
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Circle().fill(Hue.fuel.glow.opacity(0.7)).frame(width: 5, height: 5).offset(y: -3)
-            Text(name).nkFont(15).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 6)
-            VStack(alignment: .trailing, spacing: 1) {
-                Text(amount).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white.opacity(0.85))
-                    .monospacedDigit()
-                if let detail { Text(detail).nkFont(11.5).foregroundStyle(.white.opacity(0.5)) }
+            layout {
+                Text(name).nkFont(15).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                if !stacked { Spacer(minLength: 6) }
+                VStack(alignment: stacked ? .leading : .trailing, spacing: 1) {
+                    Text(amount).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white.opacity(0.85))
+                        .monospacedDigit()
+                    if let detail { Text(detail).nkFont(11.5).foregroundStyle(.white.opacity(0.5)) }
+                }
             }
+            if stacked { Spacer(minLength: 0) }
         }
         .padding(.vertical, 9)
         .accessibilityElement(children: .combine)

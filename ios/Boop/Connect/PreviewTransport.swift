@@ -241,6 +241,90 @@ struct PreviewTransport: ClientTransport {
         #"{"id":"\#(seedMealId)","slot":"breakfast","loggedAt":"\#(date)T08:10:00+01:00","mealDate":"\#(date)","title":"Zabkása gyümölccsel","macros":\#(macros(420, 22, 62, 9)),"score":{"value":0.74,"breakdown":\#(breakdown(0.74, ["macro": 0.86, "micro": 0.64, "who": 0.78, "fat_quality": 0.81, "nova": 0.92, "plant_diversity": 0.55, "energy_density": 0.88, "context": 0.9]))},"items":[{"source":"pantry","pantryItemId":"\#(oatsId)","amount":60,"unit":"g","lineOrder":0,"name":"Zabpehely","nova":1,"contribution":\#(macros(228, 8, 40, 4))},{"source":"pantry","amount":120,"unit":"g","lineOrder":1,"name":"Banán","nova":1,"contribution":\#(macros(106, 1, 27, 0))}],"hasPhoto":true}"#
     }
 
+    /// `-mealCase …` (mezo-r36n9.227): what the `-etelDay photo` meal and its coach words look like. All invented.
+    private static var mealCase: String? { UserDefaults.standard.string(forKey: "mealCase") }
+    private static let photoMealId = "0e0e0e0e-0000-4000-8000-000000000002"
+
+    /// The photographed meal. Without a case: estimates only, so its sugar and fibre are unknown.
+    private static func photoMeal(date: String) -> String {
+        func item(_ n: Int, _ name: String, _ amount: Double, _ unit: String, _ m: String, sugar: Double? = nil, fiber: Double? = nil,
+                  recipe: Bool = false) -> String {
+            let facts = [sugar.map { #""sugarG":\#($0)"# }, fiber.map { #""fiberG":\#($0)"# }].compactMap { $0 }.joined(separator: ",")
+            let part = recipe ? #","recipeId":"7d2a0c74-3e5f-4a2a-9c74-9f1f6e3c2d03","recipeName":"Csirkés rizstál""# : ""
+            return #"{"source":"\#(recipe ? "pantry" : "estimate")","amount":\#(amount),"unit":"\#(unit)","lineOrder":\#(n),"name":"\#(name)","contribution":\#(m)\#(facts.isEmpty ? "" : #","nutrients":{\#(facts)}"#)\#(part)}"#
+        }
+        var title = "Csirkés tortilla salátával", slot = "dinner", total = macros(640, 41, 58, 24), hasPhoto = true
+        var items = [item(0, "Csirkemell", 150, "g", macros(248, 33, 0, 5)), item(1, "Tortilla lap", 2, "db", macros(392, 8, 58, 19))]
+        switch mealCase {
+        case "low":
+            title = "Csirkés saláta"; total = macros(430, 42, 22, 18)
+            items = [item(0, "Csirkemell", 180, "g", macros(298, 38, 0, 6), sugar: 0, fiber: 0),
+                     item(1, "Csicseriborsós saláta", 220, "g", macros(132, 4, 22, 12), sugar: 5, fiber: 7)]
+        case "mid":
+            title = "Túrós palacsinta"; total = macros(460, 28, 46, 16)
+            items = [item(0, "Palacsinta", 2, "db", macros(260, 8, 36, 9), sugar: 5, fiber: 3), item(1, "Túró", 120, "g", macros(200, 20, 10, 7), sugar: 4, fiber: 0)]
+        case "sweet":
+            title = "Mézes kalács kakaóval"; total = macros(620, 12, 98, 18)
+            items = [item(0, "Kalács", 120, "g", macros(400, 9, 62, 12), sugar: 16, fiber: 3), item(1, "Kakaó mézzel", 300, "ml", macros(220, 3, 36, 6), sugar: 36, fiber: 1)]
+        case "nofibre":
+            items = [item(0, "Csirkemell", 150, "g", macros(248, 33, 0, 5), sugar: 0), item(1, "Tortilla lap", 2, "db", macros(392, 8, 58, 19), sugar: 4)]
+        case "zerocarb":
+            title = "Sült csirkemell"; total = macros(298, 56, 0, 7)
+            items = [item(0, "Csirkemell", 180, "g", total, sugar: 0, fiber: 0)]
+        case "noitems": total = macros(640, 41, 0, 24); items = []
+        case "parts":
+            items = [item(0, "Csirkemell", 120, "g", macros(198, 37, 0, 4), recipe: true), item(1, "Barna rizs", 90, "g", macros(111, 3, 23, 1), recipe: true),
+                     item(2, "Brokkoli", 80, "g", macros(27, 2, 5, 0), recipe: true), item(3, "Joghurtos öntet", 40, "g", macros(60, 2, 4, 4)),
+                     item(4, "Teljes kiőrlésű pita hagymás magvakkal", 60, "g", macros(160, 5, 26, 3)), item(5, "Kesudió", 15, "g", macros(84, 3, 4, 7))]
+        case "longtitle": title = "Fokhagymás-citromos csirkecomb sült édesburgonyával, párolt brokkolival és joghurtos öntettel"
+        case "drink":
+            title = "Banános fehérjeturmix"; slot = "drink"; total = macros(280, 27, 34, 4); hasPhoto = false
+            items = [item(0, "Banán", 120, "g", macros(107, 1, 27, 0), sugar: 15, fiber: 3), item(1, "Fehérjepor tejjel", 250, "ml", macros(173, 26, 7, 4), sugar: 6, fiber: 0)]
+        default: break
+        }
+        let score = switch mealCase {
+        case "noscore": #"{"value":null,"breakdown":null}"#
+        case "noenvelope": #"{"value":0.67,"breakdown":null}"#
+        default: #"{"value":0.67,"breakdown":\#(photoEnvelope())}"#
+        }
+        return #"{"id":"\#(photoMealId)","slot":"\#(slot)","loggedAt":"\#(date)T20:30:00+01:00","mealDate":"\#(date)","title":"\#(title)","macros":\#(total),"score":\#(score),"items":[\#(items.joined(separator: ","))],"hasPhoto":\#(hasPhoto)}"#
+    }
+
+    /// Its score, with whole-percent macro shares. `missing`: two dimensions left out, two at weight 0. `english`: the
+    /// English labels some stored meals still carry.
+    private static func photoEnvelope() -> String {
+        let missing = mealCase == "missing"
+        var all = breakdown(0.67, ["macro": 0.72, "micro": 0.5, "who": 0.6, "fat_quality": 0.64, "nova": 0.55, "plant_diversity": 0.6,
+                                   "energy_density": 0.7, "context": 0.8], degraded: missing ? ["context", "nova"] : [])
+        guard var envelope = (try? JSONSerialization.jsonObject(with: Data(all.utf8))) as? [String: Any],
+              var dims = envelope["dimensions"] as? [[String: Any]] else { return all }
+        if missing { dims.removeAll { ["plant_diversity", "energy_density"].contains($0["id"] as? String ?? "") } }
+        let english = ["macro": "Macros", "micro": "Fibre", "who": "WHO", "fat_quality": "Fat quality", "nova": "Processing",
+                       "plant_diversity": "Plant diversity", "energy_density": "Energy density", "context": "Context"]
+        for i in dims.indices {
+            let id = dims[i]["id"] as? String ?? ""
+            if mealCase == "english" { dims[i]["label"] = english[id] }
+            if id == "macro" {
+                dims[i]["macro"] = ["ratioP": 27, "ratioC": 38, "ratioF": 35, "targetP": "30%", "targetC": "45%", "targetF": "25%", "kcalShareOfDay": 0.27]
+            }
+        }
+        envelope["dimensions"] = dims
+        if let data = try? JSONSerialization.data(withJSONObject: envelope) { all = String(decoding: data, as: UTF8.self) }
+        return all
+    }
+
+    /// Boop's words on it: `sweet` has no blood-sugar tips (null), `mid` has an empty list.
+    private static func photoCoach() -> String {
+        let tips = switch mealCase {
+        case "sweet", "noscore", "noenvelope": "null"
+        case "mid": "[]"
+        default: #"[{"title":"Zöldséggel kezdd","body":"Ha a salátát eszed meg először, a tortilla lassabban szívódik fel."}]"#
+        }
+        let words = ["noscore", "noenvelope"].contains(mealCase) ? #""tagline":null,"summary":null"#
+            : #""tagline":"Laktató vacsora, kevés rosttal","summary":"A fehérje rendben van, rostból viszont kevés jutott bele. Egy adag zöldség sokat javítana rajta.""#
+        return #",{"mealId":"\#(photoMealId)",\#(words),"improve":[],"dimensionNotes":{"micro":"A rost itt a leggyengébb: egy adag zöldség sokat adna hozzá."},"glucoseTips":\#(tips)}"#
+    }
+
     /// A meal as `createMeal` would answer it: the sent title and slot, the sent lines' macros summed.
     private static func createdMeal(from sent: String, date: String, id: String? = nil, at loggedAt: String? = nil) -> String {
         let obj = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any]
@@ -312,7 +396,7 @@ struct PreviewTransport: ClientTransport {
             }
             let over = etelDay == "over" ? [#"{"id":"0e0e0e0e-0000-4000-8000-000000000001","slot":"lunch","loggedAt":"\#(date)T12:30:00+01:00","mealDate":"\#(date)","title":"Rántott hús hasábburgonyával","macros":\#(macros(2100, 78, 210, 98)),"score":{"value":0.41,"breakdown":null},"items":[],"hasPhoto":false}"#] : []
             // `-etelDay photo`: a photographed meal of estimates only, claimed by no window (mezo-r36n9.227).
-            let photo = etelDay == "photo" ? [#"{"id":"0e0e0e0e-0000-4000-8000-000000000002","slot":"dinner","loggedAt":"\#(date)T20:30:00+01:00","mealDate":"\#(date)","title":"Csirkés tortilla salátával","macros":\#(macros(640, 41, 58, 24)),"score":{"value":0.67,"breakdown":\#(breakdown(0.67, ["macro": 0.72, "micro": 0.5, "who": 0.6, "fat_quality": 0.64, "nova": 0.55, "plant_diversity": 0.6, "energy_density": 0.7, "context": 0.8]))},"items":[{"source":"estimate","amount":150,"unit":"g","lineOrder":0,"name":"Csirkemell","contribution":\#(macros(248, 33, 0, 5))},{"source":"estimate","amount":2,"unit":"db","lineOrder":1,"name":"Tortilla lap","contribution":\#(macros(392, 8, 58, 19))}],"hasPhoto":true}"#] : []
+            let photo = etelDay == "photo" ? [photoMeal(date: date)] : []
             let all = ([seedMeal(date: date)] + over + photo + previewDrinks(date: date) + foodMeals).compactMap { m -> String? in
                 let id = mealId(of: m)
                 return foodDeleted.contains(id) ? nil : (foodEdits[id] ?? m)
@@ -322,7 +406,8 @@ struct PreviewTransport: ClientTransport {
             return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":\#(etelDay == "over" ? #"{"kcal":2520,"p":100,"c":272,"f":107"# : #"{"kcal":420,"p":22,"c":62,"f":9"#),"water":\#(foodWater)},"meals":[\#(meals)],\#(mode)"skippedKcal":\#(foodSkips.count * 200)}"#)
         case "getFuelPlan": return json(foodPlan(date: date))
         case "getMealCoachForDay":
-            return json(#"{"verdicts":[{"mealId":"\#(seedMealId)","tagline":"Jó kezdés","summary":"Jó kezdés: a fehérje a helyén, a rost viszont elmarad a napi harmadától.","improve":[],"dimensionNotes":{"micro":"Egy evőkanál chiamag vagy egy adag hüvelyes +6 g rostot ad.","nova":"Ez a tányér szinte csupa alapanyag — itt nincs mit javítani."},"glucoseTips":[{"title":"Legközelebb laposabb","body":"Tegyél bele egy evőkanál chiamagot: lassítja a felszívódást."}]}]}"#)
+            if mealCase == "nocoach" { return (HTTPResponse(status: .internalServerError), nil) }
+            return json(#"{"verdicts":[{"mealId":"\#(seedMealId)","tagline":"Jó kezdés","summary":"Jó kezdés: a fehérje a helyén, a rost viszont elmarad a napi harmadától.","improve":[],"dimensionNotes":{"micro":"Egy evőkanál chiamag vagy egy adag hüvelyes +6 g rostot ad.","nova":"Ez a tányér szinte csupa alapanyag — itt nincs mit javítani."},"glucoseTips":[{"title":"Legközelebb laposabb","body":"Tegyél bele egy evőkanál chiamagot: lassítja a felszívódást."}]}\#(photoCoach())]}"#)
         case "draftMealFromAi":
             return json(#"{"draftId":"\#(UUID().uuidString.lowercased())","slot":"lunch","title":"Csirkés rizs","note":null,"items":[{"source":"pantry","pantryItemId":"\#(oatsId)","name":"Csirkemell","amount":150,"unit":"g","per":100,"basisUnit":"g","kcal":165,"proteinG":31,"carbsG":0,"fatG":3.6,"nova":1,"confidence":0.9,"needsReview":false},{"source":"estimate","name":"Barna rizs","amount":180,"unit":"g","per":100,"basisUnit":"g","kcal":123,"proteinG":2.7,"carbsG":26,"fatG":1,"confidence":0.5,"needsReview":true}]}"#)
         case "createMeal":
