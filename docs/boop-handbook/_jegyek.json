@@ -2408,6 +2408,17 @@
     "szulo": "mezo-r36n9",
     "munkamenet": "sport-lezaras"
   },
+  "mezo-r36n9.231": {
+    "cim": "A receptmagyarázat magától jelenjen meg",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "receptertekeles-gyors",
+    "mit_kapsz": "A recept oldalán megvárhatod Boop magyarázatát: magától megjelenik, nem kell kilépned és visszajönnöd.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.225": {
     "cim": "Receptértékelés: pontosabb szöveg, jobb tippek, szebb magyar",
     "tipus": "Feladat",
