@@ -22,6 +22,8 @@ public struct NKRoomLook: Equatable, Sendable {
     public var soft: Double?
     public var naturalPhotos = false
     public var landOpacity = 0.28
+    /// The mirrored land fades out at its lower edge too, so the page does not end in a line.
+    public var landFades = false
     public init() {}
     func soft(_ own: Double, _ contrast: ColorSchemeContrast) -> Color {
         guard let soft else { return .white.opacity(own) }

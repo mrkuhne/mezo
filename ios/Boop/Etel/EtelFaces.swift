@@ -12,20 +12,23 @@ import BoopDesign
 struct EtelScoreRing: View {
     let points: Int?
     var size: CGFloat = 40
-    private let hue = Hue.fuel
+    /// The ring grows with the text (a small one up to 66 pt) and its number is part of it, so it never ends in "…".
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
 
     var body: some View {
+        let size = max(size, min(size * unit, 66))
         let width = max(2.5, size * 0.085)
+        let number = Font.custom(Lagy.outfitFamily, fixedSize: size * 0.4).weight(.medium)
         ZStack {
             Circle().stroke(.white.opacity(0.2), lineWidth: width)
             if let points {
                 Circle().trim(from: 0, to: min(1, max(0.02, Double(points) / 100)))
                     .stroke(Color(hex: 0x8CE6A6), style: StrokeStyle(lineWidth: width, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                Text("\(points)").font(.custom(Lagy.outfitFamily, size: size * 0.4).weight(.medium))
+                Text("\(points)").font(number)
                     .foregroundStyle(.white).monospacedDigit()
             } else {
-                Text("–").font(.custom(Lagy.outfitFamily, size: size * 0.4).weight(.medium)).foregroundStyle(.etelSoft)
+                Text("–").font(number).foregroundStyle(.etelSoft)
             }
         }
         .frame(width: size, height: size)

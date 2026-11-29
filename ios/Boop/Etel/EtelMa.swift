@@ -312,6 +312,12 @@ struct EtelMa: View {
 
     private func isLogged(_ item: EtelWindowItem) -> Bool { if case .logged = item { true } else { false } }
 
+    /// Side by side; under each other at the accessibility sizes, where a row would break its words or cut its numbers.
+    private func rowOrStack(_ spacing: CGFloat, alignment: VerticalAlignment = .center) -> AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                                     : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+    }
+
     private func timeText(_ date: Date) -> String {
         let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "hu_HU")
         return f.string(from: date)
@@ -396,7 +402,7 @@ struct EtelMa: View {
         let now = w.state == .now
         return VStack(alignment: .leading, spacing: 10) {
             if let s = w.suggestion {
-              HStack(alignment: .top, spacing: 12) {
+              rowOrStack(12, alignment: .top).callAsFunction {
                 EtelDish(art: etelFoodArt(s.text, slot: w.slot), tone: tone, size: now ? 68 : 52, quiet: !now)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(s.text).nkFont(now ? 15 : 14, design: .serif).foregroundStyle(.white.opacity(now ? 1 : 0.9))
@@ -407,25 +413,26 @@ struct EtelMa: View {
                 }
               }
             }
-            HStack(spacing: 8) {
+            let buttons = typeSize.isAccessibilitySize ? AnyLayout(NKFlowRow(spacing: 8, rowSpacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            buttons {
                 if w.suggestion == nil { EtelDish(art: etelFoodArt("", slot: w.slot), tone: tone, size: 52, quiet: !now) }
                 if now {
                     Button { onCapture(.pick) } label: {
-                        Text("Megeszem").nkFont(14, .semibold).foregroundStyle(NK.ground)
+                        Text("Megeszem").nkFont(14, .semibold).fixedSize().foregroundStyle(NK.ground)
                             .padding(.horizontal, 16).frame(minHeight: 40).background(Capsule().fill(.white.opacity(0.95)))
                     }
                     .buttonStyle(.plain)
                 }
                 if !guidance {
                     Button { onSheet(.skip(w)) } label: {
-                        Text("Kihagyom").nkFont(14).foregroundStyle(.white.opacity(0.8))
+                        Text("Kihagyom").nkFont(14).fixedSize().foregroundStyle(.white.opacity(0.8))
                             .padding(.horizontal, 16).frame(minHeight: 40)
                             .background(Capsule().fill(.white.opacity(0.1)).overlay(Capsule().stroke(.white.opacity(0.18))))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(w.label) kihagyása")
                 }
-                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 if now {
                     Button { onCapture(.photo) } label: {
                         NKGlyph("camera-ink", .white, size: 18).frame(width: 40, height: 40).background(Circle().fill(.white.opacity(0.1)))
@@ -523,21 +530,22 @@ struct EtelMa: View {
         VStack(spacing: 0) {
             ForEach(Array(list.enumerated()), id: \.element.id) { k, m in
                 if k > 0 { Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, 52) }
-                HStack(spacing: 12) {
-                    ZStack {
-                        EtelDish(art: etelFoodArt(mealTitle(m, slotLabel: "Ital"), slot: "drink") , tone: .drink, size: 44)
-                    }
+                rowOrStack(12).callAsFunction {
+                    EtelDish(art: etelFoodArt(mealTitle(m, slotLabel: "Ital"), slot: "drink"), tone: .drink, size: 44)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(mealTitle(m, slotLabel: "Ital")).nkFont(15, .medium).foregroundStyle(.white).lineLimit(2)
+                        Text(mealTitle(m, slotLabel: "Ital")).nkFont(15, .medium).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         Text("\(timeText(m.loggedAt)) · \(huInt(Int(m.macros.kcal.rounded()))) kcal · \(Int(m.macros.p.rounded())) g fehérje")
                             .nkFont(12.5).foregroundStyle(.etelSoft)
                     }
-                    Spacer(minLength: 8)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                    HStack(spacing: 12) {
                     Text("ital").nkFont(11, .medium, design: .monospaced).tracking(1).foregroundStyle(.etelSoft)
                         .padding(.horizontal, 8).padding(.vertical, 4).background(Capsule().fill(.black.opacity(0.22)))
                     Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.7))
+                    }
                 }
                 .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .accessibilityElement(children: .combine)
                 .accessibilityHint("Megnyitja az ital oldalát")
@@ -551,15 +559,16 @@ struct EtelMa: View {
 
     /// A skipped window with the way back: Visszavonom plans it again and the budget returns.
     private func skippedRow(_ w: PlanWindow, _ tone: EtelTone) -> some View {
-        HStack(spacing: 12) {
+        let big = typeSize.isAccessibilitySize
+        return rowOrStack(12).callAsFunction {
             EtelDish(art: etelFoodArt("", slot: w.slot), tone: tone, size: 52).opacity(0.7)
             VStack(alignment: .leading, spacing: 3) {
-                Text(w.label).nkFont(15.5, .medium).foregroundStyle(.etelSoft).lineLimit(1)
-                Text("\(w.from)–\(w.to) · kihagyva").nkFont(12).foregroundStyle(.etelSoft).lineLimit(1)
+                Text(w.label).nkFont(15.5, .medium).foregroundStyle(.etelSoft).lineLimit(big ? nil : 1)
+                Text("\(w.from)–\(w.to) · kihagyva").nkFont(12).foregroundStyle(.etelSoft).lineLimit(big ? nil : 1)
             }
-            Spacer(minLength: 6)
+            if !big { Spacer(minLength: 6) }
             Button { Task { onToast(await store.unskip(w)) } } label: {
-                Text("Visszavonom").nkFont(13, .semibold).foregroundStyle(.white.opacity(0.9))
+                Text("Visszavonom").nkFont(13, .semibold).fixedSize().foregroundStyle(.white.opacity(0.9))
                     .padding(.horizontal, 12).frame(minHeight: 34).background(Capsule().fill(.white.opacity(0.12)))
             }
             .buttonStyle(.plain).accessibilityLabel("\(w.label) kihagyásának visszavonása")
@@ -573,18 +582,20 @@ struct EtelMa: View {
         if let day = store.day {
             let ml = Int(day.consumed.water.rounded()), target = Int(day.targets.water.rounded())
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(huInt(ml)).font(.nkNumber(34)).foregroundStyle(.white)
-                    Text("/ \(huInt(target)) ml").nkFont(13, design: .monospaced).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 8)
-                    ForEach([250, 500], id: \.self) { amount in
+                rowOrStack(6, alignment: .firstTextBaseline).callAsFunction {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(huInt(ml)).font(.nkNumber(34)).foregroundStyle(.white)
+                        Text("/ \(huInt(target)) ml").nkFont(13, design: .monospaced).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                    HStack(spacing: 6) { ForEach([250, 500], id: \.self) { amount in
                         Button { Task { onToast(await store.addWater(amount)) } } label: {
-                            Text("+\(amount)").nkFont(14, .semibold).foregroundStyle(.white)
+                            Text("+\(amount)").nkFont(14, .semibold).fixedSize().foregroundStyle(.white)
                                 .padding(.horizontal, 14).frame(minHeight: 38)
                                 .background(Capsule().fill(.white.opacity(0.1)).overlay(Capsule().stroke(.white.opacity(0.18))))
                         }
                         .buttonStyle(.plain).accessibilityLabel("\(amount) milliliter víz hozzáadása")
-                    }
+                    } }
                 }
                 Capsule().fill(.black.opacity(0.24)).frame(height: 10)
                     .overlay(alignment: .leading) {
@@ -612,7 +623,7 @@ struct EtelMa: View {
                 ForEach(Array(store.groups.enumerated()), id: \.element.id) { k, g in
                     let done = store.isTaken(g)
                     if k > 0 { Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, 52) }
-                    HStack(spacing: 12) {
+                    rowOrStack(12).callAsFunction {
                         ZStack {
                             Circle().fill(done ? EtelTone.lunch.bright : EtelPalette.honey.opacity(0.22))
                             NKGlyph(done ? "check-sage" : "spark-cream", done ? NK.ground : EtelPalette.honey, size: 17)
@@ -620,11 +631,11 @@ struct EtelMa: View {
                         .frame(width: 40, height: 40).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("\(g.label) · \(g.count)").nkFont(14.5, .medium).foregroundStyle(.white)
-                            Text(g.summary).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1)
+                            Text(g.summary).nkFont(12).foregroundStyle(.etelSoft).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                         }
-                        Spacer(minLength: 8)
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                         Button { Task { onToast(await store.toggle(g)) } } label: {
-                            Text(done ? "Bevéve" : "Bevettem").nkFont(13.5, .semibold)
+                            Text(done ? "Bevéve" : "Bevettem").nkFont(13.5, .semibold).fixedSize()
                                 .foregroundStyle(done ? .white.opacity(0.7) : NK.ground)
                                 .padding(.horizontal, 14).frame(minHeight: 34)
                                 .background(Capsule().fill(done ? .white.opacity(0.12) : .white.opacity(0.95)))

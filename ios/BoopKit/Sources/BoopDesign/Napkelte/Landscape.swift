@@ -65,7 +65,10 @@ public struct MirroredLand: View {
             .frame(height: 300)
             .scaleEffect(x: 1, y: -1)
             .opacity(look.landOpacity)
-            .mask(LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .top, endPoint: .bottom))
+            .mask(LinearGradient(stops: look.landFades
+                                    ? [.init(color: .clear, location: 0), .init(color: .black.opacity(0.75), location: 0.6), .init(color: .clear, location: 1)]
+                                    : [.init(color: .clear, location: 0), .init(color: .black.opacity(0.9), location: 1)],
+                                 startPoint: .top, endPoint: .bottom))
             .allowsHitTesting(false)
     }
 }

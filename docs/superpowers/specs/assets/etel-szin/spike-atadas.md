@@ -1,7 +1,8 @@
-# Étel colour spike — handoff 4 (mezo-r36n9.229, 2026-11-29)
+# Étel colour spike — handoff 5 (mezo-r36n9.229, 2026-11-29)
 
-**Start with the last section (session 4).** It replaces older lines here about the icon choice, `-etelPont`,
-`-etelSor`, `looseRow`, `EtelMacroStrip`, the recipe row's wrapping pills and what is unchecked.
+**Start with the last section (session 5), then session 4.** Session 5 replaces session 4's "Open defects", "Not
+checked", "Tools" and "Next". Session 4 replaces older lines about the icon choice, `-etelPont`, `-etelSor`,
+`looseRow`, `EtelMacroStrip` and the recipe row's wrapping pills.
 
 Branch `claude/spike-boop-etel-szin-2-31b69d` (contains handoff 1's drawings and sample photos). Throwaway: never merge.
 
@@ -159,3 +160,92 @@ build, at default text size; keep it and delete it at spike end.
 **Next:** fix 1–3 → look again at the cases above → contrast and the remaining §6 checks → final images (none exist
 yet) → ask for the round-1 OK, pointing out the one-line kcal and the cases where it moves or splits → round 2 → its
 own OK.
+
+## Session 5 (branch `claude/spike-boop-etel-szin-5-7ad608`): layout fixes, round 1 NOT accepted
+Length guard fired: handoff. The owner was shown no images and asked nothing. No final images exist. The last build
+passed; no tests were run. All screenshots use invented data. SE = iPhone SE 3 (375 pt), AX5 = the largest text size,
+xxxL = the largest normal one.
+
+**Fixed, and seen on screenshots taken after the fix**
+- Session 4's defects 1–3. Score ring: the number is sized with the ring, and a small ring grows with the text up to
+  66 pt (AX5, both phones, Receptek). **`EtelScoreRing` is shared**: Kamra, Hét, composer, recipe and pantry detail use
+  it too and were not looked at. Recipe rows: name and pills go under the picture at AX sizes, or where the longest
+  word does not fit (AX5 both phones). AX hero „83 pont" uses the same light green (`look.hot`) as the default size;
+  its contrast is **not measured**. Carousel: cards take 0.74 of the width when the carousel is under 360 pt wide, so
+  the first card's facts fit at default size on the SE (the other cards were not swiped to). Values joined by
+  no-break spaces came later; only xxxL was captured after that.
+- „ÚJ RECEPT" tiles: height follows the text, no 2-line limit on the subtitle, titles may shrink to 75 %. The fixed
+  116 pt height is on main too. Seen at xxxL only, with „Receptműhely" partly behind the „+" on the SE; not seen at
+  default size after the fix.
+- „A KÖNYVTÁRAD" at AX sizes: „8 recept" moved under the head (SE, AX5).
+- Ma at AX sizes (`rowOrStack`): open window, skipped window, drinks, water and supplements go under each other; the
+  buttons no longer break. Seen at AX5: open window, water and supplements on both phones (water buttons on the SE
+  only partly), skipped Tízórai on the SE, drinks on the Pro Max. The default-size HStacks were rebuilt with the same
+  spacing, but **only supplements on the Pro Max were seen at default size afterwards**; xxxL was not seen afterwards.
+- Page end: the mirrored land ended in a hard line at the real scroll end (the same mask and spacer are on main). New
+  kit value `NKRoomLook.landFades`, default `false` = today's mask; only Étel turns it on. Seen on Ma: default size on
+  both phones, AX5 on the Pro Max.
+
+**Re-checked:** the cases session 4 saw only before its last row fix: Ma rows and heads at xxxL on both phones,
+including MOST above the name, and the AX5 rows on the Pro Max. Also parts of Receptek at xxxL.
+
+**One-line kcal, for the owner's question** (from the heavy sample unless noted)
+| | Pro Max | SE |
+|---|---|---|
+| default size | not in this session's images; session 4 looked at it | same |
+| xxxL | beside the name, four digits too; MOST moves above the name | one line, under the name |
+| AX5 | under the name; „1 790 / 700 kcal" one line (normal sample), „1 698 / 1 400 kcal" two | under the name; „200 kcal keret" one line, „1 790 / 700 kcal" two (both normal sample) |
+Suggested recommendation: keep this. It splits only where the line does not fit.
+
+**Contrast: no app screenshot has been measured.** `ocr.swift` (in Tools) finds the words on a screenshot and prints
+each one's contrast: the most common colour in the word's box against its most distant 1 % of pixels. On `val.swift`'s
+synthetic image (flat background, 36 px text) it was within 0.02 of the calculated values for four strengths, after a
+fix for an early reading about 2 % high. It was not validated on gradients, photos, smaller or thin text. Crowded
+boxes, icons and the floating „+"/tab bar can mislead it, so check each low result by eye. It misses non-text (orb
+fill against its card, bars, dots): measure those separately. Usage: `ocr 4.5 file.png …`.
+
+**Compared with the merge base (`git diff`, `grep` counts):** the same number of button / tap lines in Ma (17),
+Receptek (5) and PendingMeals (3). This was before the AX changes on Ma and was not run as a full comparison of data
+fields. The reviewed diff lines showed no field removed; „pont" is now the icon, and the row's VoiceOver label still
+says „pont" (code only). The kit diff was read, not run in other rooms: except for `landFades`, added later with its
+own default, each new value falls back to the old one. `origin/main` had no commit touching `ios/Boop/Etel` or
+`BoopDesign` since the merge base, at this session's start.
+
+**„Még üres a recepttárad" on a failed list: in `origin/main`'s code too, by reading only.** A failed load sets
+`recipesLoaded = true` and leaves `recipes` empty. `EtelRoom` passes that empty list to `etelTabVerdict`, which never
+sees `recipesProblem`, so a first load that fails gets the empty title. It was not run on main. Not fixed in the
+spike: report it with the round-1 result; it is in the bd note as a follow-up (no ticket created).
+
+**Seen, not fixed**
+- SE at AX5: „étkezésedről" breaks in the shared `NKAskRow`, and the capture-tile labels nearly fill their tiles.
+- AX5, both phones: the shared tab bar cuts „Receptek".
+- Drinks at AX5: „2" / „g fehérje" splits over two lines.
+- Between meals on the Receptek list, `EtelMenuToggleRow` and the divider keep their 96 pt indent when a row stacks
+  below AX sizes (code only).
+- Default size, Pro Max: the supplement summary is cut with „…" (one-line limit, also on main).
+
+**Not checked:** contrast; the six §6 states on this build (session 4's partial looks are the only ones); Receptek
+end of page; drinks on the SE and skipped Vacsora at AX5; hero page 2 at default size; waiting or failed captures; a
+real network cut and cached content; VoiceOver; Reduce Motion; Reduce Transparency; Increase Contrast; a colour-blind
+view; swipe and long-press; Instruments; other rooms on screen; a full comparison of controls and data fields.
+
+**Images** (check images, not final ones; each is older than any fix named after it)
+- `kor1-ell5-receptek-alap.jpg`: default size, SE ×3 + Pro Max. Before the tile fix.
+- `kor1-ell5-receptek-legnagyobb.jpg`: AX5, SE ×3 + Pro Max ×3. Before the „8 recept" move.
+- `kor1-ell5-ma-legnagyobb-sorok.jpg`: AX5. First picture = the „8 recept" move; the rest = heavy Ma, before
+  `rowOrStack`.
+- `kor1-ell5-nagy-betu.jpg`: xxxL, top row SE, bottom row Pro Max. Before the second tile fix and `rowOrStack`.
+- `kor1-ell5-ma-legnagyobb.jpg`: the last build. Top row SE, bottom row Pro Max: four AX5 pictures, then the
+  default-size page end.
+
+**Tools:** `etel-proba-5-eszkozok/` in the shared notes folder. `b.sh`, `shot.sh` and `size.sh` contain this
+worktree's path, this session's scratch path and the deleted SE's id (D99C7DB5…): change them first. Compile the
+`.swift` files with `swiftc -O`. A cold build took several minutes, so run it in the background; a later one fits in a
+foreground call. `-previewScroll 99999` stops at the page end. A failed build does not stop `b.sh`: it installs the
+old app, so read the `** BUILD` line. This session's SE is deleted. 8625F41E has the last build at default text
+size; keep it, and delete it at spike end.
+
+**Next:** default size and xxxL on both phones with this build (Ma rows, „ÚJ RECEPT" tiles, carousel) → contrast on
+screenshots, including the orb and „83 pont" → the remaining §6 checks, saying what the simulator cannot cover → final
+images → ask for the round-1 OK (one-line kcal, with the table above; report the title problem) → only then round 2 →
+its own OK.

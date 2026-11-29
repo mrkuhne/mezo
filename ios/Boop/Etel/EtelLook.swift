@@ -20,6 +20,7 @@ enum EtelLook {
         l.hot = Color(hex: 0xC6F5B8)
         l.naturalPhotos = true
         l.landOpacity = pick(0.4, 0.55)
+        l.landFades = true
         return l
     }
 }
