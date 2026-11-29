@@ -2440,5 +2440,16 @@
     "munkamenet": "recept-kulon-oldal",
     "mit_kapsz": "Az ellenőrzések leterhelt gépen is megbízhatók, nem jeleznek nem létező hibát.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.227": {
+    "cim": "Az étkezés oldala a recept oldalának stílusában, vércukorgörbével",
+    "tipus": "Funkció",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel 1/1+ · Logolt étkezés megnyitása",
+    "mit_kapsz": "A rögzített étkezés oldala úgy néz ki, mint a recepté: színes virág a ponttal, Boop véleménye és színes szempontok. A harmadik kártyán a várható vércukorgörbe látszik; koppintásra megnyílik a részletes magyarázat.",
+    "szulo": "mezo-r36n9"
   }
 }

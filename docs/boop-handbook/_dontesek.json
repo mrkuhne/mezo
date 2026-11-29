@@ -2007,5 +2007,17 @@
     "miert": "Két egymáson lévő lapnál az értékelés lehúzása a receptet is bezárta.",
     "kovetkezmeny": "A részletező lehúzásakor a recept nyitva marad; a receptből a bal felső nyíllal lépsz vissza.",
     "levaltotta": "A recept felhúzható lapként."
+  },
+  "d-2026-11-29-etkezes-oldala-vercukorral": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldala a recept oldalának stílusát követi, vércukorkártyával",
+    "suly": "Közepes",
+    "valasztas": "Az egész étkezésoldal a recept oldalának stílusát kapja. A harmadik értékelő kártya a vércukor-válasz kis görbéje, az „Így lenne jobb” helyett; koppintásra nyílik a részletes magyarázat.",
+    "miert": "A két oldal nagyon eltért egymástól, a vércukorgörbe és a magyarázata pedig hiányzott.",
+    "kovetkezmeny": "A vércukor-válasz három sáv (alacsony, közepes, magas), szám nélkül, a régi app szabályával és szövegeivel. Az általános javítási tippek nem kapnak külön kártyát az étkezés oldalán.",
+    "levaltotta": "Az étkezés oldalának egyszínű csempés értékelése és a szöveges vércukortippek."
   }
 }
