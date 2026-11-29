@@ -5,8 +5,9 @@ Branch `claude/spike-boop-etel-szin-2-31b69d` (contains handoff 1's drawings and
 ## Where it stands
 - Ma and Receptek are built in two strengths, calmer and livelier. Both build and were looked at on iPhone 17 Pro Max,
   default text size, at the top, middle and end of the page: `kor1-{elenk,nyugodt}-{ma,receptek}.jpg`.
-- The images were sent to the owner with the livelier one recommended. **The owner has picked nothing unless a later
-  bd note says so.** Round 1 is not accepted until the owner says so; round 2 has not started.
+- **The owner picked the calm strength („Nyugodt", 2026-11-29)** from `kor1-parban-*.jpg` (left lively, right calm); the
+  livelier one had been recommended. Do not reopen that. Round 1 is not accepted until the §6 checks are shown and
+  the owner says so; round 2 has not started.
 
 ## What was built
 - `ios/Boop/Etel/EtelLook.swift`: every value (`EtelLook.pick(calm, lively)`), `EtelTone` (surface, tile, bright),
@@ -35,11 +36,11 @@ Branch `claude/spike-boop-etel-szin-2-31b69d` (contains handoff 1's drawings and
 - The tinted tab bar and the "+" over the page are the existing controls; they were not changed.
 
 ## Preview flags and commands
-- `-etelSzin nyugodt|elenk` (anything else = lively). `-etelMinta <absolute path to minta>` = the fuller library plus
+- Calm is the default; `-etelSzin elenk` shows the lively values. `-etelMinta <absolute path to minta>` = the fuller library plus
   the real photos; the fuller day only when `-etelDay` is not set. Add `-previewDrinks YES` for drinks. The simulator
   app can read that host folder. Meal titles and numbers are invented.
 - Launch: `xcrun simctl launch --terminate-running-process <udid> io.mrkuhne.boop -preview shell -previewHome etel
-  -etelMinta <path> -previewDrinks YES -etelSzin elenk [-etelTab Receptek] [-previewScroll 800]`, wait about 6 s, then
+  -etelMinta <path> -previewDrinks YES [-etelTab Receptek] [-previewScroll 800]`, wait about 6 s, then
   `xcrun simctl io <udid> screenshot <file>`.
 - States: `-etelDay empty|error|over`, `-previewRecovery YES`, `-previewRecipes empty`. No loading or failed recipe
   list flag was seen; add a DEBUG one if needed. Offline was not looked up.
@@ -47,10 +48,10 @@ Branch `claude/spike-boop-etel-szin-2-31b69d` (contains handoff 1's drawings and
   Boop.xcodeproj -scheme Boop -destination 'platform=iOS Simulator,id=<udid>' -skipPackagePluginValidation
   -skipMacroValidation -derivedDataPath build/app > <scratch>/build.log`, then only
   `grep -E "error: |\*\* BUILD" | cut -c1-200`. `tools/sheet.swift` makes contact sheets.
-- The simulator `Boop · etel-proba2` (8625F41E-7177-479C-BFCC-A0C2CF29A515) runs the round-1 build so the owner can look at it
-  live. Keep it while the owner is choosing; delete it at spike end.
+- The simulator `Boop · etel-proba2` (8625F41E-7177-479C-BFCC-A0C2CF29A515) has the round-1 build with the calm default.
+  Take it over for the rest of the spike (no other session uses it) and delete it at spike end.
 
 ## Next
-The owner's pick (and any change the owner asks for) → the checks above on the picked strength → the owner's round-1
+The checks above on the calm strength → the owner's round-1
 OK → round 2 (Kamra, Hét, one sub-page, one drawer) → second OK → accepted values and screenshots into the spec and bd.
 Rules and scope: spec §5–§8 and the bd notes.

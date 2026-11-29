@@ -17,6 +17,10 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
 ## 3. Owner's decisions
 1. Direction **B**, which contains A (#144). Green + honey + coral stay the main colours (#140).
 2. Every existing recipe has a stock photo (#145, done: 30/30 in production, MD5 equal to the reviewed files).
+3. Spike strength: **calm** („Nyugodt", 2026-11-29), picked from `assets/etel-szin/kor1-parban-*.jpg`; the spike had
+   recommended the livelier one. This is the strength only: the round-1 OK comes after the §6 checks. Values so far
+   are the first (calm) ones in each `EtelLook.pick` of the spike's `ios/Boop/Etel/EtelLook.swift`; they become the
+   accepted values with that OK.
 
 ## 4. Approaches
 | | What | Trade-off |

@@ -3,10 +3,10 @@ import UIKit
 import BoopCore
 import BoopDesign
 
-// SPIKE (mezo-r36n9.229): Étel's own colours. `-etelSzin nyugodt|elenk` picks one of two value sets of the same design.
+// SPIKE (mezo-r36n9.229): Étel's own colours. The owner picked the calm values (2026-11-29); `-etelSzin elenk` still shows the lively ones.
 
 enum EtelLook {
-    static let calm = UserDefaults.standard.string(forKey: "etelSzin") == "nyugodt"
+    static let calm = UserDefaults.standard.string(forKey: "etelSzin") != "elenk"
     static func pick<T>(_ calmValue: T, _ livelyValue: T) -> T { calm ? calmValue : livelyValue }
     /// Small secondary text (white at this opacity): at least 4.5:1 on every card and on the ground.
     static let soft = 0.9
