@@ -369,6 +369,16 @@ public class DayAdjustmentService {
             (block, day) -> blockPlan.trainsOn(owner, block, day)));
     }
 
+    /**
+     * A block's days changed outside a gym-week change (mezo-kpe9s): only the saved training flags of the handed-over
+     * days are refreshed, no row settles. Under the owner's {@link CapacityLock}, like every sweep.
+     */
+    @Transactional(noRollbackFor = RuntimeException.class)
+    public void refreshForBlockDays(UUID owner) {
+        lock.lock(owner);
+        refreshHandedOverDays(owner, today(), clock().instant());
+    }
+
     /** Keeps the handed-over days' training flag current until the day passes; a passed day is never rewritten. */
     private void refreshHandedOverDays(UUID owner, LocalDate today, Instant now) {
         updateDoneMoves(owner, today, now, (payload, m) -> MoveDayOwners.refresh(payload, m, today,

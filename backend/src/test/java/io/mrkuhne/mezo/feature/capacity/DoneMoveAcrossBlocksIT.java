@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.capacity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.GymExerciseInput;
 import io.mrkuhne.mezo.api.dto.GymScheduleSlotInput;
 import io.mrkuhne.mezo.api.dto.WorkoutAsPlannedRequest;
 import io.mrkuhne.mezo.feature.capacity.entity.AdjustmentState;
@@ -650,5 +651,49 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
                 assertThat(w.done()).isTrue();
             });
         assertThat(plannedGymDates(oldSlotKept ? new Integer[] {2, 4} : new Integer[] {2})).contains(WED);
+    }
+
+    // ── every write that changes a block's days saves them at once (no sweep needed) ──
+
+    @Test
+    void aSessionFilledInBeforeTheDayStaysPlannedWithoutASweep() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        WorkoutSessionEntity rest = train.createTemplateDay(owner, next.getId(), "Pén");
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        startDue(THU, next);
+
+        trainService.replaceDayExercises(owner, next.getId(), rest.getId(),
+            List.of(GymExerciseInput.builder().name("Evezés").muscle("back").warmupSets(1)
+                .workingSets(3).repMin(8).repMax(10).targetRIR(1).type(GymExerciseInput.TypeEnum.COMPOUND).build()));
+        at(SUN);
+
+        assertThat(plannedGymDates(4)).containsExactlyInAnyOrder(WED, FRI);
+        assertThat(adherenceGymDays()).containsExactly(WED, FRI);
+    }
+
+    @Test
+    void aSessionEmptiedBeforeTheDayNeverBecomesAMissWithoutASweep() {
+        WorkoutSessionEntity fresh = fridayTrainedOnWednesdayThenNewBlock();
+
+        trainService.replaceDayExercises(owner, fresh.getMesocycleId(), fresh.getId(), List.of());
+        at(SUN);
+
+        assertThat(plannedGymDates(4)).containsExactly(WED);
+        assertThat(adherenceGymDays()).containsExactly(WED);
+    }
+
+    @Test
+    void aDiscardedNewBlockNeverLeavesAMissWithoutASweep() {
+        WorkoutSessionEntity fresh = fridayTrainedOnWednesdayThenNewBlock();
+
+        discardService.discard(owner, fresh.getMesocycleId());
+        at(SUN);
+
+        assertThat(plannedGymDates(4)).containsExactly(WED);
+        assertThat(adherenceGymDays()).containsExactly(WED);
     }
 }
