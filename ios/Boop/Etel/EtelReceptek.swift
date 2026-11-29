@@ -247,7 +247,9 @@ struct EtelReceptek: View {
             VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .topTrailing) {
                     if let image {
-                        NKCardPhoto(image, hue: hue, height: 164, scrim: false)
+                        // In an overlay, so a photo wider than a small iPhone's card cannot stretch the card.
+                        Color.clear.frame(height: 164).frame(maxWidth: .infinity)
+                            .overlay { NKCardPhoto(image, hue: hue, height: 164, scrim: false) }.clipped()
                     } else {
                         EtelArtTile(art: etelFoodArt(r.name, slot: r.category), tone: tone, scale: 0.72)
                             .frame(height: 164).frame(maxWidth: .infinity)
@@ -385,8 +387,13 @@ struct EtelReceptek: View {
             HStack(alignment: .top, spacing: 12) {
                 EtelDish(image: store.recipeImages[r.id], art: etelFoodArt(r.name, slot: r.category), tone: .meal(r.category), size: 84)
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(r.name).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // The score sits beside the name only, so the facts have the row's full width.
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(r.name).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        EtelScoreRing(points: etelPoints(r.fit), size: 40)
+                    }
                     NKFlowRow(spacing: 6, rowSpacing: 6) {
                         EtelPill(text: "\(huInt(Int(s.kcal.rounded()))) kcal", dot: EtelPalette.dayMacro(.kcal))
                         EtelPill(text: "\(Int(s.p.rounded())) g fehérje", dot: EtelPalette.dayMacro(.protein))
@@ -396,8 +403,6 @@ struct EtelReceptek: View {
                         NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(badges) { EtelPill(badge: $0) } }
                     }
                 }
-                Spacer(minLength: 4)
-                EtelScoreRing(points: etelPoints(r.fit), size: 40).padding(.top, 2)
             }
             .padding(.vertical, 13).frame(minHeight: 44).contentShape(Rectangle())
         }

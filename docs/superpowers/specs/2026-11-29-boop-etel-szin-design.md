@@ -25,8 +25,9 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
    `assets/etel-szin/kor1-kartyak-elotte-utana.jpg`. Picture and text start at the top; the rows' kcal and score end
    under the card's total; the arrow stands under the „+"; macros sit in equal columns without pills; a line parts the
    card's head from its meals. No field or control is removed. The same message asked for **kcal and its budget in
-   one line** and **an icon of its own for the AI score**. Both are built; the icon choice is open and the owner has
-   not seen the result yet. This is not the round-1 OK.
+   one line** and **an icon of its own for the AI score**. Both are built. Score icon:
+   the **orb with a spark, filled to the score** („Szikrás gömb", picked 2026-11-29); the bowl is dropped. The number
+   always stands beside it. The notes record no OK for the one-line kcal. This is not the round-1 OK.
 
 ## 4. Approaches
 | | What | Trade-off |

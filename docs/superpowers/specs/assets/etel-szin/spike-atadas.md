@@ -1,4 +1,7 @@
-# Étel colour spike — handoff 2 (mezo-r36n9.229, 2026-11-29)
+# Étel colour spike — handoff 4 (mezo-r36n9.229, 2026-11-29)
+
+**Start with the last section (session 4).** It replaces older lines here about the icon choice, `-etelPont`,
+`-etelSor`, `looseRow`, `EtelMacroStrip`, the recipe row's wrapping pills and what is unchecked.
 
 Branch `claude/spike-boop-etel-szin-2-31b69d` (contains handoff 1's drawings and sample photos). Throwaway: never merge.
 
@@ -93,3 +96,66 @@ meg az AI score lehetne valami saját ikonnal". Nothing in this section has been
   new rows" is still unchecked, plus the icon's contrast. Both builds passed; no tests were run.
 - **Next:** the icon choice (then remove the other variant and record it in spec §3.4) → §6 states and contrast on calm
   → round-1 OK → round 2.
+
+## Session 4 (branch `claude/spike-boop-etel-szin-4-a58750`): round-1 checks begun, round 1 NOT accepted
+The owner was shown nothing and asked nothing in this session. No kit file was changed. The last build passed; no tests
+were run. All screenshots use invented data.
+
+**Built**
+- The orb is the only score icon. Also removed: `-etelPont`, `-etelSor`, `looseRow`, `EtelMacroStrip`.
+- Card head (`headLine` / `headStack`, `ViewThatFits`): one-line kcal + budget. Short of room, MOST moves above the
+  name, then the total moves under the name on its own line. Number and budget split into two lines only if that line
+  does not fit either. Before, a small iPhone showed „1 488 / 1 400 k…" beside MOST.
+- Meal row: `tidyRow` is the picked layout. `stackedRow` (name and macros under the picture) is used at accessibility
+  sizes, or where the name's longest word or the macro columns do not fit. The word is measured by a hidden last line
+  in `rowName`; as the first line it pushed the name below the kcal's baseline. In `stackedRow` the line between meals
+  keeps its 72 pt indent below accessibility sizes.
+- `EtelMacroLine` can tighten or stack. Before, the small iPhone's whole page was too wide at the largest normal text
+  size (xxxL).
+- Kalória ring: more inner padding at accessibility sizes, because its text touched the ring. Gentle mode: the hero is
+  no longer 40 pt shorter, which had cut off the ring's top. The same height rule is on main.
+- Receptek: the carousel photo is in an overlay, because on the small iPhone it had widened the card over its
+  neighbour. Recipe-row facts now run under the score ring: one line on the Pro Max, two on the small iPhone.
+- DEBUG flags: `-etelAllapot toltes|hiba|offline` (`hiba` affects only the recipe list; `offline` is a faked read error,
+  add `-previewOffline YES`), `-etelKartyak YES -etelNehez YES` (long names, four-digit numbers, scores 5 to 100),
+  `-etelKartyak YES -etelKihagyva YES` (Tízórai and Vacsora skipped). „még 980" beside 7 217 eaten is only a mismatch
+  in the sample data.
+
+**Looked at** (Pro Max = 8625F41E, small = iPhone SE 3, 375 pt; default text size unless noted)
+- Orb, Pro Max crops, `kor1-gomb-szintek.jpg`: 5, 25, 50 / 75, 100, 91. The quarter steps can be told apart, and the
+  number is beside each. Fill contrast was not measured.
+- Final head and row code, parts of Ma only (`kor1-ell-ma-meretek.jpg`): both phones at default size; the small one
+  also at accessibility xxxL (AX5). On the Pro Max only the hero was seen at AX5.
+- **Seen only before the last row fix:** xxxL text on both phones, MOST above the name, and the AX5 row on the Pro Max.
+  Look at these again.
+- Ma on the Pro Max, part of the page per state (`kor1-ell-ma-allapotok.jpg`): empty, error, loading, faked offline,
+  over budget, gentle mode, skipped Tízórai. The gentle-mode ring in this image is still cut off; the first picture
+  in `kor1-ell-receptek.jpg` shows the fix.
+- Receptek: empty, loading, failed and faked-offline on the small iPhone, before the carousel and row changes (no
+  image kept). After them: the filled page on both phones at default size and AX5 (`kor1-ell-receptek.jpg`).
+
+**Open defects, not fixed**
+1. Receptek at AX5: the score ring shows „…" instead of the number, on both phones. On the small iPhone, names break
+   inside a word („Chiapud-ing" without a hyphen). Not checked whether main does the same.
+2. Receptek hero at AX5: „83 pont" is a darker green than at default size. Measure its contrast.
+3. Small iPhone carousel, default size: the facts end in „38 g feh…", although two lines are allowed.
+4. When the recipe list fails or is offline, the page title says „Még üres a recepttárad", while the card below shows
+   the error. That title text is on main too; whether main shows it on failure was not checked. This is a text/state
+   problem rather than a colour one: raise it as a follow-up.
+5. Seen but not investigated: at AX5 the shared tab bar cuts „Receptek" short.
+
+**Not checked:** contrast on any screenshot (no measurement was made), including the orb; Receptek at xxxL; drinks,
+water and supplements at larger sizes; open, MOST and skipped windows at AX5; skipped Vacsora; the hero's second page;
+waiting or failed captures; a real network cut and cached content; VoiceOver; Reduce Motion; Reduce Transparency;
+Increase Contrast; a colour-blind view; swipe and long-press; Instruments; whether other rooms kept their look; a
+comparison of every control and data field with main. Round 2 has not started.
+
+**Tools:** `etel-proba-4-eszkozok/` in the series' shared notes folder: `b.sh` (build + install), `shot.sh`, `size.sh`
+(text size), `crop.swift`, and `con.swift` (contrast in a pixel box; it compiled but was never run or validated). The
+shell scripts contain this worktree's path, this session's scratch path and the deleted SE's id: change them first.
+`simctl` needs `DEVELOPER_DIR`. The small simulator made here is deleted: create a new one. 8625F41E has the last
+build, at default text size; keep it and delete it at spike end.
+
+**Next:** fix 1–3 → look again at the cases above → contrast and the remaining §6 checks → final images (none exist
+yet) → ask for the round-1 OK, pointing out the one-line kcal and the cases where it moves or splits → round 2 → its
+own OK.

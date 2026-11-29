@@ -70,7 +70,7 @@ struct EtelMa: View {
     @ViewBuilder private var heroCard: some View {
         if let day = store.day {
             NKPagedHero(pages: [AnyView(heroRingPage(day)), AnyView(heroCurvePage(day))],
-                        height: min(heroHeight, 420) - (guidance ? 40 : 0))
+                        height: min(heroHeight, 420))
                 .etelTone(.hero)
         } else {
             card("MA EDDIG", state: dayState("A mai számaidat most nem látom.")) { EmptyView() }.etelTone(.hero)
