@@ -47,7 +47,8 @@ Branch `claude/spike-boop-etel-szin-2-31b69d` (contains handoff 1's drawings and
   Boop.xcodeproj -scheme Boop -destination 'platform=iOS Simulator,id=<udid>' -skipPackagePluginValidation
   -skipMacroValidation -derivedDataPath build/app > <scratch>/build.log`, then only
   `grep -E "error: |\*\* BUILD" | cut -c1-200`. `tools/sheet.swift` makes contact sheets.
-- The simulator `Boop · etel-proba2` was deleted. Create your own.
+- The simulator `Boop · etel-proba2` (8625F41E-7177-479C-BFCC-A0C2CF29A515) runs the round-1 build so the owner can look at it
+  live. Keep it while the owner is choosing; delete it at spike end.
 
 ## Next
 The owner's pick (and any change the owner asks for) → the checks above on the picked strength → the owner's round-1
