@@ -6,18 +6,6 @@ import BoopDesign
 // verdict → „Ha ma megennéd" → „Miből áll össze" (2 × 4 tiles; a tile opens the detail page) → „A receptjeid között" →
 // „Így lenne jobb" → „Hasznos volt?". Étel colours (decision #140). The day and rank blocks are local math.
 
-/// The short tile name and glyph of each template dimension.
-enum RecipeDimensionLook {
-    static func short(_ d: ScoreDimension) -> String {
-        ["macro": "Makró", "micro": "Rost", "who": "Só, cukor", "fat_quality": "Zsír", "nova": "Feldolgozás",
-         "plant_diversity": "Növények", "energy_density": "Sűrűség", "portion": "Adag"][d.id] ?? d.label
-    }
-    static func glyph(_ id: String) -> String {
-        ["macro": "bowl-cream", "micro": "leaf-sage", "who": "drop-sky", "fat_quality": "honey-sun", "nova": "spark-sage",
-         "plant_diversity": "leaf-sage", "energy_density": "bolt-sun", "portion": "plate-deep"][id] ?? "spark-sage"
-    }
-}
-
 struct RecipeScoreCard: View {
     let recipe: Recipe
     let breakdown: RecipeBreakdown
@@ -27,7 +15,7 @@ struct RecipeScoreCard: View {
     let logs: [RecipeLog]?
     let vote: Bool?
     let onVote: (Bool?) -> Void
-    let onOpen: (ScoreDimension) -> Void
+    let onOpen: (DimensionEntry) -> Void
     /// Boop is still writing the explanation in the background (mezo-r36n9.219): the numbers are all here, a quiet
     /// line says the words are coming.
     var proseWriting: Bool = false
@@ -38,9 +26,9 @@ struct RecipeScoreCard: View {
         if let b = breakdown.breakdown {
             let ex = dimensionExtremes(b.dimensions)
             VStack(spacing: 12) {
-                hero(b, weakest: ex.weakest)
+                hero(b)
                 if let impact = recipeDayImpact(day: day, todayYmd: todayYmd, serving: recipe.perServing) { dayCard(impact) }
-                tiles(b, weakest: ex.weakest, strongest: ex.strongest)
+                ScoreTilesCard(entries: recipeBreakdownRows(b), weakest: ex.weakest, strongest: ex.strongest, onOpen: onOpen)
                 if let rank = recipeRank(id: recipe.id, recipes: recipes) { rankCard(rank) }
                 if !b.improve.isEmpty { tipsCard(b) }
                 if let summary = b.summary, !summary.isEmpty { feedback }
@@ -55,29 +43,10 @@ struct RecipeScoreCard: View {
 
     // MARK: hero
 
-    private func hero(_ b: MealBreakdown, weakest: String?) -> some View {
+    private func hero(_ b: MealBreakdown) -> some View {
         let points = Int((b.value * 100).rounded())
-        let live = b.dimensions.filter { $0.weight > 0 }.count
-        let verdict = VStack(alignment: .leading, spacing: 10) {
-            Text(recipeVerdict(b)).nkFont(19, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 4) {
-                ScoreBar(fraction: b.confidence, color: .white.opacity(0.55), height: 5)
-                Text("Megbízhatóság \(Int((b.confidence * 100).rounded()))% · \(live) / \(b.dimensions.count) szempont")
-                    .nkFont(11.5).foregroundStyle(.white.opacity(0.5))
-            }
-        }
-        return EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "egy adagra") {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 14) {
-                    Rosette(dims: b.dimensions, score: points).frame(width: 128, height: 128)
-                    verdict
-                }
-            } else {
-                HStack(alignment: .center, spacing: 16) {
-                    Rosette(dims: b.dimensions, score: points).frame(width: 128, height: 128)
-                    verdict
-                }
-            }
+        return ScoreHeroCard(entries: recipeBreakdownRows(b), score: points, verdict: recipeVerdict(b), confidence: b.confidence,
+                             trailing: "egy adagra", rosetteLabel: "A recept pontszáma \(points)") {
             if !breakdown.fitsFor.isEmpty {
                 NKFlowRow(spacing: 6, rowSpacing: 6) {
                     ForEach(breakdown.fitsFor, id: \.self) { EtelPill(text: recipeFitLabel($0), tone: .hue) }
@@ -161,48 +130,6 @@ struct RecipeScoreCard: View {
         HStack(spacing: 5) { Capsule().fill(c).frame(width: 12, height: 5); Text(t).nkFont(11).foregroundStyle(.white.opacity(0.5)) }
     }
 
-    // MARK: tiles
-
-    private func tiles(_ b: MealBreakdown, weakest: String?, strongest: String?) -> some View {
-        let perRow = typeSize.isAccessibilitySize ? 2 : 4
-        let rows = stride(from: 0, to: b.dimensions.count, by: perRow).map { Array(b.dimensions[$0..<min($0 + perRow, b.dimensions.count)]) }
-        return EtelSheetCard(label: "MIBŐL ÁLL ÖSSZE") {
-            VStack(spacing: 10) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    HStack(alignment: .top, spacing: 8) {
-                        ForEach(row, id: \.id) { tile($0, isWeak: $0.id == weakest, isStrong: $0.id == strongest) }
-                        ForEach(0..<(perRow - row.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
-                    }
-                }
-            }
-            Text("Koppints egy szempontra, és részletesen elmondom, miért annyi.").nkFont(12).foregroundStyle(.white.opacity(0.45))
-        }
-    }
-
-    private func tile(_ d: ScoreDimension, isWeak: Bool, isStrong: Bool) -> some View {
-        let c = EtelPalette.dimension(d.id)
-        return Button { onOpen(d) } label: {
-            VStack(spacing: 6) {
-                ZStack {
-                    Circle().fill(c.opacity(0.18)).frame(width: 34, height: 34)
-                    NKGlyph(RecipeDimensionLook.glyph(d.id), c, size: 17)
-                }
-                Text(d.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium)).foregroundStyle(.white)
-                ScoreBar(fraction: Double(d.points ?? 0) / 100, color: c, height: 4).padding(.horizontal, 6)
-                Text(RecipeDimensionLook.short(d)).nkFont(10).foregroundStyle(.white.opacity(0.6)).lineLimit(2)
-                    .multilineTextAlignment(.center).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 10).frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.04)))
-            .overlay(alignment: .topTrailing) {
-                if isWeak { Circle().fill(EtelPalette.amber).frame(width: 8, height: 8).padding(7) }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(d.label), \(d.points.map(String.init) ?? "nincs adat")\(isWeak ? ", leggyengébb" : isStrong ? ", legerősebb" : "")")
-        .accessibilityHint("Megnyitja a részleteket")
-    }
-
     // MARK: rank
 
     private func rankCard(_ rank: RecipeRank) -> some View {
@@ -280,62 +207,6 @@ struct RecipeTipRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// A thin rounded bar filled to `fraction`.
-struct ScoreBar: View {
-    let fraction: Double
-    let color: Color
-    var height: CGFloat = 6
-    var body: some View {
-        Capsule().fill(.white.opacity(0.1)).frame(height: height)
-            .overlay(alignment: .leading) {
-                GeometryReader { g in Capsule().fill(color).frame(width: g.size.width * min(1, max(0, fraction))) }
-            }
-    }
-}
-
-/// One petal per dimension: length = its points, each in its dimension's colour, a degraded one a faint stub; the score
-/// in the centre.
-struct Rosette: View {
-    let dims: [ScoreDimension]
-    let score: Int
-    var body: some View {
-        GeometryReader { g in
-            let c = CGPoint(x: g.size.width / 2, y: g.size.height / 2)
-            let r = min(g.size.width, g.size.height) / 2
-            ZStack {
-                Circle().stroke(.white.opacity(0.08), lineWidth: 1).frame(width: r * 2, height: r * 2)
-                ForEach(Array(dims.enumerated()), id: \.offset) { i, d in
-                    let angle = Angle.degrees(Double(i) / Double(max(dims.count, 1)) * 360 - 90)
-                    let len = r * (0.3 + 0.7 * Double(d.points ?? 0) / 100)
-                    let col = EtelPalette.dimension(d.id)
-                    Petal()
-                        .fill(d.points == nil ? AnyShapeStyle(Color.white.opacity(0.08))
-                              : AnyShapeStyle(LinearGradient(colors: [col.opacity(0.35), col], startPoint: .bottom, endPoint: .top)))
-                        .frame(width: r * 0.42, height: len)
-                        .offset(y: -len / 2)
-                        .rotationEffect(angle + .degrees(90))
-                        .position(c)
-                }
-                Circle().fill(NK.ground).frame(width: r * 0.7, height: r * 0.7)
-                // the disc is a fixed 128 pt drawing: the number stays inside it (VoiceOver reads it from the label)
-                Text("\(score)").font(.custom(Lagy.outfitFamily, size: 30, relativeTo: .title).weight(.light)).foregroundStyle(.white)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            }
-        }
-        .accessibilityElement().accessibilityLabel("A recept pontszáma \(score)")
-    }
-}
-
-private struct Petal: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.midX, y: rect.maxY))
-        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX - rect.width * 0.1, y: rect.minY + rect.height * 0.25))
-        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX + rect.width * 0.1, y: rect.minY + rect.height * 0.25))
-        return p
     }
 }
 

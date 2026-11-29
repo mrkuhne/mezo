@@ -385,7 +385,7 @@ struct PreviewTransport: ClientTransport {
                 #"{"name":"\#(name)","nutrient":"\#(nutrient)","amount":\#(amount),"unit":"\#(unit)","share":\#(share)}"#
             }
             let dims = [dim("macro", "Makrók", 0.25, 0.82, "A fehérje a recept energiájának 28%-a, a szénhidrát 45%, a zsír 27%.", "A fehérje aránya pont ott van, ahol egy edzés utáni tányérnál szeretném.",
-                            extra: #","macro":{"ratioP":0.28,"ratioC":0.45,"ratioF":0.27,"targetP":"30%","targetC":"45%","targetF":"25%","kcalShareOfDay":0.22}"#),
+                            extra: #","macro":{"ratioP":28,"ratioC":45,"ratioF":27,"targetP":"30%","targetC":"45%","targetF":"25%","kcalShareOfDay":0.22}"#),
                         dim("micro", "Rost", 0.1, 0.7, "Adagonként 7 g rost: a barna rizs és a brokkoli adja a zömét, a csirke semmit.",
                             extra: #","micros":[{"name":"Rost","value":"7 g","pct":70,"status":"ok"}],"contributors":[\#(src("Barna rizs", "fiber", 3.9, "g", 0.56)),\#(src("Brokkoli", "fiber", 2.6, "g", 0.37))]"#),
                         dim("who", "Só és cukor", 0.15, 0.48, "A cukorral nincs gond, a sót viszont a szójaszósz viszi: egy adagban 1,4 g, ami az étkezésre jutó keret kétszerese. A rizs és a csirke szinte sómentes.",

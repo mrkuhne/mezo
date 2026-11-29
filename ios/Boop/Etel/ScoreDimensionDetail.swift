@@ -2,9 +2,40 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// One dimension of the recipe evaluation in full (mezo-r36n9.199, spec §5.4.4): the recipe page's one drawer, over the
-// blurred page. MIT MÉR (fixed copy) · MIÉRT ENNYI (the AI paragraph, else the engine's sentence) · A SZÁMOK (the
+// One dimension of a score in full (mezo-r36n9.199, shared by the recipe's and the meal's page since mezo-r36n9.227):
+// the drawer over the blurred page. MIT MÉR (fixed copy) · MIÉRT ENNYI (the AI paragraph, else the engine's sentence) · A SZÁMOK (the
 // envelope's own payload) · HONNAN JÖN (per-ingredient, computed on the server) · ÍGY JAVÍTHATÓ (tips for this one).
+
+/// What was scored: it picks the drawer's wording.
+enum ScoreSubject {
+    case recipe, meal
+
+    private var name: String { self == .recipe ? "a recept" : "az étkezés" }
+    var weakest: String { "\(name) leggyengébb pontja" }
+    var strongest: String { "\(name) legerősebb pontja" }
+    /// How much of it the dimension could see, 0…1.
+    func seen(_ coverage: Double) -> String {
+        "\(self == .recipe ? "az adag" : "a tányér") \(Int((coverage * 100).rounded()))%-át láttam"
+    }
+    func measures(_ id: String) -> String { self == .recipe ? recipeDimensionMeasures(id) : mealDimensionMeasures(id) }
+}
+
+/// Why a dimension got its points: the server's sentence. A degraded one keeps the server's reason on a meal and the
+/// fixed line on a recipe; one the score does not have says what is missing.
+func scoreDimensionWhy(_ e: DimensionEntry, subject: ScoreSubject) -> String {
+    switch (subject, e.dimension) {
+    case (.meal, nil):
+        "Ennél az étkezésnél még nincs pontszám erre a szempontra — akkor jelenik meg, ha az étkezés pontozása megérkezik."
+    case (.meal, let d?): d.detail
+    case (.recipe, let d?) where d.points != nil: d.detail
+    case (.recipe, _): "Még tanulom: ennél a receptnél nincs elég adat hozzá, a pontszám nélküle számol."
+    }
+}
+
+/// A macro's share of the energy. It is a whole percent on the wire (31 = 31%); `fraction` is the bar's 0…1.
+func macroShare(_ percent: Double) -> (text: String, fraction: Double) {
+    ("\(Int(percent.rounded()))%", percent / 100)
+}
 
 /// What each template dimension measures — fixed copy, the same for every recipe.
 func recipeDimensionMeasures(_ id: String) -> String {
@@ -27,33 +58,36 @@ func contributorAmount(_ c: Contributor) -> String {
     return "\(huNumber((c.amount * 10).rounded() / 10)) \(c.unit)\(noun)"
 }
 
-struct RecipeDimensionDetail: View {
-    let dimension: ScoreDimension
+struct ScoreDimensionDetail: View {
+    let entry: DimensionEntry
+    let subject: ScoreSubject
     let isWeak: Bool
     let isStrong: Bool
     let tips: [MealImprove]
+    let note: String?
     let close: () -> Void
 
-    private var c: Color { EtelPalette.dimension(dimension.id) }
-    private var d: ScoreDimension { dimension }
+    private var c: Color { EtelPalette.dimension(entry.id) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
-                ScoreBar(fraction: Double(d.points ?? 0) / 100, color: c, height: 10)
-                NKFlowRow(spacing: 6, rowSpacing: 6) {
-                    if isWeak { EtelPill(text: "a recept leggyengébb pontja", tone: .warn) }
-                    if isStrong { EtelPill(text: "a recept legerősebb pontja", tone: .hue) }
-                    if d.weight > 0 { EtelPill(text: "súlya a pontszámban \(Int((d.weight * 100).rounded()))%") }
-                    if let cov = d.coverage { EtelPill(text: "az adag \(Int((cov * 100).rounded()))%-át láttam") }
+                ScoreBar(fraction: Double(entry.points ?? 0) / 100, color: c, height: 10)
+                if let d = entry.dimension {
+                    NKFlowRow(spacing: 6, rowSpacing: 6) {
+                        if isWeak { EtelPill(text: subject.weakest, tone: .warn) }
+                        if isStrong { EtelPill(text: subject.strongest, tone: .hue) }
+                        if d.weight > 0 { EtelPill(text: "súlya a pontszámban \(Int((d.weight * 100).rounded()))%") }
+                        if let cov = d.coverage { EtelPill(text: subject.seen(cov)) }
+                    }
                 }
-                block("MIT MÉR", recipeDimensionMeasures(d.id))
-                block("MIÉRT ENNYI", d.points == nil
-                      ? "Még tanulom: ennél a receptnél nincs elég adat hozzá, a pontszám nélküle számol."
-                      : d.detail)
-                if d.points != nil, hasNumbers { numbers }
-                if d.points != nil, !d.contributors.isEmpty { sources }
+                block("MIT MÉR", subject.measures(entry.id))
+                block("MIÉRT ENNYI", scoreDimensionWhy(entry, subject: subject))
+                if let d = entry.dimension, d.points != nil {
+                    if hasNumbers(d) { numbers(d) }
+                    if !d.contributors.isEmpty { sources(d) }
+                }
                 if !tips.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         NKMono("ÍGY JAVÍTHATÓ")
@@ -65,7 +99,7 @@ struct RecipeDimensionDetail: View {
                         }
                     }
                 }
-                if let note = d.note, !note.isEmpty {
+                if let note, !note.isEmpty {
                     block("BOOP MEGJEGYZÉSE", note)
                 }
                 Button(action: close) {
@@ -88,14 +122,14 @@ struct RecipeDimensionDetail: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
-            ZStack { Circle().fill(c.opacity(0.2)).frame(width: 54, height: 54); NKGlyph(RecipeDimensionLook.glyph(d.id), c, size: 26) }
+            ZStack { Circle().fill(c.opacity(0.2)).frame(width: 54, height: 54); NKGlyph(ScoreDimensionLook.glyph(entry.id), c, size: 26) }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 NKMono("EGY SZEMPONT")
-                Text(d.label).nkFont(24, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(entry.name).nkFont(24, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 4)
-            Text(d.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 40).weight(.light))
+            Text(entry.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 40).weight(.light))
                 .foregroundStyle(isWeak ? EtelPalette.amber : .white)
         }
         .accessibilityElement(children: .combine)
@@ -110,15 +144,15 @@ struct RecipeDimensionDetail: View {
 
     // MARK: A SZÁMOK
 
-    private var hasNumbers: Bool { d.macro != nil || !d.micros.isEmpty || d.nova != nil || !d.context.isEmpty }
+    private func hasNumbers(_ d: ScoreDimension) -> Bool { d.macro != nil || !d.micros.isEmpty || d.nova != nil || !d.context.isEmpty }
 
-    private var numbers: some View {
+    private func numbers(_ d: ScoreDimension) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             NKMono("A SZÁMOK")
             if let m = d.macro {
-                fact("Fehérje", "\(Int((m.ratioP * 100).rounded()))%", "cél \(m.targetP)", m.ratioP)
-                fact("Szénhidrát", "\(Int((m.ratioC * 100).rounded()))%", "cél \(m.targetC)", m.ratioC)
-                fact("Zsír", "\(Int((m.ratioF * 100).rounded()))%", "cél \(m.targetF)", m.ratioF)
+                macroFact("Fehérje", m.ratioP, m.targetP)
+                macroFact("Szénhidrát", m.ratioC, m.targetC)
+                macroFact("Zsír", m.ratioF, m.targetF)
             }
             ForEach(Array(d.micros.enumerated()), id: \.offset) { _, row in
                 // limit rows (sugar/salt/sat fat) report "low" when over the allotment
@@ -142,6 +176,11 @@ struct RecipeDimensionDetail: View {
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.05)))
     }
 
+    private func macroFact(_ name: String, _ percent: Double, _ target: String) -> some View {
+        let share = macroShare(percent)
+        return fact(name, share.text, "cél \(target)", share.fraction)
+    }
+
     private func fact(_ name: String, _ value: String, _ ref: String, _ fraction: Double, over: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
@@ -158,7 +197,7 @@ struct RecipeDimensionDetail: View {
 
     // MARK: HONNAN JÖN
 
-    private var sources: some View {
+    private func sources(_ d: ScoreDimension) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             NKMono("HONNAN JÖN")
             ForEach(Array(d.contributors.enumerated()), id: \.offset) { _, src in

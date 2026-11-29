@@ -147,7 +147,7 @@ struct EtelIngredientRow: View // name: String, amount: String, detail: String? 
 struct ScoreDimensionDetail: View // entry, subject, isWeak, isStrong, tips: [MealImprove], note: String?, close
 ```
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
 
 ```swift
 @Test func macroSharesArriveAsWholePercents() {
@@ -168,8 +168,8 @@ struct ScoreDimensionDetail: View // entry, subject, isWeak, isStrong, tips: [Me
 }
 ```
 
-- [ ] **Step 2: Run the Boop command** with `-only-testing:BoopTests/ScoreBlocksTests`. Expected: a compile failure.
-- [ ] **Step 3: Move, do not copy,** `Rosette` with `Petal`, `ScoreBar`, the hero, the tiles and the ingredient row
+- [x] **Step 2: Run the Boop command** with `-only-testing:BoopTests/ScoreBlocksTests`. Expected: a compile failure.
+- [x] **Step 3: Move, do not copy,** `Rosette` with `Petal`, `ScoreBar`, the hero, the tiles and the ingredient row
   into `ScoreBlocks.swift`. `RecipeDimensionLook` becomes `ScoreDimensionLook`.
   - `Rosette`: `score == nil` draws „—”; an entry without points draws the stub petal; `label` is the whole VoiceOver
     text. The recipe passes „A recept pontszáma N”, the meal „Az étkezés pontszáma N” or „Az étkezésnek még nincs
@@ -179,18 +179,18 @@ struct ScoreDimensionDetail: View // entry, subject, isWeak, isStrong, tips: [Me
   - Tiles: VoiceOver says `entry.name` with the points or „nincs adat”. The tap area is the whole tile
     (`contentShape`). A missing tile still opens its drawer.
   - The recipe passes `recipeBreakdownRows(b)`; its selected drawer becomes a `DimensionEntry`.
-- [ ] **Step 4: Generalise the drawer.** The title is `entry.name`. `subject` picks the wording: „a recept” / „az
+- [x] **Step 4: Generalise the drawer.** The title is `entry.name`. `subject` picks the wording: „a recept” / „az
   étkezés” leggyengébb or legerősebb pontja, and „az adag” / „a tányér” N%-át láttam. MIT MÉR uses
   `recipeDimensionMeasures` for recipes. For meals, move the „what” texts of `dimensionExplanation` into
   `mealDimensionMeasures(_ id: String) -> String`, so a missing dimension has its text too;
   `dimensionExplanation` calls it. Show the macro rows through `macroShare`. Show weight, coverage, numbers and
   sources only when there is a `ScoreDimension`.
-- [ ] **Step 5: Correct every macro fixture to whole percents** (`"ratioP":28`, test `31`). Before relying on the
+- [x] **Step 5: Correct every macro fixture to whole percents** (`"ratioP":28`, test `31`). Before relying on the
   recipe fix, check a real envelope with a read-only `SELECT` or a backend test (a recipe is scored on every read,
   so it may have no stored row). Record which one you used.
-- [ ] **Step 6: Run** `ScoreBlocksTests`, `RecipeScoreLogicTests` and `RecipeDetailPageTests`. Expected: all pass.
+- [x] **Step 6: Run** `ScoreBlocksTests`, `RecipeScoreLogicTests` and `RecipeDetailPageTests`. Expected: all pass.
   Compare recipe page screenshots from before and after: only the macro percents may differ.
-- [ ] **Step 7: Commit** `refactor(boop): share the score blocks and the dimension drawer (mezo-r36n9.227)`.
+- [x] **Step 7: Commit** `refactor(boop): share the score blocks and the dimension drawer (mezo-r36n9.227)`.
 
 ### Task 3 (3/4): The meal page
 
