@@ -613,7 +613,9 @@ public class MealScoringService {
         List<ContextRow> rows = new ArrayList<>();
         String target = n(props.plantDiversity().targetCategories());
         rows.add(new ContextRow(t.text("FUEL_SCORE_ROW_PLANT_CATEGORIES"),
-            plants.isEmpty() ? "—" : String.join(" · ", plants)));
+            plants.isEmpty() ? "—" : plants.stream()
+                .map(c -> t.text("FUEL_SCORE_PLANT_CATEGORY_" + c.toUpperCase(java.util.Locale.ROOT)))
+                .collect(java.util.stream.Collectors.joining(" · "))));
         rows.add(new ContextRow(t.text("FUEL_SCORE_ROW_TOTAL"),
             t.text("FUEL_SCORE_PLANT_TOTAL_VALUE", n(plants.size()), target)));
         // Plural written out per language: Hungarian has one form, English needs "1 … category".

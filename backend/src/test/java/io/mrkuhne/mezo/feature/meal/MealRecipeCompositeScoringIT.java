@@ -198,7 +198,7 @@ class MealRecipeCompositeScoringIT extends ApiIntegrationTest {
         assertThat(d.getCoverage()).isGreaterThan(BigDecimal.ZERO);
         assertThat(d.getContext()).anySatisfy(row -> {
             assertThat(row.getLabel()).isEqualTo("Növényi kategóriák");
-            assertThat(row.getValue()).contains("grains");
+            assertThat(row.getValue()).contains("gabona");
         });
     }
 

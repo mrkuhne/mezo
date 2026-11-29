@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class RecipeBreakdownProseServiceTest {
 
     private final RecipeBreakdownProseService service =
-        new RecipeBreakdownProseService(null, null, null, null);
+        new RecipeBreakdownProseService(null, null, null, null, null);
 
     private RecipeEntity recipe(MealRole role) {
         RecipeEntity e = new RecipeEntity();
@@ -38,20 +38,20 @@ class RecipeBreakdownProseServiceTest {
 
     @Test
     void testUserMessage_shouldNameTheFuelRole_whenRecipeIsPreWorkout() {
-        String msg = service.userMessage(recipe(MealRole.PRE_WORKOUT), envelope());
+        String msg = service.userMessage(recipe(MealRole.PRE_WORKOUT), envelope(), List.of(), List.of());
 
         assertThat(msg).contains("edzés előtti");
     }
 
     @Test
     void testUserMessage_shouldNameTheRecoveryRole_whenRecipeIsPostWorkout() {
-        assertThat(service.userMessage(recipe(MealRole.POST_WORKOUT), envelope()))
+        assertThat(service.userMessage(recipe(MealRole.POST_WORKOUT), envelope(), List.of(), List.of()))
             .contains("edzés utáni");
     }
 
     @Test
     void testUserMessage_shouldNotClaimATrainingRole_whenRecipeIsStandard() {
-        String msg = service.userMessage(recipe(MealRole.STANDARD), envelope());
+        String msg = service.userMessage(recipe(MealRole.STANDARD), envelope(), List.of(), List.of());
 
         assertThat(msg).doesNotContain("edzés előtti").doesNotContain("edzés utáni");
     }
@@ -108,9 +108,43 @@ class RecipeBreakdownProseServiceTest {
         var who = dim("who").withContributors(List.of(new MealBreakdownJson.Contributor("Feta", "salt",
             new BigDecimal("1.2"), "g", new BigDecimal("0.6316"))));
 
-        String msg = service.userMessage(recipe(MealRole.STANDARD), envelopeWith(dim("macro"), who));
+        String msg = service.userMessage(recipe(MealRole.STANDARD), envelopeWith(dim("macro"), who), List.of(), List.of());
 
-        assertThat(msg).contains("FORRÁSOK who: Feta 1.2 g só (63%)");
+        assertThat(msg).contains("FORRÁSOK who (EGY adagra): Feta 1.2 g só (63%)");
+    }
+
+    @Test
+    void testUserMessage_shouldLabelWholeRecipeAmounts_andTagOnlyPlantCategories() {
+        RecipeEntity r = recipe(MealRole.STANDARD);
+        r.setServings(10);
+        r.setLines(List.of(line("Paradicsom", "1600"), line("Darált hús", "1000")));
+
+        String msg = service.userMessage(r, envelopeWith(dim("plant_diversity")),
+            List.of("vegetables", "meat"), List.of("vegetables", "legumes"));
+
+        assertThat(msg).contains("HOZZÁVALÓK (a TELJES recept, 10 adag):", "- Paradicsom 1600g [zöldség]\n",
+            "- Darált hús 1000g\n", "BONTÁS (EGY adagra", "KATEGÓRIÁK: megvan: zöldség | hiányzik: hüvelyes");
+    }
+
+    private static io.mrkuhne.mezo.feature.recipe.entity.RecipeIngredientEntity line(String name, String amount) {
+        var l = new io.mrkuhne.mezo.feature.recipe.entity.RecipeIngredientEntity();
+        l.setSnapshotName(name);
+        l.setAmount(new BigDecimal(amount));
+        l.setUnit("g");
+        return l;
+    }
+
+    @Test
+    void testSystemPrompt_shouldKeepSuggestionsOutOfTheDetails() {
+        assertThat(RecipeBreakdownProseService.SYSTEM_PROMPT).contains("KIZÁRÓLAG magyarázat")
+            .doesNotContain("javasolj konkrét bővítést");
+    }
+
+    @Test
+    void testNeutralPrompt_shouldCarryNoHungarianOnlyRule() {
+        assertThat(RecipeBreakdownProseService.SYSTEM_PROMPT_NEUTRAL)
+            .doesNotContain("magyar néven").doesNotContain("Tizedesvessző").doesNotContain("%%NYELV%%")
+            .contains("SZÁMOK", "TIPPEK (improve)");
     }
 
     @Test

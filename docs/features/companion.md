@@ -6801,6 +6801,12 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   Both maps are per PROVIDER on purpose: a model id only means something to the vendor that can
   serve it, and the `gemini` block still answers audio calls the OpenAI adapter
   delegates to it, so one flat table could hand the Gemini client a GPT id.
+- `mezo.companion.llm.<provider>.reasoning-effort.features` = unset (`Map<String, String>`, mezo-r36n9.225) —
+  `LlmCallContext.feature()` → effort; wins over the tier value, blank/unmatched falls back to it, tool calls still
+  send `none`. OpenAI only. No override ships: `recipe_breakdown` was measured on `low`/`medium` and stayed `high`.
+- **Strict answer schemas** (mezo-r36n9.225): `LlmResponseSchemas` maps a feature to a JSON schema under
+  `resources/llm-schema/`; `OpenAiCompanionLlm` sends it on non-tool calls. Today only `recipe_breakdown`. Every
+  call under a listed feature must share that answer shape.
 - `mezo.companion.llm.openai.reasoning-effort.chat` = **`high`**, `.smart` = **`high`**
   (mezo-ozri.4 built the lever, mezo-641c measured it; the `gemini` block keeps both empty — the
   concept is OpenAI-only). Per-tier reasoning effort, the cheapest quality lever there is (same

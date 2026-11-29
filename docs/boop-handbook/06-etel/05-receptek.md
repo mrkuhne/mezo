@@ -67,8 +67,8 @@ műhely-behúzás átnézője ugyanezt tudja.
    nélkül.
 3. A mennyiséget a háttérrendszer a kamra-tétel egységébe váltja (30 deka → 300 g, 2 dl → 200 ml); amit nem lehet
    biztosan, azt megjelöli.
-4. A recept pontszámát szabályok adják (nyolc szempont), a szöveget (címsor, összefoglaló, szempontonként 3–4 mondat,
-   tippek) az AI írja — csak a szabályok számait magyarázza, saját számot nem talál ki. A „honnan jön” sorokat nem az
+4. A recept pontszámát szabályok adják (nyolc szempont), a szöveget (címsor, összefoglaló, szempontonként 2–3 mondat,
+   tippek) az AI írja — csak a szabályok számait magyarázhatja, és nem találhat ki számot. Ehhez megkapja, mi van a cél alatt vagy felett, melyik növényi csoport hiányzik, mi a recept erőssége, és mire érdemes tippet adni. A magyarázatba nem kerülhet javaslat. A tippeknek konkrét mennyiséget, az ételhez illő, megfőzhető változtatást kell adniuk; ha nincs jó ötlet, inkább nem ír tippet. A válasz formája kötött, hogy ne vesszenek el belőle részek. A „honnan jön” sorokat nem az
    AI, hanem a hozzávalók tápértéke adja, minden megnyitáskor frissen. A régi, sablonos szövegek a recept következő
    megnyitásakor újraíródnak. A szöveg megírása kb. két perc, ezért **a háttérben** készül: az első megnyitás azonnal
    adja a számokat és a szabályokból számolt címsort, a telefon pedig 8 másodpercenként, legfeljebb 3 percig

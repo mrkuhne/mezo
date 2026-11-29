@@ -2409,14 +2409,14 @@
     "munkamenet": "sport-lezaras"
   },
   "mezo-r36n9.225": {
-    "cim": "Receptértékelés: gyorsabban készüljön el Boop szövege",
+    "cim": "Receptértékelés: pontosabb szöveg, jobb tippek, szebb magyar",
     "tipus": "Feladat",
     "szakasz": "B4 Étel",
     "terulet": [
       "Étel"
     ],
     "munkamenet": "receptertekeles-gyors",
-    "mit_kapsz": "Az AI kevesebbet gondolkodik a recept szövegén, így hamarabb kész. Előtte három recepten összevetjük a minőséget a mostanival.",
+    "mit_kapsz": "Boop a recept magyarázatában nem keveri a javaslatokat a tényekkel, megfőzhető tippeket ad, és természetesebb magyarsággal ír. A gondolkodási szint maradt, mert a gyorsabb beállítás gyengébb szöveget adott.",
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.226": {

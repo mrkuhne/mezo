@@ -429,17 +429,17 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `GraphProposedEdge`, `HabitSuggestLlmAdapter`, `HighlightCitationSource`, `IgnoredNudgeRule`, `InsightsTools`,
     `JointOveruseRule`, `KnowledgeBackfillRunner`, `LateEatingRule`, `LifeGoalGraphSource`,
     `LifeGoalProposeLlmAdapter`, `LifeGoalProposePort`, `LifeGoalSource`, `LifeGoalText`, `LifeGoalTools`,
-    `LlmModelRouter`, `LlmRoundUsage`, `LlmRoundUsageAdvisor`, `LlmUsageExtractor`, `LoadFuelMismatchRule`,
-    `LoggingGapRule`, `MailClassifierLlmAdapter`, `MealCoachLlmAdapter`, `MealDraftLlmAdapter`, `MealRhythmDriftRule`,
-    `MedicationTools`, `MemoryCandidate`, `MemoryContext`, `MemoryContextItem`, `MemoryEmbeddingWriter`,
-    `MemoryProvenanceEnvelope`, `MemoryRequest`, `MemoryTools`, `MesoPlanLlmAdapter`, `MissedWorkoutsRule`,
-    `MomentumAtRiskRule`, `MotivationSlumpRule`, `NarrativeNoteSource`, `NoteEmbeddingCatchUp`, `NoteMentionCatchUp`,
-    `OpenAiCompanionLlm`, `OpenAiEmbeddingAdapter`, `OpenAiUsageExtractor`, `OutputLanguageDirective`,
-    `PantryEstimateLlmAdapter`, `PantryPhotoLlmAdapter`, `PantryScrapeLlmAdapter`, `PatternCritiqueEnvelope`,
-    `PatternEventPayloadEnvelope`, `PatternEvidenceEnvelope`, `PenzDigestLlmAdapter`, `PenzProposalLlmAdapter`,
-    `PenzSmsLlmAdapter`, `PenzWeeklyReviewLlmAdapter`, `PersistentPainRule`, `PersonalRecordTools`,
-    `PoorRestednessRule`, `PracticeTools`, `PreparedMemoryQuery`, `ProfileMetaEnvelope`, `ProtocolLapseRule`,
-    `QueryMode`, `RapidWeightLossRule`, `RecalledMemoriesEnvelope`, `RecipeBreakdownLlmAdapter`,
+    `LlmModelRouter`, `LlmResponseSchemas`, `LlmRoundUsage`, `LlmRoundUsageAdvisor`, `LlmUsageExtractor`,
+    `LoadFuelMismatchRule`, `LoggingGapRule`, `MailClassifierLlmAdapter`, `MealCoachLlmAdapter`, `MealDraftLlmAdapter`,
+    `MealRhythmDriftRule`, `MedicationTools`, `MemoryCandidate`, `MemoryContext`, `MemoryContextItem`,
+    `MemoryEmbeddingWriter`, `MemoryProvenanceEnvelope`, `MemoryRequest`, `MemoryTools`, `MesoPlanLlmAdapter`,
+    `MissedWorkoutsRule`, `MomentumAtRiskRule`, `MotivationSlumpRule`, `NarrativeNoteSource`, `NoteEmbeddingCatchUp`,
+    `NoteMentionCatchUp`, `OpenAiCompanionLlm`, `OpenAiEmbeddingAdapter`, `OpenAiUsageExtractor`,
+    `OutputLanguageDirective`, `PantryEstimateLlmAdapter`, `PantryPhotoLlmAdapter`, `PantryScrapeLlmAdapter`,
+    `PatternCritiqueEnvelope`, `PatternEventPayloadEnvelope`, `PatternEvidenceEnvelope`, `PenzDigestLlmAdapter`,
+    `PenzProposalLlmAdapter`, `PenzSmsLlmAdapter`, `PenzWeeklyReviewLlmAdapter`, `PersistentPainRule`,
+    `PersonalRecordTools`, `PoorRestednessRule`, `PracticeTools`, `PreparedMemoryQuery`, `ProfileMetaEnvelope`,
+    `ProtocolLapseRule`, `QueryMode`, `RapidWeightLossRule`, `RecalledMemoriesEnvelope`, `RecipeBreakdownLlmAdapter`,
     `RecipeCookedLlmAdapter`, `RecipeImportLlmAdapter`, `RecipeWorkshopLlmAdapter`, `RecordingToolCallback`,
     `RecoveryNeededRule`, `RefsEnvelope`, `RetrievalInput`, `RetrievalServingMode`, `ScoreBreakdown`,
     `ScoreBreakdownEnvelope`, `SeasonContextPort`, `SeasonTools`, `SessionTimeOverrideSource`, `SleepDebtRule`,
@@ -1231,8 +1231,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **services:** `RecipeAllergenRollup`, `RecipeBreakdownLlm`, `RecipeBreakdownProseService`,
     `RecipeBreakdownService`, `RecipeContributors`, `RecipeCookedExtraction`, `RecipeCookedLlm`,
     `RecipeCookedSelection`, `RecipeCookedService`, `RecipeDraftLines`, `RecipeExtractionService`,
-    `RecipeImageService`, `RecipeImportLlm`, `RecipeImportService`, `RecipeJsonLdParser`, `RecipeService`,
-    `RecipeSnapshotRefresher`, `RecipeWorkshopLlm`, `RecipeWorkshopService`, `RecipeWorkshopValidator`
+    `RecipeImageService`, `RecipeImportLlm`, `RecipeImportService`, `RecipeJsonLdParser`, `RecipeProseHints`,
+    `RecipeService`, `RecipeSnapshotRefresher`, `RecipeWorkshopLlm`, `RecipeWorkshopService`,
+    `RecipeWorkshopValidator`
   - **controllers→contract:** `RecipeController`→`RecipeApi`, `RecipeCookedController`→`RecipeCookedApi`,
     `RecipeImageController`→`RecipeImageApi`, `RecipeImportController`→`RecipeImportApi`,
     `RecipeWorkshopController`→`RecipeWorkshopApi`
@@ -1248,7 +1249,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/recipe/recipe.yml` — 7 operations
   - **endpoints:** GET /api/recipe · POST /api/recipe · GET /api/recipe/{id} · PUT /api/recipe/{id} ·
     DELETE /api/recipe/{id} · GET /api/recipe/{id}/breakdown · POST /api/recipe/workshop/turn
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/recipe` — 18 IT + 11 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/recipe` — 18 IT + 12 unit
   - **ITs:** `RecipeAllergenRecomputeRunnerIT`, `RecipeApiIT`, `RecipeBreakdownApiIT`, `RecipeBreakdownFallbackApiIT`,
     `RecipeCookedIT`, `RecipeCookedLlmUnavailableApiIT`, `RecipeCookedSwitchOffApiIT`, `RecipeImageIT`,
     `RecipeImportIT`, `RecipeImportLlmUnavailableApiIT`, `RecipeImportSsrfApiIT`, `RecipeImportSwitchOffApiIT`,

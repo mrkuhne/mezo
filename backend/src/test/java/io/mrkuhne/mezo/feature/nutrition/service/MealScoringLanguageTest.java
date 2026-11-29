@@ -92,7 +92,7 @@ class MealScoringLanguageTest {
         assertThat(dim(b, "macro").macro().targetOrigin()).isEqualTo(
             "az alapértelmezett napi keret (nincs aktív cél-előírás erre a napra)"
                 + " · 220 g fehérje / 380 g szénhidrát / 95 g zsír egy 3100 kcal-s napra");
-        assertThat(dim(b, "micro").detail()).isEqualTo("Rost 13.6 g a(z) 10.8 g allotmenthez (126%).");
+        assertThat(dim(b, "micro").detail()).isEqualTo("Rost: 13.6 g, az étkezésre jutó keret 10.8 g (126%).");
         assertThat(dim(b, "who").detail()).isEqualTo("Cukor az energia 9%-a (WHO ≤10%) · só a keret 70%-án");
         assertThat(row(dim(b, "who"), 0)).isEqualTo("Cukor = 9 E% / 10 E% limit");
         assertThat(row(dim(b, "who"), 1)).isEqualTo("Só = 1 g / 1.4 g keret");
@@ -166,7 +166,7 @@ class MealScoringLanguageTest {
 
         assertThat(dim(a, "micro").detail()).isEqualTo("Nincs rost-adat a tételekhez.");
         assertThat(dim(b, "micro").detail()).isEqualTo("No fibre data for these items.");
-        assertThat(dim(a, "portion").detail()).isEqualTo("Egy adag a alapértelmezett büdzsé 43%-a.");
+        assertThat(dim(a, "portion").detail()).isEqualTo("Egy adag az étkezés keretének 43%-a (alapértelmezett).");
         assertThat(dim(b, "portion").detail()).isEqualTo("One serving is 43% of the default budget.");
         assertThat(row(dim(a, "portion"), 1)).isEqualTo("Slot-büdzsé = 930 kcal (alap 30%)");
         assertThat(row(dim(b, "portion"), 1)).isEqualTo("Window budget = 930 kcal (default 30%)");

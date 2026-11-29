@@ -13,6 +13,8 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+> **2026-11-29 — reviewed after recipe prose v3 (`mezo-r36n9.225`, no platform change).** Five `FUEL_SCORE_PLANT_CATEGORY_*` keys in both bundles; two Hungarian score sentences reworded. No endpoint or contract change.
+
 > **2026-11-28 — reviewed after Boop Sport S5 (`mezo-r36n9.205`, additive contract, no platform change).** `train.yml` gains `PUT`/`DELETE /api/train/sport-sessions/{id}` (`updateSportSession`, `deleteSportSession`); `openapi.yml` regenerated. See [`train.md`](train.md) §4 *Sport*.
 >
 > **2026-11-28 — reviewed after Boop Sport S2 (`mezo-r36n9.202`, additive contract, no platform change).** New fragment `api/feature/train/train-sport.yml` (tag `Sport`, five read-only GETs under `/api/train/sport/`) appended to `api/generate/merge.yml`; train reads Health workouts through its own port `SportHealthPort` (adapter in wearable — the existing wearable → train direction). See [`train.md`](train.md) §4.
