@@ -22,6 +22,7 @@ public struct NKHighlightAction: Identifiable {
 /// to three actions under the words. One per page, at the top; with the menu grid, the only block that keeps a
 /// card.
 public struct NKHighlight: View {
+    @Environment(\.nkRoomLook) private var look
     let hue: Hue, label: String, text: String, sub: String
     let photo: Image?
     let actions: [NKHighlightAction]
@@ -48,7 +49,7 @@ public struct NKHighlight: View {
             NKHueText(text, hue: hue, size: 21, serif: true, opacity: 1)
                 .padding(.top, 10).padding(.horizontal, photo == nil ? 0 : 18)
             if !sub.isEmpty {
-                NKHueText(sub, hue: hue, size: 13.5, opacity: 0.72)
+                NKHueText(sub, hue: hue, size: 13.5, opacity: max(0.72, look.soft ?? 0))
                     .padding(.top, 6).padding(.horizontal, photo == nil ? 0 : 18)
             }
             if !actions.isEmpty {

@@ -28,6 +28,8 @@ public struct NKRoomLook: Equatable, Sendable {
     public var headInk: Color?
     /// nil = no shade. A soft shade over the lower half of the area head's sky, behind its words.
     public var headShade: Color?
+    /// `NKHueText` grows with the text size; false = its fixed size.
+    public var proseScales = false
     public init() {}
     func soft(_ own: Double, _ contrast: ColorSchemeContrast) -> Color {
         guard let soft else { return .white.opacity(own) }

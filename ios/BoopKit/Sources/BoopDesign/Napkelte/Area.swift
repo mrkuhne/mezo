@@ -42,11 +42,13 @@ public struct NKBadge: View {
 /// everything else white. Asterisks come in pairs; an unpaired one simply ends the span at the end of the text.
 public struct NKHueText: View {
     let text: String, hue: Hue, size: CGFloat, serif: Bool, opacity: Double
+    @Environment(\.nkRoomLook) private var look
+    @ScaledMetric private var unit: CGFloat = 1
     public init(_ text: String, hue: Hue, size: CGFloat = 15, serif: Bool = false, opacity: Double = 0.85) {
         self.text = text; self.hue = hue; self.size = size; self.serif = serif; self.opacity = opacity
     }
     public var body: some View {
-        Text(nkHueAttributed(text, hue: hue, size: size, serif: serif, opacity: opacity))
+        Text(nkHueAttributed(text, hue: hue, size: look.proseScales ? size * unit : size, serif: serif, opacity: opacity))
             .lineSpacing(serif ? 3 : 5)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -335,6 +337,12 @@ public struct NKAreaPage<Content: View>: View {
                     if let level {
                         StillOrb(palette: hue.orb, size: 78, level: min(1, max(0, level)))
                             .shadow(color: hue.glow.opacity(0.6), radius: 20)
+                        if look.headShade != nil, display != nil {
+                            // the orb's own swirls can be as light as the number on them
+                            Circle().fill(RadialGradient(stops: [.init(color: .black.opacity(0.35), location: 0), .init(color: .black.opacity(0.31), location: 0.55),
+                                                                 .init(color: .clear, location: 1)], center: .center, startRadius: 0, endRadius: 36))
+                                .frame(width: 72, height: 72)
+                        }
                         if let display {
                             Text(display)
                                 .font(.custom(Lagy.outfitFamily, size: 27).weight(.light)).foregroundStyle(.white)

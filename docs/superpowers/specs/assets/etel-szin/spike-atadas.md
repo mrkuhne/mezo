@@ -249,3 +249,73 @@ size; keep it, and delete it at spike end.
 screenshots, including the orb and „83 pont" → the remaining §6 checks, saying what the simulator cannot cover → final
 images → ask for the round-1 OK (one-line kcal, with the table above; report the title problem) → only then round 2 →
 its own OK.
+
+## Session 6 (branch `claude/spike-boop-etel-szin-6-2ac8a6`): round 1 shown to the owner, OK PENDING
+Last build passed; no tests were run. All screenshots use invented data.
+
+**Looked at.** Default size: Ma and Receptek in five scroll steps each, Pro Max and SE (before the fixes below; the
+steps overlap except on the SE's Ma, where water and supplements were captured but only run through the word tool).
+xxxL and AX5: four steps per page on both phones, not to the page end. After the last change only these were captured
+again: the final images, the page tops at AX5, gentle mode and over budget.
+
+**Fixed.** Every new kit value defaults to today's look; only Étel sets them, and other rooms were not run.
+- `headInk` (dark green): the room name and the header icons on the light sky. Only `NKAreaPage`; `NKAreaSubPage`
+  keeps white icons, so **look at it in round 2**. The weak header was not caused by the spike (the sky and these text
+  colours are the same at the merge base). Kamra and Hét share this header, so they get the change too.
+- `headShade` (#0F2F2B at 0.68): a soft shade behind the header's words, plus a soft dark patch (0.35) behind the big
+  orb's number. The patch is drawn only when `headShade` is set.
+- `proseScales`: `NKHueText` (the sentence under the headline, `NKHighlight`'s text) has a fixed size, so it stayed
+  tiny at AX5. In Étel it now grows. `NKHighlight`'s text also follows the room's `soft` strength.
+- „249 g" #FFC9B6; the hero labels and „Menübe jöhet" use `etelSoft`; a drink's „2 g fehérje" stays together.
+- Sample only: budget 3 600 and 325 kcal left, so the hero's numbers agree (eaten 3 275 with drinks).
+
+**Contrast on real screenshots.** `ocr` agreed within about 0.04 with a separate pixel sampler (`px`) on four real crops
+(sky, hills, hero card, glass chip), and two of those areas were also looked at enlarged. That covers these kinds of
+ground, not every case; dots, icons and box edges still give false readings.
+| | before | after |
+|---|---|---|
+| „Étel" in the header | 1.8–1.9 | 4.9 (SE reading) |
+| „ÉTEL · MA / RECEPTEK" | 2.5–2.8 | 4.7–5.0 (both phones) |
+| „249 g" | 4.15 | 4.8 (Pro Max) |
+| „Menübe jöhet" | 4.4 | no reading under 4.5 (Pro Max) |
+| gentle-mode sentence | 4.1–4.5 | no reading under 4.5 (Pro Max) |
+| „83" / „pont" | not measured | 5.6 / 5.9–6.1 (Pro Max). On the SE the word tool had no low reading; the separate SE sample is invalid (its box cut the digits) |
+| score orb icon on four card colours (3:1 needed) | fill 3.35–3.8, ring 5.7–6.5 | unchanged |
+| big orb's number (27 pt, 3:1 needed): median / level at the lightest tenth of nearby pixels | 4.5–5.0 / 2.0–2.4 | 7.2–7.7 / 3.2–4.2 |
+- Word-tool runs: Ma at four and Receptek at three default-size scroll steps on the Pro Max, the SE page tops and SE
+  Ma at 1860, and the 12 state pictures. In the runs made after the fixes, small text under 4.5 was left only in the
+  **shared tab bar's unselected labels** and the system clock (4.36). The other low readings were dots, bars, plus
+  signs, and `I`/`1`/`O`/`Q` marks. These runs do not cover every scroll step, or text at xxxL and AX5.
+- **Not fixed:** the unselected tab labels, about 2.4–4.5 depending on what is behind the bar. Every room uses the bar.
+  It was not measured on main. Put it in the plan.
+
+**Six states** (Pro Max, default size, top of each page, once): empty, loading, error, offline and gentle mode on Ma and
+Receptek; over budget on Ma (two steps). Only defect: the gentle-mode text, fixed. `kor1-ell6-allapotok.jpg` was made
+before that fix, the orb patch and `proseScales`. Ma's „error" is `-etelDay error`. Offline is a preview flag, not a real
+network cut, and cached content was not tested. The failed and offline Receptek pages do show „Még üres a recepttárad"
+(seen here; on main only from reading the code). Also seen: over budget, the title says „−120 kalória van még hátra",
+and the spike does not change that line. Neither is fixed.
+
+**One-line kcal:** the final SE pictures agree with session 5's table: beside the name at default size, one line under
+the name at xxxL, and „1 790 / 700 kcal" on two lines at AX5.
+
+**Left for the plan's *Kész, ha…* list and the production build (the fő session's call: deferred, not passed):**
+VoiceOver, Reduce Motion, Reduce Transparency, Increase Contrast, the colour-blind check, scrolling performance in
+Instruments, photo downsampling and caching.
+**Also not checked:** the states on the SE or with large text; hero page 2 at default size; waiting or failed captures;
+swipe and long-press; other rooms on screen; a full comparison of controls and data fields; `headInk` with Increase
+Contrast.
+**Seen at AX5, not fixed:** the shared tab bar cuts „Receptek", and „Szokásos" nearly fills its tile.
+
+**Round 2 must look at:** the shared `EtelScoreRing` (changed in session 5) on Kamra, Hét and the sub-pages, and the
+header on sub-pages (above).
+
+**Final images:** `kor1-vegso-ma.jpg` and `kor1-vegso-receptek.jpg` (Pro Max, default size, three steps each);
+`kor1-vegso-kicsi-nagybetu.jpg` (all SE: Receptek and Ma at default size, then Ma at xxxL and at AX5).
+
+**Tools:** `etel-proba-6-eszkozok/` in the shared notes folder: session 5's tools plus `px` (separate contrast check),
+`orb` (number on an uneven ground) and `cols` (icon fills). The `.sh` files hold this session's paths and ids.
+**Simulators:** 8625F41E has the last build at default size: keep it. This session's SE is 101F63D2-A418-4502-AEDA-39A14123235F: delete it when this
+session closes.
+
+**Next:** the owner's round-1 OK → record the accepted images, values and choices here, in the spec and in bd → round 2.
