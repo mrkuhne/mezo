@@ -28,6 +28,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
@@ -264,7 +265,7 @@ public class DayAdjustmentService {
      * passed → {@code expired}. Once the move's OLD day has passed it settles {@code done}, never {@code expired}: an
      * expired move would put the session back onto a day that is behind him, a missed workout he never chose. Runs
      * under the owner's {@link CapacityLock} (as the calendar watcher does), so it never writes over an undo or an
-     * accept that is committing at the same moment.
+     * accept that is committing at the same moment. It also refreshes the done moves' handed-over days (mezo-kpe9s).
      *
      * @return the rows whose state changed
      */
@@ -295,7 +296,9 @@ public class DayAdjustmentService {
                 changed.add(e);
             }
         }
-        return rows.saveAll(changed).stream().map(DayAdjustmentService::view).toList();
+        List<DayAdjustmentView> settled = rows.saveAll(changed).stream().map(DayAdjustmentService::view).toList();
+        refreshHandedOverDays(owner, today, now);
+        return settled;
     }
 
     /**
@@ -357,11 +360,24 @@ public class DayAdjustmentService {
     /**
      * A done move never hides another block's session (mezo-kpe9s): its days from today on belong to the block that
      * starts now, saved on the row ({@link MoveDayOwners}); the readers give such a day back to the plan where that
-     * block trains. Passed days are history and stay as they are. When the move's own block runs again, its days
-     * return to the move. The state never changes. Only a real block start decides this — it is the only moment that
-     * says when a block began to run.
+     * block trains. When the move's own block runs again, its days return to the move. Only a real block start
+     * decides this — it is the only moment that says when a block began to run.
      */
     private void handOverDays(UUID owner, LocalDate today, Instant now) {
+        updateDoneMoves(owner, today, now, (payload, m) -> MoveDayOwners.handOver(payload, m, today,
+            blockPlan.runningBlockOtherThanOf(owner, m.templateSessionId()),
+            (block, day) -> blockPlan.trainsOn(owner, block, day)));
+    }
+
+    /** Keeps the handed-over days' training flag current until the day passes; a passed day is never rewritten. */
+    private void refreshHandedOverDays(UUID owner, LocalDate today, Instant now) {
+        updateDoneMoves(owner, today, now, (payload, m) -> MoveDayOwners.refresh(payload, m, today,
+            (block, day) -> blockPlan.trainsOn(owner, block, day)));
+    }
+
+    /** Rewrites the payload (never the state) of the done moves that may still have a day from today on. */
+    private void updateDoneMoves(UUID owner, LocalDate today, Instant now,
+                                 BiFunction<Map<String, Object>, MoveSessionDay, Map<String, Object>> update) {
         List<DayAdjustmentEntity> changed = new ArrayList<>();
         // A done move's earlier day is never ahead of today and its days share a week: both lie within six days.
         for (DayAdjustmentEntity e : rows
@@ -369,16 +385,16 @@ public class DayAdjustmentService {
                     List.of(AdjustmentState.DONE.wire()), today.minusDays(6), today.plusDays(6))) {
             try {
                 if (view(e).payload() instanceof MoveSessionDay m) {
-                    Map<String, Object> handed = MoveDayOwners.handOver(e.getPayload(), m, today,
-                        blockPlan.runningBlockOtherThanOf(owner, m.templateSessionId()));
-                    if (!handed.equals(e.getPayload())) {
-                        e.setPayload(handed);
+                    Map<String, Object> updated = update.apply(e.getPayload(), m);
+                    if (!updated.equals(e.getPayload())) {
+                        e.setPayload(updated);
                         e.setUpdatedAt(now);
                         changed.add(e);
                     }
                 }
             } catch (RuntimeException ex) {
-                log.warn("Day adjustment {} could not be handed over to the new block; left as it is", e.getId(), ex);
+                log.warn("The days of day adjustment {} could not be brought up to date; left as they are", e.getId(),
+                    ex);
             }
         }
         rows.saveAll(changed);

@@ -509,7 +509,10 @@ public class WorkoutWindowQueryService {
             EffectiveSession ledger, boolean doneThatDay) {
         LocalDate planDay = date;
         if (ledger != null && ledger.movedIn()) {
-            planDay = ledger.movedInFrom();
+            // A newer block trains here too (mezo-kpe9s): the day's own slot counts first, as on any other day.
+            boolean ownSlot = ledger.newerBlockTrains() && gymSlots.stream()
+                .anyMatch(s -> s.getDayOfWeek() == date.getDayOfWeek().getValue() - 1);
+            planDay = ownSlot ? date : ledger.movedInFrom();
         } else if (ledger != null && ledger.movedAway() && !doneThatDay) {
             return List.of();
         }

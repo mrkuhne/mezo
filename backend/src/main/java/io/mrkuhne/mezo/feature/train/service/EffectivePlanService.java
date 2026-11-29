@@ -104,7 +104,8 @@ public class EffectivePlanService {
             EffectiveSession m = ledger.get(d);
             boolean planned;
             if (m != null && m.movedIn()) {
-                planned = gymWeekdays.contains(m.movedInFrom().getDayOfWeek().getValue() - 1);
+                planned = gymWeekdays.contains(m.movedInFrom().getDayOfWeek().getValue() - 1)
+                    || m.newerBlockTrains() && gymWeekdays.contains(d.getDayOfWeek().getValue() - 1);
             } else if (m != null && m.movedAway()) {
                 planned = false;
             } else {

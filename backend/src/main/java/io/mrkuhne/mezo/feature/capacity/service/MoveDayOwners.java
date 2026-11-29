@@ -1,58 +1,78 @@
 package io.mrkuhne.mezo.feature.capacity.service;
 
+import io.mrkuhne.mezo.feature.capacity.service.AdjustmentPayload.MoveSessionDay;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 
 /**
- * Which newer block took over a done move's two days (mezo-kpe9s): two optional keys beside the move's own fields in
- * {@code day_adjustment.payload}. {@link DayAdjustmentService#settleForPlanChange} writes them when a block really
- * starts, because a block's stored start date does not say when it started running. They are not part of
+ * Which newer block took over a done move's two days, and whether it trains there (mezo-kpe9s): optional keys beside
+ * the move's own fields in {@code day_adjustment.payload}. {@link DayAdjustmentService} writes the block when it
+ * really starts, because its stored start date does not say when it started running, and refreshes the training flag
+ * on every sweep. Only days from today on are ever written, so a passed day is frozen. The keys are not part of
  * {@link AdjustmentPayload}, so they never reach the API.
  */
-final class MoveDayOwners {
+enum MoveDayOwners {
+    FROM_DAY("fromDay"),
+    TO_DAY("toDay");
 
-    static final String FROM_DAY_BLOCK = "fromDayBlockId";
-    static final String TO_DAY_BLOCK = "toDayBlockId";
+    private final String blockKey;
+    private final String trainsKey;
 
-    private MoveDayOwners() {
+    MoveDayOwners(String prefix) {
+        this.blockKey = prefix + "BlockId";
+        this.trainsKey = prefix + "BlockTrains";
     }
 
-    /** The newer block that owns the move's old day; empty while the move does. */
-    static Optional<UUID> ofFromDay(Map<String, Object> payload) {
-        return read(payload, FROM_DAY_BLOCK);
-    }
-
-    /** The newer block that owns the move's new day; empty while the move does. */
-    static Optional<UUID> ofToDay(Map<String, Object> payload) {
-        return read(payload, TO_DAY_BLOCK);
+    private LocalDate day(MoveSessionDay move) {
+        return this == FROM_DAY ? move.fromDate() : move.toDate();
     }
 
     /**
-     * {@code payload} with every day of {@code move} from {@code today} on handed to {@code block} (empty: back to the
-     * move). A day that has passed keeps its owner.
+     * The day belongs to the newer block that took it over. From today on, its plan is read as it is now
+     * ({@code trainsOn}); a passed day keeps what was last saved.
      */
-    static Map<String, Object> handOver(Map<String, Object> payload, AdjustmentPayload.MoveSessionDay move,
-                                        LocalDate today, Optional<UUID> block) {
+    boolean planOwns(Map<String, Object> payload, MoveSessionDay move, LocalDate today,
+                     BiPredicate<UUID, LocalDate> trainsOn) {
+        LocalDate day = day(move);
+        return block(payload)
+            .filter(id -> day.isBefore(today) ? Boolean.TRUE.equals(payload.get(trainsKey)) : trainsOn.test(id, day))
+            .isPresent();
+    }
+
+    /** {@code payload} with the move's days from {@code today} on handed to {@code block} (empty: back to the move). */
+    static Map<String, Object> handOver(Map<String, Object> payload, MoveSessionDay move, LocalDate today,
+                                        Optional<UUID> block, BiPredicate<UUID, LocalDate> trainsOn) {
         Map<String, Object> out = new HashMap<>(payload);
-        write(out, FROM_DAY_BLOCK, move.fromDate(), today, block);
-        write(out, TO_DAY_BLOCK, move.toDate(), today, block);
+        for (MoveDayOwners d : values()) {
+            if (!d.day(move).isBefore(today)) {
+                out.remove(d.blockKey);
+                out.remove(d.trainsKey);
+                block.ifPresent(id -> out.put(d.blockKey, id.toString()));
+            }
+        }
+        return refresh(out, move, today, trainsOn);
+    }
+
+    /** {@code payload} with the training flag of every handed-over day from {@code today} on brought up to date. */
+    static Map<String, Object> refresh(Map<String, Object> payload, MoveSessionDay move, LocalDate today,
+                                       BiPredicate<UUID, LocalDate> trainsOn) {
+        Map<String, Object> out = new HashMap<>(payload);
+        for (MoveDayOwners d : values()) {
+            LocalDate day = d.day(move);
+            if (!day.isBefore(today)) {
+                d.block(out).ifPresent(id -> out.put(d.trainsKey, trainsOn.test(id, day)));
+            }
+        }
         return out;
     }
 
-    private static void write(Map<String, Object> out, String key, LocalDate day, LocalDate today,
-                              Optional<UUID> block) {
-        if (day.isBefore(today)) {
-            return;
-        }
-        block.ifPresentOrElse(id -> out.put(key, id.toString()), () -> out.remove(key));
-    }
-
     /** A value that is not an id counts as absent: a read never fails on it. */
-    private static Optional<UUID> read(Map<String, Object> payload, String key) {
-        if (payload == null || !(payload.get(key) instanceof String id)) {
+    private Optional<UUID> block(Map<String, Object> payload) {
+        if (payload == null || !(payload.get(blockKey) instanceof String id)) {
             return Optional.empty();
         }
         try {

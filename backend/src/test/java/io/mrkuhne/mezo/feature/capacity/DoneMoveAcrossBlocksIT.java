@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.capacity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.GymScheduleSlotInput;
 import io.mrkuhne.mezo.api.dto.WorkoutAsPlannedRequest;
 import io.mrkuhne.mezo.feature.capacity.entity.AdjustmentState;
 import io.mrkuhne.mezo.feature.capacity.entity.CapacityProposalEntity;
@@ -21,6 +22,7 @@ import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.GymWeekChanged;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
+import io.mrkuhne.mezo.feature.train.service.GymScheduleService;
 import io.mrkuhne.mezo.feature.train.service.MesocycleDiscardService;
 import io.mrkuhne.mezo.feature.train.service.PlannedBlockStarter;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
@@ -40,6 +42,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -49,6 +52,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationEventPublisher;
@@ -94,6 +98,7 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
     @Autowired private CapacityProposalRepository proposals;
     @Autowired private PlannedBlockStarter blockStarter;
     @Autowired private WorkoutService workouts;
+    @Autowired private GymScheduleService gymSchedule;
     @Autowired private TrainService trainService;
     @Autowired private WorkoutSessionRepository workoutSessions;
     @Autowired private ApplicationEventPublisher events;
@@ -563,5 +568,87 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
             assertThat(CapacityAdjustmentMapper.toDto(v).getPayload())
                 .isEqualTo(Map.of("templateSessionId", ((MoveSessionDay) v.payload()).templateSessionId().toString(),
                     "fromDate", FRI.toString(), "toDate", WED.toString())));
+    }
+
+    // ── a passed day is frozen, whatever happens to the new block's plan ──────
+
+    /** The new block rested on Friday; giving it a Friday session on Sunday must not make last Friday a miss. */
+    @Test
+    void aSessionAddedAfterTheDayPassedNeverMakesItPlanned() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        startDue(THU, next);
+
+        at(SUN);
+        session(next, FRI);
+        ledger.expireStale(owner, SUN);
+
+        assertThat(plannedGymDates(4)).containsExactly(WED);
+        assertThat(adherenceGymDays()).containsExactly(WED);
+    }
+
+    /** The new block trained on Friday; emptying its Friday on Sunday must not take last Friday out of the plan. */
+    @Test
+    void aSessionRemovedAfterTheDayPassedStaysInThePlan() {
+        WorkoutSessionEntity fresh = fridayTrainedOnWednesdayThenNewBlock();
+
+        at(SUN);
+        workoutSessions.delete(fresh);
+        ledger.expireStale(owner, SUN);
+
+        assertThat(plannedGymDates(4)).containsExactlyInAnyOrder(WED, FRI);
+        assertThat(adherenceGymDays()).containsExactly(WED, FRI);
+    }
+
+    /** A session added before the day passes is saved by the next sweep, so it stays planned afterwards. */
+    @Test
+    void aSessionAddedInTimeIsKeptByTheSweep() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        startDue(THU, next);
+        session(next, FRI);
+
+        assertThat(ledger.expireStale(owner, THU)).isEmpty(); // no state change to report
+        at(SUN);
+
+        assertThat(plannedGymDates(4)).containsExactlyInAnyOrder(WED, FRI);
+        assertThat(adherenceGymDays()).containsExactly(WED, FRI);
+    }
+
+    /** Trained on the start day, and the new week has a slot that day (the old weekday's slot kept or dropped). */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void theStartDayUsesItsOwnGymSlot(boolean oldSlotKept) {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", MON.plusWeeks(1));
+        session(next, WED);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        ledger.expireStale(owner, WED);
+        List<GymScheduleSlotInput> slots = new ArrayList<>();
+        slots.add(GymScheduleSlotInput.builder().dayOfWeek(2).time("18:00").build());
+        if (oldSlotKept) {
+            slots.add(GymScheduleSlotInput.builder().dayOfWeek(4).time("17:30").build());
+        }
+        gymSchedule.replaceSchedule(owner, slots);
+
+        trainService.activateMesocycle(owner, next.getId());
+
+        assertThat(windows.windowsFor(owner, WED)).filteredOn(w -> "gym".equals(w.kind()))
+            .singleElement().satisfies(w -> {
+                assertThat(w.start()).isEqualTo(LocalTime.of(18, 0));
+                assertThat(w.done()).isTrue();
+            });
+        assertThat(plannedGymDates(oldSlotKept ? new Integer[] {2, 4} : new Integer[] {2})).contains(WED);
     }
 }
