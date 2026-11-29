@@ -56,9 +56,10 @@ The checks above on the calm strength → the owner's round-1
 OK → round 2 (Kamra, Hét, one sub-page, one drawer) → second OK → accepted values and screenshots into the spec and bd.
 Rules and scope: spec §5–§8 and the bd notes.
 
-## Logged-meal cards (session 3, branch `claude/spike-boop-etel-szin-3-fc6647`) — WAITING FOR THE OWNER'S CHOICE
+## Logged-meal cards (session 3, branch `claude/spike-boop-etel-szin-3-fc6647`) — layout picked, icon open
 The owner found the logged-meal cards "a bit untidy" without saying what. `kor1-kartyak-elotte-utana.jpg` = before,
-after, before, after (same invented day, iPhone 17 Pro Max, default text size). Not approved; the spec is unchanged.
+after, before, after (same invented day, iPhone 17 Pro Max, default text size). **The owner picked the tidier layout**
+(spec §3.4).
 - **Seen before:** the total and the rows' kcal ended at different x (44 pt „+" vs a narrow arrow); macro and points
   pills of different widths; picture and numbers centred, so they drift beside a long name and without points; nothing
   between the total and the meals. The x mismatch, the centring and the points pill are on main too; the spike added
@@ -75,3 +76,20 @@ after, before, after (same invented day, iPhone 17 Pro Max, default text size). 
   uneven pills, scores aligned; its drawer still ends near-black, round 2). The meal's own page was not looked at.
 - `-etelKartyak YES` (with `-etelMinta`, add `-previewScroll 720` / `1200`) = the varied day, `Etel/EtelMinta.swift`,
   DEBUG only. Simulator 8625F41E has this build.
+
+### Owner feedback after the pick, built, waiting for the icon choice
+Verbatim (2026-11-29): „mehet a rendezett. nekem az fura hogy a kcal / kcal keret nem egy sorban van, hanem kettőben.
+meg az AI score lehetne valami saját ikonnal". Nothing in this section has been approved on screen yet.
+- **One line:** „520 / 600 kcal", „700 kcal keret", „110 kcal" in every window card's head, also open windows. Two
+  lines only at accessibility sizes. It has `minimumScaleFactor(0.8)`; whether it fits a small iPhone with MOST and
+  four-digit numbers is not checked.
+- **Score:** `EtelPoints` / `EtelScoreIcon` replace the visible word „pont"; VoiceOver still says „82 pont". Two icons:
+  Boop's orb with a spark, filled to the score (code default, recommended), and a bowl with a spark (`-etelPont tal`).
+  The kit's `StillOrb` was tried at 17 pt and dropped: too dark, its level unreadable. The icon is only on Ma's meal
+  rows; the score ring on Receptek and Hét is unchanged.
+- Images: `kor1-kartyak-ikon.jpg` = picked layout, orb, bowl, orb further down the page (91 and 42 points);
+  `kor1-kartyak-ikon-kozel.jpg` = orb, bowl close up. „Zabpalacsinta gyümölccsel" still takes two lines.
+- `looseRow` (accessibility sizes) also uses `EtelPoints` now; not looked at. Everything under "Not checked on the
+  new rows" is still unchecked, plus the icon's contrast. Both builds passed; no tests were run.
+- **Next:** the icon choice (then remove the other variant and record it in spec §3.4) → §6 states and contrast on calm
+  → round-1 OK → round 2.

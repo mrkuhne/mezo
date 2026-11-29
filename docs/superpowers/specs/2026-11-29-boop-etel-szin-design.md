@@ -21,6 +21,12 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
    recommended the livelier one. This is the strength only: the round-1 OK comes after the §6 checks. Values so far
    are the first (calm) ones in each `EtelLook.pick` of the spike's `ios/Boop/Etel/EtelLook.swift`; they become the
    accepted values with that OK.
+4. Logged-meal cards on Ma: the **tidier layout** („mehet a rendezett", 2026-11-29), from
+   `assets/etel-szin/kor1-kartyak-elotte-utana.jpg`. Picture and text start at the top; the rows' kcal and score end
+   under the card's total; the arrow stands under the „+"; macros sit in equal columns without pills; a line parts the
+   card's head from its meals. No field or control is removed. The same message asked for **kcal and its budget in
+   one line** and **an icon of its own for the AI score**. Both are built; the icon choice is open and the owner has
+   not seen the result yet. This is not the round-1 OK.
 
 ## 4. Approaches
 | | What | Trade-off |

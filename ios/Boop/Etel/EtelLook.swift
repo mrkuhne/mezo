@@ -9,6 +9,8 @@ enum EtelLook {
     static let calm = UserDefaults.standard.string(forKey: "etelSzin") != "elenk"
     /// SPIKE: `-etelSor regi` shows the logged-meal rows of round 1 before they were tidied.
     static let tidyRows = UserDefaults.standard.string(forKey: "etelSor") != "regi"
+    /// SPIKE: `-etelPont tal` = the score's bowl-and-spark icon instead of Boop's orb.
+    static let pointsBowl = UserDefaults.standard.string(forKey: "etelPont") == "tal"
     static func pick<T>(_ calmValue: T, _ livelyValue: T) -> T { calm ? calmValue : livelyValue }
     /// Small secondary text (white at this opacity): at least 4.5:1 on every card and on the ground.
     static let soft = 0.9
@@ -219,6 +221,66 @@ struct EtelMacroLine: View {
         }
         .padding(.leading, 2)
         .frame(minWidth: column, alignment: .leading)
+    }
+}
+
+/// Boop's score of a meal: its own icon and the number (the row's VoiceOver label says „82 pont").
+struct EtelPoints: View {
+    let points: Int
+    @ScaledMetric(relativeTo: .caption) private var side: CGFloat = 19
+
+    var body: some View {
+        HStack(spacing: 4) {
+            EtelScoreIcon(level: Double(points) / 100).frame(width: side, height: side)
+            Text("\(points)").nkFont(13, .semibold).foregroundStyle(.white).monospacedDigit()
+        }
+        .fixedSize()
+    }
+}
+
+/// The score's icon, drawn flat so it stays clear this small: Boop's orb with a spark, filled to the score
+/// (`-etelPont tal` = a bowl with a spark). The outlined icon family's 64 grid and round stroke.
+struct EtelScoreIcon: View {
+    let level: Double
+
+    var body: some View {
+        Canvas { ctx, s in
+            let t = CGAffineTransform(scaleX: s.width / 64, y: s.height / 64)
+            let ink = GraphicsContext.Shading.color(Color(hex: 0xC6F5B8))
+            let line = StrokeStyle(lineWidth: 5 * s.width / 64, lineCap: .round, lineJoin: .round)
+            func spark(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) -> Path {
+                var p = Path()
+                let tips = [CGPoint(x: x, y: y - r), CGPoint(x: x + r, y: y), CGPoint(x: x, y: y + r), CGPoint(x: x - r, y: y)]
+                p.move(to: tips[0])
+                for i in 1...4 { p.addQuadCurve(to: tips[i % 4], control: CGPoint(x: x, y: y)) }
+                p.closeSubpath()
+                return p
+            }
+            if EtelLook.pointsBowl {
+                var bowl = Path()
+                bowl.move(to: CGPoint(x: 6, y: 34)); bowl.addLine(to: CGPoint(x: 58, y: 34))
+                bowl.addCurve(to: CGPoint(x: 6, y: 34), control1: CGPoint(x: 56, y: 68), control2: CGPoint(x: 8, y: 68))
+                ctx.fill(bowl.applying(t), with: ink)
+                ctx.fill(spark(32, 15, 15).applying(t), with: ink)
+            } else {
+                let orb = CGRect(x: 4, y: 12, width: 48, height: 48)
+                // Open at the top right, where the spark sits.
+                var rim = Path()
+                rim.addArc(center: CGPoint(x: 28, y: 36), radius: 23, startAngle: .degrees(-8), endAngle: .degrees(-82), clockwise: false)
+                ctx.stroke(rim.applying(t), with: ink, style: line)
+                ctx.drawLayer { c in
+                    c.clip(to: Path(ellipseIn: orb.insetBy(dx: 6, dy: 6)).applying(t))
+                    let top = 54 - 36 * min(1, max(0, level))
+                    var water = Path()
+                    water.move(to: CGPoint(x: 4, y: top + 1.5))
+                    water.addCurve(to: CGPoint(x: 52, y: top), control1: CGPoint(x: 20, y: top - 5), control2: CGPoint(x: 36, y: top + 6))
+                    water.addLine(to: CGPoint(x: 52, y: 62)); water.addLine(to: CGPoint(x: 4, y: 62)); water.closeSubpath()
+                    c.fill(water.applying(t), with: .color(Color(hex: 0x57C785)))
+                }
+                ctx.fill(spark(50, 14, 13).applying(t), with: ink)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

@@ -227,11 +227,16 @@ struct EtelMa: View {
                 if !big { Spacer(minLength: 6) }
                 HStack(alignment: .center, spacing: 10) {
                 if let total = etelWindowTotal(item, window: w) {
-                    VStack(alignment: big ? .leading : .trailing, spacing: 1) {
+                    // One line: „520 / 600 kcal" (the owner, 2026-11-29). Under each other only at the largest text sizes.
+                    let line = EtelLook.tidyRows && !big ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 4))
+                        : AnyLayout(VStackLayout(alignment: big ? .leading : .trailing, spacing: 1))
+                    line {
                         Text(total.value).font(.custom(Lagy.outfitFamily, size: 20, relativeTo: .title3).weight(.medium))
                             .foregroundStyle(.white).monospacedDigit()
-                        Text(total.unit).nkFont(11).foregroundStyle(.etelSoft)
+                        Text(total.unit).nkFont(EtelLook.tidyRows ? 12 : 11).foregroundStyle(.etelSoft)
                     }
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .layoutPriority(1)
                     .accessibilityElement(children: .combine)
                 }
                 if big { Spacer(minLength: 6) }
@@ -312,7 +317,7 @@ struct EtelMa: View {
                         Text(huInt(Int(m.macros.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .body).weight(.medium))
                             .foregroundStyle(.white).monospacedDigit()
                         if let points = mealPoints(m) {
-                            Text("\(points) pont").nkFont(12, .semibold).foregroundStyle(.white).monospacedDigit()
+                            EtelPoints(points: points)
                         }
                     }
                     .fixedSize()
@@ -342,8 +347,10 @@ struct EtelMa: View {
                     Text(huInt(Int(m.macros.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .body).weight(.medium))
                         .foregroundStyle(.white).monospacedDigit()
                     if let points = mealPoints(m) {
+                        if EtelLook.tidyRows { EtelPoints(points: points) } else {
                         Text("\(points) pont").nkFont(10.5, .semibold).foregroundStyle(.white)
                             .padding(.horizontal, 7).padding(.vertical, 2.5).background(Capsule().fill(.black.opacity(0.26)))
+                        }
                     }
                 }
                 if big { Spacer(minLength: 6) }
