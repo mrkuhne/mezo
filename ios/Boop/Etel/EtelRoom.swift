@@ -117,6 +117,9 @@ final class EtelStore {
         case .success(let v): plan = v; planProblem = nil
         case .failure(let e): planProblem = e
         }
+        #if DEBUG
+        if EtelMinta.on { day = day.map(EtelMinta.day); plan = plan.map(EtelMinta.plan); photos.merge(EtelMinta.photos()) { _, b in b } }
+        #endif
         if case .success = await p { hideWaitingDeletes(freshPlan: true) } else { hideWaitingDeletes(freshPlan: false) }
         switch await s {
         case .success(let (proto, stash)):

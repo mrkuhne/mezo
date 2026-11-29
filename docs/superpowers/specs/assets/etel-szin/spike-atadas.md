@@ -55,3 +55,23 @@ Branch `claude/spike-boop-etel-szin-2-31b69d` (contains handoff 1's drawings and
 The checks above on the calm strength → the owner's round-1
 OK → round 2 (Kamra, Hét, one sub-page, one drawer) → second OK → accepted values and screenshots into the spec and bd.
 Rules and scope: spec §5–§8 and the bd notes.
+
+## Logged-meal cards (session 3, branch `claude/spike-boop-etel-szin-3-fc6647`) — WAITING FOR THE OWNER'S CHOICE
+The owner found the logged-meal cards "a bit untidy" without saying what. `kor1-kartyak-elotte-utana.jpg` = before,
+after, before, after (same invented day, iPhone 17 Pro Max, default text size). Not approved; the spec is unchanged.
+- **Seen before:** the total and the rows' kcal ended at different x (44 pt „+" vs a narrow arrow); macro and points
+  pills of different widths; picture and numbers centred, so they drift beside a long name and without points; nothing
+  between the total and the meals. The x mismatch, the centring and the points pill are on main too; the spike added
+  the macro strip and enlarged the picture.
+- **Built (code default; `-etelSor regi` = before):** `EtelMa.tidyRow`, `EtelMacroLine`. Top-aligned, kcal + points end
+  under the total, the arrow stands under the „+", plain points, macros in three equal columns with a dark ring around
+  each dot, a line under the card head, picture 68 → 60 pt, no 3-line limit on names. No field or control was removed
+  or moved elsewhere. Cost: names have about 35 pt less width, so medium names wrap sooner.
+- Accessibility text sizes still use the old row (`looseRow`), only with the new spacing and lines.
+- **Not checked on the new rows:** other screen sizes, any other text size, contrast, VoiceOver, swipe / long-press,
+  the spec §6 states. No tests were run. The fallback drawings can mislead (chicken leg on „Proteinszelet", apple on
+  „Banán" and „Étcsokoládé"); not changed.
+- **Other Étel screens with logged meals:** Ma's ITALOK rows (looked at, aligned) and the Hét day sheet (looked at:
+  uneven pills, scores aligned; its drawer still ends near-black, round 2). The meal's own page was not looked at.
+- `-etelKartyak YES` (with `-etelMinta`, add `-previewScroll 720` / `1200`) = the varied day, `Etel/EtelMinta.swift`,
+  DEBUG only. Simulator 8625F41E has this build.

@@ -7,6 +7,8 @@ import BoopDesign
 
 enum EtelLook {
     static let calm = UserDefaults.standard.string(forKey: "etelSzin") != "elenk"
+    /// SPIKE: `-etelSor regi` shows the logged-meal rows of round 1 before they were tidied.
+    static let tidyRows = UserDefaults.standard.string(forKey: "etelSor") != "regi"
     static func pick<T>(_ calmValue: T, _ livelyValue: T) -> T { calm ? calmValue : livelyValue }
     /// Small secondary text (white at this opacity): at least 4.5:1 on every card and on the ground.
     static let soft = 0.9
@@ -196,6 +198,27 @@ struct EtelMacroStrip: View {
             Circle().fill(EtelPalette.dayMacro(macro)).frame(width: 7, height: 7)
             Text("\(label) \(Int(g.rounded()))").nkFont(11.5, .medium).foregroundStyle(.white.opacity(0.95)).monospacedDigit().fixedSize()
         }
+    }
+}
+
+/// The same three macros without a strip, in three equal columns, so the dots stand under each other row after row.
+/// A dark ring keeps each dot apart from the card's own tone.
+struct EtelMacroLine: View {
+    let p: Double, c: Double, f: Double
+    @ScaledMetric(relativeTo: .caption) private var column: CGFloat = 66
+
+    var body: some View {
+        HStack(spacing: 0) { part("F", p, .protein); part("Sz", c, .carbs); part("Zs", f, .fat) }
+    }
+
+    private func part(_ label: String, _ g: Double, _ macro: DayMacro) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(EtelPalette.dayMacro(macro)).frame(width: 8, height: 8)
+                .background(Circle().fill(.black.opacity(0.3)).padding(-1.5))
+            Text("\(label) \(Int(g.rounded()))").nkFont(12, .medium).foregroundStyle(.white.opacity(0.95)).monospacedDigit().fixedSize()
+        }
+        .padding(.leading, 2)
+        .frame(minWidth: column, alignment: .leading)
     }
 }
 

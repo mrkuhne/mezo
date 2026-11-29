@@ -246,7 +246,10 @@ struct EtelMa: View {
             switch item {
             case .logged(let l, let meals):
                 ForEach(Array(meals.enumerated()), id: \.element.id) { k, m in
-                    if k > 0 { Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, 76) }
+                    if EtelLook.tidyRows {
+                        // The first line parts the window's total from its meals; the rest part the meals.
+                        Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, k > 0 && !big ? 72 : 0)
+                    } else if k > 0 { Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, 76) }
                     mealRow(m, l, tone)
                 }
             case .open(let w): openBody(w, tone)
@@ -255,7 +258,9 @@ struct EtelMa: View {
                 Text("Kész, a részletei nincsenek itt.").nkFont(13).foregroundStyle(.etelSoft)
             }
         }
-        .padding(16)
+        .padding([.horizontal, .top], 16)
+        // A tidy row brings its own 12 pt below, so the card's foot matches its sides.
+        .padding(.bottom, EtelLook.tidyRows && isLogged(item) ? 4 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .nkGlass(24)
         .overlay {
@@ -275,6 +280,50 @@ struct EtelMa: View {
     private func mealRow(_ m: BoopCore.Meal, _ label: String, _ tone: EtelTone) -> some View {
         let title = mealTitle(m, slotLabel: label)
         // At the largest text sizes the kcal + points go under the title, so the title never breaks mid-word.
+        let big = typeSize.isAccessibilitySize
+        return Group {
+            if EtelLook.tidyRows && !big { tidyRow(m, title, tone) } else { looseRow(m, title, tone) }
+        }
+            .padding(.vertical, EtelLook.tidyRows ? 12 : 8)
+            .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(title), \(timeText(m.loggedAt)), \(huInt(Int(m.macros.kcal.rounded()))) kilokalória\(mealPoints(m).map { ", \($0) pont" } ?? "")")
+        .accessibilityHint("Megnyitja az étkezés oldalát")
+        .modifier(MealRowActions(online: online, title: title,
+                                 onOpen: { detailMeal = m },
+                                 onEdit: { onCompose(MealStart(entrance: .edit, editing: m)) },
+                                 onDelete: { onDelete(m, title) }))
+    }
+
+    /// Name and time on the left, kcal and points on the right, the macros under them. Everything hangs from the top, the
+    /// numbers end where the window's total ends, and the arrow stands under the „+" (a 44 pt column, 10 pt gap).
+    private func tidyRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            EtelDish(image: store.picture(of: m), art: etelFoodArt(title, slot: m.slot), tone: tone, size: 60)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(timeText(m.loggedAt)).nkFont(12).foregroundStyle(.etelSoft).monospacedDigit().fixedSize()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .trailing, spacing: 3) {
+                        Text(huInt(Int(m.macros.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .body).weight(.medium))
+                            .foregroundStyle(.white).monospacedDigit()
+                        if let points = mealPoints(m) {
+                            Text("\(points) pont").nkFont(12, .semibold).foregroundStyle(.white).monospacedDigit()
+                        }
+                    }
+                    .fixedSize()
+                    Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.7)).frame(width: 44)
+                }
+                EtelMacroLine(p: m.macros.p, c: m.macros.c, f: m.macros.f).padding(.top, 3)
+            }
+        }
+    }
+
+    private func looseRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone) -> some View {
         let big = typeSize.isAccessibilitySize
         let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         return row {
@@ -302,15 +351,6 @@ struct EtelMa: View {
               }
               .fixedSize(horizontal: !big, vertical: false)
             }
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title), \(timeText(m.loggedAt)), \(huInt(Int(m.macros.kcal.rounded()))) kilokalória\(mealPoints(m).map { ", \($0) pont" } ?? "")")
-        .accessibilityHint("Megnyitja az étkezés oldalát")
-        .modifier(MealRowActions(online: online, title: title,
-                                 onOpen: { detailMeal = m },
-                                 onEdit: { onCompose(MealStart(entrance: .edit, editing: m)) },
-                                 onDelete: { onDelete(m, title) }))
     }
 
     /// The open window's body inside its card: Boop's suggestion; on the window open now Megeszem · Kihagyom · photo,
