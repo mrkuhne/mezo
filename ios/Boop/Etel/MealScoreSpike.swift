@@ -9,6 +9,7 @@ struct MealScoreSpike: View {
     let meal: BoopCore.Meal
     let coach: MealCoach?
     let onOpen: (ScoreDimension) -> Void
+    let onGlucose: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     static func first(_ list: String?...) -> String? { list.compactMap { $0 }.first { !$0.isEmpty } }
@@ -34,15 +35,7 @@ struct MealScoreSpike: View {
             VStack(spacing: 12) {
                 hero(b, list, points)
                 tiles(list, weakest: ex.weakest, strongest: ex.strongest)
-                let tips = Self.tips(meal, coach)
-                if !tips.isEmpty {
-                    EtelSheetCard(label: "ÍGY LENNE JOBB") {
-                        ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
-                            RecipeTipRow(tip: tip, liftsLabel: tip.dimension.flatMap { id in list.first { $0.id == id }?.label })
-                        }
-                    }
-                }
-                if let g = coach?.glucoseTips, !g.isEmpty { glucose(g) }
+                GlucoseCard(band: GlucoseBand(meal: meal), open: onGlucose)
             }
         } else {
             EtelSheetCard(label: "BOOP ÉRTÉKELÉSE") {
@@ -110,21 +103,5 @@ struct MealScoreSpike: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(d.label), \(d.points.map(String.init) ?? "nincs adat")\(isWeak ? ", leggyengébb" : isStrong ? ", legerősebb" : "")")
         .accessibilityHint("Megnyitja a részleteket")
-    }
-
-    private func glucose(_ tips: [GlucoseTip]) -> some View {
-        EtelSheetCard(label: "A VÉRCUKRODÉRT") {
-            ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
-                HStack(alignment: .top, spacing: 12) {
-                    ZStack { Circle().fill(EtelPalette.coral.opacity(0.16)).frame(width: 30, height: 30); NKGlyph("bolt-sun", EtelPalette.coral, size: 15) }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(tip.title).nkFont(14.5, .medium).foregroundStyle(.white.opacity(0.9))
-                        Text(tip.body).nkFont(14).lineSpacing(2).foregroundStyle(.white.opacity(0.7))
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
     }
 }

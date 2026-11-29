@@ -20,6 +20,7 @@ struct MealDetailPage: View {
     @State private var composer: MealStart?
     /// The page is a full-screen cover: the room's sheets and toast cannot show over it, so it keeps its own.
     @State private var openDim: ScoreDimension?
+    @State private var glucoseOpen = false
     @State private var toast: String?
     private let hue = Hue.fuel
 
@@ -35,13 +36,13 @@ struct MealDetailPage: View {
         NKAreaSubPage(hue: hue, crumb: "Étel", eyebrow: "Étkezés", title: title, photo: photo, onBack: onClose) {
             VStack(spacing: 12) {
                 header
-                MealScoreSpike(meal: meal, coach: store.coach[meal.id], onOpen: { openDim = $0 })
+                MealScoreSpike(meal: meal, coach: store.coach[meal.id], onOpen: { openDim = $0 }, onGlucose: { glucoseOpen = true })
                 if !meal.items.isEmpty { ingredients }
                 Color.clear.frame(height: online ? 90 : 120)
             }
         }
         .overlay(alignment: .bottom) { actionBar }
-        .blur(radius: openDim == nil ? 0 : 14)
+        .blur(radius: openDim == nil && !glucoseOpen ? 0 : 14)
         .sheet(item: Binding(get: { [c = composer] in c }, set: { composer = $0 })) { start in
             MealComposerSheet(start: start) { line in
                 composer = nil
@@ -66,6 +67,9 @@ struct MealDetailPage: View {
             openDim = meal.breakdown?.dimensions.first { $0.id == id }
         }
         #endif
+        .sheet(isPresented: Binding(get: { [g = glucoseOpen] in g }, set: { glucoseOpen = $0 })) {
+            GlucoseDetail(band: GlucoseBand(meal: meal), aiTips: store.coach[meal.id]?.glucoseTips, close: { glucoseOpen = false })
+        }
         .nkToast($toast)
     }
 
