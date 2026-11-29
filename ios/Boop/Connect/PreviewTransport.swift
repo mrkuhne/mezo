@@ -229,6 +229,50 @@ struct PreviewTransport: ClientTransport {
                 drink("d1d1d1d1-0000-4000-8000-000000000002", "Fehérjeturmix", "16:10", 180, 24, 9, 4)]
     }
 
+    // SPIKE (mezo-r36n9.229): `-etelMinta <absolute folder>` = a fuller food day, a wider library and real sample photos
+    // read from that folder (they never enter the bundle).
+    private static let minta = UserDefaults.standard.string(forKey: "etelMinta")
+    /// The fuller day only where no other `-etelDay` state is asked for.
+    private static var mintaDay: Bool { minta != nil && UserDefaults.standard.string(forKey: "etelDay") == nil }
+    private static let chiaId = "a1a1a1a1-0000-4000-8000-000000000003"
+    private static let mintaPhotos: [String: String] = [
+        seedMealId: "palacsinta", recipeId: "csirke", "a1a1a1a1-0000-4000-8000-000000000001": "lazac",
+        "a1a1a1a1-0000-4000-8000-000000000002": "avokado", chiaId: "chia", "a1a1a1a1-0000-4000-8000-000000000004": "curry",
+        "a1a1a1a1-0000-4000-8000-000000000005": "palacsinta",
+    ]
+    private static func photo(_ request: HTTPRequest) -> Data {
+        guard let minta, let path = request.path,
+              let hit = mintaPhotos.first(where: { path.lowercased().contains($0.key) }),
+              let data = FileManager.default.contents(atPath: "\(minta)/\(hit.value).jpg") else { return pixel }
+        return data
+    }
+    private static func mintaMeals(date: String) -> [String] {
+        func meal(_ id: String, _ slot: String, _ time: String, _ title: String, _ m: String, _ score: Double, _ items: String, photo: Bool) -> String {
+            #"{"id":"\#(id)","slot":"\#(slot)","loggedAt":"\#(date)T\#(time):00+01:00","mealDate":"\#(date)","title":"\#(title)","macros":\#(m),"score":{"value":\#(score),"breakdown":null},"items":[\#(items)],"hasPhoto":\#(photo)}"#
+        }
+        return [
+            meal(seedMealId, "breakfast", "08:10", "Zabpalacsinta gyümölccsel", macros(520, 31, 66, 14), 0.82, "", photo: true),
+            meal("b2b2b2b2-0000-4000-8000-000000000001", "snack", "10:20", "Chiapuding", macros(210, 12, 22, 9), 0.88,
+                 #"{"source":"recipe","recipeId":"\#(chiaId)","recipeName":"Chiapuding","amount":1,"unit":"adag","lineOrder":0,"name":"Chiapuding","contribution":\#(macros(210, 12, 22, 9))}"#, photo: false),
+            meal("b2b2b2b2-0000-4000-8000-000000000002", "lunch", "12:40", "Csirkés tészta salátával", macros(690, 48, 76, 19), 0.74, "", photo: false),
+        ]
+    }
+    private static var mintaLibrary: [String] {
+        func r(_ n: Int, _ name: String, _ cat: String, _ k: Double, _ p: Double, _ c: Double, _ f: Double, _ score: Double, photo: Bool = true, allergens: String = "{}") -> String {
+            recipeJSON(id: "a1a1a1a1-0000-4000-8000-00000000000\(n)", name: name, category: cat, servings: 2, kcal: k, p: p, c: c, f: f,
+                       allergens: allergens, hasImage: photo).replacingOccurrences(of: "\"score\":0.78", with: "\"score\":\(score)")
+        }
+        return [
+            r(1, "Lazac cukkinivel", "dinner", 1040, 76, 38, 58, 0.91), r(3, "Chiapuding", "snack", 420, 24, 44, 18, 0.88),
+            recipeJSON(id: recipeId, name: "Csirkemell brokkolival", category: "lunch", servings: 2, kcal: 960, p: 92, c: 40, f: 44, hasImage: true)
+                .replacingOccurrences(of: "\"score\":0.78", with: "\"score\":0.86"),
+            r(6, "Túrós zabkása áfonyával", "breakfast", 1046, 50, 120, 36, 0.84, photo: false, allergens: #"{"milk":"contains","gluten":"contains"}"#),
+            r(2, "Avokádós tojásos pirítós", "breakfast", 900, 44, 62, 48, 0.8, allergens: #"{"egg":"contains"}"#),
+            r(4, "Sárga zöldségcurry", "dinner", 1180, 34, 150, 46, 0.72), r(5, "Zabpalacsinta gyümölccsel", "breakfast", 1040, 62, 132, 28, 0.82),
+            r(7, "Lencseleves sült gyökérzöldséggel és joghurttal", "lunch", 820, 46, 110, 18, 0.79, photo: false),
+        ]
+    }
+
     private static func seedMeal(date: String) -> String {
         #"{"id":"\#(seedMealId)","slot":"breakfast","loggedAt":"\#(date)T08:10:00+01:00","mealDate":"\#(date)","title":"Zabkása gyümölccsel","macros":\#(macros(420, 22, 62, 9)),"score":{"value":0.74,"breakdown":\#(breakdown(0.74, ["macro": 0.86, "micro": 0.64, "who": 0.78, "fat_quality": 0.81, "nova": 0.92, "plant_diversity": 0.55, "energy_density": 0.88, "context": 0.9]))},"items":[{"source":"pantry","pantryItemId":"\#(oatsId)","amount":60,"unit":"g","lineOrder":0,"name":"Zabpehely","nova":1,"contribution":\#(macros(228, 8, 40, 4))},{"source":"pantry","amount":120,"unit":"g","lineOrder":1,"name":"Banán","nova":1,"contribution":\#(macros(106, 1, 27, 0))}],"hasPhoto":true}"#
     }
@@ -262,7 +306,15 @@ struct PreviewTransport: ClientTransport {
         }
         let recipe = #"{"kind":"recipe","recipeId":"\#(recipeId)","text":"Csirkés rizs zöldségekkel","reason":"belefér a fehérjébe, és laktózmentes"}"#
         let fish = #"{"kind":"ingredients","text":"Lazac, burgonya és saláta","reason":"a nap fehérjéjéből még 38 g hiányzik"}"#
-        let windows = [
+        let sample = mintaDay
+        let windows = sample ? [
+            window("breakfast", "meal", "Reggeli", "07:00", "09:00", "breakfast#1", macros(600, 40, 70, 18), state: "done", logged: #""\#(seedMealId)""#),
+            window("snack", "snack", "Tízórai", "10:00", "11:00", "snack#1", macros(200, 15, 20, 6), state: "done", logged: #""b2b2b2b2-0000-4000-8000-000000000001""#),
+            window("lunch", "meal", "Ebéd", "12:00", "14:00", "lunch#1", macros(700, 50, 80, 20), state: "done", logged: #""b2b2b2b2-0000-4000-8000-000000000002""#),
+            window("snack", "snack", "Uzsonna", "16:00", "17:00", "snack#2", macros(200, 15, 20, 6), state: "now",
+                   suggestion: #"{"kind":"ingredients","text":"Görög joghurt bogyós gyümölccsel","reason":"könnyű, és 18 g fehérjét ad"}"#),
+            window("dinner", "meal", "Vacsora", "19:00", "21:00", "dinner#1", macros(700, 50, 80, 20), state: "pending", suggestion: fish),
+        ].joined(separator: ",") : [
             UserDefaults.standard.string(forKey: "etelDay") == "empty"
                 ? window("breakfast", "meal", "Reggeli", "07:00", "09:00", "breakfast#1", macros(600, 40, 70, 18), state: "missed")
                 : window("breakfast", "meal", "Reggeli", "07:00", "09:00", "breakfast#1", macros(600, 40, 70, 18), state: "done", logged: #""\#(seedMealId)""#),
@@ -274,7 +326,7 @@ struct PreviewTransport: ClientTransport {
             window("dinner", "meal", "Vacsora", "19:00", "21:00", "dinner#1", macros(700, 50, 80, 20), state: "pending", suggestion: fish),
         ].joined(separator: ",")
         let skipped = foodSkips.count * 200
-        return #"{"date":"\#(date)","windows":[\#(windows)],"remaining":\#(UserDefaults.standard.string(forKey: "etelDay") == "over" ? macros(-120, 50, -12, -37) : macros(Double(1980 - skipped), 128, 218, 56)),"tip":{"text":"Ebédre tegyél fehérjét: a reggeli után még sok hiányzik.","reason":"a fehérje a nap célja alatt jár"}}"#
+        return #"{"date":"\#(date)","windows":[\#(windows)],"remaining":\#(UserDefaults.standard.string(forKey: "etelDay") == "over" ? macros(-120, 50, -12, -37) : sample ? macros(980, 59, 96, 28) : macros(Double(1980 - skipped), 128, 218, 56)),"tip":{"text":"Ebédre tegyél fehérjét: a reggeli után még sok hiányzik.","reason":"a fehérje a nap célja alatt jár"}}"#
     }
 
     /// The `id` of a meal JSON (its first field).
@@ -303,13 +355,13 @@ struct PreviewTransport: ClientTransport {
                 return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":{"kcal":0,"p":0,"c":0,"f":0,"water":0},"meals":[],"skippedKcal":0}"#)
             }
             let over = etelDay == "over" ? [#"{"id":"0e0e0e0e-0000-4000-8000-000000000001","slot":"lunch","loggedAt":"\#(date)T12:30:00+01:00","mealDate":"\#(date)","title":"Rántott hús hasábburgonyával","macros":\#(macros(2100, 78, 210, 98)),"score":{"value":0.41,"breakdown":null},"items":[],"hasPhoto":false}"#] : []
-            let all = ([seedMeal(date: date)] + over + previewDrinks(date: date) + foodMeals).compactMap { m -> String? in
+            let all = ((mintaDay ? mintaMeals(date: date) : [seedMeal(date: date)]) + over + previewDrinks(date: date) + foodMeals).compactMap { m -> String? in
                 let id = mealId(of: m)
                 return foodDeleted.contains(id) ? nil : (foodEdits[id] ?? m)
             }
             let meals = all.joined(separator: ",")
             let mode = foodKimelo.map { "\"fuelMode\":\"GUIDANCE\",\"recoveryCategory\":\"\($0.category)\",\"recoveryDay\":1," } ?? ""
-            return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":\#(etelDay == "over" ? #"{"kcal":2520,"p":100,"c":272,"f":107"# : #"{"kcal":420,"p":22,"c":62,"f":9"#),"water":\#(foodWater)},"meals":[\#(meals)],\#(mode)"skippedKcal":\#(foodSkips.count * 200)}"#)
+            return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":\#(etelDay == "over" ? #"{"kcal":2520,"p":100,"c":272,"f":107"# : mintaDay ? #"{"kcal":1420,"p":91,"c":164,"f":42"# : #"{"kcal":420,"p":22,"c":62,"f":9"#),"water":\#(foodWater)},"meals":[\#(meals)],\#(mode)"skippedKcal":\#(foodSkips.count * 200)}"#)
         case "getFuelPlan": return json(foodPlan(date: date))
         case "getMealCoachForDay":
             return json(#"{"verdicts":[{"mealId":"\#(seedMealId)","tagline":"Jó kezdés","summary":"Jó kezdés: a fehérje a helyén, a rost viszont elmarad a napi harmadától.","improve":[],"dimensionNotes":{"micro":"Egy evőkanál chiamag vagy egy adag hüvelyes +6 g rostot ad.","nova":"Ez a tányér szinte csupa alapanyag — itt nincs mit javítani."},"glucoseTips":[{"title":"Legközelebb laposabb","body":"Tegyél bele egy evőkanál chiamagot: lassítja a felszívódást."}]}]}"#)
@@ -330,7 +382,7 @@ struct PreviewTransport: ClientTransport {
         case "putMealPhoto": return json(#"{"bytes":\#(pixel.count),"width":1,"height":1}"#)
         case "getMealPhoto":
             var h = HTTPFields(); h[.contentType] = "image/png"
-            return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(pixel))
+            return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(photo(request)))
         case "deleteMealPhoto", "deleteAllMealPhotos", "deleteIntake": return (HTTPResponse(status: .noContent), nil)
         case "logWater":
             let obj = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any]
@@ -351,7 +403,7 @@ struct PreviewTransport: ClientTransport {
             return json(#"{"source":"OFF","results":[{"name":"Protein szelet","brand":"Pelda","barcode":"5997001234567","per":100,"unit":"g","kcal":380,"proteinG":30,"carbsG":35,"fatG":12,"nova":4,"allergens":{"milk":"contains","nuts":"traces","soybeans":"unknown"},"servingSize":"40 g","servingQuantity":40}]}"#)
         case "listRecipes":
             if UserDefaults.standard.string(forKey: "previewRecipes") == "empty" { return json(#"{"recipes":[]}"#) }
-            return json(#"{"recipes":[\#((previewLibrary + foodRecipes).joined(separator: ","))]}"#)
+            return json(#"{"recipes":[\#(((minta != nil ? mintaLibrary : previewLibrary) + foodRecipes).joined(separator: ","))]}"#)
         case "getRecipe":
             let id = request.path?.split(separator: "/").last.map(String.init) ?? recipeId
             let all = previewLibrary + foodRecipes
@@ -392,7 +444,7 @@ struct PreviewTransport: ClientTransport {
             return json(#"{"reply":"Ezt találtam ki: \#(asked.isEmpty ? "egy gyors vacsorát" : "„" + asked.prefix(40) + "”") alapján egy túrós-zabos tálat, 32 g fehérjével adagonként. Mondd, ha cserélnél valamit.","draft":{"name":"Túrós-zabos tál","category":"breakfast","servings":1,"steps":["Keverd össze a túrót a zabbal.","Add hozzá a gyümölcsöt."],"lines":[{"source":"pantry","pantryItemId":"\#(oatsId)","name":"Zabpehely","amount":60,"unit":"g"},{"source":"estimate","name":"Tehéntúró","amount":200,"unit":"g"}]}}"#)
         case "getRecipeImage":
             var h = HTTPFields(); h[.contentType] = "image/png"
-            return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(pixel))
+            return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(photo(request)))
         case "putRecipeImage": return json(#"{"bytes":\#(pixel.count),"width":1,"height":1}"#)
         case "deleteRecipeImage": return (HTTPResponse(status: .noContent), nil)
         case "listFeedback": return json("[]")

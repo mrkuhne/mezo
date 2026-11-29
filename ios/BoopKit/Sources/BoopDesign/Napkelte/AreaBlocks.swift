@@ -129,6 +129,8 @@ public struct NKStat: Identifiable, Equatable, Sendable {
 
 /// Two or three numbers side by side: no boxes, hairlines between them, the lit one in the area's hue.
 public struct NKStatRow: View {
+    @Environment(\.nkRoomLook) private var look
+    @Environment(\.colorSchemeContrast) private var contrast
     let stats: [NKStat], hue: Hue
     public init(_ stats: [NKStat], hue: Hue) { self.stats = stats; self.hue = hue }
     public var body: some View {
@@ -141,22 +143,22 @@ public struct NKStatRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(s.value ?? "–")
                             .font(.custom(Lagy.outfitFamily, size: s.hot ? 27 : 23).weight(s.hot ? .medium : .light))
-                            .foregroundStyle(s.value == nil ? .white.opacity(0.45) : (s.hot ? hue.glow : .white))
+                            .foregroundStyle(s.value == nil ? .white.opacity(0.45) : (s.hot ? look.hot ?? hue.glow : .white))
                             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                         if let t = s.target, s.value != nil {
                             Text("/ \(t)").font(.custom(Lagy.outfitFamily, size: s.hot ? 19 : 17).weight(.light))
                                 .foregroundStyle(.white.opacity(0.45)).monospacedDigit()
                         }
-                        if !s.unit.isEmpty { Text(s.unit).nkFont(11).foregroundStyle(.white.opacity(0.6)) }
+                        if !s.unit.isEmpty { Text(s.unit).nkFont(11).foregroundStyle(look.soft(0.6, contrast)) }
                         // green up / pink down is the shipped vocabulary for better-or-worse: a direction arrow in the
                         // area hue would lose its valence
                         if s.trend != 0, s.value != nil { Trend(up: s.trend > 0) }
                     }
                     Text(s.value == nil ? "nincs friss adat" : s.label).nkFont(11)
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(look.soft(0.55, contrast))
                         .fixedSize(horizontal: false, vertical: true)
                     if let age = s.age, s.value != nil {
-                        Text(age).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.4))
+                        Text(age).nkFont(10, design: .monospaced).foregroundStyle(look.soft(0.4, contrast))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -888,6 +890,7 @@ public struct NKMenuGrid: View {
 
 /// The way from an area into a Boop thread that already holds this area's data.
 public struct NKAskRow: View {
+    @Environment(\.nkRoomLook) private var look
     let hue: Hue, text: String
     let action: @MainActor @Sendable () -> Void
     public init(hue: Hue, text: String, action: @escaping @MainActor @Sendable () -> Void) {
@@ -905,8 +908,8 @@ public struct NKAskRow: View {
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                Capsule().fill(.white.opacity(0.07))
-                    .overlay(Capsule().stroke(.white.opacity(0.12)))
+                Capsule().fill(LinearGradient(colors: look.card?.fill ?? [.white.opacity(0.07)], startPoint: .leading, endPoint: .trailing))
+                    .overlay(Capsule().stroke(look.card?.edge.first ?? .white.opacity(0.12)))
             )
             .contentShape(Capsule())
         }

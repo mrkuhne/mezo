@@ -17,15 +17,15 @@ struct EtelScoreRing: View {
     var body: some View {
         let width = max(2.5, size * 0.085)
         ZStack {
-            Circle().stroke(.white.opacity(0.12), lineWidth: width)
+            Circle().stroke(.white.opacity(0.2), lineWidth: width)
             if let points {
                 Circle().trim(from: 0, to: min(1, max(0.02, Double(points) / 100)))
-                    .stroke(hue.glow, style: StrokeStyle(lineWidth: width, lineCap: .round))
+                    .stroke(Color(hex: 0x8CE6A6), style: StrokeStyle(lineWidth: width, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("\(points)").font(.custom(Lagy.outfitFamily, size: size * 0.4).weight(.medium))
                     .foregroundStyle(.white).monospacedDigit()
             } else {
-                Text("–").font(.custom(Lagy.outfitFamily, size: size * 0.4).weight(.medium)).foregroundStyle(.white.opacity(0.4))
+                Text("–").font(.custom(Lagy.outfitFamily, size: size * 0.4).weight(.medium)).foregroundStyle(.etelSoft)
             }
         }
         .frame(width: size, height: size)
@@ -46,14 +46,16 @@ struct EtelPill: View {
     let text: String
     var glyph: String? = nil
     var tone: Tone = .plain
+    /// A macro's colour as a dot before its label.
+    var dot: Color? = nil
     /// At accessibility sizes a long pill wraps inside its row instead of running off the screen.
     @Environment(\.dynamicTypeSize) private var typeSize
     private let amber = Color(red: 0.96, green: 0.78, blue: 0.38)
 
     private var ink: Color {
         switch tone {
-        case .plain: .white.opacity(0.85)
-        case .hue: Hue.fuel.glow
+        case .plain: .white.opacity(0.95)
+        case .hue: Color(hex: 0xC6F5B8)
         case .warn, .outline: amber
         case .stop: NK.ground
         case .muted: .white.opacity(0.5)
@@ -62,15 +64,16 @@ struct EtelPill: View {
 
     var body: some View {
         HStack(spacing: 5) {
+            if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
             if let glyph { NKGlyph(glyph, ink, size: 11) }
             Text(text).nkFont(11.5, .medium).foregroundStyle(ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         }
         .padding(.horizontal, 9).frame(minHeight: 24)
         .background {
             switch tone {
-            case .plain: Capsule().fill(.white.opacity(0.09))
-            case .hue: Capsule().fill(Hue.fuel.glow.opacity(0.15))
-            case .warn: Capsule().fill(amber.opacity(0.16))
+            case .plain: Capsule().fill(.black.opacity(0.24))
+            case .hue: Capsule().fill(.black.opacity(0.24))
+            case .warn: Capsule().fill(.black.opacity(0.3))
             case .stop: Capsule().fill(.white.opacity(0.92))
             case .outline: Capsule().stroke(amber.opacity(0.55), lineWidth: 1)
             case .muted: Capsule().stroke(.white.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
@@ -116,9 +119,9 @@ struct EtelMacroTiles: View {
                 Text(value ?? "–").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium))
                     .foregroundStyle(value == nil ? .white.opacity(0.4) : (lit ? Hue.fuel.glow : .white)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.7)
-                if value != nil { Text(unit).nkFont(10.5).foregroundStyle(.white.opacity(0.5)) }
+                if value != nil { Text(unit).nkFont(10.5).foregroundStyle(.etelSoft) }
             }
-            Text(label).nkFont(10.5).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).nkFont(10.5).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.06)))
@@ -265,7 +268,7 @@ struct EtelSheetCard<Content: View>: View {
                     NKMono(label)
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                if let trailing { Text(trailing).nkFont(12).foregroundStyle(.white.opacity(0.5)) }
+                if let trailing { Text(trailing).nkFont(12).foregroundStyle(.etelSoft) }
             }
             content
         }
@@ -281,11 +284,11 @@ struct EtelSearchField: View {
     var body: some View {
         HStack(spacing: 10) {
             NKGlyph("search-ink", .white.opacity(0.6), size: 16)
-            TextField("", text: $query, prompt: Text(prompt).foregroundStyle(.white.opacity(0.45)))
+            TextField("", text: $query, prompt: Text(prompt).foregroundStyle(.etelSoft))
                 .nkFont(15).foregroundStyle(.white).submitLabel(.search).accessibilityLabel(prompt)
             if !query.isEmpty {
                 Button { query = "" } label: {
-                    Text("Törlés").nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.6)).frame(minHeight: 34)
+                    Text("Törlés").nkFont(12.5, .medium).foregroundStyle(.etelSoft).frame(minHeight: 34)
                 }
                 .buttonStyle(.plain)
             }

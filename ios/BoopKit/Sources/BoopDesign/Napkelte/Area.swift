@@ -87,6 +87,8 @@ public enum NKBlockState {
 /// the page — with that block's own loading and failed states.
 public struct NKBare<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.nkRoomLook) private var look
+    @Environment(\.colorSchemeContrast) private var contrast
     let label: String, hue: Hue, trailing: String?
     /// A control in the head's trailing slot instead of the text (`NKSectionCard`'s „…" menu or chevron).
     let trailingView: AnyView?
@@ -111,12 +113,12 @@ public struct NKBare<Content: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Capsule().fill(hue.glow).frame(width: 3, height: 13)
-                if let glyph { NKGlyph(glyph, hue.glow.opacity(0.9), size: 14) }
+                Capsule().fill(look.accent ?? hue.glow).frame(width: 3, height: 13)
+                if let glyph { NKGlyph(glyph, (look.accent ?? hue.glow).opacity(0.9), size: 14) }
                 // At the accessibility sizes a long head wraps instead of losing its end („Ismétlés…").
                 NKMono(label.uppercased(), wraps: dynamicTypeSize.isAccessibilitySize)
                 Spacer(minLength: 8)
-                if let trailing { Text(trailing).nkFont(12).foregroundStyle(.white.opacity(0.5)) }
+                if let trailing { Text(trailing).nkFont(12).foregroundStyle(look.soft(0.5, contrast)) }
                 if let trailingView { trailingView }
             }
             switch state {
@@ -125,12 +127,12 @@ public struct NKBare<Content: View>: View {
             case .loading:
                 HStack(spacing: 10) {
                     ProgressView().tint(.white.opacity(0.6)).controlSize(.small)
-                    Text("Töltöm…").nkFont(13).foregroundStyle(.white.opacity(0.55))
+                    Text("Töltöm…").nkFont(13).foregroundStyle(look.soft(0.55, contrast))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
             case .failed(let line, let retry):
                 HStack(spacing: 12) {
-                    Text(line).nkFont(13).foregroundStyle(.white.opacity(0.65))
+                    Text(line).nkFont(13).foregroundStyle(look.soft(0.65, contrast))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Button("Újra", action: retry)

@@ -106,10 +106,11 @@ public struct FloatingLights: View {
 /// The deep-hue ground under every page (never black).
 public struct NKGround: View {
     let sky: NKSky
+    @Environment(\.nkRoomLook) private var look
     public init(hue: Hue) { self.sky = .hue(hue) }
     public init(sky: NKSky) { self.sky = sky }
     public var body: some View {
-        LinearGradient(colors: NK.deepGround(sky), startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+        LinearGradient(colors: look.ground ?? NK.deepGround(sky), startPoint: .top, endPoint: .bottom).ignoresSafeArea()
     }
 }
 

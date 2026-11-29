@@ -891,6 +891,7 @@ struct EtelRoom: View {
                 if let t = e.tab.flatMap(EtelTab.init(rawValue:)) { selected = t.rawValue }
                 if e.sub == "menu" { hetSub = .menu } else if e.sub == "list" { hetSub = .list }
             }
+            .environment(\.nkRoomLook, EtelLook.room)
     }
 
     @ViewBuilder private var page: some View {
@@ -1073,7 +1074,8 @@ struct EtelRoom: View {
                 if !store.weekLoaded { await store.loadWeek(food: food, evad: evad?.client, now: BoopClock.now()) }
                 // loaded here, not by the cards: a card with nothing yet is empty, and an empty view never runs its task
                 if evad?.overview != nil, let menu = evad?.menu { await menu.loadMenu(); await menu.loadList() }
-            case .ma: break
+            // SPIKE: a one-recipe meal wears its recipe's photo, so Ma reads the library too.
+            case .ma: if !store.recipesLoaded { await store.loadRecipes(food: food) }
             }
         }
         .task(id: ritmus?.mealDraftsTick) { await store.refreshPending(ritmus?.food) }
