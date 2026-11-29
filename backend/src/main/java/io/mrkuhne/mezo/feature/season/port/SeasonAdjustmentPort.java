@@ -11,8 +11,12 @@ import java.util.UUID;
  */
 public interface SeasonAdjustmentPort {
 
-    /** A gym session re-dated from {@code from} to {@code to}. */
-    record Move(LocalDate from, LocalDate to) {
+    /**
+     * A gym session re-dated from {@code from} to {@code to}.
+     *
+     * @param oldDayTrains a newer block has its own session on {@code from}: that day stays planned as well
+     */
+    record Move(LocalDate from, LocalDate to, boolean oldDayTrains) {
     }
 
     /** The moves in effect touching {@code from..to} (either of their days inside the range). */

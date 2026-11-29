@@ -158,7 +158,8 @@ public class AdherenceService {
      * The plan with the ledger's accepted moves applied (Boop B7 K3): the gym session leaves its old day and is planned
      * on its new one, so it counts once — not missed on the old day, not doubled. A move never targets a gym day
      * (decision #71), so the new day gains the session rather than merging two. {@code planned} covers
-     * {@code from..to}; a move whose old day lies outside it still brings its session to the new day.
+     * {@code from..to}; a move whose old day lies outside it still brings its session to the new day. When a newer
+     * block trains on the old day, that day keeps its own gym session (mezo-kpe9s).
      */
     static Map<LocalDate, Set<SessionKind>> withMoves(Map<LocalDate, Set<SessionKind>> planned,
             List<SeasonAdjustmentPort.Move> moves, LocalDate from, LocalDate to) {
@@ -170,8 +171,11 @@ public class AdherenceService {
         for (SeasonAdjustmentPort.Move m : moves) {
             boolean oldInRange = !m.from().isBefore(from) && !m.from().isAfter(to);
             Set<SessionKind> old = out.get(m.from());
-            if (oldInRange && (old == null || !old.remove(SessionKind.GYM))) {
+            if (oldInRange && (old == null || !old.contains(SessionKind.GYM))) {
                 continue; // nothing planned to move (the schedule changed since) — the move judges nothing
+            }
+            if (oldInRange && !m.oldDayTrains()) {
+                old.remove(SessionKind.GYM);
             }
             if (!m.to().isBefore(from) && !m.to().isAfter(to)) {
                 out.computeIfAbsent(m.to(), d -> EnumSet.noneOf(SessionKind.class)).add(SessionKind.GYM);

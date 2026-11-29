@@ -10,25 +10,39 @@ import io.mrkuhne.mezo.feature.capacity.repository.DayAdjustmentRepository;
 import io.mrkuhne.mezo.feature.capacity.service.AdjustmentDraft;
 import io.mrkuhne.mezo.feature.capacity.service.AdjustmentPayload.MoveSessionDay;
 import io.mrkuhne.mezo.feature.capacity.service.DayAdjustmentService;
+import io.mrkuhne.mezo.feature.season.service.AdherenceService;
+import io.mrkuhne.mezo.feature.season.service.AdherenceService.DaySession;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
+import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
+import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
+import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.service.PlannedBlockStarter;
+import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
 import io.mrkuhne.mezo.feature.train.service.WorkoutService;
+import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
+import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService.Window;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -45,9 +59,11 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
 
     private static final ZoneId BUD = ZoneId.of("Europe/Budapest");
     private static final LocalDate MON = LocalDate.of(2026, 11, 23);
+    private static final LocalDate TUE = MON.plusDays(1);
     private static final LocalDate WED = MON.plusDays(2);
     private static final LocalDate THU = MON.plusDays(3);
     private static final LocalDate FRI = MON.plusDays(4);
+    private static final LocalDate SUN = MON.plusDays(6);
 
     static final class MutableClock extends Clock {
         private volatile Instant now = Instant.EPOCH;
@@ -71,6 +87,12 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
     @Autowired private CapacityProposalRepository proposals;
     @Autowired private PlannedBlockStarter blockStarter;
     @Autowired private WorkoutService workouts;
+    @Autowired private WorkoutWindowQueryService windows;
+    @Autowired private EffectivePlanService effectivePlan;
+    @Autowired private TrainDayAdjustmentPort trainLedger;
+    @Autowired private PlannedSkipService plannedSkips;
+    @Autowired private AdherenceService adherence;
+    @Autowired private RecoveryPeriodPopulator recoveries;
     @Autowired private MesocycleRepository mesocycles;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private TrainPopulator train;
@@ -174,5 +196,181 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
         assertMoveIsDone();
         assertThat(workouts.findPlannedTemplateForDate(owner, THU)).map(WorkoutSessionEntity::getId)
             .contains(fresh.getId());
+    }
+
+    /**
+     * The weekday-independent twin of {@code LedgerReadersIT.newActiveBlockExpiresTheOldBlocksSessionChanges}: every
+     * move is accepted on Monday, the new block starts on the session's old day. Sunday's session can only have moved
+     * to an earlier day, so that move is done; every other one expires. Either way the plan wins.
+     */
+    @ParameterizedTest
+    @EnumSource(DayOfWeek.class)
+    void onEveryWeekdayTheStartDayShowsTheNewBlocksSession(DayOfWeek weekday) {
+        LocalDate startDay = MON.with(TemporalAdjusters.nextOrSame(weekday));
+        boolean sunday = weekday == DayOfWeek.SUNDAY;
+        WorkoutSessionEntity old = session(oldBlock, startDay);
+        MesocycleEntity next = block("planned", startDay);
+        WorkoutSessionEntity fresh = session(next, startDay);
+        acceptMove(old, startDay, sunday ? MON : SUN);
+
+        startDue(startDay, next);
+
+        assertThat(adjustments.findAll().stream().filter(r -> owner.equals(r.getCreatedBy()))).singleElement()
+            .satisfies(r -> assertThat(r.getState()).isEqualTo(
+                (sunday ? AdjustmentState.DONE : AdjustmentState.EXPIRED).wire()));
+        assertThat(workouts.findPlannedTemplateForDate(owner, startDay)).map(WorkoutSessionEntity::getId)
+            .contains(fresh.getId());
+    }
+
+    // ── the other readers of the same rows ────────────────────────────────────
+
+    /** Friday's session trained on Wednesday, then a block from Thursday with its own Friday session (slot 17:30). */
+    private WorkoutSessionEntity fridayTrainedOnWednesdayThenNewBlock() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        WorkoutSessionEntity fresh = session(next, FRI);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        startDue(THU, next);
+        assertMoveIsDone();
+        return fresh;
+    }
+
+    /** Monday's session (slot 17:30) moved to Thursday, then a block from Wednesday that trains on Thursday at 18:00. */
+    private WorkoutSessionEntity mondayMovedToThursdayThenNewBlock() {
+        train.createGymSlot(owner, 0, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, MON);
+        MesocycleEntity next = block("planned", WED);
+        session(next, MON);
+        WorkoutSessionEntity fresh = session(next, THU);
+        acceptMove(old, MON, THU);
+        train.createGymSlot(owner, 3, "18:00");
+        startDue(WED, next);
+        assertMoveIsDone();
+        return fresh;
+    }
+
+    private List<LocalTime> gymStarts(LocalDate date) {
+        return windows.windowsFor(owner, date).stream().filter(w -> "gym".equals(w.kind())).map(Window::start).toList();
+    }
+
+    private Set<LocalDate> plannedGymDates(Integer... weekdays) {
+        return EffectivePlanService.plannedGymDates(Set.of(weekdays), trainLedger.effectiveSessions(owner, MON, SUN),
+            MON, SUN);
+    }
+
+    private List<LocalDate> adherenceGymDays() {
+        return adherence.range(owner, MON, SUN).days().stream()
+            .filter(d -> d.sessions().stream().map(DaySession::kind).anyMatch("gym"::equals))
+            .map(AdherenceService.AdherenceDay::date).toList();
+    }
+
+    @Test
+    void theNewBlocksSessionKeepsItsGymWindowOnTheOldDay() {
+        fridayTrainedOnWednesdayThenNewBlock();
+        assertThat(gymStarts(FRI)).containsExactly(LocalTime.of(17, 30));
+    }
+
+    @Test
+    void theNewBlocksSessionKeepsItsOwnTimeOnTheMovedToDay() {
+        WorkoutSessionEntity fresh = mondayMovedToThursdayThenNewBlock();
+        assertThat(gymStarts(THU)).containsExactly(LocalTime.of(18, 0));
+        assertThat(effectivePlan.plannedSession(owner, THU)).hasValueSatisfying(p -> {
+            assertThat(p.template().getId()).isEqualTo(fresh.getId());
+            assertThat(p.plannedTime()).isEqualTo(LocalTime.of(18, 0));
+        });
+    }
+
+    /** The missed-workout, momentum, hydration and character reads share this date set. */
+    @Test
+    void thePlannedGymDatesHoldBothTheTrainedMoveAndTheNewBlocksSession() {
+        fridayTrainedOnWednesdayThenNewBlock();
+        assertThat(plannedGymDates(4)).containsExactlyInAnyOrder(WED, FRI);
+    }
+
+    @Test
+    void theNewBlocksSessionIsExcusedByAKimeloPeriod() {
+        fridayTrainedOnWednesdayThenNewBlock();
+        recoveries.ended(owner, PlannedSkipEntity.Reason.ILLNESS, THU, SUN);
+        assertThat(plannedSkips.verdictsBetween(owner, MON, SUN).stream()
+            .filter(v -> v.row().kind() == PlannedSkipEntity.Kind.GYM).map(v -> v.row().date()))
+            .containsExactly(FRI);
+    }
+
+    @Test
+    void theSeasonAdherenceCountsTheTrainedMoveAndTheNewBlocksSession() {
+        fridayTrainedOnWednesdayThenNewBlock();
+        assertThat(adherenceGymDays()).containsExactly(WED, FRI);
+    }
+
+    // ── what stays as it was ──────────────────────────────────────────────────
+
+    @Test
+    void withinTheSameBlockTheOldDayStaysEmpty() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity session = session(oldBlock, FRI);
+        acceptMove(session, FRI, WED);
+        at(WED);
+        train(session, WED);
+        at(THU);
+        ledger.expireStale(owner, THU);
+
+        assertMoveIsDone();
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).isEmpty();
+        assertThat(workouts.findPlannedTemplateForDate(owner, WED)).map(WorkoutSessionEntity::getId)
+            .contains(session.getId());
+        assertThat(gymStarts(FRI)).isEmpty();
+        assertThat(plannedGymDates(4)).containsExactly(WED);
+        assertThat(adherenceGymDays()).containsExactly(WED);
+    }
+
+    /** The old day was already behind him when the block started: it must never come back as a missed workout. */
+    @Test
+    void aDayBeforeTheNewBlockStaysHistory() {
+        mondayMovedToThursdayThenNewBlock();
+
+        assertThat(workouts.findPlannedTemplateForDate(owner, MON)).isEmpty();
+        assertThat(gymStarts(MON)).isEmpty();
+        assertThat(plannedGymDates(0, 3)).containsExactly(THU);
+        assertThat(adherenceGymDays()).containsExactly(THU);
+    }
+
+    /** A block may start later than its stored start date; the days before the move settled stay history. */
+    @Test
+    void aBlockStartedLateNeverTakesADayBeforeTheMoveSettled() {
+        train.createGymSlot(owner, 1, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, TUE);
+        acceptMove(old, TUE, WED);
+        at(WED);
+        train(old, WED);
+        MesocycleEntity late = block("planned", MON);
+        session(late, TUE);
+
+        startDue(THU, late);
+
+        assertMoveIsDone();
+        assertThat(workouts.findPlannedTemplateForDate(owner, TUE)).isEmpty();
+        assertThat(plannedGymDates(1)).containsExactly(WED);
+        assertThat(adherenceGymDays()).containsExactly(WED);
+    }
+
+    /** The new block rests on the old day: there is nothing to hide, so the day stays empty. */
+    @Test
+    void theNewBlocksRestDayStaysEmpty() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        train.createTemplateDay(owner, next.getId(), "Pén"); // a template day without exercises is a rest day
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+
+        startDue(THU, next);
+
+        assertMoveIsDone();
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).isEmpty();
+        assertThat(gymStarts(FRI)).isEmpty();
     }
 }

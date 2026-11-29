@@ -563,7 +563,10 @@ class LedgerReadersIT extends AbstractIntegrationTest {
     void newActiveBlockExpiresTheOldBlocksSessionChanges() {
         owner("meso-change");
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        LocalDate movedTo = today.getDayOfWeek() == DayOfWeek.SUNDAY ? monday : monday.plusDays(6);
+        // A move stays inside its week, so Sunday's session can only have gone to an earlier day: a move accepted on
+        // Monday. By Sunday its new day has passed, so it settles done (history) instead of expiring (mezo-kpe9s).
+        boolean sunday = today.getDayOfWeek() == DayOfWeek.SUNDAY;
+        LocalDate movedTo = sunday ? monday : monday.plusDays(6);
         WorkoutSessionEntity old = templateOn(today);
         active(new MoveSessionDay(old.getId(), today, movedTo));
         active(new ShortenSession(today, 40));
@@ -584,7 +587,7 @@ class LedgerReadersIT extends AbstractIntegrationTest {
         assertThat(adjustments.findAll().stream().filter(r -> owner.equals(r.getCreatedBy())))
             .extracting(DayAdjustmentEntity::getKind, DayAdjustmentEntity::getState)
             .containsExactlyInAnyOrder(
-                org.assertj.core.groups.Tuple.tuple("MOVE_SESSION_DAY", "expired"),
+                org.assertj.core.groups.Tuple.tuple("MOVE_SESSION_DAY", sunday ? "done" : "expired"),
                 org.assertj.core.groups.Tuple.tuple("SHORTEN_SESSION", "expired"),
                 org.assertj.core.groups.Tuple.tuple("SHIFT_SESSION_TIME", "expired"),
                 org.assertj.core.groups.Tuple.tuple("SHIFT_BEDTIME", "active"));
