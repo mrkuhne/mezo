@@ -688,7 +688,7 @@
     },
     "kezikonyv:06-etel/05-receptek": {
       "page_id": "4168968e-752b-816b-af92-d893e20f59e2",
-      "hash": "6cf740073d9a"
+      "hash": "c0e34ab39ecf"
     },
     "kezikonyv:06-etel/06-kamra": {
       "page_id": "4168968e-752b-81cc-96d5-c3f0fa42540c",
@@ -3712,7 +3712,7 @@
     },
     "jegyek:mezo-r36n9.220": {
       "page_id": "4268968e-752b-81c1-ab5d-c256c31d4bf4",
-      "hash": "5ffa6620150f"
+      "hash": "1b112193aa2e"
     },
     "kiadasok:8124c3d31": {
       "page_id": "4268968e-752b-81f0-8510-fcfae371963e",
@@ -3764,7 +3764,7 @@
     },
     "jegyek:mezo-r36n9.225": {
       "page_id": "4268968e-752b-8184-bd4e-c9f73890c717",
-      "hash": "2ec5832d4d51"
+      "hash": "010d9bcc7681"
     },
     "jegyek:mezo-r36n9.228": {
       "page_id": "4268968e-752b-8160-a6fd-df3513f4a88d",
@@ -3781,6 +3781,10 @@
     "kiadasok:53ee9d409": {
       "page_id": "4268968e-752b-8141-be6c-df35bbf7384b",
       "hash": "87832a1fc775"
+    },
+    "kiadasok:05a87aba0": {
+      "page_id": "4278968e-752b-8148-a9cc-f288614334b2",
+      "hash": "082ce9afd884"
     }
   }
 }
