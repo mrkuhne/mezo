@@ -18,8 +18,10 @@ import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
+import io.mrkuhne.mezo.feature.train.service.MesocycleDiscardService;
 import io.mrkuhne.mezo.feature.train.service.PlannedBlockStarter;
 import io.mrkuhne.mezo.feature.train.service.PlannedSkipService;
+import io.mrkuhne.mezo.feature.train.service.TrainService;
 import io.mrkuhne.mezo.feature.train.service.WorkoutService;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService.Window;
@@ -87,6 +89,8 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
     @Autowired private CapacityProposalRepository proposals;
     @Autowired private PlannedBlockStarter blockStarter;
     @Autowired private WorkoutService workouts;
+    @Autowired private TrainService trainService;
+    @Autowired private MesocycleDiscardService discardService;
     @Autowired private WorkoutWindowQueryService windows;
     @Autowired private EffectivePlanService effectivePlan;
     @Autowired private TrainDayAdjustmentPort trainLedger;
@@ -372,5 +376,63 @@ class DoneMoveAcrossBlocksIT extends AbstractIntegrationTest {
         assertMoveIsDone();
         assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).isEmpty();
         assertThat(gymStarts(FRI)).isEmpty();
+    }
+
+    // ── found by the review of the fix ────────────────────────────────────────
+
+    /** A block started by hand before its stored start date runs at once: its own session is never hidden. */
+    @Test
+    void aBlockStartedEarlyShowsItsSessionOnTheOldDay() {
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        MesocycleEntity next = block("planned", MON.plusWeeks(1));
+        WorkoutSessionEntity fresh = session(next, FRI);
+
+        at(THU);
+        trainService.activateMesocycle(owner, next.getId());
+
+        assertMoveIsDone();
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).map(WorkoutSessionEntity::getId)
+            .contains(fresh.getId());
+    }
+
+    /** The old block's thrown-away template still belongs to the old block. */
+    @Test
+    void aDiscardedOldBlocksMoveNeverHidesTheNewBlocksSession() {
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        WorkoutSessionEntity fresh = session(next, FRI);
+        acceptMove(old, FRI, WED);
+        at(THU);
+        ledger.expireStale(owner, THU); // Wednesday passed untrained
+        assertMoveIsDone();
+
+        discardService.discard(owner, oldBlock.getId());
+        blockStarter.startDue(owner);
+
+        assertThat(mesocycles.findById(next.getId()).orElseThrow().getStatus()).isEqualTo("active");
+        assertThat(workouts.findPlannedTemplateForDate(owner, FRI)).map(WorkoutSessionEntity::getId)
+            .contains(fresh.getId());
+    }
+
+    /** Planned for Thursday, really started on Sunday: Friday was still the old block's and never becomes a miss. */
+    @Test
+    void aBlockStartedLateNeverTurnsAPassedOldDayIntoAPlannedOne() {
+        train.createGymSlot(owner, 4, "17:30");
+        WorkoutSessionEntity old = session(oldBlock, FRI);
+        MesocycleEntity next = block("planned", THU);
+        session(next, FRI);
+        acceptMove(old, FRI, WED);
+        at(WED);
+        train(old, WED);
+        ledger.expireStale(owner, WED);
+        assertMoveIsDone();
+
+        startDue(SUN, next);
+
+        assertThat(plannedGymDates(4)).containsExactly(WED);
+        assertThat(adherenceGymDays()).containsExactly(WED);
     }
 }
