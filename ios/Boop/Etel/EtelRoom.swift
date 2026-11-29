@@ -101,6 +101,9 @@ final class EtelStore {
     func load(food: FoodClient, now: Date, extras: Bool = true) async {
         self.food = food; self.now = now
         loading = true
+        #if DEBUG
+        if EtelMinta.state == "toltes" { return }
+        #endif
         // The taken state belongs to one day: a store left open past midnight starts the new day clean. The light read
         // (Ma's rows) always re-reads it, because the room — another store — may have ticked or unticked a group.
         let today = food.ymd(now)
@@ -118,6 +121,7 @@ final class EtelStore {
         case .failure(let e): planProblem = e
         }
         #if DEBUG
+        if EtelMinta.state == "offline" { day = nil; plan = nil; dayProblem = .offline; planProblem = .offline }
         if EtelMinta.on { day = day.map(EtelMinta.day); plan = plan.map(EtelMinta.plan); photos.merge(EtelMinta.photos()) { _, b in b } }
         #endif
         if case .success = await p { hideWaitingDeletes(freshPlan: true) } else { hideWaitingDeletes(freshPlan: false) }
@@ -413,6 +417,13 @@ final class EtelStore {
     /// The library and its photos. A failed reload keeps what the room already had on screen.
     func loadRecipes(food: FoodClient) async {
         self.food = food
+        #if DEBUG
+        if EtelMinta.state == "toltes" { return }
+        if EtelMinta.state == "offline" || EtelMinta.state == "hiba" {
+            recipesProblem = EtelMinta.state == "offline" ? .offline : .server; recipesLoaded = true
+            return
+        }
+        #endif
         switch await Self.attempt({ try await food.recipes() }) {
         case .success(let list): recipes = list; recipesProblem = nil
         case .failure(let e): recipesProblem = e

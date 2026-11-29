@@ -101,7 +101,7 @@ struct EtelMa: View {
                         Text(centre.bottom).nkFont(12).foregroundStyle(.etelSoft)
                             .lineLimit(big ? 2 : 1).minimumScaleFactor(big ? 0.5 : 0.6).multilineTextAlignment(.center)
                     }
-                    .padding(20)
+                    .padding(big ? 34 : 20)
                 }
                 .frame(width: big ? 208 : 166, height: big ? 208 : 166)
                 .accessibilityElement(children: .ignore)
@@ -207,54 +207,24 @@ struct EtelMa: View {
             if case .logged(_, let meals) = item, let m = meals.first { return .meal(m) }
             return .base
         }()
-        // At the largest text sizes the name and hours take the full width and the numbers + „+" go under them.
         let big = typeSize.isAccessibilitySize
-        let head = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        let total = etelWindowTotal(item, window: w)
         return VStack(alignment: .leading, spacing: 4) {
-            head {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 7) {
-                        Text(name).nkFont(20, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                        if now {
-                            Text("MOST").nkFont(10, .semibold, design: .monospaced).foregroundStyle(NK.ground)
-                                .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(tone.bright))
-                        }
-                    }
-                    if let w { Text("\(w.from)–\(w.to)").nkFont(12).foregroundStyle(.etelSoft).fixedSize() }
+            // „520 / 600 kcal" stays on one line (the owner, 2026-11-29). Short of room, MOST goes over the name, then the
+            // numbers go under it; only where even a whole line is too short do the number and its budget part.
+            ViewThatFits(in: .horizontal) {
+                if !big {
+                    headLine(name, w, total, tone, most: now ? .beside : .none)
+                    if now { headLine(name, w, total, tone, most: .above) }
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                if !big { Spacer(minLength: 6) }
-                HStack(alignment: .center, spacing: 10) {
-                if let total = etelWindowTotal(item, window: w) {
-                    // One line: „520 / 600 kcal" (the owner, 2026-11-29). Under each other only at the largest text sizes.
-                    let line = EtelLook.tidyRows && !big ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 4))
-                        : AnyLayout(VStackLayout(alignment: big ? .leading : .trailing, spacing: 1))
-                    line {
-                        Text(total.value).font(.custom(Lagy.outfitFamily, size: 20, relativeTo: .title3).weight(.medium))
-                            .foregroundStyle(.white).monospacedDigit()
-                        Text(total.unit).nkFont(EtelLook.tidyRows ? 12 : 11).foregroundStyle(.etelSoft)
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .layoutPriority(1)
-                    .accessibilityElement(children: .combine)
-                }
-                if big { Spacer(minLength: 6) }
-                Button { onCompose(MealStart(entrance: .pick, at: w.flatMap { etelWindowCaptureTime($0, now: store.clock) })) } label: {
-                    Image(systemName: "plus").nkFont(15, .semibold).foregroundStyle(.white)
-                        .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(0.18)).padding(4))
-                }
-                .buttonStyle(.plain).accessibilityLabel("Étkezés rögzítése: \(name)")
-                }
+                headStack(name, w, total, tone, now: now)
             }
             .padding(.bottom, 4)
             switch item {
             case .logged(let l, let meals):
                 ForEach(Array(meals.enumerated()), id: \.element.id) { k, m in
-                    if EtelLook.tidyRows {
-                        // The first line parts the window's total from its meals; the rest part the meals.
-                        Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, k > 0 && !big ? 72 : 0)
-                    } else if k > 0 { Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, 76) }
+                    // The first line parts the window's total from its meals; the rest part the meals.
+                    Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, k > 0 && !big ? 72 : 0)
                     mealRow(m, l, tone)
                 }
             case .open(let w): openBody(w, tone)
@@ -265,13 +235,79 @@ struct EtelMa: View {
         }
         .padding([.horizontal, .top], 16)
         // A tidy row brings its own 12 pt below, so the card's foot matches its sides.
-        .padding(.bottom, EtelLook.tidyRows && isLogged(item) ? 4 : 16)
+        .padding(.bottom, isLogged(item) ? 4 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .nkGlass(24)
         .overlay {
             if now { RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(tone.bright, lineWidth: 2).allowsHitTesting(false) }
         }
         .etelTone(tone, quiet: !now && !isLogged(item), lit: now)
+    }
+
+    private enum Most { case none, beside, above }
+
+    private func headLine(_ name: String, _ w: PlanWindow?, _ total: (value: String, unit: String)?, _ tone: EtelTone, most: Most) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            headName(name, w, tone, most: most).fixedSize()
+            Spacer(minLength: 6)
+            if let total { totalLine(total) }
+            plus(name, w)
+        }
+    }
+
+    private func headStack(_ name: String, _ w: PlanWindow?, _ total: (value: String, unit: String)?, _ tone: EtelTone, now: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ViewThatFits(in: .horizontal) {
+                headName(name, w, tone, most: now ? .beside : .none).fixedSize()
+                headName(name, w, tone, most: now ? .above : .none)
+            }
+            HStack(alignment: .center, spacing: 10) {
+                if let total {
+                    ViewThatFits(in: .horizontal) {
+                        totalLine(total)
+                        VStack(alignment: .leading, spacing: 1) { totalValue(total); totalUnit(total) }
+                            .accessibilityElement(children: .combine)
+                    }
+                }
+                Spacer(minLength: 6)
+                plus(name, w)
+            }
+        }
+    }
+
+    private func headName(_ name: String, _ w: PlanWindow?, _ tone: EtelTone, most: Most) -> some View {
+        let badge = Text("MOST").nkFont(10, .semibold, design: .monospaced).foregroundStyle(NK.ground).fixedSize()
+            .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(tone.bright))
+        return VStack(alignment: .leading, spacing: 2) {
+            if most == .above { badge.padding(.bottom, 2) }
+            HStack(spacing: 7) {
+                Text(name).nkFont(20, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                if most == .beside { badge }
+            }
+            if let w { Text("\(w.from)–\(w.to)").nkFont(12).foregroundStyle(.etelSoft).fixedSize() }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func totalLine(_ t: (value: String, unit: String)) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) { totalValue(t); totalUnit(t) }
+            .accessibilityElement(children: .combine)
+    }
+    private func totalValue(_ t: (value: String, unit: String)) -> some View {
+        Text(t.value).font(.custom(Lagy.outfitFamily, size: 20, relativeTo: .title3).weight(.medium))
+            .foregroundStyle(.white).monospacedDigit().fixedSize()
+    }
+    private func totalUnit(_ t: (value: String, unit: String)) -> some View {
+        Text(t.unit).nkFont(12).foregroundStyle(.etelSoft).fixedSize()
+    }
+
+    private func plus(_ name: String, _ w: PlanWindow?) -> some View {
+        Button { onCompose(MealStart(entrance: .pick, at: w.flatMap { etelWindowCaptureTime($0, now: store.clock) })) } label: {
+            Image(systemName: "plus").nkFont(15, .semibold).foregroundStyle(.white)
+                .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(0.18)).padding(4))
+        }
+        .buttonStyle(.plain).accessibilityLabel("Étkezés rögzítése: \(name)")
     }
 
     private func isLogged(_ item: EtelWindowItem) -> Bool { if case .logged = item { true } else { false } }
@@ -284,12 +320,12 @@ struct EtelMa: View {
     /// A logged meal inside its window's card: a tap opens its own page; swipe left or long-press to correct or delete.
     private func mealRow(_ m: BoopCore.Meal, _ label: String, _ tone: EtelTone) -> some View {
         let title = mealTitle(m, slotLabel: label)
-        // At the largest text sizes the kcal + points go under the title, so the title never breaks mid-word.
-        let big = typeSize.isAccessibilitySize
-        return Group {
-            if EtelLook.tidyRows && !big { tidyRow(m, title, tone) } else { looseRow(m, title, tone) }
+        // Where the name's longest word would break, the name goes under the picture and takes the full width.
+        return ViewThatFits(in: .horizontal) {
+            if !typeSize.isAccessibilitySize { tidyRow(m, title, tone) }
+            stackedRow(m, title, tone)
         }
-            .padding(.vertical, EtelLook.tidyRows ? 12 : 8)
+            .padding(.vertical, 12)
             .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(title), \(timeText(m.loggedAt)), \(huInt(Int(m.macros.kcal.rounded()))) kilokalória\(mealPoints(m).map { ", \($0) pont" } ?? "")")
@@ -307,20 +343,8 @@ struct EtelMa: View {
             EtelDish(image: store.picture(of: m), art: etelFoodArt(title, slot: m.slot), tone: tone, size: 60)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(title).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(timeText(m.loggedAt)).nkFont(12).foregroundStyle(.etelSoft).monospacedDigit().fixedSize()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: .trailing, spacing: 3) {
-                        Text(huInt(Int(m.macros.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .body).weight(.medium))
-                            .foregroundStyle(.white).monospacedDigit()
-                        if let points = mealPoints(m) {
-                            EtelPoints(points: points)
-                        }
-                    }
-                    .fixedSize()
+                    rowName(m, title, probe: true)
+                    rowNumbers(m)
                     Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.7)).frame(width: 44)
                 }
                 EtelMacroLine(p: m.macros.p, c: m.macros.c, f: m.macros.f).padding(.top, 3)
@@ -328,36 +352,42 @@ struct EtelMa: View {
         }
     }
 
-    private func looseRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone) -> some View {
-        let big = typeSize.isAccessibilitySize
-        let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
-        return row {
-              HStack(spacing: 12) {
-                EtelDish(image: store.picture(of: m), art: etelFoodArt(title, slot: m.slot), tone: tone, size: 68)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(big ? nil : 3).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: big)
-                    Text(timeText(m.loggedAt)).nkFont(12).foregroundStyle(.etelSoft).fixedSize()
-                    EtelMacroStrip(p: m.macros.p, c: m.macros.c, f: m.macros.f)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-              }
-              HStack(spacing: 12) {
-                VStack(alignment: big ? .leading : .trailing, spacing: 3) {
-                    Text(huInt(Int(m.macros.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .body).weight(.medium))
-                        .foregroundStyle(.white).monospacedDigit()
-                    if let points = mealPoints(m) {
-                        if EtelLook.tidyRows { EtelPoints(points: points) } else {
-                        Text("\(points) pont").nkFont(10.5, .semibold).foregroundStyle(.white)
-                            .padding(.horizontal, 7).padding(.vertical, 2.5).background(Capsule().fill(.black.opacity(0.26)))
-                        }
-                    }
-                }
-                if big { Spacer(minLength: 6) }
-                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.7))
-              }
-              .fixedSize(horizontal: !big, vertical: false)
+    /// The same parts in the same places, with the name and the macros on full-width lines under the picture.
+    private func stackedRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                EtelDish(image: store.picture(of: m), art: etelFoodArt(title, slot: m.slot), tone: tone, size: 60)
+                Spacer(minLength: 0)
+                rowNumbers(m)
+                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.7)).frame(width: 44)
             }
+            rowName(m, title, probe: false)
+            EtelMacroLine(p: m.macros.p, c: m.macros.c, f: m.macros.f)
+        }
+    }
+
+    /// `probe`: a hidden line makes the column's ideal width its longest word, so `ViewThatFits` sees when a word would break.
+    private func rowName(_ m: BoopCore.Meal, _ title: String, probe: Bool) -> some View {
+        let words: [Substring] = title.split { $0 == " " || $0 == "-" }
+        let longest = String(words.max { $0.count < $1.count } ?? "")
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(title).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            Text(timeText(m.loggedAt)).nkFont(12).foregroundStyle(.etelSoft).monospacedDigit().fixedSize()
+            // Last, so the name's baseline still meets the kcal's. Zero high: it only has a width.
+            if probe { Text(longest + "-").nkFont(15.5, .medium).fixedSize().frame(height: 0).padding(.top, -3).hidden() }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func rowNumbers(_ m: BoopCore.Meal) -> some View {
+        VStack(alignment: .trailing, spacing: 3) {
+            Text(huInt(Int(m.macros.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .body).weight(.medium))
+                .foregroundStyle(.white).monospacedDigit()
+            if let points = mealPoints(m) { EtelPoints(points: points) }
+        }
+        .fixedSize()
     }
 
     /// The open window's body inside its card: Boop's suggestion; on the window open now Megeszem · Kihagyom · photo,
