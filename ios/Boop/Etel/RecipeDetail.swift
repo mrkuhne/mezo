@@ -48,6 +48,9 @@ struct RecipeDetailPage: View {
     /// written, offer a look by hand instead (mezo-r36n9.231).
     @State private var proseGaveUp = false
     @State private var proseChecking = false
+    /// What went wrong with the explanation: stays on the card (a toast would vanish, and looks like a success).
+    @State private var proseProblem: String?
+    private static let proseFailed = "Most nem sikerült megírnom a magyarázatot. Nézz vissza később."
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum LoadState { case loading, ready, unavailable }
@@ -191,6 +194,7 @@ struct RecipeDetailPage: View {
                                 proseWriting: proseWriting,
                                 proseLate: proseGaveUp && RecipeProsePoll.awaitingProse(breakdown),
                                 proseChecking: proseChecking,
+                                proseProblem: proseProblem,
                                 onCheckProse: { Task { await checkProse(r) } })
             }
         }
@@ -326,7 +330,7 @@ struct RecipeDetailPage: View {
         if Task.isCancelled { return }
         switch gotLogs { case .success(let v): logs = v; logsProblem = false; case .failure: logsProblem = true }
         switch gotBreakdown {
-        case .success(let v): breakdown = v; breakdownState = .ready; proseGaveUp = false
+        case .success(let v): breakdown = v; breakdownState = .ready; proseGaveUp = false; proseProblem = nil
         case .failure: breakdownState = .unavailable
         }
         await loadVote(r)
@@ -360,6 +364,7 @@ struct RecipeDetailPage: View {
                 if !voteTouched { vote = stored }
             }
             breakdown = fresh
+            if RecipeProsePoll.stoppedWithoutText(fresh) { proseProblem = Self.proseFailed }
         }
         if RecipeProsePoll.awaitingProse(breakdown) { proseGaveUp = true }
     }
@@ -367,16 +372,15 @@ struct RecipeDetailPage: View {
     /// „Megnézem újra” after the wait ran out: one fetch by hand. Still being written → the automatic wait starts over.
     private func checkProse(_ r: Recipe) async {
         guard !proseChecking else { return }
+        proseProblem = nil
         proseChecking = true; defer { proseChecking = false }
         guard let food = store.currentFood, let fresh = try? await food.recipeBreakdown(r.id) else {
-            show("Most nem érem el. Próbáld újra kicsit később."); return
+            proseProblem = "Most nem érem el. Próbáld újra kicsit később."; return
         }
         breakdown = fresh
         proseGaveUp = false
+        if RecipeProsePoll.stoppedWithoutText(fresh) { proseProblem = Self.proseFailed }
         await loadVote(r)
-        if !fresh.prosePending, (fresh.breakdown?.summary ?? "").isEmpty {
-            show("Most nem sikerült megírnom. Nézz vissza később.")
-        }
     }
 
     private func log(_ r: Recipe) async {

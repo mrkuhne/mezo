@@ -107,6 +107,12 @@ enum RecipeProsePoll {
         return (card.summary ?? "").isEmpty
     }
 
+    /// A re-fetch found that the server is no longer writing, and there is still no text: it did not succeed.
+    static func stoppedWithoutText(_ b: RecipeBreakdown) -> Bool {
+        guard !b.prosePending, let card = b.breakdown else { return false }
+        return (card.summary ?? "").isEmpty
+    }
+
     /// Fetch once more after `elapsed` seconds of waiting?
     static func shouldPoll(_ b: RecipeBreakdown?, elapsed: TimeInterval) -> Bool {
         awaitingProse(b) && elapsed < maxWait

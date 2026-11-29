@@ -129,4 +129,14 @@ struct RecipeScoreLogicTests {
         #expect(!RecipeProsePoll.shouldPoll(nil, elapsed: 0))
         #expect(RecipeProsePoll.interval == .seconds(8))
     }
+
+    /// The server stopped writing without a text: the card must say so, not just drop its line (mezo-r36n9.231).
+    @Test func proseFailedOnlyWhenTheServerStoppedWithoutAText() {
+        let card = MealBreakdown(value: 0.7, confidence: 0.8, dimensions: [dim("macro", 0.7)])
+        let written = MealBreakdown(value: 0.7, confidence: 0.8, summary: "Fehérjés reggeli.", dimensions: [dim("macro", 0.7)])
+        #expect(RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: card, prosePending: false)))
+        #expect(!RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: card, prosePending: true)))
+        #expect(!RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: written, prosePending: false)))
+        #expect(!RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: nil, prosePending: false)))
+    }
 }

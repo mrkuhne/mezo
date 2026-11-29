@@ -34,6 +34,7 @@ struct RecipeScoreCard: View {
     /// The automatic wait ran out while the server was still writing: say so and offer a look by hand (mezo-r36n9.231).
     var proseLate = false
     var proseChecking = false
+    var proseProblem: String?
     var onCheckProse: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -103,9 +104,16 @@ struct RecipeScoreCard: View {
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain).disabled(proseChecking)
+                    if let proseProblem { problemLine(proseProblem) }
                 }
+            } else if let proseProblem {
+                problemLine(proseProblem)
             }
         }
+    }
+
+    private func problemLine(_ text: String) -> some View {
+        Text(text).nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: day
