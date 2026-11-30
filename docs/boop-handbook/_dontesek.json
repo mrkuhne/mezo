@@ -2007,5 +2007,17 @@
     "miert": "Két egymáson lévő lapnál az értékelés lehúzása a receptet is bezárta.",
     "kovetkezmeny": "A részletező lehúzásakor a recept nyitva marad; a receptből a bal felső nyíllal lépsz vissza.",
     "levaltotta": "A recept felhúzható lapként."
+  },
+  "d-2026-11-30-napi-rekord": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A rekord és az ajánlott súly is naponta külön",
+    "suly": "Közepes",
+    "valasztas": "Ha egy gyakorlat a héten több napon is szerepel, minden napnak saját rekordja, „legutóbb” értéke és ajánlott súlya lesz. Az összesített csúcs is látszik.",
+    "miert": "Nem mindegy, hogy egy gyakorlat kezdő vagy záró: frissen többet bírsz, és a közös előzményből a záró gyakorlat túl nehéz súlyt kaphat.",
+    "kovetkezmeny": "Az arany rekord a valódi csúcshoz mér, nem a legutóbbi alkalomhoz. Egy új napon az első súly a közös előzményből jön. Előbb leírás készül, jóváhagyásra.",
+    "levaltotta": "Minden nap közös rekordja és súlyajánlása."
   }
 }
