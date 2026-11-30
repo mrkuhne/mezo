@@ -2166,5 +2166,17 @@
     "miert": "„Fú nagyon tetszik” – a csillagokat és a töltődő Boopot külön is kiemelted.",
     "kovetkezmeny": "Következik a terv, majd az építés. A rezgést, a felolvasást és a valódi telefont még nem próbáltuk ki. A csillagok és a töltődő gömb más helyekre is bekerülhetnek. Ez külön ötlet, a helyéről még nincs döntés.",
     "levaltotta": "Semmit nem vált le: a csillagokról és az arany ívről szóló döntésekre épül."
+  },
+  "d-2026-11-30-rpg-kulon-app": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-ötletet külön appban próbáljuk ki",
+    "suly": "Nagy",
+    "valasztas": "A Boopot nem építjük át. Egy másik appot telepítünk mellé a telefonra, amiben csak a játék van. Először látványterveket nézünk.",
+    "miert": "A régi pontos, küldetéses rendszer azért nem működött, mert nem játékként volt kezelve, hanem akkor is egy logolós app volt.",
+    "kovetkezmeny": "A mostani Boop érintetlen marad. A látványtervek után dől el, megépül-e a próba, és mi kerül bele.",
+    "levaltotta": "Semmit nem vált le. A Boopban továbbra is egy hang van, szintek és küldetések nélkül."
   }
 }

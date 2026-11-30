@@ -2562,5 +2562,16 @@
     "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
     "mit_kapsz": "A kigyulladó csillagok és a megtelő Boop más oldalakon is megjelenhetnek. Hogy hol, arról még nincs döntés.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.247": {
+    "cim": "RPG-próba külön appban: látványtervek",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Boop — RPG-világ",
+    "mit_kapsz": "Megnézheted, milyen lenne egy saját pixelgrafikás életjáték, mielőtt bármi megépül belőle.",
+    "szulo": "mezo-r36n9"
   }
 }
