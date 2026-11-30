@@ -225,16 +225,16 @@ Split the file if it helps (`EtelLook` values, `EtelArt` drawings, `EtelMarks` m
 `EtelMacroLine`; `EtelGround`; `etelFoodArt(_:slot:)`, `EtelDish`, `EtelArtTile`; `EtelPoints`, `EtelScoreIcon`;
 `EtelPill.dot = nil`. The new `EtelMacroTiles(coloured:)` (default false) goes away in step 8. `picture(of:)` comes from step 2.
 
-- [ ] Failing tests: `everyArtNameHasADrawing` (every name that `etelFoodArt` and `EtelGroup` can return resolves in the bundle);
+- [x] Failing tests: `everyArtNameHasADrawing` (every name that `etelFoodArt` and `EtelGroup` can return resolves in the bundle);
       `allSixteenGroupsAndEgyebDiffer` (17 different art names); `aSnackBeforeNoonIsTheMorningTone` (11 → morning, 12 →
       afternoon, no hour → afternoon); `theDishNounWins` („Csirkés tészta salátával" → `teszta`, „Túrós zabkása
       áfonyával" → `kasa`); `macroSharesUse449` (10/10/10 → 4/17, 4/17, 9/17); `noMacrosGiveNoShares` (0/0/0 and any nil → nil).
       Also `everyCardFillReadsAtLeast45`: the `.etelSoft` white on each end colour of every tone and group, quiet too.
       It covers only the fills, so it does not replace measuring on screenshots.
-- [ ] Carry over with the calm values written out directly; remove `pick`, `calm` and the DEBUG hook. Set
+- [x] Carry over with the calm values written out directly; remove `pick`, `calm` and the DEBUG hook. Set
       `EtelLook.room` on `EtelRoom`, and `EtelGround` as the background of its five sheet groups, as in the spike.
       Review the spike's regex text change in `EtelFaces` and `PendingMeals` line by line.
-- [ ] `EtelLookTests`, `EtelMaTests`, `EtelSettingsTests` green, the app builds. Commit; push.
+- [x] `EtelLookTests`, `EtelMaTests`, `EtelSettingsTests` green, the app builds. Commit; push.
 
 ## Step 4/10: Ma
 
