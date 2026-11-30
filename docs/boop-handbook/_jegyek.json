@@ -2419,6 +2419,27 @@
     "mit_kapsz": "Terv arra, hogyan legyen a kódtár privát úgy, hogy a kiadások működjenek, és ne jöjjön váratlan számla. A váltás a te jóváhagyásodra vár.",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.239": {
+    "cim": "A „+” gombbal mentett étkezés rögtön látszódjon",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — frissen mentett étkezés megjelenése",
+    "mit_kapsz": "Ha az Étel oldalán a lebegő „+” gombbal mentesz egy étkezést, frissítés nélkül megjelenik.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.244": {
+    "cim": "A „+” gombbal rögzített víz és a Ma étkezései is frissüljenek",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Ha nyitott oldal mellett rögzítesz vizet vagy étkezést a „+” gombbal, az adott oldalon is rögtön látszik. Előbb ellenőrizzük, hogy tényleg elmarad-e.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.231": {
     "cim": "A receptmagyarázat magától jelenjen meg",
     "tipus": "Hiba",

@@ -37,7 +37,9 @@ Az Étel szoba (a kezdőlap Étel gömbjéről nyílik) saját alsó sávval jö
 A telefon a háttérrendszertől kéri a napot (célok, elfogyasztott, étkezések) és a napi tervet (étkezési ablakok,
 keretek, javaslat). Törléskor az étkezés azonnal eltűnik a telefonon, a szerver felé a kérés csak a 6 másodperc
 lejárta után megy el (addig a Visszavonás semmit sem kér a szervertől). A görbét a telefon rajzolja: a megevett étkezések időpontja szerint összeadva, „most”-tól
-a terv nyitott ablakainak kereteivel. Minden blokk magában töltődik és magában jelez hibát, egy lassú rész nem
+a terv nyitott ablakainak kereteivel. Ha egy étkezést mentesz — akár itt, akár a lebegő
+„+” gombbal, miközben ez az oldal nyitva van —, az oldal magától újraolvassa a napot, frissíteni nem kell (2026-11-30).
+Minden blokk magában töltődik és magában jelez hibát, egy lassú rész nem
 üríti ki az oldalt. A keret túllépése negatív szám normál színnel, soha nem piros, és semmi nem számol sorozatot.
 
 ## Miért így

@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [ios, etel-ma, meal-detail, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-11-30 — A meal from the global "+" shows on the open Étel room (`mezo-r36n9.239`).** There are two hosts of `MealComposerSheet` over the room: its own (reloads when it closes) and the shell's (the floating "+", `openMeal`), which only set the toast; `mealDraftsTick` refreshes the pending cards, never the day. Now `ShellView.mealDone` calls `RitmusEnvironment.shellMealDone()` when the composer closes with a result (not when he backs out), and `EtelRoom` runs its existing `reload()` on `shellMealTick`. Only the shell bumps that tick, so the room's own composer still reloads once; with the room closed nothing extra is read (it reads when it opens). Tests: `BoopTests/EtelRoomReloadTests` (the real room hosted, its reads counted).
 
 > **2026-11-29 — The recipe explanation is waited out (`mezo-r36n9.231`).** A production text took 243 s, but the phone stopped at 180 s, so the writing line vanished and the text only showed on reopening. `RecipeProsePoll.maxWait` is now 330 s (two of the server's 150 s attempts and the pause between them). If the server is still writing after that, `RecipeScoreCard` says „A magyarázat a szokásosnál lassabban készül.” with „Megnézem újra”: one fetch, and the automatic wait restarts if the text is still being written. If a re-fetch finds that the server stopped without a text, or the manual fetch fails, the card says so in place (`proseProblem`). Server side: [`recipe.md`](recipe.md).
 
