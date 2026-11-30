@@ -2581,5 +2581,15 @@
     "munkamenet": "receptertekeles-gyors",
     "mit_kapsz": "A receptmagyarázatban a döcögős „kevésféle növény” helyett természetes magyar mondat áll.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.245": {
+    "cim": "Rossz csempe nyílik meg, ha a fiók lehúzása után azonnal görgetsz",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Mindig annak a csempének a magyarázata nyílik meg, amelyikre koppintasz, akkor is, ha egy fiók lehúzása után rögtön görgetsz. Most ilyenkor az alatta lévő is megnyílhat; a hibát csak szimulátoron láttuk.",
+    "szulo": "mezo-r36n9"
   }
 }
