@@ -60,13 +60,15 @@ It replaces step one in the same cover, with no second cover:
 5. „Vissza a mai napra" (primary) and „Vissza az értékeléshez" (quiet). Going back shows step one settled.
 6. Small print: „A csillagok a tervezett szettekből, ismétlésekből és súlyból számolnak."
 
-An empty section is left out. Step two always has the note and the way out. Any other way out (system dismiss) also ends
+An empty section is left out. After a close, step two always has the note and the way out; the review has only the way out. Any other way out (system dismiss) also ends
 the workout, as today.
 
 ### 4.3 Stars and verdict
 
 A pure function in `BoopCore`, calculated on the phone, offline too. It uses **exercises not skipped** and the **main
 part** of each set (no technique legs). Set *i* is compared with `plan(at: i)`, over `setCount` sets per exercise.
+Warm-ups never count: `PlannedExercise` already drops them (`TrainModels.swift:194`). Older saved sessions may still
+have one, so the function also ignores any with kind `.warmup`.
 
 | Share | Done | Target |
 |---|---|---|
@@ -76,7 +78,11 @@ part** of each set (no technique legs). Set *i* is compared with `plan(at: i)`, 
 
 - Each share is capped at 1. A share whose **target is 0 is left out**; the ratio is the mean of the rest. The web
   version counted it as 0, so a perfect bodyweight workout could not reach five stars.
-- A missing kg counts as 0. Sets added or dropped in the gym change the target through `setCount`, as today.
+- A technique slot that was never started still counts with its main part's targets, like any unfinished set.
+- A missing logged kg counts as 0 only where the slot has a kg target; otherwise the slot is not in the weight share.
+- Nothing new is stored: the review recalculates from the same `WorkoutSession`. The phone saves all of it, with skips
+  and adjustments (`EdzesStore.FinishedWorkout`), so the stars match.
+- Sets added or dropped in the gym change the target through `setCount`, as today.
 - Stars are `round(ratio × 10) / 2`, in halves, minimum 0.5 once a set counts.
 - **Skipped** is neutral, even if some of its sets were logged: those sets stay in the numbers card and records, but do
   not change the stars. **Unfinished** sets (ending early) do lower them.
@@ -111,14 +117,16 @@ One pass, about 2.7 s, driven by one clock:
 - One success haptic when the last earned star lights, or on skip if it has not played. None with no stars.
 - **Reduce Motion:** final state at once, no pass, and one success haptic when stars are shown.
 - The frame clock **stops after the pass** (today it keeps running). Returning from step two does not replay it.
-- „Megnézem a mai eredményt" opens settled, without haptic or note editing. Its button says „Vissza".
+- „Megnézem a mai eredményt" opens settled, without haptic. Its step two has **no note row**, as today, and its way out
+  says „Vissza".
 
 ### 4.5 Closing note
 
 The row opens a native sheet from the ceremony, with a text field (up to 1000 characters). Saving queues the existing
 `.workoutNote` outbox item with `exerciseId: nil`, so it works offline. The workout can already be finished by then.
 Saving again overwrites the note, and an empty note clears it. The saved text stays on the row while the ceremony is
-open. Closing the sheet without saving drops the edit. Showing the note later is out of scope **(call)**.
+open. Closing the sheet without saving drops the edit. Closing this sheet must never close the ceremony, because that
+would end the workout; test it. Showing the note later is out of scope **(call)**.
 
 ### 4.6 Readability (first half of `mezo-r36n9.243`)
 
@@ -138,7 +146,8 @@ the stars. The player's rest clock stays in `.243`.
 | Saved offline or failed | today's messages; no sheet |
 | A parked draft, later confirmed and saved | meal sheet at the confirming tap |
 
-The score is `Meal.score` from the save response; nothing waits for the coach. A score of 0 is still a score. The sheet
+The score is `Meal.score` (0–1) from the save response, shown as points by the existing `mealPoints` (×100, rounded;
+`EtelLogic.swift:184`). Only `nil` means there is no score; nothing waits for the coach. A score of 0 is still a score. The sheet
 never opens from a background sync, because only a confirming tap saves a meal. Messages in today's success toast that
 still matter stay as a quiet line: „a fotó még a telefonon vár" and „<recept> elmentve".
 
@@ -159,7 +168,8 @@ At the largest text size the content scrolls and the buttons can always be reach
 
 **Részletek** closes the sheet, then opens the meal's existing page (`MealDetailPage`) on that meal, over the same page.
 Closing it returns there. This also works from „+" outside Étel, where no Étel store exists yet, and for a ready card
-from an earlier day. Edit and delete must still work there, or the spec comes back to the owner.
+from an earlier day. The page opens **at once from the saved meal**; the store loads behind it, and parts that need it
+appear as they load. It must use the meal's own day. Edit and delete must still work there, or the spec comes back to the owner.
 
 ### 5.3 Motion
 
@@ -200,11 +210,12 @@ The meal had one sensible layout, the old short sheet. A full page would wear ou
    bodyweight 5; no sets), step two, the settled review, and the meal sheet (5 stars, 2 stars, photo-waiting line). Show
    the largest text size, iPhone SE and Reduce Motion too. Use invented numbers and a throwaway branch.
 2. **Workout part.** It shares `WorkoutCeremony.swift` with `.235`. Keep the record rows in one self-contained view.
-   Whoever merges second rebases and keeps `.235`'s approved rows. Without `.235`, use today's rows. Check the „Owns"
+   **Neither waits for the other:** whoever merges second rebases and keeps `.235`'s approved rows. Without `.235`, use today's rows. Check the „Owns"
    lists of player work in progress (`.234`, `.125`, `.15`) before touching `EdzesRoom.swift` or `WorkoutPlayer.swift`.
 3. **Meal part.** It needs `Composer.swift`, `EtelRoom.swift`, `ShellView.swift`, `RecipeDetail.swift` and possibly
    `MealDetailPage.swift`. `.227` owns some of these now, and `.229` will own all of `ios/Boop/Etel/**` once it starts.
-   Build this after `.227` merges and **not at the same time as `.229`**. The two parts can ship separately.
+   `.227` had not merged on 2026-11-30.
+   Build this after it merges and **not at the same time as `.229`**. The two parts can ship separately.
 
 Acceptance beyond this spec: finish a workout on the simulator through **every** route, especially the last set followed
 by the three questions, and confirm that the page appears. Only the menu route with no sets was checked on 2026-11-30.
@@ -248,7 +259,9 @@ The report's web sources were Apple HIG pages. Its app comparisons came from mem
 - The workout's kcal arrives later through `edzesTick`.
 - `finishWorkout()` clears the session. The note must be queued with its ref before then.
 - A full-screen cover hides the room's sheets and toasts, so the note sheet belongs to the ceremony.
-- `logRecipe` returns only text, so its result must also carry the meal.
+- Three saves skip the composer model: the ready card (`saveCard`), recipe logging (`logRecipe`, called from the recipe
+  page) and save-and-log (also `logRecipe`). The server returns the `Meal` each time, but these functions keep only text,
+  so their results must also carry it.
 
 ## 11. Kész, ha…
 
