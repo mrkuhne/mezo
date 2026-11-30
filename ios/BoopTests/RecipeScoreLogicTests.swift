@@ -117,9 +117,10 @@ struct RecipeScoreLogicTests {
         let written = MealBreakdown(value: 0.7, confidence: 0.8, summary: "Fehérjés reggeli.", dimensions: [dim("macro", 0.7)])
         let pending = RecipeBreakdown(breakdown: card, prosePending: true)
         #expect(RecipeProsePoll.shouldPoll(pending, elapsed: 0))
-        #expect(RecipeProsePoll.shouldPoll(pending, elapsed: 179))
-        // stops after ~3 minutes
-        #expect(!RecipeProsePoll.shouldPoll(pending, elapsed: 180))
+        #expect(RecipeProsePoll.shouldPoll(pending, elapsed: 243)) // the production case of mezo-r36n9.231
+        // covers two 150 s attempts of the server and the pause between them, then stops
+        #expect(RecipeProsePoll.shouldPoll(pending, elapsed: 329))
+        #expect(!RecipeProsePoll.shouldPoll(pending, elapsed: 330))
         // stops when the words arrived, even if the flag lags
         #expect(!RecipeProsePoll.shouldPoll(RecipeBreakdown(breakdown: written, prosePending: true), elapsed: 10))
         // never starts when nothing is being written (AI off, a failure) or there is no card at all
@@ -127,5 +128,15 @@ struct RecipeScoreLogicTests {
         #expect(!RecipeProsePoll.shouldPoll(RecipeBreakdown(breakdown: nil, prosePending: true), elapsed: 0))
         #expect(!RecipeProsePoll.shouldPoll(nil, elapsed: 0))
         #expect(RecipeProsePoll.interval == .seconds(8))
+    }
+
+    /// The server stopped writing without a text: the card must say so, not just drop its line (mezo-r36n9.231).
+    @Test func proseFailedOnlyWhenTheServerStoppedWithoutAText() {
+        let card = MealBreakdown(value: 0.7, confidence: 0.8, dimensions: [dim("macro", 0.7)])
+        let written = MealBreakdown(value: 0.7, confidence: 0.8, summary: "Fehérjés reggeli.", dimensions: [dim("macro", 0.7)])
+        #expect(RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: card, prosePending: false)))
+        #expect(!RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: card, prosePending: true)))
+        #expect(!RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: written, prosePending: false)))
+        #expect(!RecipeProsePoll.stoppedWithoutText(RecipeBreakdown(breakdown: nil, prosePending: false)))
     }
 }

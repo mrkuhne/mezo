@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// A logged meal's own page in the recipe page's look (mezo-r36n9.227, decision #144): the photo head, the numbers,
+// A logged meal's own page in the recipe page's look (mezo-r36n9.227, decision #147): the photo head, the numbers,
 // Boop's evaluation, its eight dimensions, the blood-sugar response, what it was made of; Javítás · Törlés at the bottom. Javítás opens the composer pre-filled from this page; Törlés closes the
 // page and the room takes the meal off with a few seconds of Visszavonás.
 

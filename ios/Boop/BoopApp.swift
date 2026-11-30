@@ -15,12 +15,25 @@ struct BoopApp: App {
         if let cold = UserDefaults.standard.string(forKey: "previewColdTap").flatMap({ RitmusCover(route: "boop://" + $0) }) {
             RitmusRouter.shared.open(cold)
         }
+        // `-previewColdTap workout`: the rest-over notification's tap from a cold launch; `-previewWarmTap YES`: the
+        // same tap ten seconds later, with whatever is on screen by then.
+        if UserDefaults.standard.string(forKey: "previewColdTap") == "workout" {
+            ReminderPresenter.shared.handleTap(route: RestEndSignal.route)
+        }
+        if UserDefaults.standard.bool(forKey: "previewWarmTap") {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(10))
+                ReminderPresenter.shared.handleTap(route: RestEndSignal.route)
+            }
+        }
         #endif
     }
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(session)
+                // The Lock Screen card's tap: a widget URL reaches the app without a registered scheme.
+                .onOpenURL { RitmusRouter.shared.openWorkout(route: $0.absoluteString) }
                 .task {
                     #if DEBUG
                     await Self.debugNotify()

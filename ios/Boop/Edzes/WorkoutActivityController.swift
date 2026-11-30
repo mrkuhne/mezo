@@ -13,7 +13,7 @@ enum WorkoutActivityState {
         let p = WorkoutSession.prefill(for: cur)
         // A planned technique set needs the player for its steps: the card shows it, but „Kész" stays in the app.
         let next = cur.logged.count
-        let plain = !(cur.planned.indices.contains(next) && (cur.plan(at: next)?.isTechnique ?? false))
+        let plain = cur.plan(at: next)?.isTechnique != true
         func make(_ phase: WorkoutActivityAttributes.ContentState.Phase, rest: Date?, total: TimeInterval?,
                   target: Bool = true) -> WorkoutActivityAttributes.ContentState {
             .init(phase: phase, exercise: cur.name, setIndex: index, setCount: cur.setCount,

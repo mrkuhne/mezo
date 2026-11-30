@@ -2408,15 +2408,26 @@
     "szulo": "mezo-r36n9",
     "munkamenet": "sport-lezaras"
   },
+  "mezo-r36n9.231": {
+    "cim": "A receptmagyarázat magától jelenjen meg",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "receptertekeles-gyors",
+    "mit_kapsz": "A recept oldalán megvárhatod Boop magyarázatát: magától megjelenik, nem kell kilépned és visszajönnöd.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.225": {
-    "cim": "Receptértékelés: gyorsabban készüljön el Boop szövege",
+    "cim": "Receptértékelés: pontosabb szöveg, jobb tippek, szebb magyar",
     "tipus": "Feladat",
     "szakasz": "B4 Étel",
     "terulet": [
       "Étel"
     ],
     "munkamenet": "receptertekeles-gyors",
-    "mit_kapsz": "Az AI kevesebbet gondolkodik a recept szövegén, így hamarabb kész. Előtte három recepten összevetjük a minőséget a mostanival.",
+    "mit_kapsz": "Boop a recept magyarázatában nem keveri a javaslatokat a tényekkel, megfőzhető tippeket ad, és természetesebb magyarsággal ír. A gondolkodási szint maradt, mert a gyorsabb beállítás gyengébb szöveget adott.",
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.226": {
@@ -2450,6 +2461,62 @@
     ],
     "munkamenet": "Étel 1/1+ · Logolt étkezés megnyitása",
     "mit_kapsz": "A rögzített étkezés oldala úgy néz ki, mint a recepté: színes virág a ponttal, Boop véleménye és színes szempontok. A harmadik kártyán a várható vércukorgörbe látszik; koppintásra megnyílik a részletes magyarázat.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.232": {
+    "cim": "Edzés közben hozzáadott szett a speciális utolsó szett elé kerüljön",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha edzés közben hozzáadsz egy szettet, a speciális szett marad az utolsó. Ha elveszel egyet, nem a speciális tűnik el.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.233": {
+    "cim": "A lejárt pihenő értesítése az edzéshez vigyen vissza",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha a lejárt pihenő értesítésére koppintasz, rögtön a futó edzésnél vagy.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.234": {
+    "cim": "Technika videó hozzáadása edzés közben",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Edzés közben linkkel videót adhatsz egy gyakorlathoz, és onnan meg is nézheted.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.235": {
+    "cim": "Napi rekord a héten többször szereplő gyakorlatokhoz",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha egy gyakorlat több napon is szerepel, minden napon saját rekordja van.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-kpe9s": {
+    "cim": "Egy régi áttett edzés ne takarja el az új blokk edzését",
+    "tipus": "Hiba",
+    "szakasz": "B7 Napi kapacitás",
+    "terulet": [
+      "Ma",
+      "Évad"
+    ],
+    "munkamenet": "done-move-block-fix",
+    "mit_kapsz": "Ha egy edzést áttettél, és közben új blokk indul, az új blokk saját edzése akkor is megjelenik, ha az áttett edzés egyik napjára esik.",
     "szulo": "mezo-r36n9"
   }
 }

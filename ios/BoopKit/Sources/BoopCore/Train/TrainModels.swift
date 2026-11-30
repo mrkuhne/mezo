@@ -48,6 +48,16 @@ public struct PrescribedSet: Codable, Equatable, Sendable {
     /// A technique set the player walks through step by step: a technique **and** something after the main part.
     public var isTechnique: Bool { technique != nil && !legs.isEmpty }
 
+    /// The exercise's special set: a technique with its own steps, or the hold at the top.
+    public var isSpecial: Bool { isTechnique || technique == .topPause }
+
+    /// The same targets as a straight set.
+    var withoutTechnique: PrescribedSet {
+        var plain = self
+        plain.technique = nil; plain.legs = []; plain.topHoldSec = nil
+        return plain
+    }
+
     enum CodingKeys: String, CodingKey { case kind, targetKg, targetReps, targetRIR, restSec, technique, topHoldSec, legs }
 
     // Written by hand so a cached plan from before T2 (no `legs` key) still reads.

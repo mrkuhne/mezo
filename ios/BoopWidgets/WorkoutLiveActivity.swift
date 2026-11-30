@@ -7,12 +7,16 @@ import WidgetKit
 /// The running workout on the Lock Screen and in the Dynamic Island, as spike shot 10 (`ebreszto-10-zarolt-edzes`):
 /// dark glass card, the Mozgás glow for the countdown and the main button, serif exercise, Outfit numbers, mono labels.
 struct WorkoutLiveActivity: Widget {
+    /// Back to the running workout — the app's `RestEndSignal.route`.
+    private static let url = URL(string: "boop://workout")
+
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             WorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .activityBackgroundTint(Color.black.opacity(0.55))
                 .activitySystemActionForegroundColor(.white)
+                .widgetURL(Self.url)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
@@ -25,6 +29,7 @@ struct WorkoutLiveActivity: Widget {
             } minimal: {
                 OrbDot(size: 18)
             }
+            .widgetURL(Self.url)
             .keylineTint(WorkoutCard.glow)
         }
     }

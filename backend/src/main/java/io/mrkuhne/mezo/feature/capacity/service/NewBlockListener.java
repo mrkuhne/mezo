@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.capacity.service;
 
+import io.mrkuhne.mezo.feature.train.BlockDaysChanged;
 import io.mrkuhne.mezo.feature.train.GymWeekChanged;
 import io.mrkuhne.mezo.feature.train.MesocycleStarted;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +16,9 @@ import org.springframework.stereotype.Component;
  *   {@code PlannedBlockStarter}, a manual activation, or a start-as-active stamp) — the old block's live session
  *   changes settle;</li>
  *   <li>the gym week is re-written ({@link GymWeekChanged}: a new gym schedule, or the season's Módosítás
- *   re-arranging the running block's days) — moves that no longer fit expire.</li>
+ *   re-arranging the running block's days) — moves that no longer fit expire;</li>
+ *   <li>a block's days changed otherwise ({@link BlockDaysChanged}) — only the done moves' handed-over days are
+ *   refreshed, nothing settles.</li>
  * </ul>
  *
  * <p>Synchronous, inside the writing transaction, on purpose: the same request (the today-workout read calls
@@ -39,6 +42,15 @@ public class NewBlockListener {
     @EventListener
     public void onGymWeekChanged(GymWeekChanged event) {
         settle(event.userId(), false, "Gym week re-written");
+    }
+
+    @EventListener
+    public void onBlockDaysChanged(BlockDaysChanged event) {
+        try {
+            ledger.refreshForBlockDays(event.userId());
+        } catch (RuntimeException e) {
+            log.warn("Block days changed: the handed-over days could not be refreshed", e);
+        }
     }
 
     private void settle(java.util.UUID owner, boolean newBlock, String what) {

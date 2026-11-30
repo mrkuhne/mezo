@@ -1433,5 +1433,60 @@
       "mezo-r36n9.226"
     ],
     "mi_valtozott": "A recept saját oldalon nyílik, nem felhúzható lapon. Boop értékelésének részletezője önálló lap: lehúzva csak az zárul be, a recept nyitva marad. A legnagyobb betűméretnél a címkék és a makrószámok is kiférnek."
+  },
+  "05a87aba0": {
+    "cim": "Receptértékelés: pontosabb szöveg, jobb tippek, szebb magyar",
+    "datum": "2026-11-29",
+    "verzio": "3.54.0",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B4 Étel",
+    "jegyek": [
+      "mezo-r36n9.225",
+      "mezo-r36n9.220"
+    ],
+    "mi_valtozott": "Boop most azt is megkapja, mi van a cél alatt vagy felett, melyik növényi csoport hiányzik, és mire érdemes tippet adni. A javaslatok a tippekhez kerülnek, a tippek konkrétabbak és jobban illenek az ételhez, a szöveg pedig természetesebb magyar. Öt, a finomításhoz nem használt recepten (15 régi és 15 új szöveg) a vakellenőr 10 helyett 0 ténybeli hibát, 24 helyett 0 rossz helyre írt javaslatot, 19 helyett 1 rossz tippet és 127 helyett 11 nyelvi hibát talált; az új szövegekben kevesebb tipp van (40 helyett 17). A régi szövegek a recept következő megnyitásakor újraíródnak. Az írás ettől nem lett gyorsabb."
+  },
+  "ab9989fd0": {
+    "cim": "Edzés közben: a speciális szett az utolsó, az értesítés visszavisz",
+    "datum": "2026-11-29",
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.232",
+      "mezo-r36n9.233"
+    ],
+    "mi_valtozott": "Ha edzés közben hozzáadsz egy szettet, a speciális szett marad az utolsó; ha elveszel egyet, sima szett marad el. A lejárt pihenő értesítésére vagy a zárolt képernyő edzéskártyájára koppintva a futó edzéshez jutsz vissza."
+  },
+  "8f6b22659": {
+    "cim": "Az új blokk edzését nem takarja el egy régi áttétel",
+    "datum": "2026-11-29",
+    "verzio": "3.54.1",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B7 Napi kapacitás",
+    "jegyek": [
+      "mezo-kpe9s"
+    ],
+    "mi_valtozott": "Ha egy edzést áttettél, és közben új blokk indul, az új blokk saját edzése akkor is látszik, ha a régi áttétel valamelyik napjára esik. Boop akkor jegyzi fel, melyik nap kié, amikor a blokk valóban elindul, ezért az elmúlt napok nem változnak. A már letolt edzések megmaradnak a saját napjukon."
+  },
+  "c9cc40591": {
+    "cim": "A recept magyarázatát végig megvárja a telefon",
+    "datum": "2026-11-30",
+    "verzio": "3.54.4",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B4 Étel",
+    "jegyek": [
+      "mezo-r36n9.231"
+    ],
+    "mi_valtozott": "Egy recept magyarázata 243 másodpercig készült, de a telefon 180 után feladta, ezért a szöveg csak újranyitáskor látszott. A szerver most 60 helyett 150 másodpercet ad egy próbálkozásra, a telefon pedig 3 helyett 5 és fél percig vár, és közben magától megjeleníti a szöveget. Ha addig sem készül el, szól, és a „Megnézem újra” gombbal lekérheted. Ha a telefon azt látja, hogy nem sikerült megírni, azt a kártyára írja ki, és ott is hagyja. A szöveg írása ettől nem lett gyorsabb."
   }
 }

@@ -64,7 +64,7 @@ struct WorkoutTechniqueTests {
         #expect(old.topHoldSec == nil)
     }
 
-    @Test func addedSetDoesNotInheritTopPause() {
+    @Test func aSetAddedBeforeTheTopPauseSetKeepsItLast() {
         let last = PrescribedSet(kind: .working, targetKg: 80, targetReps: 8, targetRIR: 2,
                                  technique: .topPause, topHoldSec: 2)
         var s = session([exercise(pulldown, "Hip Thrust", last: last, technique: .topPause)])
@@ -72,7 +72,7 @@ struct WorkoutTechniqueTests {
         _ = s.log(kg: 80, reps: 8, rir: 2); s.skipRest()
         _ = s.log(kg: 80, reps: 8, rir: 2); s.skipRest()
         _ = s.log(kg: 80, reps: 8, rir: 2)
-        #expect(s.exercises[pulldown]?.logged.map(\.technique) == [nil, .topPause, nil])
+        #expect(s.exercises[pulldown]?.logged.map(\.technique) == [nil, nil, .topPause])
     }
 
     func session(_ exercises: [PlannedExercise]) -> WorkoutSession {
@@ -258,14 +258,60 @@ struct WorkoutTechniqueTests {
 
     // MARK: - What must not change
 
-    @Test func aSetAddedInTheGymDoesNotRepeatTheTechnique() {
+    /// „A speciális az utolsó" (owner, 2026-11-29, mezo-r36n9.232).
+    @Test func aSetAddedInTheGymGoesBeforeTheTechniqueSet() {
         var s = session([exercise(pulldown, "Lat Pulldown", last: restDrop, technique: .restDrop)])
         s.addSet(to: pulldown)
+        #expect((0..<3).map { s.exercises[pulldown]?.plan(at: $0)?.technique } == [nil, nil, .restDrop])
+        #expect(s.exercises[pulldown]?.plan(at: 1)?.targetRIR == 2)   // the straight set's target, not the special's
+        _ = s.log(kg: 60, reps: 10, rir: 2); s.skipRest()
+        _ = s.log(kg: 60, reps: 10, rir: 2); s.skipRest()
+        #expect(s.technique == nil)
+        _ = s.log(kg: 60, reps: 9, rir: 0)
+        #expect(s.technique != nil)
+        #expect(s.endTechnique() == .debrief(exercise: pulldown))
+        #expect(s.exercises[pulldown]?.logged.map(\.technique) == [nil, nil, .restDrop])
+    }
+
+    @Test func aSetAddedAfterTheTechniqueSetIsDoneIsPlain() {
+        var s = session([exercise(pulldown, "Lat Pulldown", last: restDrop, technique: .restDrop)])
         _ = s.log(kg: 60, reps: 10, rir: 2); s.skipRest()
         _ = s.log(kg: 60, reps: 9, rir: 0); _ = s.endTechnique(); s.skipRest()
-        let step = s.log(kg: 50, reps: 10, rir: 1)
-        #expect(step == .debrief(exercise: pulldown))
-        #expect(s.exercises[pulldown]?.logged.last?.technique == nil)
+        s.addSet(to: pulldown)
+        #expect(s.exercises[pulldown]?.plan(at: 1)?.technique == .restDrop)
+        #expect(s.exercises[pulldown]?.plan(at: 2)?.technique == nil)
+        #expect(s.exercises[pulldown]?.plan(at: 2)?.legs.isEmpty == true)
+        _ = s.log(kg: 50, reps: 10, rir: 1)
+        #expect(s.exercises[pulldown]?.logged.map(\.technique) == [nil, .restDrop, nil])
+    }
+
+    @Test func aSetAddedWhileTheTechniqueSetRunsDoesNotMoveIt() throws {
+        var s = session([exercise(pulldown, "Lat Pulldown", last: restDrop, technique: .restDrop)])
+        _ = s.log(kg: 60, reps: 10, rir: 2); s.skipRest()
+        _ = s.log(kg: 60, reps: 9, rir: 0)
+        s.addSet(to: pulldown)
+        var back = try JSONDecoder().decode(WorkoutSession.self, from: JSONEncoder().encode(s))
+        #expect(back.exercises[pulldown]?.plan(at: 1)?.technique == .restDrop)
+        _ = back.endTechnique()
+        #expect(back.exercises[pulldown]?.plan(at: 2)?.technique == nil)
+    }
+
+    @Test func droppingASetTakesAPlainOneNotTheTechniqueSet() {
+        var s = session([exercise(pulldown, "Lat Pulldown", last: restDrop, technique: .restDrop)])
+        s.dropSet(from: pulldown)
+        #expect(s.exercises[pulldown]?.setCount == 1)
+        #expect(s.exercises[pulldown]?.plan(at: 0)?.technique == .restDrop)
+    }
+
+    @Test func aSetAddedToALoneTechniqueSetIsPlainAndComesFirst() {
+        let only = PlannedExercise(id: curl, name: "Curl", muscle: "biceps", type: .isolation, sets: [myo],
+                                   warmupCount: 0, workingCount: 1, repMin: 12, repMax: 15, targetRIR: 1,
+                                   technique: .myo)
+        var s = session([only])
+        s.addSet(to: curl)
+        #expect(s.exercises[curl]?.plan(at: 0)?.isTechnique == false)
+        #expect(s.exercises[curl]?.plan(at: 0)?.targetKg == 30)
+        #expect(s.exercises[curl]?.plan(at: 1)?.technique == .myo)
     }
 
     @Test func skippingMidTechniqueOnTheLastSetFinishesTheExerciseAndAsksTheQuestions() {

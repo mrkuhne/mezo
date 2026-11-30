@@ -202,12 +202,15 @@ class PenzWeeklyReviewIT extends ApiIntegrationTest {
 
     @Test
     void testRun_shouldNotDuplicate_onASecondRun() {
+        // Pinned to the morning: on a Sunday evening "now + 7 h" is next week, which rightly builds its
+        // own review (mezo-j396n).
+        ZonedDateTime morning = today.atTime(9, 0).atZone(BUDAPEST);
         seedLastWeek();
-        runner.run(now);
+        runner.run(morning);
         PenzWeeklyReviewEntity first = store.find(owner, week).orElseThrow();
         int calls = fakeLlm.penzWeeklyCallCount();
 
-        runner.run(now.plusHours(7));
+        runner.run(morning.plusHours(7));
 
         PenzWeeklyReviewEntity second = store.find(owner, week).orElseThrow();
         assertThat(second.getId()).isEqualTo(first.getId());

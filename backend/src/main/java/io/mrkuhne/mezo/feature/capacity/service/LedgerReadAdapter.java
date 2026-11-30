@@ -13,9 +13,12 @@ import io.mrkuhne.mezo.feature.capacity.service.AdjustmentPayload.ShortenSession
 import io.mrkuhne.mezo.feature.meal.port.MealDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.season.port.SeasonAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
+import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -24,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
@@ -38,6 +42,11 @@ import org.springframework.stereotype.Component;
  * <p><b>Which rows count.</b> {@code active} rows, plus {@code done} moves (a move whose session was carried out on
  * its new day — the session still belongs to that day, or past weeks would count it missed). {@code undone},
  * {@code expired} and {@code waiting} rows are invisible to every reader; calendar to-dos never touch a reader.
+ *
+ * <p><b>A done move never hides another block's session (mezo-kpe9s).</b> Its template belongs to the block it was
+ * decided in. Where a newer block took one of the move's days over when it started ({@link MoveDayOwners}) and has its
+ * own session there, that day belongs to the plan; the other day keeps the move. A session already trained on its new
+ * day still counts there ({@code newerBlockTrains}): only the planned session is the new block's.
  */
 @Slf4j
 @Component
@@ -50,9 +59,16 @@ public class LedgerReadAdapter
         List.of(AdjustmentState.ACTIVE.wire(), AdjustmentState.DONE.wire());
 
     private final DayAdjustmentRepository repository;
+    private final BlockPlan blockPlan;
+    private final WearableProperties wearable;
+    private final ObjectProvider<Clock> clock;
 
-    public LedgerReadAdapter(DayAdjustmentRepository repository) {
+    public LedgerReadAdapter(DayAdjustmentRepository repository, BlockPlan blockPlan,
+                             WearableProperties wearable, ObjectProvider<Clock> clock) {
         this.repository = repository;
+        this.blockPlan = blockPlan;
+        this.wearable = wearable;
+        this.clock = clock;
     }
 
     // ── train ─────────────────────────────────────────────────────────────────
@@ -65,13 +81,19 @@ public class LedgerReadAdapter
     @Override
     public Map<LocalDate, EffectiveSession> effectiveSessions(UUID owner, LocalDate from, LocalDate to) {
         Map<LocalDate, Builder> days = new HashMap<>();
-        for (AdjustmentPayload p : payloads(owner, from.minusDays(MOVE_REACH_DAYS), to.plusDays(MOVE_REACH_DAYS))) {
-            switch (p) {
+        for (Row row : rows(owner, from.minusDays(MOVE_REACH_DAYS), to.plusDays(MOVE_REACH_DAYS))) {
+            switch (row.payload()) {
                 case MoveSessionDay m -> {
-                    Builder target = days.computeIfAbsent(m.toDate(), d -> new Builder());
-                    target.movedInTemplateId = m.templateSessionId();
-                    target.movedInFrom = m.fromDate();
-                    days.computeIfAbsent(m.fromDate(), d -> new Builder()).movedAwayTo = m.toDate();
+                    boolean newerBlockTrains = planTakes(owner, row, m, MoveDayOwners.TO_DAY);
+                    if (!newerBlockTrains || blockPlan.trainedOn(owner, m.templateSessionId(), m.toDate())) {
+                        Builder target = days.computeIfAbsent(m.toDate(), d -> new Builder());
+                        target.movedInTemplateId = m.templateSessionId();
+                        target.movedInFrom = m.fromDate();
+                        target.newerBlockTrains = newerBlockTrains;
+                    }
+                    if (!planTakes(owner, row, m, MoveDayOwners.FROM_DAY)) {
+                        days.computeIfAbsent(m.fromDate(), d -> new Builder()).movedAwayTo = m.toDate();
+                    }
                 }
                 case ShiftSessionTime s -> days.computeIfAbsent(s.date(), d -> new Builder()).time = s.time();
                 case ShortenSession s -> days.computeIfAbsent(s.date(), d -> new Builder()).minutes = s.minutes();
@@ -84,8 +106,8 @@ public class LedgerReadAdapter
         Map<LocalDate, EffectiveSession> out = new LinkedHashMap<>();
         days.forEach((date, b) -> {
             if (!date.isBefore(from) && !date.isAfter(to)) {
-                out.put(date, new EffectiveSession(b.movedInTemplateId, b.movedInFrom, b.movedAwayTo, b.time,
-                    b.minutes, b.setsFactor));
+                out.put(date, new EffectiveSession(b.movedInTemplateId, b.movedInFrom, b.newerBlockTrains, b.movedAwayTo,
+                    b.time, b.minutes, b.setsFactor));
             }
         });
         return out;
@@ -94,6 +116,7 @@ public class LedgerReadAdapter
     private static final class Builder {
         private UUID movedInTemplateId;
         private LocalDate movedInFrom;
+        private boolean newerBlockTrains;
         private LocalDate movedAwayTo;
         private LocalTime time;
         private Integer minutes;
@@ -119,9 +142,10 @@ public class LedgerReadAdapter
     @Override
     public List<Move> movedSessions(UUID owner, LocalDate from, LocalDate to) {
         List<Move> out = new ArrayList<>();
-        for (AdjustmentPayload p : payloads(owner, from.minusDays(MOVE_REACH_DAYS), to)) {
-            if (p instanceof MoveSessionDay m && (inside(m.fromDate(), from, to) || inside(m.toDate(), from, to))) {
-                out.add(new Move(m.fromDate(), m.toDate()));
+        for (Row row : rows(owner, from.minusDays(MOVE_REACH_DAYS), to)) {
+            if (row.payload() instanceof MoveSessionDay m
+                && (inside(m.fromDate(), from, to) || inside(m.toDate(), from, to))) {
+                out.add(new Move(m.fromDate(), m.toDate(), planTakes(owner, row, m, MoveDayOwners.FROM_DAY)));
             }
         }
         return out;
@@ -142,14 +166,28 @@ public class LedgerReadAdapter
 
     // ── shared ────────────────────────────────────────────────────────────────
 
-    /** The typed rows in effect filed in {@code from..to}, oldest first; a malformed row is skipped, never fatal. */
+    /** A newer block took that day of the move over and has its own session there ({@link MoveDayOwners}). */
+    private boolean planTakes(UUID owner, Row row, MoveSessionDay m, MoveDayOwners day) {
+        return day.planOwns(row.entity().getPayload(), m,
+            LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZoneId.of(wearable.zone()))),
+            (block, date) -> blockPlan.trainsOn(owner, block, date));
+    }
+
     private List<AdjustmentPayload> payloads(UUID owner, LocalDate from, LocalDate to) {
-        List<AdjustmentPayload> out = new ArrayList<>();
+        return rows(owner, from, to).stream().map(Row::payload).toList();
+    }
+
+    private record Row(DayAdjustmentEntity entity, AdjustmentPayload payload) {
+    }
+
+    /** The typed rows in effect filed in {@code from..to}, oldest first; a malformed row is skipped, never fatal. */
+    private List<Row> rows(UUID owner, LocalDate from, LocalDate to) {
+        List<Row> out = new ArrayList<>();
         for (DayAdjustmentEntity row : repository
                 .findByCreatedByAndStateInAndDateBetweenAndDeletedFalseOrderByDateAscCreatedAtAsc(
                     owner, READ_STATES, from, to)) {
             try {
-                out.add(AdjustmentPayload.parse(row.getKind(), row.getPayload()));
+                out.add(new Row(row, AdjustmentPayload.parse(row.getKind(), row.getPayload())));
             } catch (SystemRuntimeErrorException e) {
                 log.warn("Day adjustment {} ({}) is malformed and is ignored by the readers", row.getId(), row.getKind());
             }

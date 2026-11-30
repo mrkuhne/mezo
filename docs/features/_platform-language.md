@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+> **2026-11-29 — recipe prose v3 (`mezo-r36n9.225`, `mezo-r36n9.220`).** In the recipe prose prompt the Hungarian rules are a separate block (`LANGUAGE_HU`), replaced by `LANGUAGE_NEUTRAL` in `SYSTEM_PROMPT_NEUTRAL`. Plant category names on the score card are now bundle keys (`FUEL_SCORE_PLANT_CATEGORY_*`) in both languages (parity kept); a newly configured plant category needs its key in both. The Hungarian fibre and portion sentences were reworded.
+
 > **2026-11-26 — reviewed after Boop Mezociklus kezelés (`mezo-r36n9.177`, no language-layer change).** One new code in both catalogs: `TRAIN_MESO_NOT_ACTIVE` (409 — restart / save-to-template of a mesocycle that is not the running one), parity kept.
 
 > **2026-11-26 — reviewed after the K3 final review (`mezo-r36n9.17`, no language-layer change).** One new code in both catalogs: `TRAIN_AS_PLANNED_MOVED` („Ezt az edzést áttetted egy másik napra — azon a napon pótold.” / „This session was moved to another day — catch it up on that day.”).

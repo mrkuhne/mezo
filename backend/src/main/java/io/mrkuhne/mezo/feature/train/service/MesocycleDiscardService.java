@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.train.service;
 
+import io.mrkuhne.mezo.feature.train.BlockDaysChanged;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
@@ -14,6 +15,7 @@ import io.mrkuhne.mezo.techcore.persistence.OwnershipGuard;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,7 @@ public class MesocycleDiscardService {
     private final ExerciseRepository exerciseRepository;
     private final MuscleGroupVolumeLogRepository volumeLogRepository;
     private final MesoTemplateRepository templateRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void discard(UUID createdBy, UUID id) {
@@ -63,5 +66,6 @@ public class MesocycleDiscardService {
                 .ifPresent(templateRepository::delete);
         }
         mesocycleRepository.delete(run);
+        eventPublisher.publishEvent(new BlockDaysChanged(createdBy));
     }
 }

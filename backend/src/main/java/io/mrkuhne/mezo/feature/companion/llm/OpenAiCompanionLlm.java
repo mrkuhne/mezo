@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.llmlog.service.LlmActorResolver;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecorder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,6 +20,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -107,6 +109,17 @@ public class OpenAiCompanionLlm extends SpringAiCompanionLlm {
         String cacheKey = promptCacheKey();
         if (cacheKey != null) {
             builder.promptCacheKey(cacheKey);
+        }
+        LlmCallContext context = llmCallContextHolder.get();
+        String schema = carriesTools || context == null ? null : LlmResponseSchemas.forFeature(context.feature());
+        if (schema != null) {
+            builder.responseFormat(OpenAiChatModel.ResponseFormat.builder()
+                .type(OpenAiChatModel.ResponseFormat.Type.JSON_SCHEMA).jsonSchema(schema).strict(true).build());
+        }
+        // At the client's 60 s default a slow answer is dropped and restarted from scratch (mezo-r36n9.231).
+        Duration timeout = llmModelRouter.requestTimeoutFor(LlmProvider.OPENAI);
+        if (timeout != null) {
+            builder.timeout(timeout);
         }
         String effort = carriesTools ? "none" : llmModelRouter.reasoningEffortFor(LlmProvider.OPENAI, tier);
         return effort == null ? builder : builder.reasoningEffort(effort);

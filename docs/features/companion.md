@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-11-24
+updated: 2026-11-29
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -6801,6 +6801,17 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   Both maps are per PROVIDER on purpose: a model id only means something to the vendor that can
   serve it, and the `gemini` block still answers audio calls the OpenAI adapter
   delegates to it, so one flat table could hand the Gemini client a GPT id.
+- `mezo.companion.llm.<provider>.reasoning-effort.features` = unset (`Map<String, String>`, mezo-r36n9.225) —
+  `LlmCallContext.feature()` → effort; wins over the tier value, blank/unmatched falls back to it, tool calls still
+  send `none`. OpenAI only. No override ships: `recipe_breakdown` was measured on `low`/`medium` and stayed `high`.
+- `mezo.companion.llm.<provider>.request-timeouts` = OpenAI ships `recipe_breakdown: 150s` (`Map<String, Duration>`,
+  mezo-r36n9.231) — `LlmCallContext.feature()` → how long ONE attempt may take. Every other feature keeps the client
+  default: 60 s and 3 retries, each restarted from scratch (a never-answering local server: attempts at 0.6/61/122/184 s,
+  failure at 243.6 s). The retry count cannot be set per call (Spring AI 2.0.1 ignored it in the same probe), so at 150 s
+  a hanging provider holds one background thread for about 10 min. OpenAI only.
+- **Strict answer schemas** (mezo-r36n9.225): `LlmResponseSchemas` maps a feature to a JSON schema under
+  `resources/llm-schema/`; `OpenAiCompanionLlm` sends it on non-tool calls. Today only `recipe_breakdown`. Every
+  call under a listed feature must share that answer shape.
 - `mezo.companion.llm.openai.reasoning-effort.chat` = **`high`**, `.smart` = **`high`**
   (mezo-ozri.4 built the lever, mezo-641c measured it; the `gemini` block keeps both empty — the
   concept is OpenAI-only). Per-tier reasoning effort, the cheapest quality lever there is (same

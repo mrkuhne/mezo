@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
+import java.time.Duration;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
@@ -77,8 +78,19 @@ public class LlmModelRouter {
     /** {@code null} = send no reasoning effort at all, leaving the provider's own default in place. */
     public String reasoningEffortFor(LlmProvider provider, ModelTier tier) {
         CompanionProperties.Llm.Tier.ReasoningEffort effort = configOf(provider).reasoningEffort();
+        // A feature may state its own level (mezo-r36n9.225); blank or unmatched = the tier's.
+        String byFeature = effort.features().get(llmCallContextHolder.get().feature());
+        if (StringUtils.hasText(byFeature)) {
+            return byFeature.trim();
+        }
         String value = tier == ModelTier.SMART ? effort.smart() : effort.chat();
         return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    /** How long one attempt of this feature's call may take; {@code null} = the client's own default. */
+    public Duration requestTimeoutFor(LlmProvider provider) {
+        String feature = llmCallContextHolder.get().feature();
+        return feature == null ? null : configOf(provider).requestTimeouts().get(feature);
     }
 
     private CompanionProperties.Llm.Tier configOf(LlmProvider provider) {

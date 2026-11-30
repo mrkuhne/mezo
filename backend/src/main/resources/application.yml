@@ -891,6 +891,14 @@ mezo:
         reasoning-effort:
           chat: high
           smart: high
+        # How long ONE attempt may take, per feature (mezo-r36n9.231); others keep the client's 60 s.
+        # The recipe prose took 20-91 s in our tests; the client drops and restarts an attempt
+        # at 60 s, which fits the 104-243 s seen in production (single attempts are not logged).
+        # The phone's wait (RecipeProsePoll.maxWait, 330 s) covers two attempts plus the pause
+        # between them: raise the two together. The client's 3 retries still apply, so a hanging
+        # provider holds one background thread for ~10 min.
+        request-timeouts:
+          "[recipe_breakdown]": 150s
       # Per-CallKind exceptions to `provider`. Honoured only while provider is openai.
       # Audio stays on Gemini because GPT-5.6 has no audio endpoint; vision uses the active
       # OpenAI provider since ADR 0059. An absent key = the active provider.

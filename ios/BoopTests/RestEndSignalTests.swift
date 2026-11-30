@@ -20,12 +20,15 @@ fileprivate final class RestAlarms: AlarmScheduling, @unchecked Sendable {
 
 fileprivate final class RestCenter: ReminderCenter, @unchecked Sendable {
     var live: (id: String, at: Date, title: String, body: String)?
+    var route: String?
     var adds = 0
     func status() async -> ReminderPermission { .allowed }
     func request() async -> Bool { true }
     func schedule(id: String, hour: Int, minute: Int, title: String, body: String) async throws {}
     func scheduleOnce(id: String, on day: DateComponents, hour: Int, minute: Int, title: String, body: String, route: String) async throws {}
-    func scheduleAt(id: String, fireAt: Date, title: String, body: String) async throws { adds += 1; live = (id, fireAt, title, body) }
+    func scheduleAt(id: String, fireAt: Date, title: String, body: String, route: String) async throws {
+        adds += 1; live = (id, fireAt, title, body); self.route = route
+    }
     func cancel(id: String) { if live?.id == id { live = nil } }
     func isPending(id: String) async -> Bool { live?.id == id }
     func pendingIds(withPrefix prefix: String) async -> [String] { live.map { [$0.id] } ?? [] }
@@ -62,6 +65,7 @@ struct RestEndSignalTests {
         #expect(c.live?.at == s.restEndsAt)
         #expect(c.live?.title == "Lejárt a pihenő")
         #expect(c.live?.body == "Fekvenyomás · 2. sorozat")
+        #expect(c.route == RestEndSignal.route)   // a tap goes back to the workout (mezo-r36n9.233)
     }
 
     @Test func addRestRearms() async {

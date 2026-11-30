@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The blood-sugar response on the logged meal's page (mezo-r36n9.227, decision #144): the card with the band's word and
+// The blood-sugar response on the logged meal's page (mezo-r36n9.227, decision #147): the card with the band's word and
 // its curve, and the drawer that explains it. The rule and its texts are in `BoopCore/Etel/GlucoseResponse.swift`; the
 // drawer's other texts are the web app's, word for word. A band only: never a number or a value axis. "Magas" is lilac,
 // not an error.

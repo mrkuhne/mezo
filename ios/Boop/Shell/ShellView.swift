@@ -109,9 +109,20 @@ struct ShellView: View {
         }
     }
 
+    /// A sheet or cover of the shell's own is up: the workout waits for it (`RitmusRouter.workoutReady`).
+    private var covered: Bool {
+        capturing || account || meal != nil || penzCapture || quick != nil
+            || router.cover != nil || router.reminders != nil || router.review
+    }
+
     var body: some View {
         KezdolapView()
             .environment(router)
+        .onChange(of: covered, initial: true) { _, now in router.shellCovered = now }
+        .onChange(of: router.workoutAsked, initial: true) { _, asked in
+            // Nothing to lose on these two: they go at once. The rest closes when he is done with it.
+            if asked { capturing = false; account = false }
+        }
         .environment(\.openAccount, { account = true })
         .environment(\.openDestination, { router.go($0) })
         .environment(\.openMeal, { meal = $0 })

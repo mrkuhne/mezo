@@ -625,11 +625,12 @@ public class WorkoutService {
     /**
      * The date's template with the ledger applied (B7 K3, mezo-r36n9.17): a session moved onto the date wins (it was
      * only allowed onto a day with no gym session), a session moved away leaves the date empty, otherwise the plan's
-     * label match. Pure — {@code WorkoutWindowQueryService} feeds it a range-batched ledger read.
+     * label match. A moved-in session already trained where a newer block trains too leaves the label match to that
+     * block ({@code movedInPlanned}, mezo-kpe9s). Pure — {@code WorkoutWindowQueryService} feeds it a range-batched ledger read.
      */
     static Optional<WorkoutSessionEntity> effectiveTemplate(
             List<WorkoutSessionEntity> mesoSessions, LocalDate date, EffectiveSession ledger) {
-        if (ledger != null && ledger.movedIn()) {
+        if (ledger != null && ledger.movedInPlanned()) {
             return mesoSessions.stream().filter(s -> ledger.movedInTemplateId().equals(s.getId())).findFirst();
         }
         if (ledger != null && ledger.movedAway()) {

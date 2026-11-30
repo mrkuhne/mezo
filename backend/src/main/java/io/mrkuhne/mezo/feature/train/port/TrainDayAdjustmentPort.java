@@ -24,13 +24,15 @@ public interface TrainDayAdjustmentPort {
      *
      * @param movedInTemplateId the template session moved onto this day ({@code MOVE_SESSION_DAY} target)
      * @param movedInFrom       the plan day that session came from (its weekday's gym slot times travel along)
+     * @param newerBlockTrains  the moved-in session was already trained here, and a newer block has its own session
+     *                          on this day: the day's planned session is that one (mezo-kpe9s)
      * @param movedAwayTo       this day's planned session was moved to that day — the day has no gym session now
      * @param time              {@code SHIFT_SESSION_TIME}: the session starts at this clock time
      * @param minutes           {@code SHORTEN_SESSION}: the session is cut to this many minutes
      * @param setsFactor        {@code LIGHTEN_SESSION}: the session keeps this share of its working sets
      */
-    record EffectiveSession(UUID movedInTemplateId, LocalDate movedInFrom, LocalDate movedAwayTo, LocalTime time,
-                            Integer minutes, Double setsFactor) {
+    record EffectiveSession(UUID movedInTemplateId, LocalDate movedInFrom, boolean newerBlockTrains,
+                            LocalDate movedAwayTo, LocalTime time, Integer minutes, Double setsFactor) {
 
         public boolean movedAway() {
             return movedAwayTo != null;
@@ -38,6 +40,11 @@ public interface TrainDayAdjustmentPort {
 
         public boolean movedIn() {
             return movedInTemplateId != null;
+        }
+
+        /** The session moved onto this day is also the day's planned session (not a newer block's own one). */
+        public boolean movedInPlanned() {
+            return movedIn() && !newerBlockTrains;
         }
 
         /** {@code sets} lightened by {@link #setsFactor} (never below 1); unchanged without a lighten. */
