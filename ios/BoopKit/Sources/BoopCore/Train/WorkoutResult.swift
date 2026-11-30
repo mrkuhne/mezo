@@ -23,7 +23,8 @@ public struct WorkoutResult: Equatable, Sendable {
 
     public init(_ session: WorkoutSession) {
         ratio = Self.ratio(of: session)
-        stars = ratio.map { max(0.5, ($0 * 10).rounded() / 2) }
+        // The tiny nudge absorbs floating-point error, so a ratio exactly on a limit (0.95) still rounds up.
+        stars = ratio.map { max(0.5, ($0 * 10 + 1e-9).rounded() / 2) }
         verdict = Self.verdict(for: stars)
     }
 

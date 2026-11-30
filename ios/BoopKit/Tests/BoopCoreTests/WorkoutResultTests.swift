@@ -104,6 +104,9 @@ struct WorkoutResultTests {
         let r = WorkoutResult(session(e([(100, 10)], done: [(100, 10)]), e([(nil, 10)], done: [(40, 5)])))
         #expect(close(r.ratio, 2.75 / 3))
         #expect(r.stars == 4.5)
+        // With room left in the weight share, B's 40 kg would show if it counted.
+        let light = WorkoutResult(session(e([(100, 10)], done: [(50, 10)]), e([(nil, 10)], done: [(40, 5)])))
+        #expect(close(light.ratio, 2.25 / 3))
     }
 
     @Test func missingKgCountsZeroOnlyWithATarget() {
@@ -116,12 +119,17 @@ struct WorkoutResultTests {
         let r = WorkoutResult(session(e([(80, nil)], done: [(80, 12)])))
         #expect(r.ratio == 1)
         #expect(r.stars == 5)
+        // Its reps and weight cannot make up for another exercise that fell short.
+        let mixed = WorkoutResult(session(e([(100, 10)], done: [(100, 5)]), e([(80, nil)], done: [(80, 12)])))
+        #expect(close(mixed.ratio, 2.0 / 3))
     }
 
     @Test func zeroKgTargetIsNotAWeightSlot() {
         let r = WorkoutResult(session(e([(0, 10)], done: [(0, 10)])))
         #expect(r.ratio == 1)
         #expect(r.stars == 5)
+        let mixed = WorkoutResult(session(e([(100, 10)], done: [(50, 10)]), e([(0, 10)], done: [(50, 10)])))
+        #expect(close(mixed.ratio, 2.5 / 3))
     }
 
     @Test func eachShareIsCapped() {
@@ -274,6 +282,23 @@ struct WorkoutResultTests {
         let r = WorkoutResult(session(e(same(10, (100, 10)), done: same(done, (100, 10)))))
         #expect(r.stars == stars)
         #expect(r.verdict == verdict)
+    }
+
+    /// On a rounding limit, the mean of three equal shares can come out a hair low (19 of 20: 0.9499…98). That must
+    /// not cost half a star.
+    @Test(arguments: [(20, 19, 5.0, "Hibátlan nap."), (40, 14, 2.0, "Elindult.")])
+    func roundingErrorCostsNoHalfStar(planned: Int, done: Int, stars: Double, verdict: String) {
+        let r = WorkoutResult(session(e(same(planned, (100, 10)), done: same(done, (100, 10)))))
+        #expect(r.stars == stars)
+        #expect(r.verdict == verdict)
+    }
+
+    @Test func roundingErrorCostsNoHalfStarWithUnequalShares() {
+        // Sets 5/8, reps and weight 41/80: exactly 0.55.
+        let done: [Done] = same(4, (100, 8)) + [(100, 9)]
+        let r = WorkoutResult(session(e(same(8, (100, 10)), done: done)))
+        #expect(r.stars == 3)
+        #expect(r.verdict == "Rendben volt.")
     }
 
     @Test func aReopenedResultIsTheSame() throws {
