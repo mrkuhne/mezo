@@ -1236,7 +1236,7 @@
     },
     "jegyek:mezo-r36n9.93": {
       "page_id": "41d8968e-752b-812e-b1c5-ea296af90945",
-      "hash": "4bc28dd068fc"
+      "hash": "432f4478da30"
     },
     "dontesek:d-2026-11-19-technika-tervezo": {
       "page_id": "41d8968e-752b-81ca-9ed5-fd81dfdd4963",
@@ -3032,7 +3032,7 @@
     },
     "jegyek:mezo-r36n9.146": {
       "page_id": "4238968e-752b-81fa-9e2f-f07c0f4a5eeb",
-      "hash": "92799944b945"
+      "hash": "a28f5b4a073e"
     },
     "dontesek:d-2026-11-23-futo-edzes-sorrend": {
       "page_id": "4238968e-752b-81ce-afe8-fee14d161f3f",
@@ -3796,15 +3796,15 @@
     },
     "jegyek:mezo-r36n9.231": {
       "page_id": "4278968e-752b-816b-8eb2-c43411126b04",
-      "hash": "73c5344d2a9a"
+      "hash": "a1d55b35bcaa"
     },
     "jegyek:mezo-r36n9.235": {
       "page_id": "4278968e-752b-8112-8aeb-c7c524a5c8bc",
-      "hash": "76af608f2990"
+      "hash": "e64e2035fc9e"
     },
     "jegyek:mezo-r36n9.234": {
       "page_id": "4278968e-752b-8177-92d4-d9e717708886",
-      "hash": "25d0060576cb"
+      "hash": "49a90eaf23eb"
     },
     "kiadasok:ab9989fd0": {
       "page_id": "4278968e-752b-81a7-9b6a-d5ecca0a9c01",
@@ -3812,11 +3812,79 @@
     },
     "jegyek:mezo-kpe9s": {
       "page_id": "4278968e-752b-81d8-b806-f552202d5ec8",
-      "hash": "ab2035cc2227"
+      "hash": "a3b26526c437"
     },
     "kiadasok:8f6b22659": {
       "page_id": "4278968e-752b-8141-a9ca-e31714828b61",
       "hash": "7dc1830a94f7"
+    },
+    "jegyek:mezo-r36n9.240": {
+      "page_id": "4288968e-752b-81c0-b992-db3cb2518d45",
+      "hash": "049b3e0f989b"
+    },
+    "jegyek:mezo-r36n9.236": {
+      "page_id": "4288968e-752b-81ab-9010-caad8e061a4a",
+      "hash": "8d85c2411bab"
+    },
+    "jegyek:mezo-r36n9.243": {
+      "page_id": "4288968e-752b-81ab-a185-d648a4e68c76",
+      "hash": "c728b67cb4b2"
+    },
+    "jegyek:mezo-r36n9.241": {
+      "page_id": "4288968e-752b-81e3-83e2-c8e05cc7422c",
+      "hash": "5dede658c0df"
+    },
+    "dontesek:d-2026-11-30-napi-rekord": {
+      "page_id": "4288968e-752b-8146-9677-e5afa4034788",
+      "hash": "990090fe5327"
+    },
+    "dontesek:d-2026-11-30-napi-rekord-blokk": {
+      "page_id": "4288968e-752b-8180-abd2-f0449e2b9e6e",
+      "hash": "a74d367c5868"
+    },
+    "dontesek:d-2026-11-30-napi-rekord-sorrend": {
+      "page_id": "4288968e-752b-81d8-9200-d2d45665c62d",
+      "hash": "288c47b7a5b5"
+    },
+    "dontesek:d-2026-11-30-napi-rekord-kinezet": {
+      "page_id": "4288968e-752b-816f-8680-e2dbf722f9b8",
+      "hash": "4861ac9f5386"
+    },
+    "dontesek:d-2026-11-30-technika-video-link": {
+      "page_id": "4288968e-752b-81e0-8120-e525693890e2",
+      "hash": "225ab9e736e0"
+    },
+    "dontesek:d-2026-11-30-technika-video-bent": {
+      "page_id": "4288968e-752b-8175-ac41-ebbc9b8713f2",
+      "hash": "2e222a94ad08"
+    },
+    "dontesek:d-2026-11-30-technika-video-kartya": {
+      "page_id": "4288968e-752b-8116-b9d0-e96ecbb36a75",
+      "hash": "c5c19450d854"
+    },
+    "dontesek:d-2026-11-30-technika-video-blokk": {
+      "page_id": "4288968e-752b-812c-8c16-cca3dc5f5863",
+      "hash": "2d066be5d02d"
+    },
+    "dontesek:d-2026-11-30-technika-video-lapon": {
+      "page_id": "4288968e-752b-810c-8c91-e52eeb29bba5",
+      "hash": "504275bddc18"
+    },
+    "dontesek:d-2026-11-30-unnepi-csillagok": {
+      "page_id": "4288968e-752b-81cc-b9ed-e7b39727dda6",
+      "hash": "6406c69140de"
+    },
+    "dontesek:d-2026-11-30-unnepi-arany-iv": {
+      "page_id": "4288968e-752b-810a-baed-e27688e4bd66",
+      "hash": "62f7db8b56d2"
+    },
+    "dontesek:d-2026-11-30-kodtar-nyilvanos": {
+      "page_id": "4288968e-752b-810a-b3ba-e413848f6c62",
+      "hash": "3227447965a4"
+    },
+    "kiadasok:c9cc40591": {
+      "page_id": "4288968e-752b-8168-96c8-e86c4ccde824",
+      "hash": "a196c47d6a6f"
     }
   }
 }

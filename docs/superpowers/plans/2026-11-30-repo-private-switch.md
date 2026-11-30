@@ -1,8 +1,9 @@
 # Repository public → private: switch plan (mezo-r36n9.236)
 
-> **Status: waiting for the owner's OK. Nothing here has been changed.** Each step marked **[OK]** needs its own
-> explicit OK. **[owner]** steps are the owner's: passwords, keys, tokens, payment details and the visibility button.
-> No secret goes into chat, git or bd.
+> **Status: DECLINED on 2026-11-30.** The owner decided the repository stays public („maradjon nyilvános"). Nothing
+> here was carried out, and no step is approved. Kept for reference only. If the question comes back, recheck the facts
+> and prices, and get a new owner decision first. In the steps, **[OK]** marked what would have needed its own owner
+> OK, and **[owner]** marked the owner's own steps.
 
 **Goal:** `mrkuhne/mezo` becomes private, deploys keep working, and Actions cannot produce a surprise bill.
 
