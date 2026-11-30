@@ -358,7 +358,7 @@ sub-page header (white icons, no `headInk`). Drawers were still on `NK.ground` i
 8625F41E, which has the last build at default text size. Follow-ups for the plan: the shared tab bar's labels, the two
 titles, and the deferred list above.
 
-## Session 7 (branch `claude/spike-boop-etel-szin-7-5294fb`): round 2 built and briefly checked, NOT accepted yet
+## Session 7 (branch `claude/spike-boop-etel-szin-7-5294fb`): ROUND 2 ACCEPTED (2026-11-30), spike finished
 Last build passed; no tests were run. All screenshots use invented data. Sub-page = **weekly menu** (meal tones and food
 pictures together), drawer = **pantry item** (food-group colour, drawing and macro colours together).
 
@@ -430,3 +430,14 @@ at default size after the last change, two at xxxL, three at AX5 from slightly e
 `-evadMenu approved|seeding|none` (existing). **Tools:** `etel-proba-7-eszkozok/` (`nezetek.sh` takes the seven main pictures).
 **Simulators:** 8625F41E has the last build at default text size: keep it until the round-2 OK, then delete it. This
 session's SE (7F5576EE) is deleted.
+
+### Round 2 accepted (2026-11-30)
+Verbatim, in the fő session: „elfogadom a 2. kört, mehet a terv". Both rounds are accepted, so the spike is finished.
+- **Accepted images:** `kor2-vegso-kamra-het.jpg`, `kor2-vegso-menu-fiok.jpg`, `kor2-vegso-kicsi-nagybetu.jpg`. The
+  `kor2-elotte-utana-*` pictures are the first look, not the accepted one.
+- **Accepted values and choices:** this section's „Built" list, as the code stands at `8595ca6d8` (`EtelGroup`,
+  `etelNovaTone`, `EtelLevelBar`, `EtelWeekBars`); summary in spec §3.6. The „waiting for the OK" wording above is history.
+- The OK covers the look of the four views. Every „Not checked" item and the `DimensionGrid` failure stay open and go to
+  the build plan, `docs/superpowers/plans/2026-11-30-boop-etel-szin.md`.
+- **Simulator:** the fő session deleted 8625F41E-7177-479C-BFCC-A0C2CF29A515, as bd note 21 announced (reported by the
+  fő session, not checked here). Every older line that says to keep or take it over no longer applies.
