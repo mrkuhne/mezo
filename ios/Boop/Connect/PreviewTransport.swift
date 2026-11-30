@@ -356,10 +356,12 @@ struct PreviewTransport: ClientTransport {
         }
         let recipe = #"{"kind":"recipe","recipeId":"\#(recipeId)","text":"Csirkés rizs zöldségekkel","reason":"belefér a fehérjébe, és laktózmentes"}"#
         let fish = #"{"kind":"ingredients","text":"Lazac, burgonya és saláta","reason":"a nap fehérjéjéből még 38 g hiányzik"}"#
+        // `-etelDay pair`: the photo meal too is in the breakfast window, so one card holds two meals (mezo-r36n9.227).
+        let breakfast = #""\#(seedMealId)""# + (UserDefaults.standard.string(forKey: "etelDay") == "pair" ? #","\#(photoMealId)""# : "")
         let windows = [
             UserDefaults.standard.string(forKey: "etelDay") == "empty"
                 ? window("breakfast", "meal", "Reggeli", "07:00", "09:00", "breakfast#1", macros(600, 40, 70, 18), state: "missed")
-                : window("breakfast", "meal", "Reggeli", "07:00", "09:00", "breakfast#1", macros(600, 40, 70, 18), state: "done", logged: #""\#(seedMealId)""#),
+                : window("breakfast", "meal", "Reggeli", "07:00", "09:00", "breakfast#1", macros(600, 40, 70, 18), state: "done", logged: breakfast),
             window("snack", "snack", "Tízórai", "10:00", "11:00", "snack#1", macros(200, 15, 20, 6), state: "missed"),
             UserDefaults.standard.string(forKey: "etelDay") == "over"
                 ? window("lunch", "meal", "Ebéd", "12:00", "14:00", "lunch#1", macros(700, 50, 80, 20), state: "done", logged: #""0e0e0e0e-0000-4000-8000-000000000001""#)
@@ -398,7 +400,7 @@ struct PreviewTransport: ClientTransport {
             }
             let over = etelDay == "over" ? [#"{"id":"0e0e0e0e-0000-4000-8000-000000000001","slot":"lunch","loggedAt":"\#(date)T12:30:00+01:00","mealDate":"\#(date)","title":"Rántott hús hasábburgonyával","macros":\#(macros(2100, 78, 210, 98)),"score":{"value":0.41,"breakdown":null},"items":[],"hasPhoto":false}"#] : []
             // `-etelDay photo`: a photographed meal of estimates only, claimed by no window (mezo-r36n9.227).
-            let photo = etelDay == "photo" ? [photoMeal(date: date)] : []
+            let photo = etelDay == "photo" || etelDay == "pair" ? [photoMeal(date: date)] : []
             let all = ([seedMeal(date: date)] + over + photo + previewDrinks(date: date) + foodMeals).compactMap { m -> String? in
                 let id = mealId(of: m)
                 return foodDeleted.contains(id) ? nil : (foodEdits[id] ?? m)
