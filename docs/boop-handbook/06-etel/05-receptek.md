@@ -36,7 +36,7 @@ Receptekhez. Rajta: címkék (étkezés, idő, adag, feldolgozottság), négy ma
   címsor, ami erre az ételre szól (például „Fehérjében erős reggeli, a só húzza le”), a megbízhatóság, mire jó, és egy
   rövid összefoglaló; ha a recept még új (vagy változott), a kártya azonnal megjelenik a számokkal, és egy halk sor
   jelzi: „Boop most írja a részletes magyarázatot…” — a szöveg magától beúszik, amint kész (általában 1–2 perc),
-  nem kell újranyitni;
+  nem kell újranyitni; ha 5 és fél perc alatt sincs kész, a kártya szól, és a „Megnézem újra” gombbal megnézheted;
 - **Ha ma megennéd** — a mai napod eddigi kalóriája és makrói, és hová jutnál ezzel az adaggal; ha túllépnéd a keretet,
   azt is megmondja („120 kcal felett”), kímélő napon keret nélkül;
 - **Miből áll össze** — nyolc csempe, a leggyengébb sárga ponttal; egy csempére koppintva az oldal elhomályosul, és
@@ -71,8 +71,8 @@ műhely-behúzás átnézője ugyanezt tudja.
    tippek) az AI írja — csak a szabályok számait magyarázhatja, és nem találhat ki számot. Ehhez megkapja, mi van a cél alatt vagy felett, melyik növényi csoport hiányzik, mi a recept erőssége, és mire érdemes tippet adni. A magyarázatba nem kerülhet javaslat. A tippeknek konkrét mennyiséget, az ételhez illő, megfőzhető változtatást kell adniuk; ha nincs jó ötlet, inkább nem ír tippet. A válasz formája kötött, hogy ne vesszenek el belőle részek. A „honnan jön” sorokat nem az
    AI, hanem a hozzávalók tápértéke adja, minden megnyitáskor frissen. A régi, sablonos szövegek a recept következő
    megnyitásakor újraíródnak. A szöveg megírása kb. két perc, ezért **a háttérben** készül: az első megnyitás azonnal
-   adja a számokat és a szabályokból számolt címsort, a telefon pedig 8 másodpercenként, legfeljebb 3 percig
-   újrakérdez. Egy receptet egyszerre csak egyszer íratunk meg; ha közben megváltoztak a számai, a kész szöveget
+   adja a számokat és a szabályokból számolt címsort, a telefon pedig 8 másodpercenként, legfeljebb 5 és fél percig
+   újrakérdez (ez a szerver két, egyenként legfeljebb 150 másodperces próbálkozására elég). Utána a „Megnézem újra” gomb kér le újra. Egy receptet egyszerre csak egyszer íratunk meg; ha közben megváltoztak a számai, a kész szöveget
    eldobjuk. Ha az AI hibázik, a kártya szöveg nélkül marad, és 10 percig nem próbáljuk újra. A „Ha ma megennéd” a telefonon számolódik a mai étkezéseidből, ugyanúgy, mint az Étel
    „Ma” fülén.
 5. Egy dupla koppintás sem hoz létre két receptet.
@@ -84,6 +84,9 @@ a recept- és kamraoldalak átrendezését: tagolás, ikonok, címkék, láthat�
 a 2026-11-28-i újratervezés (döntések #139–#140) ezt hozta vissza és tette túl: napi hatás, rangsor, részletlap,
 ételre szabott szöveg. Az első napon a gazdagabb szöveg ~110 másodpercig készült, a telefon 40 másodperc után feladta,
 és az értékelés meg sem jelent — ezért készül azóta a háttérben (2026-11-28, `mezo-r36n9.219`).
+Másnap egy szöveg 243 másodpercig készült, a telefon viszont 180 után feladta, ezért nem jelent meg magától. A szerver
+60 másodpercenként újrakezdhette a lassú hívást; a receptszöveg azóta 150 másodpercet kap egy próbálkozásra
+(2026-11-29, `mezo-r36n9.231`).
 
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |

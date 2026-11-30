@@ -22,6 +22,8 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.llm().gemini().smartModel()).isEqualTo("gemini-2.5-pro");
         assertThat(properties.llm().openai().chatModel()).isEqualTo("gpt-5.6-luna");
         assertThat(properties.llm().openai().smartModel()).isEqualTo("gpt-5.6-terra");
+        assertThat(properties.llm().openai().requestTimeouts())
+            .containsExactly(java.util.Map.entry("recipe_breakdown", java.time.Duration.ofSeconds(150)));
     }
 
     /** mezo-ozri.2: the shipped default stays Gemini — flipping providers is a YAML edit, not a deploy. */

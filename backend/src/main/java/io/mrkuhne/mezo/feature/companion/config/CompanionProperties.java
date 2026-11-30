@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.config;
 
+import org.hibernate.validator.constraints.time.DurationMin;
+import java.time.Duration;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
@@ -99,7 +101,14 @@ public record CompanionProperties(
              */
             Map<CallKind, String> callKindModels,
             /** Per-tier reasoning effort. OpenAI-only today; the Gemini adapter ignores it. */
-            @Valid ReasoningEffort reasoningEffort
+            @Valid ReasoningEffort reasoningEffort,
+            /**
+             * {@code LlmCallContext.feature()} -> how long ONE attempt may take (mezo-r36n9.231).
+             * Unmatched = the client library's default: 60 s, after which the attempt is abandoned
+             * and restarted from scratch, up to 3 times. OpenAI only. The retry COUNT is not
+             * settable per call (Spring AI 2.0.1 ignores it there).
+             */
+            Map<String, @NotNull @DurationMin(seconds = 1) Duration> requestTimeouts
         ) {
             /**
              * The three routing knobs are OPTIONAL by construction: the binder hands a record
@@ -110,6 +119,7 @@ public record CompanionProperties(
             public Tier {
                 featureModels = featureModels == null ? Map.of() : featureModels;
                 callKindModels = callKindModels == null ? Map.of() : callKindModels;
+                requestTimeouts = requestTimeouts == null ? Map.of() : requestTimeouts;
                 reasoningEffort = reasoningEffort == null ? new ReasoningEffort(null, null, null) : reasoningEffort;
             }
 

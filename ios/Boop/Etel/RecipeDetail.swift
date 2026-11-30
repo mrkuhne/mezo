@@ -44,8 +44,13 @@ struct RecipeDetailPage: View {
     /// He tapped a vote on this page: the stored one read later must not overwrite it.
     @State private var voteTouched = false
     @State private var voteWrite: Task<Void, Never>?
-    /// The re-fetch for the background explanation ran out of time (~3 min): stop saying it is being written.
+    /// The re-fetch for the background explanation ran out of time (`RecipeProsePoll.maxWait`): stop saying it is being
+    /// written, offer a look by hand instead (mezo-r36n9.231).
     @State private var proseGaveUp = false
+    @State private var proseChecking = false
+    /// What went wrong with the explanation: stays on the card (a toast would vanish, and looks like a success).
+    @State private var proseProblem: String?
+    private static let proseFailed = "Most nem sikerült megírnom a magyarázatot. Nézz vissza később."
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum LoadState { case loading, ready, unavailable }
@@ -186,7 +191,11 @@ struct RecipeDetailPage: View {
                                 todayYmd: store.currentFood?.ymd(Date()) ?? "", recipes: store.recipes, logs: logs, vote: vote,
                                 onVote: { setVote($0, r) },
                                 onOpen: { openDim = $0 },
-                                proseWriting: proseWriting)
+                                proseWriting: proseWriting,
+                                proseLate: proseGaveUp && RecipeProsePoll.awaitingProse(breakdown),
+                                proseChecking: proseChecking,
+                                proseProblem: proseProblem,
+                                onCheckProse: { Task { await checkProse(r) } })
             }
         }
     }
@@ -321,7 +330,7 @@ struct RecipeDetailPage: View {
         if Task.isCancelled { return }
         switch gotLogs { case .success(let v): logs = v; logsProblem = false; case .failure: logsProblem = true }
         switch gotBreakdown {
-        case .success(let v): breakdown = v; breakdownState = .ready; proseGaveUp = false
+        case .success(let v): breakdown = v; breakdownState = .ready; proseGaveUp = false; proseProblem = nil
         case .failure: breakdownState = .unavailable
         }
         await loadVote(r)
@@ -340,7 +349,7 @@ struct RecipeDetailPage: View {
     }
 
     /// Boop writes the explanation in the background (~2 min on the server, mezo-r36n9.219): re-fetch every ~8 s until
-    /// it arrives, for at most ~3 min. A failed fetch just waits for the next round; closing the page cancels it.
+    /// it arrives, for at most `RecipeProsePoll.maxWait`. A failed fetch just waits for the next round; closing the page cancels it.
     private func pollProse(_ r: Recipe) async {
         let started = Date()
         while RecipeProsePoll.shouldPoll(breakdown, elapsed: Date().timeIntervalSince(started)) {
@@ -355,8 +364,23 @@ struct RecipeDetailPage: View {
                 if !voteTouched { vote = stored }
             }
             breakdown = fresh
+            if RecipeProsePoll.stoppedWithoutText(fresh) { proseProblem = Self.proseFailed }
         }
         if RecipeProsePoll.awaitingProse(breakdown) { proseGaveUp = true }
+    }
+
+    /// „Megnézem újra” after the wait ran out: one fetch by hand. Still being written → the automatic wait starts over.
+    private func checkProse(_ r: Recipe) async {
+        guard !proseChecking else { return }
+        proseProblem = nil
+        proseChecking = true; defer { proseChecking = false }
+        guard let food = store.currentFood, let fresh = try? await food.recipeBreakdown(r.id) else {
+            proseProblem = "Most nem érem el. Próbáld újra kicsit később."; return
+        }
+        breakdown = fresh
+        proseGaveUp = false
+        if RecipeProsePoll.stoppedWithoutText(fresh) { proseProblem = Self.proseFailed }
+        await loadVote(r)
     }
 
     private func log(_ r: Recipe) async {
