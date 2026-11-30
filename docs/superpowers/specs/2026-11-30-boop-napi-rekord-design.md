@@ -2,7 +2,8 @@
 
 > bd `mezo-r36n9.235` · epic `mezo-r36n9` · 2026-11-30 · owner decisions #144 (per-day record, last time and weight),
 > #145 (clean slate per block), #146 (a reorder keeps the record) · build waits for a green main ·
-> **approved by the owner 2026-11-30**, including the §9 design calls
+> **approved by the owner 2026-11-30**, including the §9 design calls · **simulator spike approved 2026-11-30** (#147,
+> §5.9)
 
 ## 1. Intent — why
 
@@ -42,6 +43,7 @@ a set can be gold without being his best.
 | 144 | Record only, or record and weight? | **Both, plus last time, are per day.** The all-time best stays visible; gold compares with the real best; a first time on a day starts from the shared history. |
 | 145 | What happens to the day's record in a new block? | **Clean slate per block** („Tiszta lap blokkonként"). The first weight comes from the shared history; the all-time best carries on. Rejected: inheriting by weekday. |
 | 146 | The exercise moves within its day (first → last) | **The day keeps its record** („Marad a nap rekordja"). The first weight after the move may be too heavy; the next one follows that day's performance. Rejected: restarting the record on a big move. |
+| 147 | The spike screens (§5.9) | **All accepted as shown** („mindegyiket elfogadom"). |
 
 Everything else below is a design call the owner approved with this document (2026-11-30). §9 lists the ones he can feel.
 
@@ -272,6 +274,37 @@ Check the small iPhone width and the largest text size. **No spike:** the missio
 server's rationale text, because their layout does not change. The Live Activity and notifications show none of
 these values.
 
+### 5.9 The approved look (simulator spike, owner OK 2026-11-30)
+
+Pictures (invented numbers) are in [`assets/napi-rekord/`](assets/napi-rekord/): `1-rekordok` (`DAY`, first time,
+`SHARED`), `2-net-nelkul` (all-time rows failed; no baseline), `3-piheno-es-zaras` (both verdict cards, closing
+screen), `4-kis-telefon` (iPhone SE), `5-legnagyobb-betu` (iPhone SE at the largest text size). The code is the
+throwaway branch `spike/boop-napi-rekord` (`abe782379`, `ios/Boop/Edzes/NapiRekordSpike.swift`). **Never merge it.**
+
+**Rekordok sheet** — separate glass cards in §5.8's order, opening at full height:
+- **Hero:** `workoutCard(.hero)`, gold medal, serif label, large gold weight with smaller gold reps, mono date.
+  A first time has a dim orb instead of the medal, and the sentence with no number. `SHARED` uses the same hero with
+  „Összesített csúcs".
+- **Összesített csúcs** (`DAY`): a small card, white value.
+- **A hét napjai:** one line per day with its name and value. This day is bold, with a filled „ez a nap" pill and a
+  larger, lit orb. Each orb is a **position on a shared weight scale**, never a filled bar, because the scale does
+  not start at zero. The spike runs it from 5 kg below the lowest record to 5 kg above the highest and prints both
+  ends. A day without a record has a dashed line and „még nincs".
+- **Összesen:** the existing rows. If they fail to load: „Ezek most nem töltődtek be." With no baseline, today's
+  sheet is unchanged.
+
+**Verdict card:** today's layout and medal. „Hétfői rekord" or „Összesített csúcs" replaces „Rekord" as its title. The
+set table keeps its short „rekord" mark for both levels. **Closing screen:** each row adds its gold level label under
+the exercise name, above „előtte …".
+
+**Largest text:** sheet rows stack and the scale is hidden. Closing rows put the new value under the label, above
+„előtte …". The verdict card's top line wraps instead of cutting off the reps.
+
+**Not shown or checked:** the all-time rows while loading, VoiceOver (the spike has labels, but nobody listened to
+them), Reduced Motion, and a real phone. Check these on the build. On SE, scrolled at normal text, the closing
+screen's fixed bright sky weakens the record rows and hides the kcal line and counters. At the largest text size the
+gold values are hard to read too. Existing defect, `mezo-r36n9.243`, outside this spec.
+
 ## 6. Approaches
 
 | Approach | Trade-off | Verdict |
@@ -391,5 +424,4 @@ engine and exercise history), then a walk-through on the phone.
 Class and method names, how the batched read is built, internal phone types, and the graphic's exact form within
 the approved spike. These must not change the rules in §5.
 
-**Next step:** the simulator spike (§5.8). After the owner approves it, write the plan. Building starts only with a
-green main.
+**Next step:** the implementation plan (owner OK), built to §5.9. Building starts only with a green main.
