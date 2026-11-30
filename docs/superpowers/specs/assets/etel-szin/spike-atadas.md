@@ -250,7 +250,7 @@ screenshots, including the orb and „83 pont" → the remaining §6 checks, say
 images → ask for the round-1 OK (one-line kcal, with the table above; report the title problem) → only then round 2 →
 its own OK.
 
-## Session 6 (branch `claude/spike-boop-etel-szin-6-2ac8a6`): round 1 shown to the owner, OK PENDING
+## Session 6 (branch `claude/spike-boop-etel-szin-6-2ac8a6`): round 1 shown to the owner, changed once, OK PENDING
 Last build passed; no tests were run. All screenshots use invented data.
 
 **Looked at.** Default size: Ma and Receptek in five scroll steps each, Pro Max and SE (before the fixes below; the
@@ -319,3 +319,19 @@ header on sub-pages (above).
 session closes.
 
 **Next:** the owner's round-1 OK → record the accepted images, values and choices here, in the spec and in bd → round 2.
+
+### Owner feedback on round 1 (2026-11-30), built, waiting for the OK
+Verbatim: „duplán van rajta a kcal szám... elég felső sorban a kcal, alatta legyen nagyban csak az AI score". This is
+not the round-1 OK.
+- **Built as asked (code default):** Ma's meal rows no longer show their kcal. Only the card's head does. On the right
+  stands only the score, large: the orb icon 30 pt (was 19), the number 23 pt (was 13). A meal without a score shows
+  only the arrow there. The row's VoiceOver label still says the kcal (code only), and the meal's own page shows it
+  (code only). The name's and score's tops are aligned now, not their baselines.
+- **What it costs:** in a card with several meals the head is their sum, so one meal's kcal is seen only after a tap.
+  `-etelTetelKcal YES` is an alternative for those cards only: „10:20 · 210 kcal" on the small time line. Recommended to
+  the owner; they have not answered. Remove the variant they do not pick.
+- Looked at: both variants on the Pro Max at default size; the default one on the SE at default size, xxxL and AX5.
+  The alternative was not seen on the SE or with large text. Word tool on four of these default-size pictures: no card
+  text under 4.5. The last build passed; no tests were run.
+- Images: `kor1-pontszam-ket-valtozat.jpg` (left as asked, right with the small kcal). `kor1-vegso-ma.jpg` and
+  `kor1-vegso-kicsi-nagybetu.jpg` were made again with the default; `kor1-vegso-receptek.jpg` did not change.

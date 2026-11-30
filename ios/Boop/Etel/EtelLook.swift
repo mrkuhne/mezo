@@ -8,6 +8,8 @@ import BoopDesign
 enum EtelLook {
     static let calm = UserDefaults.standard.string(forKey: "etelSzin") != "elenk"
     static func pick<T>(_ calmValue: T, _ livelyValue: T) -> T { calm ? calmValue : livelyValue }
+    /// `-etelTetelKcal YES`: in a card with several meals each one's kcal stands beside its time.
+    static let itemKcal = UserDefaults.standard.bool(forKey: "etelTetelKcal")
     /// Small secondary text (white at this opacity): at least 4.5:1 on every card and on the ground.
     static let soft = 0.9
 
@@ -216,12 +218,12 @@ struct EtelMacroLine: View {
 /// Boop's score of a meal: its own icon and the number (the row's VoiceOver label says „82 pont").
 struct EtelPoints: View {
     let points: Int
-    @ScaledMetric(relativeTo: .caption) private var side: CGFloat = 19
+    @ScaledMetric(relativeTo: .title3) private var side: CGFloat = 30
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             EtelScoreIcon(level: Double(points) / 100).frame(width: side, height: side)
-            Text("\(points)").nkFont(13, .semibold).foregroundStyle(.white).monospacedDigit()
+            Text("\(points)").font(.custom(Lagy.outfitFamily, size: 23, relativeTo: .title3).weight(.medium)).foregroundStyle(.white).monospacedDigit()
         }
         .fixedSize()
     }

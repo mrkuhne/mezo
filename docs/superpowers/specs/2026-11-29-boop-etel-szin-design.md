@@ -28,6 +28,10 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
    one line** and **an icon of its own for the AI score**. Both are built. Score icon:
    the **orb with a spark, filled to the score** („Szikrás gömb", picked 2026-11-29); the bowl is dropped. The number
    always stands beside it. The notes record no OK for the one-line kcal. This is not the round-1 OK.
+   **Changed 2026-11-30** (replaces „the rows' kcal and score end under the card's total" and „no field is removed" for
+   the rows' kcal): „duplán van rajta a kcal szám... elég felső sorban a kcal, alatta legyen nagyban csak az AI score".
+   The kcal stands only in the card's head, with only the score, large, under it. Open: whether a card with several
+   meals also shows each one's kcal small beside its time.
 
 ## 4. Approaches
 | | What | Trade-off |

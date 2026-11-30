@@ -225,7 +225,7 @@ struct EtelMa: View {
                 ForEach(Array(meals.enumerated()), id: \.element.id) { k, m in
                     // The first line parts the window's total from its meals; the rest part the meals.
                     Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, k > 0 && !big ? 72 : 0)
-                    mealRow(m, l, tone)
+                    mealRow(m, l, tone, kcalByTime: meals.count > 1 && EtelLook.itemKcal)
                 }
             case .open(let w): openBody(w, tone)
             case .skipped(let w): skippedRow(w, tone)
@@ -324,12 +324,12 @@ struct EtelMa: View {
     }
 
     /// A logged meal inside its window's card: a tap opens its own page; swipe left or long-press to correct or delete.
-    private func mealRow(_ m: BoopCore.Meal, _ label: String, _ tone: EtelTone) -> some View {
+    private func mealRow(_ m: BoopCore.Meal, _ label: String, _ tone: EtelTone, kcalByTime: Bool) -> some View {
         let title = mealTitle(m, slotLabel: label)
         // Where the name's longest word would break, the name goes under the picture and takes the full width.
         return ViewThatFits(in: .horizontal) {
-            if !typeSize.isAccessibilitySize { tidyRow(m, title, tone) }
-            stackedRow(m, title, tone)
+            if !typeSize.isAccessibilitySize { tidyRow(m, title, tone, kcalByTime) }
+            stackedRow(m, title, tone, kcalByTime)
         }
             .padding(.vertical, 12)
             .contentShape(Rectangle())
@@ -342,14 +342,15 @@ struct EtelMa: View {
                                  onDelete: { onDelete(m, title) }))
     }
 
-    /// Name and time on the left, kcal and points on the right, the macros under them. Everything hangs from the top, the
+    /// Name and time on the left, only the points (large) on the right: the kcal stands in the card's head (the owner,
+    /// 2026-11-30; VoiceOver and the meal's page still say it), the macros under them. Everything hangs from the top, the
     /// numbers end where the window's total ends, and the arrow stands under the „+" (a 44 pt column, 10 pt gap).
-    private func tidyRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone) -> some View {
+    private func tidyRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone, _ kcalByTime: Bool) -> some View {
         HStack(alignment: .top, spacing: 12) {
             EtelDish(image: store.picture(of: m), art: etelFoodArt(title, slot: m.slot), tone: tone, size: 60)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    rowName(m, title, probe: true)
+                HStack(alignment: .top, spacing: 10) {
+                    rowName(m, title, probe: true, kcalByTime)
                     rowNumbers(m)
                     Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.7)).frame(width: 44)
                 }
@@ -359,7 +360,7 @@ struct EtelMa: View {
     }
 
     /// The same parts in the same places, with the name and the macros on full-width lines under the picture.
-    private func stackedRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone) -> some View {
+    private func stackedRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone, _ kcalByTime: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 10) {
                 EtelDish(image: store.picture(of: m), art: etelFoodArt(title, slot: m.slot), tone: tone, size: 60)
@@ -367,21 +368,22 @@ struct EtelMa: View {
                 rowNumbers(m)
                 Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.7)).frame(width: 44)
             }
-            rowName(m, title, probe: false)
+            rowName(m, title, probe: false, kcalByTime)
             EtelMacroLine(p: m.macros.p, c: m.macros.c, f: m.macros.f)
         }
     }
 
     /// `probe`: a hidden line makes the column's ideal width its longest word, so `ViewThatFits` sees when a word would break.
-    private func rowName(_ m: BoopCore.Meal, _ title: String, probe: Bool) -> some View {
+    private func rowName(_ m: BoopCore.Meal, _ title: String, probe: Bool, _ kcalByTime: Bool) -> some View {
         let words: [Substring] = title.split { $0 == " " || $0 == "-" }
         let longest = String(words.max { $0.count < $1.count } ?? "")
         return VStack(alignment: .leading, spacing: 3) {
             Text(title).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
-            Text(timeText(m.loggedAt)).nkFont(12).foregroundStyle(.etelSoft).monospacedDigit().fixedSize()
-            // Last, so the name's baseline still meets the kcal's. Zero high: it only has a width.
+            Text(timeText(m.loggedAt) + (kcalByTime ? " · \(huInt(Int(m.macros.kcal.rounded())))\u{00A0}kcal" : ""))
+                .nkFont(12).foregroundStyle(.etelSoft).monospacedDigit().fixedSize()
+            // Zero high: it only has a width.
             if probe { Text(longest + "-").nkFont(15.5, .medium).fixedSize().frame(height: 0).padding(.top, -3).hidden() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -389,8 +391,6 @@ struct EtelMa: View {
 
     private func rowNumbers(_ m: BoopCore.Meal) -> some View {
         VStack(alignment: .trailing, spacing: 3) {
-            Text(huInt(Int(m.macros.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .body).weight(.medium))
-                .foregroundStyle(.white).monospacedDigit()
             if let points = mealPoints(m) { EtelPoints(points: points) }
         }
         .fixedSize()
