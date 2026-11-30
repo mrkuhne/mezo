@@ -11,7 +11,7 @@ def dialog(cv, y, who, kind, p, name, lines, opts, sky, h=None):
         if i == 0: cv.r(13, yy - 1, W - 26, 15, '#3b4aa0'); hand(cv, 17, yy + 3)
         cv.text(28, yy, o, '#ffffff' if i == 0 else '#cfd6ff')
 
-def canteen():
+def canteen(ui=True):
     cv = Cv(W, H); bricks(cv, 0, 0, W, 140, '#b5654d', '#6d3446'); cv.r(0, 128, W, 14, '#6b3c2b'); cv.r(0, 128, W, 1, '#d99a5f'); cv.r(0, 141, W, 1, O)
     planks(cv, 0, 142, W, 336)
     pane(cv, 12, 80, 34, 34, ['#5a5aa8', '#c0688f', '#f5935f', '#ffd07a'])
@@ -42,6 +42,7 @@ def canteen():
     for a, b in ((97, 118), (162, 120)): lamp(cv, a, b - 16)
     rnd = random.Random(7)
     for _ in range(26): cv.p(rnd.randint(30, 150), rnd.randint(130, 310), '#ffe9b0')
+    if not ui: return cv
     hud(cv, 'Kantin', 'H 18:42')
     dialog(cv, 324, 0, 'chef', CHEF, 'Paprika Béni', ['Lábnap után vagy,', 'látom rajtad!', 'Mi legyen a tálcán?'], ['Csirke rizzsel, nagy adag', 'A szokásosat kérem', 'Elmesélem, mit ettem'], ('#f2a35f', '#8d4a6b'))
     return cv
@@ -77,17 +78,18 @@ def canteen_retro():
     cv.sprite(['o...', 'oo..', 'ooo.', 'oooo', 'ooo.', 'oo..', 'o...'], {'o': '#e85050'}, 14, 255)
     return cv
 
-def home():
+def home(ui=True, morning=False):
     cv = Cv(W, H); cv.r(0, 0, W, 150, '#5b5a9a')
     for i in range(0, W, 14): cv.r(i, 0, 7, 140, '#6564a6')
     for j in range(72, 130, 18):
         for i in range(4 + (j // 18 % 2) * 14, W, 28): cv.sprite(['.a.', 'aba', '.a.'], {'a': '#8f8ed0', 'b': '#ffe9a0'}, i, j)
     cv.r(0, 136, W, 12, '#3d2f55'); cv.r(0, 136, W, 1, '#9a83b8'); cv.r(0, 147, W, 1, O); planks(cv, 0, 148, W, 330, ('#80536a', '#8d5f72', '#755062'), '#4d3150', '#b5859a', 8)
     # big window, moon
-    cv.box(70, 70, 78, 60, '#8a5534', O, '#c98a55'); cv.grad(74, 74, 70, 50, ['#141b4a', '#26306b', '#454a98', '#7a62b0'])
-    rnd = random.Random(4); [cv.p(rnd.randint(75, 142), rnd.randint(75, 105), rnd.choice(('#ffffff', '#cfd6ff'))) for _ in range(26)]
-    cv.ball(128, 86, 8, 8, ['#d9c98a', '#fff0b0', '#ffffff'], None); cv.ball(125, 84, 2, 1.6, ['#d9c98a'], None); cv.ball(131, 89, 1.6, 1.4, ['#d9c98a'], None)
-    for i in range(70): t = 117 - int(5 * math.sin(i / 9) + 2 * math.sin(i / 3)); cv.r(74 + i, t, 1, 124 - t, '#1a2148')
+    cv.box(70, 70, 78, 60, '#8a5534', O, '#c98a55'); cv.grad(74, 74, 70, 50, ['#6fb0e0', '#b8d8e8', '#ffe0a8', '#ffb870'] if morning else ['#141b4a', '#26306b', '#454a98', '#7a62b0'])
+    rnd = random.Random(4); [cv.p(rnd.randint(75, 142), rnd.randint(75, 105), rnd.choice(('#ffffff', '#cfd6ff'))) for _ in range(0 if morning else 26)]
+    if morning: cv.ball(126, 104, 11, 11, ['#ffd070', '#fff0b0', '#fffbe0'], None)
+    else: cv.ball(128, 86, 8, 8, ['#d9c98a', '#fff0b0', '#ffffff'], None); cv.ball(125, 84, 2, 1.6, ['#d9c98a'], None); cv.ball(131, 89, 1.6, 1.4, ['#d9c98a'], None)
+    for i in range(70): t = 117 - int(5 * math.sin(i / 9) + 2 * math.sin(i / 3)); cv.r(74 + i, t, 1, 124 - t, '#7a9a5a' if morning else '#1a2148')
     for a, b in ((82, 117), (100, 119), (119, 115)): cv.r(a, b, 2, 2, '#ffd34d')
     cv.r(108, 74, 2, 50, '#8a5534'); cv.r(74, 98, 70, 2, '#8a5534'); cv.box(64, 128, 90, 5, '#b0723f', O, '#e0a565')
     for sx, d in ((62, 1), (142, -1)):
@@ -116,15 +118,16 @@ def home():
     # cat
     cv.shadow(62, 288, 10, 3); cv.ball(62, 282, 10, 6, ['#a3472c', '#d9713b', '#f7a558']); cv.ball(54, 278, 5, 5, ['#a3472c', '#d9713b', '#f7a558']); cv.sprite(['o...o', 'oo.oo'], {'o': O}, 52, 272); cv.r(51, 279, 2, 1, O); cv.r(55, 279, 2, 1, O); cv.r(62, 278, 1, 3, '#a3472c'); cv.r(65, 278, 1, 3, '#a3472c')
     plant(cv, 14, 222, seed=6); cv.box(8, 292, 24, 16, '#b0723f', O, '#e0a565'); cv.box(17, 298, 6, 4, '#ffd34d', O)
-    cv.beam([(74, 130), (146, 130), (196, 330), (96, 330)], '#a9b8ff', .26)
-    cv.light('#6670b8', [(18, 122, 80, '#ffb060', 1.1, 1), (78, 226, 60, '#ffc070', 1.05, 1), (110, 100, 62, '#a0b0ff', .6, 1), (150, 240, 80, '#90a0f0', .3, 1)])
+    cv.beam([(74, 130), (146, 130), (196, 330), (96, 330)], '#ffe0a0' if morning else '#a9b8ff', .34 if morning else .26)
+    cv.light('#dcb4b4' if morning else '#6670b8', [(110, 100, 110, '#ffc880', .6, 1), (150, 230, 110, '#ffb870', .45, 1)] if morning else [(18, 122, 80, '#ffb060', 1.1, 1), (78, 226, 60, '#ffc070', 1.05, 1), (110, 100, 62, '#a0b0ff', .6, 1), (150, 240, 80, '#90a0f0', .3, 1)])
+    if not ui: return cv
     hud(cv, 'Otthon', 'H 22:36')
     dialog(cv, 324, 0, 'hero', HERO, 'Esti pihenő', ['Szép nap volt.', 'Holnap edzőnap,', 'jól jön az alvás.'], ['Lefekszem aludni', 'Írok a naplómba', 'Megnézem a holnapot'], ('#5d62b5', '#2a2259'))
     return cv
 
 def plate(cv, x, y, r, c='#59526f'):
     cv.ball(x, y, r, r, [mix(c, '#000000', .45), c, mix(c, '#ffffff', .3)]); cv.ball(x, y, max(2, r * .35), max(2, r * .35), ['#8d87a8', '#e8ecf5'])
-def gym():
+def gym(ui=True):
     cv = Cv(W, H); bricks(cv, 0, 0, W, 142, '#4d6a86', '#2a3558', 11); cv.r(0, 130, W, 12, '#2c2a44'); cv.r(0, 130, W, 2, '#f2b934'); cv.r(0, 141, W, 1, O)
     tiles(cv, 0, 142, W, 336, '#55566f', '#4b4c66', '#383850')
     rnd = random.Random(2); [cv.p(rnd.randint(0, W), rnd.randint(142, 330), '#777a98') for _ in range(240)]
@@ -152,6 +155,7 @@ def gym():
     cv.box(88, 278, 50, 26, '#3f9a8c', O, '#8ae0c0'); cv.box(92, 282, 42, 18, '#3f9a8c', '#2a7470'); plant(cv, 208, 236, seed=3)
     cv.light('#8088b8', [(72, 178, 105, '#ffe0b0', .85, .9), (176, 150, 70, '#b0d8ff', .55, 1), (111, 92, 46, '#ff9a6a', .65, 1), (92, 236, 34, '#ffd080', .6, 1), (170, 270, 70, '#ffb080', .4, 1)])
     cv.beam([(62, 66), (84, 66), (130, 262), (16, 262)], '#fff3c8', .22)
+    if not ui: return cv
     hud(cv, 'Edzőterem', 'H 17:05')
     dialog(cv, 324, 0, 'coach', COACH, 'Vas Vilma', ['Jól aludtál, ma mehet', 'a nehezebb súly.', 'Készen állsz?'], ['Kihívom a Vasgólemet', 'Könnyebb kört kérek', 'Ma inkább pihenek'], ('#7fb0d0', '#3a3a75'))
     return cv
@@ -214,7 +218,7 @@ def tree(cv, x, y, s=0, pine=False):
             for j in range(9): q = round(r * (j + 1) / 9); yy = y - 13 - k * 6 + j; cv.r(x - q, yy, 2 * q + 1, 1, '#2a6a5c' if j > 5 else '#3f9068'); cv.p(x - q, yy, O); cv.p(x + q, yy, O); cv.p(x - q // 2, yy, '#7cc97a')
     else:
         G = ['#1f5a4c', '#358a55', '#62b858', '#b5e070']; cv.ball(x - 5, y - 11, 7, 6, G, O, .07, s); cv.ball(x + 5, y - 11, 7, 6, G, O, .07, s + 1); cv.ball(x, y - 17, 8, 8, G, O, .07, s + 2)
-def worldmap():
+def worldmap(ui=True):
     cv = Cv(W, H); rnd = random.Random(12)
     for y in range(H):
         for x in range(0, W): cv.p(x, y, ('#5fae58', '#6ab85c', '#74c262')[dith(x, y, .5 + .5 * math.sin(x / 31 + y / 43), 3)])
@@ -254,6 +258,7 @@ def worldmap():
     for x, y, t in ((49, 162, 'Kantin'), (150, 162, 'Edzőterem'), (47, 284, 'Otthon'), (146, 282, 'Piac')):
         w = round(font(10).getlength(t)) + 10; cv.box(x - w // 2, y, w, 15, '#fff3d0', O, '#ffffff', '#d9a860'); cv.text(0, y + 1, t, '#4a2f3a', None, center=x)
     bubble(cv, 63, 215); bubble(cv, 120, 84)
+    if not ui: return cv
     hud(cv, 'Derűvölgy', 'H 16:20')
     window(cv, 6, 376, W - 12, 84); star(cv, 14, 384); cv.text(25, 381, 'Fő küldetés', '#ffe08a'); cv.text(14, 395, 'Út a Hajnaltoronyhoz'); cv.text(0, 395, '3 / 8', '#a6f0ff', right=W - 14); bar(cv, 14, 410, W - 28, .38, GOLD)
     cv.r(14, 421, W - 28, 1, '#5a67b0'); cv.text(14, 425, 'Ma: egyél valamit a Kantinban', '#cfd6ff'); cv.text(14, 439, 'Ma: győzd le a Vasgólemet', '#cfd6ff')
@@ -270,7 +275,7 @@ def sheet():
         y = 151 + i * 18; cv.text(14, y, n); cv.text(14 + 72, y, str(v), '#ffe08a'); bar(cv, 104, y + 4, 62, v / 40, c); cv.text(0, y, s, '#aab4ea', right=W - 14)
     window(cv, 6, 250, W - 12, 210); cv.box(13, 256, 60, 17, '#ffd34d', '#120c22', '#fff6c0'); cv.text(0, 258, 'Ma', '#3a2545', None, center=43)
     for x, t in ((76, 'Hét'), (139, 'Történet')): cv.box(x, 256, 60 if x == 76 else 67, 17, '#1c2350', '#120c22'); cv.text(0, 258, t, '#cfd6ff', center=x + (30 if x == 76 else 33))
-    Q = (('Reggeli a Kantinban', 1, 1, 1, 'Kész', GREEN), ('A Vasgólem próbája', 0, 2, 4, '2/4', RED), ('Este a naplónál', 0, 0, 1, '0/1', BLUE), ('Mellékszál: Béni receptje', 0, 3, 5, '3/5', GOLD))
+    Q = (('Reggeli a Kantinban', 1, 1, 1, 'Kész', GREEN), ('Edzés a Vaskohóban', 0, 2, 4, '2/4', RED), ('Este a naplónál', 0, 0, 1, '0/1', BLUE), ('Mellékszál: Béni receptje', 0, 3, 5, '3/5', GOLD))
     for i, (t, d, a, b, l, c) in enumerate(Q):
         y = 279 + i * 34; cv.box(13, y, W - 26, 31, '#2b3478', '#120c22', '#5a67b0'); cv.box(18, y + 5, 10, 10, '#3f8a5a' if d else '#141a45', '#f6e7c1')
         if d: cv.sprite(['......o', '.....oo', 'o...oo.', 'oo.oo..', '.ooo...', '..o....'], {'o': '#ffffff'}, 20, y + 7)

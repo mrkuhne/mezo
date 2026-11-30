@@ -2178,5 +2178,17 @@
     "miert": "A régi pontos, küldetéses rendszer azért nem működött, mert nem játékként volt kezelve, hanem akkor is egy logolós app volt.",
     "kovetkezmeny": "A mostani Boop érintetlen marad. A látványtervek után dől el, megépül-e a próba, és mi kerül bele.",
     "levaltotta": "Semmit nem vált le. A Boopban továbbra is egy hang van, szintek és küldetések nélkül."
+  },
+  "d-2026-11-30-rpg-kinezet": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próba 16 bites, meleg világ lesz, a mostani rögzítéssel",
+    "suly": "Nagy",
+    "valasztas": "16 bites pixelgrafika meleg színekkel. Az edzés közbeni rögzítés úgy marad, ahogy a Boopban van, harc nincs. A többi rögzítés félképernyős lapon vagy görgethető oldalon történik, nem beszélgetésben. A szereplőkkel való beszélgetést a Boop AI adja.",
+    "miert": "„A 16 bites nagyon tetszik”, „a meleg színvilág nagyon tetszik”. A csata furcsa volt, és a mostani edzésrögzítést nem akarod elveszíteni.",
+    "kovetkezmeny": "A második látványkör ezek alapján készült. Arról még nincs döntés, hogy csak Boop beszél-e, vagy a többi szereplő is az AI hangján szólal meg.",
+    "levaltotta": "Az RPG-próba első látványtervéből a retró stílust, a csatát és a párbeszédes rögzítést."
   }
 }
