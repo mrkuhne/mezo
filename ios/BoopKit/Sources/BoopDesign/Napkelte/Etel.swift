@@ -14,7 +14,8 @@ public enum NKPhoto {
 
 public extension View {
     /// Every photo is toned the same way (Képek §3.3): saturation 0.8, brightness −0.06.
-    func nkPhotoTone() -> some View { saturation(0.8).brightness(-0.06) }
+    /// A room with `NKRoomLook.naturalPhotos` keeps its photos untoned; a head photo (`NKPhotoSky`) is always toned.
+    func nkPhotoTone() -> some View { modifier(NKPhotoToneModifier()) }
 }
 
 /// A room head's sky: the mood photo fills it, toned down, with the hue's own sky gradient over it — dark at the top,
@@ -26,7 +27,7 @@ public struct NKPhotoSky: View {
     public var body: some View {
         if let photo {
             ZStack {
-                photo.resizable().scaledToFill().nkPhotoTone()
+                photo.resizable().scaledToFill().saturation(0.8).brightness(-0.06)
                 LinearGradient(stops: [
                     .init(color: sky.colors[0].opacity(0.85), location: 0),
                     .init(color: sky.colors[1].opacity(0.42), location: 0.55),
@@ -54,14 +55,16 @@ public struct NKOrbScrim: View {
 
 /// A photo band at the top of a card, with a dark gradient before any white type (Képek §3.3 rule 3).
 public struct NKCardPhoto: View {
-    let image: Image, height: CGFloat, hue: Hue
-    public init(_ image: Image, hue: Hue, height: CGFloat = 124) { self.image = image; self.hue = hue; self.height = height }
+    let image: Image, height: CGFloat, hue: Hue, scrim: Bool
+    public init(_ image: Image, hue: Hue, height: CGFloat = 124, scrim: Bool = true) { self.image = image; self.hue = hue; self.height = height; self.scrim = scrim }
     public var body: some View {
         image.resizable().scaledToFill().nkPhotoTone()
             .frame(height: height).frame(maxWidth: .infinity).clipped()
             .overlay(alignment: .bottom) {
-                LinearGradient(colors: [.clear, NK.deepGround(hue)[1].opacity(0.75)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: height * 0.6)
+                if scrim {
+                    LinearGradient(colors: [.clear, NK.deepGround(hue)[1].opacity(0.75)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: height * 0.6)
+                }
             }
             .accessibilityHidden(true)
     }

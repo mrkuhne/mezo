@@ -2,13 +2,9 @@ import SwiftUI
 
 public extension View {
     /// The Napkelte card: white 7 % glass, continuous corners, a 1 pt top-light stroke. No coloured glow (spec §4.3).
+    /// A room may paint it opaque instead (`NKRoomLook.card`).
     func nkGlass(_ radius: CGFloat = 26) -> some View {
-        background(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(.white.opacity(0.07))
-                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
-        )
+        modifier(NKGlassModifier(radius: radius))
     }
 }
 
@@ -37,10 +33,12 @@ public struct NKPill: View {
 /// Monospaced caps label ("BOOP MONDJA").
 public struct NKMono: View {
     let text: String, wraps: Bool
+    @Environment(\.nkRoomLook) private var look
+    @Environment(\.colorSchemeContrast) private var contrast
     /// - Parameter wraps: wrap between words instead of truncating (a card head at the accessibility sizes).
     public init(_ text: String, wraps: Bool = false) { self.text = text; self.wraps = wraps }
     public var body: some View {
-        Text(text).nkFont(12, .medium, design: .monospaced).tracking(1.4).foregroundStyle(.white.opacity(0.6))
+        Text(text).nkFont(12, .medium, design: .monospaced).tracking(1.4).foregroundStyle(look.soft(0.6, contrast))
             .lineLimit(wraps ? nil : 1).minimumScaleFactor(wraps ? 1 : 0.8)
             .fixedSize(horizontal: false, vertical: wraps)
     }
