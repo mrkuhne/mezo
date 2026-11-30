@@ -1,6 +1,6 @@
 # Boop — ceremonial result pages (workout close, meal log)
 
-**Issue:** `mezo-r36n9.240` · **Date:** 2026-11-30 · **Status:** draft, waiting for the owner's OK
+**Issue:** `mezo-r36n9.240` · **Date:** 2026-11-30 · **Status:** approved by the owner (2026-11-30)
 **Reference picture** (invented numbers; old workout, old meal, today's Boop close with 0 sets):
 [`assets/unnepi-oldalak/regi-es-mostani.png`](assets/unnepi-oldalak/regi-es-mostani.png)
 
