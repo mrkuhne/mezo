@@ -2516,7 +2516,6 @@
     "mit_kapsz": "Az edzés végén görgetve is jól olvashatók a számok és a rekordok. A legnagyobb betűnél nem törik szét a pihenő órája és a kalória.",
     "szulo": "mezo-r36n9"
   },
-<<<<<<< HEAD
   "mezo-r36n9.240": {
     "cim": "Ünnepi eredményoldal edzés és étkezés után",
     "tipus": "Funkció",
@@ -2529,9 +2528,6 @@
     "mit_kapsz": "Edzés lezárása és étkezés rögzítése után újra ünnepélyes eredményoldal fogad.",
     "szulo": "mezo-r36n9"
   },
-=======
-
->>>>>>> origin/main
   "mezo-kpe9s": {
     "cim": "Egy régi áttett edzés ne takarja el az új blokk edzését",
     "tipus": "Hiba",
