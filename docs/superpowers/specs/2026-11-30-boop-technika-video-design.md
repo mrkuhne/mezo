@@ -1,7 +1,7 @@
 # Boop Edzés — add and watch a technique video during a workout
 
-> bd `mezo-r36n9.234` · epic `mezo-r36n9` · 2026-11-30 · owner decisions #148–#152 · **draft, awaiting the owner's
-> approval** · medium change (phone + one contract field) · next: simulator spike → plan → build on a green main
+> bd `mezo-r36n9.234` · epic `mezo-r36n9` · 2026-11-30 · owner decisions #148–#152 · **approved by
+> the owner 2026-11-30**, including the §9 design calls · medium change (phone + one contract field) · next: simulator spike → plan → build on a green main
 
 ## 1. Intent — why
 
@@ -33,7 +33,8 @@ over the YouTube player; a link saved to the wrong exercise because two names ma
 | 152 | Both play on the Technika sheet itself; the spike shows Instagram both ways | „Mindkettő a lapon" |
 
 For #149 the recommendation was to open Instagram outside. The owner was told that Instagram may ask for a login, not
-start, or break later. Everything else the owner can feel is a proposal, listed in §9.
+start, or break later. Everything else the owner can feel is listed in §9 and was
+approved with this spec („Jóváhagyom").
 
 ## 4. Prior art
 
