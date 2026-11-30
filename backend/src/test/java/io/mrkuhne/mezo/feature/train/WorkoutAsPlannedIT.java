@@ -23,6 +23,7 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -60,8 +61,10 @@ class WorkoutAsPlannedIT extends AbstractIntegrationTest {
         return TODAY.getDayOfWeek() == DayOfWeek.MONDAY ? TODAY : TODAY.minusDays(1);
     }
 
+    /** Never in the future: today's start is 00:01, as the server refuses a start after now (mezo-yy1im). */
     private static OffsetDateTime at(LocalDate day, int hour) {
-        return day.atTime(hour, 0).atZone(ZONE).toOffsetDateTime();
+        LocalTime start = day.equals(TODAY) ? LocalTime.of(0, 1) : LocalTime.of(hour, 0);
+        return day.atTime(start).atZone(ZONE).toOffsetDateTime();
     }
 
     private static String label(LocalDate day) {
