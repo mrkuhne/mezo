@@ -36,6 +36,9 @@ struct RootView: View {
             // Simulator review of the shared area-page kit: every block on one page, no sign-in needed.
             if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
+            } else if UserDefaults.standard.bool(forKey: "previewUnnepi") {
+                // SPIKE, never merged: the ceremonial result pages over the preview shell (mezo-r36n9.240).
+                UnnepiRoot { shell }
             } else if UserDefaults.standard.bool(forKey: "previewEvesTerv") {
                 // The Éves terv on fixtures (mezo-r36n9.113).
                 EvesTervPreviewRoot()
