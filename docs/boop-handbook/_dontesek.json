@@ -2017,7 +2017,7 @@
     "suly": "Közepes",
     "valasztas": "Az egész étkezésoldal a recept oldalának stílusát kapja. A harmadik értékelő kártya a vércukor-válasz kis görbéje, az „Így lenne jobb” helyett; koppintásra nyílik a részletes magyarázat.",
     "miert": "A két oldal nagyon eltért egymástól, a vércukorgörbe és a magyarázata pedig hiányzott.",
-    "kovetkezmeny": "A vércukor-válasz három sáv (alacsony, közepes, magas), szám nélkül, a régi app szabályával és szövegeivel. Az általános javítási tippek nem kapnak külön kártyát az étkezés oldalán.",
+    "kovetkezmeny": "A vércukor-válasz három sáv (alacsony, közepes, magas), szám nélkül, a régi app szabályával és szövegeivel. Az általános javítási tippek nem kapnak külön kártyát az étkezés oldalán. A legnagyobb betűméreteknél a szempontlap fejléce és számai csak az étkezésnél kerülnek egymás alá (2026-11-30), a recept oldala nem változik.",
     "levaltotta": "Az étkezés oldalának egyszínű csempés értékelése és a szöveges vércukortippek."
   },
   "d-2026-11-30-napi-rekord": {
