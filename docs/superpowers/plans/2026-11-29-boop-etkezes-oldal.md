@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (inline, the munkamenet default) to
 > implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **Plan approved by the owner, 2026-11-29** („Igen, jó a terv”). The look was approved earlier (#147, first recorded as #144). Execute inline,
+> **Plan approved by the owner, 2026-11-29** („Igen, jó a terv”). The look was approved earlier (#156, first recorded as #144, then #147). Execute inline,
 > in a new al-session started by the fő session.
 
 **Goal:** The logged meal's page gets the recipe page's style, all eight dimensions, and a tappable blood-sugar card.
@@ -15,7 +15,7 @@ with one sheet for both kinds of drawer.
 **Tech Stack:** SwiftUI iOS 26, Swift Testing, Napkelte kit (`BoopDesign`).
 
 **Spec:** `docs/superpowers/specs/2026-11-29-boop-etkezes-oldal-design.md` · bd `mezo-r36n9.227` · decisions #140,
-#143, #147. Visual reference (**never merge**): `git show origin/spike/boop-meal-page:ios/Boop/Etel/<file>` for
+#143, #156. Visual reference (**never merge**): `git show origin/spike/boop-meal-page:ios/Boop/Etel/<file>` for
 `GlucoseSpike.swift`, `MealScoreSpike.swift` and `MealDetailPage.swift`. **The spec wins over the spike.**
 
 ## Global Constraints
@@ -288,7 +288,7 @@ private func envelope(tagline: String?) -> MealBreakdown {
   Critical and Important findings; file minor ones under `mezo-r36n9`.
 - [ ] **Step 4: Update the docs:** `docs/features/boop-ios.md`, the feature index row, a dated milestone entry, the
   handbook pages `06-etel/01-etel-szoba-ma.md`, `03-etkezes-ertekelese.md` and (macro percents) `05-receptek.md`,
-  plus `_jegyek.json` and `_funkciok.json` if needed. #147 (was #144) is already in `_dontesek.json`: **resolve the number
+  plus `_jegyek.json` and `_funkciok.json` if needed. #156 (was #144, then #147) is already in `_dontesek.json`: **resolve the number
   clash with `.229` first**. Run `node scripts/gen-codemap.mjs` and `node scripts/lint-docs.mjs`.
 - [ ] **Step 5: Ship:** follow munkamenet *lezárás*: rebase, local `--no-ff` merge, regenerate the codemap,
   re-run the owned tests, push, fast-forward the primary checkout. Say so before the phone install, then install

@@ -1,7 +1,7 @@
 # Boop Étel — the meal page in the recipe page's look, with the blood-sugar response card
 
 > bd `mezo-r36n9.227` · epic `mezo-r36n9` · B4 Étel · 2026-11-29
-> **Look approved** (spike round 2, decision #147, first recorded as #144: „Igen, jó így”). **Plan approved 2026-11-29**: „Igen, jó a terv”.
+> **Look approved** (spike round 2, decision #156, first recorded as #144, then #147: „Igen, jó így”). **Plan approved 2026-11-29**: „Igen, jó a terv”.
 > Visual reference only, never merged: `spike/boop-meal-page`. Plan: `../plans/2026-11-29-boop-etkezes-oldal.md`.
 
 ## 1. Why
@@ -16,7 +16,7 @@ card in third place; all eight dimensions always visible; unknown fibre reads �
 
 **Out:** opening meals from Napló or Hét (**not approved**); any server, contract, scoring or AI change; a new
 blood-sugar formula; the Étel colour refresh (`mezo-r36n9.229`, which waits for this merge); the recipe-only blocks
-(log a serving, „Ha ma megennéd”, rank, vote, steps). General improvement tips get no card (#147).
+(log a serving, „Ha ma megennéd”, rank, vote, steps). General improvement tips get no card (#156).
 
 ## 3. The page, top to bottom
 
