@@ -373,6 +373,7 @@ public struct NKFlowFrame<Content: View>: View {
 /// A detail sheet: 170 pt painted band with eyebrow + title, glass cards below.
 /// Present with `.presentationDetents([.medium, .large])`, `.presentationBackground(NK.ground)`, `.presentationCornerRadius(34)`.
 public struct NKSheetFrame<Content: View>: View {
+    @Environment(\.nkRoomLook) private var look
     let hue: Hue, eyebrow: String, title: String, content: Content
     /// The glass close top-right (owner 2026-11-24, `mezo-r36n9.156`): every sheet has a way out that is not a
     /// drag — a tall sheet's drag competes with its scroll, and a medium one only steps down.
@@ -395,7 +396,7 @@ public struct NKSheetFrame<Content: View>: View {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottomLeading) {
                     Color.clear.frame(height: 170).overlay { PaintedLandscape(hue: hue) }.clipped()
-                        .overlay(LinearGradient(colors: [.clear, NK.ground], startPoint: .center, endPoint: .bottom))
+                        .overlay(LinearGradient(colors: [.clear, look.ground?.first ?? NK.ground], startPoint: .center, endPoint: .bottom))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.75))
                         // Past accessibility1 a long word („Beállítások") breaks mid-word.
@@ -410,7 +411,7 @@ public struct NKSheetFrame<Content: View>: View {
         .scrollPosition($position)
         .task { if let y = initialScrollY { try? await Task.sleep(for: .seconds(2)); position.scrollTo(y: y) } }
         .scrollIndicators(.hidden)
-        .background(NK.ground)
+        .background(LinearGradient(colors: look.ground ?? [NK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
         .preferredColorScheme(.dark)
     }
 }

@@ -30,6 +30,16 @@ ART = {
  "ital": SH + '<path d="M44 29h5c9 0 9 15 0 16h-6" stroke="url(#cream)" stroke-width="4.200" fill="none" stroke-linecap="round"/>' + f("M11 23h34v21c0 7-5 12-12 12H23c-7 0-12-5-12-12z", "mint") + e(28, 23, 17, 5, "cream") + e(28, 23, 13.500, 3.400, "brown") + hi("M16 32v10", 2.800, .85) + hi("M22 14c-3-3 3-4 0-8M32 14c-3-3 3-4 0-8", 2.400, .7),
  "tanyer": SH + e(32, 36, 26, 18, "white") + e(32, 35, 18.500, 12, "cream") + f("M18 35c1-8 9-10 14-6 1 6-3 11-9 11-3 0-5-2-5-5z", "green") + e(38, 33, 8, 6, "coral") + e(34, 41, 8, 3.800, "honey") + hi("M10 34c1.500-6 6-10 12-12", 2.400, .95),
 }
+DOT = '<circle cx="%s" cy="%s" r="%s" fill="#8F5327" opacity=".45"/>'
+ART.update({  # round 2: the pantry's food groups
+ "zoldseg": SH + f("M43 19c5 3 6 9 2 14L21 55c-5 3-11-3-8-8l17-25c3-5 8-6 13-3z", "coral") + f("M41 21c-5-6-4-13 1-17 5 5 6 11 3 17z", "green") + f("M43 23c1-8 7-13 16-12-1 8-7 13-15 14z", "leaf") + hi("M34 27l5 5M27 36l4 4M22 43l3 3", 2.200, .6),
+ "sajt": SH + f("M7 35L43 12c8 3 13 10 14 20v3z", "cream") + f("M7 35h50v16c0 3-2 5-5 5H12c-3 0-5-2-5-5z", "honey") + DOT % (19, 45, 4.500) + DOT % (34, 49, 3.200) + DOT % (45, 42, 4) + hi("M18 31l24-15", 2.400, .9),
+ "huvelyes": SH + f("M6 38C18 16 43 8 59 17 57 40 32 58 11 51c-5-2-7-8-5-13z", "green") + f("M11 40C22 23 41 15 54 20 49 36 31 50 14 47c-4-1-5-4-3-7z", "leaf") + c(22, 40, 5.500, "green") + c(33, 34, 6, "green") + c(44, 26.500, 5, "green"),
+ "gabona": SH + '<path d="M32 57V16" stroke="url(#brown)" stroke-width="3" stroke-linecap="round"/>' + "".join(f'<g transform="rotate({r} {x} {y})">' + e(x, y, 4.600, 8.500, "honey") + hi(f"M{x-1.5} {y-4}v5", 1.600, .7) + "</g>" for r, x, y in ((0, 32, 13), (-38, 23, 22), (38, 41, 22), (-38, 22, 33), (38, 42, 33), (-38, 22, 44), (38, 42, 44))),
+ "olaj": SH + f("M26 12h12v9c0 5 9 8 9 17v14c0 3-2 5-5 5H22c-3 0-5-2-5-5V38c0-9 9-12 9-17z", "leaf") + f("M25 6h14v8H25z", "brown") + f("M17 38h30v12H17z", "cream") + e(32, 44, 4, 4.800, "green") + hi("M23 34c1-4 4-6 6-9", 2.400, .85),
+ "fuszer": SH + f("M16 22h32l-2 30c0 3-2 5-5 5H23c-3 0-5-2-5-5z", "red") + f("M18 22c-2-9 4-16 14-16s16 7 14 16z", "white") + DOT % (27, 13, 1.700) + DOT % (33, 11, 1.700) + DOT % (38, 14, 1.700) + f("M17 31h30l-1 14H18z", "cream") + f("M27 41c0-5 5-9 11-8 0 6-5 9-11 8z", "coral") + hi("M21 25v4", 2.200, .8),
+ "csoki": SH + '<g transform="rotate(12 32 32)">' + f("M16 8h32c2 0 3 1 3 3v26H13V11c0-2 1-3 3-3z", "brown") + hi("M16 22h32M32 10v25", 1.800, .4) + f("M11 33l5-3 5 3 5-3 6 3 6-3 5 3 5-3 5 3v20c0 2-1 3-3 3H14c-2 0-3-1-3-3z", "rose") + f("M11 41h42v7H11z", "white") + "</g>",
+})
 def svg(body):
     used = [g for g in G if f"url(#{g})" in body]
     defs = "".join(f'<linearGradient id="{g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{G[g][0]}"/><stop offset="1" stop-color="{G[g][1]}"/></linearGradient>' for g in used)

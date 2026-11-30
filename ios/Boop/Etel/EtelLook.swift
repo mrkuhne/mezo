@@ -11,6 +11,9 @@ enum EtelLook {
     /// Small secondary text (white at this opacity): at least 4.5:1 on every card and on the ground.
     static let soft = 0.9
 
+    /// A lit number or word on a card.
+    static let lit = Color(hex: 0xC6F5B8)
+
     static var room: NKRoomLook {
         var l = NKRoomLook()
         l.card = EtelTone.base.paint()
@@ -109,6 +112,140 @@ extension View {
             l.card = tone.paint(quiet: quiet, lit: lit)
             l.accent = tone.bright
         }
+    }
+}
+
+// MARK: - Food groups (Kamra)
+
+/// A pantry food group: its own drawing and colour. `tile` is the picture's background, `deep` the opaque card paint
+/// (white at 90 % reads at least 7:1 on it). The group's name is always written beside it.
+struct EtelGroup {
+    let art: String
+    let tile: [Color]
+    let deep: [Color]
+
+    private init(_ art: String, _ light: UInt32, _ dark: UInt32, _ a: UInt32, _ b: UInt32) {
+        self.art = art; tile = [Color(hex: light), Color(hex: dark)]; deep = [a, b].map { Color(hex: $0).mix(with: Color(hex: 0x28534D), by: 0.25) }
+    }
+
+    static func of(_ key: String?) -> EtelGroup {
+        switch key {
+        case "vegetables": EtelGroup("zoldseg", 0xDDF5B4, 0x6DB548, 0x3B6227, 0x355823)
+        case "fruits": EtelGroup("gyumolcs", 0xFFD0DD, 0xE0688E, 0x8A3650, 0x7B3049)
+        case "meat": EtelGroup("csirke", 0xFFB9A0, 0xDD6A50, 0x8C4231, 0x7E3B2C)
+        case "fish": EtelGroup("hal", 0xC5E6FA, 0x4E97CC, 0x2D5C7F, 0x285271)
+        case "eggs": EtelGroup("tojas", 0xFFE39A, 0xE5A52E, 0x6D5426, 0x614B22)
+        case "dairy": EtelGroup("tejtermek", 0xD7E3FF, 0x7F9FE0, 0x365698, 0x304D89)
+        case "cheese": EtelGroup("sajt", 0xFFD9B0, 0xE0803C, 0x735229, 0x674824)
+        case "legumes": EtelGroup("huvelyes", 0xD2F7EA, 0x4DB79A, 0x286252, 0x235749)
+        case "grains": EtelGroup("gabona", 0xFBEFC8, 0xB98A3A, 0x6B5426, 0x604B22)
+        case "pasta": EtelGroup("teszta", 0xFFD3BC, 0xDE7F52, 0x83492E, 0x754129)
+        case "bakery": EtelGroup("kenyer", 0xF6E0C4, 0xC68A48, 0x745129, 0x684925)
+        case "nuts_seeds": EtelGroup("magvak", 0xF0DCC8, 0xA8754A, 0x735033, 0x67482E)
+        case "oils_fats": EtelGroup("olaj", 0xF1F7B8, 0xA9B93F, 0x545C20, 0x4B521D)
+        case "condiments": EtelGroup("fuszer", 0xFFD2AE, 0xD8622F, 0x84482E, 0x764029)
+        case "snacks": EtelGroup("csoki", 0xE2D4FF, 0x9A7FD6, 0x59468E, 0x4F3F80)
+        case "beverages": EtelGroup("ital", 0xBDF2E2, 0x43B3A0, 0x246157, 0x21584E)
+        default: EtelGroup("tanyer", 0xD5EAE2, 0x7FA89A, 0x405E54, 0x39544B)
+        }
+    }
+
+    var paint: NKCardPaint { NKCardPaint(fill: deep, edge: [tile[0].opacity(0.45), tile[0].opacity(0.14)]) }
+}
+
+/// A food group's drawing on its own colour.
+struct EtelGroupTile: View {
+    let category: String?
+    var size: CGFloat = 60
+
+    var body: some View {
+        let g = EtelGroup.of(category)
+        let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+        shape.fill(LinearGradient(colors: g.tile, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay { Image("food-\(g.art)").resizable().scaledToFit().padding(size * 0.1) }
+            .overlay(shape.stroke(.white.opacity(0.22), lineWidth: 1))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// How processed a food is: one blue-violet scale of its own (no meal or macro wears it), lightest = least processed.
+/// Always with its words.
+func etelNovaTone(_ level: Int) -> Color {
+    switch level {
+    case ...1: Color(hex: 0xE3F5FF)
+    case 2: Color(hex: 0xC4E4FB)
+    case 3: Color(hex: 0x93C0F7)
+    default: Color(hex: 0xB09DF8)
+    }
+}
+
+// MARK: - Macro marks
+
+/// Each macro's share of the kcal (4 · 4 · 9), in the fixed order protein · carbs · fat; nil when a macro is missing.
+func etelMacroShares(_ p: Int?, _ c: Int?, _ f: Int?) -> [(macro: DayMacro, share: Double)]? {
+    guard let p, let c, let f else { return nil }
+    let parts: [(DayMacro, Double)] = [(.protein, Double(p) * 4), (.carbs, Double(c) * 4), (.fat, Double(f) * 9)]
+    let total = parts.reduce(0) { $0 + $1.1 }
+    return total > 0 ? parts.map { (macro: $0.0, share: $0.1 / total) } : nil
+}
+
+/// „● Fehérje ● Szénhidrát ● Zsír": what the colours on a split bar mean.
+struct EtelMacroLegend: View {
+    var body: some View {
+        NKFlowRow(spacing: 14, rowSpacing: 6) {
+            mark("Fehérje", .protein); mark("Szénhidrát", .carbs); mark("Zsír", .fat)
+        }
+    }
+
+    private func mark(_ name: String, _ macro: DayMacro) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(EtelPalette.dayMacro(macro)).frame(width: 9, height: 9)
+            Text(name).nkFont(12).foregroundStyle(.etelSoft)
+        }
+    }
+}
+
+/// A level bar in one colour, or split by macro share. Never red: over is just a full bar.
+struct EtelLevelBar: View {
+    let level: Double
+    var color = EtelTone.base.bright
+    var shares: [(macro: DayMacro, share: Double)]? = nil
+    /// A kímélő day: the bar is only an outline.
+    var hollow = false
+    var height: CGFloat = 8
+
+    var body: some View {
+        GeometryReader { g in
+            let w = max(height, g.size.width * min(1, max(0, level)))
+            ZStack(alignment: .leading) {
+                Capsule().fill(.black.opacity(0.28))
+                if level > 0 {
+                    if hollow {
+                        Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1.5).frame(width: w)
+                    } else if let shares {
+                        HStack(spacing: 2) {
+                            ForEach(shares, id: \.macro) { s in
+                                Rectangle().fill(EtelPalette.dayMacro(s.macro)).frame(width: max(0, (w - 4) * s.share))
+                            }
+                        }
+                        .frame(width: w, alignment: .leading).clipShape(Capsule())
+                    } else {
+                        Capsule().fill(color).frame(width: w)
+                    }
+                }
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The ground of a drawer that draws its own page (the room's green; outside Étel the app's dark ground).
+struct EtelGround: View {
+    @Environment(\.nkRoomLook) private var look
+    var body: some View {
+        LinearGradient(colors: look.ground ?? [NK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
     }
 }
 
@@ -271,5 +408,13 @@ extension EtelStore {
         if let own = photos[m.id] { return own }
         guard let id = m.items.first?.recipeId, m.items.allSatisfy({ $0.recipeId == id }) else { return nil }
         return recipeImages[id]
+    }
+
+    /// A planned menu meal wears its recipe's photo.
+    func picture(of m: EvadMenuMeal) -> UIImage? {
+        #if DEBUG
+        if let sample = EtelMinta.menuPhoto(m.name) { return sample }
+        #endif
+        return m.recipeId.flatMap(UUID.init(uuidString:)).flatMap { recipeImages[$0] }
     }
 }

@@ -260,15 +260,15 @@ struct EtelKamra: View {
         card("FELVESZEK EGYET") {
             if typeSize.isAccessibilitySize {
                 Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                    GridRow { addChip("search-ink", "Vonalkód", primary: true) { onAdd(.barcode) }; addChip("link-deep", "Link") { onAdd(.link) } }
-                    GridRow { addChip("camera-ink", "Címkefotó") { onAdd(.label) }; addChip("plus-ink", "Kézzel") { onAdd(.manual) } }
+                    GridRow { addChip("search-ink", "Vonalkód", primary: true) { onAdd(.barcode) }; addChip("link-deep", "Link", tint: .breakfast) { onAdd(.link) } }
+                    GridRow { addChip("camera-ink", "Címkefotó", tint: .afternoonSnack) { onAdd(.label) }; addChip("plus-ink", "Kézzel", tint: .drink) { onAdd(.manual) } }
                 }
             } else {
                 HStack(spacing: 8) {
                     addChip("search-ink", "Vonalkód", primary: true) { onAdd(.barcode) }
-                    addChip("link-deep", "Link") { onAdd(.link) }
-                    addChip("camera-ink", "Címkefotó") { onAdd(.label) }
-                    addChip("plus-ink", "Kézzel") { onAdd(.manual) }
+                    addChip("link-deep", "Link", tint: .breakfast) { onAdd(.link) }
+                    addChip("camera-ink", "Címkefotó", tint: .afternoonSnack) { onAdd(.label) }
+                    addChip("plus-ink", "Kézzel", tint: .drink) { onAdd(.manual) }
                 }
             }
         }
@@ -288,13 +288,15 @@ struct EtelKamra: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("A POLCOD").nkFont(11.5, .semibold, design: .monospaced).foregroundStyle(.white.opacity(0.6)).tracking(1.2)
+            Text("A POLCOD").nkFont(11.5, .semibold, design: .monospaced).foregroundStyle(.etelSoft).tracking(1.2)
             EtelHeroStats(stats: shelfStats(store.shelf, profile: store.profile), hue: hue)
-            EtelMixBar(parts: shelfNovaMix(store.shelf), hue: hue, title: "Mennyire feldolgozott")
+            EtelMixBar(parts: shelfNovaMix(store.shelf), hue: hue, title: "Mennyire feldolgozott",
+                       color: { etelNovaTone($0.strength == 1 ? 1 : $0.strength > 0.5 ? 3 : 4) })
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .nkGlass(28)
+        .etelTone(.hero)
     }
 
     private var shelfState: NKBlockState {
@@ -305,17 +307,20 @@ struct EtelKamra: View {
         return .ready
     }
 
-    private func addChip(_ glyph: String, _ title: String, primary: Bool = false, _ action: @escaping () -> Void) -> some View {
+    private func addChip(_ glyph: String, _ title: String, primary: Bool = false, tint: EtelTone = .base, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 7) {
-                NKGlyph(glyph, primary ? NK.ground : .white, size: 19)
+                NKGlyph(glyph, primary ? Color(hex: 0x14694B) : tint.bright, size: 20)
                 Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : .white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity).frame(height: 66)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
                 if primary { shape.fill(.white.opacity(0.95)) }
-                else { shape.fill(.white.opacity(0.08)).overlay(shape.stroke(.white.opacity(0.14))) }
+                else {
+                    shape.fill(LinearGradient(colors: tint.paint().fill, startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(shape.stroke(tint.bright.opacity(0.55)))
+                }
             }
             .contentShape(Rectangle())
         }
@@ -332,16 +337,16 @@ struct EtelKamra: View {
             EtelSearchField(query: $query, prompt: "Keresés a kamrában és a katalógusban").padding(.bottom, 10)
             if store.shelf.isEmpty {
                 Text("A kamrád még üres. Vegyél fel egyet fent — vonalkóddal, linkkel, címkefotóval vagy kézzel.")
-                    .nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(14).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             } else {
                 EtelFilterChips(chips: [(nil, "Mind · \(store.shelf.count)")] + shelfCategories(store.shelf).map { (Optional($0.key), "\($0.label) · \($0.count)") },
-                                selected: $category)
+                                pictures: true, selected: $category)
                     .padding(.bottom, 6)
                 if shown.isEmpty {
-                    Text("Ilyet nem találok a kamrádban.").nkFont(14).foregroundStyle(.white.opacity(0.6)).padding(.vertical, 12)
+                    Text("Ilyet nem találok a kamrádban.").nkFont(14).foregroundStyle(.etelSoft).padding(.vertical, 12)
                 }
                 ForEach(Array(shown.prefix(visible).enumerated()), id: \.element.rowKey) { k, r in
-                    if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 56) }
+                    if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 72) }
                     row(r)
                 }
                 if shown.count > visible {
@@ -365,14 +370,14 @@ struct EtelKamra: View {
         VStack(alignment: .leading, spacing: 0) {
             NKMono("A KATALÓGUSBÓL").padding(.top, 18).padding(.bottom, 6)
             if searching && more.isEmpty {
-                Text("Keresem a katalógusban.").nkFont(14).foregroundStyle(.white.opacity(0.5)).redacted(reason: .placeholder)
+                Text("Keresem a katalógusban.").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
             } else if searchProblem && more.isEmpty {
-                Text("A katalógust most nem érem el — csak a kamrád találatait látod.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                Text("A katalógust most nem érem el — csak a kamrád találatait látod.").nkFont(14).foregroundStyle(.etelSoft)
             } else if more.isEmpty {
-                Text("A katalógusban sincs ilyen. Vegyél fel egyet fent.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                Text("A katalógusban sincs ilyen. Vegyél fel egyet fent.").nkFont(14).foregroundStyle(.etelSoft)
             }
             ForEach(Array(more.enumerated()), id: \.element.rowKey) { k, r in
-                if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 56) }
+                if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 72) }
                 row(r)
             }
         }
@@ -398,22 +403,22 @@ struct EtelKamra: View {
         let kind = [NewPantryFood.categoryLabel(r.category), r.brand].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { onOpen(r) } label: {
             HStack(alignment: .top, spacing: 12) {
-                EtelMedallion(glyph: etelCategoryGlyph(r.category), size: 44)
+                EtelGroupTile(category: r.category, size: 60)
                 VStack(alignment: .leading, spacing: 6) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(r.name).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                        if !kind.isEmpty { Text(kind).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1) }
+                        if !kind.isEmpty { Text(kind).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1) }
                     }
                     NKFlowRow(spacing: 6, rowSpacing: 6) {
                         if kamraShowsEstimate(r) { EtelPill(text: "becsült", tone: .warn) }
                         if let kcal = r.kcal {
-                            EtelPill(text: "\(huInt(Int(kcal.rounded()))) kcal / \(shelfBasis(r))")
+                            EtelPill(text: "\(huInt(Int(kcal.rounded()))) kcal / \(shelfBasis(r))", dot: EtelPalette.dayMacro(.kcal))
                         } else {
                             EtelPill(text: "nincs tápérték-adat", tone: .muted)
                         }
-                        if let p = r.proteinG { EtelPill(text: "\(huNumber(p)) g fehérje", tone: .hue) }
-                        if let n = r.nova { EtelPill(text: "NOVA \(n)", tone: n >= 3 ? .outline : .plain) }
+                        if let p = r.proteinG { EtelPill(text: "\(huNumber(p)) g fehérje", dot: EtelPalette.dayMacro(.protein)) }
+                        if let n = r.nova { EtelPill(text: "NOVA \(n)", tone: n >= 3 ? .outline : .plain, dot: etelNovaTone(n)) }
                         if !r.onShelf { EtelPill(text: "katalógus", tone: .muted) }
                         switch state {
                         case .flagged(let badges): ForEach(badges) { EtelPill(badge: $0) }

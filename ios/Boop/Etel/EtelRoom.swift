@@ -314,8 +314,15 @@ final class EtelStore {
     /// The shelf and the owner's sensitivity profile (for the row badges). A failed reload keeps what is on screen.
     func loadShelf(food: FoodClient) async {
         self.food = food
+        #if DEBUG
+        if EtelMinta.state == "toltes" { return }
+        if EtelMinta.state == "offline" || EtelMinta.state == "hiba" {
+            shelfProblem = EtelMinta.state == "offline" ? .offline : .server; shelfLoaded = true
+            return
+        }
+        #endif
         switch await Self.attempt({ try await food.pantry() }) {
-        case .success(let rows): shelf = rows.filter { $0.kind == "food" }; shelfProblem = nil
+        case .success(let rows): shelf = EtelMinta.shelf(rows.filter { $0.kind == "food" }); shelfProblem = nil
         case .failure(let e): shelfProblem = e
         }
         shelfLoaded = true
@@ -366,11 +373,18 @@ final class EtelStore {
             }
         }
         if evad == nil { weekAdherence = [] }
+        #if DEBUG
+        if EtelMinta.state == "toltes" { return }
+        if EtelMinta.state == "offline" || EtelMinta.state == "hiba" {
+            weekProblem = EtelMinta.state == "offline" ? .offline : .server; weekLoaded = true
+            return
+        }
+        #endif
         switch await Self.attempt({ try await food.week(from: start) }) {
         case .success(let w):
             // Another week's scores never colour this one while its own are read.
             if week?.start != w.start { weekScores = [:]; weekScoreFailures = [] }
-            week = w; weekProblem = nil
+            week = EtelMinta.week(w); weekProblem = nil
         case .failure(let e): weekProblem = e
         }
         weekLoaded = true
@@ -889,7 +903,8 @@ struct EtelRoom: View {
                     switch sub {
                     case .menu:
                         EtelMenuPage(close: { hetSub = nil },
-                                     openRecipes: { hetSub = nil; menuOnly = true; selected = EtelTab.receptek.rawValue })
+                                     openRecipes: { hetSub = nil; menuOnly = true; selected = EtelTab.receptek.rawValue },
+                                     picture: { store.picture(of: $0) })
                     case .list:
                         EtelListPage(close: { hetSub = nil }, openMenu: { hetSub = .menu })
                     }
@@ -911,7 +926,7 @@ struct EtelRoom: View {
     @ViewBuilder private var page: some View {
         let today = etelVerdict(day: store.day, plan: store.plan, problem: store.day == nil ? (store.dayProblem ?? (food == nil ? .unauthorized : nil)) : nil)
         let v = etelTabVerdict(tab, today: today, recipes: store.recipesLoaded ? store.recipes : nil, shelf: store.shelfLoaded ? store.shelf : nil,
-                                week: store.week.map { hetWeek($0, scores: store.weekScores, today: store.ymd, scoreFailures: store.weekScoreFailures,
+                                week: store.week.map { hetWeek($0, scores: store.weekScores, today: hetToday(store), scoreFailures: store.weekScoreFailures,
                                                              adherence: store.weekAdherence) })
         NKAreaPage(hue: .fuel, name: "Étel", eyebrow: "Étel · \(tab.rawValue.lowercased())", level: store.day == nil ? nil : v.level,
                    display: etelDayPoints(store.day).map { "\($0)" },
@@ -965,7 +980,7 @@ struct EtelRoom: View {
                 Task { await reload() }
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -982,7 +997,7 @@ struct EtelRoom: View {
                 }
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -1007,7 +1022,7 @@ struct EtelRoom: View {
                 }
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -1033,7 +1048,7 @@ struct EtelRoom: View {
         .sheet(item: Binding(get: { [d = hetDay] in d }, set: { hetDay = $0 })) { day in
             HetDaySheet(day: day, store: store)
                 .presentationDetents([.large])
-                .presentationBackground(NK.ground)
+                .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
                 .presentationCornerRadius(34)
                 .presentationDragIndicator(.visible)
         }
@@ -1054,6 +1069,9 @@ struct EtelRoom: View {
             // with `-etelReview other|added|facts` the review opens one step further (ReviewBody.debugOpen)
             case "cooked-review": recipeSheet = .cooked(.review)
             case "kamra-estimated": if let food { await store.loadShelf(food: food); if let r = store.shelf.first(where: \.estimated) { kamraSheet = .item(r) } }
+            case "menu": await evad?.load(); hetSub = .menu
+            case "list": await evad?.load(); hetSub = .list
+            case "kamra-fish": if let food { await store.loadShelf(food: food); if let r = store.shelf.first(where: { $0.category == "fish" }) { kamraSheet = .item(r) } }
             case "kamra-item": if let food { await store.loadShelf(food: food); if let r = store.shelf.first { kamraSheet = .item(r) } }
             case "kamra-catalog": if let food, let r = (try? await food.pantry(query: "zab"))?.first(where: { !$0.onShelf }) { kamraSheet = .item(r) }
             case "add-link": kamraSheet = .add(.link)

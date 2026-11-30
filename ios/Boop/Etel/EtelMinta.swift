@@ -80,5 +80,54 @@ enum EtelMinta {
         }
         return p
     }
+
+    // MARK: Round 2 (Kamra, Hét, the menu). `-etelHetMa 5` = the sample week seen on its sixth day;
+    // `-etelHet ures|nincsmakro` = a week with nothing logged / without carbs and fat. `-etelAllapot` also covers the
+    // shelf and the week; `-etelAllapot ures` = an empty shelf.
+    static let weekDay = UserDefaults.standard.object(forKey: "etelHetMa").map { _ in UserDefaults.standard.integer(forKey: "etelHetMa") }
+    private static let weekKind = UserDefaults.standard.string(forKey: "etelHet") ?? ""
+
+    static func week(_ real: FuelWeek) -> FuelWeek {
+        guard !folder.isEmpty else { return real }
+        let macros: [(Double, Double, Double)] = [(142, 238, 72), (171, 301, 78), (158, 226, 92), (96, 290, 60), (176, 214, 86), (128, 262, 74), (24, 52, 12)]
+        var w = real
+        for k in w.days.indices where k < macros.count {
+            if weekKind == "ures" { w.days[k].consumed = MacroSet(kcal: 0, p: 0, c: 0, f: 0, water: 0); continue }
+            (w.days[k].consumed.p, w.days[k].consumed.c, w.days[k].consumed.f) = macros[k]
+            if weekKind == "nincsmakro" { (w.days[k].consumed.c, w.days[k].consumed.f, w.days[k].consumed.p) = (0, 0, 0) }
+            if let today = weekDay, k == today { w.days[k].consumed.kcal = 1380; (w.days[k].consumed.p, w.days[k].consumed.c, w.days[k].consumed.f) = (92, 148, 44) }
+            if let today = weekDay, k > today { w.days[k].consumed.kcal = 0 }
+        }
+        return w
+    }
+
+    static func shelf(_ real: [PantryRow]) -> [PantryRow] {
+        guard !folder.isEmpty else { return real }
+        if state == "ures" { return [] }
+        guard let model = real.first(where: { $0.category == "grains" }) else { return real }
+        let more: [(String, String, Double, Double, Int)] = [
+            ("Sárgarépa", "vegetables", 41, 0.9, 1), ("Alma", "fruits", 52, 0.3, 1), ("Mozzarella", "cheese", 250, 18, 3),
+            ("Vörös lencse", "legumes", 352, 24, 1), ("Durumtészta", "pasta", 355, 12.5, 1), ("Teljes kiőrlésű kenyér", "bakery", 247, 9.4, 3),
+            ("Mandula", "nuts_seeds", 579, 21, 1), ("Olívaolaj", "oils_fats", 884, 0, 2), ("Szénsavmentes kókuszvíz", "beverages", 19, 0.7, 1),
+        ]
+        return real + more.enumerated().map { k, m in
+            var r = model
+            r.id = UUID(uuidString: "d4d4d4d4-0000-4000-8000-00000000000\(k)"); r.catalogId = nil
+            (r.name, r.category, r.kcal, r.proteinG, r.nova) = (m.0, m.1, m.2, m.3, m.4)
+            return r
+        }
+    }
+
+    static func menuPhoto(_ name: String) -> UIImage? {
+        guard !folder.isEmpty else { return nil }
+        let hit = ["Csirkemell sült": "csirke", "Lazac": "lazac"].first { name.hasPrefix($0.key) }
+        return hit.flatMap { UIImage(contentsOfFile: "\(folder)/\($0.value).jpg") }
+    }
+}
+#else
+import BoopCore
+enum EtelMinta {
+    static func shelf(_ real: [PantryRow]) -> [PantryRow] { real }
+    static func week(_ real: FuelWeek) -> FuelWeek { real }
 }
 #endif

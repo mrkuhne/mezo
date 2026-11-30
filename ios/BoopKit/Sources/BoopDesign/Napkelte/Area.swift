@@ -482,6 +482,7 @@ public struct NKAreaBar: View {
 /// workout player, the check-in, the evening close. Those are page-level covers and stay outside the area-page
 /// system.
 public struct NKAreaSubPage<Content: View>: View {
+    @Environment(\.nkRoomLook) private var look
     let hue: Hue, crumb: String, eyebrow: String, title: String, sentence: String
     let photo: Image?
     let actions: [NKAreaAction]
@@ -501,6 +502,12 @@ public struct NKAreaSubPage<Content: View>: View {
                 ZStack(alignment: .top) {
                     Color.clear.frame(height: 286)
                         .overlay { NKPhotoSky(sky: .room(hue), photo: photo) }
+                        .overlay {
+                            if let shade = look.headShade {
+                                LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.34), .init(color: shade, location: 0.5)],
+                                               startPoint: .top, endPoint: .bottom)
+                            }
+                        }
                         .clipped()
                         .mask(LinearGradient(stops: [.init(color: .black, location: 0.55),
                                                      .init(color: .clear, location: 1)],
@@ -509,17 +516,17 @@ public struct NKAreaSubPage<Content: View>: View {
                         HStack(spacing: 10) {
                             if let onBack {
                                 Button(action: onBack) {
-                                    Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(.white)
+                                    Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(look.headInk ?? .white)
                                         .frame(width: 44, height: 44)
                                 }
                                 .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                                 .accessibilityLabel("Vissza")
                             }
-                            Text(crumb).nkFont(15, .medium).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                            Text(crumb).nkFont(15, .medium).foregroundStyle(look.headInk ?? .white.opacity(0.85)).lineLimit(1)
                             Spacer(minLength: 8)
                             ForEach(actions) { a in
                                 Button(action: a.action) {
-                                    NKGlyph(a.glyph, .white, size: 17).frame(width: 40, height: 40)
+                                    NKGlyph(a.glyph, look.headInk ?? .white, size: 17).frame(width: 40, height: 40)
                                 }
                                 .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                                 .accessibilityLabel(a.label)

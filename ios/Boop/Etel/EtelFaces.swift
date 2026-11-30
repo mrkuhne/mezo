@@ -61,7 +61,7 @@ struct EtelPill: View {
         case .hue: Color(hex: 0xC6F5B8)
         case .warn, .outline: amber
         case .stop: NK.ground
-        case .muted: .white.opacity(0.5)
+        case .muted: .white.opacity(EtelLook.soft)
         }
     }
 
@@ -99,16 +99,18 @@ extension EtelPill {
 /// Energy and the three macros as four tiles, with what they are measured for underneath.
 struct EtelMacroTiles: View {
     let kcal: Double?, p: Double?, c: Double?, f: Double?
+    /// Each macro's own colour as a bar over its label (the recipe page and the composer keep theirs for now).
+    var coloured = false
 
     /// Four across; 2 × 2 at accessibility sizes, where four would cut the numbers.
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
-            tile(kcal.map { huInt(Int($0.rounded())) }, "kcal", "energia", lit: true)
-            tile(p.map(grams), "g", "fehérje")
-            tile(c.map(grams), "g", "szénhidrát")
-            tile(f.map(grams), "g", "zsír")
+            tile(kcal.map { huInt(Int($0.rounded())) }, "kcal", "energia", .kcal, lit: true)
+            tile(p.map(grams), "g", "fehérje", .protein)
+            tile(c.map(grams), "g", "szénhidrát", .carbs)
+            tile(f.map(grams), "g", "zsír", .fat)
         }
     }
 
@@ -116,18 +118,19 @@ struct EtelMacroTiles: View {
         v >= 10 || v == v.rounded() ? "\(Int(v.rounded()))" : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
     }
 
-    private func tile(_ value: String?, _ unit: String, _ label: String, lit: Bool = false) -> some View {
+    private func tile(_ value: String?, _ unit: String, _ label: String, _ macro: DayMacro, lit: Bool = false) -> some View {
         VStack(spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value ?? "–").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium))
-                    .foregroundStyle(value == nil ? .white.opacity(0.4) : (lit ? Hue.fuel.glow : .white)).monospacedDigit()
+                    .foregroundStyle(value == nil ? .white.opacity(0.4) : (lit ? (coloured ? EtelLook.lit : Hue.fuel.glow) : .white)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.7)
                 if value != nil { Text(unit).nkFont(10.5).foregroundStyle(.etelSoft) }
             }
+            if coloured { Capsule().fill(EtelPalette.dayMacro(macro)).frame(width: 26, height: 4).padding(.vertical, 2).opacity(value == nil ? 0.35 : 1) }
             Text(label).nkFont(10.5).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(coloured ? .black.opacity(0.2) : .white.opacity(0.06)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): \(value.map { "\($0) \(unit)" } ?? "nincs adat")")
     }
@@ -140,7 +143,6 @@ struct EtelNovaScale: View {
     let nova: Int?
     /// The owner's own limit, when he set one: levels above it read as over.
     var limit: Int? = nil
-    private let amber = Color(red: 0.96, green: 0.78, blue: 0.38)
     private static let words = [1: "Feldolgozatlan", 2: "Kevéssé feldolgozott", 3: "Feldolgozott", 4: "Ultra-feldolgozott"]
 
     var body: some View {
@@ -149,13 +151,13 @@ struct EtelNovaScale: View {
                 ForEach(1...4, id: \.self) { level in
                     VStack(spacing: 5) {
                         Capsule().fill(color(level)).frame(height: 6)
-                        Text("\(level)").nkFont(10.5, design: .monospaced).foregroundStyle(.white.opacity(level == nova ? 0.9 : 0.4))
+                        Text("\(level)").nkFont(10.5, design: .monospaced).fontWeight(level == nova ? .bold : .regular).foregroundStyle(.white.opacity(level == nova ? 1 : 0.85))
                     }
                 }
             }
             HStack(spacing: 8) {
                 Text(nova.flatMap { Self.words[$0] } ?? "Nincs besorolás").nkFont(15, .medium)
-                    .foregroundStyle(.white.opacity(nova == nil ? 0.55 : 0.95))
+                    .foregroundStyle(.white.opacity(0.95))
                 if let nova, let limit, nova > limit { EtelPill(text: "a határod fölött", tone: .warn) }
             }
         }
@@ -164,8 +166,8 @@ struct EtelNovaScale: View {
     }
 
     private func color(_ level: Int) -> Color {
-        guard let nova, level <= nova else { return .white.opacity(0.1) }
-        return nova >= 3 ? amber.opacity(nova == 4 ? 0.95 : 0.7) : Hue.fuel.glow.opacity(0.85)
+        guard let nova, level <= nova else { return .white.opacity(0.16) }
+        return etelNovaTone(nova)
     }
 }
 
@@ -305,6 +307,8 @@ struct EtelSearchField: View {
 /// A row of filter chips that scrolls sideways; the selected one is white.
 struct EtelFilterChips: View {
     let chips: [(key: String?, label: String)]
+    /// Kamra: each chip carries its food group's drawing.
+    var pictures = false
     @Binding var selected: String?
 
     var body: some View {
@@ -313,8 +317,11 @@ struct EtelFilterChips: View {
                 ForEach(Array(chips.enumerated()), id: \.offset) { _, c in
                     let on = selected == c.key
                     Button { selected = on ? nil : c.key } label: {
-                        Text(c.label).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : .white.opacity(0.85))
-                            .padding(.horizontal, 12).frame(minHeight: 34)
+                        HStack(spacing: 7) {
+                            if pictures, let key = c.key { EtelGroupTile(category: key, size: 26) }
+                            Text(c.label).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : .white.opacity(0.95))
+                        }
+                            .padding(.leading, pictures && c.key != nil ? 5 : 12).padding(.trailing, 12).frame(minHeight: 34)
                             .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.08)))
                     }
                     .buttonStyle(.plain)
