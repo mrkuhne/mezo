@@ -1,3 +1,4 @@
+import CryptoKit
 import SwiftUI
 import UIKit
 import BoopCore
@@ -17,6 +18,17 @@ extension EnvironmentValues {
 
 // MARK: - What the room reads
 
+/// Tells its owner about a memory warning for as long as it lives.
+private final class MemoryWarningObserver {
+    private let token: any NSObjectProtocol
+    @MainActor init(_ action: @escaping @MainActor @Sendable () -> Void) {
+        token = NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { action() }
+        }
+    }
+    deinit { NotificationCenter.default.removeObserver(token) }
+}
+
 /// The room's data: the day, the plan, the coach's words, the meals' photos and the supplement groups. Each piece
 /// loads and fails on its own, so a missing coach or a slow photo never blanks the room.
 @MainActor @Observable
@@ -26,16 +38,28 @@ final class EtelStore {
     private(set) var plan: FuelPlan?
     private(set) var planProblem: FoodFetchError?
     private(set) var coach: [UUID: MealCoach] = [:]
+    /// Row-size pictures (long edge at most 420 px) by meal id; the big ones are in `large(_:)`.
     private(set) var photos: [UUID: UIImage] = [:]
     /// Captures still in the owner's hands (B4 Task 10) and their photos, by id.
     private(set) var pending: [PendingDraft] = []
     private(set) var pendingPhotos: [UUID: UIImage] = [:]
-    /// The owner's recipe library (Receptek), its photos by recipe id, and his sensitivity profile for the badges.
+    /// The owner's recipe library (Receptek), its row-size photos by recipe id, and his sensitivity profile for the badges.
     private(set) var recipes: [Recipe] = []
     private(set) var recipesLoaded = false
     private(set) var recipesProblem: FoodFetchError?
     private(set) var recipeImages: [UUID: UIImage] = [:]
     private(set) var profile: SensitivityProfile?
+    /// Page-size pictures, the newest last (`loadLarge`).
+    private var largePictures: [LargePicture] = []
+    /// The bytes behind each picture on screen, so an unchanged photo is not decoded again.
+    @ObservationIgnored private var digests: [FoodPhotoKey: SHA256.Digest] = [:]
+    /// Each read and each change of a picture takes a number; an answer older than what is already settled is dropped.
+    @ObservationIgnored private var pictureClock = 0
+    @ObservationIgnored private var settled: [FoodPhotoKey: Int] = [:]
+    /// Which recipes have a photo, from any recipe list read so far. Separate from `recipes` and `recipesLoaded`: Ma and
+    /// the weekly menu need only this, and Receptek's own load must still happen.
+    @ObservationIgnored private var recipeHasPhoto: [UUID: Bool] = [:]
+    @ObservationIgnored private var memoryWarning: MemoryWarningObserver?
     /// The owner's shelf (Kamra), the week (Hét) and each of its days' mean meal score (points, by date).
     private(set) var shelf: [PantryRow] = []
     private(set) var shelfLoaded = false
@@ -131,7 +155,8 @@ final class EtelStore {
         // The words and the photos arrive after the numbers; neither is needed to read the day.
         async let words: Void = loadCoach(food)
         async let pics: Void = loadPhotos(food)
-        _ = await (words, pics)
+        async let recipePics: Void = loadMealRecipePictures(food: food)
+        _ = await (words, pics, recipePics)
     }
 
     /// The day alone — the home ring's Étel number (`mezo-r36n9.152`): no plan, no coach, no photos.
@@ -291,15 +316,207 @@ final class EtelStore {
 
     /// Photos for the meals that say they have one — never a GET per meal to find out.
     private func loadPhotos(_ food: FoodClient) async {
-        let wanted = (day?.meals ?? []).filter { $0.hasPhoto && photos[$0.id] == nil }.map(\.id)
-        guard !wanted.isEmpty else { return }
-        let fetched = await withTaskGroup(of: (UUID, Data?).self) { group in
-            for id in wanted { group.addTask { (id, try? await food.photo(mealId: id)) } }
-            var out: [(UUID, Data?)] = []
-            for await r in group { out.append(r) }
-            return out
+        let meals = day?.meals ?? []
+        for m in meals where !m.hasPhoto { dropPicture(.meal(m.id)) }
+        await loadPictures(meals.filter(\.hasPhoto).map { .meal($0.id) }, food: food)
+    }
+
+    // MARK: - Pictures (mezo-r36n9.229)
+
+    private struct LargePicture { let key: FoodPhotoKey; let image: UIImage; let digest: SHA256.Digest }
+    private struct Decoded: Sendable { let digest: SHA256.Digest; let row: UIImage?; let large: UIImage?; let readable: Bool }
+
+    private nonisolated static let rowPixels = 420, largePixels = 1400
+    private static let largeLimit = 6
+    /// A full-size photo takes tens of megabytes while it is decoded, so only this many load at once.
+    private static let picturesAtOnce = 4
+
+    /// The picture a logged meal wears: its own photo, or its recipe's when the whole meal is one recipe (display only);
+    /// nil = its drawing. A meal that has its own photo never borrows one, not even while its own is loading or failed.
+    func picture(of meal: BoopCore.Meal) -> UIImage? {
+        meal.hasPhoto ? photos[meal.id] : Self.onlyRecipe(of: meal).flatMap { recipeImages[$0] }
+    }
+
+    func picture(of meal: EvadMenuMeal) -> UIImage? {
+        meal.recipeId.flatMap(UUID.init(uuidString:)).flatMap { recipeImages[$0] }
+    }
+
+    /// The one recipe every line of the meal is (a "1 adag" line) or is part of (its ingredients); nil for anything else.
+    private static func onlyRecipe(of meal: BoopCore.Meal) -> UUID? {
+        guard let id = meal.items.first?.recipeId, meal.items.allSatisfy({ $0.recipeId == id }) else { return nil }
+        return id
+    }
+
+    /// The page-size picture once `loadLarge` brought it; show the row picture until then.
+    func large(_ key: FoodPhotoKey) -> UIImage? { largePictures.first { $0.key == key }?.image }
+
+    /// The page-size picture (long edge at most 1400 px): the stored one at once, then whatever the server has. The six
+    /// newest stay, until a memory warning.
+    func loadLarge(_ key: FoodPhotoKey, food: FoodClient) async {
+        if let i = largePictures.firstIndex(where: { $0.key == key }) { largePictures.append(largePictures.remove(at: i)) }
+        await showStored(key, large: true, food: food)
+        _ = await refreshPicture(key, large: true, food: food)
+    }
+
+    /// The recipe photos Ma's meals wear: only for a meal without its own photo that is exactly one recipe.
+    func loadMealRecipePictures(food: FoodClient) async {
+        await loadRecipePictures(Set((day?.meals ?? []).filter { !$0.hasPhoto }.compactMap(Self.onlyRecipe)), food: food)
+    }
+
+    /// The recipe photos of the weekly menu's meals.
+    func loadMenuPictures(_ ids: Set<UUID>, food: FoodClient) async { await loadRecipePictures(ids, food: food) }
+
+    /// Asks for the recipe list only when it is not yet known whether one of these recipes has a photo; a list that
+    /// fails is not remembered, so the next load asks again.
+    private func loadRecipePictures(_ ids: Set<UUID>, food: FoodClient) async {
+        guard !ids.isEmpty else { return }
+        await each(ids.filter { recipeHasPhoto[$0] != false && recipeImages[$0] == nil }.map { .recipe($0) }) { key in
+            await self.showStored(key, large: false, food: food)
+            return true
         }
-        for (id, data) in fetched { if let data, let image = UIImage(data: data) { photos[id] = image } }
+        if ids.contains(where: { recipeHasPhoto[$0] == nil }) {
+            let asked = nextPictureTime()
+            if case .success(let list) = await Self.attempt({ try await food.recipes() }) {
+                await recipesRead(list, asked: asked, food: food)
+                for id in ids where recipeHasPhoto[id] == nil { await noRecipePhoto(id, food: food) }   // a deleted recipe
+            }
+        }
+        await each(ids.filter { recipeHasPhoto[$0] == true }.map { .recipe($0) }) { await self.refreshPicture($0, large: false, food: food) }
+    }
+
+    /// A fresh recipe list: what it says about the photos, except where something newer is already known.
+    private func recipesRead(_ list: [Recipe], asked: Int, food: FoodClient) async {
+        func isNewer(_ id: UUID) -> Bool { settled[.recipe(id), default: 0] > asked }
+        for r in list {
+            if isNewer(r.id) {
+                if recipeHasPhoto[r.id] == nil { recipeHasPhoto[r.id] = r.hasImage || recipeImages[r.id] != nil }
+            } else if r.hasImage {
+                recipeHasPhoto[r.id] = true
+            } else {
+                await noRecipePhoto(r.id, food: food)
+            }
+        }
+        let listed = Set(list.map(\.id))
+        for id in Array(recipeImages.keys) where !listed.contains(id) && !isNewer(id) { await noRecipePhoto(id, food: food) }
+    }
+
+    /// The stored copy goes too, or it would show again for a moment on the next launch.
+    private func noRecipePhoto(_ id: UUID, food: FoodClient) async {
+        let hadOne = recipeImages[id] != nil
+        recipeHasPhoto[id] = false
+        dropPicture(.recipe(id))
+        if hadOne { await food.forgetStoredPhoto(.recipe(id)) }
+    }
+
+    /// Every picture the phone has at once, then each one checked with the server.
+    private func loadPictures(_ keys: [FoodPhotoKey], food: FoodClient) async {
+        await each(keys.filter { rowPicture($0) == nil }) { key in
+            await self.showStored(key, large: false, food: food)
+            return true
+        }
+        await each(keys) { await self.refreshPicture($0, large: false, food: food) }
+    }
+
+    /// Runs `work` for every key, a few at a time. A `false` (no net) stops its turn instead of waiting for every picture.
+    private func each(_ keys: [FoodPhotoKey], _ work: @escaping @MainActor (FoodPhotoKey) async -> Bool) async {
+        await withTaskGroup(of: Bool.self) { group in
+            var rest = keys.makeIterator()
+            for _ in 0..<Self.picturesAtOnce { if let key = rest.next() { group.addTask { await work(key) } } }
+            while let goOn = await group.next() {
+                if goOn, let key = rest.next() { group.addTask { await work(key) } }
+            }
+        }
+    }
+
+    private func nextPictureTime() -> Int { pictureClock += 1; return pictureClock }
+
+    private func rowPicture(_ key: FoodPhotoKey) -> UIImage? {
+        switch key {
+        case .meal(let id): photos[id]
+        case .recipe(let id): recipeImages[id]
+        }
+    }
+
+    private func setRowPicture(_ key: FoodPhotoKey, _ image: UIImage?) {
+        switch key {
+        case .meal(let id): photos[id] = image
+        case .recipe(let id): recipeImages[id] = image
+        }
+    }
+
+    private func dropPicture(_ key: FoodPhotoKey) {
+        if rowPicture(key) != nil { setRowPicture(key, nil) }
+        if large(key) != nil { largePictures.removeAll { $0.key == key } }
+        digests[key] = nil
+    }
+
+    /// The phone's own copy, unless something else is already shown.
+    private func showStored(_ key: FoodPhotoKey, large: Bool, food: FoodClient) async {
+        let asked = nextPictureTime()
+        guard let data = await food.storedPhoto(key) else { return }
+        await show(data, key, large: large, asked: asked, stored: true)
+    }
+
+    /// The server's picture. A failure keeps what is shown and is not remembered, so the next load tries again.
+    /// false = no net.
+    private func refreshPicture(_ key: FoodPhotoKey, large: Bool, food: FoodClient) async -> Bool {
+        let asked = nextPictureTime()
+        let data: Data?
+        do {
+            switch key {
+            case .meal(let id): data = try await food.photo(mealId: id)
+            case .recipe(let id): data = try await food.recipeImage(id)
+            }
+        } catch { return (error as? FoodFetchError) != .offline }
+        guard let data else {
+            if settled[key, default: 0] < asked { settled[key] = asked; dropPicture(key) }
+            return true
+        }
+        await show(data, key, large: large, asked: asked, stored: false)
+        return true
+    }
+
+    /// Decodes the sizes that are missing or changed (off the main actor) and shows them, unless something newer settled
+    /// meanwhile. A large picture already loaded follows its photo. Bytes that cannot be read show nothing.
+    private func show(_ data: Data, _ key: FoodPhotoKey, large: Bool, asked: Int, stored: Bool) async {
+        let rowDigest = rowPicture(key) == nil ? nil : digests[key]
+        let oldLarge = largePictures.first { $0.key == key }
+        let wantsLarge = large || oldLarge != nil, largeDigest = oldLarge?.digest
+        let decoded = await Task.detached(priority: .userInitiated) { () -> Decoded in
+            func image(_ pixels: Int) -> UIImage? { foodThumbnail(data, maxPixel: pixels).map { UIImage(cgImage: $0) } }
+            let digest = SHA256.hash(data: data)
+            let row = digest == rowDigest ? nil : image(Self.rowPixels)
+            return Decoded(digest: digest, row: row, large: wantsLarge && digest != largeDigest ? image(Self.largePixels) : nil,
+                           readable: row != nil || digest == rowDigest)
+        }.value
+        guard settled[key, default: 0] < asked else { return }
+        // What is shown changed during the decode (another read, a memory warning): decide again what is missing.
+        guard (rowPicture(key) == nil ? nil : digests[key]) == rowDigest,
+              largePictures.first(where: { $0.key == key })?.digest == largeDigest
+        else { return await show(data, key, large: large, asked: asked, stored: stored) }
+        if stored {
+            if let shown = digests[key], shown != decoded.digest { return }
+        } else {
+            settled[key] = asked
+        }
+        guard decoded.readable else { return dropPicture(key) }
+        if let row = decoded.row { setRowPicture(key, row) }
+        digests[key] = decoded.digest
+        if let image = decoded.large { keepLarge(LargePicture(key: key, image: image, digest: decoded.digest)) }
+    }
+
+    private func keepLarge(_ picture: LargePicture) {
+        if memoryWarning == nil { memoryWarning = MemoryWarningObserver { [weak self] in self?.largePictures = [] } }
+        if let i = largePictures.firstIndex(where: { $0.key == picture.key }) { largePictures[i] = picture; return }
+        largePictures.append(picture)
+        if largePictures.count > Self.largeLimit { largePictures.removeFirst() }
+    }
+
+    /// A photo the owner just saved: shown from his own bytes, and any answer asked for earlier is dropped.
+    private func showUploaded(_ jpeg: Data, _ key: FoodPhotoKey) async {
+        let asked = nextPictureTime()
+        settled[key] = asked - 1
+        await show(jpeg, key, large: false, asked: asked, stored: false)
     }
 
     // MARK: - Kamra (B4 Task 13)
@@ -410,38 +627,32 @@ final class EtelStore {
     /// The library and its photos. A failed reload keeps what the room already had on screen.
     func loadRecipes(food: FoodClient) async {
         self.food = food
+        let asked = nextPictureTime()
         switch await Self.attempt({ try await food.recipes() }) {
-        case .success(let list): recipes = list; recipesProblem = nil
+        case .success(let list): recipes = list; recipesProblem = nil; await recipesRead(list, asked: asked, food: food)
         case .failure(let e): recipesProblem = e
         }
         recipesLoaded = true
         if case .success(let p) = await Self.attempt({ try await food.sensitivity() }) { profile = p }
-        let wanted = recipes.filter { $0.hasImage && recipeImages[$0.id] == nil }.map(\.id)
-        recipeImages = recipeImages.filter { id, _ in recipes.contains { $0.id == id && $0.hasImage } }
-        guard !wanted.isEmpty else { return }
-        let fetched = await withTaskGroup(of: (UUID, Data?).self) { group in
-            for id in wanted { group.addTask { (id, try? await food.recipeImage(id)) } }
-            var out: [(UUID, Data?)] = []
-            for await r in group { out.append(r) }
-            return out
-        }
-        for (id, data) in fetched { if let data, let image = UIImage(data: data) { recipeImages[id] = image } }
+        await loadPictures(recipes.filter(\.hasImage).map { .recipe($0.id) }, food: food)
     }
 
     /// A recipe the owner just saved: at the top of the library at once (the server returned the stored row).
     func recipeSaved(_ recipe: Recipe) {
         recipes.removeAll { $0.id == recipe.id }
         recipes.insert(recipe, at: 0)
+        recipeHasPhoto[recipe.id] = recipe.hasImage
         recipesLoaded = true; recipesProblem = nil
     }
 
     /// The owner's own photo on a recipe (JPEG, long edge 1600). Returns the toast to show.
     func setRecipeImage(_ data: Data, recipeId: UUID) async -> String {
         guard let food else { return "Most nem tudom feltölteni a fotót" }
-        guard let jpeg = MealPhoto.jpeg(from: data), let image = UIImage(data: jpeg) else { return "Ezt a képet nem tudom megnyitni" }
+        guard let jpeg = await Task.detached(priority: .userInitiated, operation: { MealPhoto.jpeg(from: data) }).value else { return "Ezt a képet nem tudom megnyitni" }
         do {
             try await food.setRecipeImage(jpeg, recipeId: recipeId)
-            recipeImages[recipeId] = image
+            recipeHasPhoto[recipeId] = true
+            await showUploaded(jpeg, .recipe(recipeId))
             if let i = recipes.firstIndex(where: { $0.id == recipeId }) { recipes[i].hasImage = true }
             return "A recept fotója elmentve"
         } catch FoodFetchError.offline {
@@ -455,7 +666,9 @@ final class EtelStore {
         guard let food else { return "Most nem tudom törölni a fotót" }
         do {
             try await food.deleteRecipeImage(id)
-            recipeImages[id] = nil
+            recipeHasPhoto[id] = false
+            settled[.recipe(id)] = nextPictureTime()
+            dropPicture(.recipe(id))
             if let i = recipes.firstIndex(where: { $0.id == id }) { recipes[i].hasImage = false }
             return "A fotó törölve"
         } catch {

@@ -1055,6 +1055,12 @@ public struct FoodClient: Sendable {
         return await photos.photo(key, in: directory)?.data
     }
 
+    /// Drops this phone's copy of a picture the server's lists no longer name.
+    public func forgetStoredPhoto(_ key: FoodPhotoKey) async {
+        guard let photos, let directory = await photos.current else { return }
+        await photos.remove(key, in: directory)
+    }
+
     // MARK: - Meal photo
 
     /// The photo bytes of a meal, nil when it has none. Ask only for a meal whose `hasPhoto` is true. The app's transport
