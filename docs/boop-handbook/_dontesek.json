@@ -2043,5 +2043,16 @@
     "miert": "Egyszerű és kiszámítható: egy apró csere sem töröl semmit.",
     "kovetkezmeny": "Ha az első gyakorlat a nap végére kerül, az első ajánlott súly túl nehéz lehet. A következő már az aznapi teljesítményből jön, de a régi rekord a blokk végéig nehezebben dől meg.",
     "levaltotta": "Elvetve: nagy sorrendcserénél új rekord indul."
+  },
+  "d-2026-11-30-napi-rekord-kinezet": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A napi rekord kinézete jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "A Rekordok lap, a pihenő eredménykártyája és az edzés végi rekordsorok úgy készülnek el, ahogy a szimulátoros próbaváltozatban láttad.",
+    "miert": "Külön látszik a napi rekord és az összesített csúcs, és a hét napjai egy közös súlyskálán könnyen összevethetők.",
+    "kovetkezmeny": "A következő lépés a megvalósítási terv. Az edzés végi képernyő világos égboltja görgetéskor rontja az olvashatóságot, erre külön hibajegy készült."
   }
 }
