@@ -19,8 +19,8 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
 2. Every existing recipe has a stock photo (#145, done: 30/30 in production, MD5 equal to the reviewed files).
 3. Spike strength: **calm** („Nyugodt", 2026-11-29), picked from `assets/etel-szin/kor1-parban-*.jpg`; the spike had
    recommended the livelier one. This is the strength only: the round-1 OK comes after the §6 checks. Values so far
-   are the first (calm) ones in each `EtelLook.pick` of the spike's `ios/Boop/Etel/EtelLook.swift`; they become the
-   accepted values with that OK.
+   are the first (calm) ones in each `EtelLook.pick` of the spike's `ios/Boop/Etel/EtelLook.swift`; they became the
+   accepted values with that OK (point 5).
 4. Logged-meal cards on Ma: the **tidier layout** („mehet a rendezett", 2026-11-29), from
    `assets/etel-szin/kor1-kartyak-elotte-utana.jpg`. Picture and text start at the top; the rows' kcal and score end
    under the card's total; the arrow stands under the „+"; macros sit in equal columns without pills; a line parts the
@@ -30,8 +30,19 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
    always stands beside it. The notes record no OK for the one-line kcal. This is not the round-1 OK.
    **Changed 2026-11-30** (replaces „the rows' kcal and score end under the card's total" and „no field is removed" for
    the rows' kcal): „duplán van rajta a kcal szám... elég felső sorban a kcal, alatta legyen nagyban csak az AI score".
-   The kcal stands only in the card's head, with only the score, large, under it. Open: whether a card with several
-   meals also shows each one's kcal small beside its time.
+   The kcal stands only in the card's head, with only the score, large, under it. In a card with several
+   meals each one's kcal also stands small beside its time (the owner's pick with the round-1 OK).
+5. **Round 1 (Ma + Receptek) accepted** („Jobb oldali, elfogadom", 2026-11-30), with the one-line kcal: beside the meal's
+   name where it fits, otherwise on one line under it; only at accessibility sizes may the number and its budget part.
+   Images: `assets/etel-szin/kor1-vegso-{ma,receptek,kicsi-nagybetu}.jpg`. Accepted values: the calm ones in the spike's
+   `EtelLook.swift`. Ground #2C5650 → #264C47 → #2A5750. Card gradients (from → to): base #2B665B → #235A56, hero
+   #226B55 → #225966, breakfast #775A12 → #6E4A1A, morning snack #804C28 → #70402C, lunch #1F6B4D → #1C5D58, afternoon
+   snack #8A4636 → #783A3C, dinner #78405C → #643A5C, drink #226865 → #21596A; a quiet card mixes 45 % of #28534D into
+   them. Secondary text: white 90 %. Lit number #C6F5B8, „249 g" #FFC9B6. Land 0.4, faded at its lower edge. Photos keep
+   their natural colours. Header: name and icons #0B2B27, shade #0F2F2B at 68 %, a soft dark patch (35 %) behind the
+   orb's number; the sentence under the headline grows with the text size. Score on Ma: orb icon 30 pt, number 23 pt,
+   growing with the text size. The §6 checks that were not done stay open (`assets/etel-szin/spike-atadas.md`,
+   Session 6): they go to the plan's *Kész, ha…* list and the production build.
 
 ## 4. Approaches
 | | What | Trade-off |

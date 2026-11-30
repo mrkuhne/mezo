@@ -225,7 +225,7 @@ struct EtelMa: View {
                 ForEach(Array(meals.enumerated()), id: \.element.id) { k, m in
                     // The first line parts the window's total from its meals; the rest part the meals.
                     Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, k > 0 && !big ? 72 : 0)
-                    mealRow(m, l, tone, kcalByTime: meals.count > 1 && EtelLook.itemKcal)
+                    mealRow(m, l, tone, kcalByTime: meals.count > 1)
                 }
             case .open(let w): openBody(w, tone)
             case .skipped(let w): skippedRow(w, tone)
@@ -342,8 +342,8 @@ struct EtelMa: View {
                                  onDelete: { onDelete(m, title) }))
     }
 
-    /// Name and time on the left, only the points (large) on the right: the kcal stands in the card's head (the owner,
-    /// 2026-11-30; VoiceOver and the meal's page still say it), the macros under them. Everything hangs from the top, the
+    /// Name and time on the left, only the points (large) on the right. The kcal stands in the card's head; where the
+    /// card has several meals, each one's also stands small beside its time (the owner's pick, 2026-11-30), the macros under them. Everything hangs from the top, the
     /// numbers end where the window's total ends, and the arrow stands under the „+" (a 44 pt column, 10 pt gap).
     private func tidyRow(_ m: BoopCore.Meal, _ title: String, _ tone: EtelTone, _ kcalByTime: Bool) -> some View {
         HStack(alignment: .top, spacing: 12) {

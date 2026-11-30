@@ -8,8 +8,6 @@ import BoopDesign
 enum EtelLook {
     static let calm = UserDefaults.standard.string(forKey: "etelSzin") != "elenk"
     static func pick<T>(_ calmValue: T, _ livelyValue: T) -> T { calm ? calmValue : livelyValue }
-    /// `-etelTetelKcal YES`: in a card with several meals each one's kcal stands beside its time.
-    static let itemKcal = UserDefaults.standard.bool(forKey: "etelTetelKcal")
     /// Small secondary text (white at this opacity): at least 4.5:1 on every card and on the ground.
     static let soft = 0.9
 

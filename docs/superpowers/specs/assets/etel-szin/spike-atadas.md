@@ -250,7 +250,7 @@ screenshots, including the orb and „83 pont" → the remaining §6 checks, say
 images → ask for the round-1 OK (one-line kcal, with the table above; report the title problem) → only then round 2 →
 its own OK.
 
-## Session 6 (branch `claude/spike-boop-etel-szin-6-2ac8a6`): round 1 shown to the owner, changed once, OK PENDING
+## Session 6 (branch `claude/spike-boop-etel-szin-6-2ac8a6`): ROUND 1 ACCEPTED (2026-11-30), hand-off to round 2
 Last build passed; no tests were run. All screenshots use invented data.
 
 **Looked at.** Default size: Ma and Receptek in five scroll steps each, Pro Max and SE (before the fixes below; the
@@ -315,12 +315,11 @@ header on sub-pages (above).
 
 **Tools:** `etel-proba-6-eszkozok/` in the shared notes folder: session 5's tools plus `px` (separate contrast check),
 `orb` (number on an uneven ground) and `cols` (icon fills). The `.sh` files hold this session's paths and ids.
-**Simulators:** 8625F41E has the last build at default size: keep it. This session's SE is 101F63D2-A418-4502-AEDA-39A14123235F: delete it when this
-session closes.
+**Simulators:** 8625F41E has the last build at default size: keep it. This session's SE (101F63D2) was deleted at the hand-off.
 
-**Next:** the owner's round-1 OK → record the accepted images, values and choices here, in the spec and in bd → round 2.
+**Next:** round 2 (see the end of this section).
 
-### Owner feedback on round 1 (2026-11-30), built, waiting for the OK
+### Owner feedback on round 1 (2026-11-30), built; the variant was picked with the OK below
 Verbatim: „duplán van rajta a kcal szám... elég felső sorban a kcal, alatta legyen nagyban csak az AI score". This is
 not the round-1 OK.
 - **Built as asked (code default):** Ma's meal rows no longer show their kcal. Only the card's head does. On the right
@@ -335,3 +334,26 @@ not the round-1 OK.
   text under 4.5. The last build passed; no tests were run.
 - Images: `kor1-pontszam-ket-valtozat.jpg` (left as asked, right with the small kcal). `kor1-vegso-ma.jpg` and
   `kor1-vegso-kicsi-nagybetu.jpg` were made again with the default; `kor1-vegso-receptek.jpg` did not change.
+
+### Round 1 accepted (2026-11-30)
+Verbatim: „Jobb oldali, elfogadom" = the right-hand picture of `kor1-pontszam-ket-valtozat.jpg` **and** the round-1 OK
+for Ma and Receptek, which were shown together with the one-line kcal.
+- The pick is now the only version and `-etelTetelKcal` is gone (the paragraphs above describe the two variants as they
+  were shown): the kcal stands in the card's head, the right side of a row shows only the large score, and in a card
+  with several meals each meal's kcal stands small beside its time. A card with one meal shows its kcal only in the head.
+- Looked at after the change: Ma's cards at default size (Pro Max, SE), at xxxL (Pro Max, SE) and at AX5 (SE only).
+  Nothing broke; at AX5 only the top of the time line of „1 120 kcal" was above the tab bar, and it was on one line. Word
+  tool on three of these default-size pictures (two Pro Max, one SE): no card text under 4.5; the only other low hits
+  are arrows (4.4–4.5, graphics need 3). The last build passed; no tests were run.
+- **Accepted images:** `kor1-vegso-ma.jpg`, `kor1-vegso-receptek.jpg`, `kor1-vegso-kicsi-nagybetu.jpg`. Ma's pictures were
+  made again with the pick after the OK, except Ma's top picture, which shows no changed row fully. The Receptek
+  pictures were not changed.
+- **Accepted values:** the first (calm) value of each `EtelLook.pick`, and the other values in `EtelLook.swift`; the main
+  ones are in spec §3.5. The lively values behind `-etelSzin elenk` are still in the code, for comparison only.
+- Every limit listed above stays open. „Accepted" covers the look, not the unchecked items.
+
+**Round 2 (started by the fő session):** Kamra, Hét, one sub-page, one drawer, with its own OK. First look at what round 1
+changed there but nobody has looked at: `EtelScoreRing` (Kamra, Hét, sub-pages), the new header on Kamra and Hét, and the
+sub-page header (white icons, no `headInk`). Drawers were still on `NK.ground` in the first handoff. Take over
+8625F41E, which has the last build at default text size. Follow-ups for the plan: the shared tab bar's labels, the two
+titles, and the deferred list above.
