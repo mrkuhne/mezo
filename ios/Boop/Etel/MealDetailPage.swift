@@ -40,7 +40,7 @@ struct MealDetailPage: View {
                 facts
                 score
                 if !meal.items.isEmpty { ingredients }
-                Color.clear.frame(height: online ? 90 : 120)
+                // no spacer for the action bar: `NKAreaSubPage` already ends in 320 pt of padding and landscape
             }
         }
         .overlay(alignment: .bottom) { actionBar }

@@ -17,6 +17,9 @@ private extension GlucoseLevel {
 struct GlucoseCurve: View {
     let level: GlucoseLevel
 
+    static let axis = ["evés", "+1 ó", "+2 ó", "+3 ó"]
+    static func spoken(_ level: GlucoseLevel) -> String { "A várható vércukor-válasz alakja három órán át: \(level.shape)" }
+
     private static let size = CGSize(width: 240, height: 110)
     private static let baseline: CGFloat = 78
 
@@ -39,11 +42,16 @@ struct GlucoseCurve: View {
                     Circle().fill(.white).frame(width: 9, height: 9).position(point(peak.x, peak.y, in: g.size))
                 }
             }
-            HStack { Text("evés"); Spacer(); Text("+1 ó"); Spacer(); Text("+2 ó"); Spacer(); Text("+3 ó") }
+            HStack {
+                ForEach(Array(Self.axis.enumerated()), id: \.offset) { k, label in
+                    if k > 0 { Spacer() }
+                    Text(label)
+                }
+            }
                 .nkFont(10.5).foregroundStyle(.white.opacity(0.45)).lineLimit(1).minimumScaleFactor(0.6)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("A várható vércukor-válasz alakja három órán át: \(level.shape)")
+        .accessibilityLabel(Self.spoken(level))
     }
 
     private func point(_ x: CGFloat, _ y: CGFloat, in size: CGSize) -> CGPoint {
@@ -107,6 +115,54 @@ func glucoseResultLine(_ improve: GlucoseImprove, from level: GlucoseLevel) -> S
                             : "A kettővel együtt: \(improve.result.word) vércukor-válasz."
 }
 
+/// Every sentence the drawer shows, in order: the view only lays them out, so the web drawer's copy rules are testable.
+struct GlucoseDrawerText {
+    struct Next { let steps: [GlucoseTip], closing: String }
+
+    let eyebrow = "VÉRCUKOR-VÁLASZ · VÁRHATÓ HATÁS"
+    let title: String, headline: String
+    let facts: [String]
+    /// Only when the sugar is an estimate.
+    let estimate: String?
+    let feel: [GlucoseTip]
+    let meaning = "Minél laposabb a domb, annál egyenletesebb az energiád; a magas, hegyes csúcs gyors visszaesést és korai éhséget hoz."
+    let now: GlucoseTip
+    /// The numbered steps and the line under them.
+    let next: Next?
+    let disclaimer = "Becslés az étkezés összetételéből, nem mérés és nem orvosi előrejelzés. Sávot mutatunk, számot nem: egy vegyes tányér pontos vércukor-csúcsát senki nem tudja kiszámolni."
+
+    /// `coachTips`: nil = Boop has not written any (the computed swaps stand in); empty = nothing to smooth.
+    init(_ r: GlucoseResponse, coachTips: [GlucoseTip]?) {
+        title = r.level.word.prefix(1).uppercased() + r.level.word.dropFirst()
+        headline = r.level.headline
+        facts = r.facts.map { "\($0.label) \($0.value)" }
+        estimate = r.sugarEstimated
+            ? "A cukor mennyiségét nem tudjuk: a szénhidrát 30%-át vettük finomítottnak. Ez becslés, nem mért adat; a sáv ezért is sáv, nem szám."
+            : nil
+        feel = [GlucoseTip(title: "Energia", body: r.expect.energy), GlucoseTip(title: "Alapszint", body: r.expect.back),
+                GlucoseTip(title: "Éhség", body: r.expect.hunger)]
+        now = r.tip
+        func numbered(_ tips: [GlucoseTip]) -> [GlucoseTip] {
+            tips.enumerated().map { GlucoseTip(title: "\($0.offset + 1). \($0.element.title)", body: $0.element.body) }
+        }
+        next = glucoseNext(r, coachTips: coachTips).map {
+            switch $0 {
+            case .coach(let tips): Next(steps: numbered(tips), closing: "Javaslat a tányérod tételeiből.")
+            case .computed(let improve): Next(steps: numbered(improve.steps), closing: glucoseResultLine(improve, from: r.level))
+            }
+        }
+    }
+
+    #if DEBUG
+    /// Everything at once, for the copy rules.
+    var all: [String] {
+        let tips = feel + [now] + (next?.steps ?? [])
+        return [eyebrow, title, headline] + facts + [estimate, meaning, next?.closing, disclaimer].compactMap { $0 }
+            + tips.flatMap { [$0.title, $0.body] }
+    }
+    #endif
+}
+
 /// The explanation, in its own drawer over the blurred page.
 struct GlucoseDetail: View {
     let response: GlucoseResponse
@@ -117,43 +173,34 @@ struct GlucoseDetail: View {
     private var level: GlucoseLevel { response.level }
 
     var body: some View {
+        let text = GlucoseDrawerText(response, coachTips: coachTips)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
-                    NKMono("VÉRCUKOR-VÁLASZ · VÁRHATÓ HATÁS", wraps: true)
-                    Text(level.word.prefix(1).uppercased() + level.word.dropFirst()).nkFont(32, design: .serif).foregroundStyle(level.color)
-                    Text(level.headline).nkFont(16, .medium).foregroundStyle(.white.opacity(0.9))
+                    NKMono(text.eyebrow, wraps: true)
+                    Text(text.title).nkFont(32, design: .serif).foregroundStyle(level.color)
+                    Text(text.headline).nkFont(16, .medium).foregroundStyle(.white.opacity(0.9))
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
                 GlucoseCurve(level: level).frame(height: 160)
                 NKFlowRow(spacing: 6, rowSpacing: 6) {
-                    ForEach(response.facts, id: \.label) { EtelPill(text: "\($0.label) \($0.value)") }
+                    ForEach(text.facts, id: \.self) { EtelPill(text: $0) }
                 }
-                if response.sugarEstimated {
-                    small("A cukor mennyiségét nem tudjuk: a szénhidrát 30%-át vettük finomítottnak. Ez becslés, nem mért adat; a sáv ezért is sáv, nem szám.")
-                }
+                if let estimate = text.estimate { small(estimate) }
                 section("MIT ÉRZEL MAJD") {
-                    row("bolt-sun", "Energia", response.expect.energy)
-                    row("clock-ink", "Alapszint", response.expect.back)
-                    row("plate-deep", "Éhség", response.expect.hunger)
-                    small("Minél laposabb a domb, annál egyenletesebb az energiád; a magas, hegyes csúcs gyors visszaesést és korai éhséget hoz.")
+                    ForEach(Array(zip(["bolt-sun", "clock-ink", "plate-deep"], text.feel)), id: \.0) { row($0, $1.title, $1.body) }
+                    small(text.meaning)
                 }
-                section("MOST") { row("leaf-sage", response.tip.title, response.tip.body) }
-                if let next = glucoseNext(response, coachTips: coachTips) {
+                section("MOST") { row("leaf-sage", text.now.title, text.now.body) }
+                if let next = text.next {
                     section("LEGKÖZELEBB ÍGY LESZ LAPOSABB") {
-                        switch next {
-                        case .coach(let tips):
-                            steps(tips)
-                            small("Javaslat a tányérod tételeiből.")
-                        case .computed(let improve):
-                            steps(improve.steps)
-                            small(glucoseResultLine(improve, from: level))
-                        }
+                        ForEach(Array(next.steps.enumerated()), id: \.offset) { row("spark-cream", $1.title, $1.body) }
+                        small(next.closing)
                     }
                 }
-                small("Becslés az étkezés összetételéből, nem mérés és nem orvosi előrejelzés. Sávot mutatunk, számot nem: egy vegyes tányér pontos vércukor-csúcsát senki nem tudja kiszámolni.")
+                small(text.disclaimer)
                 Button(action: close) {
                     Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(.white.opacity(0.95)))
@@ -177,10 +224,6 @@ struct GlucoseDetail: View {
             NKMono(label, wraps: true).accessibilityAddTraits(.isHeader)
             content()
         }
-    }
-
-    private func steps(_ tips: [GlucoseTip]) -> some View {
-        ForEach(Array(tips.enumerated()), id: \.offset) { k, tip in row("spark-cream", "\(k + 1). \(tip.title)", tip.body) }
     }
 
     private func small(_ text: String) -> some View {
