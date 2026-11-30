@@ -2484,6 +2484,16 @@
     "mit_kapsz": "Ha az Étel oldalon a lebegő „+” gombbal rögzítesz egy étkezést, frissítés nélkül is megjelenik a listában. Most az előnézetben csak a frissítés gomb után látszik; a telefonon ezt még nem néztük meg.",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.242": {
+    "cim": "Az étkezés javítása és a vízkártya olvasható a legnagyobb betűvel is",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A legnagyobb betűméretnél is teljesen látszik az étel neve és mennyisége a Javításban, és a víz száma az Étel oldalon. Most az előnézetben ezek levágva vagy több sorba törve jelennek meg; a telefonon ezt még nem néztük meg.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.232": {
     "cim": "Edzés közben hozzáadott szett a speciális utolsó szett elé kerüljön",
     "tipus": "Hiba",
@@ -2538,6 +2548,17 @@
     ],
     "munkamenet": "done-move-block-fix",
     "mit_kapsz": "Ha egy edzést áttettél, és közben új blokk indul, az új blokk saját edzése akkor is megjelenik, ha az áttett edzés egyik napjára esik.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.241": {
+    "cim": "Természetesebb szó a receptmagyarázatban",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "receptertekeles-gyors",
+    "mit_kapsz": "A receptmagyarázatban a döcögős „kevésféle növény” helyett természetes magyar mondat áll.",
     "szulo": "mezo-r36n9"
   }
 }
