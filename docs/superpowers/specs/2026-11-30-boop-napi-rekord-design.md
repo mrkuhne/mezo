@@ -1,7 +1,8 @@
 # Boop Edzés — per-day record, last time and recommended weight for a repeated exercise
 
 > bd `mezo-r36n9.235` · epic `mezo-r36n9` · 2026-11-30 · owner decisions #144 (per-day record, last time and weight),
-> #145 (clean slate per block), #146 (a reorder keeps the record) · build waits for a green main
+> #145 (clean slate per block), #146 (a reorder keeps the record) · build waits for a green main ·
+> **approved by the owner 2026-11-30**, including the §9 design calls
 
 ## 1. Intent — why
 
@@ -42,7 +43,7 @@ a set can be gold without being his best.
 | 145 | What happens to the day's record in a new block? | **Clean slate per block** („Tiszta lap blokkonként"). The first weight comes from the shared history; the all-time best carries on. Rejected: inheriting by weekday. |
 | 146 | The exercise moves within its day (first → last) | **The day keeps its record** („Marad a nap rekordja"). The first weight after the move may be too heavy; the next one follows that day's performance. Rejected: restarting the record on a big move. |
 
-Everything else below is a design call the owner approves with this document. §9 lists the ones he can feel.
+Everything else below is a design call the owner approved with this document (2026-11-30). §9 lists the ones he can feel.
 
 ## 4. Prior art
 
