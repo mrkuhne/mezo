@@ -28,14 +28,32 @@ public final class Session {
     public private(set) var state: State = .loading
     /// The authenticated client (token middleware attached); screens share it.
     public let client: Client
+    /// The food pictures kept on the phone, one folder per account (`storePhotos(in:)`).
+    public let photos: FoodPhotoStore
+    @ObservationIgnored private var photosFolder: Task<Void, Never>?
     @ObservationIgnored let tokens: TokenStore
     /// The same transport, base URL and token for the calls decoded by hand (the block builder, mezo-r36n9.83).
     public let raw: RawJSONClient
 
     public init(tokens: TokenStore = KeychainTokenStore(), transport: any ClientTransport = makeTransport(), baseURL: URL = BoopConfig.apiBaseURL) {
         self.tokens = tokens
-        self.client = makeClient(baseURL: baseURL, tokens: tokens, transport: transport)
+        let photos = FoodPhotoStore()
+        self.photos = photos
+        self.client = makeClient(baseURL: baseURL, tokens: tokens, transport: transport, photos: photos)
         self.raw = RawJSONClient(transport: transport, baseURL: baseURL, token: { tokens.read() })
+    }
+
+    /// The signed-in account's picture folder, nil when signed out. Each call waits for the one before it, so a quick
+    /// sign-out and sign-in always ends on the account that came last.
+    @discardableResult
+    public func storePhotos(in directory: URL?) -> Task<Void, Never> {
+        let before = photosFolder
+        let task = Task { [photos] in
+            await before?.value
+            await photos.use(directory: directory)
+        }
+        photosFolder = task
+        return task
     }
 
     public func bootstrap() async {
@@ -65,6 +83,7 @@ public final class Session {
     public func signOut() {
         let old = tokens.read()
         tokens.clear()
+        storePhotos(in: nil)
         if old != nil { NotificationCenter.default.post(name: .boopSignedOut, object: nil, userInfo: ["token": old as Any]) }
         state = .signedOut
     }
