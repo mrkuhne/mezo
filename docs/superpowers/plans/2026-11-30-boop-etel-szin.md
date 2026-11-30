@@ -201,18 +201,18 @@ public func foodThumbnail(_ data: Data, maxPixel: Int) -> CGImage?   // ImageIO,
   the request. GET: send `If-None-Match` when an ETag is stored; 304 → answer 200 with the stored bytes and the
   stored content type (sniff JPEG or PNG); 200 → save; 404 → remove. A successful write to that path removes the key.
   A 401, a server error or an offline error passes through unchanged.
-- [ ] Failing tests, `FoodPhotoStoreTests` (stub transport): `secondReadSendsTheEtagAnd304ServesTheStoredBytes`,
+- [x] Failing tests, `FoodPhotoStoreTests` (stub transport): `secondReadSendsTheEtagAnd304ServesTheStoredBytes`,
       `aReplacedPhotoServesTheNewBytes`, `a404RemovesTheStoredPhoto`, `aSuccessfulUploadOrDeleteRemovesTheKey`,
       `aLateAnswerIsNotSavedAfterTheAccountChanges`, `offlineKeepsTheStoredPhoto`, `otherRequestsAreUntouched`,
       `theOldestFilesGoFirstOverTheLimit`, `aBrokenFileCountsAsMissing`, `aThumbnailKeepsItsOrientationAndIsNeverEnlarged`.
-- [ ] Failing tests, `EtelPictureTests`: `ownPhotoWins`; `oneRecipeMealWearsItsRecipePhoto` (also two items of the same
+- [x] Failing tests, `EtelPictureTests`: `ownPhotoWins`; `oneRecipeMealWearsItsRecipePhoto` (also two items of the same
       recipe); `twoRecipesOrAnExtraFoodGetNoRecipePhoto`; `aMealWithAnUnloadedOwnPhotoGetsNoRecipePhoto` (`hasPhoto` true,
       no image → nil); `maLoadsOnlyTheRecipePhotosItNeeds` (three recipes with photos, one used → 1 image request);
       `maLoadsNoRecipesWithoutAOneRecipeMeal` (0 list requests); `theMenuLoadsOnlyItsOwnPhotos`.
-- [ ] Implement. Ma's recipe read runs after the day is on screen, so it never delays or fails the day. It asks for the
+- [x] Implement. Ma's recipe read runs after the day is on screen, so it never delays or fails the day. It asks for the
       list only if a photo-less meal is exactly one recipe. **It must not set `recipesLoaded`**, or Receptek would think
       that its own load (sensitivity, photos) is done; keep its result separately and reuse it.
-- [ ] Run both suites, all of BoopKit, `EtelStoreTests` and `EtelStoreDeleteTests`: green. Commit; push.
+- [x] Run both suites, all of BoopKit, `EtelStoreTests` and `EtelStoreDeleteTests`: green. Commit; push.
 
 ## Step 3/10: Étel colours, drawings, common pieces
 
