@@ -191,6 +191,11 @@ final class RitmusEnvironment {
 
     func mealDraftsChanged() { mealDraftsTick += 1 }
 
+    /// Bumped when the shell's meal composer (the global „+") closes with a result: an open Étel room re-reads its day
+    /// (`mezo-r36n9.239`). The room's own composer never bumps it — that one reloads when it closes.
+    private(set) var shellMealTick = 0
+    func shellMealDone() { shellMealTick += 1 }
+
     // MARK: - Pénz cash (L5)
 
     /// Bumped when a cash expense is queued or reaches the server: the Pénz area re-reads the outbox (and the server).

@@ -1077,6 +1077,8 @@ struct EtelRoom: View {
             }
         }
         .task(id: ritmus?.mealDraftsTick) { await store.refreshPending(ritmus?.food) }
+        // A meal from the global „+" (the shell's composer, not this room's): read the day again (`mezo-r36n9.239`).
+        .onChange(of: ritmus?.shellMealTick) { Task { await reload() } }
     }
 
     // MARK: Deleting a meal (mezo-r36n9.184)
