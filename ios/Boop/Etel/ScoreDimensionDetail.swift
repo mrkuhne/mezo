@@ -17,6 +17,8 @@ enum ScoreSubject {
     func seen(_ coverage: Double) -> String {
         "\(self == .recipe ? "az adag" : "a tányér") \(Int((coverage * 100).rounded()))%-át láttam"
     }
+    /// Names, numbers and points go under each other at the accessibility text sizes; the recipe's drawer keeps its rows.
+    func stacks(_ size: DynamicTypeSize) -> Bool { self == .meal && size.isAccessibilitySize }
     func measures(_ id: String) -> String { self == .recipe ? recipeDimensionMeasures(id) : mealDimensionMeasures(id) }
 }
 
@@ -67,6 +69,13 @@ struct ScoreDimensionDetail: View {
     let note: String?
     let close: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    static let nameSize: CGFloat = 24
+    /// The stacked name stops growing here, so its longest word is not broken in two.
+    static let stackedNameMax = DynamicTypeSize.accessibility2
+
+    private var stacked: Bool { subject.stacks(typeSize) }
     private var c: Color { EtelPalette.dimension(entry.id) }
 
     var body: some View {
@@ -120,19 +129,48 @@ struct ScoreDimensionDetail: View {
         .preferredColorScheme(.dark)
     }
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            ZStack { Circle().fill(c.opacity(0.2)).frame(width: 54, height: 54); NKGlyph(ScoreDimensionLook.glyph(entry.id), c, size: 26) }
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                NKMono("EGY SZEMPONT")
-                Text(entry.name).nkFont(24, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder private var header: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 14) {
+                    icon
+                    Spacer(minLength: 4)
+                    points
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    NKMono("EGY SZEMPONT", wraps: true)
+                    name.dynamicTypeSize(...Self.stackedNameMax)
+                }
             }
-            Spacer(minLength: 4)
-            Text(entry.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 40).weight(.light))
-                .foregroundStyle(isWeak ? EtelPalette.amber : .white)
+            // read in the same order as the one-row header: the eyebrow, the name, the points
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("EGY SZEMPONT, \(entry.name), \(entry.points.map(String.init) ?? "—")")
+        } else {
+            HStack(alignment: .center, spacing: 14) {
+                icon
+                VStack(alignment: .leading, spacing: 2) {
+                    NKMono("EGY SZEMPONT")
+                    name
+                }
+                Spacer(minLength: 4)
+                points
+            }
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    private var icon: some View {
+        ZStack { Circle().fill(c.opacity(0.2)).frame(width: 54, height: 54); NKGlyph(ScoreDimensionLook.glyph(entry.id), c, size: 26) }
+            .accessibilityHidden(true)
+    }
+
+    private var name: some View {
+        Text(entry.name).nkFont(Self.nameSize, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var points: some View {
+        Text(entry.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 40).weight(.light))
+            .foregroundStyle(isWeak ? EtelPalette.amber : .white)
     }
 
     private func block(_ label: String, _ text: String) -> some View {
@@ -164,10 +202,11 @@ struct ScoreDimensionDetail: View {
                 }
             }
             ForEach(Array(d.context.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .firstTextBaseline) {
+                let line = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                line {
                     Text(row.label).nkFont(14, .medium).foregroundStyle(.white)
-                    Spacer()
-                    Text(row.value).nkFont(14).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.trailing)
+                    if !stacked { Spacer() }
+                    Text(row.value).nkFont(14).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(stacked ? .leading : .trailing)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -183,16 +222,28 @@ struct ScoreDimensionDetail: View {
 
     private func fact(_ name: String, _ value: String, _ ref: String, _ fraction: Double, over: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
+            if stacked {
                 Text(name).nkFont(14, .medium).foregroundStyle(.white)
-                Spacer()
-                Text(value).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
-                if !ref.isEmpty { Text(ref).nkFont(12).foregroundStyle(.white.opacity(0.5)) }
-                if over { EtelPill(text: "felett", tone: .warn) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) { factValues(value, ref, over: over) }
+                    VStack(alignment: .leading, spacing: 2) { factValues(value, ref, over: over) }
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(name).nkFont(14, .medium).foregroundStyle(.white)
+                    Spacer()
+                    factValues(value, ref, over: over)
+                }
             }
             ScoreBar(fraction: fraction, color: over ? EtelPalette.amber : c, height: 7)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func factValues(_ value: String, _ ref: String, over: Bool) -> some View {
+        Text(value).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
+        if !ref.isEmpty { Text(ref).nkFont(12).foregroundStyle(.white.opacity(0.5)) }
+        if over { EtelPill(text: "felett", tone: .warn) }
     }
 
     // MARK: HONNAN JÖN
@@ -202,15 +253,18 @@ struct ScoreDimensionDetail: View {
             NKMono("HONNAN JÖN")
             ForEach(Array(d.contributors.enumerated()), id: \.offset) { _, src in
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        Text(src.name).nkFont(14).foregroundStyle(.white.opacity(0.85)).frame(width: 96, alignment: .leading).lineLimit(2)
-                        ScoreBar(fraction: src.share, color: c.opacity(0.85), height: 7)
-                        Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize()
+                    if !stacked {
+                        HStack(spacing: 10) {
+                            Text(src.name).nkFont(14).foregroundStyle(.white.opacity(0.85)).frame(width: 96, alignment: .leading).lineLimit(2)
+                            ScoreBar(fraction: src.share, color: c.opacity(0.85), height: 7)
+                            Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize()
+                        }
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack {
+                        let line = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())
+                        line {
                             Text(src.name).nkFont(14).foregroundStyle(.white.opacity(0.85))
-                            Spacer()
+                            if !stacked { Spacer() }
                             Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.white.opacity(0.6))
                         }
                         ScoreBar(fraction: src.share, color: c.opacity(0.85), height: 7)

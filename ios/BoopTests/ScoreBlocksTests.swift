@@ -1,5 +1,6 @@
-import Foundation
+import SwiftUI
 import Testing
+import UIKit
 import BoopCore
 @testable import Boop
 
@@ -59,5 +60,28 @@ struct ScoreBlocksTests {
         #expect(scoreTileLabel(scored, isWeak: true, isStrong: false) == "Zsírminőség, 74, leggyengébb")
         #expect(scoreTileLabel(scored, isWeak: false, isStrong: true) == "Zsírminőség, 74, legerősebb")
         #expect(scoreTileLabel(missing, isWeak: false, isStrong: false) == "Feldolgozottság, nincs adat")
+    }
+
+    /// Only the meal's drawer stacks its rows, and only at the accessibility text sizes; the recipe's never does.
+    @Test func onlyTheMealsDrawerStacks_onlyAtTheAccessibilitySizes() {
+        for size in DynamicTypeSize.allCases {
+            #expect(ScoreSubject.meal.stacks(size) == size.isAccessibilitySize)
+            #expect(!ScoreSubject.recipe.stacks(size))
+        }
+    }
+
+    /// At its largest, the stacked name's longest word still fits a 375 pt wide phone (22 pt padding on both sides).
+    @Test func everyStackedNameFitsWithoutBreakingAWord() {
+        #expect(ScoreDimensionDetail.stackedNameMax == .accessibility2)
+        let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityLarge) // = .accessibility2
+        let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: ScoreDimensionDetail.nameSize, compatibleWith: traits)
+        let system = UIFont.systemFont(ofSize: size)
+        let font = UIFont(descriptor: system.fontDescriptor.withDesign(.serif)!, size: size)
+        for (_, name) in etelDimensionOrder {
+            for word in name.split(separator: " ") {
+                let width = (String(word) as NSString).size(withAttributes: [.font: font]).width
+                #expect(width <= 375 - 2 * 22, "\(word) is \(width) pt wide")
+            }
+        }
     }
 }
