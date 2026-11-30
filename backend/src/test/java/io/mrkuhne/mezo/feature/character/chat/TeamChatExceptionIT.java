@@ -30,6 +30,7 @@ import io.mrkuhne.mezo.feature.companion.flags.service.FlagVerdict;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.FlagLogPopulator;
@@ -72,6 +73,7 @@ class TeamChatExceptionIT extends AbstractIntegrationTest {
     @Autowired private TeamChatExceptionRepository exceptions;
     @Autowired private TeamChatExceptionHitRepository hits;
     @Autowired private KnowledgeFactRepository knowledgeFacts;
+    @Autowired private KnowledgeFactPopulator factPopulator;
     @Autowired private KnowledgeFactService knowledge;
     @Autowired private AppNotificationRepository appNotifications;
     @Autowired private TeamChatProperties properties;
@@ -103,7 +105,10 @@ class TeamChatExceptionIT extends AbstractIntegrationTest {
 
     /** An active late_eating exception with a real team_chat knowledge fact behind it. */
     private TeamChatExceptionEntity activeException(UUID owner, String factText, List<String> keywords) {
-        UUID factId = knowledge.captureFromTeamChat(owner, factText, "falat", null, null);
+        return exceptionOn(owner, knowledge.captureFromTeamChat(owner, factText, "falat", null, null), factText, keywords);
+    }
+
+    private TeamChatExceptionEntity exceptionOn(UUID owner, UUID factId, String factText, List<String> keywords) {
         TeamChatExceptionEntity e = new TeamChatExceptionEntity();
         e.setCreatedBy(owner);
         e.setFlagKey(FlagKey.LATE_EATING);
@@ -673,8 +678,12 @@ class TeamChatExceptionIT extends AbstractIntegrationTest {
     @Test
     void factDeleted_exceptionIsSkipped() {
         UUID owner = owner();
-        TeamChatExceptionEntity ex = activeException(owner);
-        KnowledgeFactEntity fact = knowledgeFacts.findById(ex.getKnowledgeFactId()).orElseThrow();
+        // Saved directly, not captured: a capture publishes KnowledgeFactChangedEvent, and its @Async mirror
+        // (TeamChatFactMirrorListener), when it runs only after the delete below, rightly switches the
+        // exception off (mezo-we337). This test is about the skip itself, with the exception still active.
+        KnowledgeFactEntity fact = factPopulator.fact(owner, "Meccsnapokon későn eszel — ez rendben van.", "life", 1,
+                true, KnowledgeFactEntity.SOURCE_TEAM_CHAT);
+        TeamChatExceptionEntity ex = exceptionOn(owner, fact.getId(), fact.getFactText(), List.of("meccs", "kupa"));
         fact.setDeleted(true);
         knowledgeFacts.saveAndFlush(fact);
         raiseLateEatingLog(owner);
