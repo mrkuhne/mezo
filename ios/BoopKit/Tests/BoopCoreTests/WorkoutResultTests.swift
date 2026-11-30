@@ -228,15 +228,16 @@ struct WorkoutResultTests {
     }
 
     @Test func oldWarmupMovesTheSpecialSetBack() throws {
-        let row = Row(sets: [set(100, 10), set(80, 8, technique: .topPause)], done: [(100, 10), (80, 8)],
+        let row = Row(sets: [set(100, 10), set(nil, 8, technique: .topPause)], done: [(100, 10), (40, 8)],
                       muscle: "back", skip: false, adjust: 1)
         // Saved with the warm-up counted: the special set was the third one logged, so `specialAt` says 2.
         let s = try rewriting(session(row), row.id) { exercise in
             try addWarmup(to: &exercise)
             exercise["specialAt"] = 2
         }
-        // Slots: 100 × 10, the special 80 × 8, then the added 100 × 10, which was not done.
-        let sets = 2.0 / 3, reps = 18.0 / 28, weight = 1640.0 / 2640
+        // Slots: 100 × 10, the special set without a target weight, then the added 100 × 10, which was not done. In
+        // the wrong slot, the special set's 40 kg would count as weight.
+        let sets = 2.0 / 3, reps = 18.0 / 28, weight = 0.5
         #expect(close(WorkoutResult(s).ratio, (sets + reps + weight) / 3))
     }
 
