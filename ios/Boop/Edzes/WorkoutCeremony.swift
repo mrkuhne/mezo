@@ -38,6 +38,7 @@ struct WorkoutCeremony: View {
     private var review: Bool { finishedAt != nil }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var type
     @State private var start = Date()
 
     /// The one pass. Everything on the screen is a function of this number.
@@ -82,6 +83,7 @@ struct WorkoutCeremony: View {
                     .padding(.bottom, 44)
                 }
                 .scrollIndicators(.hidden)
+                .modifier(NapiScroll())
             }
         }
         .preferredColorScheme(.dark)
@@ -194,15 +196,22 @@ struct WorkoutCeremony: View {
                         NKGlyph("medal-sun", Color(hex: 0xF2C94C), size: 20)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(record.name).nkFont(15, .medium).foregroundStyle(.white)
+                            Text(record.label).nkFont(13).foregroundStyle(Color(hex: 0xF2C94C).opacity(0.9))
+                            if type.isAccessibilitySize {
+                                Text(record.value).nkFont(16, .medium).foregroundStyle(Color(hex: 0xF2C94C))
+                            }
                             if let before = record.before {
                                 Text("előtte \(before)").nkFont(12, design: .monospaced)
                                     .foregroundStyle(.white.opacity(0.45))
                             }
                         }
                         Spacer(minLength: 0)
-                        Text(record.value).nkFont(16, .medium).foregroundStyle(Color(hex: 0xF2C94C))
+                        if !type.isAccessibilitySize {
+                            Text(record.value).nkFont(16, .medium).foregroundStyle(Color(hex: 0xF2C94C))
+                        }
                     }
                     .padding(.vertical, 12)
+                    .accessibilityElement(children: .combine)
                 }
             }
             .padding(.horizontal, 15)
@@ -331,12 +340,14 @@ struct WorkoutCeremony: View {
     }
 
     /// A record is a set that beat his own best — not a badge the app hands out.
-    private var records: [(name: String, value: String, before: String?)] {
-        done.flatMap { e in
+    private var records: [(name: String, value: String, before: String?, label: String)] {
+        if NapiDemo.zaras { return NapiDemo.closing }
+        return done.flatMap { e in
             e.logged.filter { $0.verdict == .record }.map { set in
                 (name: e.name,
                  value: [set.kg.map { nkKg($0) }, "\(set.reps)"].compactMap { $0 }.joined(separator: " × "),
-                 before: e.bestKg.map { "\(nkKg($0)) × \(e.bestReps ?? 0)" })
+                 before: e.bestKg.map { "\(nkKg($0)) × \(e.bestReps ?? 0)" },
+                 label: "Rekord")
             }
         }
     }

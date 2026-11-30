@@ -87,6 +87,7 @@ struct WorkoutPlayer: View {
     /// was never seen — the swap's „nincs net" among them.
     @State private var toast: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Ticks once a second so the countdown moves; nothing else depends on it.
     @State private var now = Date()
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -118,6 +119,7 @@ struct WorkoutPlayer: View {
                     .padding(.bottom, 40)
                 }
                 .scrollIndicators(.hidden)
+                .modifier(NapiScroll())
             }
         }
         .preferredColorScheme(.dark)
@@ -154,7 +156,11 @@ struct WorkoutPlayer: View {
             // `-previewEdzesStep rest|debrief` (mezo-r36n9.197.5): the player opens on the rest after one set, or
             // on the three questions after the exercise's last set. Logged on the phone only, nothing is sent.
             switch UserDefaults.standard.string(forKey: "previewEdzesStep") {
-            case "rest": _ = session.log(kg: kg > 0 ? kg : nil, reps: reps, rir: rir)
+            case "rest":
+                if let v = NapiDemo.verdict {   // spike: up to the first working set, then the record set
+                    while let c = session.current, c.plan(at: c.logged.count)?.kind == .warmup { _ = session.log(kg: 40, reps: 8, rir: nil) }
+                    _ = session.log(kg: v == "ossz" ? 90 : 85, reps: v == "ossz" ? 6 : 8, rir: 1)
+                } else { _ = session.log(kg: kg > 0 ? kg : nil, reps: reps, rir: rir) }
             case "debrief":
                 if let e = session.current {
                     for _ in e.logged.count..<e.setCount { _ = session.log(kg: kg > 0 ? kg : nil, reps: reps, rir: rir) }
@@ -525,7 +531,7 @@ struct WorkoutPlayer: View {
         HStack(alignment: .top, spacing: 12) {
             // The same mark as the set table's, so the card and the row agree at a glance.
             Group {
-                switch set.verdict {
+                switch NapiDemo.verdict != nil ? .record : set.verdict {
                 case .record: NKGlyph("medal-sun", NK.gold, size: 26)
                 case .below: Image(systemName: "arrow.down.right")
                         .font(.system(size: 20, weight: .bold)).foregroundStyle(NK.under)
@@ -537,8 +543,8 @@ struct WorkoutPlayer: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(verdictEyebrow(set, exercise))
                     .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Text(set.verdict.hungarian).nkFont(19, design: .serif).foregroundStyle(.white)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+                Text(NapiDemo.verdict.map { $0 == "ossz" ? "Összesített csúcs" : "Hétfői rekord" } ?? set.verdict.hungarian).nkFont(19, design: .serif).foregroundStyle(.white)
                 Text(verdictLine(set, exercise))
                     .nkFont(13).foregroundStyle(.white.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
@@ -559,6 +565,9 @@ struct WorkoutPlayer: View {
     }
 
     private func verdictLine(_ set: SessionSet, _ e: SessionExercise) -> String {
+        if let v = NapiDemo.verdict {
+            return v == "ossz" ? "Az eddigi legjobb 87,5 kg × 6 volt." : "Az eddigi hétfői legjobb 82,5 kg × 8 volt."
+        }
         if set.verdict == .record, let bestKg = e.bestKg, let bestReps = e.bestReps {
             return "Az eddigi legjobb \(nkKg(bestKg)) × \(bestReps) volt."
         }
@@ -916,13 +925,16 @@ struct WorkoutPlayer: View {
             case .editSet(let id): editSheet(id)
             case .exerciseMenu(let id): exerciseMenuSheet(id)
             case .swap(let id, let whole): swapSheet(id, wholeBlock: whole)
-            case .records(let id): recordsSheet(id)
+            case .records(let id):
+            if let state = NapiDemo.state {
+                NapiRekordSheet(name: "Barbell Row", hue: hue, state: state)
+            } else { recordsSheet(id) }
             case .technique(let id): techniqueSheet(id)
             case .pick: pickSheet
             case .gym: gymSheet?()
             }
         }
-        .presentationDetents(sheet.isSwap || sheet.isGym ? [.large] : [.medium, .large])
+        .presentationDetents(sheet.isSwap || sheet.isGym ? [.large] : NapiDemo.state != nil ? [.large] : [.medium, .large])
         .presentationBackground(NK.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)

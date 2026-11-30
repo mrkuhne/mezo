@@ -78,6 +78,23 @@ final class EdzesStore {
     /// The workout in progress. It is kept here, not in a view, because it must outlive the
     /// player being closed — „kis méretre" means the workout goes on.
     private(set) var session: WorkoutSession?
+    #if DEBUG
+    /// Spike (mezo-r36n9.235): a finished workout behind the closing screen's record rows.
+    func napiSpikeFinish() {
+        guard var s = session else { return }
+        for id in s.all.map(\.id) {
+            s.switchTo(id)
+            while let c = s.exercises[id], !c.isDone {
+                let before = c.logged.count
+                let plan = c.plan(at: before)
+                _ = s.log(kg: plan?.targetKg, reps: plan?.targetReps ?? 8, rir: 2)
+                s.switchTo(id)
+                if s.exercises[id]?.logged.count == before { break }
+            }
+        }
+        session = s
+    }
+    #endif
     /// The last workout he finished on this phone, so the day's result can be looked at again after the ceremony
     /// (owner, 2026-11-23: „megnézzem a mai eredményét"). Kept next to the running one, in the outbox folder.
     private(set) var finished: FinishedWorkout?

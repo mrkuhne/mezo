@@ -337,6 +337,7 @@ struct EdzesRoom: View {
                 case "watch": previewEnergy = WorkoutEnergy(kcal: 412, source: .watch)
                 default: previewEnergy = nil
                 }
+                if NapiDemo.zaras { store?.napiSpikeFinish() }
                 finishSent = store?.session?.ref
                 phase = .ceremony
             }
