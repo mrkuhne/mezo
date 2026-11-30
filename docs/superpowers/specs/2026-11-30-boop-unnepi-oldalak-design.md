@@ -1,6 +1,6 @@
 # Boop — ceremonial result pages (workout close, meal log)
 
-**Issue:** `mezo-r36n9.240` · **Date:** 2026-11-30 · **Status:** approved by the owner (2026-11-30)
+**Issue:** `mezo-r36n9.240` · **Date:** 2026-11-30 · **Status:** approved by the owner (2026-11-30; look approved on the simulator spike, §12)
 **Reference picture** (invented numbers; old workout, old meal, today's Boop close with 0 sets):
 [`assets/unnepi-oldalak/regi-es-mostani.png`](assets/unnepi-oldalak/regi-es-mostani.png)
 
@@ -29,6 +29,7 @@ nem büntet érte").
 |---|---|
 | 153 | The gold stars come back on both pages, without XP or levels. |
 | 154 | Workout: **A · Arany ív**. The star arc lights up while the orb rises and fills below it; details are on a second step. The meal keeps the old sheet's layout in the same look. |
+| 157 | The look and motion of the simulator spike are approved (§12). |
 
 ## 4. Workout close
 
@@ -275,3 +276,51 @@ The report's web sources were Apple HIG pages. Its app comparisons came from mem
 - [ ] `.235`'s record rows kept; every field in today's result page is still there.
 - [ ] BoopKit and Boop tests, codemap, doc lint and a fresh review are green. Docs, handbook and one Notion sync done.
 - [ ] Merged, installed on the phone, then a real workout and a real meal checked there.
+
+## 12. Approved look (simulator spike, 2026-11-30)
+
+The owner approved round 1 after it was opened on the iPhone 17 Pro Max simulator (#157): „fú nagyon tetszik … ezek a
+csillagok meg ahogy töltődik a boop szerintem baromi menő!” No changes were asked for.
+
+**Executable reference:** branch `spike/boop-unnepi-oldalak`, commit `8f890d8e6`, `ios/Boop/UnnepiSpike/**`. It is
+throwaway code: **never merge it**. Open the state list with `-preview shell -previewHome etel -previewUnnepi YES`.
+
+| Picture (invented numbers) | Shows |
+|---|---|
+| [`1-edzes-menet.png`](assets/unnepi-oldalak/1-edzes-menet.png) | The workout pass |
+| [`2-edzes-allapotok.png`](assets/unnepi-oldalak/2-edzes-allapotok.png) | Workout states |
+| [`3-etkezes.png`](assets/unnepi-oldalak/3-etkezes.png) | The meal sheet |
+| [`4-kis-telefon-nagy-betu.png`](assets/unnepi-oldalak/4-kis-telefon-nagy-betu.png) | Small phone and largest text |
+
+**Timing.** One clock drives everything. Workout: 2.7 s in total; stars 0.45–1.7 s, verdict 1.75 s, cards 2.05 s, record
+card 2.35 s, button over the last 0.3 s. Meal: 0.5 s for the sheet to land, then a 1.0 s pass.
+
+**Choices beyond the spec**
+
+- Put to the owner as theirs to decide, with a plain OK accepting them; none was objected to: no „kg megmozgatva” cell
+  when no weight was moved (the no-set state still shows 0); a larger stage when there are no records; a green meal
+  ring, because gold is only for stars and records.
+- Described to the owner, not asked separately: five stars get one extra joint shower of sparks.
+- **(call)** Not raised separately: the buttons are pinned at the bottom; at accessibility text sizes, step two's
+  quiet button scrolls with the page.
+- **(call)** Readability: the sky scrolls away with the page, the cards are nearly solid, and a dark veil covers the
+  status bar once scrolled. Text size is capped at `.large` for the meal number and `.accessibility1` for the workout
+  verdict.
+- The closing record rows of `.235` sit inside a new gold card.
+
+**Checked in the simulator:** one recorded pass of a workout and one of a meal, with a still picture after each;
+tap-to-skip on both pages, slowed 6× (workout) and 12× (meal); workout step two, back without a replay, and „Vissza a
+mai napra”; Reduce Motion on the workout only, through the spike's own switch; selected iPhone SE, largest-text and
+scrolled views.
+
+**Not checked; the build must cover these:** haptics, VoiceOver, a real phone and its frame rate (performance was not
+measured), the system Reduce Motion setting, Reduce Motion on the meal, every state at the largest text size, the note
+sheet by hand, the late kcal fade by eye, the meal's „Részletek” and swipe-down. Two taps at normal speed did not skip
+the pass. The cause is unproven, so retest this on the phone. The last-set finish route is also untested (a build task).
+
+**Stand-ins:** the note stays in the spike's memory, and the meal's „Részletek” opens an explanation page.
+
+**For the plan:** today's muscle rows are grouped by raw key, so one Hungarian name („Hát”) can appear twice.
+
+**Later idea, not in scope:** the owner would like to reuse the stars and the filling orb elsewhere. No place was
+chosen; this is tracked in `mezo-r36n9.246`.
