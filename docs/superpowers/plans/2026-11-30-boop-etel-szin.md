@@ -385,7 +385,8 @@ If checks outgrow one session, hand off as `9/10+`.
       current main. Walk section F below with the owner's unlocked phone. No pictures of personal data in the repo. If
       the slot is busy, label the ticket `allapot:elesitesre-var`, keep it open and report honestly.
 - [ ] Tick the ticket's acceptance list with evidence, close it when **every** item passes, run
-      `node scripts/check-beads-backup.mjs --fix`, commit, `git pull --rebase && bd dolt push && git push`. Notion **once** through
+      `node scripts/check-beads-backup.mjs --fix` and `bd export -o .beads/issues.jsonl` (the script misses changes that
+      are only in notes or acceptance; the repo is public, so read the diff by issue first), commit, `git pull --rebase && bd dolt push && git push`. Notion **once** through
       `boop-notion-sync`: `check` exits 0, commit and push `_notion-state.json`, `unlock`. Hungarian report and záró
       blokk. Clean up this series' own simulators, also „Boop · etel-szin" 982EC1A7 from the first audit if it exists.
 
