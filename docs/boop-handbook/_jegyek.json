@@ -2506,7 +2506,17 @@
     "munkamenet": "Edzés — edzés közbeni javítások",
     "mit_kapsz": "Ha egy gyakorlat több napon is szerepel, minden napon saját rekordja van.",
     "szulo": "mezo-r36n9"
+  },  "mezo-r36n9.243": {
+    "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az edzés végén görgetve is jól olvashatók a számok és a rekordok. A legnagyobb betűnél nem törik szét a pihenő órája és a kalória.",
+    "szulo": "mezo-r36n9"
   },
+<<<<<<< HEAD
   "mezo-r36n9.240": {
     "cim": "Ünnepi eredményoldal edzés és étkezés után",
     "tipus": "Funkció",
@@ -2519,6 +2529,9 @@
     "mit_kapsz": "Edzés lezárása és étkezés rögzítése után újra ünnepélyes eredményoldal fogad.",
     "szulo": "mezo-r36n9"
   },
+=======
+
+>>>>>>> origin/main
   "mezo-kpe9s": {
     "cim": "Egy régi áttett edzés ne takarja el az új blokk edzését",
     "tipus": "Hiba",
@@ -2529,6 +2542,17 @@
     ],
     "munkamenet": "done-move-block-fix",
     "mit_kapsz": "Ha egy edzést áttettél, és közben új blokk indul, az új blokk saját edzése akkor is megjelenik, ha az áttett edzés egyik napjára esik.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.241": {
+    "cim": "Természetesebb szó a receptmagyarázatban",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "receptertekeles-gyors",
+    "mit_kapsz": "A receptmagyarázatban a döcögős „kevésféle növény” helyett természetes magyar mondat áll.",
     "szulo": "mezo-r36n9"
   }
 }
