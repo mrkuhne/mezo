@@ -76,7 +76,8 @@ struct EtelNote: View {
 /// A sheet's own presentation: large, on the room's ground (boop-ios.md §9).
 extension View {
     func etelSheetStyle() -> some View {
-        presentationDetents([.large]).presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+        presentationDetents([.large]).presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
+            .presentationCornerRadius(34).presentationDragIndicator(.visible)
     }
 }
 
@@ -108,10 +109,10 @@ struct EtelSettingsList: View {
                 NKThumb(image: nil, glyph: glyph, size: 42)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).nkFont(15.5, .medium).foregroundStyle(.white)
-                    Text(sub).nkFont(12.5).foregroundStyle(.white.opacity(0.55)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Text(sub).nkFont(12.5).foregroundStyle(.etelSoft).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right").nkFont(13, .semibold).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "chevron.right").nkFont(13, .semibold).foregroundStyle(.etelSoft)
             }
             .padding(.vertical, 11).contentShape(Rectangle())
         }

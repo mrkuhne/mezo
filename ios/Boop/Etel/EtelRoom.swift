@@ -1104,6 +1104,7 @@ struct EtelRoom: View {
                 if let t = e.tab.flatMap(EtelTab.init(rawValue:)) { selected = t.rawValue }
                 if e.sub == "menu" { hetSub = .menu } else if e.sub == "list" { hetSub = .list }
             }
+            .environment(\.nkRoomLook, EtelLook.room)
     }
 
     @ViewBuilder private var page: some View {
@@ -1163,7 +1164,7 @@ struct EtelRoom: View {
                 Task { await reload() }
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -1180,7 +1181,7 @@ struct EtelRoom: View {
                 }
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -1205,7 +1206,7 @@ struct EtelRoom: View {
                 }
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -1231,7 +1232,7 @@ struct EtelRoom: View {
         .sheet(item: Binding(get: { [d = hetDay] in d }, set: { hetDay = $0 })) { day in
             HetDaySheet(day: day, store: store)
                 .presentationDetents([.large])
-                .presentationBackground(NK.ground)
+                .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
                 .presentationCornerRadius(34)
                 .presentationDragIndicator(.visible)
         }
