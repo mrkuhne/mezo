@@ -90,9 +90,9 @@ struct UnnepiWorkout: View {
             return
         }
         start = Date()
-        try? await Task.sleep(for: .seconds(Pass.starsEnd))
+        try? await Task.sleep(for: .seconds(Pass.starsEnd * USpikeFlags.slow))
         if !settled { playHaptic() }
-        try? await Task.sleep(for: .seconds(Pass.total - Pass.starsEnd + 0.05))
+        try? await Task.sleep(for: .seconds((Pass.total - Pass.starsEnd) * USpikeFlags.slow + 0.05))
         settled = true
     }
 
@@ -105,7 +105,7 @@ struct UnnepiWorkout: View {
 
     private func stepOne(width: CGFloat, k: CGFloat, safeTop: CGFloat) -> some View {
         TimelineView(.animation(paused: settled || USpikeFlags.freeze != nil)) { timeline in
-            let t = USpikeFlags.freeze ?? (settled ? Pass.total : min(Pass.total, timeline.date.timeIntervalSince(start)))
+            let t = USpikeFlags.freeze ?? (settled ? Pass.total : min(Pass.total, timeline.date.timeIntervalSince(start) / USpikeFlags.slow))
             page(t: t, width: width, k: k, safeTop: safeTop)
         }
         .overlay {

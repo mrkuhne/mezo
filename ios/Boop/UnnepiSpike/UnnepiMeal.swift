@@ -30,7 +30,7 @@ struct UnnepiMealSheet: View {
     var body: some View {
         TimelineView(.animation(paused: settled || start == nil || USpikeFlags.freeze != nil)) { timeline in
             let t = USpikeFlags.freeze ?? (settled ? Self.length
-                : start.map { min(Self.length, timeline.date.timeIntervalSince($0)) } ?? 0)
+                : start.map { min(Self.length, timeline.date.timeIntervalSince($0) / USpikeFlags.slow) } ?? 0)
             sheet(t)
         }
         .overlay {
@@ -53,9 +53,9 @@ struct UnnepiMealSheet: View {
             try? await Task.sleep(for: .seconds(Self.landing))      // first the sheet lands, then the pass
             guard !settled else { return }
             start = Date()
-            try? await Task.sleep(for: .seconds(0.8))
+            try? await Task.sleep(for: .seconds(0.8 * USpikeFlags.slow))
             if !settled { playHaptic() }
-            try? await Task.sleep(for: .seconds(Self.length - 0.8 + 0.05))
+            try? await Task.sleep(for: .seconds((Self.length - 0.8) * USpikeFlags.slow + 0.05))
             settled = true
         }
     }

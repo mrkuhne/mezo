@@ -12,6 +12,8 @@ enum USpikeFlags {
     static var state: String? { d.string(forKey: "unnepi") }
     static var step: Int { d.integer(forKey: "unnepiStep") }
     static var freeze: Double? { d.string(forKey: "unnepiFreeze").flatMap(Double.init) }
+    /// `-unnepiSlow 5`: the pass runs five times slower (to judge or tap it).
+    static var slow: Double { max(1, d.double(forKey: "unnepiSlow")) }
     static var still: Bool { d.bool(forKey: "unnepiStill") }
     static var big: Bool { d.bool(forKey: "unnepiBig") }
     static var scroll: Double { d.double(forKey: "unnepiScroll") }
