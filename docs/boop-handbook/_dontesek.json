@@ -2140,5 +2140,17 @@
     "miert": "Visszahozza a régi oldal fő pillanatát, és a Boop mostani stílusában marad.",
     "kovetkezmeny": "Nem pontos másolat: a régi aranycsík helyett a gömb telik meg. A leírás után szimulátoros próbaváltozat készül, jóváhagyásra.",
     "levaltotta": "Elvetve: a régi sötét-arany oldal 1:1-ben, és a gömb körüli csillagkoszorú egyetlen görgethető oldalon."
+  },
+  "d-2026-11-30-kodtar-nyilvanos": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "A kódtár nyilvános marad",
+    "suly": "Közepes",
+    "valasztas": "A kódtár nyilvános marad, nem tesszük priváttá.",
+    "miert": "Te döntöttél így: „maradjon nyilvános”. Külön indokot nem rögzítettünk.",
+    "kovetkezmeny": "A kiadások és az automatikus ellenőrzések a mostani módon működnek tovább. Saját tesztgépet nem kötünk be.",
+    "levaltotta": "Elvetve: a kódtár priváttá tétele. A terve megmarad, de semmi nem valósult meg belőle."
   }
 }
