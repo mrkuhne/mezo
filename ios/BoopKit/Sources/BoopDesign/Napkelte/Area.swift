@@ -483,6 +483,9 @@ public struct NKAreaBar: View {
 /// system.
 public struct NKAreaSubPage<Content: View>: View {
     @Environment(\.nkRoomLook) private var look
+    /// Simulator review (`-previewScroll N`), as on the area pages; nil = opens at the top.
+    @Environment(\.nkInitialScrollY) private var initialScrollY
+    @State private var position = ScrollPosition()
     let hue: Hue, crumb: String, eyebrow: String, title: String, sentence: String
     let photo: Image?
     let actions: [NKAreaAction]
@@ -504,7 +507,10 @@ public struct NKAreaSubPage<Content: View>: View {
                         .overlay { NKPhotoSky(sky: .room(hue), photo: photo) }
                         .overlay {
                             if let shade = look.headShade {
-                                LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.34), .init(color: shade, location: 0.5)],
+                                LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.28), .init(color: shade, location: 0.44)],
+                                               startPoint: .top, endPoint: .bottom)
+                                // the eyebrow stands higher here than on an area page, on the sky's lightest band
+                                LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.28), .init(color: shade.opacity(0.7), location: 0.44)],
                                                startPoint: .top, endPoint: .bottom)
                             }
                         }
@@ -554,6 +560,8 @@ public struct NKAreaSubPage<Content: View>: View {
             .nkTopBounceLock()
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        .task { if let y = initialScrollY { try? await Task.sleep(for: .seconds(2)); position.scrollTo(y: y) } }
         .ignoresSafeArea(edges: .top)
         .background(NKGround(sky: .room(hue)))
         .preferredColorScheme(.dark)

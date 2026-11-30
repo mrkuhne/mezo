@@ -515,11 +515,13 @@ struct EtelMixBar: View {
 struct EtelHeroStats: View {
     let stats: [NKStat]
     let hue: Hue
+    /// From this text size on, one number per line (Kamra and Hét have longer labels than Receptek).
+    var stacksFrom: DynamicTypeSize = .accessibility1
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.nkRoomLook) private var look
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
+        if typeSize >= stacksFrom {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(stats) { s in
                     VStack(alignment: .leading, spacing: 2) {

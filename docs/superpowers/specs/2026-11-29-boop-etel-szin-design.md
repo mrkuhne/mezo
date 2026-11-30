@@ -43,6 +43,9 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
    orb's number; the sentence under the headline grows with the text size. Score on Ma: orb icon 30 pt, number 23 pt,
    growing with the text size. The §6 checks that were not done stay open (`assets/etel-szin/spike-atadas.md`,
    Session 6): they go to the plan's *Kész, ha…* list and the production build.
+6. **Round 2 (Kamra, Hét, weekly menu as the sub-page, pantry item as the drawer): built, waiting for the owner's OK.**
+   Images: `assets/etel-szin/kor2-vegso-{kamra-het,menu-fiok,kicsi-nagybetu}.jpg`. Values, choices and everything not
+   checked: `assets/etel-szin/spike-atadas.md`, Session 7. Not accepted values until the OK.
 
 ## 4. Approaches
 | | What | Trade-off |

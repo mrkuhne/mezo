@@ -258,7 +258,7 @@ struct EtelKamra: View {
     var body: some View {
         if store.shelfLoaded, store.shelfProblem == nil, !store.shelf.isEmpty { hero }
         card("FELVESZEK EGYET") {
-            if typeSize.isAccessibilitySize {
+            if typeSize >= .xxLarge {
                 Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                     GridRow { addChip("search-ink", "Vonalkód", primary: true) { onAdd(.barcode) }; addChip("link-deep", "Link", tint: .breakfast) { onAdd(.link) } }
                     GridRow { addChip("camera-ink", "Címkefotó", tint: .afternoonSnack) { onAdd(.label) }; addChip("plus-ink", "Kézzel", tint: .drink) { onAdd(.manual) } }
@@ -289,7 +289,7 @@ struct EtelKamra: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("A POLCOD").nkFont(11.5, .semibold, design: .monospaced).foregroundStyle(.etelSoft).tracking(1.2)
-            EtelHeroStats(stats: shelfStats(store.shelf, profile: store.profile), hue: hue)
+            EtelHeroStats(stats: shelfStats(store.shelf, profile: store.profile), hue: hue, stacksFrom: .xxLarge)
             EtelMixBar(parts: shelfNovaMix(store.shelf), hue: hue, title: "Mennyire feldolgozott",
                        color: { etelNovaTone($0.strength == 1 ? 1 : $0.strength > 0.5 ? 3 : 4) })
         }
@@ -311,7 +311,7 @@ struct EtelKamra: View {
         Button(action: action) {
             VStack(spacing: 7) {
                 NKGlyph(glyph, primary ? Color(hex: 0x14694B) : tint.bright, size: 20)
-                Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : .white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : .white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 6)
             }
             .frame(maxWidth: .infinity).frame(height: 66)
             .background {
@@ -402,8 +402,14 @@ struct EtelKamra: View {
         let state = pantrySensitivity(r, profile: store.profile)
         let kind = [NewPantryFood.categoryLabel(r.category), r.brand].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { onOpen(r) } label: {
-            HStack(alignment: .top, spacing: 12) {
-                EtelGroupTile(category: r.category, size: 60)
+            // at the accessibility sizes the words get the full width, under the picture and the score
+            let big = typeSize.isAccessibilitySize
+            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            layout {
+                HStack {
+                    EtelGroupTile(category: r.category, size: 60)
+                    if big { Spacer(minLength: 8); EtelScoreRing(points: store.shelfPoints(r), size: 40) }
+                }
                 VStack(alignment: .leading, spacing: 6) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(r.name).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
@@ -427,8 +433,10 @@ struct EtelKamra: View {
                         }
                     }
                 }
-                Spacer(minLength: 4)
-                EtelScoreRing(points: store.shelfPoints(r), size: 40).padding(.top, 2)
+                if !big {
+                    Spacer(minLength: 4)
+                    EtelScoreRing(points: store.shelfPoints(r), size: 40).padding(.top, 2)
+                }
             }
             .padding(.vertical, 13).frame(minHeight: 44).contentShape(Rectangle())
         }

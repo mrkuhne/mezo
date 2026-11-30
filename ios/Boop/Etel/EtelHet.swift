@@ -317,7 +317,8 @@ struct EtelHet: View {
         return HStack(spacing: 8) {
             stepButton("chevron.left", label: "Előző hét", enabled: offset > -52) { onStep(-1) }
             VStack(spacing: 2) {
-                Text(w?.rangeLabel ?? "").nkFont(16, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                Text(w?.rangeLabel ?? "").nkFont(16, .semibold).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    .minimumScaleFactor(0.7).multilineTextAlignment(.center)
                 Text(hetWeekAgo(offset)).nkFont(11.5, design: .monospaced).foregroundStyle(.etelSoft)
             }
             .frame(maxWidth: .infinity)
@@ -341,7 +342,7 @@ struct EtelHet: View {
 
     private func hero(_ w: HetWeek) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            NKStatRow(hetStats(w), hue: hue)
+            EtelHeroStats(stats: hetStats(w), hue: hue, stacksFrom: .xxLarge)
             if typeSize.isAccessibilitySize || voiceOver {
                 VStack(alignment: .leading, spacing: 20) { kcalPage(w); proteinPage(w) }
             } else {
@@ -377,12 +378,14 @@ struct EtelHet: View {
 
     private func chartPage(_ title: String, _ values: [Double?], _ target: Int?, _ w: HetWeek, unit: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+            let head = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            head {
                 Text(title).nkFont(11.5, .semibold, design: .monospaced).foregroundStyle(.etelSoft).tracking(1.2)
-                Spacer(minLength: 8)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 if let target {
                     Text("a vonal: \(w.targetsVary && unit == "kcal" ? "átlagos " : "")cél \(huInt(target)) \(unit)")
-                        .nkFont(11.5).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.7)
+                        .nkFont(11.5).foregroundStyle(.etelSoft).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
                 }
             }
             EtelWeekBars(days: w.days, values: values, target: target, kcal: unit == "kcal", unit: unit).frame(height: 138)

@@ -397,6 +397,12 @@ public struct NKSheetFrame<Content: View>: View {
                 ZStack(alignment: .bottomLeading) {
                     Color.clear.frame(height: 170).overlay { PaintedLandscape(hue: hue) }.clipped()
                         .overlay(LinearGradient(colors: [.clear, look.ground?.first ?? NK.ground], startPoint: .center, endPoint: .bottom))
+                        .overlay {
+                            if let shade = look.headShade {
+                                LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.3), .init(color: shade, location: 0.62)],
+                                               startPoint: .top, endPoint: .bottom)
+                            }
+                        }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.75))
                         // Past accessibility1 a long word („Beállítások") breaks mid-word.

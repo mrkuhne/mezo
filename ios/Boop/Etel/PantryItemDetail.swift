@@ -14,6 +14,7 @@ struct PantryItemDetailSheet: View {
     /// „Pontosítom" on an estimated food: the room opens that reader on this same food.
     var onRefine: (PantryAddRoute) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var adding = false
     @State private var breakdown: MealBreakdown?
     /// The dimension whose explanation is open (a sheet over this sheet).
@@ -115,7 +116,8 @@ struct PantryItemDetailSheet: View {
     @ViewBuilder private var score: some View {
         let points = store.shelfPoints(row)
         EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "önmagában") {
-            HStack(alignment: .center, spacing: 14) {
+            let scoreRow = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
+            scoreRow {
                 EtelScoreRing(points: points, size: 64)
                 Text(points == nil ? "Ehhez az ételhez még kevés az adat a pontszámhoz." : "az étel saját pontszáma — a feldolgozottság, a cukor-só-telített zsír, a rost, a zsír minősége és az energiasűrűség alapján")
                     .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)

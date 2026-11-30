@@ -63,7 +63,7 @@ struct EtelMenuBody: View {
                 NKNote("Kevés a kiválasztott recepted ehhez a héthez, ezért néhány étel ismétlődik. Ha többet választasz ki, változatosabb lesz.", hue: etelMenuHue)
             }
             NKBare("A hét napjai", hue: etelMenuHue, glyph: "clock-ink", trailing: "lapozz") {
-                NKCarousel(w.days, hue: etelMenuHue, height: typeSize.isAccessibilitySize ? 560 : 436, widthFraction: 0.84) { d in dayCard(d) }
+                NKCarousel(w.days, hue: etelMenuHue, height: typeSize.isAccessibilitySize ? 620 : (typeSize >= .xxLarge ? 520 : 428), widthFraction: 0.84) { d in dayCard(d) }
                     .padding(.horizontal, -18)
                     .contentMargins(.horizontal, 18, for: .scrollContent)
             }
@@ -95,11 +95,17 @@ struct EtelMenuBody: View {
 
     private func dayCard(_ d: EvadMenuDay) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
+            let big = typeSize.isAccessibilitySize
+            let head = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            head {
                 Text(evadDayName(d.date)).nkFont(24, design: .serif).foregroundStyle(.white)
-                Spacer()
-                Text(evadKcal(d.kcal)).font(.nkNumber(22)).foregroundStyle(EtelLook.lit)
-                Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2).lineLimit(1).minimumScaleFactor(0.6)
+                if !big { Spacer() }
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(evadKcal(d.kcal)).font(.nkNumber(22)).foregroundStyle(EtelLook.lit)
+                    Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
+                }
+                .fixedSize()
             }
             HStack(spacing: 7) {
                 NKGlyph(d.kind == "pihenonap" ? "moon-ink" : d.kind == "sport" ? "ball-sun" : "dumbbell-ink",
@@ -123,7 +129,9 @@ struct EtelMenuBody: View {
         let tone = EtelTone.menu(meal)
         return Group {
             Button { if !past && (meal.recipeId != nil || menu.week?.allowedCount ?? 0 > 0) { swap(meal) } } label: {
-                HStack(alignment: .center, spacing: 10) {
+                let big = typeSize.isAccessibilitySize
+                let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
                     EtelDish(image: picture(meal), art: etelFoodArt(meal.name, slot: meal.slot), tone: tone, size: 48, quiet: past)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
@@ -131,13 +139,14 @@ struct EtelMenuBody: View {
                             if meal.changed { NKMono("· VÁLTOZOTT").foregroundStyle(EtelLook.lit) }
                         }
                         Text(meal.name).nkFont(meal.recipeId == nil ? 13.5 : 15)
-                            .foregroundStyle(.white.opacity(meal.recipeId == nil ? EtelLook.soft : 1)).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                            .foregroundStyle(.white.opacity(meal.recipeId == nil ? EtelLook.soft : 1)).lineLimit(big ? nil : 3)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 6)
+                    if !big { Spacer(minLength: 6) }
                     Text("\(meal.kcal)").font(.nkNumber(16)).foregroundStyle(.etelSoft)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10).padding(.vertical, 8)
                 .background {
                     let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -269,16 +278,19 @@ struct EtelMenuPage: View {
 struct EtelMenuCard: View {
     let menu: EvadMenuStore
     let open: @MainActor @Sendable () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
             if let w = menu.week {
                 Button(action: open) {
                     VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            NKMono(((menu.showsNextWeek ? "Jövő heti menü" : "E heti menü") + " · " + evadWeekRange(w.weekStart)).uppercased())
-                                .lineLimit(2)
-                            Spacer(minLength: 6)
+                        let head = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+                        head {
+                            Text(((menu.showsNextWeek ? "Jövő heti menü" : "E heti menü") + " · " + evadWeekRange(w.weekStart)).uppercased())
+                                .nkFont(11.5, .medium, design: .monospaced).tracking(1.2).foregroundStyle(.etelSoft)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if typeSize < .xxLarge { Spacer(minLength: 6) }
                             if let tag = etelMenuTag(w.status) {
                                 Text(tag).nkFont(12, .semibold).foregroundStyle(NK.ground)
                                     .padding(.horizontal, 10).frame(minHeight: 24).background(Capsule().fill(etelMenuHue.glow))
@@ -294,7 +306,8 @@ struct EtelMenuCard: View {
                                         Text(r.day).nkFont(12, .semibold, design: .monospaced).foregroundStyle(.etelSoft)
                                             .frame(minWidth: 30, alignment: .leading)
                                         EtelDish(art: etelFoodArt(r.meal, slot: "dinner"), tone: .dinner, size: 34)
-                                        Text(r.meal).nkFont(15).foregroundStyle(.white).lineLimit(2)
+                                        Text(r.meal).nkFont(15).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                                            .multilineTextAlignment(.leading)
                                         Spacer(minLength: 4)
                                     }
                                 }

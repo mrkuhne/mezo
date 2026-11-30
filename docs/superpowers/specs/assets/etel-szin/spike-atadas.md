@@ -357,3 +357,76 @@ changed there but nobody has looked at: `EtelScoreRing` (Kamra, Hét, sub-pages)
 sub-page header (white icons, no `headInk`). Drawers were still on `NK.ground` in the first handoff. Take over
 8625F41E, which has the last build at default text size. Follow-ups for the plan: the shared tab bar's labels, the two
 titles, and the deferred list above.
+
+## Session 7 (branch `claude/spike-boop-etel-szin-7-5294fb`): round 2 built and briefly checked, NOT accepted yet
+Last build passed; no tests were run. All screenshots use invented data. Sub-page = **weekly menu** (meal tones and food
+pictures together), drawer = **pantry item** (food-group colour, drawing and macro colours together).
+
+**Built.**
+- **Kamra:** `EtelGroup` = a drawing and a colour for each of the 16 categories + „Egyéb" (7 new drawings, `genfood.py`),
+  on the rows, the filter chips and the drawer. NOVA has its own blue-violet scale (`etelNovaTone`: #E3F5FF, #C4E4FB,
+  #93C0F7, #B09DF8), with words or „NOVA n" beside it. The group's name stays written. The macro dots and tinted add
+  buttons follow Ma and Receptek.
+- **Hét:** `EtelWeekBars` starts **from zero** (the old bars started at 85 % of the smallest value, which a split bar
+  cannot do). From the bottom: protein, carbs, fat by kcal share (4 · 4 · 9), with a legend. Plain green without macro
+  data, an empty outline for a gentle day, a white frame for today, which is still split. The target number stands only
+  in the line above the chart (the second copy on the dashed line is gone). Protein bars are coral. Day cards, weekly
+  averages, menu card and list card are coloured too. A day still ahead is no longer `.disabled`, which faded its text.
+- **Weekly menu:** every meal row is in its meal tone, with its recipe's photo or a drawing. A snack labelled „Tízórai"
+  gets the morning tone. The page sets `EtelLook.room` itself, so it looks the same from the Sunday review (not seen
+  there). The swap drawer got the green ground (not seen). Menu card rows on Hét have drawings, not recipe photos.
+- **Pantry drawer:** the top card wears the food group's `deep` colour, 25 % mixed with #28534D; `EtelMacroTiles` got
+  `coloured` (default off), and only this drawer sets it, so the recipe page and the composer stay as they were. The
+  evaluation's look is unchanged; at accessibility sizes only its sentence goes under the ring.
+
+**Shared kit, default = today's look:** `NKSheetFrame` reads the room's `ground` and `headShade`, `NKAreaSubPage` reads
+`headInk` and `headShade` (plus a second 70 % layer, because its eyebrow stands higher), and `-previewScroll` now works
+on sub-pages. **This reaches every Étel sheet that uses `NKSheetFrame` and every Étel sub-page, also the recipe, meal and
+list pages. Of these, only the weekly menu and the pantry item were looked at.** Other rooms were not run. Inside Étel,
+the Kamra settings text and the „nincs adat" pills are now white 90 % (the pills may appear elsewhere in Étel).
+
+**Looked at.** Pro Max, default size: all four views, with more scroll steps on Hét and in the drawer. SE, default:
+all four. SE, xxxL and AX5: the four views were first seen before the layout fixes, and only the changed parts again:
+at xxxL Hét numbers, the menu's day cards and Kamra's numbers; at AX5 the menu's day cards, Kamra rows and the drawer's
+evaluation, and (before the last fixes) Hét numbers, chart, day card and Kamra's add buttons. No full page at AX5.
+States, Pro Max at default size, once each: Kamra empty, loading, error, offline; Hét empty week, loading, error,
+offline, no macro data (green bars) and one gentle day in the week; menu approved, seeding and none; an estimated
+pantry item. Most were taken before the last small fixes (settings text, menu height, sub-page shade). „Offline" is a
+preview flag, not a real network cut; cached content was not tested. The `-previewRecovery` picture only showed the top of Hét.
+A day over its target is a bar above the line (Tuesday in the sample); no separate over-budget state was seen on the
+four views. After the shared changes, Ma (one step) and Receptek (two) were looked at again at default size: no visible
+change.
+
+**Fixed from the checks:** Hét numbers (AX5) and Kamra numbers (xxxL) broke: one per line from xxLarge. Add buttons are
+2 × 2 from xxLarge; their text shrinks to fit (not seen again at AX5). Kamra rows and menu rows stack at accessibility
+sizes. The week's date, the chart's head and the menu card's head wrap (the menu card's head was not seen again). Menu
+names get three lines. The sub-page eyebrow was about 3.6; it has no reading under 4.5 now. The drawer's eyebrow had one
+3.3 reading („A"), and settings subtext 3.3–3.5; neither has a low reading now.
+
+**Contrast, word tool on 18 default-size screenshots (11 Pro Max, 7 SE) after the last change.** Left under 4.5, besides dots, icons, misread
+marks and text scrolled under the status bar: the clock and unselected labels of the shared tab bar (known), and **the small names in the
+evaluation grid** („Rost & mikro", „Feldolgozottság · NOVA"…): **3.07–3.23, fails**. That is `DimensionGrid` in
+`MealCard.swift`, which `mezo-r36n9.227` owns, so it was not changed. The separate pixel tool was not used in this
+session. xxxL, AX5, colour marks (3:1) and the state pictures after the last fixes were not measured (an earlier run
+on the state pictures found only the settings text and the menu eyebrow, both fixed since).
+
+**Not checked:** everything on the deferred list in Session 6; the remaining views, states and text sizes above; protein
+page 2 of the hero; the list card on Hét; the swap drawer; other Étel drawers and sub-pages with the new ground and
+header; the menu from the Sunday review; past menu days; search results, catalogue rows and all 17 groups on screen;
+a full comparison of controls and data fields.
+
+**Follow-ups for the plan:** `DimensionGrid` names' contrast, after the `.227` merge; a failed or offline Kamra says
+„Még üres a kamrád" (same kind as Receptek's wrong title; its copy was not changed here); at AX5 on the SE the
+evaluation grid cuts names („Ajánlá sok") and the shared tab bar cuts „Receptek" and „Kamra". Session 6's follow-ups also stand.
+
+**Images:** `kor2-elotte-utana-{kamra-het,menu-fiok}.jpg` (first look, before the fixes; „before" is the merge base with
+the same shelf, week and menu samples, and the orb's 74/81 differs only because the day sample does);
+`kor2-vegso-{kamra-het,menu-fiok}.jpg` (Pro Max, after the last change); `kor2-vegso-kicsi-nagybetu.jpg` (all SE: four
+at default size after the last change, two at xxxL, three at AX5 from slightly earlier builds); `kor2-allapotok.jpg`
+(only the green bars are from the last build).
+
+**Preview flags added:** `-etelHetMa 5` (the sample week seen on its sixth day), `-etelHet ures|nincsmakro`,
+`-etelAllapot ures` (empty shelf; its other values now also cover shelf and week), `-etelSheet menu|list|kamra-fish`,
+`-evadMenu approved|seeding|none` (existing). **Tools:** `etel-proba-7-eszkozok/` (`nezetek.sh` takes the seven main pictures).
+**Simulators:** 8625F41E has the last build at default text size: keep it until the round-2 OK, then delete it. This
+session's SE (7F5576EE) is deleted.
