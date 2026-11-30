@@ -1,6 +1,7 @@
 # Boop ceremonial result pages — Implementation Plan
 
-> **STATUS: WAITING FOR THE OWNER'S OK. Build nothing before it** (asked in the fő session).
+> **STATUS: APPROVED by the owner on 2026-11-30** in the fő session („jóváhagyom a tervet, mehet az építés", #158).
+> The four points below come with this OK, as recommended; they were not answered one by one.
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: `superpowers:executing-plans`, **inline** (recommended: the steps share
 > interfaces and the look is settled). One step = one al-session, `Edzés, Étel n/8 · …`. Read this file down to „Steps",

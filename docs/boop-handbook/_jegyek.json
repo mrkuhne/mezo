@@ -2562,5 +2562,17 @@
     "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
     "mit_kapsz": "A kigyulladó csillagok és a megtelő Boop más oldalakon is megjelenhetnek. Hogy hol, arról még nincs döntés.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.240.1": {
+    "cim": "Ünnepi oldalak 1/8: számítás és csillagok",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "munkamenet": "Edzés, Étel 1/8 · Számítás és csillagok",
+    "mit_kapsz": "Elkészül az ünnepi oldalak csillagainak számítása és rajza. Az appban ebből még semmi nem látszik.",
+    "szulo": "mezo-r36n9.240"
   }
 }
