@@ -44,6 +44,9 @@ struct MealDetailPage: View {
             }
         }
         .overlay(alignment: .bottom) { actionBar }
+        // Keeps one container under the blur. Without it the scroll view moves to another one as the blur ends, and
+        // mid-drag that leaves the tiles' tap areas 62 pt off (mezo-r36n9.245).
+        .geometryGroup()
         .blur(radius: drawer == nil ? 0 : 14)
         .animation(reduceMotion ? nil : .snappy, value: drawer == nil)
         .sheet(item: Binding(get: { [c = composer] in c }, set: { composer = $0 })) { start in

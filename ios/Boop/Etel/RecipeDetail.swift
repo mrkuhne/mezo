@@ -70,6 +70,7 @@ struct RecipeDetailPage: View {
                 steps(recipe)
                 history
             }
+            .geometryGroup()   // one container under the blur, as on the meal page (mezo-r36n9.245)
             .blur(radius: openDim == nil ? 0 : 14)
             .animation(reduceMotion ? nil : .snappy, value: openDim == nil)
             // A real sheet, never a panel drawn over the page: its drag-down may close only itself (mezo-r36n9.226).
