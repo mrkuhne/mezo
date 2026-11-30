@@ -2574,5 +2574,17 @@
     "munkamenet": "Edzés, Étel 1/8 · Számítás és csillagok",
     "mit_kapsz": "Elkészül az ünnepi oldalak csillagainak számítása és rajza. Az appban ebből még semmi nem látszik.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.2": {
+    "cim": "Ünnepi oldalak: apró javítások az 1. lépés átnézéséből",
+    "tipus": "Feladat",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "Az ünnepi oldalak csillagai, gombja és pontszáma szokatlan helyzetben is rendben lesznek. Ezek a következő lépésekben készülnek el.",
+    "szulo": "mezo-r36n9.240"
   }
 }
