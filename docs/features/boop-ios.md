@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [ios, etel-ma, meal-detail, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-11-30 — Ceremonial pages, step 1 of 8: rules and star kit (`mezo-r36n9.240.1`, decisions #153 #154 #157 #158; plan [`2026-11-30-boop-unnepi-oldalak.md`](../superpowers/plans/2026-11-30-boop-unnepi-oldalak.md)).** **No screen uses any of this yet; nothing changed in the app.** `BoopCore/Train/WorkoutResult.swift` gives a closed `WorkoutSession` its stars (halves, at least 0.5; none without a counted set), verdict and muscle rows. The ratio is the mean of the set, reps and weight shares, each capped at 1; a share without a target is left out. A tiny nudge before rounding keeps floating-point error from costing half a star (19 of 20 equal sets is 5 stars). Skipped exercises do not affect the stars, only the main part of a technique set counts, and warm-ups from older builds are ignored. Muscle rows are merged by displayed name and include the sets of skipped exercises. `BoopCore/Etel/MealResult.swift` turns a meal's 0…1 score into points, 1–5 whole stars (from the rounded points) and a verdict. In `BoopDesign/Napkelte/`: `CeremonyStars` (`GoldStar`, `IgnitingStar`, `StarRow`, `StarSparks`, `StarFill`, `starsSpoken`), `CeremonyClock` (all pass times; moving parts are pure functions of it) and `CeremonyKit` (`CeremonyCard`, `CeremonyStatusVeil`, `CeremonyFooter`, `CeremonyButton`).
 
 > **2026-11-29 — The recipe explanation is waited out (`mezo-r36n9.231`).** A production text took 243 s, but the phone stopped at 180 s, so the writing line vanished and the text only showed on reopening. `RecipeProsePoll.maxWait` is now 330 s (two of the server's 150 s attempts and the pause between them). If the server is still writing after that, `RecipeScoreCard` says „A magyarázat a szokásosnál lassabban készül.” with „Megnézem újra”: one fetch, and the automatic wait restarts if the text is still being written. If a re-fetch finds that the server stopped without a text, or the manual fetch fails, the card says so in place (`proseProblem`). Server side: [`recipe.md`](recipe.md).
 
@@ -1774,6 +1776,8 @@ B6 Évad S1–S2: `ios/Boop/Evad/{EvadSystemMap,EvadWhatIf,EvadRules,EvadNewSeas
 L1+L2 Levél: `ios/Boop/Level/{LevelRoom,LevelMa,LevelSzabalyok,LevelFiokok,LevelDealCard,LevelModel,LevelPreview}.swift` · `ios/BoopKit/Sources/BoopCore/Level/{LevelWire,LevelClient,LevelStore,LevelLogic}.swift` · `ios/Boop/Nap/WallNotifier.swift` · backend [`mail.md`](mail.md)
 
 L5 Pénz: `ios/Boop/Penz/{PenzRoom,PenzTabs,PenzSheets,PenzFaces,PenzPreview}.swift` · `ios/BoopKit/Sources/BoopCore/Penz/{PenzWire,PenzClient,PenzStore,PenzLogic,PenzOutbox}.swift` · `OutboxKind.penzExpense` in `Ritmus/{Outbox,RitmusPayloads,RitmusClient}.swift` · tests `BoopCoreTests/{PenzLogicTests,PenzClientTests}.swift`, `BoopTests/PenzRoomTests.swift`
+
+Ceremonial pages (not used yet): `ios/BoopKit/Sources/BoopCore/{Train/WorkoutResult,Etel/MealResult}.swift` · `ios/BoopKit/Sources/BoopDesign/Napkelte/{CeremonyStars,CeremonyClock,CeremonyKit}.swift`
 
 Kezdőlap + L0: `ios/Boop/Kezdolap/{KezdolapView,Area,KitGallery}.swift` · `ios/BoopKit/Sources/BoopDesign/Napkelte/{Area,AreaBlocks,OrbRing,Fog}.swift` · `ios/BoopKit/Sources/BoopDesign/Resources/Photos.xcassets/p-hegy.imageset`
 
