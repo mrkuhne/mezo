@@ -23,6 +23,15 @@ A motor megkeresi az **utolsó elvégzett edzést ugyanazzal a gyakorlattal**, a
 > azt a súlyt keresi, amelyen az új tartomány alja a cél-erőfeszítésre esik, és a valóban létező súlyra kerekíti. Így a 12 ismétléses
 > nap nem sürget „súlyemelést” a 6–10-es napon, és fordítva. Ez minden edzésblokknál így működik.
 
+> **Saját előzmény naponként.** Ha egy gyakorlat a blokkban **több napon** szerepel (például hétfőn elsőként, csütörtökön
+> a végén), minden nap **a saját előzményéből** számol: külön van a „legutóbb”, az ajánlott súly és a rekord is. Két
+> esetben a közös előzményből indul, és ilyenkor **nem emel**:
+> - **Először csinálod azon a napon:** „Ezen a napon most csinálod először, ezért a közös előzményedből indulunk.”
+> - **Azon a napon rég csináltad,** és máshol azóta igen (több mint 28 nap a különbség): „Ezen a napon rég csináltad,
+>   ezért a frissebb edzésedből indulunk.” Az adott nap rekordja ilyenkor is megmarad.
+>
+> Ha egy gyakorlat csak egy napon szerepel, marad a közös előzmény. A heti áttekintés súlyjavaslatai is eszerint számolnak.
+
 1. **Terhelés-csökkentő hét:** kb. 90%-os súly, ismétlések visszaállnak.
 2. **Elérted a tartomány tetejét:** a következő **valóban létező** súly kb. +2,5% (összetett) vagy +5% (izolációs), azonos
    erőfeszítésre átszámolt ismétléssel. Ha az ugrás 10%-nál nagyobb lenne, előbb ismétlést épít a tartomány fölé.
@@ -70,6 +79,7 @@ tartományváltás, egy hét könnyítés) egy későbbi csomagban jönnek.
 | `mezo.hypertrophy.gap-near-fraction` | Ekkora eltérés jelzi, hogy egy súly hiányzik a gépen | 10% |
 | `mezo.hypertrophy.warmup-ladders` | Bemelegítő lépcsők a bemelegítő sorozatok száma szerint | 1–3 lépcső |
 | `mezo.train.style.same-range-max-age-days` | Ennyi napnál nem régebbi azonos tartományú edzés számít kiindulásnak | 56 nap |
+| `mezo.train.style.day-max-lag-days` | Több naponta csinált gyakorlatnál ennyi napnál nagyobb lemaradás után a közös előzményből indul | 28 nap |
 | `mezo.train.style.ramp` | Az erőfeszítés-fokozás lépései (közép −1, utolsó hét −2, terhelés-csökkentő +2, szabad súlyos alsó határ 1) | lásd Edzésstílus |
 | `mezo.train.style.stall-weeks` | Ennyi hét javulás nélkül „megállt a fejlődés” | 2 |
 
