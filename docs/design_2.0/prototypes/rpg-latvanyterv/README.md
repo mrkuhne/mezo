@@ -27,8 +27,9 @@ and error states. `02`, `07`, `12`, `15` are tall and scroll. Labels on other pa
 Clean dark interface over pixel scenes, and a cast you can talk to (decisions #161, #162). A tryable SwiftUI prototype
 with 19 screens; `kor-3/attekintes.jpg` shows them all, `kor-3/kepek/` one by one. The owner's first feedback
 (2026-12-01) asks for a living world: lights, parallax, real weather and time of day, and characters that move. **Only the
-Kantin is alive so far** (section below); the other pages are still pictures. The mix of styles and the cast (names
-open) are not approved yet. Nothing under `ios/` changed and nothing is product code.
+Kantin is alive so far** (section below); the other pages are still pictures. **Approved on 2026-12-01:** the living Kantin (#166) and the Sleep Cycle-like look
+(#167). The cast (names open) and the weather provider are **not** decided. #167 also asks for six areas of Boop with no
+functional difference, so the on-purpose differences listed below no longer hold inside those areas. Nothing under `ios/` changed and nothing is product code.
 
 - **Run:** `kor-3/build.sh <simulator udid> [screen] [launch arguments]` (Xcode 26 or newer, iOS 26 target, no Xcode project). Screens:
   1 valley, 2 cast, 3 profile, 4 conversation, 5 gym room, 6 set, 7 rest, 8 three questions, 9 exercise menu,
@@ -75,7 +76,7 @@ one second apart; screens 7, 14 and 17 were viewed as stills.
 finger readout on the charts, the edge swipe back. **Not checked:** VoiceOver, the largest text sizes, measured contrast
 (viewed only), scroll performance, a real phone.
 
-## The living Kantin (`mezo-r36n9.247.1`, 2026-12-01, `living.py`, waits for the owner's feedback)
+## The living Kantin (`mezo-r36n9.247.1`, 2026-12-01, `living.py`, approved by the owner, #166)
 
 Screen 10 is now a moving scene. `kepek/elo-kantin-allapotok.jpg` shows eight hours and weathers (top: 6:48, 12:00, 17:36
 and 22:00, clear; bottom: rain 10:00, snow 15:00, fog 9:00, storm 21:00); `kepek/elo-kantin-mozgas.jpg` shows one

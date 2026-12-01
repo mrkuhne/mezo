@@ -2225,5 +2225,31 @@
     "valasztas": "Az időjárás-szolgáltató csak a városodat kapja meg. A telefon helyét az app nem kéri el.",
     "miert": "A három lehetőség közül ezt választottad, külön indoklás nélkül. A másik kettő a telefon hozzávetőleges helye és a kézi beállítás volt.",
     "kovetkezmeny": "A várost te adod meg, és utazáskor át kell írnod. A szolgáltatót még nem választottuk ki, és ebből még semmi nem épült meg."
+  },
+  "d-2026-12-01-rpg-elo-kantin": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próba élő Kantinja jó így",
+    "suly": "Közepes",
+    "valasztas": "A mozgó Kantin marad: fények, napszakok, kitalált időjárás, rétegzett mélység és sétáló szereplők.",
+    "miert": "„Jó így a kantin nagyon.”",
+    "kovetkezmeny": "A völgyről, a többi helyszínről, a szereplőkről és az időjárás-szolgáltatóról ez még nem döntés."
+  },
+  "d-2026-12-01-rpg-hat-terulet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok",
+      "Edzés",
+      "Étel",
+      "Alvás"
+    ],
+    "cim": "Az RPG-appba hat terület kerül át, hiánytalanul",
+    "suly": "Nagy",
+    "valasztas": "Az Edzés, az Étel, az Alvás, a Súly, a Sport és a Check-in minden aloldallal és funkcióval átkerül, eltérés nélkül. Átjön az eredeti app dinamikus menüsávja is. A Sleep Cycle hangulatú kinézet jó, a felépítés az eredeti appé. Edzés közben minden ugyanúgy működik, mint most; lehet teljes képernyős.",
+    "miert": "„funkciókban nem szeretnék semmit kihagyni, semmi eltérést”",
+    "kovetkezmeny": "A munkát a tulajdonos a fő sessionre bízná, ezzel: „felhatalmazást adok hogy végig vigye egészen addig ameddig nincs minden kész”. Előtte leírás és terv készül. A szereplők és az időjárás-szolgáltató kérdése nyitva marad.",
+    "levaltotta": "A harmadik látványkör szándékos eltéréseit ezen a hat területen, például az edzés súly- és ismétléstárcsáit."
   }
 }
