@@ -299,7 +299,7 @@ goes through `plan(at:)`.
       value and the own working sets in `before` that have a weight. With a day record, gold means beating the day bar;
       the level is `allTime` if it also beats the all-time bar. Without one, only beating the all-time bar is gold, at
       level `allTime`. `previous` is the bar of the chosen level. Commit.
-- [ ] **Session.** Add to `WorkoutSessionTests`:
+- [x] **Session.** Add to `WorkoutSessionTests`:
   - `goldFreezesItsBar`, `lastTimeIsOnlyThePrefill` (a set above `bestKg` but below the bar isn't gold; the prefill still
     uses it), `ordinaryVerdictsAreUnchanged` (above, on target, below);
   - `editRejudgesLaterSets` (both directions; sets before the edited one don't change; a replaced mark gets the new
@@ -310,7 +310,7 @@ goes through `plan(at:)`.
     ones), `missingBaselineKeepsTheStoredValues` (baseline, last time and catalog id), `freshPlanKeepsShownVerdicts` and
     `freshPlanAppliesToLaterSets`;
   - `serverRestoredSetsMoveTheBarOnly`; every existing `.232` and `WorkoutTechniqueTests` test still passes as written.
-- [ ] Implement: `log`, `edit` and the main part of a technique set call the judge. A mark gives `.record`; otherwise
+- [x] Implement: `log`, `edit` and the main part of a technique set call the judge. A mark gives `.record`; otherwise
       today's target rules apply. `edit` re-judges its own sets from the edited one to the end through one private
       function. Both swaps set `carriedFrom` only where it is nil. Editing a **carried** set changes its numbers but
       keeps its verdict and mark. Correct the `bestKg`/`bestReps` comment: they are the last-time prefill only. Commit.
