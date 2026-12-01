@@ -320,7 +320,8 @@ public class DayPlanService {
     /**
      * The meal windows a future (or any) day would have, with their budgets — the weekly menu's frame (Évad S3). The
      * budgets count the day's planned training in ({@link #plannedBudgets}, mezo-r36n9.146); windows of a kímélő
-     * (GUIDANCE) day carry none. {@code ordinal} is the window's position among same-slot windows (the skip key's {@code n}); {@code sessions} are the day's workout windows.
+     * (GUIDANCE) day carry none. {@code ordinal} is the window's position among same-slot windows (the skip key's
+     * {@code n}); {@code sessions} are the day's workout windows.
      */
     @Transactional(readOnly = true)
     public Skeleton skeleton(UUID userId, LocalDate date) {
