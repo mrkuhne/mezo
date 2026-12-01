@@ -185,6 +185,28 @@ struct CeremonyPassTests {
         #expect(p.time(at: t0) == 2.7)
     }
 
+    /// The page's own run: the haptic once, then the frame clock rests.
+    @Test func runPlaysOnceAndSettles() async {
+        let p = CeremonyPass(total: 0.1, hapticAt: 0.05, still: false, silent: false)
+        #expect(!p.paused)
+        await p.run()
+        #expect(p.hapticCount == 1)
+        #expect(p.settled)
+        #expect(p.paused)
+        await p.run()
+        #expect(p.hapticCount == 1)
+    }
+
+    @Test func aSkipDuringTheRunEndsIt() async {
+        let p = CeremonyPass(total: 0.4, hapticAt: 0.2, still: false, silent: false)
+        let run = Task { await p.run() }
+        while p.time(at: Date()) == 0 { await Task.yield() }
+        p.skip()
+        #expect(p.paused)
+        await run.value
+        #expect(p.hapticCount == 1)
+    }
+
     @Test func goingBackDoesNotReplay() {
         let p = pass()
         p.begin(at: t0)

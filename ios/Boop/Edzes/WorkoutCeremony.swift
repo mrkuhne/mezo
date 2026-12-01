@@ -33,7 +33,7 @@ struct WorkoutCeremony: View {
     private enum Focus { case stars, verdict }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Worked out once, when the cover opens.
+    /// The first ones, from when the cover opened, are kept: a later redraw of the room changes nothing here.
     @State private var facts: WorkoutCeremonyFacts
     @State private var pass: CeremonyPass
     @State private var details: Bool
@@ -51,7 +51,7 @@ struct WorkoutCeremony: View {
         _pass = State(initialValue: CeremonyPass(
             total: CeremonyClock.workoutTotal, hapticAt: facts.lastStarLights,
             still: review || onDetails || UIAccessibility.isReduceMotionEnabled,
-            silent: review || facts.result.stars == nil,
+            silent: review || onDetails || facts.result.stars == nil,
             slow: CeremonyPreview.slow, frozenAt: CeremonyPreview.frozenAt))
     }
 
@@ -145,10 +145,12 @@ struct WorkoutCeremony: View {
             }
         }
         .task {
-            // The cover has to be up before VoiceOver can be pointed at it.
-            try? await Task.sleep(for: .seconds(0.4))
-            guard !Task.isCancelled else { return }
-            focus = facts.result.stars == nil ? .verdict : .stars
+            // VoiceOver can only be pointed at the page once the cover is up: a second try if the first came too early.
+            for wait in [0.4, 0.8] {
+                try? await Task.sleep(for: .seconds(wait))
+                guard !Task.isCancelled, focus == nil else { return }
+                focus = facts.result.stars == nil ? .verdict : .stars
+            }
         }
     }
 
@@ -227,7 +229,8 @@ struct WorkoutTotal: Equatable {
 }
 
 /// Everything the closing page says, worked out once from the frozen session. Only the stars leave skipped exercises
-/// out: what he did there still counts in the numbers, the records and the muscles (spec §4.3).
+/// out: what he did there still counts in the numbers, the records and the muscles (spec §4.3). A warm-up in a session
+/// saved by an old build counts in the totals and the subtitle, as before, but not in the stars or the muscles.
 struct WorkoutCeremonyFacts {
     let result: WorkoutResult
     let eyebrow: String
@@ -303,7 +306,11 @@ enum CeremonyPreview {
     private static func number(_ key: String) -> Double? {
         UserDefaults.standard.string(forKey: key).flatMap(Double.init)
     }
-    static var state: String? { UserDefaults.standard.string(forKey: "previewCeremonyState") }
+    /// Only in the preview app: it replaces the running workout, so it must never reach a signed-in user's own.
+    static var state: String? {
+        guard UserDefaults.standard.string(forKey: "preview") != nil else { return nil }
+        return UserDefaults.standard.string(forKey: "previewCeremonyState")
+    }
     static var frozenAt: Double? { number("previewCeremonyAt") }
     static var slow: Double { number("previewCeremonySlow") ?? 1 }
     static var step: Int { number("previewCeremonyStep").map { Int($0) } ?? 1 }

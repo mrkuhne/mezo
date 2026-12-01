@@ -13,7 +13,7 @@ struct CeremonyClockTests {
     }
 
     /// A moment before its beat the star is still dark, even if a page hands over a negative age.
-    @Test func aStarIsDarkBeforeItsBeat() {
+    @MainActor @Test func aStarIsDarkBeforeItsBeat() {
         #expect(!IgnitingStar(target: .full, size: 48, age: -0.1).lit)
         #expect(!IgnitingStar(target: .full, size: 48, age: nil).lit)
         #expect(!IgnitingStar(target: .outline, size: 48, age: 1).lit)

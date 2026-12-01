@@ -91,6 +91,9 @@ struct CeremonyArrival: ViewModifier {
     var grow: CGFloat = 0
     /// A warm glow that settles in with the part.
     var glow: Color?
+    /// A fully clear view is left out of VoiceOver, and every value must be readable from the start. With VoiceOver on
+    /// the part therefore stays just above UIKit's 0.01 limit; otherwise nothing of the result shows before its moment.
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     func body(content: Content) -> some View {
         TimelineView(.animation(paused: pass.paused)) { timeline in
@@ -98,9 +101,7 @@ struct CeremonyArrival: ViewModifier {
             let p = CeremonyClock.ramp(t, from: from, length: length)
             content
                 .shadow(color: glow?.opacity(p) ?? .clear, radius: glow == nil ? 0 : 20)
-                // Never quite zero: VoiceOver leaves out a fully clear view, and every value can be read from the start.
-                // Far below one step of colour, so nothing of the result shows before its moment.
-                .opacity(max(0.0005, CeremonyClock.ramp(t, from: from, length: fade ?? length)))
+                .opacity(max(voiceOver ? 0.011 : 0, CeremonyClock.ramp(t, from: from, length: fade ?? length)))
                 .scaleEffect(1 - grow * (1 - p))
                 .offset(y: (1 - p) * rise)
         }
