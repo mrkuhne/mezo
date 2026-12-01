@@ -42,6 +42,8 @@ struct WorkoutCeremony: View {
     /// The note sheet's own flag. Only the sheet follows it, so closing the sheet can't close the ceremony, which
     /// would end the workout.
     @State private var editingNote = false
+    /// When „Részletek" was pressed; `nil` when the page opened on step two.
+    @State private var steppedAt: ContinuousClock.Instant?
     @State private var eyebrowHeight: CGFloat = 14
     @AccessibilityFocusState private var focus: Focus?
 
@@ -72,7 +74,7 @@ struct WorkoutCeremony: View {
                 NK.ground.ignoresSafeArea()
                 if details {
                     WorkoutCeremonyDetails(facts: facts, energy: energy, notes: notes, review: review, safeTop: safeTop,
-                                           onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: onDone)
+                                           onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
                         .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
                 } else {
                     stepOne(width: g.size.width, k: k, safeTop: safeTop)
@@ -96,7 +98,15 @@ struct WorkoutCeremony: View {
     private func go(toDetails: Bool) {
         // VoiceOver can press the button while the pass still runs: leaving the page finishes it.
         pass.skip()
+        steppedAt = toDetails ? .now : nil
         withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { details = toDetails }
+    }
+
+    /// At large text the way out appears right where „Részletek" was: the second half of a quick double tap must not
+    /// end the workout, and with it the chance to write the note. A clock, so nothing can leave the way out blocked.
+    private func leave() {
+        if let steppedAt, ContinuousClock.now - steppedAt < .milliseconds(600) { return }
+        onDone()
     }
 
     // MARK: - Step one

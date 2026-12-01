@@ -9,13 +9,14 @@ import BoopDesign
 /// ceremony ends the workout, so closing the note sheet must never close the ceremony. Its buttons are pressed the way
 /// VoiceOver presses them.
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, AccessibilityAutomation())
 struct WorkoutCeremonyPageTests {
     /// What the room does with the ceremony's cover, by the same rule (`coverClosed`).
     @MainActor @Observable final class Room {
         let store = EdzesStore(client: nil, cache: nil)
         let closedAt = Date()
         let review: Bool
+        let withNote: Bool
         var phase = WorkoutPhase.ceremony
         var notes: ClosingNotes?
         var noteOpen = false
@@ -24,8 +25,9 @@ struct WorkoutCeremonyPageTests {
         var finishes = 0
         var sent: [WorkoutNotePayload] = []
 
-        init(review: Bool = false) {
+        init(review: Bool = false, withNote: Bool? = nil) {
             self.review = review
+            self.withNote = withNote ?? !review
             begin()
         }
 
@@ -37,7 +39,7 @@ struct WorkoutCeremonyPageTests {
             var session = WorkoutSession(TodayWorkout(exercises: [exercise]), startedAt: closedAt.addingTimeInterval(-3600))
             _ = session.log(kg: 60, reps: 10, rir: nil, now: closedAt)
             store.update(session)
-            if !review {
+            if withNote {
                 notes = ClosingNotes(session: session, date: "2026-12-01") { [weak self] item in
                     await Task.yield()
                     guard let note = try? JSONDecoder().decode(WorkoutNotePayload.self, from: item.payload) else { return }
@@ -49,9 +51,9 @@ struct WorkoutCeremonyPageTests {
 
         func closed() { if coverClosed(.ceremony, now: phase) == .finish { finish() } }
         func finish() {
+            finishes += 1                                             // every call, also one with nothing to finish
             notes = nil
             guard store.session != nil else { phase = .hidden; return }
-            finishes += 1
             store.endWorkout()
             phase = .hidden
         }
@@ -77,29 +79,39 @@ struct WorkoutCeremonyPageTests {
     @MainActor final class Screen {
         let room: Room, window: UIWindow, root: UIViewController
         private(set) var cover: UIViewController
+        private let previousKey: UIWindow?
 
-        init(_ room: Room) async throws {
-            Accessibility.on()
+        /// On step two, with its first moment (when the way out does nothing) already over; or still on step one.
+        init(_ room: Room, toDetails: Bool = true) async throws {
             let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
             self.room = room
+            previousKey = scene.keyWindow
             window = UIWindow(windowScene: scene)
             root = UIHostingController(rootView: Host(room: room))
             cover = root
             window.rootViewController = root
             window.makeKeyAndVisible()
-            let root = root
-            await wait { root.presentedViewController?.isBeingPresented == false }
-            cover = try #require(root.presentedViewController, "the ceremony must be up")
-            try await press("Részletek")
-            try await see("Vissza az értékeléshez")
+            do {
+                let root = root
+                await wait { root.presentedViewController?.isBeingPresented == false }
+                cover = try #require(root.presentedViewController, "the ceremony must be up")
+                guard toDetails else { return }
+                try await press("Részletek")
+                try await see("Vissza az értékeléshez")
+                try await Task.sleep(for: .milliseconds(700))
+            } catch {
+                close()
+                throw error
+            }
         }
 
-        func close() { window.isHidden = true; window.rootViewController = nil }
+        func close() { window.isHidden = true; window.rootViewController = nil; previousKey?.makeKey() }
         var ceremonyIsUp: Bool { root.presentedViewController === cover && !cover.isBeingDismissed }
         var sheet: UIViewController? { cover.presentedViewController }
         var field: UITextView? { sheet.flatMap { find(UITextView.self, in: $0.view) } }
 
-        func label(_ text: String) -> Bool { element { $0 == text } != nil }
+        func label(_ text: String) -> Bool { label { $0 == text } }
+        func label(_ matches: (String) -> Bool) -> Bool { element(matches) != nil }
         private func element(_ matches: (String) -> Bool) -> NSObject? {
             let top: UIViewController = sheet ?? (cover === root ? root : cover)
             return Accessibility.elements(in: top.view).first { matches($0.accessibilityLabel ?? "") }
@@ -217,18 +229,19 @@ struct WorkoutCeremonyPageTests {
         try await screen.openNote()
         try await screen.type("a végén")
         try await screen.press("Mentem")
-        screen.room.finish()                                          // the same turn: nothing was handed over yet
+        #expect(notes.saved == "a végén" && screen.room.sent.isEmpty) // the same turn: nothing was handed over yet
+        screen.room.finish()
         #expect(screen.room.store.session == nil)
         await notes.settle()
         #expect(screen.room.sent == [WorkoutNotePayload(workoutRef: ref, exerciseId: nil, note: "a végén")])
     }
 
     @Test func reviewHasNoNote() async throws {
-        let screen = try await Screen(Room(review: true))
+        let screen = try await Screen(Room(review: true, withNote: true))   // even if there were one
         defer { screen.close() }
         try await screen.see("Vissza")
         #expect(!screen.label("Vissza a mai napra"))
-        #expect(!screen.label("Hogy ment?, Írd ide, ha van mit."))
+        #expect(!screen.label { $0.hasPrefix("Hogy ment?") })
         try await screen.press("Vissza")
         await wait { screen.root.presentedViewController == nil }
         #expect(screen.room.done == 1)
@@ -254,12 +267,31 @@ struct WorkoutCeremonyPageTests {
         await screen.dismiss(screen.root)                             // the ceremony and the sheet on it, together
         await wait { screen.room.finishes > 0 && screen.root.presentedViewController == nil }
         #expect(screen.room.finishes == 1)
+        try? await Task.sleep(for: .milliseconds(600))                // the old page has no more to say
         screen.room.noteOpen = true                                   // the worst case: the old sheet left it on
+        await Task.yield()
+        #expect(screen.room.noteOpen)
         screen.room.begin()
         await wait { screen.root.presentedViewController?.isBeingPresented == false }
         _ = try #require(screen.root.presentedViewController)
         await wait { !screen.room.noteOpen }
         #expect(!screen.room.noteOpen && screen.room.finishes == 1)
+    }
+
+    /// At large text the way out appears right where „Részletek" was: a quick second tap must not end the workout.
+    @Test func aQuickSecondTapStaysOnThePage() async throws {
+        let screen = try await Screen(Room(), toDetails: false)
+        defer { screen.close() }
+        try await screen.press("Részletek")
+        let pressed = ContinuousClock.now
+        for _ in 0..<40 where !screen.label("Vissza a mai napra") { try? await Task.sleep(for: .milliseconds(10)) }
+        try await screen.press("Vissza a mai napra")
+        try #require(ContinuousClock.now - pressed < .milliseconds(550), "too late to prove anything")
+        try? await Task.sleep(for: .milliseconds(700))
+        #expect(screen.ceremonyIsUp && screen.room.finishes == 0 && screen.room.done == 0)
+        try await screen.press("Vissza a mai napra")
+        await wait { screen.root.presentedViewController == nil }
+        #expect(screen.room.finishes == 1 && screen.room.done == 1)
     }
 
     @Test func theWayOutFinishesOnce() async throws {
@@ -296,15 +328,39 @@ private func find<V: UIView>(_ type: V.Type, in view: UIView) -> V? {
     return nil
 }
 
-/// SwiftUI only builds its accessibility elements when something reads them: test automation is switched on for that.
+/// SwiftUI only builds its accessibility elements when something reads them, and there is no public switch for that:
+/// test automation is on while the suite runs. The switch is a setting of the **simulator** that outlives the test
+/// process, so what was there before is put back, also after a failure. After a crash the next run does it, from the
+/// value kept in the test host's defaults. Test target and simulator only.
+private struct AccessibilityAutomation: SuiteTrait, TestScoping {
+    struct Unavailable: Error {}
+    private static let key = "boopTests.automationBefore"
+
+    func provideScope(for test: Test, testCase: Test.Case?, performing run: @Sendable () async throws -> Void) async throws {
+        #if targetEnvironment(simulator)
+        typealias Get = @convention(c) () -> Int32
+        typealias Set = @convention(c) (Int32) -> Void
+        guard let lib = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW),
+              let get = dlsym(lib, "_AXSAutomationEnabled").map({ unsafeBitCast($0, to: Get.self) }),
+              let set = dlsym(lib, "_AXSSetAutomationEnabled").map({ unsafeBitCast($0, to: Set.self) })
+        else { throw Unavailable() }
+        let defaults = UserDefaults.standard
+        let before = (defaults.object(forKey: Self.key) as? Int).map(Int32.init) ?? get()
+        defaults.set(Int(before), forKey: Self.key)
+        set(1)
+        let result: Result<Void, any Error>
+        do { try await run(); result = .success(()) } catch { result = .failure(error) }
+        set(before)
+        if get() == before { defaults.removeObject(forKey: Self.key) } else { Issue.record("the switch was not restored") }
+        try result.get()
+        #else
+        throw Unavailable()
+        #endif
+    }
+}
+
 @MainActor
 private enum Accessibility {
-    static func on() {
-        guard let lib = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW),
-              let set = dlsym(lib, "_AXSSetAutomationEnabled") else { return }
-        unsafeBitCast(set, to: (@convention(c) (Int32) -> Void).self)(1)
-    }
-
     static func elements(in object: NSObject) -> [NSObject] {
         if object.isAccessibilityElement { return [object] }
         if (object as? UIView)?.isHidden == true || object.accessibilityElementsHidden { return [] }

@@ -22,9 +22,17 @@ struct ClosingNoteSheet: View {
                 Text("Hogy ment?").nkFont(28, design: .serif).foregroundStyle(.white)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityAddTraits(.isHeader)
-                TextField("Írd ide, ha van mit.", text: $draft, axis: .vertical)
+                TextField("", text: $draft, axis: .vertical)
                     .nkFont(17).foregroundStyle(.white).lineLimit(type.isAccessibilitySize ? 2...3 : 4...10)
                     .focused($focused)
+                    .accessibilityLabel("Írd ide, ha van mit.")
+                    .overlay(alignment: .topLeading) {
+                        // The field's own hint is cut to one line.
+                        if draft.isEmpty {
+                            Text("Írd ide, ha van mit.").nkFont(17).foregroundStyle(.white.opacity(0.4))
+                                .allowsHitTesting(false).accessibilityHidden(true)
+                        }
+                    }
                     .padding(16).nkGlass(20)
                     .onChange(of: draft) {
                         // Only past the limit: `clean` also trims, and a space he is typing must stay.
