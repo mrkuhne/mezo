@@ -5,6 +5,7 @@ own `ios/` is older: read the source only with `git show <hash>:<path>`.
 
 **State: DRAFTS by read-only subagents, not accepted as the parity contract yet.** Each file becomes final only after its
 rows were machine checked, a sample was read against the code, and every Swift file was mapped or excluded with a reason.
+**Which rows are verified: [ELLENORZES.md](ELLENORZES.md). Everything not listed there is unverified.**
 
 | Prefix | Content |
 |---|---|
@@ -25,6 +26,7 @@ CHK 114 · KER 195. 12 of the PLY IDs are links to other areas, not features, an
 from two sides), so these are not final feature counts. Every one of the 407 non-test Swift files at the pinned commit is at
 least named in KER's file list; **whether its owner or exclusion reason is right was not checked.**
 
-**Machine check still to fix:** ALV-106, ALV-110, CHK-041, SPT-308, EDZ-306, PLY-180, PLY-187, one KER row, and PLY-189
-to PLY-200 (the link table's own columns). Quoted labels to review by hand: 24 in EDZ, 33 in PLY. Zero in the other files
-proves little, because the check only sees labels in Hungarian quotes. Several parity checks are still „-”.
+**Machine check still to fix:** ALV-106, ALV-110, CHK-041, SPT-308, EDZ-306, KER-169. Explained in ELLENORZES.md: PLY-180 and PLY-189
+to PLY-200 (the link table's own columns). Quoted labels to review by hand: 24 in EDZ, 8 in PLY not seen yet. Zero in the other files
+proves little, because the check only sees labels in Hungarian quotes. Parity checks still „-”: BLK 278, ETA 88, CHK 52,
+KER 37, EDZ 31, SPT 27, ALV 25, SUL 20, PLY 15, ETB 0 (counted 2026-12-01 by a simple pattern, PLY partly its links).
