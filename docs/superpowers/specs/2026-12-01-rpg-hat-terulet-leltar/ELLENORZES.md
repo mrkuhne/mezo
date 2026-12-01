@@ -7,7 +7,7 @@ stays out of the list. Passing the machine check does not count as verification.
 | File | Verified by the main session (read against the code) | Rest |
 |---|---|---|
 | PLY | 001-158, 160-167, 169-175, 177-182, 185, 187 | unverified |
-| EDZ | none (only the refusal part of 031 was read and corrected, so the row stays unverified) | unverified |
+| EDZ | 010, 013, 031, 065, 070-072, 074-079, 102-106, 108, 109, 111, 204-216, 219 (35 rows) | unverified |
 | BLK, ETA, ETB, ALV, SUL, SPT, CHK, KER | none | unverified |
 
 Third session, 2026-12-01: 181 of 188 feature rows of PLY are verified (PLY-189 to 200 are links, unverified). **Still unverified in PLY:** 159, 168, 176, 183, 184, 186, 188.
@@ -34,7 +34,8 @@ never appear in the question), 117 (old list stays during a re-read), 118 and 17
 after a refused start), 167 (the gym profile is read again after a failure), 170 (the eyebrow has the date), 173 (the weight
 applies as he types), 174 (the brief's time is used without a day check), 175 (only once the plan is loaded), 177 (other statuses).
 
-EDZ-031: without a plan the toast says rest day; only this part of the row was checked.
+EDZ, third session (35 rows verified): 031 earlier (without a plan the toast says rest day); 071 (the sent mark lives with the room
+view), 106 (a session without a template), 111 (the fallback), 204 and 212 (`.251`), 214 (`.253`), 215 (a skip's 409).
 
 ## Suspected defects checked in the pinned code (not reproduced, production not checked)
 - **Confirmed:** repeated workout set (`.248`), Apple Health null overwrite (`.249`), wrong rest-day toast (`.250`, EDZ-031),
@@ -47,7 +48,8 @@ EDZ-031: without a plan the toast says rest day; only this part of the row was c
   deleted rows, and `WorkoutExerciseChangeService.change` answers 404. Another day cannot be picked while a workout runs.
   Not every way a live row could be missing from today's list was read. **A second app could make one:** a today-only swap
   there leaves the old row live, so a later Boop swap of it would use the first exercise's numbers (this path was not traced
-  to the end). No issue filed; weigh it in the approaches. The EDZ-111 row itself is still unverified.
+  to the end). No issue filed; weigh it in the approaches. The EDZ-111 row is verified.
+- **Confirmed (third session):** a temporary server error while looking up a set makes its correction a final failure (`.253`, EDZ-214).
 - **Lead, not settled:** the catch-up sheet's default time comes from the loaded brief without a day check (PLY-174), so it may
   use today's time for a past day. `MorningStore` was not read, so no issue was filed.
 - **Not checked yet:** every other suspect in the handoff and in the G sections of the agent reports.
@@ -60,3 +62,23 @@ corrected), 147's VoiceOver sentence (assembled), 183's „kész/most/hátra" (t
 as 008). **Still open: 147's „EDZÉS · D / T SOROZAT"**, not re-read in this label check (the row was verified earlier).
 EDZ's 24 labels are still open.
 PLY-189 to PLY-200 are links in a 4-column table, as the inventory brief asked; the script expects 7 columns there.
+
+## Scope after decision #176 („Építés előtt")
+**Now, in full:** starting, running, finishing and restoring a workout. Verified so far: PLY 181 of 188, EDZ 35 rows. **Still to do:**
+- PLY: the 7 open rows and 147's label. The links PLY-189 to 200 were not verified either.
+- EDZ working list, picked by row titles, so **it may miss rows and must be checked against the code**: 012, 029, 030, 032-034, 063,
+  064, 066-069, 073, 093-095, 098-101, 107, 110, 112-170, 218, 220-233,
+  and the workout rows of „Cross-cutting triggers outside the room files".
+- Other drafts: only rows these steps directly depend on, for example KER's rows about the queue, the rest-end signal, the Live
+  Activity and `boop://workout`. **This list was not made yet.**
+- Workout suspects not checked: EDZ-064, 157, 124/126, the briefing swiped away, the drop weight's server side (PLY-062), the
+  catch-up default time (PLY-174), and the workout parts of the EDZ and KER reports' G sections (not opened).
+
+**Later, in full, right before the area is built** (open suspects listed under their area, none checked):
+- Edzés, the rest (EDZ, BLK): nothing named in the handoffs; EDZ's G section outside the workout flow and BLK's are not opened.
+- Étel (ETA, ETB): water from „+" counted twice, the food part of the „+" sheet without ETA rows; G sections.
+- Alvás (ALV): the Pulzus door; G section. The Apple Health defect `.249` is confirmed and also touches Alvás, Súly and Energia.
+- Súly (SUL): how two weigh-ins on one day are read; G section.
+- Sport (SPT): `.216` confirmed; G section.
+- Check-in and Energia (CHK): the round titles in English, „Kitöltöm" opening the current check-in, „Később" leaving the card; G section.
+- Frame (KER, outside the workout flow): rooms gated on the brief and Health (KER-077); G sections of both reports.

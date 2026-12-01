@@ -2650,5 +2650,16 @@
     "munkamenet": "RPG-világ · leltár",
     "mit_kapsz": "Ha edzés közben újraindul az app, megmarad a zárolt képernyő kártyája és a pihenő végének jelzése.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.253": {
+    "cim": "Edzés: elakadó szettjavítás átmeneti szerverhiba után",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Átmeneti szerverhiba után a szett javítását az app magától újra elküldi.",
+    "szulo": "mezo-r36n9"
   }
 }

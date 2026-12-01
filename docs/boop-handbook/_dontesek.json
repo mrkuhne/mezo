@@ -2318,5 +2318,17 @@
     "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
     "kovetkezmeny": "A Szkeptikus most kimarad, később visszajöhet.",
     "levaltotta": "Azt a nyitott kérdést zárja le, hogy hány szereplő legyen, és mi legyen a nevük és a feladatuk."
+  },
+  "d-2026-12-01-rpg-ellenorzes-epites-elott": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok",
+      "Edzés"
+    ],
+    "cim": "Az RPG-app listáit az építésük előtt ellenőrizzük",
+    "suly": "Közepes",
+    "valasztas": "Most az edzés menetét ellenőrizzük teljesen: a kezdést, a futó edzést, a lezárást és a visszaállítást. Minden más területet közvetlenül az építése előtt ellenőrzünk végig.",
+    "miert": "Ezt a lehetőséget választottad („Építés előtt”), külön indoklás nélkül.",
+    "kovetkezmeny": "Egy terület építése sem kezdődhet el, amíg a teljes listája nincs ellenőrizve. Az ellenőrizetlen listák csak vázlatként kerülhetnek a leírásba, és ami később derül ki, módosíthatja a tervet."
   }
 }

@@ -19,7 +19,14 @@ rows were machine checked, a sample was read against the code, and every Swift f
 | CHK | check-in and the whole Energia area (#171) |
 | KER | the frame: menu bar, entries from outside, notifications, widgets, Health, offline queue |
 
-**Verification (2026-12-01): 181 of the 188 feature rows of PLY were read against the code. The other nine files have no verified row.** Exact IDs,
+**GATE (decision #176, 2026-12-01, „Építés előtt"):** the workout flow (start, running workout, finish, restore: all of PLY, those EDZ
+rows, and the rows in other drafts they directly depend on) is verified in full now. Every other area, the rest of EDZ and BLK
+included, is verified in full right before it is built. **No area's build may start until its whole list is verified.**
+Unverified drafts may feed the spec only when marked as drafts. The spec must state this gate and the risk that something
+found late can change the plan. The exact split and what is left: ELLENORZES.md, „Scope after decision #176".
+
+**Verification (2026-12-01): 181 of the 188 feature rows of PLY and 35 of the 315 rows of EDZ were read against the code. The other eight
+files have no verified row.** Exact IDs,
 corrections and the defects checked so far are in ELLENORZES.md.
 
 Row IDs are stable: never renumber, gaps are fine.
