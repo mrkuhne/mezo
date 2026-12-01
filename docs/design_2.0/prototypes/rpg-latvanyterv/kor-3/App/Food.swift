@@ -168,6 +168,7 @@ struct Canteen: View {
 
 struct FoodSheet: View {
     @Environment(Nav.self) private var nav
+    @ScaledMetric private var cell: CGFloat = 84
     @State private var draft = false
     @State private var when = 0
     @State private var text = ""
@@ -242,7 +243,7 @@ struct FoodSheet: View {
                     }
                 }
                 Cap("Összesen")
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 78), alignment: .leading)], alignment: .leading, spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: cell), alignment: .leading)], alignment: .leading, spacing: 12) {
                     total(sum(\.kcal), "kcal", "energia"); total(sum(\.p), "g", "fehérje")
                     total(sum(\.c), "g", "szénhidrát"); total(sum(\.f), "g", "zsír")
                 }
@@ -273,8 +274,8 @@ struct FoodSheet: View {
     private func total(_ v: Int, _ unit: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text("\(v)").title(27).monospacedDigit().contentTransition(.numericText())
-                Text(unit).ty(13).foregroundStyle(C.soft)
+                Text("\(v)").title(27).monospacedDigit().lineLimit(1).fixedSize().contentTransition(.numericText())
+                Text(unit).ty(13, cap: 1.1).foregroundStyle(C.soft).lineLimit(1)
             }
             Text(l).ty(13).foregroundStyle(C.soft).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -287,7 +288,7 @@ struct FoodSheet: View {
             HStack(spacing: 14) {
                 Pixel(v.id).frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 4) {
-                    TextField("Tétel neve", text: i.name).ty(17, .medium).foregroundStyle(.white)
+                    TextField("Tétel neve", text: i.name, axis: .vertical).ty(17, .medium).foregroundStyle(.white)
                     Text(v.source).ty(13).foregroundStyle(v.source.contains("nézd át") ? C.amber : C.soft)
                 }
                 Spacer(minLength: 4)

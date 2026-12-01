@@ -431,6 +431,9 @@ struct BlurWheel: View {
 
 // MARK: - Pages
 
+/// `-atEnd YES` starts every page at its bottom, to check what a first screenshot cannot show.
+let atEnd = UserDefaults.standard.bool(forKey: "atEnd")
+
 /// Near black with two soft lights in the colours of the place.
 struct Ground: View {
     let glow: [Color]
@@ -484,7 +487,7 @@ struct ScenePage<Head: View, Content: View>: View {
                         content().padding(.horizontal, 18).padding(.bottom, bottom)
                     }
                 }
-                .scrollIndicators(.hidden).ignoresSafeArea()
+                .scrollIndicators(.hidden).ignoresSafeArea().defaultScrollAnchor(atEnd ? .bottom : .top)
                 .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, v in y = v }
                 topBar(geo.safeAreaInsets.top)
             }
@@ -536,7 +539,7 @@ struct SheetFrame<Content: View, Foot: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.bottom, 24)
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.hidden).defaultScrollAnchor(atEnd ? .bottom : .top)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if Foot.self != EmptyView.self {
                 foot().padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 8)

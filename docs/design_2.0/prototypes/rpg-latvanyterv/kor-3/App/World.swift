@@ -35,10 +35,10 @@ struct Village: View {
                         FloatingBoop(size: 26 * k)
                         Text("Vilma vár a Vaskohóban").ty(13, .medium, cap: 1.15).foregroundStyle(.white)
                             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 13).padding(.vertical, 9).frame(width: 58 * k, alignment: .leading).glass(20, dark: 0.5)
+                            .padding(.horizontal, 13).padding(.vertical, 9).frame(width: max(132, 58 * k), alignment: .leading).glass(20, dark: 0.5)
                     }
                 }
-                .buttonStyle(.plain).position(x: 157 * k, y: 264 * k)
+                .buttonStyle(.plain).position(x: min(157 * k, 220 * k - max(132, 58 * k) / 2 - 28), y: 264 * k)
                 .accessibilityLabel("Boop: Vilma vár a Vaskohóban. Beszélek Booppal")
             }
         } content: {

@@ -22,13 +22,53 @@ and error states. `02`, `07`, `12`, `15` are tall and scroll. Labels on other pa
 (e.g. the „Mikor?” chips, the Edzés and Alvás tabs). Redraw: `python3 round2.py [name]`. `Viewer.swift` takes
 `-page 0…16`; bundle the `kor-2/[0-9]*.png` files only. Checked on the iPhone 18 Pro Max simulator only.
 
-## Round 3 (`mezo-r36n9.247.1`, `kor-3/`, `round3.py`) — in progress
+## Round 3 (`mezo-r36n9.247.1`, `kor-3/`, `round3.py`)
 
-Clean dark interface over pixel scenes, and a cast you can talk to (decisions #161, #162). **Only the art is drawn so far;
-the SwiftUI prototype with the 19 screens is not started, and nothing was checked in a simulator.**
+Clean dark interface over pixel scenes, and a cast you can talk to (decisions #161, #162). A tryable SwiftUI prototype
+with 19 screens; `kor-3/attekintes.jpg` shows them all, `kor-3/kepek/` one by one. **Waiting for the owner's feedback**
+on the mix of styles and on the cast (names open). Nothing under `ios/` changed and nothing is product code.
 
-- `kor-3/art/` holds native-size pixel PNGs: 12 scenes without lettering (`s_*`; garden, observatory, tower room and
-  market are new, the village is redrawn at dusk, the rest are reused), 8 portraits (`p_*`, seven characters and the
-  player), front and back sprites (`w_*`), Boop, item pictures and progress art. Redraw: `python3 round3.py [name]`.
-- `kor-3/muhely-helyszinek.png` and `muhely-szereplok.png` are contact sheets, not screens.
-- `kor-3/TERV.md` has the proposed cast (names open), how it relates to the old team, and the design plan.
+- **Run:** `kor-3/build.sh <simulator udid> [screen]` (Xcode 26 or newer, iOS 26 target, no Xcode project). Screens:
+  1 valley, 2 cast, 3 profile, 4 conversation, 5 gym room, 6 set, 7 rest, 8 three questions, 9 exercise menu,
+  10 canteen, 11 food sheet, 12 food draft, 13 quick log, 14 check-in, 15 sleep, 16 statistics, 17 Évad path,
+  18 journal, 19 character sheet. 20–28 are the places, in the order of `Place` in `Data.swift` (extra to the 19).
+  `-atEnd YES` is a test switch that opens pages at their bottom; on some pages it leaves the scene sharp.
+- **Code:** `App/Kit.swift` (type, icons, glass, `BlurWheel`, `ScenePage`), `Data.swift` (cast, quests, places),
+  `App.swift` (navigation), `World.swift`, `Gym.swift`, `Food.swift`, `Life.swift`.
+- **Art:** `kor-3/art/`, native-size pixel PNGs without lettering, redrawn with `python3 round3.py [name]`. The
+  prototype enlarges each by a whole number first, then fits it smoothly to the phone's width.
+  `muhely-*.png` are contact sheets. `TERV.md` has the cast proposal, its relation to the old team and the design plan.
+- **Really works:** tabs, places on the map, half and full sheets, scrolling, sideways cards, the draggable wheels
+  (tapping a workout number is meant to open the keyboard), a whole workout with rest and questions, seven of the twelve
+  menu rows (one set more or less, another exercise now, later, skip, finish; the rest say they are not drawn), the food
+  amounts, the check-in, water, taking or declining a quest, and the two scripted questions of each character.
+  Nothing is stored, nothing is sent, and there is no AI.
+
+**Labels taken from Boop's code:** the workout's main flow from `WorkoutPlayer.swift` (read directly); the food sheet and
+draft, quick log and check-in were spot-checked against their sources, and other Boop labels come from a parity list that
+was not fully re-checked.
+**Differences from Boop, on purpose:** weight and reps are vertical wheels, where Boop has scales; the rest clock is a
+wheel; talking to Boop about food or sleep became talking to Béni or Szunya; deep sleep is at the **bottom** of the
+sleep curve (Boop has it on top); the journal is its own tab. The set verdict is a simplified stand-in, not Boop's rule.
+
+**Examples only, with no Boop source:** every character's text and answer, quests and their rewards, lanterns, memories,
+the traits on the character sheet and their bars, the sleep score „84 · Nyugodt éjszaka” and the sleep tiles, the whole
+statistics page, the season's name, stops and cards, the map hint, the canteen's „Ablakok” and „Most” lines, the picker
+„Melyik jöjjön most?”, the finished-workout page, and all toasts. All values are invented.
+
+**Not drawn:** technique and challenge steps, editing a logged set, note, swap, records, technique and briefing sheets,
+the workout ceremony; tabs other than the first one in the gym, canteen, sleep and Évad; muscle load, „Következik” and
+„Hol tartasz” in the gym; meal details, pending cards, drinks, recipe, pantry, barcode and usuals pages, allergens, adding
+to a draft; the check-in's question of the day; the evening close, writing in the journal, sport, weight, supplement,
+manual sleep, expense and reminder sheets; the shopping list; the weekly review; kímélő mode; offline, loading, empty
+and error states; sound, walking characters; money and mail (no character or place yet).
+
+**Checked:** all 19 screens and seven of the nine other places (the gym and canteen are screens 5 and 10) on the iPhone 18 Pro Max
+simulator. Scrolled ends were looked at on screens 1, 2, 3, 5, 8, 10–13, 15, 16, 18 and 19. Tried by touch: starting
+a workout, dragging the weight and the reps wheel separately, logging a set, closing the player, scrolling the gym and
+canteen pages, „+” and from there the food half sheet, switching tabs. Smallest iPhone (SE, 375 pt): every screen except
+10. Large text (accessibility-large): 1–4, 6–8, 10 and 12–15, plus 19. Reduced motion: the valley is pixel-identical
+one second apart; screens 7, 14 and 17 were viewed as stills.
+**Not tried by touch:** the check-in wheel, the keyboard on a number, the menu actions, saving the food draft, the
+finger readout on the charts, the edge swipe back. **Not checked:** VoiceOver, the largest text sizes, measured contrast
+(viewed only), scroll performance, a real phone.

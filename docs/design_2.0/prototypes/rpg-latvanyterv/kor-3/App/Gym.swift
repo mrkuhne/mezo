@@ -193,7 +193,7 @@ struct Player: View {
                         }
                         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 24)
                     }
-                    .scrollIndicators(.hidden)
+                    .scrollIndicators(.hidden).defaultScrollAnchor(atEnd ? .bottom : .top)
                     .onChange(of: w.step) { proxy.scrollTo("top", anchor: .top) }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
