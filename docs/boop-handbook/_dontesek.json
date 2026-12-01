@@ -2251,5 +2251,29 @@
     "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
     "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
     "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
+  },
+  "d-2026-12-01-technika-video-kinezet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó kinézete: a gyakorlat képe a gomb",
+    "suly": "Közepes",
+    "valasztas": "A próbaváltozat kinézete jó, a kártyán a B változattal: ha van videó, a gyakorlat képe nyitja meg a Technika lapot, és egy kis lejátszás jel van rajta.",
+    "miert": "Az ajánlást fogadtad el. Így hosszú névnél sem csúszik lejjebb a „Kész” gomb a legkisebb telefonon.",
+    "kovetkezmeny": "A terv ebből a kinézetből indul. A VoiceOvert és a csökkentett mozgást az építéskor kell ellenőrizni.",
+    "levaltotta": "Nem ezt választottad: külön gomb a gyakorlat neve mellett."
+  },
+  "d-2026-12-01-technika-video-instagram": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Az Instagram-videó a Technika lapon marad",
+    "suly": "Közepes",
+    "valasztas": "Az Instagram-videó a Technika lapon játszódik le, nem külön ablakban.",
+    "miert": "A telefonos próbán mindkét módot jónak jelezted, bejelentkezés nélkül. Az ajánlást fogadtad el: a videó mellett ott maradnak a képek és a pihenő.",
+    "kovetkezmeny": "Külön ablak nem készül. Ha az Instagram változtat, a lejátszás elromolhat; a „Megnyitás kint” mindig megmarad.",
+    "levaltotta": "Megerősíti a „Mindkét videó a Technika lapon játszódik le” döntést. Nem ezt választottad: külön ablak."
   }
 }
