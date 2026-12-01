@@ -247,7 +247,7 @@ so the generator filter doesn't change.
       `day` and never `row.getWorkoutSessionId()`. Last time = the newest instance of `reference()`, then today's top-set
       rule (heaviest set with weight, reps and RIR) plus its date. Edit the fragment, run CONTRACT. The mapper fills
       `catalogId` by name; the test proves it.
-- [ ] **Weekly review.** `LoadLinePreviewDayIT`: `lineMatchesTheNextWorkout` (the same two-day exercise: each day's target
+- [x] **Weekly review.** `LoadLinePreviewDayIT`: `lineMatchesTheNextWorkout` (the same two-day exercise: each day's target
       and „from" equal that day's `getToday`), `firstOnDayMakesNoLine`, `convertedFirstOnDayMakesNoLine`. Implement with
       one `load` in `lines(...)`, using each row's own template day, and pass the same `SlotHistory` to the prescription
       and „from". A failed load gives no lines and a log entry, as now; one bad row still loses only its own line.
