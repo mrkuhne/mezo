@@ -170,6 +170,8 @@ struct EdzesRoom: View {
         .onDisappear { router?.workoutRoomDisappeared() }
         .onChange(of: router?.workoutReady) { _, ready in if ready == true { resumeAsked() } }
         .onChange(of: covered) { _, now in if !now { resumeAsked() } }
+        // The ceremony is gone, and its workout with it: an ask that waited behind its note sheet is spent (as on edzesTick).
+        .onChange(of: closingNotes == nil) { _, gone in if gone, store?.session == nil { _ = router?.takeWorkout() } }
         // The sub-page is presented at page level (boop-ios.md §9) and over a room the ring
         // opened with no navigation stack under it.
         .fullScreenCover(item: $page) { p in
