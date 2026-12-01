@@ -30,6 +30,10 @@ blood-sugar formula; the Étel colour refresh (`mezo-r36n9.229`, which waits for
 | – | MIBŐL ÁLLT | recipe parts under „<név> receptből”, then the other foods: name, amount, kcal |
 | – | Action bar | Javítás · Törlés, as today; Törlés gets an opaque base so content does not show through |
 
+**Accepted differences from the spike (owner, 2026-12-01, decision #177: „Maradjon így”):** less empty space below the
+last card, no item count on „MIBŐL ÁLLT” (the pill at the top stays), and at the largest text size the amount and kcal
+under the food name. Nothing else, and not the shared frame.
+
 The page blurs behind an open drawer (no animation with reduced motion). A drawer is a real sheet: dragging it down
 closes only the drawer, and the page keeps its scroll position (#143). Its one height is 85 %.
 
