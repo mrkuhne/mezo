@@ -166,12 +166,12 @@ private struct Pair { var a = F4(), b = F4() }
         let swing = still ? 0 : (0.4 + wind.x * 1.8) * sin(t * 1.3)
         let bulbs: [SIMD2<Float>] = [[98, 103], [152, 103]], hang: Float = 176
         var lights: [Pair] = bulbs.enumerated().map { n, b in
-            Pair(a: [b.x + swing, hang - b.y, hang - wall, 98], b: F4(F3(1.0, 0.72, 0.42) * 1.05 * now.lamps * (0.96 + 0.04 * flicker(Float(n))), 0))
+            Pair(a: [b.x + swing, hang - b.y, hang - wall, 138], b: F4(F3(1.0, 0.74, 0.46) * 1.55 * now.lamps * (0.96 + 0.04 * flicker(Float(n))), 0))
         }
         let fire = flicker(4) * (0.5 + 0.5 * now.lamps)
-        lights.append(Pair(a: [74, 22, 14, 64], b: F4(F3(1.0, 0.46, 0.22) * 1.0 * fire, 0)))
+        lights.append(Pair(a: [74, 22, 16, 80], b: F4(F3(1.0, 0.50, 0.25) * 1.35 * fire, 0)))
         lights.append(Pair(a: [boop.x, boop.z - boop.y, boop.z - wall + 3, 40], b: F4(F3(1.0, 0.75, 0.4) * (0.2 + 0.5 * now.lamps), 0)))
-        lights.append(Pair(a: [158, 30, 106, 66], b: F4(F3(1.0, 0.66, 0.4) * 0.62 * now.lamps * flicker(9), 0)))   // candle on the table
+        lights.append(Pair(a: [158, 30, 106, 84], b: F4(F3(1.0, 0.70, 0.45) * 1.0 * now.lamps * flicker(9), 0)))   // candle on the table
         var boxes = [Pair(a: [42, 0, 19, 0], b: [186, 32, 48, 0]), Pair(a: [138, 0, 104, 0], b: [176, 14, 118, 0]),
                      Pair(a: [24, 0, 82, 0], b: [62, 14, 96, 0]), Pair(a: [55, 0, 64, 0], b: [71, 12, 69, 0]), Pair(a: [159, 0, 64, 0], b: [175, 12, 69, 0])]
         for p in poses { boxes.append(Pair(a: [p.x - 5, 0, p.y - wall - 3, 0], b: [p.x + 5, 22, p.y - wall, 0])) }
@@ -284,7 +284,7 @@ private struct LivingCanvas: UIViewRepresentable {
         let moving = running && !still
         v.preferredFramesPerSecond = ProcessInfo.processInfo.isLowPowerModeEnabled ? 15 : 30
         v.enableSetNeedsDisplay = !moving; v.isPaused = !moving; r.running = moving
-        if !moving { v.setNeedsDisplay() }
+        if still, running { v.setNeedsDisplay() }
     }
     static func dismantleUIView(_ v: MTKView, coordinator: LivingRenderer?) { v.isPaused = true; v.delegate = nil; coordinator?.running = false }
 }

@@ -218,7 +218,7 @@ fragment float4 living_f(V in [[stage_in]], constant Frame &f [[buffer(0)]], con
         }
         float dust = .65 + .7 * fbm(w * .045 + float2(t * .05, -t * .03));
         s = steps(s / 18 * 2.3 * dust, w, 10);
-        return float4(f.sunCol.rgb * s * f.sun.z * .55, 0);
+        return float4(f.sunCol.rgb * s * f.sun.z * .46, 0);
     }
     if (kind == 5) {                                            // glow of a lamp or a flame
         float r = length((cell + .5) / size * 2 - 1);

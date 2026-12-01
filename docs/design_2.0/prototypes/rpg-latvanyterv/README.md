@@ -26,10 +26,11 @@ and error states. `02`, `07`, `12`, `15` are tall and scroll. Labels on other pa
 
 Clean dark interface over pixel scenes, and a cast you can talk to (decisions #161, #162). A tryable SwiftUI prototype
 with 19 screens; `kor-3/attekintes.jpg` shows them all, `kor-3/kepek/` one by one. The owner's first feedback
-(2026-12-01) asks for a living world: lights, parallax, real weather and time of day, and characters that move. **None of
-that is built yet.** The mix of styles and the cast (names open) are not approved yet. Nothing under `ios/` changed and nothing is product code.
+(2026-12-01) asks for a living world: lights, parallax, real weather and time of day, and characters that move. **Only the
+Kantin is alive so far** (section below); the other pages are still pictures. The mix of styles and the cast (names
+open) are not approved yet. Nothing under `ios/` changed and nothing is product code.
 
-- **Run:** `kor-3/build.sh <simulator udid> [screen]` (Xcode 26 or newer, iOS 26 target, no Xcode project). Screens:
+- **Run:** `kor-3/build.sh <simulator udid> [screen] [launch arguments]` (Xcode 26 or newer, iOS 26 target, no Xcode project). Screens:
   1 valley, 2 cast, 3 profile, 4 conversation, 5 gym room, 6 set, 7 rest, 8 three questions, 9 exercise menu,
   10 canteen, 11 food sheet, 12 food draft, 13 quick log, 14 check-in, 15 sleep, 16 statistics, 17 Évad path,
   18 journal, 19 character sheet. 20–28 are the places, in the order of `Place` in `Data.swift` (extra to the 19).
@@ -62,7 +63,7 @@ the workout ceremony; tabs other than the first one in the gym, canteen, sleep a
 „Hol tartasz” in the gym; meal details, pending cards, drinks, recipe, pantry, barcode and usuals pages, allergens, adding
 to a draft; the check-in's question of the day; the evening close, writing in the journal, sport, weight, supplement,
 manual sleep, expense and reminder sheets; the shopping list; the weekly review; kímélő mode; offline, loading, empty
-and error states; sound, walking characters; money and mail (no character or place yet).
+and error states; sound; money and mail (no character or place yet).
 
 **Checked:** all 19 screens and seven of the nine other places (the gym and canteen are screens 5 and 10) on the iPhone 18 Pro Max
 simulator. Scrolled ends were looked at on screens 1, 2, 3, 5, 8, 10–13, 15, 16, 18 and 19. Tried by touch: starting
@@ -73,3 +74,52 @@ one second apart; screens 7, 14 and 17 were viewed as stills.
 **Not tried by touch:** the check-in wheel, the keyboard on a number, the menu actions, saving the food draft, the
 finger readout on the charts, the edge swipe back. **Not checked:** VoiceOver, the largest text sizes, measured contrast
 (viewed only), scroll performance, a real phone.
+
+## The living Kantin (`mezo-r36n9.247.1`, 2026-12-01, `living.py`, waits for the owner's feedback)
+
+Screen 10 is now a moving scene. `kepek/elo-kantin-allapotok.jpg` shows eight hours and weathers (top: 6:48, 12:00, 17:36
+and 22:00, clear; bottom: rain 10:00, snow 15:00, fog 9:00, storm 21:00); `kepek/elo-kantin-mozgas.jpg` shows one
+run, about 1.2 seconds or more between the pictures. `kepek/10-kantin.jpg`, `attekintes.jpg` and Béni's profile still show the old still Kantin.
+
+- **Art:** `python3 living.py [--sheet out.png]` redraws the Kantin as separate pieces in neutral light and 16 idle, walk
+  and gesture frames for all eight figures (`art/living.png`), plus a surface map that says which way each pixel faces
+  (`living_n.png`) and the piece list (`living.json`). The old scenes and `round3.py` are untouched.
+- **Code:** `App/Living.metal` (light, the view outside, air), `App/LivingView.swift` (drawing, pausing, touch, test panel),
+  `App/LivingWorld.swift` (hours, weather, everyone's round). `build.sh` compiles the shader.
+- **Light:** each art pixel has a place in the room. The sun or moon shines through both windows, moves with the hour, and
+  the counter, tables, stools and people block it. Lamps, stove, candle and Boop light what is near; they come up as it darkens.
+- **Depth:** landscape, glass, wall, furniture, people, lamps and a front plant move by different amounts, and the floor
+  stretches between them, on scroll, on a sideways drag and in a slow drift. This is layered depth, **not** parallax
+  mapping with a height map. Phone tilt is coded but never ran (the simulator has no tilt).
+- **People:** Béni, the hero with Boop, Derű, Ambrus and Vilma walk fixed rounds, breathe, blink, work or sip. Tapping one
+  of the cast opens their profile. Their rounds are a timetable, not AI, and do not depend on the hour.
+- **Time:** the phone's clock. **Sunrise 6:30 and sunset 18:30 are made up**, the same all year; the moon has no real phase.
+- **Weather:** seven made-up states, chosen only in the test panel (the sliders button, top right), starting with clear.
+  **It is not live: the prototype has no network or location code and no field for a city** (decision #164).
+- **Test panel and arguments:** hour slider, „Mostani idő”, a whole day in half a minute, the weathers and measured
+  speed. Arguments: `-hour 21.5 -weather clear|cloudy|fog|rain|storm|snow|wind -panel YES -lapse YES -look -1…1`.
+- **Stops when not seen:** under a sheet or cover, when another page is on top, when the head is scrolled away, and when
+  the app is not active. Reduced motion shows one still picture with the right hour and weather. Low Power Mode asks for 15
+  instead of 30 frames a second. Lightning is one soft swell about every nine seconds, not a strobe.
+
+**Checked** (iPhone 18 Pro Max simulator unless noted): frames over time at 17:12 and through the time lapse; stills of
+all seven weathers in at least one hour; drag sideways, the „Derült” and time lapse chips, closing the panel, tapping Béni.
+The log showed drawing stop under the „+” sheet, after scrolling away and after opening a profile. On the final build it
+logged no drawing with the food sheet open (screen 11), stopped when another app came to the front, and went on after
+coming back. Reduced motion, also on the final build: two pictures four seconds apart are identical below the status bar.
+The SE and the contrast samples ran on the final code; most other stills and touches came just before the last small fix. Smallest iPhone (SE) and SE with accessibility-large text,
+with and without the panel. White text contrast, sampled against the lightest 3% of the ground it sits on, at 12:00 snow,
+12:00 clear and 17:36 clear: title at least 13:1, small label at least 8.8:1, beside the clock at least 7:1.
+**Measured, simulator only:** 30 frames a second, about 0.3–0.4 ms processor and 0.1–0.2 ms graphics time per frame
+(the app's own drawing, on the Mac's chip).
+**Not measured:** battery, heat and frame rate on a real phone. **Not checked:** tilt, VoiceOver, Low Power Mode,
+dragging the hour slider, coming back from a sheet, a scroll or another page, a lightning swell caught in a picture, contrast in
+every other state, the largest text sizes.
+
+**Weather provider, not chosen** (their public terms were read on 2026-12-01; no weather or city lookup was requested). Any
+service called straight from the phone also sees its IP address. *Open-Meteo*: free for private non-commercial use, no key;
+it can turn a city name into coordinates, so it would get the city name first, then the city's coordinates; credit
+required; its logs may hold IP addresses and coordinates, and logs are deleted after 90 days. *Apple WeatherKit*: included in the paid
+developer membership (500,000 calls a month); needs credentials and Apple's credit line; its page names no city search, so
+the city's coordinates would have to come from elsewhere. *MET Norway*: its terms name no fee or key; it wants
+coordinates and a contact email or website with every request, and logs the IP address and coordinates when called directly.

@@ -71,17 +71,17 @@ struct Sky {
     private static func key(_ t: UInt32, _ m: UInt32, _ l: UInt32, _ s: UInt32, _ amb: F3, _ sky: F3, _ p: Float) -> Sky {
         Sky(top: hex(t), mid: hex(m), low: hex(l), sun: hex(s), amb: amb, sky: sky, power: p)
     }
-    static let night = key(0x0A0E2A, 0x161C48, 0x2B2F66, 0x9DB4FF, [0.30, 0.28, 0.45], [0.08, 0.13, 0.30], 0.36)
+    static let night = key(0x0A0E2A, 0x161C48, 0x2B2F66, 0x9DB4FF, [0.36, 0.34, 0.50], [0.08, 0.13, 0.30], 0.36)
     static let keys: [(Float, Sky)] = [
         (0, night), (4.6, night),
-        (5.7, key(0x1D2258, 0x55407F, 0xB0607A, 0xFF9060, [0.34, 0.29, 0.43], [0.22, 0.18, 0.30], 0)),
+        (5.7, key(0x1D2258, 0x55407F, 0xB0607A, 0xFF9060, [0.38, 0.33, 0.46], [0.22, 0.18, 0.30], 0)),
         (6.7, key(0x3D5098, 0xC9809A, 0xFFB878, 0xFFA868, [0.45, 0.38, 0.45], [0.42, 0.32, 0.32], 0.95)),
         (8.5, key(0x4A90D8, 0x8FC6F0, 0xFFE6C4, 0xFFE0A8, [0.76, 0.71, 0.74], [0.50, 0.50, 0.50], 0.95)),
         (12, key(0x3F8FE0, 0x7CC0F5, 0xC8EBFF, 0xFFF2D8, [0.88, 0.85, 0.86], [0.50, 0.54, 0.58], 0.8)),
         (15.5, key(0x4A88D0, 0x9CC8E6, 0xFFE6B8, 0xFFDFA0, [0.78, 0.71, 0.72], [0.50, 0.48, 0.44], 0.95)),
         (17.6, key(0x5D5CB4, 0xE38D80, 0xFFC565, 0xFFA550, [0.49, 0.39, 0.45], [0.46, 0.30, 0.24], 1.25)),
-        (18.6, key(0x3A3680, 0xB4588A, 0xFF8A60, 0xFF7A50, [0.38, 0.31, 0.45], [0.36, 0.20, 0.26], 0.3)),
-        (19.6, key(0x161A50, 0x3D3074, 0x7F4A80, 0xC090D0, [0.31, 0.27, 0.44], [0.16, 0.13, 0.30], 0)),
+        (18.6, key(0x3A3680, 0xB4588A, 0xFF8A60, 0xFF7A50, [0.43, 0.36, 0.48], [0.36, 0.20, 0.26], 0.3)),
+        (19.6, key(0x161A50, 0x3D3074, 0x7F4A80, 0xC090D0, [0.37, 0.33, 0.48], [0.16, 0.13, 0.30], 0)),
         (20.8, night), (24, night)]
     static func at(_ h: Float) -> Sky {
         let i = max(1, keys.firstIndex { $0.0 >= h } ?? keys.count - 1)
@@ -104,7 +104,7 @@ struct Moment {
             let d = min(1, max(0, day))
             dir = [1.05 - 2.1 * d, 0.26 + 0.62 * sin(.pi * d)]; disc = [12 + 190 * d, 108 - 46 * sin(.pi * d), 6, 1]
         }
-        night = min(1, max(0, 1.6 - 3.2 * (s.amb.x - 0.3) / 0.3))
+        night = min(1, max(0, 1.6 - 3.2 * (s.amb.x - 0.36) / 0.3))
         let c = min(1, max(0, (air.x - 0.18) / 0.8))
         s.power *= pow(1 - c, 1.6) * (1 - air.w * 0.9); disc.w *= (1 - c) * (1 - air.w)
         func grey(_ v: F3, _ k: Float, _ by: Float) -> F3 { let g = (v * F3(0.3, 0.5, 0.2)).sum(); return v + (F3(g * 0.94, g, g * 1.08) * by - v) * k }
