@@ -87,8 +87,11 @@ struct EdzesRoom: View {
     /// Which of the workout's own surfaces is up. The session itself lives in the store, so
     /// closing the player („kis méretre") leaves the workout running.
     @State private var phase: WorkoutPhase = .hidden
-    /// The closing note of the workout whose ceremony is open; its sheet comes with the new ceremony (mezo-r36n9.240).
+    /// The closing note of the workout whose ceremony is open (mezo-r36n9.240).
     @State private var closingNotes: ClosingNotes?
+    /// The ceremony's note sheet is open, as the ceremony itself says it (mezo-r36n9.240.7). It only counts while
+    /// there is a closing note.
+    @State private var noteOpen = false
     /// The workout whose finish already went out when the ceremony opened — so its kcal can arrive while he looks at
     /// it — and must not be sent twice.
     @State private var finishSent: UUID?
@@ -264,7 +267,7 @@ struct EdzesRoom: View {
                                               set: { if !$0 { closed(.ceremony) } })) {
             if let store, let session = store.session, let closedAt = store.closingSince {
                 WorkoutCeremony(session: session, hue: hue, energy: previewEnergy ?? store.energy(for: session),
-                                closedAt: closedAt, review: false, notes: closingNotes,
+                                closedAt: closedAt, review: false, notes: closingNotes, noteOpen: $noteOpen,
                                 onDone: { finishWorkout() })
             }
         }
@@ -347,6 +350,9 @@ struct EdzesRoom: View {
                 }
                 finishSent = store?.session?.ref
                 store?.beginClosing()
+                if state != "visszanezes", let session = store?.session {
+                    closingNotes = ClosingNotes(session: session, date: brief?.date ?? "") { _ in }
+                }
                 if state == "visszanezes" { store?.endWorkout(); phase = .result } else { phase = .ceremony }
             }
             #endif
@@ -792,7 +798,7 @@ struct EdzesRoom: View {
     /// Something of the room's own is open over it; pages where he may be editing are never closed for him.
     private var covered: Bool {
         page != nil || yearPlan != nil || mezoFlow.cover != nil || mezoFlow.sheet != nil
-            || showGym || showRestEnd || showOtherDays
+            || showGym || showRestEnd || showOtherDays || (closingNotes != nil && noteOpen)
     }
 
     /// Opens the player a notification or the Lock Screen card asked for, once the saved session is here and
