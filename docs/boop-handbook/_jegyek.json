@@ -2570,6 +2570,28 @@
     "munkamenet": "Edzés — edzés közbeni javítások",
     "mit_kapsz": "Ha a technikás sorozatot már megcsináltad vagy elkezdted, és utána gyakorlatot cserélsz, az új gyakorlat saját technikás sorozata ma kimarad. Előbb te döntöd el, hogy ilyenkor kell-e még egy."
   },
+  "mezo-r36n9.235.3": {
+    "cim": "Napi rekord 3/4: a képernyők",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — napi rekord",
+    "mit_kapsz": "A Rekordok lap, a pihenő és a záróoldal kiírja, hogy az adott nap rekordját vagy az összesített csúcsodat döntötted meg. A küldetéseknél „legutóbb” áll a „múlt héten” helyett.",
+    "szulo": "mezo-r36n9.235"
+  },
+  "mezo-r36n9.235.4": {
+    "cim": "Napi rekord 4/4: ellenőrzés és élesítés",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — napi rekord",
+    "mit_kapsz": "Az egész működését ellenőrizzük, majd a szerverre és a telefonodra is felkerül.",
+    "szulo": "mezo-r36n9.235"
+  },
   "mezo-r36n9.243": {
     "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
     "tipus": "Hiba",
