@@ -1,7 +1,8 @@
 # Boop Edzés — add and watch a technique video during a workout
 
 > bd `mezo-r36n9.234` · epic `mezo-r36n9` · 2026-11-30 · owner decisions #148–#152 · **approved by
-> the owner 2026-11-30**, including the §9 design calls · medium change (phone + one contract field) · next: simulator spike → plan → build on a green main
+> the owner 2026-11-30**, including the §9 design calls · **spike look, card B and Instagram on the sheet approved
+> 2026-12-01** (#179, #181, §7.1) · medium change (phone + one contract field) · next: plan → build on a green main, after `mezo-r36n9.235`
 
 ## 1. Intent — why
 
@@ -31,6 +32,8 @@ over the YouTube player; a link saved to the wrong exercise because two names ma
 | 150 | One tap from the exercise card when there is a video; everything is managed on the Technika sheet | „Kártya + Technika lap" |
 | 151 | The same sheet also opens from the exercise settings in Edzés → Blokk → Napok | „A blokkban is" |
 | 152 | Both play on the Technika sheet itself; the spike shows Instagram both ways | „Mindkettő a lapon" |
+| 179 | The spike's look (§7.1), with card B: the exercise photo is the video button | button „Igen, mindegyik" |
+| 181 | Instagram stays on the sheet; the full-screen window is not built | same answer |
 
 For #149 the recommendation was to open Instagram outside. The owner was told that Instagram may ask for a login, not
 start, or break later. Everything else the owner can feel is listed in §9 and was
@@ -48,7 +51,8 @@ The recon agent did not read every source in full. The level of evidence is stat
   mentioned in those pages, so the spike tests them.
 - **Instagram, search snippet only:** a [Meta post of 2026-06-15](https://developers.facebook.com/blog/post/2026/06/15/tokenless-access-to-meta-oembed-apis/)
   says public oEmbed needs no token; older docs say it does. oEmbed returns HTML, not a video file. **Not relied on.**
-  Whether a post embeds on the sheet without a login was not tested, so the spike decides. There is no known reliable
+  Not tested when this was written; on the owner's phone a public reel and post played on the sheet without a login
+  (§7.1). There is no known reliable
   way to tell a private or removed post apart.
 - **Pasting, search snippet only:** SwiftUI [`PasteButton`](https://developer.apple.com/documentation/swiftui/pastebutton).
   **Adopted** next to a text field; Boop never reads the clipboard by itself. Whether iOS still asks in some cases is
@@ -127,7 +131,9 @@ Text sketch (the spike settles the look):
   again. If undo fails, the offer stays with the error.
 - **While saving:** the controls are locked and the sheet stays usable. A second tap sends nothing. If the sheet is
   closed, the request finishes and updates the store, but shows nothing on another exercise.
-- **The card button** (a small glyph next to the name on the lifting screen) appears only when there is a video link.
+- **The card button** is the exercise's own photo on the lifting screen (58 pt, card B, #179), with a small white play
+  badge at its bottom right corner. The badge and the tap appear only when there is a video link; otherwise the photo
+  is as today. No control and no line of the name moves.
   It opens the sheet and does **not** start playback. VoiceOver: „Technikavideó megnyitása". Tap area ≥ 44 pt.
 - **Read-only:** when `mediaEditable` is false, the video can be watched but not changed. While the catalog is
   unknown, editing is off, but a known link still plays.
@@ -143,9 +149,10 @@ Text sketch (the spike settles the look):
 - **Instagram:** the post's embed on the sheet. Boop cannot control its sound or layout. **No login happens in the
   embedded view:** a login page is blocked and the sheet offers opening outside. Links that leave the embedded player
   or post open outside, and only after a tap.
-- **Fallback, only if the owner picks it at the spike:** Instagram opens full screen in Apple's in-app browser
+- **Fallback, not picked (#181), so not built:** Instagram opens full screen in Apple's in-app browser
   (`SFSafariViewController`), presented from the Technika sheet. Any login there is between the owner and Instagram;
-  Boop can't see it. Closing it returns to the sheet. If neither way works on the phone, stop and ask the owner.
+  Boop can't see it. Closing it returns to the sheet. It worked on the phone too (§7.1), so it is the known way back if
+  Instagram changes; using it then needs a new owner decision.
 - **„Megnyitás kint"** is always there for a saved link: it opens the provider's app if iOS routes the link there,
   otherwise the browser.
 
@@ -206,7 +213,7 @@ the plan picks one and covers the 400, 403 and 404 mappings. `PreviewTransport` 
 | Approach | Trade-off | Outcome |
 |---|---|---|
 | **Both on the sheet:** YouTube IFrame + Instagram embed | Everything in one place, with the stills and the note. Instagram is the most uncertain | **Picked** (#152) |
-| YouTube on the sheet, Instagram full screen in an in-app browser | More room for Instagram, but two behaviours, and it covers the workout | Fallback, shown in the spike |
+| YouTube on the sheet, Instagram full screen in an in-app browser | More room for Instagram, but two behaviours, and it covers the workout | Shown in the spike, not picked (#181) |
 | Both full screen in an in-app browser | Simplest and consistent, but shows YouTube's whole page and covers the workout | Not picked |
 
 ## 7. What the simulator spike must show
@@ -228,6 +235,49 @@ the link that Instagram's copy action gives; music before, during and after (mut
 opening outside and returning. Use invented or public test links, not the owner's saved ones. A phone install is
 exclusive and must use the existing bundle id. If the phone check can't run, say so; the Instagram choice stays open
 and the build doesn't start. A spike must not save to production.
+
+### 7.1 Spike and phone results (2026-12-01)
+
+Throwaway branch `spike/boop-technika-video` (code as tested on the phone: `dbfcfafd9`, file
+`ios/Boop/Edzes/TechnikaVideoSpike.swift`). **Never merge it:** there `BoopApp` starts only the spike, and the widget,
+Live Activity and alarm intents do nothing. Pictures (invented content) are in
+[`assets/technika-video/`](assets/technika-video/): `1-kartya` (no video, A, B with a long name, B with a short name),
+`2-technika-lap`, `3-piheno-blokk-lejatszas`, `4-allapotok`, `5-mentes-jogok`, `6-legnagyobb-betu`. The sheets show the
+kit's empty photo, not real stills. Some pictures were taken before a later small fix (a replace now keeps „Megnyitás
+kint"; the rest line wraps at the largest text).
+
+**Approved look.** Card **B**, because at 375 pt card A (a separate 44 pt button) turned a three-line name into five
+lines and pushed „Kész" down, while B moved nothing. The sheet: a rest line (rounded box, timer mark, mono time), one
+hero card with our own poster (painted landscape, white play button, provider name, „Némítva indul" for YouTube) and
+its actions as quiet capsules, then the stills and the note. The editor opens inside the same card; errors go under
+the field. In the block's settings a „Technika" card („Videó és képek", then the provider) switches to the sheet,
+which gets a „Beállítások" way back.
+
+| Check | Result |
+|---|---|
+| Phone: YouTube watch, start at 20 s, Shorts; starts muted, sound can be turned on | Owner reported good |
+| Phone: public Instagram reel and post, on the sheet **and** full screen, without a login | Owner reported good |
+| Phone: music before, during and after | Owner reported good. **What the music did was not recorded** |
+| Phone: lock and unlock; opening outside and returning | Owner reported good |
+| Phone: 30 s rest running out over a playing video | Owner reported good |
+| Phone: which link form Instagram's copy gives | **Not recorded** (no text or picture came back). The spike plays only post-form links, so the pasted links that played had that form |
+| Phone: owner's data after the normal app went back | Owner confirmed it is there |
+| Simulator: states of §7 items 1–5 at 375 pt; YouTube watch and Shorts played on the sheet; the rest line reached „Lejárt a pihenő"; a block edit (8→9) survived the sheet and back | Observed. Stills on/off only compared for no video and YouTube |
+| Simulator: largest text on the card, the sheet (video, rest, wrong link) and the block settings | Observed, other states not |
+| VoiceOver heard; reduced motion honoured; poor signal | **Not checked** (labels are in the spike; VoiceOver was offered on the phone) |
+
+„Owner reported good" is one button, „Minden jó volt", which the owner had been told covers the first six phone items.
+It came without details, a log or pictures. The build must check the not-recorded and not-checked rows again (§10).
+At the largest text, long exercise names break mid-word (the copied player head does this without the button too) and
+the block's steppers are crowded (the app's existing stepper); both are outside this spec.
+
+**How the spike did it, not owner decisions:** YouTube through the IFrame API with an `https://io.mrkuhne.boop` base
+URL and `origin`; Instagram through its `/embed/` page in an iframe; a fresh non-persistent web store per player, so no
+login carries over; navigation to Instagram, Facebook or Google sign-in pages cancelled; 520 pt height for Shorts,
+Instagram's own reported height between 300 and 1100 pt. The plan may choose differently within §5.4.
+
+**Restore:** the phone has the saved build of `c9cc40591` (with `.232`/`.233`), not current main, because
+`mezo-r36n9.240` forbids a phone install until `.240.4` is settled. Its profile expires 2026-12-04, 10:42 UTC.
 
 ## 8. Codebase terrain
 

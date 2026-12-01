@@ -2008,6 +2008,18 @@
     "kovetkezmeny": "A részletező lehúzásakor a recept nyitva marad; a receptből a bal felső nyíllal lépsz vissza.",
     "levaltotta": "A recept felhúzható lapként."
   },
+  "d-2026-11-29-etkezes-oldala-vercukorral": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldala a recept oldalának stílusát követi, vércukorkártyával",
+    "suly": "Közepes",
+    "valasztas": "Az egész étkezésoldal a recept oldalának stílusát kapja. A harmadik értékelő kártya a vércukor-válasz kis görbéje, az „Így lenne jobb” helyett; koppintásra nyílik a részletes magyarázat.",
+    "miert": "A két oldal nagyon eltért egymástól, a vércukorgörbe és a magyarázata pedig hiányzott.",
+    "kovetkezmeny": "A vércukor-válasz három sáv (alacsony, közepes, magas), szám nélkül, a régi app szabályával és szövegeivel. Az általános javítási tippek nem kapnak külön kártyát az étkezés oldalán. A legnagyobb betűméreteknél a szempontlap fejléce és számai csak az étkezésnél kerülnek egymás alá (2026-11-30), a recept oldala nem változik.",
+    "levaltotta": "Az étkezés oldalának egyszínű csempés értékelése és a szöveges vércukortippek."
+  },
   "d-2026-11-30-napi-rekord": {
     "datum": "2026-11-30",
     "terulet": [
@@ -2154,6 +2166,30 @@
     "kovetkezmeny": "A kiadások és az automatikus ellenőrzések a mostani módon működnek tovább. Saját tesztgépet nem kötünk be.",
     "levaltotta": "Elvetve: a kódtár priváttá tétele. A terve megmarad, de semmi nem valósult meg belőle."
   },
+  "d-2026-12-01-vercukor-szoveg-igazodik": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az alacsony vércukor-válasz szövege igazodik az ételhez",
+    "suly": "Kicsi",
+    "valasztas": "Alacsony vércukor-válasznál a „Szép egyensúly” és a szövege csak akkor marad, ha az ételben ismert adat szerint legalább 4 g rost és legalább 15 g fehérje van. Minden más esetben, akkor is, ha valamelyik adat hiányzik, ez jelenik meg: „Enyhe válasz” – „Ez az étel várhatóan csak kicsit emeli meg a vércukrodat.”",
+    "miert": "A régi szöveg rost nélküli ételnél is a rostot dicsérte, ez félrevezető volt. Te döntöttél így: „Igazodjon az ételhez”.",
+    "kovetkezmeny": "Csak ez a szöveg változik. A sáv, a görbe, a számok (a „rost 0 g” is) és a többi szöveg marad.",
+    "levaltotta": "A régi app szövege, amely minden alacsony válasznál ugyanaz volt. Elvetve: a szöveg változatlanul hagyása."
+  },
+  "d-2026-12-01-offline-takaro-hatter": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Net nélkül takaró háttér az étkezés oldalának alsó gombjai mögött",
+    "suly": "Kicsi",
+    "valasztas": "Ha nincs net, a „Javítani és törölni net kell — most nincs.” sor és a két halvány gomb mögé fedő, sötét háttér kerül, puha felső széllel, az oldal meglévő sötét színével.",
+    "miert": "Net nélkül a figyelmeztetés a pontszámok csempéire került, és azok a halvány gombokon is átlátszottak. Te döntöttél így: „Takaró háttér”.",
+    "kovetkezmeny": "Csak net nélkül látszik. A szöveg, a gombok helye és halványsága, a koppintás és a görgetés, valamint a netes kinézet nem változik.",
+    "levaltotta": "Elvetve: minden marad, ahogy van."
+  },
   "d-2026-11-30-unnepi-kinezet": {
     "datum": "2026-11-30",
     "terulet": [
@@ -2203,5 +2239,41 @@
     "miert": "Te döntöttél így: „Igen, mehet”. A két munka érintett részei már bent vannak az appban, de a foglalásuk nyitva maradt, és megállította az építést.",
     "kovetkezmeny": "Folytatódhat az edzés biztonságos lezárása. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek. Ez nem engedély az étkezés részére, a telefonra telepítésre vagy a jóváhagyott kinézet módosítására.",
     "levaltotta": "Semmit nem vált le: a jóváhagyott terv (2026-11-30) változatlan."
+  },
+  "d-2026-12-01-etkezes-lap-alja": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldalának alja marad, ahogy elkészült",
+    "suly": "Kicsi",
+    "valasztas": "Három eltérés marad a jóváhagyott próbaváltozathoz képest: kevesebb az üres hely az utolsó kártya alatt; a „MIBŐL ÁLLT” kártyán nincs tételszám (a lap tetején továbbra is ott van); a legnagyobb betűméretnél a mennyiség és a kalória az étel neve alatt áll.",
+    "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
+    "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
+    "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
+  },
+  "d-2026-12-01-technika-video-kinezet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó kinézete: a gyakorlat képe a gomb",
+    "suly": "Közepes",
+    "valasztas": "A próbaváltozat kinézete jó, a kártyán a B változattal: ha van videó, a gyakorlat képe nyitja meg a Technika lapot, és egy kis lejátszás jel van rajta.",
+    "miert": "Az ajánlást fogadtad el. Így hosszú névnél sem csúszik lejjebb a „Kész” gomb a legkisebb telefonon.",
+    "kovetkezmeny": "A terv ebből a kinézetből indul. A VoiceOvert és a csökkentett mozgást az építéskor kell ellenőrizni.",
+    "levaltotta": "Nem ezt választottad: külön gomb a gyakorlat neve mellett."
+  },
+  "d-2026-12-01-technika-video-instagram": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Az Instagram-videó a Technika lapon marad",
+    "suly": "Közepes",
+    "valasztas": "Az Instagram-videó a Technika lapon játszódik le, nem külön ablakban.",
+    "miert": "A telefonos próbán mindkét módot jónak jelezted, bejelentkezés nélkül. Az ajánlást fogadtad el: a videó mellett ott maradnak a képek és a pihenő.",
+    "kovetkezmeny": "Külön ablak nem készül. Ha az Instagram változtat, a lejátszás elromolhat; a „Megnyitás kint” mindig megmarad.",
+    "levaltotta": "Megerősíti a „Mindkét videó a Technika lapon játszódik le” döntést. Nem ezt választottad: külön ablak."
   }
 }
