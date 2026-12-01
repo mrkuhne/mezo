@@ -1,5 +1,8 @@
 package io.mrkuhne.mezo.feature.train.service;
 
+import io.mrkuhne.mezo.api.dto.RecordBaseline;
+import io.mrkuhne.mezo.api.dto.RecordBaselineDay;
+import io.mrkuhne.mezo.api.dto.RecordSetRef;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -49,5 +52,25 @@ public record SlotHistory(
     /** True when the recommendation must repeat the reference without a step up. */
     public boolean noStepUp() {
         return source == Source.FIRST_ON_DAY || source == Source.DAY_STALE;
+    }
+
+    /** The wire form (spec §5.6); {@code scope} and {@code source} travel as plain strings. */
+    public RecordBaseline toBaseline() {
+        return RecordBaseline.builder()
+            .scope(scope.name())
+            .source(source.name())
+            .allTimeBest(toRef(allTimeBest))
+            .days(days.stream().map(d -> RecordBaselineDay.builder()
+                .templateSessionId(d.templateSessionId())
+                .dayLabel(d.dayLabel())
+                .isCurrent(d.current())
+                .best(toRef(d.best()))
+                .build()).toList())
+            .build();
+    }
+
+    private static RecordSetRef toRef(Best best) {
+        return best == null ? null
+            : RecordSetRef.builder().weightKg(best.weightKg()).reps(best.reps()).date(best.date()).build();
     }
 }

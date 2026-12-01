@@ -236,14 +236,14 @@ so the generator filter doesn't change.
       gap snap. **Last:** if `noStepUp()` and none of those changed the converted or repeated base, set `HOLD`, null
       deltas and the source sentence, keeping the base and reps. Weightless: reps are clamped to the range. If `hold`'s
       own `min(reps, repMax)` is different, keep that value and its sentence. Commit.
-- [ ] **Today.** `WorkoutTodayBaselineIT`, through the API where the contract matters:
+- [x] **Today.** `WorkoutTodayBaselineIT`, through the API where the contract matters:
   - `baselineIsAlwaysSent` (no history; a custom workout; with the recommendation engine off, following the repo's
     existing switch-off ITs); `daysAreInBlockOrderAndOnlyOneIsCurrent`; `sharedHasNoDays`;
   - `labelIsTheTemplateDays` (moved instance); `lastTimeFollowsTheSource` with its date, for all four sources;
     `lastTimeIsEmptyWhenTheNewestHasNoFullSet` (it doesn't fall back to an older instance or another day);
   - `refreshMidWorkoutDoesNotRaiseTheBar`; `swapResponseCarriesTheBaseline`; `bookedAsPlannedUsesTheDay`;
   - `catalogIdForLinkedUnlinkedSwappedAndRunning` (null when unlinked). `.234` also relies on this test.
-- [ ] Implement: call `load` once in `getToday`, outside the recommendation switch, with the **resolved template day**
+- [x] Implement: call `load` once in `getToday`, outside the recommendation switch, with the **resolved template day**
       `day` and never `row.getWorkoutSessionId()`. Last time = the newest instance of `reference()`, then today's top-set
       rule (heaviest set with weight, reps and RIR) plus its date. Edit the fragment, run CONTRACT. The mapper fills
       `catalogId` by name; the test proves it.
