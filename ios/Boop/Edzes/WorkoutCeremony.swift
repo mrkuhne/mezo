@@ -28,6 +28,8 @@ struct WorkoutCeremony: View {
     let review: Bool
     /// The closing note of this workout; `nil` in review.
     let notes: ClosingNotes?
+    /// The room's copy of `editingNote`: nothing of the room's may open over the note sheet.
+    @Binding var noteOpen: Bool
     let onDone: () -> Void
 
     private enum Focus { case stars, verdict }
@@ -37,13 +39,17 @@ struct WorkoutCeremony: View {
     @State private var facts: WorkoutCeremonyFacts
     @State private var pass: CeremonyPass
     @State private var details: Bool
+    /// The note sheet's own flag. Only the sheet follows it, so closing the sheet can't close the ceremony, which
+    /// would end the workout.
+    @State private var editingNote = false
     @State private var eyebrowHeight: CGFloat = 14
     @AccessibilityFocusState private var focus: Focus?
 
     init(session: WorkoutSession, hue: Hue, energy: WorkoutEnergy?, closedAt: Date, review: Bool,
-         notes: ClosingNotes?, onDone: @escaping () -> Void) {
+         notes: ClosingNotes?, noteOpen: Binding<Bool> = .constant(false), onDone: @escaping () -> Void) {
         self.session = session; self.hue = hue; self.energy = energy
         self.closedAt = closedAt; self.review = review; self.notes = notes; self.onDone = onDone
+        _noteOpen = noteOpen
         let facts = WorkoutCeremonyFacts(session: session, closedAt: closedAt, review: review)
         let onDetails = CeremonyPreview.step == 2
         _facts = State(initialValue: facts)
@@ -65,7 +71,8 @@ struct WorkoutCeremony: View {
             ZStack {
                 NK.ground.ignoresSafeArea()
                 if details {
-                    detailsStandIn
+                    WorkoutCeremonyDetails(facts: facts, energy: energy, notes: notes, review: review, safeTop: safeTop,
+                                           onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: onDone)
                         .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
                 } else {
                     stepOne(width: g.size.width, k: k, safeTop: safeTop)
@@ -77,6 +84,13 @@ struct WorkoutCeremony: View {
         .sensoryFeedback(.success, trigger: pass.hapticCount)
         .onChange(of: reduceMotion) { if reduceMotion { pass.skip() } }
         .task { await pass.run() }
+        .sheet(isPresented: $editingNote) {
+            if let notes {
+                ClosingNoteSheet(initial: notes.saved) { notes.save($0); editingNote = false }
+            }
+        }
+        // Also when the page opens: a ceremony the system closed with its sheet up may have left the room's copy on.
+        .onChange(of: editingNote, initial: true) { noteOpen = editingNote }
     }
 
     private func go(toDetails: Bool) {
@@ -185,31 +199,6 @@ struct WorkoutCeremony: View {
         }
         .shadow(color: .black.opacity(0.55), radius: 8)
         .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.verdict, length: 0.45, rise: 14, grow: 0.06))
-    }
-
-    // MARK: - Step two
-
-    /// Holds step two's place until `WorkoutCeremonyDetails` replaces it (plan step 4/8; this branch does not ship
-    /// before that). Only the two ways out are real.
-    private var detailsStandIn: some View {
-        VStack(spacing: 14) {
-            if let stars = facts.result.stars { StarRow(stars: stars, size: 30) }
-            Text(facts.result.verdict).nkFont(34, design: .serif).foregroundStyle(.white)
-            Spacer(minLength: 0)
-        }
-        .padding(.top, 18)
-        .frame(maxWidth: .infinity)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            CeremonyFooter {
-                VStack(spacing: 8) {
-                    CeremonyButton(title: review ? "Vissza" : "Vissza a mai napra", hue: hue, action: onDone)
-                        .frameProbe("cer.done")
-                    Button("Vissza az értékeléshez") { go(toDetails: false) }
-                        .nkFont(15).foregroundStyle(.white.opacity(0.8))
-                        .frame(minHeight: 44)
-                }
-            }
-        }
     }
 }
 

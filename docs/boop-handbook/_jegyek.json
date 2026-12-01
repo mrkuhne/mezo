@@ -2641,5 +2641,16 @@
     "munkamenet": "Edzés, Étel 3/8 · Edzés, első oldal",
     "mit_kapsz": "Edzés után csillagív, felkelő és megtelő gömb, értékelés, rekordok és számok fogadnak. Az edzés részével együtt, az 5. lépésben kerül az appba.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.7": {
+    "cim": "Ünnepi oldalak 4/8: az edzés részletei és a jegyzet",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel 4/8 · Edzés, második oldal és jegyzet",
+    "mit_kapsz": "Az edzés második oldalán látod a kcal-t és a megdolgoztatott izmokat, és jegyzetet írhatsz arról, hogy ment. Az edzés részével együtt, az 5. lépésben kerül az appba.",
+    "szulo": "mezo-r36n9.240"
   }
 }
