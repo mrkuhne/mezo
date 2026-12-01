@@ -287,7 +287,7 @@ goes through `plan(at:)`.
 - `swap(_:forId:name:muscle:catalogId:)`: new last argument, `catalogId: UUID? = nil`; nil clears the old id.
 - `trainMissions(_ workout: TodayWorkout?) -> [TrainMission]`: no `records` argument.
 
-- [ ] **Judge.** `RecordJudgeTests`, one test per §5.5 row: `dayRecord`, `dayRecordThatIsAlsoAllTime`,
+- [x] **Judge.** `RecordJudgeTests`, one test per §5.5 row: `dayRecord`, `dayRecordThatIsAlsoAllTime`,
       `firstTimeBelowAllTimeIsSilent`, `firstTimeAboveAllTimeIsAllTime`, `sharedUsesAllTime`, `noBarNeverGold` (no
       baseline; no all-time best; unknown scope; still not gold after an earlier set today). Plus `tieIsNotGold`,
       `sameWeightMoreRepsIsGold`, `warmupNeverGoldAndNeverMovesTheBar`, `missingWeightNeverGold`, `zeroKgCanBeGold`,
@@ -295,7 +295,7 @@ goes through `plan(at:)`.
       all-time with previous 85×8, 86×8 nothing), `firstTimeBarStaysAllTimeUntilBeaten`, `carriedSetsNeverCount`.
       Copy: `weekdayCopy` („Hét" → „Hétfői rekord", „Csü" → „Az eddigi csütörtöki legjobb …"), and
       `noWeekdayFallsBack` („Napi rekord", „Az eddigi napi legjobb …").
-- [ ] Implement the judge: without `allTimeBest`, it returns nil. Otherwise each bar is the larger of the baseline's
+- [x] Implement the judge: without `allTimeBest`, it returns nil. Otherwise each bar is the larger of the baseline's
       value and the own working sets in `before` that have a weight. With a day record, gold means beating the day bar;
       the level is `allTime` if it also beats the all-time bar. Without one, only beating the all-time bar is gold, at
       level `allTime`. `previous` is the bar of the chosen level. Commit.

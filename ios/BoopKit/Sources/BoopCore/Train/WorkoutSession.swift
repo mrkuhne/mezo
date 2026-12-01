@@ -47,12 +47,17 @@ public struct SessionSet: Codable, Sendable, Equatable, Identifiable {
     /// part's — exactly what they mean on a straight set (T2's rule that keeps records and progression honest).
     public var technique: SetTechnique?
     public var legs: [LoggedLeg]?
+    /// What this set beat, frozen when it turned gold. Nil when it isn't gold, or an older build made it gold.
+    public var recordMark: RecordMark?
+    /// The exercise this set was done with, when a swap carried it onto another one; nil = this exercise's own set.
+    public var carriedFrom: String?
 
     public init(id: UUID = UUID(), kind: SetKind = .working, kg: Double?, reps: Int, rir: Int? = nil,
                 at: Date = Date(), verdict: SetVerdict = .onTarget, technique: SetTechnique? = nil,
-                legs: [LoggedLeg]? = nil) {
+                legs: [LoggedLeg]? = nil, recordMark: RecordMark? = nil, carriedFrom: String? = nil) {
         self.id = id; self.kind = kind; self.kg = kg; self.reps = reps; self.rir = rir
         self.at = at; self.verdict = verdict; self.technique = technique; self.legs = legs
+        self.recordMark = recordMark; self.carriedFrom = carriedFrom
     }
 
     /// The half reps logged after this set, when there were any.
