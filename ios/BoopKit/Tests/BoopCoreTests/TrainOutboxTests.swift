@@ -135,6 +135,50 @@ struct TrainOutboxTests {
         #expect(await train.send(setItem(ref: start.id, index: 0)) == .retryLater)
     }
 
+    // MARK: - The closing note (mezo-r36n9.240.3)
+
+    func noteItem(ref: UUID, _ note: String?) -> OutboxItem {
+        .workoutWrite(.workoutNote, payload: TrainPayloadCodec.encode(WorkoutNotePayload(workoutRef: ref, note: note)),
+                      workoutRef: ref, date: "2026-11-16", capturedAt: time.now)
+    }
+
+    @Test func noteAfterFinishIsSent() async throws {
+        let stub = StubTransport()
+        stub.on("startWorkout", .json(201, instanceJSON()))
+        stub.on("finishWorkout", .json(200, instanceJSON(status: "completed")))
+        stub.on("saveWorkoutNote", .status(204))
+        let box = outbox(TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), calendar: budapest))
+        let start = startItem()
+        try await box.enqueue(start)
+        try await box.enqueue(finishItem(ref: start.id))
+        await box.flush()
+
+        try await box.enqueue(noteItem(ref: start.id, "Jó edzés volt."))
+        await box.flush()
+        let note = try #require(stub.sent.first { $0.op == "saveWorkoutNote" })
+        #expect(note.path.lowercased().contains(serverWorkout))
+        #expect(note.body?.contains("Jó edzés volt.") == true)
+        #expect(await box.pending.isEmpty)
+        #expect(await box.failed.isEmpty)
+    }
+
+    @Test func noteWaitsOffline() async throws {
+        let sender = FakeSender()
+        await sender.setOffline(true)
+        let box = outbox(sender)
+        let start = startItem()
+        let items = [start, finishItem(ref: start.id), noteItem(ref: start.id, "Offline jegyzet")]
+        for item in items { try await box.enqueue(item) }
+        await box.flush()
+        #expect(await box.pending.map(\.id) == items.map(\.id))
+
+        await sender.setOffline(false)
+        await sender.clear()
+        await box.flush()
+        #expect(await sender.sent.map(\.id) == items.map(\.id))
+        #expect(await box.pending.isEmpty)
+    }
+
     // MARK: - Surviving and failing visibly
 
     @Test func aSetSurvivesAProcessRestart() async throws {
