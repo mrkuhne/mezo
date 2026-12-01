@@ -13,19 +13,29 @@ struct Canteen: View {
     struct Page: Identifiable { let id: Int }
 
     var body: some View {
-        ScenePage(scene: "s_kantin", lift: 18, head: 480, depth: 570, glow: [Color(0xC9652E), Color(0x7A3350)], title: "Kantin") { _ in
-            VStack(alignment: .leading, spacing: 3) {
-                Spacer()
-                Cap("Étel", .white.opacity(0.85))
-                Text("Kantin").title(38).accessibilityAddTraits(.isHeader)
+        let head = 272 * S, depth = 320 * S
+        ScenePage(scene: "s_kantin", lift: 18, head: head, depth: depth, solid: 0.7, glow: [Color(0xC9652E), Color(0x7A3350)], title: "Kantin",
+                  living: { y in AnyView(LivingScene(state: nav.world, top: 5, scroll: y, hidden: y > head)) }) { scale in
+            ZStack(alignment: .bottomLeading) {
+                LivingTouch(state: nav.world, scale: scale, height: head)
+                VStack(alignment: .leading, spacing: 3) {
+                    Cap("Étel", .white.opacity(0.9))
+                    Text("Kantin").title(38).accessibilityAddTraits(.isHeader)
+                }
+                .shadow(color: C.ground.opacity(0.9), radius: 8)
+                .padding(.horizontal, 22).padding(.bottom, 14).allowsHitTesting(false)
             }
-            .padding(.horizontal, 22).padding(.bottom, 14).frame(height: 480)
         } content: {
             VStack(spacing: 26) {
                 Segments(items: ["Ma", "Receptek", "Kamra", "Hét"], selection: $tab)
                 if tab == 0 { today } else { Text("Ez a fül a próbában nincs megrajzolva.").ty(16).foregroundStyle(C.soft).card() }
             }
         }
+        .overlay(alignment: .topTrailing) {
+            RoundButton(glyph: .tune, label: "Próbapanel: óra és időjárás") { nav.world.panel.toggle() }
+                .padding(.horizontal, 16).padding(.top, 4)
+        }
+        .overlay(alignment: .bottom) { if nav.world.panel { LivingPanel(state: nav.world).padding(.bottom, 96) } }
     }
 
     @ViewBuilder private var today: some View {

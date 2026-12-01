@@ -1,12 +1,14 @@
 #!/bin/bash
-# Builds the round 3 prototype and starts it: ./build.sh <simulator udid> [screen 1…19]. The app goes to $OUT.
+# Builds the round 3 prototype and starts it: ./build.sh <simulator udid> [screen 1…19] [-hour 21.5 -weather snow …].
+# The app goes to $OUT.
 set -euo pipefail
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 here="$(cd "$(dirname "$0")" && pwd)"; udid="$1"; screen="${2:-0}"
 out="${OUT:-${TMPDIR:-/tmp}/rpg-kor-3}"; app="$out/RpgWorld.app"; id=hu.boop.rpgworld.proto
 mkdir -p "$app"
 xcrun -sdk iphonesimulator swiftc -parse-as-library -O -target arm64-apple-ios26.0-simulator "$here"/App/*.swift -o "$app/RpgWorld"
-cp "$here"/art/*.png "$app/"
+cp "$here"/art/*.png "$here"/art/living.json "$app/"
+xcrun -sdk iphonesimulator metal -target air64-apple-ios26.0-simulator "$here"/App/Living.metal -o "$app/living.metallib"
 cat > "$app/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>$id</string><key>CFBundleExecutable</key><string>RpgWorld</string>
@@ -18,4 +20,4 @@ cat > "$app/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 xcrun simctl install "$udid" "$app"
-xcrun simctl launch --terminate-running-process "$udid" "$id" -screen "$screen"
+xcrun simctl launch --terminate-running-process "$udid" "$id" -screen "$screen" "${@:3}"

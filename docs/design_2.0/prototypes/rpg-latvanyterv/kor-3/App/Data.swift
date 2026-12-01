@@ -163,6 +163,7 @@ enum CoverKind: String, Identifiable { case workout, checkin; var id: String { r
     var accepted: Set<String> = ["szunya"]
     var declined: Set<String> = []
     var water = 1.25
+    let world = LivingState()          // one time of day and weather for every place
 
     func go(_ r: Route) { paths[tab].append(r) }
     func back() { if !paths[tab].isEmpty { paths[tab].removeLast() } }

@@ -122,6 +122,8 @@ enum Glyph: String {
     case me = "O 12 8 4 M 4.5 21 C 4.5 16 8 14.5 12 14.5 C 16 14.5 19.5 16 19.5 21"
     case plus = "M 12 5 L 12 19 M 5 12 L 19 12"
     case minus = "M 5 12 L 19 12"
+    case close = "M 6 6 L 18 18 M 18 6 L 6 18"
+    case tune = "M 4 8 L 10 8 M 15 8 L 20 8 O 12.5 8 2.5 M 4 16 L 7 16 M 12 16 L 20 16 O 9.5 16 2.5"
     case check = "M 5 12.5 L 10 17.5 L 19 7"
     case dots = "O 6 12 0.9 O 12 12 0.9 O 18 12 0.9"
     case chat = "M 6 5 L 18 5 C 20 5 21 6 21 8 L 21 14 C 21 16 20 17 18 17 L 11 17 L 6 21 L 6 17 C 4 17 3 16 3 14 L 3 8 C 3 6 4 5 6 5 Z"
@@ -460,6 +462,7 @@ struct ScenePage<Head: View, Content: View>: View {
     var title: String
     var root = false
     var bottom: CGFloat = 120
+    var living: ((_ scroll: CGFloat) -> AnyView)? = nil   // a moving scene instead of the picture
     @ViewBuilder let overlay: (_ scale: CGFloat) -> Head
     @ViewBuilder let content: () -> Content
     @State private var y: CGFloat = 0
@@ -472,14 +475,13 @@ struct ScenePage<Head: View, Content: View>: View {
             let scale = w / 220
             ZStack(alignment: .top) {
                 Ground(glow: glow)
-                Pixel(scene).scaledToFill().frame(width: w).fixedSize(horizontal: false, vertical: true)
-                    .offset(y: -lift * scale)
+                picture(w, scale)
                     .frame(width: w, height: depth, alignment: .top).clipped()
                     .blur(radius: pinned ? min(10, max(0, y - 160) / 30) : min(16, max(0, y) / 16))
                     .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: solid),
                                                  .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
                     .offset(y: still || pinned ? -y : -max(0, y) * 0.4)
-                    .opacity(1 - min(0.75, max(0, y) / 520))
+                    .opacity(living != nil ? 1 - min(1, max(0, y) / head) : 1 - min(0.75, max(0, y) / 520))
                     .accessibilityHidden(true).allowsHitTesting(false)
                 ScrollView {
                     VStack(spacing: 0) {
@@ -494,6 +496,12 @@ struct ScenePage<Head: View, Content: View>: View {
             .ignoresSafeArea()
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder private func picture(_ w: CGFloat, _ scale: CGFloat) -> some View {
+        if let living { living(y) } else {
+            Pixel(scene).scaledToFill().frame(width: w).fixedSize(horizontal: false, vertical: true).offset(y: -lift * scale)
+        }
     }
 
     /// Back, and the page's name once its own title has scrolled away, over a band that blurs what passes under it.
