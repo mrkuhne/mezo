@@ -51,38 +51,37 @@ bd close <id>         # Complete work
    ```
    It cannot be a CI gate — the runner has no Dolt DB — so it belongs here.
 4. **Sync the owner's Notion "Boop" space** if this session finishes a work series that changed the product (see
-   §The owner's Notion "Boop" space): `node scripts/boop-notion-sync.mjs check` must exit 0. A session that hands
-   off does not sync.
+   §The owner's Notion "Boop" space): `node scripts/boop-notion-sync.mjs check` must exit 0. Not after each step.
 5. Push everything (if push fails, resolve and retry until it succeeds):
    ```bash
    git pull --rebase && bd dolt push && git push
    git status  # MUST show "up to date with origin"
    ```
-6. Hand off: short context for the next session
+6. Save the state in the bd issue if work remains; it continues in the same session (munkamenet §Állapotmentés)
 <!-- END BEADS INTEGRATION -->
 
 ## Token diet (owner decision 2026-11-26, mezo-hsc75 — MANDATORY, every session)
 
-Measured over ten sessions (~2 billion tokens): every API call re-reads the whole conversation, and sessions that ran
-for 5–8 days averaged **~220k tokens per call**; subagents were 50–60 % of the big sessions (each starts at ~60k);
-Notion calls made inside that bloated context were ~10 %. So:
+Every API call re-reads the whole conversation, and subagents were 50–60 % of the big sessions. The first answer was
+to hand off at 250k tokens or 24 h. Measured 2026-11-28 → 12-01, that hardly saved anything (~206k per call against
+~220k; not identical measurements), opened ~77 al-sessions, and the owner lost track. **Owner decision 2026-12-01
+(mezo-r36n9.254) replaced it:**
 
-- **Flow: the `munkamenet` skill** — *kezdés* (one task in a fresh session), *lezárás* (merge, Notion once, report,
-  archive the session or hand off), *takarítás* (weekly cleanup). The `session-length-guard` hook
-  (`scripts/hooks/`, context > 250k tokens or session > 24h) tells you when to switch to *lezárás* — obey it at the
-  next safe point. Generic copy for every other project (owner's machine, outside the repo): `~/.claude/skills/dev-flow`
-  + `~/.claude/hooks/session-length-guard.mjs` (generated from `scripts/hooks/`, skipped where a project has its own;
-  re-copy it when the repo script changes).
-- **One task, one session.** When the task is done (merged + pushed + reported), the next task starts in a **new
-  session** (a new al-session within the series, or a new fő session for a new series) — never keep a session going across days or unrelated slices. Past
-  ~250k context, wrap up and hand off with a short brief instead of continuing.
-- **Session tree + záró blokk** (owner rule 2026-11-28, mezo-vmqwc; replaces the detach rule of mezo-g641l): every
-  series has **one fő session** (where the owner talks: scope, brainstorm, spec; acks al-session reports in ≤ 2
-  lines); the spike, the plan writing and every build round run as **linked al-sessions** under it (*vegyes* flow;
-  a ≤ 25-step task stays in one session) — never detached, never grandchildren;
-  titles `<Terület> — <sorozat>` / `<Terület> <n>/<össz> · <lépés>`, one sidebar group per series. If about 25 steps
-  or fewer remain, finish in place. **Every session end** carries the munkamenet *záró blokk* (hol tartunk · mi a
-  következő · hol folytasd · prompt a folytatáshoz · ez a session), also written into the bd notes.
+- **One piece of work = one session, from start to finish** (the `munkamenet` skill: *kezdés*, *lezárás*,
+  *takarítás*). Plan steps are commits and issues, not sessions. Length and age are never a reason to hand off or to
+  start a session: no `+` sessions, no session per step, no fő/al split. A new session only for a separate piece of
+  work, or for a parallel part the owner asks for.
+- **Compaction happens in place**, at about 267k tokens (`autoCompactWindow` 300k minus a 33k buffer, in the owner's
+  `~/.claude/settings.json`, outside the repo). The `session-length-guard` hook (`scripts/hooks/`, from ~220k) only
+  reminds you to save the state: commit, append an ÁLLAPOT of at most 10 lines to the bd issue, **keep working in the
+  same session**. After a compaction, read the last ÁLLAPOT first. Generic copy for every other project (owner's
+  machine, outside the repo): `~/.claude/skills/dev-flow` + `~/.claude/hooks/session-length-guard.mjs` (the same
+  script; re-copy it when the repo script changes; it is skipped where a project has its own).
+- **At most two pieces of work in progress** (munkamenet rule 5). Finish what blocks others first.
+- **One full verification round**, then only the part a fix touched. Nothing invisible to the naked eye is measured,
+  small visible differences are asked about once, together, and functional bugs are still fixed (munkamenet
+  §Verification).
+- **Záró blokk** only when the work is done or the session waits for the owner.
 - **Subagents on the cheap model by default.** Pass `model: "sonnet"` for implementers, spec checks, lookups,
   Notion sync and recon (`researcher`/`investigator` are pinned to sonnet). Use the most capable model only for the
   final fresh-context review and genuinely design-heavy work. Prefer doing a handful of reads yourself over a subagent.
@@ -151,7 +150,7 @@ plan, its look) keeps the space true **in the same session**:
 5. **Merge to main the owner can feel** → a row in `_kiadasok.json` (key = merge commit short sha).
    A server feature reaching the app (or a new backend feature) → update its row in `_funkciok.json`.
 6. **At the end of the series, before you report:** sync once through the `boop-notion-sync` worker (`check` exits 0),
-   commit and push `_notion-state.json`, `unlock` (`boop-notion` §2). A session that hands off skips this.
+   commit and push `_notion-state.json`, `unlock` (`boop-notion` §2). Do not sync after each step.
    No Notion tools in the session → say so in the report and file a `notion-sync` bd issue under the epic; never
    skip silently.
 
