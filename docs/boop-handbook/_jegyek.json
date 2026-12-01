@@ -2463,6 +2463,37 @@
     "mit_kapsz": "Az ellenőrzések leterhelt gépen is megbízhatók, nem jeleznek nem létező hibát.",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.227": {
+    "cim": "Az étkezés oldala a recept oldalának stílusában, vércukorgörbével",
+    "tipus": "Funkció",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — étkezésoldal lezárása",
+    "mit_kapsz": "A rögzített étkezés oldala úgy néz ki, mint a recepté: színes virág a ponttal, Boop véleménye és színes szempontok. A harmadik kártyán a várható vércukorgörbe látszik; koppintásra megnyílik a részletes magyarázat.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.239": {
+    "cim": "A „+” gombbal rögzített étkezés azonnal látszik az Étel oldalon",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Ha az Étel oldalon a lebegő „+” gombbal rögzítesz egy étkezést, frissítés nélkül is megjelenik a listában. Most az előnézetben csak a frissítés gomb után látszik; a telefonon ezt még nem néztük meg.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.242": {
+    "cim": "Az étkezés javítása és a vízkártya olvasható a legnagyobb betűvel is",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A legnagyobb betűméretnél is teljesen látszik az étel neve és mennyisége a Javításban, és a víz száma az Étel oldalon. Most az előnézetben ezek levágva vagy több sorba törve jelennek meg; a telefonon ezt még nem néztük meg.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.232": {
     "cim": "Edzés közben hozzáadott szett a speciális utolsó szett elé kerüljön",
     "tipus": "Hiba",
@@ -2584,6 +2615,16 @@
     "mit_kapsz": "A receptmagyarázatban a döcögős „kevésféle növény” helyett természetes magyar mondat áll.",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.245": {
+    "cim": "Rossz csempe nyílik meg, ha a fiók lehúzása után azonnal görgetsz",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Mindig annak a csempének a magyarázata nyílik meg, amelyikre koppintasz, akkor is, ha egy fiók lehúzása után rögtön görgetsz. Most ilyenkor az alatta lévő is megnyílhat; a hibát csak szimulátoron láttuk.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.246": {
     "cim": "Ötlet: csillagok és töltődő Boop máshol is",
     "tipus": "Funkció",
@@ -2651,5 +2692,15 @@
     "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
     "mit_kapsz": "Ha gyakorlatcsere közben lezárod az edzést, a később beérkező csere már nem változtat rajta, és nem hozza vissza.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.257": {
+    "cim": "A recept oldalán nagy betűnél szavak törnek ketté",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A legnagyobb betűméretnél is jól olvashatók lesznek a recept oldalán a szempontok címei, a „Honnan jön” nevei és Boop véleménye. Ez egy régebbi hiba, még nincs javítva.",
+    "szulo": "mezo-r36n9"
   }
 }

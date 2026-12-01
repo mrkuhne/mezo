@@ -192,8 +192,9 @@ struct DimensionExplanation: Equatable {
     let note: String?
 }
 
-func dimensionExplanation(_ d: ScoreDimension, coachNote: String?) -> DimensionExplanation {
-    let what: String = switch d.id {
+/// What each of a meal's dimensions measures — fixed copy, so one the score does not have has its text too.
+func mealDimensionMeasures(_ id: String) -> String {
+    switch id {
     case "macro": "A fehérje, a szénhidrát és a zsír aránya az étkezésben, a mai célodhoz mérve."
     case "micro": "Az étkezés rosttartalma és mikrotápanyagai, az étkezésre jutó részhez mérve."
     case "who": "Mennyire felel meg az étkezés a WHO ajánlásainak."
@@ -205,9 +206,12 @@ func dimensionExplanation(_ d: ScoreDimension, coachNote: String?) -> DimensionE
     case "portion": "Az adag mérete a hozzá tartozó időablak keretéhez képest."
     default: "Ez a szempont azt méri, mennyire szolgálja az étkezés a célodat."
     }
+}
+
+func dimensionExplanation(_ d: ScoreDimension, coachNote: String?) -> DimensionExplanation {
     let coverage = d.coverage.map { "A tányér energiájának \(Int(($0 * 100).rounded()))%-át láttam ennél a szempontnál." }
     let note = [coachNote, d.note].compactMap { $0 }.first { !$0.isEmpty }
-    return DimensionExplanation(what: what, why: d.detail, coverage: coverage, note: note)
+    return DimensionExplanation(what: mealDimensionMeasures(d.id), why: d.detail, coverage: coverage, note: note)
 }
 
 // MARK: - Supplements

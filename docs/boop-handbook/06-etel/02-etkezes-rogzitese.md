@@ -68,7 +68,8 @@ Több fotó egy vázlatba egyszerre: a rögzítő egy fotót visz, a többit a �
 ## Utólagos javítás (2026-11-27)
 Egy már elmentett étkezést az étkezés saját oldalán a **Javítás** gombbal nyithatsz meg: a rögzítő kitöltve nyílik (a
 tételekkel, az időponttal), és a mentés **ugyanarra az étkezésre** megy — nem lesz belőle másolat, az időpont és az
-étkezési ablak megmarad. Net nélkül a Javítás halvány, és megmondja, miért.
+étkezési ablak megmarad. Net nélkül a Javítás halvány, és megmondja, miért. Ilyenkor a sor
+és a két gomb mögött fedő, sötét háttér van, hogy az oldal ne látsszon át rajtuk.
 
 ## Javítás 2026-11-24
 A fotóból rögzítés hibát dobott („Most nem sikerült kiszámolnom…”), és a mentett étkezés mellé sem került fel a kép:
