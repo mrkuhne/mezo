@@ -2573,5 +2573,16 @@
     "munkamenet": "Boop — RPG-világ",
     "mit_kapsz": "Megnézheted, milyen lenne egy saját pixelgrafikás életjáték, mielőtt bármi megépül belőle.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.247.1": {
+    "cim": "RPG-próba, 3. kör: letisztult sötét felület és beszélgetős szereplők",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "RPG-világ · próbaváltozat",
+    "mit_kapsz": "Kipróbálhatod, hogyan fér össze a pixelgrafikás völgy a letisztult, sötét felülettel, és megismered a javasolt szereplőket.",
+    "szulo": "mezo-r36n9.247"
   }
 }

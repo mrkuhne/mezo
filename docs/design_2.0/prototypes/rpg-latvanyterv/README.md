@@ -21,3 +21,14 @@ technique / challenge steps, editing a logged set, the swap / records / note she
 and error states. `02`, `07`, `12`, `15` are tall and scroll. Labels on other pages are partly examples, not a parity list
 (e.g. the „Mikor?” chips, the Edzés and Alvás tabs). Redraw: `python3 round2.py [name]`. `Viewer.swift` takes
 `-page 0…16`; bundle the `kor-2/[0-9]*.png` files only. Checked on the iPhone 18 Pro Max simulator only.
+
+## Round 3 (`mezo-r36n9.247.1`, `kor-3/`, `round3.py`) — in progress
+
+Clean dark interface over pixel scenes, and a cast you can talk to (decisions #161, #162). **Only the art is drawn so far;
+the SwiftUI prototype with the 19 screens is not started, and nothing was checked in a simulator.**
+
+- `kor-3/art/` holds native-size pixel PNGs: 12 scenes without lettering (`s_*`; garden, observatory, tower room and
+  market are new, the village is redrawn at dusk, the rest are reused), 8 portraits (`p_*`, seven characters and the
+  player), front and back sprites (`w_*`), Boop, item pictures and progress art. Redraw: `python3 round3.py [name]`.
+- `kor-3/muhely-helyszinek.png` and `muhely-szereplok.png` are contact sheets, not screens.
+- `kor-3/TERV.md` has the proposed cast (names open), how it relates to the old team, and the design plan.
