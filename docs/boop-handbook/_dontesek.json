@@ -2190,5 +2190,29 @@
     "miert": "„A 16 bites nagyon tetszik”, „a meleg színvilág nagyon tetszik”. A csata furcsa volt, és a mostani edzésrögzítést nem akarod elveszíteni.",
     "kovetkezmeny": "A második látványkör ezek alapján készült. Arról még nincs döntés, hogy csak Boop beszél-e, vagy a többi szereplő is az AI hangján szólal meg.",
     "levaltotta": "Az RPG-próba első látványtervéből a retró stílust, a csatát és a párbeszédes rögzítést."
+  },
+  "d-2026-12-01-rpg-szereplok": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próbában több szereplővel lehet beszélgetni, mindegyiknek saját feladata van",
+    "suly": "Nagy",
+    "valasztas": "Teljes szereplőgárda készül, amellyel beszélgetni lehet. Minden szereplőnek saját feladata van, ahogy a régi webes csapatban.",
+    "miert": "„Képzeljük el ezt úgy, mint tényleg egy kicsi RPG világ.”",
+    "kovetkezmeny": "A szereplők neve, száma és feladata a harmadik látványkörben készül el, és a tulajdonos jóváhagyására vár. A Boop appban továbbra is csak Boop beszél.",
+    "levaltotta": "Az RPG-próbában azt a nyitott kérdést zárja le, hogy ki beszéljen."
+  },
+  "d-2026-12-01-rpg-felulet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Pixelgrafikás világ, letisztult sötét kezelőfelület",
+    "suly": "Nagy",
+    "valasztas": "A helyszínek és a szereplők pixelgrafikásak maradnak. A szövegek, a menük és a navigáció letisztult, sötét stílust kapnak: homályosított szomszédos értékek, vékony körvonalak, erősen lekerekített sarkok. A minta a Sleep Cycle hangulata.",
+    "miert": "A szövegek és a menük RPG-stílusa nem tetszett, a sötét, letisztult stílus nagyon.",
+    "kovetkezmeny": "A második kör képernyőinek kezelőfelülete újrakészül. A homályosítás több helyen is megjelenik.",
+    "levaltotta": "A második kör pixeles betűit, keretes ablakait és menüit. A pixelgrafikás helyszínek és a meleg színek maradnak."
   }
 }
