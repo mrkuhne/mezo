@@ -2196,12 +2196,11 @@
     "terulet": [
       "Alapok"
     ],
-    "cim": "Az RPG-próbában több szereplővel lehet beszélgetni, mindegyiknek saját feladata van",
-    "suly": "Nagy",
-    "valasztas": "Teljes szereplőgárda készül, amellyel beszélgetni lehet. Minden szereplőnek saját feladata van, ahogy a régi webes csapatban.",
-    "miert": "„Képzeljük el ezt úgy, mint tényleg egy kicsi RPG világ.”",
-    "kovetkezmeny": "A szereplők neve, száma és feladata a harmadik látványkörben készül el, és a tulajdonos jóváhagyására vár. A Boop appban továbbra is csak Boop beszél.",
-    "levaltotta": "Az RPG-próbában azt a nyitott kérdést zárja le, hogy ki beszéljen."
+    "cim": "Az RPG-appban hét szereplő lesz",
+    "suly": "Közepes",
+    "valasztas": "Boop az egész napé, Falat Béni az Étel, Vas Vilma az Edzés, Mocor a Sport, Szunya az Alvás, Derű a Check-in, Ambrus a Súly gazdája.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "A Szkeptikus most kimarad, később visszajöhet."
   },
   "d-2026-12-01-rpg-felulet": {
     "datum": "2026-12-01",
@@ -2251,5 +2250,60 @@
     "miert": "„funkciókban nem szeretnék semmit kihagyni, semmi eltérést”",
     "kovetkezmeny": "A munkát a tulajdonos a fő sessionre bízná, ezzel: „felhatalmazást adok hogy végig vigye egészen addig ameddig nincs minden kész”. Előtte leírás és terv készül. A szereplők és az időjárás-szolgáltató kérdése nyitva marad.",
     "levaltotta": "A harmadik látványkör szándékos eltéréseit ezen a hat területen, például az edzés súly- és ismétléstárcsáit."
+  },
+  "d-2026-12-01-rpg-idojaras-open-meteo": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app időjárása az Open-Meteótól jön",
+    "suly": "Közepes",
+    "valasztas": "A telefon közvetlenül az Open-Meteót kérdezi.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "A szolgáltató a városnevet, a város koordinátáit és a telefon internetcímét kapja meg. A várost te írod be az appban, addig nem indul kérés. Az adatok forrását ki kell írni."
+  },
+  "d-2026-12-01-rpg-checkin-energia": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app Check-in területe az egész Energia",
+    "suly": "Közepes",
+    "valasztas": "Mindhárom fül átjön: Ma, Check-inek és Minták.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Átjön a napi görbe, a pulzus, a naptár sűrűsége és a minták is. A leírás tisztázza, kell-e naptárengedély."
+  },
+  "d-2026-12-01-rpg-fiok": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app a saját fiókodat használja majd",
+    "suly": "Nagy",
+    "valasztas": "A saját fiókoddal fog működni. Az építés és a tesztelés kitalált adatokkal történik.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Ez még nem engedély: a bekötéshez és az éles adatok módosításához külön igen kell. Bekötés után egy bejegyzést csak az egyik appban érdemes rögzíteni, egy edzést pedig ugyanott elindítani és befejezni."
+  },
+  "d-2026-12-01-rpg-ertesitesek": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Alapból csak Boop emlékeztet, az RPG-app kapcsolóval",
+    "suly": "Közepes",
+    "valasztas": "Az RPG-appban minden értesítés megépül, de az emlékeztetők és az ébresztők főkapcsolója kikapcsolva indul. A pihenő végi jelzés mindig működik.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Egyetlen új kapcsoló az eltérés Booptól. Ha bekapcsolod, a Boop azonos emlékeztetőit neked kell kikapcsolni, különben kétszer szólnak."
+  },
+  "d-2026-12-01-rpg-beszelgetes": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-appban először Boop válaszol, a szereplők később",
+    "suly": "Nagy",
+    "valasztas": "Az első változatba Boop mostani beszélgetése kerül. A szereplőkre koppintva a területük nyílik meg. Saját hangjuk az első teljes változat után, külön leírással készül el.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Az első változathoz nem kell bővíteni a szervert. A szereplők hangjához igen, ennek AI-költsége lesz, és az éles frissítéshez külön igen kell."
   }
 }
