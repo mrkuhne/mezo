@@ -251,11 +251,12 @@ so the generator filter doesn't change.
       and „from" equal that day's `getToday`), `firstOnDayMakesNoLine`, `convertedFirstOnDayMakesNoLine`. Implement with
       one `load` in `lines(...)`, using each row's own template day, and pass the same `SlotHistory` to the prescription
       and „from". A failed load gives no lines and a log entry, as now; one bad row still loses only its own line.
-- [ ] **Gates:** BACKEND with the new suites plus `ExerciseHistoryResolverRangeIT`, `WorkoutTodayPrescriptionIT`, `WorkoutServiceIT`,
+- [x] **Gates:** BACKEND with the new suites plus `ExerciseHistoryResolverRangeIT`, `WorkoutTodayPrescriptionIT`, `WorkoutServiceIT`,
       `WorkoutTodayProgressionIT`, `SetRecommendationServiceIT`, `WorkoutExerciseChangeIT`, `ExerciseRecordServiceIT`,
       `MedalApiIT`, `PartialsBestIT`, `ExerciseSubstitutesIT`, `TrainStylePropertiesIT`, `WorkoutContractIT`,
       `WorkoutAsPlannedIT`. Build `BoopAPI` from the synced contract (a KIT run). Update `docs/features/train.md`, run
       `node scripts/gen-codemap.mjs` and `node scripts/lint-docs.mjs`, commit, push, hand off.
+      Note: lint-docs: 0 errors, 1 stale (`boop-ios.md`, caused by b5a1e47bd; step 4).
 
 ## Step 2/4: Phone rules — gold, swaps, saved data, missions
 
