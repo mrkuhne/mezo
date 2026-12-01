@@ -346,32 +346,32 @@ Tests: new `RecordsSheetModelTests`, new `RecordsSheetTests`, `EdzesStoreTests`.
   `rows(ExerciseRecord)`) and `legacy: Bool` (no baseline).
 - `RecordsSheet(name:hue:model:onAppearLoad:)`.
 
-- [ ] **Model.** `RecordsSheetModelTests`: `dayWithRecord`, `firstTimeHasNoNumber`, `sharedHeroIsAllTimeWithoutDays`,
+- [x] **Model.** `RecordsSheetModelTests`: `dayWithRecord`, `firstTimeHasNoNumber`, `sharedHeroIsAllTimeWithoutDays`,
       `todaysSetsShowAtOnce` (hero, all-time row, current day; date = `today`; also a first-time day's first set),
       `carriedSetsAreLeftOut`, `warmupsAreLeftOut`, `dayWithoutARecord` („még nincs"), `scaleIsFiveKgAround` (75 and 82.5
       → 70 and 87.5; one value; no values → nil), `matchesByCatalogIdThenName` (ids on both sides: only the id counts,
       even if the names match; one missing: the name, ignoring case), `legacyWithoutBaseline`, `noHistoryAtAll` (hero
       `.none`, today's empty state), `failedIsNotEmpty`, `loadingIsNotEmpty`. Implement, commit.
-- [ ] **Loading.** `EdzesStoreTests`: `failedRecordsRetry`, `recordsLoadOnceAtATime`, `loadedRecordsSurviveAnOfflineReopen`.
+- [x] **Loading.** `EdzesStoreTests`: `failedRecordsRetry`, `recordsLoadOnceAtATime`, `loadedRecordsSurviveAnOfflineReopen`.
       Opening the sheet calls `loadRecords()`. Nothing new runs at app launch. Leave `loadCatalog` to `.234`. Commit.
-- [ ] **Sheet.** Build `RecordsSheet` from the spike's `NapiRekordSheet` in §5.9's order: 30 pt between cards, full height,
+- [x] **Sheet.** Build `RecordsSheet` from the spike's `NapiRekordSheet` in §5.9's order: 30 pt between cards, full height,
       the same fonts, sizes, opacities, orbs and text limits. Dates read like „nov. 23." (Hungarian, month and day). Keep
       today's data fields, and leave out „A legnehezebb szett" only when there is a baseline. Without a baseline, keep
       today's sheet (rows, date format and empty state), with the same loading and error text in place of a false
       „no history". Loading: the three „Összesen" labels with „—", read by VoiceOver as „betöltés". `RecordsSheetTests`
       hosts each state at the smallest width and largest text, and checks that its main text is shown and nothing is
       wider than the screen. Commit.
-- [ ] **Rest card.** Title: `recordTitle`, or `set.verdict.hungarian` without a mark. Line: `recordLine`, or the plan
+- [x] **Rest card.** Title: `recordTitle`, or `set.verdict.hungarian` without a mark. Line: `recordLine`, or the plan
       comparison. The first line wraps at accessibility sizes. Use `carriedFrom` as the name for a carried set. The medal
       and the table's short „rekord" mark don't change. The view no longer reads `bestKg`.
-- [ ] **Closing rows.** Each gold set is one row: name (`carriedFrom` or the exercise), the `recordTitle` label in gold
+- [x] **Closing rows.** Each gold set is one row: name (`carriedFrom` or the exercise), the `recordTitle` label in gold
       below it, then „előtte" from the mark. An old gold set has no label or „előtte". At accessibility sizes the new value
       goes below the label, above „előtte". Each row is one VoiceOver element. Neither `.240`'s star rules nor the record
       count changes. Test `closingRowsUseTheFrozenMark` in whichever file holds the rows' values, after a plan refresh
       and after a swap.
-- [ ] **Briefing:** „legutóbb 80 × 8"; the sentence under the missions as approved. `EdzesBlokk`'s „múlt héten" is a
+- [x] **Briefing:** „legutóbb 80 × 8"; the sentence under the missions as approved. `EdzesBlokk`'s „múlt héten" is a
       weekly set count, so leave it.
-- [ ] `git grep -nE 'bestKg|bestReps' -- ios/Boop` finds nothing, and in `BoopCore` only the last-time prefill is left.
+- [x] `git grep -nE 'bestKg|bestReps' -- ios/Boop` finds nothing, and in `BoopCore` only the last-time prefill is left.
 - [ ] **DEBUG flags**, invented numbers only: `-previewEdzesSheet records` with `-previewRekord nap|elso|kozos|tolt|hiba|regi|ures`
       and `-previewRekordVerdict nap|ossz` on the rest screen. For the closing rows, use the existing ceremony preview
       with both labels. Compare **every** state with pictures 1–5 on the Pro Max and the SE, at normal and largest text.

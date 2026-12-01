@@ -2592,6 +2592,16 @@
     "mit_kapsz": "Az egész működését ellenőrizzük, majd a szerverre és a telefonodra is felkerül.",
     "szulo": "mezo-r36n9.235"
   },
+  "mezo-r36n9.269": {
+    "cim": "Néhány automata teszt véletlenszerűen hibázik",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Edzés — napi rekord",
+    "mit_kapsz": "Az ellenőrzések megbízhatóbbak lesznek, az appban semmi nem változik."
+  },
   "mezo-r36n9.243": {
     "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
     "tipus": "Hiba",
