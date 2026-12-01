@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-11-28
+updated: 2026-12-01
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -12,6 +12,8 @@ key_files:
   - backend/src/main/resources/messages_hu.properties
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
+
+> **2026-12-01 — reviewed after the resend guard for workout sets and sport sessions (`mezo-r36n9.248`, `.216`, additive contract, no platform change).** `train.yml`: optional `clientRef` on `SetLogRequest` and `SportSessionCreateRequest`; `openapi.yml` regenerated. Changeset `202612012100_mezo-r36n9.248_train_client_refs` (two nullable columns, two partial unique indexes that **include soft-deleted rows**; no new table, `ResetDatabase` unchanged). See [`train.md`](train.md).
 
 > **2026-11-29 — reviewed after recipe prose v3 (`mezo-r36n9.225`, no platform change).** Five `FUEL_SCORE_PLANT_CATEGORY_*` keys in both bundles; two Hungarian score sentences reworded. No endpoint or contract change.
 
