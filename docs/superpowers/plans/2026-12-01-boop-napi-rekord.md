@@ -1,6 +1,8 @@
 # Boop per-day records — Implementation Plan
 
-> **STATUS: WAITING FOR THE OWNER'S APPROVAL.** Nothing may be built before it.
+> **STATUS: APPROVED by the owner on 2026-12-01** in the plan session („Jóváhagyom", #163). The OK came after a summary
+> that listed what it covers: one merge of server and app, the `.15`/`.113` permission (only the files and functions each
+> step lists), and the three points in „What the owner would see". The points were not answered one by one.
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: `superpowers:executing-plans`, **inline** (recommended: every step uses the
 > previous step's types). One step = one al-session, `Edzés n/4 · …`. Read this file down to „Steps", then only your own

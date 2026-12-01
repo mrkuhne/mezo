@@ -2179,5 +2179,17 @@
     "miert": "Te döntöttél így: „jóváhagyom a tervet, mehet az építés”. A négy pont a terv jóváhagyásával együtt, a javaslat szerint érvényes. Nem emeltél ellenük kifogást, de külön-külön nem válaszoltál rájuk.",
     "kovetkezmeny": "Az edzés része előbb készül el, és külön kerül a telefonodra. Az étkezés része megvárja az étkezés oldalának új változatát és a „+” gombbal rögzített étkezés megjelenésének javítását is.",
     "levaltotta": "Semmit nem vált le: a csillagokról, az arany ívről és a kinézetről szóló döntésekre épül. A terv másik lehetőségként említette, de nem javasolta: az Étel oldalak új kinézetének szüneteltetését az étkezés része miatt."
+  },
+  "d-2026-12-01-napi-rekord-terv": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A napi rekord terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "A napi rekord a négy lépésből álló terv szerint épül meg. A szerver és az app egyszerre kerül élesbe, utána frissül a telefonod. A munka a tervben felsorolt helyeken két régi, nyitott munka foglalt fájljait is módosíthatja. A küldetések alatt „legutóbbi” áll majd a „múlt heti” helyett. Töltés közben „—” látszik az „Összesen” értékei helyén. A frissítéskor futó edzés korábbi aranyai megmaradnak, „Rekord” felirattal, de nem írjuk ki, mit döntöttek meg.",
+    "miert": "Te döntöttél így: „Jóváhagyom”. Az összefoglaló mindezt felsorolta, de a pontokra külön-külön nem válaszoltál. Az egyszerre élesítést azért javasoltuk, mert így a lehető legrövidebb ideig adhat a régi app túl könnyen aranyat.",
+    "kovetkezmeny": "Indulhat az első lépés, a szerver. A telefonos rész megvárja az edzés végi ünnepi oldal 2. lépését. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek.",
+    "levaltotta": "Semmit nem vált le: a napi rekord korábbi döntéseire és jóváhagyott kinézetére épül. Elvetve: előbb csak a szerver élesítése."
   }
 }
