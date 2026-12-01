@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.train;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import io.mrkuhne.mezo.api.dto.ExerciseSetResponse;
 import io.mrkuhne.mezo.api.dto.SetLegInput;
@@ -22,6 +23,8 @@ import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -254,12 +257,29 @@ class TrainClientRefIT extends AbstractIntegrationTest {
         Gym g = gym("ref-race@test.local");
         UUID ref = UUID.randomUUID();
 
-        List<ExerciseSetResponse> both = race(() -> log(g, dropSet(g, ref)));
+        // The second request differs on purpose: if it wrote anything, its values, its single leg or the missing
+        // 98 kg its near swap would teach (WorkoutWeightGapIT) would show.
+        SetLogRequest second = dropSet(g, ref);
+        second.setWeightKg(new BigDecimal("95"));
+        second.setReps(5);
+        second.setPrescribedWeightKg(new BigDecimal("98"));
+        second.setLegs(List.of(leg("30", 3)));
 
-        assertThat(both.get(1).getId()).isEqualTo(both.get(0).getId());
-        assertThat(both.get(1).getLegs()).hasSize(2);
+        List<ExerciseSetResponse> both = race("exercise_set", () -> log(g, dropSet(g, ref)), () -> log(g, second));
+
+        ExerciseSetResponse first = both.get(0);
+        ExerciseSetResponse repeat = both.get(1);
+        assertThat(repeat.getId()).isEqualTo(first.getId());
+        assertThat(repeat.getWeightKg()).isEqualByComparingTo("80");
+        assertThat(repeat.getReps()).isEqualTo(8);
+        assertThat(repeat.getLegs()).extracting(l -> l.getReps()).containsExactly(8, 6);
         assertThat(rows("exercise_set", g.owner())).isEqualTo(1);
         assertThat(legs(g.owner())).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select weight_kg from exercise_set where id = ?", BigDecimal.class,
+            first.getId())).isEqualByComparingTo("80");
+        assertThat(jdbc.queryForObject("select done_at from exercise_set where id = ?", OffsetDateTime.class,
+            first.getId()).toInstant()).isCloseTo(first.getDoneAt().toInstant(), within(1, ChronoUnit.MILLIS));
+        assertThat(rows("exercise_weight_gap", g.owner())).isZero();
     }
 
     // --- sport
@@ -336,7 +356,11 @@ class TrainClientRefIT extends AbstractIntegrationTest {
         UUID owner = databasePopulator.populateUser("ref-sport-race@test.local");
         UUID ref = UUID.randomUUID();
 
-        List<SportSessionResponse> both = race(() -> sport.logSportSession(owner, bike(ref)));
+        SportSessionCreateRequest second = bike(ref);
+        second.setDuration(90);
+
+        List<SportSessionResponse> both = race("sport_session",
+            () -> sport.logSportSession(owner, bike(ref)), () -> sport.logSportSession(owner, second));
 
         assertThat(both.get(1).getId()).isEqualTo(both.get(0).getId());
         assertThat(both.get(1).getDuration()).isEqualTo(45);
@@ -344,26 +368,47 @@ class TrainClientRefIT extends AbstractIntegrationTest {
         assertThat(events.stream(SportSessionLoggedEvent.class).count()).isEqualTo(1);
     }
 
-    /** The second call starts while the first one's transaction still holds its fresh, uncommitted row. */
-    private <T> List<T> race(Supplier<T> write) throws Exception {
+    /**
+     * The second call starts while the first one's transaction still holds its fresh, uncommitted row. The first one
+     * commits only after Postgres reports the second one waiting on its insert, so the two really overlap.
+     */
+    private <T> List<T> race(String table, Supplier<T> first, Supplier<T> second) throws Exception {
         CountDownLatch firstWrote = new CountDownLatch(1);
+        CountDownLatch secondWaits = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             Future<T> a = pool.submit(() -> new TransactionTemplate(transactionManager).execute(st -> {
-                T r = write.get();
+                T r = first.get();
                 firstWrote.countDown();
                 try {
-                    Thread.sleep(500); // keep the first one uncommitted while the second races it
+                    secondWaits.await(60, TimeUnit.SECONDS);
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
                 }
                 return r;
             }));
             assertThat(firstWrote.await(30, TimeUnit.SECONDS)).isTrue();
-            Future<T> b = pool.submit(write::get);
+            Future<T> b = pool.submit(second::get);
+            awaitBlockedInsert(table);
+            secondWaits.countDown();
             return List.of(a.get(30, TimeUnit.SECONDS), b.get(30, TimeUnit.SECONDS));
         } finally {
+            secondWaits.countDown();
             pool.shutdownNow();
         }
+    }
+
+    private void awaitBlockedInsert(String table) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        while (System.nanoTime() < deadline) {
+            Long waiting = jdbc.queryForObject("select count(*) from pg_stat_activity"
+                + " where datname = current_database() and wait_event_type = 'Lock' and query ilike ?",
+                Long.class, "%insert into " + table + " (%on conflict%");
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("the second request never waited on its insert into " + table);
     }
 }
