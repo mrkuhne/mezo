@@ -1,6 +1,6 @@
 # Round 3 build notes (`mezo-r36n9.247.1`, decisions #161 and #162)
 
-**State 2026-12-01:** the art and the SwiftUI prototype exist (see `../README.md`); the owner has not given feedback yet. Everything below is our proposal. The
+**State 2026-12-01:** the art and the SwiftUI prototype exist (see `../README.md`); the owner asked for a living world (see the README); the style mix and the cast are not approved yet. Everything below is our proposal. The
 parity list taken from Boop's code is in the series' shared notes folder: `rpg-kor-3-paritas.md`.
 
 ## Proposed cast (all names open to the owner)

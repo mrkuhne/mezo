@@ -25,8 +25,9 @@ and error states. `02`, `07`, `12`, `15` are tall and scroll. Labels on other pa
 ## Round 3 (`mezo-r36n9.247.1`, `kor-3/`, `round3.py`)
 
 Clean dark interface over pixel scenes, and a cast you can talk to (decisions #161, #162). A tryable SwiftUI prototype
-with 19 screens; `kor-3/attekintes.jpg` shows them all, `kor-3/kepek/` one by one. **Waiting for the owner's feedback**
-on the mix of styles and on the cast (names open). Nothing under `ios/` changed and nothing is product code.
+with 19 screens; `kor-3/attekintes.jpg` shows them all, `kor-3/kepek/` one by one. The owner's first feedback
+(2026-12-01) asks for a living world: lights, parallax, real weather and time of day, and characters that move. **None of
+that is built yet.** The mix of styles and the cast (names open) are not approved yet. Nothing under `ios/` changed and nothing is product code.
 
 - **Run:** `kor-3/build.sh <simulator udid> [screen]` (Xcode 26 or newer, iOS 26 target, no Xcode project). Screens:
   1 valley, 2 cast, 3 profile, 4 conversation, 5 gym room, 6 set, 7 rest, 8 three questions, 9 exercise menu,
