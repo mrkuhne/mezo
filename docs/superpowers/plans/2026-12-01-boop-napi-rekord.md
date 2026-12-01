@@ -212,7 +212,7 @@ so the generator filter doesn't change.
     `renameWithoutCatalogIsNew`.
   - §5.2: `oneDayIsShared`, `staysDayAfterTheOtherRowIsRemoved`, `staysDayAfterTheOtherDayIsDropped`,
     `splitIsLimitedToItsOwnBlock`.
-- [ ] **Sources.** `firstOnDay`, `lag28IsDay`, `lag29IsStale`, `equallyOldDaysAreNotStale` (both 90 and 92 days old),
+- [x] **Sources.** `firstOnDay`, `lag28IsDay`, `lag29IsStale`, `equallyOldDaysAreNotStale` (both 90 and 92 days old),
       `trainedAgainIsDay`, `missingInstanceDateIsNotStale`.
 - [ ] **Records.** `heaviestThenReps`, `equalBestKeepsTheEarlierDate`, `zeroKgCountsMissingWeightDoesNot`,
       `techniqueMainPartCounts`, `staleDayKeepsItsRecord`, `dayBestNeverExceedsAllTime`,

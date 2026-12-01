@@ -7,10 +7,13 @@ import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
 import io.mrkuhne.mezo.api.dto.WorkoutExerciseChangeRequest;
 import io.mrkuhne.mezo.api.dto.WorkoutExerciseChangeRequest.ScopeEnum;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
+import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
+import io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.ExerciseHistoryResolver;
 import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.DayBest;
@@ -25,6 +28,7 @@ import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.MesoTemplatePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -36,6 +40,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 /** The per-day history of an exercise trained on several days of a block (mezo-r36n9.235, spec §5.1–§5.4). */
 class SlotHistoryResolverIT extends AbstractIntegrationTest {
 
+    private static final int MAX_AGE = 56;
     private static final String PULL = "Húzódzkodás";
     private static final String OTHER = "Bicepsz hajlítás";
 
@@ -48,6 +53,8 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
     @Autowired private WorkoutExerciseChangeService changeService;
     @Autowired private ExerciseRepository exerciseRepository;
     @Autowired private WorkoutSessionRepository sessionRepository;
+    @Autowired private ExerciseSetRepository setRepository;
+    @Autowired private ExerciseHistoryResolver historyResolver;
 
     private UUID owner;
     private MesocycleEntity block;
@@ -454,5 +461,136 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
         assertThat(all.get(onlyRow.getId()).reference()).hasSize(2);
         assertOwnRecord(all.get(mondayRow.getId()), "80", 8);
         assertThat(all.get(mondayRow.getId()).days()).hasSize(2);
+    }
+
+    // ── §5.3 where last time and the weight come from ───────────────────────────
+
+    @Test
+    void firstOnDay() {
+        done(thursday, thursdayRow, 2, "70", 8);
+        // An open workout on the day does not make it trained.
+        WorkoutSessionEntity open = train.startInstance(owner, monday.getId());
+        train.createLoggedSet(owner, mondayRow.getId(), open.getId(), 0, "85", 8, 1);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertFirstOnDay(h, 1);
+        assertBest(h.allTimeBest(), "70", 8);
+    }
+
+    @Test
+    void lag28IsDay() {
+        done(thursday, thursdayRow, 2, "70", 8);
+        done(monday, mondayRow, 30, "80", 8);
+
+        assertOwnRecord(load(monday, mondayRow), "80", 8);
+    }
+
+    @Test
+    void lag29IsStale() {
+        WorkoutSessionEntity newest = done(thursday, thursdayRow, 2, "70", 8);
+        done(monday, mondayRow, 31, "80", 8);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertThat(h.scope()).isEqualTo(Scope.DAY);
+        assertThat(h.source()).isEqualTo(Source.DAY_STALE);
+        assertThat(h.noStepUp()).isTrue();
+        assertThat(h.reference()).isEqualTo(h.shared());
+        assertThat(h.reference().get(0).id()).isEqualTo(newest.getId());
+        assertThat(h.day()).hasSize(1);
+    }
+
+    @Test
+    void equallyOldDaysAreNotStale() {
+        done(monday, mondayRow, 92, "80", 8);
+        done(thursday, thursdayRow, 90, "70", 8);
+
+        assertOwnRecord(load(monday, mondayRow), "80", 8);
+        assertOwnRecord(load(thursday, thursdayRow), "70", 8);
+    }
+
+    @Test
+    void trainedAgainIsDay() {
+        done(monday, mondayRow, 60, "80", 8);
+        done(thursday, thursdayRow, 2, "70", 8);
+        assertThat(load(monday, mondayRow).source()).isEqualTo(Source.DAY_STALE);
+
+        WorkoutSessionEntity again = done(monday, mondayRow, 0, "75", 8);
+
+        SlotHistory h = load(monday, mondayRow);
+        assertOwnRecord(h, "80", 8);
+        assertThat(h.reference().get(0).id()).isEqualTo(again.getId());
+    }
+
+    @Test
+    void missingInstanceDateIsNotStale() {
+        done(thursday, thursdayRow, 0, "70", 8);
+        WorkoutSessionEntity undated = train.createWorkoutInstance(owner, monday, null, "completed");
+        train.createLoggedSet(owner, mondayRow.getId(), undated.getId(), 0, "80", 8, 1);
+        assertOwnRecord(load(monday, mondayRow), "80", 8);
+
+        // The other way round: the undated workout is the newest shared one, the day's own is old.
+        WorkoutSessionEntity friday = day(block, "Pén", 2);
+        ExerciseEntity fridayRow = row(friday, PULL);
+        done(friday, fridayRow, 60, "65", 8);
+        assertThat(load(friday, fridayRow).source()).isEqualTo(Source.DAY);
+    }
+
+    @Test
+    void referenceReadsOnlyTheSourcesInstances() {
+        done(thursday, thursdayRow, 1, "70", 8);
+        WorkoutSessionEntity onMonday = done(monday, mondayRow, 4, "50", 12);
+        snapshotRange(onMonday, 10, 12);
+
+        // The day wins over another day's instance at the row's own 6–8 range.
+        var own = historyResolver.reference(load(monday, mondayRow), mondayRow, LocalDate.now(), MAX_AGE);
+        assertThat(own.sets()).singleElement()
+            .satisfies(s -> assertThat(s.getWorkoutSessionId()).isEqualTo(onMonday.getId()));
+        assertThat(own.refRepMin()).isEqualTo(10);
+        assertThat(own.refRepMax()).isEqualTo(12);
+        assertThat(own.sameRange()).isFalse();
+    }
+
+    @Test
+    void sharedReferenceMatchesTheOldOne() {
+        exerciseRepository.delete(thursdayRow);
+        snapshotRange(done(monday, mondayRow, 1, "50", 12), 10, 12);
+        WorkoutSessionEntity sameRange = done(monday, mondayRow, 8, "80", 8);
+        ExerciseSetEntity technique = techniqueSet(mondayRow, sameRange, 1, "90", 8);
+
+        SlotHistory h = load(monday, mondayRow);
+        for (int maxAge : new int[] {MAX_AGE, 5}) {
+            var old = historyResolver.reference(owner, mondayRow, LocalDate.now(), maxAge);
+            var fresh = historyResolver.reference(h, mondayRow, LocalDate.now(), maxAge);
+            assertThat(fresh.sets()).extracting(ExerciseSetEntity::getId)
+                .containsExactlyElementsOf(old.sets().stream().map(ExerciseSetEntity::getId).toList());
+            assertThat(fresh.sets()).hasSize(1).noneMatch(s -> s.getTechnique() != null);
+            assertThat(List.of(fresh.refRepMin(), fresh.refRepMax(), fresh.sameRange()))
+                .isEqualTo(List.of(old.refRepMin(), old.refRepMax(), old.sameRange()));
+        }
+        // Technique sets leave the progression reference only: the instance keeps them for records and last time.
+        assertThat(h.reference().get(1).sets()).extracting(ExerciseSetEntity::getId).contains(technique.getId());
+    }
+
+    /** The technique is written at insert only, so it is set before the first save. */
+    private ExerciseSetEntity techniqueSet(ExerciseEntity ex, WorkoutSessionEntity instance, int index, String kg,
+        int reps) {
+        ExerciseSetEntity s = train.set("working", new BigDecimal(kg), reps, 0);
+        s.setCreatedBy(owner);
+        s.setExerciseId(ex.getId());
+        s.setWorkoutSessionId(instance.getId());
+        s.setSetIndex(index);
+        s.setTechnique("drop");
+        return setRepository.saveAndFlush(s);
+    }
+
+    private void snapshotRange(WorkoutSessionEntity instance, int min, int max) {
+        for (ExerciseSetEntity s : setRepository
+                .findByCreatedByAndWorkoutSessionIdOrderByCreatedAtAsc(owner, instance.getId())) {
+            s.setTargetRepMin(min);
+            s.setTargetRepMax(max);
+            setRepository.saveAndFlush(s);
+        }
     }
 }

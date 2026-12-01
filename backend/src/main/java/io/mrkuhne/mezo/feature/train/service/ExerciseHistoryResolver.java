@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -56,33 +57,41 @@ public class ExerciseHistoryResolver {
             }
         }
         // Query order = newest instance first; sets of one instance are contiguous.
-        Map<UUID, List<ExerciseSetEntity>> byInstance = new LinkedHashMap<>();
-        Map<UUID, LocalDate> dateByInstance = new HashMap<>();
+        Map<UUID, SlotHistory.Instance> byInstance = new LinkedHashMap<>();
         for (ExerciseSetRepository.DatedSet d : exerciseSetRepository
                 .findCompletedWorkingHistoryDated(createdBy, List.copyOf(rangeByRow.keySet()))) {
-            byInstance.computeIfAbsent(d.set().getWorkoutSessionId(), x -> new ArrayList<>()).add(d.set());
-            dateByInstance.put(d.set().getWorkoutSessionId(), d.date());
+            byInstance.computeIfAbsent(d.set().getWorkoutSessionId(),
+                id -> new SlotHistory.Instance(id, d.date(), new ArrayList<>())).sets().add(d.set());
         }
-        if (byInstance.isEmpty()) {
-            return new Reference(List.of(), ex.getRepMin(), ex.getRepMax(), false);
-        }
-        byInstance.replaceAll((id, sets) -> withoutTechniqueSets(sets));
-        List<ExerciseSetEntity> newest = null;
-        int[] newestRange = null;
-        for (Map.Entry<UUID, List<ExerciseSetEntity>> e : byInstance.entrySet()) {
-            int[] range = instanceRange(e.getValue(), rangeByRow);
-            if (newest == null) {
-                newest = e.getValue();
-                newestRange = range;
-            }
+        return select(byInstance.values(), rangeByRow, ex, today, sameRangeMaxAgeDays);
+    }
+
+    /**
+     * The same selection, limited to the slot's source (mezo-r36n9.235, spec §5.3): the day's own instances for
+     * {@link SlotHistory.Source#DAY}, so the day wins over another day's matching rep range; else the shared ones.
+     */
+    public Reference reference(SlotHistory h, ExerciseEntity ex, LocalDate today, int sameRangeMaxAgeDays) {
+        return select(h.reference(), h.rangeByRow(), ex, today, sameRangeMaxAgeDays);
+    }
+
+    /** Picks the reference from instances in newest-first order; technique sets are dropped only here. */
+    private static Reference select(Collection<SlotHistory.Instance> newestFirst, Map<UUID, int[]> rangeByRow,
+                                    ExerciseEntity ex, LocalDate today, int sameRangeMaxAgeDays) {
+        Reference newest = null;
+        for (SlotHistory.Instance instance : newestFirst) {
+            List<ExerciseSetEntity> sets = withoutTechniqueSets(instance.sets());
+            int[] range = instanceRange(sets, rangeByRow);
             boolean same = range[0] == ex.getRepMin() && range[1] == ex.getRepMax();
-            LocalDate date = dateByInstance.get(e.getKey());
+            Reference candidate = new Reference(sets, range[0], range[1], same);
+            if (newest == null) {
+                newest = candidate;
+            }
+            LocalDate date = instance.date();
             if (same && date != null && ChronoUnit.DAYS.between(date, today) <= sameRangeMaxAgeDays) {
-                return new Reference(e.getValue(), range[0], range[1], true);
+                return candidate;
             }
         }
-        boolean same = newestRange[0] == ex.getRepMin() && newestRange[1] == ex.getRepMax();
-        return new Reference(newest, newestRange[0], newestRange[1], same);
+        return newest != null ? newest : new Reference(List.of(), ex.getRepMin(), ex.getRepMax(), false);
     }
 
     /**

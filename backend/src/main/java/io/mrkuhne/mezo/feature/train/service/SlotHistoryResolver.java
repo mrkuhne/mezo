@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.train.service;
 
+import io.mrkuhne.mezo.feature.train.config.TrainStyleProperties;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
@@ -10,6 +11,8 @@ import io.mrkuhne.mezo.feature.train.service.SlotHistory.DayBest;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Instance;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Scope;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Source;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -41,6 +44,7 @@ public class SlotHistoryResolver {
     private final ExerciseRepository exerciseRepository;
     private final ExerciseSetRepository exerciseSetRepository;
     private final WorkoutSessionRepository workoutSessionRepository;
+    private final TrainStyleProperties styleProperties;
 
     /**
      * One exercise on one day. {@code templateDay} is the TEMPLATE day row, passed explicitly because a row
@@ -174,8 +178,19 @@ public class SlotHistoryResolver {
         return split;
     }
 
-    private static Source source(List<Instance> shared, List<Instance> day) {
-        return day.isEmpty() ? Source.FIRST_ON_DAY : Source.DAY;
+    /**
+     * A day is stale when the exercise was trained elsewhere more than {@code dayMaxLagDays} later (spec §5.3).
+     * The age is relative to the other days, never to today. Without both dates a day is not stale.
+     */
+    private Source source(List<Instance> shared, List<Instance> day) {
+        if (day.isEmpty()) {
+            return Source.FIRST_ON_DAY;
+        }
+        LocalDate newestShared = shared.getFirst().date();
+        LocalDate newestOnDay = day.getFirst().date();
+        boolean stale = newestShared != null && newestOnDay != null
+            && ChronoUnit.DAYS.between(newestOnDay, newestShared) > styleProperties.dayMaxLagDays();
+        return stale ? Source.DAY_STALE : Source.DAY;
     }
 
     /** The split's live days plus the slot's own, in block order (spec §5.6). */
