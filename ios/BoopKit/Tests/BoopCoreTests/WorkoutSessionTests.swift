@@ -906,4 +906,18 @@ extension WorkoutSessionTests {
         _ = s.log(kg: 91, reps: 8, rir: 1)
         #expect(s.exercises[press]?.logged.map { $0.recordMark?.previousKg } == [nil, nil, 90])
     }
+
+    /// The exercise's own records: a gold set a swap carried over belongs to the exercise it was done with.
+    @Test func carriedGoldIsNotTheNewExercisesRecord() {
+        let bar = RecordBaseline(scope: .shared, source: .shared,
+                                 allTimeBest: RecordSet(weightKg: 80, reps: 8, date: "2026-11-23"))
+        var s = session([exercise(press, "Fekvenyomás", working: 3, baseline: bar)])
+        _ = s.log(kg: 85, reps: 8, rir: 2); s.skipRest()
+        #expect(s.exercises[press]?.recordCount == 1)
+        s.swap(press, for: exercise(row, "Evezés", working: 3, baseline: bar))
+        #expect(s.exercises[row]?.logged.map(\.verdict) == [.record])
+        #expect(s.exercises[row]?.recordCount == 0)
+        _ = s.log(kg: 90, reps: 8, rir: 2)
+        #expect(s.exercises[row]?.recordCount == 1)
+    }
 }

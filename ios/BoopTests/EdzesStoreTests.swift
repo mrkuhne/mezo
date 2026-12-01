@@ -720,6 +720,29 @@ extension EdzesStoreTests {
         #expect(names(s.recordsLoad) == ["Fekvenyomás"])
     }
 
+    /// The sheet asks when it opens, and closing it ends its task: that must not look like a failed request.
+    @Test func closingTheSheetKeepsTheRequest() async {
+        let s = store()
+        let json = recordsJSON
+        let answer = OSAllocatedUnfairLock(initialState: false)
+        transport.on("getExerciseRecords") { _ in
+            while !answer.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(5)) }
+            return (200, json)
+        }
+        let sheet = Task { await s.loadRecords() }
+        while transport.count("getExerciseRecords") == 0 { await Task.yield() }
+        sheet.cancel()
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(s.recordsLoad == .loading)
+
+        let reopened = Task { await s.loadRecords() }
+        answer.withLock { $0 = true }
+        await reopened.value
+        await sheet.value
+        #expect(names(s.recordsLoad) == ["Fekvenyomás"])
+        #expect(transport.count("getExerciseRecords") == 1)
+    }
+
     @Test func loadedRecordsSurviveAnOfflineReopen() async {
         let s = store()
         transport.on("getExerciseRecords", 200, recordsJSON)

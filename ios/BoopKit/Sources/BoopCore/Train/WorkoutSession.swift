@@ -135,6 +135,9 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
     /// What a set has to beat to be gold (`RecordJudge`). Optional so an older save still restores.
     public var recordBaseline: RecordBaseline?
 
+    /// How many of its own sets are gold; one a swap carried over belongs to the exercise it was done with.
+    public var recordCount: Int { logged.count { $0.verdict == .record && $0.carriedFrom == nil } }
+
     public var isChallenge: Bool { challenge ?? false }
 
     /// The technique **today's prescription** carries — not the stored pick the server echoes even when the block's

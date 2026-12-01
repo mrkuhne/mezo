@@ -733,10 +733,10 @@ struct WorkoutPlayer: View {
                     Text("\(e.name) kész".uppercased())
                         .nkFont(10, .medium, design: .monospaced).tracking(1.2)
                         .foregroundStyle(.white.opacity(0.5))
-                    if records(e) > 0 {
+                    if e.recordCount > 0 {
                         HStack(spacing: 4) {
                             NKGlyph("medal-sun", NK.gold, size: 12)
-                            Text("\(records(e)) rekord").nkFont(10, .semibold, design: .monospaced)
+                            Text("\(e.recordCount) rekord").nkFont(10, .semibold, design: .monospaced)
                                 .foregroundStyle(NK.gold)
                         }
                         .padding(.horizontal, 7).padding(.vertical, 3)
@@ -800,7 +800,6 @@ struct WorkoutPlayer: View {
         return ("\(today) félismétlés", false)
     }
 
-    private func records(_ e: SessionExercise) -> Int { e.logged.filter { $0.verdict == .record }.count }
 
     private func question(_ title: String, _ options: [String], value: Binding<Int>) -> some View {
         VStack(alignment: .leading, spacing: 8) {

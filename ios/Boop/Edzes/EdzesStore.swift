@@ -604,20 +604,24 @@ final class EdzesStore {
     /// The all-time numbers per exercise, for the Rekordok sheet only: gold and the missions use each exercise's own
     /// record bar. A failure is kept apart from an empty history.
     private(set) var recordsLoad = RecordsLoad.loading
-    private var recordsInFlight = false
+    private var recordsRequest: Task<Void, Never>?
     /// Every exercise he can pick from, for the swap sheet. Loaded only when that sheet is first opened.
     private(set) var catalog: [CatalogExercise] = []
     private var catalogLoaded = false
 
-    /// Asks again after a failure, never twice at once, and never replaces records that have loaded.
+    /// Asks again after a failure, never twice at once, and never replaces records that have loaded. The request
+    /// isn't the caller's own task: closing the sheet that asked must not cancel it and leave a false failure.
     func loadRecords() async {
         if case .loaded = recordsLoad { return }
-        guard !recordsInFlight else { return }
+        if let recordsRequest { return await recordsRequest.value }
         guard let client else { recordsLoad = .failed; return }
-        recordsInFlight = true
-        defer { recordsInFlight = false }
         recordsLoad = .loading
-        do { recordsLoad = .loaded(try await client.records()) } catch { recordsLoad = .failed }
+        let request = Task {
+            do { recordsLoad = .loaded(try await client.records()) } catch { recordsLoad = .failed }
+            recordsRequest = nil
+        }
+        recordsRequest = request
+        await request.value
     }
 
     func loadCatalog() async {
