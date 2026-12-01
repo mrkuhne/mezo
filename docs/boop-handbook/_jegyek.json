@@ -2610,9 +2610,9 @@
   "mezo-r36n9.249": {
     "cim": "Apple Health: a hiányos küldés ne törölje a meglévő adatot",
     "tipus": "Hiba",
-    "szakasz": "Újratervezés",
+    "szakasz": "S2 Adatok",
     "terulet": [
-      "Alapok"
+      "Apple Health és adatok"
     ],
     "munkamenet": "RPG-világ · leltár",
     "mit_kapsz": "Ha a telefon kevesebb egészségadatot lát, mint korábban, a szerveren már meglévő napi és alvásadatok nem tűnnek el.",
