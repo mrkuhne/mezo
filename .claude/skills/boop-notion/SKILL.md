@@ -35,8 +35,7 @@ Every Notion call made in the main session re-reads the whole (often 200k+ token
 side by side once created the same rows twice. So:
 
 - **Once per series.** Editing the sources (§1) is cheap — do it as things happen. **Push once**, in the session that
-  finishes the work (the last one of a handoff chain), or when the series stops to wait for the owner. A session that
-  hands off does not push, and a lag found at session start is not paid first: the next series end pushes everything.
+  finishes the work, or when the work stops to wait for the owner. Do not push after each step. A lag found at session start is not paid first: the next series end pushes everything.
 - **From main.** Merge and push the sources first; sync from a worktree that is at `origin/main`.
 - **One at a time.** The script holds a machine-wide lock: `payload` refuses without it, `lock` refuses a state file
   that is behind `origin/main`, and `unlock` refuses until the new page ids are pushed.

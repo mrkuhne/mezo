@@ -126,8 +126,8 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
 ## 5. How work is done
 
 - **Flow = `munkamenet` skill + its `playbook.md`.** A B-slice (B5–B8 size) follows playbook §5: one slice map
-  (owner OK once), then one step per fresh session, each merged, with the handoff in the next step's bd notes — never
-  one multi-day session or a long-lived coordinator session. Bugs §3, new screens §4, server-into-app §6.
+  (owner OK once), then every step in the same session, each merged, with the state saved in the bd issue after each —
+  no session per step and no handoff because of length (mezo-r36n9.254). Bugs §3, new screens §4, server-into-app §6.
 - Every slice opens with a short brainstorm (`superpowers:brainstorming` + `brainstorm-recon`; the research report
   for the area is the recon's head start), a **simulator spike** when anything new is seen, then a plan in
   `docs/superpowers/plans/` with a *Kész, ha…* list (owner OK) → execute inline (`superpowers:executing-plans`;
@@ -148,7 +148,7 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   `docs/boop-handbook/_jegyek.json` (Hungarian title, *mit kapsz*, `munkamenet` = your session name), so
   the next push shows it as *Épül*. When it moves to review / waits for deploy / waits on the owner: `bd label add <id>
   allapot:ellenorzes|elesitesre-var|var-rad` (it rides the next push). **Push once per series** — the session that
-  finishes the work (never one that hands off), one sync at a time, through the `boop-notion-sync` worker, never
+  finishes the work (not after each step), one sync at a time, through the `boop-notion-sync` worker, never
   Notion MCP calls in the main session (`boop-notion` §2; mezo-hsc75, mezo-g641l). **At report time:** close/relabel the issue, add the merge to
   `_kiadasok.json`, any owner decision to `_dontesek.json`, update the handbook pages of every feature you added,
   changed or cut (state, how it works, settings, data tables), then, at the end of the series, dispatch the sync worker (`check`
