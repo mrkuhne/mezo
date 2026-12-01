@@ -7,7 +7,7 @@ stays out of the list. Passing the machine check does not count as verification.
 | File | Verified by the main session (read against the code) | Rest |
 |---|---|---|
 | PLY | 001-201 (all: 189 feature rows, 189-200 are links) | none |
-| EDZ | 010, 013, 031, 065, 070-072, 074-079, 102-106, 108, 109, 111, 204-216, 219 (35 rows) | unverified |
+| EDZ | all rows of the README's workout list (FLOW-EDZ) | unverified |
 | BLK, ETA, ETB, ALV, SUL, SPT, CHK, KER | none | unverified |
 
 Fourth session, 2026-12-01: **all of PLY is verified**, with 201 (the Napló's „Edzés pótlása” door) added as a missing row.
@@ -37,6 +37,10 @@ links needed no change. New row: 201.
 EDZ, third session (35 rows verified): 031 earlier (without a plan the toast says rest day); 071 (the sent mark lives with the room
 view), 106 (a session without a template), 111 (the fallback), 204 and 212 (`.251`), 214 (`.253`), 215 (a skip's 409).
 
+EDZ, fourth session (the rest of the workout list): 001, 009, 012, 024 (the title of a done day), 026, 052, 053 and 096 (the block
+is not read again), 064, 068, 070 (the button names), 094, 100, 107, 113, 115, 120 and 146 (tie order), 121, 122, 124, 126, 133, 136,
+145, 147 (no toast layer above the ceremony), 157, 158 and 162 (no screen uses `WorkoutResult`), 170, 188, 190, 202, 217, 220, 312.
+
 ## Suspected defects checked in the pinned code (not reproduced, production not checked)
 - **Confirmed:** repeated workout set (`.248`), Apple Health null overwrite (`.249`), wrong rest-day toast (`.250`, EDZ-031),
   repeated sport entry (`.216`, already filed).
@@ -60,14 +64,13 @@ Settled in code (assembled text, an example value, a format, or an English descr
 The other 8 (third session): 119 (example value), 136 (example of the body), 146 (English description), 170 (wrong example,
 corrected), 147's VoiceOver sentence (assembled), 183's „kész/most/hátra" (three values) and „D / T szett kész" (same text
 as 008). 147's „EDZÉS · D / T SOROZAT” (fourth session: assembled text). **No PLY label is open.**
-EDZ's 24 labels are still open.
+EDZ, fourth session: the labels on the workout rows are settled. 022, 029, 095, 119, 120, 121, 188 and 211 are assembled
+text, 147 and 314 are `soonToast` text, 064's example and 070's name were wrong and are corrected.
+The other EDZ labels (035, 089, 174, 176, 243, 244, 297, 306) are outside the workout list and stay open.
 PLY-189 to PLY-200 are links in a 4-column table, as the inventory brief asked; the script expects 7 columns there.
 
 ## Scope after decision #176 („Építés előtt")
-**Now, in full:** starting, running, finishing and restoring a workout. The complete list and its boundary are in the README. Verified so far: all of PLY, EDZ 35 rows. **Still to do:**
-- EDZ, the listed rows not yet verified (the README list replaces this older one): 012, 029, 030, 032-034, 063,
-  064, 066-069, 073, 093-095, 098-101, 107, 110, 112-170, 218, 220-233,
-  and the workout rows of „Cross-cutting triggers outside the room files".
+**Now, in full:** starting, running, finishing and restoring a workout. The complete list and its boundary are in the README. Verified so far: all of PLY and all listed EDZ rows. **Still to do:**
 - Other drafts: only rows these steps directly depend on, for example KER's rows about the queue, the rest-end signal, the Live
   Activity and `boop://workout`. The list is in the README.
 - Workout suspects not checked: EDZ-064, 157, 124/126, the briefing swiped away, the drop weight's server side (PLY-062), the
