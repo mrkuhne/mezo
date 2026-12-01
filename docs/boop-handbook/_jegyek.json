@@ -2470,7 +2470,7 @@
     "terulet": [
       "Étel"
     ],
-    "munkamenet": "Étel 1/1+ · Logolt étkezés megnyitása",
+    "munkamenet": "Étel — étkezésoldal lezárása",
     "mit_kapsz": "A rögzített étkezés oldala úgy néz ki, mint a recepté: színes virág a ponttal, Boop véleménye és színes szempontok. A harmadik kártyán a várható vércukorgörbe látszik; koppintásra megnyílik a részletes magyarázat.",
     "szulo": "mezo-r36n9"
   },
@@ -2692,5 +2692,15 @@
     "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
     "mit_kapsz": "Ha gyakorlatcsere közben lezárod az edzést, a később beérkező csere már nem változtat rajta, és nem hozza vissza.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.257": {
+    "cim": "A recept oldalán nagy betűnél szavak törnek ketté",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A legnagyobb betűméretnél is jól olvashatók lesznek a recept oldalán a szempontok címei, a „Honnan jön” nevei és Boop véleménye. Ez egy régebbi hiba, még nincs javítva.",
+    "szulo": "mezo-r36n9"
   }
 }
