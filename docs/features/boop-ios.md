@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-01 — Ceremonial pages, step 3 of 8: the workout page's first step (`mezo-r36n9.240.6`, look #157).** **Built on `feat/unnepi-edzes`; it ships with step 5.** `WorkoutCeremony(session:hue:energy:closedAt:review:notes:onDone:)` takes its time from `store.closingSince`, or from `finished.finishedAt` in review. `WorkoutCeremonyFacts` is worked out once per cover and frozen: only the stars leave skipped exercises out, while totals, records and muscles count them. `CeremonyPass` (total, haptic beat, skip, settled) is the one pass, and the meal sheet will reuse it. The haptic waits for the last **earned** star, which lights at 1.3 s for a single star and at 1.7 s otherwise. `WorkoutCeremonyStage.swift` draws the sky, rays, orb and star arc in a `TimelineView` that pauses when the pass settles. `CeremonyArrival` moves only a part's opacity, scale and offset, so its text and buttons stay the same views. Its opacity never reaches 0, because VoiceOver would leave the part out, but it stays below one colour step (at 0.011 the verdict showed as a ghost). `WorkoutRecordRows` is the only view that draws record rows. `detailsStandIn` holds step two's place until step 4. DEBUG switches, all with `-previewHome edzes`: `-previewCeremonyState eros|rendben|testsuly|ures|kihagyott|visszanezes`, `-previewCeremonyAt <s>`, `-previewCeremonySlow <n>`, `-previewCeremonyStep 2`, `-previewCeremonyLateKcal <s>` (together with `-previewEdzesCeremony estimate|watch`; used in step 4).
+>
 > **2026-12-01 — Ceremonial pages, step 2 of 8: safe finish (`mezo-r36n9.240.3`, decisions #158 #168).** **The last open exercise can't be postponed:** `WorkoutSession.canPostpone(_:)`; `postpone` then changes nothing (not even a running technique set), and the player says „Ez az utolsó hátralévő gyakorlat, nincs mögé mit tenni." Before, it left an empty player. **A `.finish` session can always be closed:** `WorkoutPlayer.allDone` („Minden gyakorlat végére értél." + „Lezárom az edzést"), shown 0.8 s late so it never flashes up on a normal finish. **A closing workout is frozen:** `openCeremony()` runs `EdzesStore.beginClosing()`, then `.ceremony`, then `sendFinish()`. While `closingSince` is set, `load` takes today's plan and kcal but skips `apply(plan:)` (also for a session the server has finished, `isFinishedOnServer`), `endIfFinishedOnServer` waits, `WorkoutLiveActions.run` does nothing and the player can't write. The result keeps the ceremony's opening time; a session ended after a relaunch takes the server's finish time. **Covers** (`Edzes/WorkoutClosing.swift`): they follow `shown`, not `phase` (`shownPhase`: only the ceremony while closing), and `coverClosed` ignores a late dismissal of a cover that is no longer up. **`ClosingNotes`** queues the closing note (no exercise, own ref, one after another, at most 1000 UTF-16 units, empty clears); its sheet comes in step 4, and the ceremony page is unchanged. Known gaps, older than this: an app kill before the server has the finish (`.240.4`), a late swap answer (`.240.5`). The other-day tests no longer fail on Tuesdays. Not yet on the phone (step 5).
 
 > **2026-11-30 — Ceremonial pages, step 1 of 8: rules and star kit (`mezo-r36n9.240.1`, decisions #153 #154 #157 #158; plan [`2026-11-30-boop-unnepi-oldalak.md`](../superpowers/plans/2026-11-30-boop-unnepi-oldalak.md)).** **No screen uses any of this yet; nothing changed in the app.** `BoopCore/Train/WorkoutResult.swift` gives a closed `WorkoutSession` its stars (halves, at least 0.5; none without a counted set), verdict and muscle rows. The ratio is the mean of the set, reps and weight shares, each capped at 1; a share without a target is left out. A tiny nudge before rounding keeps floating-point error from costing half a star (19 of 20 equal sets is 5 stars). Skipped exercises do not affect the stars, only the main part of a technique set counts, and warm-ups from older builds are ignored. Muscle rows are merged by displayed name and include the sets of skipped exercises. `BoopCore/Etel/MealResult.swift` turns a meal's 0…1 score into points, 1–5 whole stars (from the rounded points) and a verdict. In `BoopDesign/Napkelte/`: `CeremonyStars` (`GoldStar`, `IgnitingStar`, `StarRow`, `StarSparks`, `StarFill`, `starsSpoken`), `CeremonyClock` (all pass times; moving parts are pure functions of it) and `CeremonyKit` (`CeremonyCard`, `CeremonyStatusVeil`, `CeremonyFooter`, `CeremonyButton`).
@@ -884,12 +886,12 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   reordered. It is `Codable` and written to the **outbox folder** (his own unsent work, not the disposable
   cache), so a workout survives the phone locking, a crash and a relaunch. Every set, skip, debrief and finish
   goes out as an **outbox item** — a basement gym changes nothing.
-  **The closing ceremony** follows the repo's own ceremony pattern: **one pass drives everything** (cubic
-  ease-out, 2400 ms — the orb rises, the counters count up from zero, the sections arrive off that single
-  number), Reduce Motion paints the finished state at once, and the verdict ladder **never shames**
-  („Erős nap." → „Rögzítve."). The sunrise is behind the head only; the numbers sit on the dark ground. Left out
-  of the Lágy version on purpose: the five stars, the score, the points and the quests — Boop hides gamification
-  (2026-11-11), and a workout is not graded out of five here.
+  **The closing ceremony** (rebuilt in `mezo-r36n9.240`, spec
+  [`2026-11-30-boop-unnepi-oldalak-design.md`](../superpowers/specs/2026-11-30-boop-unnepi-oldalak-design.md)): one
+  2.7 s pass (`CeremonyPass` + `CeremonyClock`). The orb rises and fills, five gold stars light on an arc, then the
+  verdict, numbers, record card and button arrive. A tap only finishes the pass. Reduce Motion and the review open
+  settled. Stars, verdict and orb fill come from one value (`WorkoutResult`); the verdict **never shames**. Gold is
+  only for stars and records. Points, levels and quests stay out. The painted sky scrolls away with the page.
   **Two bugs of round 4, found by the owner and fixed the same day:**
   - **A black screen after „Mentés · tovább".** The rest screen asked the **current** exercise for its last
     set — but answering the three questions moves the session to the *next* exercise while the rest runs on,
@@ -1187,7 +1189,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   `done`; `finishWorkout` queues the finish and calls `RitmusEnvironment.sendNow()` **in one task** (no race with the
   enqueue), then reloads today + the brief; `onSent` bumps `edzesTick` on `.workoutStart`/`.workoutFinish`;
   `endWorkout` keeps the session as `workout-finished.json` so **„Megnézem a mai eredményt"** reopens
-  `WorkoutCeremony(finishedAt:)` in review (no note row, the stopped clock); the wall's `edzes-megvolt` card carries
+  `WorkoutCeremony(review: true)` with `finished.finishedAt` (settled, no note row); the wall's `edzes-megvolt` card carries
   `Megnézem` → the room, `PathBuilder` passes `s.done`, `SessionMove` says „Megvolt", the room's menu says „Megvolt ·
   A mai eredmény", and „Indítás" on a done day is refused on the phone before the server's 409. **(10)** progression:
   no change — the engine already references the heaviest set (train.md §Set recommendation engine).
@@ -1780,7 +1782,8 @@ L1+L2 Levél: `ios/Boop/Level/{LevelRoom,LevelMa,LevelSzabalyok,LevelFiokok,Leve
 L5 Pénz: `ios/Boop/Penz/{PenzRoom,PenzTabs,PenzSheets,PenzFaces,PenzPreview}.swift` · `ios/BoopKit/Sources/BoopCore/Penz/{PenzWire,PenzClient,PenzStore,PenzLogic,PenzOutbox}.swift` · `OutboxKind.penzExpense` in `Ritmus/{Outbox,RitmusPayloads,RitmusClient}.swift` · tests `BoopCoreTests/{PenzLogicTests,PenzClientTests}.swift`, `BoopTests/PenzRoomTests.swift`
 
 Workout closing: `ios/Boop/Edzes/WorkoutClosing.swift` · tests `ios/BoopTests/WorkoutClosingTests.swift`
-Ceremonial pages (not used yet): `ios/BoopKit/Sources/BoopCore/{Train/WorkoutResult,Etel/MealResult}.swift` · `ios/BoopKit/Sources/BoopDesign/Napkelte/{CeremonyStars,CeremonyClock,CeremonyKit}.swift`
+Workout ceremony: `ios/Boop/Edzes/{WorkoutCeremony,WorkoutCeremonyStage,WorkoutCeremonyCards}.swift` · tests `ios/BoopTests/WorkoutCeremonyTests.swift`
+Ceremonial rules and kit (the meal parts are not used yet): `ios/BoopKit/Sources/BoopCore/{Train/WorkoutResult,Etel/MealResult}.swift` · `ios/BoopKit/Sources/BoopDesign/Napkelte/{CeremonyStars,CeremonyClock,CeremonyKit}.swift`
 
 Kezdőlap + L0: `ios/Boop/Kezdolap/{KezdolapView,Area,KitGallery}.swift` · `ios/BoopKit/Sources/BoopDesign/Napkelte/{Area,AreaBlocks,OrbRing,Fog}.swift` · `ios/BoopKit/Sources/BoopDesign/Resources/Photos.xcassets/p-hegy.imageset`
 
