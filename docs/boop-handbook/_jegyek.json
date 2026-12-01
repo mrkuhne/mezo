@@ -2608,5 +2608,27 @@
     "munkamenet": "Edzés, Étel 2/8++ · Biztonságos lezárás",
     "mit_kapsz": "Az edzést mindig le tudod zárni. Az utolsó hátralévő gyakorlatot nem lehet későbbre tenni, és a lezárt edzés eredménye utólag nem változik meg.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.4": {
+    "cim": "A lezárt edzés az app bezárása után is lezárt marad",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "Ha net nélkül, az eredményoldalon bezárod az appot, a lezárt edzést utána sem lehet folytatni, és a perceid sem nőnek meg.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.5": {
+    "cim": "Egy késve beérkező csere nem írja át a lezárt edzést",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "Ha gyakorlatcsere közben lezárod az edzést, a később beérkező csere már nem változtat rajta, és nem hozza vissza.",
+    "szulo": "mezo-r36n9.240"
   }
 }
