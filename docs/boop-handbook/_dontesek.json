@@ -2196,11 +2196,12 @@
     "terulet": [
       "Alapok"
     ],
-    "cim": "Az RPG-appban hét szereplő lesz",
-    "suly": "Közepes",
-    "valasztas": "Boop az egész napé, Falat Béni az Étel, Vas Vilma az Edzés, Mocor a Sport, Szunya az Alvás, Derű a Check-in, Ambrus a Súly gazdája.",
-    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
-    "kovetkezmeny": "A Szkeptikus most kimarad, később visszajöhet."
+    "cim": "Az RPG-próbában több szereplővel lehet beszélgetni, mindegyiknek saját feladata van",
+    "suly": "Nagy",
+    "valasztas": "Teljes szereplőgárda készül, amellyel beszélgetni lehet. Minden szereplőnek saját feladata van, ahogy a régi webes csapatban.",
+    "miert": "„Képzeljük el ezt úgy, mint tényleg egy kicsi RPG világ.”",
+    "kovetkezmeny": "A szereplők neve, száma és feladata a harmadik látványkörben készül el, és a tulajdonos jóváhagyására vár. A Boop appban továbbra is csak Boop beszél.",
+    "levaltotta": "Az RPG-próbában azt a nyitott kérdést zárja le, hogy ki beszéljen."
   },
   "d-2026-12-01-rpg-felulet": {
     "datum": "2026-12-01",
@@ -2305,5 +2306,17 @@
     "valasztas": "Az első változatba Boop mostani beszélgetése kerül. A szereplőkre koppintva a területük nyílik meg. Saját hangjuk az első teljes változat után, külön leírással készül el.",
     "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
     "kovetkezmeny": "Az első változathoz nem kell bővíteni a szervert. A szereplők hangjához igen, ennek AI-költsége lesz, és az éles frissítéshez külön igen kell."
+  },
+  "d-2026-12-01-rpg-het-szereplo": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-appban hét szereplő lesz",
+    "suly": "Közepes",
+    "valasztas": "Boop az egész napé, Falat Béni az Étel, Vas Vilma az Edzés, Mocor a Sport, Szunya az Alvás, Derű a Check-in, Ambrus a Súly gazdája.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "A Szkeptikus most kimarad, később visszajöhet.",
+    "levaltotta": "Azt a nyitott kérdést zárja le, hogy hány szereplő legyen, és mi legyen a nevük és a feladatuk."
   }
 }
