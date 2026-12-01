@@ -1314,9 +1314,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/seasons/experiments · POST /api/seasons/experiments · POST /api/seasons/experiments/{id}/start ·
     PUT /api/seasons/experiments/{id}/days · POST /api/seasons/experiments/{id}/dismiss ·
     POST /api/seasons/experiments/{id}/keep
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 17 IT + 10 unit
-  - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MesocycleGateIT`,
-    `MesocycleRestartGateIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`, `SeasonBlockRelinkIT`,
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 18 IT + 10 unit
+  - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MenuTrainingDayIT`,
+    `MesocycleGateIT`, `MesocycleRestartGateIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`, `SeasonBlockRelinkIT`,
     `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`, `SeasonMenuApiIT`, `SeasonOverviewIT`, `SeasonPortsIT`,
     `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `JournalPopulator`,

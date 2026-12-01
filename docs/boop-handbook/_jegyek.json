@@ -1557,13 +1557,13 @@
     "munkamenet": "mezo-nippard-exercise-selection"
   },
   "mezo-r36n9.146": {
-    "cim": "Háttér: a heti menü tesztje néha magától elbukott",
+    "cim": "A heti menü edzésnapra is ugyanannyi ételt tervezett",
     "tipus": "Hiba",
     "szakasz": "B6 Évad",
     "terulet": [
       "Terv"
     ],
-    "mit_kapsz": "Semmi látható: egy szerveroldali teszt (a heti menü napi keretei) véletlenszerű sorrend miatt időnként elbukott; a javítás a tesztet teszi megbízhatóvá.",
+    "mit_kapsz": "A heti menü és a bevásárlólista előre számol a tervezett edzéssel, így edzés- és sportnapra több étel jut. A jóváhagyott ételek az edzés rögzítése előtt és után is a napi tervben maradnak. Az időnként elbukó szerverteszt ezt a hibát jelezte.",
     "munkamenet": "edzes-player-fixes"
   },
   "mezo-r36n9.148": {

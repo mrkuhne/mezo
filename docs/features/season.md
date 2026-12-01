@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-11-29
+updated: 2026-12-01
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -407,8 +407,10 @@ No season (nil overview), no candidates. The Ma wall loads the overview once (ca
 `MenuService` + the pure `MenuPlanner`:
 
 - **Frame per day** — `SeasonMenuSourcePort.frames` → `DayPlanService.skeleton(owner, date)`: the Étel day plan's own
-  windows (template or the 3 + 2 rhythm around wake / bed / the day's workouts), each window's budget from the day's
-  served target (`FuelDayService.getDay` — so a training day is bigger than a rest day exactly as the room serves it),
+  windows (template or the 3 + 2 rhythm around wake / bed / the day's workouts), each window's budget from
+  `FuelDayService.plannedTargets` — the served-target rule with the day's still-unlogged plan counted in
+  (`DayMovement.asPlanned`, `mezo-r36n9.146`, decision #178), so a training day gets the season preview's training-day
+  kcal. The served Étel target still rises only with the log, so until then the menu is above it. Also
   the window's `ordinal` among same-slot windows (the day plan's skip-key `n`) and the day's sessions (gym / run / sport).
   A kímélő day's windows have no budget and are not planned.
 - **Candidates** — `DayPlanService.recipeCandidates` ∩ `season_allowed_recipe`, minus anything the sensitivity profile
@@ -670,6 +672,8 @@ Backend (`./mvnw test -Dtest='Season*IT,Season*Test,MesocycleGateIT,GoalPrescrip
 S3: `MenuPlannerTest` (training day > rest day, scaled portions, 3-day dinner rule, repeats with few recipes, seeding,
 tip instead of an empty card, lactose intolerance, the season's NOVA rule, pre-session snack marked / added, another
 variant, alternatives), `ShoppingListBuilderTest` (merge across recipes, shelves, g → kg, tips buy nothing),
+`MenuTrainingDayIT` (frames = the season preview per day kind, every recipe order gives active days more than rest
+days, approved meals stay before and after the log, an unchanged refit changes nothing, a skipped gym day = rest day),
 `MenuServiceIT` (seeding saves nothing, days follow the budgets, variant + approved not re-planned, swap,
 **approvedMealIsTheDaySuggestion**, **onlyAllowedRecipesSuggested**, list with staples only on tap + check-off kept,
 **refitTouchesOnlyFutureDaysAndMarksTheList**, the job runs once on the menu day, the due window), `SeasonMenuApiIT`

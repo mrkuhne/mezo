@@ -33,8 +33,12 @@ vacsora) a kalóriájukkal.
 ## Hogyan működik
 - **Mikor:** az évad szabályaiban beállított napon és időpontban (alapból vasárnap 18:00) a háttérrendszer percenként
   ellenőrzi, kell-e menüt készíteni, és hetente egyszer elkészíti. Ha a szerver épp nem futott, aznap később pótolja.
-- **Mennyit:** minden nap kerete az évad számaiból jön — ugyanabból, amit az Étel szoba is mutat: az edzés- és sportnapok
-  többet kapnak, a pihenőnapok kevesebbet. A nap étkezési ablakai is ugyanazok, mint az Étel napi tervében (ébredés,
+- **Mennyit:** minden nap kerete az évad számaiból jön, és **a tervezett edzés előre beleszámít** (2026-12-01-től, döntés
+  #178): az edzés- és sportnapok többet kapnak, a pihenőnapok kevesebbet, és a bevásárlólista is eszerint készül. Az
+  Étel szoba napi kerete továbbra is csak akkor nő, amikor rögzíted az edzést, ezért addig a menü többet mutat nála.
+  A jóváhagyott ételek a rögzítés előtt és után is a napi tervben maradnak, amíg a nap nem változik nagyot (például
+  elmarad vagy átkerül egy edzés). Ha a menü készítése előtt kihagyottnak jelölsz egy edzést, azzal nem számol; ha
+  később marad el, a már megtervezett étel több lehet a kelleténél. A nap étkezési ablakai is ugyanazok, mint az Étel napi tervében (ébredés,
   lefekvés, edzés ideje alapján), ezért a jóváhagyott étel pontosan a saját ablakában jelenik meg ott.
 - **Adag:** minden recept adagját az ablak kalóriájához igazítja (fél adagtól dupla adagig, negyed adagos lépésekben).
 - **Változatosság:** ugyanaz a vacsora három napon belül nem ismétlődik, amíg van más választás; amiből kevesebbet

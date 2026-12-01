@@ -2203,5 +2203,18 @@
     "miert": "Te döntöttél így: „Igen, mehet”. A két munka érintett részei már bent vannak az appban, de a foglalásuk nyitva maradt, és megállította az építést.",
     "kovetkezmeny": "Folytatódhat az edzés biztonságos lezárása. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek. Ez nem engedély az étkezés részére, a telefonra telepítésre vagy a jóváhagyott kinézet módosítására.",
     "levaltotta": "Semmit nem vált le: a jóváhagyott terv (2026-11-30) változatlan."
+  },
+  "d-2026-12-01-menu-edzesnap": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Terv",
+      "Étel"
+    ],
+    "cim": "A heti menüben edzésnapra több étel jut",
+    "suly": "Közepes",
+    "valasztas": "A heti menü és a bevásárlólista előre számol a tervezett edzéssel, ezért edzés- és sportnapra több étel kerül, mint pihenőnapra.",
+    "miert": "Te döntöttél így: „Igen, több legyen”. A menü addig minden napra ugyanannyival számolt, mert az edzés csak a rögzítése után emelte a keretet, a menü viszont előre készül.",
+    "kovetkezmeny": "Az Étel szoba napi kerete továbbra is csak a rögzített edzés után nő, ezért addig a menü többet mutat nála. Ha egy edzés elmarad, a már megtervezett étel több lehet a kelleténél.",
+    "levaltotta": "Semmit nem vált le: az Étel napi keretének szabálya változatlan."
   }
 }
