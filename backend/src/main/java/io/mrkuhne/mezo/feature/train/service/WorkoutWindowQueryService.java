@@ -286,6 +286,15 @@ public class WorkoutWindowQueryService {
         public int movementKcal() {
             return plannedKcal + extraKcal;
         }
+
+        /**
+         * The day as planned (mezo-r36n9.146): the still-unlogged plan counted as if done. Logging a session moves
+         * its share from pending to logged, so nothing counts twice. For the weekly menu only — never the served
+         * target, which rises with the log alone (M2).
+         */
+        public DayMovement asPlanned() {
+            return new DayMovement(plannedDone, plannedKcal + pendingKcal, extraKcal, 0);
+        }
     }
 
     /**
