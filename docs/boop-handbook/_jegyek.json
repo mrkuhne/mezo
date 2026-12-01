@@ -2595,5 +2595,38 @@
     "munkamenet": "RPG-világ · leírás",
     "mit_kapsz": "Egy teljes lista és egy leírás arról, hogyan kerül át a hat terület hiánytalanul az RPG-appba; te hagyod jóvá.",
     "szulo": "mezo-r36n9.247"
+  },
+  "mezo-r36n9.248": {
+    "cim": "Edzés: gyenge netnél egy sorozat kétszer is bekerülhet",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Ha a szerver válasza elveszik és a telefon újraküldi a sorozatot, a szerver akkor is csak egyszer menti el.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.249": {
+    "cim": "Apple Health: a hiányos küldés ne törölje a meglévő adatot",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Ha a telefon kevesebb egészségadatot lát, mint korábban, a szerveren már meglévő napi és alvásadatok nem tűnnek el.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.250": {
+    "cim": "Edzés: téves pihenőnap-üzenet, ha nem érhető el a terv",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Ha az edzésterv nem tölthető be, az Indítás ezt írja ki, nem azt, hogy pihenőnap van.",
+    "szulo": "mezo-r36n9"
   }
 }

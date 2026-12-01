@@ -19,6 +19,9 @@ rows were machine checked, a sample was read against the code, and every Swift f
 | CHK | check-in and the whole Energia area (#171) |
 | KER | the frame: menu bar, entries from outside, notifications, widgets, Health, offline queue |
 
+**Verification (2026-12-01): most of PLY was read against the code. The other nine files have no verified row.** Exact IDs,
+corrections and the defects checked so far are in ELLENORZES.md.
+
 Row IDs are stable: never renumber, gaps are fine.
 
 **Draft row IDs on 2026-12-01: 2223 unique.** PLY 200 · EDZ 315 · BLK 438 · ETA 251 · ETB 269 · ALV 108 · SUL 101 · SPT 232 ·
