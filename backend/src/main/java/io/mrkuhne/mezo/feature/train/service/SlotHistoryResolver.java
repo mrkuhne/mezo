@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.train.service;
 
 import io.mrkuhne.mezo.feature.train.config.TrainStyleProperties;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
+import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository;
@@ -11,7 +12,9 @@ import io.mrkuhne.mezo.feature.train.service.SlotHistory.DayBest;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Instance;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Scope;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Source;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -212,10 +215,21 @@ public class SlotHistoryResolver {
         return trained.stream().filter(t -> dayId.equals(t.dayId())).map(Trained::instance).toList();
     }
 
+    /** The record order: heaviest, then most reps, then the earliest date. A missing weight is never a record. */
     private static Best best(List<Instance> instances) {
         return instances.stream()
-            .flatMap(i -> i.sets().stream().map(s -> new Best(s.getWeightKg(), s.getReps(), i.date())))
-            .max(Comparator.comparing(Best::weightKg))
+            .flatMap(i -> i.sets().stream()
+                .filter(s -> s.getWeightKg() != null)
+                .map(s -> new Best(s.getWeightKg(), s.getReps(), i.date() != null ? i.date() : setDate(s))))
+            .max(Comparator.comparing(Best::weightKg)
+                .thenComparing(Best::reps)
+                .thenComparing(Best::date, Comparator.reverseOrder()))
             .orElse(null);
+    }
+
+    /** The same fallback date as {@code ExerciseRecordService.setDate}. */
+    private static LocalDate setDate(ExerciseSetEntity s) {
+        Instant at = s.getDoneAt() != null ? s.getDoneAt() : s.getCreatedAt();
+        return at.atZone(ZoneId.systemDefault()).toLocalDate();
     }
 }

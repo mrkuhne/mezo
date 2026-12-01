@@ -214,7 +214,7 @@ so the generator filter doesn't change.
     `splitIsLimitedToItsOwnBlock`.
 - [x] **Sources.** `firstOnDay`, `lag28IsDay`, `lag29IsStale`, `equallyOldDaysAreNotStale` (both 90 and 92 days old),
       `trainedAgainIsDay`, `missingInstanceDateIsNotStale`.
-- [ ] **Records.** `heaviestThenReps`, `equalBestKeepsTheEarlierDate`, `zeroKgCountsMissingWeightDoesNot`,
+- [x] **Records.** `heaviestThenReps`, `equalBestKeepsTheEarlierDate`, `zeroKgCountsMissingWeightDoesNot`,
       `techniqueMainPartCounts`, `staleDayKeepsItsRecord`, `dayBestNeverExceedsAllTime`,
       `openDeletedAndForeignDataNeverCount` (open workout; deleted instance; deleted set; another user), `skippedAndWarmupsNeverCount`.
       A `Best`'s date is the instance's; if that is missing, the set's own date, as in `ExerciseRecordService.setDate`.

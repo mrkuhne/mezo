@@ -30,6 +30,7 @@ import io.mrkuhne.mezo.support.populator.MesoTemplatePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -592,5 +593,154 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
             s.setTargetRepMax(max);
             setRepository.saveAndFlush(s);
         }
+    }
+
+    // ── §5.4 records ────────────────────────────────────────────────────────────
+
+    @Test
+    void heaviestThenReps() {
+        done(thursday, thursdayRow, 1, "60", 8);
+        done(monday, mondayRow, 2, "80", 6);
+        done(monday, mondayRow, 9, "80", 8);
+        done(monday, mondayRow, 16, "75", 12);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertBest(dayBest(h), "80", 8);
+        assertBest(h.allTimeBest(), "80", 8);
+        assertThat(dayBest(h).date()).isEqualTo(LocalDate.now().minusDays(9));
+    }
+
+    @Test
+    void equalBestKeepsTheEarlierDate() {
+        done(thursday, thursdayRow, 1, "80", 8);
+        done(monday, mondayRow, 2, "80", 8);
+        done(monday, mondayRow, 9, "80.00", 8);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertThat(dayBest(h).date()).isEqualTo(LocalDate.now().minusDays(9));
+        assertThat(h.allTimeBest().date()).isEqualTo(LocalDate.now().minusDays(9));
+    }
+
+    @Test
+    void missingInstanceDateUsesTheSetsOwnDate() {
+        WorkoutSessionEntity undated = train.createWorkoutInstance(owner, monday, null, "completed");
+        LocalDate doneOn = LocalDate.now().minusDays(5);
+        train.createLoggedSet(owner, mondayRow.getId(), undated.getId(), 0, "80", 8, 1,
+            doneOn.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant());
+
+        assertThat(load(monday, mondayRow).allTimeBest().date()).isEqualTo(doneOn);
+    }
+
+    @Test
+    void zeroKgCountsMissingWeightDoesNot() {
+        WorkoutSessionEntity bodyweight =
+            train.createWorkoutInstance(owner, monday, LocalDate.now().minusDays(2), "completed");
+        train.createExerciseSetFull(owner, mondayRow.getId(), bodyweight.getId(), 0, null, 20, false);
+        done(thursday, thursdayRow, 1, "0", 10);
+
+        SlotHistory mon = load(monday, mondayRow);
+        assertThat(mon.source()).isEqualTo(Source.DAY); // it is still the day's history
+        assertThat(dayBest(mon)).isNull();
+        assertBest(mon.allTimeBest(), "0", 10);
+        assertBest(dayBest(load(thursday, thursdayRow)), "0", 10);
+    }
+
+    @Test
+    void techniqueMainPartCounts() {
+        done(thursday, thursdayRow, 1, "60", 8);
+        techniqueSet(mondayRow, done(monday, mondayRow, 2, "80", 8), 1, "90", 5);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertBest(dayBest(h), "90", 5);
+        assertBest(h.allTimeBest(), "90", 5);
+    }
+
+    @Test
+    void staleDayKeepsItsRecord() {
+        done(monday, mondayRow, 60, "80", 8);
+        done(thursday, thursdayRow, 1, "70", 8);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertThat(h.source()).isEqualTo(Source.DAY_STALE);
+        assertBest(dayBest(h), "80", 8);
+    }
+
+    @Test
+    void dayBestNeverExceedsAllTime() {
+        done(thursday, thursdayRow, 1, "70", 8);
+        done(monday, mondayRow, 40, "80", 8);
+        done(monday, mondayRow, 2, "75", 8);
+
+        for (SlotHistory h : resolver.load(owner,
+                List.of(new Slot(monday, mondayRow), new Slot(thursday, thursdayRow))).values()) {
+            assertBest(h.allTimeBest(), "80", 8);
+            assertThat(h.days()).hasSize(2).allSatisfy(d ->
+                assertThat(d.best().weightKg()).isLessThanOrEqualTo(h.allTimeBest().weightKg()));
+        }
+    }
+
+    @Test
+    void openDeletedAndForeignDataNeverCount() {
+        done(thursday, thursdayRow, 1, "70", 8);
+        done(monday, mondayRow, 2, "80", 8);
+
+        // Each one counts until it is reopened or deleted, so the filter is what removes it.
+        WorkoutSessionEntity reopened = done(monday, mondayRow, 0, "120", 8);
+        assertBest(load(monday, mondayRow).allTimeBest(), "120", 8);
+        reopened.setStatus("active");
+        train.save(reopened);
+        assertOnlyTheTwoCount();
+
+        WorkoutSessionEntity deleted = done(monday, mondayRow, 1, "130", 8);
+        assertBest(load(monday, mondayRow).allTimeBest(), "130", 8);
+        sessionRepository.delete(sessionRepository.findById(deleted.getId()).orElseThrow());
+        assertOnlyTheTwoCount();
+
+        WorkoutSessionEntity emptied = done(monday, mondayRow, 1, "140", 8);
+        assertBest(load(monday, mondayRow).allTimeBest(), "140", 8);
+        setRepository.deleteAll(setRepository
+            .findByCreatedByAndWorkoutSessionIdOrderByCreatedAtAsc(owner, emptied.getId()));
+        assertOnlyTheTwoCount();
+
+        // Another user's workout, even when it points at this day and this exercise row.
+        UUID stranger = databasePopulator.populateUser("slot-stranger@test.local");
+        WorkoutSessionEntity foreign =
+            train.createWorkoutInstance(stranger, monday, LocalDate.now(), "completed");
+        train.createLoggedSet(stranger, mondayRow.getId(), foreign.getId(), 0, "150", 8, 1);
+        assertOnlyTheTwoCount();
+    }
+
+    private void assertOnlyTheTwoCount() {
+        SlotHistory h = load(monday, mondayRow);
+        assertThat(h.shared()).hasSize(2);
+        assertOwnRecord(h, "80", 8);
+        assertBest(h.allTimeBest(), "80", 8);
+    }
+
+    @Test
+    void skippedAndWarmupsNeverCount() {
+        done(thursday, thursdayRow, 1, "70", 8);
+        WorkoutSessionEntity real = done(monday, mondayRow, 2, "80", 8);
+        train.createExerciseSetFull(owner, mondayRow.getId(), real.getId(), 1, new BigDecimal("120"), 8, true);
+        warmup(real, 2, "130");
+        // An instance with nothing but those is no instance at all.
+        WorkoutSessionEntity empty = train.createWorkoutInstance(owner, monday, LocalDate.now(), "completed");
+        warmup(empty, 0, "140");
+        train.createExerciseSetFull(owner, mondayRow.getId(), empty.getId(), 1, new BigDecimal("150"), 8, true);
+        train.createExerciseSetFull(owner, mondayRow.getId(), empty.getId(), 2, new BigDecimal("160"), null, false);
+
+        assertOnlyTheTwoCount();
+        assertThat(load(monday, mondayRow).day()).extracting(Instance::id).containsExactly(real.getId());
+    }
+
+    private void warmup(WorkoutSessionEntity instance, int index, String kg) {
+        ExerciseSetEntity s =
+            train.createLoggedSet(owner, mondayRow.getId(), instance.getId(), index, kg, 8, 1);
+        s.setKind("warmup");
+        setRepository.saveAndFlush(s);
     }
 }
