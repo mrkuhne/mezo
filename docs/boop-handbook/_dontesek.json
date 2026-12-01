@@ -2008,6 +2008,18 @@
     "kovetkezmeny": "A részletező lehúzásakor a recept nyitva marad; a receptből a bal felső nyíllal lépsz vissza.",
     "levaltotta": "A recept felhúzható lapként."
   },
+  "d-2026-11-29-etkezes-oldala-vercukorral": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldala a recept oldalának stílusát követi, vércukorkártyával",
+    "suly": "Közepes",
+    "valasztas": "Az egész étkezésoldal a recept oldalának stílusát kapja. A harmadik értékelő kártya a vércukor-válasz kis görbéje, az „Így lenne jobb” helyett; koppintásra nyílik a részletes magyarázat.",
+    "miert": "A két oldal nagyon eltért egymástól, a vércukorgörbe és a magyarázata pedig hiányzott.",
+    "kovetkezmeny": "A vércukor-válasz három sáv (alacsony, közepes, magas), szám nélkül, a régi app szabályával és szövegeivel. Az általános javítási tippek nem kapnak külön kártyát az étkezés oldalán. A legnagyobb betűméreteknél a szempontlap fejléce és számai csak az étkezésnél kerülnek egymás alá (2026-11-30), a recept oldala nem változik.",
+    "levaltotta": "Az étkezés oldalának egyszínű csempés értékelése és a szöveges vércukortippek."
+  },
   "d-2026-11-30-napi-rekord": {
     "datum": "2026-11-30",
     "terulet": [
@@ -2154,6 +2166,30 @@
     "kovetkezmeny": "A kiadások és az automatikus ellenőrzések a mostani módon működnek tovább. Saját tesztgépet nem kötünk be.",
     "levaltotta": "Elvetve: a kódtár priváttá tétele. A terve megmarad, de semmi nem valósult meg belőle."
   },
+  "d-2026-12-01-vercukor-szoveg-igazodik": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az alacsony vércukor-válasz szövege igazodik az ételhez",
+    "suly": "Kicsi",
+    "valasztas": "Alacsony vércukor-válasznál a „Szép egyensúly” és a szövege csak akkor marad, ha az ételben ismert adat szerint legalább 4 g rost és legalább 15 g fehérje van. Minden más esetben, akkor is, ha valamelyik adat hiányzik, ez jelenik meg: „Enyhe válasz” – „Ez az étel várhatóan csak kicsit emeli meg a vércukrodat.”",
+    "miert": "A régi szöveg rost nélküli ételnél is a rostot dicsérte, ez félrevezető volt. Te döntöttél így: „Igazodjon az ételhez”.",
+    "kovetkezmeny": "Csak ez a szöveg változik. A sáv, a görbe, a számok (a „rost 0 g” is) és a többi szöveg marad.",
+    "levaltotta": "A régi app szövege, amely minden alacsony válasznál ugyanaz volt. Elvetve: a szöveg változatlanul hagyása."
+  },
+  "d-2026-12-01-offline-takaro-hatter": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Net nélkül takaró háttér az étkezés oldalának alsó gombjai mögött",
+    "suly": "Kicsi",
+    "valasztas": "Ha nincs net, a „Javítani és törölni net kell — most nincs.” sor és a két halvány gomb mögé fedő, sötét háttér kerül, puha felső széllel, az oldal meglévő sötét színével.",
+    "miert": "Net nélkül a figyelmeztetés a pontszámok csempéire került, és azok a halvány gombokon is átlátszottak. Te döntöttél így: „Takaró háttér”.",
+    "kovetkezmeny": "Csak net nélkül látszik. A szöveg, a gombok helye és halványsága, a koppintás és a görgetés, valamint a netes kinézet nem változik.",
+    "levaltotta": "Elvetve: minden marad, ahogy van."
+  },
   "d-2026-11-30-unnepi-kinezet": {
     "datum": "2026-11-30",
     "terulet": [
@@ -2204,6 +2240,7 @@
     "kovetkezmeny": "Folytatódhat az edzés biztonságos lezárása. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek. Ez nem engedély az étkezés részére, a telefonra telepítésre vagy a jóváhagyott kinézet módosítására.",
     "levaltotta": "Semmit nem vált le: a jóváhagyott terv (2026-11-30) változatlan."
   },
+<<<<<<< HEAD
   "d-2026-12-01-menu-edzesnap": {
     "datum": "2026-12-01",
     "terulet": [
@@ -2216,5 +2253,18 @@
     "miert": "Te döntöttél így: „Igen, több legyen”. A menü addig minden napra ugyanannyival számolt, mert az edzés csak a rögzítése után emelte a keretet, a menü viszont előre készül.",
     "kovetkezmeny": "Az Étel szoba napi kerete továbbra is csak a rögzített edzés után nő, ezért addig a menü többet mutat nála. Ha egy edzés elmarad, a már megtervezett étel több lehet a kelleténél.",
     "levaltotta": "Semmit nem vált le: az Étel napi keretének szabálya változatlan."
+=======
+  "d-2026-12-01-etkezes-lap-alja": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldalának alja marad, ahogy elkészült",
+    "suly": "Kicsi",
+    "valasztas": "Három eltérés marad a jóváhagyott próbaváltozathoz képest: kevesebb az üres hely az utolsó kártya alatt; a „MIBŐL ÁLLT” kártyán nincs tételszám (a lap tetején továbbra is ott van); a legnagyobb betűméretnél a mennyiség és a kalória az étel neve alatt áll.",
+    "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
+    "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
+    "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
+>>>>>>> origin/main
   }
 }

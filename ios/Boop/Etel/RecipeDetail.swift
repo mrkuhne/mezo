@@ -39,7 +39,7 @@ struct RecipeDetailPage: View {
     @State private var busyPhoto = false
     @State private var askRemove = false
     /// The dimension whose explanation is open (the page's own drawer).
-    @State private var openDim: ScoreDimension?
+    @State private var openDim: DimensionEntry?
     @State private var vote: Bool?
     /// He tapped a vote on this page: the stored one read later must not overwrite it.
     @State private var voteTouched = false
@@ -70,6 +70,7 @@ struct RecipeDetailPage: View {
                 steps(recipe)
                 history
             }
+            .geometryGroup()   // one container under the blur, as on the meal page (mezo-r36n9.245)
             .blur(radius: openDim == nil ? 0 : 14)
             .animation(reduceMotion ? nil : .snappy, value: openDim == nil)
             // A real sheet, never a panel drawn over the page: its drag-down may close only itself (mezo-r36n9.226).
@@ -201,11 +202,12 @@ struct RecipeDetailPage: View {
     }
 
     /// The tapped dimension in full, in its own drawer over the blurred page.
-    private func dimensionDrawer(_ d: ScoreDimension) -> some View {
+    private func dimensionDrawer(_ e: DimensionEntry) -> some View {
         let b = breakdown?.breakdown
         let ex = dimensionExtremes(b?.dimensions ?? [])
-        return RecipeDimensionDetail(dimension: d, isWeak: d.id == ex.weakest, isStrong: d.id == ex.strongest,
-                                     tips: (b?.improve ?? []).filter { $0.dimension == d.id }, close: { openDim = nil })
+        return ScoreDimensionDetail(entry: e, subject: .recipe, isWeak: e.id == ex.weakest, isStrong: e.id == ex.strongest,
+                                    tips: (b?.improve ?? []).filter { $0.dimension == e.id }, note: e.dimension?.note,
+                                    close: { openDim = nil })
     }
 
     /// Optimistic vote; on failure it snaps back and says so. Writes are serialized (a fast toggle never lands out of
@@ -256,15 +258,7 @@ struct RecipeDetailPage: View {
                 VStack(spacing: 0) {
                     ForEach(Array(r.ingredients.enumerated()), id: \.offset) { k, i in
                         if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Circle().fill(Hue.fuel.glow.opacity(0.7)).frame(width: 5, height: 5).offset(y: -3)
-                            Text(i.name).nkFont(15).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 6)
-                            Text(amountText(i)).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white.opacity(0.85))
-                                .monospacedDigit()
-                        }
-                        .padding(.vertical, 9)
-                        .accessibilityElement(children: .combine)
+                        EtelIngredientRow(name: i.name, amount: amountText(i))
                     }
                 }
             }
@@ -337,7 +331,7 @@ struct RecipeDetailPage: View {
         #if DEBUG
         // Simulator review: `-receptDim who` opens that dimension's page once the evaluation is in.
         if let id = UserDefaults.standard.string(forKey: "receptDim"),
-           let d = breakdown?.breakdown?.dimensions.first(where: { $0.id == id }) { openDim = d }
+           let e = breakdown?.breakdown.map(recipeBreakdownRows)?.first(where: { $0.id == id }) { openDim = e }
         #endif
     }
 
