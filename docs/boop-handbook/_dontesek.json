@@ -2240,7 +2240,18 @@
     "kovetkezmeny": "Folytatódhat az edzés biztonságos lezárása. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek. Ez nem engedély az étkezés részére, a telefonra telepítésre vagy a jóváhagyott kinézet módosítására.",
     "levaltotta": "Semmit nem vált le: a jóváhagyott terv (2026-11-30) változatlan."
   },
-<<<<<<< HEAD
+  "d-2026-12-01-etkezes-lap-alja": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldalának alja marad, ahogy elkészült",
+    "suly": "Kicsi",
+    "valasztas": "Három eltérés marad a jóváhagyott próbaváltozathoz képest: kevesebb az üres hely az utolsó kártya alatt; a „MIBŐL ÁLLT” kártyán nincs tételszám (a lap tetején továbbra is ott van); a legnagyobb betűméretnél a mennyiség és a kalória az étel neve alatt áll.",
+    "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
+    "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
+    "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
+  },
   "d-2026-12-01-menu-edzesnap": {
     "datum": "2026-12-01",
     "terulet": [
@@ -2253,18 +2264,5 @@
     "miert": "Te döntöttél így: „Igen, több legyen”. A menü addig minden napra ugyanannyival számolt, mert az edzés csak a rögzítése után emelte a keretet, a menü viszont előre készül.",
     "kovetkezmeny": "Az Étel szoba napi kerete továbbra is csak a rögzített edzés után nő, ezért addig a menü többet mutat nála. Ha egy edzés elmarad, a már megtervezett étel több lehet a kelleténél.",
     "levaltotta": "Semmit nem vált le: az Étel napi keretének szabálya változatlan."
-=======
-  "d-2026-12-01-etkezes-lap-alja": {
-    "datum": "2026-12-01",
-    "terulet": [
-      "Étel"
-    ],
-    "cim": "Az étkezés oldalának alja marad, ahogy elkészült",
-    "suly": "Kicsi",
-    "valasztas": "Három eltérés marad a jóváhagyott próbaváltozathoz képest: kevesebb az üres hely az utolsó kártya alatt; a „MIBŐL ÁLLT” kártyán nincs tételszám (a lap tetején továbbra is ott van); a legnagyobb betűméretnél a mennyiség és a kalória az étel neve alatt áll.",
-    "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
-    "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
-    "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
->>>>>>> origin/main
   }
 }
