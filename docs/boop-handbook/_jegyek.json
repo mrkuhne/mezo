@@ -2584,5 +2584,16 @@
     "munkamenet": "RPG-világ · próbaváltozat",
     "mit_kapsz": "Kipróbálhatod, hogyan fér össze a pixelgrafikás völgy a letisztult, sötét felülettel, és megismered a javasolt szereplőket.",
     "szulo": "mezo-r36n9.247"
+  },
+  "mezo-r36n9.247.2": {
+    "cim": "RPG-app: kérdések, teljes lista és leírás a hat területről",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "RPG-világ · leírás",
+    "mit_kapsz": "Egy teljes lista és egy leírás arról, hogyan kerül át a hat terület hiánytalanul az RPG-appba; te hagyod jóvá.",
+    "szulo": "mezo-r36n9.247"
   }
 }
