@@ -64,7 +64,7 @@ Read from tickets, comments, remote branches and dirty worktrees. **This is not 
 | `.125` rest pause | Merged, `allapot:var-rad`; no Owns list in ticket or comments. Technique rules must not change | Not blocking |
 | `.150` phone install | `allapot:var-rad`; no Owns list. An install and owner check task | Not blocking; tell that session before our install |
 | `.240` ceremony | Step 1 merged. **Step 2 is under way:** `WorkoutSession.postpone`, `EdzesStore`/`EdzesRoom` (covers, finish, note), `WorkoutPlayer` (`.finish`, postpone row), `WorkoutActivityController.run`, tests. Steps 3–5 rebuild `WorkoutCeremony.swift` | See „Order with `.240`" |
-| `.232` / `.233` | On main, waiting for the phone check. `.232` owns `WorkoutSession.swift`, two test suites and set-index readers; `.233` owns the notification route. Their yes was for `.240`'s listed places only | Before step 2, ask our fő session for a yes to our list and record it. Keep `plan(at:)`, `specialAt` and the `.233` route as they are |
+| `.232` / `.233` | On main, waiting for the phone check. `.232` owns `WorkoutSession.swift`, two test suites and set-index readers; `.233` owns the notification route. Our fő session, which runs both tickets, gave its yes for steps 2–3 on 2026-12-01, only for what those steps list. It has no unmerged work there | Conditions: `plan(at:)` stays the only set-to-plan mapping, `specialAt` is kept (also in saved workouts), and a tap never reopens a workout that is closing. We don't edit `resumeAsked()`, `covered`, the close setters or the notification route. This yes doesn't cover `.15` or `.113` |
 | `.230` | Owns the head buttons in `WorkoutBriefing`/`WorkoutPlayer` and six `Napkelte` files. Worktree `serene-snyder-a48204` has uncommitted changes in both screens | Don't touch those buttons or kit files; keep our diff away from them |
 | `.234` video | Spec approved, spike next; no product code | See „`catalogId`" |
 | `.243` | Open | Not fixed here. `.240` step 5 covers the closing-page half |
@@ -156,7 +156,7 @@ or `BoopTests/<Suite>`. Delete your simulators at the end.
 | n/4 | Step | Depends on | Result |
 |---|---|---|---|
 | 1 | Server: per-day history, weight and contract | plan OK | Tested server, on the branch |
-| 2 | Phone rules: gold, swaps, saved data, missions | 1; `.240` step 2 merged; `.232`/`.233` yes | Tested rules, on the branch |
+| 2 | Phone rules: gold, swaps, saved data, missions | 1; `.240` step 2 merged | Tested rules, on the branch |
 | 3 | Phone screens: Rekordok, rest, closing rows | 2; `.240` answer on the rows | All screens, on the branch |
 | 4 | Check, review, ship | 3 | Merged, deployed, on the phone; **series may go on with `.234`** |
 
@@ -258,7 +258,8 @@ so the generator filter doesn't change.
 ## Step 2/4: Phone rules — gold, swaps, saved data, missions
 
 **Spec:** §5.1 (swap row), §5.5, §5.6 (phone rules), §5.7 (missions, last time), §10 Phone. **Starts only when** `.240`
-step 2 is on main and the `.232`/`.233` yes is in bd.
+step 2 is on main. Keep the `.232`/`.233` conditions in „Other tickets”: every plan lookup, also when re-judging an edit,
+goes through `plan(at:)`.
 
 **Owns:** in `ios/BoopKit/Sources/BoopCore/Train/`: new `RecordBaseline.swift`, new `RecordJudge.swift`;
 `WorkoutSession.swift` (`SetVerdict` comment, `SessionSet`, `SessionExercise`, `WorkoutSession.init`, `log`,
@@ -386,7 +387,7 @@ Tests: new `RecordsSheetModelTests`, new `RecordsSheetTests`, `EdzesStoreTests`.
 - [ ] **Simulator, real taps:** log a day record, an all-time record, a repeat, an edit that changes a later verdict, a
       swap with earlier gold sets, and a plan refresh; minimise and kill the app mid-workout; finish. Offline from the
       cache; a failed records request followed by a retry; the loading rows. Check that `.232` (an added set goes before
-      the special one), `.233` (the notification returns to the player) and `.240`'s merged finish routes still work.
+      the special one), `.233` (the notification returns to the running player, but never reopens a closing workout) and `.240`'s merged finish routes still work.
       The firewall blocks the simulator's live calls, so use the preview or stubbed transport.
 - [ ] **System** Reduce Motion on (not a preview flag): the sheet, rest card and closing rows add no movement. Accessibility
       audit of the same three. **Every state at the largest text** on the SE and the Pro Max. Pictures go next to 1–5.
