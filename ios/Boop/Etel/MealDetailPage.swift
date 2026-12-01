@@ -186,6 +186,19 @@ struct MealDetailPage: View {
             .opacity(online ? 1 : 0.45)
         }
         .padding(.horizontal, 18).padding(.top, 12).padding(.bottom, 8)
+        // Offline only: covers the page behind the line and the dimmed buttons (decision #175). It fades in from 24 pt
+        // above the bar and is solid where the line starts; it takes no touches.
+        .background {
+            if !online {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [NK.ground.opacity(0), NK.ground], startPoint: .top, endPoint: .bottom).frame(height: 36)
+                    NK.ground
+                }
+                .padding(.top, -24)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+            }
+        }
         .background(LinearGradient(colors: [.clear, NK.ground.opacity(0.9)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
     }
 }

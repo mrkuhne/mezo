@@ -46,6 +46,9 @@ closes only the drawer, and the page keeps its scroll position (#143). Its one h
   today's „Ennél az étkezésnél még nincs pontszám erre a szempontra — akkor jelenik meg, ha az étkezés pontozása
   megérkezik.”
 - **Offline:** the page shows what is loaded; Javítás and Törlés are disabled with today's line.
+  **Covering background (owner, 2026-12-01, decision #175: „Takaró háttér”):** only offline, the line and both
+  buttons get an opaque `NK.ground` background with a soft top edge, so nothing of the page shows through them. Text,
+  positions, sizes, dimming, taps and scrolling stay; the online look does not change; the shared frame is untouched.
 - **Drinks** use the same page, with the „Ital” wording.
 
 ## 5. Dimension drawer (shared with the recipe page)

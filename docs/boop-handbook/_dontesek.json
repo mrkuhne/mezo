@@ -2177,5 +2177,17 @@
     "miert": "A régi szöveg rost nélküli ételnél is a rostot dicsérte, ez félrevezető volt. Te döntöttél így: „Igazodjon az ételhez”.",
     "kovetkezmeny": "Csak ez a szöveg változik. A sáv, a görbe, a számok (a „rost 0 g” is) és a többi szöveg marad.",
     "levaltotta": "A régi app szövege, amely minden alacsony válasznál ugyanaz volt. Elvetve: a szöveg változatlanul hagyása."
+  },
+  "d-2026-12-01-offline-takaro-hatter": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Net nélkül takaró háttér az étkezés oldalának alsó gombjai mögött",
+    "suly": "Kicsi",
+    "valasztas": "Ha nincs net, a „Javítani és törölni net kell — most nincs.” sor és a két halvány gomb mögé fedő, sötét háttér kerül, puha felső széllel, az oldal meglévő sötét színével.",
+    "miert": "Net nélkül a figyelmeztetés a pontszámok csempéire került, és azok a halvány gombokon is átlátszottak. Te döntöttél így: „Takaró háttér”.",
+    "kovetkezmeny": "Csak net nélkül látszik. A szöveg, a gombok helye és halványsága, a koppintás és a görgetés, valamint a netes kinézet nem változik.",
+    "levaltotta": "Elvetve: minden marad, ahogy van."
   }
 }
