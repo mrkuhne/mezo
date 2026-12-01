@@ -15,13 +15,15 @@ struct ClosingNoteSheet: View {
     }
 
     var body: some View {
-        // It scrolls, so the field and the button can both be reached at the largest text sizes over the keyboard.
+        // It scrolls, so the field and the button can both be reached at the largest text sizes over the keyboard. There
+        // the field is short and scrolls inside, and the page follows it as it grows: the line he types stays in sight.
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Hogy ment?").nkFont(28, design: .serif).foregroundStyle(.white)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityAddTraits(.isHeader)
                 TextField("Írd ide, ha van mit.", text: $draft, axis: .vertical)
-                    .nkFont(17).foregroundStyle(.white).lineLimit(type.isAccessibilitySize ? 2...6 : 4...10)
+                    .nkFont(17).foregroundStyle(.white).lineLimit(type.isAccessibilitySize ? 2...3 : 4...10)
                     .focused($focused)
                     .padding(16).nkGlass(20)
                     .onChange(of: draft) {
@@ -33,9 +35,11 @@ struct ClosingNoteSheet: View {
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
+        .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CeremonyButton(title: "Mentem", hue: .mozgas) { onSave(draft) }
                 .padding(.horizontal, 20).padding(.vertical, 12)
+                .background(NK.ground)
         }
         .presentationDetents([.medium, .large])
         .presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
