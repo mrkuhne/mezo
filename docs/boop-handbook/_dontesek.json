@@ -2214,5 +2214,16 @@
     "miert": "A szövegek és a menük RPG-stílusa nem tetszett, a sötét, letisztult stílus nagyon.",
     "kovetkezmeny": "A második kör képernyőinek kezelőfelülete újrakészül. A homályosítás több helyen is megjelenik.",
     "levaltotta": "A második kör pixeles betűit, keretes ablakait és menüit. A pixelgrafikás helyszínek és a meleg színek maradnak."
+  },
+  "d-2026-12-01-rpg-idojaras": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próba valódi időjárása: csak a városod kell hozzá",
+    "suly": "Közepes",
+    "valasztas": "Az időjárás-szolgáltató csak a városodat kapja meg. A telefon helyét az app nem kéri el.",
+    "miert": "A három lehetőség közül ezt választottad, külön indoklás nélkül. A másik kettő a telefon hozzávetőleges helye és a kézi beállítás volt.",
+    "kovetkezmeny": "A várost te adod meg, és utazáskor át kell írnod. A szolgáltatót még nem választottuk ki, és ebből még semmi nem épült meg."
   }
 }
