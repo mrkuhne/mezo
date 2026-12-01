@@ -547,8 +547,13 @@ struct WorkoutPlayer: View {
     }
 
     /// **The verdict of the set just done** — the reason the rest screen exists at all.
-    private func verdictCard(_ set: SessionSet, exercise: SessionExercise) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+    private func verdictCard(_ logged: SessionSet, exercise: SessionExercise) -> some View {
+        #if DEBUG
+        let set = RecordsDemo.rest(logged)
+        #else
+        let set = logged
+        #endif
+        return HStack(alignment: .top, spacing: 12) {
             // The same mark as the set table's, so the card and the row agree at a glance.
             Group {
                 switch set.verdict {
@@ -1198,9 +1203,12 @@ struct WorkoutPlayer: View {
 
     @ViewBuilder private func recordsSheet(_ id: UUID) -> some View {
         if let e = session.exercises[id] {
-            RecordsSheet(name: e.name, hue: hue,
-                         model: RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date())),
-                         onAppearLoad: onLoadRecords)
+            #if DEBUG
+            let model = RecordsDemo.model ?? RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date()))
+            #else
+            let model = RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date()))
+            #endif
+            RecordsSheet(name: e.name, hue: hue, model: model, onAppearLoad: onLoadRecords)
         }
     }
 

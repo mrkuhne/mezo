@@ -9,7 +9,8 @@ import BoopDesign
 struct WorkoutCeremonyFactsTests {
     let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
-    /// One exercise and what happened to it. `best` is his earlier best: a heavier set becomes a record.
+    /// One exercise and what happened to it. `best` is his earlier best, as last time and as the all-time bar (since
+    /// mezo-r36n9.235 gold needs a bar): a heavier set becomes a record.
     struct Row {
         var name = "Gyakorlat", muscle = "chest"
         var plan: [(kg: Double?, reps: Int)]
@@ -23,7 +24,11 @@ struct WorkoutCeremonyFactsTests {
             PlannedExercise(id: UUID(), name: row.name, muscle: row.muscle, type: .compound,
                             sets: row.plan.map { PrescribedSet(kind: .working, targetKg: $0.kg, targetReps: $0.reps) },
                             warmupCount: 0, workingCount: row.plan.count, repMin: 6, repMax: 12, targetRIR: 2,
-                            lastWeek: row.best.map { LastWeekSet(weightKg: $0.kg, reps: $0.reps, rir: 2) })
+                            lastWeek: row.best.map { LastWeekSet(weightKg: $0.kg, reps: $0.reps, rir: 2) },
+                            recordBaseline: row.best.map {
+                                RecordBaseline(scope: .shared, source: .shared,
+                                               allTimeBest: RecordSet(weightKg: $0.kg, reps: $0.reps, date: "2026-11-23"))
+                            })
         }
         var s = WorkoutSession(TodayWorkout(exercises: planned), startedAt: start)
         for (row, e) in zip(rows, planned) {
@@ -60,7 +65,8 @@ struct WorkoutCeremonyFactsTests {
     /// `.235` keeps this one: a record is a record even when he skipped the rest of the exercise.
     @Test func recordsOfSkippedExercisesCount() {
         let f = facts(session(Row(name: "Evezés", plan: [(60, 10), (60, 10)], done: [(62.5, 10)], best: (60, 8), skip: true)))
-        #expect(f.records == [WorkoutRecord(name: "Evezés", value: "62,5 kg × 10", before: "60 kg × 8")])
+        #expect(f.records == [WorkoutRecord(name: "Evezés", value: "62,5 kg × 10", before: "60 kg × 8",
+                                                label: "Összesített csúcs")])
     }
 
     @Test func subtitleWithoutCountedSets() {

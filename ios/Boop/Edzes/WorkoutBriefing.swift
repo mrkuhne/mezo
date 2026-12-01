@@ -208,7 +208,7 @@ struct WorkoutBriefing: View {
             }
             .frameProbe("brief.carousel")
             Text(running ? "Az edzés már fut, ezek a döntések megvannak — a súlyokat a lejátszóban írod át."
-                         : "Amit elengedsz, a múlt heti számaival megy — a gyakorlat marad.")
+                         : "Amit elengedsz, a legutóbbi számaival megy — a gyakorlat marad.")
                 .nkFont(12).foregroundStyle(.white.opacity(0.45))
         }
     }
@@ -220,7 +220,7 @@ struct WorkoutBriefing: View {
 
     private func fromText(_ m: TrainMission) -> String? {
         guard let kg = m.fromKg, let reps = m.fromReps else { return nil }
-        return "múlt héten \(nkKg(kg)) × \(reps)"
+        return "legutóbb \(nkKg(kg)) × \(reps)"
     }
 
     // MARK: The line-up

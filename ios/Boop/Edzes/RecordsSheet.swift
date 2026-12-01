@@ -285,3 +285,67 @@ struct RecordsSheet: View {
         .frameProbe("rec.\(label)")
     }
 }
+
+#if DEBUG
+/// Example states for the simulator; every number is invented.
+/// `-previewEdzesSheet records -previewRekord nap|elso|kozos|tolt|hiba|regi|ures`: the sheet in that state.
+/// `-previewEdzesStep rest -previewRekordVerdict nap|ossz`: the rest card with a day or an all-time record.
+/// `-previewEdzesCeremony none -previewRekord zaras`: the closing rows with both labels.
+enum RecordsDemo {
+    private static let state = UserDefaults.standard.string(forKey: "previewRekord")
+    private static let verdict = UserDefaults.standard.string(forKey: "previewRekordVerdict")
+
+    static var model: RecordsSheetModel? { state.flatMap { model($0) } }
+
+    static func model(_ state: String) -> RecordsSheetModel? {
+        func best(_ kg: Double, _ reps: Int, _ date: String) -> RecordSet { RecordSet(weightKg: kg, reps: reps, date: date) }
+        func day(_ label: String, _ best: RecordSet?, current: Bool = false) -> RecordDay {
+            RecordDay(templateSessionId: UUID(), dayLabel: label, isCurrent: current, best: best)
+        }
+        let allTime = best(87.5, 6, "2026-09-14"), thursday = day("Csü", best(75, 9, "2026-11-26"))
+        let week = RecordBaseline(scope: .day, source: .day, allTimeBest: allTime,
+                                  days: [day("Hét", best(82.5, 8, "2026-11-23"), current: true), thursday,
+                                         day("Szo", nil)])
+        let numbers = RecordsLoad.loaded([
+            ExerciseRecord(name: "Evezés", muscle: "back", type: .compound, bestSet: allTime, bestE1rm: 105,
+                           bestE1rmSet: allTime, bestSessionVolumeKg: 2640, bestSessionVolumeDate: "2026-10-19",
+                           totalVolume: 48000, totalSets: 78, totalReps: 620, sessionCount: 24)
+        ])
+        let shown: (RecordBaseline?, RecordsLoad)
+        switch state {
+        case "nap": shown = (week, numbers)
+        case "elso":
+            shown = (RecordBaseline(scope: .day, source: .firstOnDay, allTimeBest: allTime,
+                                    days: [day("Hét", nil, current: true), thursday]), numbers)
+        case "kozos": shown = (RecordBaseline(scope: .shared, source: .shared, allTimeBest: allTime), numbers)
+        case "tolt": shown = (week, .loading)
+        case "hiba": shown = (week, .failed)
+        case "regi": shown = (nil, numbers)
+        case "ures": shown = (RecordBaseline(scope: .shared, source: .shared), .loaded([]))
+        default: return nil
+        }
+        return RecordsSheetModel(
+            exercise: SessionExercise(id: UUID(), name: "Evezés", muscle: "back", planned: [], recordBaseline: shown.0),
+            records: shown.1, today: "2026-11-30")
+    }
+
+    static func rest(_ set: SessionSet) -> SessionSet {
+        guard let verdict else { return set }
+        var set = set
+        set.verdict = .record
+        let day = verdict == "nap"
+        set.kg = day ? 85 : 90
+        set.reps = day ? 8 : 6
+        set.recordMark = day ? RecordMark(level: .day, previousKg: 82.5, previousReps: 8, dayLabel: "Hét")
+                             : RecordMark(level: .allTime, previousKg: 87.5, previousReps: 6)
+        return set
+    }
+
+    static var closing: [WorkoutRecord]? {
+        guard state == "zaras" else { return nil }
+        return [WorkoutRecord(name: "Evezés", value: "85 kg × 8", before: "82,5 kg × 8", label: "Hétfői rekord"),
+                WorkoutRecord(name: "Húzódzkodás súllyal", value: "12,5 kg × 8", before: "10 kg × 8",
+                              label: "Összesített csúcs")]
+    }
+}
+#endif
