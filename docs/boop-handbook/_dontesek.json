@@ -2008,6 +2008,18 @@
     "kovetkezmeny": "A részletező lehúzásakor a recept nyitva marad; a receptből a bal felső nyíllal lépsz vissza.",
     "levaltotta": "A recept felhúzható lapként."
   },
+  "d-2026-11-29-etkezes-oldala-vercukorral": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldala a recept oldalának stílusát követi, vércukorkártyával",
+    "suly": "Közepes",
+    "valasztas": "Az egész étkezésoldal a recept oldalának stílusát kapja. A harmadik értékelő kártya a vércukor-válasz kis görbéje, az „Így lenne jobb” helyett; koppintásra nyílik a részletes magyarázat.",
+    "miert": "A két oldal nagyon eltért egymástól, a vércukorgörbe és a magyarázata pedig hiányzott.",
+    "kovetkezmeny": "A vércukor-válasz három sáv (alacsony, közepes, magas), szám nélkül, a régi app szabályával és szövegeivel. Az általános javítási tippek nem kapnak külön kártyát az étkezés oldalán. A legnagyobb betűméreteknél a szempontlap fejléce és számai csak az étkezésnél kerülnek egymás alá (2026-11-30), a recept oldala nem változik.",
+    "levaltotta": "Az étkezés oldalának egyszínű csempés értékelése és a szöveges vércukortippek."
+  },
   "d-2026-11-30-napi-rekord": {
     "datum": "2026-11-30",
     "terulet": [
@@ -2053,6 +2065,191 @@
     "suly": "Közepes",
     "valasztas": "A Rekordok lap, a pihenő eredménykártyája és az edzés végi rekordsorok úgy készülnek el, ahogy a szimulátoros próbaváltozatban láttad.",
     "miert": "Külön látszik a napi rekord és az összesített csúcs, és a hét napjai egy közös súlyskálán könnyen összevethetők.",
-    "kovetkezmeny": "A következő lépés a megvalósítási terv. Az edzés végi képernyő világos égboltja görgetéskor rontja az olvashatóságot, erre külön hibajegy készült."
+    "kovetkezmeny": "A következő lépés a megvalósítási terv. Az edzés végi képernyő világos égboltja görgetéskor rontja az olvashatóságot, erre külön hibajegy készült.",
+    "levaltotta": "Elvetve: a hét napjai oszlopokkal. Közös súlyskálán álló pontok lettek helyettük."
+  },
+  "d-2026-11-30-technika-video-link": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Technikavideó: csak bemásolt link",
+    "suly": "Közepes",
+    "valasztas": "Egy gyakorlathoz YouTube- vagy Instagram-videó linkje adható meg. A saját felvétel most nem része.",
+    "miert": "A lehetőségek közül ezt választottad. Az ajánlás oka: kisebb munka, hamarabb használható edzés közben.",
+    "kovetkezmeny": "A videóhoz internet kell. Ha a feltöltője törli, nálad sem lesz meg.",
+    "levaltotta": "Elvetve: link és saját felvétel együtt."
+  },
+  "d-2026-11-30-technika-video-bent": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A YouTube- és az Instagram-videó is a Boopban játszódik le",
+    "suly": "Közepes",
+    "valasztas": "Mindkét videó az appon belül nyílik meg. A kinti megnyitás tartaléknak megmarad.",
+    "miert": "A lehetőségek közül ezt választottad, így egyikhez sem kell kilépned a Boopból. Az ajánlás az volt, hogy az Instagram kint nyíljon meg.",
+    "kovetkezmeny": "Az Instagram bejelentkezést kérhet, lehet, hogy nem indul el, vagy később elromlik. Ezt telefonon, a próbaváltozatban ellenőrizzük.",
+    "levaltotta": "Elvetve: YouTube bent, Instagram kint."
+  },
+  "d-2026-11-30-technika-video-kartya": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó a gyakorlat kártyájáról is elérhető",
+    "suly": "Kicsi",
+    "valasztas": "Ha van videó, egy gomb jelenik meg a gyakorlat kártyáján, és egy koppintással megnyitja a Technika lapot. A videót itt lehet megnézni, hozzáadni, cserélni és törölni.",
+    "miert": "A lehetőségek közül ezt választottad. Az ajánlás oka: a meglévő videó egy koppintásra van, a többi kártya nem változik.",
+    "kovetkezmeny": "Ha nincs videó, a kártyán nincs gomb; hozzáadni a menüből lehet. A legkisebb telefonméretet a próbaváltozat mutatja meg.",
+    "levaltotta": "Elvetve: csak a menüből nyíló Technika lap."
+  },
+  "d-2026-11-30-technika-video-blokk": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó a blokk napjainál is elérhető",
+    "suly": "Közepes",
+    "valasztas": "Ugyanaz a Technika lap a blokkban, a gyakorlat beállításaiból is megnyílik.",
+    "miert": "A lehetőségek közül ezt választottad. Az ajánlás oka: a videókat otthon, edzés előtt is be lehet állítani.",
+    "kovetkezmeny": "Ha a blokk oldala miatt várni kell, az edzés közbeni rész előbb elkészülhet.",
+    "levaltotta": "Elvetve: csak edzés közben."
+  },
+  "d-2026-11-30-technika-video-lapon": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Mindkét videó a Technika lapon játszódik le",
+    "suly": "Közepes",
+    "valasztas": "A YouTube- és az Instagram-videó is a Technika lapon jelenik meg.",
+    "miert": "A lehetőségek közül ezt választottad. Az ajánlás oka: a videó mellett ott maradnak a képek és a jegyzet, és nem kell külön ablak.",
+    "kovetkezmeny": "A próbaváltozat az Instagramot a telefonon mindkét módon megmutatja. Ha a lapon nem működik jól, te döntesz a külön ablakról.",
+    "levaltotta": "Nem ezt választottad: az Instagram vagy mindkét videó külön ablakban."
+  },
+  "d-2026-11-30-unnepi-csillagok": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "cim": "Visszatérnek az arany csillagok az eredményoldalakra",
+    "suly": "Közepes",
+    "valasztas": "Edzés lezárása és étkezés rögzítése után újra öt arany csillag ünnepli az eredményt.",
+    "miert": "A csillagok adták a régi oldalak ünnepélyességét, ami a mostani appból hiányzik.",
+    "kovetkezmeny": "Szerzett pontok és szintek nem jönnek vissza. Net nélkül, pontszám híján az étkezés nem kap csillagot. A sport utáni oldal továbbra is kimarad.",
+    "levaltotta": "Az edzés záróoldala csillagok nélkül (2026-11-17)."
+  },
+  "d-2026-11-30-unnepi-arany-iv": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "cim": "Arany csillagív az edzés végén, alatta felkel a gömb",
+    "suly": "Közepes",
+    "valasztas": "Edzés után sorban kigyulladnak a csillagok, alattuk felkel és megtelik Boop gömbje. Az izmok és a kalória a Részletekben vannak. Étkezés után a régi elrendezésű, rövid lap csúszik fel ugyanebben a stílusban.",
+    "miert": "Visszahozza a régi oldal fő pillanatát, és a Boop mostani stílusában marad.",
+    "kovetkezmeny": "Nem pontos másolat: a régi aranycsík helyett a gömb telik meg. A leírás után szimulátoros próbaváltozat készül, jóváhagyásra.",
+    "levaltotta": "Elvetve: a régi sötét-arany oldal 1:1-ben, és a gömb körüli csillagkoszorú egyetlen görgethető oldalon."
+  },
+  "d-2026-11-30-kodtar-nyilvanos": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "A kódtár nyilvános marad",
+    "suly": "Közepes",
+    "valasztas": "A kódtár nyilvános marad, nem tesszük priváttá.",
+    "miert": "Te döntöttél így: „maradjon nyilvános”. Külön indokot nem rögzítettünk.",
+    "kovetkezmeny": "A kiadások és az automatikus ellenőrzések a mostani módon működnek tovább. Saját tesztgépet nem kötünk be.",
+    "levaltotta": "Elvetve: a kódtár priváttá tétele. A terve megmarad, de semmi nem valósult meg belőle."
+  },
+  "d-2026-12-01-vercukor-szoveg-igazodik": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az alacsony vércukor-válasz szövege igazodik az ételhez",
+    "suly": "Kicsi",
+    "valasztas": "Alacsony vércukor-válasznál a „Szép egyensúly” és a szövege csak akkor marad, ha az ételben ismert adat szerint legalább 4 g rost és legalább 15 g fehérje van. Minden más esetben, akkor is, ha valamelyik adat hiányzik, ez jelenik meg: „Enyhe válasz” – „Ez az étel várhatóan csak kicsit emeli meg a vércukrodat.”",
+    "miert": "A régi szöveg rost nélküli ételnél is a rostot dicsérte, ez félrevezető volt. Te döntöttél így: „Igazodjon az ételhez”.",
+    "kovetkezmeny": "Csak ez a szöveg változik. A sáv, a görbe, a számok (a „rost 0 g” is) és a többi szöveg marad.",
+    "levaltotta": "A régi app szövege, amely minden alacsony válasznál ugyanaz volt. Elvetve: a szöveg változatlanul hagyása."
+  },
+  "d-2026-12-01-offline-takaro-hatter": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Net nélkül takaró háttér az étkezés oldalának alsó gombjai mögött",
+    "suly": "Kicsi",
+    "valasztas": "Ha nincs net, a „Javítani és törölni net kell — most nincs.” sor és a két halvány gomb mögé fedő, sötét háttér kerül, puha felső széllel, az oldal meglévő sötét színével.",
+    "miert": "Net nélkül a figyelmeztetés a pontszámok csempéire került, és azok a halvány gombokon is átlátszottak. Te döntöttél így: „Takaró háttér”.",
+    "kovetkezmeny": "Csak net nélkül látszik. A szöveg, a gombok helye és halványsága, a koppintás és a görgetés, valamint a netes kinézet nem változik.",
+    "levaltotta": "Elvetve: minden marad, ahogy van."
+  },
+  "d-2026-11-30-unnepi-kinezet": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "cim": "Az ünnepi oldalak kinézete és mozgása jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Az edzés és az étkezés ünnepi oldala úgy épül meg, ahogy a szimulátoros próbaváltozatban láttad.",
+    "miert": "„Fú nagyon tetszik” – a csillagokat és a töltődő Boopot külön is kiemelted.",
+    "kovetkezmeny": "Következik a terv, majd az építés. A rezgést, a felolvasást és a valódi telefont még nem próbáltuk ki. A csillagok és a töltődő gömb más helyekre is bekerülhetnek. Ez külön ötlet, a helyéről még nincs döntés.",
+    "levaltotta": "Semmit nem vált le: a csillagokról és az arany ívről szóló döntésekre épül."
+  },
+  "d-2026-11-30-unnepi-terv": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "cim": "Az ünnepi oldalak terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Az ünnepi oldalak a nyolc lépésből álló terv szerint épülnek meg. Az azonos nevű izmok egy sorba kerülnek. Az utolsó hátralévő gyakorlatot nem lehet későbbre tenni, és ezt üzenet jelzi. Az üres edzésoldal helyén a „Lezárom az edzést” gomb lesz. Az étkezés része megvárja az Étel oldalak új kinézetét.",
+    "miert": "Te döntöttél így: „jóváhagyom a tervet, mehet az építés”. A négy pont a terv jóváhagyásával együtt, a javaslat szerint érvényes. Nem emeltél ellenük kifogást, de külön-külön nem válaszoltál rájuk.",
+    "kovetkezmeny": "Az edzés része előbb készül el, és külön kerül a telefonodra. Az étkezés része megvárja az étkezés oldalának új változatát és a „+” gombbal rögzített étkezés megjelenésének javítását is.",
+    "levaltotta": "Semmit nem vált le: a csillagokról, az arany ívről és a kinézetről szóló döntésekre épül. A terv másik lehetőségként említette, de nem javasolta: az Étel oldalak új kinézetének szüneteltetését az étkezés része miatt."
+  },
+  "d-2026-12-01-napi-rekord-terv": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A napi rekord terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "A napi rekord a négy lépésből álló terv szerint épül meg. A szerver és az app egyszerre kerül élesbe, utána frissül a telefonod. A munka a tervben felsorolt helyeken két régi, nyitott munka foglalt fájljait is módosíthatja. A küldetések alatt „legutóbbi” áll majd a „múlt heti” helyett. Töltés közben „—” látszik az „Összesen” értékei helyén. A frissítéskor futó edzés korábbi aranyai megmaradnak, „Rekord” felirattal, de nem írjuk ki, mit döntöttek meg.",
+    "miert": "Te döntöttél így: „Jóváhagyom”. Az összefoglaló mindezt felsorolta, de a pontokra külön-külön nem válaszoltál. Az egyszerre élesítést azért javasoltuk, mert így a lehető legrövidebb ideig adhat a régi app túl könnyen aranyat.",
+    "kovetkezmeny": "Indulhat az első lépés, a szerver. A telefonos rész megvárja az edzés végi ünnepi oldal 2. lépését. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek.",
+    "levaltotta": "Semmit nem vált le: a napi rekord korábbi döntéseire és jóváhagyott kinézetére épül. Elvetve: előbb csak a szerver élesítése."
+  },
+  "d-2026-12-01-unnepi-foglalas": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Az ünnepi edzésoldal két régi munka fájljait is módosíthatja",
+    "suly": "Kicsi",
+    "valasztas": "Az ünnepi oldalak 2–5. lépése módosíthatja a tervben felsorolt részeket akkor is, ha azokat két régi, nyitott munka (az edzés terület alapja és a tervajánló) még foglalja.",
+    "miert": "Te döntöttél így: „Igen, mehet”. A két munka érintett részei már bent vannak az appban, de a foglalásuk nyitva maradt, és megállította az építést.",
+    "kovetkezmeny": "Folytatódhat az edzés biztonságos lezárása. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek. Ez nem engedély az étkezés részére, a telefonra telepítésre vagy a jóváhagyott kinézet módosítására.",
+    "levaltotta": "Semmit nem vált le: a jóváhagyott terv (2026-11-30) változatlan."
+  },
+  "d-2026-12-01-etkezes-lap-alja": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az étkezés oldalának alja marad, ahogy elkészült",
+    "suly": "Kicsi",
+    "valasztas": "Három eltérés marad a jóváhagyott próbaváltozathoz képest: kevesebb az üres hely az utolsó kártya alatt; a „MIBŐL ÁLLT” kártyán nincs tételszám (a lap tetején továbbra is ott van); a legnagyobb betűméretnél a mennyiség és a kalória az étel neve alatt áll.",
+    "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
+    "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
+    "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
   }
 }

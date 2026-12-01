@@ -84,7 +84,7 @@ struct FoodRecipeClientTests {
     @Test func recipeBreakdownMapsPayloadsAndContributors() async throws {
         stub.on("getRecipeBreakdown", .json(200, #"""
         {"fitsFor":[],"breakdown":{"value":0.74,"confidence":0.82,"tagline":"Fehérjében erős.","dimensions":[
-         {"id":"macro","label":"Makró","weight":0.25,"score":0.84,"detail":"m","macro":{"ratioP":0.31,"ratioC":0.42,"ratioF":0.27,"targetP":"30%","targetC":"45%","targetF":"25%","kcalShareOfDay":0.2}},
+         {"id":"macro","label":"Makró","weight":0.25,"score":0.84,"detail":"m","macro":{"ratioP":31,"ratioC":42,"ratioF":27,"targetP":"30%","targetC":"45%","targetF":"25%","kcalShareOfDay":0.2}},
          {"id":"micro","label":"Rost","weight":0.1,"score":0.5,"detail":"r","micros":[{"name":"Rost","value":"4 g","pct":40,"status":"low"}]},
          {"id":"who","label":"WHO","weight":0.15,"score":0.41,"detail":"w","context":[{"label":"Só","value":"1,9 g"}],
           "contributors":[{"name":"Feta","nutrient":"salt","amount":1.2,"unit":"g","share":0.63},{"name":"Kenyér","nutrient":"salt","amount":0.4,"unit":"g","share":0.21}]},
@@ -92,7 +92,7 @@ struct FoodRecipeClientTests {
          "improve":[{"text":"Cseréld a feta felét túróra.","impact":"-só","dimension":"who"}],"tools":[]}}
         """#))
         let b = try #require(try await food().recipeBreakdown(UUID(uuidString: recipeId)!).breakdown)
-        #expect(b.dimensions[0].macro == DimensionMacro(ratioP: 0.31, ratioC: 0.42, ratioF: 0.27, targetP: "30%", targetC: "45%", targetF: "25%"))
+        #expect(b.dimensions[0].macro == DimensionMacro(ratioP: 31, ratioC: 42, ratioF: 27, targetP: "30%", targetC: "45%", targetF: "25%"))
         #expect(b.dimensions[1].micros == [DimensionMicro(name: "Rost", value: "4 g", pct: 40, status: "low")])
         #expect(b.dimensions[2].context == [DimensionFact(label: "Só", value: "1,9 g")])
         #expect(b.dimensions[2].contributors.map(\.name) == ["Feta", "Kenyér"])
