@@ -187,7 +187,8 @@
       "AI és memória",
       "Boop"
     ],
-    "mit_kapsz": "A Boop a napi adataidat is emlékezetben tartja, napi kis tanács ad „miért?”-et, és rövid-, közép-, hosszú távú mintákat mutat a Naplóban."
+    "mit_kapsz": "A Boop a napi adataidat is emlékezetben tartja, napi kis tanács ad „miért?”-et, és rövid-, közép-, hosszú távú mintákat mutat a Naplóban.",
+    "munkamenet": "Boop — az egy AI"
   },
   "mezo-r36n9.19": {
     "cim": "Fizetős Apple-tagság bekapcsolása",
@@ -2651,5 +2652,15 @@
     "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
     "mit_kapsz": "Ha gyakorlatcsere közben lezárod az edzést, a később beérkező csere már nem változtat rajta, és nem hozza vissza.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.256": {
+    "cim": "A Notion frissességének ellenőrzése hibával leáll",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Újra ellenőrizhető, hogy a Notion naprakész-e.",
+    "szulo": "mezo-r36n9"
   }
 }
