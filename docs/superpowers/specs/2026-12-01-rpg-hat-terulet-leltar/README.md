@@ -19,7 +19,7 @@ rows were machine checked, a sample was read against the code, and every Swift f
 | CHK | check-in and the whole Energia area (#171) |
 | KER | the frame: menu bar, entries from outside, notifications, widgets, Health, offline queue |
 
-**Verification (2026-12-01): most of PLY was read against the code. The other nine files have no verified row.** Exact IDs,
+**Verification (2026-12-01): 181 of the 188 feature rows of PLY were read against the code. The other nine files have no verified row.** Exact IDs,
 corrections and the defects checked so far are in ELLENORZES.md.
 
 Row IDs are stable: never renumber, gaps are fine.
@@ -30,6 +30,6 @@ from two sides), so these are not final feature counts. Every one of the 407 non
 least named in KER's file list; **whether its owner or exclusion reason is right was not checked.**
 
 **Machine check still to fix:** ALV-106, ALV-110, CHK-041, SPT-308, EDZ-306, KER-169. Explained in ELLENORZES.md: PLY-180 and PLY-189
-to PLY-200 (the link table's own columns). Quoted labels to review by hand: 24 in EDZ, 8 in PLY not seen yet. Zero in the other files
+to PLY-200 (the link table's own columns). Quoted labels to review by hand: 24 in EDZ, 1 in PLY (147). Zero in the other files
 proves little, because the check only sees labels in Hungarian quotes. Parity checks still „-”: BLK 278, ETA 88, CHK 52,
 KER 37, EDZ 31, SPT 27, ALV 25, SUL 20, PLY 15, ETB 0 (counted 2026-12-01 by a simple pattern, PLY partly its links).

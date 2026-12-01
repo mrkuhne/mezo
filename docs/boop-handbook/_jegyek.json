@@ -2628,5 +2628,27 @@
     "munkamenet": "RPG-világ · leltár",
     "mit_kapsz": "Ha az edzésterv nem tölthető be, az Indítás ezt írja ki, nem azt, hogy pihenőnap van.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.251": {
+    "cim": "Edzés: elutasított kezdés után másik edzésre mehet a mentés",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Ha a szerver nem fogadja el az edzés kezdését, a mentések nem zárhatnak le és nem írhatnak át egy másik edzést.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.252": {
+    "cim": "Edzés: újraindítás után eltűnő kártya és pihenőjelzés",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Ha edzés közben újraindul az app, megmarad a zárolt képernyő kártyája és a pihenő végének jelzése.",
+    "szulo": "mezo-r36n9"
   }
 }
