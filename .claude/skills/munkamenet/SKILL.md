@@ -32,6 +32,42 @@ at ~150k within 6–8 calls. In-place compaction took 16 sessions from 200–370
    finish first; start it only if one is closed or the owner explicitly asks for it anyway.
 6. **Finish before you start.** Work that blocks others goes first. Merge each step that stands on its own.
 
+## After the plan OK — run to the end without questions (owner rule 2026-12-01, mezo-kmhhp)
+
+The owner starts the build, then works all day and cannot watch it. **The plan OK is the go for everything in the
+plan**: every step, commit, merge to main, push, deploy, phone install, live check, Notion and closing the issue.
+Never ask "mehet?", "folytassam?", which step comes next, or for a click, card or button between steps; never end a
+turn while a planned step can still be done. If one step is blocked, do every other step first.
+
+**Ask everything up front.** Before asking for the plan OK, settle every open question and put one section in the
+plan and its summary, **„Amire most adsz engedélyt”**: merge, deploy, phone install, each production data change
+(exactly what, with its rollback), files another open issue owns, anything that costs money, and what the owner has to
+do (for example, unlock the phone). A question you could have seen at planning time is a planning mistake. Small
+changes with no plan work the same way: the owner's request, or its one combined OK, is the go for what it asks.
+
+**Something differs from the plan on the way:**
+
+| Deviation | What to do |
+|---|---|
+| **Small or medium:** other files or technical solution, an extra bug to fix, a different step order, more work than expected, a small visible difference | Decide yourself (closest to the approved spec, spike and plan), note it under **„Eltérések a tervtől”** in the issue, keep going, and list it in the final report |
+| **Very large:** the result would be something other than what was agreed: a main function is dropped or works differently, an approved screen looks or behaves basically differently, or the agreed approach is impossible and every alternative changes what the owner gets | Stop that part, finish everything that does not depend on it, then ask **once**, with a recommendation |
+
+**Outside the plan OK, always ask first:** a production data change that the plan did not name exactly; deleting or
+overwriting the owner's data or someone else's unfinished work; new spending; sending or publishing anything in the
+owner's name; weaker security or privacy. Existing project prohibitions stay in force. A safety check or permission
+prompt that refuses a call is not a question to work around: do the rest, then report it. Never change permission
+settings to avoid prompts.
+
+**Waiting is not a question.** Red main → fix it. A merge conflict → resolve it, keep both sides, rerun the gates.
+Another work holds a file, the phone or the merge window → agree with its session directly; meanwhile do the steps
+that do not need it, and continue when it is free (a background watcher, not the owner). A locked phone → finish
+everything else and name the install as the one remaining thing in the report. A failing test or tool →
+`superpowers:systematic-debugging`; ask only if it turns into a very large deviation.
+
+**Tell the owner when it is done:** the final report with the záró blokk, plus `PushNotification` if it is available.
+Also notify them when the work stops for a very large deviation or an always-ask item. No other progress messages that
+need an answer. No buttons or questions until the work is done or really stopped.
+
 ## Állapotmentés — the saved state
 
 Save at the hook's reminder, after each finished plan step, and before you stop to wait for the owner: commit the
@@ -53,8 +89,8 @@ reference: the meal page issue grew to 405 KB of notes. Never read a long issue 
   part** plus its automated tests. Run the repo's required gates once more on the final code before the merge.
 - **Compare looks with the naked eye**, at normal size, side by side. No pixel measurements, no frame-by-frame
   comparison and no hunting for differences nobody can see.
-- **Small visible differences** from the approved spike: collect them and ask **once**, in one table with a
-  recommendation. Do not stop for each one.
+- **Small visible differences** from the approved spike: match the spike if it is cheap, otherwise keep the better
+  one. Do not ask; list them under „Eltérések a tervtől” with pictures in the final report.
 - **Functional bugs caused by the change are still fixed.** A bug that main already has becomes its own bd issue and
   does not hold up this work, unless it breaks what is being shipped or risks data.
 - Do not repeat a passing check just for certainty. Repeat only if the result was invalid or the code under it
@@ -68,7 +104,7 @@ on the task list and in the issue. No sidebar group unless the owner asks for on
 
 ## Záró blokk
 
-When the session stops to wait for the owner, or the work is finished, end the **last message** with this
+When the session stops for the owner (a design gate, a very large deviation, an always-ask item), or the work is finished, end the **last message** with this
 (Hungarian, filled in). Not after each step or progress message:
 
 ```
@@ -98,8 +134,8 @@ more (it is broken, or the owner asks to move the work).
 |---|---|---|
 | 1 | `superpowers:brainstorming` (step 1 = `brainstorm-recon`, subagents in the background; questions one at a time; no Visual Companion for Boop) → spec in `docs/superpowers/specs/` | ① |
 | 2 | Simulator spike, only when something visible changes; commit it on its own spike branch | ② |
-| 3 | `superpowers:writing-plans` from spec + spike, with the *Kész, ha…* list. Steps are mergeable units, not session-sized ones | ③ |
-| 4 | Inline `superpowers:executing-plans`, step by step, without stopping between steps; save the state after each | — |
+| 3 | `superpowers:writing-plans` from spec + spike, with the *Kész, ha…* list. Steps are mergeable units, not session-sized ones. Write it right after ① and ②, with no question in between. It includes „Amire most adsz engedélyt” | ③ = the go |
+| 4 | Inline `superpowers:executing-plans`, step by step to the end, without questions (§After the plan OK); save the state after each | **none** |
 | 5 | `superpowers:verification-before-completion` + §Verification; one final fresh-context review for non-trivial code | — |
 | 6 | **Lezárás** | — |
 
@@ -122,7 +158,8 @@ Replaces `superpowers:finishing-a-development-branch` (no options menu, no PR, n
    `_dontesek.json`, handbook page, `_funkciok.json`), commit and push, then push Notion once with the
    `boop-notion-sync` agent → commit `_notion-state.json` → push → `unlock` (`boop-notion` skill §2).
 4. `node scripts/check-beads-backup.mjs --fix` → commit; `git pull --rebase && bd dolt push && git push`.
-5. Hungarian report (what the owner can now do, what was and was not checked) + záró blokk.
+5. Hungarian report (what the owner can now do, what was and was not checked, „Eltérések a tervtől”) + záró blokk,
+   and `PushNotification` if it is available.
 6. **Archive:** only when the whole work is done and nothing waits on the owner. First check for linked sessions
    (`list_sessions` `{"linked": true}`): archiving one can also archive its idle relatives. If any is still needed,
    leave this one open and say so. If the app asks for approval or refuses, leave it open, name it as ready to
