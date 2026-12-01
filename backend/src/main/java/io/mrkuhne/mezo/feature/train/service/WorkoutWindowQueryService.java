@@ -277,10 +277,17 @@ public class WorkoutWindowQueryService {
      * One date's movement (mezo-tb3s2, spec §2): the net kcal of the LOGGED sessions matched to a plan
      * ({@code plannedKcal}) and not matched ({@code extraKcal}); {@code pendingKcal} previews the date's
      * still-unlogged planned sessions at the moderate band — display only, and only for today or later.
-     * {@code plannedDone} is kept for callers that only need adherence.
+     * {@code plannedDone} is kept for callers that only need adherence. {@code replacedKcal} is the part of
+     * {@code pendingKcal} whose session an extra one already stands in for (a custom gym workout, a run logged as a
+     * sport) — read by {@link #asPlanned} alone, the served preview ignores it.
      */
-    public record DayMovement(boolean plannedDone, int plannedKcal, int extraKcal, int pendingKcal) {
+    public record DayMovement(boolean plannedDone, int plannedKcal, int extraKcal, int pendingKcal,
+                              int replacedKcal) {
         public static final DayMovement NONE = new DayMovement(false, 0, 0, 0);
+
+        public DayMovement(boolean plannedDone, int plannedKcal, int extraKcal, int pendingKcal) {
+            this(plannedDone, plannedKcal, extraKcal, pendingKcal, 0);
+        }
 
         /** The served Mozgás: everything logged, planned or not (M1). */
         public int movementKcal() {
@@ -289,11 +296,11 @@ public class WorkoutWindowQueryService {
 
         /**
          * The day as planned (mezo-r36n9.146): the still-unlogged plan counted as if done. Logging a session moves
-         * its share from pending to logged, so nothing counts twice. For the weekly menu only — never the served
+         * its share from pending to logged and a replaced one drops out, so nothing counts twice. For the weekly menu only — never the served
          * target, which rises with the log alone (M2).
          */
         public DayMovement asPlanned() {
-            return new DayMovement(plannedDone, plannedKcal + pendingKcal, extraKcal, 0);
+            return new DayMovement(plannedDone, plannedKcal + pendingKcal - replacedKcal, extraKcal, 0);
         }
     }
 
@@ -447,10 +454,13 @@ public class WorkoutWindowQueryService {
 
         // Sport — the same planned pool + nearest-match consumption as addSportWindowsForDay.
         List<PlannedSport> unmatchedSport = plannedSportPool(date, dow, sportSlots, dayEvents, skips);
+        long runsAsSport = 0;
         for (SportSessionEntity session : byTimeNullsLast(daySessions)) {
             PlannedSport plan = nearestPlan(unmatchedSport, session.getTime());
             if (plan != null) {
                 unmatchedSport.remove(plan);
+            } else if ("running".equals(session.getSport())) {
+                runsAsSport++;
             }
             if (plan != null && !plan.oneOffEvent()) {
                 plannedDone = true;
@@ -482,12 +492,14 @@ public class WorkoutWindowQueryService {
         // skipped prescribed run leaves the run count (a logged run on that day still credits as
         // above — never hide a real workout). Sport skips are already out of `unmatchedSport`.
         int pendingKcal = 0;
+        int replacedKcal = 0;
         if (!date.isBefore(LocalDate.now())) {
             long gymLeft = gymSkipped ? 0 : Math.max(0, gymSlotCount - plannedGymCount);
             if (gymLeft > 0) {
                 int gymEach = activityEnergyModel
                     .netKcal("gym", null, gymMinutesOf(ledger), restKcalPerHour.get()).orElse(0);
                 pendingKcal += (int) gymLeft * gymEach;
+                replacedKcal += (int) Math.min(gymLeft, doneInstances.size() - plannedGymCount) * gymEach;
             }
             for (PlannedSport left : unmatchedSport) {
                 int minutes = left.durationMin() != null ? left.durationMin() : props.gymDefaultMinutes();
@@ -502,10 +514,11 @@ public class WorkoutWindowQueryService {
                 int runEach = activityEnergyModel
                     .netKcal("run", null, props.runDefaultMinutes(), restKcalPerHour.get()).orElse(0);
                 pendingKcal += (int) runsLeft * runEach;
+                replacedKcal += (int) Math.min(runsLeft, runsAsSport) * runEach;
             }
         }
         // A record: value-equal to NONE when nothing moved and nothing is pending.
-        return new DayMovement(plannedDone, plannedKcal, extraKcal, pendingKcal);
+        return new DayMovement(plannedDone, plannedKcal, extraKcal, pendingKcal, replacedKcal);
     }
 
     /**

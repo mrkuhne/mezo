@@ -272,6 +272,9 @@ class MenuTrainingDayIT extends AbstractIntegrationTest {
             assertThat(fromMenu(owner, d)).as("before logging " + d).containsExactlyInAnyOrderElementsOf(menuOf(week, d));
         }
         assertThat(served(owner, TUE)).isEqualTo(rest);
+        // the windows he sees stay on the served target: the menu basis never leaks into them
+        assertThat(dayPlans.plan(owner, TUE, LocalTime.of(0, 1)).windows().stream()
+            .mapToInt(w -> w.budget().kcal()).sum()).isCloseTo(rest, Offset.offset(3));
         int before = days(owner).stream().filter(d -> d.date().equals(TUE)).mapToInt(MenuTrainingDayIT::budget)
             .findFirst().orElseThrow();
 

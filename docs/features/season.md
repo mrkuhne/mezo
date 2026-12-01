@@ -410,7 +410,8 @@ No season (nil overview), no candidates. The Ma wall loads the overview once (ca
   windows (template or the 3 + 2 rhythm around wake / bed / the day's workouts), each window's budget from
   `FuelDayService.plannedTargets` — the served-target rule with the day's still-unlogged plan counted in
   (`DayMovement.asPlanned`, `mezo-r36n9.146`, decision #178), so a training day gets the season preview's training-day
-  kcal. The served Étel target still rises only with the log, so until then the menu is above it. Also
+  kcal. The served Étel target still rises only with the log, so until then the menu is above it. A goal snapshot without an energy base keeps its weekly average on every day. Once a
+  date has passed, its missed plan no longer counts. Also
   the window's `ordinal` among same-slot windows (the day plan's skip-key `n`) and the day's sessions (gym / run / sport).
   A kímélő day's windows have no budget and are not planned.
 - **Candidates** — `DayPlanService.recipeCandidates` ∩ `season_allowed_recipe`, minus anything the sensitivity profile
