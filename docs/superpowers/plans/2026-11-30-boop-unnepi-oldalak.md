@@ -57,7 +57,7 @@ Code was read on `origin/main` (`0a2d685e6`; `b4639e32d` is a Notion-record comm
 | `.235` per-day records | Look approved; no plan or code, no Owns list | Neither waits; see below |
 | `.234` technique video | Spec only, no Owns list. Will touch player files | Not blocking; recheck before step 2 |
 | `.125` rest pause | In progress, `allapot:var-rad`, no Owns list in the ticket | Not blocking; recheck before step 2 |
-| `.15` B5 | Design-phase Owns only; gives up our player files | Not blocking; unmerged old branches exist, recheck before step 2 |
+| `.15` B5 | **Corrected 2026-12-01:** its 2026-11-16 build-phase Owns covers `Edzes/**`, `BoopCore/Train/**` and `BoopTests/Edzes*`, so our player files too. App part merged (`ceef35928`), ticket open, no release found | Settled for steps 2–5 by the owner („Igen, mehet", #168): only the files and functions each step lists, only against `.15` and `.113`. Both claims stay as they are |
 | `.113` plan recommender | Its Owns include `EdzesRoom`, **flow presentation only** | Steps 2–4 change only the workout covers, finish and note. Ask that session before step 2 |
 | `.243` | Open | Step 5 covers the closing page half. The player's rest clock stays there |
 
