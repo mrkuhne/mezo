@@ -5,7 +5,7 @@ import SwiftUI
 struct Village: View {
     @Environment(Nav.self) private var nav
     var body: some View {
-        ScenePage(scene: "s_volgy", head: 440 * S, depth: 440 * S, solid: 0.9, title: "Völgy", root: true) { k in
+        ScenePage(scene: "s_volgy", head: 440 * S, depth: 440 * S, pinned: true, solid: 0.9, title: "Völgy", root: true) { k in
             ZStack(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 3) {
                     Cap("Kedd · 17:20", .white.opacity(0.8))

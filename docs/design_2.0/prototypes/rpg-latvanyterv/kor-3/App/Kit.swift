@@ -280,7 +280,8 @@ struct Segments: View {
             ScrollView(.horizontal) { row(fill: false) }.scrollIndicators(.hidden)
         }
         .padding(5)
-        .background(Capsule().fill(.white.opacity(0.05)))
+        .background(Capsule().fill(.ultraThinMaterial))
+        .background(Capsule().fill(C.ground.opacity(0.35)))
         .overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 1))
         .clipShape(Capsule())
     }
@@ -450,6 +451,7 @@ struct ScenePage<Head: View, Content: View>: View {
     var lift: CGFloat = 0          // art pixels cut off the top
     var head: CGFloat = 340        // where the page's own content starts, from the top of the screen
     var depth: CGFloat = 470       // where the scene has fully faded
+    var pinned = false             // the overlay is glued to the scene, so both move together
     var solid: CGFloat = 0.62      // how much of it stays at full strength
     var glow: [Color] = [C.ember, C.plum]
     var title: String
@@ -470,10 +472,10 @@ struct ScenePage<Head: View, Content: View>: View {
                 Pixel(scene).scaledToFill().frame(width: w).fixedSize(horizontal: false, vertical: true)
                     .offset(y: -lift * scale)
                     .frame(width: w, height: depth, alignment: .top).clipped()
-                    .blur(radius: min(16, max(0, y) / 16))
+                    .blur(radius: pinned ? min(10, max(0, y - 160) / 30) : min(16, max(0, y) / 16))
                     .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: solid),
                                                  .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-                    .offset(y: still ? -max(0, y) : -max(0, y) * 0.4)
+                    .offset(y: still || pinned ? -y : -max(0, y) * 0.4)
                     .opacity(1 - min(0.75, max(0, y) / 520))
                     .accessibilityHidden(true).allowsHitTesting(false)
                 ScrollView {
@@ -538,7 +540,7 @@ struct SheetFrame<Content: View, Foot: View>: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if Foot.self != EmptyView.self {
                 foot().padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 8)
-                    .background(LinearGradient(colors: [.clear, Color(0x14101A).opacity(0.94)], startPoint: .top, endPoint: .init(x: 0.5, y: 0.45)).ignoresSafeArea())
+                    .background(LinearGradient(colors: [.clear, Color(0x1A1622)], startPoint: .top, endPoint: .init(x: 0.5, y: 0.25)).ignoresSafeArea())
             }
         }
         .presentationBackground { Rectangle().fill(.ultraThinMaterial).overlay(Color(0x14101A).opacity(0.72)) }
