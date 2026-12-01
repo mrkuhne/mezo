@@ -12,7 +12,7 @@
 |---|---|
 | **Egy munka, egy session** | Ahol elindítod a munkát, ott is fejeződik be: kérdések, leírás, próbaváltozat, terv, építés, ellenőrzés, kiadás. Ha hosszú lesz a beszélgetés, az app helyben tömöríti. Új session csak külön munkához nyílik, vagy ha te kérsz párhuzamos részt. |
 | **Előbb befejezünk, aztán kezdünk** | Egyszerre legfeljebb két munka fut, és a rád váró is ide számít. Harmadik csak akkor indul, ha egy lezárult, vagy ha te külön kéred. Az megy előre, amire más munka is vár. |
-| **Egy teljes ellenőrzés** | Javítás után csak az érintett részt nézzük meg újra. Szabad szemmel nem látható eltérést nem mérünk. A kisebb látható eltérésekről egyszerre kérdezünk, a működési hibákat továbbra is javítjuk. |
+| **Egy teljes ellenőrzés** | Javítás után csak az érintett részt nézzük meg újra. Szabad szemmel nem látható eltérést nem mérünk. A kisebb látható eltérésekről a gép dönt, és a végén felsorolja őket; a működési hibákat továbbra is javítjuk. |
 | **Az emlékezet a jegyben van, nem a chatben** | A haladás, a döntések és a csapdák a jegyben és a tervben élnek, ezért a tömörítés után is van miből folytatni. |
 | **Előbb felderítés, aztán építés** | Új képernyő, új technika vagy gyanús hiba előtt egy olcsó kutató megnézi, hogyan csinálják ma a legjobbak (8. fejezet). |
 | **A UX/UI az első szempont** | Nem elég, ha működik: szépnek, gyorsnak és egyértelműnek kell lennie, minden állapotában (9. fejezet). |
@@ -21,8 +21,12 @@
 
 **Hol kell a te jóváhagyásod:** legfeljebb három ponton, és csak ha látható változásról van szó:
 ① a leírásnál (mit építünk), ② a szimulátoros próbaváltozatnál (hogy néz ki), ③ a tervnél (hogyan, mikor kész).
-Utána a gép nem kérdez újra, hanem végigviszi a munkát a telefonra telepítésig. Csak akkor áll meg, ha egy akadály
-megváltoztatná azt, amit látni fogsz.
+**A ③ után a gép kérdés nélkül végigviszi a munkát** a beolvasztásig, élesítésig és telefonra telepítésig, majd szól,
+ha kész. Nem kér „mehet-e” választ, kattintást vagy gombnyomást. Mindent a tervnél kérdez meg, és ott sorolja fel azt
+is, **amire engedélyt adsz**. A kisebb és közepes eltérésekről maga dönt, és a végén felsorolja őket. Csak nagyon nagy
+eltérésnél áll meg, vagyis ha mást kapnál, mint amit megbeszéltetek, de addig minden mást befejez. Ezenkívül csak az
+„előbb mindig kérdez” listánál kérdez (például törlés vagy a tervben nem szereplő éles adatmódosítás). A részletek a
+munkamenet skill „After the plan OK” részében vannak.
 
 **Bármilyen projekten?** Az alapelvek, a menet (kezdés → ötletelés → terv → építés → ellenőrzés → lezárás), az
 állapotmentés és a takarékossági szabályok bárhol működnek. Ami csak a Mezo/Boop sajátja: a Notion-tér, a Napkelte
@@ -113,7 +117,7 @@ sorokat olvassa ki.
 1. Olvasd el a tervből a **saját lépést**, és a jegyből a legutóbbi **ÁLLAPOT** bejegyzést, mást nem.
 2. Építés → ellenőrzés → beolvasztás. A még be nem kapcsolt részek kapcsoló mögött várnak, így nem gyűlik egy hatalmas,
    kockázatos ág.
-3. **Állapotmentés** (5.4), majd ugyanitt jön a következő lépés. A ③ terv jóváhagyása már lefedi, nem kell kattintani.
+3. **Állapotmentés** (5.4), majd ugyanitt jön a következő lépés. A ③ terv jóváhagyása már lefedi: nincs kérdés, kattintás vagy gomb.
 4. A Notion a **munka végén egyszer** frissül, nem lépésenként.
 
 ### 5.3 Párhuzamosság

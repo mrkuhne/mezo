@@ -89,7 +89,8 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   - `ios/BoopKit/Package.swift`, `ios/BoopKit/Sources/BoopAPI/**` (generator filter + synced contract),
   - `api/openapi.yml` and `api/generate/merge.yml`, `backend/src/test/.../support/ResetDatabase.java`,
     `AbstractIntegrationTest` imports, the Liquibase `1.1.0_master.yml`.
-  If you need one of these and another session owns it, stop and tell the owner.
+  If you need one of these and another session owns it, agree with that session directly and meanwhile do the
+  steps that do not need it. After the plan OK, do not ask the owner (`munkamenet` §After the plan OK).
 - **Your own simulator**: never use another session's device. Create one per session and boot it:
   `xcrun simctl create "Boop · <issue-id>" "iPhone 17 Pro Max"` → `xcrun simctl boot <udid>` →
   `xcrun simctl install/launch <udid> …`, and pass that device to the simulator tool. Delete yours at the end
@@ -117,8 +118,10 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
 - Simulator tool screenshots can be several actions stale — use `xcrun simctl io <udid> screenshot`. SwiftUI
   presentations must sit at page level and the page must read the flag (`boop-ios.md` §9); `@SceneStorage` restores
   the last tab on relaunch.
-- Production DB reads are free, writes need the owner's explicit OK per change (CLAUDE.md).
-- Device launches from a locked phone fail harmlessly; ask the owner to unlock and open the app.
+- Production DB reads are free, writes need the owner's explicit OK per change; a plan that names the exact change is
+  that OK (CLAUDE.md).
+- Device launches from a locked phone fail harmlessly; finish everything else, then name the install in the final
+  report as the one remaining thing (the owner unlocks the phone).
 - Prod health issues found at re-plan time (memory embeddings failing since 2026-10-21, nightly konzílium failing)
   were fixed and deployed in B0 (v2.402.0, 2026-11-11); memory now embeds on OpenAI. Check B0's issue for the
   overnight verification before building on memory or konzílium output.
@@ -130,7 +133,8 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   no session per step and no handoff because of length (mezo-r36n9.254). Bugs §3, new screens §4, server-into-app §6.
 - Every slice opens with a short brainstorm (`superpowers:brainstorming` + `brainstorm-recon`; the research report
   for the area is the recon's head start), a **simulator spike** when anything new is seen, then a plan in
-  `docs/superpowers/plans/` with a *Kész, ha…* list (owner OK) → execute inline (`superpowers:executing-plans`;
+  `docs/superpowers/plans/` with a *Kész, ha…* list (owner OK = the go for everything in it; no
+  questions after that, `munkamenet` §After the plan OK) → execute inline (`superpowers:executing-plans`;
   subagent-driven only opt-in for a large plan of independent tasks — sonnet dispatches, no per-task reviewers;
   flow in the `munkamenet` skill, CLAUDE.md §Token diet).
 - TDD for logic (`BoopCore` models with `StubTransport`, builders as pure functions); screens build from the

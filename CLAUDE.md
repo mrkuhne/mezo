@@ -79,8 +79,8 @@ to hand off at 250k tokens or 24 h. Measured 2026-11-28 → 12-01, that hardly s
   script; re-copy it when the repo script changes; it is skipped where a project has its own).
 - **At most two pieces of work in progress** (munkamenet rule 5). Finish what blocks others first.
 - **One full verification round**, then only the part a fix touched. Nothing invisible to the naked eye is measured,
-  small visible differences are asked about once, together, and functional bugs are still fixed (munkamenet
-  §Verification).
+  small visible differences are decided by the session and listed at the end, and functional bugs are still fixed
+  (munkamenet §Verification).
 - **Záró blokk** only when the work is done or the session waits for the owner.
 - **Subagents on the cheap model by default.** Pass `model: "sonnet"` for implementers, spec checks, lookups,
   Notion sync and recon (`researcher`/`investigator` are pinned to sonnet). Use the most capable model only for the
@@ -186,10 +186,15 @@ environment facts live in the `boop` skill.
 3. **Plan → owner OK.** `superpowers:writing-plans`, in `docs/superpowers/plans/`, with the
    *Kész, ha…* checklist below.
 
-After the third OK the owner does **not** want to iterate again: build → gates → review → merge →
-push → deploy (backend) → install on the phone → live check → Hungarian report. Stop and ask only
-if a blocker would change what he sees. A small change may fold spec + plan into one OK; an
-invisible server fix skips the spike.
+**The plan OK is the go for everything in it — run to the end without questions** (owner rule 2026-12-01,
+mezo-kmhhp; the owner works during the day and cannot watch): build → gates → review → merge → push → deploy
+(backend) → install on the phone → live check → Hungarian report + notification. No "mehet?", click, card
+or button between steps. Ask every question before the plan OK; the plan lists „Amire most adsz engedélyt” (merge,
+deploy, install, each exact production data change, files another issue owns). Decide small and medium deviations
+yourself and list them in the final report. Stop only for a **very large** deviation (the owner would get
+something other than what was agreed) or an always-ask item, after finishing everything that does not depend on it.
+Definitions, the always-ask list and waiting rules: `munkamenet` §After the plan OK. A small change may fold spec +
+plan into one OK; an invisible server fix skips the spike.
 
 ### *Kész, ha…* — the done-checklist (agentic loop)
 
@@ -230,8 +235,8 @@ kubectl exec -n mezo postgres-0 -- psql -U mezo -d mezo -c "SELECT ..."
 - No `-it` (non-interactive shell). pgAdmin is at `https://pgadmin.tail8ce56d.ts.net`; the app
   itself at `https://46.225.112.172.sslip.io/`.
 - **Reads are free; writes are not.** `SELECT` needs no permission. Any `INSERT`/`UPDATE`/
-  `DELETE`/DDL against production needs the owner's explicit OK for that specific change
-  (explain it per §Communication); schema changes go through Liquibase, never by hand.
+  `DELETE`/DDL against production needs the owner's explicit OK for that specific change; an approved plan that
+  names the exact change is that OK (explain it per §Communication); schema changes go through Liquibase, never by hand.
 - It is the owner's real personal data: pull only what the task needs, and never copy it into
   commits, docs, prototypes or artifacts — prototypes use real-*looking* content.
 
