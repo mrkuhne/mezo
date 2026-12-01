@@ -28,15 +28,22 @@ import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.MesoTemplatePopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** The per-day history of an exercise trained on several days of a block (mezo-r36n9.235, spec §5.1–§5.4). */
 class SlotHistoryResolverIT extends AbstractIntegrationTest {
@@ -56,6 +63,9 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
     @Autowired private WorkoutSessionRepository sessionRepository;
     @Autowired private ExerciseSetRepository setRepository;
     @Autowired private ExerciseHistoryResolver historyResolver;
+    @Autowired private EntityManager entityManager;
+    @Autowired private EntityManagerFactory entityManagerFactory;
+    @Autowired private PlatformTransactionManager transactionManager;
 
     private UUID owner;
     private MesocycleEntity block;
@@ -742,5 +752,46 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
             train.createLoggedSet(owner, mondayRow.getId(), instance.getId(), index, kg, 8, 1);
         s.setKind("warmup");
         setRepository.saveAndFlush(s);
+    }
+
+    // ── the number of reads ─────────────────────────────────────────────────────
+
+    @Test
+    void queryCountDoesNotGrowWithExercises() {
+        List<Slot> slots = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            ExerciseEntity onMonday = row(monday, "Gyakorlat " + i);
+            ExerciseEntity onThursday = row(thursday, "Gyakorlat " + i);
+            done(monday, onMonday, 4, "80", 8);
+            done(thursday, onThursday, 1, "70", 8);
+            slots.add(new Slot(monday, onMonday));
+        }
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        boolean wasEnabled = statistics.isStatisticsEnabled();
+        statistics.setStatisticsEnabled(true);
+        try {
+            long none = statementsFor(statistics, List.of());
+            long one = statementsFor(statistics, slots.subList(0, 1));
+            long eight = statementsFor(statistics, slots);
+
+            assertThat(none).isZero();
+            assertThat(eight).isEqualTo(one);
+            assertThat(one).isEqualTo(4);
+        } finally {
+            statistics.setStatisticsEnabled(wasEnabled);
+        }
+    }
+
+    /** The statements of one {@code load} on an empty persistence context; every slot must come back day-split. */
+    private long statementsFor(Statistics statistics, List<Slot> slots) {
+        return new TransactionTemplate(transactionManager).execute(tx -> {
+            entityManager.clear();
+            statistics.clear();
+            var all = resolver.load(owner, slots);
+            long statements = statistics.getPrepareStatementCount();
+            assertThat(all).hasSize(slots.size());
+            assertThat(all.values()).allSatisfy(h -> assertOwnRecord(h, "80", 8));
+            return statements;
+        });
     }
 }

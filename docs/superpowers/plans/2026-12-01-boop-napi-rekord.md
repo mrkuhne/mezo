@@ -218,7 +218,7 @@ so the generator filter doesn't change.
       `techniqueMainPartCounts`, `staleDayKeepsItsRecord`, `dayBestNeverExceedsAllTime`,
       `openDeletedAndForeignDataNeverCount` (open workout; deleted instance; deleted set; another user), `skippedAndWarmupsNeverCount`.
       A `Best`'s date is the instance's; if that is missing, the set's own date, as in `ExerciseRecordService.setDate`.
-- [ ] **Fixed query count.** `queryCountDoesNotGrowWithExercises`: with Hibernate `Statistics` on, clear the persistence
+- [x] **Fixed query count.** `queryCountDoesNotGrowWithExercises`: with Hibernate `Statistics` on, clear the persistence
       context and statistics, then compare `getPrepareStatementCount()` for `load` with 1 and 8 exercises: equal, and at
       most 4 (identity rows; block days; live rows of those days; one set query). Turn `Statistics` off again in
       `finally`. Implement `load` so the §5.2, §5.3 and §5.4 rules use those four reads. The set query returns the set
