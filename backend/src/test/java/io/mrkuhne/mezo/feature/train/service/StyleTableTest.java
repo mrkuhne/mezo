@@ -18,7 +18,7 @@ class StyleTableTest {
         "volume", new Style(10, 15, 15, 25, null, 2, null, null, null, 120, 75, 4),
         "heavy", new Style(5, 8, 8, 12, null, 2, null, null, null, 180, 120, 2),
         "allout", new Style(6, 10, 8, 12, 2, 0, null, null, null, 180, 120, 2)),
-        1, 56, 2, new TrainStyleProperties.Ramp(1, 2, 2, 1));
+        1, 56, 28, 2, new TrainStyleProperties.Ramp(1, 2, 2, 1));
 
     @Test void balancedLegCompound() {
         assertThat(StyleTable.stamp(BALANCED, COMPOUND_FREE, false, true, P))
@@ -65,7 +65,7 @@ class StyleTableTest {
         "volume", new Style(10, 15, 15, 25, null, 2, null, null, null, 120, 75, 4),
         "heavy", new Style(5, 8, 8, 12, null, 2, null, null, 1, 180, 120, 2),
         "allout", new Style(6, 10, 8, 12, 2, 0, null, null, null, 180, 120, 2)),
-        1, 56, 2, new TrainStyleProperties.Ramp(1, 2, 2, 1));
+        1, 56, 28, 2, new TrainStyleProperties.Ramp(1, 2, 2, 1));
 
     @Test
     void testStamp_shouldUseClassReserves_whenBalancedHasPerClassValues() {
@@ -105,7 +105,7 @@ class StyleTableTest {
     @Test
     void testStamp_shouldKeepAlloutFreeFallback_whenHeavyHasIsolationReserve() {
         // the all-out-on-free fallback takes the heavy row but the all-out-free reserve, not heavy's isolation 1
-        assertThat(StyleTable.stamp(ALLOUT, ISOLATION, false, false, new TrainStyleProperties(PER_CLASS.styles(), 2, 56, 2, PER_CLASS.ramp())))
+        assertThat(StyleTable.stamp(ALLOUT, ISOLATION, false, false, new TrainStyleProperties(PER_CLASS.styles(), 2, 56, 28, 2, PER_CLASS.ramp())))
             .isEqualTo(new Stamp(8, 12, null, 2, 120, 2, HEAVY));
         assertThat(StyleTable.stamp(ALLOUT, COMPOUND_FREE, false, true, PER_CLASS))
             .isEqualTo(new Stamp(5, 8, null, 1, 180, 2, HEAVY));
