@@ -66,7 +66,7 @@ closes only the drawer, and the page keeps its scroll position (#143). Its one h
 
 ## 6. Blood-sugar response
 
-Port the web rule **unchanged**. Read each source with `git show 'a88c6327a^:<path>'` (quote it: zsh):
+Port the web rule **unchanged**, except for the two differences at the end of this section. Read each source with `git show 'a88c6327a^:<path>'` (quote it: zsh):
 
 - rule and tests: `frontend/src/features/fuel/logic/glycemicBand.ts`, `glycemicBand.test.ts`
 - drawer and tests: `frontend/src/features/fuel/components/GlycemicGlass.tsx`, `GlycemicGlass.test.tsx`
@@ -88,7 +88,18 @@ Rules that stay:
 Meal sugar and fibre are the sum of the known items, `nil` only when every item is unknown (the server's rollup). In
 production most meals have at least partial data (28 have partial fibre with full sugar; 8 have neither).
 
-**The one deliberate difference:** when fibre is unknown, its fact reads **„nincs adat”**, not „0 g”. The calculation
+**Deliberate difference, the low tip (owner, 2026-12-01, decision #165: „Igazodjon az ételhez”):** on the low band the web always
+credited the protein and the fibre, even on a plate with 0 g fibre. Now the low tip fits the plate:
+
+| Low band | Title | Body |
+|---|---|---|
+| known fibre ≥ 4 g **and** known protein ≥ 15 g | „Szép egyensúly” | „A fehérje és a rost lassan engedi fel a vércukrot: ez a tányér magától simít.” |
+| anything else, also when either is unknown | „Enyhe válasz” | „Ez az étel várhatóan csak kicsit emeli meg a vércukrodat.” |
+
+The limits are the mid band's own (4 g, 15 g), but here **both** must be reached. The level, curve, facts („rost 0 g”,
+„nincs adat”), expectations, swaps and the mid and high tips are unchanged.
+
+**Deliberate difference, unknown fibre:** when fibre is unknown, its fact reads **„nincs adat”**, not „0 g”. The calculation
 still uses 0, so the band matches the web. A known 0 still reads „0 g”.
 
 ## 7. Structure

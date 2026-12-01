@@ -2165,5 +2165,17 @@
     "miert": "Te döntöttél így: „maradjon nyilvános”. Külön indokot nem rögzítettünk.",
     "kovetkezmeny": "A kiadások és az automatikus ellenőrzések a mostani módon működnek tovább. Saját tesztgépet nem kötünk be.",
     "levaltotta": "Elvetve: a kódtár priváttá tétele. A terve megmarad, de semmi nem valósult meg belőle."
+  },
+  "d-2026-12-01-vercukor-szoveg-igazodik": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az alacsony vércukor-válasz szövege igazodik az ételhez",
+    "suly": "Kicsi",
+    "valasztas": "Alacsony vércukor-válasznál a „Szép egyensúly” és a szövege csak akkor marad, ha az ételben ismert adat szerint legalább 4 g rost és legalább 15 g fehérje van. Minden más esetben, akkor is, ha valamelyik adat hiányzik, ez jelenik meg: „Enyhe válasz” – „Ez az étel várhatóan csak kicsit emeli meg a vércukrodat.”",
+    "miert": "A régi szöveg rost nélküli ételnél is a rostot dicsérte, ez félrevezető volt. Te döntöttél így: „Igazodjon az ételhez”.",
+    "kovetkezmeny": "Csak ez a szöveg változik. A sáv, a görbe, a számok (a „rost 0 g” is) és a többi szöveg marad.",
+    "levaltotta": "A régi app szövege, amely minden alacsony válasznál ugyanaz volt. Elvetve: a szöveg változatlanul hagyása."
   }
 }

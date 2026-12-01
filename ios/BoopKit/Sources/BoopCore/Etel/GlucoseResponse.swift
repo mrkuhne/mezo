@@ -1,12 +1,14 @@
 import Foundation
 
-// The blood-sugar response of a plate, ported unchanged from the web app's `glycemicBand.ts` (mezo-r36n9.227; rule and
+// The blood-sugar response of a plate, ported from the web app's `glycemicBand.ts` (mezo-r36n9.227; rule and
 // texts: `git show 'a88c6327a^:frontend/src/features/fuel/logic/glycemicBand.ts'`). The owner approved the numbers and
 // the sentences, so do not retune or rewrite them. Three things a later change must not "fix":
 //  1. The index stays private: the screen shows one of three bands, never a number.
 //  2. "Magas" is not a failure, and no text blames.
 //  3. Unknown sugar counts as 30 % of the carbs, and `sugarEstimated` says so. Unknown carbs mean no band at all.
-// The one difference from the web: unknown fibre reads "nincs adat", not "0 g" (the calculation still uses 0).
+// Two differences from the web, both deliberate:
+//  - unknown fibre reads "nincs adat", not "0 g" (the calculation still uses 0);
+//  - the low tip credits the protein and the fibre only when both are known and enough (owner, 2026-12-01, decision #165).
 
 public enum GlucoseLevel: CaseIterable, Equatable, Sendable {
     case low, mid, high
@@ -166,12 +168,17 @@ private func improve(_ plate: Plate, level: GlucoseLevel, sugarEstimated: Bool) 
 private func tip(for plate: Plate, level: GlucoseLevel) -> GlucoseTip {
     /// The sugar is most of the carbs, and a lot on its own too.
     let sugary = plate.sugar >= plate.carbs * 0.45 && plate.sugar >= 12
+    /// Enough to slow it down. An unknown value is 0 on the plate, so it is never enough.
+    let enoughFiber = plate.fiber >= 4, enoughProtein = plate.protein >= 15
     /// Neither fibre nor much protein beside it to slow it down.
-    let bare = plate.fiber < 4 && plate.protein < 15
+    let bare = !enoughFiber && !enoughProtein
     switch level {
-    case .low:
+    case .low where enoughFiber && enoughProtein:
         return GlucoseTip(title: "Szép egyensúly",
                           body: "A fehérje és a rost lassan engedi fel a vércukrot: ez a tányér magától simít.")
+    case .low:
+        return GlucoseTip(title: "Enyhe válasz",
+                          body: "Ez az étel várhatóan csak kicsit emeli meg a vércukrodat.")
     case .mid where bare:
         return GlucoseTip(title: "Rost előre",
                           body: "Pár falat zöldség vagy saláta a szénhidrát előtt lassítja a felszívódást, a domb így laposabb.")

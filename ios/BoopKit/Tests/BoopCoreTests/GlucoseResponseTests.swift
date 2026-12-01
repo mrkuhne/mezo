@@ -63,7 +63,7 @@ struct GlucoseResponseTests {
 
     @Test func lowBandTexts() throws {
         let r = try withFibre(24.05)
-        #expect(r.tip.title == "Szép egyensúly")
+        #expect(r.tip.title == "Enyhe válasz")   // the web said "Szép egyensúly"; without protein it no longer fits (#165)
         #expect(r.expect.energy == "Egyenletes energia 3–4 órára")
         #expect(r.expect.back == "Kb. 2 óra múlva ér vissza az alapszintre, finoman")
         #expect(r.expect.hunger == "Az éhség későn, fokozatosan tér vissza")
@@ -109,9 +109,10 @@ struct GlucoseResponseTests {
             try #require(glucoseResponse(c: 50, sugarG: 0, fiberG: 2, p: 10, f: 12)),
             try #require(glucoseResponse(c: 20, sugarG: 2, fiberG: 8, p: 30, f: 20)),
             try #require(glucoseResponse(c: 64, sugarG: nil, fiberG: 7, p: 22, f: 9)),
-            // The last two bring in the swaps and tips the web's four plates never reach.
+            // The last three bring in the swaps and tips the web's four plates never reach.
             try #require(glucoseResponse(c: 200, sugarG: 0, fiberG: 0, p: 10, f: 0)),
             try #require(glucoseResponse(c: 30, sugarG: 0, fiberG: 0, p: 0, f: 0)),
+            try #require(glucoseResponse(c: 10, sugarG: 0, fiberG: 0, p: 0, f: 0)),
         ]
     }
 
@@ -181,6 +182,55 @@ struct GlucoseResponseTests {
     }
 
     @Test func zeroCarbsIsKnown() { #expect(glucoseResponse(c: 0, sugarG: 0, fiberG: nil, p: 0, f: 0)?.level == .low) }
+
+    // MARK: - The low tip fits the plate (owner, 2026-12-01: „Igazodjon az ételhez", decision #165)
+
+    private let balanced = GlucoseTip(
+        title: "Szép egyensúly", body: "A fehérje és a rost lassan engedi fel a vércukrot: ez a tányér magától simít.")
+    private let mild = GlucoseTip(title: "Enyhe válasz", body: "Ez az étel várhatóan csak kicsit emeli meg a vércukrodat.")
+
+    /// 10 g carbs without sugar or fat: at most a load of 6, so the plate is low whatever its known fibre and protein.
+    private func lowTip(fibre: Double?, protein: Double?) throws -> GlucoseTip {
+        let r = try #require(glucoseResponse(c: 10, sugarG: 0, fiberG: fibre, p: protein, f: 0))
+        try #require(r.level == .low)
+        return r.tip
+    }
+
+    @Test func lowWithFibreAndProteinBothAtTheirLimit_saysBalance() throws {
+        #expect(try lowTip(fibre: 4, protein: 15) == balanced)
+    }
+
+    @Test func lowWithFibreJustBelow_saysMild() throws { #expect(try lowTip(fibre: 3.99, protein: 15) == mild) }
+    @Test func lowWithProteinJustBelow_saysMild() throws { #expect(try lowTip(fibre: 4, protein: 14.99) == mild) }
+    @Test func lowWithoutFibreButMuchProtein_saysMild() throws { #expect(try lowTip(fibre: 0, protein: 56) == mild) }
+    @Test func lowWithFibreButLittleProtein_saysMild() throws { #expect(try lowTip(fibre: 8, protein: 2) == mild) }
+    @Test func lowWithUnknownFibre_saysMild() throws { #expect(try lowTip(fibre: nil, protein: 56) == mild) }
+    @Test func lowWithUnknownProtein_saysMild() throws { #expect(try lowTip(fibre: 8, protein: nil) == mild) }
+
+    @Test(arguments: [Double.nan, .infinity, -1])
+    func lowWithANotFiniteOrNegativeValue_saysMild(_ value: Double) throws {
+        #expect(try lowTip(fibre: value, protein: 56) == mild)
+        #expect(try lowTip(fibre: 8, protein: value) == mild)
+    }
+
+    /// Above the low band one value at its limit is still enough, and the texts stay.
+    @Test func midAndHighTipsDoNotFollowTheLowRule() throws {
+        let one = try #require(glucoseResponse(c: 50, sugarG: 0, fiberG: 3.99, p: 15, f: 0))
+        #expect(one.level == .mid)
+        #expect(one.tip == GlucoseTip(
+            title: "Jó irány, egy aprósággal",
+            body: "Ha teheted, a zöldséget és a fehérjét edd előre, a szénhidrátot utoljára: a sorrend önmagában simít a görbén."))
+        let neither = try #require(glucoseResponse(c: 50, sugarG: 0, fiberG: 3.99, p: 14.99, f: 0))
+        #expect(neither.level == .mid)
+        #expect(neither.tip == GlucoseTip(
+            title: "Rost előre",
+            body: "Pár falat zöldség vagy saláta a szénhidrát előtt lassítja a felszívódást, a domb így laposabb."))
+        let high = try #require(glucoseResponse(c: 100, sugarG: 0, fiberG: 4, p: 15, f: 0))
+        #expect(high.level == .high)
+        #expect(high.tip == GlucoseTip(
+            title: "Egy séta most sokat ér",
+            body: "10–15 perc mozgás evés után: az izmok azonnal elhasználják a glükóz egy részét, a csúcs láthatóan kisebb lesz."))
+    }
 
     /// JavaScript's `Math.round`: a half goes up, also from an even number (64.5 → 65).
     @Test func factsRoundHalvesUp() {
