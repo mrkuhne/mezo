@@ -2518,6 +2518,17 @@
     "mit_kapsz": "A szerver naponként külön számolja a rekordot, a legutóbbi értéket és az ajánlott súlyt. Az appban a 4. lépés után látod.",
     "szulo": "mezo-r36n9.235"
   },
+  "mezo-r36n9.235.2": {
+    "cim": "Napi rekord 2/4: az app szabályai",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Az app csak valódi csúcsért ad aranyat: az adott nap rekordjához vagy az eddigi legjobbhoz mér. Az appban a 4. lépés után látod.",
+    "szulo": "mezo-r36n9.235"
+  },
   "mezo-r36n9.243": {
     "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
     "tipus": "Hiba",
