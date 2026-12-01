@@ -66,7 +66,8 @@ public struct CeremonyFooter<Content: View>: View {
             .background {
                 LinearGradient(stops: [.init(color: NK.ground.opacity(0), location: 0),
                                        .init(color: NK.ground.opacity(0.96), location: 0.28),
-                                       .init(color: NK.ground, location: 1)],
+                                       // Solid from behind the button: large text must not show through below it.
+                                       .init(color: NK.ground, location: 0.5)],
                                startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
             }
