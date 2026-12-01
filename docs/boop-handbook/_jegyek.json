@@ -2518,6 +2518,27 @@
     "mit_kapsz": "A szerver naponként külön számolja a rekordot, a legutóbbi értéket és az ajánlott súlyt. Az appban a 4. lépés után látod.",
     "szulo": "mezo-r36n9.235"
   },
+  "mezo-r36n9.235.2": {
+    "cim": "Napi rekord 2/4: az app szabályai",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Az app csak valódi csúcsért ad aranyat: az adott nap rekordjához vagy az eddigi legjobbhoz mér. Az appban a 4. lépés után látod.",
+    "szulo": "mezo-r36n9.235"
+  },
+  "mezo-r36n9.255": {
+    "cim": "Csere után is sorra kerül az új gyakorlat különleges sorozata",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha a technikás sorozatot már megcsináltad vagy elkezdted, és utána gyakorlatot cserélsz, az új gyakorlat saját technikás sorozata ma kimarad. Előbb te döntöd el, hogy ilyenkor kell-e még egy."
+  },
   "mezo-r36n9.243": {
     "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
     "tipus": "Hiba",
@@ -2662,6 +2683,17 @@
     ],
     "munkamenet": "Edzés, Étel 4/8+ · Második oldal és jegyzet",
     "mit_kapsz": "Kisebb finomítások az edzés lezáró oldalán: a felolvasás ne ugorjon vissza, ha már továbbléptél, és a nagyon hosszú jegyzet szerkesztése legyen kíméletesebb. Egyelőre nincs ütemezve.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.9": {
+    "cim": "Ünnepi oldalak 5/8: az edzés ellenőrzése és kiadása",
+    "tipus": "Feladat",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi oldalak",
+    "mit_kapsz": "Az edzés ünnepi lezárása teljes ellenőrzést kap, majd bekerül az app következő változatába. A telefonra csak a jóváhagyásod után kerül fel.",
     "szulo": "mezo-r36n9.240"
   }
 }

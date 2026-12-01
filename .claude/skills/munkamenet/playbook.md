@@ -2,7 +2,7 @@
 
 > Hogyan építünk Boopot (iPhone + Watch app és a szervere) **gyorsan, jó minőségben és tokentakarékosan**.
 > A munkamenet skill része: a gép a feladat típusához tartozó fejezetet olvassa el, nem az egészet.
-> Tulajdonos: a termékgazda. Utolsó frissítés: 2026-11-27 (mezo-g641l).
+> Tulajdonos: a termékgazda. Utolsó frissítés: 2026-12-01 (mezo-r36n9.254).
 
 ---
 
@@ -10,21 +10,26 @@
 
 | Elv | Mit jelent a gyakorlatban |
 |---|---|
-| **Egy sorozat, egy fő session, rövid al-sessionök** | Ahol te elindítod a munkát, az a **fő session**: ott beszélgetünk, ott születik a leírás és a terv. Az építés lépésenként **al-sessionökben** fut, amelyek a fő session alatt látszanak; egységes névvel (`Sport 3/5 · Ma fül`), egy oldalsáv-csoportban. Minden session egy **záró blokkal** ér véget: hol tartunk, mi a következő, hol és milyen szöveggel folytasd. |
-| **Beszélgetés egy helyen, nehéz munka külön** | A fő sessionben beszélünk: cél, kérdések, leírás. A próbaváltozat (ott adod a képekre a visszajelzést), a tervírás és az építési körök külön al-sessionben futnak, és a fő sessionnek jelentenek; a következő lépést egy kattintással indítod a fő sessionben. Kis munka (kb. 25 lépésig) egyetlen sessionben marad. |
-| **Az emlékezet a jegyben van, nem a chatben** | A haladás, a döntések és a csapdák a jegyben és a tervben élnek. Így bármelyik új session 2 perc alatt felveszi a fonalat. |
+| **Egy munka, egy session** | Ahol elindítod a munkát, ott is fejeződik be: kérdések, leírás, próbaváltozat, terv, építés, ellenőrzés, kiadás. Ha hosszú lesz a beszélgetés, az app helyben tömöríti. Új session csak külön munkához nyílik, vagy ha te kérsz párhuzamos részt. |
+| **Előbb befejezünk, aztán kezdünk** | Egyszerre legfeljebb két munka fut, és a rád váró is ide számít. Harmadik csak akkor indul, ha egy lezárult, vagy ha te külön kéred. Az megy előre, amire más munka is vár. |
+| **Egy teljes ellenőrzés** | Javítás után csak az érintett részt nézzük meg újra. Szabad szemmel nem látható eltérést nem mérünk. A kisebb látható eltérésekről a gép dönt, és a végén felsorolja őket; a működési hibákat továbbra is javítjuk. |
+| **Az emlékezet a jegyben van, nem a chatben** | A haladás, a döntések és a csapdák a jegyben és a tervben élnek, ezért a tömörítés után is van miből folytatni. |
 | **Előbb felderítés, aztán építés** | Új képernyő, új technika vagy gyanús hiba előtt egy olcsó kutató megnézi, hogyan csinálják ma a legjobbak (8. fejezet). |
 | **A UX/UI az első szempont** | Nem elég, ha működik: szépnek, gyorsnak és egyértelműnek kell lennie, minden állapotában (9. fejezet). |
 | **A teljesítmény mérhető** | Gyors indulás, akadásmentes görgetés, offline is használható, kíméli az akkut (9. fejezet). |
-| **Takarékos gép** | Olcsó modell a mellékmunkára, szűk olvasás, a Notion egyszer frissül, és a gép magától szól, ha a session túl nagy lett (10. fejezet). |
+| **Takarékos gép** | Olcsó modell a mellékmunkára, szűk olvasás, a Notion egyszer frissül, és tömörítés előtt a gép a jegybe menti az állást (10. fejezet). |
 
 **Hol kell a te jóváhagyásod:** legfeljebb három ponton, és csak ha látható változásról van szó:
 ① a leírásnál (mit építünk), ② a szimulátoros próbaváltozatnál (hogy néz ki), ③ a tervnél (hogyan, mikor kész).
-Utána a gép nem kérdez újra, hanem végigviszi a munkát a telefonra telepítésig. Csak akkor áll meg, ha egy akadály
-megváltoztatná azt, amit látni fogsz.
+**A ③ után a gép kérdés nélkül végigviszi a munkát** a beolvasztásig, élesítésig és telefonra telepítésig, majd szól,
+ha kész. Nem kér „mehet-e” választ, kattintást vagy gombnyomást. Mindent a tervnél kérdez meg, és ott sorolja fel azt
+is, **amire engedélyt adsz**. A kisebb és közepes eltérésekről maga dönt, és a végén felsorolja őket. Csak nagyon nagy
+eltérésnél áll meg, vagyis ha mást kapnál, mint amit megbeszéltetek, de addig minden mást befejez. Ezenkívül csak az
+„előbb mindig kérdez” listánál kérdez (például törlés vagy a tervben nem szereplő éles adatmódosítás). A részletek a
+munkamenet skill „After the plan OK” részében vannak.
 
 **Bármilyen projekten?** Az alapelvek, a menet (kezdés → ötletelés → terv → építés → ellenőrzés → lezárás), az
-átadás és a takarékossági szabályok bárhol működnek. Ami csak a Mezo/Boop sajátja: a Notion-tér, a Napkelte
+állapotmentés és a takarékossági szabályok bárhol működnek. Ami csak a Mezo/Boop sajátja: a Notion-tér, a Napkelte
 dizájn, a szimulátoros kapu és a feladatkezelő részletei.
 
 ---
@@ -71,7 +76,7 @@ dizájn, a szimulátoros kapu és a feladatkezelő részletei.
 6. Jelentés: mi volt a baj, mi az oka, mit láthatsz most, mi a garancia, hogy nem jön vissza.
 
 **Kész, ha:** a hiba a telefonon nem jön elő, van rá teszt, és az ok le van írva a jegyben.
-**Takarékosság:** az okkeresés a fő sessionben fut, rövid és célzott lépésekben. A hosszú naplókból csak a releváns
+**Takarékosság:** az okkeresés a munka sessionjében fut, rövid és célzott lépésekben. A hosszú naplókból csak a releváns
 sorokat olvassa ki.
 
 ---
@@ -89,7 +94,7 @@ sorokat olvassa ki.
    üres, töltődik, hiba, offline, legkisebb iPhone, csökkentett mozgás, nagy betűméret → **② OK**.
    A képi iterálás csak itt történik, weboldalon soha.
 5. **Terv** a „Kész, ha…” listával → **③ OK**.
-6. **Építés egy sessionben:** a logikához előbb tesztek, a képernyők a jóváhagyott próbaváltozat alapján épülnek.
+6. **Építés ugyanebben a sessionben:** a logikához előbb tesztek, a képernyők a jóváhagyott próbaváltozat alapján épülnek.
 7. **Ellenőrzés a 9. fejezet mércéjével** (UX/UI + teljesítmény), majd egy friss szemű átnézés a legerősebb modellel.
 8. Lezárás: beolvasztás → telepítés a telefonra → végigjárás → jelentés képekkel → Notion egyszer → archiválás.
 
@@ -99,51 +104,34 @@ sorokat olvassa ki.
 
 ## 5. Nagy szelet (B6, B7, B8 méretű munkák)
 
-**A gond, amit megoldunk:** a B6/B7 sessionök 5–8 napig futottak, és egyenként 500 millió token fölé nőttek, mert
-egyetlen beszélgetés vitte az egészet. Mostantól **a munka hosszú, a sessionök rövidek.**
+**A munka hosszú lehet, de egy sessionben marad.** A lépések külön beolvasztható részek, nem külön sessionök.
 
 ### 5.1 Szelet-térkép (egyszer, az elején)
 1. Ötletelés + felderítés az egész szeletre → ① leírás → ② próbaváltozat → ③ **szelet-terv**.
-2. A terv **lépésekre** bontja a munkát. Minden lépés:
-   - **egy session alatt kész** (ökölszabály: legfeljebb kb. 60–70 gépi lépés, mert ennyi fér a 250 ezres határig;
-     egy beolvasztható egység);
-   - saját jegy az epic alatt, saját „Kész, ha…” listával;
-   - lehetőleg önállóan is értelmes eredmény (például „a szerver tudja”, „a képernyő üresen megjelenik”,
-     „a kísérlet lap kész”).
-3. A sorrend és a függőségek a jegyekben vannak, nem a chatben.
+2. A terv **lépésekre** bontja a munkát. Minden lépés egy beolvasztható egység, saját jeggyel és „Kész, ha…”
+   listával, és lehetőleg önállóan is értelmes eredmény (például „a szerver tudja”, „a kísérlet lap kész”).
+3. A lépések nagyságát az eredmény adja, nem a session hossza. Ne vágd kisebbre, mint amennyi önállóan értelmes.
+4. A sorrend és a függőségek a jegyekben vannak, nem a chatben.
 
-### 5.2 Egy lépés menete (minden lépés friss sessionben)
-1. **Kezdés:** a gép elolvassa az előző lépés **átadó jegyzetét** és a szelet-tervből a **saját lépését**, mást nem.
-2. Építés → ellenőrzés → beolvasztás. A lépések rendszerint a fő ágba kerülnek; a még be nem kapcsolt részek
-   kapcsoló mögött várnak, így nem gyűlik egy hatalmas, kockázatos ág.
-3. **Átadó jegyzet** a következő lépés jegyébe (5.4) → lezárás → archiválás.
-4. A következő lépést a **fő session** indítja új al-sessionben (nem leválasztva, hogy alatta lásd); a befejezett
-   al-session a záró blokk után bezár. A te jóváhagyásod nem kell hozzá: a ③ terv már lefedi. Ha már csak a lezárás van hátra (kb. 25 lépés vagy
-   kevesebb), nincs átadás: a session maga fejezi be.
-5. A Notion a **sorozat végén egyszer** frissül, nem lépésenként.
+### 5.2 Egy lépés menete (végig ugyanabban a sessionben)
+1. Olvasd el a tervből a **saját lépést**, és a jegyből a legutóbbi **ÁLLAPOT** bejegyzést, mást nem.
+2. Építés → ellenőrzés → beolvasztás. A még be nem kapcsolt részek kapcsoló mögött várnak, így nem gyűlik egy hatalmas,
+   kockázatos ág.
+3. **Állapotmentés** (5.4), majd ugyanitt jön a következő lépés. A ③ terv jóváhagyása már lefedi: nincs kérdés, kattintás vagy gomb.
+4. A Notion a **munka végén egyszer** frissül, nem lépésenként.
 
 ### 5.3 Párhuzamosság
-- Két session csak akkor fut egyszerre, ha **nem nyúlnak ugyanahhoz a fájlhoz** (például az egyik a szerveren,
-  a másik egy másik képernyőn dolgozik).
-- **A fő session vékony karmester:** a terv elfogadása után nem épít, nem olvas fájlt, csak indít és nyugtáz
-  (legfeljebb két sorban). A régi karmesterek azért híztak, mert közben építettek is. Al-session nem indít újabb
-  sessiont: ha utód kell, a záró blokkjában jelzi, és a fő session indítja.
+- Párhuzamos session csak akkor indul, ha **te kéred**, és a két rész **nem nyúl ugyanahhoz a fájlhoz**. Ez is
+  beleszámít a két egyszerre futó munkába.
+- Ellenőrzéshez, átnézéshez és kutatáshoz nem nyílik session: ezek helyben vagy alügynökben futnak.
 
-### 5.4 Az átadás sablonja (jegy-jegyzetbe, nem chatbe)
-```
-Ág: feat/…            Állapot: X/Y lépés kész, utolsó commit …
-Kész: (3–5 pont)
-Következő: (a pontos első lépés)
-Döntések: (ami a tervhez képest változott, és miért)
-Csapdák: (amit nehezen tanultunk meg)
-Parancsok: (a tesztek és a futtatás pontos parancsai)
-```
-Az új session indító üzenete ennyi: *„Folytasd a <jegy> munkát a <ág> ágról. Előbb olvasd el a jegy
-jegyzetét. Csak ezt csináld: <lépés>. A munkamenet skill szerint zárd le, záró blokkal.”* Ugyanez a szöveg áll
-a session utolsó üzenetében, a záró blokk „Prompt a folytatáshoz” részében, hogy te is be tudd másolni.
+### 5.4 Az állapotmentés (a jegyben, legfeljebb 10 sor)
+A sablon a munkamenet skill „Állapotmentés” részében van. Menteni kell minden kész lépés után, a hosszfigyelő jelzésére,
+és mielőtt a session rád vár. A naplók, mérések és bizonyítékok fájlba kerülnek, a jegybe csak egy hivatkozás: az
+étkezésoldal jegye 405 KB-osra nőtt.
 
-**Soha:** egy hosszú chat „lemásolása” (fork), vagy annak reménye, hogy a tömörítés majd megoldja.
-A tömörítés nem átadás: elveszíti a részleteket, és drága marad.
+A tömörítés részleteket veszíthet, ezért a legutóbbi ÁLLAPOT és az ág az irányadó, nem a chat emléke.
+**Soha:** új session csak azért, mert a régi hosszú vagy régi, illetve egy hosszú chat „lemásolása” (fork).
 
 ---
 
@@ -225,12 +213,13 @@ A tömörítés nem átadás: elveszíti a részleteket, és drága marad.
 
 | Szabály | Miért |
 |---|---|
-| Egy feladat, egy session. 250 ezer token (kb. 60–70 lépés) felett átadás. | Minden lépés újraolvassa a teljes beszélgetést. |
-| Ha legfeljebb kb. 25 lépés van hátra, helyben kell befejezni | Egy új session elindítása ennél többe kerül. |
-| Al-sessionök mindig a fő session alatt, egységes névvel; a fő session vékony (nem épít, két sorban nyugtáz) | Leválasztva nem lehetett követni, mi hol fut (2026-11-28). A várakozó szülők a fogyasztás kb. 12%-át vitték (2026-11-27), ezért a fő session kicsi marad. |
-| Minden session záró blokkal ér véget (hol tartunk, mi a következő, hol és milyen szöveggel folytasd) | Így egy nap után is tudod, mi hol tart, és hol folytasd. |
-| A figyelmeztetésre a következő biztonságos pontnál lezárás vagy átadás | Az automatikus őr szól, nem kell rá emlékezni. |
+| Egy munka, egy session; kb. 267 ezer tokennél az app helyben tömörít | Egy új session is kb. 90 ezerről indul, és a megnézett öt már 6–8 lépés után kb. 150 ezernél járt. A 16 mért tömörítés után 94–117 ezer maradt. |
+| A hossz és az életkor soha nem ok átadásra | A régi határ 85 sessionből 73-ban jelzett, és „+” sessionök sorát nyitotta. |
+| Legfeljebb két munka egyszerre | Az étkezésoldalra két másik munka várt, közben újak indultak. |
+| Záró blokk csak akkor, ha a munka kész, vagy rád vár | Így látod, mi a teendő, és nem kell minden lépés után hosszú összefoglalót olvasnod. |
+| A hosszfigyelő jelzésére a gép ment a jegybe, majd folytatja a munkát | A tömörítés részleteket veszíthet. |
 | Az alügynökök olcsó modellen futnak; a drága csak a végső átnézésre és a nehéz tervezésre | A nagy sessionökben az alügynökök vitték a tokenek felét. |
+| Egy teljes ellenőrzés, javítás után csak az érintett rész | Az étkezésoldal sorozatához 30 alsession készült, sok ismételt ellenőrzéssel. |
 | Végrehajtás alapból egy sessionben; alügynök-sor csak nagy, független részekre | A soros alügynökök (feladatonként építő és ellenőrző) a legdrágábbak. |
 | Szűk olvasás: célzott keresés, csak a kellő sorok; hosszú kimenetből csak a vége | A nagy fájlok és naplók a beszélgetésben ragadnak. |
 | A Notion egy munkasorozat végén egyszer frissül, egyszerre csak egy frissítés, kis munkással | A beszélgetésen belüli hívások a tokenek kb. 10%-át vitték; a párhuzamos frissítések dupla sorokat gyártottak. |
@@ -241,9 +230,9 @@ A tömörítés nem átadás: elveszíti a részleteket, és drága marad.
 
 ## 11. Hogyan kérj munkát (a te oldalad)
 
-- **Új munka:** „csináljuk X-et”. A gép eldönti a típust, és jelzi, ha új sessionben indítja.
-- **Folytatás:** „folytasd a B7-et”. A jegyből és a tervből veszi fel a fonalat, nem a régi chatből.
+- **Új munka:** „csináljuk X-et”. A gép eldönti a típust. Ha már két munka fut, megmutatja őket, és javaslatot tesz, melyiket fejezzük be előbb.
+- **Folytatás:** írj abba a sessionbe, ahol a munka fut. Ha nem tudod, melyik az, kérdezd meg: „hol tartok?”
 - **Vége:** „zárjuk le”. Beolvasztás, telepítés, jelentés, archiválás.
-- **Rend:** „takarítás” vagy „hol tartok?”, hetente egyszer. Sorozatonként egy táblát kapsz: melyik session mit csinál, mi a javaslat.
-- **Ha elveszted a fonalat:** minden session utolsó üzenete a záró blokk; a „Prompt a folytatáshoz” részt bemásolva bármelyik munka folytatható.
+- **Rend:** „takarítás” vagy „hol tartok?”, hetente egyszer. Munkánként egy sort kapsz: hol tart, mire vár, melyik session folytatja, és mi zárható le.
+- **Ha elveszted a fonalat:** a munka sessionjében kérdezd meg, hol tart. Az állás a jegyben is megvan.
 - **Ha valami túl drágának tűnik:** „mennyit fogyasztottunk?”. A gép ugyanúgy megméri, mint 2026-11-25-én.
