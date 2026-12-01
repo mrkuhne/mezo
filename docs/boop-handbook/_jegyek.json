@@ -2630,5 +2630,16 @@
     "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
     "mit_kapsz": "Ha gyakorlatcsere közben lezárod az edzést, a később beérkező csere már nem változtat rajta, és nem hozza vissza.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.6": {
+    "cim": "Ünnepi oldalak 3/8: az edzésoldal első része",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel 3/8 · Edzés, első oldal",
+    "mit_kapsz": "Edzés után csillagív, felkelő és megtelő gömb, értékelés, rekordok és számok fogadnak. Az edzés részével együtt, az 5. lépésben kerül az appba.",
+    "szulo": "mezo-r36n9.240"
   }
 }

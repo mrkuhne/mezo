@@ -115,8 +115,10 @@ public struct IgnitingStar: View {
 
     public init(target: StarFill, size: CGFloat, age: Double?) { self.target = target; self.size = size; self.age = age }
 
+    /// A negative age is a star whose beat has not come yet.
+    var lit: Bool { age.map { $0 >= 0 } == true && target != .outline }
+
     public var body: some View {
-        let lit = age != nil && target != .outline
         let a = age ?? 0
         let u = min(1, a / 0.5)
         ZStack {

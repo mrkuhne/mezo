@@ -12,6 +12,15 @@ struct CeremonyClockTests {
         #expect(zip(lights, lights.dropFirst()).allSatisfy { $0 < $1 })
     }
 
+    /// A moment before its beat the star is still dark, even if a page hands over a negative age.
+    @Test func aStarIsDarkBeforeItsBeat() {
+        #expect(!IgnitingStar(target: .full, size: 48, age: -0.1).lit)
+        #expect(!IgnitingStar(target: .full, size: 48, age: nil).lit)
+        #expect(!IgnitingStar(target: .outline, size: 48, age: 1).lit)
+        #expect(IgnitingStar(target: .full, size: 48, age: 0).lit)
+        #expect(IgnitingStar(target: .half, size: 48, age: 0.2).lit)
+    }
+
     @Test func unearnedStarsNeverLight() {
         #expect(CeremonyClock.workoutLights(2, stars: 3) != nil)
         #expect(CeremonyClock.workoutLights(3, stars: 3) == nil)

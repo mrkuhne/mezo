@@ -40,7 +40,9 @@ public struct CeremonyButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(title).nkFont(17, .semibold).lineLimit(1).minimumScaleFactor(0.5)
-                if chevron { Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)) }
+                if chevron {
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).accessibilityHidden(true)
+                }
             }
             .foregroundStyle(NK.ground)
             .padding(.horizontal, 16)
