@@ -20,7 +20,7 @@ struct WidgetReminderTickIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         #if !BOOP_WIDGETS
-        await ReminderActions.widgetTick(key: key, wasDone: wasDone)
+        // SPIKE (mezo-r36n9.234): does nothing, so no saved data changes.
         #endif
         return .result()
     }

@@ -54,7 +54,7 @@ struct LogPlannedSetIntent: LiveActivityIntent {
     init() {}
     func perform() async throws -> some IntentResult {
         #if !BOOP_WIDGETS
-        await WorkoutLiveActions.run(.logSet)
+        // SPIKE (mezo-r36n9.234): does nothing, so no saved data changes.
         #endif
         return .result()
     }
@@ -67,7 +67,7 @@ struct AddRestIntent: LiveActivityIntent {
     init() {}
     func perform() async throws -> some IntentResult {
         #if !BOOP_WIDGETS
-        await WorkoutLiveActions.run(.addRest)
+        // SPIKE (mezo-r36n9.234): does nothing, so no saved data changes.
         #endif
         return .result()
     }
@@ -80,7 +80,7 @@ struct SkipRestIntent: LiveActivityIntent {
     init() {}
     func perform() async throws -> some IntentResult {
         #if !BOOP_WIDGETS
-        await WorkoutLiveActions.run(.skipRest)
+        // SPIKE (mezo-r36n9.234): does nothing, so no saved data changes.
         #endif
         return .result()
     }
