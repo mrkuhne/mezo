@@ -3,9 +3,14 @@ package io.mrkuhne.mezo.feature.train;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.GymExerciseInput;
+import io.mrkuhne.mezo.api.dto.MesoDay;
+import io.mrkuhne.mezo.api.dto.MesoDayInput;
+import io.mrkuhne.mezo.api.dto.MesoPlanGenerateRequest;
+import io.mrkuhne.mezo.api.dto.MesoTemplateResponse;
 import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
-import io.mrkuhne.mezo.api.dto.WorkoutExerciseChangeRequest;
+import io.mrkuhne.mezo.api.dto.MesoTemplateUpsertRequest;
 import io.mrkuhne.mezo.api.dto.WorkoutExerciseChangeRequest.ScopeEnum;
+import io.mrkuhne.mezo.api.dto.WorkoutExerciseChangeRequest;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
@@ -14,14 +19,15 @@ import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.service.ExerciseHistoryResolver;
+import io.mrkuhne.mezo.feature.train.service.MesoPlanGeneratorService;
 import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
-import io.mrkuhne.mezo.feature.train.service.SlotHistory;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.DayBest;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Instance;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Scope;
 import io.mrkuhne.mezo.feature.train.service.SlotHistory.Source;
-import io.mrkuhne.mezo.feature.train.service.SlotHistoryResolver;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory;
 import io.mrkuhne.mezo.feature.train.service.SlotHistoryResolver.Slot;
+import io.mrkuhne.mezo.feature.train.service.SlotHistoryResolver;
 import io.mrkuhne.mezo.feature.train.service.TrainService;
 import io.mrkuhne.mezo.feature.train.service.WorkoutExerciseChangeService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -35,6 +41,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.SessionFactory;
@@ -58,6 +65,7 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private TrainService trainService;
     @Autowired private MesoTemplateService mesoTemplateService;
+    @Autowired private MesoPlanGeneratorService generatorService;
     @Autowired private WorkoutExerciseChangeService changeService;
     @Autowired private ExerciseRepository exerciseRepository;
     @Autowired private WorkoutSessionRepository sessionRepository;
@@ -250,7 +258,6 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
         done(thursday, thursdayRow, 8, "70", 8);
         trainService.closeMesocycle(owner, block.getId(), null);
 
-        // Generated and duplicated blocks start like this, from a template.
         UUID templateId = mesoTemplates.template(owner).getId();
         UUID started = start(templateId);
         assertBothDaysAreFirst(started, 2);
@@ -261,6 +268,72 @@ class SlotHistoryResolverIT extends AbstractIntegrationTest {
         UUID rerunTemplate = mesoTemplateService.rerun(owner, restarted).getTemplateId();
         trainService.closeMesocycle(owner, restarted, null);
         assertBothDaysAreFirst(start(rerunTemplate), 4);
+    }
+
+    /** The wizard's path: the generated draft, with the exercise on two of its days, is saved and started. */
+    @Test
+    void generatedBlockIsFirstOnDay() {
+        done(monday, mondayRow, 9, "80", 8);
+        done(thursday, thursdayRow, 8, "70", 8);
+        trainService.closeMesocycle(owner, block.getId(), null);
+
+        MesoTemplateUpsertRequest draft = generatorService.generate(owner, MesoPlanGenerateRequest.builder()
+            .daysOfWeek(new LinkedHashSet<>(List.of("Hét", "Csü"))).weeks(6).build()).getTemplate();
+        List<MesoDayInput> trainingDays = draft.getDays().stream() // the draft lists the rest days too
+            .filter(d -> !d.getExercises().isEmpty()).toList();
+        assertThat(trainingDays).hasSize(2);
+        trainingDays.forEach(d -> d.getExercises().getFirst().name(PULL).catalogId(null));
+
+        assertStartedDaysAreFirst(mesoTemplateService.create(owner, draft).getId());
+    }
+
+    /** There is no server-side duplicate: the client sends a template's own plan back as a new template. */
+    @Test
+    void duplicatedBlockIsFirstOnDay() {
+        done(monday, mondayRow, 9, "80", 8);
+        done(thursday, thursdayRow, 8, "70", 8);
+        UUID sourceId = mesoTemplateService.rerun(owner, block.getId()).getTemplateId();
+        trainService.closeMesocycle(owner, block.getId(), null);
+
+        MesoTemplateResponse source = mesoTemplateService.list(owner).stream()
+            .filter(t -> t.getId().equals(sourceId)).findFirst().orElseThrow();
+        UUID copyId = mesoTemplateService.create(owner, MesoTemplateUpsertRequest.builder()
+            .title(source.getTitle() + " (másolat)").weeks(source.getWeeks())
+            .phaseCurve(source.getPhaseCurve().stream()
+                .map(c -> MesoTemplateUpsertRequest.PhaseCurveEnum.fromValue(c.getValue())).toList())
+            .days(source.getDays().stream().map(SlotHistoryResolverIT::copyOf).toList())
+            .build()).getId();
+
+        assertThat(copyId).isNotEqualTo(sourceId);
+        assertStartedDaysAreFirst(copyId);
+    }
+
+    private static MesoDayInput copyOf(MesoDay day) {
+        return MesoDayInput.builder().day(day.getDay()).type(day.getType()).muscle(day.getMuscle())
+            .exercises(day.getExercises().stream().map(e -> GymExerciseInput.builder()
+                .name(e.getName()).muscle(e.getMuscle()).catalogId(e.getCatalogId())
+                .warmupSets(e.getWarmupSets()).workingSets(e.getWorkingSets())
+                .repMin(e.getRepMin()).repMax(e.getRepMax()).targetRIR(e.getTargetRIR())
+                .type(GymExerciseInput.TypeEnum.fromValue(e.getType().getValue())).build()).toList())
+            .build();
+    }
+
+    /** The block started from the template plans the exercise on two new days: neither has a record. */
+    private void assertStartedDaysAreFirst(UUID templateId) {
+        List<WorkoutSessionEntity> days = sessionRepository
+            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(owner, List.of(start(templateId))).stream()
+            .filter(d -> exerciseRepository.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(
+                owner, List.of(d.getId())).stream().anyMatch(e -> e.getName().equals(PULL)))
+            .toList();
+        assertThat(days).hasSize(2).extracting(WorkoutSessionEntity::getId)
+            .doesNotContain(monday.getId(), thursday.getId());
+        for (WorkoutSessionEntity d : days) {
+            SlotHistory h = load(d, liveRow(d.getId(), PULL));
+            assertFirstOnDay(h, 2);
+            assertBest(h.allTimeBest(), "80", 8);
+            assertThat(h.days()).extracting(DayBest::templateSessionId)
+                .containsExactly(days.get(0).getId(), days.get(1).getId());
+        }
     }
 
     private UUID start(UUID templateId) {
