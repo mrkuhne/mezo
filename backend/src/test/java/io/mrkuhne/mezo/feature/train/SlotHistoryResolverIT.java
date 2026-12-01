@@ -1,0 +1,458 @@
+package io.mrkuhne.mezo.feature.train;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.mrkuhne.mezo.api.dto.GymExerciseInput;
+import io.mrkuhne.mezo.api.dto.MesoTemplateStartRequest;
+import io.mrkuhne.mezo.api.dto.WorkoutExerciseChangeRequest;
+import io.mrkuhne.mezo.api.dto.WorkoutExerciseChangeRequest.ScopeEnum;
+import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
+import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
+import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory.DayBest;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory.Instance;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory.Scope;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory.Source;
+import io.mrkuhne.mezo.feature.train.service.SlotHistoryResolver;
+import io.mrkuhne.mezo.feature.train.service.SlotHistoryResolver.Slot;
+import io.mrkuhne.mezo.feature.train.service.TrainService;
+import io.mrkuhne.mezo.feature.train.service.WorkoutExerciseChangeService;
+import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.MesoTemplatePopulator;
+import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/** The per-day history of an exercise trained on several days of a block (mezo-r36n9.235, spec §5.1–§5.4). */
+class SlotHistoryResolverIT extends AbstractIntegrationTest {
+
+    private static final String PULL = "Húzódzkodás";
+    private static final String OTHER = "Bicepsz hajlítás";
+
+    @Autowired private SlotHistoryResolver resolver;
+    @Autowired private TrainPopulator train;
+    @Autowired private MesoTemplatePopulator mesoTemplates;
+    @Autowired private DatabasePopulator databasePopulator;
+    @Autowired private TrainService trainService;
+    @Autowired private MesoTemplateService mesoTemplateService;
+    @Autowired private WorkoutExerciseChangeService changeService;
+    @Autowired private ExerciseRepository exerciseRepository;
+    @Autowired private WorkoutSessionRepository sessionRepository;
+
+    private UUID owner;
+    private MesocycleEntity block;
+    private WorkoutSessionEntity monday;
+    private WorkoutSessionEntity thursday;
+    private ExerciseEntity mondayRow;
+    private ExerciseEntity thursdayRow;
+
+    @BeforeEach
+    void setUp() {
+        owner = databasePopulator.populateUser("slot-history@test.local");
+        block = train.createActiveMeso(owner);
+        monday = day(block, "Hét", 0);
+        thursday = day(block, "Csü", 1);
+        mondayRow = row(monday, PULL);
+        thursdayRow = row(thursday, PULL);
+    }
+
+    private WorkoutSessionEntity day(MesocycleEntity meso, String label, int order) {
+        return train.createWorkoutSession(owner, meso.getId(), label, "gym", order, "active");
+    }
+
+    private ExerciseEntity row(WorkoutSessionEntity day, String name) {
+        return train.createExercise(owner, day.getId(), name, 0);
+    }
+
+    /** A completed instance of {@code day} with one working set on {@code ex}. */
+    private WorkoutSessionEntity done(WorkoutSessionEntity day, ExerciseEntity ex, int daysAgo, String kg, int reps) {
+        WorkoutSessionEntity instance =
+            train.createWorkoutInstance(owner, day, LocalDate.now().minusDays(daysAgo), "completed");
+        train.createLoggedSet(owner, ex.getId(), instance.getId(), 0, kg, reps, 1);
+        return instance;
+    }
+
+    private SlotHistory load(WorkoutSessionEntity day, ExerciseEntity ex) {
+        return resolver.load(owner, List.of(new Slot(day, ex))).get(ex.getId());
+    }
+
+    private ExerciseEntity liveRow(UUID dayId, String name) {
+        return exerciseRepository.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(owner, List.of(dayId))
+            .stream().filter(e -> e.getName().equals(name)).findFirst().orElseThrow();
+    }
+
+    private void replaceDay(UUID mesoId, UUID dayId, String... names) {
+        trainService.replaceDayExercises(owner, mesoId, dayId, Arrays.stream(names)
+            .map(n -> GymExerciseInput.builder().name(n).muscle("back").warmupSets(1).workingSets(3)
+                .repMin(6).repMax(8).targetRIR(1).type(GymExerciseInput.TypeEnum.COMPOUND).build())
+            .toList());
+    }
+
+    private static WorkoutExerciseChangeRequest swap(String name, ScopeEnum scope, UUID replaces) {
+        return WorkoutExerciseChangeRequest.builder()
+            .name(name).muscle("back").type(WorkoutExerciseChangeRequest.TypeEnum.COMPOUND)
+            .warmupSets(1).workingSets(3).repMin(6).repMax(8).targetRIR(1)
+            .scope(scope).replacesExerciseId(replaces).build();
+    }
+
+    private static void assertBest(SlotHistory.Best best, String kg, int reps) {
+        assertThat(best).isNotNull();
+        assertThat(best.weightKg()).isEqualByComparingTo(kg);
+        assertThat(best.reps()).isEqualTo(reps);
+    }
+
+    /** The current day's record: its entry in {@code days}. */
+    private static SlotHistory.Best dayBest(SlotHistory h) {
+        return h.days().stream().filter(DayBest::current).findFirst().orElseThrow().best();
+    }
+
+    private static void assertOwnRecord(SlotHistory h, String kg, int reps) {
+        assertThat(h.scope()).isEqualTo(Scope.DAY);
+        assertThat(h.source()).isEqualTo(Source.DAY);
+        assertThat(h.reference()).isEqualTo(h.day()).isNotEmpty();
+        assertBest(dayBest(h), kg, reps);
+    }
+
+    private static void assertFirstOnDay(SlotHistory h, int sharedInstances) {
+        assertThat(h.scope()).isEqualTo(Scope.DAY);
+        assertThat(h.source()).isEqualTo(Source.FIRST_ON_DAY);
+        assertThat(h.noStepUp()).isTrue();
+        assertThat(h.day()).isEmpty();
+        assertThat(h.shared()).hasSize(sharedInstances);
+        assertThat(h.reference()).isEqualTo(h.shared());
+        assertThat(dayBest(h)).isNull();
+    }
+
+    // ── §5.1 what identifies the day ────────────────────────────────────────────
+
+    @Test
+    void sameRangeDaysStayApart() {
+        WorkoutSessionEntity onMonday = done(monday, mondayRow, 4, "80", 8);
+        WorkoutSessionEntity onThursday = done(thursday, thursdayRow, 1, "70", 8);
+
+        var all = resolver.load(owner, List.of(new Slot(monday, mondayRow), new Slot(thursday, thursdayRow)));
+        SlotHistory mon = all.get(mondayRow.getId());
+        SlotHistory thu = all.get(thursdayRow.getId());
+
+        assertOwnRecord(mon, "80", 8);
+        assertOwnRecord(thu, "70", 8);
+        assertThat(mon.reference()).extracting(Instance::id).containsExactly(onMonday.getId());
+        assertThat(thu.reference()).extracting(Instance::id).containsExactly(onThursday.getId());
+        assertThat(mon.shared()).extracting(Instance::id).containsExactly(onThursday.getId(), onMonday.getId());
+        assertThat(mon.days()).extracting(DayBest::dayLabel).containsExactly("Hét", "Csü");
+        assertThat(thu.days()).extracting(DayBest::current).containsExactly(false, true);
+        assertBest(thu.allTimeBest(), "80", 8);
+    }
+
+    @Test
+    void dayEditKeepsTheRecord() {
+        done(monday, mondayRow, 4, "80", 8);
+        done(thursday, thursdayRow, 1, "70", 8);
+
+        replaceDay(block.getId(), monday.getId(), PULL, OTHER);
+        ExerciseEntity edited = liveRow(monday.getId(), PULL);
+        assertThat(edited.getId()).isNotEqualTo(mondayRow.getId());
+        assertOwnRecord(load(monday, edited), "80", 8);
+
+        replaceDay(block.getId(), monday.getId(), OTHER);
+        replaceDay(block.getId(), monday.getId(), OTHER, PULL);
+        assertOwnRecord(load(monday, liveRow(monday.getId(), PULL)), "80", 8);
+    }
+
+    @Test
+    void reorderKeepsTheRecord() {
+        row(monday, OTHER);
+        done(monday, mondayRow, 4, "80", 8);
+        done(thursday, thursdayRow, 1, "70", 8);
+
+        replaceDay(block.getId(), monday.getId(), OTHER, PULL);
+
+        ExerciseEntity moved = liveRow(monday.getId(), PULL);
+        assertThat(moved.getOrderIndex()).isEqualTo(1);
+        assertOwnRecord(load(monday, moved), "80", 8);
+    }
+
+    @Test
+    void rearrangedDayKeepsIt() {
+        done(monday, mondayRow, 4, "80", 8);
+        done(thursday, thursdayRow, 1, "70", 8);
+
+        // The same writes as BlockDayArrangeService: label and order change, the day row stays.
+        monday.setDayLabel("Pén");
+        monday.setOrderIndex(1);
+        train.save(monday);
+        thursday.setOrderIndex(0);
+        train.save(thursday);
+
+        SlotHistory h = load(monday, mondayRow);
+        assertOwnRecord(h, "80", 8);
+        assertThat(h.days()).extracting(DayBest::dayLabel).containsExactly("Csü", "Pén");
+    }
+
+    @Test
+    void copiedDayIsFirstOnDay() {
+        done(monday, mondayRow, 4, "80", 8);
+        WorkoutSessionEntity copy = day(block, "Szo", 2);
+
+        assertFirstOnDay(load(copy, row(copy, PULL)), 1);
+    }
+
+    @Test
+    void droppedDayIsSharedHistoryOnly() {
+        WorkoutSessionEntity saturday = day(block, "Szo", 2);
+        ExerciseEntity saturdayRow = row(saturday, PULL);
+        WorkoutSessionEntity dropped = done(saturday, saturdayRow, 3, "90", 5);
+        done(monday, mondayRow, 4, "80", 8);
+        done(thursday, thursdayRow, 1, "70", 8);
+        exerciseRepository.delete(saturdayRow);
+        sessionRepository.delete(saturday);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertOwnRecord(h, "80", 8);
+        assertThat(h.days()).extracting(DayBest::templateSessionId)
+            .containsExactly(monday.getId(), thursday.getId());
+        assertThat(h.shared()).extracting(Instance::id).contains(dropped.getId());
+        assertBest(h.allTimeBest(), "90", 5);
+    }
+
+    @Test
+    void newBlockIsFirstOnDay() {
+        done(monday, mondayRow, 9, "80", 8);
+        done(thursday, thursdayRow, 8, "70", 8);
+        trainService.closeMesocycle(owner, block.getId(), null);
+
+        // Generated and duplicated blocks start like this, from a template.
+        UUID templateId = mesoTemplates.template(owner).getId();
+        UUID started = start(templateId);
+        assertBothDaysAreFirst(started, 2);
+
+        UUID restarted = mesoTemplateService.restart(owner, started, false).getId();
+        assertBothDaysAreFirst(restarted, 3);
+
+        UUID rerunTemplate = mesoTemplateService.rerun(owner, restarted).getTemplateId();
+        trainService.closeMesocycle(owner, restarted, null);
+        assertBothDaysAreFirst(start(rerunTemplate), 4);
+    }
+
+    private UUID start(UUID templateId) {
+        return mesoTemplateService.start(owner, templateId, MesoTemplateStartRequest.builder()
+            .startDate(LocalDate.now()).status(MesoTemplateStartRequest.StatusEnum.ACTIVE).build()).getId();
+    }
+
+    /** Both days of the run repeat the exercise and have no record; afterwards the first day is trained once. */
+    private void assertBothDaysAreFirst(UUID runId, int sharedInstances) {
+        List<WorkoutSessionEntity> days = sessionRepository
+            .findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(owner, List.of(runId));
+        assertThat(days).hasSize(2);
+        for (WorkoutSessionEntity d : days) {
+            replaceDay(runId, d.getId(), PULL);
+        }
+        for (WorkoutSessionEntity d : days) {
+            SlotHistory h = load(d, liveRow(d.getId(), PULL));
+            assertFirstOnDay(h, sharedInstances);
+            assertThat(h.days()).extracting(DayBest::templateSessionId)
+                .containsExactly(days.get(0).getId(), days.get(1).getId());
+        }
+        done(days.get(0), liveRow(days.get(0).getId(), PULL), 0, "60", 8);
+    }
+
+    @Test
+    void movedAndOtherDaySessionsBelongToTheirTemplate() {
+        WorkoutSessionEntity moved = done(monday, mondayRow, 0, "80", 8);
+        moved.setDayLabel("Csü");
+        moved.setOrderIndex(1);
+        train.save(moved);
+        done(thursday, thursdayRow, 2, "70", 8);
+
+        SlotHistory mon = load(monday, mondayRow);
+        assertOwnRecord(mon, "80", 8);
+        assertThat(mon.days()).extracting(DayBest::dayLabel).containsExactly("Hét", "Csü");
+        assertOwnRecord(load(thursday, thursdayRow), "70", 8);
+    }
+
+    @Test
+    void customCountsOnlyForAllTime() {
+        WorkoutSessionEntity onMonday = done(monday, mondayRow, 5, "80", 8);
+        done(thursday, thursdayRow, 4, "70", 8);
+        WorkoutSessionEntity custom = train.createCustomTemplateDay(owner, "Saját");
+        ExerciseEntity customRow = row(custom, PULL);
+        WorkoutSessionEntity extra = done(custom, customRow, 1, "120", 3);
+        // Defensive: a custom workout carrying the block's id is still not one of its days.
+        WorkoutSessionEntity linked = train.createCustomTemplateDay(owner, "Saját 2");
+        linked.setMesocycleId(block.getId());
+        train.save(linked);
+        done(linked, row(linked, PULL), 2, "110", 3);
+
+        SlotHistory mon = load(monday, mondayRow);
+        assertOwnRecord(mon, "80", 8);
+        assertThat(mon.reference()).extracting(Instance::id).containsExactly(onMonday.getId());
+        assertThat(mon.days()).extracting(DayBest::templateSessionId)
+            .containsExactly(monday.getId(), thursday.getId());
+        assertThat(mon.shared()).hasSize(4);
+        assertThat(mon.shared().get(0).id()).isEqualTo(extra.getId());
+        assertBest(mon.allTimeBest(), "120", 3);
+
+        SlotHistory own = load(custom, customRow);
+        assertThat(own.scope()).isEqualTo(Scope.SHARED);
+        assertThat(own.reference()).hasSize(4);
+        assertThat(load(linked, liveRow(linked.getId(), PULL)).scope()).isEqualTo(Scope.SHARED);
+    }
+
+    @Test
+    void dayWithoutBlockIsShared() {
+        WorkoutSessionEntity legacy = train.createWorkoutSession(owner, null, "Hét", "gym", 0, "active");
+        WorkoutSessionEntity legacyOther = train.createWorkoutSession(owner, null, "Csü", "gym", 1, "active");
+        ExerciseEntity legacyRow = row(legacy, PULL);
+        done(legacy, legacyRow, 4, "80", 8);
+        done(legacyOther, row(legacyOther, PULL), 1, "70", 8);
+
+        SlotHistory h = load(legacy, legacyRow);
+
+        assertThat(h.scope()).isEqualTo(Scope.SHARED);
+        assertThat(h.source()).isEqualTo(Source.SHARED);
+        assertThat(h.reference()).hasSize(2);
+        assertThat(h.days()).isEmpty();
+        assertBest(h.allTimeBest(), "80", 8);
+    }
+
+    @Test
+    void swapForTodayUsesTheTemplateDay() {
+        ExerciseEntity old = row(monday, OTHER);
+        exerciseRepository.delete(mondayRow);
+        done(monday, old, 7, "30", 10);
+        done(thursday, thursdayRow, 4, "70", 8);
+        WorkoutSessionEntity running = train.createWorkoutInstance(owner, monday, LocalDate.now(), "active");
+        UUID swappedId = changeService.change(owner, running.getId(), swap(PULL, ScopeEnum.TODAY, old.getId()))
+            .getExerciseId();
+        ExerciseEntity swapped = exerciseRepository.findById(swappedId).orElseThrow();
+        assertThat(swapped.getWorkoutSessionId()).isEqualTo(running.getId());
+
+        assertFirstOnDay(load(monday, swapped), 1);
+
+        train.createLoggedSet(owner, swappedId, running.getId(), 0, "85", 6, 1);
+        running = sessionRepository.findById(running.getId()).orElseThrow();
+        running.setStatus("completed");
+        train.save(running);
+        SlotHistory h = load(monday, swapped);
+        assertOwnRecord(h, "85", 6);
+        assertThat(h.days()).extracting(DayBest::templateSessionId)
+            .containsExactly(monday.getId(), thursday.getId());
+        assertOwnRecord(load(thursday, thursdayRow), "70", 8);
+    }
+
+    @Test
+    void swapForBlockHasItsOwnSlot() {
+        ExerciseEntity old = row(monday, OTHER);
+        exerciseRepository.delete(mondayRow);
+        done(monday, old, 7, "30", 10);
+        done(thursday, thursdayRow, 4, "70", 8);
+        WorkoutSessionEntity running = train.createWorkoutInstance(owner, monday, LocalDate.now(), "active");
+
+        changeService.change(owner, running.getId(), swap(PULL, ScopeEnum.MESO, old.getId()));
+
+        SlotHistory h = load(monday, liveRow(monday.getId(), PULL));
+        assertFirstOnDay(h, 1);
+        assertBest(h.allTimeBest(), "70", 8);
+    }
+
+    @Test
+    void sameIdentityTwiceSharesTheSlot() {
+        ExerciseEntity second = row(monday, PULL);
+        WorkoutSessionEntity instance = done(monday, mondayRow, 4, "80", 8);
+        train.createLoggedSet(owner, second.getId(), instance.getId(), 1, "85", 5, 1);
+        done(thursday, thursdayRow, 1, "70", 8);
+
+        var all = resolver.load(owner, List.of(new Slot(monday, mondayRow), new Slot(monday, second)));
+
+        for (ExerciseEntity ex : List.of(mondayRow, second)) {
+            SlotHistory h = all.get(ex.getId());
+            assertOwnRecord(h, "85", 5);
+            assertThat(h.day()).singleElement().satisfies(i -> assertThat(i.sets()).hasSize(2));
+        }
+    }
+
+    @Test
+    void renameWithoutCatalogIsNew() {
+        done(monday, mondayRow, 4, "80", 8);
+        done(thursday, thursdayRow, 1, "70", 8);
+
+        replaceDay(block.getId(), monday.getId(), "Széles húzódzkodás");
+        replaceDay(block.getId(), thursday.getId(), "Széles húzódzkodás");
+
+        SlotHistory h = load(monday, liveRow(monday.getId(), "Széles húzódzkodás"));
+        assertFirstOnDay(h, 0);
+        assertThat(h.allTimeBest()).isNull();
+    }
+
+    // ── §5.2 when an exercise is split by day ───────────────────────────────────
+
+    @Test
+    void oneDayIsShared() {
+        exerciseRepository.delete(thursdayRow);
+        done(monday, mondayRow, 4, "80", 8);
+
+        SlotHistory h = load(monday, mondayRow);
+
+        assertThat(h.scope()).isEqualTo(Scope.SHARED);
+        assertThat(h.source()).isEqualTo(Source.SHARED);
+        assertThat(h.noStepUp()).isFalse();
+        assertThat(h.reference()).hasSize(1);
+        assertThat(h.days()).isEmpty();
+        assertBest(h.allTimeBest(), "80", 8);
+    }
+
+    @Test
+    void staysDayAfterTheOtherRowIsRemoved() {
+        done(monday, mondayRow, 4, "80", 8);
+        done(thursday, thursdayRow, 5, "70", 8);
+
+        replaceDay(block.getId(), monday.getId(), OTHER);
+
+        SlotHistory h = load(thursday, thursdayRow);
+        assertOwnRecord(h, "70", 8);
+        assertThat(h.days()).extracting(DayBest::templateSessionId)
+            .containsExactly(monday.getId(), thursday.getId());
+        assertBest(h.days().get(0).best(), "80", 8);
+    }
+
+    @Test
+    void staysDayAfterTheOtherDayIsDropped() {
+        done(monday, mondayRow, 4, "80", 8);
+        done(thursday, thursdayRow, 5, "70", 8);
+
+        exerciseRepository.delete(mondayRow);
+        sessionRepository.delete(monday);
+
+        SlotHistory h = load(thursday, thursdayRow);
+        assertOwnRecord(h, "70", 8);
+        assertThat(h.days()).extracting(DayBest::templateSessionId).containsExactly(thursday.getId());
+    }
+
+    @Test
+    void splitIsLimitedToItsOwnBlock() {
+        done(monday, mondayRow, 9, "80", 8);
+        done(thursday, thursdayRow, 8, "70", 8);
+        MesocycleEntity next = train.createMesocycle(owner, "Következő", "planned");
+        WorkoutSessionEntity only = day(next, "Hét", 0);
+        ExerciseEntity onlyRow = row(only, PULL);
+
+        // Both in one request: the two blocks' days must not mix, and the split is not about the active block.
+        var all = resolver.load(owner, List.of(new Slot(only, onlyRow), new Slot(monday, mondayRow)));
+
+        assertThat(all.get(onlyRow.getId()).scope()).isEqualTo(Scope.SHARED);
+        assertThat(all.get(onlyRow.getId()).reference()).hasSize(2);
+        assertOwnRecord(all.get(mondayRow.getId()), "80", 8);
+        assertThat(all.get(mondayRow.getId()).days()).hasSize(2);
+    }
+}

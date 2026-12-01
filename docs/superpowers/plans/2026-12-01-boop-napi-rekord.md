@@ -200,8 +200,8 @@ or `BoopTests/<Suite>`. Delete your simulators at the end.
 `RecordBaselineDay` requires `templateSessionId` and `isCurrent`; `dayLabel` and `best` are nullable. No new operation,
 so the generator filter doesn't change.
 
-- [ ] **Property:** add `dayMaxLagDaysIs28` to `TrainStylePropertiesIT`; add the component and the yml line.
-- [ ] **Scope and slots.** `SlotHistoryResolverIT`, using `TrainPopulator`; dates relative to `LocalDate.now()` in whole days:
+- [x] **Property:** add `dayMaxLagDaysIs28` to `TrainStylePropertiesIT`; add the component and the yml line.
+- [x] **Scope and slots.** `SlotHistoryResolverIT`, using `TrainPopulator`; dates relative to `LocalDate.now()` in whole days:
   - `sameRangeDaysStayApart`: Monday 80×8, Thursday 70×8, same range, each trained last once → each day's `reference()`,
     best and scope `DAY` come from its own sets.
   - §5.1, one test per row: `dayEditKeepsTheRecord` (also removed and re-added), `reorderKeepsTheRecord`,

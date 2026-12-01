@@ -70,6 +70,32 @@ public interface ExerciseSetRepository extends JpaRepository<ExerciseSetEntity, 
         @org.springframework.data.repository.query.Param("createdBy") UUID createdBy,
         @org.springframework.data.repository.query.Param("exerciseIds") List<UUID> exerciseIds);
 
+    /** A history set with what places its instance: date, creation, template day and block. */
+    record SlotSet(ExerciseSetEntity set, java.time.LocalDate date, java.time.Instant createdAt,
+        UUID templateSessionId, UUID mesocycleId) { }
+
+    /**
+     * {@link #findCompletedWorkingHistoryDated} with the template day and block of each set's instance
+     * (mezo-r36n9.235; same filters and order) — the single set read of the per-day history.
+     */
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT new io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository$SlotSet(
+            s, w.date, w.createdAt, w.templateSessionId, w.mesocycleId)
+        FROM ExerciseSetEntity s, WorkoutSessionEntity w
+        WHERE s.createdBy = :createdBy
+          AND w.createdBy = :createdBy
+          AND s.exerciseId IN :exerciseIds
+          AND s.workoutSessionId = w.id
+          AND w.status = 'completed'
+          AND s.skipped = false
+          AND s.kind = 'working'
+          AND s.reps IS NOT NULL
+        ORDER BY w.date DESC, w.createdAt DESC, s.setIndex ASC
+        """)
+    List<SlotSet> findCompletedWorkingHistoryWithDay(
+        @org.springframework.data.repository.query.Param("createdBy") UUID createdBy,
+        @org.springframework.data.repository.query.Param("exerciseIds") List<UUID> exerciseIds);
+
     /** Working sets only (record aggregation input — warmups excluded). */
     List<ExerciseSetEntity> findByCreatedByAndRepsNotNullAndKind(UUID createdBy, String kind);
 
