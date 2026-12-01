@@ -323,7 +323,7 @@ goes through `plan(at:)`.
       (even if an old server sends a lever), `firstTimeWithoutARecordUsesNoDayBar`, `releasedMissionUsesLastTime`.
       Update the old name-matched record tests. Implement with the table's bar only (no sets from today), and change
       `EdzesStore.missions`. Commit.
-- [ ] **Gates:** full KIT and APP, codemap, doc lint. Push and hand off. **Do not merge:** the screens still read `bestKg`.
+- [x] **Gates:** full KIT and APP, codemap, doc lint. Push and hand off. **Do not merge:** the screens still read `bestKg`.
 
 ## Step 3/4: Phone screens — Rekordok, rest and closing rows
 
