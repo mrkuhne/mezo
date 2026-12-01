@@ -57,13 +57,13 @@ closes only the drawer, and the page keeps its scroll position (#143). Its one h
 
 ## 5. Dimension drawer (shared with the recipe page)
 
-- **MIT MÉR** uses the meal copy (`dimensionExplanation`), **MIÉRT ENNYI** the server's sentence. A SZÁMOK and
+- **MIT MÉR** uses the meal copy (`mealDimensionMeasures`), **MIÉRT ENNYI** the server's sentence. A SZÁMOK and
   HONNAN JÖN follow when there is data. BOOP MEGJEGYZÉSE shows the coach's note, else the envelope's.
 - **Names come from the app, not the server.** In the last 30 days, 4 of 30 production meals carry stored English
   labels („Fat quality”). Tiles, VoiceOver and the drawer title use `etelDimensionOrder`. Stored sentences and row
   names in those meals are not rewritten.
 - **Macro shares are whole percents on the wire** (`MealScoringService` sends 31 for 31 %; the contract says %). The
-  drawer multiplies by 100, and the preview fixtures use 0.28, which hid it. Fix the shared drawer and the fixtures.
+  drawer multiplied by 100, and the preview fixtures used 0.28, which hid it. The shared drawer and the fixtures are fixed.
   Recipes are scored by the same service, so the recipe page very likely has this fault today (from the code; not
   seen live). This is the one intended change to the recipe page.
 - **ÍGY JAVÍTHATÓ** shows only envelope tips that name this dimension. None of the 66 stored tips of the last 30 days

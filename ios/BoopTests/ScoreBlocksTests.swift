@@ -6,6 +6,13 @@ import BoopCore
 
 /// The score blocks and the dimension drawer the recipe page and the meal page share (mezo-r36n9.227).
 struct ScoreBlocksTests {
+    /// VoiceOver: a meal's drawer says the same as its tile; the recipe's drawer keeps what it said.
+    @Test func missingPointsAreSpokenInTheMealsDrawer() {
+        #expect(ScoreSubject.meal.spokenPoints(nil) == "nincs adat")
+        #expect(ScoreSubject.recipe.spokenPoints(nil) == "—")
+        #expect(ScoreSubject.meal.spokenPoints(55) == "55")
+    }
+
     @Test func macroSharesArriveAsWholePercents() {
         #expect(macroShare(31).text == "31%")
         #expect(abs(macroShare(31).fraction - 0.31) < 0.001)

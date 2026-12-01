@@ -13,7 +13,7 @@ osszefoglalo: Minden étkezés pontszámot kap a mai célodhoz mérve, Boop pedi
 Mentés után minden étkezés kap:
 
 - egy **pontszámot** (0–100), nyolc szempont alapján, a **mai, súlycélból számolt keretedhez** mérve;
-- egy **rövid szöveges értékelést** Boop hangján: egy jelmondat, egy összefoglaló, legfeljebb három javítási ötlet;
+- egy **rövid szöveges értékelést** Boop hangján: egy jelmondat, egy összefoglaló, legfeljebb három javítási ötlet (az ötletek nem kapnak külön kártyát az étkezés oldalán);
 - 0–2 **vércukor-tippet** („legközelebb laposabb lesz, ha…”), és egy vércukor-sávot (alacsony / közepes / magas).
 
 **Hol olvasod:** az étkezés **saját oldalán**, amit a Ma fülön az étkezés sorára (vagy az italra) koppintva nyitsz
@@ -76,4 +76,4 @@ a törlésről az [Étel szoba](01-etel-szoba-ma.md) oldal ír bővebben.
 - B6: a Terv szabályai (például engedélyezett receptek) is bekerülnek az értékelés hátterébe.
 
 ## Mi marad ki
-A webes, szempontonként kibontott részletes nézet nem kerül át egy az egyben; a Boop egyszerűbb formát mutat.
+A régi webes, egy oldalon kibontott részletes nézet. A Boopban a szempontok magyarázata koppintásra nyílik meg.

@@ -19,6 +19,8 @@ enum ScoreSubject {
     }
     /// Names, numbers and points go under each other at the accessibility text sizes; the recipe's drawer keeps its rows.
     func stacks(_ size: DynamicTypeSize) -> Bool { self == .meal && size.isAccessibilitySize }
+    /// What VoiceOver says for the points; missing ones are said on a meal, as on its tile.
+    func spokenPoints(_ points: Int?) -> String { points.map(String.init) ?? (self == .meal ? "nincs adat" : "—") }
     func measures(_ id: String) -> String { self == .recipe ? recipeDimensionMeasures(id) : mealDimensionMeasures(id) }
 }
 
@@ -144,7 +146,7 @@ struct ScoreDimensionDetail: View {
             }
             // read in the same order as the one-row header: the eyebrow, the name, the points
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("EGY SZEMPONT, \(entry.name), \(entry.points.map(String.init) ?? "—")")
+            .accessibilityLabel("EGY SZEMPONT, \(entry.name), \(subject.spokenPoints(entry.points))")
         } else {
             HStack(alignment: .center, spacing: 14) {
                 icon
@@ -171,6 +173,7 @@ struct ScoreDimensionDetail: View {
     private var points: some View {
         Text(entry.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 40).weight(.light))
             .foregroundStyle(isWeak ? EtelPalette.amber : .white)
+            .accessibilityLabel(subject.spokenPoints(entry.points))
     }
 
     private func block(_ label: String, _ text: String) -> some View {
