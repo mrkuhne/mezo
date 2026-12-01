@@ -393,8 +393,10 @@ struct EdzesSwapTests {
 
 extension EdzesStoreTests {
     nonisolated var tuesdayId: String { "c1c2c3d4-0009-4a2b-9c3d-111122223333" }
+    /// Always another weekday than today: with a fixed „Kedd" these tests failed every Tuesday (mezo-r36n9.240.3).
     nonisolated var tuesdayJSON: String {
-        #"{"templateSessionId":"\#(tuesdayId)","dayLabel":"Kedd","title":"Pull","exercises":[],"weekDoneDates":[]}"#
+        let label = Calendar(identifier: .gregorian).component(.weekday, from: Date()) == 3 ? "Hétfő" : "Kedd"
+        return #"{"templateSessionId":"\#(tuesdayId)","dayLabel":"\#(label)","title":"Pull","exercises":[],"weekDoneDates":[]}"#
     }
 
     @Test func pickingAnotherDayLoadsThatDaysPlanAndKeepsItOnReload() async throws {
