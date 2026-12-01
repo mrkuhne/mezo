@@ -20,6 +20,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -54,6 +55,21 @@ public class SportService {
     @Transactional
     public SportSessionResponse logSportSession(UUID createdBy, SportSessionCreateRequest req) {
         SportSessionEntity s = new SportSessionEntity();
+        UUID ref = req.getClientRef();
+        if (ref != null) {
+            // A repeat after a lost answer (mezo-r36n9.216): the stored row answers, deleted or edited, and stays as
+            // it is — no second row, no second event. A concurrent repeat waits on the insert for the first one.
+            Optional<SportSessionEntity> earlier = sportSessionRepository.findByClientRefIncludingDeleted(createdBy, ref);
+            if (earlier.isPresent()) {
+                return mapper.toResponse(earlier.get());
+            }
+            LocalDate day = req.getDate() != null ? req.getDate() : LocalDate.now();
+            int created = sportSessionRepository.insertIfClientRefAbsent(createdBy, day, ref);
+            s = sportSessionRepository.findByClientRefIncludingDeleted(createdBy, ref).orElseThrow();
+            if (created == 0) {
+                return mapper.toResponse(s);
+            }
+        }
         s.setCreatedBy(createdBy); // server-side ownership — never from the client
         // eleven ids: volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other
         s.setSport(req.getSport() != null ? req.getSport() : "volleyball");
