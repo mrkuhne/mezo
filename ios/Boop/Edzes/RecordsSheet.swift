@@ -206,7 +206,7 @@ struct RecordsSheet: View {
         .workoutCard()
     }
 
-    /// The three rows with a dash for each value, so nothing moves when the numbers arrive.
+    /// The three rows with a dash for each value; the numbers replace them without animation.
     private var loadingRows: some View {
         VStack(alignment: .leading, spacing: 0) {
             row("Becsült egyismétléses maximum", "—", nil, spoken: "betöltés")
