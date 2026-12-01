@@ -36,9 +36,12 @@ pictures in `specs/assets/technika-video/`). Decisions #148–#152, #179, #181. 
 ## Preconditions — all must hold before Task 1
 
 - [ ] The owner approved this plan, including „Amire most adsz engedélyt".
-- [ ] `.235` is on `main` (message expected from local_087d8b21); main CI is green; new branch `feat/technika-video`
+- [ ] `.235` **and `.240.9`** are on `main` (messages: local_087d8b21, local_02ac8ee0); main CI is green; new branch `feat/technika-video`
       from fresh `origin/main`. Re-read every line number below and compare names with the merged code:
       `TodayExercise.catalogId`, `PlannedExercise.catalogId`, `SessionExercise.catalogId`. **Never add them again.**
+- [ ] Tell local_02ac8ee0 when the build starts and before the merge. Send it the exact `EdzesStore.init` lines
+      **before** editing them (`.240.4` may change `init` too; whoever edits it second rebases). Don't wait for
+      `.240.4`, and never read its closing file: check `closingSince` only.
 - [ ] Owns check (table below) clear, or agreed in writing with the owning session. Write the Owns list into the issue.
 - [ ] The contract slot is **not needed** (no `api/**` or `BoopAPI/**` change). If that turns out wrong, get the slot
       first. If `.227` needs a shared file too, it goes first.
@@ -193,10 +196,14 @@ public struct TechniqueVideoClient: Sendable { public init(raw: RawJSONClient)
       server sends no catalog id; both `swap` functions drop the old exercise's video, and the `PlannedExercise` one
       takes the new one; two exercises with the same name keep separate videos; `setVideo` changes only `videoURL`
       (compare step, logged sets, values, order, adjustments and both rest ends before and after).
+- [ ] `apply(plan:)` gains only the `videoURL` lines. `EdzesStore.load()` still never calls it while closing, or on a
+      workout the server says is finished.
 - [ ] `currentRestEndsAt`: normal rest, technique rest, none.
 - [ ] Store tests: `savedVideoIsInTheSavedWorkout` (restored in a new store); `saveUpdatesTodaysPlanCopy`;
-      `lateSaveDoesNotTouchAClosingWorkout` (after `beginClosing()` the session **and** the `workout.json` bytes are
-      unchanged, `videos.catalog` is updated); saving a video triggers no rest-end signal and no Live Activity update;
+      `lateSaveDoesNotTouchAClosingWorkout` (`closingSince` is checked **when the result is written**, so also test a
+      save that starts before `beginClosing()` and returns after it: the session **and** the `workout.json` bytes are
+      unchanged, `videos.catalog` is updated); `saveStartedInAnotherWorkoutDoesNotTouchThisOne`;
+      `oldFinishedWorkoutStillLoads` (`workout-finished.json` without `videoURL`); saving a video triggers no rest-end signal and no Live Activity update;
       `catalogLoadsAfterAFirstFailure`.
       `applyVideo` must **not** go through `update(_:)`: that also calls `signalRestEnd()`. It sets the session and
       writes the file only.
@@ -287,6 +294,9 @@ Layout, sizes and states follow spec §7.1 and the pictures; copy the view parts
       swapped away.
 - [ ] `EdzesRoom` builds the store with `TechniqueVideoClient(raw: session.raw).setVideo` and adds
       `.environment(store?.videos)` outside its covers, so the block pages see the same model.
+- [ ] In `EdzesRoom`, don't change `resumeAsked()`, `takeWorkout()`, `openCeremony()`, `closed(_:)`,
+      `finishWorkout()`, `noteOpen`, `covered` and its `.onChange`, the `.ceremony`/`.result` covers or the DEBUG
+      ceremony hook. Rerun `EdzesStoreTests`, `WorkoutClosingTests` and both `WorkoutCeremony` test files.
 - [ ] Frame dumps (`-previewFrameDump`) on `$SIM_SE` with a long name, before and after: no existing control moved.
 - [ ] APP focused green. Commit `feat(boop): the exercise photo opens its technique video`.
 
