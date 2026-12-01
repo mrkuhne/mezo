@@ -1,20 +1,22 @@
 #!/usr/bin/env node
-// Session-length guard (mezo-lwsig, after the token diet mezo-hsc75).
+// Session-length guard (mezo-lwsig; a save-the-state reminder since mezo-r36n9.254).
 //
-// Runs on UserPromptSubmit and PostToolUse. Every API call re-reads the whole conversation, so a session that grew
-// past ~250k tokens of context, or that has been running for more than a day, should wrap up and hand off
-// (munkamenet skill, lezárás). The hook tells the agent so via additionalContext — at most once per WINDOW per
-// session, never in subagents. It must never break a tool call: any error → silent exit 0.
+// Runs on UserPromptSubmit and PostToolUse. The app compacts a long conversation in place (autoCompactWindow in
+// ~/.claude/settings.json: 300k, fires at ~267k), and compaction loses detail. From ~220k tokens this hook reminds the agent to save
+// its state in the issue and KEEP WORKING in the same session. It never asks for a handoff or a new session, and the
+// session's age does not matter. It fires once per climb: a drop below the limit (a compaction) re-arms it, and it
+// fires again only if the context grows by another STEP without one. Never in subagents.
+// It must never break a tool call: any error → silent exit 0.
 //
-// Reads only the head (first timestamp) and the tail (last usage) of the transcript, so it stays fast on 100 MB files.
+// Reads only the tail of the transcript (last usage), so it stays fast on 100 MB files. The same file is copied to
+// ~/.claude/hooks/ for projects without their own.
 
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const CONTEXT_LIMIT = Number(process.env.MEZO_GUARD_CONTEXT ?? 250_000); // tokens in the latest call
-const AGE_LIMIT_H = Number(process.env.MEZO_GUARD_AGE_H ?? 24); // hours since the session's first entry
-const WINDOW_MIN = Number(process.env.MEZO_GUARD_WINDOW_MIN ?? 45); // repeat the reminder at most this often
+const CONTEXT_LIMIT = Number(process.env.MEZO_GUARD_CONTEXT ?? 220_000); // tokens in the latest call
+const STEP = Number(process.env.MEZO_GUARD_STEP ?? 100_000); // growth without a compaction before the next reminder
 const STATE_DIR = path.join(os.tmpdir(), 'mezo-session-guard');
 
 function readSlice(file, start, length) {
@@ -26,14 +28,6 @@ function readSlice(file, start, length) {
   } finally {
     fs.closeSync(fd);
   }
-}
-
-function firstTimestamp(file) {
-  for (const line of readSlice(file, 0, 256 * 1024).split('\n')) {
-    const m = line.match(/"timestamp":"([^"]+)"/);
-    if (m) return Date.parse(m[1]);
-  }
-  return NaN;
 }
 
 function lastContextTokens(file, size) {
@@ -62,30 +56,25 @@ function main(raw) {
 
   const size = fs.statSync(file).size;
   const ctx = lastContextTokens(file, size);
-  const ageH = (Date.now() - firstTimestamp(file)) / 3_600_000;
-  const tooBig = ctx > CONTEXT_LIMIT;
-  const tooOld = Number.isFinite(ageH) && ageH > AGE_LIMIT_H;
-  if (!tooBig && !tooOld) return;
+  if (!ctx) return; // no usage in the tail: unknown, so keep the current state
 
-  fs.mkdirSync(STATE_DIR, { recursive: true });
-  const stamp = path.join(STATE_DIR, `${(input.session_id ?? 'x').replace(/[^\w-]/g, '')}.last`);
+  const stamp = path.join(STATE_DIR, `${(input.session_id ?? 'x').replace(/[^\w-]/g, '')}.ctx`);
+  if (ctx < CONTEXT_LIMIT) {
+    fs.rmSync(stamp, { force: true });
+    return;
+  }
   const last = fs.existsSync(stamp) ? Number(fs.readFileSync(stamp, 'utf8')) : 0;
-  if (Date.now() - last < WINDOW_MIN * 60_000) return;
-  fs.writeFileSync(stamp, String(Date.now()));
+  if (last && ctx < last + STEP) return;
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  fs.writeFileSync(stamp, String(ctx));
 
-  const why = [
-    tooBig ? `the context is ~${Math.round(ctx / 1000)}k tokens (limit ${CONTEXT_LIMIT / 1000}k) — every step re-reads all of it` : null,
-    tooOld ? `the session has been running for ~${Math.round(ageH)} hours (limit ${AGE_LIMIT_H}h)` : null,
-  ]
-    .filter(Boolean)
-    .join('; ');
   const msg =
-    `SESSION-LENGTH GUARD (mezo-lwsig): ${why}. At the next safe point (tests green or work committed — never ` +
-    `mid-edit), switch to the munkamenet skill, mode "lezárás": if about 25 steps or fewer remain, finish here and ` +
-    `archive this session; if more, push the branch and write the handoff into the bd issue — an al-session does NOT ` +
-    `start a successor (its fő session does, from the záró blokk); a fő session starts one LINKED al-session (never ` +
-    `detach) and stays thin. No Notion push before a handoff. Either way end your last message with the munkamenet ` +
-    `záró blokk (hol tartunk · mi a következő · hol folytasd · prompt a folytatáshoz · ez a session), in Hungarian.`;
+    `SAVE-STATE REMINDER: the context is ~${Math.round(ctx / 1000)}k tokens; the app may compact it in place soon. ` +
+    `At the next safe point (never mid-edit), commit your work on its branch if you are authorised to commit, and ` +
+    `save a state note of at most 10 lines in the issue (branch, last commit, done, the exact next step, what waits ` +
+    `on the user, decisions, traps). Then KEEP WORKING in this session. Do not hand off, start or propose a new ` +
+    `session, close, archive, or ask the user to switch because of length or age. After a compaction, read that ` +
+    `note and check git status before you continue. No message to the user is needed for this.`;
 
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: msg } }));
 }

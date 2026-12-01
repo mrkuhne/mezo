@@ -52,7 +52,7 @@ bd close <id>         # Complete work
    git pull --rebase && bd dolt push && git push
    git status  # MUST show "up to date with origin"
    ```
-5. Hand off: short context for the next session
+5. If work remains, save its state in the bd issue (branch, last commit, exact next step, traps)
 <!-- END BEADS INTEGRATION -->
 
 ## Working with the owner
