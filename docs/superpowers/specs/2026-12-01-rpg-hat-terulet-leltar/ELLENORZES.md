@@ -6,15 +6,11 @@ stays out of the list. Passing the machine check does not count as verification.
 
 | File | Verified by the main session (read against the code) | Rest |
 |---|---|---|
-| PLY | 001-158, 160-167, 169-175, 177-182, 185, 187 | unverified |
+| PLY | 001-201 (all: 189 feature rows, 189-200 are links) | none |
 | EDZ | 010, 013, 031, 065, 070-072, 074-079, 102-106, 108, 109, 111, 204-216, 219 (35 rows) | unverified |
 | BLK, ETA, ETB, ALV, SUL, SPT, CHK, KER | none | unverified |
 
-Third session, 2026-12-01: 181 of 188 feature rows of PLY are verified (PLY-189 to 200 are links, unverified). **Still unverified in PLY:** 159, 168, 176, 183, 184, 186, 188.
-Not read for them: the background wake that flushes the queue and every capture's send (159), how `ServerCache` uses its date key
-and age (168), `QuickFoot` and `whenToast` (176), the VoiceOver list item by item (183), the symbols and texts with a fixed
-`.system(size:)` in the player and the swap sheet, which make the row's „other text scales" doubtful (184), an emoji scan of the
-whole scope (186), and the look rules (188).
+Fourth session, 2026-12-01: **all of PLY is verified**, with 201 (the Napló's „Edzés pótlása” door) added as a missing row.
 
 ## Corrections made to PLY while reading
 PLY-025 (check said 61 kg, correct is 65), 026 (medium ticks), 029 (leaving a number field commits even when nothing
@@ -33,6 +29,10 @@ never appear in the question), 117 (old list stays during a re-read), 118 and 17
 129, 141 and 145 (restoring the session, the signal and the card), 158 (manual retry, the start waits for nothing), 160 (writes
 after a refused start), 167 (the gym profile is read again after a failure), 170 (the eyebrow has the date), 173 (the weight
 applies as he types), 174 (the brief's time is used without a day check), 175 (only once the plan is loaded), 177 (other statuses).
+Fourth session: 159 (what sends the queue, when it does not), 168 (a copy is kept per calendar day; only offline uses it), 176 and 196
+(the Napló throws the booking toast away), 183 (the missing labels and the missing selected trait on the questions), 184 (texts
+that do not grow), 188 (gold is not only records; amber starts at exactly 10 s), 191 (all finish routes). 186 and the other
+links needed no change. New row: 201.
 
 EDZ, third session (35 rows verified): 031 earlier (without a plan the toast says rest day); 071 (the sent mark lives with the room
 view), 106 (a session without a template), 111 (the fallback), 204 and 212 (`.251`), 214 (`.253`), 215 (a skip's 409).
@@ -59,18 +59,17 @@ Settled in code (assembled text, an example value, a format, or an English descr
 017, 018, 028, 037, 039, 050, 054, 060, 061, 062, 065, 071, 072, 077, 097, 107, 108. 110, 112: the note „<label>” kikapcsolva a termedben. The shared check script prints only 25 labels (remove its `[:25]`).
 The other 8 (third session): 119 (example value), 136 (example of the body), 146 (English description), 170 (wrong example,
 corrected), 147's VoiceOver sentence (assembled), 183's „kész/most/hátra" (three values) and „D / T szett kész" (same text
-as 008). **Still open: 147's „EDZÉS · D / T SOROZAT"**, not re-read in this label check (the row was verified earlier).
+as 008). 147's „EDZÉS · D / T SOROZAT” (fourth session: assembled text). **No PLY label is open.**
 EDZ's 24 labels are still open.
 PLY-189 to PLY-200 are links in a 4-column table, as the inventory brief asked; the script expects 7 columns there.
 
 ## Scope after decision #176 („Építés előtt")
-**Now, in full:** starting, running, finishing and restoring a workout. Verified so far: PLY 181 of 188, EDZ 35 rows. **Still to do:**
-- PLY: the 7 open rows and 147's label. The links PLY-189 to 200 were not verified either.
-- EDZ working list, picked by row titles, so **it may miss rows and must be checked against the code**: 012, 029, 030, 032-034, 063,
+**Now, in full:** starting, running, finishing and restoring a workout. The complete list and its boundary are in the README. Verified so far: all of PLY, EDZ 35 rows. **Still to do:**
+- EDZ, the listed rows not yet verified (the README list replaces this older one): 012, 029, 030, 032-034, 063,
   064, 066-069, 073, 093-095, 098-101, 107, 110, 112-170, 218, 220-233,
   and the workout rows of „Cross-cutting triggers outside the room files".
 - Other drafts: only rows these steps directly depend on, for example KER's rows about the queue, the rest-end signal, the Live
-  Activity and `boop://workout`. **This list was not made yet.**
+  Activity and `boop://workout`. The list is in the README.
 - Workout suspects not checked: EDZ-064, 157, 124/126, the briefing swiped away, the drop weight's server side (PLY-062), the
   catch-up default time (PLY-174), and the workout parts of the EDZ and KER reports' G sections (not opened).
 
