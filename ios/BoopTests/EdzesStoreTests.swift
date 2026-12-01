@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 import BoopCore
 @testable import Boop
@@ -669,5 +670,62 @@ extension EdzesStoreTests {
         again.endIfFinishedOnServer()
         #expect(again.session == nil)
         #expect(again.finished?.finishedAt == finishedAt)
+    }
+
+    // MARK: - The Rekordok sheet's all-time rows (mezo-r36n9.235)
+
+    private var recordsJSON: String {
+        #"""
+        [{"name":"Fekvenyomás","muscle":"chest","type":"compound","totalVolume":1000,"totalSets":78,"totalReps":600,
+          "sessionCount":24,"repRecords":[],"recentTopSets":[],"e1rmSeries":[]}]
+        """#
+    }
+
+    private func names(_ load: RecordsLoad) -> [String]? {
+        if case .loaded(let records) = load { records.map(\.name) } else { nil }
+    }
+
+    @Test func failedRecordsRetry() async {
+        let s = store()
+        #expect(s.recordsLoad == .loading)
+        transport.on("getExerciseRecords", 500)
+        await s.loadRecords()
+        #expect(s.recordsLoad == .failed, "a failure is not an empty history")
+
+        transport.on("getExerciseRecords", 200, recordsJSON)
+        await s.loadRecords()
+        #expect(names(s.recordsLoad) == ["Fekvenyomás"])
+        #expect(transport.count("getExerciseRecords") == 2)
+    }
+
+    @Test func recordsLoadOnceAtATime() async {
+        let s = store()
+        let json = recordsJSON
+        let answer = OSAllocatedUnfairLock(initialState: false)
+        transport.on("getExerciseRecords") { _ in
+            while !answer.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(5)) }
+            return (200, json)
+        }
+        // The room asks when it opens, and the sheet while that request is still out.
+        let room = Task { await s.loadRecords() }
+        while transport.count("getExerciseRecords") == 0 { await Task.yield() }
+        let sheet = Task { await s.loadRecords() }
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(s.recordsLoad == .loading)
+        #expect(transport.count("getExerciseRecords") == 1)
+
+        answer.withLock { $0 = true }
+        await room.value
+        await sheet.value
+        #expect(names(s.recordsLoad) == ["Fekvenyomás"])
+    }
+
+    @Test func loadedRecordsSurviveAnOfflineReopen() async {
+        let s = store()
+        transport.on("getExerciseRecords", 200, recordsJSON)
+        await s.loadRecords()
+        transport.on("getExerciseRecords") { _ in throw URLError(.notConnectedToInternet) }
+        await s.loadRecords()
+        #expect(names(s.recordsLoad) == ["Fekvenyomás"])
     }
 }

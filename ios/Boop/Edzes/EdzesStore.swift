@@ -601,18 +601,23 @@ final class EdzesStore {
         blockAnswered = true
     }
 
-    /// What he has ever done, per exercise — the one thing that can say „ez rekordkísérlet" truthfully. Loaded
-    /// once per run and never substituted: with no records at all, no mission is called a record attempt.
-    private(set) var records: [ExerciseRecord] = []
-    private var recordsLoaded = false
+    /// The all-time numbers per exercise, for the Rekordok sheet only: gold and the missions use each exercise's own
+    /// record bar. A failure is kept apart from an empty history.
+    private(set) var recordsLoad = RecordsLoad.loading
+    private var recordsInFlight = false
     /// Every exercise he can pick from, for the swap sheet. Loaded only when that sheet is first opened.
     private(set) var catalog: [CatalogExercise] = []
     private var catalogLoaded = false
 
+    /// Asks again after a failure, never twice at once, and never replaces records that have loaded.
     func loadRecords() async {
-        guard let client, !recordsLoaded else { return }
-        recordsLoaded = true
-        records = (try? await client.records()) ?? []
+        if case .loaded = recordsLoad { return }
+        guard !recordsInFlight else { return }
+        guard let client else { recordsLoad = .failed; return }
+        recordsInFlight = true
+        defer { recordsInFlight = false }
+        recordsLoad = .loading
+        do { recordsLoad = .loaded(try await client.records()) } catch { recordsLoad = .failed }
     }
 
     func loadCatalog() async {
