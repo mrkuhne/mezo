@@ -2191,5 +2191,17 @@
     "miert": "Te döntöttél így: „Jóváhagyom”. Az összefoglaló mindezt felsorolta, de a pontokra külön-külön nem válaszoltál. Az egyszerre élesítést azért javasoltuk, mert így a lehető legrövidebb ideig adhat a régi app túl könnyen aranyat.",
     "kovetkezmeny": "Indulhat az első lépés, a szerver. A telefonos rész megvárja az edzés végi ünnepi oldal 2. lépését. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek.",
     "levaltotta": "Semmit nem vált le: a napi rekord korábbi döntéseire és jóváhagyott kinézetére épül. Elvetve: előbb csak a szerver élesítése."
+  },
+  "d-2026-12-01-unnepi-foglalas": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Az ünnepi edzésoldal két régi munka fájljait is módosíthatja",
+    "suly": "Kicsi",
+    "valasztas": "Az ünnepi oldalak 2–5. lépése módosíthatja a tervben felsorolt részeket akkor is, ha azokat két régi, nyitott munka (az edzés terület alapja és a tervajánló) még foglalja.",
+    "miert": "Te döntöttél így: „Igen, mehet”. A két munka érintett részei már bent vannak az appban, de a foglalásuk nyitva maradt, és megállította az építést.",
+    "kovetkezmeny": "Folytatódhat az edzés biztonságos lezárása. A két régi munka nyitva marad, és ha folytatódik, ehhez igazodik. Más munkák foglalásai továbbra is érvényesek. Ez nem engedély az étkezés részére, a telefonra telepítésre vagy a jóváhagyott kinézet módosítására.",
+    "levaltotta": "Semmit nem vált le: a jóváhagyott terv (2026-11-30) változatlan."
   }
 }
