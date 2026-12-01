@@ -2529,6 +2529,16 @@
     "mit_kapsz": "Az app csak valódi csúcsért ad aranyat: az adott nap rekordjához vagy az eddigi legjobbhoz mér. Az appban a 4. lépés után látod.",
     "szulo": "mezo-r36n9.235"
   },
+  "mezo-r36n9.255": {
+    "cim": "Csere után is sorra kerül az új gyakorlat különleges sorozata",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha a technikás sorozatot már megcsináltad vagy elkezdted, és utána gyakorlatot cserélsz, az új gyakorlat saját technikás sorozata ma kimarad. Előbb te döntöd el, hogy ilyenkor kell-e még egy."
+  },
   "mezo-r36n9.243": {
     "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
     "tipus": "Hiba",
