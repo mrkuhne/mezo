@@ -224,7 +224,7 @@ so the generator filter doesn't change.
       `finally`. Implement `load` so the §5.2, §5.3 and §5.4 rules use those four reads. The set query returns the set
       plus the instance's `date`, `createdAt`, `templateSessionId` and `mesocycleId`, with the filters and order of
       `findCompletedWorkingHistoryDated`. Commit.
-- [ ] **Weight.** Add to `SetRecommendationServiceIT`:
+- [x] **Weight.** Add to `SetRecommendationServiceIT`:
   - `dayWinsOverAnotherDaysSameRange`; `sharedMatchesTheOldResult` (a `SHARED` history and `null` give the same prescription);
   - `firstOnDayRepeatsTheWeight` (ready for a step up → same kg, clamped reps, `HOLD`, null deltas, first-day sentence)
     and `firstOnDayNeverLowersAGrind`; `staleDaySaysWhy`;
@@ -232,7 +232,7 @@ so the generator filter doesn't change.
     sentence, no „Könnyített nap");
   - `firstOnDayRepeatsBodyweightReps` (weightless and 0 kg, no +1); `deloadStillLowers` and `comebackStillLowers` (their
     own sentences, also after a conversion); `lightenedConversionKeepsItsOwnReason`; `noHistoryStillAsksForAWeight` and the anchor case.
-- [ ] Implement in `prescribe`, in this order: converted or repeated base → deload → `capAtHold` if `hold` → load factor →
+- [x] Implement in `prescribe`, in this order: converted or repeated base → deload → `capAtHold` if `hold` → load factor →
       gap snap. **Last:** if `noStepUp()` and none of those changed the converted or repeated base, set `HOLD`, null
       deltas and the source sentence, keeping the base and reps. Weightless: reps are clamped to the range. If `hold`'s
       own `min(reps, repMax)` is different, keep that value and its sentence. Commit.

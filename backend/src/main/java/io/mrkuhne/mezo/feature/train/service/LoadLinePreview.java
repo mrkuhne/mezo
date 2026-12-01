@@ -106,7 +106,7 @@ public class LoadLinePreview {
         StyleContext style = runStyle == null ? StyleContext.NONE
             : exerciseStyler.context(ex, runStyle, calWeek, run.getPhaseCurve(), stability);
         Prescription p = setRecommendationService.prescribe(createdBy, ex,
-            new SetRecommendationService.PrescribeOptions(false, ex.getWorkingSets(), false, null, 0, style, today));
+            new SetRecommendationService.PrescribeOptions(false, ex.getWorkingSets(), false, null, 0, style, today, null));
         ProgressionSignal signal = p.progression();
         if (signal == null || signal.getLever() == null) {
             return null; // first session / anchor: nothing to preview against

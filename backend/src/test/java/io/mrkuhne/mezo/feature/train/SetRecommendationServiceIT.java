@@ -10,14 +10,21 @@ import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.service.Prescription;
 import io.mrkuhne.mezo.feature.train.service.SetRecommendationService;
 import io.mrkuhne.mezo.feature.train.service.SetRecommendationService.PrescribeOptions;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory;
+import io.mrkuhne.mezo.feature.train.service.SlotHistory.Source;
+import io.mrkuhne.mezo.feature.train.service.SlotHistoryResolver;
 import io.mrkuhne.mezo.feature.train.service.StyleContext;
 import io.mrkuhne.mezo.feature.train.service.TrainingStyle;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 class SetRecommendationServiceIT extends AbstractIntegrationTest {
@@ -418,7 +425,7 @@ class SetRecommendationServiceIT extends AbstractIntegrationTest {
     }
 
     private static PrescribeOptions styled(ExerciseEntity ex, StyleContext ctx) {
-        return new PrescribeOptions(false, ex.getWorkingSets(), false, null, 0, ctx, LocalDate.now());
+        return new PrescribeOptions(false, ex.getWorkingSets(), false, null, 0, ctx, LocalDate.now(), null);
     }
 
     @Test
@@ -566,6 +573,283 @@ class SetRecommendationServiceIT extends AbstractIntegrationTest {
         assertThat(volume.progression().getTargetReps()).isEqualTo(19);
     }
 
+    // ── per-day history: last day instance, first or stale day (mezo-r36n9.235.1) ───────────────
+
+    private static final String FIRST_ON_DAY =
+        "Ezen a napon most csinálod először, ezért a közös előzményedből indulunk.";
+    private static final String DAY_STALE =
+        "Ezen a napon rég csináltad, ezért a frissebb edzésedből indulunk.";
+
+    /** One block that trains the same exercise on two days, each with its own rep range. */
+    private record TwoDays(UUID owner, WorkoutSessionEntity monday, ExerciseEntity mondayRow,
+                           WorkoutSessionEntity thursday, ExerciseEntity thursdayRow) { }
+
+    private TwoDays twoDays(int mondayMin, int mondayMax, int thursdayMin, int thursdayMax) {
+        UUID owner = ownerId();
+        UUID block = train.createActiveMeso(owner).getId();
+        WorkoutSessionEntity monday = train.createWorkoutSession(owner, block, "Hét", "gym", 0, "active");
+        WorkoutSessionEntity thursday = train.createWorkoutSession(owner, block, "Csü", "gym", 1, "active");
+        return new TwoDays(owner,
+            monday, ranged(owner, monday.getId(), "Fekvenyomás", "chest", "compound", mondayMin, mondayMax, 1),
+            thursday, ranged(owner, thursday.getId(), "Fekvenyomás", "chest", "compound", thursdayMin, thursdayMax, 1));
+    }
+
+    private SlotHistory mondayHistory(TwoDays d, Source expected) {
+        SlotHistory h = slotHistoryResolver
+            .load(d.owner(), List.of(new SlotHistoryResolver.Slot(d.monday(), d.mondayRow())))
+            .get(d.mondayRow().getId());
+        assertThat(h.source()).isEqualTo(expected);
+        return h;
+    }
+
+    private static PrescribeOptions options(boolean deload, boolean hold, String loadFactor, SlotHistory history) {
+        return new PrescribeOptions(deload, 3, hold, loadFactor == null ? null : new BigDecimal(loadFactor), 0,
+            StyleContext.NONE, LocalDate.now(), history);
+    }
+
+    private Prescription onMonday(TwoDays d, Source source, boolean deload, boolean hold, String loadFactor) {
+        return svc.prescribe(d.owner(), d.mondayRow(), options(deload, hold, loadFactor, mondayHistory(d, source)));
+    }
+
+    private Prescription shared(TwoDays d) {
+        return svc.prescribe(d.owner(), d.mondayRow(), options(false, false, null, null));
+    }
+
+    /** A plain repeat: HOLD, no deltas, the given sentence; signal and working sets agree. */
+    private static void assertRepeats(Prescription p, String kg, int reps, String rationale) {
+        assertThat(p.rationale()).isEqualTo(rationale);
+        assertThat(p.progression().getRationale()).isEqualTo(rationale);
+        assertThat(p.progression().getLever()).isEqualTo(ProgressionSignal.LeverEnum.HOLD);
+        assertThat(p.progression().getDeltaKg()).isNull();
+        assertThat(p.progression().getDeltaReps()).isNull();
+        assertTarget(p, kg, reps);
+    }
+
+    /** A lighter day: DELOAD to {@code kg}, with its own sentence. */
+    private static void assertLowered(Prescription p, String kg, int reps, String deltaKg, String rationale) {
+        assertThat(p.rationale()).isEqualTo(rationale);
+        assertThat(p.progression().getLever()).isEqualTo(ProgressionSignal.LeverEnum.DELOAD);
+        assertThat(p.progression().getDeltaKg()).isEqualByComparingTo(deltaKg);
+        assertTarget(p, kg, reps);
+    }
+
+    private static void assertTarget(Prescription p, String kg, int reps) {
+        assertThat(p.progression().getTargetReps()).isEqualTo(reps);
+        assertKg(p.progression().getTargetWeightKg(), kg);
+        assertThat(p.sets().stream().filter(s -> s.getKind() == PrescribedSet.KindEnum.WORKING))
+            .hasSize(3).allSatisfy(s -> {
+                assertThat(s.getTargetReps()).isEqualTo(reps);
+                assertKg(s.getTargetWeightKg(), kg);
+            });
+    }
+
+    private static void assertKg(BigDecimal actual, String kg) {
+        if (kg == null) {
+            assertThat(actual).isNull();
+        } else {
+            assertThat(actual).isEqualByComparingTo(kg);
+        }
+    }
+
+    @Test
+    void dayWinsOverAnotherDaysSameRange() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        done(d.owner(), d.monday(), d.mondayRow(), 20, "100", 5, 1, 4, 6);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "70", 9, 1, 8, 10);
+
+        assertThat(shared(d).progression().getTargetWeightKg()).isEqualByComparingTo("70");
+        Prescription p = onMonday(d, Source.DAY, false, false, null);
+
+        // e1RM 120 → at 8 reps @ RIR 1: 92.3 → 92.5 kg, converted from Monday's own 100 × 5
+        assertThat(p.progression().getLever()).isEqualTo(ProgressionSignal.LeverEnum.WEIGHT);
+        assertThat(p.progression().getTargetWeightKg()).isEqualByComparingTo("92.5");
+        assertThat(p.progression().getDeltaKg()).isEqualByComparingTo("-7.5");
+        assertThat(p.rationale()).startsWith("Új tartomány (8–10)");
+    }
+
+    @Test
+    void sharedMatchesTheOldResult() {
+        UUID owner = ownerId();
+        UUID block = train.createActiveMeso(owner).getId();
+        WorkoutSessionEntity day = train.createWorkoutSession(owner, block, "Hét", "gym", 0, "active");
+        ExerciseEntity stepUp = ranged(owner, day.getId(), "Fekvenyomás", "chest", "compound", 8, 10, 1);
+        done(owner, day, stepUp, 14, "80", 10, 1, 8, 10);   // same range: the reference
+        done(owner, day, stepUp, 7, "100", 5, 1, 4, 6);     // newer, another range
+        ExerciseEntity converted = ranged(owner, day.getId(), "Evezés", "back", "compound", 4, 6, 1);
+        done(owner, day, converted, 7, "70", 11, 1, 10, 12);
+
+        for (ExerciseEntity ex : List.of(stepUp, converted)) {
+            SlotHistory h = slotHistoryResolver
+                .load(owner, List.of(new SlotHistoryResolver.Slot(day, ex))).get(ex.getId());
+            assertThat(h.source()).isEqualTo(Source.SHARED);
+            Prescription old = svc.prescribe(owner, ex, options(false, false, null, null));
+
+            assertThat(old.progression().getDeltaKg()).isPositive();
+            assertThat(svc.prescribe(owner, ex, options(false, false, null, h))).isEqualTo(old);
+        }
+    }
+
+    @Test
+    void firstOnDayRepeatsTheWeight() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "80", 12, 2, 8, 10);
+
+        assertThat(shared(d).progression().getDeltaKg()).isPositive(); // ready for a step up
+
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, null), "80", 10, FIRST_ON_DAY);
+        // a held day changes nothing on a repeat, so the day's own reason stays
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, true, null), "80", 10, FIRST_ON_DAY);
+    }
+
+    @Test
+    void firstOnDayNeverLowersAGrind() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "60", 6, 1, 8, 10);
+
+        assertThat(shared(d).progression().getDeltaKg()).isNegative(); // today's rule lowers it
+
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, null), "60", 8, FIRST_ON_DAY);
+    }
+
+    @Test
+    void staleDaySaysWhy() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        done(d.owner(), d.monday(), d.mondayRow(), 40, "90", 8, 1, 8, 10);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 5, "80", 10, 1, 8, 10);
+
+        assertRepeats(onMonday(d, Source.DAY_STALE, false, false, null), "80", 10, DAY_STALE);
+    }
+
+    @Test
+    void firstOnDayKeepsAnUpwardConversion() {
+        TwoDays d = twoDays(4, 6, 10, 12);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "70", 11, 1, 10, 12);
+
+        // e1RM 98 → at 4 reps @ RIR 1: 84 → 85 kg
+        assertThat(shared(d).progression().getDeltaKg()).isEqualByComparingTo("15");
+
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, null), "85", 4, FIRST_ON_DAY);
+    }
+
+    @Test
+    void firstOnDayKeepsADownwardConversion() {
+        TwoDays d = twoDays(10, 12, 4, 6);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "100", 5, 1, 4, 6);
+
+        assertThat(shared(d).progression().getDeltaKg()).isEqualByComparingTo("-12.5");
+
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, null), "87.5", 10, FIRST_ON_DAY);
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, true, null), "87.5", 10, FIRST_ON_DAY);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = "0")
+    void firstOnDayRepeatsBodyweightReps(String kg) {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        bodyweight(d, 9, kg, 30);
+        assertThat(shared(d).progression().getTargetReps()).isEqualTo(10); // today's rule adds one
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, null), null, 9, FIRST_ON_DAY);
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, true, null), null, 9, FIRST_ON_DAY);
+
+        bodyweight(d, 14, kg, 20);
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, null), null, 10, FIRST_ON_DAY);
+
+        bodyweight(d, 5, kg, 10);
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, null), null, 8, FIRST_ON_DAY);
+        // a held day doesn't lift the reps to the range, so it keeps its own number and reason
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, true, null), null, 5,
+            "Könnyített nap — a múlt heti súly marad");
+    }
+
+    /** A completed Thursday with one weightless (null) or 0 kg set; newer than the ones before it. */
+    private void bodyweight(TwoDays d, int reps, String kg, int daysAgo) {
+        WorkoutSessionEntity inst = train.createWorkoutInstance(
+            d.owner(), d.thursday(), LocalDate.now().minusDays(daysAgo), "completed");
+        train.createExerciseSetFull(d.owner(), d.thursdayRow().getId(), inst.getId(), 0,
+            kg == null ? null : new BigDecimal(kg), reps, false);
+    }
+
+    @Test
+    void deloadStillLowers() {
+        String deload = "Deload hét — visszaveszünk";
+        TwoDays same = twoDays(8, 10, 8, 10);
+        done(same.owner(), same.thursday(), same.thursdayRow(), 7, "100", 9, 1, 8, 10);
+        assertLowered(onMonday(same, Source.FIRST_ON_DAY, true, false, null), "90", 8, "-10", deload);
+    }
+
+    @Test
+    void deloadStillLowersAfterAConversion() {
+        TwoDays d = twoDays(10, 12, 4, 6);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "100", 5, 1, 4, 6);
+
+        // converted 87.5 × 0.9 = 78.75 → 80
+        assertLowered(onMonday(d, Source.FIRST_ON_DAY, true, false, null), "80", 10, "-20",
+            "Deload hét — visszaveszünk");
+    }
+
+    @Test
+    void comebackStillLowers() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "100", 12, 1, 8, 10);
+
+        assertLowered(onMonday(d, Source.FIRST_ON_DAY, false, false, "0.90"), "90", 10, "-10",
+            "Visszatérő edzés — kb. 10%-kal könnyebb");
+    }
+
+    @Test
+    void comebackStillLowersAfterAConversion() {
+        TwoDays d = twoDays(10, 12, 4, 6);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "100", 5, 1, 4, 6);
+
+        assertLowered(onMonday(d, Source.FIRST_ON_DAY, false, false, "0.90"), "80", 10, "-20",
+            "Visszatérő edzés — kb. 10%-kal könnyebb");
+    }
+
+    @Test
+    void comebackThatSnapsBackSaysTheDaysReason() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "10", 9, 1, 8, 10); // 9 kg snaps back to 10
+
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, false, "0.90"), "10", 9, FIRST_ON_DAY);
+    }
+
+    @Test
+    void lightenedConversionKeepsItsOwnReason() {
+        TwoDays d = twoDays(4, 6, 10, 12);
+        done(d.owner(), d.thursday(), d.thursdayRow(), 7, "70", 11, 1, 10, 12);
+
+        // the held day undoes the upward conversion, so it changed the result
+        assertRepeats(onMonday(d, Source.FIRST_ON_DAY, false, true, null), "70", 6,
+            "Könnyített nap — a múlt heti súly marad");
+    }
+
+    @Test
+    void noHistoryStillAsksForAWeight() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+
+        Prescription p = onMonday(d, Source.FIRST_ON_DAY, false, false, null);
+
+        assertThat(p.rationale()).isEqualTo("Első alkalom — add meg a súlyt");
+        assertThat(p.progression()).isNull();
+        assertThat(p.sets()).allSatisfy(s -> assertThat(s.getTargetWeightKg()).isNull());
+    }
+
+    @Test
+    void noHistoryStillStartsFromTheAnchor() {
+        TwoDays d = twoDays(8, 10, 8, 10);
+        d.mondayRow().setAnchorWeightKg(new BigDecimal("40"));
+        train.save(d.mondayRow());
+
+        Prescription p = onMonday(d, Source.FIRST_ON_DAY, false, false, null);
+
+        assertThat(p.rationale()).isEqualTo("Kezdő súly (anchor)");
+        assertThat(p.progression()).isNull();
+        assertThat(p.sets().stream().filter(s -> s.getKind() == PrescribedSet.KindEnum.WORKING))
+            .hasSize(3).allSatisfy(s -> assertThat(s.getTargetWeightKg()).isEqualByComparingTo("40"));
+    }
+
+    @Autowired private SlotHistoryResolver slotHistoryResolver;
     @Autowired private io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository exerciseSetRepository;
 
     /** Find-or-create yields the demodata-seeded owner's id — the single-user principal. */

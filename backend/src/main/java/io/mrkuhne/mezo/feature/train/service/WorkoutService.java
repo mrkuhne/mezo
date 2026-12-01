@@ -375,13 +375,13 @@ public class WorkoutService {
                 Prescription p = comeback == null
                     ? setRecommendationService.prescribe(createdBy, e, new SetRecommendationService.PrescribeOptions(
                         deloadWeek, effective, lighten.isPresent() || pinned.contains(e.getId()), null, 0, style,
-                        today))
+                        today, null))
                     : setRecommendationService.prescribe(createdBy, e, new SetRecommendationService.PrescribeOptions(
                         deloadWeek, effective, lighten.isPresent() || comeback.holdOnly() || pinned.contains(e.getId()),
                         // A deload week already lightens the load — no extra ×0.9 on top; the set
                         // reduction and the RIR floor stay.
                         deloadWeek ? null : comeback.loadFactor(),
-                        ComebackRamp.rirFloor(null), style, today));
+                        ComebackRamp.rirFloor(null), style, today, null));
                 if (careRegion != null) {
                     p = lightCareSet(p, careRegion);
                 }
