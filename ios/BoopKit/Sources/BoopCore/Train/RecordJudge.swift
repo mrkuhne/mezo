@@ -56,20 +56,23 @@ public enum RecordJudge {
 }
 
 /// „Hétfői rekord", „Összesített csúcs"; „Napi rekord" when the day's label names no weekday.
-public func recordTitle(_ mark: RecordMark) -> String {
-    guard mark.level == .day else { return "Összesített csúcs" }
-    let day = dayAdjective(mark)
+public func recordTitle(_ mark: RecordMark) -> String { recordTitle(level: mark.level, dayLabel: mark.dayLabel) }
+
+/// The same title without a mark, for the Rekordok sheet.
+func recordTitle(level: RecordLevel, dayLabel: String? = nil) -> String {
+    guard level == .day else { return "Összesített csúcs" }
+    let day = dayAdjective(dayLabel)
     return day.prefix(1).uppercased() + day.dropFirst() + " rekord"
 }
 
 /// „Az eddigi hétfői legjobb 80 × 8 volt."
 public func recordLine(_ mark: RecordMark) -> String {
-    let day = mark.level == .day ? dayAdjective(mark) + " " : ""
+    let day = mark.level == .day ? dayAdjective(mark.dayLabel) + " " : ""
     // „80 × 8": the same number as everywhere, without its unit.
     let kg = formatKg(mark.previousKg).replacingOccurrences(of: " kg", with: "")
     return "Az eddigi \(day)legjobb \(kg) × \(mark.previousReps) volt."
 }
 
-private func dayAdjective(_ mark: RecordMark) -> String {
-    mark.dayLabel.flatMap(TrainWeekdays.index(of:)).map(TrainWeekdays.adjective) ?? "napi"
+private func dayAdjective(_ label: String?) -> String {
+    label.flatMap(TrainWeekdays.index(of:)).map(TrainWeekdays.adjective) ?? "napi"
 }
