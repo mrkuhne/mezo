@@ -2661,5 +2661,82 @@
     "munkamenet": "RPG-világ · leltár",
     "mit_kapsz": "Átmeneti szerverhiba után a szett javítását az app magától újra elküldi.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.260": {
+    "cim": "Edzés: az elengedett küldetés visszajöhet",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Az elengedett küldetés az edzés végéig elengedve marad.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.261": {
+    "cim": "Edzés: futó edzés újraindítás után, net nélkül",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Net nélkül is újra megnyithatod a futó edzést, ha az app közben újraindult.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.262": {
+    "cim": "Edzés: a Mezociklus oldal edzés utáni frissülése",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "A Mezociklus oldal az edzés és a terv változása után is friss adatot mutat.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.263": {
+    "cim": "Napló: visszajelzés az edzés pótlása után",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Az edzés pótlása után látod, hogy a könyvelés megtörtént.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.264": {
+    "cim": "Edzés pótlása: a kezdés alapideje",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Pótláskor a kezdés az adott nap tervezett idejével indul, nem a maival.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.265": {
+    "cim": "Nap: a kártyák állapota felhasználónként",
+    "tipus": "Hiba",
+    "szakasz": "B3 Napi ritmus",
+    "terulet": [
+      "Ma"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Ha két fiók van egy telefonon, mindkettő a saját kártyaállapotát látja.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.266": {
+    "cim": "Gyorsítótár: régi fájlok törlése",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · leltár",
+    "mit_kapsz": "Az app törli a régi ideiglenes adatokat, így nem foglalnak fölöslegesen helyet.",
+    "szulo": "mezo-r36n9"
   }
 }
