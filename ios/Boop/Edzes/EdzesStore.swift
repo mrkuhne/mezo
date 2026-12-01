@@ -78,6 +78,9 @@ final class EdzesStore {
     /// The workout in progress. It is kept here, not in a view, because it must outlive the
     /// player being closed — „kis méretre" means the workout goes on.
     private(set) var session: WorkoutSession?
+    /// When the ceremony opened over this workout. Until it ends the session is frozen: a refresh, the server's own
+    /// finish and the Lock Screen card leave it as he sees it (mezo-r36n9.240.3).
+    private(set) var closingSince: Date?
     /// The last workout he finished on this phone, so the day's result can be looked at again after the ceremony
     /// (owner, 2026-11-23: „megnézzem a mai eredményét"). Kept next to the running one, in the outbox folder.
     private(set) var finished: FinishedWorkout?
@@ -331,20 +334,35 @@ final class EdzesStore {
     /// The finish goes out when the ceremony opens (mezo-r36n9.170), so an app closed on the ceremony comes back with
     /// a session the server has already completed. When today's completed instance of the same plan day finished
     /// after this session started and nothing is open, it is this session: end it, so „Folytatom" never offers a
-    /// workout whose sets the server would refuse. Never called while the ceremony is on screen.
+    /// workout whose sets the server would refuse. Does nothing while the ceremony is on screen. The result keeps the
+    /// server's finish time: this may run hours later, and his minutes must not grow by them.
     func endIfFinishedOnServer() {
-        guard let running = session, let t = today?.value, t.open == nil,
+        guard closingSince == nil, let running = session, isFinishedOnServer(running) else { return }
+        closingSince = today?.value.completed?.finishedAt
+        endWorkout()
+    }
+
+    /// Whether the server has already completed this very session (see `endIfFinishedOnServer`).
+    func isFinishedOnServer(_ running: WorkoutSession) -> Bool {
+        guard let t = today?.value, t.open == nil,
               let c = t.completed, c.status == .completed, c.date == day,
               running.templateSessionId == nil || running.templateSessionId == c.templateSessionId,
-              let finishedAt = c.finishedAt, finishedAt >= running.startedAt else { return }
-        endWorkout()
+              let finishedAt = c.finishedAt else { return false }
+        return finishedAt >= running.startedAt
+    }
+
+    /// The ceremony opens: from here the session does not change. A second call keeps the first time.
+    func beginClosing() {
+        guard session != nil, closingSince == nil else { return }
+        closingSince = clock()
     }
 
     func endWorkout() {
         if let session {
-            finished = FinishedWorkout(session: session, finishedAt: clock())
+            finished = FinishedWorkout(session: session, finishedAt: closingSince ?? clock())
             saveFinished()
         }
+        closingSince = nil
         session = nil
         if let sessionFile { try? FileManager.default.removeItem(at: sessionFile) }
         signalRestEnd()
@@ -418,7 +436,8 @@ final class EdzesStore {
             // cache): the fresh order, set counts and technique go into the running session, nothing logged is
             // lost (`WorkoutSession.apply`, mezo-r36n9.147).
             if var running = session {
-                running.apply(plan: fresh)
+                // A finished one is a result: new targets would change what he reached (mezo-r36n9.240.3).
+                if closingSince == nil, !isFinishedOnServer(running) { running.apply(plan: fresh) }
                 if running != session { update(running) }
             }
         } catch {

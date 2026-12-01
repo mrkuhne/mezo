@@ -87,6 +87,8 @@ struct EdzesRoom: View {
     /// Which of the workout's own surfaces is up. The session itself lives in the store, so
     /// closing the player („kis méretre") leaves the workout running.
     @State private var phase: WorkoutPhase = .hidden
+    /// The closing note of the workout whose ceremony is open; its sheet comes with the new ceremony (mezo-r36n9.240).
+    @State private var closingNotes: ClosingNotes?
     /// The workout whose finish already went out when the ceremony opened — so its kcal can arrive while he looks at
     /// it — and must not be sent twice.
     @State private var finishSent: UUID?
@@ -110,9 +112,6 @@ struct EdzesRoom: View {
     /// Every mezociklus — the Mezociklus tab's card actions, tiles and pages (mezo-r36n9.177).
     @State private var mezo: MezociklusokModel?
     @State private var mezoFlow = MezoFlowState()
-
-    /// `hidden` is not „no workout": the session may well be running, minimised.
-    private enum WorkoutPhase { case hidden, briefing, playing, ceremony, result }
 
     init(tab: EdzesTab = .ma) {
         #if DEBUG
@@ -219,7 +218,7 @@ struct EdzesRoom: View {
         .onChange(of: page) { _, now in if now == nil { Task { await year?.load() } } }
         .onChange(of: yearPlan?.id) { _, now in if now == nil { Task { await year?.load() } } }
         .fullScreenCover(isPresented: Binding(get: { phase == .briefing && workout != nil },
-                                              set: { if !$0 { phase = .hidden } })) {
+                                              set: { if !$0 { closed(.briefing) } })) {
             if let w = workout {
                 WorkoutBriefing(workout: w, missions: store?.missions ?? [], hue: hue,
                                 dayLine: briefingDayLine, released: $released, running: running,
@@ -228,7 +227,7 @@ struct EdzesRoom: View {
             }
         }
         .fullScreenCover(isPresented: Binding(get: { phase == .playing && store?.session != nil },
-                                              set: { if !$0 { phase = .hidden } })) {
+                                              set: { if !$0 { closed(.playing) } })) {
             if let store, store.session != nil {
                 WorkoutPlayer(session: Binding(get: { store.session ?? WorkoutSession(TodayWorkout()) },
                                                set: { store.update($0) }),
@@ -237,7 +236,7 @@ struct EdzesRoom: View {
                               catalog: store.catalog,
                               records: store.records,
                               onMinimise: { phase = .hidden },
-                              onFinish: { phase = .ceremony; sendFinish() },
+                              onFinish: { openCeremony() },
                               onLogged: { exerciseId, set in enqueueSet(exerciseId, set) },
                               onEdited: { exerciseId, set in enqueueEdit(exerciseId, set) },
                               onNote: { exerciseId, note in enqueueNote(exerciseId, note) },
@@ -261,7 +260,7 @@ struct EdzesRoom: View {
         }
         .fullScreenCover(isPresented: Binding(get: { phase == .ceremony && store?.session != nil },
                                               // The finish has already gone out: closing the ceremony any way ends it.
-                                              set: { if !$0 { finishWorkout() } })) {
+                                              set: { if !$0 { closed(.ceremony) } })) {
             if let store, let session = store.session {
                 WorkoutCeremony(session: session, hue: hue, energy: previewEnergy ?? store.energy(for: session),
                                 onDone: { finishWorkout() },
@@ -270,7 +269,7 @@ struct EdzesRoom: View {
         }
         // The day's result, looked at again from the „megvolt" card (mezo-r36n9.147).
         .fullScreenCover(isPresented: Binding(get: { phase == .result && store?.finishedToday != nil },
-                                              set: { if !$0 { phase = .hidden } })) {
+                                              set: { if !$0 { closed(.result) } })) {
             if let store, let finished = store.finished, let session = store.finishedToday {
                 WorkoutCeremony(session: session, hue: hue, energy: store.energy(for: session),
                                 onDone: { phase = .hidden }, onNote: {}, finishedAt: finished.finishedAt)
@@ -338,6 +337,7 @@ struct EdzesRoom: View {
                 default: previewEnergy = nil
                 }
                 finishSent = store?.session?.ref
+                store?.beginClosing()
                 phase = .ceremony
             }
             #endif
@@ -879,7 +879,33 @@ struct EdzesRoom: View {
         }
     }
 
+    /// The player is done: the session is frozen before the ceremony shows it, and only then does the finish go out.
+    private func openCeremony() {
+        guard let store, let session = store.session else { return }
+        store.beginClosing()
+        if closingNotes == nil {
+            // Queue first, then flush: a note must not race its own send. It outlives the room and the session.
+            closingNotes = ClosingNotes(session: session, date: brief?.date ?? "") { [ritmus] item in
+                guard let ritmus else { return }
+                try? await ritmus.outbox.enqueue(item)
+                ritmus.sendNow()
+            }
+        }
+        phase = .ceremony
+        sendFinish()
+    }
+
+    /// A cover has gone away (`coverClosed`): a late word from one that is no longer up changes nothing.
+    private func closed(_ cover: WorkoutPhase) {
+        switch coverClosed(cover, now: phase) {
+        case .ignore: break
+        case .hide: phase = .hidden
+        case .finish: finishWorkout()
+        }
+    }
+
     private func finishWorkout() {
+        closingNotes = nil
         guard let store, store.session != nil else { phase = .hidden; return }
         sendFinish()
         store.endWorkout()

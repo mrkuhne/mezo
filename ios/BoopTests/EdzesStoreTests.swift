@@ -530,4 +530,140 @@ extension EdzesStoreTests {
         again.endIfFinishedOnServer()
         #expect(again.session != nil)
     }
+
+    // MARK: - A closing workout is frozen (mezo-r36n9.240.3)
+
+    final class Clock { var now: Date; init(_ now: Date) { self.now = now } }
+
+    var rowId: String { "c1c2c3d4-0003-4a2b-9c3d-111122223333" }
+
+    /// The same day with other targets, another „last week" and the order turned round; with `finishedAt`, also done.
+    func changedJSON(finishedAt: String? = nil) -> String {
+        func exercise(_ id: String, _ name: String) -> String {
+            #"{"id":"\#(id)","name":"\#(name)","muscle":"chest","warmupSets":0,"workingSets":2,"repMin":6,"repMax":10,"targetRIR":2,"type":"compound","prescribedSets":[{"kind":"working","targetWeightKg":100,"targetReps":5,"targetRIR":1},{"kind":"working","targetWeightKg":100,"targetReps":5,"targetRIR":1}],"lastWeek":{"weightKg":99,"reps":12,"rir":0}}"#
+        }
+        let done = finishedAt.map { #","completedWorkout":{"id":"c1c2c3d4-0007-4a2b-9c3d-111122223333","templateSessionId":"\#(sessionId)","date":"\#(dayKey(Date()))","status":"completed","sets":[],"finishedAt":"\#($0)","energy":{"kcal":380,"source":"estimate"}}"# } ?? ""
+        return #"{"templateSessionId":"\#(sessionId)","title":"Pull Day","exercises":[\#(exercise(rowId, "Evezés")),\#(exercise(pressId, "Fekvenyomás"))],"weekDoneDates":[]\#(done)}"#
+    }
+
+    func store(in folder: URL, clock: Clock) -> EdzesStore {
+        EdzesStore(client: TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: transport)),
+                   cache: nil, folder: folder, clock: { clock.now })
+    }
+
+    /// A started workout with one set logged.
+    func training(in folder: URL, clock: Clock) async throws -> EdzesStore {
+        transport.on("getTodayWorkout", 200, todayJSON)
+        let s = store(in: folder, clock: clock)
+        await s.load()
+        _ = s.startWorkout(date: dayKey(clock.now))
+        var running = try #require(s.session)
+        running.log(kg: 80, reps: 8, rir: 2, now: clock.now)
+        s.update(running)
+        return s
+    }
+
+    @Test func loadLeavesAClosingWorkoutAlone() async throws {
+        let s = try await training(in: directory(), clock: Clock(Date()))
+        s.beginClosing()
+        let closing = try #require(s.session)
+        let result = WorkoutResult(closing)
+        transport.on("getTodayWorkout", 200, changedJSON(finishedAt: "2000-01-01T00:00:00Z"))
+        await s.load(force: true)
+        #expect(s.session == closing)
+        #expect(s.session.map(WorkoutResult.init) == result)
+        #expect(s.energy(for: closing) == WorkoutEnergy(kcal: 380, source: .estimate))
+    }
+
+    @Test func aRefreshAlreadyOnItsWayLeavesAClosingWorkoutAlone() async throws {
+        let s = try await training(in: directory(), clock: Clock(Date()))
+        let body = changedJSON()
+        let (asked, askedNow) = AsyncStream<Void>.makeStream()
+        let (go, goNow) = AsyncStream<Void>.makeStream()
+        transport.on("getTodayWorkout") { _ in
+            askedNow.yield()
+            for await _ in go { break }
+            return (200, body)
+        }
+        let load = Task { await s.load(force: true) }
+        for await _ in asked { break }
+        s.beginClosing()
+        let closing = try #require(s.session)
+        goNow.yield()
+        await load.value
+        #expect(s.today?.value.exercises.count == 2)
+        #expect(s.session == closing)
+    }
+
+    @Test func loadLeavesAServerFinishedWorkoutAlone() async throws {
+        let folder = directory(), clock = Clock(Date())
+        let first = try await training(in: folder, clock: clock)
+        let closing = try #require(first.session)
+        transport.on("getTodayWorkout", 200, changedJSON(finishedAt: "2099-01-01T00:00:00Z"))
+        let again = store(in: folder, clock: clock)
+        await again.load()
+        #expect(again.closingSince == nil)
+        #expect(again.session.map(again.isFinishedOnServer) == true)
+        #expect(again.session == closing)
+    }
+
+    @Test func loadStillAppliesAPlanWhileTraining() async throws {
+        let s = try await training(in: directory(), clock: Clock(Date()))
+        transport.on("getTodayWorkout", 200, changedJSON())
+        await s.load(force: true)
+        #expect(s.session?.all.map(\.name) == ["Evezés", "Fekvenyomás"])
+        #expect(s.session?.all.last?.bestKg == 99)
+        #expect(s.session?.loggedSets.count == 1)
+    }
+
+    @Test func endingOnServerWaitsForTheCeremony() async throws {
+        let s = try await training(in: directory(), clock: Clock(Date()))
+        s.beginClosing()
+        transport.on("getTodayWorkout", 200, changedJSON(finishedAt: "2099-01-01T00:00:00Z"))
+        await s.load(force: true)
+        s.endIfFinishedOnServer()
+        #expect(s.session != nil)
+        #expect(s.finished == nil)
+    }
+
+    @Test func reviewKeepsTheOpeningTime() async throws {
+        let opened = Date(), clock = Clock(opened)
+        let s = try await training(in: directory(), clock: clock)
+        s.beginClosing()
+        clock.now = opened.addingTimeInterval(60)
+        s.beginClosing()                                // a second tap keeps the first time
+        clock.now = opened.addingTimeInterval(420)
+        s.endWorkout()
+        #expect(s.finished?.finishedAt == opened)
+        #expect(s.closingSince == nil)
+        s.beginClosing()                                // nothing runs: nothing to close
+        #expect(s.closingSince == nil)
+    }
+
+    @Test func theReviewIsTheClosedSession() async throws {
+        let folder = directory(), clock = Clock(Date())
+        let s = try await training(in: folder, clock: clock)
+        s.beginClosing()
+        let shown = WorkoutResult(try #require(s.session))
+        transport.on("getTodayWorkout", 200, changedJSON(finishedAt: "2099-01-01T00:00:00Z"))
+        await s.load(force: true)
+        s.endWorkout()
+        #expect(s.finished.map { WorkoutResult($0.session) } == shown)
+        #expect(store(in: folder, clock: clock).finished.map { WorkoutResult($0.session) } == shown)
+    }
+
+    @Test func aWorkoutEndedAfterARelaunchKeepsTheServersFinishTime() async throws {
+        // The app was killed on the ceremony and opened hours later: the review's minutes must not grow by those hours.
+        let folder = directory()
+        let clock = Clock(Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded()))
+        _ = try await training(in: folder, clock: clock)
+        let finishedAt = clock.now.addingTimeInterval(1)
+        transport.on("getTodayWorkout", 200, changedJSON(finishedAt: finishedAt.formatted(.iso8601)))
+        let later = Clock(clock.now.addingTimeInterval(30))
+        let again = store(in: folder, clock: later)
+        await again.load()
+        again.endIfFinishedOnServer()
+        #expect(again.session == nil)
+        #expect(again.finished?.finishedAt == finishedAt)
+    }
 }

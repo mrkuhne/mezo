@@ -110,7 +110,7 @@ struct WorkoutPlayer: View {
                         case .debrief: debrief
                         case .techniqueRest, .leg: techniqueStep
                         case .partials: partialsMoment
-                        case .finish: Color.clear.frame(height: 1)
+                        case .finish: allDone
                         }
                     }
                     .padding(.horizontal, 18)
@@ -173,6 +173,19 @@ struct WorkoutPlayer: View {
         .onChange(of: session.technique?.legs.count) { loadCurrent() }
         .onChange(of: session.technique == nil) { loadCurrent() }
         .sheet(item: $sheet, onDismiss: sheetClosed) { sheet(for: $0) }
+    }
+
+    /// Nothing left to do, and the ceremony is not up: a session saved here (the app was closed on the ceremony), or
+    /// one an older build left with no way out (mezo-r36n9.240.3).
+    private var allDone: some View {
+        VStack(spacing: 18) {
+            Text("Minden gyakorlat végére értél.")
+                .nkFont(17).foregroundStyle(.white)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+            primary("Lezárom az edzést") { onFinish() }
+        }
+        .padding(.top, 60)
     }
 
     // MARK: - The top
@@ -1051,6 +1064,11 @@ struct WorkoutPlayer: View {
                 }
                 menuRow("shoe-cream", "Foglalt a gép — mást csinálok most") { sheet = .pick }
                 menuRow("clock-ink", "Később csinálom meg") {
+                    guard session.canPostpone(id) else {
+                        sheet = nil
+                        say("Ez az utolsó hátralévő gyakorlat, nincs mögé mit tenni.")
+                        return
+                    }
                     let before = sentIds
                     let step = session.postpone(id); sendNew(since: before); sheet = nil
                     say(Self.questionsFirst(step) ? Self.questionsFirstLine : "A gyakorlat a sor végére került")

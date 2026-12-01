@@ -138,6 +138,7 @@ enum WorkoutLiveActions {
 
     static func run(_ action: WorkoutLiveAction, now: Date = Date()) async {
         if let store = liveStore, var s = store.session {
+            guard store.closingSince == nil else { return }      // the ceremony is open: this workout is closed
             let items = apply(action, to: &s, now: now)
             store.update(s)
             await enqueue(items, outbox: BackgroundSyncHost.ritmus?.outbox ?? HeadlessContext.outbox())
