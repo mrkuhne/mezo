@@ -216,7 +216,7 @@ public struct PlannedExercise: Codable, Equatable, Sendable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case id, name, muscle, type, sets, warmupCount, workingCount, repMin, repMax, targetRIR, anchorKg, rationale
         case progression, lastWeek, note, warning, videoURL, imageStartURL, imageEndURL, replacesName, replacedByName
-        case planSlot, technique, challenge, challengeBest, skippedToday
+        case planSlot, technique, challenge, challengeBest, skippedToday, catalogId, recordBaseline
     }
 
     // Written by hand so a plan cached before T2 (no `challenge` key) still reads.
@@ -245,7 +245,9 @@ public struct PlannedExercise: Codable, Equatable, Sendable, Identifiable {
             technique: try c.decodeIfPresent(SetTechnique.self, forKey: .technique),
             challenge: try c.decodeIfPresent(Bool.self, forKey: .challenge) ?? false,
             challengeBest: try c.decodeIfPresent(Int.self, forKey: .challengeBest),
-            skippedToday: try c.decodeIfPresent(SkippedTechnique.self, forKey: .skippedToday))
+            skippedToday: try c.decodeIfPresent(SkippedTechnique.self, forKey: .skippedToday),
+            catalogId: try c.decodeIfPresent(UUID.self, forKey: .catalogId),
+            recordBaseline: try c.decodeIfPresent(RecordBaseline.self, forKey: .recordBaseline))
     }
 }
 

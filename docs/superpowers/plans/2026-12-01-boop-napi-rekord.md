@@ -314,7 +314,7 @@ goes through `plan(at:)`.
       today's target rules apply. `edit` re-judges its own sets from the edited one to the end through one private
       function. Both swaps set `carriedFrom` only where it is nil. Editing a **carried** set changes its numbers but
       keeps its verdict and mark. Correct the `bestKg`/`bestReps` comment: they are the last-time prefill only. Commit.
-- [ ] **Saved data.** `RecordBaselineCodingTests`, with JSON from the previous app version: `oldPlanStillOpens` and
+- [x] **Saved data.** `RecordBaselineCodingTests`, with JSON from the previous app version: `oldPlanStillOpens` and
       `oldWorkoutStillOpensWithoutNewGold` (saved gold stays `.record` with no mark), `unknownScopeDropsOnlyTheBaseline`
       (every other exercise and field stays; also for an unknown source, from the wire, the plan cache and a saved
       workout), `roundTrip`. `TrainClientReadTests`: `mapsBaselineDateAndCatalogId`, `missingFieldsAreNil`.

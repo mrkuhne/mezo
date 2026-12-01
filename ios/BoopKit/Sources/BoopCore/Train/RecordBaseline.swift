@@ -52,3 +52,12 @@ public struct RecordBaseline: Codable, Equatable, Sendable {
     /// The day being trained; its `best` is the day record.
     public var currentDay: RecordDay? { days.first(where: \.isCurrent) }
 }
+
+extension KeyedDecodingContainer {
+    /// A stored baseline this version doesn't know reads as none. The decoders Swift writes itself use this overload
+    /// too, so it also covers the running workout (`SessionExercise`).
+    func decodeIfPresent(_ type: RecordBaseline.Type, forKey key: Key) throws -> RecordBaseline? {
+        guard contains(key), try !decodeNil(forKey: key) else { return nil }
+        return try decode(type, forKey: key).usable
+    }
+}
