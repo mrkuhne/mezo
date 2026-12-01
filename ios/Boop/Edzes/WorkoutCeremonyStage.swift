@@ -99,7 +99,8 @@ struct CeremonyArrival: ViewModifier {
             content
                 .shadow(color: glow?.opacity(p) ?? .clear, radius: glow == nil ? 0 : 20)
                 // Never quite zero: VoiceOver leaves out a fully clear view, and every value can be read from the start.
-                .opacity(max(0.011, CeremonyClock.ramp(t, from: from, length: fade ?? length)))
+                // Far below one step of colour, so nothing of the result shows before its moment.
+                .opacity(max(0.0005, CeremonyClock.ramp(t, from: from, length: fade ?? length)))
                 .scaleEffect(1 - grow * (1 - p))
                 .offset(y: (1 - p) * rise)
         }
