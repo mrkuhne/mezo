@@ -621,9 +621,9 @@ final class EdzesStore {
         catalog = (try? await client.catalog()) ?? []
     }
 
-    /// Today's missions: the steps the engine actually took, with his records deciding which of them is a
-    /// record attempt.
-    var missions: [TrainMission] { trainMissions(today?.value, records: records) }
+    /// Today's missions: the steps the engine actually took; each exercise's own record bar decides which of them
+    /// is a record attempt.
+    var missions: [TrainMission] { trainMissions(today?.value) }
 
     var blockAgeText: String? { Self.ageText(block?.age) }
 

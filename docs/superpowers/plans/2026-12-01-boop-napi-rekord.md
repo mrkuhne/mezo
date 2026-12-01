@@ -318,7 +318,7 @@ goes through `plan(at:)`.
       `oldWorkoutStillOpensWithoutNewGold` (saved gold stays `.record` with no mark), `unknownScopeDropsOnlyTheBaseline`
       (every other exercise and field stays; also for an unknown source, from the wire, the plan cache and a saved
       workout), `roundTrip`. `TrainClientReadTests`: `mapsBaselineDateAndCatalogId`, `missingFieldsAreNil`.
-- [ ] **Missions.** `MissionsTests`: `recordUsesTheDaysBar` (day record beaten but not the all-time best → record
+- [x] **Missions.** `MissionsTests`: `recordUsesTheDaysBar` (day record beaten but not the all-time best → record
       attempt; `SHARED` uses the all-time best), `noBaselineIsNeverARecordAttempt`, `firstAndStaleDaysMakeNoMission`
       (even if an old server sends a lever), `firstTimeWithoutARecordUsesNoDayBar`, `releasedMissionUsesLastTime`.
       Update the old name-matched record tests. Implement with the table's bar only (no sets from today), and change
