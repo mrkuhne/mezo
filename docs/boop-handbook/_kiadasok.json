@@ -1488,5 +1488,18 @@
       "mezo-r36n9.231"
     ],
     "mi_valtozott": "Egy recept magyarázata 243 másodpercig készült, de a telefon 180 után feladta, ezért a szöveg csak újranyitáskor látszott. A szerver most 60 helyett 150 másodpercet ad egy próbálkozásra, a telefon pedig 3 helyett 5 és fél percig vár, és közben magától megjeleníti a szöveget. Ha addig sem készül el, szól, és a „Megnézem újra” gombbal lekérheted. Ha a telefon azt látja, hogy nem sikerült megírni, azt a kártyára írja ki, és ott is hagyja. A szöveg írása ettől nem lett gyorsabb."
+  },
+  "cb8765f42": {
+    "cim": "Az edzést mindig le tudod zárni",
+    "datum": "2026-12-01",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.240.3"
+    ],
+    "mi_valtozott": "Ha az utolsó hátralévő gyakorlatnál a „Később csinálom meg” gombra koppintasz, ott maradsz, és az app megírja, miért. Korábban a kód szerint ilyenkor üres oldal jött volna, kiút nélkül. Ha már nincs több gyakorlat, a „Lezárom az edzést” gomb visz tovább. Amíg a lezárás oldala nyitva van, egy frissítés vagy a zárolt képernyő nem módosítja az eredményt. A telefonodra az edzés ünnepi oldalával együtt, az 5. lépésben kerül fel."
   }
 }
