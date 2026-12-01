@@ -217,7 +217,7 @@ struct EdzesRoom: View {
         // The year may have moved on behind a cover (a block started from the card, an edit on the map): read it again.
         .onChange(of: page) { _, now in if now == nil { Task { await year?.load() } } }
         .onChange(of: yearPlan?.id) { _, now in if now == nil { Task { await year?.load() } } }
-        .fullScreenCover(isPresented: Binding(get: { phase == .briefing && workout != nil },
+        .fullScreenCover(isPresented: Binding(get: { shown == .briefing && workout != nil },
                                               set: { if !$0 { closed(.briefing) } })) {
             if let w = workout {
                 WorkoutBriefing(workout: w, missions: store?.missions ?? [], hue: hue,
@@ -226,11 +226,12 @@ struct EdzesRoom: View {
                                 onStart: { running ? phase = .playing : beginWorkout() })
             }
         }
-        .fullScreenCover(isPresented: Binding(get: { phase == .playing && store?.session != nil },
+        .fullScreenCover(isPresented: Binding(get: { shown == .playing && store?.session != nil },
                                               set: { if !$0 { closed(.playing) } })) {
             if let store, store.session != nil {
                 WorkoutPlayer(session: Binding(get: { store.session ?? WorkoutSession(TodayWorkout()) },
-                                               set: { store.update($0) }),
+                                               // A late tap on the player sliding away: the workout is closed.
+                                               set: { if store.closingSince == nil { store.update($0) } }),
                               hue: hue,
                               photos: exercisePhotos,
                               catalog: store.catalog,
@@ -258,7 +259,7 @@ struct EdzesRoom: View {
                               gymSheet: { AnyView(GymSheet(store: store, hue: hue)) })
             }
         }
-        .fullScreenCover(isPresented: Binding(get: { phase == .ceremony && store?.session != nil },
+        .fullScreenCover(isPresented: Binding(get: { shown == .ceremony && store?.session != nil },
                                               // The finish has already gone out: closing the ceremony any way ends it.
                                               set: { if !$0 { closed(.ceremony) } })) {
             if let store, let session = store.session {
@@ -268,7 +269,7 @@ struct EdzesRoom: View {
             }
         }
         // The day's result, looked at again from the „megvolt" card (mezo-r36n9.147).
-        .fullScreenCover(isPresented: Binding(get: { phase == .result && store?.finishedToday != nil },
+        .fullScreenCover(isPresented: Binding(get: { shown == .result && store?.finishedToday != nil },
                                               set: { if !$0 { closed(.result) } })) {
             if let store, let finished = store.finished, let session = store.finishedToday {
                 WorkoutCeremony(session: session, hue: hue, energy: store.energy(for: session),
@@ -895,9 +896,12 @@ struct EdzesRoom: View {
         sendFinish()
     }
 
+    /// What the workout's covers follow (`shownPhase`); `phase` alone is only what was asked for.
+    private var shown: WorkoutPhase { shownPhase(phase, closing: store?.closingSince != nil) }
+
     /// A cover has gone away (`coverClosed`): a late word from one that is no longer up changes nothing.
     private func closed(_ cover: WorkoutPhase) {
-        switch coverClosed(cover, now: phase) {
+        switch coverClosed(cover, now: shown) {
         case .ignore: break
         case .hide: phase = .hidden
         case .finish: finishWorkout()

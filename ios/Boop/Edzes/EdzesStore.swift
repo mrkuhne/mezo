@@ -334,8 +334,8 @@ final class EdzesStore {
     /// The finish goes out when the ceremony opens (mezo-r36n9.170), so an app closed on the ceremony comes back with
     /// a session the server has already completed. When today's completed instance of the same plan day finished
     /// after this session started and nothing is open, it is this session: end it, so „Folytatom" never offers a
-    /// workout whose sets the server would refuse. Does nothing while the ceremony is on screen. The result keeps the
-    /// server's finish time: this may run hours later, and his minutes must not grow by them.
+    /// workout whose sets the server would refuse. Does nothing while the ceremony is on screen. The result takes the
+    /// server's finish time, not now: this may run hours later. A finish that was itself sent late is stamped late.
     func endIfFinishedOnServer() {
         guard closingSince == nil, let running = session, isFinishedOnServer(running) else { return }
         closingSince = today?.value.completed?.finishedAt
@@ -351,7 +351,7 @@ final class EdzesStore {
         return finishedAt >= running.startedAt
     }
 
-    /// The ceremony opens: from here the session does not change. A second call keeps the first time.
+    /// The ceremony opens: from here no refresh or Lock Screen tap changes the session. A second call keeps the first time.
     func beginClosing() {
         guard session != nil, closingSince == nil else { return }
         closingSince = clock()

@@ -18,6 +18,12 @@ func coverClosed(_ cover: WorkoutPhase, now: WorkoutPhase) -> CoverClose {
     return cover == .ceremony ? .finish : .hide
 }
 
+/// What is on screen. While the workout is closing only the ceremony can be: for a moment between the two covers the
+/// room can be tapped, and no tap (minimise, „Folytatom", a notification) may bring the closed workout back.
+func shownPhase(_ asked: WorkoutPhase, closing: Bool) -> WorkoutPhase {
+    closing ? .ceremony : asked
+}
+
 /// The closing note of one workout. It keeps the workout's own ref, so a note saved just before the ceremony closes
 /// still finds it, and its saves go out one after another — the last one he wrote is the one the server keeps.
 @MainActor @Observable

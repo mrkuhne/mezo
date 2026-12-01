@@ -543,7 +543,7 @@ struct WorkoutFinishRouteTests {
     }
 
     @Test func postponingTheLastOpenExerciseLeavesItsTechniqueSetRunning() {
-        // Two sets, the first a technique set: closing it would go to a rest, so only the guard keeps it running.
+        // The special set is the last one: closing it would log it and go to the questions.
         var s = lastOpen(drop)
         s.addSet(to: row)
         s.log(kg: 80, reps: 8, rir: 2)      // the plain set (the special one stays last)

@@ -86,6 +86,8 @@ struct WorkoutPlayer: View {
     /// The player's own toast. The room's lives **behind** this full-screen cover, so a message raised here
     /// was never seen — the swap's „nincs net" among them.
     @State private var toast: String?
+    /// See `allDone`.
+    @State private var allDoneShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Ticks once a second so the countdown moves; nothing else depends on it.
     @State private var now = Date()
@@ -176,7 +178,8 @@ struct WorkoutPlayer: View {
     }
 
     /// Nothing left to do, and the ceremony is not up: a session saved here (the app was closed on the ceremony), or
-    /// one an older build left with no way out (mezo-r36n9.240.3).
+    /// one an older build left with no way out (mezo-r36n9.240.3). It waits a moment: on a normal finish the player is
+    /// already sliding away for the ceremony, and this must not flash up on it.
     private var allDone: some View {
         VStack(spacing: 18) {
             Text("Minden gyakorlat végére értél.")
@@ -186,6 +189,13 @@ struct WorkoutPlayer: View {
             primary("Lezárom az edzést") { onFinish() }
         }
         .padding(.top, 60)
+        .opacity(allDoneShown ? 1 : 0)
+        .allowsHitTesting(allDoneShown)
+        .accessibilityHidden(!allDoneShown)
+        .task {
+            try? await Task.sleep(for: .milliseconds(800))
+            if !Task.isCancelled { allDoneShown = true }
+        }
     }
 
     // MARK: - The top

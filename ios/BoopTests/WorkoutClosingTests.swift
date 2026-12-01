@@ -54,6 +54,14 @@ struct WorkoutClosingTests {
         }
     }
 
+    @Test func onlyTheCeremonyIsUpWhileClosing() {
+        // A tap between the two covers (minimise, „Folytatom", a notification) must not bring the closed workout back.
+        for asked: WorkoutPhase in [.hidden, .briefing, .playing, .ceremony, .result] {
+            #expect(shownPhase(asked, closing: true) == .ceremony)
+            #expect(shownPhase(asked, closing: false) == asked)
+        }
+    }
+
     // MARK: - The note
 
     final class Sent { var items: [OutboxItem] = [] }

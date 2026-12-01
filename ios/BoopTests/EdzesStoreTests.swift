@@ -540,11 +540,11 @@ extension EdzesStoreTests {
     var rowId: String { "c1c2c3d4-0003-4a2b-9c3d-111122223333" }
 
     /// The same day with other targets, another „last week" and the order turned round; with `finishedAt`, also done.
-    func changedJSON(finishedAt: String? = nil) -> String {
+    func changedJSON(finishedAt: String? = nil, on date: Date = Date()) -> String {
         func exercise(_ id: String, _ name: String) -> String {
             #"{"id":"\#(id)","name":"\#(name)","muscle":"chest","warmupSets":0,"workingSets":2,"repMin":6,"repMax":10,"targetRIR":2,"type":"compound","prescribedSets":[{"kind":"working","targetWeightKg":100,"targetReps":5,"targetRIR":1},{"kind":"working","targetWeightKg":100,"targetReps":5,"targetRIR":1}],"lastWeek":{"weightKg":99,"reps":12,"rir":0}}"#
         }
-        let done = finishedAt.map { #","completedWorkout":{"id":"c1c2c3d4-0007-4a2b-9c3d-111122223333","templateSessionId":"\#(sessionId)","date":"\#(dayKey(Date()))","status":"completed","sets":[],"finishedAt":"\#($0)","energy":{"kcal":380,"source":"estimate"}}"# } ?? ""
+        let done = finishedAt.map { #","completedWorkout":{"id":"c1c2c3d4-0007-4a2b-9c3d-111122223333","templateSessionId":"\#(sessionId)","date":"\#(dayKey(date))","status":"completed","sets":[],"finishedAt":"\#($0)","energy":{"kcal":380,"source":"estimate"}}"# } ?? ""
         return #"{"templateSessionId":"\#(sessionId)","title":"Pull Day","exercises":[\#(exercise(rowId, "Evezés")),\#(exercise(pressId, "Fekvenyomás"))],"weekDoneDates":[]\#(done)}"#
     }
 
@@ -655,13 +655,15 @@ extension EdzesStoreTests {
     }
 
     @Test func aWorkoutEndedAfterARelaunchKeepsTheServersFinishTime() async throws {
-        // The app was killed on the ceremony and opened hours later: the review's minutes must not grow by those hours.
+        // The finish reached the server, the app was killed on the ceremony and opened hours later: the review keeps
+        // the server's time. (A finish sent late is stamped late by the server: mezo-r36n9.240.4.)
         let folder = directory()
-        let clock = Clock(Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded()))
+        let noon = try #require(Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date()))
+        let clock = Clock(noon)
         _ = try await training(in: folder, clock: clock)
         let finishedAt = clock.now.addingTimeInterval(1)
-        transport.on("getTodayWorkout", 200, changedJSON(finishedAt: finishedAt.formatted(.iso8601)))
-        let later = Clock(clock.now.addingTimeInterval(30))
+        transport.on("getTodayWorkout", 200, changedJSON(finishedAt: finishedAt.formatted(.iso8601), on: noon))
+        let later = Clock(noon.addingTimeInterval(6 * 3600))
         let again = store(in: folder, clock: later)
         await again.load()
         again.endIfFinishedOnServer()
