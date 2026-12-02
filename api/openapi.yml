@@ -23699,6 +23699,13 @@ components:
         - weightKg
         - reps
       properties:
+        clientRef:
+          type: string
+          format: uuid
+          description: >-
+            Idempotency key (unique per owner, kept after a delete). A repeat
+            returns the first set as it is now, even after the workout was
+            finished, and never stores a second one. Absent = always a new set.
         technique:
           allOf:
             - $ref: '#/components/schemas/Technique'
@@ -23948,6 +23955,13 @@ components:
         - duration
         - rpe
       properties:
+        clientRef:
+          type: string
+          format: uuid
+          description: >-
+            Idempotency key of the POST (unique per owner, kept after a delete).
+            A repeat returns the first session as it is now and never stores a
+            second one. Absent = always a new session; ignored by the PUT.
         sport:
           type: string
           pattern: >-

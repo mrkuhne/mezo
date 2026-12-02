@@ -2295,7 +2295,7 @@
     ],
     "mit_kapsz": "Ha gyenge a net és a telefon újraküldi a sportrögzítést, a szerver akkor sem menti el kétszer.",
     "szulo": "mezo-r36n9.188",
-    "munkamenet": "sport-s3-app"
+    "munkamenet": "Edzés, Sport — dupla mentések javítása"
   },
   "mezo-r36n9.197.7": {
     "cim": "Edzés: a Következik kártya fejléce nagy betűnél szótagra törik",
@@ -2701,6 +2701,28 @@
       "Étel"
     ],
     "mit_kapsz": "A legnagyobb betűméretnél is jól olvashatók lesznek a recept oldalán a szempontok címei, a „Honnan jön” nevei és Boop véleménye. Ez egy régebbi hiba, még nincs javítva.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.248": {
+    "cim": "Edzés: dupla mentés elleni védelem a sorozatoknál",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Sport — dupla mentések javítása",
+    "mit_kapsz": "Ha gyenge a net és a telefon újraküld egy sorozatot, a szerver akkor sem menti el kétszer. Két valódi, egyforma sorozat megmarad.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.267": {
+    "cim": "Edzés: egy beragadt sorozat másnap is jusson el a szerverre",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Sport — dupla mentések javítása",
+    "mit_kapsz": "Ha egy sorozat a telefonon várakozik, és az appot csak egy későbbi napon nyitod meg, akkor is eljut a szerverre.",
     "szulo": "mezo-r36n9"
   }
 }

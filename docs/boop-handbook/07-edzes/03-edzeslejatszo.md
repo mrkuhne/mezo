@@ -64,6 +64,10 @@ szintén kártyában ül.
 - **„Kis méretre":** a lejátszó becsukódik, de **az edzés tovább fut** — a menüben „Folytatom" áll.
 - **Semmi nem vész el:** amit rögzítesz, az azonnal a telefonra kerül és sorban megy fel a szerverre. Ha a pince
   közepén vagy térerő nélkül, akkor is. Ha az app összeomlik vagy lezárod a telefont, az edzés ott folytatódik.
+- **Egy sorozat nem mentődik kétszer (2026-12-01):** ha a szerver elmentette, de a válasza elveszett, a telefon újra
+  elküldi, és a szerver felismeri. Két valódi, egyforma sorozat megmarad. Amit közben töröltél vagy javítottál, azt az
+  újraküldés nem állítja vissza. **A védelemhez a telefonon is az új verzió kell.** Amit a régi verzió már elküldött, azt
+  a frissítés utáni újraküldéskor nem lehet felismerni.
 
 **A lezárás (B5, 2026-11-17):** egyetlen mozdulat visz végig mindenen — a gömb felkel, a számok nulláról felszámolnak,
 a szakaszok sorban érkeznek. Egy mondat arról, milyen nap volt (ez **soha nem szid le**), a nap három száma, az új

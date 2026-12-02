@@ -12,6 +12,10 @@ osszefoglalo: Röplabda, kerékpár, úszás és más sportok naplója heti beos
 ## Mit csinál
 - **Sportalkalmak naplója:** 11 fajta (röplabda, cross, TRX, kerékpár, úszás, foci, kosár, tenisz, túra, futás, egyéb),
   időtartam, megterhelés (RPE 1–10), szettek vagy körök, és egy kalóriabecslés.
+- **Egy alkalom nem mentődik kétszer (2026-12-01):** ha a szerver válasza elvész, és a telefon újra elküldi az alkalmat,
+  a szerver felismeri. Két valódi, egyforma alkalom megmarad, és amit töröltél, az nem jön vissza. **A védelemhez a
+  telefonon is az új verzió kell.** Amit a régi verzió már elküldött, azt a frissítés utáni újraküldéskor nem lehet
+  felismerni.
 - **Heti sport-beosztás** (edzés vagy meccs) és **egyszeri események** — 2026-11-27-től ugyanaz a 11 fajta kerülhet bele,
   korábban csak röpi, cross és TRX.
 - **A kondi és a sport két külön réteg** (2026-11-27): egy beírt röpi vagy az órán rögzített röpi csak a sportot pipálja ki,
