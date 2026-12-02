@@ -2,6 +2,30 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
+/// The rest line's clock: the sheet feeds it once a second, and only the line reads it.
+@MainActor @Observable
+final class TechniqueRestClock {
+    private(set) var display: TechniqueRestLine.Display = .hidden
+    @ObservationIgnored private var line = TechniqueRestLine()
+    func tick(ends: Date?, now: Date) {
+        line.observe(ends: ends, now: now)
+        let d = line.display(now: now)
+        if d != display { display = d }
+    }
+}
+
+struct TechniqueRestLineBox: View {
+    let clock: TechniqueRestClock
+    let hue: Hue
+    var body: some View {
+        switch clock.display {
+        case .hidden: EmptyView()
+        case .running(let left): TechniqueRestLineView(left: left, hue: hue)
+        case .over: TechniqueRestLineView(left: 0, hue: hue)
+        }
+    }
+}
+
 /// „Pihenő 1:24" or „Lejárt a pihenő" (spec 2026-11-30 §5.5). The sheet owns the clock and the `TechniqueRestLine`
 /// state; this only draws a line that is not hidden. Never over the player.
 struct TechniqueRestLineView: View {

@@ -39,6 +39,8 @@ struct WorkoutPlayer: View {
     let photos: [String: String]
     /// Everything he can swap to. Loaded by the room, lazily.
     let catalog: [CatalogExercise]
+    /// The technique videos (mezo-r36n9.234): the same model the block's exercise settings use.
+    let videos: TechniqueVideoModel
     /// The Rekordok sheet's all-time numbers, and how it asks for them again after a failure.
     let recordsLoad: RecordsLoad
     let onLoadRecords: () async -> Void
@@ -81,6 +83,8 @@ struct WorkoutPlayer: View {
     @State private var edited: Set<UUID> = []
     @State private var feedback = ExerciseFeedback()
     @State private var sheet: PlayerSheet?
+    /// The exercise the Technika sheet opened on.
+    @State private var techniqueTarget: TechniqueTarget?
     @State private var swapping = false
     /// Why the last swap could not be done. It stays **in the sheet**, not in a toast: a message that explains
     /// why nothing happened has to be where he is still looking.
@@ -150,7 +154,7 @@ struct WorkoutPlayer: View {
                 case "swapBlock": sheet = .swap(first.id, true)
                 // mezo-r36n9.197.5: the rest of the player's sheets, for the before/after review.
                 case "records": sheet = .records(first.id)
-                case "technique": sheet = .technique(first.id)
+                case "technique": openTechnique(first.id)
                 case "pick": sheet = .pick
                 case "edit":
                     _ = session.log(kg: kg > 0 ? kg : nil, reps: reps, rir: rir)
@@ -320,7 +324,20 @@ struct WorkoutPlayer: View {
     /// else he can do with it.
     private func exerciseHead(_ e: SessionExercise) -> some View {
         HStack(alignment: .top, spacing: 13) {
-            NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
+            if showsVideoButton(e) {
+                // Card B (#179): the photo itself opens the technique video; the badge says so. Nothing plays yet.
+                Button { openTechnique(e.id) } label: {
+                    NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
+                        .overlay(alignment: .bottomTrailing) { TechniquePlayBadge().offset(x: 4, y: 4) }
+                        .frame(width: 58, height: 58)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Technikavideó megnyitása")
+                .frameProbe("player.videoButton")
+            } else {
+                NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
+            }
             VStack(alignment: .leading, spacing: 3) {
                 // The muscle group is gone from here (owner, 2026-11-17): standing in front of the machine
                 // he knows what he is working, and the name is the only thing worth the top of the screen.
@@ -343,6 +360,18 @@ struct WorkoutPlayer: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frameProbe("player.head")
+    }
+
+    /// Only an exercise with a video link gets the photo button; any other keeps today's plain photo.
+    private func showsVideoButton(_ e: SessionExercise) -> Bool {
+        if case .link = videos.shown(catalogId: e.catalogId, copy: e.videoURL) { return true }
+        return false
+    }
+
+    /// Opens the Technika sheet on this exercise as it is now: the sheet stays on it if the workout moves on.
+    private func openTechnique(_ id: UUID) {
+        techniqueTarget = session.exercises[id].map { TechniqueTarget.from(exercise: $0, catalog: videos.catalog) }
+        sheet = .technique(id)
     }
 
     /// The technique to put on the head: the exercise's own, unless the challenge already says it (the challenge's
@@ -939,6 +968,7 @@ struct WorkoutPlayer: View {
         var isSwap: Bool { if case .swap = self { true } else { false } }
         var isGym: Bool { if case .gym = self { true } else { false } }
         var isRecords: Bool { if case .records = self { true } else { false } }
+        var isTechnique: Bool { if case .technique = self { true } else { false } }
     }
 
     @ViewBuilder private func sheet(for sheet: PlayerSheet) -> some View {
@@ -954,7 +984,7 @@ struct WorkoutPlayer: View {
             case .gym: gymSheet?()
             }
         }
-        .presentationDetents(sheet.isSwap || sheet.isGym || sheet.isRecords ? [.large] : [.medium, .large])
+        .presentationDetents(sheet.isSwap || sheet.isGym || sheet.isRecords || sheet.isTechnique ? [.large] : [.medium, .large])
         .presentationBackground(NK.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
@@ -1072,7 +1102,7 @@ struct WorkoutPlayer: View {
                 menuRow("repeat-deep", "Ma mást csinálok helyette") { sheet = .swap(id, false) }
                 menuRow("repeat-deep", "Lecserélem a mezociklusban is") { sheet = .swap(id, true) }
                 menuRow("medal-sun", "Rekordok") { sheet = .records(id) }
-                menuRow("camera-ink", "Technika") { sheet = .technique(id) }
+                menuRow("camera-ink", "Technika") { openTechnique(id) }
                 menuRow("plus-ink", "Egy szettel több") {
                     session.addSet(to: id); sheet = nil; say("Egy szettel több")
                 }
@@ -1213,40 +1243,12 @@ struct WorkoutPlayer: View {
         }
     }
 
-    /// The two demo stills the catalog has for the exercise — the start and the end of the movement — plus the
-    /// rep range the plan is working in. With no pictures it says so instead of showing an empty frame.
-    private func techniqueSheet(_ id: UUID) -> some View {
-        let e = session.exercises[id]
-        let c = catalog.first { $0.name.caseInsensitiveCompare(e?.name ?? "") == .orderedSame }
-        return NKSheetFrame(hue: hue, eyebrow: e?.name ?? "Gyakorlat", title: "Technika") {
-            VStack(alignment: .leading, spacing: 12) {
-                if c?.imageStartURL != nil || c?.imageEndURL != nil {
-                    HStack(spacing: 10) {
-                        techniqueFrame("Kiinduló", BoopConfig.mediaURL(c?.imageStartURL))
-                        techniqueFrame("Végpont", BoopConfig.mediaURL(c?.imageEndURL))
-                    }
-                } else {
-                    NKNoFreshData("Ehhez a gyakorlathoz nincs bemutató kép")
-                }
-                if let note = e?.note, !note.isEmpty {
-                    Text(note).nkFont(14).foregroundStyle(.white.opacity(0.8))
-                }
-                Text("A képek a gyakorlattárból jönnek. Videót a weben tudsz hozzárakni.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.45))
-            }
-            .workoutCard(h: 8, v: 8)
+    /// The Technika sheet (mezo-r36n9.234): the exercise's technique video, its stills and the note. The target was
+    /// captured when the sheet opened; the rest line reads the session's rest end live.
+    @ViewBuilder private func techniqueSheet(_ id: UUID) -> some View {
+        if let target = techniqueTarget ?? session.exercises[id].map({ TechniqueTarget.from(exercise: $0, catalog: videos.catalog) }) {
+            TechniqueSheet(target: target, videos: videos, hue: hue, restEnds: { session.currentRestEndsAt }, onBack: nil)
         }
-    }
-
-    private func techniqueFrame(_ label: String, _ url: URL?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            NKRemoteBanner(url, hue: hue, height: 128)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            Text(label.uppercased()).nkFont(9, .medium, design: .monospaced).tracking(1.1)
-                .foregroundStyle(.white.opacity(0.5))
-        }
-        .frame(maxWidth: .infinity)
-        .frameProbe("tech.\(label)")
     }
 
     private func menuRow(_ glyph: String, _ label: String, action: @escaping () -> Void) -> some View {

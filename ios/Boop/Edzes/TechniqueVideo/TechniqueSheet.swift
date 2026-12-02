@@ -12,12 +12,13 @@ struct TechniqueSheet: View {
     /// DEBUG review only: puts the sheet into a state before it is seen.
     let preset: (@MainActor (TechniqueSheetState) async -> Void)?
     @State private var state: TechniqueSheetState
-    @State private var restLine = TechniqueRestLine()
-    @State private var now = Date()
+    /// The rest clock lives in its own object: only the rest line redraws each second, not the whole sheet.
+    @State private var restClock = TechniqueRestClock()
 
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.techniquePlayer) private var player
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(target: TechniqueTarget, videos: TechniqueVideoModel, hue: Hue,
          restEnds: (@MainActor () -> Date?)?, onBack: (() -> Void)?,
@@ -30,11 +31,7 @@ struct TechniqueSheet: View {
         NKSheetFrame(hue: hue, eyebrow: state.target.name, title: "Technika") {
             VStack(alignment: .leading, spacing: 30) {
                 if let onBack { backButton(onBack) }
-                switch restLine.display(now: now) {
-                case .hidden: EmptyView()
-                case .running(let left): TechniqueRestLineView(left: left, hue: hue)
-                case .over: TechniqueRestLineView(left: 0, hue: hue)
-                }
+                if restEnds != nil { TechniqueRestLineBox(clock: restClock, hue: hue) }
                 videoPart
                 stillsPart
                 if let note = state.target.note, !note.isEmpty { notePart(note) }
@@ -48,8 +45,7 @@ struct TechniqueSheet: View {
             // The rest end is read live every second, so a skip or +15 s on the Lock Screen shows at once.
             guard let restEnds else { return }
             while !Task.isCancelled {
-                now = Date()
-                restLine.observe(ends: restEnds(), now: now)
+                restClock.tick(ends: restEnds(), now: Date())
                 try? await Task.sleep(for: .seconds(1))
             }
         }
@@ -227,11 +223,12 @@ struct TechniqueSheet: View {
         .padding(16).nkInnerCard()
     }
 
-    /// Quiet capsules in a row; a column when the words no longer fit.
-    private var actions: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { actionButtons }
+    /// Quiet capsules in a row; a column at the accessibility text sizes, where the words no longer fit.
+    @ViewBuilder private var actions: some View {
+        if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 8) { actionButtons }
+        } else {
+            HStack(spacing: 8) { actionButtons }
         }
     }
 
@@ -296,8 +293,12 @@ struct TechniqueSheet: View {
 
     private func still(_ label: String, _ url: URL?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            // A filled photo is drawn past its frame; clipping alone still lets it catch taps meant for the buttons
+            // above it, so the still takes none.
             NKRemoteBanner(url, hue: hue, height: 128)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .allowsHitTesting(false)
             Text(label.uppercased()).nkFont(9, .medium, design: .monospaced).tracking(1.1)
                 .foregroundStyle(.white.opacity(0.5))
         }

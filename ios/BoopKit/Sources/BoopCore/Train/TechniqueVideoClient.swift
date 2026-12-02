@@ -56,3 +56,15 @@ public struct TechniqueVideoClient: Sendable {
         return (try? encoder.encode(Body(videoUrl: url))) ?? Data(#"{"videoUrl":null}"#.utf8)
     }
 }
+
+extension TechniqueVideoClient {
+    /// The save the video model calls.
+    public var save: TechniqueVideoModel.Save {
+        { id, url throws(TechniqueVideoError) in try await self.setVideo(catalogId: id, url: url) }
+    }
+}
+
+extension PlanClient {
+    /// The technique video save rides the same raw caller as the block builder.
+    public var techniqueVideos: TechniqueVideoClient { TechniqueVideoClient(raw: raw) }
+}

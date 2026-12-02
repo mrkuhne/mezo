@@ -16,6 +16,19 @@ struct TechniqueTarget: Equatable {
     let stillEnd: String?
 }
 
+extension TechniqueTarget {
+    /// The player's exercise, captured when its sheet opens. The video belongs to the catalog id only; the stills may
+    /// still be found by name when there is no id.
+    static func from(exercise e: SessionExercise, catalog: [CatalogExercise]) -> TechniqueTarget {
+        let byId = e.catalogId.flatMap { id in catalog.first { $0.id == id } }
+        let byName = catalog.first { $0.name.caseInsensitiveCompare(e.name) == .orderedSame }
+        let still = byId ?? byName
+        return TechniqueTarget(name: e.name, catalogId: e.catalogId, note: e.note,
+                               videoCopy: e.catalogId == nil ? nil : e.videoURL,
+                               stillStart: still?.imageStartURL, stillEnd: still?.imageEndURL)
+    }
+}
+
 /// Everything the sheet decides, apart from drawing it — so the rules are tested without a screen.
 @MainActor @Observable
 final class TechniqueSheetState {

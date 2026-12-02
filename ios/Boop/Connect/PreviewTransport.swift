@@ -1215,7 +1215,7 @@ struct PreviewTransport: ClientTransport {
     private static func previewRowJSON(_ r: PreviewRow) -> String {
         let kit = previewKit[r.name] ?? ("compound", [])
         let gear = "[" + kit.gear.map { #""\#($0)""# }.joined(separator: ",") + "]"
-        return #"{"id":"\#(r.id)","slug":"\#(r.slug)","name":"\#(r.name)","muscle":"\#(r.muscle)","type":"\#(kit.type)","stim":0.8,"fatigue":0.5,"imageStartUrl":"/exercises/\#(r.slug)-a.jpg","imageEndUrl":"/exercises/\#(r.slug)-b.jpg","editable":false,"mediaEditable":true,"authoredByMe":false,"gear":\#(gear)\#(previewVideoField(r.id))}"#
+        return #"{"id":"\#(r.id)","slug":"\#(r.slug)","name":"\#(r.name)","muscle":"\#(r.muscle)","type":"\#(kit.type)","stim":0.8,"fatigue":0.5,"imageStartUrl":"/exercises/\#(r.slug)-a.jpg","imageEndUrl":"/exercises/\#(r.slug)-b.jpg","editable":false,"mediaEditable":true,"authoredByMe":false,"allowedTechniques":[],"gear":\#(gear)\#(previewVideoField(r.id))}"#
     }
 
     private static func previewVideoField(_ catalogId: String?) -> String {

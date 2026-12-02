@@ -235,6 +235,11 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             switch operationID {
             case "listMesocycles": return state == "empty" ? [] : [block]
             case "getExerciseCatalog": return Self.catalog
+            // The technique video save (mezo-r36n9.234): the row as saved, editable.
+            case "setExerciseVideo":
+                guard let id = request.path?.split(separator: "/").dropLast().last.map(String.init) else { return nil }
+                return ["id": id, "slug": "preview", "name": "Gyakorlat", "videoUrl": sent?["videoUrl"] ?? NSNull(),
+                        "mediaEditable": true] as [String: Any]
             case "evaluateMesoPlan": return sent.map(Self.evaluate)
             case "getMesoPlanCandidates": return Self.candidates(sent ?? [:])
             case "generateMesoPlan":

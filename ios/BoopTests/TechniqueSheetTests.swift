@@ -192,4 +192,39 @@ struct TechniqueSheetTests {
         let t = target(note: nil)
         #expect(t.note == nil)
     }
+
+    // MARK: - From the player (Task 6)
+
+    @Test func targetMatchesTheCatalogById() {
+        let other = UUID()
+        let catalog = [CatalogExercise(id: other, slug: "a", name: "Fekvenyomás", muscle: "chest", type: .compound, stim: 0.5,
+                                       fatigue: 0.5, imageStartURL: "/wrong.jpg"),
+                       CatalogExercise(id: Self.cat, slug: "b", name: "Fekvenyomás", muscle: "chest", type: .compound, stim: 0.5,
+                                       fatigue: 0.5, imageStartURL: "/right.jpg")]
+        let e = SessionExercise(id: UUID(), name: "Fekvenyomás", muscle: "chest", planned: [], note: "jegyzet",
+                                catalogId: Self.cat, videoURL: Self.yt)
+        let t = TechniqueTarget.from(exercise: e, catalog: catalog)
+        #expect(t.catalogId == Self.cat)
+        #expect(t.stillStart == "/right.jpg", "same name twice: the id picks the right row")
+        #expect(t.videoCopy == Self.yt)
+        #expect(t.note == "jegyzet")
+    }
+
+    @Test func noIdMeansStillsByNameAndNoVideo() {
+        let catalog = [CatalogExercise(id: Self.cat, slug: "b", name: "Fekvenyomás", muscle: "chest", type: .compound, stim: 0.5,
+                                       fatigue: 0.5, videoURL: Self.yt, imageStartURL: "/byname.jpg")]
+        let e = SessionExercise(id: UUID(), name: "fekvenyomás", muscle: "chest", planned: [], videoURL: Self.yt)
+        let t = TechniqueTarget.from(exercise: e, catalog: catalog)
+        #expect(t.catalogId == nil)
+        #expect(t.stillStart == "/byname.jpg")
+        #expect(t.videoCopy == nil)
+    }
+
+    @Test func theVideoButtonOnlyForALink() async {
+        let m = await model(nil)
+        #expect(m.shown(catalogId: Self.cat, copy: nil) == .none)
+        #expect(m.shown(catalogId: nil, copy: Self.yt) == .unlinked)
+        let withVideo = await model(Self.yt)
+        if case .link = withVideo.shown(catalogId: Self.cat, copy: nil) {} else { Issue.record("expected a link") }
+    }
 }
