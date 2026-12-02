@@ -2602,6 +2602,16 @@
     "munkamenet": "Edzés — napi rekord",
     "mit_kapsz": "Az ellenőrzések megbízhatóbbak lesznek, az appban semmi nem változik."
   },
+  "mezo-r36n9.274": {
+    "cim": "A pihenő lapja ellentmond magának, ha nehezebbet emeltél",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — napi rekord",
+    "mit_kapsz": "Ha a tervnél nehezebb súllyal csinálod meg ugyanannyi ismétlést, a pihenő lapján a mondat is ezt mondja, ne azt, hogy pontosan a terv szerint ment."
+  },
   "mezo-r36n9.243": {
     "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
     "tipus": "Hiba",
