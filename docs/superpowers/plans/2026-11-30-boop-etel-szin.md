@@ -354,8 +354,10 @@ If checks outgrow one session, hand off as `9/10+`.
       30 photos of 1600 px, top to bottom three times, on main and on the branch, same device and data. No new hitch
       source, no photo decoding on the main thread, peak memory not above main's. A simulator is a comparison, not proof
       for the phone; repeat on the phone in step 10.
-- [ ] Repeat step 1's other-room pictures against a fresh build of current main. Run both full suites (BoopKit, Boop) on
+- [x] Repeat step 1's other-room pictures against a fresh build of current main. Run both full suites (BoopKit, Boop) on
       a clean, session-owned simulator and the spike-remnant gate. Commit; push.
+      *(2026-12-02, bd note 65 and `epites-ellenorzes.md`: the A–E round is partly done, its open items are listed there;
+      the network cut and Instruments were not done. These three boxes stay open.)*
 
 ## Step 10/10: Review, docs, ship
 
