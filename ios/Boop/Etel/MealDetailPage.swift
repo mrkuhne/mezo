@@ -68,7 +68,7 @@ struct MealDetailPage: View {
             .presentationDragIndicator(.visible)
         }
         // A real sheet, never a panel drawn over the page: its drag-down may close only itself (decision #143).
-        .sheet(item: Binding(get: { [d = drawer] in d }, set: { drawer = $0 })) { drawerContent($0) }
+        .sheet(item: Binding(get: { [d = drawer] in d }, set: { drawer = $0 })) { drawerContent($0).environment(\.nkRoomLook, EtelLook.room) }
         .nkToast($toast)
         #if DEBUG
         // Simulator review: `-mealDim context` opens that dimension's drawer, `-mealDim glucose` the blood-sugar one.

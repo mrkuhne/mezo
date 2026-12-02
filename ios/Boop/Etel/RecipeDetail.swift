@@ -75,7 +75,7 @@ struct RecipeDetailPage: View {
             .blur(radius: openDim == nil ? 0 : 14)
             .animation(reduceMotion ? nil : .snappy, value: openDim == nil)
             // A real sheet, never a panel drawn over the page: its drag-down may close only itself (mezo-r36n9.226).
-            .sheet(item: Binding(get: { [d = openDim] in d }, set: { openDim = $0 })) { dimensionDrawer($0) }
+            .sheet(item: Binding(get: { [d = openDim] in d }, set: { openDim = $0 })) { dimensionDrawer($0).environment(\.nkRoomLook, EtelLook.room) }
             .mealPhotoLibrary(isPresented: $showLibrary) { data in
                 guard let data else { show("Ezt a képet nem tudom megnyitni"); return }
                 Task { await setPhoto(data, recipe) }
