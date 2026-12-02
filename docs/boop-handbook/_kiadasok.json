@@ -1563,5 +1563,19 @@
       "mezo-r36n9.235.4"
     ],
     "mi_valtozott": "Ha egy gyakorlat a blokkban több napon is szerepel, minden napnak saját rekordja, saját „legutóbb” értéke és ajánlott súlya van. Egy sorozat csak akkor arany, ha megdönti az aznapi rekordot (címe például „Hétfői rekord”) vagy az eddigi legjobbat („Összesített csúcs”), és a pihenő lapja megírja, mit döntöttél meg. A Rekordok lapon az aznapi rekord, az összesített csúcs és a hét napjai látszanak, a záróoldal rekordsoraiban pedig a szint és az, hogy mi volt előtte. A „Rekordkísérlet” küldetés ugyanehhez mér, az eligazításon „legutóbb” áll a „múlt héten” helyett. A záróoldal javításával együtt, egy telepítéssel kerül a telefonodra."
+  },
+  "ba313b281": {
+    "cim": "Edzésnapra több étel kerül a heti menübe",
+    "datum": "2026-12-01",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B6 A Terv",
+    "jegyek": [
+      "mezo-r36n9.146"
+    ],
+    "mi_valtozott": "A heti menü és a bevásárlólista már számol a napra tervezett edzéssel: edzésnapra (különösen ha edzés és sport is van) több ételt tervez, mint pihenőnapra, ahogy az előnézet is mutatta. Az Étel oldal napi célja továbbra is csak a rögzített mozgás után nő. A jóváhagyott menü ételei az edzés rögzítése előtt és után is a napi tervben maradnak, a kihagyott edzésnapot pedig pihenőnapként tervezi.",
+    "verzio": "3.55.0"
   }
 }
