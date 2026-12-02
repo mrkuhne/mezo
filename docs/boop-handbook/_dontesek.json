@@ -2300,5 +2300,17 @@
     "miert": "Az ajánlást fogadtad el. A terv mindent előre felsorol, így az építés közben nem kell kérdezni.",
     "kovetkezmeny": "Két másik munka fájljait a terv szerinti részeken módosíthatjuk. A telefonra telepítéshez külön engedély kell, és az éles adatokhoz nem nyúlunk.",
     "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-12-02-unnepi-lezaras-javitas-telepites": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Javítjuk a lezárás ritka hibáját, utána egy közös telepítés jön",
+    "suly": "Közepes",
+    "valasztas": "Az edzés lezárásának ritka hibáját (ha az app a lezáró oldalon áll le, mielőtt a szerver visszaigazolta) most javítjuk, egy régi edzésmunka foglalása ellenére. Ha a javítás kész és a tesztek zöldek, egyetlen telepítés megy fel a telefonra a javítással és a napi rekordokkal; a koppintásnaplós próbaváltozat miatti tiltás erre a telepítésre nem vonatkozik.",
+    "miert": "Az ajánlást fogadtad el: ez volt az egyetlen dolog, ami az edzésrészt a telepítéstől elválasztotta, és így csak egyszer kell frissíteni.",
+    "kovetkezmeny": "Más munkák foglalásai érvényben maradnak; a telepítés után egy valódi edzésen nézzük végig a telefonon.",
+    "levaltotta": "Nem váltott le korábbi döntést."
   }
 }
