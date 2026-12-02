@@ -72,7 +72,7 @@ struct SupplementEditSheet: View {
             }
             if editing == row.id {
                 HStack(spacing: 8) {
-                    TextField("", text: $dose, prompt: Text("pl. 2 g").foregroundStyle(.white.opacity(0.4)))
+                    TextField("", text: $dose, prompt: Text("pl. 2 g").foregroundStyle(.white.opacity(0.7)))
                         .nkFont(15).foregroundStyle(.white).tint(.white).submitLabel(.done)
                         .padding(.horizontal, 12).frame(minHeight: 40).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.07)))
                         .accessibilityLabel("\(row.name) adagja")
@@ -118,7 +118,7 @@ struct SupplementEditSheet: View {
     private func field(_ label: String, _ text: Binding<String>, prompt: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             NKMono(label.uppercased())
-            TextField("", text: text, prompt: Text(prompt).foregroundStyle(.white.opacity(0.4)))
+            TextField("", text: text, prompt: Text(prompt).foregroundStyle(.white.opacity(0.7)))
                 .nkFont(16).foregroundStyle(.white).tint(.white)
                 .padding(.horizontal, 14).frame(minHeight: 46).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
                 .accessibilityLabel(label)

@@ -816,7 +816,7 @@ private struct MealComposerHost: View {
                 NKMono(model.hasPhoto ? "SEGÍTS BOOPNAK A FOTÓHOZ" : "VAGY ÍRD LE")
             }
             TextField("", text: $model.text,
-                      prompt: Text(model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes" : model.kind == .drink ? "pl. gombakávé zabtejjel mézzel" : "pl. vacsora: csirke rizzsel és salátával").foregroundStyle(.white.opacity(0.4)),
+                      prompt: Text(model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes" : model.kind == .drink ? "pl. gombakávé zabtejjel mézzel" : "pl. vacsora: csirke rizzsel és salátával").foregroundStyle(.white.opacity(0.7)),
                       axis: .vertical)
                 .lineLimit(2...5)
                 .nkFont(15).foregroundStyle(.white).focused($typing)
@@ -941,7 +941,7 @@ private struct MealComposerHost: View {
                     entrance("search-ink", "Vonalkód") { scan.reset(); model.addMore(.barcode) }
                 }
                 HStack(spacing: 8) {
-                    TextField("", text: $model.moreText, prompt: Text("…vagy írd le, mi volt még").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
+                    TextField("", text: $model.moreText, prompt: Text("…vagy írd le, mi volt még").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
                         .lineLimit(1...3).nkFont(15).foregroundStyle(.white).focused($typing)
                         .padding(.horizontal, 16).padding(.vertical, 12)
                         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.07)))

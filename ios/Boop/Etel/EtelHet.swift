@@ -747,7 +747,7 @@ struct HetDaySheet: View {
                 Text(name).nkFont(14.5, .medium).foregroundStyle(.white)
                 Spacer(minLength: 8)
                 Text(huInt(Int(eaten.rounded()))).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium))
-                    .foregroundStyle(lit ? Hue.fuel.glow : .white).monospacedDigit()
+                    .foregroundStyle(lit ? EtelLook.lit : .white).monospacedDigit()
                 Text("/ \(huInt(Int(target.rounded()))) \(unit)").nkFont(12, design: .monospaced).foregroundStyle(.etelSoft)
             }
             NKLevelBar(level: target > 0 ? eaten / target : 0, hue: .fuel)

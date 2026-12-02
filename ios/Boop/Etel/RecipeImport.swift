@@ -701,7 +701,7 @@ struct RecipeImportSheet: View {
             case .link:
                 HStack(spacing: 10) {
                     NKGlyph("link-deep", .white.opacity(0.6), size: 16)
-                    TextField("", text: $model.link, prompt: Text("https://…").foregroundStyle(.white.opacity(0.4)))
+                    TextField("", text: $model.link, prompt: Text("https://…").foregroundStyle(.white.opacity(0.7)))
                         .nkFont(14).foregroundStyle(.white).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .focused($typing).submitLabel(.go).onSubmit { Task { await model.read() } }
                         .accessibilityLabel("A receptoldal címe")

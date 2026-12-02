@@ -276,7 +276,7 @@ struct SensitivitySheet: View {
             Text("Írhatsz olyat is, ami nincs a 14 között (pl. FODMAP). Ezeket név szerint keresem az összetevők között, ezért kevésbé pontos.")
                 .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                TextField("", text: $typed, prompt: Text("pl. FODMAP").foregroundStyle(.white.opacity(0.4)))
+                TextField("", text: $typed, prompt: Text("pl. FODMAP").foregroundStyle(.white.opacity(0.7)))
                     .nkFont(16).foregroundStyle(.white).tint(.white).submitLabel(.done)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .padding(.horizontal, 14).frame(minHeight: 46)

@@ -235,7 +235,7 @@ private struct PantryAddHost: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Illeszd be egy termékoldal címét — kiolvasom belőle a tápértéket. A számokat te hagyod jóvá, mielőtt bármi a kamrádba kerülne.")
                     .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-                TextField("", text: $url, prompt: Text("https://…").foregroundStyle(.white.opacity(0.45)), axis: .vertical)
+                TextField("", text: $url, prompt: Text("https://…").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
                     .lineLimit(1...3).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .nkFont(15).foregroundStyle(.white).focused($typing).accessibilityLabel("A termékoldal címe")
                     .padding(.horizontal, 18).padding(.vertical, 14).background(Capsule().fill(.white.opacity(0.08)))
@@ -407,7 +407,7 @@ struct PantryConfirm: View {
         HStack(spacing: 10) {
             Text(label).nkFont(14).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
-            TextField("", value: value, format: .number, prompt: Text(required ? "kell" : "nincs adat").foregroundStyle(.white.opacity(0.35)))
+            TextField("", value: value, format: .number, prompt: Text(required ? "kell" : "nincs adat").foregroundStyle(.white.opacity(0.7)))
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).nkFont(15, design: .monospaced).foregroundStyle(.white)
                 .frame(width: 96).padding(.vertical, 6).padding(.horizontal, 10).background(Capsule().fill(.white.opacity(0.1)))
                 .accessibilityLabel(label)

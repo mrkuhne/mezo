@@ -184,7 +184,7 @@ struct ReviewBody: View {
 
     private func headCard(_ review: RecipeReview) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            TextField("", text: Binding(get: { review.name }, set: { model.review?.name = $0 }), prompt: Text("A recept neve").foregroundStyle(.white.opacity(0.4)),
+            TextField("", text: Binding(get: { review.name }, set: { model.review?.name = $0 }), prompt: Text("A recept neve").foregroundStyle(.white.opacity(0.7)),
                       axis: .vertical)
                 .lineLimit(1...3).nkFont(22, design: .serif).foregroundStyle(.white).focused($typing).accessibilityLabel("A recept neve")
             Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
@@ -372,7 +372,7 @@ struct ReviewBody: View {
 
     private func outline(_ title: String, quiet: Bool = false, label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(13.5, .medium).foregroundStyle(.white.opacity(quiet ? 0.65 : 0.9))
+            Text(title).nkFont(13.5, .medium).foregroundStyle(.white.opacity(quiet ? 0.75 : 0.9))
                 .padding(.horizontal, 14).frame(minHeight: 38)
                 .background(Capsule().fill(.white.opacity(quiet ? 0 : 0.08)).overlay(Capsule().stroke(.white.opacity(quiet ? 0.2 : 0.16))))
         }

@@ -127,7 +127,7 @@ struct CookedCaptureSheet: View {
         VStack(spacing: 12) {
             EtelSheetCard(label: "MONDD EL VAGY ÍRD LE") {
                 TextField("", text: $capture.text,
-                          prompt: Text("Például: fél kiló csirkemell, 30 deka rizs, két evőkanál olaj, egy fej hagyma…").foregroundStyle(.white.opacity(0.4)),
+                          prompt: Text("Például: fél kiló csirkemell, 30 deka rizs, két evőkanál olaj, egy fej hagyma…").foregroundStyle(.white.opacity(0.7)),
                           axis: .vertical)
                     .lineLimit(4...10).nkFont(15).foregroundStyle(.white).focused($typing)
                     .padding(.horizontal, 16).padding(.vertical, 14)

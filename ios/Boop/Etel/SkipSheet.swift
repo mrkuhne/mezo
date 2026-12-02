@@ -90,7 +90,7 @@ struct SkipSheet: View {
                 .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             EtelChoiceChips(options: skipChips.map { (id: $0.reason, label: $0.label) }, selected: picked) { picked = picked == $0 ? nil : $0 }
             if picked == .other {
-                TextField("", text: $text, prompt: Text("Mi történt? (nem kötelező)").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
+                TextField("", text: $text, prompt: Text("Mi történt? (nem kötelező)").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
                     .nkFont(15).foregroundStyle(.white).tint(.white).lineLimit(1...3)
                     .padding(.horizontal, 14).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
                     .accessibilityLabel("A kihagyás oka")

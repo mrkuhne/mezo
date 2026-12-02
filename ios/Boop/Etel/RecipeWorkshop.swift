@@ -138,7 +138,7 @@ struct RecipeWorkshopSheet: View {
                 Text(problem).nkFont(13.5).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
-                TextField("", text: $model.input, prompt: Text(model.draft == nil ? "Mit szeretnél enni?" : "Mit változtassak?").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
+                TextField("", text: $model.input, prompt: Text(model.draft == nil ? "Mit szeretnél enni?" : "Mit változtassak?").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
                     .lineLimit(1...4).nkFont(15).foregroundStyle(.white).focused($typing).submitLabel(.send)
                     .onSubmit { Task { await model.send() } }
                     .padding(.horizontal, 16).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white.opacity(0.08)))

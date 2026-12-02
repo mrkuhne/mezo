@@ -222,7 +222,7 @@ struct BarcodeScanView: View {
             Text(scannerOn ? "Tartsd a vonalkódot a keretbe — magától felismeri." : "Írd be a termék vonalkódját (a csíkok alatti számok).")
                 .nkFont(13.5).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                TextField("", text: $typed, prompt: Text("Vonalkód, pl. 5998200312458").foregroundStyle(.white.opacity(0.45)))
+                TextField("", text: $typed, prompt: Text("Vonalkód, pl. 5998200312458").foregroundStyle(.white.opacity(0.7)))
                     .keyboardType(.numberPad).nkFont(15, design: .monospaced).foregroundStyle(.white).focused($typing)
                     .accessibilityLabel("Vonalkód beírása")
                 Button { typing = false; Task { await model.submit(typed) } } label: {
