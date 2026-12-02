@@ -214,11 +214,14 @@ struct WorkoutCeremony: View {
 
 // MARK: - What the page says
 
-/// A set that beat his own best: not a badge the app hands out.
+/// A set that beat his own best: not a badge the app hands out. `name` is the exercise it was done with, `label` its
+/// level („Hétfői rekord", „Összesített csúcs") and `before` what it beat, both frozen on the set (spec 2026-11-30
+/// §5.5). Gold from an older app has neither.
 struct WorkoutRecord: Equatable {
     let name: String
     let value: String
     let before: String?
+    var label: String? = nil
 }
 
 /// One cell of the numbers card.
@@ -259,11 +262,15 @@ struct WorkoutCeremonyFacts {
     }
 
     private static func records(_ session: WorkoutSession) -> [WorkoutRecord] {
-        session.all.flatMap { e in
+        #if DEBUG
+        if let demo = RecordsDemo.closing { return demo }
+        #endif
+        return session.all.flatMap { e in
             e.logged.filter { $0.verdict == .record }.map { set in
-                WorkoutRecord(name: e.name,
+                WorkoutRecord(name: set.carriedFrom ?? e.name,
                               value: [set.kg.map { nkKg($0) }, "\(set.reps)"].compactMap { $0 }.joined(separator: " × "),
-                              before: e.bestKg.map { "\(nkKg($0)) × \(e.bestReps ?? 0)" })
+                              before: set.recordMark.map { "\(nkKg($0.previousKg)) × \($0.previousReps)" },
+                              label: set.recordMark.map(recordTitle))
             }
         }
     }

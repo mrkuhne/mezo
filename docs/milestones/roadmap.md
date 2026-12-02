@@ -63,9 +63,10 @@ day-to-day slices. Authoritative status is always `bd show <id>`; this table is 
 
 ## Milestone log
 
+- **2026-12-02 — Boop per-day records shipped (`mezo-r36n9.235`, merge `1091451c9`, decisions #144–#147, plan OK #163, install OK #186).** An exercise on several days of a block keeps one history per day: last time, the recommended weight and a day record (`SlotHistoryResolver`, `day-max-lag-days` 28; `FIRST_ON_DAY`/`DAY_STALE` start from the shared history without a step up). Today's contract adds `recordBaseline`, `catalogId` and `LastWeekRef.date`. The phone judges gold against the day record or the all-time best (`RecordJudge`, frozen `RecordMark`, carried sets after a swap), stores the baseline offline, shows the Rekordok sheet, the level on the rest card and the closing rows, and measures record missions against the same bar. Docs [train.md](../features/train.md) §4, [boop-ios.md](../features/boop-ios.md).
 - **2026-12 — Boop: the festive workout close, on main but not on the phone (`mezo-r36n9.240`, steps 2–5 of 8, decisions #153–#158, #168).** `WorkoutResult` works out the stars from the plan, and the result is frozen when the page opens.
   The 2.7 s pass (`CeremonyPass`) lights the stars, raises the orb and shows the gold records. Részletek has late kcal, muscles and the closing note, queued before the session is cleared.
-  App only, no server change. Open: `.240.4` (a closing workout doesn't survive an app kill before the server has the finish; no install before it is fixed or the owner accepts the gap) and the meal part (steps 6–8).
+  App only, no server change. `.240.4` (a closing workout survives an app kill: a marker file ends it with its own time) followed on 2026-12-02 (decision #186). Open: the meal part (steps 6–8).
   Docs [boop-ios.md](../features/boop-ios.md).
 - **2026-11-27 — Boop B7 K4 „Előrejelzés” shipped; B7 Napi kapacitás done (`mezo-r36n9.17`, merge `df974dcad`, v3.46.0).**
   `OutcomeJob` (03:30 owner zone) fills each lived proposal's outcome (session, verdict, rating, sleep with a pending

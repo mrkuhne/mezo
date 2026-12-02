@@ -164,7 +164,7 @@ struct EdzesRoom: View {
         // The per-user folders are built when the session signs in, which can land a render
         // after this room first appears — so the store is pointed at it whenever it arrives,
         // not once in `.task`. Without this a workout in progress was never written down.
-        .onChange(of: workoutFolder, initial: true) { store?.attach(folder: workoutFolder); resumeAsked() }
+        .onChange(of: workoutFolder, initial: true) { store?.attach(folder: workoutFolder); resumeAsked(); spendAskWithoutWorkout() }
         // „Back to the workout" from a notification or the Lock Screen card (mezo-r36n9.233).
         .onAppear { router?.workoutRoomAppeared() }
         .onDisappear { router?.workoutRoomDisappeared() }
@@ -240,7 +240,8 @@ struct EdzesRoom: View {
                               hue: hue,
                               photos: exercisePhotos,
                               catalog: store.catalog,
-                              records: store.records,
+                              recordsLoad: store.recordsLoad,
+                              onLoadRecords: { await store.loadRecords() },
                               onMinimise: { phase = .hidden },
                               onFinish: { openCeremony() },
                               onLogged: { exerciseId, set in enqueueSet(exerciseId, set) },
@@ -305,6 +306,7 @@ struct EdzesRoom: View {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
             if store == nil { store = EdzesStore(client: train, cache: cache, folder: workoutFolder) }
             resumeAsked()
+            spendAskWithoutWorkout()
             await store?.load()
             // The app closed while the ceremony was open: the finish had gone out, so the server's word ends it here.
             if phase != .ceremony { store?.endIfFinishedOnServer() }
@@ -810,6 +812,14 @@ struct EdzesRoom: View {
         showGym = false; showRestEnd = false; showOtherDays = false
         guard !covered, router.takeWorkout() else { return }
         if phase != .ceremony { phase = .playing }
+    }
+
+    /// With the saved workout read and none there, a waiting ask has nothing to open: it is spent, so it can't open a
+    /// later workout's player by itself (mezo-r36n9.240.4). It runs after `resumeAsked()`, which takes a real one first.
+    private func spendAskWithoutWorkout() {
+        if workoutAskIsSpent(storeReady: store != nil, folderKnown: workoutFolder != nil, hasWorkout: store?.session != nil) {
+            _ = router?.takeWorkout()
+        }
     }
 
     /// „Indítás" when nothing is running, „Folytatom" when something is. Starting also tells

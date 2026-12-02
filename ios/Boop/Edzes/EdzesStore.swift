@@ -106,6 +106,7 @@ final class EdzesStore {
         self.session = Self.readSession(folder)
         self.finished = Self.readFinished(folder)
         WorkoutLiveActions.liveStore = self      // the Lock Screen card's buttons act on this store while it lives
+        endIfClosedBefore()
     }
 
     /// Point the store at the user's folder, and pick up a workout left running there.
@@ -114,6 +115,44 @@ final class EdzesStore {
         self.folder = folder
         if session == nil { session = Self.readSession(folder); if session != nil { signalRestEnd() } }
         if finished == nil { finished = Self.readFinished(folder) }
+        endIfClosedBefore()
+    }
+
+    // MARK: - The closing marker (mezo-r36n9.240.4)
+
+    /// Which workout's ceremony opened, and when. Written the moment it opens, beside `workout.json`: the ceremony's
+    /// state lives only in this store, so an app killed (or a room rebuilt) before the page closed would otherwise
+    /// bring back a closed workout that can be continued, take a fresh plan, and end later than it did.
+    struct ClosingMarker: Codable, Equatable {
+        var workoutRef: UUID
+        var closedAt: Date
+    }
+
+    nonisolated static func closingFile(in folder: URL) -> URL { folder.appendingPathComponent("workout-closing.json") }
+
+    /// The marker, only if it can be read and belongs to this very session; anything else is no marker.
+    nonisolated static func readClosing(in folder: URL?, for session: WorkoutSession?) -> ClosingMarker? {
+        guard let folder, let session, let data = try? Data(contentsOf: closingFile(in: folder)),
+              let marker = try? JSONDecoder().decode(ClosingMarker.self, from: data),
+              marker.workoutRef == session.ref else { return nil }
+        return marker
+    }
+
+    /// The saved workout's ceremony opened in an earlier life of the app or the room: it ends now, quietly, with the
+    /// time its page opened — the page's moment has passed, the result is the one he saw. The finish went out when the
+    /// page opened. A marker that is damaged or another workout's changes nothing; only `endWorkout` removes one, and
+    /// the next page's `beginClosing` overwrites it.
+    private func endIfClosedBefore() {
+        guard closingSince == nil, let marker = Self.readClosing(in: folder, for: session) else { return }
+        closingSince = marker.closedAt
+        endWorkout()
+    }
+
+    private func saveClosing() {
+        guard let folder, let session, let closingSince,
+              let data = try? JSONEncoder().encode(ClosingMarker(workoutRef: session.ref, closedAt: closingSince)) else { return }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? data.write(to: Self.closingFile(in: folder), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     // MARK: - The workout in progress
@@ -355,6 +394,7 @@ final class EdzesStore {
     func beginClosing() {
         guard session != nil, closingSince == nil else { return }
         closingSince = clock()
+        saveClosing()
     }
 
     func endWorkout() {
@@ -365,6 +405,7 @@ final class EdzesStore {
         closingSince = nil
         session = nil
         if let sessionFile { try? FileManager.default.removeItem(at: sessionFile) }
+        if let folder { try? FileManager.default.removeItem(at: Self.closingFile(in: folder)) }
         signalRestEnd()
     }
 
@@ -560,18 +601,27 @@ final class EdzesStore {
         blockAnswered = true
     }
 
-    /// What he has ever done, per exercise — the one thing that can say „ez rekordkísérlet" truthfully. Loaded
-    /// once per run and never substituted: with no records at all, no mission is called a record attempt.
-    private(set) var records: [ExerciseRecord] = []
-    private var recordsLoaded = false
+    /// The all-time numbers per exercise, for the Rekordok sheet only: gold and the missions use each exercise's own
+    /// record bar. A failure is kept apart from an empty history.
+    private(set) var recordsLoad = RecordsLoad.loading
+    private var recordsRequest: Task<Void, Never>?
     /// Every exercise he can pick from, for the swap sheet. Loaded only when that sheet is first opened.
     private(set) var catalog: [CatalogExercise] = []
     private var catalogLoaded = false
 
+    /// Asks again after a failure, never twice at once, and never replaces records that have loaded. The request
+    /// isn't the caller's own task: closing the sheet that asked must not cancel it and leave a false failure.
     func loadRecords() async {
-        guard let client, !recordsLoaded else { return }
-        recordsLoaded = true
-        records = (try? await client.records()) ?? []
+        if case .loaded = recordsLoad { return }
+        if let recordsRequest { return await recordsRequest.value }
+        guard let client else { recordsLoad = .failed; return }
+        recordsLoad = .loading
+        let request = Task {
+            do { recordsLoad = .loaded(try await client.records()) } catch { recordsLoad = .failed }
+            recordsRequest = nil
+        }
+        recordsRequest = request
+        await request.value
     }
 
     func loadCatalog() async {
@@ -580,9 +630,9 @@ final class EdzesStore {
         catalog = (try? await client.catalog()) ?? []
     }
 
-    /// Today's missions: the steps the engine actually took, with his records deciding which of them is a
-    /// record attempt.
-    var missions: [TrainMission] { trainMissions(today?.value, records: records) }
+    /// Today's missions: the steps the engine actually took; each exercise's own record bar decides which of them
+    /// is a record attempt.
+    var missions: [TrainMission] { trainMissions(today?.value) }
 
     var blockAgeText: String? { Self.ageText(block?.age) }
 

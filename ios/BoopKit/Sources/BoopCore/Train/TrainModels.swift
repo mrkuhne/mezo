@@ -111,10 +111,15 @@ public struct LoggedLeg: Codable, Equatable, Sendable {
     }
 }
 
-/// What the same exercise did last week — the one comparison the player shows under the current set.
+/// Last time: the source workout's heaviest set (spec 2026-11-30 §5.3) — it may be older than a week. The one
+/// comparison the player shows under the current set.
 public struct LastWeekSet: Codable, Equatable, Sendable {
     public var weightKg: Double, reps: Int, rir: Int
-    public init(weightKg: Double, reps: Int, rir: Int) { self.weightKg = weightKg; self.reps = reps; self.rir = rir }
+    /// The workout's day (`yyyy-MM-dd`); nil from an older server or an older saved plan.
+    public var date: String?
+    public init(weightKg: Double, reps: Int, rir: Int, date: String? = nil) {
+        self.weightKg = weightKg; self.reps = reps; self.rir = rir; self.date = date
+    }
 }
 
 /// Which lever the engine moved. `deload` is a deliberate back-off and **must never be shown as progress**
@@ -181,6 +186,10 @@ public struct PlannedExercise: Codable, Equatable, Sendable, Identifiable {
     public var challengeBest: Int?
     /// What the mesocycle plans here that today leaves out, and why (mezo-r36n9.195); `nil` = nothing left out.
     public var skippedToday: SkippedTechnique?
+    /// The exercise's id in the catalog; nil when the row isn't linked to it, or an older plan didn't carry it.
+    public var catalogId: UUID?
+    /// What a set has to beat to be gold. Only one this app version understands is kept (`RecordBaseline.usable`).
+    public var recordBaseline: RecordBaseline?
 
     public init(id: UUID, name: String, muscle: String, type: ExerciseType, sets: [PrescribedSet],
                 warmupCount: Int, workingCount: Int, repMin: Int, repMax: Int, targetRIR: Int,
@@ -189,7 +198,8 @@ public struct PlannedExercise: Codable, Equatable, Sendable, Identifiable {
                 videoURL: String? = nil, imageStartURL: String? = nil, imageEndURL: String? = nil,
                 replacesName: String? = nil, replacedByName: String? = nil, planSlot: Bool = true,
                 technique: SetTechnique? = nil, challenge: Bool = false, challengeBest: Int? = nil,
-                skippedToday: SkippedTechnique? = nil) {
+                skippedToday: SkippedTechnique? = nil, catalogId: UUID? = nil,
+                recordBaseline: RecordBaseline? = nil) {
         self.id = id; self.name = name; self.muscle = muscle; self.type = type
         self.sets = sets.filter { $0.kind != .warmup }
         self.warmupCount = warmupCount; self.workingCount = workingCount
@@ -200,12 +210,13 @@ public struct PlannedExercise: Codable, Equatable, Sendable, Identifiable {
         self.replacesName = replacesName; self.replacedByName = replacedByName; self.planSlot = planSlot
         self.technique = technique == SetTechnique.none ? nil : technique
         self.challenge = challenge; self.challengeBest = challengeBest; self.skippedToday = skippedToday
+        self.catalogId = catalogId; self.recordBaseline = recordBaseline?.usable
     }
 
     enum CodingKeys: String, CodingKey {
         case id, name, muscle, type, sets, warmupCount, workingCount, repMin, repMax, targetRIR, anchorKg, rationale
         case progression, lastWeek, note, warning, videoURL, imageStartURL, imageEndURL, replacesName, replacedByName
-        case planSlot, technique, challenge, challengeBest, skippedToday
+        case planSlot, technique, challenge, challengeBest, skippedToday, catalogId, recordBaseline
     }
 
     // Written by hand so a plan cached before T2 (no `challenge` key) still reads.
@@ -234,7 +245,9 @@ public struct PlannedExercise: Codable, Equatable, Sendable, Identifiable {
             technique: try c.decodeIfPresent(SetTechnique.self, forKey: .technique),
             challenge: try c.decodeIfPresent(Bool.self, forKey: .challenge) ?? false,
             challengeBest: try c.decodeIfPresent(Int.self, forKey: .challengeBest),
-            skippedToday: try c.decodeIfPresent(SkippedTechnique.self, forKey: .skippedToday))
+            skippedToday: try c.decodeIfPresent(SkippedTechnique.self, forKey: .skippedToday),
+            catalogId: try c.decodeIfPresent(UUID.self, forKey: .catalogId),
+            recordBaseline: try c.decodeIfPresent(RecordBaseline.self, forKey: .recordBaseline))
     }
 }
 

@@ -47,12 +47,16 @@ struct WorkoutRecordRows: View {
         }
     }
 
-    /// The value stands on the right; at the largest text sizes between the name and „előtte …".
+    /// The level in gold under the name; the value stands on the right, and at the largest text sizes under the level,
+    /// above „előtte …" (spec 2026-11-30 §5.9).
     private func row(_ record: WorkoutRecord) -> some View {
         HStack(spacing: 12) {
             NKGlyph("medal-sun", Color(hex: 0xF2C94C), size: 20)
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.name).nkFont(15, .medium).foregroundStyle(.white)
+                if let label = record.label {
+                    Text(label).nkFont(13).foregroundStyle(Color(hex: 0xF2C94C).opacity(0.9))
+                }
                 if type.isAccessibilitySize { value(record) }
                 if let before = record.before {
                     Text("előtte \(before)").nkFont(12, design: .monospaced)

@@ -272,6 +272,22 @@ public final class ProgressionDecider {
         return new Decision(Lever.HOLD, ref.weightKg(), reps, null, null, LIGHTENED_RATIONALE);
     }
 
+    /**
+     * A repeat without a step (spec §5.3): the reference weight, its reps clamped into the range. Used when
+     * the template day has no usable history of its own, so there is nothing to step up (or down) from.
+     */
+    public static Decision repeat(RefSet ref, int repMin, int repMax, String rationale) {
+        return new Decision(Lever.HOLD, ref.weightKg(), clamp(ref.reps(), repMin, repMax), null, null, rationale);
+    }
+
+    /** HU rationale of the first time on this day (mezo-r36n9.235). */
+    public static final String FIRST_ON_DAY_RATIONALE =
+        "Ezen a napon most csinálod először, ezért a közös előzményedből indulunk.";
+
+    /** HU rationale of a day whose own history is stale (mezo-r36n9.235). */
+    public static final String DAY_STALE_RATIONALE =
+        "Ezen a napon rég csináltad, ezért a frissebb edzésedből indulunk.";
+
     /** HU rationale of a deload-week regression. */
     public static final String DELOAD_RATIONALE = "Deload hét — visszaveszünk";
 

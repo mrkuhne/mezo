@@ -30,7 +30,8 @@ mikor érkezik; alatta a „Kérdezd meg Boopot” sor (2026-11-28, az Edzés ú
    saját testsúly…), **milyen mozdulat** (nyomás, húzás, hajlítás…), **mely más izmok dolgoznak mellette**, **mely ízületeket
    terheli**, **nyújtott helyzetben terhel-e**, és **mennyire igényes** (kicsi, közepes, nagy). A saját gyakorlataidnál ezek
    üresek: azokat az ajánlás sosem szűri ki eszköz miatt, és a mondatuk mindig ugyanaz: „Saját gyakorlat — erről még keveset tudok.”
-2. A rekordok az elvégzett sorozatokból számolódnak.
+2. A rekordok az elvégzett sorozatokból számolódnak. Az itteni rekordok **minden napot összevonnak**, ahogy a medálok is. A
+   naponkénti rekordokat edzés közben, a [lejátszó](03-edzeslejatszo.md) Rekordok lapján látod.
 3. **Lezáráskor** a jelentés ugyanabban a lépésben „befagy”, így később nem változik. Utána a háttérben az AI megírja az
    értékelést, és visszaírja a jelentésbe.
 4. Két futam összehasonlítása a webes appban a böngészőben számolódik; a Boop ezt Swiftben vagy a szerveren újraépíti.

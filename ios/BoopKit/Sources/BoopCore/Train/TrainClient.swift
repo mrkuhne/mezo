@@ -190,7 +190,7 @@ public struct TrainClient: Sendable {
                             deltaReps: $0.value1.deltaReps, targetKg: $0.value1.targetWeightKg,
                             targetReps: $0.value1.targetReps, rationale: $0.value1.rationale)
             },
-            lastWeek: e.lastWeek.map { LastWeekSet(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir) },
+            lastWeek: e.lastWeek.map { LastWeekSet(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir, date: $0.date) },
             note: e.note, warning: e.warning, videoURL: e.videoUrl,
             imageStartURL: e.imageStartUrl, imageEndURL: e.imageEndUrl,
             replacesName: e.replacesName, replacedByName: e.replacedByName, planSlot: e.planSlot ?? true,
@@ -199,6 +199,17 @@ public struct TrainClient: Sendable {
             skippedToday: e.skippedToday.map {
                 SkippedTechnique(technique: $0.value1.technique.map { SetTechnique(wire: $0.value1.rawValue) },
                                  challenge: $0.value1.challenge, reason: .init(wire: $0.value1.reason.rawValue))
+            },
+            catalogId: e.catalogId.flatMap(UUID.init(uuidString:)),
+            recordBaseline: e.recordBaseline.map { b in
+                RecordBaseline(scope: .init(wire: b.scope), source: .init(wire: b.source),
+                               allTimeBest: b.allTimeBest.map { map($0.value1) },
+                               days: b.days.compactMap { day in
+                                   UUID(uuidString: day.templateSessionId).map {
+                                       RecordDay(templateSessionId: $0, dayLabel: day.dayLabel,
+                                                 isCurrent: day.isCurrent, best: day.best.map { map($0.value1) })
+                                   }
+                               })
             })
     }
 

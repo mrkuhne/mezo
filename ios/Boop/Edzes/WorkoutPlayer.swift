@@ -37,9 +37,11 @@ struct WorkoutPlayer: View {
     /// Exercise name (lowercased) → the server's demo still. Built by the room from today's plan and the
     /// catalog, so a swapped-in exercise brings its own picture with it.
     let photos: [String: String]
-    /// Everything he can swap to, and everything he has ever lifted. Loaded by the room, lazily.
+    /// Everything he can swap to. Loaded by the room, lazily.
     let catalog: [CatalogExercise]
-    let records: [ExerciseRecord]
+    /// The Rekordok sheet's all-time numbers, and how it asks for them again after a failure.
+    let recordsLoad: RecordsLoad
+    let onLoadRecords: () async -> Void
     /// Closing the player without finishing: the workout keeps running.
     let onMinimise: () -> Void
     /// Everything is logged: go to the ceremony.
@@ -89,6 +91,7 @@ struct WorkoutPlayer: View {
     /// See `allDone`.
     @State private var allDoneShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Ticks once a second so the countdown moves; nothing else depends on it.
     @State private var now = Date()
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -127,6 +130,8 @@ struct WorkoutPlayer: View {
         .onAppear {
             loadCurrent()
             #if DEBUG
+            // `-previewRekordBar YES` (mezo-r36n9.235): invented record bars on today's preview, as a fresh plan.
+            if let barred = RecordsDemo.withBars(session) { session = barred }
             // `-previewEdzesSwap YES`: the review opens straight on the swap sheet of the first exercise
             // (`-previewEdzesSwapAt N`: of the N-th, counted from 0).
             let at = UserDefaults.standard.integer(forKey: "previewEdzesSwapAt")
@@ -544,8 +549,13 @@ struct WorkoutPlayer: View {
     }
 
     /// **The verdict of the set just done** — the reason the rest screen exists at all.
-    private func verdictCard(_ set: SessionSet, exercise: SessionExercise) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+    private func verdictCard(_ logged: SessionSet, exercise: SessionExercise) -> some View {
+        #if DEBUG
+        let set = RecordsDemo.rest(logged)
+        #else
+        let set = logged
+        #endif
+        return HStack(alignment: .top, spacing: 12) {
             // The same mark as the set table's, so the card and the row agree at a glance.
             Group {
                 switch set.verdict {
@@ -560,8 +570,8 @@ struct WorkoutPlayer: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(verdictEyebrow(set, exercise))
                     .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Text(set.verdict.hungarian).nkFont(19, design: .serif).foregroundStyle(.white)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+                Text(set.recordMark.map(recordTitle) ?? set.verdict.hungarian).nkFont(19, design: .serif).foregroundStyle(.white)
                 Text(verdictLine(set, exercise))
                     .nkFont(13).foregroundStyle(.white.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
@@ -574,17 +584,16 @@ struct WorkoutPlayer: View {
     }
 
     /// „3. szett · 80 × 8", and the exercise's name too when the set belongs to the one he has just finished
-    /// rather than the one in front of him.
+    /// rather than the one in front of him, or when a swap carried it over (the name it was done under).
     private func verdictEyebrow(_ set: SessionSet, _ e: SessionExercise) -> String {
         let index = (e.logged.firstIndex { $0.id == set.id } ?? e.logged.count - 1) + 1
-        let head = e.id == session.currentExerciseId ? "" : "\(e.name) · "
+        let name = set.carriedFrom ?? (e.id == session.currentExerciseId ? nil : e.name)
+        let head = name.map { "\($0) · " } ?? ""
         return "\(head)\(index). szett · \(setText(set))"
     }
 
     private func verdictLine(_ set: SessionSet, _ e: SessionExercise) -> String {
-        if set.verdict == .record, let bestKg = e.bestKg, let bestReps = e.bestReps {
-            return "Az eddigi legjobb \(nkKg(bestKg)) × \(bestReps) volt."
-        }
+        if let mark = set.recordMark { return recordLine(mark) }
         let index = e.logged.firstIndex { $0.id == set.id } ?? max(0, e.logged.count - 1)
         guard let plan = e.plan(at: index), let target = plan.targetReps else { return "Rögzítve." }
         let diff = set.reps - target
@@ -726,10 +735,10 @@ struct WorkoutPlayer: View {
                     Text("\(e.name) kész".uppercased())
                         .nkFont(10, .medium, design: .monospaced).tracking(1.2)
                         .foregroundStyle(.white.opacity(0.5))
-                    if records(e) > 0 {
+                    if e.recordCount > 0 {
                         HStack(spacing: 4) {
                             NKGlyph("medal-sun", NK.gold, size: 12)
-                            Text("\(records(e)) rekord").nkFont(10, .semibold, design: .monospaced)
+                            Text("\(e.recordCount) rekord").nkFont(10, .semibold, design: .monospaced)
                                 .foregroundStyle(NK.gold)
                         }
                         .padding(.horizontal, 7).padding(.vertical, 3)
@@ -793,7 +802,6 @@ struct WorkoutPlayer: View {
         return ("\(today) félismétlés", false)
     }
 
-    private func records(_ e: SessionExercise) -> Int { e.logged.filter { $0.verdict == .record }.count }
 
     private func question(_ title: String, _ options: [String], value: Binding<Int>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -930,6 +938,7 @@ struct WorkoutPlayer: View {
         /// The swap is a long list with cards: it opens full height, as on the approved spike.
         var isSwap: Bool { if case .swap = self { true } else { false } }
         var isGym: Bool { if case .gym = self { true } else { false } }
+        var isRecords: Bool { if case .records = self { true } else { false } }
     }
 
     @ViewBuilder private func sheet(for sheet: PlayerSheet) -> some View {
@@ -945,7 +954,7 @@ struct WorkoutPlayer: View {
             case .gym: gymSheet?()
             }
         }
-        .presentationDetents(sheet.isSwap || sheet.isGym ? [.large] : [.medium, .large])
+        .presentationDetents(sheet.isSwap || sheet.isGym || sheet.isRecords ? [.large] : [.medium, .large])
         .presentationBackground(NK.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
@@ -1193,47 +1202,15 @@ struct WorkoutPlayer: View {
         }
     }
 
-    /// What he has ever done on this exercise — his own history, nothing computed here.
-    private func recordsSheet(_ id: UUID) -> some View {
-        let e = session.exercises[id]
-        let record = records.first { $0.name.caseInsensitiveCompare(e?.name ?? "") == .orderedSame }
-        return NKSheetFrame(hue: hue, eyebrow: e?.name ?? "Gyakorlat", title: "Rekordok") {
-            if let r = record {
-                VStack(alignment: .leading, spacing: 12) {
-                    if let best = r.bestSet {
-                        recordRow("A legnehezebb szett",
-                                  [best.weightKg.map { nkKg($0) }, "\(best.reps) ismétlés"].compactMap { $0 }.joined(separator: " × "),
-                                  best.date, gold: true)
-                    }
-                    if let e1rm = r.bestE1rm {
-                        recordRow("Becsült egyismétléses maximum", nkKg(e1rm), r.bestE1rmSet?.date, gold: false)
-                    }
-                    if let vol = r.bestSessionVolumeKg {
-                        recordRow("A legtöbb egy edzésen", nkKg(vol), r.bestSessionVolumeDate, gold: false)
-                    }
-                    recordRow("Eddig összesen", "\(r.sessionCount) alkalom · \(r.totalSets) szett", nil, gold: false)
-                }
-                .workoutCard(h: 10, v: 4)
-            } else {
-                NKNotLiveYet(hue: hue, title: "Ezzel még nincs előzményed",
-                             line: "Amint néhány szettet rögzítesz ebből a gyakorlatból, itt fognak állni a rekordjaid.")
-            }
+    @ViewBuilder private func recordsSheet(_ id: UUID) -> some View {
+        if let e = session.exercises[id] {
+            #if DEBUG
+            let model = RecordsDemo.model ?? RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date()))
+            #else
+            let model = RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date()))
+            #endif
+            RecordsSheet(name: e.name, hue: hue, model: model, onAppearLoad: onLoadRecords)
         }
-    }
-
-    private func recordRow(_ label: String, _ value: String, _ date: String?, gold: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).nkFont(13).foregroundStyle(.white.opacity(0.65))
-                if let date { Text(date).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.35)) }
-            }
-            Spacer(minLength: 8)
-            Text(value).nkFont(17, .medium).foregroundStyle(gold ? NK.gold : .white)
-        }
-        .padding(.vertical, 9)
-        .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-        .accessibilityElement(children: .combine)
-        .frameProbe("rec.\(label)")
     }
 
     /// The two demo stills the catalog has for the exercise — the start and the end of the movement — plus the

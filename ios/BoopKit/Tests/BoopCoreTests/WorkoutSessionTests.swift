@@ -11,13 +11,15 @@ struct WorkoutSessionTests {
     let row = UUID(uuidString: "d1d2d3d4-0002-4a2b-9c3d-111122223333")!
 
     func exercise(_ id: UUID, _ name: String, muscle: String = "chest", warmups: Int = 1, working: Int = 2,
-                  kg: Double? = 80, reps: Int = 8, best: (Double, Int)? = nil) -> PlannedExercise {
+                  kg: Double? = 80, reps: Int = 8, best: (Double, Int)? = nil,
+                  baseline: RecordBaseline? = nil, catalogId: UUID? = nil) -> PlannedExercise {
         let sets = (0..<warmups).map { _ in PrescribedSet(kind: .warmup, targetKg: kg.map { $0 * 0.6 }, targetReps: 8) }
             + (0..<working).map { _ in PrescribedSet(kind: .working, targetKg: kg, targetReps: reps, targetRIR: 2) }
         return PlannedExercise(id: id, name: name, muscle: muscle, type: .compound, sets: sets,
                                warmupCount: warmups, workingCount: working, repMin: 6, repMax: 10,
                                targetRIR: 2, anchorKg: kg,
-                               lastWeek: best.map { LastWeekSet(weightKg: $0.0, reps: $0.1, rir: 2) })
+                               lastWeek: best.map { LastWeekSet(weightKg: $0.0, reps: $0.1, rir: 2) },
+                               catalogId: catalogId, recordBaseline: baseline)
     }
 
     func session(_ exercises: [PlannedExercise], open: WorkoutInstance? = nil) -> WorkoutSession {
@@ -101,7 +103,8 @@ struct WorkoutSessionTests {
     // MARK: - The verdict on the rest screen
 
     @Test func beatingHisOwnBestIsARecord() {
-        var s = session([exercise(press, "Fekvenyomás", warmups: 0, working: 2, kg: 80, reps: 8, best: (77.5, 8))])
+        var s = session([exercise(press, "Fekvenyomás", warmups: 0, working: 2, kg: 80, reps: 8, best: (77.5, 8),
+                                  baseline: shared(77.5, 8))])
         _ = s.log(kg: 80, reps: 8, rir: 1)
         #expect(s.exercises[press]?.logged.first?.verdict == .record)
     }
@@ -635,5 +638,286 @@ struct WorkoutFinishRouteTests {
         #expect(s.exercises[row]?.logged.count == 1)
         #expect(s.finishExercise(ExerciseFeedback()) == .finish)
         #expect(s.step == .finish && s.isComplete)
+    }
+}
+
+// MARK: - Gold, last time, swaps and a fresh plan (mezo-r36n9.235, spec 2026-11-30 §5.5–5.6)
+
+/// All numbers are made up.
+extension WorkoutSessionTests {
+    func shared(_ kg: Double, _ reps: Int) -> RecordBaseline {
+        RecordBaseline(scope: .shared, source: .shared, allTimeBest: RecordSet(weightKg: kg, reps: reps, date: "2026-11-16"))
+    }
+
+    /// Monday's record is 80 × 8, the all-time best 85 × 8.
+    func monday(day: Double = 80, allTime: Double = 85) -> RecordBaseline {
+        RecordBaseline(scope: .day, source: .day, allTimeBest: RecordSet(weightKg: allTime, reps: 8, date: "2026-11-19"),
+                       days: [RecordDay(templateSessionId: press, dayLabel: "Hét", isCurrent: true,
+                                        best: RecordSet(weightKg: day, reps: 8, date: "2026-11-16"))])
+    }
+
+    var dropSet: PrescribedSet {
+        PrescribedSet(kind: .working, targetKg: 80, targetReps: 8, targetRIR: 2, technique: .drop,
+                      legs: [PrescribedLeg(kind: .drop, weightKg: 56, reps: nil, minReps: nil, toFailure: true,
+                                           restBeforeSec: 0, dropPercent: 30)])
+    }
+
+    func pressSession(working: Int = 4, _ baseline: RecordBaseline?, best: (Double, Int)? = nil,
+                      technique: Bool = false) -> WorkoutSession {
+        var e = exercise(press, "Fekvenyomás", warmups: 0, working: working, best: best, baseline: baseline,
+                         catalogId: UUID())
+        if technique { e.sets[working - 1] = dropSet }
+        return session([e, exercise(row, "Evezés", warmups: 0)])
+    }
+
+    @Test func goldFreezesItsBar() throws {
+        var s = pressSession(monday())
+        _ = s.log(kg: 82, reps: 8, rir: 1)
+        _ = s.log(kg: 86, reps: 8, rir: 1)
+        _ = s.log(kg: 86, reps: 8, rir: 1)
+        let sets = try #require(s.exercises[press]?.logged)
+        let first = RecordMark(level: .day, previousKg: 80, previousReps: 8, dayLabel: "Hét")
+        #expect(sets.map(\.recordMark) == [first, RecordMark(level: .allTime, previousKg: 85, previousReps: 8), nil])
+        #expect(sets.map(\.verdict) == [.record, .record, .above])
+        // A fresh plan on another day's numbers doesn't rewrite what it beat.
+        s.apply(plan: TodayWorkout(exercises: [exercise(press, "Fekvenyomás", warmups: 0, working: 4,
+                                                        baseline: shared(60, 5))]))
+        #expect(s.exercises[press]?.logged.first?.recordMark == first)
+    }
+
+    @Test func lastTimeIsOnlyThePrefill() throws {
+        // The plan has no weight, so the pad starts from last time.
+        var s = session([exercise(press, "Fekvenyomás", warmups: 0, working: 2, kg: nil, best: (70, 8),
+                                  baseline: shared(85, 8))])
+        #expect(WorkoutSession.prefill(for: try #require(s.current)).kg == 70)
+        _ = s.log(kg: 75, reps: 8, rir: 1)                              // above last time, below the bar
+        #expect(s.exercises[press]?.logged.first?.verdict == .onTarget)
+        #expect(s.exercises[press]?.logged.first?.recordMark == nil)
+    }
+
+    @Test func ordinaryVerdictsAreUnchanged() {
+        var s = pressSession(shared(200, 20))
+        _ = s.log(kg: 82, reps: 8, rir: 1)
+        _ = s.log(kg: 80, reps: 8, rir: 2)
+        _ = s.log(kg: 80, reps: 6, rir: 3)
+        #expect(s.exercises[press]?.logged.map(\.verdict) == [.above, .onTarget, .below])
+        #expect(s.exercises[press]?.logged.allSatisfy { $0.recordMark == nil } == true)
+    }
+
+    // MARK: Edit
+
+    @Test func editRejudgesLaterSets() throws {
+        var s = pressSession(working: 5, monday())
+        for kg in [81, 82, 83.0] { _ = s.log(kg: kg, reps: 8, rir: 1) }
+        let ids = try #require(s.exercises[press]?.logged.map(\.id))
+        func bars() -> [Double?] { s.exercises[press]?.logged.map { $0.recordMark?.previousKg } ?? [] }
+        #expect(bars() == [80, 81, 82])
+
+        // Up: the second set now beats the third. The first is untouched.
+        s.edit(setId: ids[1], kg: 84, reps: 8, rir: 1)
+        #expect(bars() == [80, 81, nil])
+        #expect(s.exercises[press]?.logged.map(\.verdict) == [.record, .record, .above])
+        // Down: the third is gold again, with the bar that is now in front of it.
+        s.edit(setId: ids[1], kg: 70, reps: 8, rir: 1)
+        #expect(bars() == [80, nil, 81])
+        #expect(s.exercises[press]?.logged.map(\.verdict) == [.record, .onTarget, .record])
+        // Only from the corrected set on: a fresh plan's bar doesn't reach the sets before it.
+        s.apply(plan: TodayWorkout(exercises: [exercise(press, "Fekvenyomás", warmups: 0, working: 5,
+                                                        baseline: shared(200, 8))]))
+        s.edit(setId: ids[2], kg: 83, reps: 8, rir: 1)
+        #expect(bars() == [80, nil, nil])
+    }
+
+    /// The set's main part is judged before its steps are done, so an earlier set corrected meanwhile moves its bar.
+    @Test func editRejudgesATechniqueSetInProgress() throws {
+        var s = pressSession(working: 2, monday(), technique: true)
+        _ = s.log(kg: 81, reps: 8, rir: 1)
+        _ = s.log(kg: 82, reps: 8, rir: 1)
+        #expect(s.technique?.main.recordMark?.previousKg == 81)
+        s.edit(setId: try #require(s.exercises[press]?.logged.first?.id), kg: 84, reps: 8, rir: 1)
+        _ = s.endTechnique()
+        #expect(s.exercises[press]?.logged.map(\.verdict) == [.record, .above])
+        #expect(s.exercises[press]?.logged.last?.recordMark == nil)
+    }
+
+    @Test func editLeavesCarriedSetsAlone() throws {
+        var s = pressSession(monday())
+        _ = s.log(kg: 82, reps: 8, rir: 1)
+        _ = s.log(kg: 80, reps: 6, rir: 1)
+        let carried = try #require(s.exercises[press]?.logged)
+        let new = UUID()
+        s.swap(press, for: exercise(new, "Tolódzkodás", warmups: 0, working: 4, baseline: shared(20, 8)))
+        _ = s.log(kg: 21, reps: 8, rir: 1)
+        let own = try #require(s.exercises[new]?.logged.last)
+        #expect(own.recordMark?.previousKg == 20)
+
+        // Corrected: its numbers change, what it was doesn't, and neither does the new exercise's set.
+        s.edit(setId: carried[0].id, kg: 10, reps: 3, rir: 2)
+        let after = try #require(s.exercises[new]?.logged)
+        #expect(after[0].kg == 10 && after[0].reps == 3 && after[0].rir == 2)
+        #expect(after[0].verdict == .record && after[0].recordMark == carried[0].recordMark)
+        #expect(after[1].verdict == .below && after[2] == own)
+        // Nor does correcting the new exercise's set touch the carried ones.
+        s.edit(setId: own.id, kg: 19, reps: 8, rir: 1)
+        #expect(s.exercises[new]?.logged[2].recordMark == nil)
+        #expect(s.exercises[new]?.logged.prefix(2).map(\.verdict) == [.record, .below])
+    }
+
+    // MARK: Swap
+
+    @Test(arguments: [true, false]) func swapKeepsVerdictsAndNames(fromServer: Bool) throws {
+        func swap(_ s: inout WorkoutSession, to new: UUID) {
+            if fromServer {
+                s.swap(press, for: exercise(new, "Tolódzkodás", warmups: 0, working: 4, baseline: shared(20, 8)))
+            } else {
+                s.swap(press, forId: new, name: "Tolódzkodás", muscle: "chest")
+            }
+        }
+        var s = pressSession(monday())
+        _ = s.log(kg: 82, reps: 8, rir: 1)
+        _ = s.log(kg: 80, reps: 6, rir: 1)
+        let before = try #require(s.exercises[press]?.logged)
+        let new = UUID()
+        swap(&s, to: new)
+        let after = try #require(s.exercises[new]?.logged)
+        #expect(after.map(\.verdict) == [.record, .below])
+        #expect(after.map(\.recordMark) == before.map(\.recordMark))
+        #expect(after.map(\.carriedFrom) == ["Fekvenyomás", "Fekvenyomás"])
+
+        // A technique set still running is the old exercise's: it keeps the judgement it got there.
+        var t = pressSession(working: 1, monday(), technique: true)
+        _ = t.log(kg: 82, reps: 8, rir: 1)
+        _ = t.logLeg(kg: 56, reps: 7)
+        var running = pressSession(working: 1, monday(), technique: true)
+        _ = running.log(kg: 82, reps: 8, rir: 1)
+        #expect(running.technique != nil)
+        for var one in [t, running] {
+            let id = UUID()
+            swap(&one, to: id)
+            let set = try #require(one.exercises[id]?.logged.first)
+            #expect(one.technique == nil)
+            #expect(one.exercises[id]?.logged.count == 1)
+            #expect(set.recordMark == RecordMark(level: .day, previousKg: 80, previousReps: 8, dayLabel: "Hét"))
+            #expect(set.verdict == .record && set.carriedFrom == "Fekvenyomás" && set.technique == .drop)
+        }
+    }
+
+    @Test func twoSwapsKeepEachSetsOwnName() throws {
+        let b = UUID(), c = UUID()
+        for fromServer in [true, false] {
+            var s = pressSession(monday())
+            func swap(_ from: UUID, to new: UUID, _ name: String) {
+                if fromServer {
+                    s.swap(from, for: exercise(new, name, warmups: 0, working: 4, baseline: shared(50, 8)))
+                } else {
+                    s.swap(from, forId: new, name: name, muscle: "chest")
+                }
+            }
+            _ = s.log(kg: 90, reps: 8, rir: 1)
+            swap(press, to: b, "Tolódzkodás")
+            _ = s.log(kg: 60, reps: 8, rir: 1)
+            swap(b, to: c, "Tárogatás")
+            _ = s.log(kg: 51, reps: 8, rir: 1)
+            let sets = try #require(s.exercises[c]?.logged)
+            #expect(sets.map(\.carriedFrom) == ["Fekvenyomás", "Tolódzkodás", nil])
+            // Neither the 90 nor the 60 is the third exercise's bar.
+            if fromServer { #expect(sets[2].recordMark?.previousKg == 50) } else { #expect(sets[2].recordMark == nil) }
+        }
+    }
+
+    @Test func swapTakesItsOwnBaselineAndCatalogId() {
+        let linked = UUID(), new = UUID()
+        var s = pressSession(monday())
+        #expect(s.exercises[press]?.catalogId != nil)
+        #expect(s.exercises[press]?.recordBaseline == monday())
+        s.swap(press, for: exercise(new, "Tolódzkodás", warmups: 0, baseline: shared(20, 8), catalogId: linked))
+        #expect(s.exercises[new]?.recordBaseline == shared(20, 8))
+        #expect(s.exercises[new]?.catalogId == linked)
+
+        // Without one of its own, it never keeps the old exercise's.
+        var bare = pressSession(monday())
+        bare.swap(press, for: exercise(new, "Tolódzkodás", warmups: 0))
+        #expect(bare.exercises[new]?.recordBaseline == nil)
+        #expect(bare.exercises[new]?.catalogId == nil)
+
+        for id in [linked, nil] {
+            var phone = pressSession(monday())
+            phone.swap(press, forId: new, name: "Tolódzkodás", muscle: "chest", catalogId: id)
+            #expect(phone.exercises[new]?.recordBaseline == nil)
+            #expect(phone.exercises[new]?.catalogId == id)
+        }
+    }
+
+    // MARK: A fresh plan
+
+    @Test func freshPlanReplacesEmptyValues() {
+        var s = pressSession(monday(), best: (77.5, 8))
+        let empty = RecordBaseline(scope: .day, source: .firstOnDay)
+        s.apply(plan: TodayWorkout(exercises: [exercise(press, "Fekvenyomás", warmups: 0, working: 4, baseline: empty)]))
+        #expect(s.exercises[press]?.recordBaseline == empty)
+        #expect(s.exercises[press]?.recordBaseline?.allTimeBest == nil)
+        #expect(s.exercises[press]?.bestKg == nil && s.exercises[press]?.bestReps == nil)
+        #expect(s.exercises[press]?.catalogId == nil)
+    }
+
+    @Test func missingBaselineKeepsTheStoredValues() {
+        let linked = UUID(), bars = monday()
+        var s = session([exercise(press, "Fekvenyomás", best: (77.5, 8), baseline: bars, catalogId: linked)])
+        s.apply(plan: TodayWorkout(exercises: [exercise(press, "Fekvenyomás"), exercise(row, "Evezés", catalogId: linked)]))
+        #expect(s.exercises[press]?.recordBaseline == bars)
+        #expect(s.exercises[press]?.bestKg == 77.5 && s.exercises[press]?.bestReps == 8)
+        #expect(s.exercises[press]?.catalogId == linked)
+        // An exercise the fresh plan adds comes with its own values.
+        #expect(s.exercises[row]?.catalogId == linked)
+    }
+
+    @Test func freshPlanKeepsShownVerdicts() {
+        var s = pressSession(monday())
+        _ = s.log(kg: 82, reps: 8, rir: 1)
+        _ = s.log(kg: 81, reps: 8, rir: 1)
+        let before = s.exercises[press]?.logged
+        #expect(before?.map(\.verdict) == [.record, .above])
+        for bars in [shared(200, 8), shared(10, 8)] {
+            s.apply(plan: TodayWorkout(exercises: [exercise(press, "Fekvenyomás", warmups: 0, working: 4, baseline: bars)]))
+            #expect(s.exercises[press]?.recordBaseline == bars)
+            #expect(s.exercises[press]?.logged == before)
+        }
+    }
+
+    @Test func freshPlanAppliesToLaterSets() {
+        var s = pressSession(monday())
+        _ = s.log(kg: 82, reps: 8, rir: 1)
+        s.apply(plan: TodayWorkout(exercises: [exercise(press, "Fekvenyomás", warmups: 0, working: 4, baseline: shared(90, 8)),
+                                               exercise(row, "Evezés", warmups: 0, baseline: shared(50, 8))]))
+        _ = s.log(kg: 86, reps: 8, rir: 1)                              // gold under the old bars
+        _ = s.log(kg: 91, reps: 8, rir: 1)
+        #expect(s.exercises[press]?.logged.map { $0.recordMark?.previousKg } == [80, nil, 90])
+        #expect(s.exercises[row]?.recordBaseline == shared(50, 8))
+    }
+
+    @Test func serverRestoredSetsMoveTheBarOnly() {
+        let open = WorkoutInstance(id: UUID(), date: "2026-11-30", status: .active, sets: [
+            LoggedSet(id: UUID(), exerciseId: press, setIndex: 0, weightKg: 90, reps: 8),
+        ])
+        var s = session([exercise(press, "Fekvenyomás", warmups: 0, working: 4, baseline: shared(85, 8))], open: open)
+        #expect(s.exercises[press]?.logged.first?.verdict == .onTarget)
+        #expect(s.exercises[press]?.logged.first?.recordMark == nil)
+        _ = s.log(kg: 88, reps: 8, rir: 1)
+        _ = s.log(kg: 91, reps: 8, rir: 1)
+        #expect(s.exercises[press]?.logged.map { $0.recordMark?.previousKg } == [nil, nil, 90])
+    }
+
+    /// The exercise's own records: a gold set a swap carried over belongs to the exercise it was done with.
+    @Test func carriedGoldIsNotTheNewExercisesRecord() {
+        let bar = RecordBaseline(scope: .shared, source: .shared,
+                                 allTimeBest: RecordSet(weightKg: 80, reps: 8, date: "2026-11-23"))
+        var s = session([exercise(press, "Fekvenyomás", working: 3, baseline: bar)])
+        _ = s.log(kg: 85, reps: 8, rir: 2); s.skipRest()
+        #expect(s.exercises[press]?.recordCount == 1)
+        s.swap(press, for: exercise(row, "Evezés", working: 3, baseline: bar))
+        #expect(s.exercises[row]?.logged.map(\.verdict) == [.record])
+        #expect(s.exercises[row]?.recordCount == 0)
+        _ = s.log(kg: 90, reps: 8, rir: 2)
+        #expect(s.exercises[row]?.recordCount == 1)
     }
 }

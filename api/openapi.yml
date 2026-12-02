@@ -22832,6 +22832,11 @@ components:
           format: uuid
         name:
           type: string
+        catalogId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The linked catalog exercise; null when the exercise is not linked.
         muscle:
           type: string
         warmupSets:
@@ -22880,6 +22885,8 @@ components:
           description: durable per-exercise note
         lastWeek:
           $ref: '#/components/schemas/LastWeekRef'
+        recordBaseline:
+          $ref: '#/components/schemas/RecordBaseline'
         prescribedSets:
           type: array
           nullable: true
@@ -23234,7 +23241,12 @@ components:
           type: integer
     LastWeekRef:
       type: object
-      description: Top set of the previous completed instance of the same template day
+      description: >-
+        Last time: the heaviest set with weight, reps and RIR of the newest
+        completed workout that RecordBaseline.source points to. DAY reads this
+        template day's own workouts; SHARED, FIRST_ON_DAY and DAY_STALE read
+        every day, block and custom workout. Missing when that workout has no
+        such set.
       required:
         - weightKg
         - reps
@@ -23246,6 +23258,76 @@ components:
           type: integer
         rir:
           type: integer
+        date:
+          type: string
+          format: date
+          nullable: true
+          description: The date of that workout.
+    RecordBaseline:
+      type: object
+      description: >-
+        What a new set has to beat, from completed workouts only, and where last
+        time and the recommended weight come from. A current server always sends
+        it.
+      required:
+        - scope
+        - source
+        - days
+      properties:
+        scope:
+          type: string
+          description: >-
+            DAY (the block trains the exercise on several days, so each day has
+            its own record) or SHARED. A client treats an unknown value as a
+            missing baseline.
+        source:
+          type: string
+          description: >-
+            SHARED (one shared history); DAY (this day's own workouts);
+            FIRST_ON_DAY (no workout on this day yet) or DAY_STALE (the exercise
+            was trained elsewhere much later): both read the shared history
+            without a step up. A client treats an unknown value as a missing
+            baseline.
+        allTimeBest:
+          allOf:
+            - $ref: '#/components/schemas/RecordSetRef'
+          nullable: true
+          description: >-
+            The best set over every day, block and custom workout; null without
+            a weighted set.
+        days:
+          type: array
+          description: >-
+            The block's live days that have the exercise planned or trained,
+            plus the current day, in block order. Empty in SHARED scope.
+          items:
+            $ref: '#/components/schemas/RecordBaselineDay'
+    RecordBaselineDay:
+      type: object
+      description: One block day's record of the exercise
+      required:
+        - templateSessionId
+        - isCurrent
+      properties:
+        templateSessionId:
+          type: string
+          format: uuid
+        dayLabel:
+          type: string
+          nullable: true
+          description: >-
+            The template day's own label, not the weekday the workout was done
+            on.
+        isCurrent:
+          type: boolean
+          description: >-
+            True on the day this exercise is read for; its best is the day
+            record.
+        best:
+          allOf:
+            - $ref: '#/components/schemas/RecordSetRef'
+          nullable: true
+          description: The best set on this day; null when there is none yet.
     WorkoutInstanceResponse:
       type: object
       required:

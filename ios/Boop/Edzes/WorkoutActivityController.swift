@@ -155,6 +155,13 @@ enum WorkoutLiveActions {
             await activities.endAll()          // no workout on the phone: a card left over is ended
             return
         }
+        // Its ceremony had opened when the app stopped (mezo-r36n9.240.4): the workout is closed, so the card does
+        // nothing and goes, with its rest alarm. The app ends the workout from the same marker when it opens.
+        if EdzesStore.readClosing(in: file.deletingLastPathComponent(), for: s) != nil {
+            await ReminderHub.restEnd?.sessionChanged(nil, now: now)
+            await activities.endAll()
+            return
+        }
         let items = apply(action, to: &s, now: now)
         if let out = try? JSONEncoder().encode(s) {
             try? out.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])

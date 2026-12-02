@@ -32,7 +32,7 @@ class StallOffersTest {
         "volume", new Style(10, 15, 15, 25, null, 2, null, null, null, 120, 75, 4),
         "heavy", new Style(5, 8, 8, 12, null, 2, null, null, null, 180, 120, 2),
         "allout", new Style(6, 10, 8, 12, 2, 0, null, null, null, 180, 120, 2)),
-        1, 56, 2, new TrainStyleProperties.Ramp(1, 2, 2, 1));
+        1, 56, 28, 2, new TrainStyleProperties.Ramp(1, 2, 2, 1));
     private static final CatalogAttributes.Attrs MACHINE = new CatalogAttributes.Attrs(true, true, "machine", true);
 
     // ── builders ────────────────────────────────────────────────────────────────────────────────
