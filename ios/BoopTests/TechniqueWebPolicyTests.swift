@@ -16,7 +16,8 @@ struct TechniqueWebPolicyTests {
         #expect(decide("https://www.youtube.com/embed/AbCdEfGhIj1?enablejsapi=1", main: false) == .allow)
         #expect(decide("https://www.instagram.com/reel/PROBA0000/embed/", main: false) == .allow)
         #expect(decide("https://scontent.cdninstagram.com/v/x.jpg", main: false) == .allow)
-        #expect(decide("https://tracker.example.com/frame", main: false) == .cancel)
+        #expect(decide("https://www.youtube.com/s/player/x.html", main: false) == .allow)
+        #expect(decide("https://www.instagram.com/edzo/", main: false, tapped: true) == .outside(URL(string: "https://www.instagram.com/edzo/")!))
     }
 
     @Test(arguments: ["https://accounts.google.com/ServiceLogin", "https://www.instagram.com/accounts/login/",
@@ -30,7 +31,7 @@ struct TechniqueWebPolicyTests {
     }
 
     @Test func aLookAlikeIsNotALoginPage() {
-        #expect(decide("https://notinstagram.com/login", main: false) == .cancel)
+        #expect(decide("https://notinstagram.com/login", main: false) == .allow)
         #expect(decide("https://notinstagram.com/login", tapped: true) == .outside(URL(string: "https://notinstagram.com/login")!))
     }
 

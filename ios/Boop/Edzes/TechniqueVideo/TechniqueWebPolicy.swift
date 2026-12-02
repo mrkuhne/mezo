@@ -1,17 +1,15 @@
 import Foundation
 
 /// Which navigations the embedded technique player may make (spec 2026-11-30 §5.4). The player page itself loads; the
-/// providers' own frames load inside it; a login page never loads, in any frame or window; a link that leaves the
-/// player opens outside, and only after a tap.
+/// frames inside it load as the provider wants (the rule the phone check passed with, §7.1); a login page never loads,
+/// in any frame or window; a link that leaves the player opens outside, and only after a tap.
 enum TechniqueWebPolicy {
     enum Decision: Equatable { case allow, cancel, login, outside(URL) }
 
     static func decide(url: URL, mainFrame: Bool, newWindow: Bool, firstLoad: Bool, tapped: Bool) -> Decision {
         if isLogin(url) { return .login }
         if firstLoad && mainFrame && !newWindow { return .allow }
-        if !mainFrame && !newWindow {
-            return isProvider(url) ? .allow : .cancel
-        }
+        if !mainFrame && !newWindow && !tapped { return .allow }
         if tapped, url.scheme?.lowercased() == "https" { return .outside(url) }
         return .cancel
     }
