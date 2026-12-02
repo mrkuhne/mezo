@@ -59,7 +59,7 @@ struct PreviewTransport: ClientTransport {
             return (HTTPResponse(status: .badRequest), nil)
         }
         var sent = ""
-        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile"] + Self.foodWriteOps).contains(operationID), let body {
+        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo"] + Self.foodWriteOps).contains(operationID), let body {
             sent = String(decoding: try await Data(collecting: body, upTo: 1 << 16), as: UTF8.self)
         }
         if let reply = Self.morningReply(operationID, request, sent: sent) { return reply }
@@ -811,7 +811,14 @@ struct PreviewTransport: ClientTransport {
                                                 "changeWorkoutExercise", "startWorkout", "logWorkoutSet",
                                                 "saveWorkoutFeedback", "skipWorkoutExercise", "finishWorkout",
                                                 "getGymProfile", "putGymProfile", "markExerciseDiscomfort",
-                                                "clearExerciseDiscomfort", "getExerciseSubstitutes"]
+                                                "clearExerciseDiscomfort", "getExerciseSubstitutes", "setExerciseVideo"]
+    /// Technique videos saved in the review, by catalog id (mezo-r36n9.234). `-previewTechniqueVideo yt|ig` gives the
+    /// first exercise of the day an invented one to start with.
+    nonisolated(unsafe) private static var previewVideos: [String: String?] = {
+        guard let kind = UserDefaults.standard.string(forKey: "previewTechniqueVideo"),
+              let id = previewRows.first(where: { $0.name == previewDay.first?.name })?.id else { return [:] }
+        return [id: kind == "ig" ? "https://www.instagram.com/reel/PROBA0000/" : "https://www.youtube.com/watch?v=M7lc1UVf-VE"]
+    }()
     /// What the review has swapped so far: the plan's index → the replacement the sheet asked for.
     nonisolated(unsafe) private static var swapped: [Int: (name: String, muscle: String, slug: String)] = [:]
 
@@ -844,6 +851,15 @@ struct PreviewTransport: ClientTransport {
         case "listMesocycles": return json("[\(previewMesocycle)]")
         case "getMesocycleVolumeArc": return json(previewVolumeArc)
         case "getExerciseCatalog": return json(previewCatalog)
+        case "setExerciseVideo":
+            // `/api/train/exercises/<id>/video` with `{"videoUrl": … | null}`; the answer is the row as saved.
+            let parts = (request.path ?? "").split(separator: "/").map(String.init)
+            guard parts.count >= 2, let row = previewRows.first(where: { $0.id == parts[parts.count - 2] }) else {
+                return (HTTPResponse(status: .notFound), nil)
+            }
+            struct Body: Decodable { let videoUrl: String? }
+            previewVideos[row.id] = .some((try? JSONDecoder().decode(Body.self, from: Data(sent.utf8)))?.videoUrl)
+            return json(previewRowJSON(row))
         case "getExerciseRecords": return json(previewRecords)
         case "startWorkout":
             // The review starts a real-shaped workout, so the player's online path (the swap) can be walked:
@@ -1086,6 +1102,12 @@ struct PreviewTransport: ClientTransport {
         return #"{"kind":"working","targetWeightKg":\#(nkRound(target)),"targetReps":\#(reps),"targetRIR":\#(rir),"restSec":90,"technique":"\#(technique)","legs":\#(legs)}"#
     }
 
+    /// The catalog row a review exercise is (by name), with its saved video.
+    private static func previewCatalogFields(_ name: String) -> String {
+        guard let id = previewRows.first(where: { $0.name == name })?.id else { return "" }
+        return #","catalogId":"\#(id)""# + previewVideoField(id)
+    }
+
     private static func previewExercise(_ raw: PreviewExercise, index: Int, plain: Bool) -> String {
         let technique = UserDefaults.standard.bool(forKey: "previewEdzesTechnique") ? techniqueDay[index] : nil
         var e = technique?.0 ?? raw
@@ -1099,7 +1121,7 @@ struct PreviewTransport: ClientTransport {
         let images = #","imageStartUrl":"/exercises/\#(e.slug)-a.jpg","imageEndUrl":"/exercises/\#(e.slug)-b.jpg""#
         let note = e.note.map { #","note":"\#($0)""# } ?? ""
         let warning = e.warning.map { #","warning":"\#($0)""# } ?? ""
-        let head = #"{"id":"\#(previewExerciseId(index))","name":"\#(e.name)","muscle":"\#(e.muscle)","warmupSets":\#(e.warmups),"workingSets":\#(e.working),"repMin":\#(e.repMin),"repMax":\#(e.repMax),"targetRIR":2,"type":"compound","planSlot":true"# + images + note + warning
+        let head = #"{"id":"\#(previewExerciseId(index))","name":"\#(e.name)","muscle":"\#(e.muscle)","warmupSets":\#(e.warmups),"workingSets":\#(e.working),"repMin":\#(e.repMin),"repMax":\#(e.repMax),"targetRIR":2,"type":"compound","planSlot":true"# + images + note + warning + previewCatalogFields(e.name)
         if plain { return head + "}" }
         guard let target = e.target, let last = e.last else { return head + "}" }
         // Warm-ups land on real plates, not on 6,2 kg — the engine rounds too, and an unroundable number on the
@@ -1193,7 +1215,12 @@ struct PreviewTransport: ClientTransport {
     private static func previewRowJSON(_ r: PreviewRow) -> String {
         let kit = previewKit[r.name] ?? ("compound", [])
         let gear = "[" + kit.gear.map { #""\#($0)""# }.joined(separator: ",") + "]"
-        return #"{"id":"\#(r.id)","slug":"\#(r.slug)","name":"\#(r.name)","muscle":"\#(r.muscle)","type":"\#(kit.type)","stim":0.8,"fatigue":0.5,"imageStartUrl":"/exercises/\#(r.slug)-a.jpg","imageEndUrl":"/exercises/\#(r.slug)-b.jpg","editable":false,"mediaEditable":false,"authoredByMe":false,"gear":\#(gear)}"#
+        return #"{"id":"\#(r.id)","slug":"\#(r.slug)","name":"\#(r.name)","muscle":"\#(r.muscle)","type":"\#(kit.type)","stim":0.8,"fatigue":0.5,"imageStartUrl":"/exercises/\#(r.slug)-a.jpg","imageEndUrl":"/exercises/\#(r.slug)-b.jpg","editable":false,"mediaEditable":true,"authoredByMe":false,"gear":\#(gear)\#(previewVideoField(r.id))}"#
+    }
+
+    private static func previewVideoField(_ catalogId: String?) -> String {
+        guard let catalogId, let video = previewVideos[catalogId] else { return "" }
+        return video.map { #","videoUrl":"\#($0)""# } ?? #","videoUrl":null"#
     }
 
     private static var previewCatalog: String {

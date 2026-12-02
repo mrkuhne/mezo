@@ -2,32 +2,13 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// „Pihenő 1:24" from the session's rest end, read live, so a skip or +15 s on the Lock Screen shows at once. Never
-/// over the player (spec 2026-11-30 §5.5).
+/// „Pihenő 1:24" or „Lejárt a pihenő" (spec 2026-11-30 §5.5). The sheet owns the clock and the `TechniqueRestLine`
+/// state; this only draws a line that is not hidden. Never over the player.
 struct TechniqueRestLineView: View {
-    let ends: @MainActor () -> Date?
+    let left: Int
     let hue: Hue
-    @State private var line = TechniqueRestLine()
-    @State private var now = Date()
 
-    var body: some View {
-        content
-            .task {
-                while !Task.isCancelled {
-                    now = Date()
-                    line.observe(ends: ends(), now: now)
-                    try? await Task.sleep(for: .seconds(1))
-                }
-            }
-    }
-
-    @ViewBuilder private var content: some View {
-        switch line.display(now: now) {
-        case .hidden: EmptyView()
-        case .running(let left): row(left)
-        case .over: row(0)
-        }
-    }
+    var body: some View { row(left) }
 
     private func row(_ left: Int) -> some View {
         HStack(spacing: 10) {

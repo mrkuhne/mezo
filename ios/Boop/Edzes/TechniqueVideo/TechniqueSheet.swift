@@ -9,15 +9,20 @@ struct TechniqueSheet: View {
     /// Live rest end, read every second; nil in the block (no rest line).
     let restEnds: (@MainActor () -> Date?)?
     let onBack: (() -> Void)?
+    /// DEBUG review only: puts the sheet into a state before it is seen.
+    let preset: (@MainActor (TechniqueSheetState) async -> Void)?
     @State private var state: TechniqueSheetState
+    @State private var restLine = TechniqueRestLine()
+    @State private var now = Date()
 
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.techniquePlayer) private var player
 
     init(target: TechniqueTarget, videos: TechniqueVideoModel, hue: Hue,
-         restEnds: (@MainActor () -> Date?)?, onBack: (() -> Void)?) {
-        self.hue = hue; self.restEnds = restEnds; self.onBack = onBack
+         restEnds: (@MainActor () -> Date?)?, onBack: (() -> Void)?,
+         preset: (@MainActor (TechniqueSheetState) async -> Void)? = nil) {
+        self.hue = hue; self.restEnds = restEnds; self.onBack = onBack; self.preset = preset
         _state = State(initialValue: TechniqueSheetState(target: target, videos: videos))
     }
 
@@ -25,13 +30,29 @@ struct TechniqueSheet: View {
         NKSheetFrame(hue: hue, eyebrow: state.target.name, title: "Technika") {
             VStack(alignment: .leading, spacing: 30) {
                 if let onBack { backButton(onBack) }
-                if let restEnds { TechniqueRestLineView(ends: restEnds, hue: hue) }
+                switch restLine.display(now: now) {
+                case .hidden: EmptyView()
+                case .running(let left): TechniqueRestLineView(left: left, hue: hue)
+                case .over: TechniqueRestLineView(left: 0, hue: hue)
+                }
                 videoPart
                 stillsPart
                 if let note = state.target.note, !note.isEmpty { notePart(note) }
             }
         }
-        .task { if state.target.catalogId != nil { await state.videos.loadCatalog() } }
+        .task {
+            if let preset { await preset(state) }
+            if state.target.catalogId != nil { await state.videos.loadCatalog() }
+        }
+        .task(id: restEnds == nil) {
+            // The rest end is read live every second, so a skip or +15 s on the Lock Screen shows at once.
+            guard let restEnds else { return }
+            while !Task.isCancelled {
+                now = Date()
+                restLine.observe(ends: restEnds(), now: now)
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
         .onDisappear { state.stop() }
     }
 
