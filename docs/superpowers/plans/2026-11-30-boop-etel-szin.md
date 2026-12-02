@@ -285,20 +285,23 @@ Split the file if it helps (`EtelLook` values, `EtelArt` drawings, `EtelMarks` m
 **Files:** `EtelHet.swift` (not `HetDaySheet`; that is step 8), `EtelMenu.swift`, `EtelList.swift`, `EtelRoom.swift` (picture
 wiring); tests in `EtelHetTests.swift`, `EtelMenuTests.swift`. **Accepted:** spec §3.6, `kor2-vegso-*`. **Depends on:** 2, 3.
 
-- [ ] Parity list. Failing tests for `enum HetBarStyle { case empty, gentle, plain, split }` and
+- [x] Parity list. Failing tests for `enum HetBarStyle { case empty, gentle, plain, split }` and
       `hetBarStyle(_ d: HetDay) -> HetBarStyle`: nothing logged → `empty`; gentle with kcal → `gentle`, even with
       macros; 1 800 kcal with 0/0/0 → `plain`; with macros → `split`, today too. In `EtelMenuTests`: a snack
       labelled „Tízórai" → morning tone.
-- [ ] Carry over the bars (from zero; from the bottom protein, carbs, fat; legend; today's white frame; target number only
+- [x] Carry over the bars (from zero; from the bottom protein, carbs, fat; legend; today's white frame; target number only
       above the chart), coral protein bars, coloured day cards, averages, menu and list cards, menu rows. A day still
       ahead is never openable: no tap and no button trait, as main's `.disabled(d.future)`, but its text stays readable.
       Prove the VoiceOver side in step 9.
-- [ ] The menu page sets `EtelLook.room` itself. From Étel it loads its photos with `loadMenuPictures`; from the Sunday
+- [x] The menu page sets `EtelLook.room` itself. From Étel it loads its photos with `loadMenuPictures`; from the Sunday
       review (no `EtelStore`) it keeps drawings. Menu card rows on Hét keep drawings, as accepted. The swap drawer gets
       the green ground. The shopping list (main list body) gets the carried-over text strengths.
 - [ ] Pictures as in step 4, plus past weeks, page 2, over-target and gentle days, past menu days, the list card, the
       swap drawer, the menu from the Sunday review, and the menu approved, seeding and missing (`-evadMenu`).
       Look again at the wrapped menu card head (not seen since its fix). Tests green. Commit; push.
+      *(2026-12-02, bd note 58: open — Pro Max default seen for Hét, the menu page and the swap drawer; SE and large
+      sizes, past weeks, gentle days, past menu days, the menu from the Sunday review, approved / seeding / missing and
+      the wrapped head were not seen. Kept for step 9.)*
 
 ## Step 8/10: The Étel pages the spike did not show
 
