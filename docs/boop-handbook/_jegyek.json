@@ -2821,5 +2821,55 @@
     "munkamenet": "Étel — szín és élet",
     "mit_kapsz": "Az Étel minden oldala (Ma, Receptek, Kamra, Hét, a heti menü, a bevásárlólista, a recept- és étkezésoldal, a rögzítő, a beállítások és minden felhúzható lap) színes lett: az étkezések a saját színükben állnak, minden élelmiszercsoportnak saját rajza és színe van, a pontszám jele a szikrás gömb, a Hét oszlopai makrók szerint színesek. Az apró szövegek jobban olvashatók. Az étkezések és receptek képei a telefonon maradnak, ezért azonnal megjelennek; a kép sorrendje: saját fotó, az étkezés egyetlen receptjének fotója, rajzolt étel.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.256": {
+    "cim": "A Notion-frissítés nem futott le, mert túl sok jegyet kellett beolvasnia",
+    "tipus": "Karbantartás",
+    "szakasz": "Kézikönyv",
+    "terulet": [
+      "Kézikönyv"
+    ],
+    "munkamenet": "Étel — szín és élet",
+    "mit_kapsz": "A Notion-tábla frissítése újra lefut, így ez a felület ismét követi, mi készült el."
+  },
+  "mezo-r36n9.271": {
+    "cim": "Az étkezés oldalának két tesztje néha elbukik, ha más tesztekkel együtt fut",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — szín és élet",
+    "mit_kapsz": "Megbízható tesztek: egy jövőbeli javítás után a teljes tesztkör nem jelez hibát ok nélkül. Az app működését nem érinti."
+  },
+  "mezo-r36n9.276": {
+    "cim": "Felolvasásnál az Étel nem mondja ki, hogy egy nap még előtted van vagy egy menüétel már elmúlt",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — szín és élet",
+    "mit_kapsz": "Ha a telefon felolvassa a képernyőt, a Hét még előtted álló napjainál és a heti menü elmúlt ételeinél ezt is kimondja."
+  },
+  "mezo-r36n9.277": {
+    "cim": "Az étkezés oldalának nagy képe lassú első megnyitásnál kicsi felbontásban maradhat",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — szín és élet",
+    "mit_kapsz": "Lassú netnél is éles kép áll az étkezés oldalának tetején, és az app kevesebbszer kérdezi le ugyanazt a képet."
+  },
+  "mezo-r36n9.278": {
+    "cim": "Apró kinézeti utómunkák az Étel színezése után",
+    "tipus": "Apróságok",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — szín és élet",
+    "mit_kapsz": "A vasárnapi átnézésből nyitott heti menü is fotókat mutat, a húsmentes ételek nem kapnak csirkerajzot, és két apró olvashatósági hiba eltűnik."
   }
 }

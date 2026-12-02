@@ -92,10 +92,13 @@ function ticketStatus(issue, overlay) {
   }
 }
 
+// The epic's ticket list is several MB of JSON; execFileSync's 1 MB default threw ENOBUFS (mezo-r36n9.256).
+const BD_BUFFER = 256 * 1024 * 1024;
+
 function buildTickets() {
-  const raw = execFileSync('bd', ['list', '--parent', EPIC, '--all', '--json', '--limit', '0'], { cwd: ROOT, encoding: 'utf8' });
+  const raw = execFileSync('bd', ['list', '--parent', EPIC, '--all', '--json', '--limit', '0'], { cwd: ROOT, encoding: 'utf8', maxBuffer: BD_BUFFER });
   const issues = JSON.parse(raw);
-  const epic = JSON.parse(execFileSync('bd', ['show', EPIC, '--json'], { cwd: ROOT, encoding: 'utf8' }));
+  const epic = JSON.parse(execFileSync('bd', ['show', EPIC, '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: BD_BUFFER }));
   issues.push(Array.isArray(epic) ? epic[0] : epic);
   const overlay = readJson(join(HB, '_jegyek.json'));
   const missing = [];
