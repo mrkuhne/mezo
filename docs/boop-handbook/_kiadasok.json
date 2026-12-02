@@ -1545,5 +1545,23 @@
       "mezo-r36n9.240.4"
     ],
     "mi_valtozott": "Ha az app az edzés lezáró oldalán áll le, mielőtt a szerver visszaigazolta a lezárást, a következő megnyitáskor az edzés lezárt marad, azzal az idővel, amikor az oldal megnyílt; a „Megnézem a mai eredményt” ugyanazt mutatja. A zárolt képernyő kártyája ilyenkor semmit nem rögzít, és egy később érkező „vissza az edzéshez” koppintás sem nyit meg magától egy új edzést. A napi rekordokkal együtt, egy telepítéssel kerül a telefonodra."
+  },
+  "1091451c9": {
+    "cim": "Arany csak valódi csúcsért, naponkénti rekorddal",
+    "datum": "2026-12-02",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.235",
+      "mezo-r36n9.235.1",
+      "mezo-r36n9.235.2",
+      "mezo-r36n9.235.3",
+      "mezo-r36n9.235.4"
+    ],
+    "mi_valtozott": "Ha egy gyakorlat a blokkban több napon is szerepel, minden napnak saját rekordja, saját „legutóbb” értéke és ajánlott súlya van. Egy sorozat csak akkor arany, ha megdönti az aznapi rekordot (címe például „Hétfői rekord”) vagy az eddigi legjobbat („Összesített csúcs”), és a pihenő lapja megírja, mit döntöttél meg. A Rekordok lapon az aznapi rekord, az összesített csúcs és a hét napjai látszanak, a záróoldal rekordsoraiban pedig a szint és az, hogy mi volt előtte. A „Rekordkísérlet” küldetés ugyanehhez mér, az eligazításon „legutóbb” áll a „múlt héten” helyett. A záróoldal javításával együtt, egy telepítéssel kerül a telefonodra."
   }
 }
