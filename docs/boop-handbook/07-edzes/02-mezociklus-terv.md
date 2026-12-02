@@ -71,6 +71,11 @@ A terv és a futam szétválasztása lehetővé teszi, hogy egy bevált blokkot 
 Az AI csak gyakorlatot választ, a terhelésről soha nem dönt.
 
 ## Beállítások
+
+**Technika (2026-12-02):** egy nap gyakorlatának „Beállítások" lapján, a változások alatt egy „Technika" kártya
+mutatja, van-e videója („Videó és képek · YouTube" vagy „Még nincs videó"). Rákoppintva ugyanott nyílik a Technika
+lap a „Beállítások" visszagombbal. A videó **rögtön mentődik**, nem része a mezociklus mentésének: nem jelöli
+módosítottnak a tervet, az elvetés sem vonja vissza, és akkor is működik, ha a nap épp egy futó edzés miatt zárolt.
 | Beállítás | Mit állít | Alapérték |
 |---|---|---|
 | `mezo.feature.meso-plan-ai.enabled` | Be/ki kapcsolja az AI gyakorlat-válogatást (ki: szabályos kitöltés) | be |

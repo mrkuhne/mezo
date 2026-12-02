@@ -134,6 +134,9 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
     public var catalogId: UUID?
     /// What a set has to beat to be gold (`RecordJudge`). Optional so an older save still restores.
     public var recordBaseline: RecordBaseline?
+    /// The catalog row's technique video when the workout started, or as saved since (mezo-r36n9.234). Optional so an
+    /// older save still restores. Only the Technika sheet reads it; it never changes a step, a set or a rest.
+    public var videoURL: String?
 
     /// How many of its own sets are gold; one a swap carried over belongs to the exercise it was done with.
     public var recordCount: Int { logged.count { $0.verdict == .record && $0.carriedFrom == nil } }
@@ -182,13 +185,14 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
                 feedback: ExerciseFeedback? = nil, bestKg: Double? = nil, bestReps: Int? = nil,
                 technique: SetTechnique? = nil, challenge: Bool? = nil, challengeBest: Int? = nil,
                 skippedToday: SkippedTechnique? = nil, catalogId: UUID? = nil,
-                recordBaseline: RecordBaseline? = nil) {
+                recordBaseline: RecordBaseline? = nil, videoURL: String? = nil) {
         self.id = id; self.name = name; self.muscle = muscle; self.planned = planned; self.logged = logged
         self.adjustment = adjustment; self.skipped = skipped; self.note = note; self.feedback = feedback
         self.bestKg = bestKg; self.bestReps = bestReps
         self.technique = technique; self.challenge = challenge; self.challengeBest = challengeBest
         self.skippedToday = skippedToday
         self.catalogId = catalogId; self.recordBaseline = recordBaseline?.usable
+        self.videoURL = videoURL
     }
 }
 
@@ -263,7 +267,8 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
                                         bestKg: e.lastWeek?.weightKg, bestReps: e.lastWeek?.reps,
                                         technique: e.technique, challenge: e.challenge,
                                         challengeBest: e.challengeBest, skippedToday: e.skippedToday,
-                                        catalogId: e.catalogId, recordBaseline: e.recordBaseline)
+                                        catalogId: e.catalogId, recordBaseline: e.recordBaseline,
+                                        videoURL: e.videoURL)
         }
         // A workout already open on the server: its logged sets come back into the session, so
         // reopening the player continues rather than starting again.
@@ -605,7 +610,8 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
                                           bestKg: exercise.lastWeek?.weightKg, bestReps: exercise.lastWeek?.reps,
                                           technique: exercise.technique, challenge: exercise.challenge,
                                           challengeBest: exercise.challengeBest, skippedToday: exercise.skippedToday,
-                                          catalogId: exercise.catalogId, recordBaseline: exercise.recordBaseline)
+                                          catalogId: exercise.catalogId, recordBaseline: exercise.recordBaseline,
+                                          videoURL: exercise.videoURL)
         exercises.removeValue(forKey: id)
         exercises[exercise.id] = replacement
         if let at = order.firstIndex(of: id) { order[at] = exercise.id }
@@ -626,6 +632,16 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
     public mutating func setDiscomfort(_ on: Bool, for id: UUID) {
         exercises[id]?.discomfort = on ? true : nil
     }
+
+    /// A technique video saved for a catalog exercise (mezo-r36n9.234): every row of that exercise gets it. Nothing
+    /// else changes — no step, set, value, order or rest.
+    public mutating func setVideo(_ url: String?, catalogId: UUID) {
+        for (id, e) in exercises where e.catalogId == catalogId { exercises[id]?.videoURL = url }
+    }
+
+    /// When the running rest ends: a technique step's countdown first, else the rest between sets. The Technika
+    /// sheet's rest line reads it live.
+    public var currentRestEndsAt: Date? { technique?.restEndsAt ?? restEndsAt }
 
     /// Skip the rest and get on with it.
     public mutating func skipRest() { restEndsAt = nil; restTotal = nil }
@@ -707,13 +723,15 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
                 existing.challenge = e.challenge
                 existing.challengeBest = e.challengeBest
                 existing.skippedToday = e.skippedToday
+                if e.catalogId != nil { existing.videoURL = e.videoURL }     // an older server sends no id: keep it
                 map[e.id] = existing
             } else {
                 map[e.id] = SessionExercise(id: e.id, name: e.name, muscle: e.muscle, planned: e.sets, note: e.note,
                                             bestKg: e.lastWeek?.weightKg, bestReps: e.lastWeek?.reps,
                                             technique: e.technique, challenge: e.challenge,
                                             challengeBest: e.challengeBest, skippedToday: e.skippedToday,
-                                            catalogId: e.catalogId, recordBaseline: e.recordBaseline)
+                                            catalogId: e.catalogId, recordBaseline: e.recordBaseline,
+                                            videoURL: e.videoURL)
             }
             fresh.append(e.id)
         }

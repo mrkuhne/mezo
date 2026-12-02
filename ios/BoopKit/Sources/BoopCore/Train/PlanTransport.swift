@@ -37,6 +37,29 @@ public struct RawJSONClient: Sendable {
 
     /// `operationID` is the contract's own id: the DEBUG preview transport routes on it, and it names the call in logs.
     func sendRaw(_ method: HTTPRequest.Method, _ path: String, operationID: String, body: Data? = nil) async throws(PlanFetchError) -> Data {
+        let (status, data) = try await sendStatus(method, path, operationID: operationID, body: body)
+        switch status {
+        case 200..<300: return data
+        case 401: throw .unauthorized
+        case 404: throw .notFound
+        case 400: throw .rejected(Self.messageCode(data))
+        // A 422 that names its rule (Pénz's PENZ_PRACTICE_CAP_EXCEEDED) is a content refusal he can read.
+        case 422 where Self.messageCode(data) != nil: throw .rejected(Self.messageCode(data))
+        case 409:
+            let code = Self.messageCode(data)
+            throw code == "TRAIN_DAY_WORKOUT_RUNNING" ? .dayWorkoutRunning : .conflict(code)
+        // A 503 that names its reason (Pénz's PENZ_FX_UNAVAILABLE) is a refusal he can read, not a bare fault.
+        case 503 where Self.messageCode(data) != nil: throw .conflict(Self.messageCode(data))
+        // A rate limit that names itself (Pénz's PENZ_DIGEST_REFRESH_LIMITED) is a state answer, not a fault.
+        case 429 where Self.messageCode(data) != nil: throw .conflict(Self.messageCode(data))
+        default: throw .server
+        }
+    }
+
+    /// The answer's status and body, whatever the status. Throws only when no answer came (`.offline`, or `.server` for
+    /// any other transport failure or an unreadable body). Callers that map statuses their own way use this.
+    func sendStatus(_ method: HTTPRequest.Method, _ path: String, operationID: String,
+                    body: Data?) async throws(PlanFetchError) -> (status: Int, body: Data) {
         var request = HTTPRequest(method: method, scheme: nil, authority: nil, path: path)
         request.headerFields[.accept] = "application/json"
         if body != nil { request.headerFields[.contentType] = "application/json" }
@@ -55,22 +78,7 @@ public struct RawJSONClient: Sendable {
         } else {
             data = Data()
         }
-        switch response.status.code {
-        case 200..<300: return data
-        case 401: throw .unauthorized
-        case 404: throw .notFound
-        case 400: throw .rejected(Self.messageCode(data))
-        // A 422 that names its rule (Pénz's PENZ_PRACTICE_CAP_EXCEEDED) is a content refusal he can read.
-        case 422 where Self.messageCode(data) != nil: throw .rejected(Self.messageCode(data))
-        case 409:
-            let code = Self.messageCode(data)
-            throw code == "TRAIN_DAY_WORKOUT_RUNNING" ? .dayWorkoutRunning : .conflict(code)
-        // A 503 that names its reason (Pénz's PENZ_FX_UNAVAILABLE) is a refusal he can read, not a bare fault.
-        case 503 where Self.messageCode(data) != nil: throw .conflict(Self.messageCode(data))
-        // A rate limit that names itself (Pénz's PENZ_DIGEST_REFRESH_LIMITED) is a state answer, not a fault.
-        case 429 where Self.messageCode(data) != nil: throw .conflict(Self.messageCode(data))
-        default: throw .server
-        }
+        return (response.status.code, data)
     }
 
     func get<T: Decodable>(_ path: String, operationID: String, as: T.Type = T.self) async throws(PlanFetchError) -> T {

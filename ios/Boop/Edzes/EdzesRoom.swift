@@ -240,6 +240,7 @@ struct EdzesRoom: View {
                               hue: hue,
                               photos: exercisePhotos,
                               catalog: store.catalog,
+                              videos: store.videos,
                               recordsLoad: store.recordsLoad,
                               onLoadRecords: { await store.loadRecords() },
                               onMinimise: { phase = .hidden },
@@ -304,7 +305,9 @@ struct EdzesRoom: View {
         }
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
-            if store == nil { store = EdzesStore(client: train, cache: cache, folder: workoutFolder) }
+            if store == nil {
+                store = EdzesStore(client: train, cache: cache, folder: workoutFolder, saveVideo: plan?.techniqueVideos.save)
+            }
             resumeAsked()
             spendAskWithoutWorkout()
             await store?.load()
@@ -372,6 +375,8 @@ struct EdzesRoom: View {
             await mezoLoad
             if blockDay == nil { blockDay = block?.days.first(where: \.isCurrent)?.day ?? block?.days.first?.day }
         }
+        // The one technique video model, for the block's exercise settings too — outside every cover and sheet above.
+        .environment(store?.videos)
     }
 
     /// Opens the new-block flow on the season's training days (read from the Évad overview, cached when offline);
