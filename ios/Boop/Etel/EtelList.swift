@@ -36,7 +36,7 @@ struct EtelListBody: View {
         NKBare("Bevásárlólista · \(evadWeekRange(l.weekStart))", hue: etelMenuHue, glyph: "check-ink",
                trailing: "\(l.items.filter { $0.checked && !$0.removed }.count)/\(l.items.filter { !$0.removed }.count) a kosárban") {
             Text("A jóváhagyott menü alapján. Minden tétel alatt látod, melyik ételhez kell.")
-                .nkFont(13).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             if let age = menu.listAgeText { EvadLine(text: "Offline vagy, ez a \(age) lista.") }
             if let problem = menu.actionProblem { EvadLine(text: problem) }
         }
@@ -50,7 +50,7 @@ struct EtelListBody: View {
                                 .strikethrough(i.removed)
                             Spacer()
                             Text(i.removed ? "már nem kell" : (i.amountText ?? "")).font(.nkNumber(14))
-                                .foregroundStyle(.white.opacity(0.7))
+                                .foregroundStyle(.etelSoft)
                         }
                         .padding(.vertical, 8)
                     }
@@ -105,7 +105,7 @@ struct EtelListBody: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name).nkFont(15.5, .medium).foregroundStyle(.white.opacity(on ? 0.45 : 1)).strikethrough(on)
                     if !item.forRecipes.isEmpty {
-                        Text(item.forRecipes.joined(separator: ", ")).nkFont(12).foregroundStyle(.white.opacity(0.45))
+                        Text(item.forRecipes.joined(separator: ", ")).nkFont(12).foregroundStyle(.etelSoft)
                             .lineLimit(2)
                     }
                 }
@@ -176,7 +176,7 @@ struct EvadPastListsPage: View {
                                     EvadTick(on: i.checked)
                                     Text(i.name).nkFont(15).foregroundStyle(.white.opacity(i.checked ? 0.5 : 0.9))
                                     Spacer()
-                                    if let a = i.amountText { Text(a).font(.nkNumber(14)).foregroundStyle(.white.opacity(0.6)) }
+                                    if let a = i.amountText { Text(a).font(.nkNumber(14)).foregroundStyle(.etelSoft) }
                                 }
                                 .padding(.vertical, 8)
                             }
@@ -314,8 +314,8 @@ struct EtelListCard: View {
                             NKGlyph("check-ink", etelMenuHue.glow.opacity(0.95), size: 15)
                             NKMono("BEVÁSÁRLÓLISTA")
                             Spacer(minLength: 8)
-                            Text("\(done) / \(live.count)").nkFont(12).foregroundStyle(.white.opacity(0.55))
-                            Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.45))
+                            Text("\(done) / \(live.count)").nkFont(12).foregroundStyle(.etelSoft)
+                            Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.etelSoft)
                         }
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
@@ -336,6 +336,7 @@ struct EtelListCard: View {
                                  size: 12.5, opacity: 0.55)
                     }
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+                    .etelTone(.drink)
                     .contentShape(RoundedRectangle(cornerRadius: 26))
                 }
                 .buttonStyle(.plain)

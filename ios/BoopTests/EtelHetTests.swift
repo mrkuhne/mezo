@@ -271,6 +271,24 @@ struct EtelHetTests {
         let partial = Array(serverDays(w, today: "2026-11-13").prefix(2))
         #expect(hetWeek(w, scores: [:], today: "2026-11-13", adherence: partial) == hetWeek(w, scores: [:], today: "2026-11-13"))
     }
+
+    // MARK: the week's bars (mezo-r36n9.229)
+
+    private func barDay(kcal: Int?, p: Int? = 0, c: Int? = 0, f: Int? = 0, today: Bool = false, gentle: Bool = false) -> HetDay {
+        HetDay(date: "2026-11-12", label: "Sze", name: today ? "Ma" : "Szerda", kcal: kcal, target: 2400, proteinG: p, carbsG: c,
+               fatG: f, isToday: today, kimelo: gentle, judged: !today && !gentle, skippedKcal: 0, scorePoints: nil, note: "")
+    }
+
+    @Test func hetBarStyle_followsWhatTheDayHas() {
+        #expect(hetBarStyle(barDay(kcal: nil)) == .empty)
+        #expect(hetBarStyle(barDay(kcal: nil, gentle: true)) == .empty)
+        #expect(hetBarStyle(barDay(kcal: 1600, gentle: true)) == .gentle)
+        #expect(hetBarStyle(barDay(kcal: 1600, p: 90, c: 180, f: 50, gentle: true)) == .gentle)
+        #expect(hetBarStyle(barDay(kcal: 1800)) == .plain)
+        #expect(hetBarStyle(barDay(kcal: 1800, p: nil, c: nil, f: nil)) == .plain)
+        #expect(hetBarStyle(barDay(kcal: 1800, p: 110, c: 200, f: 60)) == .split)
+        #expect(hetBarStyle(barDay(kcal: 900, p: 40, c: 90, f: 30, today: true)) == .split)
+    }
 }
 
 /// The Hét tab's load (B6 S2 review): the week is on screen as soon as it is read; the server's day judgement arrives
@@ -311,4 +329,5 @@ struct EtelHetLoadTests {
         await store.weekAdherenceTask?.value
         #expect(store.weekAdherence.map(\.excuse) == ["kimelo"])
     }
+
 }

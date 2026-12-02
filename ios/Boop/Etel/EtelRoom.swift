@@ -1081,6 +1081,11 @@ struct EtelRoom: View {
         return ("Most: \(now.label.lowercased())", now.suggestion?.text ?? "")
     }
 
+    /// The recipes of the weekly menu on show, for their photos.
+    private var menuRecipeIds: Set<UUID> {
+        Set((evad?.menu.week?.days ?? []).flatMap(\.meals).compactMap { $0.recipeId.flatMap(UUID.init(uuidString:)) })
+    }
+
     var body: some View {
         page
             .fullScreenCover(item: $hetSub) { sub in
@@ -1088,7 +1093,10 @@ struct EtelRoom: View {
                     switch sub {
                     case .menu:
                         EtelMenuPage(close: { hetSub = nil },
-                                     openRecipes: { hetSub = nil; menuOnly = true; selected = EtelTab.receptek.rawValue })
+                                     openRecipes: { hetSub = nil; menuOnly = true; selected = EtelTab.receptek.rawValue },
+                                     picture: { store.picture(of: $0) })
+                            // The recipe photos of the shown week's meals (only what is missing; never a reload).
+                            .task(id: menuRecipeIds) { if let food { await store.loadMenuPictures(menuRecipeIds, food: food) } }
                     case .list:
                         EtelListPage(close: { hetSub = nil }, openMenu: { hetSub = .menu })
                     }

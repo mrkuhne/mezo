@@ -51,4 +51,17 @@ struct EtelMenuTests {
         #expect(etelMenuCountLine(7) == "7 recept a menüben")
         #expect(etelMenuTag("proposed") == "javaslat" && etelMenuTag("approved") == "jóváhagyva")
     }
+
+    // MARK: the menu's meal tones (mezo-r36n9.229)
+
+    private func menuMeal(slot: String, label: String) throws -> EvadMenuMeal {
+        try JSONDecoder().decode(EvadMenuMeal.self, from: Data(#"{"id":"m1","slot":"\#(slot)","label":"\#(label)","name":"Étel"}"#.utf8))
+    }
+
+    /// A planned snack has no time: the afternoon coral, unless its label says tízórai.
+    @Test func aSnackLabelledTizoraiWearsTheMorningTone() throws {
+        #expect(EtelTone.menu(try menuMeal(slot: "snack", label: "Tízórai")) == .morningSnack)
+        #expect(EtelTone.menu(try menuMeal(slot: "snack", label: "Uzsonna")) == .afternoonSnack)
+        #expect(EtelTone.menu(try menuMeal(slot: "breakfast", label: "Reggeli")) == .breakfast)
+    }
 }

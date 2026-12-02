@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import BoopCore
 import BoopDesign
 
@@ -14,6 +15,10 @@ struct EtelMenuBody: View {
     let menu: EvadMenuStore
     let openRecipes: @MainActor @Sendable () -> Void
     let swap: @MainActor @Sendable (EvadMenuMeal) -> Void
+    /// A meal's picture: its recipe's photo, else nil (then its drawing).
+    var picture: (EvadMenuMeal) -> UIImage? = { _ in nil }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
@@ -58,7 +63,7 @@ struct EtelMenuBody: View {
                 NKNote("Kevés a kiválasztott recepted ehhez a héthez, ezért néhány étel ismétlődik. Ha többet választasz ki, változatosabb lesz.", hue: etelMenuHue)
             }
             NKBare("A hét napjai", hue: etelMenuHue, glyph: "clock-ink", trailing: "lapozz") {
-                NKCarousel(w.days, hue: etelMenuHue, height: 372, widthFraction: 0.84) { d in dayCard(d) }
+                NKCarousel(w.days, hue: etelMenuHue, height: typeSize.isAccessibilitySize ? 620 : (typeSize >= .xxLarge ? 520 : 428), widthFraction: 0.84) { d in dayCard(d) }
                     .padding(.horizontal, -18)
                     .contentMargins(.horizontal, 18, for: .scrollContent)
             }
@@ -90,20 +95,26 @@ struct EtelMenuBody: View {
 
     private func dayCard(_ d: EvadMenuDay) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
+            let big = typeSize.isAccessibilitySize
+            let head = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            head {
                 Text(evadDayName(d.date)).nkFont(24, design: .serif).foregroundStyle(.white)
-                Spacer()
-                Text(evadKcal(d.kcal)).font(.nkNumber(22)).foregroundStyle(etelMenuHue.glow)
-                Text("kcal").nkFont(11).foregroundStyle(.white.opacity(0.6))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2).lineLimit(1).minimumScaleFactor(0.6)
+                if !big { Spacer() }
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(evadKcal(d.kcal)).font(.nkNumber(22)).foregroundStyle(EtelLook.lit)
+                    Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
+                }
+                .fixedSize()
             }
             HStack(spacing: 7) {
                 NKGlyph(d.kind == "pihenonap" ? "moon-ink" : d.kind == "sport" ? "ball-sun" : "dumbbell-ink",
                         .white.opacity(0.7), size: 14)
-                Text(evadDayKindText(d)).nkFont(13).foregroundStyle(.white.opacity(0.65))
+                Text(evadDayKindText(d)).nkFont(13).foregroundStyle(.etelSoft)
             }
             .padding(.top, 4).padding(.bottom, 12)
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 0) {
+                VStack(spacing: 8) {
                     ForEach(d.meals) { meal in mealRow(meal, past: evadIsPast(d.date)) }
                 }
             }
@@ -115,29 +126,48 @@ struct EtelMenuBody: View {
     }
 
     private func mealRow(_ meal: EvadMenuMeal, past: Bool) -> some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+        let tone = EtelTone.menu(meal)
+        return Group {
             Button { if !past && (meal.recipeId != nil || menu.week?.allowedCount ?? 0 > 0) { swap(meal) } } label: {
-                HStack(alignment: .center, spacing: 10) {
+                let big = typeSize.isAccessibilitySize
+                let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
+                    EtelDish(image: picture(meal), art: etelFoodArt(meal.name, slot: meal.slot), tone: tone, size: 48, quiet: past)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             NKMono(meal.label.uppercased())
-                            if meal.changed { NKMono("· VÁLTOZOTT").foregroundStyle(etelMenuHue.glow) }
+                            if meal.changed { NKMono("· VÁLTOZOTT").foregroundStyle(EtelLook.lit) }
                         }
                         Text(meal.name).nkFont(meal.recipeId == nil ? 13.5 : 15)
-                            .foregroundStyle(.white.opacity(meal.recipeId == nil ? 0.7 : 1)).lineLimit(2)
+                            .foregroundStyle(.white.opacity(meal.recipeId == nil ? EtelLook.soft : 1)).lineLimit(big ? nil : 3)
+                            .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 6)
-                    Text("\(meal.kcal)").font(.nkNumber(16)).foregroundStyle(.white.opacity(0.75))
+                    if !big { Spacer(minLength: 6) }
+                    Text("\(meal.kcal)").font(.nkNumber(16)).foregroundStyle(.etelSoft)
                 }
-                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10).padding(.vertical, 8)
+                .background {
+                    let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    let paint = tone.paint(quiet: past)
+                    shape.fill(LinearGradient(colors: paint.fill, startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(shape.stroke(tone.bright.opacity(past ? 0.25 : 0.45)))
+                }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(past ? "" : "Lecserélem")
-            .disabled(past)
+            .allowsHitTesting(!past)
+            .accessibilityRemoveTraits(past ? .isButton : [])
         }
+    }
+}
+
+extension EtelTone {
+    /// A planned menu meal has no time of its own: a snack is the afternoon one, unless its label says tízórai.
+    static func menu(_ m: EvadMenuMeal) -> EtelTone {
+        meal(m.slot, hour: m.label.lowercased().hasPrefix("tízórai") ? 10 : nil)
     }
 }
 
@@ -157,13 +187,13 @@ struct EvadSwapSheet: View {
 
     var body: some View {
         ZStack {
-            NK.ground.ignoresSafeArea()
+            EtelGround()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     NKMono(meal.label.uppercased())
                     Text("Mi legyen helyette?").nkFont(26, design: .serif).foregroundStyle(.white)
                     Text("Most: \(meal.name), \(meal.kcal) kcal. Ezek férnek bele ugyanebbe az ablakba, a keretéhez igazított adaggal.")
-                        .nkFont(14).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(14).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                     if let problem { EvadLine(text: problem) }
                     if let options {
                         if options.isEmpty {
@@ -176,11 +206,11 @@ struct EvadSwapSheet: View {
                                         Text(a.name).nkFont(16, .medium).foregroundStyle(.white)
                                         Text([evadServingsText(a.servings), a.fits ? nil : "kicsit eltér a kerettől"]
                                             .compactMap { $0 }.joined(separator: " · "))
-                                            .nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                                            .nkFont(12.5).foregroundStyle(.etelSoft)
                                     }
                                     Spacer()
-                                    Text("\(a.kcal)").font(.nkNumber(17)).foregroundStyle(etelMenuHue.glow)
-                                    Text("kcal").nkFont(11).foregroundStyle(.white.opacity(0.55))
+                                    Text("\(a.kcal)").font(.nkNumber(17)).foregroundStyle(EtelLook.lit)
+                                    Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
                                 }
                                 .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                                 .nkGlass(18)
@@ -219,6 +249,7 @@ struct EtelMenuPage: View {
     var crumb: String = "Étel"
     let close: @MainActor @Sendable () -> Void
     var openRecipes: (@MainActor @Sendable () -> Void)? = nil
+    var picture: (EvadMenuMeal) -> UIImage? = { _ in nil }
     @Environment(EvadStore.self) private var store: EvadStore?
     @State private var swapMeal: EvadMenuMeal?
 
@@ -226,7 +257,7 @@ struct EtelMenuPage: View {
         NKAreaSubPage(hue: etelMenuHue, crumb: crumb, eyebrow: "Heti menü", title: "A jövő heti menü",
                       sentence: "Az évad receptjeiből, az évad kereteire. Koppints egy ételre, ha másikat kérsz.", onBack: close) {
             if let store, let o = store.overview {
-                EtelMenuBody(o: o, menu: store.menu, openRecipes: openRecipes ?? {}, swap: { swapMeal = $0 })
+                EtelMenuBody(o: o, menu: store.menu, openRecipes: openRecipes ?? {}, swap: { swapMeal = $0 }, picture: picture)
             } else if store?.empty == true {
                 EvadText("Heti menü egy évadhoz tartozik. Ha elindítod az évadot az Évad szobában, itt lesz a menüd.")
             } else {
@@ -237,6 +268,8 @@ struct EtelMenuPage: View {
         .sheet(item: $swapMeal) { meal in
             if let menu = store?.menu { EvadSwapSheet(meal: meal, menu: menu, close: { swapMeal = nil }) }
         }
+        // The page wears Étel's look wherever it opens (the Sunday review too).
+        .environment(\.nkRoomLook, EtelLook.room)
     }
 }
 
@@ -245,16 +278,19 @@ struct EtelMenuPage: View {
 struct EtelMenuCard: View {
     let menu: EvadMenuStore
     let open: @MainActor @Sendable () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
             if let w = menu.week {
                 Button(action: open) {
                     VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            NKMono(((menu.showsNextWeek ? "Jövő heti menü" : "E heti menü") + " · " + evadWeekRange(w.weekStart)).uppercased())
-                                .lineLimit(2)
-                            Spacer(minLength: 6)
+                        let head = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+                        head {
+                            Text(((menu.showsNextWeek ? "Jövő heti menü" : "E heti menü") + " · " + evadWeekRange(w.weekStart)).uppercased())
+                                .nkFont(11.5, .medium, design: .monospaced).tracking(1.2).foregroundStyle(.etelSoft)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if typeSize < .xxLarge { Spacer(minLength: 6) }
                             if let tag = etelMenuTag(w.status) {
                                 Text(tag).nkFont(12, .semibold).foregroundStyle(NK.ground)
                                     .padding(.horizontal, 10).frame(minHeight: 24).background(Capsule().fill(etelMenuHue.glow))
@@ -267,9 +303,11 @@ struct EtelMenuCard: View {
                             VStack(spacing: 10) {
                                 ForEach(rows, id: \.day) { r in
                                     HStack(spacing: 12) {
-                                        Text(r.day).nkFont(12, .semibold, design: .monospaced).foregroundStyle(.white.opacity(0.7))
+                                        Text(r.day).nkFont(12, .semibold, design: .monospaced).foregroundStyle(.etelSoft)
                                             .frame(minWidth: 30, alignment: .leading)
-                                        Text(r.meal).nkFont(15).foregroundStyle(.white).lineLimit(2)
+                                        EtelDish(art: etelFoodArt(r.meal, slot: "dinner"), tone: .dinner, size: 34)
+                                        Text(r.meal).nkFont(15).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                                            .multilineTextAlignment(.leading)
                                         Spacer(minLength: 4)
                                     }
                                 }
@@ -277,10 +315,11 @@ struct EtelMenuCard: View {
                         }
                         HStack(spacing: 6) {
                             Text("Megnyitom a menüt").nkFont(14, .medium).foregroundStyle(.white.opacity(0.85))
-                            Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.5))
+                            Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.etelSoft)
                         }
                     }
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+                    .etelTone(.hero)
                     .contentShape(RoundedRectangle(cornerRadius: 26))
                 }
                 .buttonStyle(.plain)
@@ -306,7 +345,7 @@ struct EtelMenuToggleRow: View {
         VStack(alignment: .leading, spacing: 0) {
             row
             if showsProblem, let p = evad?.menu.actionProblem {
-                Text(p).nkFont(12).foregroundStyle(.white.opacity(0.6))
+                Text(p).nkFont(12).foregroundStyle(.etelSoft)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, leading).padding(.bottom, 10)
             }
@@ -318,7 +357,7 @@ struct EtelMenuToggleRow: View {
         switch t {
         case .hidden: EmptyView()
         case .blocked(let reason):
-            Text("Nem jöhet menübe: \(reason)").nkFont(12).foregroundStyle(.white.opacity(0.5))
+            Text("Nem jöhet menübe: \(reason)").nkFont(12).foregroundStyle(.etelSoft)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, leading).padding(.bottom, 10)
         case .on, .off:
