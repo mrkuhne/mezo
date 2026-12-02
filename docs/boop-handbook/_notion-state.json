@@ -720,11 +720,11 @@
     },
     "kezikonyv:07-edzes/02-mezociklus-terv": {
       "page_id": "4168968e-752b-81c0-9ca3-e89afff341e8",
-      "hash": "1204cb864c4d"
+      "hash": "df0f1ca87e12"
     },
     "kezikonyv:07-edzes/03-edzeslejatszo": {
       "page_id": "4168968e-752b-8153-a900-cd5b2e535717",
-      "hash": "0ed30da6f5ea"
+      "hash": "dd3049c29330"
     },
     "kezikonyv:07-edzes/04-progresszio-motor": {
       "page_id": "4168968e-752b-819d-94a9-cbea5d321e46",
@@ -4069,6 +4069,14 @@
     "kiadasok:07db4a01e": {
       "page_id": "42a8968e-752b-8175-a05a-d0aae29ec9b3",
       "hash": "30c062000551"
+    },
+    "jegyek:mezo-r36n9.279": {
+      "page_id": "42a8968e-752b-81d4-8e6e-d8a6a271c87d",
+      "hash": "b500f59c252b"
+    },
+    "kiadasok:1e419ffeb": {
+      "page_id": "42a8968e-752b-8180-ab2a-fa163a207d3d",
+      "hash": "3357d9c1c665"
     }
   }
 }
