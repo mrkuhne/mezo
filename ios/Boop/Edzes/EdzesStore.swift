@@ -601,18 +601,27 @@ final class EdzesStore {
         blockAnswered = true
     }
 
-    /// What he has ever done, per exercise — the one thing that can say „ez rekordkísérlet" truthfully. Loaded
-    /// once per run and never substituted: with no records at all, no mission is called a record attempt.
-    private(set) var records: [ExerciseRecord] = []
-    private var recordsLoaded = false
+    /// The all-time numbers per exercise, for the Rekordok sheet only: gold and the missions use each exercise's own
+    /// record bar. A failure is kept apart from an empty history.
+    private(set) var recordsLoad = RecordsLoad.loading
+    private var recordsRequest: Task<Void, Never>?
     /// Every exercise he can pick from, for the swap sheet. Loaded only when that sheet is first opened.
     private(set) var catalog: [CatalogExercise] = []
     private var catalogLoaded = false
 
+    /// Asks again after a failure, never twice at once, and never replaces records that have loaded. The request
+    /// isn't the caller's own task: closing the sheet that asked must not cancel it and leave a false failure.
     func loadRecords() async {
-        guard let client, !recordsLoaded else { return }
-        recordsLoaded = true
-        records = (try? await client.records()) ?? []
+        if case .loaded = recordsLoad { return }
+        if let recordsRequest { return await recordsRequest.value }
+        guard let client else { recordsLoad = .failed; return }
+        recordsLoad = .loading
+        let request = Task {
+            do { recordsLoad = .loaded(try await client.records()) } catch { recordsLoad = .failed }
+            recordsRequest = nil
+        }
+        recordsRequest = request
+        await request.value
     }
 
     func loadCatalog() async {
@@ -621,9 +630,9 @@ final class EdzesStore {
         catalog = (try? await client.catalog()) ?? []
     }
 
-    /// Today's missions: the steps the engine actually took, with his records deciding which of them is a
-    /// record attempt.
-    var missions: [TrainMission] { trainMissions(today?.value, records: records) }
+    /// Today's missions: the steps the engine actually took; each exercise's own record bar decides which of them
+    /// is a record attempt.
+    var missions: [TrainMission] { trainMissions(today?.value) }
 
     var blockAgeText: String? { Self.ageText(block?.age) }
 

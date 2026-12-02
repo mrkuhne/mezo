@@ -7,12 +7,16 @@ import io.mrkuhne.mezo.feature.train.config.TrainStyleProperties;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.json.WeekProposalLineJson;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +27,8 @@ import org.springframework.stereotype.Service;
  * The weight and rep lines of a weekly proposal (volume engine v2 S3, spec §6.4): a preview of what the
  * week's first session of each counting template-day exercise will prescribe — the same
  * {@link SetRecommendationService#prescribe} call {@code WorkoutService.getToday} makes, with the same
- * {@link StyleContext} ({@link ExerciseStyler#context}, at the proposal's week) and no session overlays
+ * {@link StyleContext} ({@link ExerciseStyler#context}, at the proposal's week), the same per-day
+ * {@link SlotHistory} (one batched load for the week) and no session overlays
  * (no deload, no readiness / comeback hold, the row's own working sets). Load lines never write: the
  * session's read-time prescription already does it, and it may differ if he logs the exercise again
  * before that session.
@@ -36,7 +41,8 @@ import org.springframework.stereotype.Service;
  *       exercise's target reserve, + {@code next_plate} when the step is exactly one plate step;</li>
  *   <li>reps up → {@code reps} line {@code from = reference reps}, {@code to = target reps}, {@code reserve_left};</li>
  *   <li>a down move (weight or reps) → its line with {@code grind};</li>
- *   <li>HOLD, no reference (first session / anchor), no net change (bodyweight at the range top) → none.</li>
+ *   <li>HOLD (also a first-time or stale day), no reference (first session / anchor), no net change
+ *       (bodyweight at the range top) → none.</li>
  * </ul>
  * No load lines in a deload week or with the Hypertrophy Drive off. Failure-isolated per row: an exception
  * while previewing one exercise is logged and costs only that exercise's line (an outer catch covers the shared
@@ -57,6 +63,8 @@ public class LoadLinePreview {
 
     private final SetRecommendationService setRecommendationService;
     private final ExerciseHistoryResolver historyResolver;
+    private final SlotHistoryResolver slotHistoryResolver;
+    private final WorkoutSessionRepository workoutSessionRepository;
     private final ExerciseStyler exerciseStyler;
     private final HypertrophyProperties hypertrophyProps;
     private final TrainStyleProperties styleProps;
@@ -78,10 +86,12 @@ public class LoadLinePreview {
             CatalogAttributes.Lookup stability = exerciseStyler.lookupRows(
                 rows.stream().map(TemplatePlan.Row::exercise).toList(), runStyle != null);
             LocalDate today = LocalDate.now();
+            Map<UUID, SlotHistory> histories = histories(createdBy, run, rows);
             List<WeekProposalLineJson> lines = new ArrayList<>();
             for (TemplatePlan.Row row : rows) {
                 try {
-                    WeekProposalLineJson line = lineFor(createdBy, run, calWeek, row, runStyle, stability, today);
+                    WeekProposalLineJson line = lineFor(createdBy, run, calWeek, row, runStyle, stability, today,
+                        histories.get(row.exercise().getId()));
                     if (line != null) {
                         lines.add(line);
                     }
@@ -99,20 +109,43 @@ public class LoadLinePreview {
         }
     }
 
+    /**
+     * The rows' histories per template day, from one read of the run's days and one batched load (per-day
+     * records spec §5.7). Template rows belong to their day, so a row's own session id is its template day.
+     * A row whose day is not among the run's days gets no history and, in {@link #lineFor}, no line.
+     */
+    private Map<UUID, SlotHistory> histories(UUID createdBy, MesocycleEntity run, List<TemplatePlan.Row> rows) {
+        Map<UUID, WorkoutSessionEntity> days = new HashMap<>();
+        workoutSessionRepository.findByCreatedByAndMesocycleIdInOrderByOrderIndexAsc(createdBy, List.of(run.getId()))
+            .stream().filter(s -> s.getTemplateSessionId() == null)
+            .forEach(s -> days.put(s.getId(), s));
+        return slotHistoryResolver.load(createdBy, rows.stream().map(TemplatePlan.Row::exercise)
+            .filter(ex -> days.containsKey(ex.getWorkoutSessionId()))
+            .map(ex -> new SlotHistoryResolver.Slot(days.get(ex.getWorkoutSessionId()), ex))
+            .toList());
+    }
+
     /** One row's load line, or {@code null} (no reference to preview against, HOLD, no net change). */
     private WeekProposalLineJson lineFor(UUID createdBy, MesocycleEntity run, int calWeek, TemplatePlan.Row row,
-                                         TrainingStyle runStyle, CatalogAttributes.Lookup stability, LocalDate today) {
+                                         TrainingStyle runStyle, CatalogAttributes.Lookup stability, LocalDate today,
+                                         SlotHistory history) {
         ExerciseEntity ex = row.exercise();
+        if (history == null) { // null would silently mean the shared history
+            log.warn("Weekly proposal load preview failed for exercise {} (run {} week {}): no template day, no line",
+                ex.getId(), run.getId(), calWeek);
+            return null;
+        }
         StyleContext style = runStyle == null ? StyleContext.NONE
             : exerciseStyler.context(ex, runStyle, calWeek, run.getPhaseCurve(), stability);
         Prescription p = setRecommendationService.prescribe(createdBy, ex,
-            new SetRecommendationService.PrescribeOptions(false, ex.getWorkingSets(), false, null, 0, style, today));
+            new SetRecommendationService.PrescribeOptions(false, ex.getWorkingSets(), false, null, 0, style, today,
+                history));
         ProgressionSignal signal = p.progression();
         if (signal == null || signal.getLever() == null) {
             return null; // first session / anchor: nothing to preview against
         }
         ExerciseSetEntity ref = topSet(historyResolver
-            .reference(createdBy, ex, today, styleProps.sameRangeMaxAgeDays()).sets());
+            .reference(history, ex, today, styleProps.sameRangeMaxAgeDays()).sets());
         if (ref == null) {
             return null;
         }

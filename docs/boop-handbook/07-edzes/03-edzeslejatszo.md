@@ -38,6 +38,19 @@ szintén kártyában ül.
 - **Pihenő:** nagy visszaszámláló és egy **csík**, ami fogy (nem kör), fölötte pedig a legfontosabb: **az előbbi
   sorozat értékelése** — rekord · a terv fölött · pontosan a terv · a terv alatt —, mellé egy mondat. Alatta, hogy mi
   következik, és a „+30 mp" és a „Tovább".
+- **Mikor arany egy sorozat:** ha több, mint az eddigi rekordod: nagyobb súly, vagy ugyanaz a súly több ismétléssel.
+  Ha ugyanannyi, az még nem rekord. Ha egy gyakorlat a blokkban több napon is szerepel, **minden napnak saját rekordja van**. Ilyenkor
+  az aznapi rekordot kell megdöntened („Hétfői rekord"). Ha közben az eddigi legjobbadat is megdöntöd, a címe
+  „Összesített csúcs". Ha egy gyakorlatot először csinálsz egy napon, csak az eddigi legjobbad megdöntése arany, különben a
+  mai edzésed lesz annak a napnak az alapja. A „legutóbbi" súly önmagában nem rekord. A pihenő lapja azt is megírja,
+  mit döntöttél meg (például „Az eddigi hétfői legjobb 80 × 8 volt."), és ez később sem változik meg. **Cserénél** a már
+  megcsinált sorozatok a régi gyakorlat nevén maradnak, és nem számítanak az új gyakorlat rekordjába. Ha kijavítasz egy
+  sorozatot, az app a gyakorlat későbbi sorozatait is újraértékeli. Mindez net nélkül is működik, a telefonon
+  elmentett rekordokkal. Ha azóta egy másik edzéssel már jobbat értél el, az arany ilyenkor kivételesen könnyebben jöhet.
+- **Rekordok lap:** legfelül az aznapi rekord, alatta az összesített csúcs, majd **a hét napjai** egy közös súlyskálán
+  (ahol még nincs rekord, ott „még nincs" áll), végül az összesített számok. Ha ezek nem töltődnek be, azt írja:
+  „Ezek most nem töltődtek be.", és a lap következő megnyitásakor újra próbálja. Ha a gyakorlatnak egy közös
+  előzménye van, az összesített csúcs van felül, és nincsenek napok.
 - **A három kérdés** (Pumpa · érzed? / Ízületi fájdalom / Akarunk még?) **gyakorlatonként egyszer**, az utolsó
   sorozat után — **soha nem sorozatok között**. Két sorozat közt csak a pihenő van.
 - **Edzés közben megteheted:** sorozatot hozzáadsz vagy elveszel, egy kész sorozatot javítasz, gyakorlatot kihagysz
@@ -71,7 +84,8 @@ szintén kártyában ül.
 **Ünnepi lezárás két oldalon (2026-12, te kérted vissza: #153–#157; a telefonodra még nem került fel):**
 
 - **Első oldal — az ünneplés.** Kel a nap, a gömb felemelkedik és megtelik, a csillagok balról jobbra kigyúlnak, utána jön az
-  értékelő mondat, az arany rekordkártya és a nap számai. Ez nem egészen 3 másodperc, és egy koppintás azonnal a végére
+  értékelő mondat, az arany rekordkártya (minden rekordnál ott áll, hogy napi rekord vagy összesített csúcs, és mi volt előtte) és
+  a nap számai. Ez nem egészen 3 másodperc, és egy koppintás azonnal a végére
   ugrik. Az utolsó elért csillagnál a telefon egyszer rezeg.
 - **A csillagok a tervből számolódnak:** a tervezett szettekből, ismétlésekből és súlyból. A kihagyott gyakorlat nem
   számít bele a csillagokba, de amit előtte megcsináltál belőle, benne van a számokban, a rekordokban és az izmokban. Az
@@ -166,7 +180,7 @@ sikerült az aznapi terv.
 ## Hogyan működik
 1. A telefon lekéri a mai edzést: a háttérrendszer kiszámolja minden gyakorlat előírt sorozatait (a bemelegítőket a telefon
    eldobja, csak a munkasorozatok látszanak),
-   az indoklást és a múlt heti viszonyítást (lásd [Progresszió-motor](04-progresszio-motor.md)).
+   az indoklást, a legutóbbi értéket és a megdöntendő rekordot (lásd [Progresszió-motor](04-progresszio-motor.md)).
 2. **Indítás:** ha már van nyitott edzés, azt folytatja (sosem duplikál). Egyszerre csak egy nyitott edzés lehet, és egy
    mezociklus-nap hetente egyszer teljesíthető (a saját edzésre ez nem vonatkozik).
 3. **Minden sorozat** mentésekor az előírás is eltárolódik a ténylegessel együtt — így később őszintén látszik, sikerült-e a terv.

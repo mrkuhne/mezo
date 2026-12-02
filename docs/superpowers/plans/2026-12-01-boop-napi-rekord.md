@@ -200,8 +200,8 @@ or `BoopTests/<Suite>`. Delete your simulators at the end.
 `RecordBaselineDay` requires `templateSessionId` and `isCurrent`; `dayLabel` and `best` are nullable. No new operation,
 so the generator filter doesn't change.
 
-- [ ] **Property:** add `dayMaxLagDaysIs28` to `TrainStylePropertiesIT`; add the component and the yml line.
-- [ ] **Scope and slots.** `SlotHistoryResolverIT`, using `TrainPopulator`; dates relative to `LocalDate.now()` in whole days:
+- [x] **Property:** add `dayMaxLagDaysIs28` to `TrainStylePropertiesIT`; add the component and the yml line.
+- [x] **Scope and slots.** `SlotHistoryResolverIT`, using `TrainPopulator`; dates relative to `LocalDate.now()` in whole days:
   - `sameRangeDaysStayApart`: Monday 80×8, Thursday 70×8, same range, each trained last once → each day's `reference()`,
     best and scope `DAY` come from its own sets.
   - §5.1, one test per row: `dayEditKeepsTheRecord` (also removed and re-added), `reorderKeepsTheRecord`,
@@ -212,19 +212,19 @@ so the generator filter doesn't change.
     `renameWithoutCatalogIsNew`.
   - §5.2: `oneDayIsShared`, `staysDayAfterTheOtherRowIsRemoved`, `staysDayAfterTheOtherDayIsDropped`,
     `splitIsLimitedToItsOwnBlock`.
-- [ ] **Sources.** `firstOnDay`, `lag28IsDay`, `lag29IsStale`, `equallyOldDaysAreNotStale` (both 90 and 92 days old),
+- [x] **Sources.** `firstOnDay`, `lag28IsDay`, `lag29IsStale`, `equallyOldDaysAreNotStale` (both 90 and 92 days old),
       `trainedAgainIsDay`, `missingInstanceDateIsNotStale`.
-- [ ] **Records.** `heaviestThenReps`, `equalBestKeepsTheEarlierDate`, `zeroKgCountsMissingWeightDoesNot`,
+- [x] **Records.** `heaviestThenReps`, `equalBestKeepsTheEarlierDate`, `zeroKgCountsMissingWeightDoesNot`,
       `techniqueMainPartCounts`, `staleDayKeepsItsRecord`, `dayBestNeverExceedsAllTime`,
       `openDeletedAndForeignDataNeverCount` (open workout; deleted instance; deleted set; another user), `skippedAndWarmupsNeverCount`.
       A `Best`'s date is the instance's; if that is missing, the set's own date, as in `ExerciseRecordService.setDate`.
-- [ ] **Fixed query count.** `queryCountDoesNotGrowWithExercises`: with Hibernate `Statistics` on, clear the persistence
+- [x] **Fixed query count.** `queryCountDoesNotGrowWithExercises`: with Hibernate `Statistics` on, clear the persistence
       context and statistics, then compare `getPrepareStatementCount()` for `load` with 1 and 8 exercises: equal, and at
       most 4 (identity rows; block days; live rows of those days; one set query). Turn `Statistics` off again in
       `finally`. Implement `load` so the §5.2, §5.3 and §5.4 rules use those four reads. The set query returns the set
       plus the instance's `date`, `createdAt`, `templateSessionId` and `mesocycleId`, with the filters and order of
       `findCompletedWorkingHistoryDated`. Commit.
-- [ ] **Weight.** Add to `SetRecommendationServiceIT`:
+- [x] **Weight.** Add to `SetRecommendationServiceIT`:
   - `dayWinsOverAnotherDaysSameRange`; `sharedMatchesTheOldResult` (a `SHARED` history and `null` give the same prescription);
   - `firstOnDayRepeatsTheWeight` (ready for a step up → same kg, clamped reps, `HOLD`, null deltas, first-day sentence)
     and `firstOnDayNeverLowersAGrind`; `staleDaySaysWhy`;
@@ -232,30 +232,31 @@ so the generator filter doesn't change.
     sentence, no „Könnyített nap");
   - `firstOnDayRepeatsBodyweightReps` (weightless and 0 kg, no +1); `deloadStillLowers` and `comebackStillLowers` (their
     own sentences, also after a conversion); `lightenedConversionKeepsItsOwnReason`; `noHistoryStillAsksForAWeight` and the anchor case.
-- [ ] Implement in `prescribe`, in this order: converted or repeated base → deload → `capAtHold` if `hold` → load factor →
+- [x] Implement in `prescribe`, in this order: converted or repeated base → deload → `capAtHold` if `hold` → load factor →
       gap snap. **Last:** if `noStepUp()` and none of those changed the converted or repeated base, set `HOLD`, null
       deltas and the source sentence, keeping the base and reps. Weightless: reps are clamped to the range. If `hold`'s
       own `min(reps, repMax)` is different, keep that value and its sentence. Commit.
-- [ ] **Today.** `WorkoutTodayBaselineIT`, through the API where the contract matters:
+- [x] **Today.** `WorkoutTodayBaselineIT`, through the API where the contract matters:
   - `baselineIsAlwaysSent` (no history; a custom workout; with the recommendation engine off, following the repo's
     existing switch-off ITs); `daysAreInBlockOrderAndOnlyOneIsCurrent`; `sharedHasNoDays`;
   - `labelIsTheTemplateDays` (moved instance); `lastTimeFollowsTheSource` with its date, for all four sources;
     `lastTimeIsEmptyWhenTheNewestHasNoFullSet` (it doesn't fall back to an older instance or another day);
   - `refreshMidWorkoutDoesNotRaiseTheBar`; `swapResponseCarriesTheBaseline`; `bookedAsPlannedUsesTheDay`;
   - `catalogIdForLinkedUnlinkedSwappedAndRunning` (null when unlinked). `.234` also relies on this test.
-- [ ] Implement: call `load` once in `getToday`, outside the recommendation switch, with the **resolved template day**
+- [x] Implement: call `load` once in `getToday`, outside the recommendation switch, with the **resolved template day**
       `day` and never `row.getWorkoutSessionId()`. Last time = the newest instance of `reference()`, then today's top-set
       rule (heaviest set with weight, reps and RIR) plus its date. Edit the fragment, run CONTRACT. The mapper fills
       `catalogId` by name; the test proves it.
-- [ ] **Weekly review.** `LoadLinePreviewDayIT`: `lineMatchesTheNextWorkout` (the same two-day exercise: each day's target
+- [x] **Weekly review.** `LoadLinePreviewDayIT`: `lineMatchesTheNextWorkout` (the same two-day exercise: each day's target
       and „from" equal that day's `getToday`), `firstOnDayMakesNoLine`, `convertedFirstOnDayMakesNoLine`. Implement with
       one `load` in `lines(...)`, using each row's own template day, and pass the same `SlotHistory` to the prescription
       and „from". A failed load gives no lines and a log entry, as now; one bad row still loses only its own line.
-- [ ] **Gates:** BACKEND with the new suites plus `ExerciseHistoryResolverRangeIT`, `WorkoutTodayPrescriptionIT`, `WorkoutServiceIT`,
+- [x] **Gates:** BACKEND with the new suites plus `ExerciseHistoryResolverRangeIT`, `WorkoutTodayPrescriptionIT`, `WorkoutServiceIT`,
       `WorkoutTodayProgressionIT`, `SetRecommendationServiceIT`, `WorkoutExerciseChangeIT`, `ExerciseRecordServiceIT`,
       `MedalApiIT`, `PartialsBestIT`, `ExerciseSubstitutesIT`, `TrainStylePropertiesIT`, `WorkoutContractIT`,
       `WorkoutAsPlannedIT`. Build `BoopAPI` from the synced contract (a KIT run). Update `docs/features/train.md`, run
       `node scripts/gen-codemap.mjs` and `node scripts/lint-docs.mjs`, commit, push, hand off.
+      Note: lint-docs: 0 errors, 1 stale (`boop-ios.md`, caused by b5a1e47bd; step 4).
 
 ## Step 2/4: Phone rules — gold, swaps, saved data, missions
 
@@ -286,7 +287,7 @@ goes through `plan(at:)`.
 - `swap(_:forId:name:muscle:catalogId:)`: new last argument, `catalogId: UUID? = nil`; nil clears the old id.
 - `trainMissions(_ workout: TodayWorkout?) -> [TrainMission]`: no `records` argument.
 
-- [ ] **Judge.** `RecordJudgeTests`, one test per §5.5 row: `dayRecord`, `dayRecordThatIsAlsoAllTime`,
+- [x] **Judge.** `RecordJudgeTests`, one test per §5.5 row: `dayRecord`, `dayRecordThatIsAlsoAllTime`,
       `firstTimeBelowAllTimeIsSilent`, `firstTimeAboveAllTimeIsAllTime`, `sharedUsesAllTime`, `noBarNeverGold` (no
       baseline; no all-time best; unknown scope; still not gold after an earlier set today). Plus `tieIsNotGold`,
       `sameWeightMoreRepsIsGold`, `warmupNeverGoldAndNeverMovesTheBar`, `missingWeightNeverGold`, `zeroKgCanBeGold`,
@@ -294,11 +295,11 @@ goes through `plan(at:)`.
       all-time with previous 85×8, 86×8 nothing), `firstTimeBarStaysAllTimeUntilBeaten`, `carriedSetsNeverCount`.
       Copy: `weekdayCopy` („Hét" → „Hétfői rekord", „Csü" → „Az eddigi csütörtöki legjobb …"), and
       `noWeekdayFallsBack` („Napi rekord", „Az eddigi napi legjobb …").
-- [ ] Implement the judge: without `allTimeBest`, it returns nil. Otherwise each bar is the larger of the baseline's
+- [x] Implement the judge: without `allTimeBest`, it returns nil. Otherwise each bar is the larger of the baseline's
       value and the own working sets in `before` that have a weight. With a day record, gold means beating the day bar;
       the level is `allTime` if it also beats the all-time bar. Without one, only beating the all-time bar is gold, at
       level `allTime`. `previous` is the bar of the chosen level. Commit.
-- [ ] **Session.** Add to `WorkoutSessionTests`:
+- [x] **Session.** Add to `WorkoutSessionTests`:
   - `goldFreezesItsBar`, `lastTimeIsOnlyThePrefill` (a set above `bestKg` but below the bar isn't gold; the prefill still
     uses it), `ordinaryVerdictsAreUnchanged` (above, on target, below);
   - `editRejudgesLaterSets` (both directions; sets before the edited one don't change; a replaced mark gets the new
@@ -309,20 +310,20 @@ goes through `plan(at:)`.
     ones), `missingBaselineKeepsTheStoredValues` (baseline, last time and catalog id), `freshPlanKeepsShownVerdicts` and
     `freshPlanAppliesToLaterSets`;
   - `serverRestoredSetsMoveTheBarOnly`; every existing `.232` and `WorkoutTechniqueTests` test still passes as written.
-- [ ] Implement: `log`, `edit` and the main part of a technique set call the judge. A mark gives `.record`; otherwise
+- [x] Implement: `log`, `edit` and the main part of a technique set call the judge. A mark gives `.record`; otherwise
       today's target rules apply. `edit` re-judges its own sets from the edited one to the end through one private
       function. Both swaps set `carriedFrom` only where it is nil. Editing a **carried** set changes its numbers but
       keeps its verdict and mark. Correct the `bestKg`/`bestReps` comment: they are the last-time prefill only. Commit.
-- [ ] **Saved data.** `RecordBaselineCodingTests`, with JSON from the previous app version: `oldPlanStillOpens` and
+- [x] **Saved data.** `RecordBaselineCodingTests`, with JSON from the previous app version: `oldPlanStillOpens` and
       `oldWorkoutStillOpensWithoutNewGold` (saved gold stays `.record` with no mark), `unknownScopeDropsOnlyTheBaseline`
       (every other exercise and field stays; also for an unknown source, from the wire, the plan cache and a saved
       workout), `roundTrip`. `TrainClientReadTests`: `mapsBaselineDateAndCatalogId`, `missingFieldsAreNil`.
-- [ ] **Missions.** `MissionsTests`: `recordUsesTheDaysBar` (day record beaten but not the all-time best → record
+- [x] **Missions.** `MissionsTests`: `recordUsesTheDaysBar` (day record beaten but not the all-time best → record
       attempt; `SHARED` uses the all-time best), `noBaselineIsNeverARecordAttempt`, `firstAndStaleDaysMakeNoMission`
       (even if an old server sends a lever), `firstTimeWithoutARecordUsesNoDayBar`, `releasedMissionUsesLastTime`.
       Update the old name-matched record tests. Implement with the table's bar only (no sets from today), and change
       `EdzesStore.missions`. Commit.
-- [ ] **Gates:** full KIT and APP, codemap, doc lint. Push and hand off. **Do not merge:** the screens still read `bestKg`.
+- [x] **Gates:** full KIT and APP, codemap, doc lint. Push and hand off. **Do not merge:** the screens still read `bestKg`.
 
 ## Step 3/4: Phone screens — Rekordok, rest and closing rows
 
@@ -345,32 +346,32 @@ Tests: new `RecordsSheetModelTests`, new `RecordsSheetTests`, `EdzesStoreTests`.
   `rows(ExerciseRecord)`) and `legacy: Bool` (no baseline).
 - `RecordsSheet(name:hue:model:onAppearLoad:)`.
 
-- [ ] **Model.** `RecordsSheetModelTests`: `dayWithRecord`, `firstTimeHasNoNumber`, `sharedHeroIsAllTimeWithoutDays`,
+- [x] **Model.** `RecordsSheetModelTests`: `dayWithRecord`, `firstTimeHasNoNumber`, `sharedHeroIsAllTimeWithoutDays`,
       `todaysSetsShowAtOnce` (hero, all-time row, current day; date = `today`; also a first-time day's first set),
       `carriedSetsAreLeftOut`, `warmupsAreLeftOut`, `dayWithoutARecord` („még nincs"), `scaleIsFiveKgAround` (75 and 82.5
       → 70 and 87.5; one value; no values → nil), `matchesByCatalogIdThenName` (ids on both sides: only the id counts,
       even if the names match; one missing: the name, ignoring case), `legacyWithoutBaseline`, `noHistoryAtAll` (hero
       `.none`, today's empty state), `failedIsNotEmpty`, `loadingIsNotEmpty`. Implement, commit.
-- [ ] **Loading.** `EdzesStoreTests`: `failedRecordsRetry`, `recordsLoadOnceAtATime`, `loadedRecordsSurviveAnOfflineReopen`.
+- [x] **Loading.** `EdzesStoreTests`: `failedRecordsRetry`, `recordsLoadOnceAtATime`, `loadedRecordsSurviveAnOfflineReopen`.
       Opening the sheet calls `loadRecords()`. Nothing new runs at app launch. Leave `loadCatalog` to `.234`. Commit.
-- [ ] **Sheet.** Build `RecordsSheet` from the spike's `NapiRekordSheet` in §5.9's order: 30 pt between cards, full height,
+- [x] **Sheet.** Build `RecordsSheet` from the spike's `NapiRekordSheet` in §5.9's order: 30 pt between cards, full height,
       the same fonts, sizes, opacities, orbs and text limits. Dates read like „nov. 23." (Hungarian, month and day). Keep
       today's data fields, and leave out „A legnehezebb szett" only when there is a baseline. Without a baseline, keep
       today's sheet (rows, date format and empty state), with the same loading and error text in place of a false
       „no history". Loading: the three „Összesen" labels with „—", read by VoiceOver as „betöltés". `RecordsSheetTests`
       hosts each state at the smallest width and largest text, and checks that its main text is shown and nothing is
       wider than the screen. Commit.
-- [ ] **Rest card.** Title: `recordTitle`, or `set.verdict.hungarian` without a mark. Line: `recordLine`, or the plan
+- [x] **Rest card.** Title: `recordTitle`, or `set.verdict.hungarian` without a mark. Line: `recordLine`, or the plan
       comparison. The first line wraps at accessibility sizes. Use `carriedFrom` as the name for a carried set. The medal
       and the table's short „rekord" mark don't change. The view no longer reads `bestKg`.
-- [ ] **Closing rows.** Each gold set is one row: name (`carriedFrom` or the exercise), the `recordTitle` label in gold
+- [x] **Closing rows.** Each gold set is one row: name (`carriedFrom` or the exercise), the `recordTitle` label in gold
       below it, then „előtte" from the mark. An old gold set has no label or „előtte". At accessibility sizes the new value
       goes below the label, above „előtte". Each row is one VoiceOver element. Neither `.240`'s star rules nor the record
       count changes. Test `closingRowsUseTheFrozenMark` in whichever file holds the rows' values, after a plan refresh
       and after a swap.
-- [ ] **Briefing:** „legutóbb 80 × 8"; the sentence under the missions as approved. `EdzesBlokk`'s „múlt héten" is a
+- [x] **Briefing:** „legutóbb 80 × 8"; the sentence under the missions as approved. `EdzesBlokk`'s „múlt héten" is a
       weekly set count, so leave it.
-- [ ] `git grep -nE 'bestKg|bestReps' -- ios/Boop` finds nothing, and in `BoopCore` only the last-time prefill is left.
+- [x] `git grep -nE 'bestKg|bestReps' -- ios/Boop` finds nothing, and in `BoopCore` only the last-time prefill is left.
 - [ ] **DEBUG flags**, invented numbers only: `-previewEdzesSheet records` with `-previewRekord nap|elso|kozos|tolt|hiba|regi|ures`
       and `-previewRekordVerdict nap|ossz` on the rest screen. For the closing rows, use the existing ceremony preview
       with both labels. Compare **every** state with pictures 1–5 on the Pro Max and the SE, at normal and largest text.

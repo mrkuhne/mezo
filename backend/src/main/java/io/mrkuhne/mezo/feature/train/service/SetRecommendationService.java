@@ -36,10 +36,12 @@ public class SetRecommendationService {
 
     /**
      * Every knob of one prescription (mezo-r36n9.79). {@code style} is {@link StyleContext#NONE} for an
-     * unstyled run; {@code today} anchors the same-range reference window.
+     * unstyled run; {@code today} anchors the same-range reference window. {@code history} is the
+     * exercise's per-day history (mezo-r36n9.235.1); {@code null} reads the shared one.
      */
     public record PrescribeOptions(boolean deloadWeek, int effectiveWorkingSets, boolean holdOnly,
-                                   BigDecimal loadFactor, int rirFloor, StyleContext style, LocalDate today) { }
+                                   BigDecimal loadFactor, int rirFloor, StyleContext style, LocalDate today,
+                                   SlotHistory history) { }
 
     /** Plan-1 shape: prescribes against the exercise's own template {@code workingSets}. */
     public Prescription prescribe(UUID createdBy, ExerciseEntity ex, boolean deloadWeek) {
@@ -77,7 +79,7 @@ public class SetRecommendationService {
                                   int effectiveWorkingSets, boolean holdOnly,
                                   BigDecimal loadFactor, int rirFloor) {
         return prescribe(createdBy, ex, new PrescribeOptions(deloadWeek, effectiveWorkingSets, holdOnly,
-            loadFactor, rirFloor, StyleContext.NONE, LocalDate.now()));
+            loadFactor, rirFloor, StyleContext.NONE, LocalDate.now(), null));
     }
 
     /**
@@ -95,8 +97,13 @@ public class SetRecommendationService {
         boolean hold = o.holdOnly() || loadFactor != null;
         // The row's reserve unstyled (as before, may be null); the ramped reserve on a styled exercise.
         Integer targetRir = styled ? Integer.valueOf(style.effectiveReserve()) : ex.getTargetRir();
-        ExerciseHistoryResolver.Reference reference =
-            historyResolver.reference(createdBy, ex, o.today(), styleProps.sameRangeMaxAgeDays());
+        SlotHistory history = o.history();
+        ExerciseHistoryResolver.Reference reference = history == null
+            ? historyResolver.reference(createdBy, ex, o.today(), styleProps.sameRangeMaxAgeDays())
+            : historyResolver.reference(history, ex, o.today(), styleProps.sameRangeMaxAgeDays());
+        // The day has no usable history of its own: repeat the shared reference, say why (spec §5.3).
+        boolean noStepUp = history != null && history.noStepUp();
+        String sourceRationale = noStepUp ? sourceRationale(history.source()) : null;
         ExerciseSetEntity ref = topSet(reference.sets());
         BigDecimal base;
         int workingReps;
@@ -112,15 +119,19 @@ public class SetRecommendationService {
             Set<BigDecimal> gaps = weightGapService.gaps(createdBy, ex);
             Set<BigDecimal> used = historyResolver.workingWeightsEverLogged(createdBy, ex);
             ProgressionDecider.StepPolicy policy = stepPolicy(ex.getType(), style);
+            boolean converts = converts(reference, ref.getReps(), ex.getRepMin(), ex.getRepMax());
             Decision d;
-            if (converts(reference, ref.getReps(), ex.getRepMin(), ex.getRepMax())) {
+            if (converts) {
                 d = ProgressionDecider.convert(refSet, ex.getRepMin(), ex.getRepMax(), targetRir, policy, used, gaps);
-                if (deloadWeek) { // convert ignores the deload: regress the converted base, as decide would
-                    d = ProgressionDecider.deload(d.base(), ref.getWeightKg(), ex.getRepMin(), props.plateStep());
-                }
+            } else if (noStepUp) {
+                d = ProgressionDecider.repeat(refSet, ex.getRepMin(), ex.getRepMax(), sourceRationale);
             } else {
                 d = ProgressionDecider.decide(refSet, ex.getRepMin(), ex.getRepMax(), targetRir, policy, used, gaps,
                     deloadWeek, styled ? ref.getTargetReps() : null, styled);
+            }
+            Decision start = d;
+            if (deloadWeek && (converts || noStepUp)) { // both ignore the deload: regress as decide would
+                d = ProgressionDecider.deload(d.base(), ref.getWeightKg(), ex.getRepMin(), props.plateStep());
             }
             if (hold) {
                 d = ProgressionDecider.capAtHold(d, refSet, ex.getRepMin(), ex.getRepMax());
@@ -137,7 +148,9 @@ public class SetRecommendationService {
             base = d.base();
             workingReps = d.workingReps();
             rationale = d.rationale();
+            ProgressionDecider.Lever lever = d.lever();
             BigDecimal deltaKg = d.deltaKg();
+            Integer deltaReps = d.deltaReps();
             // Per-machine weight memory (mezo-bk7l2): only a WEIGHT/DELOAD move computes a new kg —
             // REP/HOLD reuse the logged weight, which logging itself proved to exist. WEIGHT already
             // picks around known gaps, so in practice this reactive snap serves the deload.
@@ -156,18 +169,37 @@ public class SetRecommendationService {
                     }
                 }
             }
+            // Last: a converted or repeated start that no deload, lightened day, comeback or gap changed
+            // is a hold for the day's reason. A conversion translates the weight, it is not a step.
+            if (noStepUp && base.compareTo(start.base()) == 0 && workingReps == start.workingReps()) {
+                lever = ProgressionDecider.Lever.HOLD;
+                deltaKg = null;
+                deltaReps = null;
+                rationale = sourceRationale;
+            }
             progression = ProgressionSignal.builder()
-                .lever(ProgressionSignal.LeverEnum.fromValue(d.lever().name().toLowerCase()))
+                .lever(ProgressionSignal.LeverEnum.fromValue(lever.name().toLowerCase()))
                 .deltaKg(deltaKg)
-                .deltaReps(d.deltaReps())
+                .deltaReps(deltaReps)
                 .targetWeightKg(base)
                 .targetReps(workingReps)
                 .rationale(rationale)
                 .build();
         } else if (ref != null) {
             base = null; // weightless history (plyo/bodyweight)
-            if (hold) {
-                workingReps = Math.min(ref.getReps(), ex.getRepMax());
+            int heldReps = Math.min(ref.getReps(), ex.getRepMax());
+            int repeatedReps = Math.max(ex.getRepMin(), heldReps);
+            // A held day keeps its own lower reps and reason where the repeat would lift them to the range.
+            if (noStepUp && (!hold || heldReps == repeatedReps)) {
+                workingReps = repeatedReps;
+                rationale = sourceRationale;
+                progression = ProgressionSignal.builder()
+                    .lever(ProgressionSignal.LeverEnum.HOLD)
+                    .targetReps(workingReps)
+                    .rationale(rationale)
+                    .build();
+            } else if (hold) {
+                workingReps = heldReps;
                 rationale = ProgressionDecider.LIGHTENED_RATIONALE;
                 progression = ProgressionSignal.builder()
                     .lever(ProgressionSignal.LeverEnum.HOLD)
@@ -226,6 +258,12 @@ public class SetRecommendationService {
                 .build());
         }
         return new Prescription(sets, rationale, progression);
+    }
+
+    /** Why a day without usable history of its own repeats the shared reference. */
+    private static String sourceRationale(SlotHistory.Source source) {
+        return source == SlotHistory.Source.DAY_STALE
+            ? ProgressionDecider.DAY_STALE_RATIONALE : ProgressionDecider.FIRST_ON_DAY_RATIONALE;
     }
 
     /** The unstyled policy, with the style's rep overshoot on a styled exercise (T1 §6.4). */

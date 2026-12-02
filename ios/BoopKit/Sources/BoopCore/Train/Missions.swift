@@ -9,10 +9,10 @@ import Foundation
 //
 // That is why there is no confidence percentage and no made-up difficulty: the Lágy prototype drew a „72% biztos"
 // bar, and the server computes nothing of the sort. What is real is the lever the engine moved, the number it is
-// asking for, its own sentence about why, and — when his records are loaded — whether today's target would beat
-// anything he has ever done on that exercise.
+// asking for, its own sentence about why, and whether today's target would beat the exercise's record bar, the
+// same one the player's gold uses (`RecordJudge`).
 //
-// Letting a mission go is not a refusal to train: the exercise stays, with **last week's numbers** as the target
+// Letting a mission go is not a refusal to train: the exercise stays, with **last time's numbers** as the target
 // (`withReleasedMissions`). A released mission never silently becomes a lighter invented weight.
 
 public enum TrainMissionKind: String, Codable, Sendable {
@@ -20,7 +20,7 @@ public enum TrainMissionKind: String, Codable, Sendable {
     case overload
     /// The engine asked for more reps at the same weight.
     case reps
-    /// Today's target would beat his own best on this exercise.
+    /// Today's target would beat the record bar: the day's own record, or the all-time best (`RecordJudge`).
     case record
 
     public var hungarian: String {
@@ -49,7 +49,7 @@ public struct TrainMission: Identifiable, Equatable, Sendable {
     public var muscle: String
     public var targetKg: Double?
     public var targetReps: Int?
-    /// What it was last week — the mission's „mihez képest", and what a released mission falls back to.
+    /// What it was last time — the mission's „mihez képest", and what a released mission falls back to.
     public var fromKg: Double?
     public var fromReps: Int?
     /// The engine's own Hungarian sentence. The app never writes its own version of it.
@@ -70,12 +70,13 @@ public struct TrainMission: Identifiable, Equatable, Sendable {
 ///
 /// A **deload is never a mission** — the engine deliberately took load off, and dressing that as a challenge
 /// would be the one lie this room cannot afford. A `hold` is not one either: nothing is being asked of him
-/// beyond repeating the week.
-public func trainMissions(_ workout: TodayWorkout?, records: [ExerciseRecord] = []) -> [TrainMission] {
+/// beyond repeating last time. The first time on a day and a long-neglected day are holds too, whatever lever an
+/// older server sends (spec 2026-11-30 §5.7).
+public func trainMissions(_ workout: TodayWorkout?) -> [TrainMission] {
     guard let workout else { return [] }
-    let bestByName = Dictionary(records.map { ($0.name.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
     return workout.exercises.compactMap { e -> TrainMission? in
         guard let p = e.progression else { return nil }
+        if let source = e.recordBaseline?.source, source == .firstOnDay || source == .dayStale { return nil }
         let working = e.sets.first { $0.kind == .working }
         let targetKg = p.targetKg ?? working?.targetKg
         let targetReps = p.targetReps ?? working?.targetReps
@@ -86,9 +87,10 @@ public func trainMissions(_ workout: TodayWorkout?, records: [ExerciseRecord] = 
         default: return nil
         }
         // A record attempt outranks the lever it was reached by: it is the rarer thing, and the one he will
-        // remember. Only his own history can say so, so with no records loaded this never fires.
-        if let best = bestByName[e.name.lowercased()]?.bestSet, let targetKg, let bestKg = best.weightKg,
-           targetKg > bestKg || (targetKg == bestKg && (targetReps ?? 0) > best.reps) {
+        // remember. The bar is the server's only: sets lifted today don't move it, and with no bar there is no
+        // attempt.
+        if RecordJudge.mark(kg: targetKg, reps: targetReps ?? 0, kind: .working, before: [],
+                            baseline: e.recordBaseline) != nil {
             kind = .record
         }
         return TrainMission(exerciseId: e.id, kind: kind, exerciseName: e.name, muscle: e.muscle,
@@ -99,8 +101,8 @@ public func trainMissions(_ workout: TodayWorkout?, records: [ExerciseRecord] = 
 }
 
 public extension TodayWorkout {
-    /// The same day with the released missions taken back to **last week's own numbers**. An exercise whose last
-    /// week is unknown keeps the plan: there is nothing truthful to fall back to, and inventing a lighter weight
+    /// The same day with the released missions taken back to **last time's own numbers**. An exercise whose last
+    /// time is unknown keeps the plan: there is nothing truthful to fall back to, and inventing a lighter weight
     /// is exactly what this room must not do.
     func withReleasedMissions(_ released: Set<UUID>) -> TodayWorkout {
         guard !released.isEmpty else { return self }

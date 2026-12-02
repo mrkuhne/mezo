@@ -20,6 +20,7 @@ public record TrainStyleProperties(
     @NotNull @Size(min = 4) Map<String, @Valid Style> styles,
     @NotNull @PositiveOrZero Integer alloutFreeReserve,   // reserve of an all-out request on a free exercise (1)
     @NotNull @Positive Integer sameRangeMaxAgeDays,       // reference window for the same rep range (56)
+    @NotNull @Positive Integer dayMaxLagDays,             // a day this far behind the newest shared workout is not stale yet (28)
     @NotNull @Positive Integer stallWeeks,                // weeks without progress that count as a stall (2)
     @NotNull @Valid Ramp ramp
 ) {

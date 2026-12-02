@@ -3117,6 +3117,7 @@ mezo:
     style:
       allout-free-reserve: 1        # all-out asked on a free exercise -> heavy row at this reserve
       same-range-max-age-days: 56   # reference must be this fresh to count as the same-range reference
+      day-max-lag-days: 28          # a day more than this far behind the newest shared workout is stale
       stall-weeks: 2
       ramp: { middle-delta: 1, last-week-delta: 2, deload-delta: 2, free-floor: 1 }
       styles:

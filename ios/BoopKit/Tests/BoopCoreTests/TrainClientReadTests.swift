@@ -83,6 +83,40 @@ struct TrainClientReadTests {
         #expect(first.rationale == nil)
     }
 
+    @Test func mapsBaselineDateAndCatalogId() async throws {
+        let catalogId = "a1b2c3d4-0003-4a2b-9c3d-111122223333", otherDay = "a1b2c3d4-0004-4a2b-9c3d-111122223333"
+        let json = todayJSON()
+            .replacingOccurrences(of: #""reps":8,"rir":3}"#, with: #""reps":8,"rir":3,"date":"2026-11-09"}"#)
+            .replacingOccurrences(of: #""planSlot":true,"#, with: #"""
+            "planSlot":true,"catalogId":"\#(catalogId)",
+            "recordBaseline":{"scope":"DAY","source":"DAY_STALE",
+              "allTimeBest":{"weightKg":85,"reps":8,"date":"2026-11-12"},
+              "days":[
+                {"templateSessionId":"\#(sessionId)","dayLabel":"Hét","isCurrent":true,
+                 "best":{"weightKg":80,"reps":8,"date":"2026-10-05"}},
+                {"templateSessionId":"\#(otherDay)","isCurrent":false}]},
+            """#)
+        stub.on("getTodayWorkout", .json(200, json))
+        let first = try #require(try await train().todayWorkout().exercises.first)
+
+        #expect(first.catalogId == UUID(uuidString: catalogId))
+        #expect(first.lastWeek == LastWeekSet(weightKg: 77.5, reps: 8, rir: 3, date: "2026-11-09"))
+        #expect(first.recordBaseline == RecordBaseline(
+            scope: .day, source: .dayStale, allTimeBest: RecordSet(weightKg: 85, reps: 8, date: "2026-11-12"),
+            days: [RecordDay(templateSessionId: UUID(uuidString: sessionId)!, dayLabel: "Hét", isCurrent: true,
+                             best: RecordSet(weightKg: 80, reps: 8, date: "2026-10-05")),
+                   RecordDay(templateSessionId: UUID(uuidString: otherDay)!, isCurrent: false)]))
+    }
+
+    /// An older server sends none of them; nothing is made up in their place.
+    @Test func missingFieldsAreNil() async throws {
+        stub.on("getTodayWorkout", .json(200, todayJSON()))
+        let first = try #require(try await train().todayWorkout().exercises.first)
+        #expect(first.catalogId == nil)
+        #expect(first.recordBaseline == nil)
+        #expect(first.lastWeek == LastWeekSet(weightKg: 77.5, reps: 8, rir: 3))
+    }
+
     @Test func completedWorkoutCarriesItsEnergy() async throws {
         stub.on("getTodayWorkout", .json(200, #"""
         {"templateSessionId":"\#(sessionId)","exercises":[],"weekDoneDates":[],
