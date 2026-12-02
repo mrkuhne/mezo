@@ -481,7 +481,11 @@ final class EdzesStore {
             // lost (`WorkoutSession.apply`, mezo-r36n9.147).
             if var running = session {
                 // A finished one is a result: new targets would change what he reached (mezo-r36n9.240.3).
-                if closingSince == nil, !isFinishedOnServer(running) { running.apply(plan: fresh) }
+                if closingSince == nil, !isFinishedOnServer(running) {
+                    running.apply(plan: fresh)
+                    // A video saved while this read was on its way beats the older plan's copy (mezo-r36n9.234).
+                    for (id, url) in videos.savedVideos { running.setVideo(url, catalogId: id) }
+                }
                 if running != session { update(running) }
             }
         } catch {

@@ -152,7 +152,11 @@ struct TechniqueSheet: View {
             VStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.black)
-                    player.make(link) { event in state.handle(event, attempt: attempt) }
+                    player.make(link) { event in
+                        // A link tapped inside the embed leaves the player: it opens outside (spec §5.4).
+                        if case .outside(let url) = event, attempt == state.playback.attempt { openURL(url) }
+                        state.handle(event, attempt: attempt)
+                    }
                         .id(attempt)
                         .clipShape(RoundedRectangle(cornerRadius: link.provider == .youtube ? 0 : 20, style: .continuous))
                     // Until the player is ready there is nothing of it to cover; afterwards nothing is ever over it.

@@ -54,9 +54,12 @@ public final class TechniqueVideoModel {
 
     /// Loads the catalog once; a failed load can be retried, and two calls at once send one request.
     public func loadCatalog(force: Bool = false) async {
-        if let running = loadTask { await running.value; guard force else { return } }
+        if let running = loadTask {
+            await running.value
+            guard force else { return }
+        }
         if phase == .loaded && !force { return }
-        if let running = loadTask { await running.value; return }      // another caller started one meanwhile
+        if !force, let running = loadTask { await running.value; return }  // another caller started one meanwhile
         guard let load else { return }
         phase = .loading
         let task = Task { @MainActor [weak self] in
@@ -71,8 +74,12 @@ public final class TechniqueVideoModel {
         }
         loadTask = task
         await task.value
-        loadTask = nil
+        if loadTask == task { loadTask = nil }
     }
+
+    /// Every video saved through this model, by catalog id (nil = removed). A plan read that started before a save
+    /// carries the old copy; the store lays these over it.
+    public var savedVideos: [UUID: String?] { savedLinks }
 
     private func row(_ id: UUID) -> CatalogExercise? { catalog.first { $0.id == id } }
 

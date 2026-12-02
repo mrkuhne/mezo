@@ -153,4 +153,15 @@ struct EdzesStoreVideoTests {
         #expect(s.videos.shown(catalogId: catPress, copy: nil) == .link(link))
         #expect(s.videos.canEdit(catPress))
     }
+
+    @Test func aPlanReadStartedBeforeASaveDoesNotBringTheOldVideoBack() async throws {
+        let folder = directory()
+        let s = try await training(folder)
+        #expect(await s.videos.set(link, for: catPress) == .saved)
+        transport.on("getTodayWorkout", 200, todayJSON)                 // the older plan: no video
+        await s.load(force: true)
+        #expect(s.session?.exercises[UUID(uuidString: pressId)!]?.videoURL == link)
+        let again = store(folder)
+        #expect(again.session?.exercises[UUID(uuidString: pressId)!]?.videoURL == link)
+    }
 }

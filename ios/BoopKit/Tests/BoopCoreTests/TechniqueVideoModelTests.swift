@@ -230,4 +230,19 @@ struct TechniqueVideoModelTests {
         #expect(told)
         #expect(m.shown(catalogId: Self.a, copy: nil) == .link(Self.linkA))
     }
+
+    @Test func aForcedReloadAfterAnOlderLoadSendsItsOwnRequest() async {
+        let calls = Box(0), gate = Gate()
+        let m = TechniqueVideoModel(save: nil, loadCatalog: {
+            calls.value += 1
+            if calls.value == 1 { await gate.wait() }
+            return [Self.row(Self.a, Self.linkA)]
+        })
+        let first = Task { await m.loadCatalog() }
+        await Self.until { m.phase == .loading }
+        let forced = Task { await m.loadCatalog(force: true) }
+        gate.open()
+        await first.value; await forced.value
+        #expect(calls.value == 2, "the forced read must not reuse a load that started before it")
+    }
 }
