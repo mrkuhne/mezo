@@ -10,6 +10,7 @@
     "skippedToday" : null,
     "id" : "<uuid>",
     "name" : "Fekvenyomás",
+    "catalogId" : null,
     "muscle" : "chest",
     "warmupSets" : 2,
     "workingSets" : 3,
@@ -26,7 +27,18 @@
     "lastWeek" : {
       "weightKg" : 60.00,
       "reps" : 8,
-      "rir" : 1
+      "rir" : 1,
+      "date" : "<date>"
+    },
+    "recordBaseline" : {
+      "scope" : "SHARED",
+      "source" : "SHARED",
+      "allTimeBest" : {
+        "weightKg" : 60.00,
+        "reps" : 8,
+        "date" : "<date>"
+      },
+      "days" : [ ]
     },
     "prescribedSets" : [ {
       "technique" : null,
@@ -99,6 +111,7 @@
     "skippedToday" : null,
     "id" : "<uuid>",
     "name" : "Oldalemelés",
+    "catalogId" : null,
     "muscle" : "shoulders",
     "warmupSets" : 2,
     "workingSets" : 3,
@@ -115,7 +128,18 @@
     "lastWeek" : {
       "weightKg" : 10.00,
       "reps" : 12,
-      "rir" : 2
+      "rir" : 2,
+      "date" : "<date>"
+    },
+    "recordBaseline" : {
+      "scope" : "SHARED",
+      "source" : "SHARED",
+      "allTimeBest" : {
+        "weightKg" : 10.00,
+        "reps" : 12,
+        "date" : "<date>"
+      },
+      "days" : [ ]
     },
     "prescribedSets" : [ {
       "technique" : null,
@@ -188,6 +212,7 @@
     "skippedToday" : null,
     "id" : "<uuid>",
     "name" : "Guggolás",
+    "catalogId" : null,
     "muscle" : "quad",
     "warmupSets" : 2,
     "workingSets" : 3,
@@ -202,6 +227,12 @@
     "imageEndUrl" : null,
     "note" : null,
     "lastWeek" : null,
+    "recordBaseline" : {
+      "scope" : "SHARED",
+      "source" : "SHARED",
+      "allTimeBest" : null,
+      "days" : [ ]
+    },
     "prescribedSets" : [ {
       "technique" : null,
       "topHoldSec" : null,
@@ -266,6 +297,7 @@
     "skippedToday" : null,
     "id" : "<uuid>",
     "name" : "Hiperextenzió",
+    "catalogId" : null,
     "muscle" : "back",
     "warmupSets" : 2,
     "workingSets" : 3,
@@ -282,7 +314,18 @@
     "lastWeek" : {
       "weightKg" : 0.00,
       "reps" : 15,
-      "rir" : 2
+      "rir" : 2,
+      "date" : "<date>"
+    },
+    "recordBaseline" : {
+      "scope" : "SHARED",
+      "source" : "SHARED",
+      "allTimeBest" : {
+        "weightKg" : 0.00,
+        "reps" : 15,
+        "date" : "<date>"
+      },
+      "days" : [ ]
     },
     "prescribedSets" : [ {
       "technique" : null,
@@ -355,6 +398,7 @@
     "skippedToday" : null,
     "id" : "<uuid>",
     "name" : "Evezés",
+    "catalogId" : null,
     "muscle" : "back",
     "warmupSets" : 2,
     "workingSets" : 3,
@@ -371,7 +415,18 @@
     "lastWeek" : {
       "weightKg" : 70.00,
       "reps" : 7,
-      "rir" : 0
+      "rir" : 0,
+      "date" : "<date>"
+    },
+    "recordBaseline" : {
+      "scope" : "SHARED",
+      "source" : "SHARED",
+      "allTimeBest" : {
+        "weightKg" : 70.00,
+        "reps" : 7,
+        "date" : "<date>"
+      },
+      "days" : [ ]
     },
     "prescribedSets" : [ {
       "technique" : null,
