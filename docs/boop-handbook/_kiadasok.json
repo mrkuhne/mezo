@@ -1516,5 +1516,21 @@
       "mezo-r36n9.240.9"
     ],
     "mi_valtozott": "Az edzés lezárásakor kel a nap, a gömb felemelkedik és megtelik, a csillagok kigyúlnak aszerint, mennyit teljesítettél a tervből, a rekordjaid aranykártyán állnak. A Részletek oldalon a kalória, a megdolgoztatott izmok és egy jegyzet az edzésről, net nélkül is. A telefonodra még nem került fel: előtte javítunk egy ritka esetet, amikor az app a lezárás közben leáll."
+  },
+  "588863549": {
+    "cim": "Egy sorozat vagy sportalkalom nem mentődik kétszer",
+    "datum": "2026-12-02",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app"
+    ],
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.248",
+      "mezo-r36n9.216"
+    ],
+    "mi_valtozott": "Ha a szerver elmentett egy sorozatot vagy sportalkalmat, de a válasza elveszett, a telefon újraküldte, és a szerver kétszer mentette el. A szerver most felismeri az újraküldést, és csak az első példányt tartja meg. Két valódi, egyforma sorozat továbbra is megmarad, és amit közben töröltél vagy javítottál, azt az újraküldés nem állítja vissza. A védelem csak akkor teljes, ha a telefonon is az új verzió fut. Amit a régi verzió már elküldött, azt nem lehet utólag felismerni. A telefonra még nincs telepítve.",
+    "verzio": "3.55.1"
   }
 }
