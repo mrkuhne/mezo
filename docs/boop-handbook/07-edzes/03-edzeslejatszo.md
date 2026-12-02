@@ -11,6 +11,15 @@ osszefoglalo: Edzés közben a telefon sorozatról sorozatra vezet — előírt 
 
 ## Mit csinál
 
+**Technikavideó (2026-12-02):** egy gyakorlathoz egy YouTube- vagy Instagram-videót tehetsz. Ha van videója,
+emelés közben a gyakorlat **fotója gombbá válik** egy kis fehér lejátszás-jellel a sarkában — semmi más nem mozdul el.
+A fotóra koppintva nyílik a **Technika** lap: előbb csak a saját kártyánk látszik („YouTube-videó · Némítva indul"),
+a videó **csak a koppintásodra** tölt be, ott a lapon játszódik (a YouTube némítva indul, a hangot a saját gombjával
+kapcsolod be). A lapon van „Megnyitás kint", „Csere" és „Törlés" (utána „Visszavonom"), alatta a kiinduló és a végpont
+képe és a jegyzeted. Ha pihenő fut, a lap tetején ott a hátralévő idő, nullánál „Lejárt a pihenő". A videó nem változtat
+az edzéseden: se a sorozatokon, se a pihenőn, se az értesítésen. A mentés internetet kér; ha nem sikerül, a régi videó
+marad. A videó a gyakorlathoz tartozik, így minden napon és minden mezociklusban ugyanaz.
+
 **Kártyákba rendezve (2026-11-28, az Edzés újratervezés 5. lépése):** az eligazítás, a lejátszó, az összegzés és a
 lapjaik tartalma most egy-egy kártyába áll össze — **egyetlen gomb sem mozdult el, és egyik sem lett kisebb vagy
 nagyobb**. Az eligazítás tetején egy fő kártya áll a nap nevével és a három számmal, alatta „A mai sor" egy kártyában.
