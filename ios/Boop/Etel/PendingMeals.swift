@@ -25,11 +25,11 @@ struct PendingMealCards: View {
                     if case .ready(let d) = card.state {
                         let t = d.total
                         Text("\(huInt(Int(t.kcal.rounded()))) kcal · F \(Int(t.p.rounded())) g · Sz \(Int(t.c.rounded())) g · Zs \(Int(t.f.rounded())) g")
-                            .nkFont(12.5, design: .monospaced).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
-                        if let notice = draftNotice(d) { Text(notice).nkFont(13).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true) }
+                            .nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
+                        if let notice = draftNotice(d) { Text(notice).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true) }
                     }
                     if case .failed(let why) = card.state {
-                        Text(why).nkFont(13).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                        Text(why).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                     }
                     Text(pendingCardLine(card)).nkFont(14).lineSpacing(2).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                     if case .waiting = card.state { OfflineChip() }
@@ -53,7 +53,7 @@ struct PendingMealCards: View {
         let f = DateFormatter(); f.dateFormat = "MMM d. HH:mm"; f.locale = Locale(identifier: "hu_HU")
         let label: String = switch card.state { case .waiting: "A TELEFONON VAN"; case .failed: "NEM SIKERÜLT ELKÜLDENI"; case .ready: "JÓVÁHAGYÁSRA VÁR"; case .photoWaiting: "A FOTÓ MÉG A TELEFONON VAN" }
         return HStack(spacing: 8) {
-            Text("\(label) · \(f.string(from: card.capturedAt))").nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.55))
+            Text("\(label) · \(f.string(from: card.capturedAt))").nkFont(11, design: .monospaced).foregroundStyle(.etelSoft)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
     }

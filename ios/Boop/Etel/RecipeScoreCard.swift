@@ -41,7 +41,7 @@ struct RecipeScoreCard: View {
         } else {
             EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "egy adagra") {
                 Text("Ehhez a recepthez még nincs pontszám — nincs benne kalória, amiből számolni lehetne.")
-                    .nkFont(13.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -60,11 +60,11 @@ struct RecipeScoreCard: View {
             if let summary = b.summary, !summary.isEmpty {
                 Text(summary).nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             } else if proseWriting {
-                Text("Boop most írja a részletes magyarázatot…").nkFont(13).foregroundStyle(.white.opacity(0.5))
+                Text("Boop most írja a részletes magyarázatot…").nkFont(13).foregroundStyle(.etelSoft)
                     .fixedSize(horizontal: false, vertical: true)
             } else if proseLate {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("A magyarázat a szokásosnál lassabban készül.").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                    Text("A magyarázat a szokásosnál lassabban készül.").nkFont(13).foregroundStyle(.etelSoft)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(action: onCheckProse) {
                         Text(proseChecking ? "Megnézem…" : "Megnézem újra").nkFont(13, .semibold).foregroundStyle(.white)
@@ -82,7 +82,7 @@ struct RecipeScoreCard: View {
     }
 
     private func problemLine(_ text: String) -> some View {
-        Text(text).nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+        Text(text).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: day
@@ -122,14 +122,14 @@ struct RecipeScoreCard: View {
                 Text(name).nkFont(13, .medium).foregroundStyle(.white.opacity(0.8))
                 if !typeSize.isAccessibilitySize { Spacer() }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(huInt(eaten)) →").nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                    Text("\(huInt(eaten)) →").nkFont(12.5).foregroundStyle(.etelSoft)
                     Text(huInt(after)).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white)
                     if let t = row.target {
                         Text(over ? "· \(huInt(after - Int(t.rounded()))) \(unit.isEmpty ? name : unit) felett"
                                   : "/ \(huInt(Int(t.rounded())))\(unit.isEmpty ? "" : " \(unit)")")
-                            .nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                            .nkFont(12.5).foregroundStyle(.etelSoft)
                     } else if !unit.isEmpty {
-                        Text(unit).nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                        Text(unit).nkFont(12.5).foregroundStyle(.etelSoft)
                     }
                 }
             }
@@ -151,7 +151,7 @@ struct RecipeScoreCard: View {
     }
 
     private func legend(_ c: Color, _ t: String) -> some View {
-        HStack(spacing: 5) { Capsule().fill(c).frame(width: 12, height: 5); Text(t).nkFont(11).foregroundStyle(.white.opacity(0.5)) }
+        HStack(spacing: 5) { Capsule().fill(c).frame(width: 12, height: 5); Text(t).nkFont(11).foregroundStyle(.etelSoft) }
     }
 
     // MARK: rank
@@ -166,7 +166,7 @@ struct RecipeScoreCard: View {
                 }
             }
             if let logs, let line = recipeEatenLine(logs: logs) {
-                Text(line.prefix(1).uppercased() + line.dropFirst()).nkFont(13).foregroundStyle(.white.opacity(0.65))
+                Text(line.prefix(1).uppercased() + line.dropFirst()).nkFont(13).foregroundStyle(.etelSoft)
             }
         }
     }
@@ -174,7 +174,7 @@ struct RecipeScoreCard: View {
     private func fact(_ big: String, _ small: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(big).font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).foregroundStyle(.white)
-            Text(small).nkFont(11.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+            Text(small).nkFont(11.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -264,7 +264,7 @@ private struct RankStrip: View {
                 Spacer()
                 Text("jobb")
             }
-            .nkFont(10).foregroundStyle(.white.opacity(0.35))
+            .nkFont(10).foregroundStyle(.etelSoft)
         }
         .accessibilityElement().accessibilityLabel(label)
     }

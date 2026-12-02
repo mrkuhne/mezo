@@ -138,7 +138,7 @@ struct RecipeWorkshopSheet: View {
                 Text(problem).nkFont(13.5).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
-                TextField("", text: $model.input, prompt: Text(model.draft == nil ? "Mit szeretnél enni?" : "Mit változtassak?").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
+                TextField("", text: $model.input, prompt: Text(model.draft == nil ? "Mit szeretnél enni?" : "Mit változtassak?").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
                     .lineLimit(1...4).nkFont(15).foregroundStyle(.white).focused($typing).submitLabel(.send)
                     .onSubmit { Task { await model.send() } }
                     .padding(.horizontal, 16).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white.opacity(0.08)))
@@ -164,15 +164,15 @@ struct RecipeWorkshopSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             NKMono("A TERV")
             Text(d.name).nkFont(20, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Text("\(d.servings) adag · \(d.lines.count) hozzávaló · \(d.steps.count) lépés").nkFont(12.5, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+            Text("\(d.servings) adag · \(d.lines.count) hozzávaló · \(d.steps.count) lépés").nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft)
             ForEach(Array(d.lines.enumerated()), id: \.offset) { _, l in
                 HStack(spacing: 8) {
                     Text(l.name).nkFont(14.5).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     Text("\(l.amount == l.amount.rounded() ? "\(Int(l.amount))" : String(format: "%.1f", l.amount)) \(l.unit)")
-                        .nkFont(12.5, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                        .nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft)
                     if l.source != "pantry" {
-                        Text("nincs a kamrádban").nkFont(10.5, .medium).foregroundStyle(.white.opacity(0.65))
+                        Text("nincs a kamrádban").nkFont(10.5, .medium).foregroundStyle(.etelSoft)
                             .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(.white.opacity(0.1)))
                     }
                 }

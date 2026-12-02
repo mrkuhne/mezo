@@ -90,14 +90,14 @@ struct SkipSheet: View {
                 .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             EtelChoiceChips(options: skipChips.map { (id: $0.reason, label: $0.label) }, selected: picked) { picked = picked == $0 ? nil : $0 }
             if picked == .other {
-                TextField("", text: $text, prompt: Text("Mi történt? (nem kötelező)").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
+                TextField("", text: $text, prompt: Text("Mi történt? (nem kötelező)").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
                     .nkFont(15).foregroundStyle(.white).tint(.white).lineLimit(1...3)
                     .padding(.horizontal, 14).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
                     .accessibilityLabel("A kihagyás oka")
             }
             if let kcal = w.budget?.kcal, kcal > 0 {
                 Text("A \(w.label.lowercased()) \(huInt(Int(kcal.rounded()))) kcal-os kerete kiesik a mai napból; a többi étkezésed nem lesz nagyobb.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             NKPill(busy ? "Kihagyom…" : "Kihagyom") { Task { await skip(w) } }.disabled(busy)
         }
@@ -116,7 +116,7 @@ struct SkipSheet: View {
         EtelCard("KÍMÉLŐ MÓD") {
             switch kimeloState {
             case .loading:
-                Text("Megnézem, be van-e kapcsolva").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder)
+                Text("Megnézem, be van-e kapcsolva").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
             case .failed:
                 EtelProblem(text: "Most nem látom, be van-e kapcsolva a kímélő mód.", retry: { Task { await loadKimelo() } })
             case .ready:

@@ -62,8 +62,9 @@ struct RecipeDetailPage: View {
 
     var body: some View {
         if let recipe {
-            page(title: recipe.name, photo: store.recipeImages[recipe.id]) {
+            page(title: recipe.name, photo: store.large(.recipe(recipe.id)) ?? store.recipeImages[recipe.id]) {
                 header(recipe)
+                    .task(id: recipe.id) { if recipe.hasImage, let food = store.currentFood { await store.loadLarge(.recipe(recipe.id), food: food) } }
                 score(recipe)
                 sensitivity(recipe)
                 ingredients(recipe)
@@ -74,7 +75,7 @@ struct RecipeDetailPage: View {
             .blur(radius: openDim == nil ? 0 : 14)
             .animation(reduceMotion ? nil : .snappy, value: openDim == nil)
             // A real sheet, never a panel drawn over the page: its drag-down may close only itself (mezo-r36n9.226).
-            .sheet(item: Binding(get: { [d = openDim] in d }, set: { openDim = $0 })) { dimensionDrawer($0) }
+            .sheet(item: Binding(get: { [d = openDim] in d }, set: { openDim = $0 })) { dimensionDrawer($0).environment(\.nkRoomLook, EtelLook.room) }
             .mealPhotoLibrary(isPresented: $showLibrary) { data in
                 guard let data else { show("Ezt a képet nem tudom megnyitni"); return }
                 Task { await setPhoto(data, recipe) }
@@ -151,7 +152,7 @@ struct RecipeDetailPage: View {
             }
             .disabled(busyPhoto)
             if r.hasImage {
-                Button("Fotó törlése") { askRemove = true }.nkFont(13.5).foregroundStyle(.white.opacity(0.5)).buttonStyle(.plain).frame(minHeight: 40)
+                Button("Fotó törlése") { askRemove = true }.nkFont(13.5).foregroundStyle(.etelSoft).buttonStyle(.plain).frame(minHeight: 40)
             }
             Spacer(minLength: 0)
         }
@@ -168,7 +169,7 @@ struct RecipeDetailPage: View {
             EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "egy adagra") {
                 HStack(spacing: 14) {
                     EtelScoreRing(points: etelPoints(r.fit), size: 64)
-                    Text("Átnézem a hozzávalókat, számolom…").nkFont(13.5).foregroundStyle(.white.opacity(0.5))
+                    Text("Átnézem a hozzávalókat, számolom…").nkFont(13.5).foregroundStyle(.etelSoft)
                 }
             }
         case .unavailable:
@@ -176,7 +177,7 @@ struct RecipeDetailPage: View {
                 HStack(spacing: 14) {
                     EtelScoreRing(points: etelPoints(r.fit), size: 64)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("A pontszám részleteit most nem érem el.").nkFont(13.5).foregroundStyle(.white.opacity(0.6))
+                        Text("A pontszám részleteit most nem érem el.").nkFont(13.5).foregroundStyle(.etelSoft)
                             .fixedSize(horizontal: false, vertical: true)
                         Button { breakdownState = .loading; Task { await loadExtras(r) } } label: {
                             Text("Újra").nkFont(13, .semibold).foregroundStyle(.white).padding(.horizontal, 14).frame(height: 34)
@@ -238,7 +239,7 @@ struct RecipeDetailPage: View {
                 if !processed.isEmpty { NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(processed) { EtelPill(badge: $0) } } }
                 if facts.contains(where: { $0.state == .noData }) {
                     Text("A „nincs adat” nem azt jelenti, hogy nincs benne: a hozzávalókról nincs elég információ.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(12).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -253,7 +254,7 @@ struct RecipeDetailPage: View {
     private func ingredients(_ r: Recipe) -> some View {
         EtelSheetCard(label: "HOZZÁVALÓK", trailing: "\(r.servings) adagra") {
             if r.ingredients.isEmpty {
-                Text("Ehhez a recepthez nincs hozzávaló mentve.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                Text("Ehhez a recepthez nincs hozzávaló mentve.").nkFont(14).foregroundStyle(.etelSoft)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(r.ingredients.enumerated()), id: \.offset) { k, i in
@@ -268,7 +269,7 @@ struct RecipeDetailPage: View {
     private func steps(_ r: Recipe) -> some View {
         EtelSheetCard(label: "ELKÉSZÍTÉS", trailing: r.steps.isEmpty ? nil : "\(r.steps.count) lépés") {
             if r.steps.isEmpty {
-                Text("Ehhez a recepthez nincs lépés mentve.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                Text("Ehhez a recepthez nincs lépés mentve.").nkFont(14).foregroundStyle(.etelSoft)
             }
             ForEach(Array(r.steps.enumerated()), id: \.offset) { k, step in
                 HStack(alignment: .top, spacing: 12) {
@@ -281,7 +282,7 @@ struct RecipeDetailPage: View {
             if let url = r.sourceUrl {
                 HStack(spacing: 8) {
                     NKGlyph("link-deep", .white.opacity(0.55), size: 14)
-                    Text(url).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1).truncationMode(.middle)
+                    Text(url).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1).truncationMode(.middle)
                 }
                 .padding(.top, 4)
             }
@@ -291,9 +292,9 @@ struct RecipeDetailPage: View {
     private var history: some View {
         EtelSheetCard(label: "EDDIG", trailing: logs.map { $0.isEmpty ? nil : "\($0.count) alkalom" } ?? nil) {
             if logsProblem {
-                Text("Most nem látom, mikor etted.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                Text("Most nem látom, mikor etted.").nkFont(14).foregroundStyle(.etelSoft)
             } else if let logs {
-                if logs.isEmpty { Text("Még nem ettél belőle.").nkFont(14).foregroundStyle(.white.opacity(0.6)) }
+                if logs.isEmpty { Text("Még nem ettél belőle.").nkFont(14).foregroundStyle(.etelSoft) }
                 VStack(spacing: 0) {
                     ForEach(Array(logs.prefix(6).enumerated()), id: \.element.id) { k, l in
                         if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
@@ -306,7 +307,7 @@ struct RecipeDetailPage: View {
                     }
                 }
             } else {
-                Text("Betöltöm…").nkFont(14).foregroundStyle(.white.opacity(0.5)).redacted(reason: .placeholder)
+                Text("Betöltöm…").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
             }
         }
     }

@@ -29,7 +29,8 @@ struct MealDetailPage: View {
     private var isDrink: Bool { meal.slot == "drink" }
     private var title: String { mealTitle(meal, slotLabel: label) }
     private var online: Bool { ritmus?.online ?? true }
-    private var photo: Image? { store.photos[meal.id].map { Image(uiImage: $0) } }
+    /// The head: the large picture (own photo, else the one recipe's), the row picture while it loads; nil = the sky.
+    private var photo: Image? { (store.largeKey(of: meal).flatMap(store.large) ?? store.picture(of: meal)).map { Image(uiImage: $0) } }
     private var time: String {
         let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "hu_HU"); return f.string(from: meal.loggedAt)
     }
@@ -38,6 +39,12 @@ struct MealDetailPage: View {
         NKAreaSubPage(hue: .fuel, crumb: "Étel", eyebrow: isDrink ? "Ital" : "Étkezés", title: title, photo: photo, onBack: onClose) {
             VStack(spacing: 12) {
                 facts
+                    // Only a picture that exists is asked for in page size; it never reloads the day.
+                    .task(id: store.largeKey(of: meal)) {
+                        if let key = store.largeKey(of: meal), let food = store.currentFood, meal.hasPhoto || store.picture(of: meal) != nil {
+                            await store.loadLarge(key, food: food)
+                        }
+                    }
                 score
                 if !meal.items.isEmpty { ingredients }
                 // no spacer for the action bar: `NKAreaSubPage` already ends in 320 pt of padding and landscape
@@ -56,12 +63,12 @@ struct MealDetailPage: View {
                 onSaved()
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround() }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
         // A real sheet, never a panel drawn over the page: its drag-down may close only itself (decision #143).
-        .sheet(item: Binding(get: { [d = drawer] in d }, set: { drawer = $0 })) { drawerContent($0) }
+        .sheet(item: Binding(get: { [d = drawer] in d }, set: { drawer = $0 })) { drawerContent($0).environment(\.nkRoomLook, EtelLook.room) }
         .nkToast($toast)
         #if DEBUG
         // Simulator review: `-mealDim context` opens that dimension's drawer, `-mealDim glucose` the blood-sugar one.

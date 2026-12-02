@@ -127,7 +127,7 @@ struct ServingConfirm: View {
                 NKThumb(image: nil, glyph: "bowl-cream", size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(state.facts.name).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2)
-                    if let brand = state.facts.brand, !brand.isEmpty { Text(brand).nkFont(12.5).foregroundStyle(.white.opacity(0.55)) }
+                    if let brand = state.facts.brand, !brand.isEmpty { Text(brand).nkFont(12.5).foregroundStyle(.etelSoft) }
                 }
                 Spacer(minLength: 0)
             }
@@ -156,7 +156,7 @@ struct ServingConfirm: View {
                         .nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
                 }
                 Text("A nyilvános adatbázis adagadata gyakran a teljes dobozra vonatkozik, ezért mindig megkérdezem.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 Button { onConfirm(state.line()) } label: {
                     Text("Hozzáadom").nkFont(16, .semibold).foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 50)
                         .background(Capsule().fill(.white.opacity(state.canConfirm ? 0.95 : 0.3)))

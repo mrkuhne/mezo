@@ -107,7 +107,7 @@ struct DietSettingsSheet: View {
 
     @ViewBuilder private func content(_ m: DietSettingsModel) -> some View {
         if m.loading && m.draft == nil {
-            EtelCard { Text("A beállítások betöltése folyamatban").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder) }
+            EtelCard { Text("A beállítások betöltése folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder) }
         } else if m.draft == nil {
             EtelCard { EtelProblem(text: "A beállításaidat most nem látom, ezért nem is írom át őket.", detail: m.problem, retry: { Task { await m.load(); await m.refreshPreview() } }) }
         } else {
@@ -143,7 +143,7 @@ struct DietSettingsSheet: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(huInt(p.kcal)).font(.nkNumber(46)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
-                        Text("kcal").nkFont(14, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                        Text("kcal").nkFont(14, design: .monospaced).foregroundStyle(.etelSoft)
                     }
                     HStack(spacing: 8) {
                         macroTile("Fehérje", p.proteinG, share: kcalMacro > 0 ? Double(p.proteinG * 4) / kcalMacro : 0)
@@ -151,10 +151,10 @@ struct DietSettingsSheet: View {
                         macroTile("Zsír", p.fatG, share: kcalMacro > 0 ? Double(p.fatG * 9) / kcalMacro : 0)
                     }
                     Text(m.previewIsCurrent ? (m.dirty ? "Előnézet: mentésre válik élessé." : "Ezt a célt adja most a beállításod.") : "Számolom az új értékeket…")
-                        .nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                        .nkFont(12.5).foregroundStyle(.etelSoft)
                     if !p.fromGoal {
                         Text("Nincs aktív célod vagy testadatod, amiből számolhatnék, ezért ez az alapértelmezett számítás.")
-                            .nkFont(12.5).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                            .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .opacity(m.previewIsCurrent ? 1 : 0.55)
@@ -164,16 +164,16 @@ struct DietSettingsSheet: View {
             } else if m.previewProblem != nil {
                 EtelProblem(text: "Az előnézetet most nem tudom kiszámolni. Menteni ettől még lehet.", detail: m.previewProblem, retry: { Task { await m.refreshPreview() } })
             } else {
-                Text("Az előnézet számítása folyamatban").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder)
+                Text("Az előnézet számítása folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
             }
         }
     }
 
     private func macroTile(_ name: String, _ grams: Int, share: Double) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(name).nkFont(12).foregroundStyle(.white.opacity(0.6)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(name).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.7)
             Text("\(grams) g").nkFont(17, .semibold, design: .monospaced).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-            Text("\(Int((share * 100).rounded()))%").nkFont(11.5, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+            Text("\(Int((share * 100).rounded()))%").nkFont(11.5, design: .monospaced).foregroundStyle(.etelSoft)
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.06)))
     }
@@ -190,7 +190,7 @@ struct DietSettingsSheet: View {
                 if let problem = m.splitProblem {
                     Text(problem).nkFont(13).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("A fehérje-cél testsúly szerint védett; az eltérést a szénhidrát nyeli el.").nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                Text("A fehérje-cél testsúly szerint védett; az eltérést a szénhidrát nyeli el.").nkFont(12.5).foregroundStyle(.etelSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -213,7 +213,7 @@ struct DietSettingsSheet: View {
         EtelCard("FEHÉRJE-SZINT") {
             EtelChoiceChips(options: dietTiers, selected: m.draft?.proteinTier, minimum: 96) { m.draft?.proteinTier = $0 }
             Text("A testsúlyod és a zsírmentes tömeged szerinti számítást is állítja; a cél a kettő közül a nagyobb, egy felső korláttal.")
-                .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
         }
     }
 

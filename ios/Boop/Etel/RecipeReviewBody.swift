@@ -25,7 +25,7 @@ struct EtelStepper: View {
                     .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     .font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
                     .frame(width: 56).accessibilityLabel(label)
-                Text(unit).nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize().frame(minWidth: 26, alignment: .leading)
+                Text(unit).nkFont(13).foregroundStyle(.etelSoft).fixedSize().frame(minWidth: 26, alignment: .leading)
             }
             .padding(.horizontal, 4)
             button("+", "\(label): több") { onChange(value + step) }
@@ -105,7 +105,8 @@ private struct ReviewFoodFormSheet: ViewModifier {
                 }
             }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround() }
+            .environment(\.nkRoomLook, EtelLook.room)
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -184,19 +185,19 @@ struct ReviewBody: View {
 
     private func headCard(_ review: RecipeReview) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            TextField("", text: Binding(get: { review.name }, set: { model.review?.name = $0 }), prompt: Text("A recept neve").foregroundStyle(.white.opacity(0.4)),
+            TextField("", text: Binding(get: { review.name }, set: { model.review?.name = $0 }), prompt: Text("A recept neve").foregroundStyle(.white.opacity(0.7)),
                       axis: .vertical)
                 .lineLimit(1...3).nkFont(22, design: .serif).foregroundStyle(.white).focused($typing).accessibilityLabel("A recept neve")
             Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
             HStack(spacing: 10) {
-                Text("Adag").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                Text("Adag").nkFont(13).foregroundStyle(.etelSoft)
                 Spacer(minLength: 6)
                 EtelStepper(value: Double(review.servings), unit: "adag", step: 1, label: "Adagok száma") { v in
                     model.review?.servings = min(12, max(1, Int(v.rounded())))
                 }
             }
             HStack(spacing: 10) {
-                Text("Étkezés").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                Text("Étkezés").nkFont(13).foregroundStyle(.etelSoft)
                 Spacer(minLength: 6)
                 Menu {
                     ForEach(categories, id: \.key) { c in Button(c.label) { model.review?.category = c.key } }
@@ -213,7 +214,7 @@ struct ReviewBody: View {
             if let url = review.sourceUrl {
                 HStack(spacing: 8) {
                     NKGlyph("link-deep", .white.opacity(0.55), size: 14)
-                    Text(url).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1).truncationMode(.middle)
+                    Text(url).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1).truncationMode(.middle)
                 }
             }
         }
@@ -258,7 +259,7 @@ struct ReviewBody: View {
                     Text(l.line.name).nkFont(16, .medium).foregroundStyle(.white.opacity(l.removed ? 0.45 : 1)).strikethrough(l.removed)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     if let said = face.said {
-                        Text("„\(said)”").nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                        Text("„\(said)”").nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
@@ -272,7 +273,7 @@ struct ReviewBody: View {
             if !l.removed {
                 Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
                 HStack(spacing: 10) {
-                    Text("Mennyiség").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                    Text("Mennyiség").nkFont(13).foregroundStyle(.etelSoft)
                     Spacer(minLength: 6)
                     EtelStepper(value: l.line.amount, unit: face.unit, step: ["g", "ml"].contains(face.unit.lowercased()) ? 10 : 0.5,
                                 label: "\(l.line.name) mennyisége") { model.setAmount(l.id, $0) }
@@ -372,7 +373,7 @@ struct ReviewBody: View {
 
     private func outline(_ title: String, quiet: Bool = false, label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(13.5, .medium).foregroundStyle(.white.opacity(quiet ? 0.65 : 0.9))
+            Text(title).nkFont(13.5, .medium).foregroundStyle(.white.opacity(quiet ? 0.75 : 0.9))
                 .padding(.horizontal, 14).frame(minHeight: 38)
                 .background(Capsule().fill(.white.opacity(quiet ? 0 : 0.08)).overlay(Capsule().stroke(.white.opacity(quiet ? 0.2 : 0.16))))
         }
@@ -398,7 +399,7 @@ struct ReviewBody: View {
                 fact("kcal", $facts.kcal); fact("fehérje", $facts.proteinG); fact("szénh.", $facts.carbsG); fact("zsír", $facts.fatG)
             }
             Text(l.ownFacts ? "A saját adatod áll a kamrában." : "Ezt Boop becsülte. Írd át, ha a csomagoláson más áll.")
-                .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             if let problem = model.factsProblems[l.id] {
                 Text(problem).nkFont(12.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             }
@@ -419,7 +420,7 @@ struct ReviewBody: View {
 
     private func fact(_ label: String, _ value: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).nkFont(11).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).nkFont(11).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
             TextField("", value: value, format: .number).keyboardType(.decimalPad).focused($typing)
                 .font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white)
                 .padding(.vertical, 9).padding(.horizontal, 8).frame(maxWidth: .infinity)
@@ -451,7 +452,7 @@ struct ReviewBody: View {
                     VStack(alignment: .leading, spacing: 6) {
                         EtelPill(text: "nincs allergén-adat", tone: .muted)
                         Text("\(silent.joined(separator: ", ")). Ez nem azt jelenti, hogy nincs benne semmi — csak nem tudom.")
-                            .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                            .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -488,10 +489,10 @@ struct ReviewBody: View {
         EtelSheetCard(label: "ELKÉSZÜLT SÚLY") {
             if review.cookedWeightIsEstimate {
                 Text("Nyersen \(huInt(Int(review.rawWeightG.rounded()))) g. Amit nem lehet grammban mérni (darab, csokor), az nincs benne.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("A forrás szerint az elkészült étel \(huInt(Int(review.cookedWeightG.rounded()))) g.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

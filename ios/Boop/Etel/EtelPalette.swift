@@ -1,8 +1,8 @@
 import SwiftUI
 
 // Étel colours (decision #140, owner 2026-11-28): one main colour — green — and two sub colours, honey and coral.
-// Every score dimension wears its own shade of the three families. This slice uses it in the recipe evaluation; the
-// rest of Étel follows in its own issue.
+// Every score dimension wears its own shade of the three families. Since mezo-r36n9.229 (decisions #187-#195) the
+// whole Étel room follows it: meal tones, macro marks and drawings live in EtelLook.swift and EtelMarks.swift.
 
 enum DayMacro: CaseIterable, Equatable, Sendable { case kcal, protein, carbs, fat }
 

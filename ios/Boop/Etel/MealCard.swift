@@ -33,7 +33,7 @@ struct DimensionGrid: View {
                                     Capsule().fill(Hue.fuel.glow.opacity(0.9)).frame(width: g.size.width * Double(e.points ?? 0) / 100)
                                 }
                             }
-                        Text(e.name).nkFont(9.5).foregroundStyle(.white.opacity(0.55)).lineLimit(2).minimumScaleFactor(0.7)
+                        Text(e.name).nkFont(9.5).foregroundStyle(.etelSoft).lineLimit(2).minimumScaleFactor(0.7)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.vertical, 9).padding(.horizontal, 6).frame(maxWidth: .infinity)

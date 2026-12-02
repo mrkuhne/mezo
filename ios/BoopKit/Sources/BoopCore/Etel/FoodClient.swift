@@ -19,13 +19,15 @@ extension UUID {
 public struct FoodClient: Sendable {
     private let client: Client
     private let cal: Calendar
+    private let photos: FoodPhotoStore?
 
+    /// `photos`: the same store the client was made with (`makeClient(photos:)`); nil = no picture is stored.
     /// Dates on the wire are Gregorian, in the device zone (a Buddhist/Japanese device calendar would send year 2569).
-    public init(client: Client, calendar: Calendar = .current) {
+    public init(client: Client, calendar: Calendar = .current, photos: FoodPhotoStore? = nil) {
         var greg = Calendar(identifier: .gregorian)
         greg.timeZone = calendar.timeZone
         greg.locale = Locale(identifier: "en_US_POSIX")
-        self.client = client; self.cal = greg
+        self.client = client; self.cal = greg; self.photos = photos
     }
 
     /// `yyyy-MM-dd` of a device-local day.
@@ -1045,6 +1047,20 @@ public struct FoodClient: Sendable {
         return UUID(uuid: (d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7], d[8], d[9], d[10], d[11], d[12], d[13], d[14], d[15]))
     }
 
+    // MARK: - Stored pictures
+
+    /// The picture kept on this phone for the signed-in account, shown until the server confirms or replaces it.
+    public func storedPhoto(_ key: FoodPhotoKey) async -> Data? {
+        guard let photos, let directory = await photos.current else { return nil }
+        return await photos.photo(key, in: directory)?.data
+    }
+
+    /// Drops this phone's copy of a picture the server's lists no longer name.
+    public func forgetStoredPhoto(_ key: FoodPhotoKey) async {
+        guard let photos, let directory = await photos.current else { return }
+        await photos.remove(key, in: directory)
+    }
+
     // MARK: - Meal photo
 
     /// The photo bytes of a meal, nil when it has none. Ask only for a meal whose `hasPhoto` is true. The app's transport
@@ -1083,11 +1099,13 @@ public struct FoodClient: Sendable {
         }
     }
 
-    /// Removes EVERY meal photo of the owner. Destructive: the caller asks for confirmation first.
+    /// Removes EVERY meal photo of the owner, and then the phone's copies of them. Destructive: the caller asks for
+    /// confirmation first.
     public func deleteAllPhotos() async throws {
+        let directory = await photos?.current
         try await call {
             switch try await client.deleteAllMealPhotos() {
-            case .noContent: return
+            case .noContent: if let directory { await photos?.removeMealPhotos(in: directory) }
             case .unauthorized: throw FoodFetchError.unauthorized
             case .undocumented: throw FoodFetchError.server
             }

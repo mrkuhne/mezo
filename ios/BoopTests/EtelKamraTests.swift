@@ -309,4 +309,13 @@ struct EtelKamraTests {
         #expect(usualMealLine(u) == "Ebéd · 3× az elmúlt 4 hétben")
         #expect(usualMealLine(UsualMeal(key: "k", title: "Tojás", slot: "dinner", count: 1, lastLoggedAt: Date())) == "Vacsora · 1× az elmúlt 4 hétben")
     }
+
+    // MARK: the Étel colours (mezo-r36n9.229)
+
+    /// The NOVA bar wears its own blue-violet scale, so colour is never the only signal: every part keeps its words.
+    @Test func theNovaMixKeepsItsWords() {
+        let mix = shelfNovaMix([row("a", nova: 1), row("b", nova: 3), row("c", nova: 4), row("d", nova: nil)])
+        #expect(mix.count == 4)
+        #expect(mix.allSatisfy { !$0.label.trimmingCharacters(in: .whitespaces).isEmpty })
+    }
 }

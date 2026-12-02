@@ -26,10 +26,13 @@ public func makeTransport() -> URLSessionTransport {
 }
 
 /// `timeZone`: the zone timestamps are written in (the device's, following it when it changes) — see the transcoder.
+/// `photos`: the stored food pictures; nil = none kept. Their middleware is the outermost one, so the account's folder is
+/// read before the token: an answer fetched with the next account's token can never land in this account's folder.
 public func makeClient(baseURL: URL = BoopConfig.apiBaseURL, tokens: TokenStore, transport: any ClientTransport = makeTransport(),
-                       timeZone: TimeZone = .autoupdatingCurrent) -> Client {
-    Client(serverURL: baseURL, configuration: .init(dateTranscoder: FlexibleISO8601Transcoder(timeZone: timeZone)),
-           transport: transport, middlewares: [AuthMiddleware(tokens: tokens)])
+                       timeZone: TimeZone = .autoupdatingCurrent, photos: FoodPhotoStore? = nil) -> Client {
+    let photoMiddleware: [any ClientMiddleware] = photos.map { [FoodPhotoMiddleware(store: $0)] } ?? []
+    return Client(serverURL: baseURL, configuration: .init(dateTranscoder: FlexibleISO8601Transcoder(timeZone: timeZone)),
+           transport: transport, middlewares: photoMiddleware + [AuthMiddleware(tokens: tokens)])
 }
 
 /// ISO-8601 dates with or without fractional seconds. The backend writes Java `Instant`s, which carry

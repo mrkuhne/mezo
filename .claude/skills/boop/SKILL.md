@@ -61,7 +61,7 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   watchOS app, no weekly reinstall. Until then the free team rules in §3 apply.
 - **Order** (2026-11-11): repair → data foundation → spine → **daily loop** → food / training + Watch → the Plan →
   day capacity → one AI.
-- **Napkelte is the look** (2026-11-10): dark glass, painted sky per page, colour only in sky + orbs, white type,
+- **Napkelte is the look** (2026-11-10): dark glass, painted sky per page, colour only in sky + orbs (**one exception, owner 2026-11-29, #187: the Étel room** wears tinted cards, drawn food and macro colours; see `docs/features/boop-ios.md` §2 *The Étel look*), white type,
   serif headlines / Outfit numbers / mono labels, the orb rising as the sun, mini orbs as a lens, icon-only bottom
   bar, "Készenlét" is called **Forma**. Never emoji; no SF Symbols except chevrons/arrows.
 - **Photos: "a photo in the sky, a photo on the card"** (2026-11-13, round B3/b, spec
@@ -216,6 +216,7 @@ never ask him for a password.
 | L7 Pénz · gyakorlás és javaslatok | `mezo-r36n9.105` | **built 2026-11-20** (not yet deployed) | server `feature/penz` `service/practice` (paper trades, R, cap, deterministic weekly review) + `service/proposal` (splitter, validator, `PenzCatalogSeed`, strategy); iOS `Penz/{PenzGyakorlas,PenzPracticeSheets,PenzProposalViews}` + `BoopCore/Penz/Penz{Practice,Proposal}*`, shared `NKProposalCard`/`NKWhyBody`, 422/409 coded rejections in `PlanTransport`. Build notes `docs/superpowers/plans/2026-11-20-boop-penz-l7-build.md` |
 | L6 Az egy AI látja a pénzt és a levelet + szálak | `mezo-r36n9.43` | open | after L3 + L5 + B8 |
 | Sport terület — the eleventh orb after Edzés; gym and sport as two layers everywhere | `mezo-r36n9.188` | **shipped 2026-11-28 (S1–S6)** — server S1 (`BoopDay.sport`, kind-matched done) + S2 (`/api/train/sport/*` read models); app S3 Sport room Ma + Log/Skip sheets, S4 Hét + weekly rhythm, S5 Napló + Test, S6 day page rows/path/goals, the Ma wall `sport` source, the Edzés room's „Ma sport van", the „+" sheet on `SportLogSheet`. Code `ios/Boop/Sport/`, `BoopCore/Sport/`; spec `2026-11-27-boop-sport-design.md`. Follow-ups `mezo-r36n9.216` (server clientRef), `.222` (capacity replan on a corrected/deleted session) | — |
+| Étel szín és élet — the Étel room in its own look (an exception to „colour only in sky + orbs”, #187) | `mezo-r36n9.229` | **built 2026-12-02** (decisions #187–#195, plan `2026-11-30-boop-etel-szin.md`) — tinted meal cards, drawn food, orb-with-a-spark score icon, Hét bars by macro, green drawers; small text white ≥ 70 % (`.etelSoft`); per-account photo store with ETags, picture order own → one recipe's → drawing. A shared-kit parameter set `NKRoomLook` (defaults = today's look) carries it; a sheet needs the look handed to it. App only. `docs/features/boop-ios.md` §2, §3, §9. |
 
 **B8 must allow for this even though it ships first:** area contributors in "miért?" are an **open set**, not five
 fixed experts; the memory corpus must admit non-biometric daily facts (a cost, a mail verdict) through the same

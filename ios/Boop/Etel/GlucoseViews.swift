@@ -48,7 +48,7 @@ struct GlucoseCurve: View {
                     Text(label)
                 }
             }
-                .nkFont(10.5).foregroundStyle(.white.opacity(0.45)).lineLimit(1).minimumScaleFactor(0.6)
+                .nkFont(10.5).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.6)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.spoken(level))
@@ -213,7 +213,7 @@ struct GlucoseDetail: View {
         .background(LinearGradient(colors: [level.color.opacity(0.2), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea())
         // One height only: a drag-down closes it, it never just steps down.
         .presentationDetents([.fraction(0.85)])
-        .presentationBackground(NK.ground)
+        .presentationBackground { EtelGround() }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
@@ -227,7 +227,7 @@ struct GlucoseDetail: View {
     }
 
     private func small(_ text: String) -> some View {
-        Text(text).nkFont(12.5).lineSpacing(2).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+        Text(text).nkFont(12.5).lineSpacing(2).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
     }
 
     private func row(_ glyph: String, _ title: String, _ body: String) -> some View {
