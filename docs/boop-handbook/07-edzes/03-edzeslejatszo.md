@@ -16,8 +16,7 @@ lapjaik tartalma most egy-egy kártyába áll össze — **egyetlen gomb sem moz
 nagyobb**. Az eligazítás tetején egy fő kártya áll a nap nevével és a három számmal, alatta „A mai sor" egy kártyában.
 Emelés közben a gyakorlat neve, a mai technika sora, a jegyzeted és a technikás sorozat lépései **egy kártyát**
 alkotnak, a terv sora és a sorozatok táblázata egy halkabbat. Pihenőn a „Következik" sor a leghalkabb kártya; a három
-kérdés egy kártyában áll. Az összegzés tetején egy fő kártya mutatja az eredményt (szett, ismétlés, megmozgatott kg,
-kalória), a rekordok és a megdolgoztatott izmok külön kártyát kapnak. A lapok (jegyzet, szett javítása, „Mit csinálunk
+kérdés egy kártyában áll. Az összegzés kártyáit 2026 decemberében az ünnepi lezárás váltotta fel (lejjebb). A lapok (jegyzet, szett javítása, „Mit csinálunk
 vele?", rekordok, technika, „Mit csinálsz helyette?", „Pihenő vége", „Mi van a termemben", az edzés pótlása) tartalma
 szintén kártyában ül.
 
@@ -64,21 +63,40 @@ szintén kártyában ül.
 - **„Kis méretre":** a lejátszó becsukódik, de **az edzés tovább fut** — a menüben „Folytatom" áll.
 - **Semmi nem vész el:** amit rögzítesz, az azonnal a telefonra kerül és sorban megy fel a szerverre. Ha a pince
   közepén vagy térerő nélkül, akkor is. Ha az app összeomlik vagy lezárod a telefont, az edzés ott folytatódik.
+- **Egy sorozat nem mentődik kétszer (2026-12-01):** ha a szerver elmentette, de a válasza elveszett, a telefon újra
+  elküldi, és a szerver felismeri. Két valódi, egyforma sorozat megmarad. Amit közben töröltél vagy javítottál, azt az
+  újraküldés nem állítja vissza. **A védelemhez a telefonon is az új verzió kell.** Amit a régi verzió már elküldött, azt
+  a frissítés utáni újraküldéskor nem lehet felismerni.
 
-**A lezárás (B5, 2026-11-17):** egyetlen mozdulat visz végig mindenen — a gömb felkel, a számok nulláról felszámolnak,
-a szakaszok sorban érkeznek. Egy mondat arról, milyen nap volt (ez **soha nem szid le**), a nap három száma, az új
-rekordjaid aranyban, és a test azokkal az izmokkal, amiket ma megdolgoztattál. Ha kevesebb mozgást kértél a
-telefonodon, az egész azonnal a kész állapotában jelenik meg.
+**Ünnepi lezárás két oldalon (2026-12, te kérted vissza: #153–#157; a telefonodra még nem került fel):**
 
-**Kalória a végén (2026-11-25):** a három szám alatt egy sor mondja, mennyi kalóriát égettél. Először a **becslés** jön
+- **Első oldal — az ünneplés.** Kel a nap, a gömb felemelkedik és megtelik, a csillagok balról jobbra kigyúlnak, utána jön az
+  értékelő mondat, az arany rekordkártya és a nap számai. Ez nem egészen 3 másodperc, és egy koppintás azonnal a végére
+  ugrik. Az utolsó elért csillagnál a telefon egyszer rezeg.
+- **A csillagok a tervből számolódnak:** a tervezett szettekből, ismétlésekből és súlyból. A kihagyott gyakorlat nem
+  számít bele a csillagokba, de amit előtte megcsináltál belőle, benne van a számokban, a rekordokban és az izmokban. Az
+  értékelő mondat **soha nem szid le**. Ha nincs számolható szetted, „Rögzítve.” áll ott, csillagok nélkül. Ha súlyt
+  nem mozgattál, a „kg megmozgatva” kimarad; ha egyáltalán nem rögzítettél szettet, mindhárom szám 0.
+- **Második oldal — Részletek:** kis csillagokkal az értékelés, a kalória, a test a ma megdolgoztatott izmokkal, izmonként a
+  szettek száma, és a jegyzet. A „Vissza az értékeléshez” az első oldalra visz, újabb ünneplés nélkül.
+- **„Hogy ment?”:** itt írhatsz jegyzetet az egész edzésről (legfeljebb 1000 karakter; egy emoji kettőnek vagy többnek
+  számít), net nélkül is. Amíg a lezáró oldal nyitva van, átírhatod vagy törölheted. Ha mentés nélkül zárod be a lapot, a
+  módosítás elvész, de a lezáró oldal nyitva marad. A jegyzetet később még sehol nem látod viszont.
+- **Az eredmény nem változik, amíg az oldal nyitva van:** egy frissítés vagy a zárolt képernyő kártyája nem írja át. Csak a
+  kalória érkezhet később. **Kivétel, még javítjuk:** ha az app ezen az oldalon áll le, mielőtt a szerver visszaigazolta a
+  lezárást (például nincs net), az edzés újra megnyílhat, és az eredmény is változhat.
+- **Újranézve** („Megnézem a mai eredményt”) ugyanezt látod, mozgás, rezgés és jegyzetsor nélkül. Ha a telefonodon
+  bekapcsolod a Mozgáscsökkentést, minden azonnal a végső állapotában jelenik meg.
+
+**Kalória a végén (2026-11-25):** a Részletek oldalon egy kártya mutatja, mennyi kalóriát égettél. Először a **becslés** jön
 („kb. 380 kcal · becslés · az órád pontosítja”, például) — a szerver számolja az edzés aktív idejéből és a testadataidból,
 ugyanazzal a módszerrel, amivel a napi étkezési kereted is számol. Ha az órád is rögzítette az edzést, és az adata
 beérkezett, a becslés helyére **az órád mérése** kerül („412 kcal · az órád mérte”, például) — ezt a „Megnézem a mai
-eredményt” lapon látod. Ha egyik sincs (nincs net, vagy még nincs testsúlyod), a sor egyszerűen nem jelenik meg; a telefon
+eredményt” lapon látod. Ha egyik sincs (nincs net, vagy még nincs testsúlyod), a kártya egyszerűen nem jelenik meg; a telefon
 nem talál ki számot. Ehhez a lezárás már a lezáró kép megnyílásakor felmegy a szerverre, nem csak a „Kész” gombra.
 
-**Ami szándékosan kimaradt a Lágy változatból:** az ötcsillagos pontozás, a pontok és a küldetések. A Boop nem
-játékosít, és egy edzés itt nincs leosztályozva ötből.
+**Ami szándékosan kimarad:** a pontok, a szintek és a Lágy változat játékos küldetései. A csillagok csak azt mutatják, hogyan
+sikerült az aznapi terv.
 
 **A régi leírás (ami ebből még nem él):**
 1. **Sorozatonként:** a léptető előre kitöltve az előírt súllyal, ismétléssel és tartalékkal (RIR); súlytalan gyakorlatnál csak ismétlés.

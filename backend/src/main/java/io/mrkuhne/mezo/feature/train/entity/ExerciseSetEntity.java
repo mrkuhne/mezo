@@ -93,4 +93,8 @@ public class ExerciseSetEntity extends OwnedEntity {
     /** The trained rep range (ceiling), snapshotted from the set's own exercise row at create (null = legacy). */
     @Column(name = "target_rep_max")
     private Integer targetRepMax;
+
+    /** The phone's idempotency key (unique per owner, deleted rows included); null when none was sent. */
+    @Column(name = "client_ref", updatable = false)
+    private UUID clientRef;
 }

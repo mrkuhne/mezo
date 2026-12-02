@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.feature.meal.port.SeasonMenuPort;
 import io.mrkuhne.mezo.feature.meal.repository.MealRepository;
 import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
 import io.mrkuhne.mezo.feature.nutrition.service.AllergenState;
+import io.mrkuhne.mezo.feature.nutrition.service.DailyTargets;
 import io.mrkuhne.mezo.feature.nutrition.service.SensitivityProfile;
 import io.mrkuhne.mezo.feature.nutrition.service.SensitivityService;
 import io.mrkuhne.mezo.feature.nutrition.service.dayplan.BudgetSplitter;
@@ -162,6 +163,9 @@ public class DayPlanService {
         SensitivityProfile profile = anyOffer ? sensitivities.profile(userId) : null;
         List<RecipeCandidate> candidates = anyOffer ? allowedCandidates(userId) : List.of();
         Map<String, SeasonMenuPort.MenuMeal> menu = anyOffer ? approvedMenu(userId, date) : Map.of();
+        // The menu was planned with the day's planned training counted in, so its meals are matched on that same
+        // basis (mezo-r36n9.146); the window budgets shown here stay the served ones.
+        List<Macros4> menuBudgets = menu.isEmpty() ? budgets : plannedBudgets(userId, date, placed, budgeted);
         List<DayPlanWindow> windows = new ArrayList<>(placed.size());
         for (int i = 0; i < placed.size(); i++) {
             PlannedWindow w = placed.get(i);
@@ -169,7 +173,8 @@ public class DayPlanService {
             boolean offer = isOpen(states.get(i)) && budget != null;
             windows.add(new DayPlanWindow(w.slotKey(), w.kind(), w.label(),
                 time(w.fromMin()), time(w.toMin()), budget, states.get(i), assigned.get(i),
-                offer ? suggestion(w.slotKey(), budget, menu.get(skipKeys.get(i)), candidates, profile) : null));
+                offer ? suggestion(w.slotKey(), budget, menuBudgets.get(i), menu.get(skipKeys.get(i)), candidates,
+                    profile) : null));
         }
 
         return new DayPlan(date, List.copyOf(windows), remaining(day, budgeted),
@@ -251,11 +256,12 @@ public class DayPlanService {
 
     /**
      * The window's offer: the approved weekly menu's meal for this window wins (Évad S3 — the menu is the single
-     * source of the day's suggestions once he approved it); otherwise the picker over the allowed recipes.
+     * source of the day's suggestions once he approved it); otherwise the picker over the allowed recipes, for the
+     * served {@code budget}. {@code menuBudget} is the window with the day's planned training counted in.
      */
-    private static Suggestion suggestion(SlotKey slot, Macros4 budget, SeasonMenuPort.MenuMeal menuMeal,
-            List<RecipeCandidate> candidates, SensitivityProfile profile) {
-        if (menuMealStillFits(menuMeal, budget, candidates, profile)) {
+    private static Suggestion suggestion(SlotKey slot, Macros4 budget, Macros4 menuBudget,
+            SeasonMenuPort.MenuMeal menuMeal, List<RecipeCandidate> candidates, SensitivityProfile profile) {
+        if (menuMealStillFits(menuMeal, menuBudget, candidates, profile)) {
             String protein = menuMeal.proteinG() == null ? "" : ", " + menuMeal.proteinG() + " g fehérje";
             return new Suggestion(Suggestion.Kind.RECIPE, menuMeal.recipeId(),
                 menuMeal.name() + " — " + menuMeal.kcal() + " kcal" + protein + ".",
@@ -270,8 +276,8 @@ public class DayPlanService {
     /**
      * An approved menu meal speaks for a window only while it still belongs there: it names a recipe, that recipe is
      * still offered (allowed by the season, not blocked by his rules — he may have changed either since approving),
-     * and the live window is about the size the meal was planned for (a moved workout or a kímélő day re-shapes the
-     * windows; then the slot#n key may point at a different window).
+     * and the window, as planned today ({@link #plannedBudgets}), is about the size the meal was planned for (a moved
+     * workout or a kímélő day re-shapes the windows; then the slot#n key may point at a different window).
      */
     private static boolean menuMealStillFits(SeasonMenuPort.MenuMeal m, Macros4 budget, List<RecipeCandidate> candidates,
             SensitivityProfile profile) {
@@ -304,10 +310,18 @@ public class DayPlanService {
         return allowed.isEmpty() ? all : all.stream().filter(r -> allowed.contains(r.id())).toList();
     }
 
+    /** The placed windows' budgets with the day's still-unlogged training counted in — the weekly menu's basis. */
+    private List<Macros4> plannedBudgets(UUID userId, LocalDate date, List<PlannedWindow> placed, boolean budgeted) {
+        DailyTargets t = fuelDays.plannedTargets(userId, date);
+        return moveEnergy(placed, BudgetSplitter.split(new Macros4(t.kcal(), t.p(), t.c(), t.f()), placed, budgeted),
+            dayAdjustments.slotSplit(userId, date));
+    }
+
     /**
-     * The meal windows a future (or any) day would have, with their budgets and no log folded in — the weekly menu's
-     * frame (Évad S3). Windows of a kímélő (GUIDANCE) day carry no budget. {@code ordinal} is the window's position
-     * among same-slot windows (the skip key's {@code n}); {@code sessions} are the day's workout windows.
+     * The meal windows a future (or any) day would have, with their budgets — the weekly menu's frame (Évad S3). The
+     * budgets count the day's planned training in ({@link #plannedBudgets}, mezo-r36n9.146); windows of a kímélő
+     * (GUIDANCE) day carry none. {@code ordinal} is the window's position among same-slot windows (the skip key's
+     * {@code n}); {@code sessions} are the day's workout windows.
      */
     @Transactional(readOnly = true)
     public Skeleton skeleton(UUID userId, LocalDate date) {
@@ -323,8 +337,7 @@ public class DayPlanService {
             .sorted(Comparator.comparingInt(TrainingBlock::startMin))
             .toList();
         List<PlannedWindow> placed = placeWindows(userId, anchor, blocks);
-        List<Macros4> budgets = moveEnergy(placed, BudgetSplitter.split(dayBudget(day), placed, budgeted),
-            dayAdjustments.slotSplit(userId, date));
+        List<Macros4> budgets = plannedBudgets(userId, date, placed, budgeted);
         Map<SlotKey, Integer> seen = new EnumMap<>(SlotKey.class);
         List<SkeletonWindow> windows = new ArrayList<>(placed.size());
         for (int i = 0; i < placed.size(); i++) {

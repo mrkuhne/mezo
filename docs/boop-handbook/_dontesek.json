@@ -2251,5 +2251,54 @@
     "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
     "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
     "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
+  },
+  "d-2026-12-01-technika-video-kinezet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó kinézete: a gyakorlat képe a gomb",
+    "suly": "Közepes",
+    "valasztas": "A próbaváltozat kinézete jó, a kártyán a B változattal: ha van videó, a gyakorlat képe nyitja meg a Technika lapot, és egy kis lejátszás jel van rajta.",
+    "miert": "Az ajánlást fogadtad el. Így hosszú névnél sem csúszik lejjebb a „Kész” gomb a legkisebb telefonon.",
+    "kovetkezmeny": "A terv ebből a kinézetből indul. A VoiceOvert és a csökkentett mozgást az építéskor kell ellenőrizni.",
+    "levaltotta": "Nem ezt választottad: külön gomb a gyakorlat neve mellett."
+  },
+  "d-2026-12-01-technika-video-instagram": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Az Instagram-videó a Technika lapon marad",
+    "suly": "Közepes",
+    "valasztas": "Az Instagram-videó a Technika lapon játszódik le, nem külön ablakban.",
+    "miert": "A telefonos próbán mindkét módot jónak jelezted, bejelentkezés nélkül. Az ajánlást fogadtad el: a videó mellett ott maradnak a képek és a pihenő.",
+    "kovetkezmeny": "Külön ablak nem készül. Ha az Instagram változtat, a lejátszás elromolhat; a „Megnyitás kint” mindig megmarad.",
+    "levaltotta": "Megerősíti a „Mindkét videó a Technika lapon játszódik le” döntést. Nem ezt választottad: külön ablak."
+  },
+  "d-2026-12-01-menu-edzesnap": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Terv",
+      "Étel"
+    ],
+    "cim": "A heti menüben edzésnapra több étel jut",
+    "suly": "Közepes",
+    "valasztas": "A heti menü és a bevásárlólista előre számol a tervezett edzéssel, ezért edzés- és sportnapra több étel kerül, mint pihenőnapra.",
+    "miert": "Te döntöttél így: „Igen, több legyen”. A menü addig minden napra ugyanannyival számolt, mert az edzés csak a rögzítése után emelte a keretet, a menü viszont előre készül.",
+    "kovetkezmeny": "Az Étel szoba napi kerete továbbra is csak a rögzített edzés után nő, ezért addig a menü többet mutat nála. Ha egy edzés elmarad, a már megtervezett étel több lehet a kelleténél.",
+    "levaltotta": "Semmit nem vált le: az Étel napi keretének szabálya változatlan."
+  },
+  "d-2026-12-02-technika-video-terv": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó építési terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Nyolc lépésben épül meg: videó a gyakorlat képéről nyílik a lejátszóban, és a blokk gyakorlatbeállításaiból is elérhető. Az építés akkor indul, ha a napi rekord és az edzés lezárásának új oldala már a fő ágban van.",
+    "miert": "Az ajánlást fogadtad el. A terv mindent előre felsorol, így az építés közben nem kell kérdezni.",
+    "kovetkezmeny": "Két másik munka fájljait a terv szerinti részeken módosíthatjuk. A telefonra telepítéshez külön engedély kell, és az éles adatokhoz nem nyúlunk.",
+    "levaltotta": "Nem váltott le korábbi döntést."
   }
 }

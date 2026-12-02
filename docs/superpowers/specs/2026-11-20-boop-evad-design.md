@@ -210,6 +210,8 @@ bedtime reminder (B3) follows. The exact constants are a builder call with a res
   filtered by the sensitivity profile and the NOVA rule (`SuggestionPicker` gets the allowed-set filter at its one
   candidate choke point, `DayPlanService.java:238-254`), portion-scaled to the window budget, variety rules (no
   same dinner within 3 days), sport-day pre-session snack.
+  *Amended 2026-12-01 (decision #178, `mezo-r36n9.146`): the menu budget counts the day's planned training in before
+  it is logged; the Étel room's served target still rises only with the log (M2).*
 - States: proposed → approved. Swap one meal = alternatives fitting the same window. Approval makes those meals the
   day plan's suggestions in the Étel room (single source) and produces the shopping list.
 - Fewer allowed recipes than the week needs → the menu repeats and says so; with 0 allowed recipes the Menü tab

@@ -26,8 +26,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * {@link SeasonMenuSourcePort} over the Étel day plan ({@link DayPlanService#skeleton} — the very windows and budgets
- * the room serves), the recipes and the pantry catalog. Season-side adapter (see {@link SeasonGoalAdapter}).
+ * {@link SeasonMenuSourcePort} over the Étel day plan ({@link DayPlanService#skeleton} — the room's own
+ * windows, their budgets with the planned training counted in), the recipes and the pantry catalog. Season-side
+ * adapter (see {@link SeasonGoalAdapter}).
  */
 @Component
 @RequiredArgsConstructor

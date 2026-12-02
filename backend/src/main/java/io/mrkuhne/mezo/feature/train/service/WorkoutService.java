@@ -974,6 +974,15 @@ public class WorkoutService {
 
     @Transactional
     public ExerciseSetResponse logSet(UUID createdBy, UUID workoutId, SetLogRequest req) {
+        UUID ref = req.getClientRef();
+        if (ref != null) {
+            // Before every guard (mezo-r36n9.248): the workout may be finished by now, and after a relaunch the phone
+            // can address the repeat to another one. The stored row answers, deleted or edited, and stays as it is.
+            Optional<ExerciseSetEntity> earlier = exerciseSetRepository.findByClientRefIncludingDeleted(createdBy, ref);
+            if (earlier.isPresent()) {
+                return loggedSetResponse(createdBy, earlier.get());
+            }
+        }
         WorkoutSessionEntity instance = ownedInstanceOrThrow(createdBy, workoutId);
         if (!"active".equals(instance.getStatus())) {
             throw new SystemRuntimeErrorException(
@@ -994,6 +1003,14 @@ public class WorkoutService {
         }
         setLegService.validate(techniqueWire, req.getLegs());
         ExerciseSetEntity set = new ExerciseSetEntity();
+        if (ref != null) {
+            int created = exerciseSetRepository.insertIfClientRefAbsent(
+                createdBy, req.getExerciseId(), instance.getId(), req.getSetIndex(), techniqueWire, ref);
+            set = exerciseSetRepository.findByClientRefIncludingDeleted(createdBy, ref).orElseThrow();
+            if (created == 0) {
+                return loggedSetResponse(createdBy, set); // lost the race: the winner's committed set, legs and all
+            }
+        }
         set.setTechnique(techniqueWire);
         set.setCreatedBy(createdBy);
         set.setExerciseId(req.getExerciseId());
@@ -1021,6 +1038,11 @@ public class WorkoutService {
             // Per-machine weight memory (mezo-bk7l2): heal this weight, learn a near-swapped gap.
             weightGapService.onLogged(createdBy, exercise, set.getKind(), req.getWeightKg(), req.getPrescribedWeightKg());
         }
+        return loggedSetResponse(createdBy, saved);
+    }
+
+    /** {@link #logSet}'s answer, for a fresh set and for a repeat alike. */
+    private ExerciseSetResponse loggedSetResponse(UUID createdBy, ExerciseSetEntity saved) {
         ExerciseSetResponse response = setResponse(saved, setLegService.legsBySetIds(List.of(saved.getId())));
         // Medals are derived and purely decorative (mezo-wp6n) — the set write above is the user's
         // real data and must survive a failure in the replay-derivation that follows it. Degrade to
