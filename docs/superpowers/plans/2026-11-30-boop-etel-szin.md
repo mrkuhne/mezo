@@ -319,17 +319,17 @@ finishing what does not inherit it. **Depends on:** 4–7.
 | Own dark ground today | `DimensionSheet`, `ScoreDimensionDetail`, the glucose drawer (`GlucoseViews`), the composer opened from the meal page, the food form in `RecipeReviewBody`, `EtelSettingsKit`'s presentation, `ServingConfirm` and the non-camera parts of `BarcodeScanner` |
 | Already seen, look again | weekly menu, pantry item |
 
-- [ ] Compare the table with `grep -rnE 'NKSheetFrame\(|NKAreaSubPage\(|presentationBackground|\.sheet\(|fullScreenCover' ios/Boop/Etel`; add anything missing.
-- [ ] Replace the near-black ends with `EtelGround`. Camera views and dark button text stay as they are.
-- [ ] `EtelMacroTiles` shows the macro colours everywhere in Étel; delete the `coloured` parameter. The same
+- [x] Compare the table with `grep -rnE 'NKSheetFrame\(|NKAreaSubPage\(|presentationBackground|\.sheet\(|fullScreenCover' ios/Boop/Etel`; add anything missing.
+- [x] Replace the near-black ends with `EtelGround`. Camera views and dark button text stay as they are.
+- [x] `EtelMacroTiles` shows the macro colours everywhere in Étel; delete the `coloured` parameter. The same
       for the remaining macro marks on these pages (always `EtelPalette.dayMacro`, always with a label).
-- [ ] **Evaluation** on the recipe, meal and pantry pages: graphics, colours and layout stay; the cards and drawers around
+- [x] **Evaluation** on the recipe, meal and pantry pages: graphics, colours and layout stay; the cards and drawers around
       them get the Étel fill and ground, and failing small text gets `.etelSoft`. `DimensionGrid` names: first record a
       reading, then `.etelSoft`, then ≥ 4.5 on both phones. At AX5 a name must not be cut („Ajánlá sok").
-- [ ] **Meal page:** its head uses `store.large(…)` with `store.picture(of:)` while loading: own photo, else the single
+- [x] **Meal page:** its head uses `store.large(…)` with `store.picture(of:)` while loading: own photo, else the single
       recipe's photo, else today's painted sky (no drawing in the head). A head photo is sky, so it keeps its toning and
       shade. The recipe head uses `large`.
-- [ ] `MealComposerSheet` sets `EtelLook.room` itself, so „+" (`Shell/ShellView.swift`) opens the same composer, without a
+- [x] `MealComposerSheet` sets `EtelLook.room` itself, so „+" (`Shell/ShellView.swift`) opens the same composer, without a
       dark edge. Change only its background there if a picture proves it is needed. Water and the supplement drawer from
       „+" live in `Capture/`, outside Étel, and stay as they are.
 - [ ] Every inventory row: Pro Max and SE at default size, SE at xxxL and AX5, contrast measured, parity against main.
@@ -337,6 +337,8 @@ finishing what does not inherit it. **Depends on:** 4–7.
       approved (this plan's OK included) goes to the fő session as **one** question. Run `RecipeDetailPageTests`,
       `MealDetailPageTests`, `ScoreBlocksTests`, `RecipeImportReviewTests`, `RecipeReviewTests`, `MealComposerTests`,
       `EtelSettingsTests`: green. Commit; push.
+      *(2026-12-02, bd note 63: open — Pro Max default seen for 14 rows; SE and large sizes, the recipe page with data,
+      the composer from „+", barcode/serving, list pages and DimensionGrid at AX5 not seen. Kept for step 9.)*
 
 ## Step 9/10: Full check and fixes
 
