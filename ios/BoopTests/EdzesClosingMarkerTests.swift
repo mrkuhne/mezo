@@ -151,6 +151,17 @@ extension EdzesClosingMarkerTests {
     }
 }
 
+/// A „back to the workout" ask with no saved workout to open is spent once the saved workout has been read, so it can't
+/// open a later workout's player by itself; while the folder isn't known yet it waits.
+struct WorkoutAskTests {
+    @Test func anAskWithNothingToOpenIsSpent() {
+        #expect(workoutAskIsSpent(folderKnown: true, hasWorkout: false))
+        #expect(!workoutAskIsSpent(folderKnown: false, hasWorkout: false))
+        #expect(!workoutAskIsSpent(folderKnown: true, hasWorkout: true))
+        #expect(!workoutAskIsSpent(folderKnown: false, hasWorkout: true))
+    }
+}
+
 private struct Silent: OutboxSender {
     func send(_ item: OutboxItem) async -> OutboxSendResult { .offline }
 }
