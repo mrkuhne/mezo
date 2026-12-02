@@ -2352,5 +2352,16 @@
     "valasztas": "Az RPG-appot a Boopban talált hibák nélkül építjük meg, a később találtakat is beleértve. A Boopban ezek külön jegyekben maradnak későbbre.",
     "miert": "A javasolt lehetőséget választottad („Csak az RPG-ben”), külön indoklás nélkül.",
     "kovetkezmeny": "A két app ezeken a pontokon eltér, és a Boopban a hibák addig előfordulhatnak, amíg ott is ki nem javítjuk őket. Ez nem érinti a két adatrontó hibát, mert azokat a fiókod bekötése előtt mindenképp megoldjuk. Nem érinti a dupla mentést, amely külön munka, és a gyakorlatcserét sem, amelyről külön kérdezünk."
+  },
+  "d-2026-12-02-rpg-kulon-masolat": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app a hat terület külön másolatából épül",
+    "suly": "Nagy",
+    "valasztas": "A hat terület egy adott Boop-változatát lemásoljuk az új appba. Az új kinézetet és a hibajavításokat csak a másolaton csináljuk meg.",
+    "miert": "A javasolt lehetőséget választottad („Külön másolat”), külön indoklás nélkül.",
+    "kovetkezmeny": "A Boophoz nem nyúlunk. A Boop későbbi újdonságai nem kerülnek át maguktól, ezért a leírás megmondja, melyik változatot másoljuk, és mit, mikor hozunk át."
   }
 }
