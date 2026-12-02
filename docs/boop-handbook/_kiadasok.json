@@ -1590,5 +1590,18 @@
       "mezo-r36n9.229"
     ],
     "mi_valtozott": "Az Étel szoba végig a nyugodt zöld alapon él: az étkezések kártyái a saját napszakuk színét viselik (reggeli méz, ebéd zöld, uzsonna korall, vacsora szilva), a fotó nélküli ételek rajzot kapnak, a fotók a telefonon megmaradnak és gyorsan jelennek meg. A Ma lapon rendezettebb az étkezéskártya: a kalória a kártya fejében, jobbra egy nagy pontszám a Szikrás gömb ikonnal. A Receptek nagyobb képeket, a Kamra élelmiszercsoport-színeket és -rajzokat, a Hét napi oszlopai fehérje–szénhidrát–zsír bontást kapnak; a heti menü és a többi Étel-oldal és fiók ugyanebben a színvilágban van, az apró szövegek olvashatóbbak. A többi terület nem változott. Telefonra még nincs telepítve."
+  },
+  "1e419ffeb": {
+    "cim": "Technikavideó a gyakorlatokhoz",
+    "datum": "2026-12-02",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.234"
+    ],
+    "mi_valtozott": "Egy gyakorlathoz YouTube- vagy Instagram-videót tehetsz. Edzés közben, ha van videója, a gyakorlat fotója gomb lesz egy kis lejátszás-jellel; rákoppintva a Technika lapon nézheted meg (csak a koppintásodra tölt be, a YouTube némítva indul), ott cserélheted, törölheted és visszavonhatod. Ugyanez a lap a mezociklus napjainál, a gyakorlat Beállítások lapjáról is nyílik, és a videó rögtön mentődik, a terv mentésétől függetlenül. A videó az edzéseden semmit nem változtat. Telefonra még nincs telepítve."
   }
 }

@@ -2871,5 +2871,16 @@
     ],
     "munkamenet": "Étel — szín és élet",
     "mit_kapsz": "A vasárnapi átnézésből nyitott heti menü is fotókat mutat, a húsmentes ételek nem kapnak csirkerajzot, és két apró olvashatósági hiba eltűnik."
+  },
+  "mezo-r36n9.279": {
+    "cim": "Két Étel-teszt csak a teljes futásban bukik el",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Edzés — technikavideó",
+    "mit_kapsz": "Megbízható tesztek: az étkezésoldal két képernyőtesztje nem bukik el véletlenül.",
+    "szulo": "mezo-r36n9"
   }
 }
