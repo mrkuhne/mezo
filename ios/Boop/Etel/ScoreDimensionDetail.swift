@@ -125,7 +125,7 @@ struct ScoreDimensionDetail: View {
         .background(LinearGradient(colors: [c.opacity(0.22), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea())
         // One height only: a drag-down closes it, it never just steps down.
         .presentationDetents([.fraction(0.85)])
-        .presentationBackground(NK.ground)
+        .presentationBackground { EtelGround() }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
@@ -245,7 +245,7 @@ struct ScoreDimensionDetail: View {
 
     @ViewBuilder private func factValues(_ value: String, _ ref: String, over: Bool) -> some View {
         Text(value).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
-        if !ref.isEmpty { Text(ref).nkFont(12).foregroundStyle(.white.opacity(0.5)) }
+        if !ref.isEmpty { Text(ref).nkFont(12).foregroundStyle(.etelSoft) }
         if over { EtelPill(text: "felett", tone: .warn) }
     }
 
@@ -260,7 +260,7 @@ struct ScoreDimensionDetail: View {
                         HStack(spacing: 10) {
                             Text(src.name).nkFont(14).foregroundStyle(.white.opacity(0.85)).frame(width: 96, alignment: .leading).lineLimit(2)
                             ScoreBar(fraction: src.share, color: c.opacity(0.85), height: 7)
-                            Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize()
+                            Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.etelSoft).fixedSize()
                         }
                     }
                     VStack(alignment: .leading, spacing: 4) {
@@ -268,7 +268,7 @@ struct ScoreDimensionDetail: View {
                         line {
                             Text(src.name).nkFont(14).foregroundStyle(.white.opacity(0.85))
                             if !stacked { Spacer() }
-                            Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+                            Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.etelSoft)
                         }
                         ScoreBar(fraction: src.share, color: c.opacity(0.85), height: 7)
                     }

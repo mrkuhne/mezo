@@ -337,6 +337,11 @@ final class EtelStore {
         meal.hasPhoto ? photos[meal.id] : Self.onlyRecipe(of: meal).flatMap { recipeImages[$0] }
     }
 
+    /// Which page-size picture a meal's page head asks for: its own photo, or its one recipe's; nil = the painted sky.
+    func largeKey(of meal: BoopCore.Meal) -> FoodPhotoKey? {
+        meal.hasPhoto ? .meal(meal.id) : Self.onlyRecipe(of: meal).map { .recipe($0) }
+    }
+
     func picture(of meal: EvadMenuMeal) -> UIImage? {
         meal.recipeId.flatMap(UUID.init(uuidString:)).flatMap { recipeImages[$0] }
     }

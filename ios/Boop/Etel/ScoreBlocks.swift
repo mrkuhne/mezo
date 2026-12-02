@@ -55,7 +55,7 @@ struct ScoreHeroCard<Extra: View>: View {
         VStack(alignment: .leading, spacing: 4) {
             ScoreBar(fraction: confidence, color: .white.opacity(0.55), height: 5)
             Text("Megbízhatóság \(Int((confidence * 100).rounded()))% · \(entries.filter { $0.points != nil }.count) / \(entries.count) szempont")
-                .nkFont(11.5).foregroundStyle(.white.opacity(0.5))
+                .nkFont(11.5).foregroundStyle(.etelSoft)
         }
     }
 }
@@ -82,7 +82,7 @@ struct ScoreTilesCard: View {
                     }
                 }
             }
-            Text("Koppints egy szempontra, és részletesen elmondom, miért annyi.").nkFont(12).foregroundStyle(.white.opacity(0.45))
+            Text("Koppints egy szempontra, és részletesen elmondom, miért annyi.").nkFont(12).foregroundStyle(.etelSoft)
         }
     }
 
@@ -97,7 +97,7 @@ struct ScoreTilesCard: View {
                 }
                 Text(e.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium)).foregroundStyle(.white)
                 ScoreBar(fraction: Double(e.points ?? 0) / 100, color: c, height: 4).padding(.horizontal, 6)
-                Text(ScoreDimensionLook.short(e)).nkFont(10).foregroundStyle(.white.opacity(0.6)).lineLimit(2)
+                Text(ScoreDimensionLook.short(e)).nkFont(10).foregroundStyle(.etelSoft).lineLimit(2)
                     .multilineTextAlignment(.center).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, 10).frame(maxWidth: .infinity)
@@ -132,7 +132,7 @@ struct EtelIngredientRow: View {
                 VStack(alignment: stacked ? .leading : .trailing, spacing: 1) {
                     Text(amount).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white.opacity(0.85))
                         .monospacedDigit()
-                    if let detail { Text(detail).nkFont(11.5).foregroundStyle(.white.opacity(0.5)) }
+                    if let detail { Text(detail).nkFont(11.5).foregroundStyle(.etelSoft) }
                 }
             }
             if stacked { Spacer(minLength: 0) }

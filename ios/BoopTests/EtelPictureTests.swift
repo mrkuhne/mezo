@@ -128,6 +128,17 @@ struct EtelPictureTests {
         #expect(store.picture(of: meal([])) == nil)
     }
 
+    /// The meal page's head: the own photo's large picture, else the one recipe's; a mixed meal has none (the sky).
+    @Test func theMealHeadAsksForTheRightLargePicture() async {
+        let store = EtelStore.isolated()
+        let own = meal([item(r1)], photo: true)
+        #expect(store.largeKey(of: own) == .meal(own.id))
+        #expect(store.largeKey(of: meal([item(r1, source: "recipe")])) == .recipe(r1))
+        #expect(store.largeKey(of: meal([item(r1), item(r2)])) == nil)
+        #expect(store.largeKey(of: meal([item(r1), item(nil)])) == nil)
+        #expect(store.largeKey(of: meal([])) == nil)
+    }
+
     @Test func aMealWithAnUnloadedOwnPhotoGetsNoRecipePhoto() async {
         transport.picture(r1, picture()); scriptRecipes([(r1, true)])
         let store = EtelStore.isolated()
