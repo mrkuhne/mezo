@@ -107,9 +107,10 @@ final class EdzesStore {
         self.videos = TechniqueVideoModel(save: saveVideo, loadCatalog: Self.catalogLoader(client))
         self.session = Self.readSession(folder)
         self.finished = Self.readFinished(folder)
+        // Only a closure: the video model starts no work in init. Kept before endIfClosedBefore(), which stays last (.240.4).
+        videos.onSaved = { [weak self] id, url in self?.applyVideo(url, catalogId: id) }
         WorkoutLiveActions.liveStore = self      // the Lock Screen card's buttons act on this store while it lives
         endIfClosedBefore()
-        videos.onSaved = { [weak self] id, url in self?.applyVideo(url, catalogId: id) }
     }
 
     /// Point the store at the user's folder, and pick up a workout left running there.
