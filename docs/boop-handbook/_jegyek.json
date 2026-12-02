@@ -2416,7 +2416,7 @@
       "Alapok"
     ],
     "munkamenet": "kodtar-privat",
-    "mit_kapsz": "Terv arra, hogyan legyen a kódtár privát úgy, hogy a kiadások működjenek, és ne jöjjön váratlan számla. A váltás a te jóváhagyásodra vár.",
+    "mit_kapsz": "Elkészült a terv a kódtár priváttá tételére, de úgy döntöttél, hogy a kódtár nyilvános marad. Semmilyen beállítás nem változott.",
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.231": {
@@ -2463,6 +2463,37 @@
     "mit_kapsz": "Az ellenőrzések leterhelt gépen is megbízhatók, nem jeleznek nem létező hibát.",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.227": {
+    "cim": "Az étkezés oldala a recept oldalának stílusában, vércukorgörbével",
+    "tipus": "Funkció",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — étkezésoldal lezárása",
+    "mit_kapsz": "A rögzített étkezés oldala úgy néz ki, mint a recepté: színes virág a ponttal, Boop véleménye és színes szempontok. A harmadik kártyán a várható vércukorgörbe látszik; koppintásra megnyílik a részletes magyarázat.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.239": {
+    "cim": "A „+” gombbal rögzített étkezés azonnal látszik az Étel oldalon",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Ha az Étel oldalon a lebegő „+” gombbal rögzítesz egy étkezést, frissítés nélkül is megjelenik a listában. Most az előnézetben csak a frissítés gomb után látszik; a telefonon ezt még nem néztük meg.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.242": {
+    "cim": "Az étkezés javítása és a vízkártya olvasható a legnagyobb betűvel is",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A legnagyobb betűméretnél is teljesen látszik az étel neve és mennyisége a Javításban, és a víz száma az Étel oldalon. Most az előnézetben ezek levágva vagy több sorba törve jelennek meg; a telefonon ezt még nem néztük meg.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.232": {
     "cim": "Edzés közben hozzáadott szett a speciális utolsó szett elé kerüljön",
     "tipus": "Hiba",
@@ -2506,7 +2537,40 @@
     "munkamenet": "Edzés — edzés közbeni javítások",
     "mit_kapsz": "Ha egy gyakorlat több napon is szerepel, minden napon saját rekordja van.",
     "szulo": "mezo-r36n9"
-  },  "mezo-r36n9.243": {
+  },
+  "mezo-r36n9.235.1": {
+    "cim": "Napi rekord 1/4: a napok külön számítása a szerveren",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "A szerver naponként külön számolja a rekordot, a legutóbbi értéket és az ajánlott súlyt. Az appban a 4. lépés után látod.",
+    "szulo": "mezo-r36n9.235"
+  },
+  "mezo-r36n9.235.2": {
+    "cim": "Napi rekord 2/4: az app szabályai",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Az app csak valódi csúcsért ad aranyat: az adott nap rekordjához vagy az eddigi legjobbhoz mér. Az appban a 4. lépés után látod.",
+    "szulo": "mezo-r36n9.235"
+  },
+  "mezo-r36n9.255": {
+    "cim": "Csere után is sorra kerül az új gyakorlat különleges sorozata",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés — edzés közbeni javítások",
+    "mit_kapsz": "Ha a technikás sorozatot már megcsináltad vagy elkezdted, és utána gyakorlatot cserélsz, az új gyakorlat saját technikás sorozata ma kimarad. Előbb te döntöd el, hogy ilyenkor kell-e még egy."
+  },
+  "mezo-r36n9.243": {
     "cim": "Az edzés végi képernyő görgetve is legyen olvasható",
     "tipus": "Hiba",
     "szakasz": "B5 Edzés + Watch",
@@ -2516,7 +2580,18 @@
     "mit_kapsz": "Az edzés végén görgetve is jól olvashatók a számok és a rekordok. A legnagyobb betűnél nem törik szét a pihenő órája és a kalória.",
     "szulo": "mezo-r36n9"
   },
-
+  "mezo-r36n9.240": {
+    "cim": "Ünnepi eredményoldal edzés és étkezés után",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "Edzés lezárása és étkezés rögzítése után újra ünnepélyes eredményoldal fogad.",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-kpe9s": {
     "cim": "Egy régi áttett edzés ne takarja el az új blokk edzését",
     "tipus": "Hiba",
@@ -2538,6 +2613,94 @@
     ],
     "munkamenet": "receptertekeles-gyors",
     "mit_kapsz": "A receptmagyarázatban a döcögős „kevésféle növény” helyett természetes magyar mondat áll.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.245": {
+    "cim": "Rossz csempe nyílik meg, ha a fiók lehúzása után azonnal görgetsz",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Mindig annak a csempének a magyarázata nyílik meg, amelyikre koppintasz, akkor is, ha egy fiók lehúzása után rögtön görgetsz. Most ilyenkor az alatta lévő is megnyílhat; a hibát csak szimulátoron láttuk.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.246": {
+    "cim": "Ötlet: csillagok és töltődő Boop máshol is",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "A kigyulladó csillagok és a megtelő Boop más oldalakon is megjelenhetnek. Hogy hol, arról még nincs döntés.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.240.1": {
+    "cim": "Ünnepi oldalak 1/8: számítás és csillagok",
+    "tipus": "Funkció",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "munkamenet": "Edzés, Étel 1/8 · Számítás és csillagok",
+    "mit_kapsz": "Elkészül az ünnepi oldalak csillagainak számítása és rajza. Az appban ebből még semmi nem látszik.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.2": {
+    "cim": "Ünnepi oldalak: apró javítások az 1. lépés átnézéséből",
+    "tipus": "Feladat",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "Az ünnepi oldalak csillagai, gombja és pontszáma szokatlan helyzetben is rendben lesznek. Ezek a következő lépésekben készülnek el.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.3": {
+    "cim": "Ünnepi oldalak 2/8: biztonságos lezárás",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel 2/8++ · Biztonságos lezárás",
+    "mit_kapsz": "Az edzést mindig le tudod zárni. Az utolsó hátralévő gyakorlatot nem lehet későbbre tenni, és a lezárt edzés eredménye utólag nem változik meg.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.4": {
+    "cim": "A lezárt edzés az app bezárása után is lezárt marad",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "Ha net nélkül, az eredményoldalon bezárod az appot, a lezárt edzést utána sem lehet folytatni, és a perceid sem nőnek meg.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.5": {
+    "cim": "Egy késve beérkező csere nem írja át a lezárt edzést",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi eredményoldalak",
+    "mit_kapsz": "Ha gyakorlatcsere közben lezárod az edzést, a később beérkező csere már nem változtat rajta, és nem hozza vissza.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.257": {
+    "cim": "A recept oldalán nagy betűnél szavak törnek ketté",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A legnagyobb betűméretnél is jól olvashatók lesznek a recept oldalán a szempontok címei, a „Honnan jön” nevei és Boop véleménye. Ez egy régebbi hiba, még nincs javítva.",
     "szulo": "mezo-r36n9"
   }
 }

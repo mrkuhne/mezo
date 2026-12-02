@@ -498,3 +498,142 @@ struct WorkoutApplyPlanTests {
         #expect(s.technique != nil)                                  // still inside the set he is doing
     }
 }
+
+/// Every way out of the player ends on `.finish`, and „Később csinálom meg" never strands him there (mezo-r36n9.240.3).
+struct WorkoutFinishRouteTests {
+    let press = UUID(uuidString: "d1d2d3d4-0001-4a2b-9c3d-111122223333")!
+    let row = UUID(uuidString: "d1d2d3d4-0002-4a2b-9c3d-111122223333")!
+    let base = WorkoutSessionTests()
+
+    var drop: PrescribedSet {
+        PrescribedSet(kind: .working, targetKg: 60, targetReps: 10, technique: .drop,
+                      legs: [PrescribedLeg(kind: .drop, weightKg: 42.5, reps: 10, toFailure: true, restBeforeSec: 0)])
+    }
+    var myo: PrescribedSet {
+        let mini = PrescribedLeg(kind: .mini, weightKg: 30, reps: 4, minReps: 3, toFailure: false, restBeforeSec: 20)
+        return PrescribedSet(kind: .working, targetKg: 30, targetReps: 15, technique: .myo, legs: [mini, mini])
+    }
+    var partials: PrescribedSet {
+        PrescribedSet(kind: .working, targetKg: 30, targetReps: 11, technique: .partials,
+                      legs: [PrescribedLeg(kind: .partials, toFailure: true, restBeforeSec: 0)])
+    }
+
+    func exercise(_ id: UUID, last: PrescribedSet? = nil) -> PlannedExercise {
+        var e = base.exercise(id, id == press ? "Fekvenyomás" : "Evezés", warmups: 0, working: 1)
+        if let last { e.sets = [last] }
+        return e
+    }
+
+    /// The first exercise finished, the second one in front of him.
+    func lastOpen(_ last: PrescribedSet? = nil) -> WorkoutSession {
+        var s = base.session([exercise(press), exercise(row, last: last)])
+        s.log(kg: 80, reps: 8, rir: 2)
+        s.finishExercise(ExerciseFeedback())
+        s.skipRest()
+        return s
+    }
+
+    @Test func postponingTheLastOpenExerciseStaysOnIt() {
+        var s = lastOpen()
+        #expect(!s.canPostpone(row))
+        let before = s
+        #expect(s.postpone(row) == .set)
+        #expect(s == before)
+        #expect(s.currentExerciseId == row && s.step == .set && s.order == [press, row])
+    }
+
+    @Test func postponingTheLastOpenExerciseLeavesItsTechniqueSetRunning() {
+        // The special set is the last one: closing it would log it and go to the questions.
+        var s = lastOpen(drop)
+        s.addSet(to: row)
+        s.log(kg: 80, reps: 8, rir: 2)      // the plain set (the special one stays last)
+        s.skipRest()
+        s.log(kg: 60, reps: 10, rir: 0)
+        #expect(s.technique != nil)
+        let before = s
+        #expect(s.postpone(row) == .leg(.drop))
+        #expect(s == before)
+    }
+
+    @Test func theOnlyExerciseCannotBePostponed() {
+        var s = base.session([exercise(press)])
+        #expect(!s.canPostpone(press))
+        let before = s
+        s.postpone(press)
+        #expect(s == before)
+    }
+
+    @Test func aSkippedExerciseIsNotSomewhereToGo() {
+        var s = base.session([exercise(press), exercise(row)])
+        s.skip(press)
+        #expect(!s.canPostpone(row))
+        s.postpone(row)
+        #expect(s.currentExerciseId == row && s.step == .set)
+    }
+
+    @Test func postponeStillWorksWithAnotherOpen() {
+        var s = base.session([exercise(press, last: drop), exercise(row)])
+        #expect(s.canPostpone(press))
+        s.addSet(to: press)
+        s.log(kg: 80, reps: 8, rir: 2)
+        s.skipRest()
+        s.postpone(press)
+        #expect(s.order == [row, press])
+        #expect(s.currentExerciseId == row)
+        #expect(s.exercises[press]?.logged.count == 1)
+    }
+
+    enum Ending: CaseIterable { case normal, drop, dropEnough, mini, miniShort, miniEnough, partials, partialsNone, skip, skipHalfDone }
+
+    @Test(arguments: Ending.allCases) func everyRouteEndsInFinish(_ ending: Ending) {
+        var s: WorkoutSession
+        switch ending {
+        case .normal:                       // R1
+            s = lastOpen()
+            s.log(kg: 80, reps: 8, rir: 2)
+        case .drop:                         // R2
+            s = lastOpen(drop)
+            s.log(kg: 60, reps: 10, rir: 0)
+            s.logLeg(kg: 42.5, reps: 8)
+        case .dropEnough:
+            s = lastOpen(drop)
+            s.log(kg: 60, reps: 10, rir: 0)
+            s.stopTechniqueSteps()
+        case .mini:
+            s = lastOpen(myo)
+            s.log(kg: 30, reps: 15, rir: 1)
+            for _ in 0..<2 { s.skipTechniqueRest(); s.logLeg(kg: 30, reps: 4) }
+        case .miniShort:
+            s = lastOpen(myo)
+            s.log(kg: 30, reps: 15, rir: 1)
+            s.skipTechniqueRest()
+            s.logLeg(kg: 30, reps: 2)
+        case .miniEnough:
+            s = lastOpen(myo)
+            s.log(kg: 30, reps: 15, rir: 1)
+            s.stopTechniqueSteps()
+        case .partials:
+            s = lastOpen(partials)
+            s.log(kg: 30, reps: 11, rir: 1)
+            s.logLeg(kg: nil, reps: 5)
+        case .partialsNone:
+            s = lastOpen(partials)
+            s.log(kg: 30, reps: 11, rir: 1)
+            s.endTechnique()
+        case .skip:                         // R3
+            s = lastOpen()
+            #expect(s.skip(row) == .finish)
+            #expect(s.step == .finish && s.isComplete)
+            return
+        case .skipHalfDone:                 // R3: the half-done technique set counts, so the questions come first
+            s = lastOpen(drop)
+            s.log(kg: 60, reps: 10, rir: 0)
+            s.skip(row)
+            #expect(s.exercises[row]?.skipped == false)
+        }
+        #expect(s.step == .debrief(exercise: row))
+        #expect(s.exercises[row]?.logged.count == 1)
+        #expect(s.finishExercise(ExerciseFeedback()) == .finish)
+        #expect(s.step == .finish && s.isComplete)
+    }
+}

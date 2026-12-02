@@ -493,10 +493,16 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
 
     public mutating func setNote(_ note: String?, for id: UUID) { exercises[id]?.note = note }
 
-    /// Do it later: the exercise moves to the end of the order, keeping everything logged.
+    /// Whether „Később csinálom meg" has somewhere to go: another exercise still has work left.
+    public func canPostpone(_ id: UUID) -> Bool {
+        all.contains { $0.id != id && !$0.isDone }
+    }
+
+    /// Do it later: the exercise moves to the end of the order, keeping everything logged. With nothing else left to
+    /// do, nothing changes — not even a technique set still running: moving on would end the workout (mezo-r36n9.240.3).
     @discardableResult
     public mutating func postpone(_ id: UUID, now: Date = Date()) -> WorkoutStep {
-        guard order.count > 1, let at = order.firstIndex(of: id) else { return step }
+        guard canPostpone(id), let at = order.firstIndex(of: id) else { return step }
         if let questions = closeTechniqueFirst(on: id, now: now) { return questions }
         order.remove(at: at)
         order.append(id)

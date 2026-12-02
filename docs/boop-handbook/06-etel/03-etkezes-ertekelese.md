@@ -13,15 +13,25 @@ osszefoglalo: Minden étkezés pontszámot kap a mai célodhoz mérve, Boop pedi
 Mentés után minden étkezés kap:
 
 - egy **pontszámot** (0–100), nyolc szempont alapján, a **mai, súlycélból számolt keretedhez** mérve;
-- egy **rövid szöveges értékelést** Boop hangján: egy jelmondat, egy összefoglaló, legfeljebb három javítási ötlet;
+- egy **rövid szöveges értékelést** Boop hangján: egy jelmondat, egy összefoglaló, legfeljebb három javítási ötlet (az ötletek nem kapnak külön kártyát az étkezés oldalán);
 - 0–2 **vércukor-tippet** („legközelebb laposabb lesz, ha…”), és egy vércukor-sávot (alacsony / közepes / magas).
 
-**Hol olvasod (2026-11-27):** az étkezés **saját oldalán**, amit a Ma fülön az étkezés sorára (vagy az italra)
-koppintva nyitsz meg: fent a számok, alatta a hozzávalók, majd Boop értékelése — előbb az elmentett szöveg jelenik
-meg, a nyolc szempont rácsa pedig koppintásra magyarázza meg magát. Ugyanitt van a **Javítás** és a **Törlés**.
+**Hol olvasod:** az étkezés **saját oldalán**, amit a Ma fülön az étkezés sorára (vagy az italra) koppintva nyitsz
+meg. Az oldal a recept oldalának stílusát követi, felülről lefelé:
 
-A webes appban ez egy részletes, szempontonkénti fa. A Boopban egyszerűbb lesz: pontszám, jelmondat és egy javítási sor,
-a részletek egy koppintásra.
+1. **A számok:** melyik étkezés, mikor, hány tétel; alatta az energia és a makrók.
+2. **Boop értékelése:** színes virág a ponttal, egy jelmondat és egy rövid összefoglaló. Ha még nincs pontszám, az oldal ezt írja ki.
+3. **Miből áll össze:** mindig nyolc színes csempe. Koppintásra megnyílik a szempont magyarázata. Ha valamihez nincs adat,
+   a csempén „—” áll, és ez nem számít gyenge pontnak.
+4. **Vércukor-válasz:** egy szó (alacsony, közepes vagy magas) és egy kis görbe. Koppintásra megnyílik a részletes
+   magyarázat: mit érzel majd, mit tehetsz most, és – ha nem alacsony a válasz, és van javaslat – hogyan lesz legközelebb
+   laposabb. Ez becslés, ezért sosem mutat vércukorértéket. Ha az étkezésnek nincs tétele, nincs ilyen kártya.
+   Alacsony válasznál a „Szép egyensúly” csak legalább 4 g ismert rostnál és 15 g ismert fehérjénél jelenik meg, egyébként
+   „Enyhe válasz” áll ott.
+5. **Miből állt:** a hozzávalók mennyiséggel és kalóriával. A legnagyobb betűméreteknél ezek az étel neve alatt állnak.
+
+Alul a **Javítás** és a **Törlés** gomb van; net nélkül mindkettő halvány. A javításról az [Étkezés rögzítése](02-etkezes-rogzitese.md),
+a törlésről az [Étel szoba](01-etel-szoba-ma.md) oldal ír bővebben.
 
 ## Hogyan működik
 1. **A szám szabályokból jön, nem AI-ból.** A háttérrendszer nyolc szempontot pontoz, súlyozva:
@@ -66,4 +76,4 @@ a részletek egy koppintásra.
 - B6: a Terv szabályai (például engedélyezett receptek) is bekerülnek az értékelés hátterébe.
 
 ## Mi marad ki
-A webes, szempontonként kibontott részletes nézet nem kerül át egy az egyben; a Boop egyszerűbb formát mutat.
+A régi webes, egy oldalon kibontott részletes nézet. A Boopban a szempontok magyarázata koppintásra nyílik meg.

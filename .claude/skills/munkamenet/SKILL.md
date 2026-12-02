@@ -1,174 +1,176 @@
 ---
 name: munkamenet
-description: Session lifecycle for this repo — every piece of work is a SERIES with one fő session (the one the owner talks to) and its al-sessions linked under it, consistent titles, and a fixed Hungarian záró blokk at every session end (hol tartunk, mi a következő, hol és milyen prompttal folytasd), so the owner can always follow what runs where. Modes - kezdés (start a task / series), lezárás (finish or hand off), takarítás (cleanup + "hol tartok" overview). Use when the owner starts a new piece of work ("csináljuk X-et", "kezdjük", "új feladat"), when a task is done or the session-length guard fires ("zárjuk le", "kész", "add át"), or when he asks what runs / where things stand / to clean up ("takarítás", "mi fut még", "hol tartok", "rendet").
+description: Session lifecycle for this repo — one piece of work runs from start to finish in ONE session, however long it gets (the app compacts it in place); a new session only for a separate piece of work or a parallel part the owner asks for. Modes - kezdés (start), lezárás (finish), takarítás (cleanup + "hol tartok" overview). Use when the owner starts a new piece of work ("csináljuk X-et", "kezdjük", "új feladat"), when a task is done ("zárjuk le", "kész", "add át"), or when he asks what runs / where things stand / to clean up ("takarítás", "mi fut még", "hol tartok", "rendet").
 ---
 
-# Munkamenet — one series, one fő session, short al-sessions (mezo-lwsig → mezo-g641l → mezo-vmqwc)
+# Munkamenet — one piece of work, one session (mezo-r36n9.254)
 
-Why: every API call re-reads the whole conversation, so sessions stay short (token diet, mezo-hsc75). But the owner
-must be able to **follow** the work: on 2026-11-28 ~30 sessions were open, successors were detached, sessions archived
-themselves, and he could not tell which one did what or where yesterday's work continues (mezo-vmqwc). So: short
-sessions, but always **in one tree per series, with predictable names and a written way back in**. Talk to the owner
-in Hungarian business language (CLAUDE.md §Communication).
+Talk to the owner in Hungarian business language (CLAUDE.md §Communication).
 
-Pick the mode from the request: **kezdés** · **lezárás** · **takarítás**. The `session-length-guard` hook may tell you
-to switch to **lezárás** mid-task — do that at the next safe point (tests green or work committed), never mid-edit.
+**Why (measured 2026-11-28 → 12-01):** the old rule (hand off at 250k tokens or 24 h, one session per step) fired in
+73 of 85 sessions, typically at the 26th call. It produced ~77 al-sessions, 30 of them in the meal page series
+("4/4++++++"), and the owner could not tell where anything stood. It hardly saved tokens (~206k per call against
+~220k before; the two measurements are not identical): a fresh session starts at ~90k and the five sampled ones were
+at ~150k within 6–8 calls. In-place compaction took 16 sessions from 200–370k to 94–117k, with no new session.
 
-## The tree — fő session and al-sessions (owner rule, 2026-11-28)
+## The rules
 
-- **Series** = one piece of work the owner asked for (a feature, a slice, a bug) with all its steps.
-- **Fő session** = the session in which the owner started the series — **the one room where he talks**: scope,
-  brainstorm questions, spec, decisions, the final report. Research runs in background `researcher`/`investigator`
-  agents (summaries only), never as a session. The heavy, low-talk phases go to **al-sessions** it starts: the
-  simulator spike, the plan writing, and every build round (*vegyes* flow, owner decision 2026-11-28, §The flow).
-  It stays open until the series ends.
-- **Al-session** = one step, started by the fő session with `start_session` (`initiation: "user_asked"`,
-  `context: "fresh"`, `use_worktree: true`). **Never detach it** — the link is what lets the owner see it under the fő
-  session. An al-session **never starts sessions itself** (no grandchildren): when it needs a successor, it says so in
-  its záró blokk and the fő session starts the next one.
-- **Thin fő session (the token price of the tree):** when an al-session reports back, the fő session answers in at
-  most two lines — note it, start the next step if the plan says so, or ask the owner — and reads nothing else. No
-  code, no logs, no screenshots, no file reads in the fő session after the spec OK.
-- **Starting the next phase needs one click from the owner.** The app refuses `start_session` on a turn that another
-  session's message started, so when an al-session reports, the fő session puts up the next phase as a card
-  (`initiation: "own_initiative"`) and says in one line: „kattints a kártyára a következő lépéshez”. On the owner's
-  own turn it starts the al-session directly. If the fő session itself hits the guard, it writes
-  its záró blokk (with the prompt for a new fő session) and stops; it does not archive while an al-session still runs.
-- **Parallel al-sessions** only when they touch different files (playbook §5.3). Max ~3 at once.
-- A request that is **not part of this series** (new feature, unrelated bug) is a new series: it gets its own fő
-  session, which is the one place `detach_session` is still right (start it, detach it, tell the owner in one line).
+1. **One piece of work = one session**, from the first question to the final report: scope, spec, spike, plan, every
+   build step, verification, merge. Plan steps are commits and bd issues, **not sessions**.
+2. **Length and age never end a session.** The app compacts in place: `autoCompactWindow` is 300k in the owner's
+   `~/.claude/settings.json`, minus a 33k buffer, so at about 267k. A process that was already running when the
+   setting changed may still use the old limit; keep working there too. Never hand off, start a successor, or ask the owner to open a new session because this
+   one is long or old. No `+` continuation sessions. If the weekly limit stops the work, it continues **here**.
+3. **Before compaction, save the state** (§Állapotmentés). The `session-length-guard` hook reminds you; save, then
+   **keep working**. After a compaction, read the last ÁLLAPOT and `git status` / `git log -3`, then go on.
+4. **A new session only when** (a) the owner starts a separate piece of work, or (b) the owner asks for a part to
+   run in parallel. A parallel part must touch different files. Never on your own initiative for the next step,
+   checks, a review, research or a plan: do those here or in a subagent.
+   A separate problem you find becomes a bd issue, not a session.
+5. **At most two pieces of work in progress** across the project, where every parallel session counts as one. Waiting
+   for the owner still counts. Before starting a third, list the open ones in one short table and recommend which to
+   finish first; start it only if one is closed or the owner explicitly asks for it anyway.
+6. **Finish before you start.** Work that blocks others goes first. Merge each step that stands on its own.
 
-## Names — always the same shape
+## After the plan OK — run to the end without questions (owner rule 2026-12-01, mezo-kmhhp)
 
-Set the title at start (`start_session` `title`, or `set_session_title` with `"self"` for a fő session the owner
-opened). Hungarian, no ids, no "Mezo", ≤ 50 characters:
+The owner starts the build, then works all day and cannot watch it. **The plan OK is the go for everything in the
+plan**: every step, commit, merge to main, push, deploy, phone install, live check, Notion and closing the issue.
+Never ask "mehet?", "folytassam?", which step comes next, or for a click, card or button between steps; never end a
+turn while a planned step can still be done. If one step is blocked, do every other step first.
 
-| Kind | Shape | Example |
+**Ask everything up front.** Before asking for the plan OK, settle every open question and put one section in the
+plan and its summary, **„Amire most adsz engedélyt”**: merge, deploy, phone install, each production data change
+(exactly what, with its rollback), files another open issue owns, anything that costs money, and what the owner has to
+do (for example, unlock the phone). A question you could have seen at planning time is a planning mistake. Small
+changes with no plan work the same way: the owner's request, or its one combined OK, is the go for what it asks.
+
+**Something differs from the plan on the way:**
+
+| Deviation | What to do |
+|---|---|
+| **Small or medium:** other files or technical solution, an extra bug to fix, a different step order, more work than expected, a small visible difference | Decide yourself (closest to the approved spec, spike and plan), note it under **„Eltérések a tervtől”** in the issue, keep going, and list it in the final report |
+| **Very large:** the result would be something other than what was agreed: a main function is dropped or works differently, an approved screen looks or behaves basically differently, or the agreed approach is impossible and every alternative changes what the owner gets | Stop that part, finish everything that does not depend on it, then ask **once**, with a recommendation |
+
+**Outside the plan OK, always ask first:** a production data change that the plan did not name exactly; deleting or
+overwriting the owner's data or someone else's unfinished work; new spending; sending or publishing anything in the
+owner's name; weaker security or privacy. Existing project prohibitions stay in force. A safety check or permission
+prompt that refuses a call is not a question to work around: do the rest, then report it. Never change permission
+settings to avoid prompts.
+
+**Waiting is not a question.** Red main → fix it. A merge conflict → resolve it, keep both sides, rerun the gates.
+Another work holds a file, the phone or the merge window → agree with its session directly; meanwhile do the steps
+that do not need it, and continue when it is free (a background watcher, not the owner). A locked phone → finish
+everything else and name the install as the one remaining thing in the report. A failing test or tool →
+`superpowers:systematic-debugging`; ask only if it turns into a very large deviation.
+
+**Tell the owner when it is done:** the final report with the záró blokk, plus `PushNotification` if it is available.
+Also notify them when the work stops for a very large deviation or an always-ask item. No other progress messages that
+need an answer. No buttons or questions until the work is done or really stopped.
+
+## Állapotmentés — the saved state
+
+Save at the hook's reminder, after each finished plan step, and before you stop to wait for the owner: commit the
+work on its branch, then append **at most 10 lines** to the bd issue (`bd update <id> --append-notes "..."`):
+
+```
+ÁLLAPOT <date time> — branch <branch>, last commit <sha>, step <n>/<total>
+Done: … · Next: <the exact first action> · Waiting on the owner: … / nothing
+Decisions since the last one: … · Traps: … · Commands: …
+```
+
+Only the newest ÁLLAPOT is the current state. Logs, measurements and evidence go in a file, with one line of
+reference: the meal page issue grew to 405 KB of notes. Never read a long issue whole; find the last
+ÁLLAPOT and the owner decisions (`bd show <id> | grep -n ...`, then `sed -n`).
+
+## Verification — one round, then only what changed
+
+- **One full round** against the *Kész, ha…* list on the finished build. After a fix, re-check **only the affected
+  part** plus its automated tests. Run the repo's required gates once more on the final code before the merge.
+- **Compare looks with the naked eye**, at normal size, side by side. No pixel measurements, no frame-by-frame
+  comparison and no hunting for differences nobody can see.
+- **Small visible differences** from the approved spike: match the spike if it is cheap, otherwise keep the better
+  one. Do not ask; list them under „Eltérések a tervtől” with pictures in the final report.
+- **Functional bugs caused by the change are still fixed.** A bug that main already has becomes its own bd issue and
+  does not hold up this work, unless it breaks what is being shipped or risks data.
+- Do not repeat a passing check just for certainty. Repeat only if the result was invalid or the code under it
+  changed. Report honestly what was not checked; that alone is not a reason for another round.
+
+## Names
+
+Title: `<Terület> — <munka>` (Hungarian, no ids, no "Mezo", ≤ 50 characters), set once with `set_session_title`
+(`"self"`). A parallel part the owner asked for: `<Terület> · <rész>`. No `n/össz` and no `+` in titles; progress is
+on the task list and in the issue. No sidebar group unless the owner asks for one.
+
+## Záró blokk
+
+When the session stops for the owner (a design gate, a very large deviation, an always-ask item), or the work is finished, end the **last message** with this
+(Hungarian, filled in). Not after each step or progress message:
+
+```
+**Hol tartunk** — <munka>: <mi van kész, mi nincs, 1–3 pont>
+**Mi a következő** — <egy mondat: mit kell eldöntened, vagy „semmi, kész”>
+**Hol folytasd** — itt, ebben a sessionben  (kész munkánál: „nincs teendő”)
+```
+
+No "prompt a folytatáshoz": the owner answers in the same session. Give one only if this session cannot be used any
+more (it is broken, or the owner asks to move the work).
+
+## Kezdés — start
+
+1. **Is it already running?** Check `list_sessions` and `bd list --status=in_progress`. If a session has this work,
+   link it and continue there; do not open a second one. Apply rule 5.
+2. **Which session?** The current one, if it is free. If it already has other unfinished work, propose one
+   separate session to the owner.
+3. **One bd issue:** find it (`bd search`) or create it, then claim it. Boop work goes under epic `mezo-r36n9` with its
+   `_jegyek.json` row (the Notion push waits for the end). Larger work may have one child issue per step.
+4. **Memories, narrowly:** `bd memories <keyword>` for the 1–3 areas you will touch.
+5. **Kész, ha…:** write the done-checklist into the issue (`bd update <id> --acceptance "..."`), per CLAUDE.md.
+6. Set the title, then follow the flow below, or go straight to work for a small fix.
+
+## The flow — all in the same session
+
+| # | Phase | Owner OK |
 |---|---|---|
-| Fő session | `<Terület> — <sorozat>` | `Sport — terület újratervezés` |
-| Spike al-session | `<Terület> · próbaváltozat` | `Sport · próbaváltozat` |
-| Plan al-session | `<Terület> · terv` | `Sport · terv` |
-| Al-session | `<Terület> <n>/<össz> · <lépés>` | `Sport 3/5 · Ma fül + rögzítés` |
-| Folytatás of a step | same step, `+` suffix | `Sport 3/5+ · Ma fül + rögzítés` |
-| Lezárás-only step | `<Terület> · lezárás` | `Sport · lezárás` |
+| 1 | `superpowers:brainstorming` (step 1 = `brainstorm-recon`, subagents in the background; questions one at a time; no Visual Companion for Boop) → spec in `docs/superpowers/specs/` | ① |
+| 2 | Simulator spike, only when something visible changes; commit it on its own spike branch | ② |
+| 3 | `superpowers:writing-plans` from spec + spike, with the *Kész, ha…* list. Steps are mergeable units, not session-sized ones. Write it right after ① and ②, with no question in between. It includes „Amire most adsz engedélyt” | ③ = the go |
+| 4 | Inline `superpowers:executing-plans`, step by step to the end, without questions (§After the plan OK); save the state after each | **none** |
+| 5 | `superpowers:verification-before-completion` + §Verification; one final fresh-context review for non-trivial code | — |
+| 6 | **Lezárás** | — |
 
-`<Terület>` is the handbook area (Ma, Étel, Edzés, Sport, Terv, Napló, Levél, Évad, Alapok …). `<n>/<össz>` comes from
-the plan's step list (`?` when unknown). The fő session also files itself and every al-session into **one sidebar
-group** named `<Terület> — <sorozat>` (`create_group` once, then `move_sessions`; if the app asks the owner, that is
-fine — ask once per series).
+A small change or bug skips what it does not need (playbook §2–3). `superpowers:subagent-driven-development` is opt-in,
+only for a large step with clearly independent tasks: every dispatch on `model: "sonnet"`, no per-task reviewers
+unless the plan marks the task risky, one final review on the most capable model.
 
-## Záró blokk — mandatory at every session end
+Subagents are the way to keep bulky reading out of the session: long logs, wide searches and screenshot series go to
+a `model: "sonnet"` subagent that returns a summary. Read narrowly (`sed -n`, `grep`, `tail`). No Notion MCP calls
+outside the `boop-notion-sync` worker.
 
-Every session that stops — done, handing off, guard fired, waiting for the owner, or blocked — ends its **last
-message** with this block, in Hungarian, filled in (no placeholders left). The same text goes into the bd issue
-(`bd update <id> --notes`), so it survives the session.
+## Lezárás — finish
 
-```
-**Hol tartunk** — <sorozat> (<n>/<össz> lépés kész)
-- Kész: <1–3 pont, amit a tulaj érez>
-- Nincs kész: <1–3 pont, vagy „semmi”>
+Replaces `superpowers:finishing-a-development-branch` (no options menu, no PR, no discard).
 
-**Mi a következő** — <egy mondat: a következő lépés, és ki lép: új al-session / te döntesz / semmi>
-
-**Hol folytasd** — <session-link, vagy „a fő session indítja: [<fő session címe>](#local_…)”, vagy „új fő session”>
-
-**Prompt a folytatáshoz** (ha új sessiont kell nyitni, ezt másold be):
-> Folytasd a <bd-id> munkát a <ág> ágról. Előbb olvasd el: `bd show <bd-id>` (jegyzet). Csak ezt csináld: <lépés>.
-> A munkamenet skill szerint zárd le, záró blokkal.
-
-**Ez a session** — lezárva / nyitva marad, mert <ok>
-```
-
-An al-session's `wrap_up` recap starts with `ÁTADÁS:` or `KÉSZ:` plus the next step in a few words, because the fő
-session only sees the first 400 characters of it.
-
-## Kezdés — start one task
-
-1. **Which session?**
-   - The owner starts something new in a fresh session → this is the **fő session** of a new series: set the title
-     and the group (§Names).
-   - This session is a fő session and the plan says "next step" → start the al-session (§The tree) with a brief:
-     the bd id, the branch, the one step, "finish with the munkamenet skill (lezárás) and its záró blokk".
-   - This session already finished a different task, or is long (guard fired, past ~100 turns) → new series: start
-     a fresh fő session, detach it, tell the owner in one line where it runs.
-2. **One bd issue.** Find (`bd search`, `bd ready`) or create the issue; claim it. Boop work goes under epic
-   `mezo-r36n9` with its `_jegyek.json` row (edit the source now; the Notion push waits for the end of the series).
-   A long series: one issue per step, children of the series issue.
-3. **Memories, narrowly.** `bd memories <keyword>` for the 1–3 areas you will touch. No full list unless unsure.
-4. **Kész, ha…** Write the done-checklist into the issue (`bd update <id> --acceptance "..."`), per CLAUDE.md.
-5. Then the flow below, or straight to work for a small fix (a small fix may be built in the fő session itself — no
-   al-session for a ≤ 25-step job).
-
-## The flow — superpowers inside the frame (mezo-dl3h3)
-
-**Vegyes flow** (owner decision 2026-11-28): talk stays in the fő session, heavy low-talk phases get al-sessions.
-
-| # | Phase | Where | Hands back to the fő session |
-|---|---|---|---|
-| 1 | Scope + `superpowers:brainstorming` questions (step 1 = `brainstorm-recon`, agents in the background; no Visual Companion for Boop) | **fő session** | — |
-| 2 | Spec in `docs/superpowers/specs/` → owner OK | **fő session** | — |
-| 3 | Simulator spike → owner OK (only when something visible changes). The owner gives his visual feedback **in this al-session**. | **al-session** `· próbaváltozat` | spike decision + screenshots path, committed |
-| 4 | `superpowers:writing-plans` from spec + spike (with the *Kész, ha…* list, steps numbered n/össz). Owner OK is asked in the fő session from the al-session's short summary. | **al-session** `· terv` | plan path + 5-line summary |
-| 5 | Each plan step / round | **al-session** `n/össz · …` | záró blokk |
-| 6 | Final report + Notion (series end) | last al-session, report relayed in the fő session | — |
-
-**Size rule:** a small change, a bug or anything ≤ ~25 steps runs entirely in **one** session (the fő session) —
-no al-sessions. A medium task with no visible change skips phase 3. Phases 3 and 4 may share one al-session when the
-spike is small (one screen).
-
-Per phase:
-1. Brainstorming in the fő session: questions one at a time, Hungarian business language.
-2. Spec → owner OK.
-3. Spike al-session: brief = spec path + what to show; it iterates with the owner, commits, záró blokk.
-4. Plan al-session: brief = spec + spike paths; `superpowers:writing-plans`; recommends inline execution.
-5. Execution: each plan step in an al-session, inline `superpowers:executing-plans` there.
-   `superpowers:subagent-driven-development` is opt-in, only for a large step with clearly independent tasks — then
-   every dispatch passes `model: "sonnet"`, no per-task reviewer agents unless the plan marks the task risky, and one
-   final fresh-context review on the most capable model.
-6. `superpowers:verification-before-completion` — tick every *Kész, ha…* item with evidence.
-7. **Lezárás** (below). It replaces `superpowers:finishing-a-development-branch`: if that skill triggers, follow
-   lezárás instead — no PR, no discard menu; local `--no-ff` merge per CLAUDE.md §Git Workflow.
-
-Working rules while in the task: subagents on `model: "sonnet"` (most capable only for the final review / hard
-design); read narrowly (`sed -n`, `grep`, `tail` on long output; in an al-session read only your step's section of the
-plan); no Notion MCP calls outside the `boop-notion-sync` worker.
-
-## Lezárás — finish, or hand off
-
-Replaces `superpowers:finishing-a-development-branch` (no options menu, no PR, no discard). **Every path ends with the
-záró blokk.**
-
-**First decide: finish here, or hand off?** If all that is left is the close-out (merge, deploy/install, Notion,
-report) or anything else of **about 25 steps or fewer**, finish here — even if the guard fired. Only a bigger
-remainder goes to **B**.
-
-Notion is pushed **once per series**, by the session that finishes the series (usually the last al-session, or the
-fő session when the series stops to wait for the owner) — never by a session that hands off.
-
-**A. My step is done** (gates green):
-1. Merge per CLAUDE.md §Git Workflow (rebase main → `--no-ff` merge → push → delete branch); deploy/install if the
-   change needs it.
-2. `bd close <id>`; file remaining work as new bd issues (minors under the epic).
-3. If this was the **last step of the series** and the product changed → update the sources (`_jegyek.json`,
-   `_kiadasok.json`, `_dontesek.json`, handbook page, `_funkciok.json`), commit and push, then push Notion once: the
+1. Gates green → merge per CLAUDE.md §Git Workflow (rebase main → `--no-ff` merge → push → delete the branch);
+   deploy/install if the change needs it. Intermediate steps stop here: save the state and start the next step.
+2. `bd close <id>`; remaining work becomes bd issues (Boop: under the epic).
+3. **Whole work done and the product changed:** update the sources (`_jegyek.json`, `_kiadasok.json`,
+   `_dontesek.json`, handbook page, `_funkciok.json`), commit and push, then push Notion once with the
    `boop-notion-sync` agent → commit `_notion-state.json` → push → `unlock` (`boop-notion` skill §2).
 4. `node scripts/check-beads-backup.mjs --fix` → commit; `git pull --rebase && bd dolt push && git push`.
-5. Hungarian report (what he can now do, what was checked) **+ záró blokk**.
-6. Archive: an **al-session** archives itself (`archive_session` `"self"`) after the report — the fő session keeps
-   the record. The **fő session** archives itself only when the whole series is done and no al-session of it is
-   still open (archiving a parent takes its idle children with it). Not when the owner asked to keep it open.
+5. Hungarian report (what the owner can now do, what was and was not checked, „Eltérések a tervtől”) + záró blokk,
+   and `PushNotification` if it is available.
+6. **Archive:** only when the whole work is done and nothing waits on the owner. First check for linked sessions
+   (`list_sessions` `{"linked": true}`): archiving one can also archive its idle relatives. If any is still needed,
+   leave this one open and say so. If the app asks for approval or refuses, leave it open, name it as ready to
+   archive, and do not retry. A finished parallel session follows the same rule.
 
-**B. Hand off** (more than ~25 steps left in my step):
-1. Commit and push the branch (never leave work only in the worktree).
-2. Write the handoff into the bd issue (`bd update <id> --notes "..."`, playbook §5.4 template) — branch, done,
-   next, traps, exact commands, Notion sources still waiting.
-3. **Al-session:** do **not** start a successor. Write the záró blokk (Hol folytasd = „a fő session indítja”), recap
-   `ÁTADÁS: <step>+`, archive yourself. The fő session, on that note, starts the `+` al-session with the prompt from
-   the block.
-   **Fő session** (it was building a small fix that grew): start the al-session yourself (linked, not detached),
-   write the záró blokk, and stay open as the thin fő session.
-4. If the app refuses a start (the turn came from another session or an event), leave the proposal card, write the
-   záró blokk with the prompt, and stop.
+**"Add át" (the owner explicitly asks to move the work):** commit and push, save the state, name the branch and issue,
+and give the one prompt for the new session. Start it only if asked; the old session does no more work.
+
+**Work from before 2026-12-01 (fő session with al-sessions):** let a running step finish. Continue in **one** existing
+session of that work, the one with the latest branch if it is usable, and start no new `+` or step session. The
+fő/al split no longer applies. Before building there, check that its branch contains the other sessions' commits.
 
 ## Takarítás — cleanup and "hol tartok" (weekly, or on request)
 
@@ -177,26 +179,27 @@ fő session when the series stops to wait for the owner) — never by a session 
    git fetch -q origin && git worktree list --porcelain | awk '/^worktree/{w=$2}/^branch/{print w" "$2}' | \
      while read w b; do echo "$(basename $w) ${b#refs/heads/} unmerged=$(git rev-list --count origin/main..${b#refs/heads/}) dirty=$(git -C "$w" status --porcelain | grep -vc '^??')"; done
    ```
-   Group the sessions **by series** (`startedBy` → fő session; titles; bd ids in the briefs).
-2. Sort every idle session into: **lezárható** (no unmerged commits, nothing dirty), **befejezendő** (unmerged work —
-   near done → one message "fejezd be és zárd le a munkamenet skill szerint, záró blokkal"; far from done → a `+`
-   al-session from its branch under the series' fő session), **vár rád** (waiting on an owner decision).
-3. Show the owner **one table per series** (session · hol tart · javaslat) and ask once. On his yes, archive the
-   lezárható ones, rename stray titles to the §Names shape, file them into the series group. Never archive a fő
-   session whose al-session still has unmerged work. Sessions of other projects are not yours — leave them.
+   Group the sessions **by piece of work** (`startedBy`, titles, bd ids in the briefs).
+2. Sort every idle session into: **lezárható** (no unmerged commits, nothing dirty, nothing waiting on the owner — or
+   every commit verified to be in the branch of the session that continues the work, with
+   `git merge-base --is-ancestor`), **befejezendő** (unmerged work: name the **one** existing session that continues
+   it) and **vár rád** (waiting on an owner decision).
+3. Show the owner **one row per piece of work** (munka · hol tart · mire vár · melyik session folytatja · mely
+   sessionök zárhatók le) and ask once. On their yes, archive the lezárható ones. Never archive a session with
+   uncommitted files, or the only copy of unmerged work. Sessions of other projects are not yours — leave them.
    **Trap (2026-11-28):** archiving one session also archives every *idle linked* session of its family — not only
    its own children (archiving a stray "Következő lépések" session took the Sport fő session with it, and the
    classifier refused the unarchive). So archive **leaves one by one** and never a session that is linked to one
    that must stay open; when in doubt, `get_session` → `parentSessionId` first.
-4. Report what was archived and what is left, ending with a záró blokk per still-open series; verify the
+4. Report what was archived and what is left: one line per open work, with its one session linked. Verify that the
    befejezendő branches still exist.
-5. `node scripts/boop-notion-sync.mjs check` — if something waits and no series that owns it is still running, push
+5. `node scripts/boop-notion-sync.mjs check` — if something waits and no work that owns it is still running, push
    it once (`boop-notion` §2).
 
 ## Feladattípusok — the playbook
 
 `playbook.md` (next to this file, Hungarian) holds the per-type flow for Boop: §2 small change, §3 bug, §4 new
-screen / UI, §5 long slice (one step per al-session, handoff template), §6 server feature into the app, §7 research /
+screen / UI, §5 long slice (all steps in one session), §6 server feature into the app, §7 research /
 refactor, §8 scouting before building, §9 the UX/UI + performance bar, §10 token rules.
 At kezdés, pick the type from its §1 table and read **only that section plus §9** (`sed -n` by heading).
 
