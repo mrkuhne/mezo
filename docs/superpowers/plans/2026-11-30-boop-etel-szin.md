@@ -259,11 +259,12 @@ Split the file if it helps (`EtelLook` values, `EtelArt` drawings, `EtelMarks` m
 **Files:** `EtelReceptek.swift`; tests in `RecipeDetailPageTests.swift` or a new `EtelReceptekTests.swift`.
 **Accepted:** `kor1-vegso-receptek.jpg` and the SE pictures. **Depends on:** 2, 3.
 
-- [ ] Parity list. Test `slotLabelsMapToTheirMealTone` for `etelSlotTone(label:)`, with a fallback to `.base`.
-- [ ] Carry over: carousel photo 164 pt and carousel height 250 (the row stays `NKCarousel` outside any card, #142), row
+- [x] Parity list. Test `slotLabelsMapToTheirMealTone` for `etelSlotTone(label:)`, with a fallback to `.base`.
+- [x] Carry over: carousel photo 164 pt and carousel height 250 (the row stays `NKCarousel` outside any card, #142), row
       picture 84 pt, the category bar in meal tones, the entry tiles, readable carousel facts, names that do not break
       mid-word. Carousel cards use `large`, rows the row picture; a recipe without a photo gets its drawing.
-- [ ] Same picture sizes as step 4, including search, the menu filter, badges and states. Parity ticked. Commit; push.
+- [x] Same picture sizes as step 4, including search, the menu filter, badges and states. Parity ticked. Commit; push.
+      *(2026-12-02, bd note 56. Carousel cards ask for the large picture themselves (loadLarge had no caller yet).)*
 
 ## Step 6/10: Kamra and the pantry drawer
 
