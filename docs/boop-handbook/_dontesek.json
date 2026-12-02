@@ -2288,5 +2288,17 @@
     "miert": "Te döntöttél így: „Igen, több legyen”. A menü addig minden napra ugyanannyival számolt, mert az edzés csak a rögzítése után emelte a keretet, a menü viszont előre készül.",
     "kovetkezmeny": "Az Étel szoba napi kerete továbbra is csak a rögzített edzés után nő, ezért addig a menü többet mutat nála. Ha egy edzés elmarad, a már megtervezett étel több lehet a kelleténél.",
     "levaltotta": "Semmit nem vált le: az Étel napi keretének szabálya változatlan."
+  },
+  "d-2026-12-02-technika-video-terv": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó építési terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Nyolc lépésben épül meg: videó a gyakorlat képéről nyílik a lejátszóban, és a blokk gyakorlatbeállításaiból is elérhető. Az építés akkor indul, ha a napi rekord és az edzés lezárásának új oldala már a fő ágban van.",
+    "miert": "Az ajánlást fogadtad el. A terv mindent előre felsorol, így az építés közben nem kell kérdezni.",
+    "kovetkezmeny": "Két másik munka fájljait a terv szerinti részeken módosíthatjuk. A telefonra telepítéshez külön engedély kell, és az éles adatokhoz nem nyúlunk.",
+    "levaltotta": "Nem váltott le korábbi döntést."
   }
 }
