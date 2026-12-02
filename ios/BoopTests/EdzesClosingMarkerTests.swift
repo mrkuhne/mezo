@@ -152,13 +152,21 @@ extension EdzesClosingMarkerTests {
 }
 
 /// A „back to the workout" ask with no saved workout to open is spent once the saved workout has been read, so it can't
-/// open a later workout's player by itself; while the folder isn't known yet it waits.
+/// open a later workout's player by itself. While the store isn't built or the folder isn't known yet it waits: on a
+/// cold launch the room's first render comes before the store reads `workout.json`.
 struct WorkoutAskTests {
     @Test func anAskWithNothingToOpenIsSpent() {
-        #expect(workoutAskIsSpent(folderKnown: true, hasWorkout: false))
-        #expect(!workoutAskIsSpent(folderKnown: false, hasWorkout: false))
-        #expect(!workoutAskIsSpent(folderKnown: true, hasWorkout: true))
-        #expect(!workoutAskIsSpent(folderKnown: false, hasWorkout: true))
+        #expect(workoutAskIsSpent(storeReady: true, folderKnown: true, hasWorkout: false))
+    }
+
+    @Test func anAskWaitsUntilTheSavedWorkoutIsRead() {
+        #expect(!workoutAskIsSpent(storeReady: false, folderKnown: true, hasWorkout: false))
+        #expect(!workoutAskIsSpent(storeReady: true, folderKnown: false, hasWorkout: false))
+        #expect(!workoutAskIsSpent(storeReady: false, folderKnown: false, hasWorkout: false))
+    }
+
+    @Test func anAskForARunningWorkoutIsNeverSpentHere() {
+        #expect(!workoutAskIsSpent(storeReady: true, folderKnown: true, hasWorkout: true))
     }
 }
 
