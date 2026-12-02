@@ -26,7 +26,8 @@ edzést, mielőtt hozzáérnél a súlyhoz.
 
 ## A küldetésekről
 
-**Ez nem játék.** A Boop nem oszt pontokat és nem ad csillagokat — ezt te döntötted el. Egy küldetés itt egyetlen
+**Ez nem játék.** A küldetésekért a Boop nem oszt pontokat és nem ad csillagokat — ezt te döntötted el. (Az edzés végén a csillagokat
+a terv adja, lásd [a lejátszót](03-edzeslejatszo.md).) Egy küldetés itt egyetlen
 dolgot jelent: **a motor ma lépett valamit azon a gyakorlaton**, és ezt megmutatjuk, mielőtt elkezded, hogy
 eldönthesd, vállalod-e.
 

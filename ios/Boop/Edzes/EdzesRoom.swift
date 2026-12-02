@@ -87,8 +87,11 @@ struct EdzesRoom: View {
     /// Which of the workout's own surfaces is up. The session itself lives in the store, so
     /// closing the player („kis méretre") leaves the workout running.
     @State private var phase: WorkoutPhase = .hidden
-    /// The closing note of the workout whose ceremony is open; its sheet comes with the new ceremony (mezo-r36n9.240).
+    /// The closing note of the workout whose ceremony is open (mezo-r36n9.240).
     @State private var closingNotes: ClosingNotes?
+    /// The ceremony's note sheet is open, as the ceremony itself says it (mezo-r36n9.240.7). It only counts while
+    /// there is a closing note.
+    @State private var noteOpen = false
     /// The workout whose finish already went out when the ceremony opened — so its kcal can arrive while he looks at
     /// it — and must not be sent twice.
     @State private var finishSent: UUID?
@@ -167,6 +170,8 @@ struct EdzesRoom: View {
         .onDisappear { router?.workoutRoomDisappeared() }
         .onChange(of: router?.workoutReady) { _, ready in if ready == true { resumeAsked() } }
         .onChange(of: covered) { _, now in if !now { resumeAsked() } }
+        // The ceremony is gone, and its workout with it: an ask that waited behind its note sheet is spent (as on edzesTick).
+        .onChange(of: closingNotes == nil) { _, gone in if gone, store?.session == nil { _ = router?.takeWorkout() } }
         // The sub-page is presented at page level (boop-ios.md §9) and over a room the ring
         // opened with no navigation stack under it.
         .fullScreenCover(item: $page) { p in
@@ -262,18 +267,19 @@ struct EdzesRoom: View {
         .fullScreenCover(isPresented: Binding(get: { shown == .ceremony && store?.session != nil },
                                               // The finish has already gone out: closing the ceremony any way ends it.
                                               set: { if !$0 { closed(.ceremony) } })) {
-            if let store, let session = store.session {
+            if let store, let session = store.session, let closedAt = store.closingSince {
                 WorkoutCeremony(session: session, hue: hue, energy: previewEnergy ?? store.energy(for: session),
-                                onDone: { finishWorkout() },
-                                onNote: { toast = soonToast("Edzés jegyzet") })
+                                closedAt: closedAt, review: false, notes: closingNotes, noteOpen: $noteOpen,
+                                onDone: { finishWorkout() })
             }
         }
         // The day's result, looked at again from the „megvolt" card (mezo-r36n9.147).
         .fullScreenCover(isPresented: Binding(get: { shown == .result && store?.finishedToday != nil },
                                               set: { if !$0 { closed(.result) } })) {
             if let store, let finished = store.finished, let session = store.finishedToday {
-                WorkoutCeremony(session: session, hue: hue, energy: store.energy(for: session),
-                                onDone: { phase = .hidden }, onNote: {}, finishedAt: finished.finishedAt)
+                WorkoutCeremony(session: session, hue: hue, energy: previewEnergy ?? store.energy(for: session),
+                                closedAt: finished.finishedAt, review: true, notes: nil,
+                                onDone: { phase = .hidden })
             }
         }
         // A workout's start or finish reached the server: today and the brief re-read, so the card says what the
@@ -330,16 +336,26 @@ struct EdzesRoom: View {
             if UserDefaults.standard.bool(forKey: "previewEdzesBriefing"), workout != nil { phase = .briefing }
             // `-previewEdzesCeremony estimate|watch|none` (mezo-r36n9.170): the closing ceremony with its kcal line —
             // the estimate, the watch's figure, or none at all (offline / no body data). Nothing is sent.
-            if let mode = UserDefaults.standard.string(forKey: "previewEdzesCeremony") {
-                if store?.session == nil, workout != nil { beginWorkout() }
+            // `-previewCeremonyState …` opens an invented workout instead (`CeremonyPreview`, which lists its switches).
+            let mode = UserDefaults.standard.string(forKey: "previewEdzesCeremony"), state = CeremonyPreview.state
+            if mode != nil || state != nil {
+                if let state { store?.update(CeremonyPreview.session(state)) }
+                else if store?.session == nil, workout != nil { beginWorkout() }
                 switch mode {
                 case "estimate": previewEnergy = WorkoutEnergy(kcal: 380, source: .estimate)
                 case "watch": previewEnergy = WorkoutEnergy(kcal: 412, source: .watch)
                 default: previewEnergy = nil
                 }
+                if CeremonyPreview.lateKcal > 0, let late = previewEnergy {
+                    previewEnergy = nil
+                    Task { try? await Task.sleep(for: .seconds(CeremonyPreview.lateKcal)); previewEnergy = late }
+                }
                 finishSent = store?.session?.ref
                 store?.beginClosing()
-                phase = .ceremony
+                if state != "visszanezes", let session = store?.session {
+                    closingNotes = ClosingNotes(session: session, date: brief?.date ?? "") { _ in }
+                }
+                if state == "visszanezes" { store?.endWorkout(); phase = .result } else { phase = .ceremony }
             }
             #endif
             if weekReview == nil, let plan { weekReview = WeekReviewModel(client: plan) }
@@ -784,7 +800,7 @@ struct EdzesRoom: View {
     /// Something of the room's own is open over it; pages where he may be editing are never closed for him.
     private var covered: Bool {
         page != nil || yearPlan != nil || mezoFlow.cover != nil || mezoFlow.sheet != nil
-            || showGym || showRestEnd || showOtherDays
+            || showGym || showRestEnd || showOtherDays || (closingNotes != nil && noteOpen)
     }
 
     /// Opens the player a notification or the Lock Screen card asked for, once the saved session is here and
