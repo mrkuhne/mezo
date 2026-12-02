@@ -241,15 +241,18 @@ Split the file if it helps (`EtelLook` values, `EtelArt` drawings, `EtelMarks` m
 **Files:** `EtelMa.swift`; tests in `EtelMaTests.swift`. **Accepted:** spec §3.4–3.5, `kor1-vegso-ma.jpg`,
 `kor1-vegso-kicsi-nagybetu.jpg`. **Depends on:** 2, 3.
 
-- [ ] First list every control, field, VoiceOver label, swipe and long-press in main's `EtelMa` as a bd note (parity list).
-- [ ] Failing test for the pure rule `maRowShowsKcal(mealsInCard: Int) -> Bool`: 1 → false, 2 → true.
-- [ ] Carry over: meal tones (quiet for skipped and ahead, lit for now), hero and drinks, the tidier rows (68 pt picture,
+- [x] First list every control, field, VoiceOver label, swipe and long-press in main's `EtelMa` as a bd note (parity list).
+- [x] Failing test for the pure rule `maRowShowsKcal(mealsInCard: Int) -> Bool`: 1 → false, 2 → true.
+- [x] Carry over: meal tones (quiet for skipped and ahead, lit for now), hero and drinks, the tidier rows (68 pt picture,
       equal macro columns without pills, a line under the head), kcal and budget on one line where they fit, kcal only
       in the head, each meal's kcal beside its time when a card has several meals, the score icon (30 pt) and number
       (23 pt). Keep `.227`'s hook and taps. The row's VoiceOver label still says kcal and „N pont".
 - [ ] Compare with the pictures: Pro Max at default size and SE at default, xxxL and AX5, including the open, skipped,
       drinks, water and supplement rows, hero page 2, and waiting and failed captures. Try row tap, swipe and
       long-press. Tick the parity list. `EtelMaTests`, `EtelDrinkRowsTests` green. Commit; push.
+      *(2026-12-02, bd note 54: done except the long-press menu, not seen with the simulator tool, and the waiting and
+      failed capture cards, which the preview data does not show. Picture 60 pt, not 68: the spike record and the
+      accepted picture.)*
 
 ## Step 5/10: Receptek
 
