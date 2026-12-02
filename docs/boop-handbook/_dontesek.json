@@ -2275,5 +2275,18 @@
     "miert": "A telefonos próbán mindkét módot jónak jelezted, bejelentkezés nélkül. Az ajánlást fogadtad el: a videó mellett ott maradnak a képek és a pihenő.",
     "kovetkezmeny": "Külön ablak nem készül. Ha az Instagram változtat, a lejátszás elromolhat; a „Megnyitás kint” mindig megmarad.",
     "levaltotta": "Megerősíti a „Mindkét videó a Technika lapon játszódik le” döntést. Nem ezt választottad: külön ablak."
+  },
+  "d-2026-12-01-menu-edzesnap": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Terv",
+      "Étel"
+    ],
+    "cim": "A heti menüben edzésnapra több étel jut",
+    "suly": "Közepes",
+    "valasztas": "A heti menü és a bevásárlólista előre számol a tervezett edzéssel, ezért edzés- és sportnapra több étel kerül, mint pihenőnapra.",
+    "miert": "Te döntöttél így: „Igen, több legyen”. A menü addig minden napra ugyanannyival számolt, mert az edzés csak a rögzítése után emelte a keretet, a menü viszont előre készül.",
+    "kovetkezmeny": "Az Étel szoba napi kerete továbbra is csak a rögzített edzés után nő, ezért addig a menü többet mutat nála. Ha egy edzés elmarad, a már megtervezett étel több lehet a kelleténél.",
+    "levaltotta": "Semmit nem vált le: az Étel napi keretének szabálya változatlan."
   }
 }

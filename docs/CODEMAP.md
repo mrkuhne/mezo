@@ -607,7 +607,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-11-28, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -639,7 +639,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-11-29, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-01, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -860,7 +860,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-11-28, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
@@ -948,7 +948,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-11-28, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **entities→tables:** `DietSettingsEntity`→`diet_settings`, `SensitivityProfileEntity`→`sensitivity_profile`
@@ -1277,7 +1277,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-11-29, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-01, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1314,9 +1314,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/seasons/experiments · POST /api/seasons/experiments · POST /api/seasons/experiments/{id}/start ·
     PUT /api/seasons/experiments/{id}/days · POST /api/seasons/experiments/{id}/dismiss ·
     POST /api/seasons/experiments/{id}/keep
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 17 IT + 10 unit
-  - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MesocycleGateIT`,
-    `MesocycleRestartGateIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`, `SeasonBlockRelinkIT`,
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 18 IT + 10 unit
+  - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MenuTrainingDayIT`,
+    `MesocycleGateIT`, `MesocycleRestartGateIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`, `SeasonBlockRelinkIT`,
     `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`, `SeasonMenuApiIT`, `SeasonOverviewIT`, `SeasonPortsIT`,
     `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `JournalPopulator`,
@@ -1326,10 +1326,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-11-28, done) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-11-29, in-progress) ·
-  [docs/features/train.md](features/train.md) (updated 2026-11-29, done)
+  [docs/features/season.md](features/season.md) (updated 2026-12-01, in-progress) ·
+  [docs/features/train.md](features/train.md) (updated 2026-12-01, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
   - **sub-features:** `port`

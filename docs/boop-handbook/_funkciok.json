@@ -2484,7 +2484,7 @@
     "cim": "Heti menü",
     "terulet": "Célok és évad",
     "app": "Kész",
-    "mit_tud": "A kiválasztott receptekből, a napi keretekhez igazított adagokkal összeállítja a jövő heti menüt (vasárnap este magától is), egy-egy étel lecserélhető, jóváhagyás után ezek a napi terv javaslatai, és egy hét közbeni évadmódosításnál a hátralévő napok igazodnak.",
+    "mit_tud": "A kiválasztott receptekből, a tervezett edzéssel is számoló napi keretekhez igazított adagokkal összeállítja a jövő heti menüt (vasárnap este magától is), egy-egy étel lecserélhető, jóváhagyás után ezek a napi terv javaslatai, és egy hét közbeni évadmódosításnál a hátralévő napok igazodnak.",
     "app_megjegyzes": "Az Étel szoba Hét fülén (2026-11-28 óta): hét napkártya, jóváhagyás, csere, másik menü; a receptválasztás a recepteknél a „Menübe jöhet” kapcsolóval; a vasárnapi heti átnézés (Évad › Hét) menü-lépése ide visz; jóváhagyásra váró menünél kártya a Ma falon.",
     "jegyek": [
       "mezo-r36n9.16"
