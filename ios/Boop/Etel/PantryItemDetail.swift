@@ -14,6 +14,7 @@ struct PantryItemDetailSheet: View {
     /// „Pontosítom" on an estimated food: the room opens that reader on this same food.
     var onRefine: (PantryAddRoute) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var adding = false
     @State private var breakdown: MealBreakdown?
     /// The dimension whose explanation is open (a sheet over this sheet).
@@ -38,25 +39,25 @@ struct PantryItemDetailSheet: View {
     /// What the food is, in pills, its macros on its own basis, and the two things he can do with it.
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                EtelMedallion(glyph: etelCategoryGlyph(row.category), size: 52, lit: true)
+            HStack(alignment: .center, spacing: 14) {
+                EtelGroupTile(category: row.category, size: 84)
                 NKFlowRow(spacing: 6, rowSpacing: 6) {
                     if kamraShowsEstimate(row) { EtelPill(text: "becsült", tone: .warn) }
-                    EtelPill(text: NewPantryFood.categoryLabel(row.category) ?? "Egyéb", tone: .hue)
+                    EtelPill(text: NewPantryFood.categoryLabel(row.category) ?? "Egyéb")
                     if let brand = row.brand, !brand.isEmpty { EtelPill(text: brand) }
-                    if let n = row.nova { EtelPill(text: "NOVA \(n)", tone: n >= 3 ? .outline : .plain) }
+                    if let n = row.nova { EtelPill(text: "NOVA \(n)", tone: n >= 3 ? .outline : .plain, dot: etelNovaTone(n)) }
                     EtelPill(text: row.onShelf ? "a polcodon" : "katalógus", tone: row.onShelf ? .plain : .muted)
                 }
                 .padding(.top, 2)
             }
             VStack(alignment: .leading, spacing: 8) {
                 NKMono(factsHeading(row))
-                EtelMacroTiles(kcal: row.kcal, p: row.proteinG, c: row.carbsG, f: row.fatG)
+                EtelMacroTiles(kcal: row.kcal, p: row.proteinG, c: row.carbsG, f: row.fatG, coloured: true)
             }
             if let facts = row.servingFacts {
                 NKPill("Megeszem belőle", glyph: "plate-deep") { dismiss(); onEat(facts) }
             } else {
-                Text("Ehhez nincs mértékegység-adat, ezért a mennyiséget most nem tudom kiszámolni.").nkFont(13.5).foregroundStyle(.white.opacity(0.65))
+                Text("Ehhez nincs mértékegység-adat, ezért a mennyiséget most nem tudom kiszámolni.").nkFont(13.5).foregroundStyle(.etelSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !row.onShelf {
@@ -69,6 +70,7 @@ struct PantryItemDetailSheet: View {
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+        .transformEnvironment(\.nkRoomLook) { $0.card = EtelGroup.of(row.category).paint }
     }
 
     /// An estimated food: say so, and offer the three readers that replace the estimate on this same food.
@@ -80,26 +82,29 @@ struct PantryItemDetailSheet: View {
                 EtelPill(text: "nincs NOVA, nincs allergén-adat", tone: .muted)
             }
             Text("Ezt a tápértéket Boop becsülte. Olvasd be a csomagolást, és a pontos számok ugyanehhez az ételhez kerülnek — a receptjeid is ezzel számolnak tovább.")
-                .nkFont(13).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 reader("search-ink", "Vonalkód", primary: true) { onRefine(.barcode) }
-                reader("camera-ink", "Címkefotó") { onRefine(.label) }
-                reader("plus-ink", "Kézzel") { onRefine(.manual) }
+                reader("camera-ink", "Címkefotó", tint: .afternoonSnack) { onRefine(.label) }
+                reader("plus-ink", "Kézzel", tint: .drink) { onRefine(.manual) }
             }
         }
         .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color(red: 0.96, green: 0.78, blue: 0.38).opacity(0.45)))
     }
 
-    private func reader(_ glyph: String, _ title: String, primary: Bool = false, _ action: @escaping () -> Void) -> some View {
+    private func reader(_ glyph: String, _ title: String, primary: Bool = false, tint: EtelTone = .base, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 7) {
-                NKGlyph(glyph, primary ? NK.ground : .white, size: 18)
+                NKGlyph(glyph, primary ? Color(hex: 0x14694B) : tint.bright, size: 19)
                 Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : .white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity).frame(height: 64)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-                if primary { shape.fill(.white.opacity(0.95)) } else { shape.fill(.white.opacity(0.08)).overlay(shape.stroke(.white.opacity(0.14))) }
+                if primary { shape.fill(.white.opacity(0.95)) } else {
+                    shape.fill(LinearGradient(colors: tint.paint().fill, startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(shape.stroke(tint.bright.opacity(0.55)))
+                }
             }
             .contentShape(Rectangle())
         }
@@ -111,16 +116,17 @@ struct PantryItemDetailSheet: View {
     @ViewBuilder private var score: some View {
         let points = store.shelfPoints(row)
         EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "önmagában") {
-            HStack(alignment: .center, spacing: 14) {
+            let scoreRow = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
+            scoreRow {
                 EtelScoreRing(points: points, size: 64)
                 Text(points == nil ? "Ehhez az ételhez még kevés az adat a pontszámhoz." : "az étel saját pontszáma — a feldolgozottság, a cukor-só-telített zsír, a rost, a zsír minősége és az energiasűrűség alapján")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             if let b = breakdown {
                 DimensionGrid(entries: recipeBreakdownRows(b)) { entry in
                     dimension = DimensionSelection(entry: entry, mealTitle: row.name, coachNote: nil)
                 }
-                Text("Koppints egy szempontra, és megmutatom, miért annyi.").nkFont(12).foregroundStyle(.white.opacity(0.45))
+                Text("Koppints egy szempontra, és megmutatom, miért annyi.").nkFont(12).foregroundStyle(.etelSoft)
             }
         }
     }
@@ -158,19 +164,19 @@ struct PantryItemDetailSheet: View {
         EtelSheetCard(label: "AMIRE FIGYELSZ") {
             let watched = etelAllergenFacts(row.allergens, profile: store.profile)
             if store.profile == nil {
-                Text("A szabályaidat most nem érem el, ezért az érzékenységet nem tudom vetni a termékhez.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                Text("A szabályaidat most nem érem el, ezért az érzékenységet nem tudom vetni a termékhez.").nkFont(14).foregroundStyle(.etelSoft)
                     .fixedSize(horizontal: false, vertical: true)
             } else if watched.isEmpty {
-                Text("Nincs megadott allergén-szabályod, ezért nincs mihez vetnem.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                Text("Nincs megadott allergén-szabályod, ezért nincs mihez vetnem.").nkFont(14).foregroundStyle(.etelSoft)
             } else {
                 EtelAllergenRows(facts: watched)
                 if watched.contains(where: { $0.state == .noData }) {
-                    Text("A „nincs adat” nem azt jelenti, hogy nincs benne.").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                    Text("A „nincs adat” nem azt jelenti, hogy nincs benne.").nkFont(12).foregroundStyle(.etelSoft)
                 }
             }
             let declared = declaredAllergens(row)
             if declared.isEmpty && row.allergens.isEmpty {
-                Text("Ennél a terméknél nincs allergén-adat.").nkFont(13).foregroundStyle(.white.opacity(0.55))
+                Text("Ennél a terméknél nincs allergén-adat.").nkFont(13).foregroundStyle(.etelSoft)
             } else if !declared.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     NKMono("A TERMÉK SZERINT")
