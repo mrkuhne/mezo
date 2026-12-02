@@ -55,6 +55,7 @@ struct DimensionSheet: View {
         .background(EtelGround())
         .presentationDetents([.large])
         .presentationBackground { EtelGround() }
+        .environment(\.nkRoomLook, EtelLook.room)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)

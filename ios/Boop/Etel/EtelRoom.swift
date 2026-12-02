@@ -215,6 +215,9 @@ final class EtelStore {
         do {
             guard let food else { throw FoodFetchError.server }
             try await food.deleteMeal(id)
+            // Nothing of a deleted meal stays on the phone: its photo goes from memory and from the stored copies.
+            dropPicture(.meal(id))
+            await food.forgetStoredPhoto(.meal(id))
             return nil
         } catch {
             // A reload during the call re-recorded where the meal sat: put it back there.
@@ -317,7 +320,11 @@ final class EtelStore {
     /// Photos for the meals that say they have one — never a GET per meal to find out.
     private func loadPhotos(_ food: FoodClient) async {
         let meals = day?.meals ?? []
-        for m in meals where !m.hasPhoto { dropPicture(.meal(m.id)) }
+        // A photo removed here or on another device: the stored copy goes as well.
+        for m in meals where !m.hasPhoto {
+            dropPicture(.meal(m.id))
+            await food.forgetStoredPhoto(.meal(m.id))
+        }
         await loadPictures(meals.filter(\.hasPhoto).map { .meal($0.id) }, food: food)
     }
 

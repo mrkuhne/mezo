@@ -42,6 +42,7 @@ private final class PictureTransport: ClientTransport, @unchecked Sendable {
             return duringList
         }) { await work() }
         if operationID == "deleteRecipeImage" { return (HTTPResponse(status: .noContent), nil) }
+        if operationID == "deleteMeal" { return (HTTPResponse(status: .noContent), nil) }
         guard let text else { return (HTTPResponse(status: .internalServerError), nil) }
         return (HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), HTTPBody(text))
     }
@@ -357,6 +358,37 @@ struct EtelPictureTests {
         await store.load(food: food, now: Date())
         #expect(store.picture(of: meal([item(r1)])) == nil)
         #expect(await food.storedPhoto(.recipe(r1)) == nil)
+    }
+
+    private func storedFood(meal photo: Data) async -> FoodClient {
+        let directory = URL.temporaryDirectory.appendingPathComponent("etel-kepek-\(UUID().uuidString)", isDirectory: true)
+        let photos = FoodPhotoStore()
+        await photos.use(directory: directory)
+        await photos.save(StoredFoodPhoto(data: photo, etag: "\"a\""), for: .meal(mealId), in: directory)
+        return FoodClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: transport, photos: photos), photos: photos)
+    }
+
+    /// The photo was removed (here or on another device): the day says so, and the phone's copy goes too.
+    @Test func aMealWithoutAPhotoForgetsItsStoredCopy() async {
+        let food = await storedFood(meal: picture(30, 20))
+        scriptDay([(mealId, [], false)])
+        let store = EtelStore.isolated()
+        await store.load(food: food, now: Date())
+        #expect(store.photos[mealId] == nil)
+        #expect(await food.storedPhoto(.meal(mealId)) == nil)
+    }
+
+    /// A meal deleted here takes its stored photo with it, so nothing of it stays on the phone.
+    @Test func aDeletedMealForgetsItsStoredPhoto() async throws {
+        let food = await storedFood(meal: picture(30, 20))
+        scriptDay([(mealId, [], true)])
+        transport.picture(mealId, picture(50, 20))
+        let store = EtelStore.isolated()
+        await store.load(food: food, now: Date())
+        let meal = try #require(store.day?.meals.first { $0.id == mealId })
+        #expect(store.removeLocally(meal))
+        #expect(await store.commitDelete(mealId) == nil)
+        #expect(await food.storedPhoto(.meal(mealId)) == nil)
     }
 }
 

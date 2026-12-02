@@ -106,6 +106,7 @@ private struct ReviewFoodFormSheet: ViewModifier {
             }
             .presentationDetents([.large])
             .presentationBackground { EtelGround() }
+            .environment(\.nkRoomLook, EtelLook.room)
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
