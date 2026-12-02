@@ -106,6 +106,7 @@ final class EdzesStore {
         self.session = Self.readSession(folder)
         self.finished = Self.readFinished(folder)
         WorkoutLiveActions.liveStore = self      // the Lock Screen card's buttons act on this store while it lives
+        endIfClosedBefore()
     }
 
     /// Point the store at the user's folder, and pick up a workout left running there.
@@ -114,6 +115,44 @@ final class EdzesStore {
         self.folder = folder
         if session == nil { session = Self.readSession(folder); if session != nil { signalRestEnd() } }
         if finished == nil { finished = Self.readFinished(folder) }
+        endIfClosedBefore()
+    }
+
+    // MARK: - The closing marker (mezo-r36n9.240.4)
+
+    /// Which workout's ceremony opened, and when. Written the moment it opens, beside `workout.json`: the ceremony's
+    /// state lives only in this store, so an app killed (or a room rebuilt) before the page closed would otherwise
+    /// bring back a closed workout that can be continued, take a fresh plan, and end later than it did.
+    struct ClosingMarker: Codable, Equatable {
+        var workoutRef: UUID
+        var closedAt: Date
+    }
+
+    nonisolated static func closingFile(in folder: URL) -> URL { folder.appendingPathComponent("workout-closing.json") }
+
+    /// The marker, only if it can be read and belongs to this very session; anything else is no marker.
+    nonisolated static func readClosing(in folder: URL?, for session: WorkoutSession?) -> ClosingMarker? {
+        guard let folder, let session, let data = try? Data(contentsOf: closingFile(in: folder)),
+              let marker = try? JSONDecoder().decode(ClosingMarker.self, from: data),
+              marker.workoutRef == session.ref else { return nil }
+        return marker
+    }
+
+    /// The saved workout's ceremony opened in an earlier life of the app or the room: it ends now, quietly, with the
+    /// time its page opened — the page's moment has passed, the result is the one he saw. The finish went out when the
+    /// page opened. A marker that is damaged or another workout's changes nothing; only `endWorkout` removes one, and
+    /// the next page's `beginClosing` overwrites it.
+    private func endIfClosedBefore() {
+        guard closingSince == nil, let marker = Self.readClosing(in: folder, for: session) else { return }
+        closingSince = marker.closedAt
+        endWorkout()
+    }
+
+    private func saveClosing() {
+        guard let folder, let session, let closingSince,
+              let data = try? JSONEncoder().encode(ClosingMarker(workoutRef: session.ref, closedAt: closingSince)) else { return }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? data.write(to: Self.closingFile(in: folder), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     // MARK: - The workout in progress
@@ -355,6 +394,7 @@ final class EdzesStore {
     func beginClosing() {
         guard session != nil, closingSince == nil else { return }
         closingSince = clock()
+        saveClosing()
     }
 
     func endWorkout() {
@@ -365,6 +405,7 @@ final class EdzesStore {
         closingSince = nil
         session = nil
         if let sessionFile { try? FileManager.default.removeItem(at: sessionFile) }
+        if let folder { try? FileManager.default.removeItem(at: Self.closingFile(in: folder)) }
         signalRestEnd()
     }
 

@@ -75,7 +75,7 @@ struct EdzesClosingMarkerTests {
         try Data("not json".utf8).write(to: markerFile)
         let reopened = store(at: opened.addingTimeInterval(60))
         #expect(reopened.session?.ref == s.ref && reopened.closingSince == nil)
-        #expect(!FileManager.default.fileExists(atPath: markerFile.path))
+        #expect(try Data(contentsOf: markerFile) == Data("not json".utf8), "a check only: nothing is removed")
     }
 
     /// A marker left from another workout must never close a later one.
@@ -88,7 +88,9 @@ struct EdzesClosingMarkerTests {
         try JSONEncoder().encode(other).write(to: markerFile)
         let reopened = store(at: opened.addingTimeInterval(60))
         #expect(reopened.session?.ref == next.ref && reopened.closingSince == nil)
-        #expect(!FileManager.default.fileExists(atPath: markerFile.path))
+        // The next page overwrites it with its own.
+        reopened.beginClosing()
+        #expect(EdzesStore.readClosing(in: folder, for: next)?.closedAt == opened.addingTimeInterval(60))
     }
 
     @Test func endingTheWorkoutRemovesTheMarker() throws {
@@ -118,6 +120,33 @@ struct EdzesClosingMarkerTests {
         await WorkoutLiveActions.runOnFile(.logSet, file: sessionFile, outbox: outbox, now: opened.addingTimeInterval(30))
         let saved = try JSONDecoder().decode(WorkoutSession.self, from: Data(contentsOf: sessionFile))
         #expect(saved.loggedSets.count == 2)
+        #expect(await outbox.pending.map(\.kind) == [.workoutSet])
+    }
+}
+
+extension EdzesClosingMarkerTests {
+    /// No marker at all: the card logs the set as today.
+    @Test func theLockScreenCardWorksWithoutAMarker() async throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        store(at: opened).update(session())
+        let outbox = Outbox(directory: folder.appendingPathComponent("outbox"), sender: Silent())
+        await WorkoutLiveActions.runOnFile(.logSet, file: sessionFile, outbox: outbox, now: opened.addingTimeInterval(30))
+        let saved = try JSONDecoder().decode(WorkoutSession.self, from: Data(contentsOf: sessionFile))
+        #expect(saved.loggedSets.count == 2)
+        #expect(await outbox.pending.map(\.kind) == [.workoutSet])
+    }
+
+    /// After the relaunch that ended the closing workout, a later workout's card works.
+    @Test func aLaterWorkoutsCardWorksAfterTheRelaunch() async throws {
+        _ = try closing()
+        let reopened = store(at: opened.addingTimeInterval(3600))
+        #expect(reopened.session == nil)
+        let later = session()
+        reopened.update(later)
+        let outbox = Outbox(directory: folder.appendingPathComponent("outbox"), sender: Silent())
+        await WorkoutLiveActions.runOnFile(.logSet, file: sessionFile, outbox: outbox, now: opened.addingTimeInterval(3630))
+        let saved = try JSONDecoder().decode(WorkoutSession.self, from: Data(contentsOf: sessionFile))
+        #expect(saved.ref == later.ref && saved.loggedSets.count == 2)
         #expect(await outbox.pending.map(\.kind) == [.workoutSet])
     }
 }
