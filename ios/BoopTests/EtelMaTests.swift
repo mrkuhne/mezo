@@ -230,4 +230,13 @@ struct EtelMaTests {
         #expect(state("12:00", "14:00") == .now)
         #expect(state("19:00", "21:00") == .pending)
     }
+
+    // MARK: the window card's rows (mezo-r36n9.229)
+
+    /// The kcal stands in the card's head; a row repeats its own only where the card holds several meals.
+    @Test func maRowShowsKcal_onlyWhenTheCardHoldsSeveralMeals() {
+        #expect(maRowShowsKcal(mealsInCard: 1) == false)
+        #expect(maRowShowsKcal(mealsInCard: 2) == true)
+        #expect(maRowShowsKcal(mealsInCard: 3) == true)
+    }
 }
