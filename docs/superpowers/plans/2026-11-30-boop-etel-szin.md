@@ -271,12 +271,14 @@ Split the file if it helps (`EtelLook` values, `EtelArt` drawings, `EtelMarks` m
 **Files:** `EtelKamra.swift`, `PantryItemDetail.swift`; tests in `EtelKamraTests.swift`.
 **Accepted:** spec §3.6, `kor2-vegso-kamra-het.jpg`, `kor2-vegso-menu-fiok.jpg`, the SE pictures. **Depends on:** 3.
 
-- [ ] Parity list. Keep the existing Kamra tests green; add `theNovaMixKeepsItsWords`: every `shelfNovaMix` part has a label.
-- [ ] Carry over: group drawings on rows, chips and the drawer; the blue-violet NOVA scale with words; macro dots; add
+- [x] Parity list. Keep the existing Kamra tests green; add `theNovaMixKeepsItsWords`: every `shelfNovaMix` part has a label.
+- [x] Carry over: group drawings on rows, chips and the drawer; the blue-violet NOVA scale with words; macro dots; add
       buttons 2 × 2 from xxLarge; numbers one per line from xxLarge; rows stacked at accessibility sizes; the drawer's
       tinted top card and coloured macro tiles; its evaluation sentence under the ring at accessibility sizes.
 - [ ] Pictures as in step 4, plus search results, catalogue rows, all 17 groups, an estimated item and the states.
       Look again at the shrinking text on the add buttons at AX5 (not seen since its fix). Commit; push.
+      *(2026-12-02, bd note 57: open — all 17 groups side by side, catalogue search rows and the drawer's evaluation at AX5
+      were not seen; the rest was. Kept for step 9.)*
 
 ## Step 7/10: Hét and the weekly menu
 
