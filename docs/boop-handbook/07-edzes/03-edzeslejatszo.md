@@ -83,8 +83,10 @@ szintén kártyában ül.
   számít), net nélkül is. Amíg a lezáró oldal nyitva van, átírhatod vagy törölheted. Ha mentés nélkül zárod be a lapot, a
   módosítás elvész, de a lezáró oldal nyitva marad. A jegyzetet később még sehol nem látod viszont.
 - **Az eredmény nem változik, amíg az oldal nyitva van:** egy frissítés vagy a zárolt képernyő kártyája nem írja át. Csak a
-  kalória érkezhet később. **Kivétel, még javítjuk:** ha az app ezen az oldalon áll le, mielőtt a szerver visszaigazolta a
-  lezárást (például nincs net), az edzés újra megnyílhat, és az eredmény is változhat.
+  kalória érkezhet később. **Ha az app ezen az oldalon áll le** (bezárod, vagy a telefon leállítja), a következő
+  megnyitáskor az edzés lezárt marad, azzal az idővel, amikor az oldal megnyílt: a „Megnézem a mai eredményt” ugyanazt
+  mutatja. Az oldal nem játszódik le újra, és jegyzetet ilyenkor már nem írhatsz hozzá. A zárolt képernyő kártyája
+  ilyenkor semmit nem rögzít, és eltűnik.
 - **Újranézve** („Megnézem a mai eredményt”) ugyanezt látod, mozgás, rezgés és jegyzetsor nélkül. Ha a telefonodon
   bekapcsolod a Mozgáscsökkentést, minden azonnal a végső állapotában jelenik meg.
 

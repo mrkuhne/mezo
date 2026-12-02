@@ -24,6 +24,13 @@ func shownPhase(_ asked: WorkoutPhase, closing: Bool) -> WorkoutPhase {
     closing ? .ceremony : asked
 }
 
+/// A „back to the workout" ask (mezo-r36n9.233) with no saved workout to open is spent, so it can't open a later
+/// workout's player by itself (mezo-r36n9.240.4). Only once the store is built and its folder known: before that the
+/// saved workout hasn't been read, and a real ask must wait for it.
+func workoutAskIsSpent(storeReady: Bool, folderKnown: Bool, hasWorkout: Bool) -> Bool {
+    storeReady && folderKnown && !hasWorkout
+}
+
 /// The closing note of one workout. It keeps the workout's own ref, so a note saved just before the ceremony closes
 /// still finds it, and its saves go out one after another — the last one he wrote is the one the server keeps.
 @MainActor @Observable
