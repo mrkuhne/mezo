@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans, **inline in this one session**
 > (`munkamenet`, mezo-r36n9.254). Steps are commits, not sessions. Tick a box only with evidence.
 
-**bd:** `mezo-r36n9.234` · **Status:** waiting for the owner's OK · **Build starts only after `mezo-r36n9.235` merges.**
+**bd:** `mezo-r36n9.234` · **Status:** approved by the owner 2026-12-02 (#185, „Igen, jóváhagyom”) · **Build starts only after `mezo-r36n9.235` merges.**
 
 **Goal:** add, watch, replace and remove a YouTube/Instagram technique video on the Technika sheet, from the player and
 from the block's exercise settings, without touching the running workout.

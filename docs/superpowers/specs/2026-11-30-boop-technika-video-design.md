@@ -2,7 +2,7 @@
 
 > bd `mezo-r36n9.234` · epic `mezo-r36n9` · 2026-11-30 · owner decisions #148–#152 · **approved by
 > the owner 2026-11-30**, including the §9 design calls · **spike look, card B and Instagram on the sheet approved
-> 2026-12-01** (#179, #181, §7.1) · medium change (phone + one contract field) · next: plan → build on a green main, after `mezo-r36n9.235`
+> 2026-12-01** (#179, #181, §7.1) · medium change (phone + one contract field) · plan `2026-12-01-boop-technika-video.md` approved 2026-12-02 (#185) · next: build on a green main, after `mezo-r36n9.235` and `.240.9`
 
 ## 1. Intent — why
 
