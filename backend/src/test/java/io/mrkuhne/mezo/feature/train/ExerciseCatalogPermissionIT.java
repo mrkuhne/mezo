@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 
 /**
  * The multi-user permission matrix of the shared exercise catalog (S5, mezo-qw37.5):
@@ -129,6 +130,24 @@ class ExerciseCatalogPermissionIT extends ApiIntegrationTest {
             anna.headers(), HttpStatus.OK, ExerciseCatalogItem.class);
         assertThat(withImages.getImageStartUrl()).isEqualTo("/exercises/anna-move-a.jpg");
         assertThat(withImages.getImageEndUrl()).isEqualTo("/exercises/anna-move-b.jpg");
+        deleteAndExpect("/api/train/exercises/" + mine.getId(), anna.headers(), HttpStatus.NO_CONTENT);
+    }
+
+    // mezo-r36n9.234: the iPhone removes a technique video with an explicit {"videoUrl": null} (an encoder that drops
+    // nil would send {}). Sent as raw text, so no DTO inclusion rule can turn it into an empty body.
+    @Test
+    void testSetVideo_shouldClearVideo_whenNull() {
+        RegisteredUser anna = registerUser("Anna");
+        ExerciseCatalogItem mine = createAs(anna.headers(), "Anna Move");
+        putForBody("/api/train/exercises/" + mine.getId() + "/video", video(VIDEO), anna.headers(), HttpStatus.OK,
+            ExerciseCatalogItem.class);
+        HttpHeaders json = new HttpHeaders();
+        json.putAll(anna.headers());
+        json.setContentType(MediaType.APPLICATION_JSON);
+        ExerciseCatalogItem cleared = putForBody("/api/train/exercises/" + mine.getId() + "/video", "{\"videoUrl\":null}",
+            json, HttpStatus.OK, ExerciseCatalogItem.class);
+        assertThat(cleared.getVideoUrl()).isNull();
+        assertThat(find(anna.headers(), mine.getId()).getVideoUrl()).isNull();
         deleteAndExpect("/api/train/exercises/" + mine.getId(), anna.headers(), HttpStatus.NO_CONTENT);
     }
 
