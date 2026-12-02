@@ -38,8 +38,8 @@ struct TechniqueSheet: View {
             }
         }
         .task {
-            if let preset { await preset(state) }
             if state.target.catalogId != nil { await state.videos.loadCatalog() }
+            if let preset { await preset(state) }
         }
         .task(id: restEnds == nil) {
             // The rest end is read live every second, so a skip or +15 s on the Lock Screen shows at once.
@@ -121,8 +121,13 @@ struct TechniqueSheet: View {
             } else if !state.editing {
                 VStack(alignment: .leading, spacing: 10) {
                     TechniqueVideoGlyph(color: hue.glow, size: 40)
-                    Text("Még nincs technikavideó").nkFont(22, design: .serif).foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // „technikavideó" is one long word: on its own line it shrinks rather than break in the middle.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Még nincs").nkFont(22, design: .serif).foregroundStyle(.white)
+                        Text("technikavideó").nkFont(22, design: .serif).foregroundStyle(.white)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
             if state.editing { editor } else if state.canEdit {
