@@ -1532,5 +1532,18 @@
     ],
     "mi_valtozott": "Ha a szerver elmentett egy sorozatot vagy sportalkalmat, de a válasza elveszett, a telefon újraküldte, és a szerver kétszer mentette el. A szerver most felismeri az újraküldést, és csak az első példányt tartja meg. Két valódi, egyforma sorozat továbbra is megmarad, és amit közben töröltél vagy javítottál, azt az újraküldés nem állítja vissza. A védelem csak akkor teljes, ha a telefonon is az új verzió fut. Amit a régi verzió már elküldött, azt nem lehet utólag felismerni. A telefonra még nincs telepítve.",
     "verzio": "3.55.1"
+  },
+  "5f2d35c16": {
+    "cim": "Az edzés lezárása akkor is megmarad, ha az app leáll",
+    "datum": "2026-12-02",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.240.4"
+    ],
+    "mi_valtozott": "Ha az app az edzés lezáró oldalán áll le, mielőtt a szerver visszaigazolta a lezárást, a következő megnyitáskor az edzés lezárt marad, azzal az idővel, amikor az oldal megnyílt; a „Megnézem a mai eredményt” ugyanazt mutatja. A zárolt képernyő kártyája ilyenkor semmit nem rögzít, és egy később érkező „vissza az edzéshez” koppintás sem nyit meg magától egy új edzést. A napi rekordokkal együtt, egy telepítéssel kerül a telefonodra."
   }
 }
