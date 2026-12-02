@@ -130,6 +130,8 @@ struct WorkoutPlayer: View {
         .onAppear {
             loadCurrent()
             #if DEBUG
+            // `-previewRekordBar YES` (mezo-r36n9.235): invented record bars on today's preview, as a fresh plan.
+            if let barred = RecordsDemo.withBars(session) { session = barred }
             // `-previewEdzesSwap YES`: the review opens straight on the swap sheet of the first exercise
             // (`-previewEdzesSwapAt N`: of the N-th, counted from 0).
             let at = UserDefaults.standard.integer(forKey: "previewEdzesSwapAt")

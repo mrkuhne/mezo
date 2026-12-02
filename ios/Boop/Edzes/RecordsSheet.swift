@@ -291,7 +291,34 @@ struct RecordsSheet: View {
 /// `-previewEdzesSheet records -previewRekord nap|elso|kozos|tolt|hiba|regi|ures`: the sheet in that state.
 /// `-previewEdzesStep rest -previewRekordVerdict nap|ossz`: the rest card with a day or an all-time record.
 /// `-previewEdzesCeremony none -previewRekord zaras`: the closing rows with both labels.
+/// `-previewEdzesPlayer YES -previewRekordBar YES`: today's preview gets invented bars, to tap through every case: the
+/// first exercise has a Monday record at last time's weight and an all-time best 5 kg above it, the others share one
+/// all-time best at last time's weight.
 enum RecordsDemo {
+    static func withBars(_ session: WorkoutSession) -> WorkoutSession? {
+        guard UserDefaults.standard.bool(forKey: "previewRekordBar"),
+              session.all.first?.recordBaseline == nil else { return nil }
+        let exercises = session.all.enumerated().map { i, e in
+            let kg = e.bestKg ?? 20, reps = e.bestReps ?? 8
+            let bar = RecordSet(weightKg: kg, reps: reps, date: "2026-11-23")
+            let baseline = i == 0
+                ? RecordBaseline(scope: .day, source: .day,
+                                 allTimeBest: RecordSet(weightKg: kg + 5, reps: reps, date: "2026-09-14"),
+                                 days: [RecordDay(templateSessionId: UUID(), dayLabel: "Hét", isCurrent: true, best: bar),
+                                        RecordDay(templateSessionId: UUID(), dayLabel: "Csü", isCurrent: false,
+                                                  best: RecordSet(weightKg: kg - 5, reps: reps + 1, date: "2026-11-26"))])
+                : RecordBaseline(scope: .shared, source: .shared, allTimeBest: bar)
+            return PlannedExercise(id: e.id, name: e.name, muscle: e.muscle, type: .compound, sets: e.planned,
+                                   warmupCount: 0, workingCount: e.planned.count, repMin: 6, repMax: 12, targetRIR: 2,
+                                   lastWeek: LastWeekSet(weightKg: kg, reps: reps, rir: 2), note: e.note,
+                                   technique: e.technique, challenge: e.challenge ?? false,
+                                   challengeBest: e.challengeBest, catalogId: e.catalogId, recordBaseline: baseline)
+        }
+        var barred = session
+        barred.apply(plan: TodayWorkout(templateSessionId: session.templateSessionId, exercises: exercises))
+        return barred
+    }
+
     private static let state = UserDefaults.standard.string(forKey: "previewRekord")
     private static let verdict = UserDefaults.standard.string(forKey: "previewRekordVerdict")
 
