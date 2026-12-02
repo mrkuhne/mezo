@@ -2312,5 +2312,113 @@
     "miert": "Az ajánlást fogadtad el: ez volt az egyetlen dolog, ami az edzésrészt a telepítéstől elválasztotta, és így csak egyszer kell frissíteni.",
     "kovetkezmeny": "Más munkák foglalásai érvényben maradnak; a telepítés után egy valódi edzésen nézzük végig a telefonon.",
     "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-29-etel-szines-kartyak": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színes kártyákat és rajzolt ételeket kap",
+    "suly": "Közepes",
+    "valasztas": "B irány: a zöld ég marad, a kártyák, az ikonok és a grafikonok színt kapnak; fotó helyett rajzolt étel látszik.",
+    "miert": "Az oldalak túl sötétek, élettelenek és színtelenek voltak.",
+    "kovetkezmeny": "Az Ételben lazul az a szabály, hogy szín csak az égen és a gömbökön lehet. A többi terület nem változik.",
+    "levaltotta": "Az Ételben: szín csak az égen és a gömbökön."
+  },
+  "d-2026-11-29-receptek-stock-kepek": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "A meglévő receptek szabadon használható képet kapnak",
+    "suly": "Kicsi",
+    "valasztas": "Mind a 30 recept a fogáshoz választott, szabadon használható képet kapott.",
+    "miert": "Egyik receptnek sem volt fotója.",
+    "kovetkezmeny": "A képek a receptnél bármikor saját fotóra cserélhetők vagy törölhetők.",
+    "levaltotta": ""
+  },
+  "d-2026-11-29-etel-nyugodt": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színe nyugodt erősségű",
+    "suly": "Kicsi",
+    "valasztas": "A „Nyugodt” erősség: a színek jól látszanak, de nem harsányak.",
+    "miert": "Két kipróbált erősség közül ezt választottad; a próba az élénkebbet ajánlotta.",
+    "kovetkezmeny": "Ez csak az erősséget döntötte el; a teljes kinézetet külön fogadtad el, két körben.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-29-etel-rendezett-kartya": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "A Ma oldal étkezéskártyája rendezettebb, egy sorban a kalória",
+    "suly": "Közepes",
+    "valasztas": "A kép és a szöveg felül kezdődik, a makrók egyenlő oszlopokban állnak, a kártya fejében egy sorban áll a kalória és a kerete. Alatta csak az AI pontszám áll, nagyban. Több étkezéses kártyán minden étkezés kalóriája kicsiben az ideje mellett is látszik.",
+    "miert": "„Mehet a rendezett.” Később: „elég felső sorban a kalória, alatta legyen nagyban csak az AI pontszám.” A kalória korábban kétszer is szerepelt a kártyán.",
+    "kovetkezmeny": "Egy mező vagy gomb sem tűnt el, csak a kalória kettős megjelenése.",
+    "levaltotta": "A kártya korábbi elrendezése: a sorok kalóriája és pontszáma a kártya összege alatt."
+  },
+  "d-2026-11-29-etel-szikras-gomb": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az AI pontszám saját ikont kap: a szikrás gömb",
+    "suly": "Kicsi",
+    "valasztas": "A „Szikrás gömb”: egy gömb, a pontszámig megtöltve, egy szikrával. A pontszám száma mindig mellette áll.",
+    "miert": "Az ételpontszámnak saját jele kell, hogy első pillantásra felismerd.",
+    "kovetkezmeny": "A korábbi tál ikon kimarad.",
+    "levaltotta": "A tál ikon."
+  },
+  "d-2026-11-30-etel-kor1-elfogadva": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel első próbakörét elfogadtad: Ma és Receptek",
+    "suly": "Közepes",
+    "valasztas": "A Ma és a Receptek oldal kinézete a jobb oldali változat szerint, a kalória egy sorban az étkezés neve mellett (ha elfér), több étkezéses kártyán az idő mellett is.",
+    "miert": "„Jobb oldali, elfogadom.”",
+    "kovetkezmeny": "Ez lett az építés mércéje; a még nem ellenőrzött szempontok (kontraszt, nagy betű, mozgáscsökkentés) a végső ellenőrzési listára kerültek.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-30-etel-kor2-elfogadva": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel második próbakörét elfogadtad: Kamra, Hét, heti menü, kamratétel",
+    "suly": "Közepes",
+    "valasztas": "Minden élelmiszercsoportnak saját színe és rajza van; a feldolgozottság külön kék-lila skálán áll, mindig szavakkal; a Hét oszlopai nullától indulnak és fehérje, szénhidrát, zsír szerint oszlanak, jelmagyarázattal; a heti menü az étkezések színében áll; a kamratétel lapja a csoportja színét viseli.",
+    "miert": "„Elfogadom a 2. kört, mehet a terv.”",
+    "kovetkezmeny": "A döntés csak ezt a négy nézetet fedi; a többi Étel-oldal ugyanilyen stílust kap, külön képkör nélkül.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-30-etel-terv-jovahagyva": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színes kinézetének építési terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Tíz lépésben épül meg. A próbán nem szereplő Étel-oldalak ugyanazt a stílust kapják; a három „üres” felirat hibás betöltés után külön jegybe megy, ott te választod ki a keret túllépésének szövegét; a közös alsó sáv feliratai is külön jegybe mennek, előbb rövid próbával.",
+    "miert": "„Jóváhagyom.” – a három ajánlással együtt.",
+    "kovetkezmeny": "Nincs további képkör. Az Étel oldalain a számok, mezők és gombok ugyanazok maradnak.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-12-01-etel-vidd-vegig": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színes sorozatot végigviszem, al-munkamenetekkel",
+    "suly": "Kicsi",
+    "valasztas": "A 4–10. lépés egymás után fut, lépésenként külön kérdés nélkül, a végén egy összefésülés a fő ágba.",
+    "miert": "„Vidd végig az egész fejlesztést, és szólj, ha vége, subsessionöket használva.”",
+    "kovetkezmeny": "Külön engedély kell még: az éles adatba írás, a telefon átvétele más munkától, a jóváhagyott kinézet bármilyen módosítása, más jegy munkája.",
+    "levaltotta": "Nem váltott le korábbi döntést."
   }
 }

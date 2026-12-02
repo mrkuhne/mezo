@@ -1,6 +1,6 @@
 # Boop Étel — colour and life across the whole area
 
-> bd `mezo-r36n9.229` · epic `mezo-r36n9` · decisions #140, #144, #145 · 2026-11-29 · **spec OK 2026-11-29**,
+> bd `mezo-r36n9.229` · epic `mezo-r36n9` · decisions #140, #187–#195 (called #144 and #145 for the first two until 2026-12-02) · 2026-11-29 · **spec OK 2026-11-29**,
 > both spike rounds accepted 2026-11-30 · plan `docs/superpowers/plans/2026-11-30-boop-etel-szin.md` (waits for its OK)
 
 ## 1. Intent — why
@@ -16,13 +16,13 @@ own tone; works with or without a photo; more readable secondary text.
 tone); white cards; blur or material on each card; emoji; "Mezo" in a visible string; anything #119 or #142 retired.
 
 ## 3. Owner's decisions
-1. Direction **B**, which contains A (#144). Green + honey + coral stay the main colours (#140).
-2. Every existing recipe has a stock photo (#145, done: 30/30 in production, MD5 equal to the reviewed files).
-3. Spike strength: **calm** („Nyugodt", 2026-11-29), picked from `assets/etel-szin/kor1-parban-*.jpg`; the spike had
+1. Direction **B**, which contains A (#187). Green + honey + coral stay the main colours (#140).
+2. Every existing recipe has a stock photo (#188, done: 30/30 in production, MD5 equal to the reviewed files).
+3. Spike strength (#189): **calm** („Nyugodt", 2026-11-29), picked from `assets/etel-szin/kor1-parban-*.jpg`; the spike had
    recommended the livelier one. This is the strength only: the round-1 OK comes after the §6 checks. Values so far
    are the first (calm) ones in each `EtelLook.pick` of the spike's `ios/Boop/Etel/EtelLook.swift`; they became the
    accepted values with that OK (point 5).
-4. Logged-meal cards on Ma: the **tidier layout** („mehet a rendezett", 2026-11-29), from
+4. Logged-meal cards on Ma (#190, #191): the **tidier layout** („mehet a rendezett", 2026-11-29), from
    `assets/etel-szin/kor1-kartyak-elotte-utana.jpg`. Picture and text start at the top; the rows' kcal and score end
    under the card's total; the arrow stands under the „+"; macros sit in equal columns without pills; a line parts the
    card's head from its meals. No field or control is removed. The same message asked for **kcal and its budget in
@@ -33,7 +33,7 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
    the rows' kcal): „duplán van rajta a kcal szám... elég felső sorban a kcal, alatta legyen nagyban csak az AI score".
    The kcal stands only in the card's head, with only the score, large, under it. In a card with several
    meals each one's kcal also stands small beside its time (the owner's pick with the round-1 OK).
-5. **Round 1 (Ma + Receptek) accepted** („Jobb oldali, elfogadom", 2026-11-30), with the one-line kcal: beside the meal's
+5. **Round 1 (Ma + Receptek) accepted** (#192) („Jobb oldali, elfogadom", 2026-11-30), with the one-line kcal: beside the meal's
    name where it fits, otherwise on one line under it; only at accessibility sizes may the number and its budget part.
    Images: `assets/etel-szin/kor1-vegso-{ma,receptek,kicsi-nagybetu}.jpg`. Accepted values: the calm ones in the spike's
    `EtelLook.swift`. Ground #2C5650 → #264C47 → #2A5750. Card gradients (from → to): base #2B665B → #235A56, hero
@@ -44,7 +44,7 @@ tone); white cards; blur or material on each card; emoji; "Mezo" in a visible st
    orb's number; the sentence under the headline grows with the text size. Score on Ma: orb icon 30 pt, number 23 pt,
    growing with the text size. The §6 checks that were not done stay open (`assets/etel-szin/spike-atadas.md`,
    Session 6): they go to the plan's *Kész, ha…* list and the production build.
-6. **Round 2 (Kamra, Hét, weekly menu as the sub-page, pantry item as the drawer) accepted** („elfogadom a 2. kört, mehet
+6. **Round 2 (Kamra, Hét, weekly menu as the sub-page, pantry item as the drawer) accepted** (#193) („elfogadom a 2. kört, mehet
    a terv", 2026-11-30, in the fő session). Images: `assets/etel-szin/kor2-vegso-{kamra-het,menu-fiok,kicsi-nagybetu}.jpg`.
    Accepted choices: a drawing and a colour per food group on rows, filter chips and the drawer; NOVA in its own
    blue-violet scale (#E3F5FF, #C4E4FB, #93C0F7, #B09DF8), always with words or „NOVA n"; Hét bars start at zero and are

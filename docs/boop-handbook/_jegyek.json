@@ -2810,5 +2810,16 @@
     "munkamenet": "Edzés, Étel — ünnepi oldalak",
     "mit_kapsz": "Az edzés ünnepi lezárása teljes ellenőrzést kap, majd bekerül az app következő változatába. A telefonra csak a jóváhagyásod után kerül fel.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.229": {
+    "cim": "Az Étel színt és életet kap: színes étkezéskártyák, rajzolt ételek, gyorsabban megjelenő képek",
+    "tipus": "Funkció",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Étel — szín és élet",
+    "mit_kapsz": "Az Étel minden oldala (Ma, Receptek, Kamra, Hét, a heti menü, a bevásárlólista, a recept- és étkezésoldal, a rögzítő, a beállítások és minden felhúzható lap) színes lett: az étkezések a saját színükben állnak, minden élelmiszercsoportnak saját rajza és színe van, a pontszám jele a szikrás gömb, a Hét oszlopai makrók szerint színesek. Az apró szövegek jobban olvashatók. Az étkezések és receptek képei a telefonon maradnak, ezért azonnal megjelennek; a kép sorrendje: saját fotó, az étkezés egyetlen receptjének fotója, rajzolt étel.",
+    "szulo": "mezo-r36n9"
   }
 }

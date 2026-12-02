@@ -33,6 +33,11 @@ csempékben — név, forrás (kamra / recept / becslés), kalória; mennyiség 
 receptet, kamra-tételt, vonalkódos terméket vagy további szöveget adhatsz. **Jóváhagyás nélkül semmi nem mentődik.**
 Net nélkül a fotó és a szöveg a telefonon vár, és egy kártya kéri a jóváhagyást, amint van net.
 
+**Hogyan néz ki (2026-12-02 óta).** A rögzítő is az Étel zöld, színes kinézetét viseli, bárhonnan nyitod (a szobából, az
+étkezés oldaláról vagy a globális „+” gombról); a vázlat négy makró-csempéje mindig színes, a hiányzó értéket olvasható
+kötőjel jelzi. A mezők halvány segédszövegei és a kisebb feliratok világosabbak, hogy olvashatók legyenek. A víz és a
+kiegészítők „+” lapon megnyíló része változatlan marad.
+
 ## Hogyan működik
 1. A telefon a fotót és/vagy a szöveget egyszerre küldi a háttérrendszernek; az AI a te kamrádhoz és receptjeidhez
    köti a felismert ételeket. Ahol talál egyezést, a tápérték **az adatbázisból** jön, ahol nem, „becslés” lesz.

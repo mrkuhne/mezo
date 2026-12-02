@@ -17,12 +17,14 @@ osszefoglalo: A Ma fül megmutatja, mennyi fér még bele a napba és mit egyél
 - **Hét fül (naptári hét, 2026-11-27 óta):** hétfőtől vasárnapig mutatja a hetet; fent nyíllal lapozhatsz az előző
   hetekre („ez a hét”, „múlt hét”, „3 hete”), a jövőbe nem. A fejléc egy mondatban mondja a hét átlagát („Napi átlag
   2 380 kalória”, például) és hogy a keret alatt vagy fölött zártál-e. Alatta egy **hős kártya**: három szám (kalória-
-  és fehérje-átlag a céllal, az étkezések pontszámának átlaga) és a kalória-oszlopok a célvonallal — oldalra húzva a
+  és fehérje-átlag a céllal, az étkezések pontszámának átlaga) és a kalória-oszlopok a célvonallal (2026-12-02 óta az oszlopok nullától indulnak, és alulról felfelé fehérje · szénhidrát · zsír
+  szerint színesek, alattuk jelmagyarázat; ha egy napnál nincs makróadat, az oszlop sima zöld; a kímélő nap üres körvonal, a
+  rögzítetlen nap szaggatott csonk; a mai napot fehér keret jelzi; a célszám csak a grafikon feletti sorban áll) — oldalra húzva a
   fehérje-oszlopok; a mai nap oszlopa világít. Utána „A hét egy mondatban” (egyetlen megfigyelés). **A napok** egy
   doboz nélküli, oldalra görgethető kártyasorban jönnek, ugyanabban a sorrendben, mint az oszlopok; a sor a mai napon
   nyílik. Minden napkártyán a nap neve és dátuma, a kalória a célhoz képest egy sávval, a fehérje, a nap pontszáma,
-  és ha van: kímélő nap, edzésnap, kihagyott étkezés. A még hátralévő napok halványak („még előtted”), nem
-  „kimaradt” napok. Végül **A hét részletei** kártya: hány napot rögzítettél (hét pötty), a fehérje, szénhidrát és
+  és ha van: kímélő nap, edzésnap, kihagyott étkezés. A napkártyák (2026-12-02 óta) színes kártyák: a mai világít, a még hátralévők halkak. A még hátralévő napok halványak („még előtted”), nem
+  „kimaradt” napok, és nem lehet rájuk koppintani. Végül **A hét részletei** kártya: hány napot rögzítettél (hét pötty), a fehérje, szénhidrát és
   zsír napi átlaga a célhoz mérve, az edzésnapok, a kihagyott étkezések, a kímélő napok és hogy melyik nap zárt
   legközelebb a célhoz. Egy napra koppintva a négy makró sávval a célhoz képest és a nap étkezései pontszámmal.
 - **Étrendi beállítások:** makróarány (kiegyensúlyozott, zsírszegény, szénhidrátszegény, szénhidrátdús vagy egyéni),

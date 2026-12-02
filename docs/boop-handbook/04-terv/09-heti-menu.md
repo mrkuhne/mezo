@@ -30,6 +30,9 @@ vacsora) a kalóriájukkal.
 - **A Ma falon** vasárnap este (a menü napján) megjelenik egy kártya: „Elkészült a jövő heti menü — Átnézem”. Ez
   értesítést is küldhet, de csak a napi két értesítéses kereten belül; hétfőn reggel, ha nem hagytad jóvá, eltűnik.
 
+**Hogyan néz ki (2026-12-02 óta).** A menü oldalon minden étkezés a maga színében áll (a „tízórai” a reggeli-délelőtti
+színt viseli), a recept fotójával, vagy ha nincs, rajzolt étellel; a cserelap zöld alapon nyílik. Semmi nem változott abban, mit lehet átírni vagy cserélni.
+
 ## Hogyan működik
 - **Mikor:** az évad szabályaiban beállított napon és időpontban (alapból vasárnap 18:00) a háttérrendszer percenként
   ellenőrzi, kell-e menüt készíteni, és hetente egyszer elkészíti. Ha a szerver épp nem futott, aznap később pótolja.

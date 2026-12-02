@@ -16,7 +16,8 @@ osszefoglalo: A saját receptjeid pontszámmal és címkékkel; új receptet elm
   kis sáv, ami megmutatja, mire valók a receptjeid (reggeli, ebéd, vacsora, nasi — darabszámmal);
 - **„Új recept” kártya**: négy út egy új recepthez — **Ezt főztem** · Linkből · Fotóból · Receptműhely;
 - **„A legjobbak neked”**: oldalra lapozható sor a legjobb pontszámú (legfeljebb öt) receptedből, mindegyik saját
-  kártyán fotóval, pontgyűrűvel, étkezéssel, kalóriával és fehérjével; koppintásra nyílik a receptlap. A sor nincs
+  kártyán fotóval, pontgyűrűvel, étkezéssel, kalóriával és fehérjével; koppintásra nyílik a receptlap (2026-12-02 óta a kártya a recept étkezésének színében áll, nagy fotóval, vagy ha nincs fotó,
+  a recept rajzával). A sor nincs
   kártyába zárva, és csak akkor látszik, ha legalább három receptednek van pontszáma;
 - **„A könyvtárad” kártya**: keresés, szűrés étkezés szerint, receptenként egy sor — név, címkék (kalória, fehérje,
   idő), külön sorban a sárga érzékenység-jelzés, jobbra a recept saját pontszáma gyűrűben.
@@ -58,6 +59,13 @@ Minden soron ott van, amit eredetileg mondtál, a mennyiség átírható, az egy
 „Mind rendben” egyszerre jóváhagy mindent, „Kiveszem” kiveszi a sort. Amíg van bizonytalan sor vagy hiányzó
 mennyiség, a mentés vár. „Mentem” vagy „Mentem, és rögzítem mára” (egy adagot rögtön rögzít is). A link-, fotó- és
 műhely-behúzás átnézője ugyanezt tudja.
+
+**Hogyan néz ki (2026-12-02 óta).** A kiemelt kártyán a „mire valók” sáv az étkezések színeit viseli (reggeli méz, ebéd
+zöld, uzsonna korall, vacsora rózsa), az „Új recept” belépők színes csempék. A könyvtár soraiban nagyobb kép áll (fotó,
+vagy rajzolt étel), a név mellett a pontszám; a nevek nem törnek szó közepén; a kalória és a fehérje pontozott jelekkel
+áll. A receptlap fején a nagy fotó látszik, a makró-csempék színesek, az értékelés grafikája és elrendezése változatlan.
+A létező 30 receptnek 2026-11-29 óta szabadon használható stockfotója van, amit bármikor lecserélhetsz a sajátodra, vagy törölhetsz.
+A képeket a telefon fiókonként eltárolja, ezért azonnal megjelennek, net nélkül is.
 
 ## Hogyan működik
 1. A szöveg és a fotók az AI-hoz mennek, ami a hozzávaló-sorokat olvassa ki; **a fotókat nem tároljuk**, a diktálás

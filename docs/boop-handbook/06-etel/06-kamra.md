@@ -29,6 +29,13 @@ Boop becsüli meg. Ez **„becsült”** jelzést kap a soron és a lapon, és a
 címkefotóval vagy kézzel pontos számokra cseréled; a receptjeid onnantól a pontos számokkal számolnak (a már rögzített
 étkezések nem változnak).
 
+**Hogyan néz ki (2026-12-02 óta).** Minden élelmiszercsoportnak (zöldség, gyümölcs, hús, hal, tojás, tejtermék, sajt,
+hüvelyes, gabona, tészta, pékáru, magvak, olajok, fűszerek, nasi, italok és a többi) saját színe és rajza van; ez a
+sorokon, a szűrő-gombokon és a tétel lapjának felső kártyáján látszik, a csoport neve mindig mellette áll. A feldolgozottság
+(NOVA) külön, kék-lila skálán áll, és mindig szavakkal vagy „NOVA 3” felirattal, így a szín nem egyedül hordozza a jelentést.
+A „Felveszek egyet” gombok színesek, és a nagyobb betűméreteknél kettő-kettő állnak. A tétel lapja a csoport színét viseli,
+a makró-csempék színesek.
+
 ## Hogyan működik
 1. Két réteg: a közös katalógus és a saját kamrád.
 2. A tétel pontszáma szabályokból jön, öt szempont szerint, ami egy önálló alapanyagot értelmesen jellemez:

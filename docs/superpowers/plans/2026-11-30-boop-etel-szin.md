@@ -15,7 +15,7 @@ disk store, ETag revalidation and off-main downsampling. No server, API or data 
 **Spec:** `docs/superpowers/specs/2026-11-29-boop-etel-szin-design.md` (§3.4–3.6 = accepted look). **Spike record:**
 `docs/superpowers/specs/assets/etel-szin/spike-atadas.md`, Sessions 6–7. **Spike code:** `8595ca6d8`, merge base
 `87bdb225d`. **Ticket:** `mezo-r36n9.229`. **Status:** approved by the owner
-(2026-11-30, bd notes 23 and 26). Step 1 was started before the `.227` merge on the owner's decision; steps 2–10 wait for it.
+(2026-11-30, bd notes 23 and 26; decisions #194 and #195). Step 1 was started before the `.227` merge on the owner's decision; steps 2–10 wait for it.
 
 ---
 
@@ -376,12 +376,14 @@ If checks outgrow one session, hand off as `9/10+`.
       `03-etkezes-ertekelese`, `05-receptek`, `06-kamra`, and any other page whose description the new look makes untrue;
       the weekly menu and shopping list wherever they are described. `_funkciok.json`: no change, no server function moves.
 - [ ] **Decisions, rows by hand onto main's files (never copy a whole file over main's):** `14-decisions.md` and
-      `_dontesek.json` already have (on our branch) the B direction and the stock photos, as #144 and #145. `_dontesek.json`
+      `_dontesek.json` already have (on our branch) the B direction and the stock photos, as #144 and #145 (both were lost in an earlier merge with main, whose own #144 and #145 are the per-day records; re-added by hand on 2026-12-02 as #187 and #188). `_dontesek.json`
       keys carry no numbers. **Missing from both:** (1) calm strength; (2) the tidier meal card, one-line kcal and budget,
       kcal only in the head, each meal's kcal beside its time in a several-meal card, large score; (3) the orb with a
       spark as the score icon; (4) round 1 accepted; (5) round 2 accepted: Kamra group colours and drawings, separate
       NOVA scale, Hét bars from zero split by macros, coloured menu and pantry drawer; (6) the owner's answers to this
       plan. Related ones may share a row, but every choice must be there.
+- [ ] *(Done by hand 2026-12-02: the highest number on main was #186, so ours are #187–#195 — direction B, stock photos, calm,
+      tidier card, spark orb, round 1, round 2, plan OK, run-it-through; #144 and #145 had been lost in a merge.)*
 - [ ] **Renumber ours at merge:** main uses #144–#146 and `.227`'s branch already uses **#147**, so do not write numbers
       in advance. Take the highest number then on main and give ours the next ones in date order. Leave main's and
       `.227`'s rows alone. Update spec header and §3.1–3.2, `14-decisions.md`, this plan, and `_dontesek.json` or other
