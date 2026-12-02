@@ -99,8 +99,6 @@ extension EtelPill {
 /// Energy and the three macros as four tiles, with what they are measured for underneath.
 struct EtelMacroTiles: View {
     let kcal: Double?, p: Double?, c: Double?, f: Double?
-    /// Each macro's own colour as a bar over its label. False until every page has the new colours.
-    var coloured = false
 
     /// Four across; 2 × 2 at accessibility sizes, where four would cut the numbers.
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -122,15 +120,15 @@ struct EtelMacroTiles: View {
         VStack(spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value ?? "–").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium))
-                    .foregroundStyle(value == nil ? .white.opacity(0.4) : (lit ? (coloured ? EtelLook.lit : Hue.fuel.glow) : .white)).monospacedDigit()
+                    .foregroundStyle(value == nil ? .white.opacity(0.7) : (lit ? EtelLook.lit : .white)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.7)
                 if value != nil { Text(unit).nkFont(10.5).foregroundStyle(.etelSoft) }
             }
-            if coloured { Capsule().fill(EtelPalette.dayMacro(macro)).frame(width: 26, height: 4).padding(.vertical, 2).opacity(value == nil ? 0.35 : 1) }
+            Capsule().fill(EtelPalette.dayMacro(macro)).frame(width: 26, height: 4).padding(.vertical, 2).opacity(value == nil ? 0.35 : 1)
             Text(label).nkFont(10.5).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(coloured ? .black.opacity(0.2) : .white.opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.black.opacity(0.2)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): \(value.map { "\($0) \(unit)" } ?? "nincs adat")")
     }

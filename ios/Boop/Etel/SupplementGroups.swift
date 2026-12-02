@@ -44,7 +44,7 @@ struct SupplementEditSheet: View {
 
     @ViewBuilder private var list: some View {
         if !store.groupsLoaded {
-            EtelCard { Text("A lista betöltése folyamatban").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder) }
+            EtelCard { Text("A lista betöltése folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder) }
         } else if let problem = store.groupsProblem, store.protocolRows.isEmpty {
             EtelCard { EtelProblem(text: "A kiegészítőidet most nem látom, ezért nem is írom át őket.", detail: problem) }
         } else if !store.protocolRows.isEmpty {
@@ -68,7 +68,7 @@ struct SupplementEditSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.name).nkFont(15.5, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                Text(row.dose ?? "adag nélkül").nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                Text(row.dose ?? "adag nélkül").nkFont(12.5).foregroundStyle(.etelSoft)
             }
             if editing == row.id {
                 HStack(spacing: 8) {

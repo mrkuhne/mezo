@@ -76,7 +76,7 @@ struct RhythmSheet: View {
 
     @ViewBuilder private func content(_ m: RhythmModel) -> some View {
         if m.loading && !m.loaded {
-            EtelCard { Text("A napirended betöltése folyamatban").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder) }
+            EtelCard { Text("A napirended betöltése folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder) }
         } else if !m.loaded {
             EtelCard { EtelProblem(text: "A napirendedet most nem látom, ezért nem is írom át.", detail: m.problem, retry: { Task { await m.load() } }) }
         } else {
@@ -86,14 +86,14 @@ struct RhythmSheet: View {
                 }
                 .accessibilityValue("\(m.meals) alkalom naponta")
                 Text("Ennyi ablakra osztom a napot. A ritmus vezet, nem korlátoz: bármelyik ablak utólag is logolható.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             EtelCard("KOFFEIN-STOP") {
                 DatePicker("Utolsó koffein", selection: Binding(get: { dateFor(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes(of: $0)) }),
                            displayedComponents: .hourAndMinute)
                     .nkFont(16).foregroundStyle(.white).tint(.white).colorScheme(.dark)
                 Text("Ezután már nem javaslok koffeint. A Mai sor, a napi terv és a koffein-szokás is ezt az időt nézi.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             if let message { EtelNote(text: message) }
             NKPill(m.saving ? "Mentem…" : "Mentem", primary: m.dirty && !m.saving) {

@@ -52,7 +52,7 @@ struct PantryItemDetailSheet: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 NKMono(factsHeading(row))
-                EtelMacroTiles(kcal: row.kcal, p: row.proteinG, c: row.carbsG, f: row.fatG, coloured: true)
+                EtelMacroTiles(kcal: row.kcal, p: row.proteinG, c: row.carbsG, f: row.fatG)
             }
             if let facts = row.servingFacts {
                 NKPill("Megeszem belőle", glyph: "plate-deep") { dismiss(); onEat(facts) }

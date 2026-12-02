@@ -671,13 +671,13 @@ struct HetDaySheet: View {
             if let d = loaded { content(d) }
             else if let problem {
                 EtelSheetCard(label: "A NAP") {
-                    Text(etelProblemLine(problem)).nkFont(14).foregroundStyle(.white.opacity(0.7))
+                    Text(etelProblemLine(problem)).nkFont(14).foregroundStyle(.etelSoft)
                 }
             } else {
                 EtelSheetCard(label: "A NAP") {
                     HStack(spacing: 10) {
                         ProgressView().tint(.white.opacity(0.6)).controlSize(.small)
-                        Text("Betöltöm a napot…").nkFont(13).foregroundStyle(.white.opacity(0.55))
+                        Text("Betöltöm a napot…").nkFont(13).foregroundStyle(.etelSoft)
                     }
                 }
             }
@@ -715,7 +715,7 @@ struct HetDaySheet: View {
                 }
             }
             EtelSheetCard(label: "ÉTKEZÉSEK", trailing: "\(d.meals.count) db") {
-                if d.meals.isEmpty { Text("Erre a napra nincs rögzített étkezés.").nkFont(14).foregroundStyle(.white.opacity(0.6)) }
+                if d.meals.isEmpty { Text("Erre a napra nincs rögzített étkezés.").nkFont(14).foregroundStyle(.etelSoft) }
                 VStack(spacing: 0) {
                     ForEach(Array(d.meals.enumerated()), id: \.element.id) { k, m in
                         if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 56) }
@@ -748,7 +748,7 @@ struct HetDaySheet: View {
                 Spacer(minLength: 8)
                 Text(huInt(Int(eaten.rounded()))).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium))
                     .foregroundStyle(lit ? Hue.fuel.glow : .white).monospacedDigit()
-                Text("/ \(huInt(Int(target.rounded()))) \(unit)").nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                Text("/ \(huInt(Int(target.rounded()))) \(unit)").nkFont(12, design: .monospaced).foregroundStyle(.etelSoft)
             }
             NKLevelBar(level: target > 0 ? eaten / target : 0, hue: .fuel)
         }

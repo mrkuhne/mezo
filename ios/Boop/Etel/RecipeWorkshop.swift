@@ -164,15 +164,15 @@ struct RecipeWorkshopSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             NKMono("A TERV")
             Text(d.name).nkFont(20, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Text("\(d.servings) adag · \(d.lines.count) hozzávaló · \(d.steps.count) lépés").nkFont(12.5, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+            Text("\(d.servings) adag · \(d.lines.count) hozzávaló · \(d.steps.count) lépés").nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft)
             ForEach(Array(d.lines.enumerated()), id: \.offset) { _, l in
                 HStack(spacing: 8) {
                     Text(l.name).nkFont(14.5).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     Text("\(l.amount == l.amount.rounded() ? "\(Int(l.amount))" : String(format: "%.1f", l.amount)) \(l.unit)")
-                        .nkFont(12.5, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                        .nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft)
                     if l.source != "pantry" {
-                        Text("nincs a kamrádban").nkFont(10.5, .medium).foregroundStyle(.white.opacity(0.65))
+                        Text("nincs a kamrádban").nkFont(10.5, .medium).foregroundStyle(.etelSoft)
                             .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(.white.opacity(0.1)))
                     }
                 }

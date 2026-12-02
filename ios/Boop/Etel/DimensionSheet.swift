@@ -52,9 +52,9 @@ struct DimensionSheet: View {
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
-        .background(NKGround(hue: .fuel))
+        .background(EtelGround())
         .presentationDetents([.large])
-        .presentationBackground(NK.ground)
+        .presentationBackground { EtelGround() }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)

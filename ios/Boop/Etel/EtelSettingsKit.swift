@@ -51,7 +51,7 @@ struct EtelProblem: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(text).nkFont(14).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-            if let detail { Text(etelProblemLine(detail)).nkFont(13).foregroundStyle(.white.opacity(0.55)) }
+            if let detail { Text(etelProblemLine(detail)).nkFont(13).foregroundStyle(.etelSoft) }
             if let retry {
                 Button(action: retry) {
                     Text("Újra").nkFont(14, .semibold).foregroundStyle(NK.ground)

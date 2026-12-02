@@ -144,7 +144,7 @@ struct SensitivitySheet: View {
 
     @ViewBuilder private func content(_ e: SensitivityEditor) -> some View {
         if e.loading && e.draft == nil {
-            EtelCard { Text("A szabályaid betöltése folyamatban").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder) }
+            EtelCard { Text("A szabályaid betöltése folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder) }
         } else if e.draft == nil {
             EtelCard {
                 EtelProblem(text: "A szabályaidat most nem látom, ezért nem is írom át őket.", detail: e.problem, retry: { Task { await e.load() } })
@@ -218,7 +218,7 @@ struct SensitivitySheet: View {
                 .accessibilityLabel("Legfeljebb ekkora feldolgozottsági szint").accessibilityValue("\(rule.maxLevel)")
             HStack {
                 ForEach(1...4, id: \.self) { n in
-                    Text("\(n)").nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                    Text("\(n)").nkFont(11, design: .monospaced).foregroundStyle(.etelSoft)
                     if n < 4 { Spacer() }
                 }
             }
@@ -230,7 +230,7 @@ struct SensitivitySheet: View {
 
     private func chips(_ e: SensitivityEditor) -> some View {
         EtelCard("A 14 HIVATALOS ALLERGÉN") {
-            Text("Koppints rá, és állítsd be: allergia, intolerancia vagy kerülöm.").nkFont(13).foregroundStyle(.white.opacity(0.6))
+            Text("Koppints rá, és állítsd be: allergia, intolerancia vagy kerülöm.").nkFont(13).foregroundStyle(.etelSoft)
                 .fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(eu14Keys, id: \.self) { key in
@@ -264,7 +264,7 @@ struct SensitivitySheet: View {
                 e.setLevel(SensitivityLevel(rawValue: id), for: key)
             }
             if let current {
-                Text(sensitivityLevelSentence(current, key: key)).nkFont(13).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                Text(sensitivityLevelSentence(current, key: key)).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -274,7 +274,7 @@ struct SensitivitySheet: View {
     private func ownWords(_ e: SensitivityEditor) -> some View {
         EtelCard("SAJÁT ÉRZÉKENYSÉG") {
             Text("Írhatsz olyat is, ami nincs a 14 között (pl. FODMAP). Ezeket név szerint keresem az összetevők között, ezért kevésbé pontos.")
-                .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 TextField("", text: $typed, prompt: Text("pl. FODMAP").foregroundStyle(.white.opacity(0.4)))
                     .nkFont(16).foregroundStyle(.white).tint(.white).submitLabel(.done)

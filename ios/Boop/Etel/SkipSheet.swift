@@ -97,7 +97,7 @@ struct SkipSheet: View {
             }
             if let kcal = w.budget?.kcal, kcal > 0 {
                 Text("A \(w.label.lowercased()) \(huInt(Int(kcal.rounded()))) kcal-os kerete kiesik a mai napból; a többi étkezésed nem lesz nagyobb.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             NKPill(busy ? "Kihagyom…" : "Kihagyom") { Task { await skip(w) } }.disabled(busy)
         }
@@ -116,7 +116,7 @@ struct SkipSheet: View {
         EtelCard("KÍMÉLŐ MÓD") {
             switch kimeloState {
             case .loading:
-                Text("Megnézem, be van-e kapcsolva").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder)
+                Text("Megnézem, be van-e kapcsolva").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
             case .failed:
                 EtelProblem(text: "Most nem látom, be van-e kapcsolva a kímélő mód.", retry: { Task { await loadKimelo() } })
             case .ready:
