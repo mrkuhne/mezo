@@ -2341,5 +2341,16 @@
     "valasztas": "A Naplóból most csak a hat terület kimaradt dolgainak pótlása jön át. Az Évad a heti áttekintéssel, az Átrendezés, a Forma és az esti zárás most nem jön át.",
     "miert": "A javasolt lehetőséget választottad („Csak a pótlás”), külön indoklás nélkül.",
     "kovetkezmeny": "Az át nem hozott részek gombjai kiírják, hogy az a rész a Boopban van, és azt neked kell megnyitnod. Ez csak ezeknél a gomboknál elfogadott eltérés a Booptól. Ha újabb kapcsolódó rész kerül elő, szólunk róla."
+  },
+  "d-2026-12-02-rpg-hibak-csak-az-rpg-ben": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "A Boopban talált hibák nélkül épül az RPG-app",
+    "suly": "Közepes",
+    "valasztas": "Az RPG-appot a Boopban talált hibák nélkül építjük meg, a később találtakat is beleértve. A Boopban ezek külön jegyekben maradnak későbbre.",
+    "miert": "A javasolt lehetőséget választottad („Csak az RPG-ben”), külön indoklás nélkül.",
+    "kovetkezmeny": "A két app ezeken a pontokon eltér, és a Boopban a hibák addig előfordulhatnak, amíg ott is ki nem javítjuk őket. Ez nem érinti a két adatrontó hibát, mert azokat a fiókod bekötése előtt mindenképp megoldjuk. Nem érinti a dupla mentést, amely külön munka, és a gyakorlatcserét sem, amelyről külön kérdezünk."
   }
 }
