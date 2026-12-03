@@ -136,10 +136,7 @@ struct EmlekeztetokPage: View {
                 hairline
                 builtInSlot("Délutáni kitöltés", "check-in", b.afternoon) { s in set { $0.afternoon = s } }
                 hairline
-                builtInLead("Zárjuk le a napot", before: "lefekvés előtt", unit: "perccel", on: b.closeEnabled,
-                            minutes: b.closeMinutesBeforeBed, range: 15...180, step: 5,
-                            setOn: { on in set { $0.closeEnabled = on } }, setMinutes: { m in set { $0.closeMinutesBeforeBed = m } })
-                hairline
+                // RPG: no „Zárjuk le a napot” row — the evening close lives in the Boop app and rings there.
                 builtInLead("Lefekvés", before: "a célidő előtt", unit: "perccel", on: b.bedtimeEnabled,
                             minutes: b.bedtimeMinutesBefore, range: 5...120, step: 5,
                             setOn: { on in set { $0.bedtimeEnabled = on } }, setMinutes: { m in set { $0.bedtimeMinutesBefore = m } })

@@ -247,6 +247,9 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
   the switch is off that nothing rings from here; the evening close is not scheduled (it lives in Boop).
 - Task 7: §5.6 applied to the check-in — the RPG app sends no watch snapshot (pulse, HRV, steps, sleep) with a
   check-in, and the detail leaves the „AZ ÓRÁD EKKOR” row out when there is none (Boop's check-ins keep theirs).
+- Task 7: the Emlékeztetők page drops the „Zárjuk le a napot” row (it would not ring here). Demo mode still shows
+  invented watch values on a check-in (the preview environment); the live wiring sends none. Large-text breaks in
+  Energia are the shared kit's, as in Boop — added to mezo-r36n9.283.
 
 ## Amire most adsz engedélyt
 
