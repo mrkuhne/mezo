@@ -5,7 +5,7 @@ import SwiftUI
 struct Village: View {
     @Environment(Nav.self) private var nav
     var body: some View {
-        ScenePage(scene: "s_volgy", head: 440 * S, depth: 440 * S, pinned: true, solid: 0.9, title: "Völgy", root: true) { k in
+        ScenePage(scene: "s_volgy", head: 400 * S, depth: 420 * S, pinned: true, solid: 0.9, title: "Völgy", root: true) { k in
             ZStack(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 3) {
                     Cap("Kedd · 17:20", .white.opacity(0.8))
@@ -38,7 +38,7 @@ struct Village: View {
                             .padding(.horizontal, 13).padding(.vertical, 9).frame(width: max(132, 58 * k), alignment: .leading).glass(20, dark: 0.5)
                     }
                 }
-                .buttonStyle(.plain).position(x: min(157 * k, 220 * k - max(132, 58 * k) / 2 - 28), y: 264 * k)
+                .buttonStyle(.plain).position(x: min(157 * k, 220 * k - max(132, 58 * k) / 2 - 28), y: 186 * k)
                 .accessibilityLabel("Boop: Vilma vár a Vaskohóban. Beszélek Booppal")
             }
         } content: {

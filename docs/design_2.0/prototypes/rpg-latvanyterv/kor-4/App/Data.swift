@@ -128,21 +128,21 @@ enum Place: String, CaseIterable, Identifiable {
         case .otthon: .szunya; case .kert: .deru; case .palya: .mocor; case .tabor: .boop
         }
     }
-    /// Where its sign stands on the map, in art pixels.
+    /// Where its sign stands on the living valley, in art pixels from the top of the screen.
     var sign: CGPoint? {
         switch self {
-        case .csillag: .init(x: 43, y: 121); case .torony: .init(x: 112, y: 119); case .kantin: .init(x: 29, y: 217)
-        case .vaskoho: .init(x: 186, y: 217); case .otthon: .init(x: 32, y: 334); case .piac: .init(x: 148, y: 336)
-        case .kert: .init(x: 40, y: 414); case .palya: .init(x: 160, y: 366); case .tabor: nil
+        case .torony: .init(x: 108, y: 42); case .kantin: .init(x: 47, y: 144)
+        case .vaskoho: .init(x: 168, y: 142); case .otthon: .init(x: 45, y: 262); case .piac: .init(x: 147, y: 262)
+        case .kert: .init(x: 40, y: 338); case .palya: .init(x: 156, y: 352); case .csillag, .tabor: nil
         }
     }
     var body: CGRect {
         switch self {
-        case .csillag: .init(x: 14, y: 122, width: 60, height: 42); case .torony: .init(x: 92, y: 72, width: 34, height: 46)
-        case .kantin: .init(x: 16, y: 162, width: 64, height: 64); case .vaskoho: .init(x: 118, y: 162, width: 66, height: 64)
-        case .otthon: .init(x: 14, y: 280, width: 62, height: 60); case .piac: .init(x: 116, y: 290, width: 62, height: 38)
-        case .kert: .init(x: 10, y: 352, width: 66, height: 60); case .palya: .init(x: 122, y: 372, width: 66, height: 56)
-        case .tabor: .zero
+        case .torony: .init(x: 92, y: 0, width: 32, height: 38)
+        case .kantin: .init(x: 14, y: 82, width: 66, height: 58); case .vaskoho: .init(x: 122, y: 88, width: 56, height: 52)
+        case .otthon: .init(x: 12, y: 200, width: 66, height: 58); case .piac: .init(x: 114, y: 218, width: 66, height: 40)
+        case .kert: .init(x: 8, y: 278, width: 66, height: 58); case .palya: .init(x: 120, y: 300, width: 70, height: 48)
+        case .csillag, .tabor: .zero
         }
     }
 }

@@ -481,7 +481,7 @@ struct ScenePage<Head: View, Content: View>: View {
                     .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: solid),
                                                  .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
                     .offset(y: still || pinned ? -y : -max(0, y) * 0.4)
-                    .opacity(living != nil ? 1 - min(1, max(0, y) / head) : 1 - min(0.75, max(0, y) / 520))
+                    .opacity(living != nil || LivingID(rawValue: String(scene.dropFirst(2))) != nil ? 1 - min(1, max(0, y) / head) : 1 - min(0.75, max(0, y) / 520))
                     .accessibilityHidden(true).allowsHitTesting(false)
                 ScrollView {
                     VStack(spacing: 0) {
@@ -499,7 +499,9 @@ struct ScenePage<Head: View, Content: View>: View {
     }
 
     @ViewBuilder private func picture(_ w: CGFloat, _ scale: CGFloat) -> some View {
-        if let living { living(y) } else {
+        if let living { living(y) } else if let id = LivingID(rawValue: String(scene.dropFirst(2))) {
+            LivingScene(state: nav.world, id: id, top: 5, scroll: y, hidden: y > head)
+        } else {
             Pixel(scene).scaledToFill().frame(width: w).fixedSize(horizontal: false, vertical: true).offset(y: -lift * scale)
         }
     }

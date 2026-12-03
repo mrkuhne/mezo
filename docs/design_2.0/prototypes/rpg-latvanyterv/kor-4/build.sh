@@ -7,7 +7,7 @@ here="$(cd "$(dirname "$0")" && pwd)"; udid="$1"; screen="${2:-0}"
 out="${OUT:-${TMPDIR:-/tmp}/rpg-kor-4}"; app="$out/RpgWorld.app"; id=hu.boop.rpgworld.kor4
 mkdir -p "$app"
 xcrun -sdk iphonesimulator swiftc -parse-as-library -O -target arm64-apple-ios26.0-simulator "$here"/App/*.swift -o "$app/RpgWorld"
-cp "$here"/art/*.png "$here"/art/living.json "$app/"
+cp "$here"/art/*.png "$here"/art/living*.json "$app/"
 xcrun -sdk iphonesimulator metal -target air64-apple-ios26.0-simulator "$here"/App/Living.metal -o "$app/living.metallib"
 cat > "$app/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>

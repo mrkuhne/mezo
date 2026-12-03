@@ -13,6 +13,7 @@ struct Frame {
     float4 disc;     // sun or moon on the sky: x, y, radius, strength
     float4 win[2];   // x, y, w, h
     float4 count;    // lights, boxes
+    float4 scape;    // open air (0/1), horizon line, houses on the horizon (0/1), -
 };
 struct Light { float4 pos; float4 col; };          // xyz + radius, rgb
 struct Box { float4 lo; float4 hi; };
@@ -45,6 +46,7 @@ static float fbm(float2 p) { return noise(p) * .55 + noise(p * 2.1 + 7) * .3 + n
 
 /// How much of the sunlight coming through the windows reaches this point.
 static float through(constant Frame &f, float3 p) {
+    if (f.scape.x > .5) return 1;                               // outside: the sun reaches everything
     if (p.z < 5) return 0;
     float2 w = float2(p.x - f.sun.x * p.z, f.view.w - (p.y + f.sun.y * p.z));   // where the ray crosses the wall
     float soft = 1 + p.z * .02, r = 0;
@@ -70,7 +72,9 @@ static float shaded(constant Frame &f, constant Box *b, float3 p) {
 }
 static float3 lit(constant Frame &f, constant Light *l, constant Box *b, float3 p, float3 n, float2 cell) {
     float3 c = f.amb.rgb * (.9 + .14 * n.y);
-    for (int i = 0; i < 2; i++) {                                // soft light of the sky in each window
+    if (f.scape.x > .5) c += (f.sky.rgb * .9 + f.more.y * float3(.55, .62, .8)) * (.5 + .5 * saturate(n.y + .3));
+    else for (int i = 0; i < 2; i++) {                           // soft light of the sky in each window
+        if (f.win[i].z <= 0) continue;
         float3 L = float3(f.win[i].x + f.win[i].z * .5, f.view.w - f.win[i].y - f.win[i].w * .5, 0) - p;
         float a = saturate(1 - length(L * float3(1, .8, .75)) / 125) * mix(.35, 1.0, saturate(p.z / 14));
         c += f.sky.rgb * steps(a, cell, 9) * (.6 + .4 * dot(n, normalize(L + float3(0, 1, 8))));
@@ -94,14 +98,16 @@ static float3 outside(constant Frame &f, float2 c, float2 glass) {
     float t = f.cam.z, wind = f.more.x, night = f.more.z;
     float2 shift = f.cam.xy;
     float3 day = saturate(f.amb.rgb * 1.15 + f.sky.rgb * .45);
-    float y = (c.y - 60) / 56;
+    bool open = f.scape.x > .5;
+    float y = open ? c.y / max(8.0, f.scape.y - 6) : (c.y - 60) / 56;
+    if (open) c.y += 107 - f.scape.y;                          // outside, the landscape sits on the horizon line
     float g = steps(y, c, 9);
     float3 col = g < .5 ? mix(f.top.rgb, f.mid.rgb, g * 2) : mix(f.mid.rgb, f.low.rgb, g * 2 - 1);
     float2 far = floor(c + shift * .25);
     float s = hash(far + 3);
     if (s > .972) col += float3(.8, .85, 1) * night * (1 - f.air.x) * (.55 + .45 * sin(t * (1 + s * 2) + s * 900)) * (1 - f.air.w);
     float r = length(far + .5 - f.disc.xy);
-    float glow = steps(saturate(1 - r / (f.disc.z * 4)), c, 6);
+    float glow = steps(saturate(1 - r / (f.disc.z * (open ? 3.0 : 4.0))), c, 6) * (open ? .7 : 1.0);
     col += f.sunCol.rgb * glow * .55 * f.disc.w;
     if (r < f.disc.z) col = mix(col, saturate(f.sunCol.rgb * 1.25 + .15), f.disc.w);
     if (f.sun.w > .5 && length(far + float2(2.5, 1.5) - f.disc.xy) < f.disc.z - 1.5) col = mix(col, f.mid.rgb, .5 * f.disc.w);
@@ -139,6 +145,7 @@ static float3 outside(constant Frame &f, float2 c, float2 glass) {
         }
     }
     float2 hs = h2 - float2(h2.x < 110 ? 33 : 195, 112);
+    if (open && f.scape.z < .5) hs = float2(99);
     if (abs(hs.x) < 7 && hs.y < 0 && hs.y > -8) {
         col = float3(.85, .72, .56) * (day * .9 + .08);
         if (abs(abs(hs.x) - 3) < 1.1 && abs(hs.y + 4.5) < 1.6) col = mix(float3(.25, .32, .45) * day, float3(1, .8, .38), saturate(f.more.w * 1.4 - .5));
@@ -155,11 +162,13 @@ static float3 outside(constant Frame &f, float2 c, float2 glass) {
             if (ph > .84 && hash(float2(lane, i + 7)) < .4 + f.air.y * .5 && fract(q.x / 2) < .5) col = mix(col, day * .5 + float3(.42, .52, .62), .5 * f.air.y);
         }
         // drops that sit on the glass and run down
+        if (!open) {
         float2 cellD = floor(glass / float2(5, 1)); float lane = cellD.x;
         float run = fract(t * (.05 + .06 * hash(float2(lane, 2))) + hash(float2(lane, 4)));
         float dy = glass.y - run * 70 + 8;
         if (fmod(glass.x, 5) < 1 && dy < 0 && dy > -5 && hash(float2(lane, 8)) < f.air.y) col += .22 * (day + .15);
         if (hash(floor(glass) + 11) > 1 - .045 * f.air.y) col += .18 * (day + .15);
+        }
     }
     if (snow > .02) {
         for (int i = 0; i < 3; i++) {
@@ -168,7 +177,7 @@ static float3 outside(constant Frame &f, float2 c, float2 glass) {
             float2 at = floor(float2(hash(id + i), hash(id + 20 + i)) * 7);
             if (hash(id + 40 + i) < snow * .75 && all(abs(in - at) < (i == 2 ? 1.1 : .6))) col = mix(col, day * .55 + .45, .85);
         }
-        if (glass.y > 49 + 1.5 * sin(glass.x * .4)) col = day * .9 + .08;      // snow on the sill
+        if (!open && glass.y > 49 + 1.5 * sin(glass.x * .4)) col = day * .9 + .08;      // snow on the sill
     }
     col += f.more.y * float3(.5, .55, .7);
     return col;
@@ -239,6 +248,33 @@ fragment float4 living_f(V in [[stage_in]], constant Frame &f [[buffer(0)]], con
         float r = length((cell + .5) / size * 2 - 1);
         float3 c = saturate(f.amb.rgb * .8 + f.more.w * float3(.35, .25, .18) + .12);
         return r < 1 ? float4(c, 1) * a.col.a : float4(0);
+    }
+    if (kind == 10) {                                           // outside: rain, snow and fog in front of everything
+        float3 day = saturate(f.amb.rgb * 1.15 + f.sky.rgb * .45);
+        float4 o = float4(0);
+        float d = saturate((w.y - f.scape.y) / 160);              // nearer ground gets less fog
+        float fog = f.air.w * (.62 - .3 * d);
+        o = float4((day * .62 + .14) * float3(.96, .99, 1.05) * fog, fog);
+        float wind = f.more.x;
+        if (f.air.y > .02) {
+            for (int i = 0; i < 3; i++) {
+                float sp = 120 + 50 * i, sl = wind * .5 + .12;
+                float2 q = float2(w.x + w.y * sl + i * 31, w.y); float lane = floor(q.x / 3);
+                float ph = fract((q.y - t * sp) / (40 + 10 * i) + hash(float2(lane, i)));
+                if (ph > .86 && hash(float2(lane, i + 7)) < .3 + f.air.y * .5 && fract(q.x / 3) < .34) {
+                    float a = .45 * f.air.y; o = o * (1 - a) + float4((day * .5 + float3(.42, .52, .62)) * a, a);
+                }
+            }
+        }
+        if (f.air.z > .02) {
+            for (int i = 0; i < 3; i++) {
+                float sp = 9 + 6 * i; float2 q = w + float2(3 * sin(t * .7 + i + w.y * .05) - t * wind * 30, -t * sp);
+                float2 id = floor(q / 11); float2 in2 = floor(q - id * 11) - floor(float2(hash(id + i), hash(id + 20 + i)) * 10);
+                if (hash(id + 40 + i) < f.air.z * .4 && all(in2 >= 0) && all(in2 < (i == 2 ? 2.0 : 1.0))) { float a = .85; o = o * (1 - a) + float4((day * .55 + .45) * a, a); }
+            }
+        }
+        o.rgb += f.more.y * float3(.25, .28, .36) * .6;
+        return o;
     }
     // 9: a speck of dust, seen only where the sun crosses the air
     float s = through(f, a.uv.xyz) * f.sun.z * shaded(f, b, a.uv.xyz);
