@@ -78,7 +78,7 @@ enum Place: String, CaseIterable, Identifiable {
         switch self {
         case .torony: .init(x: 152, y: 30); case .kantin: .init(x: 47, y: 144)
         case .vaskoho: .init(x: 168, y: 142); case .otthon: .init(x: 45, y: 262); case .piac: .init(x: 147, y: 262)
-        case .kert: .init(x: 40, y: 338); case .palya: .init(x: 156, y: 352); case .csillag: .init(x: 46, y: 26); case .tabor: nil
+        case .kert: .init(x: 40, y: 338); case .palya: .init(x: 156, y: 352); case .csillag: .init(x: 40, y: 80); case .tabor: nil
         }
     }
     var body: CGRect {
@@ -87,7 +87,7 @@ enum Place: String, CaseIterable, Identifiable {
         case .kantin: .init(x: 14, y: 82, width: 66, height: 58); case .vaskoho: .init(x: 122, y: 88, width: 56, height: 52)
         case .otthon: .init(x: 12, y: 200, width: 66, height: 58); case .piac: .init(x: 114, y: 218, width: 66, height: 40)
         case .kert: .init(x: 8, y: 278, width: 66, height: 58); case .palya: .init(x: 120, y: 300, width: 70, height: 48)
-        case .csillag: .init(x: 30, y: 2, width: 22, height: 20); case .tabor: .zero
+        case .csillag: .init(x: 14, y: 58, width: 22, height: 18); case .tabor: .zero
         }
     }
 }

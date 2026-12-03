@@ -13,7 +13,10 @@ public enum NK {
     public static let good = Color(hex: 0x7FC08A)
     public static let under = Color(hex: 0xE2695C)
 
-    public static let ground = Color(hex: 0x0D1218)
+    /// RPG look (kor-4 kit, mezo-r36n9.247.2): the world's near black, so the rooms sit on the same ground as the valley.
+    public static let ground = Color(hex: 0x0A080D)
+    /// The kor-4 warm lights: the main action's cream-to-amber and the plum of the second glow.
+    public static let amber = Color(hex: 0xFFB868), cream = Color(hex: 0xFFE6C4), plum = Color(hex: 0x6C4A94)
 
     /// The page never goes black: the deepest shade of the hue, as a soft vertical gradient (top, middle, bottom).
     public static func deepGround(_ h: Hue) -> [Color] {

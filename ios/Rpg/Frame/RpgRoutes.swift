@@ -10,6 +10,8 @@ enum KezdolapRoute: Equatable {
     case room(RoomEntry)
     /// Boop's chat — the ring's centre orb (decision #134).
     case chat
+    /// RPG app (#182): the „… a Boop appban van.” line.
+    case inBoop(String)
 
     /// The route a destination asks for; `.home` asks for none.
     init?(_ d: BoopDestination) {
@@ -18,6 +20,7 @@ enum KezdolapRoute: Equatable {
         case .nap(let t): self = .nap(t)
         case .room(let e): self = .room(e)
         case .chat: self = .chat
+        case .inBoop(let what): self = .inBoop(what)
         }
     }
 }

@@ -61,9 +61,11 @@ struct NKGlassModifier: ViewModifier {
                                                          startPoint: .top, endPoint: .bottom), lineWidth: 1))
             )
         } else {
+            // RPG look (kor-4 „quiet card"): a thin outline on an almost empty fill.
             content.background(
-                shape.fill(.white.opacity(0.07))
-                    .overlay(shape.stroke(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                shape.fill(LinearGradient(colors: [.white.opacity(0.085), .white.opacity(0.03)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .overlay(shape.strokeBorder(LinearGradient(colors: contrast == .increased ? [.white.opacity(0.75)] : [.white.opacity(0.22), .white.opacity(0.08)],
+                                                               startPoint: .top, endPoint: .bottom), lineWidth: 1))
             )
         }
     }

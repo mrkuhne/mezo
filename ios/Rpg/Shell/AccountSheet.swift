@@ -11,14 +11,16 @@ extension EnvironmentValues {
     }
 }
 
-/// Who is signed in, sign-out (with its confirmation).
+/// The RPG app's settings: the valley's city, the notifications' main switch, and who is signed in.
 struct AccountSheet: View {
     let me: Me
     @Environment(Session.self) private var session
     @State private var askingSignOut = false
 
     var body: some View {
-        NKSheetFrame(hue: .forma, eyebrow: "Fiók", title: "A fiókod") {
+        NKSheetFrame(hue: .forma, eyebrow: "Beállítások", title: "Beállítások") {
+            CityField()
+            NotificationSwitchRow()
             EnAccountSection(me: me, asking: $askingSignOut)
         }
         .confirmationDialog("Kijelentkezel?", isPresented: $askingSignOut, titleVisibility: .visible) {

@@ -102,10 +102,12 @@ struct WeeklyReviewTests {
         #expect(center.removedDeliveredPrefixes == [evadReviewReminderPrefix])
     }
 
-    @Test func reviewRouteOpensTheFlow() async {
+    /// RPG app (#182): the weekly review lives in Boop, so its route shows the „Boopban van" line, not the flow.
+    @Test func reviewRouteShowsTheInBoopLine() async {
         RitmusRouter.shared.review = false
+        _ = RitmusRouter.shared.takeDestination()
         ReminderPresenter.shared.handleTap(route: "boop://heti-atnezes")
-        #expect(RitmusRouter.shared.review == true)
-        RitmusRouter.shared.review = false
+        #expect(RitmusRouter.shared.review == false)
+        #expect(RitmusRouter.shared.takeDestination() == .inBoop("A heti átnézés"))
     }
 }

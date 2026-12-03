@@ -200,10 +200,15 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
     /// the shell appears and presents it.
     @MainActor func handleTap(route: String?) {
         guard let route else { return }
-        if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
-        else if RitmusRouter.shared.openWorkout(route: route) {}
-        else if route == WeeklyReviewReminder.route { RitmusRouter.shared.openReview() }
-        else if ReminderRoute(route: route) != nil { RitmusRouter.shared.openReminders() }
+        // RPG app: every route goes through the frame's table (Review focus 5): a page outside the six areas shows
+        // the „Boopban van" line, an unknown route opens the valley — never a blank screen.
+        switch RpgRouteTable.target(for: route) {
+        case .cover(let cover): RitmusRouter.shared.open(cover)
+        case .workout: RitmusRouter.shared.openWorkout()
+        case .reminders: RitmusRouter.shared.openReminders()
+        case .area(let d), .inBoop(let d): RitmusRouter.shared.go(d)
+        case .home: RitmusRouter.shared.go(.home)
+        }
     }
 }
 

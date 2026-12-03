@@ -10,8 +10,11 @@ enum Route: Hashable { case place(Place) }
     var covering = false
     let world: LivingState
     @ObservationIgnored var onDoor: @MainActor (WorldDoor) -> Void
+    @ObservationIgnored var onSettings: (@MainActor () -> Void)?
 
-    init(world: LivingState, onDoor: @escaping @MainActor (WorldDoor) -> Void) { self.world = world; self.onDoor = onDoor }
+    init(world: LivingState, onDoor: @escaping @MainActor (WorldDoor) -> Void, onSettings: (@MainActor () -> Void)? = nil) {
+        self.world = world; self.onDoor = onDoor; self.onSettings = onSettings
+    }
 
     func go(_ r: Route) { path.append(r) }
     func back() { if !path.isEmpty { path.removeLast() } }
@@ -29,8 +32,10 @@ public struct WorldHome: View {
     ///   - world: the one time of day and weather every place shares (the app feeds the sun and the weather).
     ///   - covering: true while one of the app's rooms or sheets is over the world, so the scenes stop.
     ///   - onDoor: opens what the world asks for; the world never knows a room.
-    public init(world: LivingState, covering: Bool = false, onDoor: @escaping @MainActor (WorldDoor) -> Void) {
-        _nav = State(initialValue: Nav(world: world, onDoor: onDoor))
+    ///   - onSettings: the valley's settings button (city, notifications, account).
+    public init(world: LivingState, covering: Bool = false, onSettings: (@MainActor () -> Void)? = nil,
+                onDoor: @escaping @MainActor (WorldDoor) -> Void) {
+        _nav = State(initialValue: Nav(world: world, onDoor: onDoor, onSettings: onSettings))
         self.covering = covering
     }
 
@@ -61,12 +66,16 @@ struct Valley: View {
                     Text("Völgy").title(40).accessibilityAddTraits(.isHeader)
                 }
                 .padding(.leading, 22).padding(.top, 31 * k)
+                if let settings = nav.onSettings {
+                    RoundButton(glyph: .me, label: "Beállítások") { settings() }
+                        .position(x: 220 * k - 39, y: 31 * k + 23)
+                }
                 ForEach(Place.allCases.filter { $0.sign != nil }) { p in
                     Button { nav.visit(p) } label: { Color.clear.contentShape(Rectangle()) }
                         .frame(width: p.body.width * k, height: p.body.height * k)
                         .position(x: p.body.midX * k, y: p.body.midY * k).accessibilityHidden(true)
                 }
-                Pixel("i_scope").frame(width: 15 * k, height: 15 * k).position(x: Place.csillag.body.midX * k, y: 14 * k)
+                Pixel("i_scope").frame(width: 15 * k, height: 15 * k).position(x: Place.csillag.body.midX * k, y: Place.csillag.body.midY * k)
                     .shadow(color: Color(0x5C93B8).opacity(0.8), radius: 10).accessibilityHidden(true).allowsHitTesting(false)
                 ForEach(Place.allCases.filter { $0.sign != nil }) { p in
                     Button { nav.visit(p) } label: {
@@ -75,7 +84,7 @@ struct Valley: View {
                             .glassEffect(.regular.tint(C.ground.opacity(0.55)).interactive(), in: .capsule)
                             .frame(minHeight: 44)
                     }
-                    .buttonStyle(.plain).position(x: p.sign!.x * k, y: (p.sign!.y + (p == .csillag ? 10 : 0)) * k)
+                    .buttonStyle(.plain).position(x: p.sign!.x * k, y: p.sign!.y * k)
                     .accessibilityLabel(p.name).accessibilityHint(Self.hint(p))
                 }
                 Button { nav.open(.chat) } label: {
