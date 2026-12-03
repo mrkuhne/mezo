@@ -17,7 +17,7 @@ struct SportHet: View {
         SportGlassCard("TERHELÉS · 6 HÉT", trailing: "megterhelés × perc") { loadCard }
         VStack(alignment: .leading, spacing: 4) {
             NKMono("A HETI REND")
-            Text("Itt állítod, mikor sportolsz. A kondi napjait az Évadban, a sportot itt — a kettő együtt adja a hetet.")
+            Text("Itt állítod, mikor sportolsz. A kondi napjait a Boop appban, az Évadban, a sportot itt — a kettő együtt adja a hetet.")
                 .nkFont(13).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

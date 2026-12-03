@@ -452,7 +452,7 @@ public func sportHints(_ o: SportOverview) -> [SportHintLine] {
             let isTomorrow = tomorrow.map { sportDate(h.date) == $0 } ?? false
             let when = isTomorrow ? "Holnap reggel" : "\(firstUpper(sportLegacyWeekday(h.date).map { weekdayOn[$0] } ?? "")) reggel"
             let heavy = h.heavy == true ? " kemény" : ""
-            out.append(SportHintLine(text: "\(when) lábnap jön az előző esti\(heavy) \(kind.inSentence) után — ha fáj a lábad, a Könnyítés egy koppintás.", ok: false, source: h))
+            out.append(SportHintLine(text: "\(when) lábnap jön az előző esti\(heavy) \(kind.inSentence) után — ha fáj a lábad, menj rajta könnyebben.", ok: false, source: h))
         case "SPORT_LOAD_DECLINE":
             let n = h.pairs ?? 2
             out.append(SportHintLine(text: "Az elmúlt két hétben \(n) alkalommal kevesebb ismétlés ment a kondin egy kemény \(kind.inSentence) utáni napon.", ok: false, source: h))

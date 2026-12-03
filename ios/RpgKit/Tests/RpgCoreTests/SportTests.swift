@@ -161,7 +161,7 @@ struct SportLogicTests {
         let lines = sportHints(try SportFixtures.decode(SportFixtures.week(hints: hints)))
         #expect(lines.map(\.text) == [
             "Ma 4,5 óra van a kondi és a röpi között — elég, ha nem hajtod túl.",
-            "Holnap reggel lábnap jön az előző esti kemény röpi után — ha fáj a lábad, a Könnyítés egy koppintás.",
+            "Holnap reggel lábnap jön az előző esti kemény röpi után — ha fáj a lábad, menj rajta könnyebben.",
         ])
         // No hint today, the two well apart: the calm line.
         let calm = sportHints(try SportFixtures.decode(SportFixtures.week()))

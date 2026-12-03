@@ -210,6 +210,14 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
 - Task 3: the valley's „Völgy” heading stays at the standard text size (largest sizes made it cover the
   Csillagvizsgáló); everything below it still grows. Large-text nits copied from Boop (area-bar labels shorten,
   two eyebrows cut) are left as Boop has them.
+- Task 4: Sport inventory — 225 of 242 rows ✓, 9 rows corrected, 6 new (SPT-396..401). Three texts reworded in the RPG
+  copy: the leg-day hint no longer promises a one-tap „Könnyítés” (it exists in neither app), and the two „a kondi
+  napjait az Évadban” lines say the Évad is in the Boop app. The Ma wall / Kezdőlap rows (SPT-385, 388, 400) are
+  replaced by the world doors (spec §4.1). The watch wording stays: the Apple Watch records the session and Boop sends
+  it to the server, so the RPG app shows it.
+- Task 4: at the largest text the Ma „A napod” timeline labels overlap and the Hét load-card header breaks mid-word —
+  copied unchanged from Boop, filed as its own issue for both apps. Reduced motion for the scenes could not be switched
+  on the simulator reliably; checked on the phone in Task 10.
 
 ## Amire most adsz engedélyt
 
