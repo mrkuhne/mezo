@@ -2701,5 +2701,17 @@
     "valasztas": "Jóváhagyom. Tíz lépés: alap, világ, a hat terület, Napló-pótlás, végül a telefon. Engedély: saját app-azonosítók; minden lépés kérdés nélkül a fő ágba kerül; telepítés a telefonra kitalált adatokkal (előbb a négy app elférési próbája); ha nem fér el, megállás és kérdés.",
     "miert": "A Boop érintetlen marad, a munka nem áll meg lépésenként.",
     "kovetkezmeny": "Indul az építés. A fiók bekötése külön igen, a két Edzés-hiba (adatfelülírás, másik edzésre menő mentés) javítása után."
+  },
+  "d-2026-12-03-rpg-apro-elteresek-maradnak": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app hat apró látható eltérése marad",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "Maradhat így. A lebegő „+” gomb a lista fölé ér, egy alsó sáv „Boop” feliratú, nagy betűnél a Sport oldalon egymásra csúsznak feliratok (a Boop javításával együtt jön), a kiegészítők kapcsolója zöld marad kikapcsolt értesítésnél, bemutató módban kitalált óraadatok látszanak, a Napló pótlásánál a vissza gomb „Nap” feliratú.",
+    "miert": "Egyik sem okoz hibát, és a fiók bekötésekor az app úgyis újra át lesz nézve.",
+    "kovetkezmeny": "Az RPG-app építése lezárva. A fiók bekötése külön igen, a két Edzés-hiba javítása után."
   }
 }
