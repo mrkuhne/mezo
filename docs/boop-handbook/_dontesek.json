@@ -2363,5 +2363,16 @@
     "valasztas": "A hat terület egy adott Boop-változatát lemásoljuk az új appba. Az új kinézetet és a hibajavításokat csak a másolaton csináljuk meg.",
     "miert": "A javasolt lehetőséget választottad („Külön másolat”), külön indoklás nélkül.",
     "kovetkezmeny": "A Boophoz nem nyúlunk. A Boop későbbi újdonságai nem kerülnek át maguktól, ezért a leírás megmondja, melyik változatot másoljuk, és mit, mikor hozunk át."
+  },
+  "d-2026-12-03-rpg-csere-kulonleges-sorozat": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Csere után az új gyakorlat megkapja a saját különleges utolsó sorozatát",
+    "suly": "Kicsi",
+    "valasztas": "Az RPG-appban az új gyakorlat a saját terve szerinti különleges utolsó sorozatot akkor is megkapja, ha a lecserélt gyakorlatnál már megvolt a különleges sorozat.",
+    "miert": "A javasolt lehetőséget választottad („Igen, jöjjön”), külön indoklás nélkül.",
+    "kovetkezmeny": "Ilyenkor aznap ugyanazon a helyen két különleges sorozat lesz. A Boopban ez egyelőre úgy marad, ahogy most van."
   }
 }
