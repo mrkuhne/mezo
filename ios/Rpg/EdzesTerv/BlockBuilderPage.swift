@@ -1,0 +1,1724 @@
+import SwiftUI
+import RpgCore
+import RpgDesign
+
+// The block builder (mezo-r36n9.83) — the approved spike's full screen with its own three-way bar, Izmok · Napok ·
+// Blokk, on his real running block. Every number comes from the server's evaluator (`BlockBuilderModel`); the draft
+// only holds his edits. One primary button: „Igazítsd a sávba" while a muscle is outside its band, else „Mentés".
+// The Napok tab is the day editor (mezo-r36n9.116): reorder, add, swap, delete with undo, per-row settings.
+
+struct BlockBuilderPage: View {
+    enum Mode: String, CaseIterable { case izmok = "Izmok", napok = "Napok", blokk = "Mezociklus" }
+
+    @State var model: BlockBuilderModel
+    let onClose: () -> Void
+    @State private var mode: Mode
+    @State private var muscle: String?
+    @State private var day = 0
+    @State private var confirmLeave = false
+    /// The technique picker, presented at page level (boop-ios.md §9).
+    @State private var picking: TechniquePick?
+    /// The day editor's menu, sheets, undo line and drag.
+    @State private var edit = DayEditUI()
+    /// Today's open workout's day, from the caller: that day's card is read-only.
+    let lockedDay: BlockBuilderModel.LockedDay?
+    /// „Új blokk" on the no-block state (mezo-r36n9.113): the caller presents the new-block flow.
+    let onNewBlock: (() -> Void)?
+    /// The muscle whose „miért?" sheet is up, presented at page level (boop-ios.md §9).
+    @State private var whyMuscle: String?
+    @State private var confirmDiscard = false
+    @State private var discarding = false
+    #if DEBUG
+    @State private var previewApplied = false
+    @State private var previewHianyApplied = false
+    #endif
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(model: BlockBuilderModel, initialMode: Mode = .izmok, lockedDay: BlockBuilderModel.LockedDay? = nil,
+         onNewBlock: (() -> Void)? = nil, onClose: @escaping () -> Void) {
+        _model = State(initialValue: model)
+        _mode = State(initialValue: initialMode)
+        self.lockedDay = lockedDay
+        self.onNewBlock = onNewBlock
+        self.onClose = onClose
+        #if DEBUG
+        // Simulator review: `-previewBlokkPicker YES` opens the picker on the first day's second exercise.
+        // A number picks the exercise (`-previewBlokkPicker 0`).
+        if let v = UserDefaults.standard.string(forKey: "previewBlokkPicker") {
+            _picking = State(initialValue: TechniquePick(day: 0, exercise: Int(v) ?? 1))
+        }
+        // `-previewBlokkWhy back` opens the „miért?" sheet of that muscle.
+        if let m = UserDefaults.standard.string(forKey: "previewBlokkWhy") { _whyMuscle = State(initialValue: m) }
+        #endif
+    }
+
+    var body: some View {
+        Group {
+            switch model.phase {
+            case .loading:
+                PlanStateView(title: "Betöltöm a mezociklust", text: "Egy pillanat, lekérem a terved és az értékelését.", loading: true, onClose: onClose)
+            case .noBlock:
+                if let onNewBlock {
+                    PlanStateView(title: "Nincs futó mezociklusod",
+                                  text: "Indíts egy újat: megmondod, hány hétre és mennyi időd van egy edzésre, én pedig hozok két-három lehetőséget, mindegyiknél azzal, hogy miért.",
+                                  mark: .calendar, action: ("Új mezociklus", onNewBlock), onClose: onClose)
+                } else {
+                    PlanStateView(title: "Nincs futó mezociklusod", text: "Az építő a futó mezociklusodat állítja. Amint elindul egy, itt tudod igazítani.",
+                                  mark: .calendar, onClose: onClose)
+                }
+            case .failed(let e):
+                PlanStateView(title: "Most nem tudom betölteni", text: planErrorText(e), mark: .shield,
+                              action: ("Újra", { Task { await model.load() } }), onClose: onClose)
+            case .ready:
+                ready
+            }
+        }
+        .task { if model.phase == .loading, model.draft == nil { await model.load() } }
+        .onChange(of: lockedDay, initial: true) { model.lockedDay = lockedDay }
+        .preferredColorScheme(.dark)
+    }
+
+    private var ready: some View {
+        ZStack {
+            PlanSky(height: 150)
+            VStack(spacing: 0) {
+                head
+                if model.justCreated, !model.isTemplate { justCreatedLine }
+                if let data = budgetData { PlanBudgetCard(data: data, compact: true).padding(.horizontal, 20).padding(.bottom, 8) }
+                if model.evaluation == nil {
+                    evaluationMissing
+                } else {
+                    Group {
+                        switch mode {
+                        case .izmok: BuilderMusclesView(model: model, ui: edit, selected: $muscle) { whyMuscle = $0 }
+                        case .napok: BuilderDaysView(model: model, ui: edit, day: $day) { picking = $0 }
+                        case .blokk: BuilderBlockView(model: model) { whyMuscle = $0 }
+                        }
+                    }
+                    // Edits made while a save is on its way would be overwritten by the re-read after it.
+                    .disabled(model.saveState == .saving)
+                }
+            }
+            .sheet(item: $edit.sheet) { sheet in
+                Group {
+                    switch sheet {
+                    case .settings(let id): DayEditSettingsSheet(model: model, rowId: id)
+                    case .reps(let id): DayEditValueSheet(model: model, rowId: id, field: .reps)
+                    case .reserve(let id): DayEditValueSheet(model: model, rowId: id, field: .reserve)
+                    case .add(let d, let muscles, let open):
+                        DayEditAddSheet(model: model, day: d, muscles: muscles, open: open) { item, rx in
+                            guard let c = item.asCatalog else { return }
+                            withAnimation(reduceMotion ? nil : .snappy) { model.draft?.add(day: d, catalog: c, prescription: rx) }
+                            edit.structuralEdit(day: d)
+                        }
+                    case .swap(let id):
+                        DayEditSwapSheet(model: model, rowId: id) { item, rx in
+                            guard let c = item.asCatalog, let at = model.draft?.locate(id) else { return }
+                            withAnimation(reduceMotion ? nil : .snappy) { model.draft?.replace(day: at.day, at: at.index, with: c, prescription: rx) }
+                            edit.structuralEdit(day: at.day)
+                        }
+                    }
+                }
+                // The fixed height, and .large too, so large Dynamic Type never clips the small editors.
+                .presentationDetents(sheet.compactHeight.map { [.height($0), .large] } ?? [.large])
+                .presentationBackground(sheet.compactHeight == nil ? NK.ground : Color(hex: 0x161B22).opacity(0.96))
+                .presentationCornerRadius(sheet.compactHeight == nil ? nil : 30)
+                .presentationDragIndicator(sheet.compactHeight == nil ? .automatic : .visible)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
+        .overlay(alignment: .top) { saveBanner }
+        .sensoryFeedback(.selection, trigger: mode)
+        .sensoryFeedback(.success, trigger: model.saveState == .saved)
+        .sheet(item: $picking) { pick in
+            if let ex = model.draft?.days[safe: pick.day]?.exercises[safe: pick.exercise] {
+                TechniquePicker(exercise: ex,
+                                choose: { model.draft?.setTechnique(day: pick.day, exercise: pick.exercise, $0) },
+                                challenge: { model.draft?.setChallenge(day: pick.day, exercise: pick.exercise, $0) },
+                                recommendation: model.recommendation(day: pick.day, exercise: pick.exercise),
+                                aiNote: model.aiNote(ex),
+                                onClose: { picking = nil })
+            }
+        }
+        .sheet(item: Binding(get: { whyMuscle.flatMap { m in model.muscle(m).map { WhyPick(muscle: $0) } } },
+                             set: { whyMuscle = $0?.muscle.muscle })) { pick in
+            MuscleWhySheet(muscle: pick.muscle, tier: model.draft?.tier(pick.muscle.muscle) ?? .grow,
+                           dayName: { model.draft?.days[safe: $0]?.name },
+                           weekday: { model.draft?.days[safe: $0]?.weekdayIndex })
+                .presentationDetents([.large])
+                .presentationBackground(NK.ground)
+                .presentationCornerRadius(34)
+                .presentationDragIndicator(.visible)
+        }
+        .confirmationDialog("Eldobod az új mezociklust?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button("Eldobom", role: .destructive) {
+                discarding = true
+                Task { await model.discard(); discarding = false }
+            }
+            Button("Mégsem", role: .cancel) {}
+        } message: {
+            Text("A terv törlődik.")
+        }
+        .confirmationDialog("Elveted a változtatásokat?", isPresented: $confirmLeave, titleVisibility: .visible) {
+            Button("Elvetem", role: .destructive, action: onClose)
+            Button("Maradok", role: .cancel) {}
+        } message: {
+            Text("Amit itt állítottál, még nincs elmentve.")
+        }
+        .alert("Függő heti javaslat", isPresented: $edit.confirm) {
+            Button("Előbb átnézem", role: .cancel) {}
+            Button("Mentem") { save() }
+        } message: {
+            Text("A heti javaslatban ennél a napnál függő döntés van; a módosított gyakorlatoknál a régi szám marad. Mentsem így?")
+        }
+        #if DEBUG
+        .task(id: model.evaluation != nil) { applyPreviewEdit() }
+        .task(id: model.coverageFresh) { applyPreviewHiany() }
+        #endif
+    }
+
+    /// The heti keret line under the head: only with a session-minutes target and the server's capacity.
+    private var budgetData: PlanBudget? {
+        guard let draft = model.draft else { return nil }
+        return PlanBudget(model.evaluation?.budget, evaluation: model.evaluation, tier: { draft.tier($0) },
+                          minutes: model.minutesTarget, days: draft.days.filter { !$0.exercises.isEmpty }.count,
+                          emphasized: draft.tiers.values.filter { $0 == .emphasize }.count)
+    }
+
+    /// A block the new-block flow created a moment ago: he may still throw it away.
+    private var justCreatedLine: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button { confirmDiscard = true } label: {
+                Group {
+                    if discarding { ProgressView().tint(.white) } else {
+                        Text("Mégsem, eldobom").nkFont(14, .medium).foregroundStyle(.white.opacity(0.8))
+                    }
+                }
+                .padding(.horizontal, 18).frame(minHeight: 40)
+                .background(Capsule().stroke(.white.opacity(0.28), lineWidth: 1))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(discarding)
+            if let e = model.discardError {
+                Text(planErrorText(e)).nkFont(12.5).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20).padding(.bottom, 10)
+    }
+
+    private func save() {
+        edit.menuRow = nil
+        Task {
+            await model.save()
+            if model.saveState == .saved { edit.deleted = nil }
+        }
+    }
+
+    #if DEBUG
+    /// Simulator review of the day editor (boop-ios.md, preview flags): `-previewBlokkEdit
+    /// default|menu|settings|reps|reserve|add|addOpen|addEmpty|swap|undo|empty|locked|confirm`, `-previewBlokkDay N` for the
+    /// day page (`reps` / `reserve`: the first row's small ismétlés / tartalék editor).
+    private func applyPreviewEdit() {
+        guard !previewApplied, model.evaluation != nil, let draft = model.draft,
+              let state = UserDefaults.standard.string(forKey: "previewBlokkEdit") else { return }
+        previewApplied = true
+        let fallback: Int = switch state {
+        case "empty": draft.days.firstIndex { $0.exercises.isEmpty } ?? 0
+        case "locked": draft.days.firstIndex { $0.weekday.hasPrefix("Pén") } ?? 0
+        default: 0
+        }
+        let d = UserDefaults.standard.object(forKey: "previewBlokkDay") != nil
+            ? max(0, min(draft.days.count - 1, UserDefaults.standard.integer(forKey: "previewBlokkDay"))) : fallback
+        day = d
+        let rows = draft.days[safe: d]?.exercises ?? []
+        switch state {
+        case "menu": edit.menuRow = rows[safe: 1]?.id
+        case "undo":
+            if let row = model.draft?.remove(day: d, at: 2) { edit.deleted = (row, d, 2) }
+        case "locked": model.lockedDay = .init(dayId: draft.days[safe: d]?.id, weekday: nil)
+        case "confirm": if rows.count > 1 { model.draft?.move(day: d, from: [0], to: 2) }
+        default: break
+        }
+        Task {
+            // Sheets and the dialog open after the page is on screen.
+            try? await Task.sleep(for: .milliseconds(500))
+            switch state {
+            case "settings": if let id = rows.first?.id { edit.sheet = .settings(id) }
+            case "reps": if let id = rows.first?.id { edit.sheet = .reps(id) }
+            case "reserve": if let id = rows.first?.id { edit.sheet = .reserve(id) }
+            case "add": edit.sheet = .add(d, muscles: ["back-mid", "chest-upper"])
+            case "addOpen": edit.sheet = .add(d, muscles: ["back-wide", "back-mid", "chest-upper", "chest-mid", "chest-lower"], open: true)
+            case "addEmpty": edit.sheet = .add(d)
+            case "swap": if let id = rows.first?.id { edit.sheet = .swap(id) }
+            case "confirm": edit.confirm = true
+            default: break
+            }
+        }
+    }
+
+    /// Simulator review of the coverage hints (boop-ios.md, preview flags): `-previewBlokkHiany list|why|added|none`
+    /// opens the Izmok tab on the first muscle with a hint (`why`: its „miért?" open; `added`: its exercise taken).
+    private func applyPreviewHiany() {
+        guard !previewHianyApplied, model.coverageFresh,
+              let state = UserDefaults.standard.string(forKey: "previewBlokkHiany") else { return }
+        previewHianyApplied = true
+        // The server's priority order (the hamstrings first), not the cards' body order.
+        let first = model.coverage.map(\.group).first { model.coverageFinding($0) != nil } ?? "ham"
+        muscle = first
+        if state == "added" { model.acceptCoverage(first) }
+    }
+    #endif
+
+    private var evaluationMissing: some View {
+        VStack(spacing: 14) {
+            Spacer()
+            if model.evaluationError == nil {
+                ProgressView().tint(.white)
+            } else {
+                Text(planErrorText(model.evaluationError ?? .server)).nkFont(15).foregroundStyle(.white.opacity(0.75))
+                    .multilineTextAlignment(.center).padding(.horizontal, 32)
+                Button("Újra") { Task { await model.evaluateNow() } }.nkFont(15, .semibold).foregroundStyle(planHue.glow)
+            }
+            Spacer()
+        }
+    }
+
+    private var head: some View {
+        HStack(alignment: .center, spacing: 12) {
+            PlanCloseButton { if model.hasChanges { confirmLeave = true } else { onClose() } }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(scope).nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(.white.opacity(0.7))
+                // Wraps between words (spec 2026-11-27 §6.1: never a cut-off or mid-word block title).
+                Text(model.draft?.title ?? "").nkFont(22, design: .serif).foregroundStyle(.white)
+                    .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            let out = model.outside.count
+            HStack(spacing: 6) {
+                Circle().fill(out == 0 ? planGood : planWarn).frame(width: 7, height: 7)
+                Text(model.evaluationStale ? "frissül…" : (out == 0 ? "minden a sávban" : "\(out) izom kilóg"))
+                    .nkFont(12, .medium).foregroundStyle(.white.opacity(0.9))
+                    .contentTransition(.numericText())
+            }
+            .padding(.horizontal, 11).padding(.vertical, 7)
+            .background(Capsule().fill(.black.opacity(0.28)))
+            .opacity(model.evaluation == nil ? 0 : 1)
+        }
+        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 10)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// The one line that says what he is looking at.
+    private var scope: String {
+        // A template is edited apart from any run (mezo-r36n9.177): the head says so whatever the tab.
+        if model.isTemplate { return "SABLON SZERKESZTÉSE" }
+        return switch mode {
+        case .izmok: "EGY HÉT · IZMONKÉNT"
+        case .napok: "EGY HÉT · NAPONKÉNT"
+        case .blokk: "A TELJES BLOKK · \(model.draft?.weeks ?? 0) HÉT"
+        }
+    }
+
+    private enum Primary { case align, save, saving, done }
+
+    /// Save wins whenever there is something to save — he must never have to accept set changes to keep a style or
+    /// a switch he chose. With nothing to save, the button offers to bring the outside muscles into their bands.
+    private var primary: Primary {
+        if model.saveState == .saving { return .saving }
+        if model.hasChanges { return .save }
+        if model.outside.contains(where: { !model.applicableEdits($0.muscle).isEmpty }) { return .align }
+        return .done
+    }
+
+    private var bar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 2) {
+                ForEach(Mode.allCases, id: \.self) { item in
+                    Button { withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) { mode = item } } label: {
+                        VStack(spacing: 3) {
+                            NKGlyph(glyph(item), mode == item ? NK.ground : .white.opacity(0.75), size: 17)
+                            Text(item.rawValue).nkFont(10, .semibold).foregroundStyle(mode == item ? NK.ground : .white.opacity(0.75))
+                        }
+                        .frame(width: 62, height: 48)
+                        .background { if mode == item { Capsule().fill(.white) } }
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(mode == item ? .isSelected : [])
+                }
+            }
+            .padding(4)
+            .background(Capsule().fill(.ultraThinMaterial).overlay(Capsule().stroke(.white.opacity(0.12), lineWidth: 1)))
+
+            let p = primary
+            Button {
+                switch p {
+                case .align: withAnimation(reduceMotion ? nil : .snappy) { model.applyAllProposals() }
+                case .save: if model.needsReviewConfirm { edit.confirm = true } else { save() }
+                case .saving, .done: break
+                }
+            } label: {
+                Group {
+                    if p == .saving { ProgressView().tint(NK.ground) }
+                    else {
+                        // The label must fit the smallest iPhone (mezo-r36n9.118): a shorter wording, then shrink.
+                        ViewThatFits(in: .horizontal) {
+                            Text(label(p)).nkFont(15, .semibold).lineLimit(1).fixedSize()
+                            Text(shortLabel(p)).nkFont(15, .semibold).lineLimit(1).minimumScaleFactor(0.75)
+                        }
+                        .padding(.horizontal, 12)
+                    }
+                }
+                .foregroundStyle(p == .align ? .white : NK.ground)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(Capsule().fill(p == .align ? AnyShapeStyle(.white.opacity(0.14)) : AnyShapeStyle(planHue.glow.opacity(p == .done ? 0.45 : 1))))
+                .overlay(Capsule().stroke(.white.opacity(p == .align ? 0.18 : 0), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .disabled(p == .done || p == .saving || (p == .align && !model.canApplyProposals))
+        }
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
+        // Fixed-size tab buttons, like the system tab bar: capped so the labels never cut off („Iz…").
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .background(LinearGradient(colors: [NK.ground.opacity(0), NK.ground.opacity(0.95)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+    }
+
+    private func label(_ p: Primary) -> String {
+        switch p {
+        case .align: "Igazítsd a sávba"
+        case .save: "Mentés"
+        case .saving: ""
+        case .done: model.saveState == .saved ? "Elmentve" : "Nincs mit menteni"
+        }
+    }
+
+    private func shortLabel(_ p: Primary) -> String {
+        switch p {
+        case .done where model.saveState != .saved: "Nincs változás"
+        default: label(p)
+        }
+    }
+
+    @ViewBuilder private var saveBanner: some View {
+        if case .failed(let saved, let error) = model.saveState {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(saved.isEmpty ? "Nem sikerült menteni" : "Csak egy része mentődött el").nkFont(15, .semibold).foregroundStyle(.white)
+                if !saved.isEmpty {
+                    Text("Elmentve: \(saved.joined(separator: ", ")).").nkFont(13).foregroundStyle(.white.opacity(0.8))
+                }
+                Text(planErrorText(error)).nkFont(13).foregroundStyle(.white.opacity(0.8))
+                Button("Rendben") { model.resetSaveState() }.nkFont(14, .semibold).foregroundStyle(planHue.glow)
+            }
+            .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(NK.ground.opacity(0.92)))
+            .nkGlass(20)
+            .padding(.horizontal, 16).padding(.top, 60)
+            .transition(.opacity)
+        }
+    }
+
+    private func glyph(_ mode: Mode) -> String {
+        switch mode {
+        case .izmok: "dumbbell-ink"
+        case .napok: "clock-ink"
+        case .blokk: "chart-deep"
+        }
+    }
+}
+
+/// The muscle whose „miért?" sheet is up.
+private struct WhyPick: Identifiable {
+    let muscle: WireMuscleEvaluation
+    var id: String { muscle.muscle }
+}
+
+// MARK: - Izmok: the body, and one muscle a card
+
+private struct BuilderMusclesView: View {
+    let model: BlockBuilderModel
+    let ui: DayEditUI
+    @Binding var selected: String?
+    let openWhy: (String) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let muscles = model.bandedMuscles
+        let current = selected ?? model.outside.first?.muscle ?? muscles.first?.muscle ?? ""
+        let hinted = muscles.map(\.muscle).filter { model.coverageFinding($0) != nil }
+        // The glance keeps its room while the last answer still has findings (a hint just taken, a fresh answer on its
+        // way): the body does not jump 176 → 200 → 176 between two answers.
+        let glance = !hinted.isEmpty || !model.coverage.isEmpty
+        VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                NKBodyMap(muscles.map { m in
+                    let fill = min(1, Double(m.weeklySets) / Double(max(1, m.band.high)))
+                    return NKBodyHeat(muscle: m.muscle, level: m.muscle == current ? 1 : fill * 0.12)
+                }, hue: planHue, views: .both)
+                .frame(maxWidth: .infinity).frame(height: glance ? 176 : 200)
+                .padding(.horizontal, 40).padding(.top, 10).padding(.bottom, glance ? 2 : 10)
+                .accessibilityHidden(true)
+                if glance { glanceLine(hinted, current) }
+            }
+            .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Color.black.opacity(0.42)).padding(.horizontal, 20))
+            .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: current)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: glance)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: hinted.count)
+
+            dots(muscles, current)
+
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 14) {
+                    ForEach(muscles, id: \.muscle) { m in
+                        BuilderMuscleCard(model: model, ui: ui, muscle: m.muscle, current: m.muscle == current, openWhy: openWhy)
+                            .containerRelativeFrame(.horizontal)
+                            .scrollTransition(.interactive, axis: .horizontal) { view, phase in
+                                view.scaleEffect(phase.isIdentity ? 1 : 0.92).opacity(phase.isIdentity ? 1 : 0.55)
+                            }
+                            .id(m.muscle)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .contentMargins(.horizontal, 26, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $selected)
+            .scrollIndicators(.hidden)
+            .sensoryFeedback(.selection, trigger: selected)
+        }
+        .onAppear { if selected == nil { selected = current } }
+    }
+
+    /// The coverage glance (mezo-r36n9.114): one quiet line under the body while a hint is open; a tap steps to the
+    /// next card with one. Never in the head's pill (that one is the band) and never on the main button.
+    /// With no hint on screen (only reserved room) the line is invisible and not reachable.
+    @ViewBuilder private func glanceLine(_ hinted: [String], _ current: String) -> some View {
+        if hinted.isEmpty {
+            Text("0 hiányzó kiegészítő mozgás").nkFont(12, .medium).frame(minHeight: 30).padding(.bottom, 4)
+                .hidden().accessibilityHidden(true)
+        } else {
+            Button {
+                let next = hinted.first { $0 != current && (hinted.firstIndex(of: $0) ?? 0) > (hinted.firstIndex(of: current) ?? -1) }
+                    ?? hinted.first { $0 != current } ?? hinted[0]
+                if reduceMotion { selected = next } else { withAnimation(.smooth) { selected = next } }
+            } label: {
+                HStack(spacing: 7) {
+                    Circle().strokeBorder(.white.opacity(0.55), lineWidth: 1.3).frame(width: 8, height: 8)
+                    Text("\(hinted.count) hiányzó kiegészítő mozgás")
+                        .nkFont(12, .medium).foregroundStyle(.white.opacity(0.62))
+                        .contentTransition(.numericText())
+                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                }
+                .padding(.horizontal, 12).frame(minHeight: 30)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 4)
+            .accessibilityHint("A következő izomra lép, ahol hiányzik egy kiegészítő mozgás")
+        }
+    }
+
+    /// The muscles as a strip: which one is on the card, which ones are outside their band, and — a hollow ring —
+    /// which ones carry a coverage hint.
+    private func dots(_ muscles: [WireMuscleEvaluation], _ current: String) -> some View {
+        HStack(spacing: 6) {
+            ForEach(muscles, id: \.muscle) { m in
+                let out = m.fit != "inside"
+                let hint = model.coverageFinding(m.muscle) != nil
+                Button { withAnimation(.smooth) { selected = m.muscle } } label: {
+                    Group {
+                        if m.muscle != current && hint {
+                            Circle().strokeBorder(out ? planWarn.opacity(0.9) : .white.opacity(0.7), lineWidth: 1.4).frame(width: 9, height: 9)
+                        } else {
+                            Capsule()
+                                .fill(m.muscle == current ? Color.white : (out ? planWarn.opacity(0.85) : .white.opacity(0.22)))
+                                .frame(width: m.muscle == current ? 26 : 9, height: 9)
+                        }
+                    }
+                    .frame(height: 30)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(SubMuscles.groupName(m.muscle) + (hint ? ", hiányzik egy kiegészítő mozgás" : ""))
+            }
+        }
+        .padding(.vertical, 2)
+        .animation(.snappy, value: current)
+    }
+}
+
+private struct BuilderMuscleCard: View {
+    let model: BlockBuilderModel
+    let ui: DayEditUI
+    let muscle: String
+    /// The card on screen (the simulator review scrolls only that one to its hint).
+    var current = false
+    let openWhy: (String) -> Void
+    @State private var why = false
+    /// Why the raise he just tried does not fit now (mezo-r36n9.113).
+    @State private var blocked: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let m = model.muscle(muscle), let draft = model.draft {
+            let tier = draft.tier(muscle)
+            let inside = m.fit == "inside"
+            ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 12) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(SubMuscles.groupName(muscle)).nkFont(26, design: .serif).foregroundStyle(.white)
+                        Spacer()
+                        Text(verdict(m)).nkFont(13, .medium).foregroundStyle(inside ? planGood : planWarn)
+                    }
+                    PlanTierSwitch(tier: tier, disabled: { RaiseCheck.rank($0.rawValue) > RaiseCheck.rank(tier.rawValue) && model.canRaise(muscle) != .ok }) {
+                        let result = model.setTier(muscle, $0)
+                        blocked = planRaiseText(result, emphasizeMax: model.evaluation?.budget?.emphasizeMax ?? 2)
+                    }
+                    if let blocked {
+                        HStack(alignment: .top, spacing: 8) {
+                            PlanMark(.shield, color: planWarn, size: 14).padding(.top, 2)
+                            Text(blocked).nkFont(13).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                        .transition(.opacity)
+                    }
+
+                    PlanArcGauge(value: m.weeklySets, band: m.band, inside: inside)
+                        .frame(height: 124)
+                        .overlay(alignment: .bottom) {
+                            VStack(spacing: 0) {
+                                Text("\(m.weeklySets)").nkFont(44, .medium).foregroundStyle(.white).contentTransition(.numericText())
+                                Text("sorozat hetente").nkFont(11).foregroundStyle(.white.opacity(0.5))
+                            }
+                            .accessibilityHidden(true)
+                        }
+                    bandPills(m, tier: tier)
+
+                    // The proposal addresses exercises by index: hidden until the evaluation matches the line-up again.
+                    if !inside, model.indicesFresh {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(alignment: .top, spacing: 10) {
+                                PlanMark(why ? .target : .spark, color: planWarn, size: 18).padding(.top, 1)
+                                Text(why ? proposalRule : (model.proposalOnlyOnLockedDay(muscle) ? lockedProposalText : proposalText(m, draft)))
+                                    .nkFont(13).foregroundStyle(.white.opacity(0.85))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            HStack(spacing: 16) {
+                                if !model.applicableEdits(muscle).isEmpty {
+                                    Button { withAnimation(.snappy) { model.applyProposal(muscle) } } label: {
+                                        Text("Elfogadom").nkFont(14, .semibold).foregroundStyle(NK.ground)
+                                            .padding(.horizontal, 18).padding(.vertical, 9).background(Capsule().fill(.white))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(!model.canApplyProposals)
+                                    .opacity(model.canApplyProposals ? 1 : 0.5)
+                                }
+                                Button { withAnimation(.snappy) { why.toggle() } } label: {
+                                    Text(why ? "a javaslat" : "miért?").nkFont(14, .medium).foregroundStyle(planHue.glow)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(planWarn.opacity(0.1)))
+                    }
+                    coverage(draft)
+                    bandReason(m, tier: tier, inside: inside)
+                }
+                .padding(20)
+            }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            #if DEBUG
+            .task(id: current && model.coverageFinding(muscle) != nil) {
+                // `-previewBlokkHiany why`: the card on screen scrolls to its hint.
+                guard current, model.coverageFinding(muscle) != nil,
+                      UserDefaults.standard.string(forKey: "previewBlokkHiany") == "why" else { return }
+                try? await Task.sleep(for: .milliseconds(450))
+                proxy.scrollTo("coverage", anchor: UnitPoint(x: 0.5, y: 0.08))
+            }
+            #endif
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .nkGlass(30)
+            .padding(.vertical, 8)
+            .sensoryFeedback(.impact(weight: .light), trigger: m.weeklySets)
+            .sensoryFeedback(.selection, trigger: tier)
+        }
+    }
+
+    /// The coverage hint (mezo-r36n9.114) — or, once taken, the one quiet line that can undo it.
+    @ViewBuilder private func coverage(_ draft: BlockDraft) -> some View {
+        if let finding = model.coverageFinding(muscle) {
+            CoverageHintBox(finding: finding, dayName: finding.proposal.flatMap { model.draftDay(weekday: $0.dayIndex) }
+                                .flatMap { draft.days[safe: $0]?.name },
+                            whyInitially: previewWhy,
+                            add: {
+                                guard let day = finding.proposal.flatMap({ model.draftDay(weekday: $0.dayIndex) }) else { return }
+                                withAnimation(reduceMotion ? nil : .snappy) { _ = model.acceptCoverage(muscle) }
+                                ui.structuralEdit(day: day)
+                            },
+                            other: {
+                                guard let day = model.coverageOtherDay(muscle) else { return }
+                                ui.menuRow = nil
+                                ui.sheet = .add(day, muscles: Set(finding.muscles))
+                            })
+                .id("coverage")
+                .transition(.opacity)
+        } else if let day = model.coverageAddedDay(muscle), let name = draft.days[safe: day]?.name {
+            HStack(spacing: 8) {
+                PlanMark(.check, color: planGood, size: 14)
+                Text("Hozzáadva \(coverageAllative(name))").nkFont(13).foregroundStyle(.white.opacity(0.72))
+                Text("·").nkFont(13).foregroundStyle(.white.opacity(0.4))
+                Button {
+                    withAnimation(reduceMotion ? nil : .snappy) { model.undoCoverage(muscle) }
+                    ui.structuralEdit(day: day)
+                } label: {
+                    Text("visszavonom").nkFont(13, .medium).foregroundStyle(planHue.glow).frame(minHeight: 36).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 4).frame(minHeight: 36)
+            .id("coverage")
+            .transition(.opacity)
+        }
+    }
+
+    private var previewWhy: Bool {
+        #if DEBUG
+        current && UserDefaults.standard.string(forKey: "previewBlokkHiany") == "why"
+        #else
+        false
+        #endif
+    }
+
+    private func verdict(_ m: WireMuscleEvaluation) -> String {
+        switch m.fit {
+        case "below": "\(abs(m.diff)) hiányzik"
+        case "above": "\(abs(m.diff)) túl sok"
+        default: "a sávban"
+        }
+    }
+
+    /// The band and where the week's sets sit, as pills: „Sáv 2–5" in the tier's colour, then one pill a day („Kedd 2").
+    private func bandPills(_ m: WireMuscleEvaluation, tier: MuscleTier) -> some View {
+        let days = model.draft?.days ?? []
+        let spread = m.spread.filter { $0.sets > 0 && days.indices.contains($0.dayIndex) }
+        return NKFlowRow(spacing: 6, rowSpacing: 6) {
+            PlanPill("Sáv \(m.band.low)–\(m.band.high)", color: planTierColor(tier == .maintain ? .grow : tier), mark: .target)
+            ForEach(spread, id: \.dayIndex) { s in
+                PlanPill("\(days[s.dayIndex].name) \(s.sets)", mark: .calendar)
+            }
+            if m.band.sportAdjusted { PlanPill("a sport miatt lejjebb", color: planWarn, mark: .spark) }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Why this muscle has this band — always on the card, in his numbers; a tap opens the „miért?" sheet.
+    private func bandReason(_ m: WireMuscleEvaluation, tier: MuscleTier, inside: Bool) -> some View {
+        Button { openWhy(m.muscle) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("MIÉRT EZ A SÁV").nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(planHue.glow)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                }
+                Text(reasonText(m, tier: tier, inside: inside))
+                    .nkFont(13).foregroundStyle(.white.opacity(0.75))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.05)))
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Megmutatja, miért ennyi")
+    }
+
+    private func reasonText(_ m: WireMuscleEvaluation, tier: MuscleTier, inside: Bool) -> String {
+        let low = m.band.low, high = m.band.high
+        let base: String
+        switch tier {
+        case .maintain:
+            base = "Tartás szinten vagy: heti \(low)–\(high) sorozat megtartja, amit eddig felépítettél, ha a súly marad. Ennél több most nem kell, kevesebbnél már veszíthetsz belőle."
+        case .grow:
+            base = "Építés szinten vagy: heti \(low) sorozattól nő az izom, \(high) fölött már inkább csak fáraszt."
+        case .emphasize:
+            base = "Hangsúly szinten vagy: heti \(low)–\(high) sorozat — innen építjük a legtöbbet, a teteje az, amit egy héten még jól visel."
+        }
+        let sport = m.band.sportAdjusted ? " A sport is terheli, ezért a sáv lejjebb van." : ""
+        let ok = inside ? " Most rendben van; a Napok nézetben állíthatod a sorozatokat, a mérő azonnal követi." : ""
+        return base + sport + ok
+    }
+
+    /// The rule behind the proposal („miért?" in the proposal box).
+    private var proposalRule: String {
+        "A javaslat a legkevesebb sorozatú gyakorlatot tölti fel először, és sosem tesz egy gyakorlatra ötnél, egy edzésen egy izomra nyolcnál több sorozatot."
+    }
+
+    /// Every edit of the proposal falls on the day of today's open workout (ruling R11).
+    private var lockedProposalText: String {
+        "Ma ennél többet nem igazíthatok: a javaslat a most futó edzésed napját érintené. Utána újra megnézem."
+    }
+
+    private func proposalText(_ m: WireMuscleEvaluation, _ draft: BlockDraft) -> String {
+        let parts = model.applicableEdits(m.muscle).compactMap { e -> String? in
+            guard draft.days.indices.contains(e.dayIndex), draft.days[e.dayIndex].exercises.indices.contains(e.exerciseIndex) else { return nil }
+            let ex = draft.days[e.dayIndex].exercises[e.exerciseIndex]
+            return "\(e.delta > 0 ? "+" : "−")\(abs(e.delta)) \(ex.name) (\(draft.days[e.dayIndex].name.lowercased()))"
+        }
+        guard !parts.isEmpty else { return "Ehhez új gyakorlat kell: a meglévők már tele vannak." }
+        return "Javaslat: " + parts.joined(separator: " · ")
+    }
+
+}
+
+// MARK: - The coverage hint (mezo-r36n9.114)
+
+/// „Hétfőhöz", „Keddhez", „Csütörtökhöz" — the day the added row went to, lower-cased, in the allative.
+func coverageAllative(_ dayName: String) -> String {
+    switch dayName.prefix(3).lowercased() {
+    case "hét": "hétfőhöz"
+    case "ked": "keddhez"
+    case "sze": "szerdához"
+    case "csü": "csütörtökhöz"
+    case "pén": "péntekhez"
+    case "szo": "szombathoz"
+    case "vas": "vasárnaphoz"
+    default: dayName.lowercased() + "-hoz"
+    }
+}
+
+/// „hétfőre", „keddre", „csütörtökre" — the day a proposal would go on, for VoiceOver.
+func coverageSublative(_ dayName: String) -> String {
+    switch dayName.prefix(3).lowercased() {
+    case "hét": "hétfőre"
+    case "ked": "keddre"
+    case "sze": "szerdára"
+    case "csü": "csütörtökre"
+    case "pén": "péntekre"
+    case "szo": "szombatra"
+    case "vas": "vasárnapra"
+    default: dayName.lowercased()
+    }
+}
+
+/// The coverage hint on a muscle card: quieter than the band proposal (a hairline, no yellow), the server's verdict,
+/// „miért?" with its why, the one proposed exercise as the add sheet's card with its day and prescription, and
+/// Hozzáadom · Mást választok. Without a proposal it says nothing fits in his gym and offers only Mást választok.
+private struct CoverageHintBox: View {
+    let finding: WireCoverageFinding
+    /// The proposal's day as he says it („Csütörtök"); nil without a proposal.
+    let dayName: String?
+    let add: () -> Void
+    let other: () -> Void
+    @State private var why: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(finding: WireCoverageFinding, dayName: String?, whyInitially: Bool, add: @escaping () -> Void,
+         other: @escaping () -> Void) {
+        self.finding = finding; self.dayName = dayName; self.add = add; self.other = other
+        _why = State(initialValue: whyInitially)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center) {
+                Text("KIEGÉSZÍTŐ MOZGÁS").nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(.white.opacity(0.5))
+                Spacer(minLength: 8)
+                if !finding.whyText.isEmpty { whyToggle }
+            }
+            verdict.nkFont(14).fixedSize(horizontal: false, vertical: true)
+            if why {
+                Text(finding.whyText).nkFont(13).foregroundStyle(.white.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 12)
+                    .overlay(alignment: .leading) { Capsule().fill(.white.opacity(0.18)).frame(width: 2) }
+                    .transition(.opacity)
+            }
+            if let p = finding.proposal, let dayName {
+                let rx = p.prescription ?? .fallback
+                ExercisePickCard(name: p.exercise.name, image: BoopConfig.mediaURL(p.exercise.imageStartUrl),
+                                 role: exerciseRoleLine(muscle: p.exercise.muscle ?? "", type: ExerciseType(wire: p.exercise.type)),
+                                 reason: p.reasonText, last: nil, first: false, hue: planHue,
+                                 footnote: "\(dayName.lowercased()) · \(rx.workingSets) × \(rx.repMin == rx.repMax ? "\(rx.repMin)" : "\(rx.repMin)–\(rx.repMax)")")
+            } else {
+                Text("Ehhez most nem találtam olyan gyakorlatot, ami a termedben megvan. A teljes listából választhatsz.")
+                    .nkFont(13).foregroundStyle(.white.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 18) {
+                if finding.proposal != nil, dayName != nil {
+                    // A quiet capsule: the card's one white primary is the proposal's „Elfogadom".
+                    Button(action: add) {
+                        Text("Hozzáadom").nkFont(14, .semibold).foregroundStyle(.white)
+                            .padding(.horizontal, 18).padding(.vertical, 9)
+                            .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Hozzáadom: \(finding.proposal?.exercise.name ?? ""), \(coverageSublative(dayName ?? ""))")
+                }
+                Button(action: other) {
+                    Text("Mást választok").nkFont(14, .medium).foregroundStyle(.white.opacity(0.8))
+                        .frame(minHeight: 36).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Mást választok: \(SubMuscles.groupName(finding.group).lowercased())")
+            }
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .nkInnerCard(radius: 18)
+    }
+
+    /// „Hiányzik a lábhajlítás — a combhajlítót most csak …": the head white, the rest quieter.
+    private var verdict: Text {
+        let text = finding.verdictText
+        guard let dash = text.range(of: " — ") else { return Text(text).foregroundStyle(.white) }
+        return Text(text[..<dash.lowerBound] + " — ").foregroundStyle(.white)
+            + Text(text[dash.upperBound...]).foregroundStyle(.white.opacity(0.72))
+    }
+
+    private var whyToggle: some View {
+        Button { if reduceMotion { why.toggle() } else { withAnimation(.snappy) { why.toggle() } } } label: {
+            HStack(spacing: 5) {
+                Text("miért?").nkFont(13, .medium).foregroundStyle(planHue.glow)
+                Image(systemName: why ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(planHue.glow)
+            }
+            .frame(minHeight: 28).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(why ? "Miért — elrejtés" : "Miért")
+    }
+}
+
+// MARK: - Napok: one day a page
+
+private struct BuilderDaysView: View {
+    let model: BlockBuilderModel
+    let ui: DayEditUI
+    @Binding var day: Int
+    let pick: (TechniquePick) -> Void
+    /// The screen's width, measured outside the paging view (a wide row must not stretch a page).
+    @State private var pageWidth: CGFloat = 0
+
+    /// 0 = Monday, from the device's calendar: the strip marks today.
+    private var todayIndex: Int { (Calendar.current.component(.weekday, from: .now) + 5) % 7 }
+
+    var body: some View {
+        let days = model.draft?.days ?? []
+        let wide = days.count > 5
+        VStack(spacing: 10) {
+            HStack(spacing: wide ? 6 : 8) {
+                ForEach(Array(days.enumerated()), id: \.element.id) { index, item in
+                    let on = index == day
+                    let minutes = item.exercises.isEmpty ? 0 : (model.day(index)?.minutesEstimate ?? 0)
+                    Button { withAnimation(.snappy) { day = index; ui.menuRow = nil } } label: {
+                        VStack(spacing: 5) {
+                            Text(String(item.weekday.prefix(3)).uppercased())
+                                .nkFont(11, .semibold, design: .monospaced).foregroundStyle(on ? NK.ground : .white.opacity(0.75))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                            Text(minutes == 0 ? "–" : "\(minutes)'").nkFont(15, .medium)
+                                .foregroundStyle(on ? NK.ground : .white.opacity(minutes == 0 ? 0.45 : 1))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .contentTransition(.numericText())
+                            Capsule().fill(on ? NK.ground.opacity(0.5) : planHue.glow.opacity(minutes == 0 ? 0 : 0.8))
+                                .frame(width: CGFloat(min(wide ? 34 : 40, 8 + minutes / 2)), height: 3)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 62)
+                        .background(RoundedRectangle(cornerRadius: wide ? 16 : 18, style: .continuous).fill(on ? Color.white : .white.opacity(0.1)))
+                        .overlay(alignment: .top) {
+                            if item.weekdayIndex == todayIndex {
+                                Circle().fill(on ? NK.ground : planHue.glow).frame(width: 4, height: 4).padding(.top, 4)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(minutes == 0 ? "\(item.name), pihenőnap" : "\(item.name), kb. \(minutes) perc")
+                }
+            }
+            .padding(.horizontal, wide ? 16 : 20)
+
+            TabView(selection: $day) {
+                ForEach(Array(days.enumerated()), id: \.element.id) { index, _ in
+                    BuilderDayCard(model: model, ui: ui, index: index, pageWidth: pageWidth, pick: pick).tag(index)
+                        .frame(width: pageWidth > 0 ? pageWidth : nil)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .sensoryFeedback(.selection, trigger: day)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+        .onChange(of: day) { ui.menuRow = nil }
+    }
+}
+
+/// One day of the block as an editor (mezo-r36n9.116, spec §6.1; rows mezo-r36n9.138): ≡ handle, name, ⋯ menu, then
+/// three cells (the sorozat stepper, ismétlés and tartalék opening their small editors) and the sub-muscle + technique
+/// pills; tap a row for its settings; delete with an undo line; the add row; the empty day; today's running day read-only.
+private struct BuilderDayCard: View {
+    let model: BlockBuilderModel
+    let ui: DayEditUI
+    let index: Int
+    let pageWidth: CGFloat
+    let pick: (TechniquePick) -> Void
+    @State private var heights: [String: CGFloat] = [:]
+    @State private var dragBase: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The card's side margins and inner padding.
+    private static let margin: CGFloat = 14, inset: CGFloat = 18
+    /// The smaller iPhones (375 pt): the cells' numerals and words a size smaller, the gaps tighter.
+    private var narrow: Bool { pageWidth > 0 && pageWidth - 2 * (Self.margin + Self.inset) < 364 }
+
+    var body: some View {
+        if let draft = model.draft, draft.days.indices.contains(index) {
+            let day = draft.days[index]
+            let evaluation = model.day(index)
+            let techniques = draft.techniqueCount(index)
+            let locked = model.lockedDayIndex == index
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                  VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(day.name.uppercased()).nkFont(11, .semibold, design: .monospaced).tracking(1.4).foregroundStyle(planHue.glow)
+                        Text(day.exercises.isEmpty ? "Pihenőnap" : day.title).nkFont(28, design: .serif).foregroundStyle(.white)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !day.exercises.isEmpty {
+                            NKFlowRow(spacing: 6, rowSpacing: 6) {
+                                PlanPill("kb. \(evaluation?.minutesEstimate ?? 0) perc", mark: .timer)
+                                if evaluation?.sportSameDay == true { PlanPill("aznap sport is", mark: .spark) }
+                                if techniques > 0 { PlanPill("\(techniques) technika", color: planHue.glow, mark: .drop) }
+                            }
+                            .padding(.top, 2)
+                        }
+                    }
+                    if locked { lockLine }
+                    if !day.exercises.isEmpty { muscleChips(evaluation) }
+                    ForEach(Array((evaluation?.sessionCapWarnings ?? []).enumerated()), id: \.offset) { _, w in
+                        Text("\(SubMuscles.groupName(w.muscle ?? "")): \(w.sets) sorozat egy edzésen. \(w.cap) fölött már nem ad többet, oszd el két napra.")
+                            .nkFont(13).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !draft.techniquesEnabled, day.exercises.contains(where: { $0.stable && $0.judged }) {
+                        Text("A technikák ki vannak kapcsolva ebben a mezociklusban. A Mezociklus fülön bekapcsolhatod.")
+                            .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if day.exercises.isEmpty {
+                        Text("Pihenőnap — ha gyakorlatot teszel rá, edzésnap lesz.")
+                            .nkFont(15).foregroundStyle(.white.opacity(0.72)).fixedSize(horizontal: false, vertical: true)
+                    }
+                  }
+                  .frame(maxWidth: .infinity, alignment: .leading)
+                  .modifier(DayEditMenuBackdrop(ui: ui))
+                    rows(draft, day, evaluation, locked: locked)
+                }
+                .padding(.horizontal, Self.inset).padding(.vertical, 22)
+                .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(NK.ground.opacity(0.62)))
+                .nkGlass(30)
+                .padding(.horizontal, Self.margin).padding(.bottom, 24)
+            }
+            .scrollIndicators(.hidden)
+            .scrollDisabled(ui.dragging != nil)
+            // A tap beside the card, too, closes an open ⋯ menu.
+            .background { if ui.menuRow != nil { Color.clear.contentShape(Rectangle()).onTapGesture { ui.menuRow = nil } } }
+        }
+    }
+
+    private var separator: some View { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+
+    private func rows(_ draft: BlockDraft, _ day: DraftDay, _ evaluation: WireDayEvaluation?, locked: Bool) -> some View {
+        let deleted = ui.deleted.flatMap { $0.day == index ? $0 : nil }
+        // Cap warnings address the evaluated line-up: hidden until the fresh evaluation after a move lands.
+        let capped = model.indicesFresh ? Set((evaluation?.exerciseCapWarnings ?? []).map(\.exerciseIndex)) : []
+        return VStack(spacing: 0) {
+            ForEach(Array(day.exercises.enumerated()), id: \.element.id) { e, exercise in
+                VStack(spacing: 0) {
+                    if let deleted, deleted.index == e { undoLine(deleted.row.name); separator }
+                    if e > 0 { separator }
+                    row(draft, exercise, e, capped: capped.contains(e), locked: locked)
+                }
+                .modifier(DayEditMenuBackdrop(ui: ui, active: ui.menuRow != exercise.id))
+                .zIndex(ui.dragging == exercise.id || ui.menuRow == exercise.id ? 2 : 0)
+            }
+            if let deleted, deleted.index >= day.exercises.count {
+                if !day.exercises.isEmpty { separator }
+                undoLine(deleted.row.name)
+            }
+            if !locked {
+                if !day.exercises.isEmpty || deleted != nil { separator }
+                addRow.modifier(DayEditMenuBackdrop(ui: ui))
+            }
+        }
+    }
+
+    private var lockLine: some View {
+        HStack(alignment: .top, spacing: 10) {
+            PlanMark(.timer, color: planHue.glow, size: 18).padding(.top, 1)
+            Text("Ezen a napon most fut az edzésed. A sorrendet, a sorozatokat és a technikát most is átírhatod, a futó edzés követi — gyakorlatot hozzáadni, cserélni vagy törölni utána lehet.")
+                .nkFont(14).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.08)))
+    }
+
+    private func muscleChips(_ evaluation: WireDayEvaluation?) -> some View {
+        NKFlowRow(spacing: 8, rowSpacing: 8) {
+            ForEach(model.bandedMuscles.filter { model.sets($0.muscle, day: index) > 0 }, id: \.muscle) { m in
+                let sets = model.sets(m.muscle, day: index)
+                let over = evaluation?.sessionCapWarnings.contains { $0.muscle == m.muscle } == true
+                HStack(spacing: 6) {
+                    Text(SubMuscles.groupName(m.muscle)).nkFont(12, .medium).foregroundStyle(.white.opacity(0.85))
+                    Text("\(sets)").nkFont(13, .semibold).foregroundStyle(over ? planWarn : planHue.glow)
+                        .contentTransition(.numericText())
+                }
+                .padding(.horizontal, 11).padding(.vertical, 6)
+                .background(Capsule().fill(over ? planWarn.opacity(0.16) : .white.opacity(0.08)))
+            }
+        }
+    }
+
+    // MARK: one row — ≡ name ⋯ · sorozat · ismétlés · tartalék · the pills (mezo-r36n9.138, spike D of `spike/boop-nap-sorok`)
+
+    @ViewBuilder private func row(_ draft: BlockDraft, _ exercise: DraftExercise, _ e: Int, capped: Bool, locked: Bool) -> some View {
+        let lifted = ui.dragging == exercise.id
+        let menuOpen = ui.menuRow == exercise.id
+        // A running day (`locked`) keeps its rows editable — order, sets, reps, reserve, technique all save in
+        // place and reach the running workout (owner, 2026-11-23); only add, swap and delete wait, because those
+        // would change the rows the logged sets point at.
+        let lead: CGFloat = 28
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
+                handle(exercise)
+                Text(exercise.name).nkFont(16, .medium).foregroundStyle(.white.opacity(0.95))
+                    .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Beállítások")
+                    .accessibilityAction { ui.menuRow = nil; ui.sheet = .settings(exercise.id) }
+                    .accessibilityAction(named: "Beállítások") { ui.menuRow = nil; ui.sheet = .settings(exercise.id) }
+                dots(exercise)
+            }
+            cells(exercise, e, capped: capped, locked: locked).padding(.leading, lead)
+            pills(draft, exercise, e, locked: locked).padding(.leading, lead).padding(.top, 1)
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        // The row's empty places open its settings; the cells, the chip, ≡ and ⋯ keep their own taps.
+        .onTapGesture { ui.menuRow = nil; ui.sheet = .settings(exercise.id) }
+        .padding(.horizontal, lifted ? 10 : 0)
+        .background {
+            if lifted {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(white: 0.19))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.18), lineWidth: 0.5))
+                    .shadow(color: .black.opacity(0.5), radius: 18, y: 10)
+            }
+        }
+        .padding(.horizontal, lifted ? -10 : 0)
+        .scaleEffect(lifted && !reduceMotion ? 1.03 : 1)
+        .offset(y: lifted ? ui.dragOffset : 0)
+        .zIndex(lifted || menuOpen ? 2 : 0)
+        .transaction { if lifted { $0.animation = nil } }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[exercise.id] = $0 }
+        .overlay(alignment: .topTrailing) {
+            if menuOpen { menu(exercise, locked: locked).offset(y: 52).transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .topTrailing))) }
+        }
+    }
+
+    /// Three equal cells: the sorozat cell is itself the stepper; ismétlés and tartalék open their small editors. A hue
+    /// dot in the corner marks a value he set himself (the row's overrides); 0 tartalék and a capped set count are amber.
+    private func cells(_ exercise: DraftExercise, _ e: Int, capped: Bool, locked: Bool) -> some View {
+        HStack(spacing: narrow ? 6 : 8) {
+            BuilderSetCell(value: exercise.sets, name: exercise.name, own: exercise.overrides.contains("workingSets"),
+                           warn: capped, narrow: narrow, locked: false,
+                           down: { ui.menuRow = nil; model.draft?.step(day: index, exercise: e, by: -1) },
+                           up: { ui.menuRow = nil; model.draft?.step(day: index, exercise: e, by: 1) })
+            BuilderValueCell(value: "\(exercise.repMin)–\(exercise.repMax)", word: "ismétlés",
+                             own: exercise.overrides.contains("repRange"), narrow: narrow,
+                             edit: { ui.menuRow = nil; ui.sheet = .reps(exercise.id) })
+            BuilderValueCell(value: "\(exercise.targetRIR)", word: "tartalék",
+                             own: exercise.overrides.contains("targetRir"), warn: exercise.targetRIR == 0, narrow: narrow,
+                             edit: { ui.menuRow = nil; ui.sheet = .reserve(exercise.id) })
+        }
+    }
+
+    /// The sub-muscle pill (or the jump's quiet note) and the one technique/challenge chip; wraps on the small iPhones.
+    private func pills(_ draft: BlockDraft, _ exercise: DraftExercise, _ e: Int, locked: Bool) -> some View {
+        NKFlowRow(spacing: 6, rowSpacing: 6) {
+            if exercise.counts, exercise.type != "plyo" {
+                Text(SubMuscles.name(exercise.muscleKey)).nkFont(12, .medium).foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    .overlay(Capsule().strokeBorder(planHue.glow.opacity(0.35), lineWidth: 1))
+            } else {
+                Text("ugrás · nem számít a sorozatokba").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                    .lineLimit(1).fixedSize()
+                    .padding(.vertical, 4)
+            }
+            if exercise.judged, draft.techniquesEnabled {
+                // One pill, whatever is chosen: the row keeps its height when he picks (owner, 2026-11-19).
+                BuilderTechniqueChip(exercise: exercise) { ui.menuRow = nil; pick(TechniquePick(day: index, exercise: e)) }
+            }
+        }
+    }
+
+    // MARK: ≡ handle — three drawn bars, no symbol
+
+    private func handle(_ exercise: DraftExercise) -> some View {
+        VStack(spacing: 4) {
+            ForEach(0..<3, id: \.self) { _ in Capsule().fill(.white.opacity(0.45)).frame(width: 16, height: 2) }
+        }
+        .frame(width: 20, height: 44)
+        .contentShape(Rectangle())
+        .highPriorityGesture(drag(exercise))
+        .accessibilityLabel("Áthelyezés")
+        .accessibilityHint("Húzd fel vagy le a sorrendhez")
+        .accessibilityActions {
+            Button("Feljebb") { moveBy(exercise, -1) }
+            Button("Lejjebb") { moveBy(exercise, 1) }
+        }
+    }
+
+    /// One place up or down (VoiceOver), with `onMove` meaning.
+    private func moveBy(_ exercise: DraftExercise, _ delta: Int) {
+        guard let rows = model.draft?.days[safe: index]?.exercises, let i = rows.firstIndex(where: { $0.id == exercise.id }) else { return }
+        if delta < 0, i > 0 { model.draft?.move(day: index, from: [i], to: i - 1); ui.structuralEdit(day: index) }
+        if delta > 0, i + 1 < rows.count { model.draft?.move(day: index, from: [i], to: i + 2); ui.structuralEdit(day: index) }
+    }
+
+    private func drag(_ exercise: DraftExercise) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .onChanged { g in
+                if ui.dragging != exercise.id { ui.dragging = exercise.id; dragBase = 0; ui.menuRow = nil }
+                var offset = g.translation.height - dragBase
+                guard let rows = model.draft?.days[safe: index]?.exercises,
+                      let i = rows.firstIndex(where: { $0.id == exercise.id }) else { return }
+                let animation: Animation? = reduceMotion ? nil : .snappy(duration: 0.22)
+                if offset > 0, i + 1 < rows.count, let h = heights[rows[i + 1].id], offset > h / 2 {
+                    dragBase += h; offset -= h
+                    withAnimation(animation) { model.draft?.move(day: index, from: [i], to: i + 2) }
+                    ui.structuralEdit(day: index)
+                } else if offset < 0, i > 0, let h = heights[rows[i - 1].id], -offset > h / 2 {
+                    dragBase -= h; offset += h
+                    withAnimation(animation) { model.draft?.move(day: index, from: [i], to: i - 1) }
+                    ui.structuralEdit(day: index)
+                }
+                ui.dragOffset = offset
+            }
+            .onEnded { _ in
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { ui.dragging = nil; ui.dragOffset = 0 }
+                dragBase = 0
+            }
+    }
+
+    // MARK: ⋯ menu — three drawn dots, no symbol
+
+    private func dots(_ exercise: DraftExercise) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { ui.menuRow = ui.menuRow == exercise.id ? nil : exercise.id }
+        } label: {
+            HStack(spacing: 3) {
+                ForEach(0..<3, id: \.self) { _ in Circle().fill(.white.opacity(0.75)).frame(width: 4, height: 4) }
+            }
+            .frame(width: 30, height: 44)
+            .background { if ui.menuRow == exercise.id { Circle().fill(.white.opacity(0.14)).frame(width: 32, height: 32) } }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("További lehetőségek")
+    }
+
+    private func menu(_ exercise: DraftExercise, locked: Bool = false) -> some View {
+        VStack(spacing: 0) {
+            // Swap and delete wait while the day's workout runs (the server refuses them); settings do not.
+            if !locked {
+                menuItem("Csere") { ui.menuRow = nil; ui.sheet = .swap(exercise.id) }
+                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+            }
+            menuItem("Beállítások") { ui.menuRow = nil; ui.sheet = .settings(exercise.id) }
+            if !locked {
+                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                menuItem("Törlés", color: Color(hex: 0xF2A08A)) {
+                    withAnimation(reduceMotion ? nil : .snappy) { delete(exercise) }
+                }
+            }
+        }
+        .frame(width: 200)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(white: 0.16).opacity(0.97)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.45), radius: 20, y: 10)
+    }
+
+    private func delete(_ exercise: DraftExercise) {
+        ui.menuRow = nil
+        guard let at = model.draft?.locate(exercise.id), let row = model.draft?.remove(day: at.day, at: at.index) else { return }
+        ui.deleted = (row, at.day, at.index)
+    }
+
+    private func menuItem(_ title: String, color: Color = .white, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title).nkFont(16, .medium).foregroundStyle(color)
+                Spacer()
+            }
+            .padding(.horizontal, 16).frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: undo + add
+
+    private func undoLine(_ name: String) -> some View {
+        HStack(spacing: 6) {
+            Text("\(name) törölve").nkFont(14).foregroundStyle(.white.opacity(0.6)).lineLimit(1).truncationMode(.middle)
+            Text("·").nkFont(14).foregroundStyle(.white.opacity(0.4))
+            Button("visszavonom") {
+                withAnimation(reduceMotion ? nil : .snappy) {
+                    if let d = ui.deleted { model.draft?.insert(day: d.day, d.row, at: d.index) }
+                    ui.deleted = nil
+                }
+            }
+            .buttonStyle(.plain).font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(.white).underline()
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 48)
+        .transition(.opacity)
+    }
+
+    private var addRow: some View {
+        Button { ui.menuRow = nil; ui.sheet = .add(index) } label: {
+            HStack(spacing: 12) {
+                Text("+").nkFont(19, .medium).foregroundStyle(planHue.glow)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().strokeBorder(planHue.glow.opacity(0.6), lineWidth: 1))
+                Text("Gyakorlat hozzáadása").nkFont(16, .medium).foregroundStyle(.white.opacity(0.9))
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The technique of one exercise as a pill he taps to change — or the reason there is none to pick.
+private struct BuilderTechniqueChip: View {
+    let exercise: DraftExercise
+    /// Opens the picker.
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 5) {
+                PlanMark(exercise.techniqueLockLabel == nil
+                    ? (exercise.challenge ? .flag : Self.mark(exercise.technique)) : .shield,
+                    color: color, size: 13)
+                Text(exercise.techniqueLockLabel ?? label).nkFont(12, .medium).foregroundStyle(color)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                if exercise.pickedByBoop {
+                    Text("Boop").nkFont(9, .semibold, design: .monospaced).tracking(0.8)
+                        .foregroundStyle(NK.ground)
+                        .padding(.horizontal, 5).padding(.vertical, 2)
+                        .background(Capsule().fill(planHue.glow))
+                }
+            }
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Capsule().fill(.white.opacity(0.09)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(exercise.techniqueLockLabel ?? label)\(exercise.pickedByBoop ? ", Boop javaslata" : ""). Koppints a részletekhez.")
+    }
+
+    private var label: String {
+        switch (exercise.technique, exercise.challenge) {
+        case (.none, false): return "+ technika vagy kihívás"
+        case (.none, true): return "Kihívás a végén"
+        case (let t, false): return t.name
+        case (let t, true): return "\(t.name) + kihívás"
+        }
+    }
+
+    private var color: Color {
+        if exercise.technique != .none { return planHue.glow }
+        if exercise.techniqueLockLabel != nil { return .white.opacity(0.4) }
+        return exercise.challenge ? planWarn : .white.opacity(0.55)
+    }
+
+    static func mark(_ technique: SetTechnique) -> PlanMark.Kind {
+        switch technique {
+        case .none: .keep
+        case .restDrop: .timer
+        case .drop: .drop
+        case .myo, .restPause: .myo
+        case .partials: .partials
+        case .topPause: .timer
+        }
+    }
+}
+
+/// The cells' shared face: a soft glass tile, the hue dot in the corner for a value he set himself.
+private struct BuilderCellFace: ViewModifier {
+    var own = false
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, minHeight: 58)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.09), lineWidth: 0.5))
+            .overlay(alignment: .topTrailing) {
+                if own { Circle().fill(planHue.glow).frame(width: 6, height: 6).padding(7).accessibilityHidden(true) }
+            }
+    }
+}
+
+/// The sorozat cell is itself the stepper (1–8): its left half is −, its right half is + (each ≥ 44 pt even at
+/// 375 pt), the marks on the edges, the numeral and the word in the middle. Read-only on a locked day.
+private struct BuilderSetCell: View {
+    let value: Int
+    let name: String
+    var own = false
+    var warn = false
+    let narrow: Bool
+    let locked: Bool
+    let down: () -> Void
+    let up: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if !locked {
+                HStack(spacing: 0) {
+                    half("−", .leading, "Kevesebb sorozat", down)
+                    half("+", .trailing, "Több sorozat", up)
+                }
+            }
+            VStack(spacing: 1) {
+                Text("\(value)").nkFont(narrow ? 20 : 22, .medium).foregroundStyle(warn ? planWarn : .white)
+                    .contentTransition(.numericText())
+                Text("sorozat").nkFont(narrow ? 10 : 11).foregroundStyle(.white.opacity(0.55))
+            }
+            .allowsHitTesting(false)
+        }
+        .modifier(BuilderCellFace(own: own))
+        .opacity(locked ? 0.7 : 1)
+        .sensoryFeedback(.impact(weight: .light), trigger: value)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(name), \(value) sorozat\(own ? ", te állítottad" : "")")
+        .modifier(BuilderAdjustable(enabled: !locked, down: down, up: up))
+    }
+
+    private func half(_ mark: String, _ edge: Alignment, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button { withAnimation(reduceMotion ? nil : .snappy) { action() } } label: {
+            Text(mark).nkFont(narrow ? 15 : 17, .medium).foregroundStyle(.white.opacity(0.85))
+                .frame(width: narrow ? 20 : 24, height: narrow ? 20 : 24)
+                .background(Circle().fill(.white.opacity(0.10)))
+                .padding(.horizontal, narrow ? 5 : 7)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: edge)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityValue("\(value)")
+    }
+}
+
+/// VoiceOver's swipe up / down on the sorozat cell — only where it can be edited.
+private struct BuilderAdjustable: ViewModifier {
+    let enabled: Bool
+    let down: () -> Void
+    let up: () -> Void
+    func body(content: Content) -> some View {
+        if enabled {
+            content.accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: up()
+                case .decrement: down()
+                @unknown default: break
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// The ismétlés or tartalék cell: big numeral, the word written out under it, a tiny chevron when a tap opens its
+/// editor (none on a locked day).
+private struct BuilderValueCell: View {
+    let value: String
+    let word: String
+    var own = false
+    var warn = false
+    let narrow: Bool
+    let edit: (() -> Void)?
+
+    var body: some View {
+        if let edit {
+            Button(action: edit) { face }
+                .buttonStyle(.plain)
+                .accessibilityHint("Koppints az átállításhoz")
+        } else {
+            face
+        }
+    }
+
+    private var face: some View {
+        VStack(spacing: 1) {
+            Text(value).nkFont(narrow ? 20 : 22, .medium).foregroundStyle(warn ? planWarn : .white)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: 3) {
+                Text(word).nkFont(narrow ? 10 : 11).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+                if edit != nil {
+                    Image(systemName: "chevron.down").font(.system(size: narrow ? 7 : 8, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.45))
+                }
+            }
+        }
+        .padding(.horizontal, 6).padding(.vertical, 8)
+        .modifier(BuilderCellFace(own: own))
+        .opacity(edit == nil ? 0.7 : 1)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(value) \(word)\(own ? ", te állítottad" : "")")
+    }
+}
+
+// MARK: - Blokk: the whole block
+
+private struct BuilderBlockView: View {
+    let model: BlockBuilderModel
+    let openWhy: (String) -> Void
+    /// Leaving „Két sorozat bukásig" keeps every exercise at its two sets — he is asked before.
+    @State private var leavingAllout: BlockStyle?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let path = model.evaluation?.path ?? []
+        let peak = Double(path.map(\.total).max() ?? 1)
+        let draft = model.draft
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Az első hét a te terved. Innen a Hangsúly izmok hetente nőnek a sávjuk tetejéig, a Tartás marad, az utolsó hét könnyített.")
+                    .nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+
+                styleChoice(draft)
+                minutesChoice
+                switches(draft)
+
+                NKSectionCard("Hétről hétre", hue: planHue, trailing: .text("\(path.count) hét")) {
+                VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .bottom, spacing: 8) {
+                    ForEach(path, id: \.week) { w in
+                        let rest = w.phase == "Deload"
+                        VStack(spacing: 6) {
+                            Text("\(w.total)").nkFont(15, .semibold).foregroundStyle(.white).contentTransition(.numericText())
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(rest ? AnyShapeStyle(.white.opacity(0.06)) : AnyShapeStyle(LinearGradient(colors: [planHue.glow, planHue.glow.opacity(0.45)], startPoint: .top, endPoint: .bottom)))
+                                .overlay { if rest { RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(planHue.glow.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4])) } }
+                                .frame(height: max(8, CGFloat(110 * Double(w.total) / peak)))
+                            Text("\(w.week). hét").nkFont(11, .medium).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(phaseName(w.phase)).nkFont(9, design: .monospaced).foregroundStyle(.white.opacity(0.45)).lineLimit(1).minimumScaleFactor(0.7)
+                            let on = techniqueWeek(w, draft)
+                            PlanMark(on ? .drop : .keep, color: on ? planHue.glow : .white.opacity(0.25), size: 14)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(w.week). hét, \(phaseName(w.phase)), \(w.total) sorozat\(techniqueWeek(w, draft) ? ", technikákkal" : "")")
+                    }
+                }
+                .padding(.top, 4)
+
+                NKFlowRow(spacing: 8, rowSpacing: 8) {
+                    if draft?.techniquesEnabled == true {
+                        PlanPill("minden terhelő héten technika", color: planHue.glow, mark: .drop)
+                        PlanPill("a könnyített héten nincs", mark: .keep)
+                    } else {
+                        PlanPill("technikák kikapcsolva", mark: .keep)
+                    }
+                }
+                }
+                }
+
+                NKSectionCard("Izmonként", hue: planHue) {
+                VStack(spacing: 0) {
+                    ForEach(Array(model.bandedMuscles.enumerated()), id: \.element.muscle) { i, m in
+                        if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                        let values = path.map { $0.muscles[m.muscle] ?? 0 }
+                        let top = Double(max(1, values.max() ?? 1))
+                        Button { openWhy(m.muscle) } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(SubMuscles.groupName(m.muscle)).nkFont(15, .medium).foregroundStyle(.white.opacity(0.95))
+                                PlanTierPill(tier: draft?.tier(m.muscle) ?? .grow)
+                            }
+                            .frame(width: 104, alignment: .leading)
+                            HStack(alignment: .bottom, spacing: 4) {
+                                ForEach(Array(values.enumerated()), id: \.offset) { w, v in
+                                    let rest = path[w].phase == "Deload"
+                                    VStack(spacing: 3) {
+                                        Text("\(v)").nkFont(11, .medium, design: .monospaced)
+                                            .foregroundStyle(w > 0 && !rest && v > values[w - 1] ? planHue.glow : .white.opacity(0.6))
+                                        RoundedRectangle(cornerRadius: 3).fill(rest ? .white.opacity(0.22) : planHue.glow.opacity(0.75))
+                                            .frame(height: CGFloat(4 + 26 * Double(v) / top))
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+                            }
+                            .frame(height: 50, alignment: .bottom)
+                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.35))
+                        }
+                        .padding(.vertical, 10)
+                        .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(SubMuscles.groupName(m.muscle)): \(values.map(String.init).joined(separator: ", ")) sorozat hetente")
+                        .accessibilityHint("Megmutatja, miért ennyi")
+                        .accessibilityAddTraits(.isButton)
+                    }
+                }
+                }
+            }
+            .padding(.horizontal, 20).padding(.bottom, 60)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func styleChoice(_ draft: BlockDraft?) -> some View {
+        NKSectionCard("Edzésmód · az egész blokkra", hue: planHue) {
+        VStack(alignment: .leading, spacing: 10) {
+            // One column at the accessibility sizes: two squeezed tiles broke their names and lines.
+            LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())]
+                                                                  : [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                ForEach(BlockStyle.allCases, id: \.self) { item in
+                    let on = draft?.style == item
+                    Button {
+                        if draft?.style == .allout, item != .allout { leavingAllout = item }
+                        else { withAnimation(.snappy) { model.draft?.style = item } }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                PlanMark(mark(item), color: on ? NK.ground : planHue.glow, size: 20)
+                                Spacer()
+                                if on { PlanMark(.check, color: NK.ground, size: 16) }
+                            }
+                            Text(item.name).nkFont(15, .semibold).foregroundStyle(on ? NK.ground : .white)
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                            Text(item.line).nkFont(11).foregroundStyle(on ? NK.ground.opacity(0.75) : .white.opacity(0.55))
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+                        // Inside a section card: the faint inner fill, the chosen one in the hue (no glass on glass).
+                        .nkInnerCard(radius: 20)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(on ? AnyShapeStyle(planHue.glow) : AnyShapeStyle(.clear)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            Text(draft?.style == nil
+                 ? "Most nincs edzésmód: a gyakorlatok a saját beállításukkal mennek. Ha választasz, az egész mezociklusra érvényes lesz."
+                 : "Egy gyakorlatnál az eltérő beállítás megmarad.")
+                .nkFont(11).foregroundStyle(.white.opacity(0.45)).fixedSize(horizontal: false, vertical: true)
+        }
+        }
+        .sensoryFeedback(.selection, trigger: draft?.style)
+        .confirmationDialog("A sorozatok kettőn maradnak", isPresented: Binding(get: { leavingAllout != nil }, set: { if !$0 { leavingAllout = nil } }),
+                            titleVisibility: .visible) {
+            Button("Váltok") { if let s = leavingAllout { withAnimation(.snappy) { model.draft?.style = s } }; leavingAllout = nil }
+            Button("Mégsem", role: .cancel) { leavingAllout = nil }
+        } message: {
+            Text("A „Két sorozat bukásig” módban minden gyakorlat két sorozatos. Váltás után is kettőn maradnak — a Napok fülön vagy az „Igazítsd a sávba” gombbal emelheted vissza őket.")
+        }
+    }
+
+    /// How long a session may last (mezo-r36n9.113): the evaluator's capacity, the heti keret line under the head.
+    /// Not saved with the block; „Nincs" hides the keret.
+    private var minutesChoice: some View {
+        NKSectionCard("Meddig tarthat egy edzés", hue: planHue) {
+            HStack(spacing: 6) {
+                // A target outside the choices (an intake fix's 105) shows as its own, selected pill.
+                ForEach(Array(Set(NewBlockModel.minuteChoices + [model.minutesTarget].compactMap { $0 })).sorted(), id: \.self) { m in
+                    minutesPill("\(m)", sub: "perc", on: model.minutesTarget == m) { model.minutesTarget = m }
+                }
+                minutesPill("Nincs", sub: nil, on: model.minutesTarget == nil) { model.minutesTarget = nil }
+            }
+        }
+        .sensoryFeedback(.selection, trigger: model.minutesTarget)
+    }
+
+    private func minutesPill(_ text: String, sub: String?, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 1) {
+                Text(text).nkFont(16, .medium).foregroundStyle(on ? NK.ground : .white).lineLimit(1).minimumScaleFactor(0.7)
+                if let sub { Text(sub).nkFont(10, design: .monospaced).foregroundStyle(on ? NK.ground.opacity(0.7) : .white.opacity(0.5)) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? Color.white : .white.opacity(0.09)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// The block's two switches: techniques, and who approves the week.
+    private func switches(_ draft: BlockDraft?) -> some View {
+        NKSectionCard("Kapcsolók", hue: planHue) {
+        VStack(spacing: 0) {
+            toggleRow(title: "Technikák", text: "Pihenős drop, drop set, myo set és félismétlés a stabil gyakorlatok utolsó sorozatán.",
+                      isOn: Binding(get: { model.draft?.techniquesEnabled ?? false }, set: { model.draft?.techniquesEnabled = $0 }))
+            // The weekly review belongs to a running mezociklus; a template does not carry it (mezo-r36n9.177).
+            if !model.isTemplate {
+                Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                toggleRow(title: "A heti javaslatot én hagyom jóvá",
+                          text: "Bekapcsolva hétfőn átnézed, mi változna. Kikapcsolva magától életbe lép.",
+                          isOn: Binding(get: { model.draft?.reviewMode == .manual }, set: { model.draft?.reviewMode = $0 ? .manual : .auto }))
+            }
+        }
+        }
+    }
+
+    private func toggleRow(title: String, text: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).nkFont(15, .medium).foregroundStyle(.white)
+                Text(text).nkFont(12).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(planHue.glow)
+        .padding(.vertical, 12)
+    }
+
+    private func phaseName(_ phase: String) -> String {
+        switch phase {
+        case "MEV": "Alap"
+        case "MAV": "Építés"
+        case "MRV": "Csúcs"
+        case "Deload": "Pihenő"
+        default: phase
+        }
+    }
+
+    /// Does this week carry techniques? The planner's own count when it sends one, else the owner's rule: every
+    /// loading week while the switch is on, never the deload.
+    private func techniqueWeek(_ w: WirePathWeek, _ draft: BlockDraft?) -> Bool {
+        if let n = w.techniques { return n > 0 }
+        return draft?.techniquesEnabled == true && w.phase != "Deload"
+    }
+
+    private func mark(_ style: BlockStyle) -> PlanMark.Kind {
+        switch style {
+        case .balanced: .target
+        case .volume: .reps
+        case .heavy: .weight
+        case .allout: .flame
+        }
+    }
+}
+

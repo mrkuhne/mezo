@@ -1,0 +1,149 @@
+import Foundation
+import Observation
+import OpenAPIRuntime
+import OpenAPIURLSession
+import RpgAPI
+
+public struct Me: Equatable, Sendable {
+    public let id: UUID
+    public let name: String
+    public let email: String
+    public let onboarded: Bool
+    public let timezone: String
+
+    public init(id: UUID, name: String, email: String, onboarded: Bool, timezone: String) {
+        self.id = id
+        self.name = name
+        self.email = email
+        self.onboarded = onboarded
+        self.timezone = timezone
+    }
+}
+
+/// Who is signed in and what the app should show: sign-in, offline, onboarding or the shell.
+@MainActor @Observable
+public final class Session {
+    public enum State: Equatable { case loading, signedOut, offline, needsOnboarding(Me), ready(Me) }
+
+    public private(set) var state: State = .loading
+    /// The authenticated client (token middleware attached); screens share it.
+    public let client: Client
+    /// The food pictures kept on the phone, one folder per account (`storePhotos(in:)`).
+    public let photos: FoodPhotoStore
+    @ObservationIgnored private var photosFolder: Task<Void, Never>?
+    @ObservationIgnored let tokens: TokenStore
+    /// The same transport, base URL and token for the calls decoded by hand (the block builder, mezo-r36n9.83).
+    public let raw: RawJSONClient
+
+    public init(tokens: TokenStore = KeychainTokenStore(), transport: any ClientTransport = makeTransport(), baseURL: URL = BoopConfig.apiBaseURL) {
+        self.tokens = tokens
+        let photos = FoodPhotoStore()
+        self.photos = photos
+        self.client = makeClient(baseURL: baseURL, tokens: tokens, transport: transport, photos: photos)
+        self.raw = RawJSONClient(transport: transport, baseURL: baseURL, token: { tokens.read() })
+    }
+
+    /// The signed-in account's picture folder, nil when signed out. Each call waits for the one before it, so a quick
+    /// sign-out and sign-in always ends on the account that came last.
+    @discardableResult
+    public func storePhotos(in directory: URL?) -> Task<Void, Never> {
+        let before = photosFolder
+        let task = Task { [photos] in
+            await before?.value
+            await photos.use(directory: directory)
+        }
+        photosFolder = task
+        return task
+    }
+
+    public func bootstrap() async {
+        guard tokens.read() != nil else { state = .signedOut; return }
+        await loadMe()
+    }
+
+    public func retry() async {
+        state = .loading
+        await bootstrap()
+    }
+
+    /// Reloads the account after onboarding finished on the server.
+    public func markOnboarded() async { await loadMe() }
+
+    #if DEBUG
+    /// Simulator review only (launch argument `-preview onboarding|shell`); not compiled into release builds.
+    public func debugPreview(_ name: String) {
+        // `-previewKeepWorkout YES`: the same user on every launch, so a running workout is found again.
+        let id = UserDefaults.standard.bool(forKey: "previewKeepWorkout")
+            ? UUID(uuidString: "00000000-0000-4000-8000-000000000233")! : UUID()
+        let me = Me(id: id, name: "Dani", email: "dani@pelda.hu", onboarded: name == "shell", timezone: "Europe/Budapest")
+        state = name == "shell" ? .ready(me) : .needsOnboarding(me)
+    }
+    #endif
+
+    public func signOut() {
+        let old = tokens.read()
+        tokens.clear()
+        storePhotos(in: nil)
+        if old != nil { NotificationCenter.default.post(name: .boopSignedOut, object: nil, userInfo: ["token": old as Any]) }
+        state = .signedOut
+    }
+
+    public func signIn(email: String, password: String) async throws(AuthError) {
+        let token: String
+        do {
+            switch try await client.login(body: .json(.init(email: email, password: password))) {
+            case .ok(let ok): token = try ok.body.json.token
+            case .unauthorized: throw AuthError.badCredentials
+            case .badRequest(let r): throw authError(status: 400, messages: (try? r.body.json) ?? [])
+            default: throw AuthError.server
+            }
+        } catch let e as AuthError { throw e } catch { throw isNetworkFailure(error) ? .offline : .server }
+        try store(token)
+        await loadMe()
+    }
+
+    public func register(invite: String, email: String, password: String, name: String) async throws(AuthError) {
+        let token: String
+        do {
+            let body = Components.Schemas.RegisterRequest(inviteCode: invite, email: email, password: password, name: name, language: .hu)
+            switch try await client.register(body: .json(body)) {
+            case .ok(let ok): token = try ok.body.json.token
+            case .conflict(let r): throw authError(status: 409, messages: (try? r.body.json) ?? [])
+            case .badRequest(let r): throw authError(status: 400, messages: (try? r.body.json) ?? [])
+            default: throw AuthError.server
+            }
+        } catch let e as AuthError { throw e } catch { throw isNetworkFailure(error) ? .offline : .server }
+        try store(token)
+        await loadMe()
+    }
+
+    private func store(_ token: String) throws(AuthError) {
+        do { try tokens.write(token) } catch { throw .server }
+    }
+
+    private func loadMe() async {
+        do {
+            switch try await client.me() {
+            case .ok(let ok):
+                let m = try ok.body.json
+                let me = Me(id: UUID(uuidString: m.id) ?? UUID(), name: m.name, email: m.email, onboarded: m.onboarded, timezone: m.timezone)
+                state = me.onboarded ? .ready(me) : .needsOnboarding(me)
+                NotificationCenter.default.post(name: .boopSignedIn, object: nil, userInfo: ["userId": me.id])
+            case .unauthorized:
+                signOut()
+            default:
+                state = .offline
+            }
+        } catch {
+            state = .offline
+        }
+    }
+}
+
+public extension Notification.Name {
+    /// The account is known (after `me` succeeded: bootstrap, sign-in, register). userInfo `userId: UUID`.
+    /// The app delegate listens to register for remote notifications — no UI involved.
+    static let boopSignedIn = Notification.Name("io.mrkuhne.rpg.signedIn")
+    /// Sign-out; userInfo `token: String` is the JWT just cleared, so the delegate can still DELETE the push device.
+    static let boopSignedOut = Notification.Name("io.mrkuhne.rpg.signedOut")
+}

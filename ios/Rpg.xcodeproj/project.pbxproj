@@ -1,0 +1,406 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B0000000000000000000A001 /* RpgAPI in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A101 /* RpgAPI */; };
+		B0000000000000000000A002 /* RpgCore in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A102 /* RpgCore */; };
+		B0000000000000000000A003 /* RpgDesign in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A103 /* RpgDesign */; };
+		B0000000000000000000A004 /* RpgDesign in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A104 /* RpgDesign */; };
+		B0000000000000000000A006 /* RpgShared in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A105 /* RpgShared */; };
+		B0000000000000000000A007 /* RpgShared in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A106 /* RpgShared */; };
+		B0000000000000000000A005 /* RpgWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B00000000000000000000021 /* RpgWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B0000000000000000000C001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B0000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B00000000000000000000007;
+			remoteInfo = Rpg;
+		};
+		B0000000000000000000C002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B0000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B00000000000000000000027;
+			remoteInfo = RpgWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B00000000000000000000030 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B0000000000000000000A005 /* RpgWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		B00000000000000000000001 /* Rpg.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Rpg.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000000000000000000002 /* RpgTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RpgTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000000000000000000021 /* RpgWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RpgWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B00000000000000000000003 /* Rpg */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Rpg; sourceTree = "<group>"; };
+		B00000000000000000000013 /* RpgTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = RpgTests; sourceTree = "<group>"; };
+		B00000000000000000000023 /* RpgWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; path = RpgWidgets; sourceTree = "<group>"; };
+		B00000000000000000000033 /* RpgLive */ = {isa = PBXFileSystemSynchronizedRootGroup; path = RpgLive; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B00000000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000A001 /* RpgAPI in Frameworks */,
+				B0000000000000000000A002 /* RpgCore in Frameworks */,
+				B0000000000000000000A003 /* RpgDesign in Frameworks */,
+				B0000000000000000000A006 /* RpgShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B00000000000000000000014 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000024 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (B0000000000000000000A004 /* RpgDesign in Frameworks */, B0000000000000000000A007 /* RpgShared in Frameworks */,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B00000000000000000000005 = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000003 /* Rpg */,
+				B00000000000000000000013 /* RpgTests */,
+				B00000000000000000000023 /* RpgWidgets */,
+				B00000000000000000000033 /* RpgLive */,
+				B00000000000000000000006 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B00000000000000000000006 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000001 /* Rpg.app */,
+				B00000000000000000000002 /* RpgTests.xctest */,
+				B00000000000000000000021 /* RpgWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B00000000000000000000007 /* Rpg */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0000000000000000000000B;
+			buildPhases = (
+				B00000000000000000000008 /* Sources */,
+				B00000000000000000000004 /* Frameworks */,
+				B00000000000000000000009 /* Resources */,
+				B00000000000000000000030 /* Embed Foundation Extensions */,
+			);
+			buildRules = ();
+			dependencies = (B0000000000000000000D002 /* PBXTargetDependency */,);
+			fileSystemSynchronizedGroups = (B00000000000000000000003 /* Rpg */, B00000000000000000000033 /* RpgLive */,);
+			name = Rpg;
+			packageProductDependencies = (
+				B0000000000000000000A101 /* RpgAPI */,
+				B0000000000000000000A102 /* RpgCore */,
+				B0000000000000000000A103 /* RpgDesign */,
+				B0000000000000000000A105 /* RpgShared */,
+			);
+			productName = Rpg;
+			productReference = B00000000000000000000001 /* Rpg.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B00000000000000000000017 /* RpgTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0000000000000000000001B;
+			buildPhases = (
+				B00000000000000000000018 /* Sources */,
+				B00000000000000000000014 /* Frameworks */,
+				B00000000000000000000019 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (B0000000000000000000D001 /* PBXTargetDependency */,);
+			fileSystemSynchronizedGroups = (B00000000000000000000013 /* RpgTests */,);
+			name = RpgTests;
+			productName = RpgTests;
+			productReference = B00000000000000000000002 /* RpgTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B00000000000000000000027 /* RpgWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0000000000000000000002B;
+			buildPhases = (
+				B00000000000000000000028 /* Sources */,
+				B00000000000000000000024 /* Frameworks */,
+				B00000000000000000000029 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (B00000000000000000000023 /* RpgWidgets */, B00000000000000000000033 /* RpgLive */,);
+			name = RpgWidgets;
+			packageProductDependencies = (
+				B0000000000000000000A104 /* RpgDesign */,
+				B0000000000000000000A106 /* RpgShared */,
+			);
+			productName = RpgWidgets;
+			productReference = B00000000000000000000021 /* RpgWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B0000000000000000000000A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					B00000000000000000000017 = { TestTargetID = B00000000000000000000007; };
+				};
+			};
+			buildConfigurationList = B0000000000000000000000E;
+			developmentRegion = hu;
+			hasScannedForEncodings = 0;
+			knownRegions = (hu, Base,);
+			mainGroup = B00000000000000000000005;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (B0000000000000000000E001 /* XCLocalSwiftPackageReference "RpgKit" */,);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B00000000000000000000006 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B00000000000000000000007 /* Rpg */,
+				B00000000000000000000017 /* RpgTests */,
+				B00000000000000000000027 /* RpgWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B00000000000000000000009 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000019 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000029 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B00000000000000000000008 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000018 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000028 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B0000000000000000000D001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B00000000000000000000007 /* Rpg */;
+			targetProxy = B0000000000000000000C001 /* PBXContainerItemProxy */;
+		};
+		B0000000000000000000D002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B00000000000000000000027 /* RpgWidgets */;
+			targetProxy = B0000000000000000000C002 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		B0000000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(BOOP_APP_ENTITLEMENTS:default=Rpg.entitlements)";
+				INFOPLIST_FILE = "Rpg-Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "A Boop RPG a kamerával lefotózza az étkezésedet, a termék címkéjét vagy a vonalkódját, hogy ki tudja számolni, mit ettél. A képet a Boop elemzi, és a naplódban marad.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "A Boop RPG a naptáradból látja, mennyi időd marad edzésre és evésre.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "A Boop RPG az alvásodból, a mozgásodból, a pulzusodból, a testsúlyodból és a hangulatodból mondja meg, milyen napod lesz.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "A Boop RPG a hangodat csak arra használja, hogy leírja, amit mondasz.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "A Boop RPG a telefonon írja le, amit mondasz, hogy a napod mellé kerüljön.";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Boop RPG";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.mrkuhne.rpg;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B0000000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(BOOP_APP_ENTITLEMENTS:default=Rpg.entitlements)";
+				INFOPLIST_FILE = "Rpg-Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "A Boop RPG a kamerával lefotózza az étkezésedet, a termék címkéjét vagy a vonalkódját, hogy ki tudja számolni, mit ettél. A képet a Boop elemzi, és a naplódban marad.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "A Boop RPG a naptáradból látja, mennyi időd marad edzésre és evésre.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "A Boop RPG az alvásodból, a mozgásodból, a pulzusodból, a testsúlyodból és a hangulatodból mondja meg, milyen napod lesz.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "A Boop RPG a hangodat csak arra használja, hogy leírja, amit mondasz.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "A Boop RPG a telefonon írja le, amit mondasz, hogy a napod mellé kerüljön.";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Boop RPG";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.mrkuhne.rpg;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B0000000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.mrkuhne.rpg.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rpg.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Rpg";
+			};
+			name = Debug;
+		};
+		B0000000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.mrkuhne.rpg.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rpg.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Rpg";
+			};
+			name = Release;
+		};
+		B0000000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+			};
+			name = Debug;
+		};
+		B00000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+								ENABLE_USER_SCRIPT_SANDBOXING = YES;
+								SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		B0000000000000000000002C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = RpgWidgets.entitlements;
+				INFOPLIST_FILE = "RpgWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Boop RPG";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.mrkuhne.rpg.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "BOOP_WIDGETS $(inherited)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B0000000000000000000002D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = RpgWidgets.entitlements;
+				INFOPLIST_FILE = "RpgWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Boop RPG";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.mrkuhne.rpg.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "BOOP_WIDGETS $(inherited)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B0000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000C, B0000000000000000000000D,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		B0000000000000000000001B = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000001C, B0000000000000000000001D,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		B0000000000000000000000E = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000F, B00000000000000000000010,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		B0000000000000000000002B = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000002C, B0000000000000000000002D,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B0000000000000000000E001 /* XCLocalSwiftPackageReference "RpgKit" */ = {isa = XCLocalSwiftPackageReference; relativePath = RpgKit; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B0000000000000000000A101 /* RpgAPI */ = {isa = XCSwiftPackageProductDependency; productName = RpgAPI; };
+		B0000000000000000000A102 /* RpgCore */ = {isa = XCSwiftPackageProductDependency; productName = RpgCore; };
+		B0000000000000000000A103 /* RpgDesign */ = {isa = XCSwiftPackageProductDependency; productName = RpgDesign; };
+		B0000000000000000000A104 /* RpgDesign */ = {isa = XCSwiftPackageProductDependency; productName = RpgDesign; };
+		B0000000000000000000A105 /* RpgShared */ = {isa = XCSwiftPackageProductDependency; productName = RpgShared; };
+		B0000000000000000000A106 /* RpgShared */ = {isa = XCSwiftPackageProductDependency; productName = RpgShared; };
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B0000000000000000000000A /* Project object */;
+}
