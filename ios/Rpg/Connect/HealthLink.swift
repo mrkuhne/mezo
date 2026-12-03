@@ -49,8 +49,14 @@ final class HealthLink {
 
     func refreshCalendarAccess() async { calendarAccess = await calendar.access() }
 
+    /// RPG app (spec §5.6): no Health or calendar upload — Boop stays the only uploader, so the `.249` path does not
+    /// exist here. A „refresh" re-reads the access state only.
+    static let uploads = false
+
     func syncNow() async {
         lastRun = Date()
+        await refreshCalendarAccess()
+        guard Self.uploads else { return }
         await sync.syncAll()
     }
 
@@ -61,11 +67,12 @@ final class HealthLink {
         await requestNewTypesIfNeeded()
         await refreshCalendarAccess()
         lastRun = now
+        guard Self.uploads else { return }
         await sync.syncAll()
     }
 
     func calendarChanged() async {
-        guard connected else { return }
+        guard connected, Self.uploads else { return }
         await sync.syncCalendar()
     }
 }

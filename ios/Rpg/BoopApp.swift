@@ -7,6 +7,10 @@ struct BoopApp: App {
     @State private var session = Session()
     @UIApplicationDelegateAdaptor(BoopAppDelegate.self) private var appDelegate
     init() {
+        #if DEBUG
+        // Invented data until his account is connected (spec §5.7, #172): every `-preview` check sees the demo shell.
+        if RpgMode.demo { UserDefaults.standard.register(defaults: ["preview": "shell"]) }
+        #endif
         Lagy.registerFonts()
         ReminderPresenter.install()     // the bedtime reminder also shows while Boop is open
         KeyboardDismiss.install()       // a tap outside the text closes the keyboard, on every screen

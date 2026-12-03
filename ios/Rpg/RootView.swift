@@ -197,7 +197,7 @@ struct RootView: View {
                 Task { await WorkoutLiveActions.activities.endAll() }
             }
         }
-        if case .ready = state { Task { await link?.syncIfStale() } }
+        // RPG app: no Health upload (spec §5.6) — Boop stays the uploader; the pages read what Boop sent.
     }
 }
 
@@ -252,12 +252,8 @@ private struct SyncTriggers: View {
     var body: some View {
         Color.clear
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await link.syncIfStale() } }
                 // The rest-end alarm sleeps while the app is open and wakes when it goes away (`.inactive` is a glance).
                 if phase != .inactive { let fg = phase == .active; Task { await ReminderHub.restEnd?.foregroundChanged(fg) } }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in
-                Task { await link.calendarChanged() }
             }
     }
 }

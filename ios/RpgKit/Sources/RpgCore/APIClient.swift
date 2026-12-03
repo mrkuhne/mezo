@@ -17,12 +17,13 @@ struct AuthMiddleware: ClientMiddleware {
 
 /// The app's transport: its own ephemeral session (no shared connection/Alt-Svc cache) and a 20 s request limit,
 /// so a stalled connection ends in the offline message instead of an endless spinner.
-public func makeTransport() -> URLSessionTransport {
+public func makeTransport() -> any ClientTransport {
     let cfg = URLSessionConfiguration.ephemeral
     cfg.timeoutIntervalForRequest = 20
     cfg.timeoutIntervalForResource = 40
     cfg.waitsForConnectivity = false
-    return URLSessionTransport(configuration: .init(session: URLSession(configuration: cfg)))
+    // RPG app: every real request asks NetworkGuard first (demo builds and tests never reach the server).
+    return GuardedTransport(inner: URLSessionTransport(configuration: .init(session: URLSession(configuration: cfg))))
 }
 
 /// `timeZone`: the zone timestamps are written in (the device's, following it when it changes) — see the transcoder.

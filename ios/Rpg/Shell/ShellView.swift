@@ -130,7 +130,7 @@ struct ShellView: View {
     }
 
     var body: some View {
-        KezdolapView()
+        RpgHome()
             .environment(router)
         .onChange(of: covered, initial: true) { _, now in router.shellCovered = now }
         .onChange(of: router.workoutAsked, initial: true) { _, asked in
