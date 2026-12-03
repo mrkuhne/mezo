@@ -29,7 +29,8 @@ struct NapScreenTests {
 
     @Test func notConnectedKeepsItsState() {
         #expect(screen(.notConnected, brief: true) == .mai, "RPG: the server's brief shows without a local Health link")
-        #expect(screen(.notConnected) == .empty(.notConnected))
+        #expect(screen(.notConnected) == .loading, "RPG: no connect page; it waits for the server's brief")
+        #expect(screen(.notConnected, problem: .server) == .problem(.server))
         #expect(screen(.notConnected, brief: true, forceBrief: true) == .mai)
     }
 

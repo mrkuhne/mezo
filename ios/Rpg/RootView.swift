@@ -252,6 +252,8 @@ private struct SyncTriggers: View {
 struct RitmusRefreshKey: Hashable {
     let done: [String]; let closed: Bool; let target: String?; let saved: Bool; let day: String; let foregrounds: Int
     let builtIn: BoopReminderSettings
+    /// The RPG app's main notification switch (#173): turning it on re-plans at once.
+    var switchOn = false
 }
 
 /// The daily loop's app-wide upkeep, in an invisible view for the same reason as `SyncTriggers`: on return to the
@@ -263,6 +265,7 @@ private struct RitmusTriggers: View {
     let morning: MorningStore?
     @Environment(\.scenePhase) private var scenePhase
     @State private var foregrounds = 0
+    @AppStorage(NotificationSwitch.key) private var switchOn = false
 
     // saved = a check-in or the close is on the day: the moment the notification permission is first asked for
     private var plan: RitmusRefreshKey {
@@ -270,7 +273,8 @@ private struct RitmusTriggers: View {
         let ledger = env.ledger.ledger(for: day)
         return RitmusRefreshKey(done: ledger.checkIns.map(\.slot).sorted(), closed: ledger.close != nil,
                                 target: morning?.brief?.day.bedtimeTarget, saved: !ledger.checkIns.isEmpty || ledger.close != nil, day: day,
-                                foregrounds: foregrounds, builtIn: ReminderHub.store?.file.builtIn ?? BoopReminderSettings())
+                                foregrounds: foregrounds, builtIn: ReminderHub.store?.file.builtIn ?? BoopReminderSettings(),
+                                switchOn: switchOn)
     }
 
     var body: some View {
@@ -283,7 +287,8 @@ private struct RitmusTriggers: View {
                 foregrounds += 1
             }
             .task(id: p) {
-                await env.reminders.refresh(ledger: env.ledger, bedtimeTarget: p.target, askPermission: p.saved)
+                // with the switch off nothing would ring, so iOS is not asked either (turning it on asks, in its row)
+                await env.reminders.refresh(ledger: env.ledger, bedtimeTarget: p.target, askPermission: p.saved && p.switchOn)
             }
     }
 }

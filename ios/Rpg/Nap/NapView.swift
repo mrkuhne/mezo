@@ -139,9 +139,11 @@ struct NapView: View {
     }
 
     private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
-        NKTabPage(hue: .forma, heroHeight: nil, compact: NKCompact(palette: Hue.forma.orb, title: "Forma", value: copy.orb, line: copy.title)) {
+        let hue = initialRoom ?? .forma
+        return NKTabPage(hue: hue, heroHeight: nil, compact: NKCompact(palette: hue.orb, title: areaName(hue), value: copy.orb, line: copy.title)) {
             VStack(spacing: 0) {
-                NKTitleRow(bellCount: 0, onBell: { toast = "Az értesítések hamarosan" }, onPlus: nil,
+                // RPG: no notification inbox; the bell says where the reminders are switched.
+                NKTitleRow(bellCount: 0, onBell: { toast = "Az értesítéseket a völgy beállításaiban kapcsolhatod." }, onPlus: nil,
                            onAvatar: openAccount, onBack: onHome)
                     .padding(.top, 54)
                 // the phases have nothing to scroll to yet: the strip only says where the day is
@@ -150,7 +152,7 @@ struct NapView: View {
                     .allowsHitTesting(false)
                     .accessibilityHint("A napod betöltése után működik")
                     .padding(.top, 10)
-                RisingOrb(hue: .forma, score: nil, display: copy.orb, caption: copy.orbCaption, motion: motion)
+                RisingOrb(hue: hue, score: nil, display: copy.orb, caption: copy.orbCaption, motion: motion)
                     .frame(height: 260).padding(.top, 20)
                     .saturation(offline ? 0.35 : 1)
                 Text(copy.caps).nkFont(14, .semibold).tracking(2.6).foregroundStyle(.white.opacity(0.85)).padding(.top, 22)
@@ -246,10 +248,9 @@ enum NapScreen: Equatable { case mai, loading, problem(MorningProblem), empty(Na
 func napScreen(state s: NapEmptyState, hasStore: Bool, hasBrief: Bool, loading: Bool, problem: MorningProblem?,
                forceBrief: Bool) -> NapScreen {
     guard hasStore else { return .empty(s) }
-    // RPG app: the brief comes from the server (Boop uploads, spec §5.6), so a brief shows even when Health was never
-    // connected inside this app; without one, "not connected" keeps its page.
+    // RPG app: the brief comes from the server (Boop uploads, spec §5.6), so the local Health link never decides the
+    // page: a brief shows, and without one the page waits for it or offers a retry (no "connect Health" promise).
     if hasBrief { return .mai }
-    guard forceBrief || s != .notConnected else { return .empty(s) }
     switch s {
     case .syncing, .syncFailed, .offline: return .empty(s)
     default: break

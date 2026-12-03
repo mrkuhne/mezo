@@ -202,6 +202,26 @@ struct CheckinDone: View {
                                       sleepMinutes: s.sleepMinutes)
     }
 
+    /// The brief's round name (its slots are words, not clock ids): "Reggel", "Délben", "Délután", "Este".
+    static func slotName(_ slot: Brief.Checkin.Slot) -> String {
+        switch slot {
+        case .morning: "Reggel"
+        case .midday: "Délben"
+        case .afternoon: "Délután"
+        case .evening: "Este"
+        }
+    }
+
+    /// The ledger's slot id for a brief round ("06:30", "10:00", "14:00"); the evening round is not a check-in moment.
+    static func slotId(_ slot: Brief.Checkin.Slot) -> String? {
+        switch slot {
+        case .morning: CheckInMoment.reggel.slotId
+        case .midday: CheckInMoment.delben.slotId
+        case .afternoon: CheckInMoment.delutan.slotId
+        case .evening: nil
+        }
+    }
+
     /// The slot's moment name: "Reggel", "Délben", "Délután"; the evening slot "Este".
     static func slotName(_ slot: String) -> String {
         if let m = CheckInMoment.allCases.first(where: { $0.slotId == slot }) { return CheckinFlow.momentName(m) }

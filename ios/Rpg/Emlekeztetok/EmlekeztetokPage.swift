@@ -31,6 +31,10 @@ struct EmlekeztetokPage: View {
                              sentence: reminderSentence(sections),
                              actions: [NKAreaAction(glyph: "plus-ink", label: "Új emlékeztető") { editing = ReminderDraft() }],
                              onBack: onClose) {
+            // RPG: one main switch (#173), off by default — while it is off nothing on this page rings from here.
+            if !NotificationSwitch.isOn() {
+                NKNote(EmlekeztetokText.switchOff, hue: hue)
+            }
             if let gone = store.file.notices, !gone.isEmpty {
                 NKNote(removedNotice(gone), hue: hue)
             }
@@ -240,4 +244,8 @@ struct EmlekeztetokPage: View {
         }
     }
     #endif
+}
+
+enum EmlekeztetokText {
+    static let switchOff = "Az értesítéseim ki vannak kapcsolva, ezért ezek most nem szólnak. A völgy beállításaiban kapcsolhatod be őket — a Boop app emlékeztetői ettől függetlenül szólnak."
 }

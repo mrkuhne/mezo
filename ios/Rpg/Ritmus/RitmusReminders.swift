@@ -51,9 +51,14 @@ final class RitmusReminders {
     /// The refresh in flight; the next one waits for it, so two never interleave their cancel-and-add.
     private var inFlight: Task<Void, Never>?
 
+    /// The RPG app rings no evening close: the close lives in the Boop app, and a tap here would only say so.
+    let ringsClose: Bool
+
     init(center: ReminderCenter = SystemReminderCenter(), calendar: Calendar = .current, clock: @escaping @Sendable () -> Date = { Date() },
-         settings: @escaping @MainActor () -> BoopReminderSettings = { ReminderHub.store?.file.builtIn ?? BoopReminderSettings() }) {
+         settings: @escaping @MainActor () -> BoopReminderSettings = { ReminderHub.store?.file.builtIn ?? BoopReminderSettings() },
+         ringsClose: Bool = true) {
         self.center = center
+        self.ringsClose = ringsClose
         self.settings = settings
         var greg = Calendar(identifier: .gregorian)
         greg.timeZone = calendar.timeZone
@@ -124,7 +129,7 @@ final class RitmusReminders {
                 plans.append(Plan(id: Self.checkInId(moment, day: dayKey), route: "boop://checkin", title: Self.checkInTitle(moment),
                                   body: Self.checkInBody, day: components(day), hour: t.hour, minute: t.minute))
             }
-            guard settings.closeEnabled else { continue }
+            guard ringsClose, settings.closeEnabled else { continue }
             let t = Self.closeTime(bedtimeTarget: bedtimeTarget, lead: settings.closeMinutesBeforeBed)
             // before 04:00 the evening still belongs to the day before
             let evening = t.hour < 4 ? calendar.date(byAdding: .day, value: -1, to: day) ?? day : day
