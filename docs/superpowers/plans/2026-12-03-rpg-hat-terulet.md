@@ -196,6 +196,20 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
   screen; each area's own restyle happens in its step (3–8). Sheets keep their painted header until then.
 - Task 2: the weekly review and evening close notifications open the „Boopban van” line (those flows are in Boop);
   `WeeklyReviewTests` follows.
+- Task 3: one queue owner per app (spec §7) — the background reminder actions write into the live app's queue when it
+  runs for the same folder (`HeadlessContext.Parts.outbox`), else into a keep-only queue that the app sends later.
+- Task 3: `.251` keeps each started workout's template day on the phone (`WorkoutRefTemplates`, one small key per
+  workout), so a queued write after a relaunch reaches only its own workout; old queued writes without one keep the old
+  lookup. A refused start holds the rest of its workout in the queue (not lost, not sent).
+- Task 3: the area bar's last button stays „Boop” and opens Boop's chat, not the spike's „Vilma” (spec §4.3, #174: the
+  characters' voices wait for the game layer). The bar, its tabs and the remembered tab were already the shared kit's.
+- Task 3: the raised „+” stays over the rooms above the area bar, as in Boop (spec keeps „+” on every page); the
+  spike hid it in rooms — listed for the owner with the other small visible differences at the end.
+- Task 3: inventory corrections — EDZ 36 rows and BLK 4 rows fixed against the copy, new rows EDZ-316..324 and
+  BLK-440..443. The Napló „as planned” door (EDZ-311) is left to step 9 with the Napló catch-up.
+- Task 3: the valley's „Völgy” heading stays at the standard text size (largest sizes made it cover the
+  Csillagvizsgáló); everything below it still grows. Large-text nits copied from Boop (area-bar labels shorten,
+  two eyebrows cut) are left as Boop has them.
 
 ## Amire most adsz engedélyt
 

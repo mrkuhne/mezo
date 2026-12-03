@@ -848,7 +848,7 @@ struct EdzesRoom: View {
 
     /// Why Indítás cannot start, or nil when it can. No plan read yet is „not reachable", never a rest day
     /// (mezo-r36n9.250: the rest-day check used to run first and caught a missing plan too).
-    static func startRefusal(workout: TodayWorkout?, sportLine: String?, doneToday: Bool) -> String? {
+    nonisolated static func startRefusal(workout: TodayWorkout?, sportLine: String?, doneToday: Bool) -> String? {
         guard let workout else { return "A mai edzéstervet nem érem el, így nem tudom elindítani." }
         guard !workout.isRestDay || workout.templateSessionId != nil else {
             return sportLine.map { "Ma nincs edzőtermi edzés — ma sport van: \($0)." }
