@@ -11,6 +11,8 @@ struct SulyRoom: View {
     @Environment(\.openDestination) private var openDestination
     @Environment(\.openPick) private var openPick
     @Environment(SulyStore.self) private var store: SulyStore?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    @Environment(\.scenePhase) private var scenePhase
     @SceneStorage("suly.tab") private var selected: String = "Ma"
     @State private var toast: String?
     @State private var info: SulyInfo?
@@ -54,8 +56,11 @@ struct SulyRoom: View {
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
         .nkToast($toast)
         // Opening the room reads again: the scale's morning weigh-in reaches the server through the Health sync, which
-        // bumps no tick. A weigh-in queued on the phone is followed by the ring under this room (`weightTick`).
+        // bumps no tick. The RPG app has no ring under the room (Boop's `KezdolapView` did this), so the room itself
+        // follows a weigh-in queued on the phone (`weightTick`) and a return to the app.
         .task { await store?.load(force: true) }
+        .onChange(of: ritmus?.weightTick) { Task { await store?.load(force: true) } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await store?.load(force: true) } } }
         // page-level presentation (boop-ios.md §9)
         .sheet(item: Binding(get: { [i = info] in i }, set: { info = $0 })) { i in
             NKSheetFrame(hue: sulyHue, eyebrow: "Súly", title: i.title) {

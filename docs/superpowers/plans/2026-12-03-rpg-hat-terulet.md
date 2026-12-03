@@ -218,6 +218,16 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
 - Task 4: at the largest text the Ma „A napod” timeline labels overlap and the Hét load-card header breaks mid-word —
   copied unchanged from Boop, filed as its own issue for both apps. Reduced motion for the scenes could not be switched
   on the simulator reliably; checked on the phone in Task 10.
+- Task 5: Súly inventory — 89 rows ✓, 2 corrected, 5 new (SUL-190..194); the ✗ rows are the cut parts (home ring,
+  Évad, Forma, no Health upload). Fixed: the room now re-reads after a weigh-in queued on the phone and on return to
+  the app — Boop did both from its home ring, which the RPG app does not have. The goal row and four Súly texts say the
+  Évad is in the Boop app. Two compiled-but-uncalled Health upload paths (`BackgroundSyncHost.syncIncremental`,
+  `HealthSync`) are removed or guarded in step 6 with `.249`. The other areas' refresh signals that Boop's home ring
+  carried (meal drafts) are checked in their steps.
+- Task 5 evidence gap: demo mode keeps no new weigh-in (it only queues), so the re-read cannot show a new value on the
+  simulator; the chain is checked in code (`captureWeight` and the server confirm both bump `weightTick`, the room
+  re-reads on it). Live proof needs the connected account (not in this plan). Large-text stat truncation added to
+  mezo-r36n9.283 (Boop has the same).
 
 ## Amire most adsz engedélyt
 
