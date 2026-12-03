@@ -33,6 +33,12 @@ meg. Az oldal a recept oldalának stílusát követi, felülről lefelé:
 Alul a **Javítás** és a **Törlés** gomb van; net nélkül mindkettő halvány. A javításról az [Étkezés rögzítése](02-etkezes-rogzitese.md),
 a törlésről az [Étel szoba](01-etel-szoba-ma.md) oldal ír bővebben.
 
+**Hogyan néz ki (2026-12-02 óta).** Az oldal fején az étkezés **nagy képe** áll: a saját fotód; ha nincs, az étkezés egyetlen
+receptjének a fotója; ha az sincs, a festett ég. Amíg a nagy kép töltődik, a sor kisebb képe látszik. A kártyák és a
+felhúzható részletezők (pontszám, szempont, vércukor-válasz) zöld alapon állnak, és az apró szövegek (a szempontok nevei, a
+görbe feliratai, „Fotó törlése”) világosabbak. Az értékelés grafikái és elrendezése változatlan. A Ma fülön az
+étkezés sorában a pontszámot a szikrás gömb jelzi.
+
 ## Hogyan működik
 1. **A szám szabályokból jön, nem AI-ból.** A háttérrendszer nyolc szempontot pontoz, súlyozva:
    makróarány a célhoz képest, feldolgozottság (NOVA-osztály), WHO-ajánlások (cukor, só), zsírminőség, rost,

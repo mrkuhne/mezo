@@ -44,7 +44,7 @@ struct SupplementEditSheet: View {
 
     @ViewBuilder private var list: some View {
         if !store.groupsLoaded {
-            EtelCard { Text("A lista betöltése folyamatban").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder) }
+            EtelCard { Text("A lista betöltése folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder) }
         } else if let problem = store.groupsProblem, store.protocolRows.isEmpty {
             EtelCard { EtelProblem(text: "A kiegészítőidet most nem látom, ezért nem is írom át őket.", detail: problem) }
         } else if !store.protocolRows.isEmpty {
@@ -68,11 +68,11 @@ struct SupplementEditSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.name).nkFont(15.5, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                Text(row.dose ?? "adag nélkül").nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                Text(row.dose ?? "adag nélkül").nkFont(12.5).foregroundStyle(.etelSoft)
             }
             if editing == row.id {
                 HStack(spacing: 8) {
-                    TextField("", text: $dose, prompt: Text("pl. 2 g").foregroundStyle(.white.opacity(0.4)))
+                    TextField("", text: $dose, prompt: Text("pl. 2 g").foregroundStyle(.white.opacity(0.7)))
                         .nkFont(15).foregroundStyle(.white).tint(.white).submitLabel(.done)
                         .padding(.horizontal, 12).frame(minHeight: 40).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.07)))
                         .accessibilityLabel("\(row.name) adagja")
@@ -118,7 +118,7 @@ struct SupplementEditSheet: View {
     private func field(_ label: String, _ text: Binding<String>, prompt: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             NKMono(label.uppercased())
-            TextField("", text: text, prompt: Text(prompt).foregroundStyle(.white.opacity(0.4)))
+            TextField("", text: text, prompt: Text(prompt).foregroundStyle(.white.opacity(0.7)))
                 .nkFont(16).foregroundStyle(.white).tint(.white)
                 .padding(.horizontal, 14).frame(minHeight: 46).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
                 .accessibilityLabel(label)

@@ -26,4 +26,9 @@ class TrainStylePropertiesIT extends AbstractIntegrationTest {
         assertThat(props.styles().get("allout")).isEqualTo(
             new TrainStyleProperties.Style(6, 10, 8, 12, 2, 0, null, null, null, 180, 120, 2));
     }
+
+    @Test
+    void dayMaxLagDaysIs28() {
+        assertThat(props.dayMaxLagDays()).isEqualTo(28);
+    }
 }

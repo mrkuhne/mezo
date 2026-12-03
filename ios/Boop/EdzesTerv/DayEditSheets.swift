@@ -101,10 +101,69 @@ struct DayEditSettingsSheet: View {
     let rowId: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The Edzés room's one technique video model (mezo-r36n9.234); absent outside the room, and then no Technika row.
+    @Environment(TechniqueVideoModel.self) private var videos: TechniqueVideoModel?
+    /// The Technika view switched in place of the settings (spec 2026-11-30 §5.6); the draft is not touched.
+    @State private var showsTechnique = false
 
     var body: some View {
         if let draft = model.draft, let at = draft.locate(rowId) {
             let row = draft.days[at.day].exercises[at.index]
+            if showsTechnique, let videos {
+                TechniqueSheet(target: techniqueTarget(row, videos), videos: videos, hue: planHue, restEnds: nil,
+                               onBack: { withAnimation(reduceMotion ? nil : .snappy) { showsTechnique = false } })
+            } else {
+                settings(row, at: at)
+            }
+        }
+    }
+
+    private func techniqueTarget(_ row: DraftExercise, _ videos: TechniqueVideoModel) -> TechniqueTarget {
+        TechniqueTarget(name: row.name, catalogId: row.catalogId.flatMap(UUID.init(uuidString:)), note: nil, videoCopy: nil,
+                        stillStart: nil, stillEnd: nil)
+    }
+
+    /// „Technika": the exercise's video and stills, saved at once and never part of the block draft.
+    @ViewBuilder private func techniqueRow(_ row: DraftExercise) -> some View {
+        if let videos {
+            let id = row.catalogId.flatMap(UUID.init(uuidString:))
+            let detail: String? = {
+                switch videos.shown(catalogId: id, copy: nil) {
+                case .link(let s):
+                    if case .link(let l) = TechniqueVideoLink.parse(s) { return l.provider.displayName }
+                    return nil
+                case .none: return "Még nincs videó"
+                case .unlinked, .loading, .failed: return nil
+                }
+            }()
+            Button { withAnimation(reduceMotion ? nil : .snappy) { showsTechnique = true } } label: {
+                NKSectionCard("Technika", hue: planHue) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Videó és képek").nkFont(15, .medium).foregroundStyle(.white)
+                                if let detail { Text(detail).nkFont(13).foregroundStyle(.white.opacity(0.65)) }
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.45)).accessibilityHidden(true)
+                        }
+                        Text("A videó rögtön mentődik, a terv mentésétől függetlenül.")
+                            .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 4)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .task { await videos.loadCatalog() }
+        }
+    }
+
+    @ViewBuilder private func settings(_ row: DraftExercise, at: (day: Int, index: Int)) -> some View {
             NKSheetFrame(hue: planHue, eyebrow: row.name, title: "Beállítások") {
                 field("Ismétlés sorozatonként", mine: row.overrides.contains("repRange")) {
                     HStack(spacing: 10) {
@@ -160,6 +219,7 @@ struct DayEditSettingsSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 4)
                 }
+                techniqueRow(row)
                 Text("A változás a következő edzéstől él; ami már kész, nem változik.")
                     .nkFont(12).foregroundStyle(.white.opacity(0.45))
                     .fixedSize(horizontal: false, vertical: true)
@@ -173,7 +233,6 @@ struct DayEditSettingsSheet: View {
                 .buttonStyle(.plain)
                 .padding(.top, 4)
             }
-        }
     }
 
     private func edit(_ change: (inout BlockDraft) -> Void) {

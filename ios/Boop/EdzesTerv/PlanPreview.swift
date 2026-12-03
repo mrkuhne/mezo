@@ -42,6 +42,7 @@ import BoopDesign
 // app itself never computes a band — it asks `POST /api/train/meso-plans/evaluate`.
 
 enum PlanPreview {
+    @MainActor static let videos = TechniqueVideoModel(save: client.techniqueVideos.save, loadCatalog: { [] })
     static let client = PlanClient(raw: RawJSONClient(transport: PlanPreviewTransport(), baseURL: URL(string: "https://preview.invalid")!,
                                                       token: { "preview" }))
 
@@ -180,6 +181,9 @@ struct PlanPreviewRoot: View {
                     Task { await builder.load() }
                 }
                 .navigationTransition(.zoom(sourceID: PlanZoom.builder, in: zoom))
+                // The exercise settings' Technika row (mezo-r36n9.234). The review's catalog ids are not real ids, so
+                // its exercises show the „nem menthető videó" state.
+                .environment(PlanPreview.videos)
             case .review:
                 WeekReviewDeck(model: review) { page = nil; Task { await review.load() } }
                     .navigationTransition(.zoom(sourceID: PlanZoom.review, in: zoom))
@@ -235,6 +239,11 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             switch operationID {
             case "listMesocycles": return state == "empty" ? [] : [block]
             case "getExerciseCatalog": return Self.catalog
+            // The technique video save (mezo-r36n9.234): the row as saved, editable.
+            case "setExerciseVideo":
+                guard let id = request.path?.split(separator: "/").dropLast().last.map(String.init) else { return nil }
+                return ["id": id, "slug": "preview", "name": "Gyakorlat", "videoUrl": sent?["videoUrl"] ?? NSNull(),
+                        "mediaEditable": true] as [String: Any]
             case "evaluateMesoPlan": return sent.map(Self.evaluate)
             case "getMesoPlanCandidates": return Self.candidates(sent ?? [:])
             case "generateMesoPlan":

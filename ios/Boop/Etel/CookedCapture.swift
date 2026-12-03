@@ -127,7 +127,7 @@ struct CookedCaptureSheet: View {
         VStack(spacing: 12) {
             EtelSheetCard(label: "MONDD EL VAGY ÍRD LE") {
                 TextField("", text: $capture.text,
-                          prompt: Text("Például: fél kiló csirkemell, 30 deka rizs, két evőkanál olaj, egy fej hagyma…").foregroundStyle(.white.opacity(0.4)),
+                          prompt: Text("Például: fél kiló csirkemell, 30 deka rizs, két evőkanál olaj, egy fej hagyma…").foregroundStyle(.white.opacity(0.7)),
                           axis: .vertical)
                     .lineLimit(4...10).nkFont(15).foregroundStyle(.white).focused($typing)
                     .padding(.horizontal, 16).padding(.vertical, 14)
@@ -139,14 +139,14 @@ struct CookedCaptureSheet: View {
             EtelSheetCard(label: "FOTÓK", trailing: "\(capture.photos.count) / \(CookedCaptureModel.maxPhotos)") {
                 photoStrip
                 Text("Csomagolás, a mérleg kijelzője, egy cetli vagy a pult. A fotókat csak elolvasom, nem őrzöm meg. Amit a képen félreértenék, azt a szövegben kijavíthatod.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             EtelPrimaryButton(title: "Elemzés", glyph: "spark-cream", enabled: capture.canAnalyse) {
                 typing = false
                 Task { await capture.analyse() }
             }
             if !capture.canAnalyse {
-                Text("Írj vagy mondj valamit, vagy tegyél hozzá egy fotót.").nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                Text("Írj vagy mondj valamit, vagy tegyél hozzá egy fotót.").nkFont(12.5).foregroundStyle(.etelSoft)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
             }
         }

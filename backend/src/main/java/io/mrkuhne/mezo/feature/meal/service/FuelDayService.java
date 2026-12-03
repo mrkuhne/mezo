@@ -362,6 +362,19 @@ public class FuelDayService {
     }
 
     /**
+     * The date's targets with its still-unlogged plan counted in (mezo-r36n9.146, owner decision 2026-12-01) — what
+     * the weekly menu and its shopping list are planned for. Same segment, projector and kímélő rule as
+     * {@link #dailyTargets}; never a served target, and equal to it once the whole plan is logged.
+     */
+    @Transactional(readOnly = true)
+    public DailyTargets plannedTargets(UUID userId, LocalDate date) {
+        RecoveryFuelMode mode = modeOf(recoveryPeriods.fuelDays(userId, date, date).get(date));
+        return project(activeGoal(userId), date,
+            () -> workoutWindowQueryService.movementOn(userId, date).asPlanned(),
+            mode == RecoveryFuelMode.MAINTENANCE);
+    }
+
+    /**
      * A nap állapota EGY adott étkezés ELŐTT (mezo-jcpt.19) — a meal-score context dimenziójának
      * napi bemenete, a {@link #dailyTargets} párja: a hívó old fel, a scorer pure marad.
      *

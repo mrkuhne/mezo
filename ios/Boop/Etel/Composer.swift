@@ -535,14 +535,18 @@ struct MealComposerSheet: View {
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
 
     var body: some View {
-        if let food {
-            MealComposerHost(start: start, food: food, ritmus: ritmus, onDone: onDone)
-        } else {
-            NKSheetFrame(hue: .fuel, eyebrow: "Rögzítés", title: "Most nem érem el") {
-                Text("Jelentkezz be újra, és utána rögzíthetsz.").nkFont(15).foregroundStyle(.white.opacity(0.8))
-                    .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+        Group {
+            if let food {
+                MealComposerHost(start: start, food: food, ritmus: ritmus, onDone: onDone)
+            } else {
+                NKSheetFrame(hue: .fuel, eyebrow: "Rögzítés", title: "Most nem érem el") {
+                    Text("Jelentkezz be újra, és utána rögzíthetsz.").nkFont(15).foregroundStyle(.white.opacity(0.8))
+                        .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+                }
             }
         }
+        // Étel's look wherever it opens: from the room, from a meal's page and from the global „+".
+        .environment(\.nkRoomLook, EtelLook.room)
     }
 }
 
@@ -677,15 +681,15 @@ private struct MealComposerHost: View {
             if let code = model.barcode {
                 HStack(spacing: 10) {
                     EtelPill(text: "Vonalkód: \(code)", glyph: "search-ink", tone: .hue)
-                    Text("a vázlathoz teszem").nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+                    Text("a vázlathoz teszem").nkFont(12.5).foregroundStyle(.etelSoft)
                     Spacer(minLength: 0)
-                    Button("Töröl") { model.clearCode() }.nkFont(12.5).foregroundStyle(.white.opacity(0.65)).buttonStyle(.plain)
+                    Button("Töröl") { model.clearCode() }.nkFont(12.5).foregroundStyle(.etelSoft).buttonStyle(.plain)
                         .frame(minHeight: 28).accessibilityLabel("Vonalkód törlése")
                 }
             }
             if model.kind == .drink {
                 Text("Beszámít a napi keretbe és a görbébe, de étkezési ablakot nem foglal, és pontot sem kap.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             if let p = model.problem { problemLine(p) }
             Button { typing = false; Task { await model.submit() } } label: {
@@ -706,7 +710,7 @@ private struct MealComposerHost: View {
                     entrance("repeat-peach", "Szokásos") { model.show(.usuals) }
                 }
                 Text("A vázlathoz utána is hozzátehetsz még receptet, kamra-tételt, fotót vagy szöveget.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -727,10 +731,10 @@ private struct MealComposerHost: View {
                     }
                 }
                 Text("Boop abból tanulja, amit rögzítesz; a második alkalomtól pontosan azt hozza.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Az első italodat írd le vagy fotózd — Boop megjegyzi, és legközelebb egy koppintás.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(16)
@@ -769,7 +773,7 @@ private struct MealComposerHost: View {
                 }
                 VStack(spacing: 4) {
                     Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért").nkFont(17, design: .serif).foregroundStyle(.white)
-                    Text(model.kind == .drink ? "Boop felismeri, mi van benne és mennyi" : "Boop felismeri, mi van rajta és mennyi").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                    Text(model.kind == .drink ? "Boop felismeri, mi van benne és mennyi" : "Boop felismeri, mi van rajta és mennyi").nkFont(13).foregroundStyle(.etelSoft)
                 }
                 HStack(spacing: 8) {
                     Button { choosePhoto() } label: {
@@ -812,7 +816,7 @@ private struct MealComposerHost: View {
                 NKMono(model.hasPhoto ? "SEGÍTS BOOPNAK A FOTÓHOZ" : "VAGY ÍRD LE")
             }
             TextField("", text: $model.text,
-                      prompt: Text(model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes" : model.kind == .drink ? "pl. gombakávé zabtejjel mézzel" : "pl. vacsora: csirke rizzsel és salátával").foregroundStyle(.white.opacity(0.4)),
+                      prompt: Text(model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes" : model.kind == .drink ? "pl. gombakávé zabtejjel mézzel" : "pl. vacsora: csirke rizzsel és salátával").foregroundStyle(.white.opacity(0.7)),
                       axis: .vertical)
                 .lineLimit(2...5)
                 .nkFont(15).foregroundStyle(.white).focused($typing)
@@ -923,9 +927,9 @@ private struct MealComposerHost: View {
                 }
                 if draftHasUnknownAllergens(draft, profile: model.profile) {
                     Text("Egyes tételeknél nincs allergén-adat, ezért ott nem jelzek semmit — ez nem azt jelenti, hogy nincs benne.")
-                        .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 }
-                if let text = draft.note, !text.isEmpty { Text(text).nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true) }
+                if let text = draft.note, !text.isEmpty { Text(text).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true) }
             }
 
             // one more thing onto the same plate
@@ -937,7 +941,7 @@ private struct MealComposerHost: View {
                     entrance("search-ink", "Vonalkód") { scan.reset(); model.addMore(.barcode) }
                 }
                 HStack(spacing: 8) {
-                    TextField("", text: $model.moreText, prompt: Text("…vagy írd le, mi volt még").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
+                    TextField("", text: $model.moreText, prompt: Text("…vagy írd le, mi volt még").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
                         .lineLimit(1...3).nkFont(15).foregroundStyle(.white).focused($typing)
                         .padding(.horizontal, 16).padding(.vertical, 12)
                         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.07)))
@@ -1010,14 +1014,14 @@ private struct MealComposerHost: View {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
                         .foregroundStyle(.white).monospacedDigit()
-                    Text("kcal").nkFont(11).foregroundStyle(.white.opacity(0.5))
+                    Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
                 }
                 .accessibilityElement(children: .combine)
             }
             Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
             // 2 · how much
             HStack(spacing: 10) {
-                Text("Mennyiség").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                Text("Mennyiség").nkFont(13).foregroundStyle(.etelSoft)
                 Spacer(minLength: 6)
                 HStack(spacing: 0) {
                     stepButton("−", "\(item.name) kevesebb") { model.setAmount(i, max(0, item.amount - step)) }
@@ -1026,7 +1030,7 @@ private struct MealComposerHost: View {
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                             .font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
                             .frame(width: 58).accessibilityLabel("\(item.name) mennyisége")
-                        Text(item.unit).nkFont(13).foregroundStyle(.white.opacity(0.6)).frame(minWidth: 28, alignment: .leading)
+                        Text(item.unit).nkFont(13).foregroundStyle(.etelSoft).frame(minWidth: 28, alignment: .leading)
                     }
                     .padding(.horizontal, 6)
                     stepButton("+", "\(item.name) több") { model.setAmount(i, item.amount + step) }
@@ -1132,7 +1136,7 @@ private struct MealComposerHost: View {
                             selected: $listFilter)
         }
         if filterRecipes(recipes, query: listQuery).filter({ listFilter == nil || $0.category == listFilter }).isEmpty {
-            Text("Ilyen receptet nem találok.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+            Text("Ilyen receptet nem találok.").nkFont(14).foregroundStyle(.etelSoft)
         }
     }
 
@@ -1145,12 +1149,12 @@ private struct MealComposerHost: View {
                             selected: $listFilter)
         }
         if filterShelf(rows, query: listQuery, category: listFilter).isEmpty {
-            Text("Ilyet nem találok a kamrádban.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+            Text("Ilyet nem találok a kamrádban.").nkFont(14).foregroundStyle(.etelSoft)
         }
     }
 
     private var loadingRow: some View {
-        Text("Betöltés folyamatban").nkFont(14).foregroundStyle(.white.opacity(0.55)).redacted(reason: .placeholder)
+        Text("Betöltés folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
     }
 
     private func row(_ title: String, _ sub: String, glyph: String, points: Int? = nil, _ action: @escaping () -> Void) -> some View {
@@ -1159,7 +1163,7 @@ private struct MealComposerHost: View {
                 EtelMedallion(glyph: glyph, size: 42)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
-                    Text(sub).nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                    Text(sub).nkFont(12.5).foregroundStyle(.etelSoft)
                 }
                 Spacer(minLength: 0)
                 if let points { EtelScoreRing(points: points, size: 34) }
@@ -1285,7 +1289,7 @@ struct MealScanView: View {
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 34)
             }
-            Text(footnote).nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+            Text(footnote).nkFont(12.5).foregroundStyle(.etelSoft)
         }
         .onAppear {
             guard !reduceMotion else { return }

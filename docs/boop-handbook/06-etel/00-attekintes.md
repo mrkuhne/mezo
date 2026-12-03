@@ -22,6 +22,17 @@ belül (a tulajdonos döntése, 2026-11-11: „teljes étel-app és teljes edzé
 vonalkóddal, receptből, alapanyagból vagy a „szokásosak” közül. Boop egy vázlatot készít, amit jóváhagysz —
 jóváhagyás nélkül semmi nem kerül be.
 
+## Hogyan néz ki (2026-12-02 óta)
+Az Étel szoba minden oldala saját, színes arcot kapott (a tulajdonos 2026-11-29-i kérésére: az oldalak „nagyon sötétek és
+élettelenek és színtelenek” voltak). Az ég zöld marad, de a kártyák az étkezés színét viselik: a reggeli mézszínű, a
+tízórai őszibarack, az ebéd zöld, az uzsonna korall, a vacsora rózsaszín, az italok mentazöldek; a már kihagyott vagy
+még előtted álló étkezés halkabb, de szintén színes. A makrók mindenhol ugyanazt a színt viselik, és mindig ott áll mellettük
+a nevük: a kalória zöld, a fehérje korall, a szénhidrát méz, a zsír menta. Ahol nincs fotó, rajzolt étel látszik, színes
+alapon. Az apró szövegek világosabbak, hogy jól olvashatók legyenek. Ez az egyetlen szoba, ahol a színek a kártyákra is
+kerülnek; a többi szoba változatlan. Semmi nem lett több vagy kevesebb: ugyanazok a gombok, mezők és sorrend maradtak.
+Pontos leírás oldalanként: [Ma](01-etel-szoba-ma.md), [Receptek](05-receptek.md), [Kamra](06-kamra.md),
+[Hét](04-napi-keret.md).
+
 ## Hogyan működik
 A Boop nem talál ki új étkezés-motort: a webes Mezo app **meglévő, kipróbált háttérrendszerére** épül
 (étkezés-mentés, AI-vázlat, pontozás, receptek, kamra, behúzások). Ezek ma is élesben futnak a webes appnak.

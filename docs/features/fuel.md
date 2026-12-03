@@ -2,7 +2,7 @@
 title: Fuel (Nutrition)
 type: feature-domain
 status: done
-updated: 2026-11-28
+updated: 2026-12-01
 tags: [fuel, frontend, data-layer, boop, b4-etel, day-plan, meal-photos, client-ref]
 key_files:
   - api/feature/fuel/fuel.yml
@@ -453,8 +453,8 @@ A deterministic port of the web planner so the native app gets one answer from o
 
 - **Évad S3 (2026-11-21, `mezo-r36n9.16`).** The candidate list goes through `meal/port/SeasonMenuPort.allowedRecipes`
   (an active season's allowed recipes only; empty = no filter), an approved weekly menu's meal for a window (`<slot>#<n>`)
-  is that window's suggestion (reason „ez szerepel a jóváhagyott heti menüdben") — only for the active season, while its recipe is still a candidate and the live window is within 15 % of the budget it was planned for, and `skeleton(owner, date)` /
-  `recipeCandidates(owner)` serve the season's menu planner the same windows, budgets and candidates — see
+  is that window's suggestion (reason „ez szerepel a jóváhagyott heti menüdben") — only for the active season, while its recipe is still a candidate and the window is within 15 % of the budget it was planned for. Both sides of that check count the day's planned, still-unlogged training in (`FuelDayService.plannedTargets`, `mezo-r36n9.146`); the window budgets served to the app stay on the served target, and `skeleton(owner, date)` /
+  `recipeCandidates(owner)` serve the season's menu planner the same windows and candidates, with those planned budgets — see
   [`season.md`](season.md) §3.11–§3.12.
 - **Where it lives.** The pure rules are in `nutrition/service/dayplan/` — `WindowPlacer` (meal windows from wake / bed / the day's workouts / the slot template; ports `placeWindows`, `compileTemplate`, `widenWindows`, `resolveDayType`), `BudgetSplitter` (the per-window budget, by template percentage when rows carry one, role-multiplied macros; ports `splitBudget` / `splitBudgetPct`), `SuggestionPicker` (a recipe filtered by the sensitivity rules, with the ingredient-level fallback), `UsualMealRanker` (the last 28 days ranked by window asked, frequency, recency) and `MealSlots`. The orchestrator `DayPlanService`, its wire mapper `FuelPlanMapper` and `FuelPlanController` live in **`meal/service/dayplan/`**, not in `nutrition`, because it reads `FuelDayService`, recipes and fuel settings, which are all downstream of `nutrition` — putting it there would have created two new ArchUnit cycles. New slice edges: `meal → fuel`, `meal → wearable` (for the owner zone `mezo.wearable.zone`).
 - **Inputs.** `FuelDayService.getDay` (targets + consumed + skipped kcal + fuel mode + meals in one read), the sleep anchor port (wake / bed), `fuel_settings` + `meal_slot_template`, the recipe library, the owner's sensitivity profile, and the wearable zone.

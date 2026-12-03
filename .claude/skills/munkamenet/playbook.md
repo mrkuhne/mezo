@@ -181,7 +181,7 @@ A tömörítés részleteket veszíthet, ezért a legutóbbi ÁLLAPOT és az ág
 ## 9. A minőségi mérce: UX/UI és teljesítmény
 
 ### UX/UI — minden képernyőn, minden alkalommal
-- **Napkelte világ:** sötét üveg, festett ég, színt csak az ég és a gömbök kapnak, a kiválasztott gömb lencse.
+- **Napkelte világ:** sötét üveg, festett ég, színt csak az ég és a gömbök kapnak (egyetlen kivétel az Étel szoba, 187. döntés: színezett kártyák és rajzolt ételek), a kiválasztott gömb lencse.
   A közös elemkészletből építünk, nem egyedileg.
 - **Soha nem puritán szöveg + lista** (tulajdonos, 2026-11-26, `mezo-r36n9.177`): minden oldalnak legyen vizuális
   rangsora és saját grafikája — üvegkártyák, a dolog alakját mutató mini-grafikon (hetek íve, gyűrű, izomtérkép,

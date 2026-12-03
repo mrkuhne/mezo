@@ -222,7 +222,7 @@ struct BarcodeScanView: View {
             Text(scannerOn ? "Tartsd a vonalkódot a keretbe — magától felismeri." : "Írd be a termék vonalkódját (a csíkok alatti számok).")
                 .nkFont(13.5).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                TextField("", text: $typed, prompt: Text("Vonalkód, pl. 5998200312458").foregroundStyle(.white.opacity(0.45)))
+                TextField("", text: $typed, prompt: Text("Vonalkód, pl. 5998200312458").foregroundStyle(.white.opacity(0.7)))
                     .keyboardType(.numberPad).nkFont(15, design: .monospaced).foregroundStyle(.white).focused($typing)
                     .accessibilityLabel("Vonalkód beírása")
                 Button { typing = false; Task { await model.submit(typed) } } label: {
@@ -256,7 +256,7 @@ struct BarcodeScanView: View {
                     NKThumb(image: nil, glyph: "bowl-cream", size: 48)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name).nkFont(16, .medium).foregroundStyle(.white).lineLimit(2)
-                        Text(factsLine(item)).nkFont(11.5, design: .monospaced).foregroundStyle(.white.opacity(0.65))
+                        Text(factsLine(item)).nkFont(11.5, design: .monospaced).foregroundStyle(.etelSoft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -297,7 +297,7 @@ struct BarcodeScanView: View {
     private func miss(_ code: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
-                Text(code).nkFont(13, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                Text(code).nkFont(13, design: .monospaced).foregroundStyle(.etelSoft)
                 Text("Se nálad, se a nyilvános adatbázisban nincs meg ez a kód. Fotózd le a tápértéktáblát, és abból kiszámolom — a kódot is odateszem a vázlathoz.")
                     .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
                 primary("Lefotózom a címkét") { onLabelPhoto(code) }
@@ -311,7 +311,7 @@ struct BarcodeScanView: View {
     private func failed(_ code: String, offline: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
-                Text(code).nkFont(13, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                Text(code).nkFont(13, design: .monospaced).foregroundStyle(.etelSoft)
                 Text(offline
                      ? "Nincs net, ezért a kódot most nem tudom megkeresni. Ez nem azt jelenti, hogy nincs meg — csak nem értem el. Próbáld újra, ha van jel, vagy írd le szavakkal, mit ettél."
                      : "A kódot most nem tudtam megkeresni, a szolgáltatás nem válaszolt. Ez nem azt jelenti, hogy nincs meg. Próbáld újra, vagy írd le szavakkal, mit ettél.")

@@ -190,7 +190,7 @@ public struct TrainClient: Sendable {
                             deltaReps: $0.value1.deltaReps, targetKg: $0.value1.targetWeightKg,
                             targetReps: $0.value1.targetReps, rationale: $0.value1.rationale)
             },
-            lastWeek: e.lastWeek.map { LastWeekSet(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir) },
+            lastWeek: e.lastWeek.map { LastWeekSet(weightKg: $0.weightKg, reps: $0.reps, rir: $0.rir, date: $0.date) },
             note: e.note, warning: e.warning, videoURL: e.videoUrl,
             imageStartURL: e.imageStartUrl, imageEndURL: e.imageEndUrl,
             replacesName: e.replacesName, replacedByName: e.replacedByName, planSlot: e.planSlot ?? true,
@@ -199,6 +199,17 @@ public struct TrainClient: Sendable {
             skippedToday: e.skippedToday.map {
                 SkippedTechnique(technique: $0.value1.technique.map { SetTechnique(wire: $0.value1.rawValue) },
                                  challenge: $0.value1.challenge, reason: .init(wire: $0.value1.reason.rawValue))
+            },
+            catalogId: e.catalogId.flatMap(UUID.init(uuidString:)),
+            recordBaseline: e.recordBaseline.map { b in
+                RecordBaseline(scope: .init(wire: b.scope), source: .init(wire: b.source),
+                               allTimeBest: b.allTimeBest.map { map($0.value1) },
+                               days: b.days.compactMap { day in
+                                   UUID(uuidString: day.templateSessionId).map {
+                                       RecordDay(templateSessionId: $0, dayLabel: day.dayLabel,
+                                                 isCurrent: day.isCurrent, best: day.best.map { map($0.value1) })
+                                   }
+                               })
             })
     }
 
@@ -336,12 +347,14 @@ public struct TrainClient: Sendable {
 
 // MARK: - The write side (the outbox's training sender)
 
-/// `TrainClient` is also the sender for every training `OutboxKind`. Two things make that safe without any
-/// contract change:
+/// `TrainClient` is also the sender for every training `OutboxKind`. Three things make resending safe:
 ///
 /// - **The server's start is idempotent on the template day.** `POST /api/train/workouts` returns the *open*
 ///   instance when one exists, so a replayed start never creates a second workout. That is the natural key the
-///   queue relies on — `(templateSessionId, the open instance)` — and it is why no `clientRef` is needed here.
+///   queue relies on — `(templateSessionId, the open instance)` — and it is why the start needs no `clientRef`.
+/// - **A set and a sport session carry the item's id as `clientRef`** (`mezo-r36n9.248`, `.216`), the same on every
+///   try and after a relaunch, so a save whose answer was lost is never stored twice. Values are never compared: two
+///   equal sets are two items. An item an older app already sent without it cannot be recognised.
 /// - **A queued write names a local `workoutRef`, never a server id**, because the workout may not exist yet when
 ///   he logs the set. The id is resolved at send time and remembered for the rest of the run; after a relaunch it
 ///   is re-learned from today's open workout. No queued payload is ever rewritten.
@@ -377,8 +390,8 @@ extension TrainClient: OutboxSender {
             }
         } catch {
             if let status = (error as? ClientError)?.response?.status.code {
-                // A 2xx whose body would not decode still happened: every training write is idempotent or
-                // additive-by-id, so reporting it as sent is safer than sending it twice.
+                // A 2xx whose body would not decode still happened: reporting it as sent is right, and nothing in
+                // the answer is worth a second request.
                 if (200..<300).contains(status) { return .sent(nil) }
                 return Self.map(status)
             }
@@ -460,6 +473,7 @@ extension TrainClient: OutboxSender {
             exerciseId: p.exerciseId.wire, setIndex: p.setIndex, weightKg: p.weightKg, reps: p.reps, rir: p.rir,
             side: p.side, note: p.note, kind: p.kind.rawValue,
             targetWeightKg: p.targetWeightKg, targetReps: p.targetReps)
+        body.clientRef = item.id.wire
         // A technique set carries its steps with it (T2); a straight set sends neither field.
         if let wire = p.technique, let t = Components.Schemas.Technique(rawValue: wire), t != .none {
             body.technique = .init(value1: t)
@@ -619,10 +633,11 @@ extension TrainClient: OutboxSender {
     private func sendSport(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(SportSessionPayload.self, from: item.payload)
         else { return malformed("sport session") }
-        let body = Components.Schemas.SportSessionCreateRequest(
+        var body = Components.Schemas.SportSessionCreateRequest(
             sport: p.sport, date: p.date, time: p.time, duration: p.durationMinutes, setsPlayed: p.setsPlayed,
             rounds: p.rounds, rpe: p.rpe, shoulderStrain: p.shoulderStrain, notes: p.notes,
             kcalOverride: p.kcalOverride)
+        body.clientRef = item.id.wire
         switch try await client.logSportSession(body: .json(body)) {
         case .created: return .sent(nil)
         case .badRequest: return Self.map(400)

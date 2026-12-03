@@ -83,4 +83,8 @@ public class SportSessionEntity extends OwnedEntity {
      *  together with {@link #kcal}. */
     @Column(name = "kcal_is_estimate")
     private Boolean kcalIsEstimate;
+
+    /** The phone's idempotency key (unique per owner, deleted rows included); null when none was sent. */
+    @Column(name = "client_ref", updatable = false)
+    private UUID clientRef;
 }

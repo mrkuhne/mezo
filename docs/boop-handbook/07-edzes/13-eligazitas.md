@@ -26,15 +26,16 @@ edzést, mielőtt hozzáérnél a súlyhoz.
 
 ## A küldetésekről
 
-**Ez nem játék.** A Boop nem oszt pontokat és nem ad csillagokat — ezt te döntötted el. Egy küldetés itt egyetlen
+**Ez nem játék.** A küldetésekért a Boop nem oszt pontokat és nem ad csillagokat — ezt te döntötted el. (Az edzés végén a csillagokat
+a terv adja, lásd [a lejátszót](03-edzeslejatszo.md).) Egy küldetés itt egyetlen
 dolgot jelent: **a motor ma lépett valamit azon a gyakorlaton**, és ezt megmutatjuk, mielőtt elkezded, hogy
 eldönthesd, vállalod-e.
 
 | Küldetés | Mit jelent |
 |---|---|
-| **Túlterhelés** | A motor emelte a súlyt a múlt hetihez képest. |
+| **Túlterhelés** | A motor emelte a súlyt a legutóbbihoz képest. |
 | **Több ismétlés** | A súly marad, de eggyel több ismétlést kér. |
-| **Rekordkísérlet** | A mai cél **többet** kérne, mint amit valaha megcsináltál ebből a gyakorlatból. |
+| **Rekordkísérlet** | A mai cél **több**, mint a rekordod: ha a gyakorlat több napon szerepel, az aznapi, különben az összesített csúcs. Ha még nincs rekord, ez sem jelenik meg. |
 
 Amit a képernyő **nem** mond: hogy hány százalék eséllyel sikerül. Ilyet senki nem számol ki, tehát nem is írunk oda.
 
@@ -42,8 +43,10 @@ Amit a képernyő **nem** mond: hogy hány százalék eséllyel sikerül. Ilyet 
 a gomb ilyenkor azt kínálja, hogy „Elengedem". Az elengedett kártya halvány, **„— ELENGEDVE"** van rajta, a
 gombja pedig „Vállalom". A kártya mindig az állapotot mondja, a gomb azt, hogy mit csinál a koppintás.
 
-**Ha elengedsz egy küldetést,** a gyakorlat marad, csak a **múlt heti saját számaiddal** megy. Ha abból a
-gyakorlatból még nincs múlt heted, akkor marad a terv — nem találunk ki helyette egy könnyebb súlyt.
+**Ha elengedsz egy küldetést,** a gyakorlat marad, csak a **legutóbbi saját számaiddal** megy. Ha abból a
+gyakorlatból még nincs legutóbbi értéked, akkor marad a terv — nem találunk ki helyette egy könnyebb súlyt.
+
+**Ha egy gyakorlatot először csinálsz egy napon, vagy ott már rég csináltad,** nem lesz belőle küldetés: ilyenkor a motor tart, nem emel.
 
 **Pihenőnap vagy deload** sosem lesz küldetés. Ha a motor szándékosan levett a terhelésből, az nem kihívás.
 

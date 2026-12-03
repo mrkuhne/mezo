@@ -25,6 +25,9 @@ Az **Étel szoba Hét fülén** (2026-11-28 óta; régen az Évad Lista füle vo
 - **Korábbi listák:** minden jóváhagyott hét listája megmarad és visszanézhető.
 - Ha még nincs jóváhagyott menü, a fül megmondja, hogy a lista a jóváhagyással készül.
 
+**Hogyan néz ki (2026-12-02 óta).** A lista kártyái az Étel szoba zöld, színes kinézetét viselik, az apró szövegek
+világosabbak; a tételek, a pipálás és a sorrend változatlan.
+
 ## Hogyan működik
 A jóváhagyáskor a háttérrendszer minden étel hozzávalóit összeszorozza az adaggal, és összeadja ugyanannak az
 alapanyagnak a mennyiségét az egész hétre. Grammban és milliliterben számol; 1000 fölött kilóban / literben, egy

@@ -766,6 +766,41 @@ class WorkoutWindowQueryServiceIT extends AbstractIntegrationTest {
         }
 
         @Test
+        void asPlannedDoesNotCountTheReplacedGymSessionTwice() {
+            UUID owner = owner();
+            seedBody(owner, "80.00");
+            LocalDate today = LocalDate.now();                  // pending keys on the real clock
+            train.createGymSlot(owner, today.getDayOfWeek().getValue() - 1, "07:00");
+            int planned = service.movementOn(owner, today).asPlanned().movementKcal();
+            train.createWorkoutInstance(owner, train.createCustomTemplateDay(owner, "Saját"), today, "completed", 3600);
+
+            WorkoutWindowQueryService.DayMovement m = service.movementOn(owner, today);
+
+            assertThat(planned).isPositive();
+            assertThat(m.pendingKcal()).isEqualTo(planned);     // the served preview is unchanged
+            assertThat(m.extraKcal()).isPositive();
+            assertThat(m.asPlanned().movementKcal()).isEqualTo(m.extraKcal());
+        }
+
+        @Test
+        void asPlannedDoesNotCountTheRunLoggedAsSportTwiceButKeepsOtherExtras() {
+            UUID owner = owner();
+            seedBody(owner, "80.00");
+            LocalDate today = LocalDate.now();                  // pending keys on the real clock
+            running.createBlockAnchored(owner, today, 8, 1, 1, today.getDayOfWeek().getValue() - 1, "12:00");
+            int planned = service.movementOn(owner, today).asPlanned().movementKcal();
+            assertThat(planned).isPositive();
+            train.withKcal(train.createSportSession(owner, today), 300); // volleyball: a real extra
+
+            assertThat(service.movementOn(owner, today).asPlanned().movementKcal()).isEqualTo(planned + 300);
+
+            train.withKcal(train.createSportSession(owner, today, "running", null, null, "6.0"), 480);
+            WorkoutWindowQueryService.DayMovement m = service.movementOn(owner, today);
+            assertThat(m.pendingKcal()).isEqualTo(planned);     // the served preview is unchanged
+            assertThat(m.asPlanned().movementKcal()).isEqualTo(300 + 480);
+        }
+
+        @Test
         void testMovementOn_shouldNotPreviewASkippedOccurrence_whenTodaysGymRunAndSportAreSkipped() {
             // Kihagyás S1 (mezo-q4xt2.1) × mezo-tb3s2: a skipped planned occurrence is neither
             // logged nor pending — the pending preview uses the same skip-aware planned pool as

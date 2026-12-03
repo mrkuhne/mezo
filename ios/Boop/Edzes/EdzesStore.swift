@@ -101,11 +101,16 @@ final class EdzesStore {
     private let clock: @MainActor () -> Date
 
     init(client: TrainClient?, cache: ServerCache?, folder: URL? = nil,
+         saveVideo: TechniqueVideoModel.Save? = nil,
          clock: @escaping @MainActor () -> Date = { Date() }) {
         self.client = client; self.cache = cache; self.folder = folder; self.clock = clock
+        self.videos = TechniqueVideoModel(save: saveVideo, loadCatalog: Self.catalogLoader(client))
         self.session = Self.readSession(folder)
         self.finished = Self.readFinished(folder)
+        // Only a closure: the video model starts no work in init. Kept before endIfClosedBefore(), which stays last (.240.4).
+        videos.onSaved = { [weak self] id, url in self?.applyVideo(url, catalogId: id) }
         WorkoutLiveActions.liveStore = self      // the Lock Screen card's buttons act on this store while it lives
+        endIfClosedBefore()
     }
 
     /// Point the store at the user's folder, and pick up a workout left running there.
@@ -114,6 +119,44 @@ final class EdzesStore {
         self.folder = folder
         if session == nil { session = Self.readSession(folder); if session != nil { signalRestEnd() } }
         if finished == nil { finished = Self.readFinished(folder) }
+        endIfClosedBefore()
+    }
+
+    // MARK: - The closing marker (mezo-r36n9.240.4)
+
+    /// Which workout's ceremony opened, and when. Written the moment it opens, beside `workout.json`: the ceremony's
+    /// state lives only in this store, so an app killed (or a room rebuilt) before the page closed would otherwise
+    /// bring back a closed workout that can be continued, take a fresh plan, and end later than it did.
+    struct ClosingMarker: Codable, Equatable {
+        var workoutRef: UUID
+        var closedAt: Date
+    }
+
+    nonisolated static func closingFile(in folder: URL) -> URL { folder.appendingPathComponent("workout-closing.json") }
+
+    /// The marker, only if it can be read and belongs to this very session; anything else is no marker.
+    nonisolated static func readClosing(in folder: URL?, for session: WorkoutSession?) -> ClosingMarker? {
+        guard let folder, let session, let data = try? Data(contentsOf: closingFile(in: folder)),
+              let marker = try? JSONDecoder().decode(ClosingMarker.self, from: data),
+              marker.workoutRef == session.ref else { return nil }
+        return marker
+    }
+
+    /// The saved workout's ceremony opened in an earlier life of the app or the room: it ends now, quietly, with the
+    /// time its page opened — the page's moment has passed, the result is the one he saw. The finish went out when the
+    /// page opened. A marker that is damaged or another workout's changes nothing; only `endWorkout` removes one, and
+    /// the next page's `beginClosing` overwrites it.
+    private func endIfClosedBefore() {
+        guard closingSince == nil, let marker = Self.readClosing(in: folder, for: session) else { return }
+        closingSince = marker.closedAt
+        endWorkout()
+    }
+
+    private func saveClosing() {
+        guard let folder, let session, let closingSince,
+              let data = try? JSONEncoder().encode(ClosingMarker(workoutRef: session.ref, closedAt: closingSince)) else { return }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? data.write(to: Self.closingFile(in: folder), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     // MARK: - The workout in progress
@@ -355,6 +398,7 @@ final class EdzesStore {
     func beginClosing() {
         guard session != nil, closingSince == nil else { return }
         closingSince = clock()
+        saveClosing()
     }
 
     func endWorkout() {
@@ -365,6 +409,7 @@ final class EdzesStore {
         closingSince = nil
         session = nil
         if let sessionFile { try? FileManager.default.removeItem(at: sessionFile) }
+        if let folder { try? FileManager.default.removeItem(at: Self.closingFile(in: folder)) }
         signalRestEnd()
     }
 
@@ -437,7 +482,11 @@ final class EdzesStore {
             // lost (`WorkoutSession.apply`, mezo-r36n9.147).
             if var running = session {
                 // A finished one is a result: new targets would change what he reached (mezo-r36n9.240.3).
-                if closingSince == nil, !isFinishedOnServer(running) { running.apply(plan: fresh) }
+                if closingSince == nil, !isFinishedOnServer(running) {
+                    running.apply(plan: fresh)
+                    // A video saved while this read was on its way beats the older plan's copy (mezo-r36n9.234).
+                    for (id, url) in videos.savedVideos { running.setVideo(url, catalogId: id) }
+                }
                 if running != session { update(running) }
             }
         } catch {
@@ -560,29 +609,60 @@ final class EdzesStore {
         blockAnswered = true
     }
 
-    /// What he has ever done, per exercise — the one thing that can say „ez rekordkísérlet" truthfully. Loaded
-    /// once per run and never substituted: with no records at all, no mission is called a record attempt.
-    private(set) var records: [ExerciseRecord] = []
-    private var recordsLoaded = false
+    /// The all-time numbers per exercise, for the Rekordok sheet only: gold and the missions use each exercise's own
+    /// record bar. A failure is kept apart from an empty history.
+    private(set) var recordsLoad = RecordsLoad.loading
+    private var recordsRequest: Task<Void, Never>?
+    /// The exercise catalog and every technique video save (mezo-r36n9.234). The one owner of the catalog: the swap
+    /// sheet, the Technika sheet and the block's exercise settings all read this instance.
+    let videos: TechniqueVideoModel
     /// Every exercise he can pick from, for the swap sheet. Loaded only when that sheet is first opened.
-    private(set) var catalog: [CatalogExercise] = []
-    private var catalogLoaded = false
+    var catalog: [CatalogExercise] { videos.catalog }
 
+    /// Asks again after a failure, never twice at once, and never replaces records that have loaded. The request
+    /// isn't the caller's own task: closing the sheet that asked must not cancel it and leave a false failure.
     func loadRecords() async {
-        guard let client, !recordsLoaded else { return }
-        recordsLoaded = true
-        records = (try? await client.records()) ?? []
+        if case .loaded = recordsLoad { return }
+        if let recordsRequest { return await recordsRequest.value }
+        guard let client else { recordsLoad = .failed; return }
+        recordsLoad = .loading
+        let request = Task {
+            do { recordsLoad = .loaded(try await client.records()) } catch { recordsLoad = .failed }
+            recordsRequest = nil
+        }
+        recordsRequest = request
+        await request.value
     }
 
-    func loadCatalog() async {
-        guard let client, !catalogLoaded else { return }
-        catalogLoaded = true
-        catalog = (try? await client.catalog()) ?? []
+    private nonisolated static func catalogLoader(_ client: TrainClient?) -> TechniqueVideoModel.LoadCatalog? {
+        guard let client else { return nil }
+        return { @Sendable in try await client.catalog() }
     }
 
-    /// Today's missions: the steps the engine actually took, with his records deciding which of them is a
-    /// record attempt.
-    var missions: [TrainMission] { trainMissions(today?.value, records: records) }
+    /// Loads once; a failed load is asked again next time (it used to stay empty for the store's life).
+    func loadCatalog() async { await videos.loadCatalog() }
+
+    /// A technique video was saved for a catalog exercise: today's plan copy and the running workout learn it.
+    /// Deliberately **not** `update(_:)`: that re-arms the rest signal and the Lock Screen card, and a video changes
+    /// neither. A workout whose ceremony has opened is frozen, so it is left alone — checked now, when the result
+    /// lands, not when the save started.
+    func applyVideo(_ url: String?, catalogId: UUID) {
+        if let cached = today, cached.value.exercises.contains(where: { $0.catalogId == catalogId }) {
+            var plan = cached.value
+            for i in plan.exercises.indices where plan.exercises[i].catalogId == catalogId { plan.exercises[i].videoURL = url }
+            today = Cached(value: plan, fetchedAt: cached.fetchedAt, age: cached.age)
+        }
+        guard closingSince == nil, var running = session,
+              running.exercises.values.contains(where: { $0.catalogId == catalogId }) else { return }
+        running.setVideo(url, catalogId: catalogId)
+        guard running != session else { return }
+        session = running
+        saveSession()
+    }
+
+    /// Today's missions: the steps the engine actually took; each exercise's own record bar decides which of them
+    /// is a record attempt.
+    var missions: [TrainMission] { trainMissions(today?.value) }
 
     var blockAgeText: String? { Self.ageText(block?.age) }
 

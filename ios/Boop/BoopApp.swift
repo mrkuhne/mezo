@@ -30,6 +30,17 @@ struct BoopApp: App {
     }
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if let technique = UserDefaults.standard.string(forKey: "previewTechnique") {
+                TechniquePreviewRoot(state: technique)
+            } else { root }
+            #else
+            root
+            #endif
+        }
+    }
+
+    private var root: some View {
             RootView()
                 .environment(session)
                 // The Lock Screen card's tap: a widget URL reaches the app without a registered scheme.
@@ -42,7 +53,6 @@ struct BoopApp: App {
                     #endif
                     await session.bootstrap()
                 }
-        }
     }
 
     #if DEBUG

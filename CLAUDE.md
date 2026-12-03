@@ -168,7 +168,7 @@ Artifacts and `_link-status.mjs`) is history — read it only to recover what a 
 ### Boop — the native iOS app (epic `mezo-r36n9`, driver skill `/boop`)
 
 **Boop** follows the **Napkelte** canon (owner, 2026-11-10) — dark glass, a painted sky per page,
-colour only in the sky and the orbs, the orb rising as the morning sun, the selected orb as a lens:
+colour only in the sky and the orbs (Étel is the one exception, #187: tinted cards and drawn food), the orb rising as the morning sun, the selected orb as a lens:
 spec `docs/superpowers/specs/2026-11-10-boop-napkelte-design.md`, executable look
 `docs/design_2.0/prototypes/boop-ios-spike/BoopSpike/Aura*.swift`, kit `ios/BoopKit/Sources/BoopDesign/Napkelte/`.
 The companion is **Boop** (not Mezo). Visual iteration happens **in Xcode + the iOS Simulator** (a

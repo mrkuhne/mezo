@@ -14,9 +14,9 @@ import Foundation
 // taste: the web twin (`workoutState.ts`) assumed linear order in two places, and reordering
 // or skipping an exercise silently logged a set against the wrong one.
 
-/// How a set turned out, against the plan and against his own best.
+/// How a set turned out: gold when it beats its bar, otherwise against today's target.
 public enum SetVerdict: String, Codable, Sendable {
-    /// Better than anything he has done on this exercise.
+    /// A real best of the day or of all time (`RecordJudge`); `SessionSet.recordMark` says which, and what it beat.
     case record
     /// More than today's target asked for.
     case above
@@ -47,12 +47,17 @@ public struct SessionSet: Codable, Sendable, Equatable, Identifiable {
     /// part's — exactly what they mean on a straight set (T2's rule that keeps records and progression honest).
     public var technique: SetTechnique?
     public var legs: [LoggedLeg]?
+    /// What this set beat, frozen when it turned gold. Nil when it isn't gold, or an older build made it gold.
+    public var recordMark: RecordMark?
+    /// The exercise this set was done with, when a swap carried it onto another one; nil = this exercise's own set.
+    public var carriedFrom: String?
 
     public init(id: UUID = UUID(), kind: SetKind = .working, kg: Double?, reps: Int, rir: Int? = nil,
                 at: Date = Date(), verdict: SetVerdict = .onTarget, technique: SetTechnique? = nil,
-                legs: [LoggedLeg]? = nil) {
+                legs: [LoggedLeg]? = nil, recordMark: RecordMark? = nil, carriedFrom: String? = nil) {
         self.id = id; self.kind = kind; self.kg = kg; self.reps = reps; self.rir = rir
         self.at = at; self.verdict = verdict; self.technique = technique; self.legs = legs
+        self.recordMark = recordMark; self.carriedFrom = carriedFrom
     }
 
     /// The half reps logged after this set, when there were any.
@@ -105,7 +110,8 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
     /// The owner's durable note, **shown while lifting** — the Lágy rule: not behind a button.
     public var note: String?
     public var feedback: ExerciseFeedback?
-    /// His best ever on this exercise, for the record verdict.
+    /// Last time's weight and reps: **only the prefill's fallback**, never what makes a set gold
+    /// (`recordBaseline`).
     public var bestKg: Double?
     public var bestReps: Int?
     /// The technique on the last working set and the challenge flag (T2/T3). Optional so a session saved by an
@@ -124,6 +130,16 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
     /// Where the special set was started: a set added or dropped later never moves it. Optional so an older save
     /// still restores.
     public var specialAt: Int?
+    /// The exercise's id in the catalog. Optional so an older save still restores.
+    public var catalogId: UUID?
+    /// What a set has to beat to be gold (`RecordJudge`). Optional so an older save still restores.
+    public var recordBaseline: RecordBaseline?
+    /// The catalog row's technique video when the workout started, or as saved since (mezo-r36n9.234). Optional so an
+    /// older save still restores. Only the Technika sheet reads it; it never changes a step, a set or a rest.
+    public var videoURL: String?
+
+    /// How many of its own sets are gold; one a swap carried over belongs to the exercise it was done with.
+    public var recordCount: Int { logged.count { $0.verdict == .record && $0.carriedFrom == nil } }
 
     public var isChallenge: Bool { challenge ?? false }
 
@@ -168,12 +184,15 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
                 adjustment: Int = 0, skipped: Bool = false, note: String? = nil,
                 feedback: ExerciseFeedback? = nil, bestKg: Double? = nil, bestReps: Int? = nil,
                 technique: SetTechnique? = nil, challenge: Bool? = nil, challengeBest: Int? = nil,
-                skippedToday: SkippedTechnique? = nil) {
+                skippedToday: SkippedTechnique? = nil, catalogId: UUID? = nil,
+                recordBaseline: RecordBaseline? = nil, videoURL: String? = nil) {
         self.id = id; self.name = name; self.muscle = muscle; self.planned = planned; self.logged = logged
         self.adjustment = adjustment; self.skipped = skipped; self.note = note; self.feedback = feedback
         self.bestKg = bestKg; self.bestReps = bestReps
         self.technique = technique; self.challenge = challenge; self.challengeBest = challengeBest
         self.skippedToday = skippedToday
+        self.catalogId = catalogId; self.recordBaseline = recordBaseline?.usable
+        self.videoURL = videoURL
     }
 }
 
@@ -247,7 +266,9 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
                                         note: e.note,
                                         bestKg: e.lastWeek?.weightKg, bestReps: e.lastWeek?.reps,
                                         technique: e.technique, challenge: e.challenge,
-                                        challengeBest: e.challengeBest, skippedToday: e.skippedToday)
+                                        challengeBest: e.challengeBest, skippedToday: e.skippedToday,
+                                        catalogId: e.catalogId, recordBaseline: e.recordBaseline,
+                                        videoURL: e.videoURL)
         }
         // A workout already open on the server: its logged sets come back into the session, so
         // reopening the player continues rather than starting again.
@@ -316,8 +337,8 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
         guard let id = currentExerciseId, let exercise = exercises[id] else { return .finish }
         let index = exercise.logged.count
         let plan = exercise.plan(at: index)
-        var set = SessionSet(kind: plan?.kind ?? .working, kg: kg, reps: reps, rir: rir, at: now,
-                             verdict: Self.verdict(kg: kg, reps: reps, plan: plan, exercise: exercise))
+        var set = Self.judged(SessionSet(kind: plan?.kind ?? .working, kg: kg, reps: reps, rir: rir, at: now),
+                              plan: plan, before: exercise.logged, baseline: exercise.recordBaseline)
         if plan?.isSpecial == true { exercises[id]?.specialAt = index }
         // **A technique set is not done when its main part is.** `plan(at:)` gives the technique to one set only.
         if let plan, plan.isTechnique, let t = plan.technique {
@@ -476,7 +497,8 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
         exercises[id]?.adjustment -= 1
     }
 
-    /// Correct a set he already logged — a mistyped weight is the commonest thing in a gym.
+    /// Correct a set he already logged — a mistyped weight is the commonest thing in a gym. Its exercise's later
+    /// sets are judged again too. A set a swap carried over changes its numbers only.
     public mutating func edit(setId: UUID, kg: Double?, reps: Int, rir: Int?) {
         for (id, exercise) in exercises {
             guard let index = exercise.logged.firstIndex(where: { $0.id == setId }) else { continue }
@@ -484,10 +506,25 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
             updated.logged[index].kg = kg
             updated.logged[index].reps = reps
             updated.logged[index].rir = rir
-            updated.logged[index].verdict = Self.verdict(kg: kg, reps: reps,
-                                                         plan: exercise.plan(at: index), exercise: exercise)
             exercises[id] = updated
+            if updated.logged[index].carriedFrom == nil { rejudge(id, from: index) }
             return
+        }
+    }
+
+    /// Judges an exercise's own sets again in logged order, from `index` on, and the main part of a technique set
+    /// still in progress on it. Carried sets keep their verdict and mark.
+    private mutating func rejudge(_ id: UUID, from index: Int) {
+        guard var exercise = exercises[id] else { return }
+        for i in exercise.logged.indices where i >= index && exercise.logged[i].carriedFrom == nil {
+            exercise.logged[i] = Self.judged(exercise.logged[i], plan: exercise.plan(at: i),
+                                             before: Array(exercise.logged[..<i]), baseline: exercise.recordBaseline)
+        }
+        exercises[id] = exercise
+        if var run = technique, run.exerciseId == id {
+            run.main = Self.judged(run.main, plan: exercise.plan(at: exercise.logged.count),
+                                   before: exercise.logged, baseline: exercise.recordBaseline)
+            technique = run
         }
     }
 
@@ -521,11 +558,15 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
 
     /// Swap an exercise for another, keeping its place and its set plan. What is already
     /// logged stays with the row — he did those sets, whatever the row is called now.
-    public mutating func swap(_ id: UUID, forId newId: UUID, name: String, muscle: String) {
+    public mutating func swap(_ id: UUID, forId newId: UUID, name: String, muscle: String,
+                              catalogId: UUID? = nil) {
+        // A technique set in progress is a set he did with the old exercise.
+        if technique?.exerciseId == id { _ = completeTechnique(now: Date()) }
         guard var exercise = exercises[id] else { return }
         let replacement = SessionExercise(id: newId, name: name, muscle: muscle, planned: exercise.planned,
-                                          logged: exercise.logged, adjustment: exercise.adjustment,
-                                          skipped: exercise.skipped, note: nil, feedback: exercise.feedback)
+                                          logged: Self.carried(from: exercise), adjustment: exercise.adjustment,
+                                          skipped: exercise.skipped, note: nil, feedback: exercise.feedback,
+                                          catalogId: catalogId)
         exercises.removeValue(forKey: id)
         exercises[newId] = replacement
         if let at = order.firstIndex(of: id) { order[at] = newId }
@@ -563,22 +604,44 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
         if technique?.exerciseId == id { _ = completeTechnique(now: Date()) }
         guard let old = exercises[id] else { return }
         let replacement = SessionExercise(id: exercise.id, name: exercise.name, muscle: exercise.muscle,
-                                          planned: exercise.sets, logged: old.logged,
+                                          planned: exercise.sets, logged: Self.carried(from: old),
                                           adjustment: 0, skipped: old.skipped, note: exercise.note,
                                           feedback: old.feedback,
                                           bestKg: exercise.lastWeek?.weightKg, bestReps: exercise.lastWeek?.reps,
                                           technique: exercise.technique, challenge: exercise.challenge,
-                                          challengeBest: exercise.challengeBest, skippedToday: exercise.skippedToday)
+                                          challengeBest: exercise.challengeBest, skippedToday: exercise.skippedToday,
+                                          catalogId: exercise.catalogId, recordBaseline: exercise.recordBaseline,
+                                          videoURL: exercise.videoURL)
         exercises.removeValue(forKey: id)
         exercises[exercise.id] = replacement
         if let at = order.firstIndex(of: id) { order[at] = exercise.id }
         if currentExerciseId == id { currentExerciseId = exercise.id }
     }
 
+    /// A replaced exercise's sets as its replacement holds them: each keeps the name it was done under, its verdict
+    /// and its mark, and never counts for the replacement's bar.
+    private static func carried(from exercise: SessionExercise) -> [SessionSet] {
+        exercise.logged.map { set in
+            var set = set
+            set.carriedFrom = set.carriedFrom ?? exercise.name
+            return set
+        }
+    }
+
     /// Record (or clear) „nem esik jól" on one exercise of the session.
     public mutating func setDiscomfort(_ on: Bool, for id: UUID) {
         exercises[id]?.discomfort = on ? true : nil
     }
+
+    /// A technique video saved for a catalog exercise (mezo-r36n9.234): every row of that exercise gets it. Nothing
+    /// else changes — no step, set, value, order or rest.
+    public mutating func setVideo(_ url: String?, catalogId: UUID) {
+        for (id, e) in exercises where e.catalogId == catalogId { exercises[id]?.videoURL = url }
+    }
+
+    /// When the running rest ends: a technique step's countdown first, else the rest between sets. The Technika
+    /// sheet's rest line reads it live.
+    public var currentRestEndsAt: Date? { technique?.restEndsAt ?? restEndsAt }
 
     /// Skip the rest and get on with it.
     public mutating func skipRest() { restEndsAt = nil; restTotal = nil }
@@ -632,6 +695,10 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
     /// over the server's (its own write may still be in the queue). A technique set in progress is not touched,
     /// and the exercise in front of him stays in front of him once he has lifted on it; before that, the first
     /// unfinished one of the new order is in front — the order is what he just changed.
+    ///
+    /// A fresh record baseline replaces the stored one, last time and the catalog id **with their empty values
+    /// too**. Without one (an older server) the stored values stay. Either way it counts for later sets only: the
+    /// verdicts he has already seen stay.
     public mutating func apply(plan today: TodayWorkout) {
         if let mine = templateSessionId, let theirs = today.templateSessionId, mine != theirs { return }
         var fresh: [UUID] = []
@@ -642,18 +709,29 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
                 existing.muscle = e.muscle
                 existing.planned = e.sets
                 if existing.note?.isEmpty != false { existing.note = e.note }
-                existing.bestKg = e.lastWeek?.weightKg ?? existing.bestKg
-                existing.bestReps = e.lastWeek?.reps ?? existing.bestReps
+                if let baseline = e.recordBaseline {
+                    existing.recordBaseline = baseline
+                    existing.bestKg = e.lastWeek?.weightKg
+                    existing.bestReps = e.lastWeek?.reps
+                    existing.catalogId = e.catalogId
+                } else {
+                    existing.bestKg = e.lastWeek?.weightKg ?? existing.bestKg
+                    existing.bestReps = e.lastWeek?.reps ?? existing.bestReps
+                    existing.catalogId = e.catalogId ?? existing.catalogId
+                }
                 existing.technique = e.technique
                 existing.challenge = e.challenge
                 existing.challengeBest = e.challengeBest
                 existing.skippedToday = e.skippedToday
+                if e.catalogId != nil { existing.videoURL = e.videoURL }     // an older server sends no id: keep it
                 map[e.id] = existing
             } else {
                 map[e.id] = SessionExercise(id: e.id, name: e.name, muscle: e.muscle, planned: e.sets, note: e.note,
                                             bestKg: e.lastWeek?.weightKg, bestReps: e.lastWeek?.reps,
                                             technique: e.technique, challenge: e.challenge,
-                                            challengeBest: e.challengeBest, skippedToday: e.skippedToday)
+                                            challengeBest: e.challengeBest, skippedToday: e.skippedToday,
+                                            catalogId: e.catalogId, recordBaseline: e.recordBaseline,
+                                            videoURL: e.videoURL)
             }
             fresh.append(e.id)
         }
@@ -696,14 +774,19 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
             ?? order[..<at].first { exercises[$0]?.isDone == false }
     }
 
-    /// How a set reads on the rest screen. A record beats his own best; otherwise it is read
-    /// against what today asked for. With no target at all it is simply „a terv" — the app
-    /// does not invent one to judge him by.
-    static func verdict(kg: Double?, reps: Int, plan: PrescribedSet?, exercise: SessionExercise) -> SetVerdict {
-        if let kg, let bestKg = exercise.bestKg, let bestReps = exercise.bestReps,
-           kg > bestKg || (kg == bestKg && reps > bestReps) {
-            return .record
-        }
+    /// The set with its verdict: gold with the bar it beat frozen on it, otherwise read against today's target.
+    private static func judged(_ set: SessionSet, plan: PrescribedSet?, before: [SessionSet],
+                               baseline: RecordBaseline?) -> SessionSet {
+        var set = set
+        set.recordMark = RecordJudge.mark(kg: set.kg, reps: set.reps, kind: set.kind, before: before,
+                                          baseline: baseline)
+        set.verdict = set.recordMark == nil ? verdict(kg: set.kg, reps: set.reps, plan: plan) : .record
+        return set
+    }
+
+    /// A set against what today asked for. With no target at all it is simply „a terv" — the app does not invent
+    /// one to judge him by.
+    static func verdict(kg: Double?, reps: Int, plan: PrescribedSet?) -> SetVerdict {
         guard let targetReps = plan?.targetReps else { return .onTarget }
         if let kg, let targetKg = plan?.targetKg, kg > targetKg, reps >= targetReps { return .above }
         if reps > targetReps { return .above }

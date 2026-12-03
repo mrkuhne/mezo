@@ -2251,5 +2251,187 @@
     "miert": "A lap alját összevetettük a jóváhagyott próbaváltozattal, és ez a három eltérés látszott. Te döntöttél így: „Maradjon így”.",
     "kovetkezmeny": "Az app emiatt nem változik. A döntés csak erre a három eltérésre vonatkozik, más eltérésre és a lapok közös keretére nem.",
     "levaltotta": "Ebben a három pontban az „Az étkezés oldala” döntés próbaváltozatát módosítja. Elvetve: visszaállítani a próbaváltozat szerint."
+  },
+  "d-2026-12-01-technika-video-kinezet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó kinézete: a gyakorlat képe a gomb",
+    "suly": "Közepes",
+    "valasztas": "A próbaváltozat kinézete jó, a kártyán a B változattal: ha van videó, a gyakorlat képe nyitja meg a Technika lapot, és egy kis lejátszás jel van rajta.",
+    "miert": "Az ajánlást fogadtad el. Így hosszú névnél sem csúszik lejjebb a „Kész” gomb a legkisebb telefonon.",
+    "kovetkezmeny": "A terv ebből a kinézetből indul. A VoiceOvert és a csökkentett mozgást az építéskor kell ellenőrizni.",
+    "levaltotta": "Nem ezt választottad: külön gomb a gyakorlat neve mellett."
+  },
+  "d-2026-12-01-technika-video-instagram": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Az Instagram-videó a Technika lapon marad",
+    "suly": "Közepes",
+    "valasztas": "Az Instagram-videó a Technika lapon játszódik le, nem külön ablakban.",
+    "miert": "A telefonos próbán mindkét módot jónak jelezted, bejelentkezés nélkül. Az ajánlást fogadtad el: a videó mellett ott maradnak a képek és a pihenő.",
+    "kovetkezmeny": "Külön ablak nem készül. Ha az Instagram változtat, a lejátszás elromolhat; a „Megnyitás kint” mindig megmarad.",
+    "levaltotta": "Megerősíti a „Mindkét videó a Technika lapon játszódik le” döntést. Nem ezt választottad: külön ablak."
+  },
+  "d-2026-12-01-menu-edzesnap": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Terv",
+      "Étel"
+    ],
+    "cim": "A heti menüben edzésnapra több étel jut",
+    "suly": "Közepes",
+    "valasztas": "A heti menü és a bevásárlólista előre számol a tervezett edzéssel, ezért edzés- és sportnapra több étel kerül, mint pihenőnapra.",
+    "miert": "Te döntöttél így: „Igen, több legyen”. A menü addig minden napra ugyanannyival számolt, mert az edzés csak a rögzítése után emelte a keretet, a menü viszont előre készül.",
+    "kovetkezmeny": "Az Étel szoba napi kerete továbbra is csak a rögzített edzés után nő, ezért addig a menü többet mutat nála. Ha egy edzés elmarad, a már megtervezett étel több lehet a kelleténél.",
+    "levaltotta": "Semmit nem vált le: az Étel napi keretének szabálya változatlan."
+  },
+  "d-2026-12-02-technika-video-terv": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A technikavideó építési terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Nyolc lépésben épül meg: videó a gyakorlat képéről nyílik a lejátszóban, és a blokk gyakorlatbeállításaiból is elérhető. Az építés akkor indul, ha a napi rekord és az edzés lezárásának új oldala már a fő ágban van.",
+    "miert": "Az ajánlást fogadtad el. A terv mindent előre felsorol, így az építés közben nem kell kérdezni.",
+    "kovetkezmeny": "Két másik munka fájljait a terv szerinti részeken módosíthatjuk. A telefonra telepítéshez külön engedély kell, és az éles adatokhoz nem nyúlunk.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-12-02-unnepi-lezaras-javitas-telepites": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Javítjuk a lezárás ritka hibáját, utána egy közös telepítés jön",
+    "suly": "Közepes",
+    "valasztas": "Az edzés lezárásának ritka hibáját (ha az app a lezáró oldalon áll le, mielőtt a szerver visszaigazolta) most javítjuk, egy régi edzésmunka foglalása ellenére. Ha a javítás kész és a tesztek zöldek, egyetlen telepítés megy fel a telefonra a javítással és a napi rekordokkal; a koppintásnaplós próbaváltozat miatti tiltás erre a telepítésre nem vonatkozik.",
+    "miert": "Az ajánlást fogadtad el: ez volt az egyetlen dolog, ami az edzésrészt a telepítéstől elválasztotta, és így csak egyszer kell frissíteni.",
+    "kovetkezmeny": "Más munkák foglalásai érvényben maradnak; a telepítés után egy valódi edzésen nézzük végig a telefonon.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-29-etel-szines-kartyak": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színes kártyákat és rajzolt ételeket kap",
+    "suly": "Közepes",
+    "valasztas": "B irány: a zöld ég marad, a kártyák, az ikonok és a grafikonok színt kapnak; fotó helyett rajzolt étel látszik.",
+    "miert": "Az oldalak túl sötétek, élettelenek és színtelenek voltak.",
+    "kovetkezmeny": "Az Ételben lazul az a szabály, hogy szín csak az égen és a gömbökön lehet. A többi terület nem változik.",
+    "levaltotta": "Az Ételben: szín csak az égen és a gömbökön."
+  },
+  "d-2026-11-29-receptek-stock-kepek": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "A meglévő receptek szabadon használható képet kapnak",
+    "suly": "Kicsi",
+    "valasztas": "Mind a 30 recept a fogáshoz választott, szabadon használható képet kapott.",
+    "miert": "Egyik receptnek sem volt fotója.",
+    "kovetkezmeny": "A képek a receptnél bármikor saját fotóra cserélhetők vagy törölhetők.",
+    "levaltotta": ""
+  },
+  "d-2026-11-29-etel-nyugodt": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színe nyugodt erősségű",
+    "suly": "Kicsi",
+    "valasztas": "A „Nyugodt” erősség: a színek jól látszanak, de nem harsányak.",
+    "miert": "Két kipróbált erősség közül ezt választottad; a próba az élénkebbet ajánlotta.",
+    "kovetkezmeny": "Ez csak az erősséget döntötte el; a teljes kinézetet külön fogadtad el, két körben.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-29-etel-rendezett-kartya": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "A Ma oldal étkezéskártyája rendezettebb, egy sorban a kalória",
+    "suly": "Közepes",
+    "valasztas": "A kép és a szöveg felül kezdődik, a makrók egyenlő oszlopokban állnak, a kártya fejében egy sorban áll a kalória és a kerete. Alatta csak az AI pontszám áll, nagyban. Több étkezéses kártyán minden étkezés kalóriája kicsiben az ideje mellett is látszik.",
+    "miert": "„Mehet a rendezett.” Később: „elég felső sorban a kalória, alatta legyen nagyban csak az AI pontszám.” A kalória korábban kétszer is szerepelt a kártyán.",
+    "kovetkezmeny": "Egy mező vagy gomb sem tűnt el, csak a kalória kettős megjelenése.",
+    "levaltotta": "A kártya korábbi elrendezése: a sorok kalóriája és pontszáma a kártya összege alatt."
+  },
+  "d-2026-11-29-etel-szikras-gomb": {
+    "datum": "2026-11-29",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az AI pontszám saját ikont kap: a szikrás gömb",
+    "suly": "Kicsi",
+    "valasztas": "A „Szikrás gömb”: egy gömb, a pontszámig megtöltve, egy szikrával. A pontszám száma mindig mellette áll.",
+    "miert": "Az ételpontszámnak saját jele kell, hogy első pillantásra felismerd.",
+    "kovetkezmeny": "A korábbi tál ikon kimarad.",
+    "levaltotta": "A tál ikon."
+  },
+  "d-2026-11-30-etel-kor1-elfogadva": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel első próbakörét elfogadtad: Ma és Receptek",
+    "suly": "Közepes",
+    "valasztas": "A Ma és a Receptek oldal kinézete a jobb oldali változat szerint, a kalória egy sorban az étkezés neve mellett (ha elfér), több étkezéses kártyán az idő mellett is.",
+    "miert": "„Jobb oldali, elfogadom.”",
+    "kovetkezmeny": "Ez lett az építés mércéje; a még nem ellenőrzött szempontok (kontraszt, nagy betű, mozgáscsökkentés) a végső ellenőrzési listára kerültek.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-30-etel-kor2-elfogadva": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel második próbakörét elfogadtad: Kamra, Hét, heti menü, kamratétel",
+    "suly": "Közepes",
+    "valasztas": "Minden élelmiszercsoportnak saját színe és rajza van; a feldolgozottság külön kék-lila skálán áll, mindig szavakkal; a Hét oszlopai nullától indulnak és fehérje, szénhidrát, zsír szerint oszlanak, jelmagyarázattal; a heti menü az étkezések színében áll; a kamratétel lapja a csoportja színét viseli.",
+    "miert": "„Elfogadom a 2. kört, mehet a terv.”",
+    "kovetkezmeny": "A döntés csak ezt a négy nézetet fedi; a többi Étel-oldal ugyanilyen stílust kap, külön képkör nélkül.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-11-30-etel-terv-jovahagyva": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színes kinézetének építési terve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Tíz lépésben épül meg. A próbán nem szereplő Étel-oldalak ugyanazt a stílust kapják; a három „üres” felirat hibás betöltés után külön jegybe megy, ott te választod ki a keret túllépésének szövegét; a közös alsó sáv feliratai is külön jegybe mennek, előbb rövid próbával.",
+    "miert": "„Jóváhagyom.” – a három ajánlással együtt.",
+    "kovetkezmeny": "Nincs további képkör. Az Étel oldalain a számok, mezők és gombok ugyanazok maradnak.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-12-01-etel-vidd-vegig": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Az Étel színes sorozatot végigviszem, al-munkamenetekkel",
+    "suly": "Kicsi",
+    "valasztas": "A 4–10. lépés egymás után fut, lépésenként külön kérdés nélkül, a végén egy összefésülés a fő ágba.",
+    "miert": "„Vidd végig az egész fejlesztést, és szólj, ha vége, subsessionöket használva.”",
+    "kovetkezmeny": "Külön engedély kell még: az éles adatba írás, a telefon átvétele más munkától, a jóváhagyott kinézet bármilyen módosítása, más jegy munkája.",
+    "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-12-03-kozos-telepites-legfrissebb": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "cim": "A közös telepítés a legfrissebb változattal megy",
+    "suly": "Kicsi",
+    "valasztas": "A telefonra egyetlen telepítéssel a legfrissebb változat kerül: a napi rekord, a lezárás javítása, a technika videó és az Étel színes sorozata együtt.",
+    "miert": "„A legfrissebb, mind” — mind a négy munka kész és tesztelt, így csak egyszer kell frissíteni.",
+    "kovetkezmeny": "A telepítés után mindhármat egy valódi edzésen és étkezésen nézzük végig a telefonon. Éles adatba írásra ez nem engedély.",
+    "levaltotta": "Kiegészíti a 2026-12-02-i közös telepítési döntést."
   }
 }

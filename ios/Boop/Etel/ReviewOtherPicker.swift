@@ -55,7 +55,7 @@ struct ReviewOtherPicker: View {
     private var divider: some View { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
 
     private func note(_ text: String) -> some View {
-        Text(text).nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+        Text(text).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
     }
 
     private func pills(_ r: PantryRow) -> [(String, EtelPill.Tone)] {
@@ -70,7 +70,7 @@ struct ReviewOtherPicker: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(name).nkFont(14.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let sub, !sub.isEmpty { Text(sub).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1) }
+                    if let sub, !sub.isEmpty { Text(sub).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1) }
                     if !pills.isEmpty {
                         NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(pills, id: \.0) { EtelPill(text: $0.0, tone: $0.1) } }
                     }

@@ -37,9 +37,13 @@ struct WorkoutPlayer: View {
     /// Exercise name (lowercased) → the server's demo still. Built by the room from today's plan and the
     /// catalog, so a swapped-in exercise brings its own picture with it.
     let photos: [String: String]
-    /// Everything he can swap to, and everything he has ever lifted. Loaded by the room, lazily.
+    /// Everything he can swap to. Loaded by the room, lazily.
     let catalog: [CatalogExercise]
-    let records: [ExerciseRecord]
+    /// The technique videos (mezo-r36n9.234): the same model the block's exercise settings use.
+    let videos: TechniqueVideoModel
+    /// The Rekordok sheet's all-time numbers, and how it asks for them again after a failure.
+    let recordsLoad: RecordsLoad
+    let onLoadRecords: () async -> Void
     /// Closing the player without finishing: the workout keeps running.
     let onMinimise: () -> Void
     /// Everything is logged: go to the ceremony.
@@ -79,6 +83,8 @@ struct WorkoutPlayer: View {
     @State private var edited: Set<UUID> = []
     @State private var feedback = ExerciseFeedback()
     @State private var sheet: PlayerSheet?
+    /// The exercise the Technika sheet opened on.
+    @State private var techniqueTarget: TechniqueTarget?
     @State private var swapping = false
     /// Why the last swap could not be done. It stays **in the sheet**, not in a toast: a message that explains
     /// why nothing happened has to be where he is still looking.
@@ -89,6 +95,7 @@ struct WorkoutPlayer: View {
     /// See `allDone`.
     @State private var allDoneShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Ticks once a second so the countdown moves; nothing else depends on it.
     @State private var now = Date()
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -127,6 +134,8 @@ struct WorkoutPlayer: View {
         .onAppear {
             loadCurrent()
             #if DEBUG
+            // `-previewRekordBar YES` (mezo-r36n9.235): invented record bars on today's preview, as a fresh plan.
+            if let barred = RecordsDemo.withBars(session) { session = barred }
             // `-previewEdzesSwap YES`: the review opens straight on the swap sheet of the first exercise
             // (`-previewEdzesSwapAt N`: of the N-th, counted from 0).
             let at = UserDefaults.standard.integer(forKey: "previewEdzesSwapAt")
@@ -145,7 +154,7 @@ struct WorkoutPlayer: View {
                 case "swapBlock": sheet = .swap(first.id, true)
                 // mezo-r36n9.197.5: the rest of the player's sheets, for the before/after review.
                 case "records": sheet = .records(first.id)
-                case "technique": sheet = .technique(first.id)
+                case "technique": openTechnique(first.id)
                 case "pick": sheet = .pick
                 case "edit":
                     _ = session.log(kg: kg > 0 ? kg : nil, reps: reps, rir: rir)
@@ -315,7 +324,20 @@ struct WorkoutPlayer: View {
     /// else he can do with it.
     private func exerciseHead(_ e: SessionExercise) -> some View {
         HStack(alignment: .top, spacing: 13) {
-            NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
+            if showsVideoButton(e) {
+                // Card B (#179): the photo itself opens the technique video; the badge says so. Nothing plays yet.
+                Button { openTechnique(e.id) } label: {
+                    NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
+                        .overlay(alignment: .bottomTrailing) { TechniquePlayBadge().offset(x: 4, y: 4) }
+                        .frame(width: 58, height: 58)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Technikavideó megnyitása")
+                .frameProbe("player.videoButton")
+            } else {
+                NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
+            }
             VStack(alignment: .leading, spacing: 3) {
                 // The muscle group is gone from here (owner, 2026-11-17): standing in front of the machine
                 // he knows what he is working, and the name is the only thing worth the top of the screen.
@@ -338,6 +360,18 @@ struct WorkoutPlayer: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frameProbe("player.head")
+    }
+
+    /// Only an exercise with a video link gets the photo button; any other keeps today's plain photo.
+    private func showsVideoButton(_ e: SessionExercise) -> Bool {
+        if case .link = videos.shown(catalogId: e.catalogId, copy: e.videoURL) { return true }
+        return false
+    }
+
+    /// Opens the Technika sheet on this exercise as it is now: the sheet stays on it if the workout moves on.
+    private func openTechnique(_ id: UUID) {
+        techniqueTarget = session.exercises[id].map { TechniqueTarget.from(exercise: $0, catalog: videos.catalog) }
+        sheet = .technique(id)
     }
 
     /// The technique to put on the head: the exercise's own, unless the challenge already says it (the challenge's
@@ -544,8 +578,13 @@ struct WorkoutPlayer: View {
     }
 
     /// **The verdict of the set just done** — the reason the rest screen exists at all.
-    private func verdictCard(_ set: SessionSet, exercise: SessionExercise) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+    private func verdictCard(_ logged: SessionSet, exercise: SessionExercise) -> some View {
+        #if DEBUG
+        let set = RecordsDemo.rest(logged)
+        #else
+        let set = logged
+        #endif
+        return HStack(alignment: .top, spacing: 12) {
             // The same mark as the set table's, so the card and the row agree at a glance.
             Group {
                 switch set.verdict {
@@ -560,8 +599,8 @@ struct WorkoutPlayer: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(verdictEyebrow(set, exercise))
                     .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Text(set.verdict.hungarian).nkFont(19, design: .serif).foregroundStyle(.white)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+                Text(set.recordMark.map(recordTitle) ?? set.verdict.hungarian).nkFont(19, design: .serif).foregroundStyle(.white)
                 Text(verdictLine(set, exercise))
                     .nkFont(13).foregroundStyle(.white.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
@@ -574,17 +613,16 @@ struct WorkoutPlayer: View {
     }
 
     /// „3. szett · 80 × 8", and the exercise's name too when the set belongs to the one he has just finished
-    /// rather than the one in front of him.
+    /// rather than the one in front of him, or when a swap carried it over (the name it was done under).
     private func verdictEyebrow(_ set: SessionSet, _ e: SessionExercise) -> String {
         let index = (e.logged.firstIndex { $0.id == set.id } ?? e.logged.count - 1) + 1
-        let head = e.id == session.currentExerciseId ? "" : "\(e.name) · "
+        let name = set.carriedFrom ?? (e.id == session.currentExerciseId ? nil : e.name)
+        let head = name.map { "\($0) · " } ?? ""
         return "\(head)\(index). szett · \(setText(set))"
     }
 
     private func verdictLine(_ set: SessionSet, _ e: SessionExercise) -> String {
-        if set.verdict == .record, let bestKg = e.bestKg, let bestReps = e.bestReps {
-            return "Az eddigi legjobb \(nkKg(bestKg)) × \(bestReps) volt."
-        }
+        if let mark = set.recordMark { return recordLine(mark) }
         let index = e.logged.firstIndex { $0.id == set.id } ?? max(0, e.logged.count - 1)
         guard let plan = e.plan(at: index), let target = plan.targetReps else { return "Rögzítve." }
         let diff = set.reps - target
@@ -726,10 +764,10 @@ struct WorkoutPlayer: View {
                     Text("\(e.name) kész".uppercased())
                         .nkFont(10, .medium, design: .monospaced).tracking(1.2)
                         .foregroundStyle(.white.opacity(0.5))
-                    if records(e) > 0 {
+                    if e.recordCount > 0 {
                         HStack(spacing: 4) {
                             NKGlyph("medal-sun", NK.gold, size: 12)
-                            Text("\(records(e)) rekord").nkFont(10, .semibold, design: .monospaced)
+                            Text("\(e.recordCount) rekord").nkFont(10, .semibold, design: .monospaced)
                                 .foregroundStyle(NK.gold)
                         }
                         .padding(.horizontal, 7).padding(.vertical, 3)
@@ -793,7 +831,6 @@ struct WorkoutPlayer: View {
         return ("\(today) félismétlés", false)
     }
 
-    private func records(_ e: SessionExercise) -> Int { e.logged.filter { $0.verdict == .record }.count }
 
     private func question(_ title: String, _ options: [String], value: Binding<Int>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -930,6 +967,8 @@ struct WorkoutPlayer: View {
         /// The swap is a long list with cards: it opens full height, as on the approved spike.
         var isSwap: Bool { if case .swap = self { true } else { false } }
         var isGym: Bool { if case .gym = self { true } else { false } }
+        var isRecords: Bool { if case .records = self { true } else { false } }
+        var isTechnique: Bool { if case .technique = self { true } else { false } }
     }
 
     @ViewBuilder private func sheet(for sheet: PlayerSheet) -> some View {
@@ -945,7 +984,7 @@ struct WorkoutPlayer: View {
             case .gym: gymSheet?()
             }
         }
-        .presentationDetents(sheet.isSwap || sheet.isGym ? [.large] : [.medium, .large])
+        .presentationDetents(sheet.isSwap || sheet.isGym || sheet.isRecords || sheet.isTechnique ? [.large] : [.medium, .large])
         .presentationBackground(NK.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
@@ -1063,7 +1102,7 @@ struct WorkoutPlayer: View {
                 menuRow("repeat-deep", "Ma mást csinálok helyette") { sheet = .swap(id, false) }
                 menuRow("repeat-deep", "Lecserélem a mezociklusban is") { sheet = .swap(id, true) }
                 menuRow("medal-sun", "Rekordok") { sheet = .records(id) }
-                menuRow("camera-ink", "Technika") { sheet = .technique(id) }
+                menuRow("camera-ink", "Technika") { openTechnique(id) }
                 menuRow("plus-ink", "Egy szettel több") {
                     session.addSet(to: id); sheet = nil; say("Egy szettel több")
                 }
@@ -1193,83 +1232,23 @@ struct WorkoutPlayer: View {
         }
     }
 
-    /// What he has ever done on this exercise — his own history, nothing computed here.
-    private func recordsSheet(_ id: UUID) -> some View {
-        let e = session.exercises[id]
-        let record = records.first { $0.name.caseInsensitiveCompare(e?.name ?? "") == .orderedSame }
-        return NKSheetFrame(hue: hue, eyebrow: e?.name ?? "Gyakorlat", title: "Rekordok") {
-            if let r = record {
-                VStack(alignment: .leading, spacing: 12) {
-                    if let best = r.bestSet {
-                        recordRow("A legnehezebb szett",
-                                  [best.weightKg.map { nkKg($0) }, "\(best.reps) ismétlés"].compactMap { $0 }.joined(separator: " × "),
-                                  best.date, gold: true)
-                    }
-                    if let e1rm = r.bestE1rm {
-                        recordRow("Becsült egyismétléses maximum", nkKg(e1rm), r.bestE1rmSet?.date, gold: false)
-                    }
-                    if let vol = r.bestSessionVolumeKg {
-                        recordRow("A legtöbb egy edzésen", nkKg(vol), r.bestSessionVolumeDate, gold: false)
-                    }
-                    recordRow("Eddig összesen", "\(r.sessionCount) alkalom · \(r.totalSets) szett", nil, gold: false)
-                }
-                .workoutCard(h: 10, v: 4)
-            } else {
-                NKNotLiveYet(hue: hue, title: "Ezzel még nincs előzményed",
-                             line: "Amint néhány szettet rögzítesz ebből a gyakorlatból, itt fognak állni a rekordjaid.")
-            }
+    @ViewBuilder private func recordsSheet(_ id: UUID) -> some View {
+        if let e = session.exercises[id] {
+            #if DEBUG
+            let model = RecordsDemo.model ?? RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date()))
+            #else
+            let model = RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date()))
+            #endif
+            RecordsSheet(name: e.name, hue: hue, model: model, onAppearLoad: onLoadRecords)
         }
     }
 
-    private func recordRow(_ label: String, _ value: String, _ date: String?, gold: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).nkFont(13).foregroundStyle(.white.opacity(0.65))
-                if let date { Text(date).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.35)) }
-            }
-            Spacer(minLength: 8)
-            Text(value).nkFont(17, .medium).foregroundStyle(gold ? NK.gold : .white)
+    /// The Technika sheet (mezo-r36n9.234): the exercise's technique video, its stills and the note. The target was
+    /// captured when the sheet opened; the rest line reads the session's rest end live.
+    @ViewBuilder private func techniqueSheet(_ id: UUID) -> some View {
+        if let target = techniqueTarget ?? session.exercises[id].map({ TechniqueTarget.from(exercise: $0, catalog: videos.catalog) }) {
+            TechniqueSheet(target: target, videos: videos, hue: hue, restEnds: { session.currentRestEndsAt }, onBack: nil)
         }
-        .padding(.vertical, 9)
-        .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-        .accessibilityElement(children: .combine)
-        .frameProbe("rec.\(label)")
-    }
-
-    /// The two demo stills the catalog has for the exercise — the start and the end of the movement — plus the
-    /// rep range the plan is working in. With no pictures it says so instead of showing an empty frame.
-    private func techniqueSheet(_ id: UUID) -> some View {
-        let e = session.exercises[id]
-        let c = catalog.first { $0.name.caseInsensitiveCompare(e?.name ?? "") == .orderedSame }
-        return NKSheetFrame(hue: hue, eyebrow: e?.name ?? "Gyakorlat", title: "Technika") {
-            VStack(alignment: .leading, spacing: 12) {
-                if c?.imageStartURL != nil || c?.imageEndURL != nil {
-                    HStack(spacing: 10) {
-                        techniqueFrame("Kiinduló", BoopConfig.mediaURL(c?.imageStartURL))
-                        techniqueFrame("Végpont", BoopConfig.mediaURL(c?.imageEndURL))
-                    }
-                } else {
-                    NKNoFreshData("Ehhez a gyakorlathoz nincs bemutató kép")
-                }
-                if let note = e?.note, !note.isEmpty {
-                    Text(note).nkFont(14).foregroundStyle(.white.opacity(0.8))
-                }
-                Text("A képek a gyakorlattárból jönnek. Videót a weben tudsz hozzárakni.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.45))
-            }
-            .workoutCard(h: 8, v: 8)
-        }
-    }
-
-    private func techniqueFrame(_ label: String, _ url: URL?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            NKRemoteBanner(url, hue: hue, height: 128)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            Text(label.uppercased()).nkFont(9, .medium, design: .monospaced).tracking(1.1)
-                .foregroundStyle(.white.opacity(0.5))
-        }
-        .frame(maxWidth: .infinity)
-        .frameProbe("tech.\(label)")
     }
 
     private func menuRow(_ glyph: String, _ label: String, action: @escaping () -> Void) -> some View {

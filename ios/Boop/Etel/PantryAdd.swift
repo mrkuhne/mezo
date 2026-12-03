@@ -235,7 +235,7 @@ private struct PantryAddHost: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Illeszd be egy termékoldal címét — kiolvasom belőle a tápértéket. A számokat te hagyod jóvá, mielőtt bármi a kamrádba kerülne.")
                     .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-                TextField("", text: $url, prompt: Text("https://…").foregroundStyle(.white.opacity(0.45)), axis: .vertical)
+                TextField("", text: $url, prompt: Text("https://…").foregroundStyle(.white.opacity(0.9)), axis: .vertical)
                     .lineLimit(1...3).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .nkFont(15).foregroundStyle(.white).focused($typing).accessibilityLabel("A termékoldal címe")
                     .padding(.horizontal, 18).padding(.vertical, 14).background(Capsule().fill(.white.opacity(0.08)))
@@ -352,7 +352,7 @@ struct PantryConfirm: View {
                     .frame(maxWidth: .infinity).frame(height: 50).background(Capsule().fill(.white.opacity(m.canSave ? 0.95 : 0.3)))
             }
             .buttonStyle(.plain).disabled(!m.canSave)
-            if !m.canSave && !m.saving { Text(why(m)).nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true) }
+            if !m.canSave && !m.saving { Text(why(m)).nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true) }
             if m.route != .manual {
                 Button { m.back() } label: {
                     Text("Vissza").nkFont(15).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
@@ -382,22 +382,22 @@ struct PantryConfirm: View {
             let missing = model.missingMacros
             if !missing.isEmpty && f.kcal != nil {
                 Text("Hiányzik: \(missing.joined(separator: ", ")). Üresen hagyom, nem írok be nullát — a pontozás ezt \"nincs adat\"-nak veszi.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             let asRow = PantryRow(name: f.name, allergens: f.allergens)
             let lines = sensitivityLines(asRow, profile: profile)
             ForEach(lines, id: \.self) { Text($0).nkFont(13).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true) }
             if f.allergens.isEmpty && f.origin != .manual {
                 Text("Ehhez nincs allergén-adat, ezért nem jelzek semmit — ez nem azt jelenti, hogy nincs benne.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
-            if let code = f.barcode { Text("Vonalkód: \(code)").nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.55)) }
+            if let code = f.barcode { Text("Vonalkód: \(code)").nkFont(12, design: .monospaced).foregroundStyle(.etelSoft) }
         }
     }
 
     private func field(_ label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+            Text(label).nkFont(12.5).foregroundStyle(.etelSoft)
             TextField("", text: text).nkFont(16).foregroundStyle(.white).accessibilityLabel(label)
                 .padding(.horizontal, 14).frame(minHeight: 44).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.08)))
         }
@@ -407,7 +407,7 @@ struct PantryConfirm: View {
         HStack(spacing: 10) {
             Text(label).nkFont(14).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
-            TextField("", value: value, format: .number, prompt: Text(required ? "kell" : "nincs adat").foregroundStyle(.white.opacity(0.35)))
+            TextField("", value: value, format: .number, prompt: Text(required ? "kell" : "nincs adat").foregroundStyle(.white.opacity(0.9)))
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).nkFont(15, design: .monospaced).foregroundStyle(.white)
                 .frame(width: 96).padding(.vertical, 6).padding(.horizontal, 10).background(Capsule().fill(.white.opacity(0.1)))
                 .accessibilityLabel(label)

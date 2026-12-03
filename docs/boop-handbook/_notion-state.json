@@ -228,7 +228,7 @@
     },
     "jegyek:mezo-r36n9.18": {
       "page_id": "4168968e-752b-81a2-adff-e71b81a0e3d3",
-      "hash": "23edcb24f1c6"
+      "hash": "1ef5ad5af210"
     },
     "jegyek:mezo-r36n9.19": {
       "page_id": "4168968e-752b-81c6-ab21-f9b8ff8a42fa",
@@ -628,7 +628,7 @@
     },
     "kezikonyv:04-terv/07-bevasarlolista": {
       "page_id": "4168968e-752b-81c4-ab54-c295e5a48d60",
-      "hash": "42fd152efaad"
+      "hash": "4062e2cbd754"
     },
     "kezikonyv:04-terv/08-hataskovetes": {
       "page_id": "4168968e-752b-81f1-938c-eb8dd448db7c",
@@ -668,31 +668,31 @@
     },
     "kezikonyv:06-etel/00-attekintes": {
       "page_id": "4168968e-752b-81b5-8ed3-eb04ae60d411",
-      "hash": "6b903055e965"
+      "hash": "e0cdf68e88aa"
     },
     "kezikonyv:06-etel/01-etel-szoba-ma": {
       "page_id": "4168968e-752b-8195-9564-d1ced1b8d194",
-      "hash": "22b906091824"
+      "hash": "3e7dfd3673e2"
     },
     "kezikonyv:06-etel/02-etkezes-rogzitese": {
       "page_id": "4168968e-752b-8164-b1d7-d8aa78d82e63",
-      "hash": "32e2b269df8c"
+      "hash": "8826ede99456"
     },
     "kezikonyv:06-etel/03-etkezes-ertekelese": {
       "page_id": "4168968e-752b-81ee-b603-ce33a392a527",
-      "hash": "5cb28687abc6"
+      "hash": "4d585be8515a"
     },
     "kezikonyv:06-etel/04-napi-keret": {
       "page_id": "4168968e-752b-8109-800f-e787a78acfe6",
-      "hash": "2d80da8978ad"
+      "hash": "48758049c28f"
     },
     "kezikonyv:06-etel/05-receptek": {
       "page_id": "4168968e-752b-816b-af92-d893e20f59e2",
-      "hash": "8f3b493a6954"
+      "hash": "b93beb6131b8"
     },
     "kezikonyv:06-etel/06-kamra": {
       "page_id": "4168968e-752b-81cc-96d5-c3f0fa42540c",
-      "hash": "73c84bf6ce9a"
+      "hash": "243c2e84797d"
     },
     "kezikonyv:06-etel/07-allergenek": {
       "page_id": "4168968e-752b-81eb-8603-dfc38fa7a4e8",
@@ -720,15 +720,15 @@
     },
     "kezikonyv:07-edzes/02-mezociklus-terv": {
       "page_id": "4168968e-752b-81c0-9ca3-e89afff341e8",
-      "hash": "1204cb864c4d"
+      "hash": "df0f1ca87e12"
     },
     "kezikonyv:07-edzes/03-edzeslejatszo": {
       "page_id": "4168968e-752b-8153-a900-cd5b2e535717",
-      "hash": "f52dad99dfd3"
+      "hash": "dd3049c29330"
     },
     "kezikonyv:07-edzes/04-progresszio-motor": {
       "page_id": "4168968e-752b-819d-94a9-cbea5d321e46",
-      "hash": "a61beb3cfb2f"
+      "hash": "6f25de5a0746"
     },
     "kezikonyv:07-edzes/05-heti-volumen": {
       "page_id": "4168968e-752b-813c-9763-e3bda2691265",
@@ -736,7 +736,7 @@
     },
     "kezikonyv:07-edzes/06-gyakorlatok-elozmenyek": {
       "page_id": "4168968e-752b-8189-8150-ca1dc31f807c",
-      "hash": "ce8bd88d463f"
+      "hash": "3185a9a98c3d"
     },
     "kezikonyv:07-edzes/07-apple-watch": {
       "page_id": "4168968e-752b-8155-ad39-d2a3d6ef07bc",
@@ -752,7 +752,7 @@
     },
     "kezikonyv:07-edzes/10-sport-futas": {
       "page_id": "4168968e-752b-8189-bcd3-caf1aa23fda3",
-      "hash": "9854ecf37128"
+      "hash": "f836d30f637c"
     },
     "kezikonyv:07-edzes/11-kihagyas-kimelo": {
       "page_id": "4168968e-752b-8119-981d-e24f027f7f4f",
@@ -764,7 +764,7 @@
     },
     "kezikonyv:07-edzes/13-eligazitas": {
       "page_id": "41b8968e-752b-817c-82b9-c37e78aa7e22",
-      "hash": "952b0ae56491"
+      "hash": "062e5ce56641"
     },
     "kezikonyv:08-adatok/00-attekintes": {
       "page_id": "4168968e-752b-81ca-a6fc-d93b606518bc",
@@ -1584,7 +1584,7 @@
     },
     "funkciok:train-mai-edzes": {
       "page_id": "41e8968e-752b-816a-b90a-f68082a26008",
-      "hash": "2fa672881d25"
+      "hash": "82959e8dbcbb"
     },
     "funkciok:train-edzes-rogzitese": {
       "page_id": "41e8968e-752b-81d4-94d1-ca97535b9977",
@@ -1608,7 +1608,7 @@
     },
     "funkciok:train-rekordok": {
       "page_id": "41e8968e-752b-8121-8469-d6f8739994a3",
-      "hash": "ca4b93f8c1b4"
+      "hash": "95c46bd42dcb"
     },
     "funkciok:train-gyakorlat-katalogus": {
       "page_id": "41e8968e-752b-8111-b7ba-f6c4dfb57fe4",
@@ -1640,7 +1640,7 @@
     },
     "funkciok:train-progresszio-motor": {
       "page_id": "41e8968e-752b-8108-9f52-e955bce5c1d4",
-      "hash": "3ba26548681b"
+      "hash": "18150f5cca00"
     },
     "funkciok:train-hianyzo-sulyok": {
       "page_id": "41e8968e-752b-814f-83e0-c02165074555",
@@ -2740,11 +2740,11 @@
     },
     "kezikonyv:04-terv/09-heti-menu": {
       "page_id": "41f8968e-752b-81ab-9fad-e4404d499e3a",
-      "hash": "bec129a8ca87"
+      "hash": "37bb861d85d4"
     },
     "funkciok:season-heti-menu": {
       "page_id": "41f8968e-752b-8118-aa9a-d8e0bc97f53c",
-      "hash": "ce06826dab11"
+      "hash": "7abfd4ba3938"
     },
     "funkciok:season-bevasarlolista": {
       "page_id": "41f8968e-752b-81b1-ac90-c676bf1fb4bf",
@@ -3032,7 +3032,7 @@
     },
     "jegyek:mezo-r36n9.146": {
       "page_id": "4238968e-752b-81fa-9e2f-f07c0f4a5eeb",
-      "hash": "a28f5b4a073e"
+      "hash": "7906257be51b"
     },
     "dontesek:d-2026-11-23-futo-edzes-sorrend": {
       "page_id": "4238968e-752b-81ce-afe8-fee14d161f3f",
@@ -3652,7 +3652,7 @@
     },
     "jegyek:mezo-r36n9.216": {
       "page_id": "4268968e-752b-8145-a145-ec2ce08a352b",
-      "hash": "33d0bfd4d412"
+      "hash": "6e60079ce489"
     },
     "jegyek:mezo-r36n9.215": {
       "page_id": "4268968e-752b-81af-8368-c241aa367461",
@@ -3800,11 +3800,11 @@
     },
     "jegyek:mezo-r36n9.235": {
       "page_id": "4278968e-752b-8112-8aeb-c7c524a5c8bc",
-      "hash": "e64e2035fc9e"
+      "hash": "4814c700b6ba"
     },
     "jegyek:mezo-r36n9.234": {
       "page_id": "4278968e-752b-8177-92d4-d9e717708886",
-      "hash": "49a90eaf23eb"
+      "hash": "233837365da9"
     },
     "kiadasok:ab9989fd0": {
       "page_id": "4278968e-752b-81a7-9b6a-d5ecca0a9c01",
@@ -3820,7 +3820,7 @@
     },
     "jegyek:mezo-r36n9.240": {
       "page_id": "4288968e-752b-81c0-b992-db3cb2518d45",
-      "hash": "049b3e0f989b"
+      "hash": "7a7517d7ed0d"
     },
     "jegyek:mezo-r36n9.236": {
       "page_id": "4288968e-752b-81ab-9010-caad8e061a4a",
@@ -3885,6 +3885,202 @@
     "kiadasok:c9cc40591": {
       "page_id": "4288968e-752b-8168-96c8-e86c4ccde824",
       "hash": "a196c47d6a6f"
+    },
+    "jegyek:mezo-r36n9.256": {
+      "page_id": "42a8968e-752b-81f9-9c41-ea3adef29116",
+      "hash": "81b40dd6bf8c"
+    },
+    "jegyek:mezo-r36n9.248": {
+      "page_id": "42a8968e-752b-816c-babc-c73d6fbf049e",
+      "hash": "96f54c4969ac"
+    },
+    "jegyek:mezo-r36n9.245": {
+      "page_id": "42a8968e-752b-8197-babe-ea2c0dc33b65",
+      "hash": "023fb3c59cd0"
+    },
+    "jegyek:mezo-r36n9.227": {
+      "page_id": "42a8968e-752b-818d-9095-ddbba26b183e",
+      "hash": "ea73252d8983"
+    },
+    "jegyek:mezo-r36n9.271": {
+      "page_id": "42a8968e-752b-8176-9dfb-ea2374369709",
+      "hash": "5908f27aa594"
+    },
+    "jegyek:mezo-r36n9.267": {
+      "page_id": "42a8968e-752b-81ef-8931-cf9fca24e41c",
+      "hash": "e55942659d58"
+    },
+    "jegyek:mezo-r36n9.239": {
+      "page_id": "42a8968e-752b-819a-9608-ca83d63c3b3d",
+      "hash": "7922e068f49d"
+    },
+    "jegyek:mezo-r36n9.229": {
+      "page_id": "42a8968e-752b-81a8-8db1-f41e6479186f",
+      "hash": "4f9208b77a42"
+    },
+    "jegyek:mezo-r36n9.278": {
+      "page_id": "42a8968e-752b-8140-ba34-fc678d797f9d",
+      "hash": "59bb78fc0671"
+    },
+    "jegyek:mezo-r36n9.277": {
+      "page_id": "42a8968e-752b-81ec-955e-e8fae87213ee",
+      "hash": "39e2d37c3ccb"
+    },
+    "jegyek:mezo-r36n9.276": {
+      "page_id": "42a8968e-752b-8178-b4b5-cf212df7d539",
+      "hash": "7cb6d0381a0a"
+    },
+    "jegyek:mezo-r36n9.274": {
+      "page_id": "42a8968e-752b-81a2-9639-f047ff5dcdaa",
+      "hash": "728262f0d675"
+    },
+    "jegyek:mezo-r36n9.269": {
+      "page_id": "42a8968e-752b-81b7-99fd-ff85b81e67ca",
+      "hash": "4bf9f4f026a3"
+    },
+    "jegyek:mezo-r36n9.257": {
+      "page_id": "42a8968e-752b-81c5-af7f-cf5946dcb009",
+      "hash": "05d2c2760427"
+    },
+    "jegyek:mezo-r36n9.255": {
+      "page_id": "42a8968e-752b-8196-9f21-e833df697a3c",
+      "hash": "7c99dfc928c2"
+    },
+    "jegyek:mezo-r36n9.246": {
+      "page_id": "42a8968e-752b-8160-9b8a-d4b47516105e",
+      "hash": "6c08ade1de75"
+    },
+    "jegyek:mezo-r36n9.242": {
+      "page_id": "42a8968e-752b-8127-9705-d21e66348699",
+      "hash": "bc4f5b13c64f"
+    },
+    "dontesek:d-2026-11-29-etkezes-oldala-vercukorral": {
+      "page_id": "42a8968e-752b-8138-aa87-e0a387d660f4",
+      "hash": "2c0fbb72f10f"
+    },
+    "dontesek:d-2026-12-01-vercukor-szoveg-igazodik": {
+      "page_id": "42a8968e-752b-81c6-9a1d-fc244fbfb41c",
+      "hash": "f49e1e522afd"
+    },
+    "dontesek:d-2026-12-01-offline-takaro-hatter": {
+      "page_id": "42a8968e-752b-81da-bddb-d04d4696ccda",
+      "hash": "e674d38e3650"
+    },
+    "dontesek:d-2026-11-30-unnepi-kinezet": {
+      "page_id": "42a8968e-752b-8146-975a-f95088921aa1",
+      "hash": "82ea267d4ff1"
+    },
+    "dontesek:d-2026-11-30-unnepi-terv": {
+      "page_id": "42a8968e-752b-81af-88ac-de8b03d4b3a8",
+      "hash": "c5fc3b32dceb"
+    },
+    "dontesek:d-2026-12-01-napi-rekord-terv": {
+      "page_id": "42a8968e-752b-81ad-b55d-cf3b05bb8104",
+      "hash": "63aa658f515e"
+    },
+    "dontesek:d-2026-12-01-unnepi-foglalas": {
+      "page_id": "42a8968e-752b-81b8-9045-eaa756130b1b",
+      "hash": "a4da9b1ffac5"
+    },
+    "dontesek:d-2026-12-01-etkezes-lap-alja": {
+      "page_id": "42a8968e-752b-8106-b417-fe65845f11ae",
+      "hash": "f040cbec6f5e"
+    },
+    "dontesek:d-2026-12-01-technika-video-kinezet": {
+      "page_id": "42a8968e-752b-8181-be02-e855fb898815",
+      "hash": "6ac0aa6eaed4"
+    },
+    "dontesek:d-2026-12-01-technika-video-instagram": {
+      "page_id": "42a8968e-752b-81e2-aa7e-de1d826b5a5c",
+      "hash": "fdfb948476e1"
+    },
+    "dontesek:d-2026-12-01-menu-edzesnap": {
+      "page_id": "42a8968e-752b-8133-b5f7-c73474ed4f77",
+      "hash": "5f1e22b637e1"
+    },
+    "dontesek:d-2026-12-02-technika-video-terv": {
+      "page_id": "42a8968e-752b-814f-9dba-f69ff5b18a49",
+      "hash": "39f6239b4495"
+    },
+    "dontesek:d-2026-12-02-unnepi-lezaras-javitas-telepites": {
+      "page_id": "42a8968e-752b-81f3-a48c-c6c9eda8bd52",
+      "hash": "bd21bbab664d"
+    },
+    "dontesek:d-2026-11-29-etel-szines-kartyak": {
+      "page_id": "42a8968e-752b-811e-bec6-ce76d13e24f5",
+      "hash": "e50c3ad737c3"
+    },
+    "dontesek:d-2026-11-29-receptek-stock-kepek": {
+      "page_id": "42a8968e-752b-81e1-a13e-e29807fb0894",
+      "hash": "2c8dc2560704"
+    },
+    "dontesek:d-2026-11-29-etel-nyugodt": {
+      "page_id": "42a8968e-752b-8111-b7a2-d67bba81828d",
+      "hash": "48ec653703eb"
+    },
+    "dontesek:d-2026-11-29-etel-rendezett-kartya": {
+      "page_id": "42a8968e-752b-8135-8a78-d490d0d460c6",
+      "hash": "1375242f01a4"
+    },
+    "dontesek:d-2026-11-29-etel-szikras-gomb": {
+      "page_id": "42a8968e-752b-81a1-99ca-ca1236f49721",
+      "hash": "a1c094a535fa"
+    },
+    "dontesek:d-2026-11-30-etel-kor1-elfogadva": {
+      "page_id": "42a8968e-752b-81be-b743-d474b6dbb6dd",
+      "hash": "15b2479d3125"
+    },
+    "dontesek:d-2026-11-30-etel-kor2-elfogadva": {
+      "page_id": "42a8968e-752b-819e-8878-ed90f44200d3",
+      "hash": "28064b7c2931"
+    },
+    "dontesek:d-2026-11-30-etel-terv-jovahagyva": {
+      "page_id": "42a8968e-752b-81b0-835d-e77803495d85",
+      "hash": "ee24d20537f9"
+    },
+    "dontesek:d-2026-12-01-etel-vidd-vegig": {
+      "page_id": "42a8968e-752b-81a8-8fd0-d63025e9c447",
+      "hash": "b28469509f6b"
+    },
+    "kiadasok:588863549": {
+      "page_id": "42a8968e-752b-8105-8907-c2bd41b32b2b",
+      "hash": "acf6ea0fac6a"
+    },
+    "kiadasok:cb8765f42": {
+      "page_id": "42a8968e-752b-81bb-89e4-c9488d8bf3c1",
+      "hash": "pending-relations"
+    },
+    "kiadasok:97e9737b2": {
+      "page_id": "42a8968e-752b-8193-af8e-f42ea9e4b58e",
+      "hash": "pending-relations"
+    },
+    "kiadasok:5f2d35c16": {
+      "page_id": "42a8968e-752b-81b4-910b-c1a3109cdb8b",
+      "hash": "pending-relations"
+    },
+    "kiadasok:1091451c9": {
+      "page_id": "42a8968e-752b-813a-86e6-d5bbe093deda",
+      "hash": "pending-relations"
+    },
+    "kiadasok:ba313b281": {
+      "page_id": "42a8968e-752b-8165-991a-c217c06e7ccf",
+      "hash": "bc03533e7e95"
+    },
+    "kiadasok:07db4a01e": {
+      "page_id": "42a8968e-752b-8175-a05a-d0aae29ec9b3",
+      "hash": "30c062000551"
+    },
+    "jegyek:mezo-r36n9.279": {
+      "page_id": "42a8968e-752b-81d4-8e6e-d8a6a271c87d",
+      "hash": "b500f59c252b"
+    },
+    "kiadasok:1e419ffeb": {
+      "page_id": "42a8968e-752b-8180-ab2a-fa163a207d3d",
+      "hash": "c3d32c582d66"
+    },
+    "dontesek:d-2026-12-03-kozos-telepites-legfrissebb": {
+      "page_id": "42b8968e-752b-8112-9fbf-cac24cf29594",
+      "hash": "462cd0bc10ad"
     }
   }
 }

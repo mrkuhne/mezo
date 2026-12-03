@@ -701,14 +701,14 @@ struct RecipeImportSheet: View {
             case .link:
                 HStack(spacing: 10) {
                     NKGlyph("link-deep", .white.opacity(0.6), size: 16)
-                    TextField("", text: $model.link, prompt: Text("https://…").foregroundStyle(.white.opacity(0.4)))
+                    TextField("", text: $model.link, prompt: Text("https://…").foregroundStyle(.white.opacity(0.7)))
                         .nkFont(14).foregroundStyle(.white).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .focused($typing).submitLabel(.go).onSubmit { Task { await model.read() } }
                         .accessibilityLabel("A receptoldal címe")
                 }
                 .padding(.horizontal, 16).frame(minHeight: 48).background(Capsule().fill(.white.opacity(0.08)))
                 Text("Ha az oldal gépileg olvasható receptet ad, azt veszem át; ha nem, Boop elolvassa az oldalt. Semmi nem mentődik, amíg nem mented.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 NKPill("Kiolvasom") { typing = false; Task { await model.read() } }.disabled(!model.canRead).opacity(model.canRead ? 1 : 0.4)
             case .text:
                 TextEditor(text: $model.pasted).scrollContentBackground(.hidden).focused($typing)
@@ -718,7 +718,7 @@ struct RecipeImportSheet: View {
                 NKPill("Kiolvasom") { typing = false; Task { await model.read() } }.disabled(!model.canRead).opacity(model.canRead ? 1 : 0.4)
             case .photo:
                 Text("Fotózz le egy könyvoldalt vagy egy képernyőt. A fotót csak elolvasom, nem őrzöm meg.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 if PhotoCapture.cameraAvailable { NKPill("Fotózok", glyph: "camera-ink") { showCamera = true } }
                 NKPill("Kiválasztok egyet", primary: !PhotoCapture.cameraAvailable) { showLibrary = true }
             }

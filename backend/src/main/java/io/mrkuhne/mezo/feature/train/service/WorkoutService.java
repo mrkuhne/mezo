@@ -96,7 +96,7 @@ public class WorkoutService {
     // when mezo.feature.hypertrophy-drive.enabled=true, so an absent provider ⇔ switch off;
     // off ⇒ getToday attaches no prescribedSets and the FE falls back to the logger.
     private final SetRecommendationService setRecommendationService;
-    private final ExerciseHistoryResolver historyResolver;
+    private final SlotHistoryResolver slotHistoryResolver;
     private final WeightGapService weightGapService;
     private final ObjectProvider<HypertrophyDriveGate> hypertrophyGate;
     /** "Now" for the as-planned window (mezo-r36n9.161): the application Clock when defined, else the system's. */
@@ -267,7 +267,12 @@ public class WorkoutService {
             ? assembleInstance(createdBy, open, templateRows)
             : SessionExerciseAssembler.assemble(null, templateRows, List.of(), List.of(), Map.of(), Set.of());
         List<ExerciseEntity> exercises = entries.stream().map(SessionExerciseAssembler.Entry::row).toList();
-        Map<UUID, LastWeekRef> lastWeek = lastWeekRefs(createdBy, exercises);
+        // Per-day history (mezo-r36n9.235.1), read once and whether or not the engine is on. Keyed to the
+        // template day: a row swapped in for today belongs to the instance, its history to the day.
+        WorkoutSessionEntity templateDay = day;
+        Map<UUID, SlotHistory> histories = slotHistoryResolver.load(createdBy,
+            exercises.stream().map(e -> new SlotHistoryResolver.Slot(templateDay, e)).toList());
+        Map<UUID, LastWeekRef> lastWeek = lastWeekRefs(histories);
         // Demo media: one batched catalog fetch for the day's linked exercises (catalog_id →
         // video_url), never per-exercise. Map keyed by catalog id; nulls filtered out.
         Map<UUID, CatalogMedia> mediaByCatalog = catalogMediaResolver.resolve(exercises.stream()
@@ -328,6 +333,8 @@ public class WorkoutService {
         for (SessionExerciseAssembler.Entry entry : entries) {
             ExerciseEntity e = entry.row();
             TodayExercise t = mapper.toTodayExercise(e);
+            SlotHistory history = histories.get(e.getId());
+            t.setRecordBaseline(history.toBaseline());
             StyleContext style = runStyle == null ? StyleContext.NONE
                 : exerciseStyler.context(e, runStyle, activeMeso.getCurrentWeek(), activeMeso.getPhaseCurve(),
                     stability);
@@ -375,13 +382,13 @@ public class WorkoutService {
                 Prescription p = comeback == null
                     ? setRecommendationService.prescribe(createdBy, e, new SetRecommendationService.PrescribeOptions(
                         deloadWeek, effective, lighten.isPresent() || pinned.contains(e.getId()), null, 0, style,
-                        today))
+                        today, history))
                     : setRecommendationService.prescribe(createdBy, e, new SetRecommendationService.PrescribeOptions(
                         deloadWeek, effective, lighten.isPresent() || comeback.holdOnly() || pinned.contains(e.getId()),
                         // A deload week already lightens the load — no extra ×0.9 on top; the set
                         // reduction and the RIR floor stay.
                         deloadWeek ? null : comeback.loadFactor(),
-                        ComebackRamp.rirFloor(null), style, today));
+                        ComebackRamp.rirFloor(null), style, today, history));
                 if (careRegion != null) {
                     p = lightCareSet(p, careRegion);
                 }
@@ -762,24 +769,26 @@ public class WorkoutService {
     }
 
     /**
-     * "Last week" reference per exercise: the TOP working set (max weight) of the most recent
-     * COMPLETED session where the exercise's IDENTITY was trained — identity-resolved
-     * (mezo-eq4w) so a day edit's row swap never blanks the comparison line.
+     * Last time per exercise (spec §5.3): the TOP working set (max weight) of the newest instance the
+     * history's source points to. Only that instance counts: without a full set (weight, reps and RIR)
+     * last time is empty. Identity-resolved (mezo-eq4w), so a day edit's row swap never blanks it.
      */
-    private Map<UUID, LastWeekRef> lastWeekRefs(UUID createdBy, List<ExerciseEntity> exercises) {
+    private Map<UUID, LastWeekRef> lastWeekRefs(Map<UUID, SlotHistory> histories) {
         Map<UUID, LastWeekRef> out = new java.util.HashMap<>();
-        historyResolver.latestCompletedWorkingSets(createdBy, exercises).forEach((exId, sets) -> sets.stream()
-            .filter(s -> s.getWeightKg() != null && s.getReps() != null && s.getRir() != null)
-            .max(java.util.Comparator.comparing(ExerciseSetEntity::getWeightKg))
-            .ifPresent(top -> out.put(exId, toLastWeekRef(top))));
+        histories.forEach((exId, history) -> history.reference().stream().findFirst()
+            .ifPresent(newest -> newest.sets().stream()
+                .filter(s -> s.getWeightKg() != null && s.getReps() != null && s.getRir() != null)
+                .max(java.util.Comparator.comparing(ExerciseSetEntity::getWeightKg))
+                .ifPresent(top -> out.put(exId, toLastWeekRef(top, newest.date())))));
         return out;
     }
 
-    private LastWeekRef toLastWeekRef(ExerciseSetEntity set) {
+    private LastWeekRef toLastWeekRef(ExerciseSetEntity set, LocalDate date) {
         return LastWeekRef.builder()
             .weightKg(set.getWeightKg())
             .reps(set.getReps())
             .rir(set.getRir())
+            .date(date)
             .build();
     }
 
@@ -974,6 +983,15 @@ public class WorkoutService {
 
     @Transactional
     public ExerciseSetResponse logSet(UUID createdBy, UUID workoutId, SetLogRequest req) {
+        UUID ref = req.getClientRef();
+        if (ref != null) {
+            // Before every guard (mezo-r36n9.248): the workout may be finished by now, and after a relaunch the phone
+            // can address the repeat to another one. The stored row answers, deleted or edited, and stays as it is.
+            Optional<ExerciseSetEntity> earlier = exerciseSetRepository.findByClientRefIncludingDeleted(createdBy, ref);
+            if (earlier.isPresent()) {
+                return loggedSetResponse(createdBy, earlier.get());
+            }
+        }
         WorkoutSessionEntity instance = ownedInstanceOrThrow(createdBy, workoutId);
         if (!"active".equals(instance.getStatus())) {
             throw new SystemRuntimeErrorException(
@@ -994,6 +1012,14 @@ public class WorkoutService {
         }
         setLegService.validate(techniqueWire, req.getLegs());
         ExerciseSetEntity set = new ExerciseSetEntity();
+        if (ref != null) {
+            int created = exerciseSetRepository.insertIfClientRefAbsent(
+                createdBy, req.getExerciseId(), instance.getId(), req.getSetIndex(), techniqueWire, ref);
+            set = exerciseSetRepository.findByClientRefIncludingDeleted(createdBy, ref).orElseThrow();
+            if (created == 0) {
+                return loggedSetResponse(createdBy, set); // lost the race: the winner's committed set, legs and all
+            }
+        }
         set.setTechnique(techniqueWire);
         set.setCreatedBy(createdBy);
         set.setExerciseId(req.getExerciseId());
@@ -1021,6 +1047,11 @@ public class WorkoutService {
             // Per-machine weight memory (mezo-bk7l2): heal this weight, learn a near-swapped gap.
             weightGapService.onLogged(createdBy, exercise, set.getKind(), req.getWeightKg(), req.getPrescribedWeightKg());
         }
+        return loggedSetResponse(createdBy, saved);
+    }
+
+    /** {@link #logSet}'s answer, for a fresh set and for a repeat alike. */
+    private ExerciseSetResponse loggedSetResponse(UUID createdBy, ExerciseSetEntity saved) {
         ExerciseSetResponse response = setResponse(saved, setLegService.legsBySetIds(List.of(saved.getId())));
         // Medals are derived and purely decorative (mezo-wp6n) — the set write above is the user's
         // real data and must survive a failure in the replay-derivation that follows it. Degrade to

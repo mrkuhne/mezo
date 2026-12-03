@@ -57,14 +57,18 @@ public struct PaintedLandscape: View {
 /// The landscape again at the very bottom of a page, mirrored and faint, like a lake closing it (spec §5.1b).
 public struct MirroredLand: View {
     let sky: NKSky
+    @Environment(\.nkRoomLook) private var look
     public init(hue: Hue) { self.sky = .hue(hue) }
     public init(sky: NKSky) { self.sky = sky }
     public var body: some View {
         PaintedLandscape(sky: sky)
             .frame(height: 300)
             .scaleEffect(x: 1, y: -1)
-            .opacity(0.28)
-            .mask(LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .top, endPoint: .bottom))
+            .opacity(look.landOpacity)
+            .mask(LinearGradient(stops: look.landFades
+                                    ? [.init(color: .clear, location: 0), .init(color: .black.opacity(0.75), location: 0.6), .init(color: .clear, location: 1)]
+                                    : [.init(color: .clear, location: 0), .init(color: .black.opacity(0.9), location: 1)],
+                                 startPoint: .top, endPoint: .bottom))
             .allowsHitTesting(false)
     }
 }

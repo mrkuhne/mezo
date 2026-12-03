@@ -121,6 +121,7 @@ struct RootView: View {
         // Signed out, or another user: the old daily loop stops sending at once (its queue stays on disk for that user;
         // the session's client already carries another token, or none).
         guard let me else {
+            session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
             penz = nil; level = nil; evad = nil; suly = nil; sport = nil; kapacitas = nil; kapacitasStore = nil
@@ -129,17 +130,19 @@ struct RootView: View {
         if link?.userId != me.id {
             if link != nil { Task { await WorkoutLiveActions.activities.endAll() } }   // another account: the old card goes
             ritmus?.retire()
+            // The food pictures' own folder next to the saved answers (`ServerCache` only reads its own folder's top level).
+            session.storePhotos(in: RitmusEnvironment.directories(for: me.id).cache.appendingPathComponent("photos", isDirectory: true))
             let signOut: @MainActor () -> Void = { [session] in session.signOut() }
             #if DEBUG
             if UserDefaults.standard.string(forKey: "preview") != nil {
-                let preview = makeClient(tokens: MemoryTokenStore("preview"), transport: PreviewTransport())
+                let preview = makeClient(tokens: MemoryTokenStore("preview"), transport: PreviewTransport(), photos: session.photos)
                 let previewTrain = TrainClient(client: preview)
                 link = HealthLink(client: preview, userId: me.id)
                 morning = MorningStore(client: preview, onUnauthorized: signOut)
                 // One training client for the room AND the outbox sender: it is what remembers the server's
                 // workout id, and the player's online calls read that memory.
                 ritmus = .preview(client: preview, train: previewTrain)
-                food = FoodClient(client: preview)
+                food = FoodClient(client: preview, photos: session.photos)
                 train = previewTrain
                 let previewCache = RitmusEnvironment.directories(for: me.id).cache
                 cache = ServerCache(directory: previewCache)
@@ -175,7 +178,7 @@ struct RootView: View {
             link = HealthLink(client: session.client, userId: me.id)
             morning = MorningStore(client: session.client, onUnauthorized: signOut)
             ritmus = .live(client: session.client, health: HealthKitReader(), userId: me.id, train: liveTrain, raw: session.raw)
-            food = FoodClient(client: session.client)
+            food = FoodClient(client: session.client, photos: session.photos)
             train = liveTrain
             cache = ServerCache(directory: RitmusEnvironment.directories(for: me.id).cache)
             penz = PenzStore(client: PenzClient(raw: session.raw), cache: cache)

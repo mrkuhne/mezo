@@ -2,360 +2,391 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// MARK: - The closing ceremony (B5)
+// MARK: - The closing ceremony (B5, rebuilt in mezo-r36n9.240)
 
-// The owner asked for the Lágy closing taken over almost as it is (`cer()` in the „Mezo ·
-// Lágy irány" artifact), in Napkelte's clothes. What came over, and what did not:
+// The owner brought the festive result page back (#153), chose stars worked out from the plan and two steps (#154) and
+// approved the look (#157): spec `2026-11-30-boop-unnepi-oldalak-design.md`.
 //
-//   • **One pass drives everything.** The repo's own ceremony pattern
-//     (`docs/design_2.0/2026-09-15-ceremony-pattern.md`): a single progress value, cubic
-//     ease-out, 2400 ms for a training ceremony — the orb rises, the counters count up and
-//     the sections arrive off that one number, never off separate timers that drift apart.
-//     Reduce Motion paints the finished state at once: no pass, no pops.
-//   • **The counters count up from zero** — the Lágy ceremony's own move, and the reason the
-//     screen feels like an ending rather than a receipt.
-//   • **Records are gold**, and gold is used for nothing else.
-//   • **The verdict never shames** (the pattern's copy rule): the ladder celebrates or stays
-//     constructive, down to „Rögzítve — minden adat segít."
-//
-// What was deliberately left out of the Lágy version: the **five stars and the score**, the
-// **points** and the **quests**. Boop hides gamification by the standalone decision
-// (2026-11-11) — a workout is not graded out of five here. The verdict sentence and the orb
-// carry the same meaning without scoring him.
+//   • **One pass drives everything** (`CeremonyPass`, `CeremonyClock`): 2.7 s from dusk to the settled page. The orb
+//     rises and fills, the stars light left to right, then the verdict, the cards and the button arrive. A tap
+//     finishes it and does nothing else. Reduce Motion paints the finished page at once.
+//   • **The stars, the verdict and the orb's fill are one value** (`WorkoutResult`), worked out on the phone.
+//   • **Gold is for the stars and for records**, and for nothing else on this page.
+//   • **The verdict never shames**: the ladder ends at „Ez is számít.", and without a counted set it is „Rögzítve.".
+//   • **The result is frozen.** The session, the opening time and so every number stay as they were when the page
+//     opened; only the kcal may still arrive.
+//   • Points, levels and quests stay out: the 2026-11-11 decision still holds for those.
 
 struct WorkoutCeremony: View {
     let session: WorkoutSession
     let hue: Hue
-    /// What the workout burned, from the server (mezo-r36n9.170): its estimate first, the watch's figure once the
-    /// watch's workout has synced. `nil` until it arrives — offline, or no body data yet — and then the line is
-    /// simply not there; nothing is guessed on the phone.
-    var energy: WorkoutEnergy? = nil
+    /// What the workout burned, from the server (mezo-r36n9.170). Step two shows it; nothing is guessed on the phone.
+    let energy: WorkoutEnergy?
+    /// When the page opened for this workout; in review, when the workout ended.
+    let closedAt: Date
+    /// Looking at the day's result again (mezo-r36n9.147): settled at once, no haptic, no note.
+    let review: Bool
+    /// The closing note of this workout; `nil` in review.
+    let notes: ClosingNotes?
+    /// The room's copy of `editingNote`: nothing of the room's may open over the note sheet.
+    @Binding var noteOpen: Bool
     let onDone: () -> Void
-    let onNote: () -> Void
-    /// Looking at the day's result again, after the fact (mezo-r36n9.147): the numbers are the same, the clock is
-    /// the one that stopped when he finished, and the note row is gone — the note's moment was the ceremony.
-    var finishedAt: Date? = nil
-    private var review: Bool { finishedAt != nil }
+
+    private enum Focus { case stars, verdict }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var start = Date()
+    /// The first ones, from when the cover opened, are kept: a later redraw of the room changes nothing here.
+    @State private var facts: WorkoutCeremonyFacts
+    @State private var pass: CeremonyPass
+    @State private var details: Bool
+    /// The note sheet's own flag. Only the sheet follows it, so closing the sheet can't close the ceremony, which
+    /// would end the workout.
+    @State private var editingNote = false
+    /// When „Részletek" was pressed; `nil` when the page opened on step two.
+    @State private var steppedAt: ContinuousClock.Instant?
+    @State private var eyebrowHeight: CGFloat = 14
+    @AccessibilityFocusState private var focus: Focus?
 
-    /// The one pass. Everything on the screen is a function of this number.
-    private static let pass: TimeInterval = 2.4
+    init(session: WorkoutSession, hue: Hue, energy: WorkoutEnergy?, closedAt: Date, review: Bool,
+         notes: ClosingNotes?, noteOpen: Binding<Bool> = .constant(false), onDone: @escaping () -> Void) {
+        self.session = session; self.hue = hue; self.energy = energy
+        self.closedAt = closedAt; self.review = review; self.notes = notes; self.onDone = onDone
+        _noteOpen = noteOpen
+        let facts = WorkoutCeremonyFacts(session: session, closedAt: closedAt, review: review)
+        let onDetails = CeremonyPreview.step == 2
+        _facts = State(initialValue: facts)
+        _details = State(initialValue: onDetails)
+        _pass = State(initialValue: CeremonyPass(
+            total: CeremonyClock.workoutTotal, hapticAt: facts.lastStarLights,
+            still: review || onDetails || UIAccessibility.isReduceMotionEnabled,
+            silent: review || onDetails || facts.result.stars == nil,
+            slow: CeremonyPreview.slow, frozenAt: CeremonyPreview.frozenAt))
+    }
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { timeline in
-            let p = progress(at: timeline.date)
-            ZStack(alignment: .top) {
-                // The sunrise is the celebration — but only behind the head. Below it the page
-                // is the dark ground, or the numbers and the body wash out on the bright band.
+        GeometryReader { g in
+            let safeTop = g.safeAreaInsets.top
+            // Without a record card there is room, so the stage itself grows (never wider than the phone).
+            let tall = (g.size.height + safeTop) / 860
+            let k = min(g.size.width / 340,
+                        facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
+            ZStack {
                 NK.ground.ignoresSafeArea()
-                NKPhotoSky(hue: hue, photo: nil)
-                    .frame(height: 430)
-                    .mask(LinearGradient(stops: [.init(color: .black, location: 0.55),
-                                                 .init(color: .clear, location: 1)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .ignoresSafeArea(edges: .top)
-                ScrollView {
-                    VStack(spacing: 26) {
-                        // **The result hero** (spec §5.5): the verdict and its numbers in one card, drawn behind them
-                        // with the page's own 26 spacing inside — the buttons below stay where they were.
-                        VStack(spacing: 26) {
-                            head(p)
-                            VStack(spacing: 10) {
-                                counters(p)
-                                if let energy { energyLine(energy, p: p).transition(.opacity) }
-                            }
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: energy)
-                        }
-                        .workoutCard(.hero, h: 12, v: 10, hue: hue)
-                        if !records.isEmpty { recordSection(p) }
-                        // Nothing logged, nothing worked: an empty body would be a picture of
-                        // a workout that did not happen.
-                        if !heat.isEmpty { bodySection(p) }
-                        if !review { noteRow(p) }
-                        doneButton(p)
-                    }
-                    .nkTopBounceLock()
-                    .padding(.horizontal, 20)
-                    .padding(.top, 26)
-                    .padding(.bottom, 44)
+                if details {
+                    WorkoutCeremonyDetails(facts: facts, energy: energy, notes: notes, review: review, safeTop: safeTop,
+                                           onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
+                        .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+                } else {
+                    stepOne(width: g.size.width, k: k, safeTop: safeTop)
+                        .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
                 }
-                .scrollIndicators(.hidden)
             }
         }
         .preferredColorScheme(.dark)
-        .onAppear { start = Date() }
+        .sensoryFeedback(.success, trigger: pass.hapticCount)
+        .onChange(of: reduceMotion) { if reduceMotion { pass.skip() } }
+        .task { await pass.run() }
+        .sheet(isPresented: $editingNote) {
+            if let notes {
+                ClosingNoteSheet(initial: notes.saved) { notes.save($0); editingNote = false }
+            }
+        }
+        // Also when the page opens: a ceremony the system closed with its sheet up may have left the room's copy on.
+        .onChange(of: editingNote, initial: true) { noteOpen = editingNote }
     }
 
-    /// Cubic ease-out over the pass; 1 at once when he has asked for less motion.
-    private func progress(at date: Date) -> Double {
-        if reduceMotion { return 1 }
-        let t = min(1, max(0, date.timeIntervalSince(start) / Self.pass))
-        return 1 - pow(1 - t, 3)
+    private func go(toDetails: Bool) {
+        // VoiceOver can press the button while the pass still runs: leaving the page finishes it.
+        pass.skip()
+        steppedAt = toDetails ? .now : nil
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { details = toDetails }
     }
 
-    // MARK: - The head: the orb rises, then the verdict
+    /// At large text the way out appears right where „Részletek" was: the second half of a quick double tap must not
+    /// end the workout, and with it the chance to write the note. A clock, so nothing can leave the way out blocked.
+    private func leave() {
+        if let steppedAt, ContinuousClock.now - steppedAt < .milliseconds(600) { return }
+        onDone()
+    }
 
-    private func head(_ p: Double) -> some View {
-        VStack(spacing: 18) {
-            StillOrb(palette: hue.orb, size: 132, level: min(1, completion * p))
-                .opacity(0.35 + 0.65 * p)
-                .offset(y: (1 - p) * 26)
-            VStack(spacing: 8) {
-                Text(eyebrow.uppercased())
-                    .nkFont(10, .medium, design: .monospaced).tracking(1.6)
-                    .foregroundStyle(.white.opacity(0.55))
-                Text(verdict)
-                    .nkFont(34, design: .serif).foregroundStyle(.white)
+    // MARK: - Step one
+
+    private func stepOne(width: CGFloat, k: CGFloat, safeTop: CGFloat) -> some View {
+        let stage = CeremonyStage(k: k, hasStars: facts.result.stars != nil)
+        let stageTop: CGFloat = 14 + eyebrowHeight + 12
+        return ScrollView {
+            VStack(spacing: 0) {
+                Text(facts.eyebrow.uppercased())
+                    .nkFont(11, .semibold, design: .monospaced).tracking(1.7)
+                    .foregroundStyle(.white.opacity(0.9))
+                    .shadow(color: .black.opacity(0.4), radius: 4)
                     .multilineTextAlignment(.center)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .accessibilityLabel(facts.eyebrow)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { eyebrowHeight = $0 }
+                    .padding(.top, 14)
+                starsElement(height: stage.height + 12).padding(.top, 12)
+                verdict
+                VStack(spacing: 12) {
+                    if !facts.records.isEmpty {
+                        WorkoutRecordCard(records: facts.records)
+                            .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.record, length: 0.35,
+                                                      rise: 20, grow: 0.07,
+                                                      glow: Color(hex: 0xFFA63D).opacity(0.28)))
+                    }
+                    WorkoutNumbersCard(totals: facts.totals, hue: hue, pass: pass)
+                        .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.cards, length: 0.45, fade: 0.35, rise: 18))
+                }
+                .padding(.top, 22)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+            .frame(maxWidth: .infinity)
+            .background(alignment: .top) {
+                // The whole painted stage belongs to the page: it scrolls away with it, so no text ever slides over
+                // a bright sky.
+                CeremonyStageView(stage: stage, ratio: facts.result.ratio, stars: facts.result.stars, hue: hue,
+                                  pass: pass, width: width, top: safeTop + stageTop)
+                    .padding(.top, -safeTop)
+            }
+            .nkTopBounceLock()
+        }
+        .scrollIndicators(.hidden)
+        .scrollDisabled(!pass.settled)
+        .modifier(CeremonyStatusVeil(safeTop: safeTop))
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            CeremonyFooter {
+                CeremonyButton(title: "Részletek", hue: hue, chevron: true) { go(toDetails: true) }
+            }
+            .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.workoutTotal - 0.3, length: 0.3, rise: 24))
+        }
+        .overlay {
+            // Up from the first frame. A tap anywhere during the pass only finishes it.
+            if !pass.settled {
+                Color.clear.contentShape(Rectangle()).ignoresSafeArea()
+                    .onTapGesture { pass.skip() }
+                    .accessibilityHidden(true)
+            }
+        }
+        .task {
+            // VoiceOver can only be pointed at the page once the cover is up: a second try if the first came too early.
+            for wait in [0.4, 0.8] {
+                try? await Task.sleep(for: .seconds(wait))
+                guard !Task.isCancelled, focus == nil else { return }
+                focus = facts.result.stars == nil ? .verdict : .stars
+            }
+        }
+    }
+
+    /// The stars as one element for VoiceOver, over the drawn stage. Without stars it is only room.
+    @ViewBuilder
+    private func starsElement(height: CGFloat) -> some View {
+        if let stars = facts.result.stars {
+            Color.clear.frame(height: height)
+                .accessibilityElement()
+                .accessibilityLabel(starsSpoken(stars))
+                .accessibilityFocused($focus, equals: .stars)
+        } else {
+            Color.clear.frame(height: height).accessibilityHidden(true)
+        }
+    }
+
+    private var verdict: some View {
+        VStack(spacing: 6) {
+            Text(facts.result.verdict)
+                .nkFont(42, design: .serif).foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($focus, equals: .verdict)
+            if let subtitle = facts.subtitle {
                 Text(subtitle)
-                    .nkFont(15).foregroundStyle(.white.opacity(0.72))
+                    .nkFont(16).foregroundStyle(.white.opacity(0.86))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .opacity(reveal(p, from: 0.15))
-            .offset(y: (1 - reveal(p, from: 0.15)) * 10)
         }
-        .frame(maxWidth: .infinity)
+        .shadow(color: .black.opacity(0.55), radius: 8)
+        .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.verdict, length: 0.45, rise: 14, grow: 0.06))
+    }
+}
+
+// MARK: - What the page says
+
+/// A set that beat his own best: not a badge the app hands out. `name` is the exercise it was done with, `label` its
+/// level („Hétfői rekord", „Összesített csúcs") and `before` what it beat, both frozen on the set (spec 2026-11-30
+/// §5.5). Gold from an older app has neither.
+struct WorkoutRecord: Equatable {
+    let name: String
+    let value: String
+    let before: String?
+    var label: String? = nil
+}
+
+/// One cell of the numbers card.
+struct WorkoutTotal: Equatable {
+    let value: Int
+    let label: String
+}
+
+/// Everything the closing page says, worked out once from the frozen session. Only the stars leave skipped exercises
+/// out: what he did there still counts in the numbers, the records and the muscles (spec §4.3). A warm-up in a session
+/// saved by an old build counts in the totals and the subtitle, as before, but not in the stars or the muscles.
+struct WorkoutCeremonyFacts {
+    let result: WorkoutResult
+    let eyebrow: String
+    let subtitle: String?
+    let totals: [WorkoutTotal]
+    let records: [WorkoutRecord]
+    /// By the plan's own muscle keys, for the body map.
+    let heat: [NKBodyHeat]
+    /// By the name he reads.
+    let muscleRows: [WorkoutMuscleRow]
+
+    init(session: WorkoutSession, closedAt: Date, review: Bool) {
+        result = WorkoutResult(session)
+        let minutes = max(1, Int(closedAt.timeIntervalSince(session.startedAt) / 60))
+        eyebrow = review ? "A mai edzésed · \(minutes) perc" : "Edzés lezárva · \(minutes) perc"
+        records = Self.records(session)
+        subtitle = Self.subtitle(session.progress, records: records.count)
+        totals = Self.totals(session.loggedSets)
+        heat = Self.heat(session)
+        muscleRows = WorkoutResult.muscleRows(session, name: muscleName)
     }
 
-    /// A section arrives once the pass is past `from` — the staggered rise of the Lágy
-    /// ceremony, driven off the same single number.
-    private func reveal(_ p: Double, from: Double) -> Double {
-        min(1, max(0, (p - from) / 0.35))
+    /// When the last star he earned lights: the haptic's beat.
+    var lastStarLights: Double {
+        guard let stars = result.stars else { return CeremonyClock.starsEnd }
+        return CeremonyClock.workoutLights(Int(stars.rounded(.up)) - 1, stars: stars) ?? CeremonyClock.starsEnd
     }
 
-    // MARK: - The three numbers, counting up
-
-    private func counters(_ p: Double) -> some View {
-        HStack(spacing: 0) {
-            counter(Int(Double(totals.sets) * p), "szett", p: p)
-            divider
-            counter(Int(Double(totals.reps) * p), "ismétlés", p: p)
-            divider
-            counter(Int(Double(totals.volume) * p), "kg megmozgatva", p: p)
-        }
-        .padding(.vertical, 18)
-        .nkInnerCard()
-        .opacity(reveal(p, from: 0.1))
-    }
-
-    /// The kcal, under the three numbers (owner, 2026-11-25: „írjuk ki edzés végén kcal"). It says plainly whether it
-    /// is the estimate or the watch's own measurement — the estimate is replaced once the watch's workout syncs.
-    private func energyLine(_ e: WorkoutEnergy, p: Double) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(e.source == .estimate ? "kb. \(Int(Double(e.kcal) * p))" : "\(Int(Double(e.kcal) * p))")
-                    .nkFont(24, .medium).foregroundStyle(hue.glow)
-                    .contentTransition(.numericText())
-                Text("kcal").nkFont(13).foregroundStyle(.white.opacity(0.7))
-            }
-            Spacer(minLength: 8)
-            Text(e.source == .estimate ? "becslés · az órád pontosítja" : "az órád mérte")
-                .nkFont(12).foregroundStyle(.white.opacity(0.55))
-                .multilineTextAlignment(.trailing)
-                .lineLimit(2).minimumScaleFactor(0.85)
-        }
-        .padding(.horizontal, 18).padding(.vertical, 14)
-        .nkInnerCard()
-        .opacity(reveal(p, from: 0.1))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(e.source == .estimate
-                            ? "Körülbelül \(e.kcal) kilokalória, becslés"
-                            : "\(e.kcal) kilokalória, az órád mérte")
-    }
-
-    private var divider: some View {
-        Rectangle().fill(.white.opacity(0.1)).frame(width: 0.5, height: 44)
-    }
-
-    private func counter(_ value: Int, _ label: String, p: Double) -> some View {
-        VStack(spacing: 4) {
-            Text("\(value)")
-                .nkFont(30, .medium).foregroundStyle(hue.glow)
-                .contentTransition(.numericText())
-                .lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).nkFont(11).foregroundStyle(.white.opacity(0.55))
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    // MARK: - What is his from now on
-
-    private func recordSection(_ p: Double) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("EZ A TIÉD MOSTANTÓL", trailing: "\(records.count) új rekord")
-            VStack(spacing: 0) {
-                ForEach(Array(records.enumerated()), id: \.offset) { i, record in
-                    if i > 0 { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
-                    HStack(spacing: 12) {
-                        NKGlyph("medal-sun", Color(hex: 0xF2C94C), size: 20)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(record.name).nkFont(15, .medium).foregroundStyle(.white)
-                            if let before = record.before {
-                                Text("előtte \(before)").nkFont(12, design: .monospaced)
-                                    .foregroundStyle(.white.opacity(0.45))
-                            }
-                        }
-                        Spacer(minLength: 0)
-                        Text(record.value).nkFont(16, .medium).foregroundStyle(Color(hex: 0xF2C94C))
-                    }
-                    .padding(.vertical, 12)
-                }
-            }
-            .padding(.horizontal, 15)
-            .nkInnerCard()
-        }
-        .workoutCard(h: 12, v: 8)
-        .opacity(reveal(p, from: 0.35))
-        .offset(y: (1 - reveal(p, from: 0.35)) * 12)
-    }
-
-    // MARK: - What he worked
-
-    private func bodySection(_ p: Double) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("AMIT MA MEGDOLGOZTATTÁL", trailing: nil)
-            HStack(alignment: .top, spacing: 16) {
-                NKBodyMap(heat, hue: hue).frame(maxHeight: 176)
-                VStack(spacing: 10) {
-                    ForEach(muscleRows, id: \.muscle) { row in
-                        HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(muscleName(row.muscle).capitalizedFirst)
-                                    .nkFont(13).foregroundStyle(.white.opacity(0.85))
-                                NKLevelBar(level: row.level, hue: hue)
-                            }
-                            Text("\(row.sets)").nkFont(15, .medium, design: .monospaced)
-                                .foregroundStyle(.white.opacity(0.7))
-                                .frame(width: 22, alignment: .trailing)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .workoutCard(h: 12, v: 8)
-        .opacity(reveal(p, from: 0.5))
-        .offset(y: (1 - reveal(p, from: 0.5)) * 12)
-    }
-
-    private func sectionTitle(_ title: String, trailing: String?) -> some View {
-        HStack(spacing: 8) {
-            Rectangle().fill(hue.glow).frame(width: 3, height: 13).clipShape(Capsule())
-            Text(title).nkFont(10, .medium, design: .monospaced).tracking(1.6)
-                .foregroundStyle(.white.opacity(0.6))
-            Spacer(minLength: 0)
-            if let trailing {
-                Text(trailing).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
-            }
-        }
-    }
-
-    // MARK: - The last two rows
-
-    private func noteRow(_ p: Double) -> some View {
-        Button(action: onNote) {
-            HStack(spacing: 11) {
-                NKGlyph("book-sage", .white.opacity(0.7), size: 16)
-                Text("Hogy ment? Írd ide, ha van mit.")
-                    .nkFont(14).foregroundStyle(.white.opacity(0.7))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.35))
-            }
-            .padding(14)
-            .workoutCard(h: 12, v: 0)
-        }
-        .buttonStyle(.plain)
-        .opacity(reveal(p, from: 0.6))
-        .frameProbe("cer.note")
-    }
-
-    private func doneButton(_ p: Double) -> some View {
-        Button(action: onDone) {
-            Text(review ? "Vissza" : "Vissza a mai napra")
-                .nkFont(17, .semibold).foregroundStyle(NK.ground)
-                .frame(maxWidth: .infinity, minHeight: 58)
-                .background(Capsule().fill(hue.glow))
-        }
-        .buttonStyle(.plain)
-        .opacity(reveal(p, from: 0.65))
-        .frameProbe("cer.done")
-    }
-
-    // MARK: - What the numbers are
-
-    private var done: [SessionExercise] { session.all.filter { !$0.skipped } }
-
-    private var totals: (sets: Int, reps: Int, volume: Int) {
-        let sets = session.loggedSets
-        return (sets.count,
-                sets.reduce(0) { $0 + $1.reps },
-                Int(sets.reduce(0.0) { $0 + ($1.kg ?? 0) * Double($1.reps) }.rounded()))
-    }
-
-    /// How much of the plan he actually did — what the orb fills to.
-    private var completion: Double {
-        let p = session.progress
-        guard p.total > 0 else { return 0.12 }
-        return max(0.12, min(1, Double(p.done) / Double(p.total)))
-    }
-
-    /// The ladder. It celebrates or stays constructive — it never shames, which the ceremony
-    /// pattern makes a rule and the repo's own tests enforce elsewhere.
-    private var verdict: String {
-        let p = session.progress
-        if p.done == 0 { return "Rögzítve." }
-        if !records.isEmpty && p.done >= p.total { return "Erős nap." }
-        if p.done >= p.total { return "Megvolt, hiánytalanul." }
-        if Double(p.done) / Double(max(1, p.total)) >= 0.7 { return "Jó munka volt." }
-        return "Ez is számít."
-    }
-
-    private var eyebrow: String {
-        let end = finishedAt ?? Date()
-        let minutes = max(1, Int(end.timeIntervalSince(session.startedAt) / 60))
-        return review ? "A mai edzésed · \(minutes) perc" : "Edzés lezárva · \(minutes) perc"
-    }
-
-    private var subtitle: String {
-        let p = session.progress
-        let sets = p.done >= p.total
-            ? "Mind a \(p.total) szett megvan"
-            : "\(p.done) szett a \(p.total)-ból"
-        return records.isEmpty ? "\(sets)." : "\(sets), és \(records.count) új rekord."
-    }
-
-    /// A record is a set that beat his own best — not a badge the app hands out.
-    private var records: [(name: String, value: String, before: String?)] {
-        done.flatMap { e in
+    private static func records(_ session: WorkoutSession) -> [WorkoutRecord] {
+        #if DEBUG
+        if let demo = RecordsDemo.closing { return demo }
+        #endif
+        return session.all.flatMap { e in
             e.logged.filter { $0.verdict == .record }.map { set in
-                (name: e.name,
-                 value: [set.kg.map { nkKg($0) }, "\(set.reps)"].compactMap { $0 }.joined(separator: " × "),
-                 before: e.bestKg.map { "\(nkKg($0)) × \(e.bestReps ?? 0)" })
+                WorkoutRecord(name: set.carriedFrom ?? e.name,
+                              value: [set.kg.map { nkKg($0) }, "\(set.reps)"].compactMap { $0 }.joined(separator: " × "),
+                              before: set.recordMark.map { "\(nkKg($0.previousKg)) × \($0.previousReps)" },
+                              label: set.recordMark.map(recordTitle))
             }
         }
     }
 
-    private var muscleSets: [String: Int] {
-        var out: [String: Int] = [:]
-        for e in done { out[e.muscle, default: 0] += e.logged.count }
-        return out.filter { $0.value > 0 }
+    /// When every exercise was skipped there are no planned sets to speak of.
+    private static func subtitle(_ p: (done: Int, total: Int), records: Int) -> String? {
+        guard p.total > 0 else { return records == 0 ? nil : "\(records) új rekord." }
+        let sets = p.done >= p.total ? "Mind a \(p.total) szett megvan" : "\(p.done) szett a \(p.total)-ból"
+        return records == 0 ? "\(sets)." : "\(sets), és \(records) új rekord."
     }
 
-    private var heat: [NKBodyHeat] {
-        guard let top = muscleSets.values.max(), top > 0 else { return [] }
-        return muscleSets.map { NKBodyHeat(muscle: $0.key, level: Double($0.value) / Double(top)) }
+    /// Without any weight there is nothing to move: no „0 kg" under a bodyweight workout. With no set at all the
+    /// three zeros stay.
+    private static func totals(_ sets: [SessionSet]) -> [WorkoutTotal] {
+        let volume = Int(sets.reduce(0.0) { $0 + ($1.kg ?? 0) * Double($1.reps) }.rounded())
+        var out = [WorkoutTotal(value: sets.count, label: "szett"),
+                   WorkoutTotal(value: sets.reduce(0) { $0 + $1.reps }, label: "ismétlés")]
+        if volume > 0 || sets.isEmpty { out.append(WorkoutTotal(value: volume, label: "kg megmozgatva")) }
+        return out
     }
 
-    private var muscleRows: [(muscle: String, sets: Int, level: Double)] {
-        guard let top = muscleSets.values.max(), top > 0 else { return [] }
-        return muscleSets.sorted { ($0.value, $1.key) > ($1.value, $0.key) }
-            .prefix(5)
-            .map { (muscle: $0.key, sets: $0.value, level: Double($0.value) / Double(top)) }
+    private static func heat(_ session: WorkoutSession) -> [NKBodyHeat] {
+        var sets: [String: Int] = [:]
+        for e in session.all { sets[e.muscle, default: 0] += e.logged.count { $0.kind != .warmup } }
+        guard let top = sets.values.max(), top > 0 else { return [] }
+        return sets.filter { $0.value > 0 }.map { NKBodyHeat(muscle: $0.key, level: Double($0.value) / Double(top)) }
     }
+}
+
+// MARK: - Preview switches
+
+/// DEBUG launch arguments of the closing page (they all need `-previewHome edzes`); in a release build they are the
+/// plain defaults. `-previewCeremonyState` opens one of the invented workouts below; `-previewCeremonyAt <s>` freezes
+/// the pass, `-previewCeremonySlow <n>` slows it n times, `-previewCeremonyStep 2` opens step two, and
+/// `-previewCeremonyLateKcal <s>` lets the kcal arrive that many seconds after the page opened.
+@MainActor
+enum CeremonyPreview {
+    #if DEBUG
+    private static func number(_ key: String) -> Double? {
+        UserDefaults.standard.string(forKey: key).flatMap(Double.init)
+    }
+    /// Only in the preview app: it replaces the running workout, so it must never reach a signed-in user's own.
+    static var state: String? {
+        guard UserDefaults.standard.string(forKey: "preview") != nil else { return nil }
+        return UserDefaults.standard.string(forKey: "previewCeremonyState")
+    }
+    static var frozenAt: Double? { number("previewCeremonyAt") }
+    static var slow: Double { number("previewCeremonySlow") ?? 1 }
+    static var step: Int { number("previewCeremonyStep").map { Int($0) } ?? 1 }
+    static var lateKcal: Double { number("previewCeremonyLateKcal") ?? 0 }
+
+    private typealias Sets = [(kg: Double?, reps: Int)]
+    private struct Row {
+        var name: String, muscle: String
+        var plan: Sets, done: Sets
+        var best: (kg: Double, reps: Int)?
+        var skip = false
+    }
+    private static func same(_ n: Int, _ kg: Double?, _ reps: Int) -> Sets { Array(repeating: (kg, reps), count: n) }
+
+    /// An invented workout: `eros` (also the review, `visszanezes`), `rendben`, `testsuly`, `ures`, `kihagyott`.
+    static func session(_ state: String) -> WorkoutSession {
+        switch state {
+        case "rendben":
+            build(minutes: 41, [
+                Row(name: "Bench Press", muscle: "chest", plan: same(4, 80, 8), done: same(4, 77.5, 7)),
+                Row(name: "Overhead Press", muscle: "shoulders", plan: same(4, 45, 8), done: same(4, 40, 8)),
+                Row(name: "Cable Fly", muscle: "chest", plan: same(4, 20, 12), done: same(2, 17.5, 10)),
+                Row(name: "Triceps Pushdown", muscle: "triceps", plan: same(4, 30, 12), done: []),
+            ])
+        case "testsuly":
+            build(minutes: 38, [
+                Row(name: "Push-Up", muscle: "chest", plan: same(5, nil, 12), done: same(5, nil, 12)),
+                Row(name: "Inverted Row", muscle: "back", plan: same(5, nil, 12), done: same(5, nil, 12)),
+                Row(name: "Bodyweight Squat", muscle: "quads", plan: same(5, nil, 12), done: same(5, nil, 12)),
+            ])
+        case "ures":
+            build(minutes: 1, [Row(name: "Back Squat", muscle: "quads", plan: same(16, 90, 8), done: [])])
+        case "kihagyott":
+            build(minutes: 12, [
+                Row(name: "Barbell Row", muscle: "back", plan: same(4, 80, 8), done: [(85, 8), (80, 8)],
+                    best: (82.5, 8), skip: true),
+                Row(name: "Hammer Curl", muscle: "biceps", plan: same(3, 16, 12), done: [], skip: true),
+            ])
+        default:
+            build(minutes: 64, [
+                Row(name: "Barbell Row", muscle: "back", plan: same(4, 85, 8),
+                    done: [(85, 8), (82.5, 8), (80, 8), (80, 7)], best: (82.5, 8)),
+                Row(name: "Weighted Pull-Up", muscle: "back", plan: same(3, 12.5, 8),
+                    done: [(12.5, 8), (10, 8), (10, 7)], best: (10, 8)),
+                Row(name: "Face Pull", muscle: "shoulders", plan: same(3, 25, 15), done: same(3, 25, 14)),
+                Row(name: "Hammer Curl", muscle: "biceps", plan: same(3, 16, 12), done: same(3, 16, 11)),
+                Row(name: "Incline Curl", muscle: "biceps", plan: same(3, 12, 12), done: same(1, 12, 12)),
+            ])
+        }
+    }
+
+    private static func build(minutes: Double, _ rows: [Row]) -> WorkoutSession {
+        let planned = rows.map { row in
+            PlannedExercise(id: UUID(), name: row.name, muscle: row.muscle, type: .compound,
+                            sets: row.plan.map { PrescribedSet(kind: .working, targetKg: $0.kg, targetReps: $0.reps) },
+                            warmupCount: 0, workingCount: row.plan.count, repMin: 8, repMax: 12, targetRIR: 2,
+                            lastWeek: row.best.map { LastWeekSet(weightKg: $0.kg, reps: $0.reps, rir: 2) })
+        }
+        let start = Date().addingTimeInterval(-minutes * 60 - 1)
+        var s = WorkoutSession(TodayWorkout(exercises: planned), startedAt: start)
+        for (row, e) in zip(rows, planned) {
+            if !row.done.isEmpty { _ = s.switchTo(e.id) }
+            for set in row.done { _ = s.log(kg: set.kg, reps: set.reps, rir: nil, now: start) }
+            if row.skip { _ = s.skip(e.id) }
+        }
+        return s
+    }
+    #else
+    static let frozenAt: Double? = nil
+    static let slow = 1.0
+    static let step = 1
+    #endif
 }

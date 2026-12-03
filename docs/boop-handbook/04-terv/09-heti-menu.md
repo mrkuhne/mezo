@@ -30,11 +30,19 @@ vacsora) a kalóriájukkal.
 - **A Ma falon** vasárnap este (a menü napján) megjelenik egy kártya: „Elkészült a jövő heti menü — Átnézem”. Ez
   értesítést is küldhet, de csak a napi két értesítéses kereten belül; hétfőn reggel, ha nem hagytad jóvá, eltűnik.
 
+**Hogyan néz ki (2026-12-02 óta).** A menü oldalon minden étkezés a maga színében áll (a „tízórai” a reggeli-délelőtti
+színt viseli), a recept fotójával, vagy ha nincs, rajzolt étellel; a cserelap zöld alapon nyílik. Semmi nem változott abban, mit lehet átírni vagy cserélni.
+
 ## Hogyan működik
 - **Mikor:** az évad szabályaiban beállított napon és időpontban (alapból vasárnap 18:00) a háttérrendszer percenként
   ellenőrzi, kell-e menüt készíteni, és hetente egyszer elkészíti. Ha a szerver épp nem futott, aznap később pótolja.
-- **Mennyit:** minden nap kerete az évad számaiból jön — ugyanabból, amit az Étel szoba is mutat: az edzés- és sportnapok
-  többet kapnak, a pihenőnapok kevesebbet. A nap étkezési ablakai is ugyanazok, mint az Étel napi tervében (ébredés,
+- **Mennyit:** minden nap kerete az évad számaiból jön, és **a tervezett edzés előre beleszámít** (2026-12-01-től, döntés
+  #178): az edzés- és sportnapok többet kapnak, a pihenőnapok kevesebbet, és a bevásárlólista is eszerint készül. Az
+  Étel szoba napi kerete továbbra is csak akkor nő, amikor rögzíted az edzést, ezért addig a menü többet mutat nála.
+  A jóváhagyott ételek a rögzítés előtt és után is a napi tervben maradnak, amíg az étkezés ablakának tervezett
+  kerete legfeljebb 15%-kal tér el attól, amire az étel készült (nagyobb eltérés lehet például, ha egy edzés és egy
+  sport is elmarad). Ha a menü készítése előtt kihagyottnak jelölsz egy edzést, azzal nem számol; ha
+  később marad el, a már megtervezett étel több lehet a kelleténél. A nap étkezési ablakai is ugyanazok, mint az Étel napi tervében (ébredés,
   lefekvés, edzés ideje alapján), ezért a jóváhagyott étel pontosan a saját ablakában jelenik meg ott.
 - **Adag:** minden recept adagját az ablak kalóriájához igazítja (fél adagtól dupla adagig, negyed adagos lépésekben).
 - **Változatosság:** ugyanaz a vacsora három napon belül nem ismétlődik, amíg van más választás; amiből kevesebbet
@@ -49,7 +57,8 @@ vacsora) a kalóriájukkal.
 
 ## Miért így
 A „csak ezek a receptek N hétig” étrend akkor működik, ha nem kell minden nap kitalálni, mit eszel: a menü egyszer, hét
-elején eldől, és a napi javaslatok, a bevásárlás és a kalóriakeret ugyanazt mondja. Semmi sem élesedik a jóváhagyásod
+elején eldől, és a napi javaslatok és a bevásárlás ugyanazt mondja, és az edzésnap plusz étele
+már előre benne van. Semmi sem élesedik a jóváhagyásod
 nélkül (#61–#64).
 
 ## Beállítások

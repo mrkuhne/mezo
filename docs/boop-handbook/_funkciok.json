@@ -138,10 +138,11 @@
     "cim": "A mai edzés előírással",
     "terulet": "Edzés",
     "app": "Kész",
-    "mit_tud": "Összerakja a mai edzést a tervből: gyakorlatok sorrendben, bemelegítő és munkasorozatok előírt súllyal, ismétléssel és tartalékkal, és megindokolja, mit változtatott.",
+    "mit_tud": "Összerakja a mai edzést a tervből: gyakorlatok sorrendben, bemelegítő és munkasorozatok előírt súllyal, ismétléssel és tartalékkal, és megindokolja, mit változtatott. Minden gyakorlatnál küldi a legutóbbi értéket és annak dátumát, az aznapi rekordot, ha van, és az összesített csúcsot is.",
     "app_megjegyzes": "Az Edzés szoba és az eligazítás ezt mutatja, net nélkül a legutóbb látott tervvel.",
     "jegyek": [
-      "mezo-r36n9.15"
+      "mezo-r36n9.15",
+      "mezo-r36n9.235"
     ],
     "kezikonyv": [
       "07-edzes/01-mozgas-szoba-ma",
@@ -223,10 +224,11 @@
     "cim": "Rekordok gyakorlatonként",
     "terulet": "Edzés",
     "app": "Kész",
-    "mit_tud": "Gyakorlatonként kiszámolja a legjobb teljesítményeidet (legnehezebb sorozat, becsült maximum).",
-    "app_megjegyzes": "A lejátszó és a lezáró kép mutatja a megdöntött csúcsokat.",
+    "mit_tud": "Gyakorlatonként kiszámolja a legjobb teljesítményeidet (legnehezebb sorozat, becsült maximum). Ha egy gyakorlat a blokkban több napon is szerepel, minden napnak külön rekordja van.",
+    "app_megjegyzes": "A lejátszó, a Rekordok lap és a lezáró kép mutatja a megdöntött csúcsokat, és kiírja, hogy napi rekord vagy összesített csúcs.",
     "jegyek": [
-      "mezo-r36n9.15"
+      "mezo-r36n9.15",
+      "mezo-r36n9.235"
     ],
     "kezikonyv": [
       "07-edzes/06-gyakorlatok-elozmenyek"
@@ -353,10 +355,11 @@
     "cim": "Súly- és ismétlés-progresszió",
     "terulet": "Edzés",
     "app": "Kész",
-    "mit_tud": "A legutóbbi azonos gyakorlatból szabályokkal számolja a következő súlyt és ismétlést, AI nélkül, mindig megindokolva.",
+    "mit_tud": "A legutóbbi azonos gyakorlatból szabályokkal számolja a következő súlyt és ismétlést, AI nélkül, mindig megindokolva. Több napon szereplő gyakorlatnál minden nap a saját előzményéből számol.",
     "app_megjegyzes": "Az előírt súlyokat és az indoklást a lejátszó mutatja.",
     "jegyek": [
-      "mezo-r36n9.79"
+      "mezo-r36n9.79",
+      "mezo-r36n9.235"
     ],
     "kezikonyv": [
       "07-edzes/04-progresszio-motor"
@@ -2484,7 +2487,7 @@
     "cim": "Heti menü",
     "terulet": "Célok és évad",
     "app": "Kész",
-    "mit_tud": "A kiválasztott receptekből, a napi keretekhez igazított adagokkal összeállítja a jövő heti menüt (vasárnap este magától is), egy-egy étel lecserélhető, jóváhagyás után ezek a napi terv javaslatai, és egy hét közbeni évadmódosításnál a hátralévő napok igazodnak.",
+    "mit_tud": "A kiválasztott receptekből, a tervezett edzéssel is számoló napi keretekhez igazított adagokkal összeállítja a jövő heti menüt (vasárnap este magától is), egy-egy étel lecserélhető, jóváhagyás után ezek a napi terv javaslatai, és egy hét közbeni évadmódosításnál a hátralévő napok igazodnak.",
     "app_megjegyzes": "Az Étel szoba Hét fülén (2026-11-28 óta): hét napkártya, jóváhagyás, csere, másik menü; a receptválasztás a recepteknél a „Menübe jöhet” kapcsolóval; a vasárnapi heti átnézés (Évad › Hét) menü-lépése ide visz; jóváhagyásra váró menünél kártya a Ma falon.",
     "jegyek": [
       "mezo-r36n9.16"

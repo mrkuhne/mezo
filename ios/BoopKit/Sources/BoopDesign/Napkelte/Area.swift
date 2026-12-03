@@ -42,11 +42,13 @@ public struct NKBadge: View {
 /// everything else white. Asterisks come in pairs; an unpaired one simply ends the span at the end of the text.
 public struct NKHueText: View {
     let text: String, hue: Hue, size: CGFloat, serif: Bool, opacity: Double
+    @Environment(\.nkRoomLook) private var look
+    @ScaledMetric private var unit: CGFloat = 1
     public init(_ text: String, hue: Hue, size: CGFloat = 15, serif: Bool = false, opacity: Double = 0.85) {
         self.text = text; self.hue = hue; self.size = size; self.serif = serif; self.opacity = opacity
     }
     public var body: some View {
-        Text(nkHueAttributed(text, hue: hue, size: size, serif: serif, opacity: opacity))
+        Text(nkHueAttributed(text, hue: hue, size: look.proseScales ? size * unit : size, serif: serif, opacity: opacity))
             .lineSpacing(serif ? 3 : 5)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -87,6 +89,8 @@ public enum NKBlockState {
 /// the page — with that block's own loading and failed states.
 public struct NKBare<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.nkRoomLook) private var look
+    @Environment(\.colorSchemeContrast) private var contrast
     let label: String, hue: Hue, trailing: String?
     /// A control in the head's trailing slot instead of the text (`NKSectionCard`'s „…" menu or chevron).
     let trailingView: AnyView?
@@ -111,12 +115,12 @@ public struct NKBare<Content: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Capsule().fill(hue.glow).frame(width: 3, height: 13)
-                if let glyph { NKGlyph(glyph, hue.glow.opacity(0.9), size: 14) }
+                Capsule().fill(look.accent ?? hue.glow).frame(width: 3, height: 13)
+                if let glyph { NKGlyph(glyph, (look.accent ?? hue.glow).opacity(0.9), size: 14) }
                 // At the accessibility sizes a long head wraps instead of losing its end („Ismétlés…").
                 NKMono(label.uppercased(), wraps: dynamicTypeSize.isAccessibilitySize)
                 Spacer(minLength: 8)
-                if let trailing { Text(trailing).nkFont(12).foregroundStyle(.white.opacity(0.5)) }
+                if let trailing { Text(trailing).nkFont(12).foregroundStyle(look.soft(0.5, contrast)) }
                 if let trailingView { trailingView }
             }
             switch state {
@@ -125,12 +129,12 @@ public struct NKBare<Content: View>: View {
             case .loading:
                 HStack(spacing: 10) {
                     ProgressView().tint(.white.opacity(0.6)).controlSize(.small)
-                    Text("Töltöm…").nkFont(13).foregroundStyle(.white.opacity(0.55))
+                    Text("Töltöm…").nkFont(13).foregroundStyle(look.soft(0.55, contrast))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
             case .failed(let line, let retry):
                 HStack(spacing: 12) {
-                    Text(line).nkFont(13).foregroundStyle(.white.opacity(0.65))
+                    Text(line).nkFont(13).foregroundStyle(look.soft(0.65, contrast))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Button("Újra", action: retry)
@@ -217,6 +221,7 @@ public struct NKAreaAction: Identifiable {
 /// is the number inside it, and an area with a level but no score worth printing simply leaves it out — a 0 is
 /// never shown.
 public struct NKAreaPage<Content: View>: View {
+    @Environment(\.nkRoomLook) private var look
     let hue: Hue, name: String, eyebrow: String
     /// The glyph in front of the eyebrow — the area's own mark (the spike's area pages all carry one).
     let glyph: String?
@@ -295,6 +300,13 @@ public struct NKAreaPage<Content: View>: View {
         ZStack(alignment: .top) {
             Color.clear.frame(height: 346)
                 .overlay { NKPhotoSky(sky: .room(hue), photo: photo) }
+                .overlay {
+                    if let shade = look.headShade {
+                        LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.48), .init(color: shade, location: 0.64)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .allowsHitTesting(false)
+                    }
+                }
                 .clipped()
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.58), .init(color: .clear, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
@@ -302,17 +314,17 @@ public struct NKAreaPage<Content: View>: View {
                 HStack(spacing: 10) {
                     if let onBack {
                         Button(action: onBack) {
-                            Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(.white)
+                            Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(look.headInk ?? .white)
                                 .frame(width: 44, height: 44)
                         }
                         .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                         .accessibilityLabel("Vissza")
                     }
-                    Text(name).nkFont(15, .medium).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                    Text(name).nkFont(15, .medium).foregroundStyle(look.headInk ?? .white.opacity(0.85)).lineLimit(1)
                     Spacer(minLength: 8)
                     ForEach(actions) { a in
                         Button(action: a.action) {
-                            NKGlyph(a.glyph, .white, size: 17).frame(width: 40, height: 40)
+                            NKGlyph(a.glyph, look.headInk ?? .white, size: 17).frame(width: 40, height: 40)
                         }
                         .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                         .accessibilityLabel(a.label)
@@ -326,6 +338,13 @@ public struct NKAreaPage<Content: View>: View {
                     if let level {
                         StillOrb(palette: hue.orb, size: 78, level: min(1, max(0, level)))
                             .shadow(color: hue.glow.opacity(0.6), radius: 20)
+                        if look.headShade != nil, display != nil {
+                            // the orb's own swirls can be as light as the number on them
+                            Circle().fill(RadialGradient(stops: [.init(color: .black.opacity(0.35), location: 0), .init(color: .black.opacity(0.31), location: 0.55),
+                                                                 .init(color: .clear, location: 1)], center: .center, startRadius: 0, endRadius: 36))
+                                .frame(width: 72, height: 72)
+                                .allowsHitTesting(false)
+                        }
                         if let display {
                             Text(display)
                                 .font(.custom(Lagy.outfitFamily, size: 27).weight(.light)).foregroundStyle(.white)
@@ -465,6 +484,7 @@ public struct NKAreaBar: View {
 /// workout player, the check-in, the evening close. Those are page-level covers and stay outside the area-page
 /// system.
 public struct NKAreaSubPage<Content: View>: View {
+    @Environment(\.nkRoomLook) private var look
     let hue: Hue, crumb: String, eyebrow: String, title: String, sentence: String
     let photo: Image?
     let actions: [NKAreaAction]
@@ -484,6 +504,17 @@ public struct NKAreaSubPage<Content: View>: View {
                 ZStack(alignment: .top) {
                     Color.clear.frame(height: 286)
                         .overlay { NKPhotoSky(sky: .room(hue), photo: photo) }
+                        .overlay {
+                            if let shade = look.headShade {
+                                LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.28), .init(color: shade, location: 0.44)],
+                                               startPoint: .top, endPoint: .bottom)
+                                    .allowsHitTesting(false)
+                                // the eyebrow stands higher here than on an area page, on the sky's lightest band
+                                LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.28), .init(color: shade.opacity(0.7), location: 0.44)],
+                                               startPoint: .top, endPoint: .bottom)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                         .clipped()
                         .mask(LinearGradient(stops: [.init(color: .black, location: 0.55),
                                                      .init(color: .clear, location: 1)],
@@ -492,17 +523,17 @@ public struct NKAreaSubPage<Content: View>: View {
                         HStack(spacing: 10) {
                             if let onBack {
                                 Button(action: onBack) {
-                                    Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(.white)
+                                    Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(look.headInk ?? .white)
                                         .frame(width: 44, height: 44)
                                 }
                                 .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                                 .accessibilityLabel("Vissza")
                             }
-                            Text(crumb).nkFont(15, .medium).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                            Text(crumb).nkFont(15, .medium).foregroundStyle(look.headInk ?? .white.opacity(0.85)).lineLimit(1)
                             Spacer(minLength: 8)
                             ForEach(actions) { a in
                                 Button(action: a.action) {
-                                    NKGlyph(a.glyph, .white, size: 17).frame(width: 40, height: 40)
+                                    NKGlyph(a.glyph, look.headInk ?? .white, size: 17).frame(width: 40, height: 40)
                                 }
                                 .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                                 .accessibilityLabel(a.label)
