@@ -180,6 +180,22 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
   pages and `Kapacitas` stay until the Nap host is replaced (they are tied to the Ma wall). RpgCore keeps its Pénz
   models (data layer, unused).
 - Task 1: the RPG app also uploads no calendar to the server (Boop does), same reason as Health (§5.6).
+- Task 2: the world is its own SwiftPM module `RpgWorld` (art, Metal shader, kit, valley, places), not `ios/Rpg/World/`:
+  the kor-4 names (`Section`, `Ring`, `C`…) clash with SwiftUI and the app; the app only sees `WorldHome`, `LivingState`,
+  `WorldDoor`, `SunTimes`.
+- Task 2: no four-tab bar; the valley is the one home and the settings button sits on it (profiles and quests are
+  left out, spec §4.3).
+- Task 2: weather is fetched in the demo build too (it is the owner's own city, not his account); tests never reach
+  the network (`WeatherStore.allowed` follows `NetworkGuard.forceBlocked` / `RpgMode.testing`).
+- Task 2: the Csillagvizsgáló is the spike's scope icon plus a sign on the hillside, no new art; a tap shows the Boop line.
+- Task 2: the real sun moves the drawn sky by remapping real sunrise/sunset onto the scene's 6:30/18:30 keys
+  (`SceneClock.sceneHour`); polar day/night falls back to the clock.
+- Task 2: the valley's content is the six keepers (one row per area) and the Tábortűz card, not the spike's invented
+  „today” cards and lanterns (no invented health numbers on the home).
+- Task 2: the RpgDesign re-skin is limited to the ground colour, the card glass, the primary/secondary pill and the sky
+  screen; each area's own restyle happens in its step (3–8). Sheets keep their painted header until then.
+- Task 2: the weekly review and evening close notifications open the „Boopban van” line (those flows are in Boop);
+  `WeeklyReviewTests` follows.
 
 ## Amire most adsz engedélyt
 

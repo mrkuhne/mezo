@@ -67,6 +67,7 @@ struct SystemAlarmScheduler: AlarmScheduling {
     }
 
     func schedule(_ o: ReminderOccurrence, title: String, secondaryTitle: String, tint: Color) async throws {
+        guard NotificationSwitch.allowsAlarms() else { return }   // #173; the rest alarm does not ask
         let alert = AlarmPresentation.Alert(
             title: LocalizedStringResource(stringLiteral: title),
             stopButton: AlarmButton(text: "Leállítom", textColor: .white, systemImageName: "stop.fill"),

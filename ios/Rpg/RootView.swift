@@ -7,6 +7,8 @@ import RpgDesign
 struct RootView: View {
     @Environment(Session.self) private var session
     @State private var link: HealthLink?
+    /// The valley's weather and sun (spec §4.1): his city, on the phone only. Not per user: it is the phone's place.
+    @State private var weather = WeatherStore()
     @State private var morning: MorningStore?
     @State private var ritmus: RitmusEnvironment?
     @State private var food: FoodClient?
@@ -65,6 +67,7 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: session.state)
         .environment(link)
+        .environment(weather)
         .environment(morning)
         .environment(ritmus)
         .environment(\.foodClient, food)

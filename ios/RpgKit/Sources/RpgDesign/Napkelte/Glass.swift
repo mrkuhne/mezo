@@ -23,7 +23,15 @@ public struct NKPill: View {
             .foregroundStyle(primary ? NK.ground : .white)
             .padding(.horizontal, 22)
             .frame(maxWidth: wide ? .infinity : nil, minHeight: 52)
-            .background(Capsule().fill(primary ? .white : .white.opacity(0.1)))
+            .background {
+                // RPG look (kor-4 main pill): cream to amber with a soft glow; the secondary stays a quiet capsule.
+                if primary {
+                    Capsule().fill(LinearGradient(colors: [NK.cream, NK.amber], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .background(Capsule().fill(NK.amber).blur(radius: 18).opacity(0.35).padding(6))
+                } else {
+                    Capsule().fill(.white.opacity(0.06)).overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 1))
+                }
+            }
             .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
@@ -351,9 +359,13 @@ public struct NKSkyScreen<Content: View>: View {
     public init(hue: Hue, onBack: (() -> Void)?, @ViewBuilder content: () -> Content) { self.hue = hue; self.onBack = onBack; self.content = content() }
     public var body: some View {
         ZStack(alignment: .topLeading) {
-            NKGround(hue: hue)
-            PaintedLandscape(hue: hue).ignoresSafeArea()
-                .overlay(LinearGradient(colors: [.clear, NK.ground.opacity(0.92)], startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom).ignoresSafeArea())
+            // RPG look (kor-4 `Ground`): near black with two soft lights, the hue's and the plum.
+            ZStack {
+                NK.ground
+                RadialGradient(colors: [hue.glow.opacity(0.34), .clear], center: .init(x: 0.95, y: 0.42), startRadius: 0, endRadius: 420)
+                RadialGradient(colors: [NK.plum.opacity(0.30), .clear], center: .init(x: 0.02, y: 0.85), startRadius: 0, endRadius: 440)
+            }
+            .ignoresSafeArea()
             ScrollView { content.padding(.horizontal, 20).padding(.bottom, 40) }
                 .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
             if let onBack {

@@ -16,6 +16,8 @@ enum BoopDestination: Equatable {
     case nap(NapTab)
     case room(RoomEntry)
     case chat
+    /// RPG app (#182): a part that lives in the Boop app; the frame shows its one line.
+    case inBoop(String)
 }
 
 /// The pre-barless scene key (`@SceneStorage("tab")`) read once on launch: "ma"/unknown → the ring, "naplo" → the
