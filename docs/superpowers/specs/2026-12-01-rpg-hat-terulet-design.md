@@ -64,14 +64,15 @@ service before he has entered the city, or the city in the repository, a log or 
 ### 4.1 The world
 
 - **The valley** is the home page: the round-3 map with its places. Tapping a place opens its scene; tapping a
-  character opens its area (#174).
+  character, in the valley or in a scene, opens its area (#174); tapping Boop opens the chat.
 - **Places and owners (call, from round 3 and #169):** Vaskohó → Edzés (Vilma); Kantin, with the Piac → Étel (Béni);
   Homokpálya → Sport (Mocor); Otthon → Alvás (Szunya); Kert → Energia (Derű; it also holds the Napló catch-up);
   Hajnaltorony → Súly (Ambrus; in round 3 it held the Évad, which stays out); Tábortűz → Boop and the chat. The
   Csillagvizsgáló has no owner while the Szkeptikus is out (#169), so it is not on the map.
 - **Living scenes:** every place is built with the approved Kantin recipe (#166): layered art in neutral light, the
-  clock's hour, the weather, light that the furniture and people block, idle and walk frames, layered depth. Real
-  sunrise and sunset for his city replace the made-up 6:30 and 18:30 **(call)**.
+  clock's hour, the weather, light that the furniture and people block, idle and walk frames, layered depth. #166
+  covers only the Kantin: the valley and the six other scenes are new art and need his OK in the spike (§5.4). Real
+  sunrise and sunset for his city replace the made-up 6:30 and 18:30, which also changes the approved Kantin **(call)**.
 - **Weather:** a city field in the app's settings. No request before he fills it. Open-Meteo's geocoder turns the city
   into coordinates once, then the forecast is read with a cache; the credit line is shown; failures fall back to „no
   weather” without an error page.
@@ -84,34 +85,73 @@ service before he has entered the city, or the city in the repository, a log or 
   Sport (SPT) and Energia (CHK), plus the frame rows (KER) they need, at the copy point (§5.1) rather than at the
   inventory's pinned commit. Draft counts on 2026-12-01: 2224 row IDs, 437 verified (the workout flow).
 - **How each area opens:** from its place, from its character, from „+” and from a notification. Each area keeps its
-  own menu bar (`NKAreaBar`: tabs, badges, the optional Boop item) and remembers its tab exactly as Boop does. That this
-  bar is what he calls the dynamic menu bar is our reading; the spike shows it to him.
+  own menu bar (`NKAreaBar`: tabs, badges, the optional Boop item). As in Boop, Edzés, Étel, Sport and Súly remember their
+  tab (`@SceneStorage`), and Alvás and Energia reopen on Ma. That this bar is what he calls the dynamic menu bar is our
+  reading; the spike shows it to him.
 - **The workout:** the player, rest, special sets, three questions, swap, briefing, minimise, the Lock Screen card and
   its buttons, the rest-end signal, the ceremony; every start, finish and restore route of the verified flow (README
   „The workout flow”). Weight and reps keep Boop's scales; round 3's wheels were a deliberate difference that #167 no
   longer allows. Full screen is allowed (#167).
-- **„+” (quick log):** the six areas' doors (food with its chips, water, supplements, workout start, sport, weight,
-  check-in, manual sleep) and the Napló door for the catch-up. Kiadás and Emlékeztető are outside the six areas: their
-  doors follow #182 **(call for Emlékeztető, see §4.4)**.
+- **„+” (quick log), door by door** (Boop's `CaptureSheet`):
+
+  | Door | In the RPG app |
+  |---|---|
+  | Étkezés card with Fotó, Szöveg, Vonalkód, Recept, Kamra, Ital; the text field | as in Boop |
+  | Víz, Kiegészítők, Edzés indítása, Sport, Súly, Check-in, Alvás (manual night) | as in Boop |
+  | Napló („egy sor, bármikor”, the one-line journal sheet) | outside the six areas: the „in Boop” line (#182) |
+  | Kiadás (Pénz) | the „in Boop” line (#182) |
+  | Emlékeztető | as in Boop, together with the Emlékeztetők page (§4.4) **(call)** |
 
 ### 4.3 Chat and characters
 
-The chat is Boop's chat page as it is today (#174), reached from the Tábortűz and from the „Kérdezd meg Boopot…” rows
-of the areas. The characters show their profile with the role, place and function from round 3; their example
-questions open Boop's chat with that question **(call)**. No character speaks in its own voice yet.
+The chat is Boop's chat page as it is today (#174), reached from Boop at the Tábortűz and from the „Kérdezd meg
+Boopot…” rows of the areas. A tap on any other character opens its area (#174). Round 3's character profiles and their
+example questions are left for the game layer and the characters' voices (#197) **(call)**: an empty profile and a
+pre-filled chat question would be new behaviour with nothing behind it yet.
 
 ### 4.4 Notifications
 
-All of Boop's notifications for the six areas, built and scheduled by the RPG app, behind one main switch that starts
-off (#173). The rest-end signal of a running workout always works. Because the areas depend on Boop's reminder store
-(`ReminderHub`), the Emlékeztetők settings page comes along as far as it serves these notifications **(call, draft:
-verified with KER before the frame step)**.
+Built and scheduled by the RPG app, behind one main switch that starts off (#173); the rest-end signal of a running
+workout always works. **(draft: the exact list comes from KER's verification in the frame step)**
+
+| Notification | In the RPG app |
+|---|---|
+| The six areas' reminders (meal windows, supplements, check-in, workout, and the others `RitmusReminders` and `ReminderHub` schedule for them) | built, behind the switch |
+| Alarms (AlarmKit) for those reminders | built, behind the switch |
+| Rest-end signal and the workout's Lock Screen card | always on |
+| Evening-close reminder, weekly-review reminder, the Ma wall's notifier | not built: their pages are outside the six areas (#182) |
+| Remote push from the server | not registered **(call)**: the free team cannot receive it, and it would double Boop's pushes once the account is connected |
+
+Every route a notification carries (Boop's `boop://…` strings, read from the notification and `.onOpenURL`) gets a
+target in the RPG frame or is dropped with its notification. Because the areas depend on Boop's reminder store
+(`ReminderHub`), the Emlékeztetők page comes along so that he can see and change these reminders **(call)**.
 
 ### 4.5 Outside the six areas (#182)
 
-The Napló's catch-up („Edzés pótlása” and the other six-area catch-ups) comes along. Every other door that leaves the six
-areas (Évad, Átrendezés, Forma, the evening close, Pénz) shows one line saying the part is in Boop. There is no jump to
-Boop: Boop registers no URL scheme. A newly found linked part is shown to him before it is built.
+The Napló's catch-up comes along: Boop's Napló day list (`NapokTab`) with its catch-up actions (`NaploCatchUp`, for
+example „Edzés pótlása”) for the six areas, hosted in the Kert. The day list's journal lines, the day ratings and the
+evening close stay out. Every other door that leaves the six areas (Évad, Átrendezés, Forma, the evening close, the
+one-line journal, Pénz) shows one line saying the part is in Boop. There is no jump to Boop: Boop registers no URL
+scheme. A newly found linked part is shown to him before it is built.
+
+### 4.6 The frame host (what replaces Boop's Ma page)
+
+In Boop every room except Évad opens as a drill-down of the Ma page (`NapView` → `MaiView`), only when the morning
+brief has loaded and Health is connected (`napScreen`, KER-077). The workout's restore path goes through the same gate.
+The RPG frame replaces this:
+
+- **One root** builds the per-user stores exactly as `RootView.updateLink` does and puts them in the environment; the
+  places, characters, „+” and notifications open the rooms directly, not through `MaiView`.
+- **The gate goes** (`.261` and KER-077, a defect under #183): a room opens without a brief, without Health and
+  offline, with Boop's own empty, loading and offline states. A saved running workout always reopens.
+- **Alvás and Energia** are Boop's generic `AreaRoom`, which needs the brief, `MorningStore`, the Ma context and the
+  proposal desk: the frame keeps `MorningStore` as a data source and supplies the smallest context `AreaRoom` needs
+  **(draft: the exact inputs come from ALV and CHK verification)**.
+- **Stores behind the areas.** A store that a six-area page reads stays as a data source without its own page; a store
+  read only by pages outside the six areas is cut. Known now: `EvadStore` stays, because Étel's earlier lists, menu
+  and recipe rows and Edzés's new-block days read it; `RitmusEnvironment`, `ReminderHub`, `RitmusRouter` and
+  `MorningStore` stay; `PenzStore`, `LevelStore` and the Évad pages are cut. `KapacitasStore` and the rest are settled
+  in the frame step from KER **(draft)**. Nothing the six areas show may disappear because a store was cut (#167).
 
 ## 5. How it is built (#184)
 
@@ -120,8 +160,10 @@ Boop: Boop registers no URL scheme. A newly found linked part is shown to him be
 **(call)** The copy is taken from `origin/main` at the start of build step 1, its hash written into this spec and the
 plan. Today that would be `9bd2faa55` (2026-12-03), which already holds the meal page and its colour series (`.227`,
 `.229`), per-day records (`.235`), technique videos (`.234`), the safe and festive workout close (`.240.4`, `.6`,
-`.7`) and the duplicate-save guard (`.248`, `.216`). Since the inventory's pin, only Edzés (with BoopCore Train and the
-Napkelte kit) and Étel changed; Nap, Suly, Sport, Ritmus, Capture, Shell and Kezdolap have no commits.
+`.7`) and the duplicate-save guard (`.248`, `.216`). Since the inventory's pin, the area folders that changed are
+Edzés, EdzesTerv and Étel (with BoopCore Train and Etel and the Napkelte kit); Nap, Suly, Sport, Ritmus, Capture,
+Shell and Kezdolap have no commits. Frame files also changed: `BoopApp.swift`, `RootView.swift`,
+`Connect/PreviewTransport.swift`, BoopCore `Session.swift` and `APIClient.swift`, and the OpenAPI contract.
 The verified workout rows are re-checked only where their cited files changed between the pin and the copy point.
 CI runs no iOS tests, so the copy point's BoopKit and Boop tests are run locally first; open test failures
 (`.182`, `.52`, `.95`) are recorded, not copied as defects.
@@ -136,20 +178,29 @@ changes.
 
 ### 5.3 Identity
 
-New bundle identifiers for the app, its widget extension and its tests (each needs his yes in the plan), its own
-keychain access group (so sign-in, device id and the Lock Screen snapshot are never shared with Boop), no App Group,
-no URL scheme. Display name **„Boop RPG” as a working name (call)**; every usage string, logger subsystem, push default and
-visible text that says Boop as the app is rewritten; „Boop” as the character stays; never „Mezo”. Signing follows
-`ios/scripts/install-on-phone.sh` with an RPG copy of the script.
+New bundle identifiers for the app, its widget extension and its tests (each needs his yes in the plan). No App Group,
+no URL scheme. Display name **„Boop RPG” as a working name (call)**: „Boop” stays the character's name, never „Mezo”.
+
+- **Keychain:** the code names no access group, so items land in the first group of the entitlements. The RPG app and
+  its widget extension get their own entitlements file with their own group, so the sign-in, the device id and the Lock
+  Screen snapshot are never shared with Boop. The Lock Screen card's buttons (`WorkoutActivity`, `WidgetIntents`) call
+  the server through that keychain and are checked in the second app.
+- **Capabilities and usage strings** (rewritten to name the RPG app): HealthKit read (no write, background delivery
+  only if Health upload is ever added), calendars (Energia), camera (meal photo and barcode), microphone and speech
+  recognition (where the six areas use them), local notifications, AlarmKit, Live Activities. No push entitlement (§4.4).
+- **Bundle-id-bound code** to rewrite: logger subsystems, the push registrar's default id, `RestEndSignal.route`,
+  `TechniqueWebPlayer`'s origin (built from the bundle id), and every visible text that names Boop as the app.
+- Signing follows `ios/scripts/install-on-phone.sh` with an RPG copy of the script (see §5.7 for the build kind).
 
 ### 5.4 The look
 
 The round-3 kit (`kor-3/App/Kit.swift`: type, icons, glass, blur wheel, scene page) and the living Kantin code
 (`Living.metal`, `LivingView.swift`, `LivingWorld.swift`) become `RpgDesign` and the world. The copied area views keep
 their structure and switch from the Napkelte kit to `RpgDesign`. **Before the plan, a simulator spike gets his OK
-(owner gate 2):** the valley, Edzés Ma with its menu bar, the player's set and rest pages with Boop's scales, the meal
-entry and draft, Alvás Ma, the check-in, with invented data, at the largest text size, on the smallest iPhone and with
-reduced motion. The other pages follow the approved spike's rules without a separate OK; small visible differences are
+(owner gate 2):** the living valley and the six new living scenes (Vaskohó, Homokpálya, Otthon, Kert, Hajnaltorony,
+Tábortűz; the Kantin is approved), Edzés Ma with its menu bar, the player's set and rest pages with Boop's scales, the
+meal entry and draft, Alvás Ma, the check-in, with invented data, at the largest text size, on the smallest iPhone and
+with reduced motion. The other pages follow the approved spike's rules without a separate OK; small visible differences are
 listed in the final report (munkamenet §Verification).
 
 ### 5.5 Carrying Boop changes over
@@ -165,7 +216,7 @@ area is finished are collected in one carry-over issue and handled before the fi
 | Defect | In the RPG copy |
 |---|---|
 | `.251` later writes can reach another workout | fixed: a write looks up only its own workout; a refused start holds its group |
-| `.249` a Health upload can blank values; sleep window deletes others' nights | **(call)** the RPG app uploads no Health data in this version: Boop stays the only uploader, the RPG app reads what Boop sent and reads Health on the phone only where Boop's screens do. This removes the RPG path; the Boop-alone case stays in `.249` |
+| `.249` a Health upload can blank values; sleep window deletes others' nights | **(call, a functional difference from Boop that he must hear)** the RPG app uploads no Health data in this version: Boop stays the only uploader, and the RPG app shows the sleep, pulse and other Health values Boop sent to the server. The RPG app still asks for Health read access where its pages read the phone directly. Consequence: if Boop is not opened (or does not upload in the background), Alvás and Energia in the RPG app show older data. This removes the RPG app's path to `.249`; the server-side fix of `.249` stays its own issue for Boop (#183) |
 | `.248`, `.216` duplicate saves | already fixed at the copy point (PR #694); copied |
 | `.250`, `.252`, `.253`, `.260`, `.261` (with the KER-077 gate), `.262`–`.266` | fixed in the copy, each with a test |
 | `.255` swap and the special last set | fixed per #196; old saved workouts still open |
@@ -177,10 +228,17 @@ area is finished are collected in one carry-over issue and handled before the fi
 ### 5.7 Data and safety while building
 
 Building and testing use invented data only (#172). Tests and the simulator never reach the production server:
-the copied preview transports cover the areas, and the real client is blocked in test builds (`session.client` stays
-real in Boop's previews, so this is new code). No sign-in until the account step. The weather request starts only
-after the city is entered and is blocked in tests. No screenshot with real data, no city and no health value is ever
-committed (public repository).
+the copied preview transports cover the areas, and every real client is blocked in test and demo builds: `session.client`
+stays real in Boop's previews, and `HealthLink` and `BackgroundSyncHost` build their own clients from the keychain, so
+this is new code. No sign-in until the account step. The weather request starts only after the city is entered and is
+blocked in tests.
+
+**On the phone before the account step (call):** Boop's invented-data mode exists only in Debug builds, while the install
+script builds Release. The RPG app is installed as a Debug build with the demo mode switched on, so he can walk through it
+with invented data. The chat and anything that needs the server's AI cannot be walked through before the account is
+connected; they are checked on the simulator with the preview transports.
+
+No screenshot with real data, no city and no health value is ever committed (public repository).
 
 ## 6. Order of work
 
@@ -188,8 +246,9 @@ Steps are mergeable units; each area step is: verify the area's whole list (#176
 (§5.5) → fix its defects → tests → simulator check against every row.
 
 0. **Spike** (§5.4), owner OK. Then the plan, owner OK.
-1. **Frame:** copy at the copy point, rename, own identity, compiles and its copied tests pass, network blocked in
-   tests, the app opens on invented data. **First thing on the phone:** whether Boop, its widget extension, the RPG app
+1. **Frame:** copy at the copy point, rename, own identity, the frame host without the Ma gate (§4.6), the store and
+   notification lists settled from KER, compiles and its copied tests pass, network blocked in tests and demo builds,
+   the app opens on invented data. **First thing on the phone:** whether Boop, its widget extension, the RPG app
    and its extension fit the free team's limit (see §8).
 2. **World:** the valley, the places, the characters, living scenes, time and weather, the city field, the chat
    entry, „+”, the notifications switch.
@@ -226,7 +285,7 @@ in every hour and weather; never emoji; never „Mezo”.
 |---|---|---|
 | `.229` Étel colour and life | merged; phone walkthrough pending | look only, not carried |
 | `.227`, `.245` meal page | merged | in the copy |
-| `.239` meal from „+” shows without reload | branch `claude/plus-meal-reload-release`, not merged | carried in the Étel step if merged by then, else built into the copy as a fix (#183) |
+| `.239` meal from „+” shows without reload | branch `claude/plus-meal-reload-release`, not merged; it also touches `RitmusEnvironment` and `ShellView` | carried in the Étel step if merged by then (its frame part into the RPG frame), else built into the copy as a fix (#183) |
 | `.235`, `.234`, `.240.4`/`.6`/`.7`, `.248`/`.216` | merged | in the copy |
 | `.240` rest (`.240.5`, the meal-log ceremony) | still to come | carried by §5.5 |
 | `.230` corner buttons miss taps (shared kit) | diagnosis only | the RPG kit is new; checked in the spike and every step |
@@ -252,25 +311,35 @@ and queues and has no UI, but the stores and rules the screens observe live in t
 `EtelStore`, `MealComposerModel`, `EtelLogic`), so the copy takes the app folders too. The rooms open through
 `NapView` → `MaiView`; Alvás and Energia are the generic `AreaRoom`; the check-in is a cover from `Ritmus`. The areas
 need `RitmusEnvironment` (it also owns the chat and the calendar), `ReminderHub`, `RitmusRouter` and `EvadStore`; the
-RPG frame supplies them or cuts the link. Views use the Napkelte kit by name (`NK*`, `Hue`), with no theme layer. The
+RPG frame keeps or cuts each by the rule in §4.6. Views use the Napkelte kit by name (`NK*`, `Hue`), with no theme layer. The
 JWT and device id sit in the default keychain group, so the RPG app needs its own. `BoopLive` compiles into the app and
 the widgets. Energia reads the phone's calendar (`CalendarKitReader`), so the RPG app asks for calendar access (#171).
 
-## 12. Assumptions
+**Tests to copy:** BoopKit's `BoopCoreTests` (Train, Etel, Sport, Suly, Ritmus, Health, Evad as a data source) and
+`BoopSharedTests`; the app tests of the six areas (`ios/BoopTests` Edzés, EdzesTerv, Étel, Sport, Súly, Ritmus, the
+ceremony, the reminders). `BoopDesignTests` and the tests of the Ma page, the Nap host, the ring home, Pénz, Levél and
+the Évad pages are not copied; the RPG frame and kit get their own tests. The exact list is made in build step 1.
+
+## 12. Assumptions and our calls he must hear
 
 1. The dynamic menu bar is `NKAreaBar` (shown to him in the spike).
-2. Boop keeps uploading Health data; the RPG app does not (§5.6).
-3. Home-screen widgets are not part of the six areas; the workout's Lock Screen card is.
-4. The Emlékeztetők page comes only as far as the six areas' notifications need it.
-5. Hajnaltorony hosts Súly; the Csillagvizsgáló is left off the map.
-6. The copy point is `origin/main` at build step 1.
-7. „Boop RPG” is a working name; he may rename it any time.
-8. Round 3's on-purpose differences (wheels, deep sleep at the bottom, the journal tab) are dropped inside the six areas.
+2. **The RPG app uploads no Health data; Boop stays the uploader** (§5.6): a functional difference, older sleep and pulse
+   data in the RPG app when Boop has not uploaded.
+3. **Home-screen widgets stay out** (Boop has day widgets); the workout's Lock Screen card comes.
+4. **The Emlékeztetők page and „+” Emlékeztető come along** with the six areas' reminders (§4.4).
+5. **Character profiles wait for the game layer**; a tap on a character opens its area (§4.3).
+6. Hajnaltorony hosts Súly; the Csillagvizsgáló is left off the map; real sunrise and sunset also change the Kantin.
+7. The copy point is `origin/main` at build step 1.
+8. „Boop RPG” is a working name; he may rename it any time.
+9. Round 3's on-purpose differences (wheels, deep sleep at the bottom, the journal tab) are dropped inside the six areas.
+10. The phone gets a Debug build with invented data before the account step; chat and server AI are not walkable then.
+11. No remote push in the RPG app.
 
 ## 13. What the plan will ask permission for
 
-New bundle identifiers; installing on his phone (the free-team limit test first); the paid team if the limit hits; the
-final merge; connecting his account later, as its own yes. No production data change and no server deploy are expected.
+New bundle identifiers; installing a Debug build with invented data on his phone (the free-team limit test first); the
+paid team if the limit hits; the final merge; connecting his account later, as its own yes. No production data change
+and no server deploy are expected.
 
 ## 14. Kész, ha…
 
