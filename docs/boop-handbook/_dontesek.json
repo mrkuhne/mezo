@@ -2396,5 +2396,27 @@
     "valasztas": "Jóváhagyom. Az RPG-app nem küld Egészség-adatot (ezt a Boop végzi), a kezdőképernyős kisalkalmazások most nem jönnek, az Emlékeztetők oldal jön, a szereplők adatlapja a játékréteggel jön, a telefonra a fiók bekötése előtt kitalált adatos fejlesztői változat kerül, a munkanév „Boop RPG”.",
     "miert": "A leírás lefedi a völgyet, a hat területet, a beszélgetést, az értesítéseket és a Napló-pótlást; a hat saját döntés a kockázatot kicsin tartja (a meglévő adatokat nem érheti baj).",
     "kovetkezmeny": "Jön a látványterv a szimulátorban, a tulajdonos jóváhagyásával, utána a részletes terv. A telefonos telepítés, az új app-azonosítók, a beolvasztás és a fiók bekötése külön igent kér."
+  },
+  "d-2026-12-03-rpg-latvanyterv-jovahagyva": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app látványterve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Jóváhagyom. Él a völgy és a hat új hely, a súlyt és az ismétlést Boop skálája állítja, a területen belül alul a terület saját menüsora van. A check-in energiakereke marad; a Csillagvizsgáló kis épületet kap a hegyen.",
+    "miert": "A szimulátorban minden napszakban, időjárásban, a legkisebb iPhone-on, a legnagyobb betűvel és csökkentett mozgással is ellenőrizve.",
+    "kovetkezmeny": "Jön a részletes terv."
+  },
+  "d-2026-12-03-rpg-terv-jovahagyva": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app építési terve jóváhagyva, négy engedéllyel",
+    "suly": "Nagy",
+    "valasztas": "Jóváhagyom. Tíz lépés: alap, világ, a hat terület, Napló-pótlás, végül a telefon. Engedély: saját app-azonosítók; minden lépés kérdés nélkül a fő ágba kerül; telepítés a telefonra kitalált adatokkal (előbb a négy app elférési próbája); ha nem fér el, megállás és kérdés.",
+    "miert": "A Boop érintetlen marad, a munka nem áll meg lépésenként.",
+    "kovetkezmeny": "Indul az építés. A fiók bekötése külön igen, a két Edzés-hiba (adatfelülírás, másik edzésre menő mentés) javítása után."
   }
 }
