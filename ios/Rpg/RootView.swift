@@ -207,7 +207,8 @@ private struct ReminderTriggers: View {
                 }
             }
             .onChange(of: store.changes) {
-                let ask = shouldAskPermission(previous: seen, now: store.file.reminders)
+                // RPG: with the main switch off nothing rings, so iOS is not asked (turning the switch on asks)
+                let ask = NotificationSwitch.isOn() && shouldAskPermission(previous: seen, now: store.file.reminders)
                 seen = store.file.reminders
                 Task { await scheduler.refresh(askPermission: ask) }
             }

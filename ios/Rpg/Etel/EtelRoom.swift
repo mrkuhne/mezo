@@ -1079,6 +1079,9 @@ struct EtelRoom: View {
         if let menu = evad?.menu, evad?.overview != nil {
             EtelMenuCard(menu: menu, open: { hetSub = .menu })
             EtelListCard(menu: menu, open: { hetSub = .list })
+        } else if evad?.empty == true {
+            // RPG: a season is started only in the Boop app, so say where the menu and the list come from.
+            NKNote(EtelText.noSeason, hue: .fuel)
         }
         EtelHet(store: store, onOpen: { hetDay = $0 }, onRetry: { Task { await reload() } },
                 onStep: { delta in Task { if let food { await store.stepWeek(delta, food: food, evad: evad?.client, now: BoopClock.now()) } } })
@@ -1424,4 +1427,8 @@ func etelWeekMonday(of now: Date, offset: Int = 0, calendar: Calendar = .current
     let weekday = cal.component(.weekday, from: day)   // 1 = Sunday
     let monday = cal.date(byAdding: .day, value: -((weekday + 5) % 7), to: day) ?? day
     return cal.date(byAdding: .day, value: offset * 7, to: monday) ?? monday
+}
+
+enum EtelText {
+    static let noSeason = "A heti menü és a bevásárlólista egy évadhoz tartozik. Az évadot a Boop appban indítod, utána itt is megjelenik."
 }

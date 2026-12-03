@@ -250,6 +250,14 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
 - Task 7: the Emlékeztetők page drops the „Zárjuk le a napot” row (it would not ring here). Demo mode still shows
   invented watch values on a check-in (the preview environment); the live wiring sends none. Large-text breaks in
   Energia are the shared kit's, as in Boop — added to mezo-r36n9.283.
+- Task 8: Étel inventory — ETA 257 of 266 rows ✓, 9 ✗, 1 corrected, 8 new (ETA-910..917); ETB 277 of 284 ✓
+  (42 of them corrected for Boop's later restyle), 7 ✗, 7 new (ETB-900..906). Every Étel file is line-identical to
+  Boop. The refresh signals Boop's home carried are not lost: the room listens to the meal-draft and „+” meal ticks
+  itself. Fixed in the RPG copy: reminder rows (supplements, the Emlékeztetők page) say the app's notifications are off
+  instead of looking armed, and iOS is not asked for permission while the switch is off; the room re-reads the day on
+  return to the app (Boop's home did that); the camera and calendar hints name „Boop RPG” in the iPhone settings; the
+  menu and the skip-undo texts say the season and the Átrendezés are in the Boop app; Hét without a season says where
+  the menu and the list come from.
 
 ## Amire most adsz engedélyt
 
