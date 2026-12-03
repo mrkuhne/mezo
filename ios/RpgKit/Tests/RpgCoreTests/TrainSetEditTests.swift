@@ -94,6 +94,19 @@ struct TrainSetEditTests {
         #expect(!stub.ops.contains("updateWorkoutSet"))
     }
 
+    /// mezo-r36n9.253: a workout that cannot be read right now (401, 429, 5xx) is not a missing set.
+    @Test(arguments: [401, 429, 503])
+    func anUnreadableWorkoutWaitsInsteadOfFailing(status: Int) async throws {
+        let client = train()
+        let s = await start(client)
+        stub.on("getWorkoutDetail", .json(status, #"{"messages":[]}"#))
+
+        let result = await client.send(edit(s.id, index: 1, kg: 82.5))
+
+        #expect(result == .retryLater)
+        #expect(!stub.ops.contains("updateWorkoutSet"))
+    }
+
     @Test func aCorrectionQueuedByTheOldBuildStillReads() throws {
         let old = #"{"workoutRef":"\#(UUID())","setId":"\#(serverSet)","weightKg":80,"reps":8}"#
         let p = try #require(TrainPayloadCodec.decode(WorkoutSetEditPayload.self, from: Data(old.utf8)))

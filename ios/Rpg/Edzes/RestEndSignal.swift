@@ -36,6 +36,9 @@ final class RestEndSignal {
     private var target: Target?
     private var foreground = true
     private var inFlight: Task<Void, Never>?
+    /// False until this run has heard of the workout (a session change or a sign-out). Before that, a cold launch
+    /// knows nothing, so it leaves alone what an earlier run armed (mezo-r36n9.252).
+    private var told = false
 
     struct Target: Equatable { let fireAt: Date; let body: String }
 
@@ -61,6 +64,7 @@ final class RestEndSignal {
     }
 
     func sessionChanged(_ s: WorkoutSession?, now: Date) async {
+        told = true
         target = Self.target(for: s, now: now)
         await run { await $0.apply() }
     }
@@ -75,6 +79,7 @@ final class RestEndSignal {
     func modeChanged() async { await run { await $0.apply() } }
 
     func signedOut() async {
+        told = true
         target = nil
         await run { await $0.apply() }
     }
@@ -90,6 +95,7 @@ final class RestEndSignal {
     }
 
     private func apply() async {
+        guard told else { return }
         center.cancel(id: Self.notificationId)
         guard let t = target, t.fireAt > clock() else { await alarms.cancelRest(); return }
         switch mode() {

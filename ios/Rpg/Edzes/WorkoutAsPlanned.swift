@@ -47,9 +47,11 @@ final class WorkoutAsPlannedModel {
         loading = false
     }
 
-    /// The day's planned session time (from the brief, when the room knows it) as the default start.
-    func useSessionTime(_ time: String?) {
-        sessionTime = time
+    /// The day's planned session time (from the brief, when the room knows it) as the default start. A brief of
+    /// another day (the room's brief is today's) gives no time: the booked day falls back to 18:00 (mezo-r36n9.264).
+    func useSessionTime(_ time: String?, briefDate: String?) {
+        sessionTime = briefDate == date ? time : nil
+        let time = sessionTime
         if planTime { startedAt = asPlannedDefaultTime(session: time, on: date, calendar: calendar) }
     }
 
@@ -128,7 +130,8 @@ struct WorkoutAsPlannedSheet: View {
         }
         .task {
             await model.load()
-            model.useSessionTime(morning?.brief?.day.session?.plannedTime ?? morning?.brief?.day.session?.time)
+            model.useSessionTime(morning?.brief?.day.session?.plannedTime ?? morning?.brief?.day.session?.time,
+                                 briefDate: morning?.brief?.date)
         }
         .interactiveDismissDisabled(model.booking)
     }

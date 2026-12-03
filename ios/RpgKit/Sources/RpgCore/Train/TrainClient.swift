@@ -498,7 +498,14 @@ extension TrainClient: OutboxSender {
         guard let p = TrainPayloadCodec.decode(WorkoutSetEditPayload.self, from: item.payload)
         else { return malformed("set correction") }
         guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
-        guard let setId = try await serverSetId(for: p, workout: workout) else { return .failed("TRAIN_SET_NOT_FOUND") }
+        let setId: UUID
+        switch try await serverSetId(for: p, workout: workout) {
+        case .found(let id): setId = id
+        case .missing: return .failed("TRAIN_SET_NOT_FOUND")
+        // The workout could not be read (401, 429, 5xx…): the set is not known to be gone, so the correction
+        // waits like any other write (mezo-r36n9.253).
+        case .unread(let status): return Self.map(status)
+        }
         // `legs` absent = the server leaves them untouched; a correction of the main part never wipes its steps.
         var body = Components.Schemas.SetUpdateRequest(weightKg: p.weightKg, reps: p.reps, rir: p.rir,
                                                        side: p.side, note: p.note)
@@ -517,17 +524,27 @@ extension TrainClient: OutboxSender {
     /// The server's id for the corrected set. A correction is queued **behind** the set it corrects (same group),
     /// so by now that set is on the server: its id was remembered when it was logged in this run, and after a
     /// relaunch it is read back from the workout — by exercise and position, the only names the phone has for it.
-    private func serverSetId(for p: WorkoutSetEditPayload, workout: UUID) async throws -> UUID? {
-        if let given = p.setId { return given }
-        guard let exercise = p.exerciseId, let index = p.setIndex else { return nil }
-        if let known = await memo.setId(p.workoutRef, exercise, index) { return known }
-        guard case .ok(let ok) = try await client.getWorkoutDetail(path: .init(id: workout.wire)),
-              let detail = try? ok.body.json else { return nil }
+    enum SetLookup: Equatable { case found(UUID), missing, unread(Int) }
+
+    private func serverSetId(for p: WorkoutSetEditPayload, workout: UUID) async throws -> SetLookup {
+        if let given = p.setId { return .found(given) }
+        guard let exercise = p.exerciseId, let index = p.setIndex else { return .missing }
+        if let known = await memo.setId(p.workoutRef, exercise, index) { return .found(known) }
+        let answer = try await client.getWorkoutDetail(path: .init(id: workout.wire))
+        let detail: Components.Schemas.WorkoutDetailResponse
+        switch answer {
+        case .ok(let ok):
+            guard let d = try? ok.body.json else { return .missing }
+            detail = d
+        case .notFound: return .missing
+        case .unauthorized: return .unread(401)
+        case .undocumented(let code, _): return .unread(code)
+        }
         let found = detail.exercises.first { UUID(uuidString: $0.exerciseId) == exercise }?
             .sets.first { $0.setIndex == index }
-        guard let id = found.flatMap({ UUID(uuidString: $0.id) }) else { return nil }
+        guard let id = found.flatMap({ UUID(uuidString: $0.id) }) else { return .missing }
         await memo.keepSet(id, p.workoutRef, exercise, index)
-        return id
+        return .found(id)
     }
 
     static func legInput(_ l: WorkoutLegPayload) -> Components.Schemas.SetLegInput? {

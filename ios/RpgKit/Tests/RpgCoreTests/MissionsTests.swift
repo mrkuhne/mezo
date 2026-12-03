@@ -138,6 +138,23 @@ struct MissionsTests {
         #expect(trainMissions(eased).isEmpty)
     }
 
+    /// mezo-r36n9.260: the fresh plan read after the start must not bring a released mission's targets back.
+    @Test func aReleasedMissionStaysReleasedAfterAFreshPlan() throws {
+        let day = TodayWorkout(exercises: [exercise(press, "Fekvenyomás", lever: .weight, deltaKg: 2.5,
+                                                    target: 80, targetReps: 8, last: (77.5, 9))])
+        var session = WorkoutSession(day, releasing: [press])
+        session.apply(plan: day)
+        let planned = try #require(session.exercises[press]).planned.filter { $0.kind == .working }
+        #expect(planned.allSatisfy { $0.targetKg == 77.5 && $0.targetReps == 9 })
+        // It survives the save to disk, and a save from an older build (no field) still opens.
+        let again = try JSONDecoder().decode(WorkoutSession.self, from: JSONEncoder().encode(session))
+        #expect(again.released == [press])
+        var old = WorkoutSession(day)
+        old.apply(plan: day)
+        #expect(old.released == nil)
+        #expect(old.exercises[press]?.planned.first { $0.kind == .working }?.targetKg == 80)
+    }
+
     @Test func aReleasedMissionWithNoLastWeekKeepsThePlan() {
         // There is nothing truthful to fall back to, and inventing a lighter weight is exactly what must
         // not happen here.

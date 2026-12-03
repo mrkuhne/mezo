@@ -110,6 +110,8 @@ final class EdzesStore {
         // Only a closure: the video model starts no work in init. Kept before endIfClosedBefore(), which stays last (.240.4).
         videos.onSaved = { [weak self] id, url in self?.applyVideo(url, catalogId: id) }
         WorkoutLiveActions.liveStore = self      // the Lock Screen card's buttons act on this store while it lives
+        // A workout left running by an earlier run: its card and its rest-end signal come back (mezo-r36n9.252).
+        if session != nil { signalRestEnd() }
         endIfClosedBefore()
     }
 
@@ -199,7 +201,7 @@ final class EdzesStore {
         guard let today = today?.value, let template = today.templateSessionId else { return nil }
         // A mission he let go of on the briefing screen takes its exercise back to last week's own numbers —
         // never to an invented lighter weight (`withReleasedMissions`).
-        let fresh = WorkoutSession(today.withReleasedMissions(released), startedAt: clock())
+        let fresh = WorkoutSession(today, releasing: released, startedAt: clock())
         session = fresh
         saveSession()
         return .workoutStart(WorkoutStartPayload(templateSessionId: template),
@@ -604,6 +606,8 @@ final class EdzesStore {
                 blockProblem = nil
             } else {
                 blockProblem = failure
+                // A failed read is not an answer: the next visit tries again (mezo-r36n9.262).
+                blockLoaded = false
             }
         }
         blockAnswered = true
