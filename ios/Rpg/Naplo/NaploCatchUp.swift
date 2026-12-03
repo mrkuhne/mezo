@@ -110,7 +110,7 @@ struct NaploCatchUpBlock: View {
     let onClose: () -> Void
 
     var body: some View {
-        if !model.catchUps.isEmpty {
+        if naploShowsCatchUp(model.catchUps) {
             VStack(alignment: .leading, spacing: 12) {
                 NKMono("PÓTLÁS")
                 HStack(spacing: 8) {
@@ -124,10 +124,7 @@ struct NaploCatchUpBlock: View {
                 if let title = model.gymTitle, model.gymTemplateId != nil {
                     row("bolt-sun", "Edzés pótlása: \(title)") { onGym() }
                 }
-                if model.catchUps.canClose {
-                    Text("A nap még nincs lezárva.").nkFont(13).foregroundStyle(.white.opacity(0.55))
-                    row("spark-cream", "Lezárom a napot") { onClose() }
-                }
+                // RPG (spec §4.5, #182): the evening close stays in the Boop app — no „Lezárom a napot” here.
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
         }
@@ -211,3 +208,6 @@ struct NaploGymCover: View {
         WorkoutAsPlannedSheet(templateSessionId: templateSessionId, date: date, title: title, train: train, onDone: onDone)
     }
 }
+
+/// RPG (spec §4.5): the block shows only for what this app can catch up — a check-in or a workout, never the close alone.
+func naploShowsCatchUp(_ c: NaploCatchUps) -> Bool { !c.missingMoments.isEmpty || c.gymTemplateId != nil }

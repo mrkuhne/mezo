@@ -78,9 +78,7 @@ private struct NaploDayRowView: View {
                 if row.pending {
                     NKGlyph("offline", .white.opacity(0.6), size: 14)
                 }
-                if let word = row.ratingWord {
-                    Text(word).nkFont(15, .medium).foregroundStyle(.white)
-                }
+                // RPG (spec §4.5): the day ratings stay in the Boop app.
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
             }
             if let goal = row.goalText {
@@ -145,6 +143,8 @@ struct NaploDayDetail: View {
     @State private var catchUp: NaploCatchUpModel?
     @State private var cover: NaploCover?
     @State private var gym: NaploGymDoor?
+    /// „Edzés könyvelve · tegnap” after a catch-up booking (mezo-r36n9.263).
+    @State private var toast: String?
 
     private enum NaploCover: Identifiable {
         case checkin(CheckInMoment), este
@@ -166,14 +166,11 @@ struct NaploDayDetail: View {
                                       onGym: { if let id = catchUp.gymTemplateId { gym = NaploGymDoor(id: id, title: catchUp.gymTitle ?? "edzés") } },
                                       onClose: { cover = .este })
                 }
-                if let close = day.close {
-                    ClosedDayCard(rows: EsteFlow.summaryRows(for: close), quote: EsteFlow.quote(for: close, in: day, voiceFailed: false))
-                }
+                // RPG (spec §4.5): the closed-day card and the journal lines stay in the Boop app.
                 if !day.curvePoints.isEmpty {
                     MaEnergyCard(day: day, predicted: [], now: nil,
                                  calendar: env.calendar, selected: $selected, title: "AZ ENERGIÁD")
                 }
-                if let catchUp { NaploJournalLines(lines: catchUp.journalLines) }
                 NaploMealPhotos(model: meals)
             }
             .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 40)
@@ -199,8 +196,11 @@ struct NaploDayDetail: View {
                 EsteView(env: env, brief: catchUp?.brief, date: date) { cover = nil; Task { await catchUp?.load() } }
             }
         }
+        .nkToast($toast)
         .sheet(item: $gym) { door in
-            NaploGymCover(templateSessionId: door.id, date: date, title: door.title) { _ in gym = nil; Task { await catchUp?.load() } }
+            NaploGymCover(templateSessionId: door.id, date: date, title: door.title) { text in
+                gym = nil; toast = text; Task { await catchUp?.load() }
+            }
                 .presentationDetents([.large]).presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
         }
     }

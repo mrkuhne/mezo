@@ -107,7 +107,7 @@ struct ShellView: View {
             .task { await sportStore?.load() }
         case .weight: WeightSheet(onDone: done)
         case .sleep: SleepLogSheet(onDone: done)
-        case .journal: JournalSheet(onDone: done)
+        case .journal: InBoopPage(what: "Az egysoros napló", onBack: { done(nil) })   // #182: the journal line is a Boop door
         }
     }
 

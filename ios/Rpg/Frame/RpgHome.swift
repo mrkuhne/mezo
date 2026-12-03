@@ -111,6 +111,7 @@ enum RpgWorldDoors {
         switch door {
         case .chat: .chat
         case .inBoop(let what): .inBoop(what)
+        case .naplo: .nap(.napok)
         case .area(let a):
             switch a {
             case .edzes: .room(RoomEntry(.mozgas))

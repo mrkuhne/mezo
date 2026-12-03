@@ -10,6 +10,8 @@ public enum WorldDoor: Hashable, Sendable {
     case chat
     /// A part that lives in the Boop app (spec §4.5): the app shows its one line.
     case inBoop(String)
+    /// The Napló's catch-up the Kert holds (spec §4.5, #182): missed check-ins and workouts of the last days.
+    case naplo
 }
 
 /// The six areas, and the Napló catch-up the Kert holds.

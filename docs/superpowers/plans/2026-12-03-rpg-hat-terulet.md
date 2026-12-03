@@ -258,6 +258,13 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
   return to the app (Boop's home did that); the camera and calendar hints name „Boop RPG” in the iPhone settings; the
   menu and the skip-undo texts say the season and the Átrendezés are in the Boop app; Hét without a season says where
   the menu and the list come from.
+- Task 9: Napló catch-up and the outside doors — the Kert gets a „Napló” card (a new valley door) that opens the
+  Napló days with the catch-up only; the day detail drops the closed-day card and the journal lines, the day list drops
+  the rating word, and the catch-up block drops „Lezárom a napot” and hides itself when nothing is left to catch up.
+  The gym catch-up now ends with a toast (.263), and the app trims cached data older than 30 days at launch (.266).
+  .265 does not apply: the Ma-wall phases it fixes are not reachable in the RPG app. The „+” Napló entry opens the
+  „a Boop appban van” page (Kiadás already did); `RouteTableTests` covers the Napló door, Évad / Forma / Pénz / Levél,
+  the evening close and the weekly review.
 
 ## Amire most adsz engedélyt
 
