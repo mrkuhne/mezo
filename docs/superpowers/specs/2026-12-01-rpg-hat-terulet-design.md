@@ -1,6 +1,6 @@
 # RPG app — the first complete version (six Boop areas in a living 16-bit world)
 
-**Issue:** `mezo-r36n9.247.2` (series `mezo-r36n9.247`) · **Date:** 2026-12-03 · **Status:** draft, waiting for the owner's OK
+**Issue:** `mezo-r36n9.247.2` (series `mezo-r36n9.247`) · **Date:** 2026-12-03 · **Status:** approved by the owner 2026-12-03 (decision #198)
 **Inventory (parity list):** [`2026-12-01-rpg-hat-terulet-leltar/`](2026-12-01-rpg-hat-terulet-leltar/README.md) ·
 **verified rows:** [`ELLENORZES.md`](2026-12-01-rpg-hat-terulet-leltar/ELLENORZES.md) ·
 **look so far:** [`rpg-latvanyterv/README.md`](../../design_2.0/prototypes/rpg-latvanyterv/README.md)

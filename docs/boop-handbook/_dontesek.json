@@ -2385,5 +2385,16 @@
     "valasztas": "Az első teljes változatban az élő világ, a hét szereplő és a hat terület lesz benne. A küldetések, jutalmak, a karakterlap és az értékek rögtön utána jönnek, saját leírással, a szereplők saját hangjával együtt.",
     "miert": "A javasolt lehetőséget választottad („Utána, külön”), külön indoklás nélkül.",
     "kovetkezmeny": "Az első változat még nem igazi játék. A harmadik kör küldetései és karakterlapja addig csak példák."
+  },
+  "d-2026-12-03-rpg-leiras-jovahagyva": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app leírása jóváhagyva, a hat saját döntéssel együtt",
+    "suly": "Nagy",
+    "valasztas": "Jóváhagyom. Az RPG-app nem küld Egészség-adatot (ezt a Boop végzi), a kezdőképernyős kisalkalmazások most nem jönnek, az Emlékeztetők oldal jön, a szereplők adatlapja a játékréteggel jön, a telefonra a fiók bekötése előtt kitalált adatos fejlesztői változat kerül, a munkanév „Boop RPG”.",
+    "miert": "A leírás lefedi a völgyet, a hat területet, a beszélgetést, az értesítéseket és a Napló-pótlást; a hat saját döntés a kockázatot kicsin tartja (a meglévő adatokat nem érheti baj).",
+    "kovetkezmeny": "Jön a látványterv a szimulátorban, a tulajdonos jóváhagyásával, utána a részletes terv. A telefonos telepítés, az új app-azonosítók, a beolvasztás és a fiók bekötése külön igent kér."
   }
 }
