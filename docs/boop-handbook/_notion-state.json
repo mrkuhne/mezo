@@ -676,7 +676,7 @@
     },
     "kezikonyv:06-etel/02-etkezes-rogzitese": {
       "page_id": "4168968e-752b-8164-b1d7-d8aa78d82e63",
-      "hash": "8826ede99456"
+      "hash": "e167dbd654e6"
     },
     "kezikonyv:06-etel/03-etkezes-ertekelese": {
       "page_id": "4168968e-752b-81ee-b603-ce33a392a527",
@@ -3912,7 +3912,7 @@
     },
     "jegyek:mezo-r36n9.239": {
       "page_id": "42a8968e-752b-819a-9608-ca83d63c3b3d",
-      "hash": "1198eb1fd2ba"
+      "hash": "172a8687ac74"
     },
     "jegyek:mezo-r36n9.229": {
       "page_id": "42a8968e-752b-81a8-8db1-f41e6479186f",
@@ -4197,6 +4197,10 @@
     "jegyek:mezo-r36n9.259": {
       "page_id": "42b8968e-752b-812c-8ce6-f0794a603dc6",
       "hash": "211f25f7b2f4"
+    },
+    "kiadasok:0aee89933": {
+      "page_id": "42b8968e-752b-8106-8e39-dced792be0bc",
+      "hash": "29d5cf48a9fc"
     }
   }
 }
