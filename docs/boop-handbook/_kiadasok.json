@@ -1603,5 +1603,20 @@
       "mezo-r36n9.234"
     ],
     "mi_valtozott": "Egy gyakorlathoz YouTube- vagy Instagram-videót tehetsz. Edzés közben, ha van videója, a gyakorlat fotója gomb lesz egy kis lejátszás-jellel; rákoppintva a Technika lapon nézheted meg (csak a koppintásodra tölt be, a YouTube némítva indul), ott cserélheted, törölheted és visszavonhatod. Ugyanez a lap a mezociklus napjainál, a gyakorlat Beállítások lapjáról is nyílik, és a videó rögtön mentődik, a terv mentésétől függetlenül. A videó az edzéseden semmit nem változtat. Telefonra még nincs telepítve."
+  },
+  "19213de55": {
+    "cim": "Az elmentett étkezés saját oldala, a recept oldalának kinézetével",
+    "datum": "2026-12-01",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B4 Étel",
+    "jegyek": [
+      "mezo-r36n9.227",
+      "mezo-r36n9.245"
+    ],
+    "mi_valtozott": "Ha az Étel Ma fülén egy elmentett étkezésre koppintasz, megnyílik a saját oldala. Ugyanúgy néz ki, mint egy recept oldala: fotó és név, makrók, Boop értékelése, a nyolc szempont csempéi, egy kártya arról, mennyire emeli meg várhatóan a vércukrodat (alacsony, közepes vagy magas, szám nélkül), végül az ételek listája. Egy csempére vagy a vércukor-kártyára koppintva alulról lap nyílik a részletekkel. Javítottuk, hogy egy lap lehúzása és gyors görgetés után néha a szomszéd csempe lapja nyílt ki. Net nélkül a Javítás és a Törlés gomb halvány, és egy sáv megmondja, hogy ehhez net kell. A legnagyobb betűméretnél a mennyiség és a kalória a név alá kerül. Felolvasáskor a hiányzó pont „nincs adat”. A telefonon kipróbáltad, minden rendben volt."
   }
 }

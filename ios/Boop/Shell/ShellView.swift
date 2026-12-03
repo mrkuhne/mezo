@@ -109,6 +109,15 @@ struct ShellView: View {
         }
     }
 
+    /// The shell's meal composer is done: it goes, its line (nil = he backed out) becomes the toast, and an open Étel
+    /// room reads its day again (`mezo-r36n9.239`).
+    static func mealDone(_ text: String?, meal: inout MealStart?, toast: inout String?, ritmus: RitmusEnvironment?) {
+        meal = nil
+        guard let text else { return }
+        toast = text
+        ritmus?.shellMealDone()
+    }
+
     /// A sheet or cover of the shell's own is up: the workout waits for it (`RitmusRouter.workoutReady`).
     private var covered: Bool {
         capturing || account || meal != nil || penzCapture || quick != nil
@@ -143,8 +152,7 @@ struct ShellView: View {
         }
         .sheet(item: $meal) { start in
             MealComposerSheet(start: start) { text in
-                meal = nil
-                if let text { toast = text }
+                Self.mealDone(text, meal: &meal, toast: &toast, ritmus: ritmus)
             }
             .presentationDetents([.large])
             .presentationBackground(NK.ground)
