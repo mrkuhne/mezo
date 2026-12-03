@@ -1,0 +1,187 @@
+# RPG app — first complete version: implementation plan
+
+> **For agentic workers:** executed inline with superpowers:executing-plans in the session that wrote it (munkamenet:
+> one piece of work, one session). Sonnet subagents only for bulky reading (row verification, long logs). Steps use
+> checkbox (`- [ ]`) syntax. Every step ends merged to main (CLAUDE.md §Git Workflow, local `--no-ff`).
+
+**Goal:** a second iPhone app, „Boop RPG”, that holds Boop's six areas (Edzés, Étel, Sport, Súly, Alvás, Energia)
+with no functional difference, inside the approved living 16-bit world, on invented data until the account step.
+
+**Architecture:** a one-time copy of Boop's app and kit at the copy point (#184) into `ios/Rpg*`, modules renamed,
+its own identity and keychain group, the Napkelte kit swapped for `RpgDesign` (the approved kor-4 spike kit), a new
+frame host that opens rooms directly (no Ma gate). Boop is never touched; later Boop function changes are carried
+over per area (spec §5.5).
+
+**Tech stack:** SwiftUI, Swift Package (RpgKit), Metal (living scenes), ActivityKit/WidgetKit (Lock Screen card),
+AlarmKit, HealthKit read, Open-Meteo over URLSession, XCTest/Swift Testing.
+
+**Spec:** `docs/superpowers/specs/2026-12-01-rpg-hat-terulet-design.md` (owner OK #198). Inventory:
+`docs/superpowers/specs/2026-12-01-rpg-hat-terulet-leltar/`. Approved spike: `docs/design_2.0/prototypes/rpg-latvanyterv/kor-4/`
+at `f4159f0d5` (owner OK 2026-12-03, „Jóváhagyom”). Bd: `mezo-r36n9.247` (series), `.247.2` (this session).
+
+## Global constraints
+
+- Nothing under `ios/Boop*`, `ios/BoopKit`, `ios/BoopLive`, `ios/BoopWidgets*`, `ios/BoopTests`, `backend/`, `api/`
+  changes. Gate per step: `git diff --stat origin/main...HEAD -- ios/Boop* backend api` is empty.
+- Invented data only (#172). No request to production or to Open-Meteo from tests; real clients blocked in test and
+  demo builds. No sign-in before the account step.
+- Never emoji, never „Mezo” in a visible string. Display name „Boop RPG” (working name).
+- Never commit the owner's city, screenshots with real data, or health values (public repository).
+- Look: only `RpgDesign` (kor-4 rules: dark glass panels, pixel world, Boop's scales for weight and reps, the area bar
+  at the bottom inside an area, the check-in energy wheel stays). Napkelte look changes in Boop are never carried.
+- Bundle ids: `io.mrkuhne.rpg`, `io.mrkuhne.rpg.widgets`, `io.mrkuhne.rpg.tests`; keychain group
+  `$(AppIdentifierPrefix)io.mrkuhne.rpg.shared`. No App Group, no URL scheme, no push entitlement.
+- Each area step: verify its whole inventory (#176) → copy/restyle → carry over Boop commits since the copy point →
+  fix its defects with tests → simulator check against every row. A verification that changes what he sees goes back
+  to him (spec §8); smaller finds are decided here and listed under „Eltérések a tervtől”.
+
+## Review focus
+
+1. **Cold start with a saved running workout, offline, no brief, no Health** → the workout reopens (`.261`, KER-077).
+   Test in Task 1: `FrameHostTests.testSavedWorkoutReopensWithoutBriefOrNetwork`.
+2. **Keychain isolation** → the RPG app never reads Boop's token or device id. Test in Task 1:
+   `RpgKeychainTests.testUsesOwnAccessGroup` (the group string resolves to `io.mrkuhne.rpg.shared`).
+3. **Any network call in a test or demo build** → refused before it leaves the process. Test in Task 1:
+   `NetworkGuardTests.testDemoAndTestBuildsRefuseRealHosts` (APIClient, HealthLink, BackgroundSyncHost, weather).
+4. **City empty, weather service down or slow** → no request before a city; on failure the scene shows „no weather”
+   and no error page. Tests in Task 2: `WeatherStoreTests.testNoRequestWithoutCity`, `.testFailureFallsBackToClear`.
+5. **A notification or Lock Screen route for a page that is not in the RPG app** → it opens the RPG frame (or the
+   „ez a rész a Boopban van” line), never a blank screen. Test in Task 2: `RouteTableTests.testEveryBoopRouteHasATarget`.
+
+---
+
+### Task 0: Copy point and baseline
+
+**Files:** none changed; results go into the spec §5.1 and this plan's header.
+
+- [ ] Branch `feat/rpg-frame` from `origin/main`; write the copy hash into spec §5.1 and here.
+- [ ] Check that the branch contains the merged RPG work: `git merge-base --is-ancestor b88a1b5c3 HEAD`. The spike branch
+      `spike/rpg-kor-4` gets merged to main first, together with this plan (spike + docs only).
+- [ ] Run Boop's tests at the copy point (`ios/README.md` lines 33 and 37), in the background, through `tail`. Record
+      failures in `.247.2` notes. Known: `.182`, `.52`, `.95`. These are not copied as defects.
+- [ ] Re-check the spec §9 pickup table with `bd show` (`.239` is closed and merged, so it is in the copy).
+
+### Task 1: Frame — the copy, identity, frame host, safety (merge 1)
+
+**Files:**
+- Create: `ios/tools/rpg-fork.sh` copies `ios/BoopKit → ios/RpgKit`, `ios/Boop → ios/Rpg`, `ios/BoopLive → ios/RpgLive`,
+  `ios/BoopWidgets → ios/RpgWidgets` and the six areas' tests into `ios/RpgTests`. It renames modules
+  (`BoopAPI→RpgAPI`, `BoopCore→RpgCore`, `BoopShared→RpgShared`), drops `BoopDesign` (replaced in Task 2) and cuts the
+  folders outside the six areas (`Evad` pages, `Penz`, `Level`, `Kezdolap`, `Nap` ring home, `Onboarding` except
+  sign-in). Re-running it is idempotent; after the first run it is history and the copy is edited by hand.
+- Create: `ios/Rpg.xcodeproj` (from Boop's pbxproj with paths and names rewritten; its own `Rpg` scheme),
+  `ios/Rpg.entitlements`, `ios/RpgWidgets.entitlements`, `ios/Rpg-Info.plist`, `ios/RpgWidgets-Info.plist` (usage strings
+  name „Boop RPG"), `ios/scripts/install-rpg-on-phone.sh` (Debug + demo mode, see Task 10).
+- Create: `ios/Rpg/Frame/RpgRoot.swift` builds the per-user stores the way `RootView.updateLink` does, puts them in the
+  environment and opens rooms directly; `ios/Rpg/Frame/RoomRoute.swift`.
+- Modify (bundle-bound code): logger subsystems, the push registrar default id (registrar removed: no push),
+  `RestEndSignal.route`, `TechniqueWebPlayer` origin, visible „Boop” app-name strings.
+- Create: `ios/RpgKit/Sources/RpgCore/Network/NetworkGuard.swift`. One switch read by `APIClient`, `HealthLink`'s client,
+  `BackgroundSyncHost`'s client and the weather client. It refuses every non-preview host when
+  `ProcessInfo` says XCTest or the demo flag is on.
+- Test: `ios/RpgTests/Frame/FrameHostTests.swift`, `RpgKeychainTests.swift`, `NetworkGuardTests.swift`.
+
+**Interfaces (produced):**
+- `enum RoomRoute: Hashable { case edzes(tab: String?), etel(tab: String?), sport, suly, alvas, energia, chat, capture(CaptureDoor), naploCatchUp, inBoop(String) }`
+- `@MainActor final class RpgRouter: ObservableObject { func open(_ r: RoomRoute); func open(url: URL) -> Bool }`.
+  `open(url:)` maps Boop's `boop://…` strings.
+- `struct NetworkGuard { static var demo: Bool; static func allows(_ url: URL) -> Bool }`
+
+- [ ] Run `rpg-fork.sh`; build `RpgKit` and `Rpg` until both compile (Napkelte calls compile against a temporary
+      `RpgDesign` shim that re-exports the copied Napkelte kit. Task 2 swaps it).
+- [ ] Settle the store list from KER (spec §4.6): keep `EvadStore`, `RitmusEnvironment`, `ReminderHub`, `RitmusRouter`,
+      `MorningStore`; cut `PenzStore`, `LevelStore`, the Évad pages; decide `KapacitasStore` and the rest by the rule
+      „a store a six-area page reads stays”. Write the table into the `.247.2` notes.
+- [ ] Settle the notification list from KER (spec §4.4) the same way; no push registration.
+- [ ] Write the three test files (Review focus 1–3); run them, and they fail.
+- [ ] Implement `RpgRoot`, `RpgRouter`, `NetworkGuard`, own keychain group; run them, and they pass.
+- [ ] Copied tests: `cd ios/RpgKit && xcodebuild test -scheme RpgKit-Package …` and `cd ios && xcodebuild test -project
+      Rpg.xcodeproj -scheme Rpg …` are green apart from the Task 0 baseline failures.
+- [ ] The app opens on the simulator in demo mode with invented data; Boop-untouched gate empty.
+- [ ] Commit `feat(rpg): frame — copy at <hash>, own identity, rooms open without the Ma gate (mezo-r36n9.247.2)`, then merge.
+
+### Task 2: World — RpgDesign, valley, scenes, weather, chat entry, „+”, notifications switch (merge 2)
+
+**Files:**
+- Create: `ios/RpgKit/Sources/RpgDesign/` from kor-4 `App/Kit.swift`, `Scale.swift`, the `AreaBar`, and the glyph atlas.
+  Remove the Task 1 shim.
+- Create: `ios/Rpg/World/` from kor-4 `World.swift`, `LivingView.swift`, `LivingScenes.swift`, `Living.metal` (compiled
+  by the Xcode build into the default metallib), `art/living_*` into the asset bundle; `Data.swift`'s places and
+  characters become `Place`/`Character` with routes (`RoomRoute`).
+- Add: **Csillagvizsgáló** as a small building on the hill. A tap opens the „ez a rész a Boopban van” line (the owner
+  agreed 2026-12-03; it has no owner while the Szkeptikus is out).
+- Create: `ios/Rpg/World/Sky/SunTimes.swift` gives real sunrise and sunset from the city's coordinates (NOAA formula, no
+  network). `ios/Rpg/World/Sky/WeatherStore.swift` uses the Open-Meteo geocoder once and the forecast with a 1 h cache.
+  `ios/Rpg/Settings/CityField.swift` holds the city, stored on the device only. The credit line appears under the city field.
+- Modify: notifications behind one main switch that starts off (#173); the rest-end signal stays outside the switch.
+- Test: `WeatherStoreTests` (Review focus 4), `SunTimesTests.testBudapestJune21` (sunrise 04:46 ±2 min, a
+  public reference city, not his), `RouteTableTests` (Review focus 5), `NotificationSwitchTests.testOffByDefaultRestEndStillScheduled`.
+
+**Interfaces (produced):** `WeatherStore.current: Weather?` (nil means clear); `SunTimes.rise(for: Date, at: Coord) -> Date`;
+`LivingState.hour` fed from the clock plus `SunTimes`; `.areaBar(_:badges:ask:tab:)` modifier.
+
+- [ ] Tests first, then the code. Valley and all eight scenes run at 15:00, at night and in rain on the simulator,
+      reduced motion gives a still picture, and the scenes stop when hidden (the `LIVING running 0` log).
+- [ ] 30 fps on the heaviest scene (`LIVING stats` log ≥ 30 on the simulator, and Instruments on the phone in Task 10).
+- [ ] Commit, then merge.
+
+### Tasks 3–8: the six areas (one merge each)
+
+The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verified), **4 Sport** (SPT), **5 Súly**
+(SUL), **6 Alvás** (ALV), **7 Energia** (CHK), **8 Étel** (ETA, ETB).
+
+- [ ] **Verify the whole list first (#176):** a sonnet subagent checks every row of the area's inventory file against
+      the copy-point code with `path:line` and marks it `✓`/`✗`/`new`. This plan keeps only the summary; the row files
+      in the inventory folder are updated. A find that changes what he sees goes to him first, as a business decision.
+- [ ] **Carry over:** `git log <copy>..origin/main -- ios/Boop/<area> ios/BoopKit/Sources/BoopCore/<area>`. Function
+      changes are carried; look-only changes are not (spec §5.5).
+- [ ] **Restyle:** swap `NK*`/`Hue` for `RpgDesign`; tabs through `.areaBar` (Edzés: Ma · Mezociklus · Gyakorlatok ·
+      Előzmények, Vilma; Étel: Ma · Receptek · Kamra · Hét, Béni; Sport, Súly: their Boop tabs; Alvás: Ma · Hét ·
+      Előzmények, Szunya; Energia: Ma · Check-inek · Minták, Derű). Edzés, Étel, Sport and Súly remember their tab;
+      Alvás and Energia reopen on Ma.
+- [ ] **Fix the area's defects, each with a failing test first:**
+
+  | Step | Defects |
+  |---|---|
+  | 3 Edzés | `.251` (a write finds only its own workout; a refused start holds its group), `.250`, `.252`, `.253`, `.255` per #196 (old saved workouts still open), `.260`, `.262`, `.264`; one queue owner per app |
+  | 6 Alvás / 7 Energia | `.249` path removed: no Health upload in the RPG app; values come from the server (Boop uploads) |
+  | 9 (below) | `.263`; `.265`, `.266` in the frame if not already done in Task 1 |
+
+- [ ] **Simulator check against every row:** largest text, VoiceOver labels, SE width, reduced motion, empty, loading,
+      error and offline states. Evidence goes in `kor-5-evidence.md` in the shared notes folder, never in the repo.
+- [ ] Gates: RpgKit and Rpg tests, `node scripts/gen-codemap.mjs`, `node scripts/lint-docs.mjs`, and an empty
+      Boop-untouched check. Commit `feat(rpg): <area> (mezo-r36n9.247.2)`, then merge.
+
+### Task 9: Napló catch-up and the outside doors (merge 9)
+
+- [ ] `NapokTab` + `NaploCatchUp` for the six areas, hosted in the Kert (journal lines, day ratings and the evening close
+      stay out); `.263` fixed with a test.
+- [ ] Every outside door (Évad, Átrendezés, Forma, evening close, one-line journal, Pénz, „+” Napló and Kiadás) shows
+      the line „Ez a rész a Boop appban van.”; `RouteTableTests` covers each.
+- [ ] Carry-over issue: Boop commits since each area's step, handled before calling the version done.
+
+### Task 10: Whole app — check, docs, phone (merge 10)
+
+- [ ] One full round against spec §14; a fresh review on the most capable model for the whole `ios/Rpg*` diff.
+- [ ] Docs: `docs/features/rpg-ios.md` (new, 10 sections), feature index row, milestone, handbook page under
+      `docs/boop-handbook/`, `_jegyek.json`, `_kiadasok.json`, `_dontesek.json`; then one Notion sync.
+- [ ] **Phone (after his yes, below):** first the free-team limit test (Boop + widget + RPG + widget). If it does not fit,
+      stop and ask him (paid team, or no Lock Screen card in one app). Then install the Debug build with demo mode, walk
+      through it, and measure 30 fps with Instruments.
+- [ ] Account connection: **not in this plan.** It needs its own yes after `.249` and `.251` are solved.
+
+## Eltérések a tervtől
+
+(filled in during the build)
+
+## Amire most adsz engedélyt
+
+| # | Mit | Miért |
+|---|---|---|
+| 1 | Új appnevek a telefonhoz: az RPG app, a zárolt képernyős kártyája és a tesztjei saját azonosítót kapnak | e nélkül nem lehet a Boop mellé telepíteni, és a Boop marad érintetlen |
+| 2 | A tíz lépés mindegyike kérdés nélkül bekerül a fő ágba, ahogy elkészül, és a próbaváltozat is bekerül, a tervvel együtt | így nem áll meg a munka; a Boopot egyik lépés sem érinti |
+| 3 | A végén telepítés a telefonodra, kitalált adatokkal: előbb egy próba arra, hogy elfér-e négy app az ingyenes fiókon | hogy végig tudd nyomkodni |
+| 4 | Ha nem fér el: akkor megállok, és megkérdezlek (fizetős fiók vagy egy kártya elhagyása) | ez pénz vagy funkció, a te döntésed |
+
+Nem kérek engedélyt, mert ebben a tervben nincs: a fiókod összekötése (külön igen kell rá, a két Edzés-hiba javítása
+után), szerver- vagy adatbázis-változtatás, élesítés, költés.

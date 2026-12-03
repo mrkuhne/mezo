@@ -2433,5 +2433,257 @@
     "miert": "„A legfrissebb, mind” — mind a négy munka kész és tesztelt, így csak egyszer kell frissíteni.",
     "kovetkezmeny": "A telepítés után mindhármat egy valódi edzésen és étkezésen nézzük végig a telefonon. Éles adatba írásra ez nem engedély.",
     "levaltotta": "Kiegészíti a 2026-12-02-i közös telepítési döntést."
+  },
+  "d-2026-11-30-rpg-kulon-app": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-ötletet külön appban próbáljuk ki",
+    "suly": "Nagy",
+    "valasztas": "A Boopot nem építjük át. Egy másik appot telepítünk mellé a telefonra, amiben csak a játék van. Először látványterveket nézünk.",
+    "miert": "A régi pontos, küldetéses rendszer azért nem működött, mert nem játékként volt kezelve, hanem akkor is egy logolós app volt.",
+    "kovetkezmeny": "A mostani Boop érintetlen marad. A látványtervek után dől el, megépül-e a próba, és mi kerül bele.",
+    "levaltotta": "Semmit nem vált le. A Boopban továbbra is egy hang van, szintek és küldetések nélkül."
+  },
+  "d-2026-11-30-rpg-kinezet": {
+    "datum": "2026-11-30",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próba 16 bites, meleg világ lesz, a mostani rögzítéssel",
+    "suly": "Nagy",
+    "valasztas": "16 bites pixelgrafika meleg színekkel. Az edzés közbeni rögzítés úgy marad, ahogy a Boopban van, harc nincs. A többi rögzítés félképernyős lapon vagy görgethető oldalon történik, nem beszélgetésben. A szereplőkkel való beszélgetést a Boop AI adja.",
+    "miert": "„A 16 bites nagyon tetszik”, „a meleg színvilág nagyon tetszik”. A csata furcsa volt, és a mostani edzésrögzítést nem akarod elveszíteni.",
+    "kovetkezmeny": "A második látványkör ezek alapján készült. Arról még nincs döntés, hogy csak Boop beszél-e, vagy a többi szereplő is az AI hangján szólal meg.",
+    "levaltotta": "Az RPG-próba első látványtervéből a retró stílust, a csatát és a párbeszédes rögzítést."
+  },
+  "d-2026-12-01-rpg-szereplok": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próbában több szereplővel lehet beszélgetni, mindegyiknek saját feladata van",
+    "suly": "Nagy",
+    "valasztas": "Teljes szereplőgárda készül, amellyel beszélgetni lehet. Minden szereplőnek saját feladata van, ahogy a régi webes csapatban.",
+    "miert": "„Képzeljük el ezt úgy, mint tényleg egy kicsi RPG világ.”",
+    "kovetkezmeny": "A szereplők neve, száma és feladata a harmadik látványkörben készül el, és a tulajdonos jóváhagyására vár. A Boop appban továbbra is csak Boop beszél.",
+    "levaltotta": "Az RPG-próbában azt a nyitott kérdést zárja le, hogy ki beszéljen."
+  },
+  "d-2026-12-01-rpg-felulet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Pixelgrafikás világ, letisztult sötét kezelőfelület",
+    "suly": "Nagy",
+    "valasztas": "A helyszínek és a szereplők pixelgrafikásak maradnak. A szövegek, a menük és a navigáció letisztult, sötét stílust kapnak: homályosított szomszédos értékek, vékony körvonalak, erősen lekerekített sarkok. A minta a Sleep Cycle hangulata.",
+    "miert": "A szövegek és a menük RPG-stílusa nem tetszett, a sötét, letisztult stílus nagyon.",
+    "kovetkezmeny": "A második kör képernyőinek kezelőfelülete újrakészül. A homályosítás több helyen is megjelenik.",
+    "levaltotta": "A második kör pixeles betűit, keretes ablakait és menüit. A pixelgrafikás helyszínek és a meleg színek maradnak."
+  },
+  "d-2026-12-01-rpg-idojaras": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próba valódi időjárása: csak a városod kell hozzá",
+    "suly": "Közepes",
+    "valasztas": "Az időjárás-szolgáltató csak a városodat kapja meg. A telefon helyét az app nem kéri el.",
+    "miert": "A három lehetőség közül ezt választottad, külön indoklás nélkül. A másik kettő a telefon hozzávetőleges helye és a kézi beállítás volt.",
+    "kovetkezmeny": "A várost te adod meg, és utazáskor át kell írnod. A szolgáltatót még nem választottuk ki, és ebből még semmi nem épült meg."
+  },
+  "d-2026-12-01-rpg-elo-kantin": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-próba élő Kantinja jó így",
+    "suly": "Közepes",
+    "valasztas": "A mozgó Kantin marad: fények, napszakok, kitalált időjárás, rétegzett mélység és sétáló szereplők.",
+    "miert": "„Jó így a kantin nagyon.”",
+    "kovetkezmeny": "A völgyről, a többi helyszínről, a szereplőkről és az időjárás-szolgáltatóról ez még nem döntés."
+  },
+  "d-2026-12-01-rpg-hat-terulet": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok",
+      "Edzés",
+      "Étel",
+      "Alvás"
+    ],
+    "cim": "Az RPG-appba hat terület kerül át, hiánytalanul",
+    "suly": "Nagy",
+    "valasztas": "Az Edzés, az Étel, az Alvás, a Súly, a Sport és a Check-in minden aloldallal és funkcióval átkerül, eltérés nélkül. Átjön az eredeti app dinamikus menüsávja is. A Sleep Cycle hangulatú kinézet jó, a felépítés az eredeti appé. Edzés közben minden ugyanúgy működik, mint most; lehet teljes képernyős.",
+    "miert": "„funkciókban nem szeretnék semmit kihagyni, semmi eltérést”",
+    "kovetkezmeny": "A munkát a tulajdonos a fő sessionre bízná, ezzel: „felhatalmazást adok hogy végig vigye egészen addig ameddig nincs minden kész”. Előtte leírás és terv készül. A szereplők és az időjárás-szolgáltató kérdése nyitva marad.",
+    "levaltotta": "A harmadik látványkör szándékos eltéréseit ezen a hat területen, például az edzés súly- és ismétléstárcsáit."
+  },
+  "d-2026-12-01-rpg-idojaras-open-meteo": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app időjárása az Open-Meteótól jön",
+    "suly": "Közepes",
+    "valasztas": "A telefon közvetlenül az Open-Meteót kérdezi.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "A szolgáltató a városnevet, a város koordinátáit és a telefon internetcímét kapja meg. A várost te írod be az appban, addig nem indul kérés. Az adatok forrását ki kell írni."
+  },
+  "d-2026-12-01-rpg-checkin-energia": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app Check-in területe az egész Energia",
+    "suly": "Közepes",
+    "valasztas": "Mindhárom fül átjön: Ma, Check-inek és Minták.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Átjön a napi görbe, a pulzus, a naptár sűrűsége és a minták is. A leírás tisztázza, kell-e naptárengedély."
+  },
+  "d-2026-12-01-rpg-fiok": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app a saját fiókodat használja majd",
+    "suly": "Nagy",
+    "valasztas": "A saját fiókoddal fog működni. Az építés és a tesztelés kitalált adatokkal történik.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Ez még nem engedély: a bekötéshez és az éles adatok módosításához külön igen kell. Bekötés után egy bejegyzést csak az egyik appban érdemes rögzíteni, egy edzést pedig ugyanott elindítani és befejezni."
+  },
+  "d-2026-12-01-rpg-ertesitesek": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Alapból csak Boop emlékeztet, az RPG-app kapcsolóval",
+    "suly": "Közepes",
+    "valasztas": "Az RPG-appban minden értesítés megépül, de az emlékeztetők és az ébresztők főkapcsolója kikapcsolva indul. A pihenő végi jelzés mindig működik.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Egyetlen új kapcsoló az eltérés Booptól. Ha bekapcsolod, a Boop azonos emlékeztetőit neked kell kikapcsolni, különben kétszer szólnak."
+  },
+  "d-2026-12-01-rpg-beszelgetes": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-appban először Boop válaszol, a szereplők később",
+    "suly": "Nagy",
+    "valasztas": "Az első változatba Boop mostani beszélgetése kerül. A szereplőkre koppintva a területük nyílik meg. Saját hangjuk az első teljes változat után, külön leírással készül el.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "Az első változathoz nem kell bővíteni a szervert. A szereplők hangjához igen, ennek AI-költsége lesz, és az éles frissítéshez külön igen kell."
+  },
+  "d-2026-12-01-rpg-het-szereplo": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-appban hét szereplő lesz",
+    "suly": "Közepes",
+    "valasztas": "Boop az egész napé, Falat Béni az Étel, Vas Vilma az Edzés, Mocor a Sport, Szunya az Alvás, Derű a Check-in, Ambrus a Súly gazdája.",
+    "miert": "A javasolt lehetőséget választottad, külön indoklás nélkül.",
+    "kovetkezmeny": "A Szkeptikus most kimarad, később visszajöhet.",
+    "levaltotta": "Azt a nyitott kérdést zárja le, hogy hány szereplő legyen, és mi legyen a nevük és a feladatuk."
+  },
+  "d-2026-12-01-rpg-ellenorzes-epites-elott": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok",
+      "Edzés"
+    ],
+    "cim": "Az RPG-app listáit az építésük előtt ellenőrizzük",
+    "suly": "Közepes",
+    "valasztas": "Most az edzés menetét ellenőrizzük teljesen: a kezdést, a futó edzést, a lezárást és a visszaállítást. Minden más területet közvetlenül az építése előtt ellenőrzünk végig.",
+    "miert": "Ezt a lehetőséget választottad („Építés előtt”), külön indoklás nélkül.",
+    "kovetkezmeny": "Egy terület építése sem kezdődhet el, amíg a teljes listája nincs ellenőrizve. Az ellenőrizetlen listák csak vázlatként kerülhetnek a leírásba, és ami később derül ki, módosíthatja a tervet."
+  },
+  "d-2026-12-01-rpg-csak-a-potlas": {
+    "datum": "2026-12-01",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-appba a hat területen kívülről most csak a pótlás jön át",
+    "suly": "Közepes",
+    "valasztas": "A Naplóból most csak a hat terület kimaradt dolgainak pótlása jön át. Az Évad a heti áttekintéssel, az Átrendezés, a Forma és az esti zárás most nem jön át.",
+    "miert": "A javasolt lehetőséget választottad („Csak a pótlás”), külön indoklás nélkül.",
+    "kovetkezmeny": "Az át nem hozott részek gombjai kiírják, hogy az a rész a Boopban van, és azt neked kell megnyitnod. Ez csak ezeknél a gomboknál elfogadott eltérés a Booptól. Ha újabb kapcsolódó rész kerül elő, szólunk róla."
+  },
+  "d-2026-12-02-rpg-hibak-csak-az-rpg-ben": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "A Boopban talált hibák nélkül épül az RPG-app",
+    "suly": "Közepes",
+    "valasztas": "Az RPG-appot a Boopban talált hibák nélkül építjük meg, a később találtakat is beleértve. A Boopban ezek külön jegyekben maradnak későbbre.",
+    "miert": "A javasolt lehetőséget választottad („Csak az RPG-ben”), külön indoklás nélkül.",
+    "kovetkezmeny": "A két app ezeken a pontokon eltér, és a Boopban a hibák addig előfordulhatnak, amíg ott is ki nem javítjuk őket. Ez nem érinti a két adatrontó hibát, mert azokat a fiókod bekötése előtt mindenképp megoldjuk. Nem érinti a dupla mentést, amely külön munka, és a gyakorlatcserét sem, amelyről külön kérdezünk."
+  },
+  "d-2026-12-02-rpg-kulon-masolat": {
+    "datum": "2026-12-02",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app a hat terület külön másolatából épül",
+    "suly": "Nagy",
+    "valasztas": "A hat terület egy adott Boop-változatát lemásoljuk az új appba. Az új kinézetet és a hibajavításokat csak a másolaton csináljuk meg.",
+    "miert": "A javasolt lehetőséget választottad („Külön másolat”), külön indoklás nélkül.",
+    "kovetkezmeny": "A Boophoz nem nyúlunk. A Boop későbbi újdonságai nem kerülnek át maguktól, ezért a leírás megmondja, melyik változatot másoljuk, és mit, mikor hozunk át."
+  },
+  "d-2026-12-03-rpg-csere-kulonleges-sorozat": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Csere után az új gyakorlat megkapja a saját különleges utolsó sorozatát",
+    "suly": "Kicsi",
+    "valasztas": "Az RPG-appban az új gyakorlat a saját terve szerinti különleges utolsó sorozatot akkor is megkapja, ha a lecserélt gyakorlatnál már megvolt a különleges sorozat.",
+    "miert": "A javasolt lehetőséget választottad („Igen, jöjjön”), külön indoklás nélkül.",
+    "kovetkezmeny": "Ilyenkor aznap ugyanazon a helyen két különleges sorozat lesz. A Boopban ez egyelőre úgy marad, ahogy most van."
+  },
+  "d-2026-12-03-rpg-jatekreteg-utana": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app játékrétege az első teljes változat után, külön tervvel jön",
+    "suly": "Közepes",
+    "valasztas": "Az első teljes változatban az élő világ, a hét szereplő és a hat terület lesz benne. A küldetések, jutalmak, a karakterlap és az értékek rögtön utána jönnek, saját leírással, a szereplők saját hangjával együtt.",
+    "miert": "A javasolt lehetőséget választottad („Utána, külön”), külön indoklás nélkül.",
+    "kovetkezmeny": "Az első változat még nem igazi játék. A harmadik kör küldetései és karakterlapja addig csak példák."
+  },
+  "d-2026-12-03-rpg-leiras-jovahagyva": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app leírása jóváhagyva, a hat saját döntéssel együtt",
+    "suly": "Nagy",
+    "valasztas": "Jóváhagyom. Az RPG-app nem küld Egészség-adatot (ezt a Boop végzi), a kezdőképernyős kisalkalmazások most nem jönnek, az Emlékeztetők oldal jön, a szereplők adatlapja a játékréteggel jön, a telefonra a fiók bekötése előtt kitalált adatos fejlesztői változat kerül, a munkanév „Boop RPG”.",
+    "miert": "A leírás lefedi a völgyet, a hat területet, a beszélgetést, az értesítéseket és a Napló-pótlást; a hat saját döntés a kockázatot kicsin tartja (a meglévő adatokat nem érheti baj).",
+    "kovetkezmeny": "Jön a látványterv a szimulátorban, a tulajdonos jóváhagyásával, utána a részletes terv. A telefonos telepítés, az új app-azonosítók, a beolvasztás és a fiók bekötése külön igent kér."
+  },
+  "d-2026-12-03-rpg-latvanyterv-jovahagyva": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app látványterve jóváhagyva",
+    "suly": "Közepes",
+    "valasztas": "Jóváhagyom. Él a völgy és a hat új hely, a súlyt és az ismétlést Boop skálája állítja, a területen belül alul a terület saját menüsora van. A check-in energiakereke marad; a Csillagvizsgáló kis épületet kap a hegyen.",
+    "miert": "A szimulátorban minden napszakban, időjárásban, a legkisebb iPhone-on, a legnagyobb betűvel és csökkentett mozgással is ellenőrizve.",
+    "kovetkezmeny": "Jön a részletes terv."
+  },
+  "d-2026-12-03-rpg-terv-jovahagyva": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app építési terve jóváhagyva, négy engedéllyel",
+    "suly": "Nagy",
+    "valasztas": "Jóváhagyom. Tíz lépés: alap, világ, a hat terület, Napló-pótlás, végül a telefon. Engedély: saját app-azonosítók; minden lépés kérdés nélkül a fő ágba kerül; telepítés a telefonra kitalált adatokkal (előbb a négy app elférési próbája); ha nem fér el, megállás és kérdés.",
+    "miert": "A Boop érintetlen marad, a munka nem áll meg lépésenként.",
+    "kovetkezmeny": "Indul az építés. A fiók bekötése külön igen, a két Edzés-hiba (adatfelülírás, másik edzésre menő mentés) javítása után."
   }
 }

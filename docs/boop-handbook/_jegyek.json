@@ -2996,13 +2996,14 @@
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.247": {
-    "cim": "Próba: külön, játékos életnapló-app",
+    "cim": "RPG-app külön: látványterv után az építés",
     "tipus": "Funkció",
     "szakasz": "Újratervezés",
     "terulet": [
       "Alapok"
     ],
-    "mit_kapsz": "Egy kipróbálható ötlet: a naplózás egy pixeles szerepjátékban, saját figurával és szereplőkkel. Előbb rajzok készülnek.",
+    "munkamenet": "Boop — RPG-világ",
+    "mit_kapsz": "Egy második app a Boop mellett: a hat terület egy élő, pixeles völgyben, kitalált adatokkal, amíg a fiókod bekötésére igent nem mondasz.",
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.280": {
@@ -3188,5 +3189,27 @@
     "munkamenet": "Edzés, Étel — ünnepi oldalak",
     "mit_kapsz": "Néhány ritka, szinte észrevehetetlen eset rendbetétele a törlés körül; a mindennapi használatban semmi nem változik.",
     "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.247.1": {
+    "cim": "RPG-próba, 3. kör: letisztult sötét felület és beszélgetős szereplők",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "RPG-világ · próbaváltozat",
+    "mit_kapsz": "Kipróbálhatod, hogyan fér össze a pixelgrafikás völgy a letisztult, sötét felülettel, és megismered a javasolt szereplőket.",
+    "szulo": "mezo-r36n9.247"
+  },
+  "mezo-r36n9.247.2": {
+    "cim": "RPG-app: kérdések, teljes lista és leírás a hat területről",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "RPG-világ · leírás",
+    "mit_kapsz": "Egy teljes lista és egy leírás arról, hogyan kerül át a hat terület hiánytalanul az RPG-appba; te hagyod jóvá.",
+    "szulo": "mezo-r36n9.247"
   }
 }
