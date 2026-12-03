@@ -1177,7 +1177,12 @@ struct EtelRoom: View {
         // A waiting delete never outlives the room or the app in the foreground. Only the background counts: the
         // inactive phase (Control Center, a Face ID prompt, a call banner) comes back with the toast still up.
         .onDisappear { commitAllNow() }
-        .onChange(of: scenePhase) { _, phase in if phase == .background { commitAllNow() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { commitAllNow() }
+            // RPG: no home ring reloads the day on return (Boop's did), so the room does — a room left open overnight
+            // shows today, not yesterday.
+            if phase == .active { Task { await reload() } }
+        }
         // Read the flag here so the page re-renders when it flips (boop-ios.md §9).
         .sheet(item: Binding(get: { [d = dimension] in d }, set: { dimension = $0 })) { d in
             DimensionSheet(selection: d)

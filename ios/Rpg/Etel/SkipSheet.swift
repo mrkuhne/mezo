@@ -37,7 +37,7 @@ func undoSkipWindow(_ window: PlanWindow, in plan: FuelPlan, food: FoodClient) a
     do { try await food.undoSkip(window: window, in: plan) }
     catch FoodFetchError.offline { return EtelOutcome(ok: false, text: "Nincs net — ehhez kell") }
     // the skip belongs to an accepted Átrendezés change: retrying here can never work
-    catch FoodFetchError.conflict { return EtelOutcome(ok: false, text: "Ezt az Átrendezés oldalon tudod visszavonni") }
+    catch FoodFetchError.conflict { return EtelOutcome(ok: false, text: "Ezt a Boop appban, az Átrendezés oldalon tudod visszavonni") }
     catch { return EtelOutcome(ok: false, text: "Nem sikerült visszavonni — próbáld újra") }
     return EtelOutcome(ok: true, text: "\(window.label) újra a tervedben")
 }

@@ -185,5 +185,7 @@ func reminderArmState(_ r: Reminder) -> ArmState? {
         return .armed(until: nil)
     }
     #endif
+    // RPG: the main switch (#173) is off by default — a reminder that looks armed would never ring, so the row says so.
+    if !NotificationSwitch.isOn() { return .failed(BedtimeText.switchOff) }
     return ReminderHub.scheduler?.state[r.id]
 }
