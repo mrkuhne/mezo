@@ -33,7 +33,6 @@ struct MaWall: View {
     /// place (an experiment proposal's „Indulhat" starts it instead).
     @Environment(EvadStore.self) private var evad: EvadStore?
     /// Levél's digest feeds the `level` source; a tap on its card opens the Levél room.
-    @Environment(LevelStore.self) private var level: LevelStore?
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     /// Day capacity (B7 K3): the current week's open proposals feed the `kapacitas` source; a tap on its card opens the
     /// Átrendezés page, which the Nap page presents at page level (boop-ios.md §9).
@@ -73,9 +72,6 @@ struct MaWall: View {
         })
         r.register(WallSource(id: WallSources.sport) { [overview = sport?.week] input in
             sportWallCandidates(overview, now: input.now)
-        })
-        r.register(WallSource(id: WallSources.level) { [digest = level?.digest] input in
-            levelWallCandidates(digest, now: input.now)
         })
         r.register(WallSource(id: WallSources.kapacitas) { [week = kapacitas?.weeks[monday], current = kapacitas?.weeks[thisMonday], queued = kapacitas?.queuedAccepts ?? [], start = todaySessionStart] input in
             kapacitasWallCandidates(week: week, now: input.now, todaySessionStart: start, excluding: queued,
@@ -164,7 +160,6 @@ struct MaWall: View {
             // the experiments too (S4): the proposal and a fresh result are wall cards
             if evad?.overview != nil { await evad?.experiments.load() }
         }
-        .task(id: level.map(ObjectIdentifier.init)) { await level?.refresh() }
         // the sport overview, cache-first (the ring reads the same store)
         .task(id: sport.map(ObjectIdentifier.init)) { await sport?.load() }
         // the current week's proposals (B7 K3): the week read generates them on the server's first call

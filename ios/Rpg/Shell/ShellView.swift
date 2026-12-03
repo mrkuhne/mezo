@@ -55,7 +55,6 @@ struct ShellView: View {
     /// The day's brief: Boop's own goals and the bedtime target for the close.
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.trainClient) private var train
-    @Environment(PenzStore.self) private var penz: PenzStore?
     @State private var toast: String?
 
     /// What a pick asks for. From the "+" sheet it waits until that sheet is gone (two presentations never overlap);
@@ -178,8 +177,7 @@ struct ShellView: View {
             .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $penzCapture) {
-            PenzCaptureSheet { done in penzCapture = false; if let done { toast = done } }
-                .task { await penz?.load() }
+            InBoopPage(what: "A Pénz", onBack: { penzCapture = false })   // #182: Kiadás is a Boop door
                 .penzSheetStyle([.large])
         }
         .sheet(item: $quick) { kind in
@@ -368,3 +366,13 @@ func greeting(_ date: Date = Date(), calendar: Calendar = .current) -> String {
 
 /// "12,4" — one decimal, Hungarian comma.
 func hungarianKg(_ kg: Double) -> String { String(format: "%.1f", locale: Locale(identifier: "hu_HU"), kg) }
+
+/// The sheets' common chrome (from Boop's Pénz folder, which the RPG app does not carry).
+extension View {
+    func penzSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
+        presentationDetents(detents)
+            .presentationBackground(NK.ground)
+            .presentationCornerRadius(34)
+            .presentationDragIndicator(.visible)
+    }
+}

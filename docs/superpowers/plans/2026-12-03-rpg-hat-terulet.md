@@ -172,7 +172,14 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
 
 ## Eltérések a tervtől
 
-(filled in during the build)
+- Task 1: `RpgDesign` is Boop's design module renamed (no shim); Task 2 re-skins its `NK*` parts with the kor-4 kit, so
+  every copied view switches look without touching its structure.
+- Task 1: Alvás and Energia still open through the Nap host (`NapView`) until their steps (6, 7) settle the brief-room
+  inputs; in demo mode the brief is always there. The other four areas open directly.
+- Task 1: cut now — the Pénz and Levél folders, Boop's ring home and kit gallery, the weekly-review reminder; the Évad
+  pages and `Kapacitas` stay until the Nap host is replaced (they are tied to the Ma wall). RpgCore keeps its Pénz
+  models (data layer, unused).
+- Task 1: the RPG app also uploads no calendar to the server (Boop does), same reason as Health (§5.6).
 
 ## Amire most adsz engedélyt
 

@@ -79,12 +79,6 @@ struct NapView: View {
                             // Mozgás's room is the training room (B5): the same shared page, fed by the training
                             // API rather than by the brief alone.
                             EdzesRoom()
-                        } else if hue == .penz {
-                            // Pénz's room has its own data (L5): the money API, not the brief.
-                            PenzRoom()
-                        } else if hue == .level {
-                            // Levél's room has its own data (mezo-r36n9.39): the mail API, not the brief.
-                            LevelRoom()
                         } else if hue == .evad {
                             // Évad's room (decision #132): Most · Hét · Terv · Kísérlet.
                             EvadRoom()

@@ -15,10 +15,6 @@ struct RootView: View {
     @State private var cache: ServerCache?
     /// Where a workout in progress is kept — with the outbox, because it is his own unsent work.
     @State private var workoutFolder: URL?
-    /// The Pénz area's data (L5): the area page and the cash capture read the same store.
-    @State private var penz: PenzStore?
-    /// The Levél area's data (mezo-r36n9.39): the morning post, the mailbox, the rules.
-    @State private var level: LevelStore?
     /// The Évad page's data (B6, mezo-r36n9.16): the season overview, its cache and the season writes.
     @State private var evad: EvadStore?
     /// The Súly area's data (`mezo-r36n9.158`): the season's weight course, the trend, the weigh-ins, the body samples.
@@ -34,9 +30,7 @@ struct RootView: View {
         Group {
             #if DEBUG
             // Simulator review of the shared area-page kit: every block on one page, no sign-in needed.
-            if UserDefaults.standard.bool(forKey: "previewKit") {
-                KitGallery()
-            } else if UserDefaults.standard.bool(forKey: "previewEvesTerv") {
+            if UserDefaults.standard.bool(forKey: "previewEvesTerv") {
                 // The Éves terv on fixtures (mezo-r36n9.113).
                 EvesTervPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKapacitas") {
@@ -78,8 +72,6 @@ struct RootView: View {
         .environment(\.planClient, session.planClient)
         .environment(\.serverCache, cache)
         .environment(\.workoutFolder, workoutFolder)
-        .environment(penz)
-        .environment(level)
         .environment(evad)
         .environment(suly)
         .environment(sport)
@@ -98,13 +90,10 @@ struct RootView: View {
                 WidgetTriggers(store: store, morning: morning).id(me.id)
             }
         }
-        .background { if let ritmus, let penz, case .ready = session.state { PenzTriggers(env: ritmus, store: penz) } }
         .background {
             if let ritmus, let kapacitasStore, case .ready = session.state { KapacitasTriggers(env: ritmus, store: kapacitasStore) }
         }
-        .background {
-            if let evad, case .ready(let me) = session.state { WeeklyReviewTriggers(store: evad).id(me.id) }
-        }
+        // RPG app: no weekly-review reminder — its page is outside the six areas (spec §4.4, #182).
     }
 
     /// One Health link and one morning brief store per signed-in user; refreshed on open once the shell shows.
@@ -124,7 +113,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; sport = nil; kapacitas = nil; kapacitasStore = nil
+            evad = nil; suly = nil; sport = nil; kapacitas = nil; kapacitasStore = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -146,11 +135,6 @@ struct RootView: View {
                 train = previewTrain
                 let previewCache = RitmusEnvironment.directories(for: me.id).cache
                 cache = ServerCache(directory: previewCache)
-                let previewPenz = PenzStore(client: PenzPreview.client, cache: cache)
-                penz = previewPenz
-                Task { await PenzPreview.primeCache(previewCache) }
-                level = LevelStore(client: LevelPreview.client, cache: cache)
-                Task { await LevelPreview.primeCache(previewCache) }
                 evad = EvadStore(client: EvadPreviewFixtures.client, cache: cache)
                 Task { await EvadPreviewFixtures.primeCache(previewCache) }
                 suly = SulyPreview.store(cache: cache)
@@ -181,8 +165,6 @@ struct RootView: View {
             food = FoodClient(client: session.client, photos: session.photos)
             train = liveTrain
             cache = ServerCache(directory: RitmusEnvironment.directories(for: me.id).cache)
-            penz = PenzStore(client: PenzClient(raw: session.raw), cache: cache)
-            level = LevelStore(client: LevelClient(raw: session.raw), cache: cache)
             evad = EvadStore(client: EvadClient(raw: session.raw), cache: cache)
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)
             sport = SportStore(client: SportClient(raw: session.raw), cache: cache)
@@ -299,25 +281,6 @@ private struct RitmusTriggers: View {
     }
 }
 
-/// Pénz's upkeep, app-wide (L5 review): a cash expense queued, delivered or refused re-reads the outbox into the store,
-/// and a delivery or a capture re-reads the server — whether or not the Pénz page is open. Without it an expense the
-/// outbox delivered before the page was opened was neither pending nor among the transactions the store held, and the
-/// Terv card never counted unsent cash.
-private struct PenzTriggers: View {
-    let env: RitmusEnvironment
-    let store: PenzStore
-    var body: some View {
-        Color.clear
-            .task { store.setPending(await env.outbox.queue) }
-            .onChange(of: env.penzTick) {
-                Task {
-                    store.setPending(await env.outbox.queue)
-                    await store.load(force: true)
-                }
-            }
-            .onChange(of: env.refused.count) { Task { store.setPending(await env.outbox.queue) } }
-    }
-}
 
 /// The Átrendezés upkeep (B7 K3): a queued accept delivered, or refused on replay, re-reads the outbox and the weeks
 /// on screen — whether or not the page is open.
@@ -332,24 +295,6 @@ private struct KapacitasTriggers: View {
     }
 }
 
-/// The Sunday review's notification (`mezo-r36n9.196`): re-armed whenever the app comes forward and whenever the
-/// season appears or goes — Sunday 18:00, only with a season and with notifications already allowed.
-private struct WeeklyReviewTriggers: View {
-    let store: EvadStore
-    @Environment(\.scenePhase) private var scenePhase
-    var body: some View {
-        Color.clear
-            .onChange(of: scenePhase, initial: true) { _, phase in if phase == .active { arm() } }
-            .onChange(of: store.overview == nil) { arm() }
-            .onChange(of: store.empty) { arm() }
-    }
-    private func arm() {
-        // unknown (not loaded yet, offline with no cache) is not "no season": only a known answer changes anything
-        guard store.overview != nil || store.empty else { return }
-        let hasSeason = store.overview != nil
-        Task { await WeeklyReviewReminder(center: SystemReminderCenter(), log: weeklyReviewLog()).refresh(now: Date(), hasSeason: hasSeason) }
-    }
-}
 
 private struct Splash: View {
     var body: some View {

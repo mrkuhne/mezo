@@ -158,7 +158,8 @@ The RPG frame replaces this:
 ### 5.1 The copy point
 
 **(call)** The copy is taken from `origin/main` at the start of build step 1, its hash written into this spec and the
-plan. Today that would be `9bd2faa55` (2026-12-03), which already holds the meal page and its colour series (`.227`,
+plan. **Taken 2026-12-03 at `aef5698f3`** (iOS identical to `1bb898e3e`); baseline Boop test failures: BoopKit
+`SportTests.anOfflineLogIsSentOnceOnReconnect`, app `EtelStoreTests.alarmTickOnAnEarlierDayFilesItThereAndLeavesTodaysRing`. Today that would be `9bd2faa55` (2026-12-03), which already holds the meal page and its colour series (`.227`,
 `.229`), per-day records (`.235`), technique videos (`.234`), the safe and festive workout close (`.240.4`, `.6`,
 `.7`) and the duplicate-save guard (`.248`, `.216`). Since the inventory's pin, the area folders that changed are
 Edzés, EdzesTerv and Étel (with BoopCore Train and Etel and the Napkelte kit); Nap, Suly, Sport, Ritmus, Capture,
