@@ -2904,5 +2904,267 @@
     ],
     "mit_kapsz": "Az app automatikus ellenőrzése újra tiszta lesz. Két teszt rögzített novemberi dátummal dolgozik, és ma óta túl réginek látja, ezért elbukik, pedig az appban nincs hiba. Amíg ez nincs javítva, minden munka ellenőrzésénél ez a két teszt piros.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.254": {
+    "cim": "Egy munka egy sessionben, végig",
+    "tipus": "Karbantartás",
+    "szakasz": "Kézikönyv",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Egy munka elejétől a végéig egy sessionben fut, nem nyílik minden lépéshez új. Így jobban követhető, hol tart a munka.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.230": {
+    "cim": "A felső sarokgombok gyakran nem reagálnak",
+    "tipus": "Hiba",
+    "szakasz": "Kezdőlap",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "A vissza és a „…” gomb a lapok tetején minden koppintásra reagál, nem kell többször nyomni.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.281": {
+    "cim": "Minden jegynek legyen magyar sora a táblán",
+    "tipus": "Karbantartás",
+    "szakasz": "Kézikönyv",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "A jegytáblán minden munka magyar címmel és leírással látszik, nem marad ki egy sem.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.273": {
+    "cim": "Két étkezésoldal-teszt néha véletlenül bukik",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Az app ellenőrzése megbízható lesz: a vércukorlap és a net nélküli sáv tesztje nem bukik el ok nélkül.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.261": {
+    "cim": "Net nélküli újraindítás után nem nyílik meg a futó edzés",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Ha edzés közben net nélkül újraindul az app, a futó edzés továbbra is megnyitható.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.260": {
+    "cim": "Az elengedett küldetés visszajöhet frissítéskor",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Amit egy edzésnél elengedtél, az frissítés után sem jön vissza.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.252": {
+    "cim": "Hideg indításnál eltűnhet az edzéskártya és a pihenő vége jelzés",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az app újraindítása után is megmarad a zárolt képernyős edzéskártya, és szól a pihenő vége.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.251": {
+    "cim": "Elutasított kezdés után a mentések másik edzésre mehetnek",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "A szettjeid mindig a megfelelő edzéshez mentődnek, akkor is, ha a kezdést a szerver elsőre visszautasította.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.249": {
+    "cim": "Egy hiányos Apple Health küldés üresre írhatja a napi adatokat",
+    "tipus": "Hiba",
+    "szakasz": "B1 Adatalap",
+    "terulet": [
+      "Apple Health és adatok"
+    ],
+    "mit_kapsz": "Ha a telefon csak néhány értéket küld egy napról, a többi meglévő érték megmarad.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.247": {
+    "cim": "Próba: külön, játékos életnapló-app",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Egy kipróbálható ötlet: a naplózás egy pixeles szerepjátékban, saját figurával és szereplőkkel. Előbb rajzok készülnek.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.280": {
+    "cim": "A kiadások nem tudnak aljegyre hivatkozni a Notionban",
+    "tipus": "Karbantartás",
+    "szakasz": "Kézikönyv",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Egy kiadás a Notionban a pontos aljegyre is mutathat, nem csak a fő jegyre.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.275": {
+    "cim": "Egyszer összeomlott a kinézet-tesztek futása",
+    "tipus": "Hiba",
+    "szakasz": "Kezdőlap",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Az app ellenőrzése nem omlik össze véletlenül.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.272": {
+    "cim": "A vércukorlap-teszt túlterhelt gépen véletlenül bukik",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Az app ellenőrzése akkor is megbízható, ha a gép közben sok mást is csinál.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.270": {
+    "cim": "Nagy betűnél a gyakorlatnevek kettétörnek",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "A legnagyobb betűméretnél is jól olvashatók a gyakorlatnevek, és a blokk beállításai nem zsúfoltak.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.268": {
+    "cim": "Pótolt edzés után a tervezett mozgás még a keretben marad",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel",
+      "Edzés"
+    ],
+    "mit_kapsz": "Ha a tervezett edzés helyett mást csináltál, a kalóriakeret nem számol kétszer mozgással.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.264": {
+    "cim": "Edzés pótlásakor rossz a javasolt kezdési idő",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Egy kimaradt edzés pótlásakor a javasolt időpont az adott napé, nem a mai edzésé.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.263": {
+    "cim": "Edzés pótlása után nincs visszajelzés",
+    "tipus": "Hiba",
+    "szakasz": "B3 Napi ritmus",
+    "terulet": [
+      "Napló",
+      "Edzés"
+    ],
+    "mit_kapsz": "Ha a Naplóban pótolsz egy edzést, az app jelzi, hogy sikerült.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.262": {
+    "cim": "A Mezociklus oldal edzés után nem frissül",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Edzés után a Mezociklus oldal rögtön az új állapotot mutatja.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.258": {
+    "cim": "A részben ismert cukor mértnek látszik",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A vércukor-kártya megmondja, ha a cukor egy része csak becslés, nem írja pontos értéknek.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.253": {
+    "cim": "Átmeneti szerverhiba után a szett javítása végleg hibás marad",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Egy szett javítása egy rövid szerverhiba után is sikerül, ha újra próbálod.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.250": {
+    "cim": "Terv nélkül az Indítás tévesen pihenőnapot ír",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Ha nincs terved, az Indítás nem állítja, hogy ma pihenőnap van.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.238": {
+    "cim": "Az alsó sáv nem kijelölt feliratai túl halványak",
+    "tipus": "Hiba",
+    "szakasz": "Kezdőlap",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Az alsó sáv minden felirata jól olvasható, nem csak a kijelölt.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.237": {
+    "cim": "Félrevezető oldalcímek az Étel oldalon",
+    "tipus": "Hiba",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Ha a receptek nem töltődnek be, az oldal nem állítja, hogy üres a recepttárad, és a kalóriakeret nem mutat mínuszt furcsán.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.266": {
+    "cim": "A régi tárolt fájlokat semmi sem törli",
+    "tipus": "Hiba",
+    "szakasz": "Kezdőlap",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Az app nem gyűjt a telefonon a végtelenségig régi, felesleges fájlokat.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.265": {
+    "cim": "A Nap oldal kártyaállapotai nem felhasználónként mentődnek",
+    "tipus": "Hiba",
+    "szakasz": "Kezdőlap",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Ha más fiókkal lépsz be, nem látod az előző fiók kártyáinak állapotát.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.259": {
+    "cim": "Felesleges kód törlése az Étel oldalról",
+    "tipus": "Karbantartás",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Belső rendrakás, amit nem látsz: egy már nem használt részlet kikerül az Étel oldalából.",
+    "szulo": "mezo-r36n9"
   }
 }
