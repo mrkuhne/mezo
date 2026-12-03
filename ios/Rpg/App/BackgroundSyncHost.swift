@@ -26,7 +26,8 @@ enum BackgroundSyncHost {
     /// calendar wake also sends what waits in its outbox. A cold background launch has none and skips that.
     static var ritmus: RitmusEnvironment?
 
-    /// The wake-up work: sync as the remembered user with the keychain token, or false when nobody is signed in.
+    /// The wake-up work: send what waits in the outbox and keep the reminders true. The RPG app uploads no Health or
+    /// calendar data (spec §5.6, `.249`): Boop is the only uploader, so a wake never reaches `HealthSync`.
     static func syncIncremental() async -> Bool {
         if let ritmus {
             ritmus.flushOnTrigger()
@@ -35,11 +36,6 @@ enum BackgroundSyncHost {
         }
         // the user's own reminders too — on a cold launch (no scene, no hub) through the one headless scheduler
         await HeadlessContext.activeScheduler()?.refresh(askPermission: false)
-        let tokens = KeychainTokenStore()
-        guard tokens.read() != nil, let userId = lastUserId else { return false }
-        let sync = sync(userId: userId) {
-            HealthSync(client: makeClient(tokens: tokens), health: HealthKitReader(), calendar: CalendarKitReader(), userId: userId)
-        }
-        return await sync.syncIncremental()
+        return ritmus != nil
     }
 }

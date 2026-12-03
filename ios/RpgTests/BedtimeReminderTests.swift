@@ -47,6 +47,7 @@ private func defaults() -> UserDefaults {
     let name = "bedtime-tests-\(UUID().uuidString)"
     let d = UserDefaults(suiteName: name)!
     d.removePersistentDomain(forName: name)
+    d.set(true, forKey: NotificationSwitch.key)   // the RPG main switch on (#173); its off case has its own test
     return d
 }
 
@@ -314,5 +315,20 @@ struct BuiltInRefreshKeyTests {
         var moved = BoopReminderSettings()
         moved.closeMinutesBeforeBed = 90
         #expect(RitmusRefreshKey(done: [], closed: false, target: nil, saved: false, day: "2026-11-26", foregrounds: 0, builtIn: moved) != base)
+    }
+}
+
+/// With the RPG app's main notification switch off (its default, #173), the reminder says so instead of promising.
+@MainActor
+struct BedtimeSwitchOffTests {
+    @Test func theSwitchOffSaysSoAndSchedulesNothing() async {
+        let name = "bedtime-off-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        let r = BedtimeReminder(center: NullReminderCenter(), defaults: d, settings: { BoopReminderSettings() },
+                                saveSettings: { _ in }, hasStore: { false })
+        let reply = await r.toggle(target: "23:00")
+        #expect(reply?.text == BedtimeText.switchOff)
+        #expect(r.isOn == false)
     }
 }

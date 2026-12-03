@@ -237,7 +237,8 @@ enum BedtimeTime {
 /// The words around the reminder.
 enum BedtimeText {
     static let off = "Lefekvés-emlékeztető kikapcsolva"
-    static let denied = "Rendben, nem zavarlak. Ha mégis kéred, a Beállításokban engedélyezd a Boop értesítéseit."
+    static let denied = "Rendben, nem zavarlak. Ha mégis kéred, a Beállításokban engedélyezd a Boop RPG értesítéseit."
+    static let switchOff = "Kapcsold be az értesítéseimet a völgy beállításaiban."
     static let noTarget = "Még nincs lefekvési célod, így nem tudok időben szólni."
     static let settings = "Beállítások"
     static let failed = "Most nem sikerült beállítani, próbáld újra egy kicsit később."
@@ -329,6 +330,8 @@ final class BedtimeReminder {
         guard let target = target ?? self.target, let label = BedtimeTime.label(for: target, lead: settings().bedtimeMinutesBefore) else {
             return ReminderReply(text: BedtimeText.noTarget)
         }
+        // The RPG app's main switch (#173) starts off; promising a reminder it would not schedule misleads.
+        guard NotificationSwitch.isOn(defaults) else { return ReminderReply(text: BedtimeText.switchOff) }
         switch await center.status() {
         case .denied: return ReminderReply(text: BedtimeText.denied, opensSettings: true)
         case .notDetermined: if !(await center.request()) { return ReminderReply(text: BedtimeText.denied, opensSettings: true) }
