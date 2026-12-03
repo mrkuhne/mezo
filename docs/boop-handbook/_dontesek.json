@@ -2420,5 +2420,18 @@
     "miert": "„Vidd végig az egész fejlesztést, és szólj, ha vége, subsessionöket használva.”",
     "kovetkezmeny": "Külön engedély kell még: az éles adatba írás, a telefon átvétele más munkától, a jóváhagyott kinézet bármilyen módosítása, más jegy munkája.",
     "levaltotta": "Nem váltott le korábbi döntést."
+  },
+  "d-2026-12-03-kozos-telepites-legfrissebb": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Edzés",
+      "Étel"
+    ],
+    "cim": "A közös telepítés a legfrissebb változattal megy",
+    "suly": "Kicsi",
+    "valasztas": "A telefonra egyetlen telepítéssel a legfrissebb változat kerül: a napi rekord, a lezárás javítása, a technika videó és az Étel színes sorozata együtt.",
+    "miert": "„A legfrissebb, mind” — mind a négy munka kész és tesztelt, így csak egyszer kell frissíteni.",
+    "kovetkezmeny": "A telepítés után mindhármat egy valódi edzésen és étkezésen nézzük végig a telefonon. Éles adatba írásra ez nem engedély.",
+    "levaltotta": "Kiegészíti a 2026-12-02-i közös telepítési döntést."
   }
 }
