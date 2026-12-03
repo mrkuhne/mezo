@@ -1612,5 +1612,18 @@
       "mezo-r36n9.245"
     ],
     "mi_valtozott": "Ha az Étel Ma fülén egy elmentett étkezésre koppintasz, megnyílik a saját oldala. Ugyanúgy néz ki, mint egy recept oldala: fotó és név, makrók, Boop értékelése, a nyolc szempont csempéi, egy kártya arról, mennyire emeli meg várhatóan a vércukrodat (alacsony, közepes vagy magas, szám nélkül), végül az ételek listája. Egy csempére vagy a vércukor-kártyára koppintva alulról lap nyílik a részletekkel. Javítottuk, hogy egy lap lehúzása és gyors görgetés után néha a szomszéd csempe lapja nyílt ki. Net nélkül a Javítás és a Törlés gomb halvány, és egy sáv megmondja, hogy ehhez net kell. A legnagyobb betűméretnél a mennyiség és a kalória a név alá kerül. Felolvasáskor a hiányzó pont „nincs adat”. A telefonon kipróbáltad, minden rendben volt."
+  },
+  "0aee89933": {
+    "cim": "Az étkezés eredménylapja",
+    "datum": "2026-12-03",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "B4 Étel",
+    "jegyek": [
+      "mezo-r36n9.240"
+    ],
+    "mi_valtozott": "Ha egy elmentett étkezés pontszámot kap, a rövid értesítés helyett egy kis lap jön fel ott, ahol épp vagy: zöld gyűrű 0–100 ponttal, öt csillag, egy rövid mondat és a négy érték. A „Részletek” az étkezés saját oldalára visz, ahol javíthatod vagy törölheted. Így működik a „+” gombról, a Ma oldalról és az Étel szobából mentve, egy kész kártya jóváhagyásakor és egy recept egy koppintásos rögzítésekor is. Italnál, javításnál, pontszám nélkül és hibánál marad a megszokott értesítés."
   }
 }
