@@ -1,5 +1,5 @@
 // The gym room and the workout player. Controls, labels and their order follow ios/Boop/Edzes/WorkoutPlayer.swift;
-// only the look differs (the two scales are blurred wheels).
+// only the look differs. Weight and reps use Boop's scale (#167), in the RPG kit's type and glass.
 import SwiftUI
 
 // MARK: - A small stand-in for the workout
@@ -90,7 +90,8 @@ struct GymRoom: View {
     private let vilma = Who.of(.vilma)
     private let plan = Workout().lifts
 
-    var body: some View {
+    var body: some View { page.areaBar(["Ma", "Mezociklus", "Gyakorlatok", "Előzmények"], badges: [0, 0, 0, 1], ask: .vilma, tab: $tab) }
+    @ViewBuilder private var page: some View {
         ScenePage(scene: "s_vaskoho", lift: 18, head: 470, depth: 560, glow: [Color(0xC7503C), Color(0x3D4F86)], title: "Vaskohó") { _ in
             VStack(alignment: .leading, spacing: 3) {
                 Spacer()
@@ -100,7 +101,6 @@ struct GymRoom: View {
             .padding(.horizontal, 22).padding(.bottom, 14).frame(height: 470)
         } content: {
             VStack(spacing: 26) {
-                Segments(items: ["Ma", "Mezociklus", "Gyakorlatok", "Előzmények"], selection: $tab)
                 if tab == 0 { today } else {
                     Text("Ez a fül a próbában nincs megrajzolva.").ty(16).foregroundStyle(C.soft).card()
                 }
@@ -162,6 +162,7 @@ struct Player: View {
     @State private var w = Workout()
     @State private var now = Date()
     @State private var menu = false
+    @State private var fixing: Int?
     @State private var picking = false
     @State private var toast: String?
     @State private var pump = 2
@@ -218,6 +219,7 @@ struct Player: View {
             if (6...9).contains(n), w.doneCount == 0 { w.sample(n); now = .now; if n == 9 { menu = true } }
         }
         .sheet(isPresented: $menu) { menuSheet.presentationDetents([.large]) }
+        .sheet(item: Binding(get: { fixing.map(Fix.init) }, set: { fixing = $0?.id })) { f in fixSheet(f.id).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $picking) { pickSheet.presentationDetents([.medium, .large]) }
     }
 
@@ -277,11 +279,12 @@ struct Player: View {
             .pressable()
         }
         HStack(spacing: 12) {
-            wheel("Súly · kg", count: 601, index: Binding(get: { Int((w.kg * 2).rounded()) }, set: { w.kg = Double($0) / 2 }),
-                  plan: w.kg == w.lift.kg, typed: { Double($0.replacingOccurrences(of: ",", with: ".")).map { Int((max(0, $0) * 2).rounded()) } }) {
-                $0 == 0 ? "–" : num(Double($0) / 2) }
-            wheel("Ismétlés", count: 60, index: Binding(get: { w.reps - 1 }, set: { w.reps = $0 + 1 }),
-                  plan: w.reps == w.lift.reps, typed: { Int($0).map { max(1, $0) - 1 } }) { "\($0 + 1)" }
+            RpgScale(label: "Súly · kg", value: w.kg, step: 0.5, range: 0...300, tag: w.touched ? nil : "terv", plan: w.lift.kg,
+                     format: { $0 > 0 ? num($0) : "–" }, onChange: { w.kg = $0; w.touched = true },
+                     onSet: { t in if let v = Double(t.replacingOccurrences(of: ",", with: ".")) { w.kg = max(0, v); w.touched = true } })
+            RpgScale(label: "Ismétlés", value: Double(w.reps), step: 1, range: 1...60, tag: w.touched ? nil : "terv", plan: Double(w.lift.reps),
+                     format: { "\(Int($0))" }, onChange: { w.reps = max(1, Int($0)); w.touched = true },
+                     onSet: { t in if let v = Int(t.filter(\.isNumber)), v > 0 { w.reps = v; w.touched = true } })
         }
         .id(w.lift.id + "\(w.lift.done.count)")
         HStack(spacing: 8) {
@@ -300,28 +303,9 @@ struct Player: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
-            SetTable(lift: w.lift) { say("A Szett javítása lap a próbában nincs megrajzolva") }
+            SetTable(lift: w.lift) { fixing = $0 }
         }
         .card(26, pad: 16)
-    }
-
-    private func wheel(_ label: String, count: Int, index: Binding<Int>, plan: Bool, typed: @escaping (String) -> Int?,
-                       text: @escaping (Int) -> String) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                Cap(label).lineLimit(1).minimumScaleFactor(0.7)
-                if !w.touched { Cap("· terv", C.amber) }
-            }
-            .padding(.top, 14)
-            BlurWheel(label: label, count: count, index: index, typed: typed, onTouch: { w.touched = true }, text: text)
-                .overlay(alignment: .leading) {
-                    Circle().fill(C.amber).frame(width: 6, height: 6).opacity(plan ? 1 : 0).padding(.leading, 14).accessibilityHidden(true)
-                }
-        }
-        .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 30, style: .continuous)
-            .fill(RadialGradient(colors: [.white.opacity(0.13), .white.opacity(0.02)], center: .center, startRadius: 0, endRadius: 120)))
-        .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(.white.opacity(0.18)))
     }
 
     private func step(_ g: Glyph, _ label: String, _ act: @escaping () -> Void) -> some View {
@@ -352,7 +336,7 @@ struct Player: View {
             }
             .card(26, tint: set.verdict.color)
         }
-        SetTable(lift: w.lift) { say("A Szett javítása lap a próbában nincs megrajzolva") }.card(26, pad: 16)
+        SetTable(lift: w.lift) { fixing = $0 }.card(26, pad: 16)
         if let n = w.next {
             let l = w.lifts[n]
             HStack(spacing: 14) {
@@ -375,16 +359,14 @@ struct Player: View {
             : "Pontosan annyi, amennyit a terv kért."
     }
 
-    /// The clock is the same wheel: the second that comes and the one that went are out of focus.
+    /// As in Boop: the countdown is a big number and a bar under it (never a ring, never a wheel).
     private var restClock: some View {
         let low = remaining <= 10
         return VStack(spacing: 4) {
             Cap("Pihenő", low ? C.amber : C.faint)
-            WheelFace(pos: Double(remaining), count: 900, row: 70, size: 72, spread: 1) { "\($0 / 60):" + String(format: "%02d", $0 % 60) }
-                .frame(height: 178).clipped()
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.3),
-                                             .init(color: .black, location: 0.7), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-                .animation(still ? nil : .smooth(duration: 0.5), value: remaining)
+            Text("\(remaining / 60):" + String(format: "%02d", remaining % 60)).ty(72, .ultraLight, cap: 1.2).monospacedDigit()
+                .foregroundStyle(low ? C.amber : .white).contentTransition(still ? .identity : .numericText(countsDown: true))
+                .animation(still ? nil : .smooth(duration: 0.4), value: remaining).padding(.vertical, 20)
             GeometryReader { g in
                 Capsule().fill(.white.opacity(0.14))
                     .overlay(alignment: .leading) {
@@ -427,7 +409,7 @@ struct Player: View {
             }
             .accessibilityElement(children: .ignore).accessibilityLabel("Pihenő, \(remaining) másodperc van hátra")
         }
-        SetTable(lift: w.lift) { say("A Szett javítása lap a próbában nincs megrajzolva") }.card(26, pad: 16)
+        SetTable(lift: w.lift) { fixing = $0 }.card(26, pad: 16)
         VStack(alignment: .leading, spacing: 22) {
             question("Pumpa · érzed?", ["Semmi", "Enyhe", "Jó", "Brutális"], $pump)
             question("Ízületi fájdalom", ["Nincs", "Enyhe", "Erős"], $joint)
@@ -487,6 +469,32 @@ struct Player: View {
     }
 
     // MARK: menu
+
+    struct Fix: Identifiable { let id: Int }
+    /// Szett javítása, as in Boop: the same two scales and the reserve, on a set already logged.
+    private func fixSheet(_ i: Int) -> some View {
+        let set = w.lift.done.indices.contains(i) ? w.lift.done[i] : Done(kg: w.lift.kg, reps: w.lift.reps, rir: 2, verdict: .on)
+        return SheetFrame(eyebrow: "\(w.lift.name) · \(i + 1). szett", title: "Szett javítása") {
+            VStack(spacing: 12) {
+                HStack(spacing: 10) {
+                    RpgScale(label: "Súly · kg", value: set.kg, step: 0.5, range: 0...300, plan: w.lift.kg, format: { $0 > 0 ? num($0) : "–" },
+                             onChange: { w.lifts[w.at].done[i].kg = $0 },
+                             onSet: { t in if let v = Double(t.replacingOccurrences(of: ",", with: ".")) { w.lifts[w.at].done[i].kg = max(0, v) } })
+                    RpgScale(label: "Ismétlés", value: Double(set.reps), step: 1, range: 1...60, plan: Double(w.lift.reps), format: { "\(Int($0))" },
+                             onChange: { w.lifts[w.at].done[i].reps = max(1, Int($0)) },
+                             onSet: { t in if let v = Int(t.filter(\.isNumber)), v > 0 { w.lifts[w.at].done[i].reps = v } })
+                }
+                HStack(spacing: 8) {
+                    Cap("Tartalék · ismétlés").frame(maxWidth: .infinity, alignment: .leading)
+                    step(.minus, "Kevesebb tartalék") { w.lifts[w.at].done[i].rir = max(0, set.rir - 1) }
+                    Text(set.rir >= 5 ? "5+" : "\(set.rir)").ty(24, .light, cap: 1.3).monospacedDigit().foregroundStyle(.white).frame(minWidth: 44)
+                    step(.plus, "Több tartalék") { w.lifts[w.at].done[i].rir = min(5, set.rir + 1) }
+                }
+                .padding(.leading, 18).padding([.trailing, .vertical], 7)
+                .background(Capsule().fill(.white.opacity(0.05))).overlay(Capsule().strokeBorder(.white.opacity(0.16)))
+            }
+        }
+    }
 
     private var menuSheet: some View {
         SheetFrame(eyebrow: w.lift.name, title: "Mit csinálunk vele?") {
@@ -551,12 +559,12 @@ struct Player: View {
 /// # · KG · ISM. · TART., and how it went against the plan.
 struct SetTable: View {
     let lift: Lift
-    let edit: () -> Void
+    let edit: (Int) -> Void
     var body: some View {
         VStack(spacing: 2) {
             line("#", "KG", "ISM.", "TART.", "", C.faint, head: true)
             ForEach(Array(lift.done.enumerated()), id: \.element.id) { i, s in
-                Button(action: edit) {
+                Button { edit(i) } label: {
                     line("\(i + 1)", num(s.kg), "\(s.reps)", s.rir >= 5 ? "5+" : "\(s.rir)", s.verdict.row, s.verdict.color)
                 }
                 .pressable().accessibilityHint("Szett javítása")

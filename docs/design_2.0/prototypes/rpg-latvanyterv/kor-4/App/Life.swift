@@ -14,7 +14,8 @@ struct SleepPage: View {
     @State private var tab = 0
     private let szunya = Who.of(.szunya)
     private let lift: CGFloat = 12
-    var body: some View {
+    var body: some View { page.areaBar(["Ma", "Hét", "Előzmények"], ask: .szunya, tab: $tab) }
+    @ViewBuilder private var page: some View {
         ScenePage(scene: "s_otthon", lift: lift, head: 440, depth: 560, pinned: true, solid: 0.5, glow: [Color(0x4B55B8), Color(0x8A4A3A)], title: "Alvás · 84") { k in
             // The ring stands around the bedroom window; its verdict sits on the lower edge.
             ZStack(alignment: .topLeading) {
@@ -30,7 +31,6 @@ struct SleepPage: View {
             .offset(y: 0)
         } content: {
             VStack(spacing: 24) {
-                Segments(items: ["Ma", "Hét", "Előzmények"], selection: $tab)
                 if tab == 0 { tonight } else { Text("Ez a fül a próbában nincs megrajzolva.").ty(16).foregroundStyle(C.soft).card() }
             }
         }

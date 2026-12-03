@@ -27,7 +27,7 @@ struct Root: View {
                     .transition(.opacity)
                 }
             }
-            if !inChat { TabBar().transition(.opacity) }
+            if !inChat { if nav.areaTabs.isEmpty { TabBar().transition(.opacity) } else { AreaBar().transition(.opacity) } }
             if let toast = nav.toast { Toast(text: toast).padding(.bottom, 96) }
         }
         .blur(radius: nav.covering ? 14 : 0)
@@ -110,6 +110,73 @@ struct Toast: View {
 }
 
 /// Four places in a floating glass capsule, and the „+" on its own.
+/// The area's own bottom bar, as Boop's `NKAreaBar`: the area is its own little app, so its pages sit here in place
+/// of the spine's — icon, label, the tab's badge — plus one fixed way to ask the area's character. Never both bars.
+struct AreaBar: View {
+    @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Namespace private var ns
+    static func glyph(_ name: String) -> Glyph {
+        switch name {
+        case "Ma": .spark; case "Mezociklus": .swap; case "Gyakorlatok": .dumbbell; case "Receptek": .book; case "Kamra": .pantry
+        default: .chart
+        }
+    }
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(nav.areaTabs.indices, id: \.self) { i in
+                let name = nav.areaTabs[i], on = nav.areaTab == i, badge = i < nav.areaBadges.count ? nav.areaBadges[i] : 0
+                Button { withAnimation(still ? nil : .snappy(duration: 0.28)) { nav.areaTab = i } } label: {
+                    item(Self.glyph(name), name, badge: badge, on: on)
+                }
+                .buttonStyle(.plain).accessibilityLabel(badge > 0 ? "\(name), \(badge) új" : name).accessibilityAddTraits(on ? .isSelected : [])
+            }
+            Button { nav.go(.chat(nav.areaAsk, nil)) } label: { item(.chat, Who.of(nav.areaAsk).name, badge: 0, on: false) }
+                .buttonStyle(.plain).accessibilityLabel("Kérdezem: \(Who.of(nav.areaAsk).name)")
+        }
+        .padding(5).glass(34, dark: 0.35)
+        .padding(.horizontal, 16).padding(.top, 30).padding(.bottom, 2)
+        .background(alignment: .bottom) {
+            Rectangle().fill(.ultraThinMaterial)
+                .mask(LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .top, endPoint: .bottom))
+                .ignoresSafeArea().allowsHitTesting(false)
+        }
+    }
+    private func item(_ g: Glyph, _ label: String, badge: Int, on: Bool) -> some View {
+        VStack(spacing: 3) {
+            Icon(g, 21, on ? C.cream : .white.opacity(0.7))
+                .overlay(alignment: .topTrailing) {
+                    if badge > 0 {
+                        Text("\(badge)").ty(10, .semibold, cap: 1.2).foregroundStyle(C.ground).frame(minWidth: 15, minHeight: 15)
+                            .background(Circle().fill(C.amber)).offset(x: 9, y: -6)
+                    }
+                }
+            Text(label).ty(10.5, on ? .semibold : .medium, cap: 1.2).lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundStyle(.white.opacity(on ? 1 : 0.72))
+        }
+        .frame(maxWidth: .infinity, minHeight: 54)
+        .background { if on { Capsule().fill(.black.opacity(0.5)).matchedGeometryEffect(id: "area", in: ns) } }
+        .contentShape(Capsule())
+    }
+}
+
+extension View {
+    /// Puts the area's own bar at the bottom while this page is on screen; the page's tab follows it.
+    func areaBar(_ tabs: [String], badges: [Int] = [], ask: WhoID, tab: Binding<Int>) -> some View { modifier(AreaBarHost(tabs: tabs, badges: badges, ask: ask, tab: tab)) }
+}
+
+private struct AreaBarHost: ViewModifier {
+    let tabs: [String], badges: [Int], ask: WhoID
+    @Binding var tab: Int
+    @Environment(Nav.self) private var nav
+    func body(content: Content) -> some View {
+        content
+            .onAppear { nav.areaTabs = tabs; nav.areaBadges = badges; nav.areaAsk = ask; nav.areaTab = tab }
+            .onDisappear { if nav.areaTabs == tabs { nav.areaTabs = [] } }
+            .onChange(of: nav.areaTab) { _, v in if nav.areaTabs == tabs { tab = v } }
+    }
+}
+
 struct TabBar: View {
     @Environment(Nav.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var still

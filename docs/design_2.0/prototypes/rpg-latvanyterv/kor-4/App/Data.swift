@@ -131,7 +131,7 @@ enum Place: String, CaseIterable, Identifiable {
     /// Where its sign stands on the living valley, in art pixels from the top of the screen.
     var sign: CGPoint? {
         switch self {
-        case .torony: .init(x: 108, y: 42); case .kantin: .init(x: 47, y: 144)
+        case .torony: .init(x: 152, y: 30); case .kantin: .init(x: 47, y: 144)
         case .vaskoho: .init(x: 168, y: 142); case .otthon: .init(x: 45, y: 262); case .piac: .init(x: 147, y: 262)
         case .kert: .init(x: 40, y: 338); case .palya: .init(x: 156, y: 352); case .csillag, .tabor: nil
         }
@@ -158,6 +158,10 @@ enum CoverKind: String, Identifiable { case workout, checkin; var id: String { r
     var paths: [[Route]] = [[], [], [], []]
     var sheet: SheetKind?
     var cover: CoverKind?
+    var areaTabs: [String] = []          // inside an area its own bar replaces the spine's (NKAreaBar)
+    var areaBadges: [Int] = []
+    var areaTab = 0
+    var areaAsk: WhoID = .boop
     var covering = false              // a sheet is up: the world goes out of focus
     var toast: String?
     var accepted: Set<String> = ["szunya"]

@@ -12,7 +12,8 @@ struct Canteen: View {
     private let beni = Who.of(.beni)
     struct Page: Identifiable { let id: Int }
 
-    var body: some View {
+    var body: some View { page.areaBar(["Ma", "Receptek", "Kamra", "Hét"], badges: [0, 2, 0, 0], ask: .beni, tab: $tab) }
+    @ViewBuilder private var page: some View {
         let head = 272 * S, depth = 320 * S
         ScenePage(scene: "s_kantin", lift: 18, head: head, depth: depth, solid: 0.7, glow: [Color(0xC9652E), Color(0x7A3350)], title: "Kantin",
                   living: { y in AnyView(LivingScene(state: nav.world, top: 5, scroll: y, hidden: y > head)) }) { scale in
@@ -27,7 +28,6 @@ struct Canteen: View {
             }
         } content: {
             VStack(spacing: 26) {
-                Segments(items: ["Ma", "Receptek", "Kamra", "Hét"], selection: $tab)
                 if tab == 0 { today } else { Text("Ez a fül a próbában nincs megrajzolva.").ty(16).foregroundStyle(C.soft).card() }
             }
         }
