@@ -55,7 +55,8 @@ struct EtelRoomReloadTests {
         #expect(transport.count("getFuelDay") == 1)   // opening reads once
 
         var meal: MealStart? = MealStart(), toast: String?
-        ShellView.mealDone("Csirkés rizs rögzítve · 469 kcal", meal: &meal, toast: &toast, ritmus: ritmus)
+        let moment = MealMomentModel(); moment.onToast = { toast = $0 }
+        ShellView.mealDone(.toast("Csirkés rizs rögzítve · 469 kcal"), meal: &meal, moment: moment, ritmus: ritmus)
         #expect(meal == nil && toast == "Csirkés rizs rögzítve · 469 kcal")
         await wait { transport.count("getFuelDay") > 1 }
         try? await Task.sleep(for: .milliseconds(700))   // a second, unwanted read would be in by now
@@ -65,8 +66,8 @@ struct EtelRoomReloadTests {
 
     @Test func aSaveBeforeTheRoomOpensCostsNoExtraRead() async throws {
         let ritmus = environment()
-        var meal: MealStart? = MealStart(), toast: String?
-        ShellView.mealDone("Csirkés rizs rögzítve · 469 kcal", meal: &meal, toast: &toast, ritmus: ritmus)
+        var meal: MealStart? = MealStart()
+        ShellView.mealDone(.toast("Csirkés rizs rögzítve · 469 kcal"), meal: &meal, moment: MealMomentModel(), ritmus: ritmus)
         let window = try await open(ritmus)
         defer { window.isHidden = true; ritmus.retire(); try? FileManager.default.removeItem(at: root) }
         #expect(transport.count("getFuelDay") == 1)
@@ -77,7 +78,8 @@ struct EtelRoomReloadTests {
         let window = try await open(ritmus)
         defer { window.isHidden = true; ritmus.retire(); try? FileManager.default.removeItem(at: root) }
         var meal: MealStart? = MealStart(), toast: String?
-        ShellView.mealDone(nil, meal: &meal, toast: &toast, ritmus: ritmus)
+        let moment = MealMomentModel(); moment.onToast = { toast = $0 }
+        ShellView.mealDone(nil, meal: &meal, moment: moment, ritmus: ritmus)
         #expect(meal == nil && toast == nil)
         // Every composer, the room's own too, bumps this while it works: it refreshes the cards only. The room's own
         // composer already reloads when it closes, so a reload here would make that two.

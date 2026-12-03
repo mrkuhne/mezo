@@ -73,7 +73,7 @@ struct MealComposerTests {
         await m.submit()
         #expect(m.stage == .draft)
         #expect(await calls.saved.isEmpty, "a draft alone saves nothing")
-        guard case .saved(let toast) = await m.save() else { Issue.record("save failed"); return }
+        guard case .saved(let saved) = await m.save(), case let toast = saved.toast else { Issue.record("save failed"); return }
         #expect(toast.contains("rögzítve"))
         #expect(await calls.saved.count == 1)
         #expect(await calls.saved.first?.1 == moment, "the meal carries the instant it was captured")
@@ -182,7 +182,7 @@ struct MealComposerTests {
         await calls.setPhotoLands(false)
         let outbox = box()
         let m = try await gradedPhotoModel(outbox)
-        guard case .saved(let toast) = await m.save() else { Issue.record("save failed"); return }
+        guard case .saved(let saved) = await m.save(), case let toast = saved.toast else { Issue.record("save failed"); return }
         #expect(toast.contains("fotó"))
         let card = try #require(await outbox.pendingDrafts().first)
         guard case .photoWaiting = card.state else { Issue.record("expected photoWaiting"); return }

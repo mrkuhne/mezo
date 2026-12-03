@@ -117,3 +117,90 @@ struct EtelStoreDeleteTests {
         #expect(store.day?.meals.isEmpty == true && store.day?.consumed.kcal == 0)
     }
 }
+
+/// mezo-r36n9.240 step 7: the room's deferred delete, now `MealUndo`, shared with the meal moment's page.
+extension EtelStoreDeleteTests {
+    private func undo(_ toasts: Box) -> MealUndo {
+        let u = MealUndo()
+        u.onToast = { toasts.items.append($0) }
+        u.onClear = { toasts.cleared.append($0) }
+        u.onCommitted = { toasts.committed += 1 }
+        return u
+    }
+
+    @Test func deleteWithUndo() async throws {
+        let store = await loaded(); let m = try b(store); let t = Box()
+        let u = undo(t)
+        u.wait = { _ in try? await Task.sleep(for: .seconds(60)) }      // the toast never runs out here
+        u.delete(m, title: "Ebéd", in: store)
+        #expect(t.items == ["Töröltem: Ebéd"] && u.action(for: "Töröltem: Ebéd") == "Visszavonás")
+        #expect(u.action(for: "valami más") == nil)
+        #expect(store.day?.meals.contains { $0.id == m.id } == false)
+        u.undo()
+        #expect(store.day?.meals.contains { $0.id == m.id } == true && t.cleared == ["Töröltem: Ebéd"])
+        #expect(transport.count("deleteMeal") == 0, "the server never hears of an undone delete")
+    }
+
+    @Test func theDeleteCommitsWhenTheToastRunsOut() async throws {
+        let store = await loaded(); let m = try b(store); let t = Box()
+        transport.on("deleteMeal", 204)
+        let u = undo(t)
+        u.wait = { _ in }
+        u.delete(m, title: "Ebéd", in: store)
+        for _ in 0..<50 where t.committed == 0 { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(transport.count("deleteMeal") == 1 && t.committed == 1 && u.pending == nil)
+    }
+
+    @Test func aRefusedSharedDeletePutsTheMealBack() async throws {
+        let store = await loaded(); let m = try b(store); let t = Box()
+        transport.on("deleteMeal", 500)
+        let u = undo(t)
+        u.wait = { _ in }
+        u.delete(m, title: "Ebéd", in: store)
+        for _ in 0..<50 where t.items.count < 2 { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(t.items.last == "Nem sikerült törölni — visszatettem.")
+        #expect(store.day?.meals.contains { $0.id == m.id } == true && t.committed == 0)
+    }
+
+    /// Törlés before the page's day read answers: it waits for the read; a read that failed leaves the meal, with a line.
+    @Test func deleteWaitsForTheDay() async throws {
+        let t = Box()
+        let u = undo(t)
+        u.wait = { _ in try? await Task.sleep(for: .seconds(60)) }
+        let store = EtelStore(taken: SupplementTakenStore(fileURL: FileManager.default.temporaryDirectory
+            .appendingPathComponent("etel-wait-\(UUID().uuidString)/t.json")), tick: { _, _ in }, reminders: { nil })
+        let pending = await loaded()                     // scripts the transport; its day holds meal B
+        let m = try b(pending)
+        let food = FoodClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: transport))
+        let read = Task { try? await Task.sleep(for: .milliseconds(300)); await store.load(food: food, now: Date()) }
+        u.delete(m, title: "Ebéd", in: store, after: { await read.value })
+        #expect(t.items.isEmpty, "nothing happens before the read")
+        for _ in 0..<50 where t.items.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(t.items == ["Töröltem: Ebéd"] && store.day?.meals.contains { $0.id == m.id } == false)
+
+        transport.on("getFuelDay", 500)
+        let empty = EtelStore(taken: SupplementTakenStore(fileURL: FileManager.default.temporaryDirectory
+            .appendingPathComponent("etel-wait-\(UUID().uuidString)/t.json")), tick: { _, _ in }, reminders: { nil })
+        let failed = Task { await empty.load(food: food, now: Date()) }
+        u.delete(m, title: "Ebéd", in: empty, after: { await failed.value })
+        for _ in 0..<50 where t.items.count < 2 { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(t.items.last == "Most nem tudom törölni — próbáld újra.")
+    }
+}
+
+/// Review I2: Részletek opened from the room deletes from the room's own store, so the meal leaves its list at once.
+extension EtelStoreDeleteTests {
+    @Test func detailsUseTheRoomsStoreWhenItHoldsTheMeal() async throws {
+        let room = await loaded(); let m = try b(room)
+        #expect(mealDetailStore(host: room, meal: m) === room)
+        var other = m; other.id = UUID()
+        #expect(mealDetailStore(host: room, meal: other) == nil, "an earlier day's meal is not in the room's day")
+        #expect(mealDetailStore(host: nil, meal: m) == nil)
+    }
+}
+
+@MainActor
+final class Box {
+    var items: [String] = [], cleared: [String] = []
+    var committed = 0
+}

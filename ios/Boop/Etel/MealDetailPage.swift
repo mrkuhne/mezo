@@ -57,9 +57,10 @@ struct MealDetailPage: View {
         .blur(radius: drawer == nil ? 0 : 14)
         .animation(reduceMotion ? nil : .snappy, value: drawer == nil)
         .sheet(item: Binding(get: { [c = composer] in c }, set: { composer = $0 })) { start in
-            MealComposerSheet(start: start) { line in
+            MealComposerSheet(start: start) { saved in
                 composer = nil
-                if let line { toast = line }
+                // A correction is always a toast (spec §5.1): no meal sheet here.
+                if let line = saved?.toast { toast = line }
                 onSaved()
             }
             .presentationDetents([.large])

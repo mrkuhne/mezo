@@ -33,6 +33,9 @@ struct RecipeDetailPage: View {
     @State private var breakdown: RecipeBreakdown?
     @State private var breakdownState: LoadState = .loading
     @State private var logRef = UUID()
+    /// The meal sheet after a one-tap log: this page presents it over itself, since a cover hides the room's sheets (spec §5.4).
+    @State private var moment = MealMomentModel()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var logging = false
     @State private var showLibrary = false
     @State private var showCamera = false
@@ -89,7 +92,15 @@ struct RecipeDetailPage: View {
                 Button("Mégsem", role: .cancel) {}
             } message: { Text("A recept marad, csak a fotója törlődik.") }
             .task(id: recipeId) { await loadExtras(recipe) }
-            .nkToast($toast)
+            .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
+            .mealMoment(moment)
+            .onAppear {
+                moment.onToast = { toast = $0 }
+                moment.onClear = { if toast == $0 { toast = nil } }
+                moment.onRefresh = { onLogged() }
+            }
+            .onDisappear { moment.undo.commitAllNow() }
+            .onChange(of: scenePhase) { _, phase in if phase == .background { moment.undo.commitAllNow() } }
             .task(id: proseWriting) { if proseWriting { await pollProse(recipe) } }
         } else {
             page(title: "Nincs meg ez a recept") {
@@ -381,10 +392,14 @@ struct RecipeDetailPage: View {
     private func log(_ r: Recipe) async {
         guard !logging else { return }
         logging = true; defer { logging = false }
-        let logged = await store.logRecipe(r, clientRef: logRef)
-        if logged.ok { logRef = UUID(); onLogged() }
-        show(logged.text)
-        if logged.ok, let food = store.currentFood { logs = (try? await food.recipeLogs(r.id)) ?? logs }
+        switch await store.logRecipe(r, clientRef: logRef) {
+        case .saved(let saved):
+            logRef = UUID(); onLogged()
+            moment.arrive(saved)
+            if let food = store.currentFood { logs = (try? await food.recipeLogs(r.id)) ?? logs }
+        case .failed(let why):
+            show(why)
+        }
     }
 
     private func setPhoto(_ data: Data, _ r: Recipe) async {

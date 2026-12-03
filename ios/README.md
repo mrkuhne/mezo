@@ -78,6 +78,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewWhen tegnap` | the Súly / Alvás / Sport / Napló quick sheets and the Ital sheet open on yesterday (the Mikor row's Tegnap chip) |
 | `-previewOpen checkin -previewCatchup YES` | the check-in as yesterday's missed dél catch-up (PÓTLÁS · TEGNAP · DÉL) |
 | `-previewOpen drink` | the composer in drink mode (Ital · Mit ittál?, `mezo-r36n9.160`); `-previewHome etel -previewDrinks YES` puts two drinks on the preview day (the ITALOK group) |
+| `-previewMealMoment ot\|ketto\|foto` | with `-preview shell`: opens the meal result sheet through the shared presenter 1.5 s after launch, on an invented meal (5 stars · 2 stars · 4 stars with „a fotó még a telefonon vár”); any real save in preview mode also opens it (the preview save scores 0.68) (`mezo-r36n9.240`) |
 | `-previewOpen megvolt` | the Megvolt sheet for yesterday's preview template day (`mezo-r36n9.161`) |
 | `-previewOpen chatAnswer\|chatAsk\|chatQueued` | the Boop tab: one answered question / one asked at launch whose answer takes 8 s / one question waiting for the net (use with `-previewOffline YES`) |
 | `-etelDay over\|empty\|error\|deletefail` | the Étel room's Ma tab (`mezo-r36n9.184`): a big lunch puts the day over budget („a kereten túl −120”) / nothing logged yet / the day and the plan fail (each card shows its own Újra) / the server refuses a meal delete (the meal comes back with a calm line); `-previewRecovery YES` also makes the Étel day a kímélő one („ma nincs keret”) |

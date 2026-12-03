@@ -3166,5 +3166,27 @@
     ],
     "mit_kapsz": "Belső rendrakás, amit nem látsz: egy már nem használt részlet kikerül az Étel oldalából.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.240.10": {
+    "cim": "Ünnepi oldalak 6–8/8: az étkezés eredménylapja",
+    "tipus": "Feladat",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi oldalak",
+    "mit_kapsz": "Egy pontszámot kapott étkezés mentése után rövid lap jön fel: zöld gyűrű 0–100 ponttal, öt csillag, egy rövid mondat és a négy érték, a Részletek gombbal az étkezés saját oldalára. Italnál, javításnál és pontszám nélkül marad a megszokott értesítés.",
+    "szulo": "mezo-r36n9.240"
+  },
+  "mezo-r36n9.240.11": {
+    "cim": "Étkezés eredménylapja: apró javítások az átnézésből",
+    "tipus": "Feladat",
+    "szakasz": "B4 Étel",
+    "terulet": [
+      "Étel"
+    ],
+    "munkamenet": "Edzés, Étel — ünnepi oldalak",
+    "mit_kapsz": "Néhány ritka, szinte észrevehetetlen eset rendbetétele a törlés körül; a mindennapi használatban semmi nem változik.",
+    "szulo": "mezo-r36n9.240"
   }
 }

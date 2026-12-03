@@ -691,19 +691,19 @@ final class EtelStore {
     /// Logs one serving of a recipe as a meal (one tap): its ingredients gram by gram, each marked as part of the recipe
     /// (`mezo-r36n9.181`), or the single "1 adag" line when the shelf cannot be read or an ingredient is not a gram line.
     /// `clientRef` is kept by the caller until the save worked, so a retry after a lost answer is the same meal.
-    func logRecipe(_ recipe: Recipe, clientRef: UUID) async -> (ok: Bool, text: String) {
-        guard let food else { return (false, "Most nem tudom rögzíteni") }
+    func logRecipe(_ recipe: Recipe, clientRef: UUID) async -> MealSaveOutcome {
+        guard let food else { return .failed("Most nem tudom rögzíteni") }
         let moment = BoopClock.now()
         let shelf = (try? await food.pantry()) ?? []
         let items = DraftItem.ingredientLines(of: recipe, shelf: shelf) ?? [DraftItem(recipe: recipe)]
         let draft = MealDraft(date: food.ymd(moment), slot: recipe.category, title: recipe.name, items: items)
         do {
             let meal = try await food.save(draft, clientRef: clientRef, capturedAt: moment)
-            return (true, "\(recipe.name) rögzítve · \(huInt(Int(meal.macros.kcal.rounded()))) kcal")
+            return .saved(.of(meal, toast: "\(recipe.name) rögzítve · \(huInt(Int(meal.macros.kcal.rounded()))) kcal", quiet: []))
         } catch FoodFetchError.offline {
-            return (false, "Nincs net — próbáld újra, ha van")
+            return .failed("Nincs net — próbáld újra, ha van")
         } catch {
-            return (false, "Nem sikerült rögzíteni — próbáld újra")
+            return .failed("Nem sikerült rögzíteni — próbáld újra")
         }
     }
 
@@ -742,8 +742,8 @@ final class EtelStore {
 
     /// The owner's tap on a confirmation card: the only thing that saves a captured meal. The capture instant and the
     /// card's id travel with it, so a retry after a lost answer is the same meal.
-    func saveCard(_ card: PendingDraft, box: FoodOutbox) async -> String {
-        guard let food, case .ready(var draft) = card.state else { return "Most nem tudom elmenteni" }
+    func saveCard(_ card: PendingDraft, box: FoodOutbox) async -> MealSaveOutcome {
+        guard let food, case .ready(var draft) = card.state else { return .failed("Most nem tudom elmenteni") }
         draft.photo = card.photoRef.flatMap { box.photoData($0) }
         do {
             let meal = try await food.save(draft, clientRef: card.id, capturedAt: card.capturedAt)
@@ -752,11 +752,13 @@ final class EtelStore {
             await refreshPending(box)
             await load(food: food, now: now)
             let stranded = draft.photo != nil && !meal.hasPhoto
-            return "\(draftTitle(draft)) rögzítve · \(huInt(Int(meal.macros.kcal.rounded()))) kcal" + (stranded ? " · a fotó még a telefonon vár" : "")
+            let photoLine = "a fotó még a telefonon vár"
+            return .saved(.of(meal, toast: "\(draftTitle(draft)) rögzítve · \(huInt(Int(meal.macros.kcal.rounded()))) kcal" + (stranded ? " · \(photoLine)" : ""),
+                              quiet: stranded ? [photoLine] : []))
         } catch FoodFetchError.offline {
-            return "Nincs net — a kártya megvár"
+            return .failed("Nincs net — a kártya megvár")
         } catch {
-            return "Nem sikerült elmenteni — próbáld újra"
+            return .failed("Nem sikerült elmenteni — próbáld újra")
         }
     }
 
@@ -1037,11 +1039,9 @@ struct EtelRoom: View {
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     /// The meal composer, presented at page level (boop-ios.md §9).
     @State private var composer: MealStart?
+    /// The meal sheet after a save from this room (mezo-r36n9.240, spec §5.4).
+    @State private var moment = MealMomentModel()
     @State private var toast: String?
-    /// The meal whose delete is waiting on the toast's Visszavonás (`mezo-r36n9.184`).
-    @State private var undoMeal: UUID?
-    /// The delete's own toast line: any other toast in the 6 s carries no Visszavonás.
-    @State private var undoLine: String?
     @Environment(\.scenePhase) private var scenePhase
     /// The dimension whose sheet is open (page level, boop-ios.md §9).
     @State private var dimension: DimensionSelection?
@@ -1165,7 +1165,15 @@ struct EtelRoom: View {
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
 
-        .nkToast($toast, action: undoMeal != nil && toast == undoLine ? "Visszavonás" : nil) { undoDelete() }
+        // The delete's own toast line carries Visszavonás; any other toast in the 6 s does not (`mezo-r36n9.184`).
+        .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
+        .mealMoment(moment)
+        .onAppear {
+            moment.onToast = { toast = $0 }
+            moment.onClear = { if toast == $0 { toast = nil } }
+            moment.onRefresh = { Task { await reload() } }
+            moment.hostStore = store
+        }
         // A waiting delete never outlives the room or the app in the foreground. Only the background counts: the
         // inactive phase (Control Center, a Face ID prompt, a call banner) comes back with the toast still up.
         .onDisappear { commitAllNow() }
@@ -1177,18 +1185,21 @@ struct EtelRoom: View {
         .sheet(item: Binding(get: { [c = composer] in c }, set: { composer = $0 }), onDismiss: {
             // A swipe-dismissed composer leaves its parked draft as a card: show it.
             Task { await store.refreshPending(ritmus?.food) }
+            moment.surfaceClosed()
         }) { start in
-            MealComposerSheet(start: start) { toast in
-                composer = nil
-                if let toast { self.toast = toast }
+            MealComposerSheet(start: start) { saved in
+                let current = composer?.id == start.id
+                moment.composerDone(saved, current: current)
+                if current { composer = nil }
                 Task { await reload() }
             }
+            .onAppear { moment.opened() }
             .presentationDetents([.large])
             .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
-        .sheet(item: Binding(get: { [r = recipeSheet] in r }, set: { recipeSheet = $0 })) { sheet in
+        .sheet(item: Binding(get: { [r = recipeSheet] in r }, set: { recipeSheet = $0 }), onDismiss: { moment.surfaceClosed() }) { sheet in
             Group {
                 switch sheet {
                 case .importer(let mode):
@@ -1200,6 +1211,7 @@ struct EtelRoom: View {
                                        onSaved: { saved($0) }, onSavedLog: { savedAndLogged($0) })
                 }
             }
+            .onAppear { moment.opened() }
             .presentationDetents([.large])
             .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.room) }
             .presentationCornerRadius(34)
@@ -1317,48 +1329,12 @@ struct EtelRoom: View {
 
     // MARK: Deleting a meal (mezo-r36n9.184)
 
-    /// The undo toast's length (the kit's action toast); the server delete fires when it runs out.
-    static let undoSeconds = 6.0
+    /// Takes a logged meal off the page now; the server deletes it when the Visszavonás toast runs out (shared with the
+    /// meal moment's page, `MealUndo`).
+    func deleteMeal(_ m: BoopCore.Meal, title: String) { moment.undo.delete(m, title: title, in: store) }
 
-    /// Takes a logged meal off the page now; the server deletes it when the Visszavonás toast runs out.
-    func deleteMeal(_ m: BoopCore.Meal, title: String) {
-        if let older = undoMeal, older != m.id { Task { await commitDelete(older) } }
-        guard store.removeLocally(m) else { return }
-        undoMeal = m.id
-        undoLine = "Töröltem: \(title)"
-        toast = undoLine
-        Task {
-            try? await Task.sleep(for: .seconds(Self.undoSeconds))
-            await commitDelete(m.id)
-        }
-    }
-
-    private func commitDelete(_ id: UUID) async {
-        if undoMeal == id { undoMeal = nil }
-        guard store.isPendingDelete(id) else { return }
-        if let line = await store.commitDelete(id) { toast = line } else { await reload() }
-    }
-
-    /// Leaving the room or the app: every waiting delete goes now, and its Visszavonás leaves with it (it could no
-    /// longer bring the meal back). A background task lets the request finish after the app leaves the screen.
-    private func commitAllNow() {
-        guard undoMeal != nil else { return }
-        undoMeal = nil
-        if toast == undoLine { toast = nil }
-        undoLine = nil
-        let task = UIApplication.shared.beginBackgroundTask(withName: "boop.meal-delete")
-        Task {
-            if let line = await store.commitAllDeletes() { toast = line }
-            if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
-        }
-    }
-
-    private func undoDelete() {
-        guard let id = undoMeal else { return }
-        store.undoDelete(id)
-        undoMeal = nil
-        toast = nil
-    }
+    /// Leaving the room or the app: every waiting delete goes now, and its Visszavonás leaves with it.
+    private func commitAllNow() { moment.undo.commitAllNow() }
 
     private func reload() async {
         guard let food else { return }
@@ -1382,12 +1358,22 @@ struct EtelRoom: View {
     }
 
     /// „Mentem, és rögzítem mára": saved into the library, then one serving logged in one tap (the toast says both).
+    /// The log may answer before or after the recipe sheet is gone: the meal sheet waits for it (spec §5.4).
     private func savedAndLogged(_ recipe: Recipe) {
-        saved(recipe)
+        moment.willClose()
+        saved(recipe, quietly: true)      // the sheet or the combined toast names it
         Task {
             let logged = await store.logRecipe(recipe, clientRef: UUID())
-            toast = logged.ok ? "\(recipe.name) elmentve · " + logged.text : "\(recipe.name) elmentve — " + logged.text.lowercased()
-            if logged.ok { await reload() }
+            moment.arrive(savedAndLoggedResult(recipeName: recipe.name, logged))
+            if case .saved = logged { await reload() }
+        }
+    }
+
+    /// A save from a tap on this page: the meal sheet or the toast; a failure keeps today's sentence.
+    private func deliver(_ outcome: MealSaveOutcome) {
+        switch outcome {
+        case .saved(let saved): moment.arrive(saved)
+        case .failed(let why): toast = why
         }
     }
 
@@ -1401,17 +1387,17 @@ struct EtelRoom: View {
     }
 
     /// A recipe the owner just saved: into the library, the sheet closes, the toast says so.
-    private func saved(_ recipe: Recipe) {
+    private func saved(_ recipe: Recipe, quietly: Bool = false) {
         store.recipeSaved(recipe)
         recipeSheet = nil
-        toast = "\(recipe.name) elmentve"
+        if !quietly { toast = "\(recipe.name) elmentve" }
         Task { if let food { await store.loadRecipes(food: food) } }
     }
 
     private func cardAction(_ action: PendingCardAction, _ card: PendingDraft) {
         guard let box = ritmus?.food else { return }
         switch action {
-        case .save: Task { toast = await store.saveCard(card, box: box) }
+        case .save: Task { deliver(await store.saveCard(card, box: box)) }
         case .retryPhoto:
             guard let food else { return }
             Task {
