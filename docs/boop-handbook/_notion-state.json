@@ -496,11 +496,11 @@
     },
     "kezikonyv:01-alapok/telepites-a-telefonra": {
       "page_id": "4168968e-752b-8185-b34c-c477fe6deb9b",
-      "hash": "a485bbf823e7"
+      "hash": "56aca832fbab"
     },
     "kezikonyv:01-alapok/terulet-vaz": {
       "page_id": "41a8968e-752b-8155-94b9-d2ecc92c2f61",
-      "hash": "0af9b1614c4f"
+      "hash": "6e75c7cc9579"
     },
     "kezikonyv:02-ma/00-attekintes": {
       "page_id": "4168968e-752b-81e7-9587-d27ec99c8ca4",
@@ -4108,7 +4108,7 @@
     },
     "jegyek:mezo-r36n9.273": {
       "page_id": "42b8968e-752b-81dc-8408-fbd653b7c14a",
-      "hash": "dfa8d3944a6e"
+      "hash": "76ee3489ae2c"
     },
     "jegyek:mezo-r36n9.261": {
       "page_id": "42b8968e-752b-81d3-8f2a-fb652d70da8b",
@@ -4132,7 +4132,7 @@
     },
     "jegyek:mezo-r36n9.247": {
       "page_id": "42b8968e-752b-81c2-bd1f-f01890cfd185",
-      "hash": "63ca19cc6709"
+      "hash": "dd298ffdc0e3"
     },
     "jegyek:mezo-r36n9.280": {
       "page_id": "42b8968e-752b-81e6-9589-f51bc50ef9a8",
@@ -4205,6 +4205,114 @@
     "kiadasok:4b9bdbec3": {
       "page_id": "42b8968e-752b-8111-a65d-c662ed2a3761",
       "hash": "e6467565d4a6"
+    },
+    "jegyek:mezo-r36n9.285": {
+      "page_id": "42b8968e-752b-8171-9986-dd11d26408ca",
+      "hash": "7c6b256da502"
+    },
+    "jegyek:mezo-r36n9.284": {
+      "page_id": "42b8968e-752b-81f7-afdf-da2a638ada33",
+      "hash": "cfdfdf1ed4a0"
+    },
+    "dontesek:d-2026-11-30-rpg-kulon-app": {
+      "page_id": "42b8968e-752b-8142-b57f-c54d764d7e34",
+      "hash": "19a5d5570dfc"
+    },
+    "dontesek:d-2026-11-30-rpg-kinezet": {
+      "page_id": "42b8968e-752b-8169-be13-f113a177d696",
+      "hash": "717c92ffdfa4"
+    },
+    "dontesek:d-2026-12-01-rpg-szereplok": {
+      "page_id": "42b8968e-752b-81c9-847e-c0e058431d93",
+      "hash": "530362868d14"
+    },
+    "dontesek:d-2026-12-01-rpg-felulet": {
+      "page_id": "42b8968e-752b-8110-bd9c-cf1473a9c3cb",
+      "hash": "bd5f57e9e1df"
+    },
+    "dontesek:d-2026-12-01-rpg-idojaras": {
+      "page_id": "42b8968e-752b-814c-b178-db1c402c8d97",
+      "hash": "debe040517ae"
+    },
+    "dontesek:d-2026-12-01-rpg-elo-kantin": {
+      "page_id": "42b8968e-752b-8156-a914-ef348192ba9d",
+      "hash": "df2a2f2f7c3d"
+    },
+    "dontesek:d-2026-12-01-rpg-hat-terulet": {
+      "page_id": "42b8968e-752b-818c-9191-e61c8e146c01",
+      "hash": "b350263d0d08"
+    },
+    "dontesek:d-2026-12-01-rpg-idojaras-open-meteo": {
+      "page_id": "42b8968e-752b-816f-8463-caea1ce677cc",
+      "hash": "2026417ed322"
+    },
+    "dontesek:d-2026-12-01-rpg-checkin-energia": {
+      "page_id": "42b8968e-752b-810b-acb9-e3d78bd6188d",
+      "hash": "a67e239e3286"
+    },
+    "dontesek:d-2026-12-01-rpg-fiok": {
+      "page_id": "42b8968e-752b-81af-a31a-cc5ab08132bc",
+      "hash": "ac1b38871f45"
+    },
+    "dontesek:d-2026-12-01-rpg-ertesitesek": {
+      "page_id": "42b8968e-752b-8159-884f-dbf26216fee4",
+      "hash": "d6899faf194a"
+    },
+    "dontesek:d-2026-12-01-rpg-beszelgetes": {
+      "page_id": "42b8968e-752b-818f-8cea-e07bf266a34e",
+      "hash": "76f1d03ac875"
+    },
+    "dontesek:d-2026-12-01-rpg-het-szereplo": {
+      "page_id": "42b8968e-752b-819c-9cac-e88ca11999ab",
+      "hash": "68c976a0549c"
+    },
+    "dontesek:d-2026-12-01-rpg-ellenorzes-epites-elott": {
+      "page_id": "42b8968e-752b-816a-96c0-ffe289e342d8",
+      "hash": "dfc72437cb3b"
+    },
+    "dontesek:d-2026-12-01-rpg-csak-a-potlas": {
+      "page_id": "42b8968e-752b-814d-8548-d69d2d142d69",
+      "hash": "32e269bd715b"
+    },
+    "dontesek:d-2026-12-02-rpg-hibak-csak-az-rpg-ben": {
+      "page_id": "42b8968e-752b-813a-8042-c75e2a69b4cf",
+      "hash": "b54796caaf92"
+    },
+    "dontesek:d-2026-12-02-rpg-kulon-masolat": {
+      "page_id": "42b8968e-752b-8165-bfc5-f47085303db7",
+      "hash": "2d9e3f6b4ba2"
+    },
+    "dontesek:d-2026-12-03-rpg-csere-kulonleges-sorozat": {
+      "page_id": "42b8968e-752b-81a3-86c6-e6c342d79431",
+      "hash": "8a80cc765de7"
+    },
+    "dontesek:d-2026-12-03-rpg-jatekreteg-utana": {
+      "page_id": "42b8968e-752b-81ef-903a-c86f11bb8cc9",
+      "hash": "d4d9c394eebc"
+    },
+    "dontesek:d-2026-12-03-rpg-leiras-jovahagyva": {
+      "page_id": "42b8968e-752b-810a-aa8f-d2444e81bb8c",
+      "hash": "5e8e493ce3a7"
+    },
+    "dontesek:d-2026-12-03-rpg-latvanyterv-jovahagyva": {
+      "page_id": "42b8968e-752b-8199-bee0-ea4ea568412d",
+      "hash": "d2ad6159a658"
+    },
+    "dontesek:d-2026-12-03-rpg-terv-jovahagyva": {
+      "page_id": "42b8968e-752b-818c-9099-f8dba531faa9",
+      "hash": "27d426909469"
+    },
+    "kiadasok:8b8e19147": {
+      "page_id": "42b8968e-752b-81e2-bea4-de1e15690ecd",
+      "hash": "158cc049fc1d"
+    },
+    "kezikonyv:01-alapok/rpg-app": {
+      "page_id": "42b8968e-752b-81b8-8425-c48020ace537",
+      "hash": "37ca1ec531a7"
+    },
+    "jegyek:mezo-r36n9.283": {
+      "page_id": "42b8968e-752b-8198-902b-d1b14fb9e690",
+      "hash": "5c33398af293"
     }
   }
 }
