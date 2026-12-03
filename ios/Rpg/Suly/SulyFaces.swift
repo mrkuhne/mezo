@@ -24,7 +24,7 @@ A szám az orbon azt mondja, **mennyire tartod az évad tervezett ütemét**. A 
 
 Tartó évadnál a sáv közepétől mért távolság adja a számot: a sávban 80–100, kívül egyre kevesebb.
 
-Évad nélkül nincs mit követni: akkor „–” áll az orbon, a trended és a méréseid viszont itt vannak. A célt az Évadban állítod.
+Évad nélkül nincs mit követni: akkor „–” áll az orbon, a trended és a méréseid viszont itt vannak. A célt a Boop appban, az Évadban állítod.
 """)
 
 let sulyBodyInfo = SulyInfo(title: "Honnan jön a testzsír és az izom?", body: """

@@ -70,7 +70,7 @@ public func sulyHead(status: String?, course: SulyCourse, trendKg: Double?, targ
                      actualKgPerWeek: Double?, plannedKgPerWeek: Double?, hasSeason: Bool) -> SulyHead {
     guard hasSeason else {
         return SulyHead(headline: "Nincs évad",
-                        sentence: "A súlycél az Évadban él: indíts egy évadot, és itt látod, mennyire tartod az ütemét. A méréseid addig is itt vannak.")
+                        sentence: "A súlycél a Boop app Évadjában él: indíts ott egy évadot, és itt látod, mennyire tartod az ütemét. A méréseid addig is itt vannak.")
     }
     // The direction is the trend's own, never the course's: a cut whose trend rises must say "felfelé".
     let plannedWay = course == .bulk ? "felfelé" : "lefelé"

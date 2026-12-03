@@ -125,16 +125,16 @@ struct SulyMa: View {
     /// The goal as one row: the target and its date (or the band), the planned pace, and where it is changed.
     private func goalRow(_ season: EvadOverview?) -> NKAreaRow {
         guard let season else {
-            return NKAreaRow(id: "goal", glyph: "star-sun", title: "Nincs évad", sub: "a súlycélt az Évadban állítod") { openEvad() }
+            return NKAreaRow(id: "goal", glyph: "star-sun", title: "Nincs évad", sub: "a súlycélt a Boop appban, az Évadban állítod") { openEvad() }
         }
         let course = SulyCourse(trajectory: season.head.trajectory)
         if course == .maintain, let band = season.weight.band ?? season.pillars.weight.band {
             return NKAreaRow(id: "goal", glyph: "star-sun", title: "Tartás · \(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg",
-                             sub: "az évad súlyának tartása · az évadban módosítod") { openEvad() }
+                             sub: "az évad súlyának tartása · a Boop appban módosítod") { openEvad() }
         }
         let title = [season.weight.targetKg.map { "\(sulyKg($0)) kg" }, sulyDateText(season.pillars.weight.targetDate)]
             .compactMap { $0 }.joined(separator: " · ")
-        let sub = [season.weight.kgPerWeek.map { "heti \(sulyKg(abs($0))) kg" }, "az évadban módosítod"].compactMap { $0 }.joined(separator: " · ")
+        let sub = [season.weight.kgPerWeek.map { "heti \(sulyKg(abs($0))) kg" }, "a Boop appban módosítod"].compactMap { $0 }.joined(separator: " · ")
         return NKAreaRow(id: "goal", glyph: "star-sun", title: title.isEmpty ? season.head.title : title, sub: sub) { openEvad() }
     }
 }
