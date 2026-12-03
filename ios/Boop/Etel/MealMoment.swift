@@ -85,6 +85,12 @@ final class MealMomentModel {
     /// The meal page opened from the sheet's „Részletek", after the sheet has gone.
     var details: BoopCore.Meal?
     let undo = MealUndo()
+    /// The host's own Étel store (the room): „Részletek" deletes from it when its day holds the meal.
+    @ObservationIgnored weak var hostStore: EtelStore?
+    /// Seconds the sheet has to appear before it counts as dropped (another presentation of the host was up).
+    @ObservationIgnored var shownTimeout: Double = 1.5
+    @ObservationIgnored private var shown = false
+    @ObservationIgnored private var fallbackToast: String?
     @ObservationIgnored private var gate = MealMomentGate()
     /// „Részletek" was pressed: the page opens once the sheet is gone.
     @ObservationIgnored private var detailsAfter: BoopCore.Meal?
@@ -102,7 +108,13 @@ final class MealMomentModel {
 
     /// A save answered. A moment opens the sheet when the page is clear, waits while the host's sheet goes, and is a
     /// toast when anything else is up.
-    func arrive(_ saved: MealSaved) { act(gate.arrive(saved)) }
+    func arrive(_ saved: MealSaved) {
+        fallbackToast = saved.toast
+        act(gate.arrive(saved))
+    }
+
+    /// The sheet is on screen.
+    func sheetShown() { shown = true }
 
     /// A composer finished. `current` is false when its sheet is no longer the open one (swiped away before the save
     /// answered): then the toast is enough. nil = he backed out; the composer is closing either way.
@@ -140,7 +152,19 @@ final class MealMomentModel {
     private func act(_ action: MealMomentAction) {
         switch action {
         case .none: break
-        case .present(let moment): presented = moment
+        case .present(let moment):
+            presented = moment
+            shown = false
+            let toast = fallbackToast, wait = shownTimeout
+            // SwiftUI drops a sheet asked for while another presentation of the host is up, and never says so: the
+            // toast comes instead and the page is clear again (review I1).
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(wait))
+                guard let self, presented == moment, !shown else { return }
+                presented = nil
+                act(gate.surfaceClosed())
+                if let toast { onToast(toast) }
+            }
         case .toast(let text): onToast(text)
         }
     }
@@ -163,10 +187,11 @@ private struct MealMomentPresenter: ViewModifier {
             .sheet(item: Binding(get: { [p = model.presented] in p }, set: { if $0 == nil { model.dismissMoment() } }),
                    onDismiss: { model.momentGone() }) { moment in
                 MealMomentSheet(moment: moment) { model.openDetails() }
+                    .onAppear { model.sheetShown() }
             }
             .fullScreenCover(item: Binding(get: { [d = model.details] in d }, set: { if $0 == nil { model.details = nil } }),
                              onDismiss: { model.detailsGone() }) { meal in
-                MealMomentDetail(meal: meal, undo: model.undo, onSaved: { model.onRefresh() }, onClose: { model.details = nil })
+                MealMomentDetail(meal: meal, undo: model.undo, hostStore: mealDetailStore(host: model.hostStore, meal: meal), onSaved: { model.onRefresh() }, onClose: { model.details = nil })
                     .environment(\.nkRoomLook, EtelLook.room)
             }
     }

@@ -8,13 +8,17 @@ import UIKit
 struct MealMomentDetail: View {
     let meal: BoopCore.Meal
     let undo: MealUndo
+    /// The room's store when its day holds this meal: a delete then leaves the room's list at once (review I2).
+    var hostStore: EtelStore?
     /// A correction was saved: the host reads its day again.
     let onSaved: () -> Void
     let onClose: () -> Void
 
     @Environment(\.foodClient) private var food
-    @State private var store = EtelStore()
+    @State private var own = EtelStore()
     @State private var loading: Task<Void, Never>?
+
+    private var store: EtelStore { hostStore ?? own }
 
     var body: some View {
         MealDetailPage(store: store, initial: meal, label: etelSlotLabel(meal.slot),
@@ -24,14 +28,21 @@ struct MealMomentDetail: View {
                            undo.delete(m, title: title, in: store, after: { await wait?.value })
                        },
                        onClose: onClose)
-            .onAppear { if loading == nil { reload() } }
+            .onAppear { if loading == nil, hostStore == nil { reload() } }
     }
 
     private func reload() {
-        guard let food else { return }
+        guard let food, hostStore == nil else { return }
         let day = mealDayNoon(meal.mealDate)
         loading = Task { await store.load(food: food, now: day) }
     }
+}
+
+/// The host's store when its day already holds the meal, else nil (the page reads the meal's day itself).
+@MainActor
+func mealDetailStore(host: EtelStore?, meal: BoopCore.Meal) -> EtelStore? {
+    guard let host, host.day?.meals.contains(where: { $0.id == meal.id }) == true else { return nil }
+    return host
 }
 
 /// Noon on the meal's own day (`yyyy-MM-dd`, the phone's zone): the day read never lands on its neighbour.

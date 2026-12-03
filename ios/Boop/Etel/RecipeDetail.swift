@@ -35,6 +35,7 @@ struct RecipeDetailPage: View {
     @State private var logRef = UUID()
     /// The meal sheet after a one-tap log: this page presents it over itself, since a cover hides the room's sheets (spec §5.4).
     @State private var moment = MealMomentModel()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var logging = false
     @State private var showLibrary = false
     @State private var showCamera = false
@@ -99,6 +100,7 @@ struct RecipeDetailPage: View {
                 moment.onRefresh = { onLogged() }
             }
             .onDisappear { moment.undo.commitAllNow() }
+            .onChange(of: scenePhase) { _, phase in if phase == .background { moment.undo.commitAllNow() } }
             .task(id: proseWriting) { if proseWriting { await pollProse(recipe) } }
         } else {
             page(title: "Nincs meg ez a recept") {

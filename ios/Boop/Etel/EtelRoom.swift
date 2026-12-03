@@ -1172,6 +1172,7 @@ struct EtelRoom: View {
             moment.onToast = { toast = $0 }
             moment.onClear = { if toast == $0 { toast = nil } }
             moment.onRefresh = { Task { await reload() } }
+            moment.hostStore = store
         }
         // A waiting delete never outlives the room or the app in the foreground. Only the background counts: the
         // inactive phase (Control Center, a Face ID prompt, a call banner) comes back with the toast still up.
@@ -1360,7 +1361,7 @@ struct EtelRoom: View {
     /// The log may answer before or after the recipe sheet is gone: the meal sheet waits for it (spec §5.4).
     private func savedAndLogged(_ recipe: Recipe) {
         moment.willClose()
-        saved(recipe)
+        saved(recipe, quietly: true)      // the sheet or the combined toast names it
         Task {
             let logged = await store.logRecipe(recipe, clientRef: UUID())
             moment.arrive(savedAndLoggedResult(recipeName: recipe.name, logged))
@@ -1386,10 +1387,10 @@ struct EtelRoom: View {
     }
 
     /// A recipe the owner just saved: into the library, the sheet closes, the toast says so.
-    private func saved(_ recipe: Recipe) {
+    private func saved(_ recipe: Recipe, quietly: Bool = false) {
         store.recipeSaved(recipe)
         recipeSheet = nil
-        toast = "\(recipe.name) elmentve"
+        if !quietly { toast = "\(recipe.name) elmentve" }
         Task { if let food { await store.loadRecipes(food: food) } }
     }
 

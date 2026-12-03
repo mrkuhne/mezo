@@ -108,6 +108,42 @@ struct MealMomentTests {
     }
 }
 
+// MARK: - A sheet SwiftUI dropped (review I1)
+
+@MainActor
+struct MealMomentDropTests {
+    private let meal = BoopCore.Meal(id: UUID(), slot: "lunch", loggedAt: Date(), mealDate: "2026-11-13", title: "Tál",
+                                     macros: Macros(kcal: 400, p: 20, c: 40, f: 10), score: 0.7)
+
+    /// Another sheet or cover of the host was up when the moment came: SwiftUI never showed it. The toast comes instead
+    /// and the page is clear again for the next one.
+    @Test func aDroppedSheetFallsBackToTheToast() async {
+        let model = MealMomentModel()
+        model.shownTimeout = 0.2
+        var toasts: [String] = []
+        model.onToast = { toasts.append($0) }
+        let m = MealMoment(meal: meal, quiet: [])
+        model.arrive(.moment(m, toast: "Tál rögzítve"))
+        #expect(model.presented == m)
+        try? await Task.sleep(for: .milliseconds(500))
+        #expect(model.presented == nil && toasts == ["Tál rögzítve"])
+        model.arrive(.moment(m, toast: "Tál rögzítve"))
+        #expect(model.presented == m, "not stuck")
+    }
+
+    @Test func aShownSheetStays() async {
+        let model = MealMomentModel()
+        model.shownTimeout = 0.2
+        var toasts: [String] = []
+        model.onToast = { toasts.append($0) }
+        let m = MealMoment(meal: meal, quiet: [])
+        model.arrive(.moment(m, toast: "t"))
+        model.sheetShown()
+        try? await Task.sleep(for: .milliseconds(500))
+        #expect(model.presented == m && toasts.isEmpty)
+    }
+}
+
 // MARK: - The saves (spec §5.1), one per row
 
 @MainActor

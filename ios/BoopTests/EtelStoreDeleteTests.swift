@@ -188,6 +188,17 @@ extension EtelStoreDeleteTests {
     }
 }
 
+/// Review I2: Részletek opened from the room deletes from the room's own store, so the meal leaves its list at once.
+extension EtelStoreDeleteTests {
+    @Test func detailsUseTheRoomsStoreWhenItHoldsTheMeal() async throws {
+        let room = await loaded(); let m = try b(room)
+        #expect(mealDetailStore(host: room, meal: m) === room)
+        var other = m; other.id = UUID()
+        #expect(mealDetailStore(host: room, meal: other) == nil, "an earlier day's meal is not in the room's day")
+        #expect(mealDetailStore(host: nil, meal: m) == nil)
+    }
+}
+
 @MainActor
 final class Box {
     var items: [String] = [], cleared: [String] = []
