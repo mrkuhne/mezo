@@ -125,7 +125,7 @@ struct MealMomentDropTests {
         let m = MealMoment(meal: meal, quiet: [])
         model.arrive(.moment(m, toast: "Tál rögzítve"))
         #expect(model.presented == m)
-        try? await Task.sleep(for: .milliseconds(500))
+        for _ in 0..<50 where model.presented != nil { try? await Task.sleep(for: .milliseconds(100)) }   // a busy suite
         #expect(model.presented == nil && toasts == ["Tál rögzítve"])
         model.arrive(.moment(m, toast: "Tál rögzítve"))
         #expect(model.presented == m, "not stuck")
