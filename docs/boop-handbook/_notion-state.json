@@ -3804,7 +3804,7 @@
     },
     "jegyek:mezo-r36n9.234": {
       "page_id": "4278968e-752b-8177-92d4-d9e717708886",
-      "hash": "8b0dde7cfa1f"
+      "hash": "233837365da9"
     },
     "kiadasok:ab9989fd0": {
       "page_id": "4278968e-752b-81a7-9b6a-d5ecca0a9c01",
@@ -3916,7 +3916,7 @@
     },
     "jegyek:mezo-r36n9.229": {
       "page_id": "42a8968e-752b-81a8-8db1-f41e6479186f",
-      "hash": "de6748af7a73"
+      "hash": "4f9208b77a42"
     },
     "jegyek:mezo-r36n9.278": {
       "page_id": "42a8968e-752b-8140-ba34-fc678d797f9d",
@@ -4076,7 +4076,11 @@
     },
     "kiadasok:1e419ffeb": {
       "page_id": "42a8968e-752b-8180-ab2a-fa163a207d3d",
-      "hash": "3357d9c1c665"
+      "hash": "c3d32c582d66"
+    },
+    "dontesek:d-2026-12-03-kozos-telepites-legfrissebb": {
+      "page_id": "42b8968e-752b-8112-9fbf-cac24cf29594",
+      "hash": "462cd0bc10ad"
     }
   }
 }
