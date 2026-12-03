@@ -104,6 +104,8 @@ struct MealMomentSheet: View {
             Text("A NAPOD RÉSZE LETT").nkFont(10, .semibold, design: .monospaced).tracking(1.6)
                 .foregroundStyle(.white.opacity(0.85))
             Text(mealTitle(moment.meal, slotLabel: etelSlotLabel(moment.meal.slot))).nkFont(26, design: .serif).foregroundStyle(.white)
+                // Above this a long Hungarian word breaks in its middle on the SE.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Text(time).nkFont(14).foregroundStyle(.white.opacity(0.8))
         }
