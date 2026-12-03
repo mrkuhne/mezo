@@ -38,6 +38,24 @@ Net nélkül a fotó és a szöveg a telefonon vár, és egy kártya kéri a jó
 kötőjel jelzi. A mezők halvány segédszövegei és a kisebb feliratok világosabbak, hogy olvashatók legyenek. A víz és a
 kiegészítők „+” lapon megnyíló része változatlan marad.
 
+**Mentés után: az eredménylap (2026-12-03).** Ha a mentett étkezés pontszámot kapott, a rövid „sikerült” értesítés
+helyett egy kis lap jön fel alulról, azon az oldalon, ahol voltál. Fent „A napod része lett”, az étkezés neve és az
+időpontja. Alatta egy zöld gyűrű 0–100 ponttal („Boop értékelése”), öt rajzolt csillag (például 74 pont: négy csillag),
+egy rövid mondat (5 csillag „Hibátlan választás.”, 4 „Erős tányér.”, 3 „Rendben van.”, 2 „Ez is számít.”, 1 „Rögzítve —
+minden adat segít.”), és a négy érték: kalória, fehérje, szénhidrát, zsír. Ha a fotó nem ment fel, vagy egy receptet is
+elmentettél közben, az halkan egy sorban ott áll alattuk. Lent két gomb van: „Vissza a naphoz”, és „Részletek”, ami az
+étkezés saját oldalát nyitja meg a saját napjáról, a javítással és a törléssel együtt. A lap lehúzással is bezárul.
+
+- **Mikor jön:** a rögzítőből (a „+” gombról, a Ma oldalról vagy az Étel szobából), egy kész kártya jóváhagyásakor
+  (korábbi napra is), egy recept egy koppintásos rögzítésekor (a recept oldaláról is) és a „Mentem, és rögzítem
+  mára” után.
+- **Mikor marad a régi értesítés:** italnál, javításnál, és ha nem jött pontszám. Ha nincs net, vagy a mentés nem
+  sikerül, a megszokott hibaüzenet marad. Ha közben máshová léptél tovább, elég az értesítés.
+- **Mozgás:** a lap megérkezése után kb. egy másodperc alatt telik meg a gyűrű, kigyúlnak a csillagok, felszámolnak
+  az értékek, és egy könnyű rezgés jelez. Egy koppintás azonnal a kész állapotba ugrik. Ha a telefonon be van
+  kapcsolva a mozgás csökkentése, rögtön a kész lap jelenik meg.
+- A rögzítő mindig eltűnik, mielőtt a lap feljön; két lap soha nincs egymáson.
+
 ## Hogyan működik
 1. A telefon a fotót és/vagy a szöveget egyszerre küldi a háttérrendszernek; az AI a te kamrádhoz és receptjeidhez
    köti a felismert ételeket. Ahol talál egyezést, a tápérték **az adatbázisból** jön, ahol nem, „becslés” lesz.
