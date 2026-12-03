@@ -62,6 +62,7 @@ struct SystemReminderCenter: ReminderCenter {
     }
 
     func schedule(id: String, hour: Int, minute: Int, title: String, body: String) async throws {
+        guard NotificationSwitch.allows(id: id) else { return }   // #173: off by default, rest end always
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
@@ -71,6 +72,7 @@ struct SystemReminderCenter: ReminderCenter {
     }
 
     func scheduleOnce(id: String, on day: DateComponents, hour: Int, minute: Int, title: String, body: String, route: String) async throws {
+        guard NotificationSwitch.allows(id: id) else { return }   // #173: off by default, rest end always
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
@@ -89,6 +91,7 @@ struct SystemReminderCenter: ReminderCenter {
     }
 
     func scheduleAt(id: String, fireAt: Date, title: String, body: String, route: String) async throws {
+        guard NotificationSwitch.allows(id: id) else { return }   // #173: off by default, rest end always
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body

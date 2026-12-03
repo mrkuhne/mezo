@@ -10,6 +10,7 @@
 		B0000000000000000000A001 /* RpgAPI in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A101 /* RpgAPI */; };
 		B0000000000000000000A002 /* RpgCore in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A102 /* RpgCore */; };
 		B0000000000000000000A003 /* RpgDesign in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A103 /* RpgDesign */; };
+		B0000000000000000000A009 /* RpgWorld in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A109 /* RpgWorld */; };
 		B0000000000000000000A004 /* RpgDesign in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A104 /* RpgDesign */; };
 		B0000000000000000000A006 /* RpgShared in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A105 /* RpgShared */; };
 		B0000000000000000000A007 /* RpgShared in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000A106 /* RpgShared */; };
@@ -68,6 +69,7 @@
 				B0000000000000000000A001 /* RpgAPI in Frameworks */,
 				B0000000000000000000A002 /* RpgCore in Frameworks */,
 				B0000000000000000000A003 /* RpgDesign in Frameworks */,
+				B0000000000000000000A009 /* RpgWorld in Frameworks */,
 				B0000000000000000000A006 /* RpgShared in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -118,6 +120,7 @@
 				B0000000000000000000A101 /* RpgAPI */,
 				B0000000000000000000A102 /* RpgCore */,
 				B0000000000000000000A103 /* RpgDesign */,
+				B0000000000000000000A109 /* RpgWorld */,
 				B0000000000000000000A105 /* RpgShared */,
 			);
 			productName = Rpg;
@@ -397,6 +400,7 @@
 		B0000000000000000000A101 /* RpgAPI */ = {isa = XCSwiftPackageProductDependency; productName = RpgAPI; };
 		B0000000000000000000A102 /* RpgCore */ = {isa = XCSwiftPackageProductDependency; productName = RpgCore; };
 		B0000000000000000000A103 /* RpgDesign */ = {isa = XCSwiftPackageProductDependency; productName = RpgDesign; };
+		B0000000000000000000A109 /* RpgWorld */ = {isa = XCSwiftPackageProductDependency; productName = RpgWorld; };
 		B0000000000000000000A104 /* RpgDesign */ = {isa = XCSwiftPackageProductDependency; productName = RpgDesign; };
 		B0000000000000000000A105 /* RpgShared */ = {isa = XCSwiftPackageProductDependency; productName = RpgShared; };
 		B0000000000000000000A106 /* RpgShared */ = {isa = XCSwiftPackageProductDependency; productName = RpgShared; };

@@ -22,6 +22,7 @@ struct SystemWallRinger: WallRinger {
     func request() async -> Bool { await SystemReminderCenter().request() }
 
     func schedule(id: String, at: Date, title: String, body: String) async throws {
+        guard NotificationSwitch.allows(id: id) else { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body

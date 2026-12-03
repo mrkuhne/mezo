@@ -10,6 +10,7 @@ let package = Package(
         .library(name: "RpgCore", targets: ["RpgCore"]),
         .library(name: "RpgDesign", targets: ["RpgDesign"]),
         .library(name: "RpgShared", targets: ["RpgShared"]),
+        .library(name: "RpgWorld", targets: ["RpgWorld"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-openapi-generator", from: "1.6.0"),
@@ -34,6 +35,9 @@ let package = Package(
             ]
         ),
         .target(name: "RpgDesign", resources: [.process("Resources")]),
+        // The living 16-bit world (mezo-r36n9.247.2): the valley, the places, their Metal scenes and art.
+        .target(name: "RpgWorld", resources: [.copy("Art")]),
+        .testTarget(name: "RpgWorldTests", dependencies: ["RpgWorld"]),
         // What the app and the widget extension both read (mezo-r36n9.172): no dependencies, so the extension stays small.
         .target(name: "RpgShared"),
         .testTarget(name: "RpgCoreTests", dependencies: ["RpgCore", "RpgAPI", .product(name: "HTTPTypes", package: "swift-http-types")]),
