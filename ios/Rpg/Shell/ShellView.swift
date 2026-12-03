@@ -1,0 +1,370 @@
+import SwiftUI
+import RpgCore
+import RpgDesign
+
+/// Tells the home screen that a page has a room (a domain drill-down) open over it.
+private struct SetRoomOpenKey: EnvironmentKey { static let defaultValue: @MainActor @Sendable (Bool) -> Void = { _ in } }
+extension EnvironmentValues {
+    var setRoomOpen: @MainActor @Sendable (Bool) -> Void {
+        get { self[SetRoomOpenKey.self] }
+        set { self[SetRoomOpenKey.self] = newValue }
+    }
+}
+
+/// The app's frame since the barless home (`mezo-r36n9.196`, decision #134): the home ring is the only root, every
+/// room opens from it, and there is no bottom bar any more — the floating „+" lives on the ring. The capture, account
+/// and daily-loop presentations are hung here, at page level (boop-ios.md §9).
+struct ShellView: View {
+    let me: Me
+    /// The pre-barless place key: read once on launch (an old „Napló" lands in Nap › Napok, „Boop" in the chat,
+    /// „Évad" in its room), then cleared — the ring is always where the app opens.
+    @SceneStorage("tab") private var tabKey = ""
+    @State private var capturing = false
+    @State private var account = false
+    /// The daily loop's full-screen covers (B3): Ma's rows, the lens pill, "+" and the notifications ask for them.
+    @State private var router = RitmusRouter.shared
+    /// The cover the "+" sheet asked for; it opens once the sheet has gone (two presentations never overlap).
+    @State private var coverAfterCapture: RitmusCover?
+    /// The Emlékeztetők page asked for while a sheet was up (the "+" sheet's Emlékeztető door, a reminder's notification
+    /// tapped): it opens after that sheet has gone.
+    @State private var reminderPageAfterSheet = false
+    /// The weekly review asked for while a sheet was up: it opens after that sheet has gone.
+    @State private var reviewAfterSheet = false
+    /// The review's week, fixed when it opens: a redraw after Monday midnight must not swap the flow for „closed".
+    @State private var reviewWindow: EvadReviewWindow?
+    /// The meal composer the "+" sheet asked for (opens once the sheet has gone), and the one on screen.
+    @State private var mealAfterCapture: MealStart?
+    @State private var meal: MealStart?
+    /// The meal sheet after a save from the global „+" (mezo-r36n9.240, spec §5.4).
+    @State private var moment = MealMomentModel()
+    @Environment(\.scenePhase) private var scenePhase
+    /// The cash expense sheet the "+" sheet asked for (opens once that sheet has gone), and whether it is up.
+    @State private var penzAfterCapture = false
+    @State private var penzCapture = false
+    /// The quick log's own sheet the "+" sheet asked for (opens once that sheet has gone), and the one on screen.
+    @State private var quickAfterCapture: QuickLog?
+    @State private var quick: QuickLog?
+    @Environment(SportStore.self) private var sportStore: SportStore?
+    /// Simulator review: `-previewOpen megvolt` opens the Megvolt sheet for yesterday's preview template day (DEBUG).
+    @State private var previewMegvolt = false
+    /// Simulator review: `-previewOpen naploDay` opens yesterday's Napló day sheet from the shell (DEBUG).
+    @State private var previewNaploDay = false
+    /// The area the "+" sheet asked to open ("Edzés indítása"): the ring opens that room once the sheet is gone.
+    @State private var areaAfterCapture: Hue?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    /// The day's brief: Boop's own goals and the bedtime target for the close.
+    @Environment(MorningStore.self) private var morning: MorningStore?
+    @Environment(\.trainClient) private var train
+    @Environment(PenzStore.self) private var penz: PenzStore?
+    @State private var toast: String?
+
+    /// What a pick asks for. From the "+" sheet it waits until that sheet is gone (two presentations never overlap);
+    /// from a page (the home screen's quick doors) it opens at once.
+    private func handle(_ pick: CapturePick, afterSheet: Bool) {
+        if afterSheet {
+            switch pick {
+            case .cover(let cover): coverAfterCapture = cover
+            case .meal: mealAfterCapture = pick.mealStart
+            case .penzExpense: penzAfterCapture = true
+            case .quick(let kind): quickAfterCapture = kind
+            case .area(let hue): areaAfterCapture = hue
+            case .reminder: reminderPageAfterSheet = true
+            }
+        } else {
+            switch pick {
+            case .cover(let cover): router.open(cover)
+            case .meal: meal = pick.mealStart
+            case .penzExpense: penzCapture = true
+            case .quick(let kind): quick = kind
+            case .area(let hue): router.go(.room(RoomEntry(hue)))
+            case .reminder: router.openReminders()
+            }
+        }
+    }
+
+    /// The cover a sheet made wait opens as soon as that sheet is gone.
+    private func openCoverAfterSheet() {
+        if let cover = coverAfterCapture { coverAfterCapture = nil; router.open(cover) }
+        if let start = mealAfterCapture { mealAfterCapture = nil; meal = start }
+        if penzAfterCapture { penzAfterCapture = false; penzCapture = true }
+        if let q = quickAfterCapture { quickAfterCapture = nil; quick = q }
+        if let hue = areaAfterCapture { areaAfterCapture = nil; router.go(.room(RoomEntry(hue))) }
+        if reminderPageAfterSheet { reminderPageAfterSheet = false; router.openReminders() }
+        if reviewAfterSheet { reviewAfterSheet = false; router.openReview() }
+    }
+
+    /// The quick log's own sheets (`mezo-r36n9.154`); each closes itself with the toast to show.
+    @ViewBuilder private func quickSheet(_ kind: QuickLog) -> some View {
+        let done: (String?) -> Void = { text in quick = nil; if let text { toast = text } }
+        switch kind {
+        case .water: WaterSheet(onDone: done)
+        case .supplements: SupplementsSheet(onDone: done)
+        case .sport:
+            // S6: the same Log sheet as the Sport room — tonight's Watch workout pre-filled, „Mikor?" kept
+            SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
+                sportStore?.noteLogged(payload)
+                done("\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve")
+            }
+            .task { await sportStore?.load() }
+        case .weight: WeightSheet(onDone: done)
+        case .sleep: SleepLogSheet(onDone: done)
+        case .journal: JournalSheet(onDone: done)
+        }
+    }
+
+    /// The shell's meal composer is done: it goes, its result (nil = he backed out) becomes the meal sheet or the toast
+    /// (mezo-r36n9.240), and an open Étel room reads its day again (`mezo-r36n9.239`). `current` is false when that
+    /// composer was swiped away before the save answered: then only the toast shows and nothing else is closed.
+    static func mealDone(_ saved: MealSaved?, current: Bool = true, meal: inout MealStart?, moment: MealMomentModel,
+                         ritmus: RitmusEnvironment?) {
+        moment.composerDone(saved, current: current)
+        if current { meal = nil }
+        guard saved != nil else { return }
+        ritmus?.shellMealDone()
+    }
+
+    /// A sheet or cover of the shell's own is up: the workout waits for it (`RitmusRouter.workoutReady`).
+    private var covered: Bool {
+        capturing || account || meal != nil || penzCapture || quick != nil
+            || router.cover != nil || router.reminders != nil || router.review
+    }
+
+    var body: some View {
+        KezdolapView()
+            .environment(router)
+        .onChange(of: covered, initial: true) { _, now in router.shellCovered = now }
+        .onChange(of: router.workoutAsked, initial: true) { _, asked in
+            // Nothing to lose on these two: they go at once. The rest closes when he is done with it.
+            if asked { capturing = false; account = false }
+        }
+        .environment(\.openAccount, { account = true })
+        .environment(\.openDestination, { router.go($0) })
+        .environment(\.openMeal, { meal = $0 })
+        .environment(\.openCapture, { capturing = true })
+        .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
+        .mealMoment(moment)
+        .onAppear {
+            moment.onToast = { toast = $0 }
+            moment.onClear = { if toast == $0 { toast = nil } }
+            moment.onRefresh = { [weak ritmus] in ritmus?.shellMealDone() }
+            #if DEBUG
+            if let sample = MealMoment.preview(UserDefaults.standard.string(forKey: "previewMealMoment")) {
+                Task { try? await Task.sleep(for: .milliseconds(1500)); moment.arrive(.moment(sample, toast: "")) }
+            }
+            #endif
+        }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { moment.undo.commitAllNow() } }
+        .preferredColorScheme(.dark)
+        // page-level presentations (boop-ios.md §9)
+        .environment(\.openPick, { handle($0, afterSheet: false) })
+        .sheet(isPresented: $capturing, onDismiss: openCoverAfterSheet) {
+            CaptureSheet { pick in
+                handle(pick, afterSheet: true)
+                capturing = false
+            }
+                .presentationDetents([.height(760), .large])
+                .presentationBackground(NK.ground)
+                .presentationCornerRadius(34)
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $meal, onDismiss: { moment.surfaceClosed() }) { start in
+            MealComposerSheet(start: start) { saved in
+                Self.mealDone(saved, current: meal?.id == start.id, meal: &meal, moment: moment, ritmus: ritmus)
+            }
+            .onAppear { moment.opened() }
+            .presentationDetents([.large])
+            .presentationBackground(NK.ground)
+            .presentationCornerRadius(34)
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $penzCapture) {
+            PenzCaptureSheet { done in penzCapture = false; if let done { toast = done } }
+                .task { await penz?.load() }
+                .penzSheetStyle([.large])
+        }
+        .sheet(item: $quick) { kind in
+            quickSheet(kind).penzSheetStyle([.large])
+        }
+        .sheet(isPresented: $previewNaploDay) {
+            if let ritmus, let y = ritmus.calendar.date(byAdding: .day, value: -1, to: ritmus.clock()) {
+                NaploDayDetail(env: ritmus, date: ritmus.day(of: y))
+                    .presentationDetents([.large]).presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            }
+        }
+        .sheet(isPresented: $previewMegvolt) {
+            let y = ritmus.flatMap { env in env.calendar.date(byAdding: .day, value: -1, to: env.clock()).map { env.day(of: $0) } } ?? ""
+            WorkoutAsPlannedSheet(templateSessionId: nil, date: y, title: "Edzés", train: train) { done in previewMegvolt = false; if let done { toast = done } }
+                .penzSheetStyle([.large])
+        }
+        .sheet(isPresented: $account, onDismiss: openCoverAfterSheet) {
+            AccountSheet(me: me)
+                .presentationDetents([.medium, .large])
+                .presentationBackground(NK.ground)
+                .presentationCornerRadius(34)
+                .presentationDragIndicator(.visible)
+        }
+        // The page reads the router's flag here, so the cover presents when anything below asks for it.
+        .fullScreenCover(item: Binding(get: { [cover = router.cover] in cover }, set: { router.cover = $0 }),
+                         onDismiss: openCoverAfterSheet) { cover in
+            switch cover {
+            case .checkin:
+                if let ritmus {
+                    CheckinView(env: ritmus, catchUp: Self.previewCatchUp(ritmus)) { router.close() }
+                } else {
+                    coverFallback(hue: .mozgas)
+                }
+            case .este:
+                if let ritmus {
+                    EsteView(env: ritmus, brief: morning?.brief) { router.close() }
+                } else {
+                    coverFallback(hue: .pulzus)
+                }
+            }
+        }
+        // The Emlékeztetők page (a reminder's notification, Ma's „Mind”) and the new-reminder sheet (the "+" door).
+        .fullScreenCover(isPresented: Binding(get: { [r = router.reminders] in r == .page }, set: { if !$0 { router.reminders = nil } }),
+                         onDismiss: openCoverAfterSheet) {
+            EmlekeztetokPage { router.reminders = nil }
+        }
+        .sheet(isPresented: Binding(get: { [r = router.reminders] in r == .new }, set: { if !$0 { router.reminders = nil } })) {
+            if let store = ReminderHub.store {
+                ReminderEditSheet(draft: ReminderDraft(), store: store) { router.reminders = nil }
+                    .presentationDetents([.large])
+                    .presentationBackground(NK.ground)
+                    .presentationCornerRadius(34)
+                    .presentationDragIndicator(.visible)
+            }
+        }
+        // The Sunday weekly review (`mezo-r36n9.196`): its notification, the Ma wall card, Évad › Most / Hét.
+        .fullScreenCover(isPresented: Binding(get: { [r = router.review] in r }, set: { router.review = $0 }),
+                         onDismiss: { reviewWindow = nil; openCoverAfterSheet() }) {
+            // fallback: asked before the shell was up (a cold launch from the notification), so no onChange captured it
+            if let window = reviewWindow ?? evadReviewWindow(now: BoopClock.now()) ?? WeeklyReviewFlow.previewWindow {
+                WeeklyReviewFlow(window: window) { router.review = false }
+            } else {
+                WeeklyReviewClosed { router.review = false }
+            }
+        }
+        // A notification tap while the "+" or account sheet is up: the sheet goes first, then the cover (two
+        // presentations never overlap). The same between the full-screen covers: one asked for while another is up
+        // waits until that one closes.
+        .onChange(of: router.cover) { _, asked in
+            guard let asked else { return }
+            if capturing || account {
+                coverAfterCapture = asked
+                router.cover = nil
+                capturing = false
+                account = false
+            } else if router.review {
+                coverAfterCapture = asked
+                router.cover = nil
+            }
+        }
+        .onChange(of: router.review) { _, asked in
+            guard asked else { return }
+            if capturing || account {
+                router.review = false
+                capturing = false
+                account = false
+                reviewAfterSheet = true
+            } else if router.cover != nil || router.reminders == .page {
+                router.review = false
+                reviewAfterSheet = true
+            } else {
+                reviewWindow = evadReviewWindow(now: BoopClock.now()) ?? WeeklyReviewFlow.previewWindow
+            }
+        }
+        .onChange(of: router.reminders) { _, asked in
+            guard asked == .page, capturing || account else { return }
+            router.reminders = nil
+            capturing = false
+            account = false
+            reminderPageAfterSheet = true
+        }
+        .onAppear {
+            // An old stored place (before the barless home) opens its room once; then the ring is the start again.
+            let restored = homeDestination(restored: tabKey)
+            if restored != .home { router.go(restored) }
+            tabKey = ""
+            #if DEBUG
+            // Simulator review: `-previewOpen capture|account` opens a sheet,
+            // `-previewOpen checkin|checkinDone` the check-in (its first item / its payoff), `-previewOpen este` the close.
+            // `-reminders page|edit|edit-linked|denied`, `-previewMaReminders YES`: the Emlékeztetők screens on sample reminders.
+            if ReminderPreviewSeed.wanted {
+                ReminderPreviewSeed.seed()
+                if ReminderPreviewSeed.opensPage { router.openReminders() }
+            }
+            switch UserDefaults.standard.string(forKey: "previewOpen") {
+            case "capture": capturing = true
+            case "meal": meal = MealStart()
+            case "drink": meal = MealStart(entrance: .drink)
+            case "megvolt": previewMegvolt = true
+            case "naploDay": previewNaploDay = true
+            case "barcode": meal = MealStart(entrance: .barcode)
+            case "mealText": meal = MealStart(entrance: .text, text: "csirkemell rizzsel és brokkolival")
+            case "account": account = true
+            case "penzCapture": penzCapture = true
+            // `-previewOpen water|supplements|sport|weight|sleep|journal`: one quick-log sheet.
+            case let raw? where QuickLog(rawValue: raw) != nil: quick = QuickLog(rawValue: raw)
+            case "checkin", "checkinDone": router.open(.checkin)
+            case "reminderNew": router.openNewReminder()
+            case "este", "esteDone": router.open(.este)
+            // `-previewOpen review -reviewPage 1…5`: the Sunday review on a page (any day of the week).
+            case "review": router.openReview()
+            default: break
+            }
+            #endif
+        }
+        #if DEBUG
+        // `-previewScroll 900` opens the pages scrolled.
+        .environment(\.nkInitialScrollY, UserDefaults.standard.object(forKey: "previewScroll") == nil
+                     ? nil : CGFloat(UserDefaults.standard.double(forKey: "previewScroll")))
+        #endif
+    }
+
+    /// Simulator review: `-previewCatchup YES` opens the check-in as yesterday's missed dél (DEBUG only).
+    private static func previewCatchUp(_ ritmus: RitmusEnvironment) -> CheckinFlow.CatchUp? {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "previewCatchup"),
+              let y = ritmus.calendar.date(byAdding: .day, value: -1, to: ritmus.clock()) else { return nil }
+        return .init(date: ritmus.day(of: y), moment: .delben)
+        #else
+        return nil
+        #endif
+    }
+
+    /// No daily loop yet (signing in or out): never an empty cover, always a way back.
+    private func coverFallback(hue: Hue) -> some View {
+        ZStack(alignment: .topLeading) {
+            NKGround(hue: hue)
+            Button { router.close() } label: {
+                Image(systemName: "chevron.down").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
+            }
+            .buttonStyle(.plain).accessibilityLabel("Bezárom")
+            .padding(.leading, 16).padding(.top, 8)
+        }
+        .preferredColorScheme(.dark)
+    }
+
+}
+
+/// "hétfő, 06:50" from the device clock, Hungarian.
+func hungarianNow(_ date: Date = Date()) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "hu_HU")
+    f.dateFormat = "EEEE, HH:mm"
+    return f.string(from: date)
+}
+
+/// Time-of-day greeting: reggel 5–10, napközben 10–18, este 18–5.
+func greeting(_ date: Date = Date(), calendar: Calendar = .current) -> String {
+    switch calendar.component(.hour, from: date) {
+    case 5..<10: "Jó reggelt"
+    case 10..<18: "Szép napot"
+    default: "Jó estét"
+    }
+}
+
+/// "12,4" — one decimal, Hungarian comma.
+func hungarianKg(_ kg: Double) -> String { String(format: "%.1f", locale: Locale(identifier: "hu_HU"), kg) }
