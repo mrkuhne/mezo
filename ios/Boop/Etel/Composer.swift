@@ -44,7 +44,7 @@ struct MealStart: Identifiable {
 @MainActor @Observable
 final class MealComposerModel {
     enum Stage: Equatable { case pick, working, draft, queued, recipes, pantry, barcode, serving, usuals }
-    enum SaveOutcome: Equatable { case saved(String), failed(String) }
+    typealias SaveOutcome = MealSaveOutcome
 
     private(set) var stage: Stage = .pick
     var text = ""
@@ -479,7 +479,9 @@ final class MealComposerModel {
             changed()
             let kcal = Int(meal.macros.kcal.rounded())
             let stranded = d.photo != nil && !meal.hasPhoto
-            return .saved("\(draftTitle(d)) rögzítve · \(huInt(kcal)) kcal" + (stranded ? " · a fotó még a telefonon vár" : ""))
+            let photoLine = "a fotó még a telefonon vár"
+            return .saved(.of(meal, toast: "\(draftTitle(d)) rögzítve · \(huInt(kcal)) kcal" + (stranded ? " · \(photoLine)" : ""),
+                              quiet: stranded ? [photoLine] : []))
         } catch FoodFetchError.offline {
             return .failed("Nincs net — a vázlat itt marad, próbáld újra, amint van.")
         } catch FoodFetchError.unauthorized {
@@ -499,7 +501,7 @@ final class MealComposerModel {
         do {
             try await updater(id, d, capturedAt)
             changed()
-            return .saved("\(draftTitle(d)) javítva · \(huInt(Int(d.total.kcal.rounded()))) kcal")
+            return .saved(.toast("\(draftTitle(d)) javítva · \(huInt(Int(d.total.kcal.rounded()))) kcal"))
         } catch FoodFetchError.offline {
             return .failed("Nincs net — a javítás itt marad, próbáld újra, amint van.")
         } catch FoodFetchError.unauthorized {
@@ -530,7 +532,7 @@ final class MealComposerModel {
 /// Reads the signed-in user's food client and outbox from the environment and hosts the composer.
 struct MealComposerSheet: View {
     let start: MealStart
-    let onDone: (String?) -> Void
+    let onDone: (MealSaved?) -> Void
     @Environment(\.foodClient) private var food
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
 
@@ -552,7 +554,7 @@ struct MealComposerSheet: View {
 
 private struct MealComposerHost: View {
     let start: MealStart
-    let onDone: (String?) -> Void
+    let onDone: (MealSaved?) -> Void
     @State private var model: MealComposerModel
     @State private var showLibrary = false
     /// The typed search and the chosen chip of the recipe / shelf list; cleared whenever the list changes.
@@ -565,7 +567,7 @@ private struct MealComposerHost: View {
     private let food: FoodClient
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?, onDone: @escaping (String?) -> Void) {
+    init(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?, onDone: @escaping (MealSaved?) -> Void) {
         self.start = start; self.food = food; self.onDone = onDone
         let m = MealComposerModel(food: food, outbox: ritmus?.food, online: { [weak ritmus] in ritmus?.online ?? true },
                                   kind: start.kind)
@@ -620,7 +622,7 @@ private struct MealComposerHost: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .confirmationDialog("Biztosan elveted? A vázlat és a fotó véglegesen törlődik.", isPresented: $confirmDiscard, titleVisibility: .visible) {
-            Button("Elvetem", role: .destructive) { Task { await model.discardCard(); onDone(model.adopted ? "Elvetettem" : nil) } }
+            Button("Elvetem", role: .destructive) { Task { await model.discardCard(); onDone(model.adopted ? .toast("Elvetettem") : nil) } }
             Button("Mégsem", role: .cancel) {}
         }
         .mealPhotoLibrary(isPresented: $showLibrary) { data in Task { await took(data) } }
@@ -881,7 +883,7 @@ private struct MealComposerHost: View {
                 .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             if let note = model.usualNote { Text(note).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true) }
             if let chip = model.chip { OfflineChip(chip) }
-            Button { onDone("Eltettem a telefonra") } label: {
+            Button { onDone(.toast("Eltettem a telefonra")) } label: {
                 Text("Rendben").nkFont(16, .semibold).foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 50)
                     .background(Capsule().fill(.white.opacity(0.95)))
             }
@@ -987,7 +989,7 @@ private struct MealComposerHost: View {
     private func save() async {
         savingProblem = nil
         switch await model.save() {
-        case .saved(let toast): onDone(toast)
+        case .saved(let saved): onDone(saved)
         case .failed(let why): savingProblem = why
         }
     }

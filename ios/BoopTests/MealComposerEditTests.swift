@@ -63,7 +63,7 @@ struct MealComposerEditTests {
         m.remove(1)
         m.draft?.items[0].amount = 120
         let outcome = await m.save()
-        #expect(outcome == .saved("Ebéd javítva · 456 kcal"))
+        #expect(outcome == .saved(.toast("Ebéd javítva · 456 kcal")), "a correction is always a toast")
         let updated = await calls.updated
         #expect(updated.count == 1 && updated[0].0 == meal.id && updated[0].2 == logged)
         #expect(updated[0].1.items.map(\.name) == ["Zab"] && updated[0].1.items[0].amount == 120)

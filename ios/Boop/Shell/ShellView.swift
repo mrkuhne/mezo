@@ -35,6 +35,8 @@ struct ShellView: View {
     /// The meal composer the "+" sheet asked for (opens once the sheet has gone), and the one on screen.
     @State private var mealAfterCapture: MealStart?
     @State private var meal: MealStart?
+    /// The meal sheet after a save from the global „+" (mezo-r36n9.240, spec §5.4).
+    @State private var moment = MealMomentModel()
     /// The cash expense sheet the "+" sheet asked for (opens once that sheet has gone), and whether it is up.
     @State private var penzAfterCapture = false
     @State private var penzCapture = false
@@ -109,12 +111,14 @@ struct ShellView: View {
         }
     }
 
-    /// The shell's meal composer is done: it goes, its line (nil = he backed out) becomes the toast, and an open Étel
-    /// room reads its day again (`mezo-r36n9.239`).
-    static func mealDone(_ text: String?, meal: inout MealStart?, toast: inout String?, ritmus: RitmusEnvironment?) {
-        meal = nil
-        guard let text else { return }
-        toast = text
+    /// The shell's meal composer is done: it goes, its result (nil = he backed out) becomes the meal sheet or the toast
+    /// (mezo-r36n9.240), and an open Étel room reads its day again (`mezo-r36n9.239`). `current` is false when that
+    /// composer was swiped away before the save answered: then only the toast shows and nothing else is closed.
+    static func mealDone(_ saved: MealSaved?, current: Bool = true, meal: inout MealStart?, moment: MealMomentModel,
+                         ritmus: RitmusEnvironment?) {
+        moment.composerDone(saved, current: current)
+        if current { meal = nil }
+        guard saved != nil else { return }
         ritmus?.shellMealDone()
     }
 
@@ -137,6 +141,8 @@ struct ShellView: View {
         .environment(\.openMeal, { meal = $0 })
         .environment(\.openCapture, { capturing = true })
         .nkToast($toast)
+        .mealMoment(moment)
+        .onAppear { moment.onToast = { toast = $0 } }
         .preferredColorScheme(.dark)
         // page-level presentations (boop-ios.md §9)
         .environment(\.openPick, { handle($0, afterSheet: false) })
@@ -150,10 +156,11 @@ struct ShellView: View {
                 .presentationCornerRadius(34)
                 .presentationDragIndicator(.visible)
         }
-        .sheet(item: $meal) { start in
-            MealComposerSheet(start: start) { text in
-                Self.mealDone(text, meal: &meal, toast: &toast, ritmus: ritmus)
+        .sheet(item: $meal, onDismiss: { moment.surfaceClosed() }) { start in
+            MealComposerSheet(start: start) { saved in
+                Self.mealDone(saved, current: meal?.id == start.id, meal: &meal, moment: moment, ritmus: ritmus)
             }
+            .onAppear { moment.opened() }
             .presentationDetents([.large])
             .presentationBackground(NK.ground)
             .presentationCornerRadius(34)
