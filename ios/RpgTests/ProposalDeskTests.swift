@@ -199,7 +199,7 @@ final class DeskTransport: ClientTransport, @unchecked Sendable {
     }
 }
 
-private struct NullReminderCenter: ReminderCenter {
+struct NullReminderCenter: ReminderCenter {
     func status() async -> ReminderPermission { .notDetermined }
     func request() async -> Bool { false }
     func schedule(id: String, hour: Int, minute: Int, title: String, body: String) async throws {}

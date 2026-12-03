@@ -228,6 +228,14 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
   simulator; the chain is checked in code (`captureWeight` and the server confirm both bump `weightTick`, the room
   re-reads on it). Live proof needs the connected account (not in this plan). Large-text stat truncation added to
   mezo-r36n9.283 (Boop has the same).
+- Task 6: Alvás inventory — 98 rows ✓, 16 ✗ (the cut Évad/Ma-wall parts and the four fixed below), 6 new
+  (ALV-200..205). Fixed in the RPG copy: the room shows whenever the server has a brief, even if Health was never
+  linked on this phone (Boop uploads it, spec §5.6) — before, the not-connected page hid it; the bedtime toggle says the
+  app's notifications are off instead of silently arming nothing (#173); the denied text names „Boop RPG”; the Pulzus
+  door in the brief opens its room (the tap did nothing when Alvás was opened from the valley). `.249`: the background
+  wake-up no longer reaches the Health upload path, and the connect flow ends after the permissions instead of waiting
+  on a backfill that never runs; tests pin both (`NoHealthUploadTests`).
+- Task 6: the room still opens on Ma every time and some „hamarosan” toasts remain — both as in Boop and in the plan.
 
 ## Amire most adsz engedélyt
 

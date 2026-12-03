@@ -219,6 +219,8 @@ struct MaiView<Below: View, Drill: View, Sheets: ViewModifier>: View {
     }
 
     private func openRoom(_ h: Hue) {
+        // The room opened as the page itself has no navigation stack: another area opens as its own room.
+        if initialRoom != nil { openDestination(.room(RoomEntry(h))); return }
         guard path.isEmpty else { return }
         path.append(h)
     }

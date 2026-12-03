@@ -245,8 +245,11 @@ enum NapScreen: Equatable { case mai, loading, problem(MorningProblem), empty(Na
 /// the page waits calmly for the first load (never the "Holnap reggel…" promise), or offers a retry after a problem.
 func napScreen(state s: NapEmptyState, hasStore: Bool, hasBrief: Bool, loading: Bool, problem: MorningProblem?,
                forceBrief: Bool) -> NapScreen {
-    guard hasStore, forceBrief || s != .notConnected else { return .empty(s) }
+    guard hasStore else { return .empty(s) }
+    // RPG app: the brief comes from the server (Boop uploads, spec §5.6), so a brief shows even when Health was never
+    // connected inside this app; without one, "not connected" keeps its page.
     if hasBrief { return .mai }
+    guard forceBrief || s != .notConnected else { return .empty(s) }
     switch s {
     case .syncing, .syncFailed, .offline: return .empty(s)
     default: break
