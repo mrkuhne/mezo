@@ -39,6 +39,8 @@ final class ReminderScheduler {
     @ObservationIgnored private let book: AlarmIdBook
     @ObservationIgnored private let center: ReminderCenter
     @ObservationIgnored private let clock: @Sendable () -> Date
+    /// The RPG main switch (#173): off, no alarm is planned or asked for. Injected so tests choose it.
+    @ObservationIgnored private let switchOn: @Sendable () -> Bool
     /// nil = follow the device: a fresh calendar in the current time zone for every run (travel is respected).
     @ObservationIgnored private let injectedCalendar: Calendar?
     @ObservationIgnored private var inFlight: Task<Void, Never>?
@@ -50,8 +52,10 @@ final class ReminderScheduler {
 
     init(store: ReminderStore, alarms: AlarmScheduling, center: ReminderCenter, book: AlarmIdBook? = nil,
          clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar? = nil,
-         startingAfter: Task<Void, Never>? = nil) {
+         startingAfter: Task<Void, Never>? = nil,
+         switchOn: @escaping @Sendable () -> Bool = { NotificationSwitch.allowsAlarms() }) {
         self.inFlight = startingAfter
+        self.switchOn = switchOn
         self.store = store
         self.alarms = alarms
         self.book = book ?? AlarmIdBook.inMemory()
@@ -129,10 +133,11 @@ final class ReminderScheduler {
         let byId = Dictionary(reminders.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
         var alarmAuth = await alarms.authorization()
-        if alarmAuth == .notDetermined, askPermission, reminders.contains(where: { $0.strength == .alarm }) {
+        if alarmAuth == .notDetermined, askPermission, switchOn(), reminders.contains(where: { $0.strength == .alarm }) {
             alarmAuth = await alarms.requestAuthorization()
         }
-        let alarmsAllowed = alarmAuth == .allowed
+        // RPG: with the main switch off no alarm is planned, so the run below takes every armed one down (#173).
+        let alarmsAllowed = alarmAuth == .allowed && switchOn()
 
         let plan = ReminderPlanner.plan(store.file.reminders, done: store.file.done, now: clock(), calendar: calendar,
                                         alarmsAllowed: alarmsAllowed)

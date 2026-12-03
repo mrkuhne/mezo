@@ -90,9 +90,10 @@ struct ReminderSchedulerTests {
             .appendingPathComponent("rsch-\(UUID().uuidString)/reminders.json"), clock: { n }, calendar: cal)
     }
 
-    fileprivate func scheduler(_ s: ReminderStore, _ a: FakeAlarms, _ c: SchedCenter) -> ReminderScheduler {
+    fileprivate func scheduler(_ s: ReminderStore, _ a: FakeAlarms, _ c: SchedCenter,
+                               switchOn: Bool = true) -> ReminderScheduler {
         let n = now
-        return ReminderScheduler(store: s, alarms: a, center: c, clock: { n }, calendar: cal)
+        return ReminderScheduler(store: s, alarms: a, center: c, clock: { n }, calendar: cal, switchOn: { switchOn })
     }
 
     func alarmReminder(hour: Int = 8) -> Reminder {
@@ -291,6 +292,29 @@ struct ReminderSchedulerTests {
         #expect(a.scheduleCalls == 7)
     }
 
+    /// RPG #173: turning the main switch off takes the armed alarms down on the next refresh, and nothing is re-armed.
+    @Test func theMainSwitchOffTakesTheArmedAlarmsDown() async {
+        final class Flag: @unchecked Sendable { var on = true }
+        let s = store(), a = FakeAlarms(), c = SchedCenter(), flag = Flag()
+        s.upsert(alarmReminder())
+        let n = now
+        let sch = ReminderScheduler(store: s, alarms: a, center: c, clock: { n }, calendar: cal, switchOn: { flag.on })
+        await sch.refresh(askPermission: false)
+        #expect(a.scheduleCalls == 7)
+        flag.on = false
+        await sch.refresh(askPermission: false)
+        #expect(a.cancelled.count == 7)
+        #expect(a.scheduleCalls == 7)
+    }
+
+    @Test func theAlarmPermissionIsNotAskedWhileTheSwitchIsOff() async {
+        let s = store(), a = FakeAlarms(.notDetermined), c = SchedCenter()
+        s.upsert(alarmReminder())
+        await scheduler(s, a, c, switchOn: false).refresh(askPermission: true)
+        #expect(a.scheduleCalls == 0)
+        #expect(a.requests == 0)
+    }
+
     @Test func aMovedTimeReArmsEveryRing() async {
         let s = store(), a = FakeAlarms(), c = SchedCenter()
         var r = alarmReminder()
@@ -374,7 +398,8 @@ struct ReminderHubTests {
             let st = ReminderStore(fileURL: FileManager.default.temporaryDirectory
                 .appendingPathComponent("hub-\(UUID().uuidString)/reminders.json"))
             st.upsert(Reminder(title: "x", hour: 23, minute: 59, repeats: .daily, strength: .alarm))
-            return ReminderHub.Parts(store: st, alarms: id == a ? alarmsA : alarmsB, center: center, book: .inMemory())
+            return ReminderHub.Parts(store: st, alarms: id == a ? alarmsA : alarmsB, center: center, book: .inMemory(),
+                                    switchOn: { true })
         }
         ReminderHub.activate(for: a, make: make)
         await ReminderHub.scheduler!.refresh(askPermission: false)

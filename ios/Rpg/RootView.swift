@@ -198,6 +198,9 @@ private struct ReminderTriggers: View {
     let store: ReminderStore
     let scheduler: ReminderScheduler
     @Environment(\.scenePhase) private var scenePhase
+    /// The main switch (#173): turning it on arms his reminders now (and may ask for the alarm permission), turning it
+    /// off takes the armed alarms down — not only on the next return to the app.
+    @AppStorage(NotificationSwitch.key) private var switchOn = false
     /// The reminders as of the last change: a tick or a built-in setting never raises a permission prompt.
     @State private var seen: [Reminder]?
     var body: some View {
@@ -213,6 +216,9 @@ private struct ReminderTriggers: View {
                 let ask = NotificationSwitch.isOn() && shouldAskPermission(previous: seen, now: store.file.reminders)
                 seen = store.file.reminders
                 Task { await scheduler.refresh(askPermission: ask) }
+            }
+            .onChange(of: switchOn) { _, on in
+                Task { await scheduler.refresh(askPermission: on); await InstallExpiry.reschedule(center: SystemReminderCenter()) }
             }
     }
 }

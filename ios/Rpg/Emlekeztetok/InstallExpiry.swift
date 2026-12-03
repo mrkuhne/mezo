@@ -4,7 +4,7 @@ import Foundation
 /// provisioning profile (`embedded.mobileprovision`, a CMS-signed plist); a simulator or App Store build has none.
 enum InstallExpiry {
     static let notificationId = "boop.expiry"
-    static let title = "Holnap lejár a Boop telepítése"
+    static let title = "Holnap lejár a Boop RPG telepítése"
     static let body = "Telepítsd újra, különben az ébresztők sem szólnak."
 
     static func date(bundle: Bundle = .main) -> Date? {

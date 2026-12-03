@@ -1639,5 +1639,19 @@
       "mezo-r36n9.239"
     ],
     "mi_valtozott": "Ha az Étel oldala nyitva van, és a lebegő „+” gombbal mentesz egy étkezést, az a mentés után frissítés nélkül megjelenik a listában. Korábban csak lehúzásos frissítés után látszott. A telefonon kipróbáltad, minden rendben volt."
+  },
+  "8b8e19147": {
+    "cim": "A Boop RPG elkészült, és fent van a telefonodon a Boop mellett",
+    "datum": "2026-12-03",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Kezdőlap",
+    "jegyek": [
+      "mezo-r36n9.247.2"
+    ],
+    "mi_valtozott": "Elkészült a Boop RPG, a Boop külön, játékos másolata: a kezdőlapja egy élő völgy, ahol minden helyhez egy terület tartozik. Kilenc lépésben épült meg a váz, a völgy, majd az Edzés, a Sport, a Súly, az Alvás, az Energia és az Étel, végül a Napló pótlása a Kertben. Hat terület teljes másolat; ami ezeken kívül van, ott az áll, hogy a Boop appban van. Nem tölt fel semmit az Egészségbe, az értesítései alapból kikapcsolva vannak. Fent van a telefonodon a Boop mellett, kitalált adatokkal; a fiókodat csak a te igened után kötjük rá. A telepítés hét napig érvényes, utána újra kell tenni."
   }
 }

@@ -33,6 +33,12 @@ func checkinDone(slot: Brief.Checkin.Slot, done: Bool, doneSlots: Set<String>) -
     done || CheckinDone.slotId(slot).map(doneSlots.contains) == true
 }
 
+/// The day's check-in rounds the RPG app runs: the evening one is the evening close, which lives in Boop (#182), so it
+/// never counts as due here — or the Ma badge and „kérdezek” would stay on all day.
+func rpgCheckins(_ brief: Brief) -> [Brief.Checkin] {
+    brief.day.checkins.filter { CheckinDone.slotId($0.slot) != nil }
+}
+
 /// The tab set of each area the ring opens (Étel is its own room since B4 and keeps its own).
 func areaTabs(_ hue: Hue, brief: Brief, doneSlots: Set<String> = []) -> AreaTabs {
     switch hue {
@@ -40,7 +46,7 @@ func areaTabs(_ hue: Hue, brief: Brief, doneSlots: Set<String> = []) -> AreaTabs
         AreaTabs(names: ["Ma", "Hét", "Előzmények"], badges: [:])
     case .pulzus:
         AreaTabs(names: ["Ma", "Check-inek", "Minták"],
-                 badges: ["Ma": brief.day.checkins.contains { !checkinDone($0, doneSlots: doneSlots) } ? 1 : 0])
+                 badges: ["Ma": rpgCheckins(brief).contains { !checkinDone($0, doneSlots: doneSlots) } ? 1 : 0])
     case .mozgas:
         // Edzés has its own room (B5) and its tab labels live in `EdzesTab`, once: „Terv" became **„Blokk"**
         // (owner, 2026-11-16) and a further rename stays a one-line change.
@@ -356,7 +362,7 @@ struct AreaRoom: View {
         "\(brief.day.calendar.count) esemény a mai napodban. A sötétebb óra a sűrűbb."
     }
 
-    private var checkinDue: Brief.Checkin? { brief.day.checkins.first { !checkinDone($0, doneSlots: doneSlots) } }
+    private var checkinDue: Brief.Checkin? { rpgCheckins(brief).first { !checkinDone($0, doneSlots: doneSlots) } }
 
     private var checkinLine: String {
         checkinDue == nil ? "Ma már minden kört kitöltöttél." : "Hogy vagy most?"
@@ -370,7 +376,7 @@ struct AreaRoom: View {
     private var checkinRows: [NKAreaRow] {
         var out: [NKAreaRow] = []
         let open: @MainActor @Sendable () -> Void = { [router] in router?.open(.checkin) }
-        for c in brief.day.checkins {
+        for c in rpgCheckins(brief) {
             let name: String = CheckinDone.slotName(c.slot)
             let done = checkinDone(c, doneSlots: doneSlots)
             let sub: String = c.summary ?? (done ? "Kitöltve" : "Még nincs kitöltve")

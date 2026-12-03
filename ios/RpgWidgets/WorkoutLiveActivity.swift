@@ -121,8 +121,8 @@ struct WorkoutCard: View {
         switch state.phase {
         case .rest: return restOver ? set : "Következik: \(set)"
         case .set: return set
-        case .technique: return "Technikás sorozat — a Boopban folytatod"
-        case .debrief: return "Három gyors kérdés a Boopban"
+        case .technique: return "Technikás sorozat — a Boop RPG-ben folytatod"
+        case .debrief: return "Három gyors kérdés a Boop RPG-ben"
         }
     }
 
