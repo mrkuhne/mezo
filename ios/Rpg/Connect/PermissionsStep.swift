@@ -15,7 +15,7 @@ struct PermissionsStep: View {
             NKRow(glyph: "heart-cream", title: "Apple Egészség", tags: [NKTag("alvás, mozgás, pulzus")])
             NKRow(glyph: "clock-ink", title: "Naptár", tags: calendarTags(link.calendarAccess))
             if link.calendarAccess == .denied {
-                Text("A naptárat itt kapcsolhatod be: Beállítások › Boop › Naptárak.")
+                Text("A naptárat itt kapcsolhatod be: Beállítások › Boop RPG › Naptárak.")
                     .nkFont(13.5, .medium).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
             }
