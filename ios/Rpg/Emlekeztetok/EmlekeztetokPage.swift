@@ -31,6 +31,10 @@ struct EmlekeztetokPage: View {
                              sentence: reminderSentence(sections),
                              actions: [NKAreaAction(glyph: "plus-ink", label: "Új emlékeztető") { editing = ReminderDraft() }],
                              onBack: onClose) {
+            // RPG: one main switch (#173), off by default — while it is off nothing on this page rings from here.
+            if !NotificationSwitch.isOn() {
+                NKNote(EmlekeztetokText.switchOff, hue: hue)
+            }
             if let gone = store.file.notices, !gone.isEmpty {
                 NKNote(removedNotice(gone), hue: hue)
             }
@@ -132,10 +136,7 @@ struct EmlekeztetokPage: View {
                 hairline
                 builtInSlot("Délutáni kitöltés", "check-in", b.afternoon) { s in set { $0.afternoon = s } }
                 hairline
-                builtInLead("Zárjuk le a napot", before: "lefekvés előtt", unit: "perccel", on: b.closeEnabled,
-                            minutes: b.closeMinutesBeforeBed, range: 15...180, step: 5,
-                            setOn: { on in set { $0.closeEnabled = on } }, setMinutes: { m in set { $0.closeMinutesBeforeBed = m } })
-                hairline
+                // RPG: no „Zárjuk le a napot” row — the evening close lives in the Boop app and rings there.
                 builtInLead("Lefekvés", before: "a célidő előtt", unit: "perccel", on: b.bedtimeEnabled,
                             minutes: b.bedtimeMinutesBefore, range: 5...120, step: 5,
                             setOn: { on in set { $0.bedtimeEnabled = on } }, setMinutes: { m in set { $0.bedtimeMinutesBefore = m } })
@@ -240,4 +241,8 @@ struct EmlekeztetokPage: View {
         }
     }
     #endif
+}
+
+enum EmlekeztetokText {
+    static let switchOff = "Az értesítéseim ki vannak kapcsolva, ezért ezek most nem szólnak. A völgy beállításaiban kapcsolhatod be őket — a Boop app emlékeztetői ettől függetlenül szólnak."
 }

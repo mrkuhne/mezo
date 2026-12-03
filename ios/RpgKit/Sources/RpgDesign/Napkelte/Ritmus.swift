@@ -246,6 +246,8 @@ public struct CheckInSnapshotFigures: Equatable, Sendable {
     public init(hr: Int? = nil, hrv: Double? = nil, hrvUsual: Double? = nil, steps: String? = nil, sleepMinutes: Int? = nil) {
         self.hr = hr; self.hrv = hrv; self.hrvUsual = hrvUsual; self.steps = steps; self.sleepMinutes = sleepMinutes
     }
+    /// No watch reading at all: the detail leaves the "AZ ÓRÁD EKKOR" row out rather than four dashes.
+    public var isEmpty: Bool { hr == nil && hrv == nil && steps == nil && sleepMinutes == nil }
 }
 
 /// "HRV · lejjebb" when the reading is below the owner's usual (14-day median), else "HRV".
@@ -295,14 +297,16 @@ public struct CheckInDetail: View {
                 Text("„\(note)”").nkFont(16, design: .serif).foregroundStyle(.white.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
-            NKMono("AZ ÓRÁD EKKOR")
-            HStack(spacing: 0) {
-                cell("heart-cream", snapshot.hr.map(String.init) ?? "—", "pulzus")
-                cell("spark-cream", snapshot.hrv.map { String(Int($0.rounded())) } ?? "—",
-                     snapshotHrvLabel(hrv: snapshot.hrv, usual: snapshot.hrvUsual))
-                cell("shoe-cream", snapshot.steps ?? "—", "lépés")
-                cell("moon-cream", snapshotSleep(minutes: snapshot.sleepMinutes), "alvás")
+            if !snapshot.isEmpty {
+                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                NKMono("AZ ÓRÁD EKKOR")
+                HStack(spacing: 0) {
+                    cell("heart-cream", snapshot.hr.map(String.init) ?? "—", "pulzus")
+                    cell("spark-cream", snapshot.hrv.map { String(Int($0.rounded())) } ?? "—",
+                         snapshotHrvLabel(hrv: snapshot.hrv, usual: snapshot.hrvUsual))
+                    cell("shoe-cream", snapshot.steps ?? "—", "lépés")
+                    cell("moon-cream", snapshotSleep(minutes: snapshot.sleepMinutes), "alvás")
+                }
             }
         }
         .padding(18)

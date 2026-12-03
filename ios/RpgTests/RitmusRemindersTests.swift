@@ -152,6 +152,14 @@ final class RitmusRemindersTests {
         #expect(time(center.request(Self.id(.reggel, 12))) == [8, 15])
     }
 
+    @Test func theRpgAppRingsNoEveningClose() async {
+        let r = RitmusReminders(center: center, calendar: Self.budapest, clock: { Self.at(6, 50) },
+                                settings: { BoopReminderSettings() }, ringsClose: false)
+        await r.refresh(ledger: LedgerStore(directory: root), bedtimeTarget: "23:00", askPermission: false)
+        #expect(center.scheduled.allSatisfy { !$0.id.contains(".close.") }, "the close is in the Boop app")
+        #expect(center.request(Self.id(.reggel, 12)) != nil)
+    }
+
     @Test func closeOffDropsTheClose() async {
         var s = BoopReminderSettings(); s.closeEnabled = false
         let (r, ledger) = reminders(now: Self.at(6, 50), settings: s)

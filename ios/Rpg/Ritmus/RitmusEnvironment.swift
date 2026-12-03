@@ -98,7 +98,7 @@ final class RitmusEnvironment {
         greg.locale = Locale(identifier: "en_US_POSIX")
         self.calendar = greg
         self.clock = clock
-        reminders = RitmusReminders(center: reminderCenter, calendar: calendar, clock: clock)
+        reminders = RitmusReminders(center: reminderCenter, calendar: calendar, clock: clock, ringsClose: false)
         lineSource = line; snapshotSource = snapshot; planSource = plans
         daySource = day; goalsSource = goals; eventsSource = events; closeLineSource = closeLine
         transcribeSource = transcribe; naploSource = naplo; journalSource = journal
@@ -404,12 +404,12 @@ final class RitmusEnvironment {
         let ritmus = RitmusClient(client: client, audioDirectory: dirs.outbox, train: train,
                                   penz: raw.map(PenzOutboxSender.init(raw:)),
                                   kapacitas: raw.map(KapacitasOutboxSender.init(raw:)), supplementTaken: taken)
-        let snapshots = SnapshotBuilder(reader: health)
         let calendarReader = CalendarKitReader()
         let env = RitmusEnvironment(
             ledgerDirectory: dirs.ledger, outboxDirectory: dirs.outbox, sender: ritmus,
             line: { date, slot in try await ritmus.checkInLine(date, slot: slot) },
-            snapshot: { now in await snapshots.snapshot(at: now) },
+            // RPG app: no Health values leave the phone (spec §5.6) — a check-in carries no watch snapshot; Boop's do.
+            snapshot: { _ in CheckInSnapshotValue() },
             plans: { date in try await ritmus.fetchPlans(date) },
             day: { date in try await ritmus.fetchDay(date) },
             goals: { dates in try await ritmus.fetchGoals(dates) },

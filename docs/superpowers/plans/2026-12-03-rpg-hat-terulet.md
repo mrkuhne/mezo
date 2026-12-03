@@ -236,6 +236,20 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
   wake-up no longer reaches the Health upload path, and the connect flow ends after the permissions instead of waiting
   on a backfill that never runs; tests pin both (`NoHealthUploadTests`).
 - Task 6: the room still opens on Ma every time and some „hamarosan” toasts remain — both as in Boop and in the plan.
+- Task 7: Energia inventory — 111 of 128 rows ✓, 16 ✗ (the cut Ma-wall parts and the Napló catch-up left to step 9),
+  1 corrected, 10 new (CHK-200..209). Fixed in the RPG copy: the Check-inek tab names the rounds in Hungarian (it
+  showed „morning”, „midday” — Boop has the same slip, filed with the Boop issues); a round saved since the morning
+  brief (here or in Boop) clears the „kérdezek” mark at once; Energia merges the server's day itself (Boop did it on
+  its Ma page), so Boop's check-ins show on the curve; the breathing card no longer points at a Ma page; with no brief
+  yet the room's own colour and name wait for it or offer a retry, instead of Boop's „Kösd össze az Egészséget”.
+- Task 7: reminders and the main switch (#173) — iOS asks for notification permission when he turns the switch on,
+  not after his first check-in with the switch off; turning it on re-plans at once; the Emlékeztetők page says while
+  the switch is off that nothing rings from here; the evening close is not scheduled (it lives in Boop).
+- Task 7: §5.6 applied to the check-in — the RPG app sends no watch snapshot (pulse, HRV, steps, sleep) with a
+  check-in, and the detail leaves the „AZ ÓRÁD EKKOR” row out when there is none (Boop's check-ins keep theirs).
+- Task 7: the Emlékeztetők page drops the „Zárjuk le a napot” row (it would not ring here). Demo mode still shows
+  invented watch values on a check-in (the preview environment); the live wiring sends none. Large-text breaks in
+  Energia are the shared kit's, as in Boop — added to mezo-r36n9.283.
 
 ## Amire most adsz engedélyt
 

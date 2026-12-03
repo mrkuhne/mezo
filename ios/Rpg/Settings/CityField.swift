@@ -1,3 +1,4 @@
+import UserNotifications
 import SwiftUI
 import RpgDesign
 
@@ -45,6 +46,10 @@ struct NotificationSwitchRow: View {
                 .nkFont(14).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-        .onChange(of: on) { _, v in NotificationSwitch.set(v) }
+        .onChange(of: on) { _, v in
+            NotificationSwitch.set(v)
+            // the moment he asks for reminders is the moment iOS asks too (never at launch)
+            if v { Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) } }
+        }
     }
 }

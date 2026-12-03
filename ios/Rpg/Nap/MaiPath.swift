@@ -83,7 +83,7 @@ struct OrbPathCards: View {
                 SessionCard(session: s, conflict: brief.conflict, store: store, toast: ctx.toast, undoToast: ctx.undoToast)
             }
         case "breath":
-            textCard(orb: .pulzus, "Egy perc lassú légzés, mielőtt belefutsz. A Ma oldalon a gömb vezeti a ritmust.")
+            textCard(orb: .pulzus, "Egy perc lassú légzés, mielőtt belefutsz: négyet be, hatot ki.")
         case "busy-block":
             busyCard(d, past: st.done)
         default:
