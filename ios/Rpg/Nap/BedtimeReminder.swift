@@ -238,7 +238,7 @@ enum BedtimeTime {
 enum BedtimeText {
     static let off = "Lefekvés-emlékeztető kikapcsolva"
     static let denied = "Rendben, nem zavarlak. Ha mégis kéred, a Beállításokban engedélyezd a Boop RPG értesítéseit."
-    static let switchOff = "Az értesítéseim ki vannak kapcsolva — a völgy beállításaiban kapcsolhatod be őket."
+    static let switchOff = "Kapcsold be az értesítéseimet a völgy beállításaiban."
     static let noTarget = "Még nincs lefekvési célod, így nem tudok időben szólni."
     static let settings = "Beállítások"
     static let failed = "Most nem sikerült beállítani, próbáld újra egy kicsit később."
