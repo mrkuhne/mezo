@@ -172,6 +172,8 @@ struct RootView: View {
             food = FoodClient(client: session.client, photos: session.photos)
             train = liveTrain
             cache = ServerCache(directory: RitmusEnvironment.directories(for: me.id).cache)
+            // housekeeping the cache always promised (mezo-r36n9.266): dated copies older than a month go, off the main path
+            if let c = cache { Task(priority: .background) { await c.purge(olderThan: 30 * 86_400) } }
             evad = EvadStore(client: EvadClient(raw: session.raw), cache: cache)
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)
             sport = SportStore(client: SportClient(raw: session.raw), cache: cache)

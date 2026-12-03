@@ -151,6 +151,7 @@ struct Valley: View {
         case .area(let a): "Itt lakik \(Who.of(p.who).name). \(areaName(a))"
         case .chat: "Boop"
         case .inBoop: "Ez a rész a Boop appban van"
+        case .naplo: "Napló"
         }
     }
 
@@ -201,9 +202,27 @@ struct PlacePage: View {
                 }
                 .pressable().accessibilityElement(children: .combine).accessibilityHint(door.0)
                 MainPill(label: door.0, glyph: door.1, tint: who.color) { nav.open(place.door) }
+                if place == .kert { naploDoor }
             }
         }
     }
+    /// The Kert also holds the Napló's catch-up (spec §4.5): a missed check-in or workout of the last days.
+    private var naploDoor: some View {
+        Button { nav.open(.naplo) } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Napló").ty(13, .medium).foregroundStyle(C.soft)
+                    Text("Elmaradt check-in vagy edzés pótlása").ty(16.5).foregroundStyle(.white)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(C.faint)
+            }
+            .card(tint: who.color)
+        }
+        .pressable().accessibilityElement(children: .combine).accessibilityHint("Megnyitja a Napló pótlását")
+    }
+
     private var sub: String {
         switch place {
         case .torony: "Innen látszik minden mérés"

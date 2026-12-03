@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 @testable import Rpg
+import RpgCore
+import RpgDesign
 
 /// Review focus 5: a route for a page that is not in the RPG app opens the frame or the „Boopban van" line.
 @MainActor struct RouteTableTests {
@@ -32,5 +34,27 @@ import Testing
         #expect(RpgWorldDoors.destination(for: .chat) == .chat)
         #expect(RpgRoomPage.page(for: KezdolapRoute(RpgWorldDoors.destination(for: .inBoop("A Csillagvizsgáló")))!)
                 == .inBoop("A Csillagvizsgáló"))
+    }
+
+    @Test func theKertsNaploDoorOpensTheCatchUpDays() {
+        let d = RpgWorldDoors.destination(for: .naplo)
+        #expect(d == .nap(.napok))
+        #expect(RpgRoomPage.page(for: KezdolapRoute(d)!) == .napok)
+    }
+
+    @Test func everyOutsideAreaSaysItLivesInBoop() {
+        let outside: [(Hue, String)] = [(.evad, "Az Évad"), (.forma, "A Forma"), (.penz, "A Pénz"), (.level, "A Levél")]
+        for (hue, what) in outside {
+            #expect(RpgRoomPage.page(for: KezdolapRoute(.room(RoomEntry(hue)))!) == .inBoop(what))
+        }
+        #expect(RpgRouteTable.target(for: WeeklyReviewReminder.route) == .inBoop(.inBoop("A heti átnézés")))
+    }
+
+    @Test func aDayWithNothingToCatchUpShowsNoCatchUpBlock() {
+        #expect(!naploShowsCatchUp(.nothing))
+        let yesterday = NaploCatchUps.compute(date: "2026-06-09", today: "2026-06-10", now: Date(), checkIns: [], closed: false,
+                                              templateDay: nil, completedInWeek: false, liveWorkoutOpen: false,
+                                              calendar: Calendar(identifier: .gregorian))
+        #expect(naploShowsCatchUp(yesterday))   // every moment missed: the block shows, without a close row
     }
 }
