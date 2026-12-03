@@ -2374,5 +2374,16 @@
     "valasztas": "Az RPG-appban az új gyakorlat a saját terve szerinti különleges utolsó sorozatot akkor is megkapja, ha a lecserélt gyakorlatnál már megvolt a különleges sorozat.",
     "miert": "A javasolt lehetőséget választottad („Igen, jöjjön”), külön indoklás nélkül.",
     "kovetkezmeny": "Ilyenkor aznap ugyanazon a helyen két különleges sorozat lesz. A Boopban ez egyelőre úgy marad, ahogy most van."
+  },
+  "d-2026-12-03-rpg-jatekreteg-utana": {
+    "datum": "2026-12-03",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app játékrétege az első teljes változat után, külön tervvel jön",
+    "suly": "Közepes",
+    "valasztas": "Az első teljes változatban az élő világ, a hét szereplő és a hat terület lesz benne. A küldetések, jutalmak, a karakterlap és az értékek rögtön utána jönnek, saját leírással, a szereplők saját hangjával együtt.",
+    "miert": "A javasolt lehetőséget választottad („Utána, külön”), külön indoklás nélkül.",
+    "kovetkezmeny": "Az első változat még nem igazi játék. A harmadik kör küldetései és karakterlapja addig csak példák."
   }
 }
