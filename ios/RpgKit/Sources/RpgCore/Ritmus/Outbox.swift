@@ -260,8 +260,13 @@ public actor Outbox {
         var index = 0
         while index < items.count {
             let item = items[index]
-            if item.failure != nil { index += 1; continue }
             let group = Self.group(of: item)
+            // A refused workout start holds its workout: nothing after it may reach another instance
+            // (mezo-r36n9.251). Its writes wait until the start is retried or removed.
+            if item.failure != nil {
+                if item.kind == .workoutStart { held.insert(group.key) }
+                index += 1; continue
+            }
             if group.waits, held.contains(group.key) { index += 1; continue }
             let now = clock()
             if isTooOld(item.date, now: now) {
@@ -304,6 +309,8 @@ public actor Outbox {
                 // A newer version enqueued meanwhile was not the one refused: it gets its own try.
                 guard items[i] == item else { index = i + 1; continue }
                 items[i].failure = reason
+                // A refused start holds the rest of its workout (mezo-r36n9.251).
+                if item.kind == .workoutStart { held.insert(group.key) }
                 save()
                 await publishFailures()
                 index = i + 1

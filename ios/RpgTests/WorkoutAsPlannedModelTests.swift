@@ -29,7 +29,17 @@ struct WorkoutAsPlannedModelTests {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Budapest")!
         let m = WorkoutAsPlannedModel(templateSessionId: nil, date: "2026-11-23", title: "Pull Day", train: nil, calendar: cal)
         #expect(m.startedAt == cal.date(from: DateComponents(year: 2026, month: 11, day: 23, hour: 18)))
-        m.useSessionTime("17:30")
+        m.useSessionTime("17:30", briefDate: "2026-11-23")
         #expect(m.startedAt == cal.date(from: DateComponents(year: 2026, month: 11, day: 23, hour: 17, minute: 30)))
+    }
+
+    /// mezo-r36n9.264: catching up a past day must not take today's session time from today's brief.
+    @Test func anotherDaysBriefLeavesSixPm() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Budapest")!
+        let m = WorkoutAsPlannedModel(templateSessionId: nil, date: "2026-11-21", title: "Pull Day", train: nil, calendar: cal)
+        m.useSessionTime("07:15", briefDate: "2026-11-23")
+        #expect(m.startedAt == cal.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 18)))
+        m.pickOtherTime(); m.pickPlanTime()
+        #expect(m.startedAt == cal.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 18)))
     }
 }

@@ -57,6 +57,30 @@ struct RestEndSignalTests {
         return (RestEndSignal(alarms: a, center: c, mode: { mode }, clock: { now }), a, c)
     }
 
+    /// mezo-r36n9.252: a cold launch knows nothing of the workout yet, so going to the background must not cancel
+    /// the rest end an earlier run armed.
+    @Test func aColdLaunchLeavesTheEarlierRunsRestEndAlone() async {
+        let (sig, a, c) = make(.alarm)
+        let ends = now.addingTimeInterval(60)
+        c.live = (id: "boop.rest", at: ends, title: "Lejárt a pihenő", body: "Fekvenyomás · 2. sorozat")
+        a.live = ends
+        await sig.foregroundChanged(false)
+        await sig.foregroundChanged(true)
+        await sig.modeChanged()
+        #expect(c.live?.at == ends)
+        #expect(a.live == ends)
+        #expect(a.cancels == 0)
+        // Once the workout is known again, the signal follows it as before.
+        await sig.sessionChanged(nil, now: now)
+        #expect(c.live == nil)
+    }
+
+    @Test func onlyARealSignOutEndsTheWorkoutCard() {
+        #expect(RootView.endsWorkoutCards(.signedOut))
+        #expect(!RootView.endsWorkoutCards(.loading))
+        #expect(!RootView.endsWorkoutCards(.offline))
+    }
+
     @Test func restStartArmsAtRestEnd() async {
         let (sig, _, c) = make()
         let s = resting()

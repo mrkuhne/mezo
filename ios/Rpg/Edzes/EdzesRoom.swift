@@ -184,7 +184,7 @@ struct EdzesRoom: View {
                                      onNewBlock: { openNewBlock() }) {
                         page = nil
                         // Today's plan first: a day he just edited must reach the started workout (owner, 2026-11-23).
-                        Task { await store?.load(force: true); await store?.loadBlock(); await weekReview?.load(); await prepareBuilder(fresh: true) }
+                        Task { await store?.load(force: true); await store?.loadBlock(force: true); await weekReview?.load(); await prepareBuilder(fresh: true) }
                     }
                     .navigationTransition(.zoom(sourceID: PlanZoom.builder, in: planZoom))
                 }
@@ -200,7 +200,7 @@ struct EdzesRoom: View {
                                     model.justCreated = true
                                     model.minutesTarget = minutes
                                     page = .builder
-                                    Task { await model.load(); await store?.loadBlock(); await weekReview?.load() }
+                                    Task { await model.load(); await store?.loadBlock(force: true); await weekReview?.load() }
                                 },
                                 onOpenSeason: { note in
                                     page = nil
@@ -289,6 +289,8 @@ struct EdzesRoom: View {
         .onChange(of: ritmus?.edzesTick) {
             Task {
                 await store?.load(force: true)
+                // A finished workout moves the Mezociklus page's week and bars (mezo-r36n9.262).
+                await store?.loadBlock(force: true)
                 if phase != .ceremony { store?.endIfFinishedOnServer() }
             // Nothing is running any more: the ask is spent, so it can't open a later workout by itself.
             if store?.session == nil { _ = router?.takeWorkout() }
@@ -834,23 +836,26 @@ struct EdzesRoom: View {
         // A workout already running goes straight back to the player: the briefing is the screen before the
         // first set, not a gate he has to pass twice.
         if store.session != nil { phase = .playing; return }
-        guard workout?.isRestDay == false || workout?.templateSessionId != nil else {
-            toast = sportDayLine.map { "Ma nincs edzőtermi edzés — ma sport van: \($0)." }
-                ?? "Ma nincs mit elkezdeni — a mezociklusod szerint pihenőnap."
-            return
-        }
-        guard workout != nil else {
-            toast = "A mai edzéstervet nem érem el, így nem tudom elindítani."
-            return
-        }
-        if store.doneToday {
-            toast = "A mai edzés már megvolt — a szerver nem indít belőle másodikat."
+        if let refusal = Self.startRefusal(workout: workout, sportLine: sportDayLine, doneToday: store.doneToday) {
+            toast = refusal
             return
         }
         // A fresh read of today's plan rides along: the briefing shows it as it lands, and a plan that lands after
         // the start is merged into the running session (`EdzesStore.load`, mezo-r36n9.147).
         Task { await store.load(force: true) }
         phase = .briefing
+    }
+
+    /// Why Indítás cannot start, or nil when it can. No plan read yet is „not reachable", never a rest day
+    /// (mezo-r36n9.250: the rest-day check used to run first and caught a missing plan too).
+    nonisolated static func startRefusal(workout: TodayWorkout?, sportLine: String?, doneToday: Bool) -> String? {
+        guard let workout else { return "A mai edzéstervet nem érem el, így nem tudom elindítani." }
+        guard !workout.isRestDay || workout.templateSessionId != nil else {
+            return sportLine.map { "Ma nincs edzőtermi edzés — ma sport van: \($0)." }
+                ?? "Ma nincs mit elkezdeni — a mezociklusod szerint pihenőnap."
+        }
+        if doneToday { return "A mai edzés már megvolt — a szerver nem indít belőle másodikat." }
+        return nil
     }
 
     /// „Indulás" on the briefing: the workout begins, with the missions he let go of taken back to last

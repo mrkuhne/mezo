@@ -18,7 +18,16 @@ enum HeadlessContext {
     @MainActor struct Parts {
         let userId: UUID
         let store: ReminderStore
-        let outbox: Outbox
+        /// The file-only queue, used only while no live session exists.
+        let keptOutbox: Outbox
+        /// One queue owner per app (spec §7): once a live session runs, every write goes to its outbox, never to a
+        /// second actor over the same queue file.
+        var outbox: Outbox {
+            if let live = BackgroundSyncHost.ritmus,
+               live.outboxDirectory.standardizedFileURL == keptDirectory.standardizedFileURL { return live.outbox }
+            return keptOutbox
+        }
+        let keptDirectory: URL
         let taken: SupplementTakenStore
         let calendar: Calendar
 
@@ -82,7 +91,7 @@ enum HeadlessContext {
         let dirs = RitmusEnvironment.directories(for: userId, base: base)
         return Parts(userId: userId,
                      store: ReminderStore(fileURL: root.appendingPathComponent("reminders.json")),
-                     outbox: Outbox(directory: dirs.outbox, sender: KeepOnly()),
+                     keptOutbox: Outbox(directory: dirs.outbox, sender: KeepOnly()), keptDirectory: dirs.outbox,
                      taken: SupplementTakenStore(fileURL: root.appendingPathComponent("supplements-taken.json")),
                      calendar: calendar)
     }

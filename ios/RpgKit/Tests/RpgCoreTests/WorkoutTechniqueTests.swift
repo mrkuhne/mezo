@@ -117,6 +117,31 @@ struct WorkoutTechniqueTests {
         #expect(set?.legs == [LoggedLeg(kind: .drop, weightKg: 42.5, reps: 9, restSec: 30)])
     }
 
+    /// #196, mezo-r36n9.255: the old exercise's special set was done before the swap; the replacement still gets
+    /// its own special set as its last one.
+    @Test func aSwapAfterTheSpecialSetGivesTheReplacementItsOwn() {
+        var s = session([exercise(pulldown, "Lat Pulldown", last: restDrop, technique: .restDrop),
+                         exercise(row, "Evezés", last: straight())])
+        let t0 = Date()
+        _ = s.log(kg: 60, reps: 10, rir: 2, now: t0)
+        s.skipRest()
+        _ = s.log(kg: 60, reps: 9, rir: 0, now: t0)
+        s.skipTechniqueRest()
+        _ = s.logLeg(kg: 42.5, reps: 9, now: t0)
+        #expect(s.exercises[pulldown]?.logged.count == 2)
+
+        let b = PlannedExercise(id: curl, name: "Evező gép", muscle: "back", type: .compound,
+                                sets: [straight(), straight(), straight(), restDrop],
+                                warmupCount: 0, workingCount: 4, repMin: 8, repMax: 12, targetRIR: 2, technique: .restDrop)
+        s.swap(pulldown, for: b)
+
+        let swapped = try? #require(s.exercises[curl])
+        #expect(swapped?.setCount == 4)
+        #expect(swapped?.isDone == false)
+        #expect(swapped?.plan(at: 2)?.technique == nil)
+        #expect(swapped?.plan(at: 3)?.technique == .restDrop)
+    }
+
     @Test func theDropIsPrefilledFromWhatHeReallyDid() {
         let leg = restDrop.legs[0]
         // He lifted the plan: the server's snapped weight, and „ugyanannyi" = the reps he really did.

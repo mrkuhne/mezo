@@ -99,6 +99,8 @@ struct RootView: View {
         // RPG app: no weekly-review reminder — its page is outside the six areas (spec §4.4, #182).
     }
 
+    static func endsWorkoutCards(_ state: Session.State) -> Bool { state == .signedOut }
+
     /// One Health link and one morning brief store per signed-in user; refreshed on open once the shell shows.
     private func updateLink(_ state: Session.State) {
         let me: Me?
@@ -114,7 +116,9 @@ struct RootView: View {
         // the session's client already carries another token, or none).
         guard let me else {
             session.storePhotos(in: nil)
-            Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
+            // A workout card never outlives the account — but only a real sign-out ends it: every cold launch passes
+            // through .loading, and .offline is not a sign-out (mezo-r36n9.252).
+            if Self.endsWorkoutCards(state) { Task { await WorkoutLiveActions.activities.endAll() } }
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
             evad = nil; suly = nil; sport = nil; kapacitas = nil; kapacitasStore = nil
             BackgroundSyncHost.ritmus = nil; return

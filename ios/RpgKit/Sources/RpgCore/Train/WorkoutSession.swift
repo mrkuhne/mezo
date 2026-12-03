@@ -170,7 +170,9 @@ public struct SessionExercise: Codable, Sendable, Equatable, Identifiable {
         guard let special = planned.last, special.isSpecial else {
             return planned.indices.contains(index) ? planned[index] : planned.last
         }
-        let at = specialAt ?? logged.firstIndex { $0.technique != nil } ?? setCount - 1
+        // A technique set a swap carried over was the old exercise's: the replacement still gets its own special
+        // set last (#196, mezo-r36n9.255). A save from before `carriedFrom` has none, so it opens as it did.
+        let at = specialAt ?? logged.firstIndex { $0.technique != nil && $0.carriedFrom == nil } ?? setCount - 1
         if index == at { return special }
         let plain = planned.dropLast()
         guard let last = plain.last else { return special.withoutTechnique }
@@ -249,6 +251,9 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
     /// The template day this session was built from, so a fresh plan of **another** day is never merged into it
     /// (`apply(plan:)`). Optional so a session saved by an older build still restores.
     public private(set) var templateSessionId: UUID?
+    /// The missions he let go of on the briefing (mezo-r36n9.260): a fresh plan merged in later keeps them at last
+    /// week's numbers. Optional so a session saved by an older build still restores.
+    public private(set) var released: Set<UUID>?
     /// Rest between sets when the plan prescribes none (a block without a training style).
     public static let restSeconds: TimeInterval = 90
 
@@ -699,7 +704,14 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
     /// A fresh record baseline replaces the stored one, last time and the catalog id **with their empty values
     /// too**. Without one (an older server) the stored values stay. Either way it counts for later sets only: the
     /// verdicts he has already seen stay.
-    public mutating func apply(plan today: TodayWorkout) {
+    /// The session for a plan with the given missions let go of: they start at last week's numbers and stay there.
+    public init(_ today: TodayWorkout, releasing: Set<UUID>, ref: UUID = UUID(), startedAt: Date = Date()) {
+        self.init(today.withReleasedMissions(releasing), ref: ref, startedAt: startedAt)
+        released = releasing.isEmpty ? nil : releasing
+    }
+
+    public mutating func apply(plan incoming: TodayWorkout) {
+        let today = incoming.withReleasedMissions(released ?? [])
         if let mine = templateSessionId, let theirs = today.templateSessionId, mine != theirs { return }
         var fresh: [UUID] = []
         var map = exercises

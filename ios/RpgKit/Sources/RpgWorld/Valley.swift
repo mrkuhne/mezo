@@ -65,6 +65,8 @@ struct Valley: View {
                     TimelineView(.everyMinute) { t in Cap(Self.stamp(t.date), .white.opacity(0.8)) }
                     Text("Völgy").title(40).accessibilityAddTraits(.isHeader)
                 }
+                // A 40 pt heading on the painted hill: any larger and it covers the Csillagvizsgáló.
+                .dynamicTypeSize(...DynamicTypeSize.large)
                 .padding(.leading, 22).padding(.top, 31 * k)
                 if let settings = nav.onSettings {
                     RoundButton(glyph: .me, label: "Beállítások") { settings() }

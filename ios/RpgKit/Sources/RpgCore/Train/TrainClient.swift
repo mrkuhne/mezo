@@ -416,6 +416,7 @@ extension TrainClient: OutboxSender {
         guard let p = TrainPayloadCodec.decode(WorkoutStartPayload.self, from: item.payload)
         else { return malformed("workout start") }
         let ref = item.groupRef ?? item.id
+        WorkoutRefTemplates.keep(p.templateSessionId, for: ref)
         switch try await client.startWorkout(body: .json(.init(templateSessionId: p.templateSessionId.wire))) {
         case .created(let created):
             let instance = Self.map(try created.body.json)
@@ -435,7 +436,8 @@ extension TrainClient: OutboxSender {
     /// An online start, for the player with a live connection: the same call, with the id remembered under `ref`
     /// so anything queued later in the same session addresses it.
     public func startWorkout(templateSessionId: UUID, ref: UUID) async throws -> WorkoutInstance {
-        try await call {
+        WorkoutRefTemplates.keep(templateSessionId, for: ref)
+        return try await call {
             switch try await client.startWorkout(body: .json(.init(templateSessionId: templateSessionId.wire))) {
             case .created(let created):
                 let instance = Self.map(try created.body.json)
@@ -455,10 +457,22 @@ extension TrainClient: OutboxSender {
     /// The server's workout id for a queued write's `workoutRef`: what this run learned, else today's open
     /// workout (the case after a relaunch), else the finished one — a note or a finish may arrive after the
     /// session was closed. `nil` means the start has not landed yet, so the write waits.
-    private func workoutId(for ref: UUID) async -> UUID? {
+    /// A write finds only its own workout (mezo-r36n9.251): the template day its start asked for (kept on the phone
+    /// when the start was sent, so it survives a relaunch), and a finished one only of the write's own day. A write
+    /// queued by an older build, with no template kept, looks up as before.
+    private func workoutId(for ref: UUID, date: String) async -> UUID? {
         if let known = await memo.id(for: ref) { return known }
-        guard let today = try? await todayWorkout() else { return nil }
-        guard let id = today.open?.id ?? today.completed?.id else { return nil }
+        let template = WorkoutRefTemplates.template(for: ref)
+        guard let today = try? await todayWorkout(templateSessionId: template) else { return nil }
+        let id: UUID?
+        if let template {
+            let open = today.open.flatMap { $0.templateSessionId == template ? $0 : nil }
+            let done = today.completed.flatMap { $0.templateSessionId == template && $0.date == date ? $0 : nil }
+            id = open?.id ?? done?.id
+        } else {
+            id = today.open?.id ?? today.completed?.id
+        }
+        guard let id else { return nil }
         await memo.keep(id, for: ref)
         return id
     }
@@ -468,7 +482,7 @@ extension TrainClient: OutboxSender {
     private func sendSet(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutSetPayload.self, from: item.payload)
         else { return malformed("workout set") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, date: item.date) else { return .retryLater }
         var body = Components.Schemas.SetLogRequest(
             exerciseId: p.exerciseId.wire, setIndex: p.setIndex, weightKg: p.weightKg, reps: p.reps, rir: p.rir,
             side: p.side, note: p.note, kind: p.kind.rawValue,
@@ -497,8 +511,15 @@ extension TrainClient: OutboxSender {
     private func sendSetEdit(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutSetEditPayload.self, from: item.payload)
         else { return malformed("set correction") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
-        guard let setId = try await serverSetId(for: p, workout: workout) else { return .failed("TRAIN_SET_NOT_FOUND") }
+        guard let workout = await workoutId(for: p.workoutRef, date: item.date) else { return .retryLater }
+        let setId: UUID
+        switch try await serverSetId(for: p, workout: workout) {
+        case .found(let id): setId = id
+        case .missing: return .failed("TRAIN_SET_NOT_FOUND")
+        // The workout could not be read (401, 429, 5xx…): the set is not known to be gone, so the correction
+        // waits like any other write (mezo-r36n9.253).
+        case .unread(let status): return Self.map(status)
+        }
         // `legs` absent = the server leaves them untouched; a correction of the main part never wipes its steps.
         var body = Components.Schemas.SetUpdateRequest(weightKg: p.weightKg, reps: p.reps, rir: p.rir,
                                                        side: p.side, note: p.note)
@@ -517,17 +538,27 @@ extension TrainClient: OutboxSender {
     /// The server's id for the corrected set. A correction is queued **behind** the set it corrects (same group),
     /// so by now that set is on the server: its id was remembered when it was logged in this run, and after a
     /// relaunch it is read back from the workout — by exercise and position, the only names the phone has for it.
-    private func serverSetId(for p: WorkoutSetEditPayload, workout: UUID) async throws -> UUID? {
-        if let given = p.setId { return given }
-        guard let exercise = p.exerciseId, let index = p.setIndex else { return nil }
-        if let known = await memo.setId(p.workoutRef, exercise, index) { return known }
-        guard case .ok(let ok) = try await client.getWorkoutDetail(path: .init(id: workout.wire)),
-              let detail = try? ok.body.json else { return nil }
+    enum SetLookup: Equatable { case found(UUID), missing, unread(Int) }
+
+    private func serverSetId(for p: WorkoutSetEditPayload, workout: UUID) async throws -> SetLookup {
+        if let given = p.setId { return .found(given) }
+        guard let exercise = p.exerciseId, let index = p.setIndex else { return .missing }
+        if let known = await memo.setId(p.workoutRef, exercise, index) { return .found(known) }
+        let answer = try await client.getWorkoutDetail(path: .init(id: workout.wire))
+        let detail: Components.Schemas.WorkoutDetailResponse
+        switch answer {
+        case .ok(let ok):
+            guard let d = try? ok.body.json else { return .missing }
+            detail = d
+        case .notFound: return .missing
+        case .unauthorized: return .unread(401)
+        case .undocumented(let code, _): return .unread(code)
+        }
         let found = detail.exercises.first { UUID(uuidString: $0.exerciseId) == exercise }?
             .sets.first { $0.setIndex == index }
-        guard let id = found.flatMap({ UUID(uuidString: $0.id) }) else { return nil }
+        guard let id = found.flatMap({ UUID(uuidString: $0.id) }) else { return .missing }
         await memo.keepSet(id, p.workoutRef, exercise, index)
-        return id
+        return .found(id)
     }
 
     static func legInput(_ l: WorkoutLegPayload) -> Components.Schemas.SetLegInput? {
@@ -538,7 +569,7 @@ extension TrainClient: OutboxSender {
     private func sendSkipExercise(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutSkipExercisePayload.self, from: item.payload)
         else { return malformed("exercise skip") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, date: item.date) else { return .retryLater }
         switch try await client.skipWorkoutExercise(path: .init(id: workout.wire),
                                                     body: .json(.init(exerciseId: p.exerciseId.wire))) {
         case .noContent: return .sent(nil)
@@ -553,7 +584,7 @@ extension TrainClient: OutboxSender {
     private func sendFeedback(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutFeedbackPayload.self, from: item.payload)
         else { return malformed("workout feedback") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, date: item.date) else { return .retryLater }
         // In the app the answers are 0-based; the contract is 1-based (pump 1-4, jointPain 1-3, workload 1-3).
         // Mapped here, at the wire only, so items queued before the fix are corrected too (mezo-r36n9.67).
         let body = p.items.map {
@@ -583,7 +614,7 @@ extension TrainClient: OutboxSender {
             case .undocumented(let code, _): return Self.map(code)
             }
         }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, date: item.date) else { return .retryLater }
         switch try await client.saveWorkoutNote(path: .init(id: workout.wire), body: .json(.init(note: p.note))) {
         case .noContent: return .sent(nil)
         case .notFound: return .failed("TRAIN_WORKOUT_NOT_FOUND")
@@ -596,7 +627,7 @@ extension TrainClient: OutboxSender {
     private func sendFinish(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutFinishPayload.self, from: item.payload)
         else { return malformed("workout finish") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, date: item.date) else { return .retryLater }
         switch try await client.finishWorkout(path: .init(id: workout.wire), body: .json(.init(note: p.note))) {
         case .ok(let ok): return .sent(TrainPayloadCodec.encode(Self.map(try ok.body.json)))
         case .notFound: return .failed("TRAIN_WORKOUT_NOT_FOUND")
@@ -656,4 +687,18 @@ func isNoConnection(_ error: Error) -> Bool {
     if let e = error as? URLError { return codes.contains(e.code) }
     if let c = error as? ClientError, let e = c.underlyingError as? URLError { return codes.contains(e.code) }
     return false
+}
+
+/// Which template day each local workout ref started (mezo-r36n9.251), on the phone, so a write after a relaunch
+/// still knows its own workout. One tiny key per started workout (a read-modify-write of one shared map could lose
+/// an entry when two starts land at once).
+public enum WorkoutRefTemplates {
+    nonisolated(unsafe) public static var defaults: UserDefaults = .standard
+    static func key(_ ref: UUID) -> String { "rpg.train.refTemplate.\(ref.uuidString)" }
+
+    public static func keep(_ template: UUID, for ref: UUID) { defaults.set(template.uuidString, forKey: key(ref)) }
+
+    public static func template(for ref: UUID) -> UUID? {
+        defaults.string(forKey: key(ref)).flatMap(UUID.init(uuidString:))
+    }
 }
