@@ -91,9 +91,14 @@ struct RecipeDetailPage: View {
                 Button("Mégsem", role: .cancel) {}
             } message: { Text("A recept marad, csak a fotója törlődik.") }
             .task(id: recipeId) { await loadExtras(recipe) }
-            .nkToast($toast)
+            .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
             .mealMoment(moment)
-            .onAppear { moment.onToast = { toast = $0 } }
+            .onAppear {
+                moment.onToast = { toast = $0 }
+                moment.onClear = { if toast == $0 { toast = nil } }
+                moment.onRefresh = { onLogged() }
+            }
+            .onDisappear { moment.undo.commitAllNow() }
             .task(id: proseWriting) { if proseWriting { await pollProse(recipe) } }
         } else {
             page(title: "Nincs meg ez a recept") {

@@ -77,12 +77,22 @@ struct MealMomentGate {
     }
 }
 
-/// One per host (the shell, the Étel room, the recipe page): it owns the gate, the sheet's item and the toast callback.
+/// One per host (the shell, the Étel room, the recipe page): it owns the gate, the sheet's item, the „Részletek" page,
+/// the shared deferred delete and the toast callback.
 @MainActor @Observable
 final class MealMomentModel {
     private(set) var presented: MealMoment?
+    /// The meal page opened from the sheet's „Részletek", after the sheet has gone.
+    var details: BoopCore.Meal?
+    let undo = MealUndo()
     @ObservationIgnored private var gate = MealMomentGate()
-    @ObservationIgnored var onToast: (String) -> Void = { _ in }
+    /// „Részletek" was pressed: the page opens once the sheet is gone.
+    @ObservationIgnored private var detailsAfter: BoopCore.Meal?
+    @ObservationIgnored var onToast: (String) -> Void = { _ in } { didSet { undo.onToast = onToast } }
+    /// Takes a line off the host's toast if it is the one showing (the undo line).
+    @ObservationIgnored var onClear: (String) -> Void = { _ in } { didSet { undo.onClear = onClear } }
+    /// The host reads its day again (a correction or a delete from the meal page).
+    @ObservationIgnored var onRefresh: () -> Void = {} { didSet { let r = onRefresh; undo.onCommitted = { r() } } }
 
     /// The host's own sheet (a composer, the recipe form) is up.
     func opened() { gate.surface = .open }
@@ -105,9 +115,25 @@ final class MealMomentModel {
     /// The host's own sheet is gone.
     func surfaceClosed() { act(gate.surfaceClosed()) }
 
-    /// The meal sheet is gone (a swipe, „Vissza a naphoz" or „Részletek").
-    func momentClosed() {
+    /// „Részletek": the sheet goes first, then the meal page opens over the same page.
+    func openDetails() {
+        guard let moment = presented else { return }
+        detailsAfter = moment.meal
         presented = nil
+    }
+
+    /// The sheet's binding: a swipe or „Vissza a naphoz".
+    func dismissMoment() { presented = nil }
+
+    /// The sheet is gone (its `onDismiss`): the meal page opens if asked, else the page is clear again.
+    func momentGone() {
+        presented = nil
+        if let meal = detailsAfter { detailsAfter = nil; details = meal } else { act(gate.surfaceClosed()) }
+    }
+
+    /// The meal page is gone.
+    func detailsGone() {
+        details = nil
         act(gate.surfaceClosed())
     }
 
@@ -121,7 +147,8 @@ final class MealMomentModel {
 }
 
 extension View {
-    /// The single presenter of the meal sheet, used by the shell, the Étel room and the recipe page.
+    /// The single presenter of the meal sheet and its „Részletek" page, used by the shell, the Étel room and the recipe
+    /// page. A sheet over the page, never an overlay inside another sheet (#143).
     func mealMoment(_ model: MealMomentModel) -> some View {
         modifier(MealMomentPresenter(model: model))
     }
@@ -131,18 +158,34 @@ private struct MealMomentPresenter: ViewModifier {
     @Bindable var model: MealMomentModel
 
     func body(content: Content) -> some View {
-        // Read the item here so the page re-renders when it flips (boop-ios.md §9).
-        content.sheet(item: Binding(get: { [p = model.presented] in p }, set: { if $0 == nil { model.momentClosed() } })) { moment in
-            MealMomentPlaceholder(moment: moment)
-        }
+        // Read the items here so the page re-renders when they flip (boop-ios.md §9).
+        content
+            .sheet(item: Binding(get: { [p = model.presented] in p }, set: { if $0 == nil { model.dismissMoment() } }),
+                   onDismiss: { model.momentGone() }) { moment in
+                MealMomentSheet(moment: moment) { model.openDetails() }
+            }
+            .fullScreenCover(item: Binding(get: { [d = model.details] in d }, set: { if $0 == nil { model.details = nil } }),
+                             onDismiss: { model.detailsGone() }) { meal in
+                MealMomentDetail(meal: meal, undo: model.undo, onSaved: { model.onRefresh() }, onClose: { model.details = nil })
+                    .environment(\.nkRoomLook, EtelLook.room)
+            }
     }
 }
 
-/// Stand-in until the sheet lands (step 7).
-private struct MealMomentPlaceholder: View {
-    let moment: MealMoment
-    var body: some View {
-        Text(moment.meal.title ?? "").nkFont(18).foregroundStyle(.white).presentationDetents([.medium])
-            .presentationBackground(NK.ground)
+#if DEBUG
+extension MealMoment {
+    /// `-previewMealMoment ot|ketto|foto`: an invented meal (5 stars, 2 stars, photo waiting) through the shared presenter.
+    static func preview(_ kind: String?) -> MealMoment? {
+        let (title, score, quiet): (String, Double, [String]) = switch kind {
+        case "ot": ("Lazac, quinoa, sült zöldség", 0.91, [])
+        case "ketto": ("Rántott sajt hasábburgonyával", 0.34, [])
+        case "foto": ("Csirkés tál avokádóval", 0.74, ["a fotó még a telefonon vár"])
+        default: ("", 0, [])
+        }
+        guard !title.isEmpty else { return nil }
+        let meal = BoopCore.Meal(id: UUID(), slot: "lunch", loggedAt: BoopClock.now(), mealDate: "2026-11-30", title: title,
+                                 macros: Macros(kcal: 612, p: 41, c: 58, f: 22), score: score)
+        return MealMoment(meal: meal, quiet: quiet)
     }
 }
+#endif

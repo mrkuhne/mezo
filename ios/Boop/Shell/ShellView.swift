@@ -37,6 +37,7 @@ struct ShellView: View {
     @State private var meal: MealStart?
     /// The meal sheet after a save from the global „+" (mezo-r36n9.240, spec §5.4).
     @State private var moment = MealMomentModel()
+    @Environment(\.scenePhase) private var scenePhase
     /// The cash expense sheet the "+" sheet asked for (opens once that sheet has gone), and whether it is up.
     @State private var penzAfterCapture = false
     @State private var penzCapture = false
@@ -140,9 +141,19 @@ struct ShellView: View {
         .environment(\.openDestination, { router.go($0) })
         .environment(\.openMeal, { meal = $0 })
         .environment(\.openCapture, { capturing = true })
-        .nkToast($toast)
+        .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
         .mealMoment(moment)
-        .onAppear { moment.onToast = { toast = $0 } }
+        .onAppear {
+            moment.onToast = { toast = $0 }
+            moment.onClear = { if toast == $0 { toast = nil } }
+            moment.onRefresh = { [weak ritmus] in ritmus?.shellMealDone() }
+            #if DEBUG
+            if let sample = MealMoment.preview(UserDefaults.standard.string(forKey: "previewMealMoment")) {
+                Task { try? await Task.sleep(for: .milliseconds(1500)); moment.arrive(.moment(sample, toast: "")) }
+            }
+            #endif
+        }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { moment.undo.commitAllNow() } }
         .preferredColorScheme(.dark)
         // page-level presentations (boop-ios.md §9)
         .environment(\.openPick, { handle($0, afterSheet: false) })
