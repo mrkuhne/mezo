@@ -265,6 +265,13 @@ The same loop for each, in this order: **3 Edzés** (EDZ, BLK; PLY already verif
   .265 does not apply: the Ma-wall phases it fixes are not reachable in the RPG app. The „+” Napló entry opens the
   „a Boop appban van” page (Kiadás already did); `RouteTableTests` covers the Napló door, Évad / Forma / Pénz / Levél,
   the evening close and the weekly review.
+- Task 10: fresh review on the most capable model — no Health path, no route crash, Boop diff empty. Fixed: turning
+  the main switch off now takes the armed alarms down and no alarm permission is asked while it is off; turning it on
+  arms his reminders at once; the evening round never counts as due in Energia (it is Boop's evening close); the
+  widgets, the workout Live Activity and the install-expiry warning name „Boop RPG” (the warning stays behind the main
+  switch, #173). Three minor or unreachable finds went to their own issue. `ios/scripts/install-rpg-on-phone.sh` was
+  written here (step 1 had not). Phone: Boop, Boop RPG and the old health probe all fit on the free team; the valley
+  holds 58–60 frames per second on the phone (Instruments, 10 s, no hitches).
 
 ## Amire most adsz engedélyt
 

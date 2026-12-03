@@ -42,7 +42,7 @@ struct DayProvider: TimelineProvider {
 // MARK: - Shared pieces
 
 enum WidgetCopy {
-    static let stale = "Nyisd meg a Boopot a mai tervhez"
+    static let stale = "Nyisd meg a Boop RPG-t a mai tervhez"
     static let empty = "Mára nincs több teendő"
 
     static func clock(_ d: Date) -> String {
@@ -218,7 +218,7 @@ struct LockWidget: Widget {
         StaticConfiguration(kind: "boop.lock", provider: DayProvider()) { entry in
             LockFace(entry: entry)
         }
-        .configurationDisplayName("Boop · Következő")
+        .configurationDisplayName("Boop RPG · Következő")
         .description("A következő teendő és a következő emlékeztető a zárolt képernyőn.")
         .supportedFamilies([.accessoryRectangular, .accessoryInline])
     }
@@ -238,7 +238,7 @@ struct LockFace: View {
     var body: some View {
         Group {
             if family == .accessoryInline {
-                if let t = entry.day.next { Text("\(WidgetCopy.clock(t.at)) \(t.title)") } else { Text(entry.day.state == .stale ? "Boop" : WidgetCopy.empty) }
+                if let t = entry.day.next { Text("\(WidgetCopy.clock(t.at)) \(t.title)") } else { Text(entry.day.state == .stale ? "Boop RPG" : WidgetCopy.empty) }
             } else {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("BOOP · KÖVETKEZŐ").font(.system(size: 11, weight: .medium)).opacity(0.8)

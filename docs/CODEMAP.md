@@ -1567,5 +1567,6 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 Sources that could not be bound to a feature block by convention — bind them by adding the missing controller/`key_files` entry, or read them directly.
 
 - **Feature doc** [`docs/features/_platform-api-backend.md`](features/_platform-api-backend.md) — its `key_files` point outside any single feature package
+- **Feature doc** [`docs/features/rpg-ios.md`](features/rpg-ios.md) — its `key_files` point outside any single feature package
 - **Features with no `docs/features/` doc:** `medication`
   There is no HOW doc for these — read the code, and write the doc when you touch them (AGENTS.md §Documentation).

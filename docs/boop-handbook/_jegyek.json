@@ -3211,5 +3211,49 @@
     "munkamenet": "RPG-világ · leírás",
     "mit_kapsz": "Egy teljes lista és egy leírás arról, hogyan kerül át a hat terület hiánytalanul az RPG-appba; te hagyod jóvá.",
     "szulo": "mezo-r36n9.247"
+  },
+  "mezo-r36n9.283": {
+    "cim": "Sport: nagy betűméretnél egymásra csúsznak a feliratok",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "RPG-világ · építés",
+    "mit_kapsz": "A legnagyobb betűméretnél is olvasható marad a Sport napi idővonala és a heti terhelés kártyája, a Boopban és az RPG-appban is.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.284": {
+    "cim": "Egy reggeli teszt néha ok nélkül elbukik",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "RPG-világ · építés",
+    "mit_kapsz": "Nem látsz változást; a gépi ellenőrzés megbízhatóbb lesz, nem riaszt feleslegesen.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.285": {
+    "cim": "Boop: a Check-inek fülön angolul jelennek meg a körök nevei",
+    "tipus": "Hiba",
+    "szakasz": "B3 Napi ritmus",
+    "terulet": [
+      "Napló"
+    ],
+    "munkamenet": "RPG-világ · építés",
+    "mit_kapsz": "A Boop Energia oldalán a körök magyarul látszanak: Reggel, Délben, Délután, Este.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.247.3": {
+    "cim": "RPG-app: három apró javítás az átnézés után",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "RPG-világ · építés",
+    "mit_kapsz": "Ma nem látsz változást: három ritka helyzetet javít, amelyek most nem fordulnak elő az RPG-appban.",
+    "szulo": "mezo-r36n9.247"
   }
 }
