@@ -648,7 +648,7 @@
     },
     "kezikonyv:05-alvas/03-alvas-szoba": {
       "page_id": "4168968e-752b-81cb-beba-cf20c07382ed",
-      "hash": "abaab357c5a8"
+      "hash": "252694448dee"
     },
     "kezikonyv:05-alvas/04-hipnogram-egyszer": {
       "page_id": "4168968e-752b-816a-bc59-ce98decb5d48",
@@ -752,7 +752,7 @@
     },
     "kezikonyv:07-edzes/10-sport-futas": {
       "page_id": "4168968e-752b-8189-bcd3-caf1aa23fda3",
-      "hash": "bad02839e92e"
+      "hash": "a34cb2ac993d"
     },
     "kezikonyv:07-edzes/11-kihagyas-kimelo": {
       "page_id": "4168968e-752b-8119-981d-e24f027f7f4f",
@@ -3124,7 +3124,7 @@
     },
     "kezikonyv:13-suly/01-terulet": {
       "page_id": "4238968e-752b-81d6-8a52-e97ad5502a0a",
-      "hash": "ad9ad0363048"
+      "hash": "df4911807a12"
     },
     "funkciok:train-edzes-potlas": {
       "page_id": "4238968e-752b-819f-bab8-f96899472c87",
@@ -3332,7 +3332,7 @@
     },
     "kezikonyv:07-edzes/20-mezociklusaim": {
       "page_id": "4248968e-752b-81d6-9999-cd970298e62b",
-      "hash": "f27730a7610a"
+      "hash": "d1d5be095ec8"
     },
     "jegyek:mezo-r36n9.184": {
       "page_id": "4258968e-752b-8120-9091-c0c8758e57be",
@@ -4673,6 +4673,14 @@
     "kiadasok:faf73ccc9": {
       "page_id": "42f8968e-752b-817a-a15f-e013eb58f777",
       "hash": "95209df74e58"
+    },
+    "jegyek:mezo-r36n9.288.16": {
+      "page_id": "42f8968e-752b-813c-b029-e61287527758",
+      "hash": "7e5dd620c413"
+    },
+    "kiadasok:ee8450fe0": {
+      "page_id": "42f8968e-752b-817c-8d09-e7e6f94862a3",
+      "hash": "bd39fe40d347"
     }
   }
 }
