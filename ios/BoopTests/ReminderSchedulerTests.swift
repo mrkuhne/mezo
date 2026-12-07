@@ -118,6 +118,20 @@ struct ReminderSchedulerTests {
         if case .armed(let until) = sch.state[r.id] { #expect(until != nil) } else { Issue.record("alarm not armed") }
     }
 
+    /// Emlékeztetők hidden (`mezo-r36n9.288.3`): nothing is armed, and what the family armed before is cleared.
+    @Test func schedulesNothingWhileHidden() async {
+        let s = store(), a = FakeAlarms(), c = SchedCenter()
+        s.upsert(alarmReminder()); s.upsert(noteReminder())
+        c.pending = ["boop.rem.stale.2026-01-01", "other.keep"]
+        let n = now
+        let sch = ReminderScheduler(store: s, alarms: a, center: c, clock: { n }, calendar: cal, hidden: true)
+        await sch.refresh(askPermission: true)
+        #expect(a.scheduled.isEmpty && a.requests == 0)
+        #expect(c.requests.isEmpty)
+        #expect(c.cancelled.contains("boop.rem.stale.2026-01-01") && !c.cancelled.contains("other.keep"))
+        #expect(sch.state.isEmpty)
+    }
+
     @Test func alarmPermissionAskedOnlyWhenAskPermission() async {
         let s = store(), a = FakeAlarms(.notDetermined), c = SchedCenter()
         s.upsert(alarmReminder())

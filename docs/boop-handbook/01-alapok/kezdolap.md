@@ -2,7 +2,7 @@
 cim: Kezdőlap — a tíz gömb köre
 szint: Funkció
 terulet: Alapok
-allapot: Élesben
+allapot: Kihagyva
 hol: [iPhone app]
 szulo: 00-attekintes
 szakasz: [Kezdőlap]
@@ -10,6 +10,8 @@ osszefoglalo: Az appot megnyitva tíz élő gömb fogad egy körben, alsó sáv 
 ---
 
 ## Mit csinál
+**2026-12-07 óta nem ez nyílik:** a négy fül Ma lapja váltotta (**[navigáció](navigacio)**). A kód megmaradt.
+
 Az app megnyitásakor ez az első képernyő. Fent a **boop** felirat, középen **tíz élő gömb egy körben**, mögöttük
 fotózott ködös hegygerinc, előtte lassan szálló köd.
 

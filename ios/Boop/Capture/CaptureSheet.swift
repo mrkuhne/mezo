@@ -117,7 +117,7 @@ struct CaptureSheet: View {
 
     /// The meal chips on the sheet: the core only (spec §5.8, `mezo-r36n9.288.3`) — Recept and Kamra belong to a
     /// hidden area and wait in `allFoodChips`.
-    static var foodChips: [(glyph: String, title: String, pick: CapturePick)] { allFoodChips.filter { !HiddenAreas.isHidden($0.pick) } }
+    nonisolated static var foodChips: [(glyph: String, title: String, pick: CapturePick)] { allFoodChips.filter { !HiddenAreas.isHidden($0.pick) } }
 
     /// Every meal chip, all real: each opens the composer at its entrance (the barcode one lands on the scanner).
     static let allFoodChips: [(glyph: String, title: String, pick: CapturePick)] = [
@@ -128,7 +128,7 @@ struct CaptureSheet: View {
 
     /// The doors on the sheet: the core only (spec §5.8, `mezo-r36n9.288.3`) — Kiadás and Emlékeztető belong to hidden
     /// areas and wait in `allDoors`.
-    static var doors: [(glyph: String, title: String, sub: String, pick: CapturePick)] { allDoors.filter { !HiddenAreas.isHidden($0.pick) } }
+    nonisolated static var doors: [(glyph: String, title: String, sub: String, pick: CapturePick)] { allDoors.filter { !HiddenAreas.isHidden($0.pick) } }
 
     /// The web app's nine quick-log doors (`docs/features/today.md` §Quick capture, less Étkezés which is the card
     /// above) plus the cash expense — every one real.

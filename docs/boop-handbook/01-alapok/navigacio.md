@@ -1,42 +1,38 @@
 ---
-cim: Navigáció — a kör és a szobák
+cim: Navigáció — négy fül, „+” és „Kérdezd Boopot”
 szint: Funkció
 terulet: Alapok
 allapot: Élesben
 hol: [iPhone app]
 szulo: 00-attekintes
-szakasz: [B2, Kezdőlap]
-osszefoglalo: Az app a tíz gömb körével nyit, alsó sáv nélkül; minden más szoba, a gömbökből nyílik, visszagombbal, és egy lebegő „+” rögzít.
+szakasz: [B2, Kezdőlap, Világos S1]
+osszefoglalo: Az app alján négy fül van (Ma · Napló · Edzés · Test), mellette külön a „+”, fölöttük minden fülön a „Kérdezd Boopot” sor; a többi szoba ezekből nyílik, visszagombbal.
 ---
 
 ## Mit csinál
-Az app a **[kezdőlappal](kezdolap)** nyit: tíz élő gömb egy körben, középen Boop gömbjével. **Nincs alsó sáv és nincsenek
-„helyek”** (2026-11-28 óta) — csak a kör és a **szobák**, amelyek a gömbökből nyílnak, és visszagombbal zárulnak.
+2026-12-07 óta (a világos újrahúzás első szelete) az app a **Ma** füllel nyit. Alul egy üvegsáv:
 
-| Szoba | Honnan nyílik | Mi van benne |
-|---|---|---|
-| **Nap** | a Nap gömb | Saját sáv: **Ma** (a mai nap oldala) · **Napok** (az elmúlt 14 nap, soronként a nap lapja) · **Boop** |
-| **Évad** | az Évad gömb | A mai Évad oldal (a saját füles szobája a következő lépés) |
-| **Boop** | a középső gömb, vagy a „Kérdezd Boopot” sor | A beszélgetés |
-| **Alvás, Étel, Edzés, Energia, Súly, Forma, Pénz, Levél** | a saját gömbjük | A terület, a **[közös vázból](terulet-vaz)** |
+| Fül | Mi van rajta most |
+|---|---|
+| **Ma** | Az **[új Ma oldal](../02-ma/uj-ma-oldal)**: a három napi pontszám gyűrűje, Boop üzenete, kaja, sport, egészség és a nap idővonala |
+| **Napló** | Ideiglenesen az eddigi Napok lap (az elmúlt 14 nap); az új Napló a következő szeletekben jön |
+| **Edzés** | Ideiglenesen az eddigi Edzés szoba, a saját belső füleivel |
+| **Test** | Ideiglenesen két ajtó: **Alvás** és **Súly** — a saját szobájuk nyílik a Test fül fölé |
 
-A jobb alsó sarokban a lebegő üveg **„+”** bárhonnan a gyors rögzítést nyitja; a beszélgetésen nincs, egy szoba sávja
-fölé följebb ül.
+A sáv mellett, külön gombon a **„+”** a gyors rögzítést nyitja. A sáv fölött minden fülön ott a **„Kérdezd Boopot”**
+sor: a beszélgetést nyitja, az új, sötét kinézetben. Egy szoba (Alvás, Súly, Étel, Sport) a fül fölé nyílik,
+visszagombbal zárul; ilyenkor a lebegő „+” följebb ül.
 
 ## Hogyan működik
-Minden korábbi „menj oda” hivatkozás szobába visz: a „Kérdezd meg Boopot” sorok a beszélgetésre, az Edzés „évad
-megnyitása”, a Súly „Évad” és a Ma fal Évad kártyái az Évad szobába. Ha egy szoba nyitva van, és onnan másikba
-mész, az első becsukódik, és fél másodperc múlva nyílik a második. Egy korábban megjegyzett hely az első indításkor
-egyszer átfordul: Napló → Nap › Napok, Boop → beszélgetés, Évad → Évad szoba, minden más → a kör.
+Minden „menj oda” kérés egy helyen dől el: a Ma fal kártyái, a „+” lap, egy értesítés koppintása és a korábban
+megjegyzett hely is ezen megy át. Az Edzés szoba kérése az Edzés fület hozza elő, az Alvás és a Súly a Test fül fölé
+nyílik, a Napok a Napló fület. Ami **[el van rejtve](elrejtett-teruletek)**, arra a kérés nem nyit semmit. A már
+meglátogatott fülek életben maradnak, így visszaváltáskor ott folytatod, ahol abbahagytad; az app a legutóbbi fület
+megjegyzi.
 
 ## Miért így
-Döntések napló, 1. pont (2026-11-11): **egy kezdőlap és egy napi ritmus** a gerinc, nem öt külön „app”. A cél,
-hogy a Boop soha ne tűnjön 4–5 külön alkalmazásnak.
-
-2026-11-28-án a négy hely és az alsó sáv is kikerült: a kör és a szobák maradtak.
-
-2026-11-16-án ehhez jött a kör: egy ideig háromféle kezdőlap-elképzelés élt egyszerre, és a kör meg a Terv tervezett
-területrácsa ugyanazt a munkát végezte volna. A kör lett a bejárat, a Terv pedig visszakapta a saját dolgát.
+A tulajdonos a Bevel-irányú újrahúzást választotta (2026-12-07): kevesebb, de mélyebb lap, mindig ugyanott a
+navigáció. A gömbök köre (2026-11-16 – 12-07) és előtte a Ma · Évad · Napló · Boop sáv ezzel lecserélődött.
 
 ## Beállítások
 Nincs.
@@ -45,9 +41,8 @@ Nincs.
 Nincs.
 
 ## Mi jön még
-- A közép mögötti Nap oldal helyére **élő fal** kerül: legfeljebb három dolog, amit Boop épp mondani akar.
-- Az Évad szoba saját füles szobává válik.
-- Napok · Minták: Boop következtetései a B8-ban.
+- Az igazi Napló, Edzés és Test fül a világos újrahúzás következő szeleteiben.
+- A gömbök kora véget ért: a kör kódja megmaradt, de nem nyílik meg.
 
 ## Mi marad ki
-Az alsó sáv (előbb az S1–S3 öt területes, majd a Ma · Évad · Napló · Boop) — lecseréltük. És az Évad **nem** lesz területmenü: azt a munkát a kör végzi.
+A gömbök köre mint kezdőlap, és a rejtett területek a navigációban.

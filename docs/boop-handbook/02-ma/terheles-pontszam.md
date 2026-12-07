@@ -2,10 +2,10 @@
 cim: Terhelés — a nap terhelése és a mai cél
 szint: Kis funkció
 terulet: Ma
-allapot: Részben kész
-hol: [Háttérrendszer]
+allapot: Élesben
+hol: [Háttérrendszer, iPhone app]
 szulo: 00-attekintes
-szakasz: [S2]
+szakasz: [S2, Világos S1]
 osszefoglalo: A szerver minden nap kiszámolja, mennyire terhelt a napod (0–100 % fölött is), és a Regenerációdból egy mai célsávot ad hozzá.
 ---
 
@@ -42,7 +42,7 @@ A 100 %-os nap és a görbe meredeksége a szerver beállításában hangolható
 | `wearable_workout`, `daily_metric` | Az Egészségből jövő edzések, lépés, aktív kalória |
 
 ## Mi jön még
-A Terhelés-gyűrű a Ma oldalon és a részletes oldala — a világos újrahúzás S1 szelete rajzolja ki.
+A gyűrű és a részletes lap 2026-12-07 óta él a Ma oldalon (**[új Ma oldal](uj-ma-oldal)**). Következik: a pontszám napi múltja a szerverről.
 
 ## Mi marad ki
 Pulzuszónák alapján számolt terhelés (amíg az edzésekhez nem jön pulzus).

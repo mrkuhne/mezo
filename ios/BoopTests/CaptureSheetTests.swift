@@ -6,13 +6,20 @@ import BoopCore
 /// expense, every one real, and the meal chips as before.
 struct CaptureSheetTests {
     @Test func theNineDoorsPlusTheExpense() {
+        #expect(CaptureSheet.allDoors.map(\.title) == ["Víz", "Kiegészítők", "Edzés indítása", "Sport", "Súly", "Check-in",
+                                                       "Napló", "Alvás", "Kiadás", "Emlékeztető"])
+        #expect(CaptureSheet.allFoodChips.map(\.title) == ["Fotó", "Szöveg", "Vonalkód", "Recept", "Kamra", "Ital"])
+    }
+
+    /// The redesign trimmed the sheet (`mezo-r36n9.288.3`, spec §5.1): the hidden areas' doors stay in code only.
+    @Test func theTrimmedSheetShowsNoHiddenDoor() {
         #expect(CaptureSheet.doors.map(\.title) == ["Víz", "Kiegészítők", "Edzés indítása", "Sport", "Súly", "Check-in",
-                                                    "Napló", "Alvás", "Kiadás", "Emlékeztető"])
-        #expect(CaptureSheet.foodChips.map(\.title) == ["Fotó", "Szöveg", "Vonalkód", "Recept", "Kamra", "Ital"])
+                                                    "Napló", "Alvás"])
+        #expect(CaptureSheet.foodChips.map(\.title) == ["Fotó", "Szöveg", "Vonalkód", "Ital"])
     }
 
     @Test func everyDoorOpensSomethingReal() {
-        let byTitle = Dictionary(uniqueKeysWithValues: CaptureSheet.doors.map { ($0.title, $0.pick) })
+        let byTitle = Dictionary(uniqueKeysWithValues: CaptureSheet.allDoors.map { ($0.title, $0.pick) })
         #expect(byTitle["Víz"] == .quick(.water))
         #expect(byTitle["Kiegészítők"] == .quick(.supplements))
         #expect(byTitle["Edzés indítása"] == .area(.mozgas))
