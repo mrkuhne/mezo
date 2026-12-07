@@ -181,12 +181,12 @@ func evesPlainList(_ keys: [String]) -> String {
     return ([evesMuscle(first)] + keys.dropFirst().map(evesMuscleLower)).joined(separator: ", ")
 }
 
-/// „FELSŐ" / „LÁB" / „LEZÁRÁS".
+/// „Felső" / „Láb" / „Lezárás".
 func evesKindText(_ b: WireYearBlock) -> String {
     switch b.kind {
-    case "lower": "LÁB"
-    case "consolidation": "LEZÁRÁS"
-    default: "FELSŐ"
+    case "lower": "Láb"
+    case "consolidation": "Lezárás"
+    default: "Felső"
     }
 }
 
