@@ -161,14 +161,9 @@ struct CheckinView: View {
     private func dial(size: CGFloat) -> some View {
         let v = flow.value
         return ZStack {
-            VKRing(spec: VKRingSpec(value: max(0.02, Double(v) / 10), hue: look.ring), size: size, stroke: 16, sweeps: false)
-            VStack(spacing: 0) {
-                Text("\(v)").font(.system(size: size * 0.32, weight: .light)).monospacedDigit().foregroundStyle(VK.ink)
-                    .contentTransition(.numericText(value: Double(v)))
-                Text("a 10-ből").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .allowsHitTesting(false)
+            VKDialRing(value: Double(v), max: 10, word: "a 10-ből", hue: look.ring, size: size,
+                       accessibilityName: q.label)
+                .allowsHitTesting(false)
         }
         .frame(width: size * 1.36, height: size * 1.2)
         .contentShape(Circle())
