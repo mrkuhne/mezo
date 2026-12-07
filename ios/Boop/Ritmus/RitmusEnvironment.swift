@@ -52,6 +52,12 @@ final class RitmusEnvironment {
     /// Which supplement groups were taken, per user (`supplements-taken.json` in the user's folder): the room, Ma and the
     /// quick sheet read it; the sender (inside `RitmusClient`) writes the delivered intake ids into it.
     @ObservationIgnored let supplementTaken: SupplementTakenStore
+    /// The Napló tab's day markers (`mezo-r36n9.288.5`, `day-marks.json` in the user's folder); `marksTick` moves on
+    /// every change so the tab redraws. The fetch is set by `live` (nil in tests and previews: the phone's copy only).
+    @ObservationIgnored let dayMarks: DayMarksStore
+    private(set) var marksTick = 0
+    @ObservationIgnored var dayMarkersSource: (@Sendable (_ from: String, _ to: String) async throws -> [DayMarkerPayload])?
+    func dayMarksChanged() { marksTick += 1 }
     /// The signed-in user's reminders (a seam: tests hand in their own).
     @ObservationIgnored var reminderStore: @MainActor () -> ReminderStore? = { ReminderHub.store }
     /// Lets the outbox's delivery listener reach the chat attached after it.
@@ -106,6 +112,7 @@ final class RitmusEnvironment {
         userDirectory = ledgerDirectory.deletingLastPathComponent()
         goalHistoryFile = userDirectory.appendingPathComponent("goal-history.json")
         self.supplementTaken = supplementTaken ?? SupplementTakenStore(fileURL: userDirectory.appendingPathComponent("supplements-taken.json"))
+        dayMarks = DayMarksStore(fileURL: userDirectory.appendingPathComponent("day-marks.json"))
         // A delivery clears the pending flag only when no newer version of the same id (a note sent after an
         // in-flight check-in) is still queued — that one clears it when it arrives.
         let queue = OutboxRef()
@@ -419,6 +426,7 @@ final class RitmusEnvironment {
             naplo: { from, to in try await ritmus.fetchNaplo(from: from, to: to) },
             journal: { date in try await ritmus.journalLines(on: date) },
             supplementTaken: taken)
+        env.dayMarkersSource = { from, to in try await ritmus.fetchDayMarkers(from: from, to: to) }
         SupplementTickHub.bind(env)
         env.attachChat(client: client)
         env.watchNetwork()

@@ -37,6 +37,7 @@ struct VilagosShell: View {
                 }
             }
             VKBottomChrome(tab: tabBinding, onAsk: { open(.chat) }, onPlus: openCapture)
+                .ignoresSafeArea(.keyboard, edges: .bottom)   // stays under the keyboard (Napló's journal field, S3)
                 .opacity(overlayUp ? 0 : 1)
                 .allowsHitTesting(!overlayUp)
                 .accessibilityHidden(overlayUp)
@@ -82,8 +83,7 @@ struct VilagosShell: View {
             MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
                    onChat: { open(.chat) })
         case .naplo:
-            NapokOnlyRoom(brief: morning?.brief, onBack: { select(.ma) }, onMa: { select(.ma) })
-                .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
+            NaploPage(onTab: select)   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
             NapView(initialRoom: .mozgas, onHome: { select(.ma) })
                 .environment(\.roomEntry, RoomEntry(.mozgas))

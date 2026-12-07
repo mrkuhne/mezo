@@ -261,7 +261,7 @@ public struct RitmusClient: OutboxSender {
         case .ok: return .sent(nil)
         case .badRequest: return Self.map(400)
         case .unauthorized: return Self.map(401)
-        case .undocumented(let code, _): return Self.map(code)
+        case .undocumented(let code, _): return (200..<300).contains(code) ? .sent(nil) : Self.map(code)
         }
     }
 
