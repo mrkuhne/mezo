@@ -37,11 +37,13 @@ online-only).
 ## 3. Architecture & data flow
 
 ```
-tile tap → DayMarksStore (per-user day-marks.json, instant)
+tile tap → RitmusEnvironment.stepDayMark (count from the store, store first, rolled back if the enqueue throws)
+         → DayMarksStore (per-user day-marks.json, instant)
          → Outbox (OutboxKind.dayMarker, group daymark|day|kind, in order)
          → RitmusClient.sendDayMarker → PUT /api/day-markers/{date}/{kind} {count}
 page load → RitmusClient.fetchDayMarkers → GET /api/day-markers?from&to
-         → DayMarksStore.merge (server wins, except day/kinds still queued in the outbox)
+         → DayMarksStore.merge (server wins, except day/kinds still queued in the outbox
+                                or tapped after the read started — dayMarkGeneration stamps)
 ```
 
 Backend: `DayMarkerController` (implements the generated `DayMarkerApi`) → `DayMarkerService` →
@@ -85,14 +87,20 @@ companion package, reading `DayMarkerRepository` (owner-scoped).
 ## 8. Testing
 
 `DayMarkerApiIT` (6 tests, HTTP-only, no populator): put/get, overwrite, range order and absence, range cap,
-date-window error, other-owner isolation. iOS: BoopKit `NaploNumbersTests`; the store merge is covered with the
-outbox tests. Run with `-Dmezo.test.use-testcontainers=true`.
+date-window error, other-owner isolation. iOS: BoopKit `NaploNumbersTests`; Boop `NaploMarksTests` (two quick
+taps both count, range clamp, a server read started before a tap does not undo it). Run with `-Dmezo.test.use-testcontainers=true`.
 
 ## 9. Decisions, gotchas & deferred
 
 - Whole count, last write wins — two phones offline overwrite each other; accepted for a personal counter.
 - Window of 7 days back mirrors the day-close/check-in catch-up rule; a day further back is refused, not clamped.
-- The server merge keeps the day/kinds still queued in the outbox, otherwise a refresh would roll the tile back.
+- The server merge keeps the day/kinds still queued in the outbox, otherwise a refresh would roll the tile back;
+  it also keeps any day/kind tapped after the read started (the tap may already be delivered and out of the queue).
+- A tap computes the next count from the store, not from the rendered value — two quick taps both count and a tap
+  after midnight starts the new day. An older refused write of the same day/kind is removed when a newer is queued,
+  so „Újra" can never resend an old count over a new one.
+- The server sets the count with one native `insert … on conflict … where is_deleted = false do update` on the
+  partial unique index, so two first writes at the same moment never end in a unique-key error.
 - Deferred: AI reading, a „víz levonása”, a voice note from the tab.
 
 ## 10. Key files
