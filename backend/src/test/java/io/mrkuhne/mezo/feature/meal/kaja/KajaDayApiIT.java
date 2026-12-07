@@ -7,7 +7,9 @@ import io.mrkuhne.mezo.feature.auth.OwnerProperties;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
+import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.WaterLogPopulator;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,7 @@ class KajaDayApiIT extends ApiIntegrationTest {
     @Autowired private OwnerProperties ownerProperties;
     @Autowired private PantryItemPopulator pantryPopulator;
     @Autowired private WaterLogPopulator waterPopulator;
+    @Autowired private SleepLogPopulator sleepPopulator;
 
     private UUID ownerId() {
         return databasePopulator.populateUser(ownerProperties.ownerEmail());
@@ -39,7 +42,11 @@ class KajaDayApiIT extends ApiIntegrationTest {
     }
 
     private JsonNode day(LocalDate date) throws Exception {
-        ResponseEntity<String> res = exchangeForResponse(HttpMethod.GET, "/api/fuel/kaja/" + date, null,
+        return day("/api/fuel/kaja/" + date);
+    }
+
+    private JsonNode day(String path) throws Exception {
+        ResponseEntity<String> res = exchangeForResponse(HttpMethod.GET, path, null,
             ownerAuthHeaders());
         assertThat(res.getStatusCode().value()).as(res.getBody()).isEqualTo(200);
         return objectMapper.readTree(res.getBody());
@@ -72,6 +79,42 @@ class KajaDayApiIT extends ApiIntegrationTest {
                 assertThat(g.get("value").asInt()).isEqualTo(1500);
             }
         });
+    }
+
+    /** Final review I-1: the week strip's ring for a day is that day's own score, history inputs included. */
+    @Test
+    void testGetKajaDay_weekRingEqualsTheDaysOwnScore_whenLateEatingApplies() throws Exception {
+        UUID owner = ownerId();
+        for (int i = 1; i <= 6; i++) {
+            sleepPopulator.createTrackerSleepLog(owner, DAY.minusDays(i), "22:00", "06:00", new BigDecimal("8.0"), 4,
+                null, null, null, null, null, null, null, "manual", null, null);
+        }
+        PantryItemEntity food = pantryPopulator.createFood(owner, "Csirkemell", DAY.plusMonths(1));
+        postMeal(food, "breakfast", DAY + "T08:00:00+01:00", 300);
+        postMeal(food, "dinner", DAY + "T21:30:00+01:00", 900);
+
+        int own = day(DAY).get("score").asInt();
+        JsonNode next = day(DAY.plusDays(1));
+        JsonNode ring = null;
+        for (JsonNode w : next.get("week")) {
+            if (w.get("date").asText().equals(DAY.toString())) {
+                ring = w;
+            }
+        }
+        assertThat(ring).isNotNull();
+        assertThat(ring.get("score").asInt()).isEqualTo(own);
+    }
+
+    /** Final review I-3: score-only callers (Ma, Napló) skip the week strip. */
+    @Test
+    void testGetKajaDay_shouldSkipTheWeek_whenWeekFalse() throws Exception {
+        UUID owner = ownerId();
+        PantryItemEntity food = pantryPopulator.createFood(owner, "Csirkemell", DAY.plusMonths(1));
+        postMeal(food, "lunch", DAY + "T13:00:00+01:00", 900);
+
+        JsonNode d = day("/api/fuel/kaja/" + DAY + "?week=false");
+        assertThat(d.get("week")).isEmpty();
+        assertThat(d.get("score").asInt()).isEqualTo(day(DAY).get("score").asInt());
     }
 
     @Test

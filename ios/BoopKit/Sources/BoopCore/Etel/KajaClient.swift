@@ -3,9 +3,10 @@ import BoopAPI
 
 // Kaja reads (mezo-r36n9.288.8): the day aggregate and the goal override. Same error mapping as every food read.
 extension FoodClient {
-    public func kajaDay(_ date: String) async throws -> KajaDay {
+    /// `week: false` leaves the week strip empty — for the score-only reads of Ma and Napló.
+    public func kajaDay(_ date: String, week: Bool = true) async throws -> KajaDay {
         try await call {
-            switch try await client.getKajaDay(path: .init(date: date)) {
+            switch try await client.getKajaDay(path: .init(date: date), query: .init(week: week ? nil : false)) {
             case .ok(let ok): return Self.mapKaja(try ok.body.json)
             case .unauthorized: throw FoodFetchError.unauthorized
             case .undocumented: throw FoodFetchError.server
@@ -14,9 +15,9 @@ extension FoodClient {
     }
 
     /// The day a moment falls on, in the food calendar.
-    public func kajaDay(on moment: Date) async throws -> KajaDay {
+    public func kajaDay(on moment: Date, week: Bool = true) async throws -> KajaDay {
         let c = calendar.dateComponents([.year, .month, .day], from: moment)
-        return try await kajaDay(String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0))
+        return try await kajaDay(String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0), week: week)
     }
 
     /// The owner's own target for one goal; `nil` returns it to the automatic value.

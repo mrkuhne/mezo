@@ -78,6 +78,12 @@ public class KajaDayService {
 
     @Transactional(readOnly = true)
     public KajaDay day(UUID owner, LocalDate date) {
+        return day(owner, date, true);
+    }
+
+    /** {@code withWeek = false} leaves the week strip empty — the score-only reads of Ma and Napló skip six days. */
+    @Transactional(readOnly = true)
+    public KajaDay day(UUID owner, LocalDate date, boolean withWeek) {
         Assembled a = assemble(owner, date, true);
         KajaResult r = a.result;
         Integer active = activeKcal(owner, date);
@@ -97,7 +103,7 @@ public class KajaDayService {
             .goals(goalItems(a))
             .contributors(r.contributors().stream().map(KajaDayService::contributor).toList())
             .meals(a.mealEntities.stream().map(m -> meal(m, a, r)).toList())
-            .week(week(owner, date, a))
+            .week(withWeek ? week(owner, date, a) : List.of())
             .build();
     }
 
@@ -118,7 +124,8 @@ public class KajaDayService {
                 out.add(KajaWeekDay.builder().date(d).locked(false).build());
                 continue;
             }
-            Assembled a = d.equals(date) ? current : assemble(owner, d, false);
+            // full: the ring must be the day's own score, history-based contributors included (final review I-1)
+            Assembled a = d.equals(date) ? current : assemble(owner, d, true);
             out.add(KajaWeekDay.builder().date(d).score(a.result.score())
                 .locked(a.result.locked() && !a.mealEntities.isEmpty()).build());
         }

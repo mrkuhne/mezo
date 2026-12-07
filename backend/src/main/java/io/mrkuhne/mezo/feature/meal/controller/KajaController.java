@@ -19,8 +19,8 @@ public class KajaController implements KajaApi {
     private final CurrentUserId currentUserId;
 
     @Override
-    public KajaDay getKajaDay(LocalDate date) {
-        return kajaDayService.day(currentUserId.get(), date);
+    public KajaDay getKajaDay(LocalDate date, Boolean week) {
+        return kajaDayService.day(currentUserId.get(), date, !Boolean.FALSE.equals(week));
     }
 
     @Override

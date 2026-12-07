@@ -85,6 +85,7 @@ struct NaploPage: View {
         selected = next
         pastBrief = nil
         markNote = nil
+        kaja = nil   // never the previous day's score under the new date (final review I-2)
         Task { await loadFood(); await loadPastBrief() }
     }
 
@@ -100,9 +101,10 @@ struct NaploPage: View {
         guard let food, let env else { return }
         let d = day(env)
         let when = d == env.today ? BoopClock.now() : (NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now())
-        async let k = try? food.kajaDay(on: when)
+        async let k = try? food.kajaDay(on: when, week: false)
         await etel.loadDay(food: food, now: when)
-        kaja = await k
+        let result = await k
+        if day(env) == d { kaja = result }   // a late answer for a day no longer picked is dropped
     }
 
     private func loadPastBrief() async {

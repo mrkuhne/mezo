@@ -75,7 +75,7 @@ struct MaPage: View {
 
     private func loadFood() async {
         guard let food else { return }
-        async let k = try? food.kajaDay(on: Date())
+        async let k = try? food.kajaDay(on: Date(), week: false)
         await etel.loadDay(food: food, now: Date())
         kaja = await k
     }

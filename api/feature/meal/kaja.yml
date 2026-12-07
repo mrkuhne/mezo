@@ -14,6 +14,11 @@ paths:
       summary: The Kaja page's whole day in one read (KajaDay)
       parameters:
         - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - name: week
+          in: query
+          required: false
+          description: false = leave the week strip empty (score-only callers such as Ma and Napló); default true
+          schema: { type: boolean, default: true }
       responses:
         '200':
           description: The day

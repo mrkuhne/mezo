@@ -916,7 +916,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `NutritionTargetsPropertiesIT`, `RecipeLogsServiceIT`, `WaterLogApiIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `MealPopulator`,
     `PantryCatalogPopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `RecipePopulator`,
-    `RecoveryPeriodPopulator`, `TrainPopulator`, `WaterLogPopulator`, `WeightLogPopulator`
+    `RecoveryPeriodPopulator`, `SleepLogPopulator`, `TrainPopulator`, `WaterLogPopulator`, `WeightLogPopulator`
 
 ### medication
 

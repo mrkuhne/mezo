@@ -49,6 +49,24 @@ struct KajaClientTests {
         #expect(day.energy.activeKcal == nil)
     }
 
+    /// Final review I-3: Ma and Napló read only the score, so they skip the week strip.
+    @Test func scoreOnlyReadAsksForNoWeek() async throws {
+        stub.on("getKajaDay", .json(200, #"""
+        {"date":"2026-12-07","locked":false,"kcalToUnlock":0,"score":60,
+         "energy":{"eatenKcal":1400},"macros":{"p":90,"c":150,"f":50,"targetP":160,"targetC":300,"targetF":85},
+         "goals":[],"contributors":[],"meals":[],"week":[]}
+        """#))
+        stub.on("getKajaDay", .json(200, #"""
+        {"date":"2026-12-07","locked":false,"kcalToUnlock":0,"score":60,
+         "energy":{"eatenKcal":1400},"macros":{"p":90,"c":150,"f":50,"targetP":160,"targetC":300,"targetF":85},
+         "goals":[],"contributors":[],"meals":[],"week":[]}
+        """#))
+        _ = try await food().kajaDay("2026-12-07", week: false)
+        #expect(stub.sent.first?.path == "/api/fuel/kaja/2026-12-07?week=false")
+        _ = try await food().kajaDay("2026-12-07")
+        #expect(stub.sent.last?.path == "/api/fuel/kaja/2026-12-07")
+    }
+
     @Test func setsAndResetsAGoal() async throws {
         stub.on("setKajaGoal", .json(200, #"{"key":"kcal","group":"ENERGY","unit":"kcal","target":2400,"autoTarget":2650,"own":true}"#))
         let g = try await food().setKajaGoal("kcal", 2400, date: "2026-12-07")
