@@ -2713,5 +2713,17 @@
     "valasztas": "Maradhat így. A lebegő „+” gomb a lista fölé ér, egy alsó sáv „Boop” feliratú, nagy betűnél a Sport oldalon egymásra csúsznak feliratok (a Boop javításával együtt jön), a kiegészítők kapcsolója zöld marad kikapcsolt értesítésnél, bemutató módban kitalált óraadatok látszanak, a Napló pótlásánál a vissza gomb „Nap” feliratú.",
     "miert": "Egyik sem okoz hibát, és a fiók bekötésekor az app úgyis újra át lesz nézve.",
     "kovetkezmeny": "Az RPG-app építése lezárva. A fiók bekötése külön igen, a két Edzés-hiba javítása után."
+  },
+  "d-2026-12-07-rpg-szunetel": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az RPG-app fejlesztése szünetel, a Boop marad a fő app",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Az RPG-app egyelőre nem fejlődik tovább; a Boop marad a fő app („az RPG változatot tegyük szüneteltetésre kérlek, nem fogok fejleszteni tovább egyideig, marad a fő app”).",
+    "miert": "A tulaj egy ideig a Boopra figyel.",
+    "kovetkezmeny": "Az RPG-app jegyei a „Később” oszlopba kerülnek; a kód és a látványtervek megmaradnak, a fiók bekötése nem történik meg. A Boop javításai (köztük a két Edzés-hiba) a Boopért mennek tovább."
   }
 }
