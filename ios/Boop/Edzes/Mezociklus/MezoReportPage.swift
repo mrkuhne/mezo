@@ -20,14 +20,14 @@ struct MezoReportPage: View {
 
     var body: some View {
         let r = model.report
-        NKAreaSubPage(hue: hue, crumb: "Mezociklusaim", eyebrow: eyebrow(r), title: r?.title ?? "Zárójelentés",
-                      sentence: r.map(mezoReportSentence) ?? "", onBack: onBack) {
+        VKFlowFrame(tone: .terheles, crumb: "Mezociklusaim", eyebrow: eyebrow(r), title: r?.title ?? "Zárójelentés",
+                    sub: r.map(mezoReportSentence) ?? "", onBack: onBack) {
             switch model.phase {
             case .loading:
-                NKSectionCard("Zárójelentés", hue: hue, state: .loading) { EmptyView() }
+                VKBlockState(title: "Zárójelentés")
             case .failed(let e):
-                NKSectionCard("Zárójelentés", hue: hue,
-                              state: .failed(MezociklusokModel.message(e), { Task { await model.load(blockId: blockId) } })) { EmptyView() }
+                VKBlockState(title: "Zárójelentés", failed: MezociklusokModel.message(e),
+                             retry: { Task { await model.load(blockId: blockId) } })
             case .ready:
                 if let r { content(r) }
             }
@@ -46,45 +46,57 @@ struct MezoReportPage: View {
 
         let weeks = mezoReportWeeks(r)
         if !weeks.isEmpty {
-            NKSectionCard("A hetek: terv és valóság", hue: hue, glyph: "chart-deep") {
-                weekBars(weeks)
+            VKCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    VKMezoHead(icon: "chart.bar.fill", title: "A hetek: terv és valóság") { EmptyView() }
+                    weekBars(weeks)
+                }
             }
         }
         let lifts = (r.strength ?? []).filter { $0.deltaKg != nil }
         if !lifts.isEmpty {
-            NKSectionCard("Erő", hue: hue, glyph: "dumbbell-ink") {
-                let top = lifts.compactMap { $0.deltaKg.map(abs) }.max() ?? 1
-                let medals = Set((r.records?.top ?? []).map(\.exerciseName))
-                VStack(spacing: 12) {
-                    ForEach(Array(lifts.prefix(6).enumerated()), id: \.offset) { _, s in
-                        gain(s, top: top, record: medals.contains(s.exerciseName))
+            VKCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    VKMezoHead(icon: "dumbbell.fill", title: "Erő") { EmptyView() }
+                    let top = lifts.compactMap { $0.deltaKg.map(abs) }.max() ?? 1
+                    let medals = Set((r.records?.top ?? []).map(\.exerciseName))
+                    VStack(spacing: 14) {
+                        ForEach(Array(lifts.prefix(6).enumerated()), id: \.offset) { _, s in
+                            gain(s, top: top, record: medals.contains(s.exerciseName))
+                        }
                     }
                 }
             }
         }
         if let own = r.selfEval?.trimmingCharacters(in: .whitespacesAndNewlines), !own.isEmpty {
-            NKSectionCard("A te értékelésed", hue: hue, glyph: "pen-sun") {
-                Text(own).nkFont(15).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        NKSectionCard("Boop értékelése", hue: hue, glyph: "chat-ink") {
-            Group {
-                switch model.aiState {
-                case .pending:
-                    HStack(spacing: 10) {
-                        ProgressView().tint(.white)
-                        Text("Boop még írja, pár perc…").nkFont(14).foregroundStyle(.white.opacity(0.7))
-                    }
-                case .ready(let text):
-                    Text(text).nkFont(15).foregroundStyle(.white.opacity(0.88))
-                case .off:
-                    Text("Boop értékelése ki van kapcsolva, ezért ehhez nem írt.").nkFont(14).foregroundStyle(.white.opacity(0.6))
-                case .failed:
-                    Text("Boop most nem tudta megírni az értékelést.").nkFont(14).foregroundStyle(.white.opacity(0.6))
+            VKCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    VKMezoHead(icon: "pencil", title: "A te értékelésed") { EmptyView() }
+                    Text(own).font(.body).foregroundStyle(VK.ink.opacity(0.88)).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
+        }
+        VKCard {
+            VStack(alignment: .leading, spacing: 10) {
+                VKMezoHead(icon: "sparkles", title: "Boop értékelése") { EmptyView() }
+                Group {
+                    switch model.aiState {
+                    case .pending:
+                        HStack(spacing: 10) {
+                            ProgressView().tint(VK.ink2)
+                            Text("Boop még írja, pár perc…").font(.subheadline).foregroundStyle(VK.ink2)
+                        }
+                    case .ready(let text):
+                        Text(text).font(.body).foregroundStyle(VK.ink.opacity(0.88))
+                    case .off:
+                        Text("Boop értékelése ki van kapcsolva, ezért ehhez nem írt.").font(.subheadline).foregroundStyle(VK.ink2)
+                    case .failed:
+                        Text("Boop most nem tudta megírni az értékelést.").font(.subheadline).foregroundStyle(VK.ink2)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
         }
         Color.clear.frame(height: 20)
     }
@@ -99,7 +111,7 @@ struct MezoReportPage: View {
             }
             .accessibilityElement(children: .combine)
             if let line = verdictLine {
-                Text(line).nkFont(14.5).foregroundStyle(.white.opacity(0.85))
+                Text(line).font(.subheadline).foregroundStyle(VK.ink.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel("Boop: \(line)")
             }
@@ -107,7 +119,7 @@ struct MezoReportPage: View {
     }
 
     private func ring(_ r: WireReport) -> some View {
-        MezoRing(value: r.adherence?.completionPct.map { Double($0) / 100 }, hue: hue, size: 104)
+        MezoRing(value: r.adherence?.completionPct.map { Double($0) / 100 }, hue: hue, size: 120)
     }
 
     private func stats(_ r: WireReport) -> some View {
@@ -135,36 +147,29 @@ struct MezoReportPage: View {
                 ForEach(weeks) { w in
                     VStack(spacing: 6) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 6).fill(.white.opacity(0.1)).frame(height: CGFloat(Double(w.planned) / top) * 90)
-                            RoundedRectangle(cornerRadius: 6).fill(hue.glow).frame(height: CGFloat(Double(w.actual) / top) * 90)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(VK.track)
+                                .frame(height: max(6, CGFloat(Double(w.planned) / top) * 90))
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(LinearGradient(colors: [VK.terheles.opacity(0.95), VK.terheles.opacity(0.55)], startPoint: .top, endPoint: .bottom))
+                                .frame(height: CGFloat(Double(w.actual) / top) * 90)
                         }
                         .frame(height: 90, alignment: .bottom)
-                        Text("\(w.week)").nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                        Text("\(w.week)").font(.caption2).monospacedDigit().foregroundStyle(VK.ink3)
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(w.week). hét: \(w.actual) sorozat a tervezett \(w.planned)-\(evesBolBol(w.planned))")
                 }
             }
-            HStack(spacing: 14) {
-                legend(hue.glow, "megcsinált sorozat")
-                legend(.white.opacity(0.18), "terv")
-            }
-            .accessibilityHidden(true)
-        }
-    }
-
-    private func legend(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 12, height: 12)
-            Text(text).nkFont(12).foregroundStyle(.white.opacity(0.6))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            VKMezoLegend(items: [(VK.terheles, "megcsinált sorozat"), (VK.track, "terv")])
         }
     }
 
     private func stat(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(v).nkFont(26, .semibold).foregroundStyle(.white)
-            Text(l).nkFont(12).foregroundStyle(.white.opacity(0.6))
+            Text(v).font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+            Text(l).font(.footnote).foregroundStyle(VK.ink2)
         }
     }
 
@@ -172,16 +177,16 @@ struct MezoReportPage: View {
         let delta = s.deltaKg ?? 0
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(s.exerciseName).nkFont(15, .semibold).foregroundStyle(.white).lineLimit(2)
+                Text(s.exerciseName).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
                 if record { MezoTag(text: "rekord", lit: true, hue: hue) }
                 Spacer(minLength: 4)
                 Text((delta > 0 ? "+" : delta < 0 ? "−" : "") + nkKg(abs(delta)))
-                    .nkFont(14, .semibold, design: .monospaced).foregroundStyle(delta < 0 ? planWarn : .white)
+                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(delta < 0 ? VK.worse : VK.ink)
             }
             if let line = mezoLiftLine(s) {
-                Text(line).nkFont(12).foregroundStyle(.white.opacity(0.55))
+                Text(line).font(.caption).foregroundStyle(VK.ink3)
             }
-            NKLevelBar(level: top > 0 ? abs(delta) / top : 0, hue: hue).opacity(delta < 0 ? 0.5 : 1)
+            VKMezoBar(level: top > 0 ? abs(delta) / top : 0).opacity(delta < 0 ? 0.5 : 1)
         }
         .accessibilityElement(children: .combine)
     }

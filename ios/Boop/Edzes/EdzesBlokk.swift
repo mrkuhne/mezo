@@ -40,13 +40,14 @@ struct BlockLoadPage: View {
 
     var body: some View {
         let summary = blockWeekSummary(bands)
-        NKAreaSubPage(hue: hue, crumb: "Edzés · Mezociklus", eyebrow: "A mezociklus terhelése · \(block.currentWeek). hét",
-                      title: "\(summary.muscles) izomcsoportot edzel ezen a héten",
-                      sentence: "\(summary.stateLine) \(summary.deltaLine)".trimmingCharacters(in: .whitespaces),
-                      onBack: onBack) {
+        VKFlowFrame(tone: .terheles, crumb: "Edzés · Mezociklus", eyebrow: "A mezociklus terhelése · \(block.currentWeek). hét",
+                    title: "\(summary.muscles) izomcsoportot edzel ezen a héten",
+                    sub: "\(summary.stateLine) \(summary.deltaLine)".trimmingCharacters(in: .whitespaces),
+                    onBack: onBack) {
             thisWeek(summary)
             perMuscle
-            NKNote("A sáv azt mutatja, hol tartasz ahhoz képest, ameddig ebben a tervben elmész ezzel az izommal. A vonal benne az a szint, ami alatt már nem fejlődik. Koppints egy izomra, ha érdekel, mikor mennyit kap.", hue: hue)
+            VKNote(title: "Hogyan olvasd",
+                   line: "A sáv azt mutatja, hol tartasz ahhoz képest, ameddig ebben a tervben elmész ezzel az izommal. A vonal benne az a szint, ami alatt már nem fejlődik. Koppints egy izomra, ha érdekel, mikor mennyit kap.")
         }
         .fullScreenCover(item: $muscle) { band in
             MuscleWeeksPage(band: band, block: block, hue: hue) { muscle = nil }
@@ -60,19 +61,19 @@ struct BlockLoadPage: View {
     /// the body filled muscle by muscle, then the hardest-worked muscles as bars.
     private func thisWeek(_ summary: BlockWeekSummary) -> some View {
         MezoPageHero(label: "Ezen a héten", hue: hue,
-                     trailing: age.map { AnyView(Text($0).nkFont(12).foregroundStyle(.white.opacity(0.5))) }) {
+                     trailing: age.map { AnyView(Text($0).font(.footnote).foregroundStyle(VK.ink3)) }) {
             HStack(alignment: .center, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(summary.total)")
-                        .nkFont(52, .medium)
-                        .foregroundStyle(hue.glow)
+                        .font(.system(size: 56, weight: .semibold, design: .rounded)).monospacedDigit()
+                        .foregroundStyle(VK.terheles2)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     Text("szett ezen a héten")
-                        .nkFont(13).foregroundStyle(.white.opacity(0.6))
+                        .font(.subheadline).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                     if let previous = summary.previous {
                         Text("múlt héten \(previous)")
-                            .nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                            .font(.footnote).monospacedDigit().foregroundStyle(VK.ink3)
                             .padding(.top, 6)
                     }
                 }
@@ -88,12 +89,17 @@ struct BlockLoadPage: View {
 
     /// One row per muscle, the ones with room first — all inside one card.
     private var perMuscle: some View {
-        NKSectionCard("Izmonként · ahol a legtöbb hely van, elöl", hue: hue) {
-            VStack(spacing: 0) {
-                ForEach(Array(bands.enumerated()), id: \.element.id) { i, band in
-                    if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-                    Button { muscle = band } label: { MuscleBandRow(band: band, hue: hue) }
-                        .buttonStyle(.plain)
+        VStack(spacing: 0) {
+            VKSectionTitle("Izmonként")
+            Text("Ahol a legtöbb hely van, elöl").font(.footnote).foregroundStyle(VK.ink3)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4).padding(.bottom, 8)
+            VKCard(padding: 0) {
+                VStack(spacing: 0) {
+                    ForEach(Array(bands.enumerated()), id: \.element.id) { i, band in
+                        if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                        Button { muscle = band } label: { MuscleBandRow(band: band, hue: hue).padding(.horizontal, 18) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
         }
@@ -109,48 +115,51 @@ private struct MuscleBandRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             if NKBodyMark.canDraw(band.muscle) {
-                NKBodyMark(muscle: band.muscle, hue: hue, height: 46)
-                    .frame(width: 30)
+                VKMuscleMark(muscles: [band.muscle], level: max(0.35, band.level), first: VK.terheles, second: VK.terheles,
+                             firstShare: 1, crop: true)
+                    .frame(width: 36, height: 46)
+                    .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text(muscleName(band.muscle).capitalizedFirst)
-                        .nkFont(15, .medium).foregroundStyle(.white.opacity(0.95))
-                    Text(band.tier.hungarian.uppercased())
-                        .nkFont(9, .semibold, design: .monospaced).tracking(1)
+                        .font(.headline).foregroundStyle(VK.ink)
+                    Text(band.tier.hungarian)
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(tierColor)
                         .padding(.horizontal, 7).padding(.vertical, 3)
                         .background(Capsule().fill(tierColor.opacity(0.16)))
                 }
-                Text(band.verdict).nkFont(13).foregroundStyle(.white.opacity(0.62))
-                NKLevelBar(level: band.level, hue: hue, ticks: ticks)
+                Text(band.verdict).font(.subheadline).foregroundStyle(VK.ink2)
+                VKMezoBar(level: band.level, tick: ticks)
             }
             VStack(alignment: .trailing, spacing: 0) {
-                Text("\(band.current)").nkFont(21, .medium).foregroundStyle(.white)
-                Text("szett").nkFont(11).foregroundStyle(.white.opacity(0.45))
+                Text("\(band.current)").font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+                Text("szett").font(.caption2).foregroundStyle(VK.ink3)
             }
             Image(systemName: "chevron.right")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.35))
+                .foregroundStyle(VK.ink3).accessibilityHidden(true)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(muscleName(band.muscle)), \(band.tier.hungarian), \(band.current) szett. \(band.verdict)")
     }
 
-    /// The lowest useful level, marked inside the vessel — only when it is actually below the
+    /// The lowest useful level, marked inside the bar — only when it is actually below the
     /// rim, because a mark sitting on the rim says nothing.
-    private var ticks: [NKLevelTick] {
-        guard band.ceiling > 0, band.mev > 0, band.mev < band.ceiling else { return [] }
-        return [NKLevelTick(at: Double(band.mev) / Double(band.ceiling), label: "")]
+    private var ticks: Double? {
+        guard band.ceiling > 0, band.mev > 0, band.mev < band.ceiling else { return nil }
+        return Double(band.mev) / Double(band.ceiling)
     }
 
     private var tierColor: Color {
         switch band.tier {
-        case .emphasize: hue.glow
-        case .grow: Color(hex: 0x9FD8A8)
-        case .maintain: .white.opacity(0.55)
+        case .emphasize: VK.terheles2
+        case .grow: VK.regen2
+        case .maintain: VK.ink2
         }
     }
 }
@@ -166,39 +175,42 @@ private struct MuscleWeeksPage: View {
     let onBack: () -> Void
 
     var body: some View {
-        NKAreaSubPage(hue: hue, crumb: "Edzés · A mezociklus terhelése",
-                      eyebrow: "\(muscleName(band.muscle)) · \(band.tier.hungarian.lowercased())",
-                      title: muscleName(band.muscle).capitalizedFirst,
-                      sentence: sentence, onBack: onBack) {
+        VKFlowFrame(tone: .terheles, crumb: "Edzés · A mezociklus terhelése",
+                    eyebrow: "\(muscleName(band.muscle).capitalizedFirst) · \(band.tier.hungarian.lowercased())",
+                    title: muscleName(band.muscle).capitalizedFirst,
+                    sub: sentence, onBack: onBack) {
             // Edzés redesign (spec 2026-11-27 §5.4, mezo-r36n9.197.4): the hero is this muscle's weeks as a chart,
             // then its limits and where it is; the week-by-week rows keep every number in one card.
             MezoPageHero(label: "Hetenként", hue: hue) {
                 MuscleWeeksChart(band: band, hue: hue)
             }
-            NKSectionCard("A határai", hue: hue) {
-                NKStatRow([
-                    NKStat(value: "\(band.mev)", unit: "szett", label: "ennyitől fejlődik"),
-                    NKStat(value: "\(band.ceiling)", unit: "szett", label: "eddig megy ez a terv", hot: true),
-                    NKStat(value: "\(band.mrv)", unit: "szett", label: "ennyit bír el"),
-                ], hue: hue)
-            }
+            VKSectionTitle("A határai")
+            VKStatRow([
+                VKStat(value: "\(band.mev)", unit: "szett", label: "ennyitől fejlődik"),
+                VKStat(value: "\(band.ceiling)", unit: "szett", label: "eddig megy ez a terv", hot: true),
+                VKStat(value: "\(band.mrv)", unit: "szett", label: "ennyit bír el"),
+            ], hue: VK.terheles2)
             if NKBodyMark.canDraw(band.muscle) {
-                NKSectionCard("Hol van", hue: hue) {
-                    NKBodyMap([NKBodyHeat(muscle: band.muscle, level: 1)], hue: hue)
-                        .frame(maxHeight: 200)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityHidden(true)
-                }
-            }
-            NKSectionCard("Hétről hétre", hue: hue) {
-                VStack(spacing: 0) {
-                    ForEach(Array(band.weeks.enumerated()), id: \.element.week) { i, week in
-                        if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-                        WeekRow(week: week, band: band, hue: hue)
+                VKCard {
+                    VStack(alignment: .leading, spacing: 10) {
+                        VKMezoHead(icon: "figure.arms.open", title: "Hol van") { EmptyView() }
+                        NKBodyMap([NKBodyHeat(muscle: band.muscle, level: 1)], hue: hue)
+                            .frame(maxHeight: 200)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
                     }
                 }
             }
-            NKNote(note, hue: hue)
+            VKSectionTitle("Hétről hétre")
+            VKCard(padding: 0) {
+                VStack(spacing: 0) {
+                    ForEach(Array(band.weeks.enumerated()), id: \.element.week) { i, week in
+                        if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                        WeekRow(week: week, band: band, hue: hue).padding(.horizontal, 18)
+                    }
+                }
+            }
+            VKNote(title: "Jövő hét", line: note)
         }
     }
 
@@ -231,17 +243,19 @@ struct MuscleWeeksChart: View {
                 ForEach(band.weeks, id: \.week) { w in
                     VStack(spacing: 6) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 6).fill(.white.opacity(w.isCurrent ? 0.18 : 0.10))
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(w.isCurrent ? VK.ink.opacity(0.18) : VK.track)
                                 .frame(height: max(6, CGFloat(Double(w.planned) / top) * 96))
                             if let actual = w.actual {
-                                RoundedRectangle(cornerRadius: 6).fill(hue.glow.opacity(w.isCurrent ? 1 : 0.75))
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(LinearGradient(colors: [VK.terheles.opacity(w.isCurrent ? 1 : 0.8), VK.terheles.opacity(w.isCurrent ? 0.6 : 0.45)],
+                                                         startPoint: .top, endPoint: .bottom))
                                     .frame(height: CGFloat(Double(actual) / top) * 96)
                             }
                         }
                         .frame(height: 96, alignment: .bottom)
-                        .shadow(color: w.isCurrent ? hue.glow.opacity(0.5) : .clear, radius: 8)
-                        Text("\(w.week)").nkFont(11.5, w.isCurrent ? .semibold : .regular, design: .monospaced)
-                            .foregroundStyle(.white.opacity(w.isCurrent ? 0.95 : 0.5))
+                        .shadow(color: w.isCurrent ? VK.terheles.opacity(0.5) : .clear, radius: 8)
+                        Text("\(w.week)").font(.caption).fontWeight(w.isCurrent ? .bold : .regular).monospacedDigit()
+                            .foregroundStyle(w.isCurrent ? VK.ink : VK.ink3)
                             .lineLimit(1).fixedSize()
                     }
                     .frame(maxWidth: .infinity)
@@ -250,18 +264,7 @@ struct MuscleWeeksChart: View {
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Self.accessibilityText(band.weeks))
-            HStack(spacing: 14) {
-                legend(hue.glow, "megcsinált szett")
-                legend(.white.opacity(0.18), "terv")
-            }
-            .accessibilityHidden(true)
-        }
-    }
-
-    private func legend(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 12, height: 12)
-            Text(text).nkFont(12).foregroundStyle(.white.opacity(0.6))
+            VKMezoLegend(items: [(VK.terheles, "megcsinált szett"), (VK.track, "terv")])
         }
     }
 
@@ -282,30 +285,30 @@ private struct WeekRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("\(week.week). hét")
-                .nkFont(13, week.isCurrent ? .semibold : .regular, design: .monospaced)
-                .foregroundStyle(week.isCurrent ? hue.glow : .white.opacity(0.55))
-                .frame(width: 58, alignment: .leading)
+                .font(.subheadline).fontWeight(week.isCurrent ? .bold : .regular).monospacedDigit()
+                .foregroundStyle(week.isCurrent ? VK.terheles2 : VK.ink2)
+                .frame(width: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Text(phaseWord)
-                        .nkFont(11, design: .monospaced)
-                        .foregroundStyle(.white.opacity(0.45))
+                        .font(.caption).foregroundStyle(VK.ink3)
                     if week.isCurrent {
-                        Text("MOST").nkFont(9, .semibold, design: .monospaced).tracking(1)
-                            .foregroundStyle(NK.ground)
-                            .padding(.horizontal, 5).padding(.vertical, 2)
-                            .background(Capsule().fill(hue.glow))
+                        Text("Most").font(.caption2.weight(.bold))
+                            .foregroundStyle(VK.ground)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Capsule().fill(VK.terheles))
                     }
                 }
-                NKLevelBar(level: Double(week.planned) / Double(max(1, band.mrv)), hue: hue)
+                VKMezoBar(level: Double(week.planned) / Double(max(1, band.mrv)))
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 1) {
-                Text(value).nkFont(15, .medium).foregroundStyle(.white.opacity(0.92))
-                Text(valueLabel).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                Text(value).font(.system(.headline, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+                Text(valueLabel).font(.caption2).foregroundStyle(VK.ink3)
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
+        .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(week.week). hét, \(phaseWord), \(value) \(valueLabel)")
     }

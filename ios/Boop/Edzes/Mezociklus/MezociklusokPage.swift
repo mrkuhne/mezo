@@ -18,22 +18,22 @@ struct MezociklusokPage: View {
     private var g: MezoGroups { model.groups }
 
     var body: some View {
-        NKAreaSubPage(hue: hue, crumb: "Edzés · Mezociklus", eyebrow: "Mezociklusaim", title: headline,
-                      sentence: "Koppints bármelyikre: előbb megnézed, utána döntesz, hogy indítod, szerkeszted vagy csak átnézed.",
-                      onBack: onBack) {
+        VKFlowFrame(tone: .terheles, crumb: "Edzés · Mezociklus", eyebrow: "Mezociklusaim", title: headline,
+                    sub: "Koppints bármelyikre: előbb megnézed, utána döntesz, hogy indítod, szerkeszted vagy csak átnézed.",
+                    onBack: onBack) {
             switch model.phase {
             case .loading:
-                NKSectionCard("Mezociklusaim", hue: hue, state: .loading) { EmptyView() }
+                VKBlockState(title: "Mezociklusaim")
             case .failed(let e):
-                NKSectionCard("Mezociklusaim", hue: hue,
-                              state: .failed(MezociklusokModel.message(e), { Task { await model.load() } })) { EmptyView() }
+                VKBlockState(title: "Mezociklusaim", failed: MezociklusokModel.message(e), retry: { Task { await model.load() } })
             case .ready:
                 if let age = model.ageText {
-                    NKNote("Most nem érem el a szervert: ez a \(age) mentett lista. Net nélkül csak nézni tudod, indítani és szerkeszteni nem.", hue: hue)
+                    VKNote(icon: "icloud.slash", title: "Nincs net",
+                           line: "Most nem érem el a szervert: ez a \(age) mentett lista. Net nélkül csak nézni tudod, indítani és szerkeszteni nem.")
                 }
                 if g.isEmpty {
-                    NKNotLiveYet(hue: hue, title: "Még nincs mezociklusod — indíts egyet",
-                                 line: "Az Új mezociklus gombbal a Mezociklus fülön indíthatsz egyet; utána itt lesz minden futó, lezárt és sablon.", eyebrow: "MÉG ÜRES")
+                    VKNote(icon: "calendar", title: "Még nincs mezociklusod — indíts egyet",
+                           line: "Az Új mezociklus gombbal a Mezociklus fülön indíthatsz egyet; utána itt lesz minden futó, lezárt és sablon.")
                 } else {
                     sections
                 }
@@ -54,24 +54,31 @@ struct MezociklusokPage: View {
         return "Eddig \(runs) mezociklus, \(weeks) hét edzés"
     }
 
-    /// Edzés redesign (spec 2026-11-27 §5.4, mezo-r36n9.197.4): the running one as the hero, then one glass card per
-    /// group — the planned and the closed ones as rows inside their card, the templates as a card row.
+    /// Edzés redesign (spec 2026-11-27 §5.4, mezo-r36n9.197.4): the running one as the hero, then one card per
+    /// group — the planned and the closed ones as rows inside their card, the templates as a row of cards.
     @ViewBuilder private var sections: some View {
         if let running = g.running { hero(running) }
         if !g.upcoming.isEmpty {
-            NKSectionCard("Következik", hue: hue, glyph: "clock-ink") {
+            VKSectionTitle("Következik")
+            VKCard(padding: 0) {
                 rows(g.upcoming) { plannedCard($0) }
             }
         }
         if !g.templates.isEmpty {
-            // Bare, not a card: a carousel is never inside a card (owner, 2026-11-28).
-            NKBare("Sablonjaim", hue: hue, glyph: "book-sage", trailing: "\(g.templates.count)") {
-                NKCarousel(g.templates, hue: hue, height: min(templateCardHeight, 480), widthFraction: 0.62) { templateCard($0) }
+            // On the ground, not in a card: a carousel is never inside a card (owner, 2026-11-28).
+            HStack(alignment: .firstTextBaseline) {
+                VKSectionTitle("Sablonjaim")
+                Text("\(g.templates.count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
             }
+            VKMezoCarousel(items: g.templates, height: min(templateCardHeight, 480), widthFraction: 0.62) { templateCard($0) }
         }
         if !g.closed.isEmpty {
             // Newest first (`mezoCards` sorts them by their close).
-            NKSectionCard("Lezártak", hue: hue, glyph: "check-ink", trailing: .text("\(g.closed.count)")) {
+            HStack(alignment: .firstTextBaseline) {
+                VKSectionTitle("Lezártak")
+                Text("\(g.closed.count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
+            }
+            VKCard(padding: 0) {
                 rows(g.closed) { closedCard($0) }
             }
         }
@@ -81,8 +88,8 @@ struct MezociklusokPage: View {
     private func rows<Row: View>(_ cards: [MezoCard], @ViewBuilder row: @escaping (MezoCard) -> Row) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(cards.enumerated()), id: \.element.id) { i, m in
-                if i > 0 { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
-                row(m)
+                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                row(m).padding(.horizontal, 18)
             }
         }
     }
@@ -94,7 +101,7 @@ struct MezociklusokPage: View {
                 VStack(alignment: .leading, spacing: 6) {
                     MezoHeroTitle(text: m.title)
                     Text("\(m.currentWeek). hét \(mezoOf(m.weeks))\(m.split.map { " · \($0)" } ?? "")")
-                        .nkFont(13.5).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                        .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(alignment: .bottom, spacing: 14) {
                     EdzesWeeksArc(weeks: mezoTimeline(m), hue: hue).frame(maxWidth: .infinity)
@@ -103,7 +110,7 @@ struct MezociklusokPage: View {
                     }
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: 28))
+            .contentShape(RoundedRectangle(cornerRadius: VK.cardRadius))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -117,19 +124,20 @@ struct MezociklusokPage: View {
             HStack(spacing: 14) {
                 let date = mezoDateParts(m.dateText)
                 VStack(spacing: 2) {
-                    Text(date.month).nkFont(11, .semibold, design: .monospaced).foregroundStyle(hue.glow)
-                    Text(date.day).nkFont(26, .semibold).foregroundStyle(.white)
+                    Text(vkSentence(date.month)).font(.caption.weight(.semibold)).foregroundStyle(VK.terheles2)
+                    Text(date.day).font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
                 }
                 .frame(width: 58, height: 64)
-                .nkInnerCard(radius: 16)
+                .background { VKCardBackground(radius: 16) }
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(m.title).nkFont(18, design: .serif).foregroundStyle(.white)
-                    Text(mezoLine(m)).nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+                    Text(m.title).font(.headline).foregroundStyle(VK.ink)
+                    Text(mezoLine(m)).font(.footnote).foregroundStyle(VK.ink2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 MezoMiniCurve(loads: m.loads).frame(width: 64)
             }
-            .padding(.vertical, 12).contentShape(Rectangle())
+            .padding(.vertical, 14).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -146,22 +154,19 @@ struct MezociklusokPage: View {
                         NKBodyMap(mezoHeat(m), hue: hue, views: .front).frame(width: 52, height: 88)
                     }
                     Spacer()
-                    Text(m.runCount == 0 ? "ÚJ" : "\(m.runCount)×")
-                        .nkFont(11, .semibold, design: .monospaced).foregroundStyle(m.runCount == 0 ? NK.ground : .white)
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Capsule().fill(m.runCount == 0 ? AnyShapeStyle(hue.glow) : AnyShapeStyle(.white.opacity(0.12))))
+                    MezoTag(text: m.runCount == 0 ? "Új" : "\(m.runCount)×", lit: m.runCount == 0, hue: hue)
                 }
                 Spacer(minLength: 0)
                 MezoMiniCurve(loads: m.loads, lit: true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(m.title).nkFont(18, design: .serif).foregroundStyle(.white).lineLimit(1)
-                    Text(mezoLine(m)).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                    Text(m.title).font(.headline).foregroundStyle(VK.ink).lineLimit(1)
+                    Text(mezoLine(m)).font(.footnote).foregroundStyle(VK.ink2).lineLimit(1)
                 }
             }
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .nkInnerCard(radius: 20)
-            .contentShape(RoundedRectangle(cornerRadius: 20))
+            .background { VKCardBackground() }
+            .contentShape(RoundedRectangle(cornerRadius: VK.cardRadius))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -173,10 +178,10 @@ struct MezociklusokPage: View {
     private func closedCard(_ m: MezoCard) -> some View {
         Button { open = m } label: {
             HStack(spacing: 14) {
-                MezoRing(value: m.adherence, hue: hue, size: 54)
+                MezoRing(value: m.adherence, hue: hue, size: 60)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(m.title).nkFont(17, design: .serif).foregroundStyle(.white)
-                    Text(m.dateText).nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+                    Text(m.title).font(.headline).foregroundStyle(VK.ink)
+                    Text(m.dateText).font(.footnote).foregroundStyle(VK.ink2)
                     HStack(spacing: 6) {
                         if let split = m.split { MezoTag(text: split, hue: hue) }
                         MezoTag(text: "\(m.weeks) hét", hue: hue)
@@ -186,7 +191,7 @@ struct MezociklusokPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 MezoMiniCurve(loads: m.loads).frame(width: 52).opacity(0.8)
             }
-            .padding(.vertical, 12).contentShape(Rectangle())
+            .padding(.vertical, 14).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -206,8 +211,7 @@ func mezoDateParts(_ text: String) -> (month: String, day: String) {
 }
 
 /// The hero card of a Mezociklus sub-page (Edzés redesign, spec 2026-11-27 §5.4, mezo-r36n9.197.4): the page's one
-/// point, a larger glass card than the section cards below it, with the same hue-tick head and an optional trailing
-/// slot (a „…" menu, an age).
+/// point, a card with a quiet head (glyph, label, an optional trailing slot — a „…" menu, an age).
 struct MezoPageHero<Content: View>: View {
     let label: String
     let hue: Hue
@@ -215,24 +219,25 @@ struct MezoPageHero<Content: View>: View {
     var trailing: AnyView? = nil
     @ViewBuilder let content: () -> Content
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                Capsule().fill(hue.glow).frame(width: 3, height: 13)
-                if let glyph { NKGlyph(glyph, hue.glow.opacity(0.9), size: 14) }
-                Text(label.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.4)
-                    .foregroundStyle(.white.opacity(0.6))
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if let trailing { trailing }
-            }
-            .frame(minHeight: 28)
-            content()
+    static func symbol(_ glyph: String?) -> String {
+        switch glyph?.split(separator: "-").first {
+        case "cycle": "arrow.triangle.2.circlepath"
+        case "chart": "chart.bar.fill"
+        case "medal": "medal.fill"
+        case let g?: vkSymbol(String(g))
+        case nil: "dumbbell.fill"
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .nkGlass(28)
+    }
+
+    var body: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 14) {
+                VKMezoHead(icon: Self.symbol(glyph), title: vkSentence(label)) {
+                    if let trailing { trailing }
+                }
+                content()
+            }
+        }
     }
 }
 
@@ -241,7 +246,7 @@ struct MezoPageHero<Content: View>: View {
 struct MezoHeroTitle: View {
     let text: String
     var body: some View {
-        Text(text).nkFont(24, .semibold).foregroundStyle(.white)
+        Text(text).font(.title.weight(.bold)).foregroundStyle(VK.ink)
             .lineLimit(3).minimumScaleFactor(0.8)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .fixedSize(horizontal: false, vertical: true)
