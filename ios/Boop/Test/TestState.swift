@@ -111,7 +111,7 @@ extension TestState {
                         sentence: off ? "Ez gyakran fáradtság, kevés alvás vagy készülő betegség jele. Pihenj többet, és figyeld a következő napokat."
                                       : "9 mért érték, mind a saját szokásos sávodban.",
                         dial: (off ? 7 : 9, 9), off: off ? ["Nyugalmi pulzus", "HRV"] : [], tone: off ? .terheles : .regeneracio, connect: false)
-        let sleep = Sleep(lastNight: off ? "5ó 38p" : "7ó 12p", times: off ? "00:52 – 06:30" : "23:10 – 06:22", score: off ? 58 : 86,
+        let sleep = Sleep(lastNight: off ? "5 ó 38 p" : "7 ó 12 p", times: off ? "00:52 – 06:30" : "23:10 – 06:22", score: off ? 58 : 86,
                           nights: nights, band: 400...455, status: off ? .worse("Rövidebb a szokásosnál") : .normal)
         let weight = Weight(kg: "82,4", pace: "−0,4 kg / hét", paceColor: VK.better, goal: "Cél: 78 kg · fogyás",
                             series: weightSeries, lastWeighIn: "ma", note: nil)

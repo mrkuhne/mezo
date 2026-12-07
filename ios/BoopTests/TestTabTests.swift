@@ -62,6 +62,13 @@ struct TestTabTests {
         #expect(s.hero.dial == nil)
     }
 
+    @Test func connectWinsOverAnOldScalePicture() {
+        let fat = SparseReading(kind: .bodyFat, latest: 22, ageDays: 1, series: [22, 22, 22, 22, 22, 22], normal: 21...23, calibrating: nil)
+        let s = testState(Self.inputs(sparse: [.bodyFat: fat]), load: .unavailable, brief: nil, today: "2026-12-07",
+                          sulyProblem: false, sulyAge: nil)
+        #expect(s.hero.connect)
+    }
+
     @Test func heroNamesWhatIsOff() {
         let i = Self.inputs(vitals: [.restingHr: Self.reading(.restingHr, today: 63, normal: 52...56),
                                      .hrv: Self.reading(.hrv, today: 52, normal: 48...57)])

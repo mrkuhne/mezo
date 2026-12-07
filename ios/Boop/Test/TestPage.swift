@@ -47,6 +47,7 @@ struct TestPage: View {
     let onWeight: () -> Void
     let onWeightLog: () -> Void
     let onConnect: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -54,8 +55,8 @@ struct TestPage: View {
             VStack(spacing: VK.gap) {
                 hero
                 VStack(spacing: VK.gap) {
-                    TestSleepCard(sleep: state.sleep, onOpen: onSleep, onLog: onSleepLog)
-                    TestWeightCard(weight: state.weight, onOpen: onWeight, onLog: onWeightLog)
+                    TestSleepCard(sleep: state.sleep, onOpen: onSleep, onLog: onSleepLog).id("sleep")
+                    TestWeightCard(weight: state.weight, onOpen: onWeight, onLog: onWeightLog).id("weight")
                     ForEach(state.groups) { g in
                         VKSectionTitle(g.title).id(g.id)
                         if g.metrics.contains(where: \.measured) {
@@ -78,7 +79,7 @@ struct TestPage: View {
         }
         .scrollIndicators(.hidden)
         #if DEBUG
-        // Simulator review: `-testScroll comp|heart|other`.
+        // Simulator review: `-testScroll sleep|weight|comp|heart|other`.
         .task {
             guard let to = UserDefaults.standard.string(forKey: "testScroll") else { return }
             try? await Task.sleep(for: .milliseconds(900))
@@ -94,13 +95,16 @@ struct TestPage: View {
         return VStack(alignment: .leading, spacing: 16) {
             Text("Test").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                 .accessibilityAddTraits(.isHeader)
-            HStack(alignment: .center, spacing: 16) {
+            // at the accessibility sizes the dial goes under the words instead of squeezing them
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                                                      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+            layout {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 4)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                 if let d = h.dial {
                     VKTickDial(fraction: Double(d.normal) / Double(max(d.checked, 1)), center: "\(d.normal)/\(d.checked)",
                                sub: "normál", size: 104)
@@ -149,13 +153,27 @@ struct TestSleepCard: View {
     let sleep: TestState.Sleep
     let onOpen: () -> Void
     let onLog: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var label: String {
+        var parts: [String] = ["Alvás: " + (sleep.lastNight ?? "nincs éjszaka")]
+        if let s = sleep.status { parts.append(s.text) }
+        if let p = sleep.score { parts.append("alváspontszám \(p) százalék") }
+        return parts.joined(separator: ", ")
+    }
+
+    /// The head's note; dropped at the accessibility sizes, where it would split the title (the label still says it).
+    private var trailing: String? {
+        guard !typeSize.isAccessibilitySize, let p = sleep.score else { return nil }
+        return "\(p) %"
+    }
 
     var body: some View {
         VKCard {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
-                        VKCardHead(icon: "moon.fill", title: "Alvás", trailing: sleep.score.map { "\($0) %" })
+                        VKCardHead(icon: "moon.fill", title: "Alvás", trailing: trailing)
                         TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let n = sleep.lastNight {
@@ -177,7 +195,7 @@ struct TestSleepCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Alvás: " + (sleep.lastNight ?? "nincs éjszaka") + (sleep.status.map { ", \($0.text)" } ?? ""))
+                .accessibilityLabel(label)
                 .accessibilityHint("Megnyitja az éjszaka részleteit")
                 .accessibilityAddTraits(.isButton)
                 TestActionRow(primary: "Éjszaka részletei", onPrimary: onOpen, secondary: "Kézi rögzítés", onSecondary: onLog)
@@ -191,13 +209,25 @@ struct TestWeightCard: View {
     let weight: TestState.Weight
     let onOpen: () -> Void
     let onLog: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var label: String {
+        var parts: [String] = ["Súly: " + (weight.kg.map { "\($0) kilogramm" } ?? "nincs mérés")]
+        if let p = weight.pace { parts.append(p) }
+        if let l = weight.lastWeighIn { parts.append("utolsó mérés \(l)") }
+        if let g = weight.goal { parts.append(g) }
+        if let n = weight.note { parts.append(n) }
+        return parts.joined(separator: ", ")
+    }
+
+    private var trailing: String? { typeSize.isAccessibilitySize ? nil : weight.lastWeighIn }
 
     var body: some View {
         VKCard {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
-                        VKCardHead(icon: "scalemass.fill", title: "Súly", trailing: weight.lastWeighIn)
+                        VKCardHead(icon: "scalemass.fill", title: "Súly", trailing: trailing)
                         TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let kg = weight.kg { VKNumber(kg, unit: "kg") }
@@ -216,7 +246,7 @@ struct TestWeightCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Súly: " + (weight.kg.map { "\($0) kilogramm" } ?? "nincs mérés") + (weight.pace.map { ", \($0)" } ?? ""))
+                .accessibilityLabel(label)
                 .accessibilityHint("Megnyitja a Súly részleteit")
                 .accessibilityAddTraits(.isButton)
                 TestActionRow(primary: "Súly részletei", onPrimary: onOpen, secondary: "Mérés rögzítése", onSecondary: onLog)
@@ -264,9 +294,10 @@ struct TestActionRow: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: icon).font(.footnote.weight(.bold)).accessibilityHidden(true)
-                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(title).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center)
             }
             .foregroundStyle(VK.ink)
+            .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Capsule().fill(.white.opacity(0.08)))
             .overlay(Capsule().strokeBorder(.white.opacity(0.1), lineWidth: 1))

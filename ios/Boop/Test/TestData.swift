@@ -68,7 +68,8 @@ func testState(_ inputs: BodyInputs, load: TestLoad, brief: Brief?, today: Strin
 }
 
 private func testHero(_ s: BodySummary?, load: TestLoad, inputs: BodyInputs) -> TestState.Hero {
-    if let s {
+    // no Health permission comes first: the connect offer, even when an older scale picture still counts
+    if let s, load != .unavailable {
         let t = bodySummaryText(s)
         return .init(headline: t.headline, sentence: t.sentence, dial: (s.normal, s.checked), off: s.off.map(\.item.name),
                      tone: s.off.isEmpty ? .regeneracio : .terheles, connect: false)
@@ -105,7 +106,7 @@ private func testSleep(_ r: SleepReading?, brief: Brief?, today: String, load: T
     case .missing: .none
     case nil: load == .loading ? nil : .none
     }
-    return .init(lastNight: r?.lastNight.map(hoursMinutes), times: times, score: score, nights: r?.nights ?? [],
+    return .init(lastNight: r?.lastNight.map { "\($0 / 60) ó \($0 % 60) p" }, times: times, score: score, nights: r?.nights ?? [],
                  band: r?.normal, status: status)
 }
 
