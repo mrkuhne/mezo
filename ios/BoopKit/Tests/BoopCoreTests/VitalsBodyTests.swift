@@ -24,7 +24,7 @@ struct VitalsBodyTests {
     }
 
     @Test func sparseLearnsUntilFiveEarlierMeasurements() {
-        let ms = (0..<5).map { Measurement(date: Self.day(10 - $0 * 2), value: 22) }
+        let ms = (0..<5).map { BodyMeasurement(date: Self.day(10 - $0 * 2), value: 22) }
         let r = sparseReading(.bodyFat, ms, today: "2026-12-07")
         #expect(r.latest == 22)
         #expect(r.normal == nil)
@@ -33,8 +33,8 @@ struct VitalsBodyTests {
     }
 
     @Test func sparseLowerFatIsBetter() {
-        var ms = (0..<8).map { Measurement(date: Self.day(30 - $0 * 3), value: 23 + Double($0 % 3) * 0.2) }
-        ms.append(Measurement(date: Self.day(1), value: 21.5))
+        var ms = (0..<8).map { BodyMeasurement(date: Self.day(30 - $0 * 3), value: 23 + Double($0 % 3) * 0.2) }
+        ms.append(BodyMeasurement(date: Self.day(1), value: 21.5))
         let r = sparseReading(.bodyFat, ms, today: "2026-12-07")
         #expect(r.ageDays == 1)
         #expect(r.fresh)
@@ -42,17 +42,17 @@ struct VitalsBodyTests {
     }
 
     @Test func sparseHigherLeanIsBetterAndVo2StaleAfter21Days() {
-        let lean = (0..<6).map { Measurement(date: Self.day(40 - $0 * 5), value: 60) } + [Measurement(date: Self.day(0), value: 62)]
+        let lean = (0..<6).map { BodyMeasurement(date: Self.day(40 - $0 * 5), value: 60) } + [BodyMeasurement(date: Self.day(0), value: 62)]
         #expect(sparseReading(.leanMass, lean, today: "2026-12-07").status == .better)
-        let vo2 = (0..<6).map { Measurement(date: Self.day(80 - $0 * 10), value: 44) }
+        let vo2 = (0..<6).map { BodyMeasurement(date: Self.day(80 - $0 * 10), value: 44) }
         let r = sparseReading(.vo2max, vo2, today: "2026-12-07")
         #expect(r.ageDays == 30)
         #expect(!r.fresh)
     }
 
     @Test func sparseIgnoresOutsideWindowAndAveragesSameDay() {
-        let ms = [Measurement(date: Self.day(120), value: 30), Measurement(date: Self.day(2), value: 21),
-                  Measurement(date: Self.day(2), value: 23)]
+        let ms = [BodyMeasurement(date: Self.day(120), value: 30), BodyMeasurement(date: Self.day(2), value: 21),
+                  BodyMeasurement(date: Self.day(2), value: 23)]
         let r = sparseReading(.bodyFat, ms, today: "2026-12-07")
         #expect(r.series == [22])
         #expect(r.latest == 22)
@@ -61,7 +61,7 @@ struct VitalsBodyTests {
     @Test func vo2MeasurementsFromDayRows() {
         var a = DayTotals(date: Self.day(3)); a.vo2max = 44
         let b = DayTotals(date: Self.day(2))
-        #expect(vo2Measurements([a, b]) == [Measurement(date: Self.day(3), value: 44)])
+        #expect(vo2Measurements([a, b]) == [BodyMeasurement(date: Self.day(3), value: 44)])
     }
 
     // MARK: sleep

@@ -2,6 +2,42 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
+/// The Test tab (spec §5.7, `mezo-r36n9.288.7`): reads Health (VitalsStore), the Súly snapshot and the brief, and
+/// hands the page one built state. Reads when the tab appears and when the app comes back, never at launch.
+struct TestTab: View {
+    let onSleep: () -> Void
+    let onWeight: () -> Void
+
+    @Environment(VitalsStore.self) private var vitals: VitalsStore?
+    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(MorningStore.self) private var morning: MorningStore?
+    @Environment(HealthLink.self) private var link: HealthLink?
+    @Environment(\.openPick) private var openPick
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var connecting = false
+
+    var body: some View {
+        TestPage(state: state, onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true })
+            .task(id: vitals != nil) { await vitals?.load() }
+            .task(id: suly != nil) { await suly?.load() }
+            .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
+            .connectCover(link, isPresented: $connecting)
+    }
+
+    private var state: TestState {
+        #if DEBUG
+        if let mode = UserDefaults.standard.string(forKey: "previewTest") { return .preview(mode) }
+        #endif
+        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
+        let brief = morning?.brief
+        let inputs = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: today)
+        let load: TestLoad = vitals == nil || !(vitals?.loaded ?? false) ? .loading : (vitals!.unavailable ? .unavailable : .ready)
+        return testState(inputs, load: load, brief: brief, today: today,
+                         sulyProblem: suly?.problem != nil, sulyAge: suly?.ageText)
+    }
+}
+
 /// **Test** — the body tab (spec §5.7, §11, `mezo-r36n9.288.7`): the Egészségfigyelő summary in the lit top panel,
 /// then Alvás and Súly first (owner), then every other body value as a trend card against your own usual range.
 struct TestPage: View {
@@ -10,6 +46,7 @@ struct TestPage: View {
     let onSleepLog: () -> Void
     let onWeight: () -> Void
     let onWeightLog: () -> Void
+    let onConnect: () -> Void
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -21,10 +58,17 @@ struct TestPage: View {
                     TestWeightCard(weight: state.weight, onOpen: onWeight, onLog: onWeightLog)
                     ForEach(state.groups) { g in
                         VKSectionTitle(g.title).id(g.id)
-                        ForEach(g.metrics) { m in
-                            VKTrendCard(icon: m.icon, title: m.title, value: m.value, unit: m.unit,
-                                        status: m.status.map { ($0.text, $0.color, $0.icon) }, series: m.series, band: m.band,
-                                        hue: m.hue, accessibility: m.accessibility)
+                        if g.metrics.contains(where: \.measured) {
+                            ForEach(g.metrics) { m in
+                                VKTrendCard(icon: m.icon, title: m.title, value: m.value, unit: m.unit,
+                                            status: m.status.map { ($0.text, $0.color, $0.icon) }, series: m.series, band: m.band,
+                                            hue: m.hue, accessibility: m.accessibility)
+                            }
+                        } else {
+                            VKCard {
+                                Text(g.empty).font(.subheadline).foregroundStyle(VK.ink2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                 }
@@ -46,45 +90,57 @@ struct TestPage: View {
     }
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let h = state.hero
+        return VStack(alignment: .leading, spacing: 16) {
             Text("Test").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                 .accessibilityAddTraits(.isHeader)
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(state.summary?.note ?? "Egy hét mérés után látom, mi a szokásos neked.")
-                        .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                if let s = state.summary {
-                    VKTickDial(fraction: Double(s.normal) / Double(max(s.checked, 1)), center: "\(s.normal)/\(s.checked)",
+                if let d = h.dial {
+                    VKTickDial(fraction: Double(d.normal) / Double(max(d.checked, 1)), center: "\(d.normal)/\(d.checked)",
                                sub: "normál", size: 104)
                 }
             }
-            if let off = state.summary?.off, !off.isEmpty {
-                HStack(spacing: 8) {
-                    ForEach(off, id: \.self) { name in
-                        HStack(spacing: 5) {
-                            Circle().fill(VK.worse).frame(width: 7, height: 7)
-                            Text(name).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
-                        }
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(Capsule().fill(VK.worse.opacity(0.18)))
-                    }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(h.headline + ". " + h.sentence + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
+            if !h.off.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { chips(h.off) }
+                    VStack(alignment: .leading, spacing: 8) { chips(h.off) }
                 }
+                .accessibilityHidden(true)
+            }
+            if h.connect {
+                Button(action: onConnect) {
+                    Text("Kapcsold össze").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ground)
+                        .padding(.horizontal, 18).frame(minHeight: 44)
+                        .background(Capsule().fill(VK.ink))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 26)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKHeroPanel(tone: state.summary == nil ? .nodata : (state.summary!.off.isEmpty ? .regeneracio : .terheles)) }
+        .background { VKHeroPanel(tone: h.tone) }
     }
 
-    private var headline: String {
-        guard let s = state.summary else { return "Még tanulom a szokásodat" }
-        return s.off.isEmpty ? "Minden a megszokott tartományban" : "\(s.off.count) érték eltér a szokásostól"
+    @ViewBuilder private func chips(_ names: [String]) -> some View {
+        ForEach(names, id: \.self) { name in
+            HStack(spacing: 5) {
+                Circle().fill(VK.worse).frame(width: 7, height: 7)
+                Text(name).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Capsule().fill(VK.worse.opacity(0.18)))
+        }
     }
 }
 
@@ -100,7 +156,7 @@ struct TestSleepCard: View {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
                         VKCardHead(icon: "moon.fill", title: "Alvás", trailing: sleep.score.map { "\($0) %" })
-                        HStack(alignment: .bottom, spacing: 12) {
+                        TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let n = sleep.lastNight {
                                     Text(n).font(.system(.largeTitle, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
@@ -111,10 +167,10 @@ struct TestSleepCard: View {
                                 if let t = sleep.times { Text(t).font(.footnote).foregroundStyle(VK.ink3) }
                                 if let s = sleep.status { VKStatus(s.text, color: s.color, icon: s.icon) }
                             }
-                            .fixedSize()
-                            Spacer(minLength: 0)
-                            TestNightBars(nights: sleep.nights, band: sleep.band, hue: VK.alvas, light: VK.alvas2)
-                                .frame(width: 150, height: 84)
+                        } chart: {
+                            if !sleep.nights.compactMap({ $0 }).isEmpty {
+                                TestNightBars(nights: sleep.nights, band: sleep.band, hue: VK.alvas, light: VK.alvas2)
+                            }
                         }
                     }
                     .contentShape(Rectangle())
@@ -142,17 +198,17 @@ struct TestWeightCard: View {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
                         VKCardHead(icon: "scalemass.fill", title: "Súly", trailing: weight.lastWeighIn)
-                        HStack(alignment: .bottom, spacing: 12) {
+                        TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let kg = weight.kg { VKNumber(kg, unit: "kg") }
                                 else { Text("Nincs mérés").font(.title2.weight(.semibold)).foregroundStyle(VK.ink3) }
                                 if let p = weight.pace { Text(p).font(.subheadline.weight(.semibold)).foregroundStyle(weight.paceColor) }
                                 if let g = weight.goal { Text(g).font(.footnote).foregroundStyle(VK.ink3) }
+                                if let n = weight.note { Text(n).font(.footnote).foregroundStyle(VK.ink3) }
                             }
-                            .fixedSize()
-                            Spacer(minLength: 0)
-                            if weight.series.compactMap({ $0 }).count > 1 {
-                                VKGlowLine(values: weight.series.compactMap { $0 }, band: nil, hue: VK.terheles2).frame(width: 150, height: 84)
+                        } chart: {
+                            if weight.series.count > 1 {
+                                VKGlowLine(values: weight.series.map { Optional($0) }, band: nil, hue: VK.terheles2)
                             }
                         }
                     }
@@ -164,6 +220,25 @@ struct TestWeightCard: View {
                 .accessibilityHint("Megnyitja a Súly részleteit")
                 .accessibilityAddTraits(.isButton)
                 TestActionRow(primary: "Súly részletei", onPrimary: onOpen, secondary: "Mérés rögzítése", onSecondary: onLog)
+            }
+        }
+    }
+}
+
+/// A lead card's figures with the chart beside them; at large text or narrow widths the chart moves under them.
+struct TestFiguresAndChart<Figures: View, Chart: View>: View {
+    @ViewBuilder let figures: Figures
+    @ViewBuilder let chart: Chart
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .bottom, spacing: 12) {
+                figures.fixedSize()
+                Spacer(minLength: 0)
+                chart.frame(width: 150, height: 84)
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                figures.fixedSize(horizontal: false, vertical: true)
+                chart.frame(maxWidth: .infinity).frame(height: 84)
             }
         }
     }

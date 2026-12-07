@@ -7,7 +7,7 @@ import Observation
 public final class VitalsStore {
     public private(set) var readings: [VitalKind: VitalReading] = [:]
     /// VO₂max estimates of the last 90 days.
-    public private(set) var vo2: [Measurement] = []
+    public private(set) var vo2: [BodyMeasurement] = []
     /// Health's nights of the last month (asleep minutes by wake day); empty when sleep could not be read.
     public private(set) var nights: [NightMinutes] = []
     /// The local day the readings were made for.

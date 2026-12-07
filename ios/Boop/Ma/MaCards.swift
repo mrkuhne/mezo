@@ -142,28 +142,36 @@ struct MaSportCard: View {
     }
 }
 
-/// Egészségfigyelő: the five overnight values against your own normal (spec §5.2 item 6), computed on the phone.
+/// Egészségfigyelő (spec §5.2 item 6, `mezo-r36n9.288.7`): the same summary as the Test tab's top — the overnight
+/// values, last night's length and the recent scale / VO₂max values against your own normal — naming what is off.
 struct MaHealthCard: View {
     let vitals: VitalsStore?
     let onOpen: () -> Void
 
+    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(MorningStore.self) private var morning: MorningStore?
+
     var body: some View {
-        let watch = vitals?.watch
+        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
+        let summary = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief, today: today).summary
+        let text = summary.map(bodySummaryText)
+        let headline = text?.headline ?? gapHeadline
+        let sub = summary.map { s in s.off.isEmpty ? "Pulzus, HRV, légzés, oxigén, hőmérséklet, alvás" : "\(s.normal) / \(s.checked) érték a szokásos sávodban" } ?? gapSub
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 14) {
                     VKCardHead(icon: "waveform.path.ecg", title: "Egészségfigyelő")
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(headline(watch)).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                            Text(headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(sub(watch)).font(.subheadline).foregroundStyle(VK.ink2)
+                            Text(sub).font(.subheadline).foregroundStyle(VK.ink2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
-                        if let watch {
-                            VKTickDial(fraction: Double(watch.normal) / Double(max(watch.checked, 1)),
-                                       center: "\(watch.normal)/\(watch.checked)", sub: "normál")
+                        if let summary {
+                            VKTickDial(fraction: Double(summary.normal) / Double(max(summary.checked, 1)),
+                                       center: "\(summary.normal)/\(summary.checked)", sub: "normál")
                         }
                     }
                 }
@@ -171,12 +179,17 @@ struct MaHealthCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Egészségfigyelő: \(headline(watch)). \(sub(watch))")
+        .accessibilityLabel("Egészségfigyelő: \(headline). \(sub)")
         .accessibilityHint("Megnyitja a Test fület")
         .accessibilityAddTraits(.isButton)
+        // the scale's values count too: read the Súly snapshot once, after the page has settled (never at launch itself)
+        .task(id: suly != nil) {
+            try? await Task.sleep(for: .seconds(2))
+            await suly?.load()
+        }
     }
 
-    /// Why there is no watch summary: still loading, no Health data, no measurement from last night yet (a known
+    /// Why there is no summary: still loading, no Health data, no measurement from last night yet (a known
     /// normal but nothing to compare), or still learning the usual range.
     private enum Gap { case loading, unavailable, noMeasurement, learning(have: Int) }
 
@@ -189,29 +202,22 @@ struct MaHealthCard: View {
         return .unavailable
     }
 
-    private func headline(_ w: HealthWatch?) -> String {
-        guard let w else {
-            switch gap {
-            case .loading: return "Betöltöm…"
-            case .unavailable: return "Nem látom az Egészség adataidat"
-            case .noMeasurement: return "Az éjszakáról még nincs mérés"
-            case .learning: return "Még tanulom a szokásodat"
-            }
+    private var gapHeadline: String {
+        switch gap {
+        case .loading: "Betöltöm…"
+        case .unavailable: "Nem látom az Egészség adataidat"
+        case .noMeasurement: "Az éjszakáról még nincs mérés"
+        case .learning: "Még tanulom a szokásodat"
         }
-        if w.off.isEmpty { return "Minden a megszokott tartományban" }
-        return w.off.map(\.name).joined(separator: ", ") + " eltér a szokásostól"
     }
 
-    private func sub(_ w: HealthWatch?) -> String {
-        guard let w else {
-            switch gap {
-            case .loading: return "Az Egészség adataidat olvasom."
-            case .unavailable: return "Ha az óra és az Egészség app adatot ad, itt látod."
-            case .noMeasurement: return "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."
-            case .learning(let have): return "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
-            }
+    private var gapSub: String {
+        switch gap {
+        case .loading: "Az Egészség adataidat olvasom."
+        case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."
+        case .noMeasurement: "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."
+        case .learning(let have): "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
         }
-        return "Pulzus, HRV, légzés, oxigén, hőmérséklet"
     }
 }
 

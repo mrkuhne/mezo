@@ -38,7 +38,10 @@ public enum Polarity: Sendable { case higherBetter, higherWorse, neutral }
 public enum VitalStatus: Sendable, Equatable { case inRange, better, worse, calibrating, missing }
 
 public struct VitalReading: Sendable, Equatable {
-    public struct Calibrating: Sendable, Equatable { public let have: Int; public let need: Int }
+    public struct Calibrating: Sendable, Equatable {
+        public let have: Int; public let need: Int
+        public init(have: Int, need: Int) { self.have = have; self.need = need }
+    }
 
     public let kind: VitalKind
     /// Today's value (overnight values: last night's when today has none yet); nil = missing, never 0.

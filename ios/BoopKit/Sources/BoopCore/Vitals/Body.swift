@@ -43,7 +43,7 @@ public enum SparseKind: String, CaseIterable, Sendable {
     public static let needed = 5
 }
 
-public struct Measurement: Sendable, Equatable {
+public struct BodyMeasurement: Sendable, Equatable {
     public let date: String
     public let value: Double
     public init(date: String, value: Double) { self.date = date; self.value = value }
@@ -79,7 +79,7 @@ public struct SparseReading: Sendable, Equatable {
 
 /// The reading of one sparse value: same-day measurements averaged, only the last 90 days, the usual range from the
 /// measurements before the latest (20th–80th percentile, from five of them).
-public func sparseReading(_ kind: SparseKind, _ measurements: [Measurement], today: String) -> SparseReading {
+public func sparseReading(_ kind: SparseKind, _ measurements: [BodyMeasurement], today: String) -> SparseReading {
     guard let todayNo = vitalsDayNumber(today) else {
         return SparseReading(kind: kind, latest: nil, ageDays: nil, series: [], normal: nil, calibrating: nil)
     }
@@ -99,8 +99,8 @@ public func sparseReading(_ kind: SparseKind, _ measurements: [Measurement], tod
 }
 
 /// VO₂max measurements out of Health's daily rows.
-public func vo2Measurements(_ days: [DayTotals]) -> [Measurement] {
-    days.compactMap { d in d.vo2max.map { Measurement(date: d.date, value: $0) } }.sorted { $0.date < $1.date }
+public func vo2Measurements(_ days: [DayTotals]) -> [BodyMeasurement] {
+    days.compactMap { d in d.vo2max.map { BodyMeasurement(date: d.date, value: $0) } }.sorted { $0.date < $1.date }
 }
 
 // MARK: - Sleep length
@@ -175,6 +175,12 @@ public struct WeightReading: Sendable, Equatable {
     /// The trend of the last 30 days, oldest first.
     public let series: [Double]
     public let lastWeighInDaysAgo: Int?
+
+    public init(trendKg: Double?, kgPerWeek: Double?, verdict: WeightVerdict, course: SulyCourse, hasSeason: Bool,
+                targetKg: Double?, series: [Double], lastWeighInDaysAgo: Int?) {
+        self.trendKg = trendKg; self.kgPerWeek = kgPerWeek; self.verdict = verdict; self.course = course
+        self.hasSeason = hasSeason; self.targetKg = targetKg; self.series = series; self.lastWeighInDaysAgo = lastWeighInDaysAgo
+    }
 }
 
 public func weightReading(_ snapshot: SulySnapshot?, today: String) -> WeightReading {
