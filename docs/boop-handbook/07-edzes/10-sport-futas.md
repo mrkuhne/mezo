@@ -87,7 +87,7 @@ A spec szerint a sport és a futás megmarad; a futás az órával kap értelmet
 | `mezo.train.sport-session-max-span-days` | Legfeljebb ekkora időszakot kérhetsz le egyszerre a sportnaplóból | 400 nap |
 
 ### Az új sötét kinézet (2026-12-07)
-A Sport szoba és a lapjai (rögzítés, kihagyás, heti rend, esemény, javítás, „Miért?”) az új sötét kinézetet viselik: világító fejléc a heti haladás gyűrűjével és a két fő gombbal (Sport rögzítése, Heti rend), alatta a Ma · Hét · Napló · Test fülek. A sport kék, a kondi narancs, ahogy az Edzés fülön. A választások (sportág, kihagyás oka, napok) egy-egy kártyán belüli gombok. A Test fül test-térképe a régi rajz maradt. Működés változatlan.
+A Sport szoba és a lapjai (rögzítés, kihagyás, heti rend, esemény, javítás, „Miért?”) az új sötét kinézetet viselik: világító fejléc a heti haladás számlapjával és a két fő gombbal (Sport rögzítése, Heti rend), alatta a Ma · Hét · Napló · Test fülek. A sport kék, a kondi narancs, ahogy az Edzés fülön. A választások (sportág, kihagyás oka, napok) egy-egy kártyán belüli gombok. A Test fül test-térképe a régi rajz maradt. Működés változatlan.
 
 ## Adattáblák
 | Tábla | Mit tárol |
@@ -106,3 +106,5 @@ változtat a kondin (például nem teszi könnyebbé az előtte lévő lábnapot
 
 ## Mi marad ki
 Nincs.
+
+A fejléc heti sport-mutatója és a Ma fül kártyáján a kis mutató számlap (a heti alkalmak kész része világít, közepén „kész/tervezett”), ugyanaz, mint az app többi pontszámánál.

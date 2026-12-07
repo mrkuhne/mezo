@@ -61,7 +61,7 @@ terhelése — rögtön az új futam 1. hetét mutatja, az app újranyitása né
 
 **Lezárás és zárójelentés.** A lezárás előtt egy lap kérdezi: „Hogy sikerült? (nem kötelező)” — egy saját megjegyzést
 írhatsz (a lapon a megjegyzés mező külön kártyán áll; az újraindítás lapján a számok és a „sablont is frissítem” kapcsoló
-szintén). Utána a grafikus zárójelentés: felül **az eredmény** fő kártyán — a teljesítés gyűrűje, „15/17 edzés kész” és az
+szintén). Utána a grafikus zárójelentés: felül **az eredmény** fő kártyán — a teljesítés számlapja (0–100, ugyanaz, mint a pontszámoknál), „15/17 edzés kész” és az
 új rekordok száma (például), alatta Boop egy mondata (amíg még írja, ezt mondja: „Boop még írja az értékelését…”) —, majd
 kártyánként: a hetek terve és a valóság egymás mellett, az erőnléti sorok a rekordokkal, a saját megjegyzésed és **Boop
 értékelése** teljes szövegében (készül · kész · ki van kapcsolva).

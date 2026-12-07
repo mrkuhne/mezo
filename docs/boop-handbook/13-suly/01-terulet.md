@@ -39,7 +39,7 @@ Boop**. A fej gömbjében ugyanaz a szám áll, mint a kezdőlapon: **mennyire t
 
 ### Az új sötét kinézet (2026-12-07)
 Az oldal ma a Test fül súly-kártyájáról nyílik, és az új sötét kinézetet viseli: felül arany, világító fejléc, benne
-egy gyűrű az ütem számával (gömb helyett), a fő mondat és Boop mondata; alatta egy háromállású váltó — **Ma · Test ·
+egy számlap az ütem számával (ugyanaz a számlap, mint a pontszámoknál; 0 és 100 a két végén), a fő mondat és Boop mondata; alatta egy háromállású váltó — **Ma · Test ·
 Napló**. Jobb felül a frissítés és a „Súly rögzítése” gomb, bal felül a vissza. A *Ma* lapon „Ami ma számít” kártya a
 rögzítés gombjával, három szám, a súlyod vonala (a jövő a tervezett ütem szaggatott vonala, a cél egy vízszintes
 szaggatott vonal), a hét mérései, a cél és „Honnan tudom, hogy pályán vagy?”. A *Test* a testzsír, izomtömeg és BMI

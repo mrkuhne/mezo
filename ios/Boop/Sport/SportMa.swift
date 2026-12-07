@@ -89,11 +89,11 @@ struct SportMa: View {
 
     /// The week's sport: the lit share is what is done.
     private var ring: some View {
-        let share = sportRing(week.weekCount).level
-        return ZStack {
-            VKRing(spec: VKRingSpec(value: share, hue: EdzesFulHue.sport), size: 70, stroke: 9)
-            Image(systemName: "sportscourt.fill").font(.title3).foregroundStyle(VK.ink)
-        }
+        let r = sportRing(week.weekCount)
+        // the app's one dial (owner 2026-12-07, `.288.16`)
+        return VKDialRing(value: r.level, max: 1, word: nil, hue: EdzesFulHue.sport,
+                          state: r.level == nil ? .nodata : .normal, size: 88, endLabels: false,
+                          valueText: r.display, accessibilityName: "Heti sport")
         .frame(width: 88, height: 88)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sportRingLabel(week.weekCount))

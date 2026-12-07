@@ -53,14 +53,10 @@ struct MezoRing: View {
     let size: CGFloat
 
     var body: some View {
-        ZStack {
-            VKRing(spec: VKRingSpec(value: value.map { max(0, min(1, $0)) }, hue: .terheles), size: size * 0.78, stroke: size * 0.11)
-            Text(value.map { "\(Int(($0 * 100).rounded()))%" } ?? "–")
-                .font(.system(size < 80 ? .footnote : .title2, design: .rounded).weight(.bold))
-                .monospacedDigit().foregroundStyle(value == nil ? VK.ink3 : VK.ink)
-                .minimumScaleFactor(0.6).lineLimit(1)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        }
+        // the app's one dial (owner 2026-12-07, `.288.16`): the share done on a 0–100 scale
+        let pct = value.map { Int((max(0, min(1, $0)) * 100).rounded()) }
+        VKDialRing(value: pct.map(Double.init), word: nil, hue: .terheles, state: pct == nil ? .nodata : .normal,
+                   size: size, endLabels: size >= 100, accessibilityName: "Teljesítés")
         .frame(width: size, height: size)
         .accessibilityElement()
         .accessibilityLabel(value.map { "\(Int(($0 * 100).rounded())) százalék kész" } ?? "Nincs adat a teljesítésről")
