@@ -33,12 +33,14 @@ enum EdzesFulFixture {
         }
         let mezo = hasMezo ? fixtureMezo : nil
         let muscles: [(String, Double, Int, Int, [String])] = [
-            ("Mell", 0.82, 100, 0, ["chest-upper", "chest-mid", "chest-lower"]),
-            ("Hát", 0.74, 70, 30, ["back-wide", "back-mid", "back-lower", "traps"]),
-            ("Váll", 0.96, 55, 45, ["shoulder-front", "shoulder-side", "shoulder-rear"]),
-            ("Kar", 0.46, 85, 15, ["biceps-long", "triceps-long"]),
-            ("Láb", 0.38, 40, 60, ["quad", "ham", "glute", "calf"]),
-            ("Törzs", 0.55, 50, 50, ["core"])]
+            ("Mell", 0.62, 100, 0, ["chest-upper", "chest-mid", "chest-lower"]),
+            ("Hát", 0.48, 70, 30, ["back-wide", "back-mid"]),
+            ("Váll", 0.81, 55, 45, ["shoulder-front", "shoulder-side"]),
+            ("Bicepsz", 0.35, 85, 15, ["biceps-long", "biceps-short"]),
+            ("Tricepsz", 0.22, 100, 0, ["triceps-long", "triceps-lateral"]),
+            ("Comb", 0.15, 40, 60, ["quad"]),
+            ("Far", 0.10, 30, 70, ["glute"]),
+            ("Törzs", 0.40, 50, 50, ["core"])]
         let sportBlock = EdzesFulSport(rows: [
             .init(id: "a", name: "Röplabda", when: "kedd 19:00", done: true, detail: "90 perc · RPE 7"),
             .init(id: "b", name: "Futás", when: "csütörtök 7:00", done: false, detail: "tervezett, 30 perc"),
@@ -46,9 +48,16 @@ enum EdzesFulFixture {
         return EdzesFulModel(
             dayTitle: "Ma", dateLine: "december 10., csütörtök", week: week,
             today: today, mezo: mezo,
+            loads: [
+                EdzesFulLoad(title: "Kardió", status: .optimal, value: 342, low: 280, high: 410, top: 600,
+                             accessibility: "Kardió terhelés 342, optimális 280 és 410 között"),
+                EdzesFulLoad(title: "Izom", status: hasMezo ? .high : .calibrating, value: hasMezo ? 518 : 0,
+                             low: 300, high: 460, top: 640,
+                             accessibility: "Izom terhelés 518, magas, optimális 300 és 460 között"),
+            ],
             muscles: muscles.map { m in
                 EdzesFulMuscle(name: m.0, tokens: m.4, level: m.1, gymShare: m.2, sportShare: m.3,
-                               accessibility: "\(m.0): \(Int(m.1 * 100)) százalék")
+                               accessibility: "\(m.0): \(100 - Int(m.1 * 100)) százalékban pihent")
             },
             sport: sportBlock, ageText: nil)
     }

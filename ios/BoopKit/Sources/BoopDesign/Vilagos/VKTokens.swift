@@ -4,7 +4,8 @@ import SwiftUI
 /// `mezo-r36n9.288.3`). Our own values; no third-party assets. The name „világos" is the programme's, not the theme's.
 public enum VK {
     // ground and ink
-    public static let ground = Color(red: 0.05, green: 0.047, blue: 0.06)          // #0D0C0F
+    /// A soft grey dark, not near-black (owner 2026-12-07: „túl sötét", wanted a greyer dark everywhere).
+    public static let ground = Color(red: 0.125, green: 0.13, blue: 0.145)         // #202125
     public static let ink = Color.white
     public static let ink2 = Color.white.opacity(0.64)
     public static let ink3 = Color.white.opacity(0.36)

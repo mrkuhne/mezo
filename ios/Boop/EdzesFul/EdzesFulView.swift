@@ -31,6 +31,7 @@ struct EdzesFulView: View {
                         EdzesFulBuildCard(onOpen: actions.buildOrStart)
                     }
                     EdzesFulPlanButtons(actions: actions)
+                    EdzesFulLoads(loads: model.loads).id("loads")
                     EdzesFulMuscles(muscles: model.muscles).id("muscles")
                     EdzesFulSportCard(sport: model.sport, onOpen: actions.openSport, onLog: actions.logSport).id("bottom")
                 }
@@ -433,26 +434,24 @@ private struct EdzesFulMuscles: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Izomcsoportok a héten").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                HStack(spacing: 10) {
-                    dot("terem", EdzesFulHue.gym.strong)
-                    dot("sport", EdzesFulHue.sport.strong)
+        VKCard {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .firstTextBaseline) {
+                    VKCardHead(icon: "figure.strengthtraining.traditional", title: "Izmok állapota", arrow: false)
+                    Spacer()
+                    HStack(spacing: 10) {
+                        dot("terem", EdzesFulHue.gym.strong)
+                        dot("sport", EdzesFulHue.sport.strong)
+                    }
                 }
-            }
-            .padding(.horizontal, 4).padding(.top, 10)
-            if muscles.isEmpty {
-                VKCard {
-                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyit dolgozott.")
+                if muscles.isEmpty {
+                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire pihent.")
                         .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: VK.gap),
-                                         count: typeSize.isAccessibilitySize ? 1 : 2), spacing: VK.gap) {
-                    ForEach(muscles) { card($0) }
+                } else {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .leading),
+                                             count: typeSize.isAccessibilitySize ? 1 : 2), alignment: .leading, spacing: 18) {
+                        ForEach(muscles) { row($0) }
+                    }
                 }
             }
         }
@@ -462,44 +461,165 @@ private struct EdzesFulMuscles: View {
         HStack(spacing: 4) { Circle().fill(c).frame(width: 7, height: 7); Text(t).font(.caption).foregroundStyle(VK.ink3) }
     }
 
-    private func card(_ m: EdzesFulMuscle) -> some View {
-        VKCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 12) {
-                    VKMuscleMark(muscles: m.tokens, level: min(m.level, 1), first: EdzesFulHue.gym.strong,
-                                 second: EdzesFulHue.sport.strong,
-                                 firstShare: Double(m.gymShare) / Double(max(1, m.gymShare + m.sportShare)))
-                        .frame(height: 70)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(m.name).font(.headline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        HStack(alignment: .firstTextBaseline, spacing: 1) {
-                            Text("\(Int((m.level * 100).rounded()))").font(.system(.title2, design: .rounded).weight(.semibold))
-                                .monospacedDigit().foregroundStyle(m.level > 1 ? VK.worse : VK.ink)
-                            Text("%").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                split(m)
+    private func row(_ m: EdzesFulMuscle) -> some View {
+        let total = max(1, m.gymShare + m.sportShare)
+        return HStack(alignment: .center, spacing: 10) {
+            VKMuscleMark(muscles: m.tokens, level: 1, first: EdzesFulHue.gym.strong, second: EdzesFulHue.sport.strong,
+                         firstShare: Double(m.gymShare) / Double(total), crop: true)
+                .frame(width: 46, height: 46)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(m.name).font(.headline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text("\(100 - Int((min(m.level, 1) * 100).rounded())) % pihent").font(.subheadline)
+                    .monospacedDigit().foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.8)
+                EdzesFulSegmentBar(used: m.level, gymPart: Double(m.gymShare) / Double(total))
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(m.accessibility)
     }
+}
 
-    private func split(_ m: EdzesFulMuscle) -> some View {
-        let total = max(1, m.gymShare + m.sportShare)
-        return GeometryReader { g in
-            HStack(spacing: 2) {
-                if m.gymShare > 0 {
-                    Capsule().fill(EdzesFulHue.gym.strong).frame(width: g.size.width * Double(m.gymShare) / Double(total))
-                }
-                if m.sportShare > 0 {
-                    Capsule().fill(EdzesFulHue.sport.strong)
-                }
+/// Ten pills: the used-up part lit — gym orange first, then sport blue, adding up — the rested part dim.
+private struct EdzesFulSegmentBar: View {
+    let used: Double
+    let gymPart: Double
+    private let count = 10
+
+    var body: some View {
+        let lit = Int((max(0, min(1, used)) * Double(count)).rounded())
+        let gym = Int((Double(lit) * gymPart).rounded())
+        HStack(spacing: 3) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule()
+                    .fill(i < gym ? EdzesFulHue.gym.strong : i < lit ? EdzesFulHue.sport.strong : Color.white.opacity(0.12))
+                    .frame(height: 8)
             }
         }
-        .frame(height: 5)
+        .frame(maxWidth: 140)
+    }
+}
+
+// MARK: - Training load
+
+private struct EdzesFulLoads: View {
+    let loads: [EdzesFulLoad]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Terhelés a héten").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                .accessibilityAddTraits(.isHeader).padding(.horizontal, 4).padding(.top, 10)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: VK.gap),
+                                     count: typeSize.isAccessibilitySize ? 1 : 2), spacing: VK.gap) {
+                ForEach(loads) { EdzesFulLoadCard(load: $0) }
+            }
+        }
+    }
+}
+
+private struct EdzesFulLoadCard: View {
+    let load: EdzesFulLoad
+
+    private var statusText: String {
+        switch load.status {
+        case .calibrating: "Tanulom"
+        case .low: "Alacsony"
+        case .optimal: "Optimális"
+        case .high: "Magas"
+        }
+    }
+    private var statusColor: Color {
+        switch load.status {
+        case .calibrating, .low: VK.ink3
+        case .optimal: EdzesFulHue.gym.light
+        case .high: VK.worse
+        }
+    }
+
+    var body: some View {
+        VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(load.title).font(.headline).foregroundStyle(VK.ink)
+                    Spacer()
+                    Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
+                }
+                Text(statusText).font(.title3.weight(.semibold)).foregroundStyle(statusColor)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                EdzesFulGauge(load: load).frame(height: 150).padding(.top, 8).padding(.bottom, 10)
+                HStack(spacing: 5) {
+                    Capsule().fill(EdzesFulHue.gym.light).frame(width: 14, height: 4)
+                    Text("Optimális:").foregroundStyle(VK.ink3)
+                    Text(load.status == .calibrating ? "még nincs" : "\(load.low)–\(load.high)")
+                        .foregroundStyle(VK.ink).monospacedDigit()
+                }
+                .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(load.status == .calibrating ? "\(load.title) terhelés: még tanulom, kell néhány hét adat" : load.accessibility)
+    }
+}
+
+/// A 270° dial: a dark track with fine ticks, the optimal band lit along its outer edge, a soft trail up to this
+/// week's value and a dot on it; the number in the middle, the scale's ends under the arc.
+private struct EdzesFulGauge: View {
+    let load: EdzesFulLoad
+    private let start = 135.0, sweep = 270.0
+
+    var body: some View {
+        let top = Double(max(1, load.top))
+        let calibrating = load.status == .calibrating
+        let frac = calibrating ? 0 : min(1, Double(load.value) / top)
+        Canvas { ctx, size in
+            let side = min(size.width, size.height * 1.12)
+            let c = CGPoint(x: size.width / 2, y: side / 2 + 4)
+            let r = side / 2 - 10
+            func arc(_ from: Double, _ to: Double, _ radius: Double) -> Path {
+                var p = Path()
+                p.addArc(center: c, radius: radius, startAngle: .degrees(start + sweep * from),
+                         endAngle: .degrees(start + sweep * to), clockwise: false)
+                return p
+            }
+            ctx.stroke(arc(0, 1, r - 9), with: .color(.white.opacity(0.06)), style: StrokeStyle(lineWidth: 18, lineCap: .round))
+            for i in 0...44 {
+                let a = Angle.degrees(start + sweep * Double(i) / 44).radians
+                let p1 = CGPoint(x: c.x + cos(a) * (r - 22), y: c.y + sin(a) * (r - 22))
+                let p2 = CGPoint(x: c.x + cos(a) * (r - 14), y: c.y + sin(a) * (r - 14))
+                var t = Path(); t.move(to: p1); t.addLine(to: p2)
+                ctx.stroke(t, with: .color(.white.opacity(0.12)), lineWidth: 1.2)
+            }
+            if !calibrating {
+                ctx.stroke(arc(Double(load.low) / top, Double(load.high) / top, r + 2),
+                           with: .linearGradient(Gradient(colors: [EdzesFulHue.gym.strong, EdzesFulHue.gym.light]),
+                                                 startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: size.width, y: 0)),
+                           style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                if frac > 0.01 {
+                    ctx.stroke(arc(max(0, frac - 0.22), frac, r - 9),
+                               with: .color(EdzesFulHue.gym.strong.opacity(0.28)), style: StrokeStyle(lineWidth: 18, lineCap: .round))
+                }
+            } else {
+                ctx.stroke(arc(0.35, 0.65, r + 2), with: .color(.white.opacity(0.18)), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            }
+            let a = Angle.degrees(start + sweep * frac).radians
+            let d = CGPoint(x: c.x + cos(a) * (r - 9), y: c.y + sin(a) * (r - 9))
+            let dot = Path(ellipseIn: CGRect(x: d.x - 9, y: d.y - 9, width: 18, height: 18))
+            ctx.fill(dot, with: .color(calibrating ? Color.white.opacity(0.35) : EdzesFulHue.gym.light))
+            ctx.stroke(dot, with: .color(VK.ground.opacity(0.9)), lineWidth: 3)
+            let inner = Path(ellipseIn: CGRect(x: d.x - 3.5, y: d.y - 3.5, width: 7, height: 7))
+            ctx.fill(inner, with: .color(VK.ground))
+            ctx.draw(Text("0").font(.caption2).foregroundStyle(VK.ink3),
+                     at: CGPoint(x: c.x + cos(Angle.degrees(start).radians) * (r - 9), y: c.y + sin(Angle.degrees(start).radians) * (r - 9) + 14))
+            ctx.draw(Text(calibrating ? "0" : "\(load.top)").font(.caption2).foregroundStyle(VK.ink3),
+                     at: CGPoint(x: c.x + cos(Angle.degrees(start + sweep).radians) * (r - 9),
+                                 y: c.y + sin(Angle.degrees(start + sweep).radians) * (r - 9) + 14))
+        }
+        .overlay {
+            Text("\(calibrating ? 0 : load.value)").font(.system(size: 34, weight: .semibold, design: .rounded))
+                .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6)
+        }
+        .accessibilityHidden(true)
     }
 }
 

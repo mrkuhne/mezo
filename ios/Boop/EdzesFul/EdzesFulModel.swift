@@ -12,6 +12,8 @@ struct EdzesFulModel: Equatable {
     var today: EdzesFulToday
     /// The running mezociklus, or nil when none runs (the „Mezociklus építése / indítása" card shows instead).
     var mezo: EdzesFulMezo?
+    /// Kardió and Izom terhelés this week against the band of the past weeks (owner round 4, the Bevel-style gauges).
+    var loads: [EdzesFulLoad]
     var muscles: [EdzesFulMuscle]
     var sport: EdzesFulSport
     /// The age of a cached answer („2 órája"), nil when fresh.
@@ -60,13 +62,27 @@ struct EdzesFulMezo: Equatable {
     var dateText: String
 }
 
+/// One training-load gauge: this week's load against the band the past four weeks set.
+struct EdzesFulLoad: Equatable, Identifiable {
+    enum Status: Equatable { case calibrating, low, optimal, high }
+    var id: String { title }
+    var title: String
+    var status: Status
+    var value: Int
+    /// The optimal band and the scale's top.
+    var low: Int
+    var high: Int
+    var top: Int
+    var accessibility: String
+}
+
 /// One muscle group's load this week, gym and sport together (the server's body read, `SportBodyWeek`).
 struct EdzesFulMuscle: Equatable, Identifiable {
     var id: String { name }
     var name: String
     /// The body-map tokens of the group (drawn on the small body).
     var tokens: [String]
-    /// 0…1+ of a full week for that muscle; over 1 = more than the usual top.
+    /// 0…1 how used up the muscle is now (1 − rested); the rest of the bar is the rested part.
     var level: Double
     var gymShare: Int
     var sportShare: Int
