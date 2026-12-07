@@ -34,6 +34,13 @@ struct HiddenAreasTests {
         #expect(!HiddenAreas.isHidden(CapturePick.area(.mozgas)))
     }
 
+    /// Kaja (`mezo-r36n9.288.8`): recipes and the pantry are visible again; only the weekly menu stays hidden.
+    @Test func recipesAndPantryAreBackOnlyTheMenuIsHidden() {
+        #expect(HiddenAreas.isHidden(HiddenArea.menu))
+        #expect(!HiddenAreas.isHidden(CapturePick.meal(.recipe, text: "")))
+        #expect(!HiddenAreas.isHidden(CapturePick.meal(.pantry, text: "")))
+    }
+
     @Test func widgetsShowNoReminderWhileHidden() {
         var f = ReminderFile()
         f.reminders = [Reminder(title: "Víz", hour: 9, minute: 0, repeats: .daily)]

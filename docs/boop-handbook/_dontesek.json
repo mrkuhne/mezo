@@ -2761,5 +2761,30 @@
     "valasztas": "Hat körös minta után jóváhagyva („Jó, mehet a terv”): fent a hét napjai és bal felső sarokban naptár gomb (minden fülön ez lesz a napválasztó); a mai edzés kártyán név, hol tartunk a mezociklusban, a dolgoztatott izmok, kezdés, hossz és gyakorlatszám, Indítás és Másik nap; mezociklus kártya, alatta Heti terv készítése, Egyedi edzés és Egyedi sport; Kardió és Izom terhelésmérő narancsban; izmonként a terhelés kis izomképpel és összeadódó terem és sport sávval; az indítás utáni részek változatlanok; a sötét alap mindenhol szürkébb lesz.",
     "miert": "Az előző Edzés oldal puritán és zsúfolt volt; a Bevel-szerű tagolás egy pillantással megmutatja, mi a mai teendő és mennyire fáradtak az izmok, a már tökéletesített edzésindítás pedig nem változik.",
     "kovetkezmeny": "Új szerver olvasás kell az izmok pillanatnyi terheléséhez; saját edzést adott napra tenni később, külön jegyben."
+  },
+  "d-2026-12-07-boop-szamlap": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Étel",
+      "Ma"
+    ],
+    "cim": "Minden pontszám ugyanazt a számlapot kapja",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "A Kaja oldal számlapja (rovátkás gyűrű, 0 és 100 a két végén, középen a szám és egy szó) lesz minden pontszám közös formája; a Kaja oldalon kisebb méretben, kés és villa között.",
+    "miert": "Egy forma minden pontszámra: egy pillantásra olvasható, és az oldalak egymás mellett is egyformán beszélnek.",
+    "kovetkezmeny": "A többi oldal (Ma, Test, Edzés) a saját soron következő munkájában veszi át ugyanezt a számlapot."
+  },
+  "d-2026-12-07-kaja-kreatin": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Napi 20 g kreatin a Kaja-célok között",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A Kaja-célok közé bekerült a kreatin, napi 20 g-os céllal; a bevitt mennyiséget a táplálékkiegészítő-pipákból számolja (a kamra adagjával), és mint minden cél, átírható.",
+    "miert": "A tulajdonos kérése a terv futása közben.",
+    "kovetkezmeny": "Ha nincs kreatin-pipa a napon, a cél „nincs adat”-ot mutat, nem nullát; a 20 g telítő adag — ha ez fenntartó adagra (3–5 g) változik, a célt egy érintéssel át lehet írni."
   }
 }

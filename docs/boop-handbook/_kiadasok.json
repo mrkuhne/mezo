@@ -1743,7 +1743,7 @@
     "hova": [
       "iPhone app"
     ],
-    "szakasz": "Világos újrahúzás",
+    "szakasz": "Újratervezés",
     "jegyek": [
       "mezo-r36n9.288.10"
     ],
@@ -1757,7 +1757,7 @@
     "hova": [
       "iPhone app"
     ],
-    "szakasz": "Világos újrahúzás",
+    "szakasz": "Újratervezés",
     "jegyek": [
       "mezo-r36n9.288.10"
     ],
@@ -1771,7 +1771,7 @@
     "hova": [
       "iPhone app"
     ],
-    "szakasz": "Világos újrahúzás",
+    "szakasz": "Újratervezés",
     "jegyek": [
       "mezo-r36n9.288.10"
     ],
@@ -1785,7 +1785,7 @@
     "hova": [
       "iPhone app"
     ],
-    "szakasz": "Világos újrahúzás",
+    "szakasz": "Újratervezés",
     "jegyek": [
       "mezo-r36n9.288.6"
     ],
@@ -1804,5 +1804,20 @@
       "mezo-r36n9.288.10"
     ],
     "mi_valtozott": "A belépés, a regisztráció, a bemutatkozó lépések (rólad, első mérés, „Szia, Boop vagyok”), az Egészség és naptár összekötése a 60 napos behúzással, az indulókép, a „Nem érem el a szervert” képernyő és a szobák üres/töltés/hiba oldala sötét alapot és világító fejlécet kapott. Boop arca itt a kis narancs fény; a behúzás egy telő gyűrű."
+  },
+  "28fffa4aa": {
+    "cim": "Kaja oldal: napi pontszám, összetevők, célok és egy kereső",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app",
+      "Szerver"
+    ],
+    "szakasz": "Világos újrahúzás",
+    "jegyek": [
+      "mezo-r36n9.288.8"
+    ],
+    "mi_valtozott": "A Ma oldal Étel kártyája a Kaja oldalra visz: nagy számlapon a napi 0–100-as pontszám, minden szempont saját színnel és saját aloldallal (mit mér, miért, mely étkezések), az étkezések idővonala, makrók, nettó energia, vércukor-görbe, a hét napjai és a célok — köztük napi 20 g kreatin —, amelyeket egy érintéssel át lehet írni vagy visszaállítani. Egy kereső a receptek, a szokásos ételek és a kamra között, ahonnan egy érintéssel rögzíthetsz. A receptek és a kamra újra elérhetők; a Ma kártya és a Napló is a Kaja-pontszámot mutatja."
   }
 }

@@ -3443,5 +3443,49 @@
     "mit_kapsz": "Az Edzés fülön egy pillantásra: a hét napjai (tervezett, kész, pihenő, ma), a mai edzés egy nagy Indítás gombbal, a sport (röplabda, futás, bármi) és az elmúlt hetek terhelése; ha nincs futó mezociklus, egy kártya, amivel újat építesz vagy sablonból indítasz.",
     "session": "Edzés — új Edzés fül",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.8": {
+    "cim": "S6 Kaja oldal: napi Kaja-pontszám, célok, minőségi tényezők, vércukor-idővonal",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Az Étel helyén a Kaja oldal: egy 0–100-as napi Kaja-pontszám számlapon (evőeszközök között), ami megmondja, mi vitte fel és mi húzta le; Kaja-célok (kalória, makrók, rost, víz, napi 20 g kreatin, cukor, só, telített zsír), mindegyik automatikusan számolva és átírható; makrók, nettó energia, becsült vércukorhatás a nap idővonalán; minden tényező saját oldallal; egy kereső a receptekhez, a szokásos ételekhez és a kamrához. A Ma kártya és a Napló is ezt a pontszámot mutatja.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.294": {
+    "cim": "Két régi hibás teszt a sport- és a kapacitás-részben",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "A sport offline mentésének és a kapacitás visszalépésének tesztjei megint megbízhatóan zöldek lesznek, így egy valódi hiba nem bújik el mögöttük.",
+    "session": "Edzés — új Edzés fül",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.295": {
+    "cim": "Négy hibás emlékeztető-teszt (kiegészítő pipálása)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Kiderül és rendbe jön, hogy a kiegészítő bepipálása a hozzá kötött emlékeztetőt is kipipálja-e, most hogy az emlékeztetők el vannak rejtve.",
+    "session": "Edzés — új Edzés fül",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.296": {
+    "cim": "Saját edzés egy adott napra a heti tervben",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "A Heti tervben egy napra a saját edzésedet is beteheted, nem csak edzésidőt és sportot.",
+    "session": "Edzés — új Edzés fül",
+    "szulo": "mezo-r36n9"
   }
 }

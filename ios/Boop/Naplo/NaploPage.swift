@@ -16,6 +16,8 @@ struct NaploPage: View {
     @Environment(\.openPick) private var openPick
     @Environment(\.scenePhase) private var scenePhase
     @State private var etel = EtelStore()
+    /// The day's Kaja score (mezo-r36n9.288.8) — the same number the Kaja page shows.
+    @State private var kaja: KajaDay?
     @State private var selected: String?
     @State private var pastBrief: Brief?
     @State private var markNote: String?
@@ -83,6 +85,7 @@ struct NaploPage: View {
         selected = next
         pastBrief = nil
         markNote = nil
+        kaja = nil   // never the previous day's score under the new date (final review I-2)
         Task { await loadFood(); await loadPastBrief() }
     }
 
@@ -98,7 +101,10 @@ struct NaploPage: View {
         guard let food, let env else { return }
         let d = day(env)
         let when = d == env.today ? BoopClock.now() : (NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now())
+        async let k = try? food.kajaDay(on: when, week: false)
         await etel.loadDay(food: food, now: when)
+        let result = await k
+        if day(env) == d { kaja = result }   // a late answer for a day no longer picked is dropped
     }
 
     private func loadPastBrief() async {
@@ -224,10 +230,10 @@ struct NaploPage: View {
                  a11y: "Kardió: \(n.kardio ?? 0) perc")
         stressRow(n.stress)
         NaploRow(icon: "fork.knife", hue: VK.carbs, title: "Kaja-pontszám",
-                 value: n.kaja.map { "\($0) / 100" } ?? (etel.day != nil || etel.dayProblem != nil ? "nincs pontozott étkezés" : "–"),
+                 value: n.kaja.map { "\($0) / 100" } ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
                  valueColor: n.kaja == nil ? VK.ink3 : VK.ink2,
                  accessory: n.kaja.map { .ring(Double($0) / 100) } ?? .none,
-                 a11y: n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs pontozott étkezés")
+                 a11y: n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
     }
 
     private func stressRow(_ s: NaploNumbers.Stress?) -> some View {
@@ -273,7 +279,7 @@ struct NaploPage: View {
         let history = NaploDays.days(from: NaploDays.range(endingOn: d).from, to: d)
             .filter { $0 != d }
             .compactMap { NaploNumbers.latestStress(env.ledger.ledger(for: $0).checkIns) }
-        return NaploNumbers(kaja: etelDayPoints(etel.day),
+        return NaploNumbers(kaja: kaja?.score,
                             stressToday: NaploNumbers.latestStress(env.ledger.ledger(for: d).checkIns),
                             stressHistory: history,
                             gymMinutes: NaploNumbers.gymMinutes(brief?.day.session),

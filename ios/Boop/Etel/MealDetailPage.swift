@@ -7,6 +7,8 @@ import BoopDesign
 // page and the room takes the meal off with a few seconds of Visszavonás.
 
 struct MealDetailPage: View {
+    /// The room look the page was opened with (Étel or Kaja); its drawers keep it.
+    @Environment(\.nkRoomLook) private var look
     let store: EtelStore
     /// The meal as it was when the page opened; after a correction the page reads it again from the day by id.
     let initial: BoopCore.Meal
@@ -69,7 +71,7 @@ struct MealDetailPage: View {
             .presentationDragIndicator(.visible)
         }
         // A real sheet, never a panel drawn over the page: its drag-down may close only itself (decision #143).
-        .sheet(item: Binding(get: { [d = drawer] in d }, set: { drawer = $0 })) { drawerContent($0).environment(\.nkRoomLook, EtelLook.room) }
+        .sheet(item: Binding(get: { [d = drawer] in d }, set: { drawer = $0 })) { drawerContent($0).environment(\.nkRoomLook, look) }
         .nkToast($toast)
         #if DEBUG
         // Simulator review: `-mealDim context` opens that dimension's drawer, `-mealDim glucose` the blood-sugar one.

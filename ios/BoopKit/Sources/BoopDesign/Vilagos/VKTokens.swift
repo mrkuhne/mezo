@@ -45,5 +45,7 @@ public struct VKHue: Sendable, Equatable {
     public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2)
     public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2)
     public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2)
+    /// Kaja (mezo-r36n9.288.8): spring leaf into lime.
+    public static let kaja = VKHue(strong: Color(red: 0.55, green: 0.80, blue: 0.22), light: Color(red: 0.84, green: 0.95, blue: 0.48))
     public static let neutral = VKHue(strong: Color.white.opacity(0.55), light: Color.white.opacity(0.8))
 }

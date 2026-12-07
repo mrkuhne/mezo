@@ -2741,6 +2741,15 @@ mezo:
         # cap is discarded as possibly truncated.
         max-feedback-rows: 400
   fuel:
+    kaja:
+      # Kaja day score (mezo-r36n9.288.8, spec 2026-12-07-boop-kaja-design §5.2/§5.7). Positive weights are
+      # renormalised over the contributors that have data today; negative caps are subtracted in full.
+      lock-share: 0.40                   # score locked until eaten kcal reaches 40 % of the kcal target
+      positive: { fiber: 14, plants: 10, legumes: 5, unprocessed: 14, protein: 14, protein-spread: 8, post-workout: 6, macro-balance: 12, water: 9, regularity: 8, veg-fruit: 10, wholegrain: 5, omega3: 5, micros: 12 }
+      negative: { sugar: 10, salt: 8, satfat: 8, upf: 12, glucose-spike: 8, late-eating: 6, alcohol: 8, sensitivity: 10, processed-meat: 8, fried: 6 }
+      protein-floor-g: 25                # a main meal (>= 300 kcal) counts for Fehérje elosztva at this protein
+      plant-target: 4                    # distinct plant categories for a full Növényi változatosság
+      plant-categories: [vegetables, fruits, grains, legumes, nuts_seeds]
     protocol:
       # Deterministic-era protocol confidence (the Stack page 'conf' badge). P8 replaces this
       # with a computed value; until then it is config, never hardcoded in code.
