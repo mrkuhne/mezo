@@ -18,7 +18,7 @@ struct AccountSheet: View {
     @State private var askingSignOut = false
 
     var body: some View {
-        NKSheetFrame(hue: .forma, eyebrow: "Fiók", title: "A fiókod") {
+        VKSheetFrame(tone: .ma, eyebrow: "Fiók", title: "A fiókod") {
             EnAccountSection(me: me, asking: $askingSignOut)
         }
         .confirmationDialog("Kijelentkezel?", isPresented: $askingSignOut, titleVisibility: .visible) {

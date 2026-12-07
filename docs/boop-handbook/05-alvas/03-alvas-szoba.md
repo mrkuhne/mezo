@@ -20,6 +20,17 @@ Ugyanazt a négy részes vázat követi, mint a többi szoba:
 
 A Ma oldal reggeli részében az alvás a „Boop mondja” kártya kiemelt szavaival is megnyitható.
 
+### Az új sötét kinézet (2026-12-07)
+A szoba ma a Test fülről (az alvás-kártyáról) nyílik, és az új, sötét kinézetet viseli: felül lila, világító fejléc
+az alvás-pontszám gyűrűjével, a fő mondattal és Boop mondatával; alatta egy háromállású váltó — **Ma · Hét ·
+Előzmények**. A *Ma* az éjszaka kártyája („Az éjszaka részletei” gombbal), három szám (alvás, mély alvás, nyugalmi
+pulzus), az éjszaka menete és az alvás terület ikonos gombjai egy kártyában (Lefekvés, Előzmények, Mi hat rá). A
+*Hét* a mélyalvás hét oszlopa átlagvonallal, a heti átlag / legjobb / mai, és ami hatott rá. Az *Előzmények* a napok
+listája, a mai felül. Alul mindig **Mit tehetsz**: az éjszaka és a mai este idővonala, a lefekvésnél Boop esti
+tippjével és az emlékeztető gombjával. A jobb felső „i” elmagyarázza, hogyan számolódik az alvás-pontszám. A régi
+oldal „Keresés” és „Beállítások” gombja (mindkettő csak „hamarosan” üzenetet adott) elmaradt. Az *Az éjszaka
+részletei* lap is sötét: mély alvás és elalvás kártya, a szakaszok lila árnyalatokkal, a hét mélyalvása, Boop mondata.
+
 ## Hogyan működik
 1. A telefon lekéri a háttérrendszertől a napi reggeli összefoglalót; ebben benne van a tegnap éjszaka, a heti mélyalvás-sor és a lefekvési cél.
 2. A szoba ebből rajzol; amihez nincs adat, az a csempe egyszerűen nem jelenik meg (nem írunk ki 0-t).

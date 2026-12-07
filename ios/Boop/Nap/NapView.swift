@@ -81,6 +81,9 @@ struct NapView: View {
                             SulyRoom()
                         } else if hue == .sport {
                             SportRoom()   // mezo-r36n9.203
+                        } else if hue == .alvas {
+                            // Alvás's room in the new look (S6, mezo-r36n9.288.10); the hidden hues keep AreaRoom.
+                            AlvasRoom(brief: morning.brief ?? brief, ctx: ctx) { sheet = DetailSheet($0) }
                         } else {
                             AreaRoom(hue: hue, brief: morning.brief ?? brief, store: morning, ctx: ctx, desk: desk) { sheet = DetailSheet($0) }
                         }

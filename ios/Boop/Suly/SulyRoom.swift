@@ -2,9 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The Súly room (`mezo-r36n9.158`, owner 2026-11-24): the ninth area, built the way Pénz is — the shared area page
-/// in its own gold world, Ma · Test · Napló · Boop in the bar, the head's orb carrying the pace score (how well the
-/// weight follows the season's plan). Data: `SulyStore` — the season, the trend, the weigh-ins, the body samples.
+/// The Súly room (`mezo-r36n9.158`, owner 2026-11-24; new look S6 `mezo-r36n9.288.10`): a lit gold head whose ring
+/// carries the pace score (how well the weight follows the season's plan), Ma · Test · Napló under it. Data: `SulyStore` — the season, the trend, the weigh-ins, the body samples.
 struct SulyRoom: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.closeRoom) private var closeRoom
@@ -34,40 +33,79 @@ struct SulyRoom: View {
     var body: some View {
         let h = head
         let score = store?.score
-        NKAreaPage(hue: sulyHue, name: "Súly", eyebrow: areaEyebrow(sulyHue, tab: selected),
-                   level: score.map { Double($0) / 100 }, display: score.map { "\($0)" },
-                   headline: h.headline, sentence: h.sentence, glyph: areaGlyph(sulyHue),
-                   tabs: ["Ma", "Test", "Napló"].map { NKAreaTab($0) }, selectedTab: $selected,
-                   actions: [NKAreaAction(glyph: "plus-ink", label: "Súly rögzítése") { openPick(.quick(.weight)) },
-                             NKAreaAction(glyph: "repeat-deep", label: "Frissítés") { Task { await store?.load(force: true) } }],
-                   onBack: { if let closeRoom { closeRoom() } else { dismiss() } },
-                   onAsk: { openDestination(.chat) }) {
-            switch selected {
-            case "Test": SulyTest(store: store, openInfo: { info = $0 }, ask: { openDestination(.chat) })
-            case "Napló": SulyNaplo(store: store, capture: { openPick(.quick(.weight)) })
-            default: SulyMa(store: store, openInfo: { info = $0 }, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) },
-                            capture: { openPick(.quick(.weight)) }, ask: { openDestination(.chat) })
+        ScrollView {
+            VStack(spacing: VK.gap) {
+                hero(h, score: score)
+                VStack(spacing: VK.gap) {
+                    VKSegments(["Ma", "Test", "Napló"], selected: $selected)
+                    switch selected {
+                    case "Test": SulyTest(store: store, openInfo: { info = $0 }, ask: { openDestination(.chat) })
+                    case "Napló": SulyNaplo(store: store, capture: { openPick(.quick(.weight)) })
+                    default: SulyMa(store: store, openInfo: { info = $0 }, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) },
+                                    capture: { openPick(.quick(.weight)) }, ask: { openDestination(.chat) })
+                    }
+                }
+                .padding(.horizontal, 16)
             }
-            Color.clear.frame(height: 10)
+            .padding(.bottom, 120)
         }
+        .scrollIndicators(.hidden)
+        .background(VK.ground.ignoresSafeArea())
+        .overlay(alignment: .top) { topButtons.padding(.horizontal, 16).padding(.top, 4) }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
-        .nkToast($toast)
+        .vkToast($toast)
         // Opening the room reads again: the scale's morning weigh-in reaches the server through the Health sync, which
         // bumps no tick. A weigh-in queued on the phone is followed by the ring under this room (`weightTick`).
         .task { await store?.load(force: true) }
         // page-level presentation (boop-ios.md §9)
         .sheet(item: Binding(get: { [i = info] in i }, set: { info = $0 })) { i in
-            NKSheetFrame(hue: sulyHue, eyebrow: "Súly", title: i.title) {
-                ((try? AttributedString(markdown: i.body, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))).map(Text.init)
-                 ?? Text(i.body))
-                    .nkFont(15).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(18).nkGlass()
+            VKSheetFrame(tone: .terheles, eyebrow: "Súly", title: i.title) {
+                VKCard {
+                    ((try? AttributedString(markdown: i.body, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))).map(Text.init)
+                     ?? Text(i.body))
+                        .font(.body).foregroundStyle(VK.ink.opacity(0.88)).lineSpacing(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(NK.ground)
-            .presentationCornerRadius(34)
-            .presentationDragIndicator(.visible)
+            .vkSheetStyle()
         }
+        .preferredColorScheme(.dark)
+    }
+
+    /// Back on the left; refresh and „Súly rögzítése" on the right (the old head's two actions).
+    private var topButtons: some View {
+        HStack(spacing: 10) {
+            VKCloseButton(symbol: "chevron.left", label: "Vissza") { if let closeRoom { closeRoom() } else { dismiss() } }
+            Spacer()
+            VKCloseButton(symbol: "arrow.clockwise", label: "Frissítés") { Task { await store?.load(force: true) } }
+            VKCloseButton(symbol: "plus", label: "Súly rögzítése") { openPick(.quick(.weight)) }
+        }
+    }
+
+    private func hero(_ h: (headline: String, sentence: String), score: Int?) -> some View {
+        VStack(spacing: 12) {
+            Text("Súly").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 58)
+            ZStack {
+                VKRing(spec: VKRingSpec(value: score.map { Double($0) / 100 }, hue: VKHue(strong: VK.terheles, light: sulyGold)),
+                       size: 150, stroke: 13)
+                VKRingCenter(percent: score, learning: nil, size: 150, hero: true)
+            }
+            .frame(height: 166)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(score.map { "Ütem: \($0) a százból — mennyire tartod az évad tervét" } ?? "Ütem: nincs évad vagy kevés a mérés")
+            VStack(spacing: 4) {
+                Text(h.headline).font(.title3.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+                if !h.sentence.isEmpty {
+                    Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 20).padding(.bottom, 24)
+        .background { VKHeroPanel(tone: score == nil ? .nodata : .terheles) }
     }
 }
