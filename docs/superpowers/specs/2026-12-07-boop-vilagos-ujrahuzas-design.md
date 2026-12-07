@@ -121,6 +121,11 @@ The current "Mit rögzítesz?" sheet trimmed to the core: étel (fotó, szöveg,
 súly, check-in, napló, alvás. Kiadás and emlékeztető go (hidden areas). Any quick log ≤ 2 taps from Ma.
 
 ## 6. Design language (direction, refined in the spike)
+
+> **Superseded by §11 (owner, 2026-12-07):** after the S0 spike the owner chose the **dark** variant
+> („menjünk a sötéttel”). The structure, the ring language, the semantic colours and the missing-data rules below
+> still hold; the light ground / white cards do not. Build from §11.
+
 - Light ground (≈ warm off-white), white cards, large radii, almost no hard borders (elevation + spacing instead).
 - System font (SF Pro) hierarchy: big metric number, section titles, compact metadata.
 - One reusable **ring component** for every score, on Ma, detail pages, widgets.
@@ -218,3 +223,70 @@ the day.
 **Contract:** `BoopBrief.terheles` (optional, absent for old servers): `{ score: int|null, targetMin: int|null,
 targetMax: int|null, state }`. Boop's words get one `[Terhelés]` line in the prompt context (score, band, state);
 no new verdict key.
+
+## 11. S0 — the agreed look: dark (spike, owner OK 2026-12-07, `mezo-r36n9.288.1`)
+
+Round 1 (plain light, white cards) was rejected as plain next to Bevel and Sleep Cycle. Round 2 showed a premium kit
+in **light and dark**; the owner picked **dark** („menjünk a sötéttel”, decision #202). Executable reference:
+`docs/design_2.0/prototypes/boop-ios-spike/BoopSpike/Vilagos{Kit,Ma,Regen}.swift`, launch
+`-vilagos YES -vilagosTheme dark` (+ `-vilagosScreen regen`, `-vilagosVariant learning|nodata`,
+`-vilagosScroll top|mid|bottom`); screenshots `vilagos-v2-*.png` / `vilagos-v2-osszkep-*.jpg` next to it.
+The programme name „világos” stays as a name only. Native SwiftUI only (MeshGradient, Canvas, `glassEffect`).
+
+**Ground and ink**
+| Token | Value |
+|---|---|
+| ground | `#0D0C0F` (0.05, 0.047, 0.06) |
+| ink / ink2 / ink3 | white / white 64 % / white 36 % |
+| track (ring, tick, dot off) | white 8 % |
+| hairline | white 8 % |
+| card | radius 24 continuous; fill white 8.5 % → 3.5 % top-to-bottom; 1 pt border white 14 % → 3 %; no shadow |
+
+**Score hues** (our own; gradient pair = light end → strong end)
+| Score | strong | light |
+|---|---|---|
+| Terhelés | `#FA8521` | `#FFC74D` |
+| Regeneráció | `#21B880` | `#8CE6A8` |
+| Alvás | `#6E5CF2` | `#B39EFF` |
+Semantic: better `#21A86B`, worse `#ED5C45`, no significant change = ink2. Macro dots: fehérje `#F26185`,
+szénhidrát `#FAB833`, zsír `#669EFA`.
+
+**Rings**
+- Ma: diameter 86 pt, stroke 9; detail hero: 200 pt, stroke 16. Track white 8 %, a faint inner guide circle
+  (white 5 %, 1 pt).
+- Value arc: angular gradient light-end 35 % → light-end → strong, round cap, **glow** = shadow in the strong hue
+  75 %, radius 10. Sweep 1.0 s ease-out on appear; reduced motion → no sweep.
+- Terhelés target band: hatched (dash 1.4 / 2.6) stroke at full width, strong hue 70 %. Over 100 %: marker on the
+  track (spec §5.4), label carries the real number.
+- Learning: N equal segments (one per needed night), learnt ones filled (hue 85 %), centre „5/14 · tanul”.
+- No data: track only + a grey capsule in the centre (Ma) / „–%” + „Nincs mai adat” (detail). Never 0.
+- Number: SF Pro **Light**, 0.29 × diameter (Ma) / 64 pt (detail), „%” SF Rounded medium at half size in ink2.
+
+**Type** (Dynamic Type styles): greeting `.title` bold; section `.title3` bold; card title `.subheadline`
+semibold ink2 with an ink3 glyph and a trailing arrow; big values `.largeTitle` rounded semibold with the unit
+`.title3` medium ink3; body `.body` with 3 pt line spacing; meta `.footnote` ink3. Gauges and the tab bar cap at
+`.xxLarge` (VoiceOver reads the full text); everything else scales.
+
+**Header („our own lighting”)**: the top of Ma and of each score page is one panel with only its bottom corners
+rounded (radius 40), filled with a 3 × 3 MeshGradient of deep tones of the page's hue(s) (Ma: ember → plum → ink-blue;
+Regeneráció: deep green → teal → warm brown; no data: greys), a 1 pt bottom rim light (white 12 %), reaching under
+the status bar. No pictures, no landscapes.
+
+**Curves („the orange striping”)**: base line in a quiet blue-grey (`#9EBDC7` 85 %, 2.2 pt), the usual band as a
+hue-13 % strip; wherever the line leaves the band it is redrawn in the hue with a 6 pt blur glow under it. The last
+point is a lit dot (hue, white core, blurred halo). Gaps stay gaps.
+
+**Depth and ghosting**: neighbouring days ghosted at the hero's edges (32 % opacity, 1.2 pt blur); quiet facts behind
+a chart in ink3 at 55 %; long coaching text fades out over its last lines; content fades under the top buttons and
+the bottom bar (ground gradient).
+
+**Other pieces**: steps as a tick bar (44 ticks, lit ones glow in the hue); Egészségfigyelő as a 40-tick dial
+(green ticks, „5/5 normál”); macros as a 7 × 3 dot matrix per macro; the timeline's icons in hue-25 % discs with a
+soft hue glow, rails fading from the hue.
+
+**Chrome**: „Kérdezd Boopot” bar + tab bar + separate „+” are Liquid Glass (`glassEffect(.regular)`) with filled
+glyphs and a selected-tab pill (white 14 %), a soft green → amber glow under them. Top buttons: glass circle
+(back) + glass capsule (share, info). Boop's face: a small amber orb with a soft glow.
+
+**Kept from the light round, not built**: the light theme exists in the spike (`-vilagosTheme light`, raised
+„bevel” discs) only as reference; S1 builds dark only.

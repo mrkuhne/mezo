@@ -3287,5 +3287,16 @@
     ],
     "mit_kapsz": "A szerver minden nap kiszámolja a Terhelést (0–100 % fölött is) és a mai célsávot; a Ma oldal gyűrűje ebből töltődik majd.",
     "session": "Terhelés — napi pontszám"
+  },
+  "mezo-r36n9.288.1": {
+    "cim": "S0 Próbaváltozat: az új kinézet a szimulátorban (Ma + Regeneráció)",
+    "tipus": "Feladat",
+    "szakasz": "Világos újrahúzás",
+    "terulet": [
+      "Ma",
+      "Alapok"
+    ],
+    "mit_kapsz": "Képeken láthattad az új Ma oldalt és a Regeneráció részletoldalt világos és sötét változatban; a sötétet választottad, és a színei, méretei bekerültek a tervbe, ebből épül az új app.",
+    "munkamenet": "workout-session-issues-da4878"
   }
 }

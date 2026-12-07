@@ -2725,5 +2725,17 @@
     "valasztas": "Az RPG-app egyelőre nem fejlődik tovább; a Boop marad a fő app („az RPG változatot tegyük szüneteltetésre kérlek, nem fogok fejleszteni tovább egyideig, marad a fő app”).",
     "miert": "A tulaj egy ideig a Boopra figyel.",
     "kovetkezmeny": "Az RPG-app jegyei a „Később” oszlopba kerülnek; a kód és a látványtervek megmaradnak, a fiók bekötése nem történik meg. A Boop javításai (köztük a két Edzés-hiba) a Boopért mennek tovább."
+  },
+  "d-2026-12-07-boop-sotet-kinezet": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Alapok"
+    ],
+    "cim": "Az új Boop sötét kinézetet kap (próbaváltozat jóváhagyva)",
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "A próbaváltozat második körének sötét változata („menjünk a sötéttel”): izzó gyűrűk, saját fényes fejlécpanel, kigyulladó görbék, üvegsáv alul.",
+    "miert": "Az első, egyszerű világos kör „csöves” volt a Bevelhez és a Sleep Cycle-höz képest; a sötét változat fényei, átmenetei és izzásai tetszettek.",
+    "kovetkezmeny": "Az átépítés minden lépése a sötét kinézetből épül (a terv 11. része rögzíti a színeket, méreteket). A szerkezet nem változik: Ma · Napló · Edzés · Test + „+”, három gyűrű."
   }
 }

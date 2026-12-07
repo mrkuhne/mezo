@@ -5,7 +5,8 @@ struct BoopSpikeApp: App {
     init() { Lagy.registerFonts() }
     var body: some Scene {
         WindowGroup {
-            if UserDefaults.standard.bool(forKey: "level") { LevelRoot() }
+            if UserDefaults.standard.bool(forKey: "vilagos") { VilagosRoot() }
+            else if UserDefaults.standard.bool(forKey: "level") { LevelRoot() }
             else if UserDefaults.standard.bool(forKey: "edzes") { EdzesRoot() }
             else if UserDefaults.standard.bool(forKey: "etel") { EtelRoot() }
             else if UserDefaults.standard.bool(forKey: "elet") { EletRoot() }
