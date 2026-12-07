@@ -35,9 +35,9 @@ struct MezoMiniCurve: View {
                 let rest = load < 0.35
                 RoundedRectangle(cornerRadius: 2.5, style: .continuous)
                     .fill(rest ? AnyShapeStyle(Color.clear)
-                               : AnyShapeStyle(i + 1 == current ? Hue.mozgas.glow : .white.opacity(lit ? 0.75 : 0.4)))
+                               : AnyShapeStyle(i + 1 == current ? VK.terheles : (lit ? VK.terheles.opacity(0.85) : VK.ink.opacity(0.4))))
                     .overlay(rest ? RoundedRectangle(cornerRadius: 2.5)
-                        .stroke(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [2, 2])) : nil)
+                        .stroke(VK.ink3, style: StrokeStyle(lineWidth: 1, dash: [2, 2])) : nil)
                     .frame(height: CGFloat(max(load, 0.1)) * height)
             }
         }
@@ -54,15 +54,12 @@ struct MezoRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(.white.opacity(0.12), lineWidth: size * 0.11)
-            if let value {
-                Circle().trim(from: 0, to: max(0, min(1, value)))
-                    .stroke(hue.glow, style: StrokeStyle(lineWidth: size * 0.11, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-            }
+            VKRing(spec: VKRingSpec(value: value.map { max(0, min(1, $0)) }, hue: .terheles), size: size * 0.78, stroke: size * 0.11)
             Text(value.map { "\(Int(($0 * 100).rounded()))%" } ?? "–")
-                .font(.system(size: size * 0.26, weight: .semibold)).foregroundStyle(.white)
+                .font(.system(size < 80 ? .footnote : .title2, design: .rounded).weight(.bold))
+                .monospacedDigit().foregroundStyle(value == nil ? VK.ink3 : VK.ink)
                 .minimumScaleFactor(0.6).lineLimit(1)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
         .frame(width: size, height: size)
         .accessibilityElement()
@@ -76,9 +73,9 @@ struct MezoTag: View {
     let hue: Hue
 
     var body: some View {
-        Text(text).nkFont(11, .medium).foregroundStyle(lit ? NK.ground : .white.opacity(0.75)).lineLimit(1)
-            .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(Capsule().fill(lit ? AnyShapeStyle(hue.glow) : AnyShapeStyle(.white.opacity(0.1))))
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(lit ? VK.ground : VK.ink2).lineLimit(1)
+            .padding(.horizontal, 9).padding(.vertical, 4)
+            .background(Capsule().fill(lit ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(VK.ink.opacity(0.1))))
     }
 }
 
@@ -90,22 +87,25 @@ struct MezoButton: View {
     var style: Style = .primary
     var busy = false
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
         Button(action: action) {
             Group {
-                if busy { ProgressView().tint(style == .primary ? NK.ground : .white) }
-                else { Text(title).nkFont(16, .semibold).lineLimit(1).minimumScaleFactor(0.7) }
+                if busy { ProgressView().tint(style == .primary ? VK.ground : VK.ink) }
+                else { Text(title).font(.body.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            .foregroundStyle(style == .primary ? NK.ground : .white)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(style == .primary ? VK.ground : VK.ink)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .background {
                 switch style {
                 case .primary: Capsule().fill(.white)
-                case .secondary: Capsule().fill(.white.opacity(0.12)).overlay(Capsule().stroke(.white.opacity(0.2)))
-                case .destructive: Capsule().fill(Color(hex: 0xC2414B))
+                case .secondary: Capsule().fill(.white.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
+                case .destructive: Capsule().fill(VK.worse)
                 }
             }
+            .opacity(enabled ? 1 : 0.45)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -225,7 +225,7 @@ private struct MezoFlowModifier: ViewModifier {
                     }
                 }
                 .presentationDetents([.large])
-                .presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
             }
             .fullScreenCover(item: $state.cover) { cover in
                 if let model, let plan {

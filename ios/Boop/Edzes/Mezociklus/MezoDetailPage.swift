@@ -19,31 +19,33 @@ struct MezoDetailPage: View {
     @ScaledMetric(relativeTo: .body) private var dayCardHeight: CGFloat = 150
 
     var body: some View {
-        NKAreaSubPage(hue: hue, crumb: "Mezociklusaim", eyebrow: eyebrow, title: card.title, sentence: sentence, onBack: onBack) {
+        VKFlowFrame(tone: .terheles, crumb: "Mezociklusaim", eyebrow: eyebrow, title: card.title, sub: sentence, onBack: onBack) {
             hero
             if card.kind == .closed, card.hasReport, let id = card.blockId { reportTeaser(id) }
             if !card.days.isEmpty {
-                // Bare, not a card: a carousel is never inside a card (owner, 2026-11-28).
-                NKBare("A hét napjai", hue: hue, glyph: "dumbbell-ink") {
-                    NKCarousel(card.days.enumerated().map { MezoDayItem(index: $0.offset, day: $0.element) }, hue: hue,
+                // On the ground, not in a card: a carousel is never inside a card (owner, 2026-11-28).
+                VKSectionTitle("A hét napjai")
+                VKMezoCarousel(items: card.days.enumerated().map { MezoDayItem(index: $0.offset, day: $0.element) },
                                height: min(dayCardHeight, 360), widthFraction: 0.46) { item in dayCard(item.day) }
-                }
             }
             if !card.heat.isEmpty {
-                NKSectionCard("Mit kapnak az izmok", hue: hue, glyph: "body-cream") {
-                    HStack(spacing: 18) {
-                        NKBodyMap(mezoHeat(card), hue: hue, views: .both).frame(height: 170).accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 10) {
-                            ForEach(mezoTopGroups(card), id: \.name) { g in
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(g.name).nkFont(13, .semibold).foregroundStyle(.white)
-                                    NKLevelBar(level: g.level, hue: hue)
+                VKCard {
+                    VStack(alignment: .leading, spacing: 14) {
+                        VKMezoHead(icon: "figure.arms.open", title: "Mit kapnak az izmok") { EmptyView() }
+                        HStack(spacing: 18) {
+                            NKBodyMap(mezoHeat(card), hue: hue, views: .both).frame(height: 170).accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 10) {
+                                ForEach(mezoTopGroups(card), id: \.name) { g in
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(g.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                                        VKMezoBar(level: g.level)
+                                    }
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel("\(g.name): \(Int((g.level * 100).rounded())) százalék a legtöbbet dolgozóhoz képest")
                                 }
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("\(g.name): \(Int((g.level * 100).rounded())) százalék a legtöbbet dolgozóhoz képest")
                             }
+                            .frame(maxWidth: .infinity)
                         }
-                        .frame(maxWidth: .infinity)
                     }
                 }
             }
@@ -100,7 +102,7 @@ struct MezoDetailPage: View {
             if !card.loads.isEmpty {
                 EdzesWeeksArc(weeks: mezoTimeline(card), hue: hue)
             }
-            Text(timelineCaption).nkFont(13).foregroundStyle(.white.opacity(0.65))
+            Text(timelineCaption).font(.footnote).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -116,21 +118,28 @@ struct MezoDetailPage: View {
     }
 
     private func reportTeaser(_ id: String) -> some View {
-        NKSectionCard("Hogy sikerült", hue: hue, glyph: "medal-sun", trailing: .chevron, onOpen: { showReport = true }) {
-            HStack(spacing: 16) {
-                MezoRing(value: card.adherence, hue: hue, size: 70)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(teaserLine).nkFont(15, .semibold).foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Zárójelentés és Boop értékelése").nkFont(13).foregroundStyle(.white.opacity(0.6))
-                        .fixedSize(horizontal: false, vertical: true)
+        Button { showReport = true } label: {
+            VKCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    VKCardHead(icon: "medal", title: "Hogy sikerült")
+                    HStack(spacing: 16) {
+                        MezoRing(value: card.adherence, hue: hue, size: 76)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(teaserLine).font(.headline).foregroundStyle(VK.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("Zárójelentés és Boop értékelése").font(.footnote).foregroundStyle(VK.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Zárójelentés: \(teaserLine)")
-            .accessibilityAddTraits(.isButton)
+            .contentShape(RoundedRectangle(cornerRadius: VK.cardRadius))
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Zárójelentés: \(teaserLine)")
+        .accessibilityAddTraits(.isButton)
     }
 
     private var teaserLine: String {
@@ -143,12 +152,13 @@ struct MezoDetailPage: View {
 
     private func dayCard(_ d: MezoDayPeek) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(d.name.uppercased()).nkFont(11, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glow)
-            Text(d.focus.isEmpty ? "Edzésnap" : d.focus).nkFont(18, design: .serif).foregroundStyle(.white).lineLimit(2)
+            Text(vkSentence(d.name)).font(.footnote.weight(.semibold)).foregroundStyle(VK.terheles2)
+            Text(d.focus.isEmpty ? "Edzésnap" : d.focus).font(.headline).foregroundStyle(VK.ink).lineLimit(3)
             Spacer(minLength: 0)
-            Text("\(d.exerciseCount) gyakorlat").nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+            Text("\(d.exerciseCount) gyakorlat").font(.footnote).monospacedDigit().foregroundStyle(VK.ink3)
         }
-        .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).nkInnerCard()
+        .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background { VKCardBackground() }
         .accessibilityElement(children: .combine)
     }
 
@@ -156,9 +166,9 @@ struct MezoDetailPage: View {
     private var actionBar: some View {
         VStack(spacing: 8) {
             if let error = model.lastError {
-                Text(error).nkFont(13).foregroundStyle(planWarn).frame(maxWidth: .infinity, alignment: .leading)
+                Text(error).font(.footnote).foregroundStyle(VK.worse).frame(maxWidth: .infinity, alignment: .leading)
             } else if model.offline {
-                Text("Net nélkül most csak nézni tudod.").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                Text("Net nélkül most csak nézni tudod.").font(.footnote).foregroundStyle(VK.ink2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 10) {
@@ -171,7 +181,7 @@ struct MezoDetailPage: View {
             }
         }
         .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 12)
-        .background(LinearGradient(colors: [NK.ground.opacity(0), NK.ground.opacity(0.95), NK.ground], startPoint: .top, endPoint: .bottom)
+        .background(LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.95), VK.ground], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea(edges: .bottom))
     }
 

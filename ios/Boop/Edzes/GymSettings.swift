@@ -102,89 +102,80 @@ struct GymSheet: View {
     }
 
     var body: some View {
-        NKSheetFrame(hue: hue, eyebrow: "Edzés · beállítások", title: "Mi van a termemben") {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Amíg nem szólsz, mindent elérhetőnek veszek. Amit kikapcsolsz, azt nem ajánlom cserénél — a teljes listából továbbra is választhatod.")
-                    .nkFont(14).foregroundStyle(.white.opacity(0.75))
-                    .fixedSize(horizontal: false, vertical: true).padding(.bottom, 10)
+        VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Mi van a termemben") {
+            Text("Amíg nem szólsz, mindent elérhetőnek veszek. Amit kikapcsolsz, azt nem ajánlom cserénél — a teljes listából továbbra is választhatod.")
+                .font(.subheadline).foregroundStyle(VK.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
 
-                if editor.failed { failureRow }
-                if editor.loaded || editor.loading { switches } else if !editor.failed { loadFailedRow }
-            }
+            if editor.failed { failureRow }
+            if editor.loaded || editor.loading { switches } else if !editor.failed { loadFailedRow }
         }
         .task { await editor.start() }
         .presentationDetents([.large])
     }
 
     private var switches: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(EquipmentKind.allCases, id: \.self) { kind in
-                    Toggle(isOn: Binding(get: { editor.isOn(kind) },
-                                         set: { on in Task { await editor.setKind(kind, on: on) } })) {
-                        Text(kind.label).nkFont(16).foregroundStyle(.white)
-                    }
-                    .tint(hue.glow)
-                    .disabled(!editor.loaded || editor.loading)
-                    .padding(.vertical, 9)
-                    .frame(minHeight: 44)
-                    .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-                    .frameProbe("gym.\(kind.label)")
-                }
-            }
-            .workoutCard(h: 8, v: 4)
-
-            // The second card; its top gap sits outside it, so the layout is the one it always was.
-            VStack(alignment: .leading, spacing: 4) {
-                Text("AMI KONKRÉTAN HIÁNYZIK").nkFont(10, .medium, design: .monospaced).tracking(1.4)
-                    .foregroundStyle(.white.opacity(0.5)).padding(.bottom, 4)
-                if gone.isEmpty {
-                    Text("Még semmi. Ha egy gép nincs meg nálatok, a cserénél az „ehhez nincs eszközöm” gombbal jelezheted — ide kerül.")
-                        .nkFont(13).foregroundStyle(.white.opacity(0.5))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(gone, id: \.id) { e in
-                    HStack {
-                        Text(e.name).nkFont(15).foregroundStyle(.white)
-                        Spacer()
-                        Button { Task { await editor.restore(e.id) } } label: {
-                            Text("mégis van").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
-                                .frame(minHeight: 44)
+        VStack(spacing: VK.gap) {
+            VKCard(padding: 0) {
+                VStack(spacing: 0) {
+                    ForEach(Array(EquipmentKind.allCases.enumerated()), id: \.element) { i, kind in
+                        if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                        Toggle(isOn: Binding(get: { editor.isOn(kind) },
+                                             set: { on in Task { await editor.setKind(kind, on: on) } })) {
+                            Text(kind.label).font(.body).foregroundStyle(VK.ink)
                         }
-                        .buttonStyle(.plain)
-                        .frameProbe("gym.restore.\(e.name)")
+                        .tint(VK.terheles)
+                        .disabled(!editor.loaded || editor.loading)
+                        .padding(.horizontal, 18).padding(.vertical, 8)
+                        .frame(minHeight: 52)
+                        .frameProbe("gym.\(kind.label)")
                     }
-                    .padding(.vertical, 2)
-                    .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
                 }
             }
-            .workoutCard(h: 8, v: 4)
-            .padding(.top, 18)
+
+            VKCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Ami konkrétan hiányzik").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        .accessibilityAddTraits(.isHeader)
+                    if gone.isEmpty {
+                        Text("Még semmi. Ha egy gép nincs meg nálatok, a cserénél az „ehhez nincs eszközöm” gombbal jelezheted — ide kerül.")
+                            .font(.footnote).foregroundStyle(VK.ink3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(gone, id: \.id) { e in
+                        HStack {
+                            Text(e.name).font(.body).foregroundStyle(VK.ink)
+                            Spacer()
+                            Button { Task { await editor.restore(e.id) } } label: {
+                                Text("mégis van").font(.subheadline.weight(.semibold)).foregroundStyle(VK.terheles2)
+                                    .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .frameProbe("gym.restore.\(e.name)")
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
         }
     }
 
     /// The quiet row used across Ritmus: one sentence, one *Újra*.
-    private var failureRow: some View {
-        HStack {
-            Text("Nem sikerült elmenteni").nkFont(13, .medium).foregroundStyle(.white.opacity(0.75))
-            Text("·").foregroundStyle(.white.opacity(0.4))
-            Button { Task { await editor.retry() } } label: {
-                Text("Újra").nkFont(13, .semibold).foregroundStyle(.white).frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            Spacer()
-        }
-    }
+    private var failureRow: some View { retryRow("Nem sikerült elmenteni") }
 
-    private var loadFailedRow: some View {
+    private var loadFailedRow: some View { retryRow("Most nem érem el a termed beállításait") }
+
+    private func retryRow(_ text: String) -> some View {
         HStack {
-            Text("Most nem érem el a termed beállításait").nkFont(13, .medium).foregroundStyle(.white.opacity(0.75))
-            Text("·").foregroundStyle(.white.opacity(0.4))
+            Text(text).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+            Text("·").foregroundStyle(VK.ink3)
             Button { Task { await editor.retry() } } label: {
-                Text("Újra").nkFont(13, .semibold).foregroundStyle(.white).frame(minHeight: 44)
+                Text("Újra").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink).frame(minHeight: 44)
             }
             .buttonStyle(.plain)
             Spacer()
         }
+        .padding(.horizontal, 4)
     }
 }
