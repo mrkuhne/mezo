@@ -21,6 +21,8 @@ struct MaPage: View {
     @Environment(HealthLink.self) private var link: HealthLink?
     @State private var connecting = false
     @State private var etel = EtelStore()
+    /// Today's Kaja score (mezo-r36n9.288.8).
+    @State private var kaja: KajaDay?
     /// A past day picked from the date menu, and its brief once it is here.
     @State private var pastDay: Date?
     @State private var pastBrief: Brief?
@@ -37,7 +39,7 @@ struct MaPage: View {
                     if let note = problemNote { problemCard(note) }
                     if let brief {
                         boopCard(brief)
-                        MaKajaCard(brief: brief, points: pastDay == nil ? etelDayPoints(etel.day) : nil) { onRoom(RoomEntry(.fuel)) }
+                        MaKajaCard(brief: brief, points: pastDay == nil ? kaja?.score : nil) { onRoom(RoomEntry(.fuel)) }
                         MaSportCard(brief: brief, today: pastDay == nil) { onTab(.edzes) }.id("mid")
                         if pastDay == nil {
                             MaHealthCard(vitals: vitals) { onTab(.test) }
@@ -73,7 +75,9 @@ struct MaPage: View {
 
     private func loadFood() async {
         guard let food else { return }
+        async let k = try? food.kajaDay(on: Date(), week: false)
         await etel.loadDay(food: food, now: Date())
+        kaja = await k
     }
 
     // MARK: - Hero: date, greeting, profile, the three rings

@@ -1,0 +1,178 @@
+openapi: 3.0.3
+info: { title: mezo kaja fragment, version: 1.0.0 }
+tags:
+  - name: Kaja
+    description: >-
+      The Boop Kaja page's day aggregate (mezo-r36n9.288.8): the day's Kaja score and its lock, the contributors it is
+      built from, the Kaja goals (automatic, with the owner's own values), energy, macros, the meals with their glucose
+      band and the week strip. Deterministic — computed by one server engine; no glucose index ever leaves the server.
+paths:
+  /api/fuel/kaja/{date}:
+    get:
+      tags: [Kaja]
+      operationId: getKajaDay
+      summary: The Kaja page's whole day in one read (KajaDay)
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - name: week
+          in: query
+          required: false
+          description: false = leave the week strip empty (score-only callers such as Ma and Napló); default true
+          schema: { type: boolean, default: true }
+      responses:
+        '200':
+          description: The day
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KajaDay' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/fuel/kaja/goals/{key}:
+    put:
+      tags: [Kaja]
+      operationId: setKajaGoal
+      summary: Set the owner's own value for one Kaja goal; a null value returns it to the automatic target
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: { type: string, pattern: '^(kcal|protein|carbs|fat|fiber|water|creatine|sugar|salt|satfat|potassium|magnesium|calcium|iron|zinc|vitc|vitd|b12|folate)$' }
+        - name: date
+          in: query
+          required: false
+          description: The day the returned goal is resolved for (its automatic target); today when absent.
+          schema: { type: string, format: date }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetKajaGoalRequest' }
+      responses:
+        '200':
+          description: The goal after the change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KajaGoalItem' }
+        '400':
+          description: Unknown key or value out of range
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  schemas:
+    SetKajaGoalRequest:
+      type: object
+      properties:
+        value: { type: number, nullable: true, minimum: 0, maximum: 20000, description: 'The own target; null = back to automatic' }
+    KajaDay:
+      type: object
+      required: [date, locked, kcalToUnlock, energy, macros, goals, contributors, meals, week]
+      properties:
+        date: { type: string, format: date }
+        locked: { type: boolean, description: 'Eaten kcal is below 40 % of the kcal target — no score yet' }
+        kcalToUnlock: { type: integer, description: 'kcal still to log for the score; 0 when unlocked' }
+        score: { type: integer, nullable: true, description: '0..100; null while locked' }
+        quality: { $ref: '#/components/schemas/KajaQuality' }
+        glucose: { $ref: '#/components/schemas/KajaGlucose' }
+        energy: { $ref: '#/components/schemas/KajaEnergy' }
+        macros: { $ref: '#/components/schemas/KajaMacros' }
+        goals:
+          type: array
+          items: { $ref: '#/components/schemas/KajaGoalItem' }
+        contributors:
+          type: array
+          description: Contributors with data today, largest effect first; one with no data is absent, never zero.
+          items: { $ref: '#/components/schemas/KajaContributor' }
+        meals:
+          type: array
+          items: { $ref: '#/components/schemas/KajaMeal' }
+        week:
+          type: array
+          description: The seven days Monday..Sunday of the date's week, for the week strip.
+          items: { $ref: '#/components/schemas/KajaWeekDay' }
+    KajaQuality:
+      type: object
+      nullable: true
+      required: [word, fraction]
+      properties:
+        word: { type: string, description: 'gyenge | közepes | jó | kiváló' }
+        fraction: { type: number, description: 'Positive points against their maximum, 0..1' }
+    KajaGlucose:
+      type: object
+      nullable: true
+      required: [word, spikes]
+      properties:
+        word: { type: string, description: 'Hungarian day word (nyugodt / egy kiugrás / több kiugrás)' }
+        spikes: { type: integer, description: 'Meals in the high glucose band' }
+    KajaEnergy:
+      type: object
+      required: [eatenKcal]
+      properties:
+        eatenKcal: { type: integer }
+        activeKcal: { type: integer, nullable: true, description: 'Active energy from the wearable; null = no data' }
+        netKcal: { type: integer, nullable: true, description: 'eaten − active; null without active energy' }
+    KajaMacros:
+      type: object
+      required: [p, c, f, targetP, targetC, targetF]
+      properties:
+        p: { type: integer }
+        c: { type: integer }
+        f: { type: integer }
+        targetP: { type: integer }
+        targetC: { type: integer }
+        targetF: { type: integer }
+    KajaGoalItem:
+      type: object
+      required: [key, group, unit, target, autoTarget, own]
+      properties:
+        key: { type: string }
+        group: { type: string, enum: [ENERGY, TARGET, LIMIT] }
+        unit: { type: string }
+        value: { type: number, nullable: true, description: 'Today''s amount; null = no data' }
+        target: { type: number }
+        autoTarget: { type: number, description: 'The live automatic target — what a reset restores' }
+        own: { type: boolean, description: 'The owner set his own target' }
+        weekAvg: { type: number, nullable: true, description: 'Average of the logged days of the last 7' }
+    KajaContributor:
+      type: object
+      required: [key, sign, points, max, valueText, mealIds]
+      properties:
+        key: { type: string }
+        sign: { type: integer, description: '+1 adds to the score, −1 takes from it' }
+        points: { type: number, description: 'Size of the effect (≥ 0), one decimal' }
+        max: { type: number, description: 'The most this contributor can give or take today' }
+        valueText: { type: string, description: 'Today''s value in Hungarian, e.g. „29 g a 35 g-os célból”' }
+        mealIds:
+          type: array
+          description: The meals behind it, largest share first
+          items: { type: string, format: uuid }
+    KajaMeal:
+      type: object
+      required: [id, at, name, slot, kcal, p, c, f, hasPhoto]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        name: { type: string }
+        slot: { type: string }
+        kcal: { type: integer }
+        p: { type: integer }
+        c: { type: integer }
+        f: { type: integer }
+        score: { type: integer, nullable: true, description: 'The meal score 0..100' }
+        glucoseBand: { type: string, nullable: true, enum: [low, mid, high] }
+        hasPhoto: { type: boolean }
+    KajaWeekDay:
+      type: object
+      required: [date, locked]
+      properties:
+        date: { type: string, format: date }
+        score: { type: integer, nullable: true }
+        locked: { type: boolean, description: 'Logged but too little for a score' }

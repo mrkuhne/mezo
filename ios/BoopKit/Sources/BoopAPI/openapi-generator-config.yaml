@@ -50,6 +50,8 @@ filter:
     - getDayContext
     - getFuelDay
     - getFuelPlan
+    - getKajaDay
+    - setKajaGoal
     - getMealCoachForDay
     - draftMealFromAi
     - createMeal

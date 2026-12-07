@@ -1,0 +1,225 @@
+import SwiftUI
+
+// The dial ring (owner decision 2026-12-07, mezo-r36n9.288.8): every score ring of the dark kit is this — a knurled
+// bezel, 64 tick marks on a 270° arc from the lower left, the lit ticks running light → strong with a soft glow,
+// the number and one word in the middle, the scale's ends at the bottom. Colour comes from the hue; the build is
+// the same everywhere. An optional band (S4) lights a thin arc on the outer edge — the healthy range — with a tick
+// at the value.
+
+public enum VKDialState: Equatable, Sendable {
+    case normal
+    /// The score exists but is not open yet (e.g. Kaja under 40 % of the day's kcal).
+    case locked
+    /// Still learning the baseline: `done` of `of` days collected.
+    case learning(done: Int, of: Int)
+    case nodata
+}
+
+/// Lit ticks for a value on a scale of `max` — rounded, clamped to 0…ticks; nil or a non-positive max lights none.
+public func vkDialLitTicks(value: Double?, max: Double, ticks: Int) -> Int {
+    guard let value, max > 0, ticks > 0 else { return 0 }
+    let share = Swift.max(0, Swift.min(1, value / max))
+    return Int((share * Double(ticks)).rounded())
+}
+
+/// The tick indices a band covers (clamped to the scale).
+public func vkDialTickRange(band: ClosedRange<Double>, max: Double, ticks: Int) -> ClosedRange<Int> {
+    func index(_ v: Double) -> Int {
+        let share = Swift.max(0, Swift.min(1, v / Swift.max(max, 0.0001)))
+        return Int((share * Double(ticks - 1)).rounded())
+    }
+    return index(band.lowerBound)...index(band.upperBound)
+}
+
+public struct VKDialRing: View {
+    let value: Double?
+    let max: Double
+    let word: String?
+    let hue: VKHue
+    let band: ClosedRange<Double>?
+    let state: VKDialState
+    let size: CGFloat
+    let endLabels: Bool
+    let valueText: String?
+    let accessibilityName: String
+
+    @State private var shown: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static let ticks = 64
+    static let start = 135.0
+    static let sweep = 270.0
+
+    public init(value: Double?, max: Double = 100, word: String?, hue: VKHue, band: ClosedRange<Double>? = nil,
+                state: VKDialState = .normal, size: CGFloat, endLabels: Bool = true, valueText: String? = nil,
+                accessibilityName: String = "Pontszám") {
+        self.value = value
+        self.max = max
+        self.word = word
+        self.hue = hue
+        self.band = band
+        self.state = state
+        self.size = size
+        self.endLabels = endLabels
+        self.valueText = valueText
+        self.accessibilityName = accessibilityName
+    }
+
+    private var target: Double { state == .normal ? (value ?? 0) : 0 }
+
+    public var body: some View {
+        ZStack {
+            Circle().fill(RadialGradient(colors: [.white.opacity(0.10), .white.opacity(0.03)],
+                                         center: .init(x: 0.4, y: 0.3), startRadius: 4, endRadius: size * 0.7))
+            Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.04)],
+                                                 startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal)
+            centre
+            if endLabels {
+                Text("0").font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)
+                    .offset(x: -size * 0.22, y: size * 0.30)
+                Text(VKDialRing.format(max)).font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)
+                    .offset(x: size * 0.23, y: size * 0.30)
+            }
+        }
+        .frame(width: size, height: size)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .onAppear { animate(to: target) }
+        .onChange(of: target) { _, new in animate(to: new) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    @ViewBuilder private var centre: some View {
+        switch state {
+        case .locked:
+            VStack(spacing: 4) {
+                Image(systemName: "lock.fill").font(.system(size: size * 0.16, weight: .semibold)).foregroundStyle(VK.ink)
+                Text("zárva").font(.system(size: Swift.max(10, size * 0.075), weight: .medium)).foregroundStyle(VK.ink3)
+            }
+        case .learning(let done, let of):
+            VStack(spacing: 2) {
+                Text("\(done)/\(of)").font(.system(size: size * 0.18, weight: .light)).monospacedDigit()
+                    .foregroundStyle(VK.ink)
+                Text("Tanulom").font(.system(size: Swift.max(10, size * 0.075), weight: .medium)).foregroundStyle(hue.light)
+            }
+        case .nodata:
+            Text("–").font(.system(size: size * 0.24, weight: .light)).foregroundStyle(VK.ink3)
+        case .normal:
+            if let value {
+                VStack(spacing: 0) {
+                    Text(valueText ?? VKDialRing.format(value)).font(.system(size: size * 0.27, weight: .light))
+                        .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6).lineLimit(1)
+                    if let word {
+                        Text(word).font(.system(size: Swift.max(10, size * 0.08), weight: .medium))
+                            .foregroundStyle(hue.light).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                }
+                .padding(.horizontal, size * 0.18)
+            } else {
+                Text("–").font(.system(size: size * 0.24, weight: .light)).foregroundStyle(VK.ink3)
+            }
+        }
+    }
+
+    private var accessibilityText: String {
+        switch state {
+        case .locked: return "\(accessibilityName): zárva"
+        case .learning(let done, let of): return "\(accessibilityName): tanulom, \(done) nap a \(of)-ból"
+        case .nodata: return "\(accessibilityName): nincs adat"
+        case .normal:
+            guard let value else { return "\(accessibilityName): nincs adat" }
+            let words = [word].compactMap { $0 }.joined()
+            return "\(accessibilityName): \(valueText ?? VKDialRing.format(value)) a \(VKDialRing.format(max))-ból"
+                + (words.isEmpty ? "" : ", \(words)")
+        }
+    }
+
+    private func animate(to v: Double) {
+        if reduceMotion { shown = v } else { withAnimation(.easeOut(duration: 1.0)) { shown = v } }
+    }
+
+    static func format(_ v: Double) -> String {
+        v.rounded() == v ? String(Int(v)) : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
+    }
+}
+
+/// The face + ticks, animatable on `shown` so the lit arc sweeps (and redraws on every page, the spike's sub-page bug).
+private struct VKDialTicks: View, @preconcurrency Animatable {
+    var shown: Double
+    let max: Double
+    let hue: VKHue
+    let band: ClosedRange<Double>?
+    let lit: Bool
+
+    var animatableData: Double {
+        get { shown }
+        set { shown = newValue }
+    }
+
+    var body: some View {
+        Canvas { ctx, sz in
+            let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
+            let r = sz.width / 2
+            for i in 0..<144 {
+                let a = Double(i) / 144 * 2 * .pi
+                var p = Path()
+                p.move(to: CGPoint(x: c.x + cos(a) * (r - 2), y: c.y + sin(a) * (r - 2)))
+                p.addLine(to: CGPoint(x: c.x + cos(a) * (r - 8), y: c.y + sin(a) * (r - 8)))
+                ctx.stroke(p, with: .color(.white.opacity(0.09)), lineWidth: 1)
+            }
+            let face = Path(ellipseIn: CGRect(x: c.x - r * 0.84, y: c.y - r * 0.84, width: r * 1.68, height: r * 1.68))
+            ctx.fill(face, with: .color(Color(red: 0.13, green: 0.14, blue: 0.16)))
+            ctx.stroke(face, with: .color(.black.opacity(0.35)), lineWidth: 2)
+
+            let ticks = VKDialRing.ticks
+            let litCount = lit ? vkDialLitTicks(value: shown, max: max, ticks: ticks) : 0
+            var glow = ctx
+            glow.addFilter(.shadow(color: hue.strong.opacity(0.9), radius: 5))
+            for i in 0..<ticks {
+                let t = Double(i) / Double(ticks - 1)
+                let a = (VKDialRing.start + VKDialRing.sweep * t) * .pi / 180
+                let long = i % 8 == 0
+                let r0 = r * (long ? 0.62 : 0.65), r1 = r * 0.76
+                var p = Path()
+                p.move(to: CGPoint(x: c.x + cos(a) * r0, y: c.y + sin(a) * r0))
+                p.addLine(to: CGPoint(x: c.x + cos(a) * r1, y: c.y + sin(a) * r1))
+                if i < litCount {
+                    glow.stroke(p, with: .color(hue.light.mix(with: hue.strong, by: t)),
+                                style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
+                } else {
+                    ctx.stroke(p, with: .color(.white.opacity(0.14)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                }
+            }
+            if let band {
+                let range = vkDialTickRange(band: band, max: max, ticks: ticks)
+                let a0 = (VKDialRing.start + VKDialRing.sweep * Double(range.lowerBound) / Double(ticks - 1)) * .pi / 180
+                let a1 = (VKDialRing.start + VKDialRing.sweep * Double(range.upperBound) / Double(ticks - 1)) * .pi / 180
+                var arc = Path()
+                arc.addArc(center: c, radius: r * 0.80, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
+                ctx.stroke(arc, with: .color(hue.light.opacity(0.75)), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                if lit {
+                    let share = Swift.max(0, Swift.min(1, shown / Swift.max(max, 0.0001)))
+                    let av = (VKDialRing.start + VKDialRing.sweep * share) * .pi / 180
+                    var tick = Path()
+                    tick.move(to: CGPoint(x: c.x + cos(av) * r * 0.77, y: c.y + sin(av) * r * 0.77))
+                    tick.addLine(to: CGPoint(x: c.x + cos(av) * r * 0.86, y: c.y + sin(av) * r * 0.86))
+                    ctx.stroke(tick, with: .color(.white), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                }
+            }
+        }
+    }
+}
+
+public extension View {
+    /// A soft colour wash on a card (the Kaja page's tinted cards): a radial glow of `color` from `at`.
+    func vkTint(_ color: Color, at point: UnitPoint = .topLeading, strength: Double = 0.18) -> some View {
+        background(alignment: .center) {
+            GeometryReader { g in
+                RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: point, startRadius: 0,
+                               endRadius: Swift.max(g.size.width, g.size.height) * 0.9)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}

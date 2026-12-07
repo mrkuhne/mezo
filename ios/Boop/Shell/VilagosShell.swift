@@ -104,6 +104,12 @@ struct VilagosShell: View {
     }
 
     @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {
+        if entry.hue == .fuel {   // the Kaja page (mezo-r36n9.288.8)
+            KajaRoot(onClose: { close { room = nil } })
+        } else { roomPageReal(entry) }
+    }
+
+    @ViewBuilder private func roomPageReal(_ entry: RoomEntry) -> some View {
         NapView(initialRoom: entry.hue, onHome: { close { room = nil } })
             .environment(\.roomEntry, entry)
             .environment(\.closeRoom, { close { room = nil } })
