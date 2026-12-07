@@ -3312,13 +3312,46 @@
   },
   "mezo-r36n9.288.3": {
     "cim": "S1 Új kinézet, négy fül és az új Ma oldal",
-    "tipus": "Új funkció",
+    "tipus": "Funkció",
     "szakasz": "Újratervezés",
     "terulet": [
       "Ma",
       "Alapok"
     ],
     "mit_kapsz": "Az app alján négy fül (Ma · Napló · Edzés · Test) és külön „+”, minden fülön „Kérdezd Boopot” sáv; a Ma oldalon a három napi gyűrű (Terhelés, Regeneráció, Alvás) valódi adatokkal, mindegyikből részletoldal; a nem fő részek elrejtve.",
+    "session": "Ma — új váz és kezdőoldal",
+    "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.289": {
+    "cim": "Ingadozó automatikus tesztek (kapacitás, sport) — duplikátum",
+    "tipus": "Karbantartás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Semmi újat: ugyanaz, mint a korábbi ingadozó tesztek jegye, ezért lezártuk.",
+    "session": "Ma — új váz és kezdőoldal",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.290": {
+    "cim": "Dátumfüggő emlékeztető-tesztek javítása",
+    "tipus": "Karbantartás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "A gépi ellenőrzés újra zöld lesz: négy teszt egy rögzített novemberi napot használ, amit a telefon két hét után már kidob.",
+    "session": "Ma — új váz és kezdőoldal",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.288.4": {
+    "cim": "A pontszámok napi múltja a szerverről",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A pontszám-lapok görbéje magát a pontszámot is mutatja napról napra, nem csak a mért értékeket.",
     "session": "Ma — új váz és kezdőoldal",
     "szulo": "mezo-r36n9.288"
   }
