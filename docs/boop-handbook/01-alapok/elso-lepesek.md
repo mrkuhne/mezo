@@ -17,8 +17,13 @@ Három rövid lépés jön az első belépés után:
 3. **„Szia, Boop vagyok”** — bemutatkozás, utána a kezdőlap.
 
 Ezután jön a **Kössük össze** lap: az Apple Egészség és a Naptár engedélye. A Boop elmagyarázza, hogy az
-Egészség lapon a teljes időszakot érdemes választani. Majd „Behúzom az elmúlt 60 napot”: a gömb közben telik, és a
+Egészség lapon a teljes időszakot érdemes választani. Majd „Behúzom az elmúlt 60 napot”: egy gyűrű közben telik, és a
 végén ilyet mond, például: „Megvan: 58 éjszaka, 60 nap mozgás és 21 edzés.”
+
+**Az új sötét kinézet (2026-12-07):** a belépés, a regisztráció, a három bemutatkozó lépés, az összekötés és a
+„Nem érem el a szervert” képernyő festett égbolt helyett a sötét alapot és egy finoman világító fejlécet kapott.
+Boop arca itt is a kis narancs fény; a bemutatkozás mondata ennek megfelelően: „Ez a kis fény vagyok én — itt
+találsz, ha kérdeznél.” (a régi „ez a gömb vagyok én…” helyett). Az indulókép is ez a fény a sötét alapon.
 
 ## Hogyan működik
 - Ha megszakad a bemutatkozás, a Boop a következő indításkor ott folytatja, ahol abbamaradt.

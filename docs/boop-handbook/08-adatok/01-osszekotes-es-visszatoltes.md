@@ -14,7 +14,7 @@ Az első mérlegelés után (vagy később a „Kössük össze az Egészséget 
 
 1. **Kössük össze** — felsorolja, mit kér (Apple Egészség, Naptár), és figyelmeztet, hogy az iPhone engedélyablakában a teljes időszakot válaszd.
 2. Az iPhone megkérdezi az engedélyt az Egészség olvasására, majd a naptár olvasására.
-3. **Behúzom az elmúlt 60 napot** — a gömb megtelik, élőben számolja a behozottakat, a végén például: „Megvan: 58 éjszaka, 60 nap mozgás és 21 edzés.”
+3. **Behúzom az elmúlt 60 napot** — egy gyűrű megtelik (2026-12-07 óta, az új sötét kinézetben), élőben számolja a behozottakat, a végén például: „Megvan: 58 éjszaka, 60 nap mozgás és 21 edzés.”
 
 A „Most kihagyom” mindig kilép. Utána a kezdőlapon egy „Beérkezett adatok” kártya mutatja az eddig behozott
 mennyiségeket és az állapotot (frissítem… · nem sikerült frissíteni · naptár: nincs engedély · frissítve 08:12).
