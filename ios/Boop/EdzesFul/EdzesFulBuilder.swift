@@ -38,7 +38,7 @@ enum EdzesFulBuild {
     static func weekDates(of ymd: String) -> [String] {
         guard let d = date(ymd), let i = weekdayIndex(ymd),
               let monday = calendar.date(byAdding: .day, value: -i, to: d) else { return [] }
-        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }.map(ymd)
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }.map { Self.ymd($0) }
     }
 
     static func shifted(_ ymd: String, days: Int) -> String {
