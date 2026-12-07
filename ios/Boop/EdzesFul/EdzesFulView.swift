@@ -25,12 +25,12 @@ struct EdzesFulView: View {
                     if model.mezo != nil || model.today.kind != .none {
                         EdzesFulTodayCard(today: model.today, ageText: model.ageText, actions: actions)
                     }
-                    EdzesFulCustomTiles(onWorkout: actions.customWorkout, onSport: actions.customSport)
                     if let mezo = model.mezo {
                         EdzesFulMezoCard(mezo: mezo, onOpen: actions.openMezo)
                     } else {
                         EdzesFulBuildCard(onOpen: actions.buildOrStart)
                     }
+                    EdzesFulPlanButtons(actions: actions)
                     EdzesFulMuscles(muscles: model.muscles).id("muscles")
                     EdzesFulSportCard(sport: model.sport, onOpen: actions.openSport, onLog: actions.logSport).id("bottom")
                 }
@@ -78,20 +78,6 @@ private struct EdzesFulHero: View {
             }
             .padding(.top, 6)
             EdzesFulWeekStrip(days: model.week, onPick: actions.pickDay)
-            EdzesFulLoadRow(load: model.load, onOpen: actions.openScore)
-            Button(action: actions.weekPlan) {
-                HStack(spacing: 10) {
-                    Image(systemName: "calendar.badge.plus").font(.headline)
-                    Text("Heti terv készítése").font(.headline)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
-                }
-                .foregroundStyle(VK.ink)
-                .padding(.horizontal, 18)
-                .frame(minHeight: 54)
-                .glassEffect(.regular.interactive(), in: .capsule)
-            }
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 24)
@@ -176,37 +162,6 @@ private struct EdzesFulDayMark: View {
     }
 }
 
-/// The day's Terhelés ring with its target band, and what it means today; opens the Terhelés page.
-private struct EdzesFulLoadRow: View {
-    let load: EdzesFulLoadRing
-    let onOpen: () -> Void
-
-    var body: some View {
-        Button(action: onOpen) {
-            HStack(spacing: 18) {
-                ZStack {
-                    VKRing(spec: VKRingSpec(value: load.percent.map { min(Double($0) / 100, 1) }, hue: .terheles,
-                                            band: load.band.map(vkBandTrim), over: (load.percent ?? 0) > 100),
-                           size: 96, stroke: 10)
-                    VKRingCenter(percent: load.percent, learning: nil, size: 96)
-                }
-                .padding(8)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Mai terhelés").font(.headline).foregroundStyle(VK.ink)
-                    Text(load.target).font(.subheadline.weight(.semibold)).foregroundStyle(EdzesFulHue.gym.light)
-                    Text(load.line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mai terhelés: \(load.percent.map { "\($0) százalék" } ?? "nincs adat"). \(load.target). \(load.line)")
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
 // MARK: - Today
 
 private struct EdzesFulTodayCard: View {
@@ -218,7 +173,7 @@ private struct EdzesFulTodayCard: View {
         VKCard(padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top, spacing: 16) {
-                    EdzesFulGlyphOrb(icon: icon, hue: EdzesFulHue.gym)
+                    EdzesFulGlyphOrb(icon: icon, hue: EdzesFulHue.gym, size: 46)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
                             Text(today.label.uppercased()).font(.caption.weight(.bold)).tracking(1.2)
@@ -244,10 +199,6 @@ private struct EdzesFulTodayCard: View {
                 if today.canTakeToday { link("Mégis a mai napot csinálom", action: actions.takeToday) }
                 if today.canPickOtherDay { link("Másik napot csinálok ma", action: actions.otherDay) }
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            Circle().fill(EdzesFulHue.gym.strong.opacity(0.30)).frame(width: 120, height: 120).blur(radius: 50)
-                .allowsHitTesting(false)
         }
     }
 
@@ -305,7 +256,8 @@ struct EdzesFulGlyphOrb: View {
     }
 }
 
-/// The one big button: a lit capsule with a soft glow (or a quiet glass one for a secondary act).
+/// The card's main button (owner round 3: „ne legyen rikító, ne legyen túl nagy"): a tinted capsule in the hue, the
+/// label in the light end — or a quiet glass one for a secondary act.
 struct EdzesFulBigButton: View {
     let title: String
     let icon: String
@@ -315,18 +267,18 @@ struct EdzesFulBigButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: icon).font(.headline)
-                Text(title).font(.headline)
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.subheadline.weight(.semibold))
+                Text(title).font(.subheadline.weight(.semibold))
             }
-            .foregroundStyle(filled ? Color.black.opacity(0.85) : VK.ink)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .foregroundStyle(filled ? hue.light : VK.ink)
+            .frame(maxWidth: .infinity, minHeight: 46)
             .background {
                 if filled {
-                    Capsule().fill(LinearGradient(colors: [hue.light, hue.strong], startPoint: .top, endPoint: .bottom))
-                        .shadow(color: hue.strong.opacity(0.55), radius: 14, y: 4)
+                    Capsule().fill(hue.strong.opacity(0.22))
+                        .overlay(Capsule().strokeBorder(hue.light.opacity(0.35), lineWidth: 1))
                 } else {
-                    Capsule().fill(.white.opacity(0.1)).overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 1))
+                    Capsule().fill(.white.opacity(0.08)).overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1))
                 }
             }
             .contentShape(Capsule())
@@ -335,36 +287,42 @@ struct EdzesFulBigButton: View {
     }
 }
 
-/// „Egyedi edzés" and „Egyedi sport", side by side.
-private struct EdzesFulCustomTiles: View {
-    let onWorkout: () -> Void
-    let onSport: () -> Void
+/// Under the mezociklus (owner round 3): „Heti terv készítése", then „Egyedi edzés" and „Egyedi sport" — quiet glass
+/// buttons with a small coloured glyph.
+private struct EdzesFulPlanButtons: View {
+    let actions: EdzesFulActions
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: VK.gap)) : AnyLayout(HStackLayout(spacing: VK.gap))
-        layout {
-            tile("dumbbell.fill", "Egyedi edzés", "Saját edzés, bármikor", EdzesFulHue.gym, onWorkout)
-            tile("figure.run", "Egyedi sport", "Röpi, futás, bármi", EdzesFulHue.sport, onSport)
+        VStack(spacing: 10) {
+            button("calendar.badge.plus", "Heti terv készítése", EdzesFulHue.gym, chevron: true, actions.weekPlan)
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                button("dumbbell.fill", "Egyedi edzés", EdzesFulHue.gym, chevron: false, actions.customWorkout)
+                button("figure.run", "Egyedi sport", EdzesFulHue.sport, chevron: false, actions.customSport)
+            }
         }
     }
 
-    private func tile(_ icon: String, _ title: String, _ text: String, _ hue: VKHue, _ action: @escaping () -> Void) -> some View {
+    private func button(_ icon: String, _ title: String, _ hue: VKHue, chevron: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VKCard(padding: 16) {
-                VStack(alignment: .leading, spacing: 12) {
-                    EdzesFulGlyphOrb(icon: icon, hue: hue, size: 40)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.headline).foregroundStyle(VK.ink)
-                        Text(text).font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
-                    }
+            HStack(spacing: 10) {
+                Image(systemName: icon).font(.subheadline.weight(.semibold)).foregroundStyle(hue.light)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(hue.strong.opacity(0.2)))
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                if chevron {
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
                 }
             }
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background { VKCardBackground(radius: 18) }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(text)")
-        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -507,14 +465,19 @@ private struct EdzesFulMuscles: View {
     private func card(_ m: EdzesFulMuscle) -> some View {
         VKCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 10) {
-                    ZStack {
-                        VKRing(spec: VKRingSpec(value: min(m.level, 1), hue: .terheles, over: m.level > 1), size: 52, stroke: 6)
-                        Text("\(Int((m.level * 100).rounded()))").font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .monospacedDigit().foregroundStyle(VK.ink)
+                HStack(alignment: .center, spacing: 12) {
+                    VKMuscleMark(muscles: m.tokens, level: min(m.level, 1), first: EdzesFulHue.gym.strong,
+                                 second: EdzesFulHue.sport.strong,
+                                 firstShare: Double(m.gymShare) / Double(max(1, m.gymShare + m.sportShare)))
+                        .frame(height: 70)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(m.name).font(.headline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        HStack(alignment: .firstTextBaseline, spacing: 1) {
+                            Text("\(Int((m.level * 100).rounded()))").font(.system(.title2, design: .rounded).weight(.semibold))
+                                .monospacedDigit().foregroundStyle(m.level > 1 ? VK.worse : VK.ink)
+                            Text("%").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
+                        }
                     }
-                    .padding(5)
-                    Text(m.name).font(.headline).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                 }
                 split(m)

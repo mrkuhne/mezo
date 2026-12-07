@@ -9,7 +9,6 @@ struct EdzesFulModel: Equatable {
     var dayTitle: String
     var dateLine: String
     var week: [EdzesFulDay]
-    var load: EdzesFulLoadRing
     var today: EdzesFulToday
     /// The running mezociklus, or nil when none runs (the „Mezociklus építése / indítása" card shows instead).
     var mezo: EdzesFulMezo?
@@ -33,17 +32,6 @@ struct EdzesFulDay: Equatable, Identifiable {
     var isToday: Bool
     var isSelected: Bool
     var accessibility: String
-}
-
-/// The day's Terhelés against its target band (the S2 score, spec §10); nil percent = no data, never 0.
-struct EdzesFulLoadRing: Equatable {
-    var percent: Int?
-    /// The band in percent, nil while learning / unknown.
-    var band: ClosedRange<Int>?
-    /// „Mai cél: 45–75 %" / „Tanulom a célodat".
-    var target: String
-    /// One line on what it means today („Regeneráció 78 % — jó nap egy kemény edzésre").
-    var line: String
 }
 
 struct EdzesFulToday: Equatable {
@@ -76,6 +64,8 @@ struct EdzesFulMezo: Equatable {
 struct EdzesFulMuscle: Equatable, Identifiable {
     var id: String { name }
     var name: String
+    /// The body-map tokens of the group (drawn on the small body).
+    var tokens: [String]
     /// 0…1+ of a full week for that muscle; over 1 = more than the usual top.
     var level: Double
     var gymShare: Int
