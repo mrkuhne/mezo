@@ -66,11 +66,10 @@ struct AlvasRoom: View {
             Text("Alvás").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 58)
-            ZStack {
-                VKRing(spec: VKRingSpec(value: c.score.map { Double($0) / 100 }, hue: .alvas), size: 170, stroke: 14)
-                VKRingCenter(percent: c.score, learning: nil, size: 170, hero: true)
-            }
-            .frame(height: 190)
+            // the app's one dial (owner 2026-12-07, `.288.16`)
+            VKDialRing(value: c.score.map(Double.init), word: nil, hue: .alvas,
+                       state: c.score == nil ? .nodata : .normal, size: 190, accessibilityName: "Alvás pontszám")
+            .frame(height: 196)
             .padding(.top, 4)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(c.score.map { "Alvás pontszám: \($0) a százból" } ?? "Alvás pontszám: nincs mai adat")

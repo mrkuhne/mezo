@@ -231,16 +231,11 @@ struct SportRoom: View {
         VStack(spacing: 12) {
             Text("Sport").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                 .accessibilityAddTraits(.isHeader).padding(.top, 58)
-            ZStack {
-                VKRing(spec: VKRingSpec(value: level, hue: EdzesFulHue.sport), size: 150, stroke: 13)
-                if let display {
-                    Text(display).font(.system(size: 44, weight: .light, design: .rounded)).monospacedDigit().foregroundStyle(VK.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                } else {
-                    Image(systemName: "sportscourt.fill").font(.system(size: 40)).foregroundStyle(VK.ink3)
-                }
-            }
-            .frame(height: 170).padding(.top, 4)
+            // the app's one dial (owner 2026-12-07, `.288.16`): lit to the week's done share, „done/planned" in the middle
+            VKDialRing(value: level, max: 1, word: nil, hue: EdzesFulHue.sport,
+                       state: level == nil || display == nil ? .nodata : .normal, size: 170, endLabels: false,
+                       valueText: display, accessibilityName: "Heti sport")
+            .frame(height: 176).padding(.top, 4)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(sportRingLabel(store?.week?.weekCount))
             VStack(spacing: 4) {

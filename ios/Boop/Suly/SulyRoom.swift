@@ -88,12 +88,10 @@ struct SulyRoom: View {
             Text("Súly").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 58)
-            ZStack {
-                VKRing(spec: VKRingSpec(value: score.map { Double($0) / 100 }, hue: VKHue(strong: VK.terheles, light: sulyGold)),
-                       size: 150, stroke: 13)
-                VKRingCenter(percent: score, learning: nil, size: 150, hero: true)
-            }
-            .frame(height: 166)
+            // the app's one dial (owner 2026-12-07, `.288.16`)
+            VKDialRing(value: score.map(Double.init), word: nil, hue: VKHue(strong: VK.terheles, light: sulyGold),
+                       state: score == nil ? .nodata : .normal, size: 170, accessibilityName: "Ütem")
+            .frame(height: 176)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(score.map { "Ütem: \($0) a százból — mennyire tartod az évad tervét" } ?? "Ütem: nincs évad vagy kevés a mérés")
             VStack(spacing: 4) {
