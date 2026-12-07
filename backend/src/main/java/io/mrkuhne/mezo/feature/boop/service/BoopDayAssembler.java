@@ -391,6 +391,11 @@ public class BoopDayAssembler {
 
     private record Load(BoopDay.LoadItem item, int kcal) {}
 
+    private static boolean fits(WearableWorkoutEntity w, LoggedSession l) {
+        return l.kind() == LoggedSession.Kind.GYM ? SportWorkoutKinds.isGym(w.getActivityType())
+            : SportWorkoutKinds.fitsSport(w.getActivityType(), l.sport());
+    }
+
     /**
      * A day's training load, each real session counted ONCE. The owner's logged gym / sport
      * sessions are the truth; a live Health workout that {@link WorkoutReconciler} matches to one
@@ -407,6 +412,13 @@ public class BoopDayAssembler {
             int wMinutes = workoutMinutes(w);
             int wKcal = w.getKcal() == null ? 0 : w.getKcal();
             Optional<LoggedSession> match = reconciler.match(health(w), logged);
+            if (match.isEmpty()) {
+                // A log without a clock time never matches by overlap; the same-kind workout of that day is
+                // that session, not a second one (final review, mezo-r36n9.288.2).
+                match = logged.stream()
+                    .filter(l -> l.start() == null && !lentMinutes.containsKey(l.id()) && fits(w, l))
+                    .findFirst();
+            }
             if (match.isPresent()) {
                 lentMinutes.merge(match.get().id(), wMinutes, Math::max);
                 lentKcal.merge(match.get().id(), wKcal, Integer::sum);

@@ -107,4 +107,17 @@ class BoopBriefHashTest {
         // MOVE_MEAL_ENERGY (the day total stays, the split moves)
         assertThat(hash(with(bed, base.session(), meals(500, 800)))).isNotEqualTo(hash(base));
     }
+
+    @Test
+    void terhelesStateMovesTodaysHashButNeverAPastDays() {
+        BoopDay d = BoopBriefFixtures.day(null, 4000, java.util.List.of());
+        var under = new BoopTerheles.Terheles(10, 45, 75, "under");
+        var in = new BoopTerheles.Terheles(50, 45, 75, "in");
+        java.time.LocalTime morning = java.time.LocalTime.of(9, 0);
+        org.assertj.core.api.Assertions.assertThat(BoopBriefService.inputHash(d, morning, null, under))
+            .isNotEqualTo(BoopBriefService.inputHash(d, morning, null, in));
+        java.time.LocalTime endOfDay = java.time.LocalTime.of(23, 59);
+        org.assertj.core.api.Assertions.assertThat(BoopBriefService.inputHash(d, endOfDay, null, under))
+            .isEqualTo(BoopBriefService.inputHash(d, endOfDay, null));
+    }
 }

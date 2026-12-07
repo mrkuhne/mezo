@@ -90,6 +90,24 @@ class BoopTerhelesIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void timelessSportLogAndItsWatchWorkoutCountOnce() {
+        UUID user = databasePopulator.populateUser("terheles-timeless@test.local");
+        var volley = train.createSportSessionNoTime(user, DAY, 120);
+        volley.setSport("volleyball");
+        volley.setRpe(new BigDecimal("7.0"));
+        sportSessions.saveAndFlush(volley);
+        workoutPopulator.createWorkout(user, "hk-t3", DAY, "volleyball", local(18, 0), local(20, 0));
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.todayLoad()).singleElement().satisfies(i -> {
+            assertThat(i.kind()).isEqualTo("sport");
+            assertThat(i.minutes()).isEqualTo(120);
+            assertThat(i.rpe()).isEqualTo(7.0);
+        });
+    }
+
+    @Test
     void briefCarriesNoDataNeverZero_whenTheDayIsEmpty() {
         UUID user = databasePopulator.populateUser("terheles-empty@test.local");
 

@@ -55,19 +55,23 @@ final class BoopPrompts {
         this.nightsNeeded = nightsNeeded;
     }
 
-    /** The Terhelés line (mezo-r36n9.288.2): today's load % (may pass 100), the band from Regeneráció, the state. */
+    /**
+     * The Terhelés line (mezo-r36n9.288.2): the band from Regeneráció and where the day stands against it — never
+     * the exact %, which grows during the day while these words stay cached (the ring shows the live number).
+     */
     static String terheles(BoopTerheles.Terheles t) {
         StringBuilder b = new StringBuilder("[Terhelés] ");
         if (t == null || t.score() == null) {
             b.append(NO_DATA);
         } else {
-            b.append(t.score()).append(" % (100 % = kemény nap, lehet fölötte is)");
+            b.append(t.score() > 100 ? "kemény napnál is több" : t.score() >= 70 ? "erős nap" : t.score() >= 35
+                ? "közepes nap" : "könnyű nap").append(" (a pontos százalékot ne írd, napközben nő)");
         }
         if (t != null && t.targetMin() != null) {
             b.append(", mai cél ").append(t.targetMin()).append('–').append(t.targetMax()).append(" %");
             if (t.score() != null) {
                 b.append(switch (t.state()) {
-                    case "under" -> ", a cél alatt";
+                    case "under" -> ", eddig a cél alatt";
                     case "over" -> ", a cél fölött";
                     default -> ", a célsávban";
                 });
