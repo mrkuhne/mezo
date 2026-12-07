@@ -59,6 +59,23 @@ func testAge(_ days: Int) -> String { days <= 0 ? "ma" : (days == 1 ? "tegnap" :
 enum TestLoad { case loading, unavailable, ready }
 
 @MainActor
+func testLoad(_ vitals: VitalsStore?) -> TestLoad {
+    guard let vitals, vitals.loaded else { return .loading }
+    return vitals.unavailable ? .unavailable : .ready
+}
+
+/// Ma's Egészségfigyelő summary: the same rule as the Test tab's top — without Health (or before it loaded) no
+/// summary, so an older scale picture never reads as "everything is normal" next to the tab's connect offer.
+func maHealthSummary(_ inputs: BodyInputs, load: TestLoad) -> BodySummary? {
+    load == .ready ? inputs.summary : nil
+}
+
+/// The card's second line: how many of the counted values are in range.
+func maHealthSub(_ s: BodySummary) -> String {
+    s.off.isEmpty ? "\(s.checked) mért érték, mind a szokásos sávodban" : "\(s.normal) / \(s.checked) érték a szokásos sávodban"
+}
+
+@MainActor
 func testState(_ inputs: BodyInputs, load: TestLoad, brief: Brief?, today: String,
                sulyProblem: Bool, sulyAge: String?) -> TestState {
     TestState(hero: testHero(inputs.summary, load: load, inputs: inputs),

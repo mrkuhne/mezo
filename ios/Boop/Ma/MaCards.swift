@@ -153,10 +153,10 @@ struct MaHealthCard: View {
 
     var body: some View {
         let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
-        let summary = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief, today: today).summary
-        let text = summary.map(bodySummaryText)
-        let headline = text?.headline ?? gapHeadline
-        let sub = summary.map { s in s.off.isEmpty ? "Pulzus, HRV, légzés, oxigén, hőmérséklet, alvás" : "\(s.normal) / \(s.checked) érték a szokásos sávodban" } ?? gapSub
+        let inputs = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief, today: today)
+        let summary = maHealthSummary(inputs, load: testLoad(vitals))
+        let headline = summary.map { bodySummaryText($0).headline } ?? gapHeadline
+        let sub = summary.map(maHealthSub) ?? gapSub
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 14) {
@@ -185,6 +185,7 @@ struct MaHealthCard: View {
         // the scale's values count too: read the Súly snapshot once, after the page has settled (never at launch itself)
         .task(id: suly != nil) {
             try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
             await suly?.load()
         }
     }

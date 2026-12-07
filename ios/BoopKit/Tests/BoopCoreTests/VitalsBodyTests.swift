@@ -153,6 +153,18 @@ struct VitalsBodyTests {
         #expect(t.sentence.contains("készülő betegség"))
     }
 
+    @Test func slightlyOffSignalsAreNotMeaningful() {
+        // both just past the band (less than half its width): named as off, but no fatigue / illness sentence
+        let v: [VitalKind: VitalReading] = [
+            .restingHr: Self.reading(.restingHr, today: 57, normal: 52...56),
+            .hrv: Self.reading(.hrv, today: 46, normal: 48...57),
+        ]
+        let s = bodySummary(vitals: v, sleep: nil, sparse: [:])!
+        #expect(s.off.count == 2)
+        #expect(!s.meaningful)
+        #expect(!bodySummaryText(s).sentence.contains("betegség"))
+    }
+
     @Test func summaryAllNormalAndNilWhenNothingChecked() {
         let v: [VitalKind: VitalReading] = [.hrv: Self.reading(.hrv, today: 52, normal: 48...57)]
         let s = bodySummary(vitals: v, sleep: nil, sparse: [:])!

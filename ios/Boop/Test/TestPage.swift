@@ -32,7 +32,7 @@ struct TestTab: View {
         let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
         let brief = morning?.brief
         let inputs = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: today)
-        let load: TestLoad = vitals == nil || !(vitals?.loaded ?? false) ? .loading : (vitals!.unavailable ? .unavailable : .ready)
+        let load = testLoad(vitals)
         return testState(inputs, load: load, brief: brief, today: today,
                          sulyProblem: suly?.problem != nil, sulyAge: suly?.ageText)
     }

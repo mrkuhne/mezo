@@ -39,11 +39,12 @@ public final class VitalsStore {
         do {
             let days = try await reader.dayTotals(from: start, to: now, calendar: calendar)
             // sleep is a nicety on top: a failed sleep read keeps the vitals
-            let samples = (try? await reader.sleepSamples(from: sleepStart.addingTimeInterval(-12 * 3600), to: now)) ?? []
+            let samples = try? await reader.sleepSamples(from: sleepStart.addingTimeInterval(-12 * 3600), to: now)
             today = Self.day(now, calendar)
             readings = vitalReadings(days, today: today)
             vo2 = vo2Measurements(days)
-            nights = buildNights(samples, calendar: cal).map { NightMinutes(date: $0.date, minutes: Int(($0.durationH * 60).rounded())) }
+            // a failed sleep read keeps the nights read before
+            if let samples { nights = buildNights(samples, calendar: cal).map { NightMinutes(date: $0.date, minutes: Int(($0.durationH * 60).rounded())) } }
             lastRead = now
             unavailable = false
         } catch {

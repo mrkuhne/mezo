@@ -243,21 +243,26 @@ public struct BodySummary: Sendable, Equatable {
     public let normal: Int
     /// The ones off in the worse direction, in display order.
     public let off: [BodyFlag]
-    /// Two or more of the strain signals together (resting HR up, HRV down, breathing up, wrist temperature off).
+    /// Two or more of the strain signals together, each far outside the usual range (resting HR up, HRV down,
+    /// breathing up, wrist temperature off).
     public let meaningful: Bool
 }
 
 /// Every fresh verdict: the five overnight values, last night's length, the sparse values measured recently. nil when
 /// none could be judged (no Health, still learning, nothing today).
 public func bodySummary(vitals: [VitalKind: VitalReading], sleep: SleepReading?, sparse: [SparseKind: SparseReading]) -> BodySummary? {
-    var checked = 0, normal = 0
+    var checked = 0, normal = 0, strain = 0
     var off: [BodyFlag] = []
     func dir(_ v: Double?, _ n: ClosedRange<Double>?) -> BodyDirection { (v ?? 0) > (n?.upperBound ?? .infinity) ? .higher : .lower }
     for k in VitalKind.watched {
         guard let r = vitals[k] else { continue }
         switch r.status {
         case .inRange, .better: checked += 1; normal += 1
-        case .worse: checked += 1; off.append(BodyFlag(item: .vital(k), direction: dir(r.today, r.normal)))
+        case .worse:
+            checked += 1
+            let d = dir(r.today, r.normal)
+            off.append(BodyFlag(item: .vital(k), direction: d))
+            if strainSignal(k, d), clearlyOff(r.today, r.normal) { strain += 1 }
         case .calibrating, .missing: break
         }
     }
@@ -277,13 +282,24 @@ public func bodySummary(vitals: [VitalKind: VitalReading], sleep: SleepReading?,
         }
     }
     guard checked > 0 else { return nil }
-    let strain = off.filter {
-        switch ($0.item, $0.direction) {
-        case (.vital(.restingHr), .higher), (.vital(.hrv), .lower), (.vital(.respRate), .higher), (.vital(.wristTemp), _): true
-        default: false
-        }
+    return BodySummary(checked: checked, normal: normal, off: off, meaningful: strain >= 2)
+}
+
+/// The strain directions: resting HR up, HRV down, breathing up, wrist temperature either way.
+private func strainSignal(_ k: VitalKind, _ d: BodyDirection) -> Bool {
+    switch (k, d) {
+    case (.restingHr, .higher), (.hrv, .lower), (.respRate, .higher), (.wristTemp, _): true
+    default: false
     }
-    return BodySummary(checked: checked, normal: normal, off: off, meaningful: strain.count >= 2)
+}
+
+/// Far outside the usual range: at least half the band's width past its edge. A 20th–80th band alone is left by a
+/// one-sided value on one ordinary day in five, so the "fatigue / illness" sentence would show about one day in four;
+/// this margin (≈ the 5th/95th percentile of a normal spread) keeps it for real outliers.
+private func clearlyOff(_ v: Double?, _ n: ClosedRange<Double>?) -> Bool {
+    guard let v, let n else { return false }
+    let margin = (n.upperBound - n.lowerBound) / 2
+    return v > n.upperBound + margin || v < n.lowerBound - margin
 }
 
 /// The summary's words: a headline naming what is off (or that all is normal), and one quiet sentence.

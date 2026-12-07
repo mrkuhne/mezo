@@ -89,4 +89,13 @@ struct TestTabTests {
         #expect(s.weight.goal == "Cél: 78 kg · fogyás")
         #expect(s.weight.lastWeighIn == "ma")
     }
+
+    @Test func maCardWaitsForHealthBeforeSayingAllIsNormal() {
+        let fat = SparseReading(kind: .bodyFat, latest: 22, ageDays: 1, series: [22, 22, 22, 22, 22, 22], normal: 21...23, calibrating: nil)
+        let i = Self.inputs(sparse: [.bodyFat: fat])
+        #expect(maHealthSummary(i, load: .unavailable) == nil)
+        #expect(maHealthSummary(i, load: .loading) == nil)
+        let s = maHealthSummary(i, load: .ready)!
+        #expect(maHealthSub(s) == "1 mért érték, mind a szokásos sávodban")
+    }
 }
