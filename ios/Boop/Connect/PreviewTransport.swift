@@ -137,7 +137,7 @@ struct PreviewTransport: ClientTransport {
 
     // MARK: - Étel (B4): an invented food day, so the room can be walked without a server
 
-    private static let foodWriteOps = ["createMeal", "updateMeal", "logWater", "upsertPlannedSkip", "setSensitivityProfile", "logIntake",
+    private static let foodWriteOps = ["createMeal", "setKajaGoal", "updateMeal", "logWater", "upsertPlannedSkip", "setSensitivityProfile", "logIntake",
                                        "importRecipeFromUrl", "importRecipeFromText", "createRecipe", "workshopTurn", "scrapePantryItem", "importPantryItem",
                                        "createPantryItem", "addPantryItemFromCatalog",
                                        "setDietSettings", "previewDietSettings", "setFuelSettings", "addProtocolItem", "patchProtocolItem",
@@ -156,6 +156,8 @@ struct PreviewTransport: ClientTransport {
         "cookedRecipe", "quickAddPantryItem", "updatePantryItem", "getPantryItemBreakdown", "getPantryCatalogBreakdown",
         "listFeedback", "putFeedback", "deleteFeedback",
     ]
+    /// Kaja goals set in this preview run (mezo-r36n9.288.8): the next day read shows them as set by hand.
+    nonisolated(unsafe) private static var kajaOwn: [String: Double] = [:]
     private static let seedMealId = "5b0e8a52-1c3d-4e0e-9a52-7d9d4c1a0b01"
     private static let recipeId = "7d2a0c74-3e5f-4a2a-9c74-9f1f6e3c2d03"
     private static let oatsId = "6c1f9b63-2d4e-4f1f-8b63-8e0e5d2b1c02"
@@ -396,7 +398,18 @@ struct PreviewTransport: ClientTransport {
             // The Kaja page (mezo-r36n9.288.8) on an invented day: three meals, a score of 74, every card filled.
             // `-etelDay empty`: nothing eaten yet, so the score is locked.
             let empty = UserDefaults.standard.string(forKey: "etelDay") == "empty"
-            let goals = #"[{"key":"kcal","group":"ENERGY","unit":"kcal","value":\#(empty ? 0 : 1820),"target":2400,"autoTarget":2400,"own":false},{"key":"protein","group":"ENERGY","unit":"g","value":\#(empty ? 0 : 118),"target":150,"autoTarget":150,"own":false},{"key":"carbs","group":"ENERGY","unit":"g","value":\#(empty ? 0 : 196),"target":260,"autoTarget":260,"own":false},{"key":"fat","group":"ENERGY","unit":"g","value":\#(empty ? 0 : 58),"target":70,"autoTarget":70,"own":false},{"key":"fiber","group":"TARGET","unit":"g","value":\#(empty ? "null" : "29"),"target":35,"autoTarget":35,"own":false},{"key":"water","group":"TARGET","unit":"ml","value":\#(empty ? "null" : "1750"),"target":2500,"autoTarget":2500,"own":false},{"key":"creatine","group":"TARGET","unit":"g","value":\#(empty ? "null" : "5"),"target":20,"autoTarget":20,"own":false},{"key":"sugar","group":"LIMIT","unit":"g","value":\#(empty ? "null" : "41"),"target":60,"autoTarget":60,"own":false},{"key":"salt","group":"LIMIT","unit":"g","value":\#(empty ? "null" : "5.6"),"target":5,"autoTarget":5,"own":false},{"key":"satfat","group":"LIMIT","unit":"g","value":\#(empty ? "null" : "17"),"target":26,"autoTarget":26,"own":false}]"#
+            // (key, group, unit, today's value, automatic target); a goal set in this run keeps its own target.
+            let rows: [(String, String, String, String, Double)] = [
+                ("kcal", "ENERGY", "kcal", empty ? "0" : "1820", 2400), ("protein", "ENERGY", "g", empty ? "0" : "118", 150),
+                ("carbs", "ENERGY", "g", empty ? "0" : "196", 260), ("fat", "ENERGY", "g", empty ? "0" : "58", 70),
+                ("fiber", "TARGET", "g", empty ? "null" : "29", 35), ("water", "TARGET", "ml", empty ? "null" : "1750", 2500),
+                ("creatine", "TARGET", "g", empty ? "null" : "5", 20), ("sugar", "LIMIT", "g", empty ? "null" : "41", 60),
+                ("salt", "LIMIT", "g", empty ? "null" : "5.6", 5), ("satfat", "LIMIT", "g", empty ? "null" : "17", 26),
+            ]
+            let goals = "[" + rows.map { r in
+                let own = kajaOwn[r.0]
+                return #"{"key":"\#(r.0)","group":"\#(r.1)","unit":"\#(r.2)","value":\#(r.3),"target":\#(own ?? r.4),"autoTarget":\#(r.4),"own":\#(own != nil)}"#
+            }.joined(separator: ",") + "]"
             let lunch = "0e0e0e0e-0000-4000-8000-0000000000a2", dinner = "0e0e0e0e-0000-4000-8000-0000000000a3"
             let meals = empty ? "[]" : #"[{"id":"\#(seedMealId)","at":"\#(date)T07:40:00+01:00","name":"Zabkása áfonyával","slot":"breakfast","kcal":520,"p":28,"c":74,"f":12,"score":82,"glucoseBand":"low","hasPhoto":false},{"id":"\#(lunch)","at":"\#(date)T12:50:00+01:00","name":"Csirkés bulgursaláta","slot":"lunch","kcal":740,"p":52,"c":78,"f":22,"score":76,"glucoseBand":"mid","hasPhoto":false},{"id":"\#(dinner)","at":"\#(date)T19:10:00+01:00","name":"Tonhalas tészta","slot":"dinner","kcal":560,"p":38,"c":44,"f":24,"score":58,"glucoseBand":"high","hasPhoto":false}]"#
             let contributors = empty ? "[]" : #"[{"key":"fiber","sign":1,"points":8.3,"max":10,"valueText":"29 g a 35 g-os célból","mealIds":["\#(seedMealId)","\#(lunch)"]},{"key":"protein","sign":1,"points":12.1,"max":15,"valueText":"118 g a 150 g-os célból","mealIds":["\#(lunch)","\#(dinner)"]},{"key":"plants","sign":1,"points":9,"max":12,"valueText":"14 féle növény","mealIds":["\#(seedMealId)","\#(lunch)"]},{"key":"protein-spread","sign":1,"points":8,"max":10,"valueText":"3 étkezésből 3-ban elég fehérje","mealIds":[]},{"key":"unprocessed","sign":1,"points":10.5,"max":12,"valueText":"a kalória 81 %-a feldolgozatlan ételből","mealIds":[]},{"key":"water","sign":1,"points":5.6,"max":8,"valueText":"1,75 l a 2,5 l-es célból","mealIds":[]},{"key":"regularity","sign":1,"points":7,"max":8,"valueText":"mindhárom étkezés a szokásos idődben","mealIds":[]},{"key":"macro-balance","sign":1,"points":9.5,"max":10,"valueText":"közel a célarányhoz","mealIds":[]},{"key":"legumes","sign":1,"points":6,"max":8,"valueText":"dió a reggeliben","mealIds":["\#(seedMealId)"]},{"key":"salt","sign":-1,"points":3,"max":6,"valueText":"5,6 g, 0,6 g-mal a határ fölött","mealIds":["\#(dinner)"]},{"key":"glucose-spike","sign":-1,"points":4,"max":8,"valueText":"1 étkezés okozhatott kiugrást","mealIds":["\#(dinner)"]},{"key":"late-eating","sign":-1,"points":0,"max":6,"valueText":"nem ettél lefekvés előtt","mealIds":[]}]"#
@@ -411,9 +424,11 @@ struct PreviewTransport: ClientTransport {
             }.joined(separator: ",")
             return json(#"{"date":"\#(date)","locked":\#(empty),"kcalToUnlock":\#(empty ? 960 : 0),"score":\#(empty ? "null" : "74"),"quality":\#(empty ? "null" : #"{"word":"jó","fraction":0.76}"#),"glucose":\#(empty ? "null" : #"{"word":"egy kiugrás","spikes":1}"#),"energy":{"eatenKcal":\#(empty ? 0 : 1820),"activeKcal":640,"netKcal":\#(empty ? -640 : 1180)},"macros":{"p":\#(empty ? 0 : 118),"c":\#(empty ? 0 : 196),"f":\#(empty ? 0 : 58),"targetP":150,"targetC":260,"targetF":70},"goals":\#(goals),"contributors":\#(contributors),"meals":\#(meals),"week":[\#(week)]}"#)
         case "setKajaGoal":
-            let key = request.path?.split(separator: "/").last.map { String($0.split(separator: "?").first ?? $0) } ?? "kcal"
-            let v = sent.range(of: #""value":"#).map { String(sent[$0.upperBound...].prefix { "0123456789.".contains($0) }) }.flatMap(Double.init)
-            return json(#"{"key":"\#(key)","group":"TARGET","unit":"g","value":null,"target":\#(v ?? 35),"autoTarget":35,"own":\#(v != nil)}"#)
+            let key = request.path?.split(separator: "?").first?.split(separator: "/").last.map(String.init) ?? "kcal"
+            let body = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any]
+            let v = (body?["value"] as? NSNumber)?.doubleValue
+            kajaOwn[key] = v
+            return json(#"{"key":"\#(key)","group":"TARGET","unit":"g","value":null,"target":\#(v ?? 0),"autoTarget":0,"own":\#(v != nil)}"#)
         case "getFuelDay":
             // `-etelDay empty`: nothing logged yet; `-etelDay over`: a big lunch puts the day over its budget.
             let etelDay = UserDefaults.standard.string(forKey: "etelDay")
