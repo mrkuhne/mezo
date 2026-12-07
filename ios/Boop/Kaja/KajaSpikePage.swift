@@ -114,7 +114,8 @@ private struct KSHero: View {
                     }
                 }
             }
-            .padding(.top, 6)
+            .padding(.top, 30)
+            .padding(.bottom, 10)
             Group {
                 if model.locked {
                     (Text("Rögzíts még ") + Text("\(model.kcalToUnlock) kcal").bold().foregroundStyle(VK.ink)
