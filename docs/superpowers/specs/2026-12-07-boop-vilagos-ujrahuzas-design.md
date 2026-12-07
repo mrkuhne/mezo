@@ -176,3 +176,45 @@ Settled after the builder check; none changes what the owner gets.
 - Whether the Idővonal reuses existing day-sheet data or a new aggregate (prefer one aggregated day payload; no
   per-card requests).
 - Which Ma cards show what when their data is missing.
+
+## 10. S2 — the Terhelés formula and target band (builder, 2026-12-07, `mezo-r36n9.288.2`)
+
+Production shape checked read-only (2026-12-07, no values copied): gym instances carry per-set RIR on most done sets
+and active seconds; sport logs (volleyball) carry RPE and minutes; Health workouts are few (strength, minutes, kcal,
+rarely HR); the daily metric row has steps on every synced day and active energy on about half of them. **HR-zone
+strain is therefore not possible today** — the score is session-RPE based (Foster), with movement on top.
+
+**Load units (TE, "terhelés-egység") for one local day**
+- **Each training session once** (the same dedupe as `yesterdayLoad`: the owner's logs are the truth, a matched
+  Health workout only lends minutes; unmatched Health workouts count on their own):
+  `RPE × minutes`.
+  - Gym RPE = `10 − mean RIR` of the session's done, non-skipped sets, clamped 5–10; no RIR → 7.
+  - Sport RPE = the log's RPE (1–10); none → 6.
+  - Unmatched Health workout → RPE 5.
+- **Movement:** `steps / 1000 × 20` (10 000 steps = 200 TE). No steps but active energy → `activeKcal × 0.6`.
+  (Training steps sit inside the step count; the overlap is small next to the session term and accepted.)
+- **No data at all** (no steps, no active energy, no session) → **null, never 0** ("nincs adat").
+
+**From units to percent (logarithmic, not capped):** `score = round(100 × ln(1 + TE/300) / ln(1 + 1200/300))`.
+1200 TE = 100 % (a hard day: 2 h match at RPE 7 + 10 000 steps ≈ 93 %). Example values: 3 000 steps ≈ 11 %,
+10 000 steps ≈ 32 %, 60 min gym at RPE 8 + 4 000 steps ≈ 65 %, that gym session + a 2 h match + 10 000 steps ≈ 112 %. Both constants live in
+`mezo.boop.terheles.*` so they can be tuned without a release of the app.
+
+**Target band from Regeneráció (forma):**
+
+| Regeneráció | Mai cél | Meaning |
+|---|---|---|
+| 85–100 | 60–90 % | ready for a hard day |
+| 70–84 | 45–75 % | normal training day |
+| 50–69 | 30–55 % | moderate |
+| 35–49 | 15–35 % | easy, movement only |
+| 0–34 | 0–20 % | rest |
+| unknown (learning) | none | "Tanulom" |
+
+An active kímélő mód caps the band at 0–20 %. **State:** `nodata` (score null), `learning` (score but no band),
+`under` / `in` / `over` against the band. Recomputed on every brief read (the day is live), so the ring fills during
+the day.
+
+**Contract:** `BoopBrief.terheles` (optional, absent for old servers): `{ score: int|null, targetMin: int|null,
+targetMax: int|null, state }`. Boop's words get one `[Terhelés]` line in the prompt context (score, band, state);
+no new verdict key.
