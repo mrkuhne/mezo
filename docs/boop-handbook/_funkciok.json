@@ -4123,5 +4123,19 @@
       "02-ma/napi-kapacitas-atrendezes"
     ],
     "csomag": "capacity"
+  },
+  "boop-terheles-pontszam": {
+    "cim": "Terhelés napi pontszám és mai célsáv",
+    "terulet": "Boop és AI",
+    "app": "Épül",
+    "mit_tud": "Az edzések nehézségéből és perceiből, a lépésekből és az aktív kalóriából napi Terhelés-százalékot számol (nincs plafon), és a Regenerációból mai célsávot ad; adat nélkül „nincs adat”.",
+    "app_megjegyzes": "A napi összefoglaló már hozza; a gyűrűt a világos újrahúzás S1 szelete rajzolja ki.",
+    "jegyek": [
+      "mezo-r36n9.288.2"
+    ],
+    "kezikonyv": [
+      "02-ma/terheles-pontszam"
+    ],
+    "csomag": "boop"
   }
 }

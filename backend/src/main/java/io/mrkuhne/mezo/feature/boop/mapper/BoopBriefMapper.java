@@ -65,8 +65,22 @@ public interface BoopBriefMapper {
         b.setTonightTip(v.tonightTip());
         b.setNextMealTip(v.nextMealTip());
         b.setConflict(conflict(v.conflict()));
+        b.setTerheles(terheles(s.terheles()));
         b.setDay(toDay(d, stepsGoal));
         return b;
+    }
+
+    /** The Terhelés block (mezo-r36n9.288.2); null only when the scores carry none. */
+    default io.mrkuhne.mezo.api.dto.BoopTerheles terheles(io.mrkuhne.mezo.feature.boop.service.BoopTerheles.Terheles t) {
+        if (t == null) {
+            return null;
+        }
+        io.mrkuhne.mezo.api.dto.BoopTerheles out = new io.mrkuhne.mezo.api.dto.BoopTerheles();
+        out.setScore(t.score());
+        out.setTargetMin(t.targetMin());
+        out.setTargetMax(t.targetMax());
+        out.setState(io.mrkuhne.mezo.api.dto.BoopTerheles.StateEnum.fromValue(t.state()));
+        return out;
     }
 
     /** Day sheet; null steps / active kcal stay null on the wire ("no wearable day", never a fake 0). */

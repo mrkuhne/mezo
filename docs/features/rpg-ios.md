@@ -2,7 +2,7 @@
 title: Boop RPG — native iOS app (the valley)
 type: feature-domain
 status: in-progress
-updated: 2026-12-03
+updated: 2026-12-07
 tags: [ios, rpg, world, valley, swiftui, demo-mode, notifications, edzes, sport, suly, alvas, energia, etel, naplo, boop]
 key_files:
   - ios/Rpg

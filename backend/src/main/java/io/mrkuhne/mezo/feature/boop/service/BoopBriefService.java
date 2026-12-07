@@ -111,14 +111,20 @@ public class BoopBriefService {
         requireNotFuture(date, now);
         BoopDay day = assembler.assemble(owner, date);
         BoopCapacityPort.View capacity = capacity(owner, date);
-        String hash = inputHash(day, localNow(date, now), capacity);
+        LocalTime localNow = localNow(date, now);
+        Scores live = scores.compute(day, localNow);
+        String hash = inputHash(day, localNow, capacity, live.terheles());
         Optional<BoopBriefEntity> existing = briefs.findByCreatedByAndDate(owner, date);
         if (existing.isPresent() && hash.equals(existing.get().getInputHash())) {
             BoopBriefEntity row = existing.get();
             // A rule-only row is still waiting for its late model words; past RULE_RETRY its call failed
             // and this open asks the model again.
             if (row.isAiWords() || row.getGeneratedAt().isAfter(now.minus(RULE_RETRY))) {
-                return read(row);
+                // The stored brief only refreshes on an input-hash change; Terhelés follows the live day
+                // (steps, a just-logged session) on every read (mezo-r36n9.288.2).
+                BoopBrief stored = read(row);
+                stored.setTerheles(mapper.terheles(live.terheles()));
+                return stored;
             }
         }
         return generateAndStore(owner, day, capacity, hash, now, false);
@@ -137,7 +143,9 @@ public class BoopBriefService {
         }
         BoopDay day = assembler.assemble(owner, date);
         BoopCapacityPort.View capacity = capacity(owner, date);
-        return generateAndStore(owner, day, capacity, inputHash(day, localNow(date, now), capacity), now, true);
+        LocalTime localNow = localNow(date, now);
+        return generateAndStore(owner, day, capacity,
+            inputHash(day, localNow, capacity, scores.compute(day, localNow).terheles()), now, true);
     }
 
     /**
@@ -187,6 +195,7 @@ public class BoopBriefService {
                 store.upsert(owner, day.date(), hash, payload, generatedAt, aiWords, true, props.regenPerDay());
             } else {
                 answer = read(winner.get());
+                answer.setTerheles(mapper.terheles(s.terheles()));
             }
         }
         if (!aiWords) {
@@ -270,6 +279,16 @@ public class BoopBriefService {
      * each meal window's kcal (MOVE_MEAL_ENERGY) — so Ma shows the accepted change at once, not when the time bucket
      * rolls (one extra generation per accept).
      */
+    /**
+     * With the Terhelés state (mezo-r36n9.288.2): Boop's words refresh when the day crosses its target band, not
+     * on every step (the number itself is overlaid fresh on each read).
+     */
+    static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity,
+                            BoopTerheles.Terheles terheles) {
+        String base = inputHash(d, localNow, capacity);
+        return terheles == null ? base : sha256(base + "|terheles:" + terheles.state());
+    }
+
     static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity) {
         StringBuilder b = new StringBuilder("v3|").append(d.date()).append("|t:").append(timeBucket(localNow));
         b.append("|bed:").append(d.bedtimeTarget());

@@ -2,7 +2,7 @@
 title: Train
 type: feature-domain
 status: done
-updated: 2026-12-01
+updated: 2026-12-07
 tags: [train, season, running, sport, frontend, backend, data-layer, progression, hypertrophy]
 key_files:
   - api/feature/train/train.yml
@@ -1218,7 +1218,7 @@ A **standalone** owner-scoped weekly schedule answering only *when* the user tra
 
 ## 5. Integrations
 
-- **`LoggedSessionReadPort` (B1, `mezo-r36n9.11`)** — a read-only port in `feature/train/service` exposing logged gym sessions (`workout_session` start/finish, active seconds) and sport sessions (date + time + duration) for a day range. Consumed by the `wearable` `WorkoutReconciler` (a Health workout overlapping a logged session by ≥ 50 % of the shorter one is counted once) and by Boop's `BoopDayAssembler` (yesterday's load counts logged sessions). No writes, no behaviour change in Train itself.
+- **`LoggedSessionReadPort` (B1, `mezo-r36n9.11`)** — a read-only port in `feature/train/service` exposing logged gym sessions (`workout_session` start/finish, active seconds) and sport sessions (date + time + duration) for a day range. Consumed by the `wearable` `WorkoutReconciler` (a Health workout overlapping a logged session by ≥ 50 % of the shorter one is counted once) and by Boop's `BoopDayAssembler` (yesterday's load counts logged sessions). No writes, no behaviour change in Train itself. Since 2026-12-07 (`mezo-r36n9.288.2`) each `LoggedSession` also carries `rpe` (1–10): a sport log's own RPE; for a gym instance `10 − mean RIR` of its working sets (one `findWorkingSetsInSessions` read for the range), clamped 5–10, null without RIR — the input of Boop's Terhelés score.
 
 **Companion source access:** Chat training summaries expose individual exercises, sets, targets and feedback. Historical workouts, running/sport sessions, plans, schedules and mesocycles are available through the full-source reader. See [companion source access](companion.md#complete-personal-source-access-mezo-rj21410) for ownership, pagination and continuation rules.
 
