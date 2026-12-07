@@ -3255,5 +3255,27 @@
     "munkamenet": "RPG-világ · építés",
     "mit_kapsz": "Ma nem látsz változást: három ritka helyzetet javít, amelyek most nem fordulnak elő az RPG-appban.",
     "szulo": "mezo-r36n9.247"
+  },
+  "mezo-r36n9.286": {
+    "cim": "Újraindítás után is a régi hetet mutatta az Edzés lap",
+    "tipus": "Hiba",
+    "szakasz": "Edzés",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Mezociklus-frissítés javítása",
+    "mit_kapsz": "Ha újraindítod a mezociklust, az Edzés lap azonnal az 1. hetet mutatja, nem kell bezárnod és újranyitnod az appot.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.287": {
+    "cim": "Négy emlékeztető-teszt hibát jelez",
+    "tipus": "Hiba",
+    "szakasz": "Emlékeztetők",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Mezociklus-frissítés javítása",
+    "mit_kapsz": "Ma nem látsz változást: az emlékeztetők és a vitaminok összekötésének négy belső ellenőrzése hibát jelez, ezt kell kivizsgálni.",
+    "szulo": "mezo-r36n9"
   }
 }

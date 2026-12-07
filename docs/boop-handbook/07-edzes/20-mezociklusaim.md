@@ -56,7 +56,8 @@ előtte megerősítést kérsz: „A most futó „X” lezárul.” — a futó
 
 **Újraindítás.** A futó kártyán: „Újrakezded ma az 1. héttől?”, és egy kapcsoló: **„A sablont is frissítem”**. Egyetlen lépésben
 létrejön egy új, mai kezdésű mezociklus az 1. héttől, **minden eddigi telefonos módosításoddal**, a régi lezárul a zárójelentésével,
-és az éves tervben megmarad a helye. Ha bármi elromlik, **semmi sem változik**.
+és az éves tervben megmarad a helye. Ha bármi elromlik, **semmi sem változik**. Utána az Edzés lap minden része — a fejléc, a hetek sávja és a mezociklus
+terhelése — rögtön az új futam 1. hetét mutatja, az app újranyitása nélkül.
 
 **Lezárás és zárójelentés.** A lezárás előtt egy lap kérdezi: „Hogy sikerült? (nem kötelező)” — egy saját megjegyzést
 írhatsz (a lapon a megjegyzés mező külön kártyán áll; az újraindítás lapján a számok és a „sablont is frissítem” kapcsoló
