@@ -1808,11 +1808,11 @@
   "28fffa4aa": {
     "cim": "Kaja oldal: napi pontszám, összetevők, célok és egy kereső",
     "datum": "2026-12-07",
-    "verzio": "",
-    "tipus": "Funkció",
+    "verzio": "3.61.0",
+    "tipus": "Új funkció",
     "hova": [
       "iPhone app",
-      "Szerver"
+      "Háttérrendszer"
     ],
     "szakasz": "Újratervezés",
     "jegyek": [
@@ -1838,10 +1838,10 @@
     "cim": "Kaja oldal: vitaminok, ásványi anyagok és hat új szempont",
     "datum": "2026-12-07",
     "verzio": "3.62.0",
-    "tipus": "Funkció",
+    "tipus": "Új funkció",
     "hova": [
       "iPhone app",
-      "Szerver"
+      "Háttérrendszer"
     ],
     "szakasz": "Újratervezés",
     "jegyek": [
