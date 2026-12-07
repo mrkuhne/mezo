@@ -8,6 +8,20 @@ import BoopDesign
 struct ChipFace: Equatable {
     let glyph: String, title: String, sub: String
 
+    /// The new look's SF Symbol for the glyph (S6).
+    var symbol: String {
+        switch glyph {
+        case "moon-cream": "moon.fill"
+        case "ball-sun": "sportscourt.fill"
+        case "dumbbell-ink": "dumbbell.fill"
+        case "pen-sun": "checkmark.bubble.fill"
+        case "bowl-cream": "fork.knife"
+        case "star-sun": "star.fill"
+        case "clock-ink": "calendar"
+        default: "sparkles"
+        }
+    }
+
     init(glyph: String, title: String, sub: String) { self.glyph = glyph; self.title = title; self.sub = sub }
 
     init(_ chip: DayChip) {
@@ -120,7 +134,7 @@ struct BoopTabView: View {
 
     private func chip(_ face: ChipFace) -> some View {
         HStack(spacing: 8) {
-            NKGlyph(face.glyph, .white.opacity(0.85), size: 16)
+            Image(systemName: face.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(VK.ink2).frame(width: 16).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(face.title).nkFont(13.5, .semibold).foregroundStyle(.white).lineLimit(1)
                 if !face.sub.isEmpty {
@@ -208,7 +222,7 @@ struct BoopTabView: View {
                     .onSubmit { send() }
                 if input.trimmingCharacters(in: .whitespaces).isEmpty || recording {
                     Button(action: mic) {
-                        NKGlyph("mic", recording ? NK.ground : .white.opacity(0.8), size: 22)
+                        Image(systemName: recording ? "stop.fill" : "mic.fill").font(.system(size: 18, weight: .semibold)).foregroundStyle(recording ? VK.ground : VK.ink2)
                             .frame(width: 36, height: 36)
                             .background { if recording { Circle().fill(.white) } }
                             .contentShape(Circle())
@@ -219,7 +233,7 @@ struct BoopTabView: View {
                     .accessibilityLabel(recording ? "Felvétel leállítása" : "Mondd el")
                 } else {
                     Button(action: send) {
-                        Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(NK.ground)
+                        Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ground)
                             .frame(width: 34, height: 34).background(Circle().fill(.white))
                     }
                     .buttonStyle(.plain)

@@ -62,57 +62,52 @@ extension EnvironmentValues {
 /// Check-in opens its cover, "Edzés indítása" opens the Edzés room, the rest are the quick log's own sheets.
 struct CaptureSheet: View {
     let onPick: (CapturePick) -> Void
-    @State private var text = ""
 
     var body: some View {
-        NKSheetFrame(hue: .forma, eyebrow: "Rögzítés", title: "Mit rögzítesz?") {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 12) {
-                    NKGlyph("bowl-cream", .white, size: 24)
-                        .frame(width: 48, height: 48).background(Circle().fill(.white.opacity(0.1)))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Étkezés").nkFont(17, .semibold).foregroundStyle(.white)
-                        Text("Boop kiszámolja, és megmondja, belefér-e").nkFont(13).foregroundStyle(.white.opacity(0.55))
-                    }
-                }
-                HStack(spacing: 8) {
-                    ForEach(Self.foodChips, id: \.title) { chip($0.glyph, $0.title, $0.pick) }
-                }
-            }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-
-            doorGrid
-
-            HStack(spacing: 10) {
-                TextField("", text: $text, prompt: Text("Mondd vagy írd: ebéd, csirke rizzsel…").foregroundStyle(.white.opacity(0.45)))
-                    .nkFont(15).foregroundStyle(.white)
-                    .submitLabel(.send)
-                    .onSubmit {
-                        let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                        onPick(.meal(.text, text: words))
-                    }
-                StillOrb(palette: Hue.forma.orb, size: 26, level: 0.8)
-            }
-            .padding(.horizontal, 18).frame(height: 54)
-            .background(Capsule().fill(.white.opacity(0.08)))
-            .overlay(Capsule().stroke(.white.opacity(0.12)))
+        // A floating panel over the „+" (owner 2026-12-07): no head, no text line — one card of icon buttons with their
+        // names, the meal entrances first, then the quick doors. Free-text meals start from „Szöveg".
+        VStack(alignment: .leading, spacing: 14) {
+            groupLabel("Étkezés")
+            grid(Self.foodChips.map { ($0.title, $0.pick) })
+            Rectangle().fill(VK.hairline).frame(height: 1)
+            groupLabel("Gyors rögzítés")
+            grid(Self.doors.map { ($0.title, $0.pick) })
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+            shape.fill(VK.ground.opacity(0.55)).glassEffect(.regular, in: shape)
+                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.04)],
+                                                           startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
         }
     }
 
-    /// The doors in rows of three; the last row, when it is short, sits in the middle.
-    private var doorGrid: some View {
-        let rows = stride(from: 0, to: Self.doors.count, by: 3).map { Array(Self.doors[$0..<min($0 + 3, Self.doors.count)]) }
-        return VStack(spacing: 10) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: 10) {
-                    // a lone last tile sits in the middle: an empty cell of its own width on each side
-                    if row.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-                    ForEach(row, id: \.title) { door($0) }
-                    if row.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-                }
-                .frame(maxWidth: .infinity)
-            }
+    private func groupLabel(_ text: String) -> some View {
+        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityAddTraits(.isHeader)
+    }
+
+    /// Four to a row; each button is the hue disc and the name under it.
+    private func grid(_ items: [(title: String, pick: CapturePick)]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4), spacing: 14) {
+            ForEach(items, id: \.title) { item in iconButton(item.title, item.pick) }
         }
+    }
+
+    private func iconButton(_ title: String, _ pick: CapturePick) -> some View {
+        Button { onPick(pick) } label: {
+            VStack(spacing: 7) {
+                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 50)
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Self.doors.first { $0.pick == pick }.map { "\($0.title) · \($0.sub)" } ?? title)
     }
 
     /// The meal chips on the sheet: the core only (spec §5.8, `mezo-r36n9.288.3`) — Recept and Kamra belong to a
@@ -145,30 +140,67 @@ struct CaptureSheet: View {
         ("bell-cream", "Emlékeztető", "bármire", .reminder),
     ]
 
-    private func chip(_ glyph: String, _ title: String, _ pick: CapturePick) -> some View {
-        Button { onPick(pick) } label: {
-            VStack(spacing: 6) {
-                NKGlyph(glyph, .white, size: 18)
-                Text(title).nkFont(12.5, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
+    /// The new look's glyph for a pick (SF Symbols, filled — spec §11).
+    static func icon(_ pick: CapturePick) -> String {
+        switch pick {
+        case .meal(let e, _):
+            switch e {
+            case .photo: "camera.fill"
+            case .text: "pencil"
+            case .barcode: "barcode.viewfinder"
+            case .recipe: "book.fill"
+            case .pantry: "cabinet.fill"
+            case .drink: "cup.and.saucer.fill"
+            default: "fork.knife"
             }
-            .frame(maxWidth: .infinity).frame(height: 62)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.08)))
+        case .quick(let q):
+            switch q {
+            case .water: "drop.fill"
+            case .supplements: "pills.fill"
+            case .sport: "sportscourt.fill"
+            case .weight: "scalemass.fill"
+            case .sleep: "moon.fill"
+            case .journal: "square.and.pencil"
+            }
+        case .area: "dumbbell.fill"
+        case .cover: "checkmark.bubble.fill"
+        case .penzExpense: "banknote.fill"
+        case .reminder: "bell.fill"
         }
-        .buttonStyle(.plain)
     }
 
-    private func door(_ d: (glyph: String, title: String, sub: String, pick: CapturePick)) -> some View {
-        Button { onPick(d.pick) } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                NKGlyph(d.glyph, .white, size: 20)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(d.title).nkFont(14, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(d.sub).nkFont(11.5).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
-                }
-            }
-            .padding(12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 88).nkGlass(18)
+    /// The disc colour of a door: the score hue it feeds (load orange, sleep violet, recovery green), food macros' warm.
+    static func hue(_ pick: CapturePick) -> Color {
+        switch pick {
+        case .quick(.water): VK.fat
+        case .quick(.supplements): VK.regen
+        case .quick(.sport), .area: VK.terheles
+        case .quick(.weight): VK.regen2
+        case .quick(.sleep): VK.alvas2
+        case .quick(.journal), .cover: VK.terheles2
+        case .meal: VK.carbs
+        default: VK.ink2
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(d.title) · \(d.sub)")
+    }
+}
+
+/// The „+" panel as a layer of the shell (owner 2026-12-07): a dimmed ground that closes it on a tap, the panel rising
+/// from the „+" in the bottom-right corner. Reduced motion: a fade only. VoiceOver: modal, the escape gesture closes.
+struct CapturePanel: View {
+    let onPick: (CapturePick) -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Color.black.opacity(0.45).ignoresSafeArea()
+                .onTapGesture(perform: onClose)
+                .accessibilityLabel("Bezárom")
+                .accessibilityAddTraits(.isButton)
+            CaptureSheet(onPick: onPick)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 92)   // above the bottom bar and its „+"
+                .accessibilityAddTraits(.isModal)
+                .accessibilityAction(.escape, onClose)
+        }
     }
 }

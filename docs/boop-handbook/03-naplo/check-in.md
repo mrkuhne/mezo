@@ -6,15 +6,16 @@ allapot: Ellenőrzés
 hol: [iPhone app, Háttérrendszer, Apple Health]
 szulo: 00-attekintes
 szakasz: [B3]
-osszefoglalo: Fél perc, öt kérdés és egy napi kérdés — a gömb húzásával válaszolsz, és net nélkül is menthető.
+osszefoglalo: Fél perc, öt kérdés és egy napi kérdés — egy gyűrű húzásával válaszolsz, és net nélkül is menthető.
 ---
 
 ## Mit csinál
-Teljes képernyős kitöltés az adott kérdés színében. Öt alapkérdés minden alkalommal: **energia, hangulat,
+Teljes képernyős kitöltés: minden kérdésnek saját színű, világító fejléce van a sötét alapon (az új sötét
+kinézet, 2026-12-07). Öt alapkérdés minden alkalommal: **energia, hangulat,
 feszültség, test, fejtisztaság**, majd **a nap kérdése** (lásd külön oldal).
 
-- A válasz 1–10: **a gömböt felfelé vagy lefelé húzod**, lépésenként egy finom rezgéssel; a gömb „folyadéka” mutatja
-  az értéket. Alatta: „Húzd fel vagy le · legutóbb 6 volt” (például).
+- A válasz 1–10: **a nagy gyűrűt felfelé vagy lefelé húzod**, lépésenként egy finom rezgéssel; a gyűrű telítődése és a
+  közepén a szám mutatja az értéket (2026-12-07 óta; előtte egy gömb volt). Alatta: „Húzd fel vagy le · legutóbb 6 volt” (például).
 - Minden kérdés a mai utolsó válaszodról indul, így ami nem változott, az egyetlen „Tovább” koppintás.
 - **Kihagyom** átugrik egy kérdést; a második kérdéstől jobb felül **„Most csak ennyi”** menti, amit eddig megadtál.
 - Mentés után: „MENTVE · 16:02 / Ráesett a görbére”, az energiagörbe az új pöttyel, a válaszok, „AZ ÓRÁD EKKOR”

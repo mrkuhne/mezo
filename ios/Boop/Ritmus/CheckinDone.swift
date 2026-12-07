@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The payoff after a check-in (spec §5.2, spike `RitmusCheckin.done`): "MENTVE · 16:02 / Ráesett a görbére", the
+/// The payoff after a check-in (spec §5.2, spike `RitmusCheckin.done`; new look S6 `mezo-r36n9.288.10`): "MENTVE · 16:02 / Ráesett a görbére", the
 /// energy of the day with the new dot selected, its detail with what the watch said, "Mondj hozzá egy mondatot"
 /// (voice or typed — the check-in's note), Boop's one line (online) or the calm line (offline), *Kész*.
 struct CheckinDone: View {
@@ -26,44 +26,44 @@ struct CheckinDone: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                HStack {
-                    Spacer()
-                    Button(action: onClose) {
-                        Image(systemName: "chevron.down").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
-                            .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
+                VStack(spacing: 0) {
+                    HStack {
+                        Spacer()
+                        VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Bezárom")
+                    heading
                 }
-                heading
-                EnergyCurveCard(title: "AZ ENERGIÁD MA", predicted: predicted, dots: dots, now: hour(env.clock()),
-                                hue: .mozgas, selected: $selected)
+                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 22)
+                .background { VKHeroPanel(tone: .terheles) }
+                .padding(.horizontal, -16)
+                VKEnergyCurveCard(title: "AZ ENERGIÁD MA", predicted: predicted, dots: dots, now: hour(env.clock()),
+                                  hue: VK.terheles, selected: $selected)
                 if let c = day.checkIns.first(where: { $0.id == selected }) {
                     detail(c).transition(.opacity)
                     // the server did not take it: a quiet row with Újra, not the "waiting for the net" look
                     if let refused = env.refusal(forCheckIn: c, date: flow.date) {
                         RefusedRow { Task { await env.retry([refused]) } }
-                            .padding(.horizontal, 18).padding(.vertical, 12).nkGlass(20)
+                            .padding(.horizontal, 18).padding(.vertical, 12).background { VKCardBackground(radius: 20) }
                             .transition(.opacity)
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    VoiceRecorderRow(phase: voice, prompt: "Mondj hozzá egy mondatot", micEnabled: env.recorder != nil,
+                    VKVoiceRecorderRow(phase: voice, prompt: "Mondj hozzá egy mondatot", micEnabled: env.recorder != nil,
                                      onMic: mic, onTyped: typed)
                     if let problem = micProblem ?? flow.saveProblem {
-                        Text(problem).nkFont(13).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
+                        Text(problem).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+                .padding(18).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
                 boopCard
-                NKPill("Kész", wide: false, action: onClose).padding(.top, 4)
+                VKButton("Kész", action: onClose).frame(maxWidth: 220).padding(.top, 4)
             }
-            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 40)
+            .padding(.horizontal, 16).padding(.bottom, 40)
             .animation(.easeInOut(duration: 0.3), value: flow.line)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(NKGround(hue: .mozgas))
+        .background(VK.ground.ignoresSafeArea())
         .onAppear { selected = savedId }
         .onDisappear {
             if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
@@ -72,13 +72,15 @@ struct CheckinDone: View {
 
     private var heading: some View {
         VStack(spacing: 8) {
-            Text(flow.savedTimeLabel ?? "MENTVE").nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.75))
-            Text("Ráesett a görbére").nkFont(36, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center)
+            Text(vkSentence(flow.savedTimeLabel ?? "MENTVE")).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            Text("Ráesett a görbére").font(.title.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             if let saved = flow.saved, let energy = saved.checkIn.values["energy"],
                let verdict = CheckinFlow.verdict(energy: energy, hour: hour(saved.checkIn.capturedAt), predicted: predicted, moment: flow.moment) {
-                Text(verdict).nkFont(16).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
+                Text(verdict).font(.body).foregroundStyle(VK.ink.opacity(0.85)).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if flow.offline { OfflineChip().padding(.top, 6) }
+            if flow.offline { VKOfflineChip().padding(.top, 6) }
         }
         .padding(.bottom, 6)
     }
@@ -90,7 +92,7 @@ struct CheckinDone: View {
     }
 
     private func detail(_ c: LedgerCheckIn) -> some View {
-        CheckInDetail(
+        VKCheckInDetail(
             heading: "\(Self.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
             pending: env.showsPending(c, date: flow.date), answers: Self.answers(c), note: c.note, snapshot: Self.figures(c))
     }
@@ -102,14 +104,14 @@ struct CheckinDone: View {
         }
         if let text {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    LivingOrb(palette: Hue.forma.orb, size: 22, level: 0.85, glow: false, motion: motion).allowsHitTesting(false)
-                    NKMono("BOOP")
+                HStack(spacing: 10) {
+                    VKBoopDot(size: 24)
+                    Text("Boop").font(.headline).foregroundStyle(VK.ink)
                 }
-                Text(text).nkFont(18, design: .serif).lineSpacing(4).foregroundStyle(.white.opacity(0.9))
+                Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+            .padding(20).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
             .accessibilityElement(children: .combine)
             .transition(.opacity)
         }

@@ -28,11 +28,13 @@ public struct VKRing: View {
     let spec: VKRingSpec
     let size: CGFloat
     let stroke: CGFloat
+    /// false = the arc follows a new value at once (a ring that is dragged as an answer, S6); the first sweep stays.
+    var sweeps: Bool
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(spec: VKRingSpec, size: CGFloat, stroke: CGFloat) {
-        self.spec = spec; self.size = size; self.stroke = stroke
+    public init(spec: VKRingSpec, size: CGFloat, stroke: CGFloat, sweeps: Bool = true) {
+        self.spec = spec; self.size = size; self.stroke = stroke; self.sweeps = sweeps
     }
 
     public var body: some View {
@@ -75,7 +77,9 @@ public struct VKRing: View {
         }
         .frame(width: size, height: size)
         .onAppear { sweep(to: spec.value ?? 0) }
-        .onChange(of: spec.value) { _, v in sweep(to: v ?? 0) }
+        .onChange(of: spec.value) { _, v in
+            if sweeps { sweep(to: v ?? 0) } else { withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) { shown = v ?? 0 } }
+        }
         .accessibilityHidden(true)
     }
 
