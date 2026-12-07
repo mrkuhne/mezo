@@ -35,8 +35,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class KajaGoalService {
 
     /** Step-1 keys in display order; the micronutrient keys join in step 2. */
-    public static final List<String> KEYS = List.of("kcal", "protein", "carbs", "fat", "fiber", "water", "sugar", "salt",
-        "satfat");
+    public static final List<String> KEYS = List.of("kcal", "protein", "carbs", "fat", "fiber", "water", "creatine",
+        "sugar", "salt", "satfat");
+    /** Owner decision 2026-12-07: creatine 20 g a day as an „Érd el” goal (supplement intakes, no score effect). */
+    public static final BigDecimal CREATINE_G = new BigDecimal("20");
     private static final BigDecimal MAX_VALUE = new BigDecimal("20000");
 
     private final FuelDayService fuelDay;
@@ -60,6 +62,7 @@ public class KajaGoalService {
         out.add(goal("fat", Group.ENERGY, "g", bd(t.f()), own));
         out.add(goal("fiber", Group.TARGET, "g", bd(prefs.fiberG()), own));
         out.add(goal("water", Group.TARGET, "ml", bd(prefs.waterMl()), own));
+        out.add(goal("creatine", Group.TARGET, "g", CREATINE_G, own));
         out.add(goal("sugar", Group.LIMIT, "g", EfsaReference.sugarLimitG(effectiveKcal), own));
         out.add(goal("salt", Group.LIMIT, "g", EfsaReference.SALT_LIMIT_G, own));
         out.add(goal("satfat", Group.LIMIT, "g", EfsaReference.satfatLimitG(effectiveKcal), own));

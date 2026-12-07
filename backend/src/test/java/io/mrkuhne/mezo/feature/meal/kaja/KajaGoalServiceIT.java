@@ -50,7 +50,10 @@ class KajaGoalServiceIT extends AbstractIntegrationTest {
         List<KajaGoal> goals = service.goals(owner, DAY);
 
         assertThat(goals).extracting(KajaGoal::key)
-            .containsExactly("kcal", "protein", "carbs", "fat", "fiber", "water", "sugar", "salt", "satfat");
+            .containsExactly("kcal", "protein", "carbs", "fat", "fiber", "water", "creatine", "sugar", "salt",
+                "satfat");
+        assertThat(goal(goals, "creatine").target()).isEqualByComparingTo("20");
+        assertThat(goal(goals, "creatine").group()).isEqualTo(KajaGoal.Group.TARGET);
         assertThat(goal(goals, "kcal").target()).isEqualByComparingTo(BigDecimal.valueOf(t.kcal()));
         assertThat(goal(goals, "protein").target()).isEqualByComparingTo(BigDecimal.valueOf(t.p()));
         assertThat(goal(goals, "carbs").target()).isEqualByComparingTo(BigDecimal.valueOf(t.c()));
