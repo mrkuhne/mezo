@@ -284,10 +284,13 @@ extension VitalKind {
     }
 }
 
-/// „6 240" — thousands with a thin space, Hungarian style.
+/// „6 240", „2 400" — thousands with a space from four digits up (the spike's form).
 func maThousands(_ n: Int) -> String {
-    let f = NumberFormatter()
-    f.numberStyle = .decimal
-    f.locale = Locale(identifier: "hu_HU")
-    return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    let digits = String(abs(n))
+    var out = ""
+    for (i, ch) in digits.enumerated() {
+        if i > 0, (digits.count - i) % 3 == 0 { out.append("\u{00A0}") }
+        out.append(ch)
+    }
+    return n < 0 ? "−" + out : out
 }

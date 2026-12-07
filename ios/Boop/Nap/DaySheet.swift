@@ -171,7 +171,7 @@ struct DaySheet: View {
                 }
             }
             // B7: what the day asks against what he can carry (spike screen 06); absent without a capacity block
-            if let capacity = brief.capacity {
+            if let capacity = brief.capacity, !HiddenAreas.isHidden(.kapacitas) {
                 DayCapacityBlocks(capacity: capacity, onLabelled: { Task { await store.load(date: ctx.now) } },
                                   openAtrendezes: kapacitasStore == nil ? nil : { atrendezes = true })
                     .padding(.top, 6)

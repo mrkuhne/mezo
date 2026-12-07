@@ -36,7 +36,7 @@ enum HiddenAreas {
 
     static func isHidden(_ pick: CapturePick) -> Bool {
         switch pick {
-        case .penzExpense: isHidden(.penz)
+        case .penzExpense: isHidden(HiddenArea.penz)
         case .reminder: isHidden(.emlekeztetok)
         case .area(let hue): isHidden(hue)
         case .meal(let entrance, _): (entrance == .recipe || entrance == .pantry) && isHidden(.receptek)

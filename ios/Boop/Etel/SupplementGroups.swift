@@ -57,7 +57,7 @@ struct SupplementEditSheet: View {
                             if k < rows.count - 1 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
                         }
                         Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
-                        GroupReminderRow(group: group)
+                        if !HiddenAreas.isHidden(.emlekeztetok) { GroupReminderRow(group: group) }
                     }
                 }
             }

@@ -27,19 +27,20 @@ struct MaPage: View {
     private var brief: Brief? { pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: VK.gap) {
-                hero
+                hero.id("top")
                 VStack(spacing: VK.gap) {
                     if let note = problemNote { problemCard(note) }
                     if let brief {
                         boopCard(brief)
                         MaKajaCard(brief: brief, points: pastDay == nil ? etelDayPoints(etel.day) : nil) { onRoom(RoomEntry(.fuel)) }
-                        MaSportCard(brief: brief, today: pastDay == nil) { onTab(.edzes) }
+                        MaSportCard(brief: brief, today: pastDay == nil) { onTab(.edzes) }.id("mid")
                         if pastDay == nil {
                             MaHealthCard(vitals: vitals) { onTab(.test) }
                         }
-                        MaTimeline(entries: dayTimeline(brief))
+                        MaTimeline(entries: dayTimeline(brief)).id("bottom")
                     } else if morning?.loading ?? false || (pastDay != nil && !pastFailed) {
                         MaPlaceholderCards()
                     }
@@ -49,6 +50,15 @@ struct MaPage: View {
             .padding(.bottom, 170)   // room for the Boop bar and the tab bar
         }
         .scrollIndicators(.hidden)
+        #if DEBUG
+        // Simulator review: `-maScroll mid|bottom`.
+        .task {
+            guard let to = UserDefaults.standard.string(forKey: "maScroll") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            proxy.scrollTo(to, anchor: .top)
+        }
+        #endif
+        }
         .background(VK.ground.ignoresSafeArea())
         .task { await vitals?.load() }
         .task { await loadFood() }

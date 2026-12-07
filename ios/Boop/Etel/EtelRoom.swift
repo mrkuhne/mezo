@@ -1084,7 +1084,11 @@ struct EtelRoom: View {
                 onStep: { delta in Task { if let food { await store.stepWeek(delta, food: food, evad: evad?.client, now: BoopClock.now()) } } })
     }
 
-    private var tab: EtelTab { EtelTab(rawValue: selected) ?? .ma }
+    /// Receptek · Kamra · Hét belong to a hidden area (`mezo-r36n9.288.3`): a restored or asked-for one lands on Ma.
+    private var tab: EtelTab {
+        let t = EtelTab(rawValue: selected) ?? .ma
+        return HiddenAreas.isHidden(.receptek) && t != .ma ? .ma : t
+    }
 
     /// On Ma the hero card carries the numbers, so the head names the window open now and its suggestion
     /// (`mezo-r36n9.184`); with no window open now (or another tab) the verdict stays.
@@ -1122,7 +1126,7 @@ struct EtelRoom: View {
                 guard !tookEntry, let e = roomEntry, e.hue == .fuel else { return }
                 tookEntry = true
                 if let t = e.tab.flatMap(EtelTab.init(rawValue:)) { selected = t.rawValue }
-                if e.sub == "menu" { hetSub = .menu } else if e.sub == "list" { hetSub = .list }
+                if HiddenAreas.isHidden(.receptek) {} else if e.sub == "menu" { hetSub = .menu } else if e.sub == "list" { hetSub = .list }
             }
             .environment(\.nkRoomLook, EtelLook.room)
     }
@@ -1135,7 +1139,8 @@ struct EtelRoom: View {
         NKAreaPage(hue: .fuel, name: "Étel", eyebrow: "Étel · \(tab.rawValue.lowercased())", level: store.day == nil ? nil : v.level,
                    display: etelDayPoints(store.day).map { "\($0)" },
                    headline: maHead?.headline ?? v.headline, sentence: maHead?.sentence ?? v.sentence, glyph: "bowl-cream",
-                   tabs: etelTabs(pending: store.pending.count), selectedTab: $selected,
+                   tabs: etelTabs(pending: store.pending.count).filter { $0.name == EtelTab.ma.rawValue || !HiddenAreas.isHidden(.receptek) },
+                   selectedTab: Binding(get: { tab.rawValue }, set: { selected = $0 }),
                    actions: [NKAreaAction(glyph: "plus-ink", label: "Étkezés rögzítése") { composer = MealStart(entrance: .pick) },
                              NKAreaAction(glyph: "cup-cream", label: "Ital rögzítése") { composer = MealStart(entrance: .drink) },
                              NKAreaAction(glyph: "repeat-deep", label: "Frissítés") { Task { await reload() } }],

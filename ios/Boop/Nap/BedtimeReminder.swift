@@ -199,8 +199,9 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
         guard let route else { return }
         if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
         else if RitmusRouter.shared.openWorkout(route: route) {}
-        else if route == WeeklyReviewReminder.route { RitmusRouter.shared.openReview() }
-        else if ReminderRoute(route: route) != nil { RitmusRouter.shared.openReminders() }
+        // Évad and Emlékeztetők are hidden (`mezo-r36n9.288.3`): a late tap on their notification opens nothing
+        else if route == WeeklyReviewReminder.route { if !HiddenAreas.isHidden(HiddenArea.evad) { RitmusRouter.shared.openReview() } }
+        else if ReminderRoute(route: route) != nil { if !HiddenAreas.isHidden(.emlekeztetok) { RitmusRouter.shared.openReminders() } }
     }
 }
 

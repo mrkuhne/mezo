@@ -241,7 +241,7 @@ struct ShellView: View {
             }
         }
         // The Sunday weekly review (`mezo-r36n9.196`): its notification, the Ma wall card, Évad › Most / Hét.
-        .fullScreenCover(isPresented: Binding(get: { [r = router.review] in r && !HiddenAreas.isHidden(.evad) }, set: { router.review = $0 }),
+        .fullScreenCover(isPresented: Binding(get: { [r = router.review] in r && !HiddenAreas.isHidden(HiddenArea.evad) }, set: { router.review = $0 }),
                          onDismiss: { reviewWindow = nil; openCoverAfterSheet() }) {
             // fallback: asked before the shell was up (a cold launch from the notification), so no onChange captured it
             if let window = reviewWindow ?? evadReviewWindow(now: BoopClock.now()) ?? WeeklyReviewFlow.previewWindow {
@@ -268,7 +268,7 @@ struct ShellView: View {
         .onChange(of: router.review) { _, asked in
             guard asked else { return }
             // Évad is hidden: the weekly review is asked for by nothing visible, and a stray ask is dropped
-            if HiddenAreas.isHidden(.evad) { router.review = false; return }
+            if HiddenAreas.isHidden(HiddenArea.evad) { router.review = false; return }
             if capturing || account {
                 router.review = false
                 capturing = false

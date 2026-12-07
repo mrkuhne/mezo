@@ -108,7 +108,7 @@ struct RootView: View {
         .background {
             // Évad is hidden (`mezo-r36n9.288.3`): its Sunday notification is not armed, and a pending one is removed
             if let evad, case .ready(let me) = session.state {
-                if HiddenAreas.isHidden(.evad) { Color.clear.task { WeeklyReviewReminder.cancelPending() } }
+                if HiddenAreas.isHidden(HiddenArea.evad) { Color.clear.task { await WeeklyReviewReminder.signedOut(center: SystemReminderCenter()) } }
                 else { WeeklyReviewTriggers(store: evad).id(me.id) }
             }
         }

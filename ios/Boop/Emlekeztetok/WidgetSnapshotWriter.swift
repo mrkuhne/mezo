@@ -10,12 +10,12 @@ import WidgetKit
     /// The day's plan arrived (or changed): the whole snapshot. A brief for another day writes nothing.
     static func write(brief: Brief, store: ReminderStore, now: Date = Date(), calendar: Calendar = .current) {
         guard brief.date == ReminderPlanner.dayString(now, calendar: calendar) else { return refreshReminders(store: store, now: now, calendar: calendar) }
-        save(WidgetSnapshotBuilder.make(rows: DayPlan.rows(brief), reminders: store.file, owner: owner, now: now, calendar: calendar))
+        save(WidgetSnapshotBuilder.make(rows: DayPlan.rows(brief), reminders: HiddenAreas.widgetReminders(store.file), owner: owner, now: now, calendar: calendar))
     }
 
     /// A reminder changed: today's plan rows stay as last written (when they are today's), the reminders are rebuilt.
     static func refreshReminders(store: ReminderStore, now: Date = Date(), calendar: Calendar = .current) {
-        let fresh = WidgetSnapshotBuilder.make(rows: nil, reminders: store.file, owner: owner, now: now, calendar: calendar)
+        let fresh = WidgetSnapshotBuilder.make(rows: nil, reminders: HiddenAreas.widgetReminders(store.file), owner: owner, now: now, calendar: calendar)
         if let old = WidgetSnapshotStore.load(), old.day == fresh.day, old.hasPlan, old.owner == owner {
             save(WidgetSnapshot(writtenAt: old.writtenAt, owner: owner, day: old.day, hasPlan: true, items: old.items,
                                 reminders: fresh.reminders))
