@@ -4512,7 +4512,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "eb82b00f8415"
+      "hash": "b43f7e93ba7c"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -4544,7 +4544,7 @@
     },
     "kezikonyv:03-naplo/naplo-ful": {
       "page_id": "42f8968e-752b-81bb-9adc-edcb99264d49",
-      "hash": "d326629409dc"
+      "hash": "15806649c71e"
     },
     "funkciok:napi-jelolok": {
       "page_id": "42f8968e-752b-81de-8503-cbc7abfd52da",
@@ -4568,7 +4568,7 @@
     },
     "kezikonyv:08-adatok/12-test-ful": {
       "page_id": "42f8968e-752b-8138-96fe-cfa0c50d39a4",
-      "hash": "996c5c6d2db0"
+      "hash": "2618c286a6e4"
     },
     "jegyek:mezo-r36n9.288.9": {
       "page_id": "42f8968e-752b-81ec-8595-f781d22574eb",
@@ -4665,6 +4665,14 @@
     "funkciok:meal-kaja-nap": {
       "page_id": "42f8968e-752b-81b1-8e97-dc42bac666e0",
       "hash": "6f4096767f63"
+    },
+    "jegyek:mezo-r36n9.288.15": {
+      "page_id": "42f8968e-752b-8170-a88e-f608dacac7bf",
+      "hash": "3975c845d641"
+    },
+    "kiadasok:faf73ccc9": {
+      "page_id": "42f8968e-752b-817a-a15f-e013eb58f777",
+      "hash": "95209df74e58"
     }
   }
 }
