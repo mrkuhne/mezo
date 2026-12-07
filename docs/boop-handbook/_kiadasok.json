@@ -1693,5 +1693,19 @@
       "mezo-r36n9.288.3"
     ],
     "mi_valtozott": "Az app a sötét, finoman világló új kinézetben nyit. Alul négy fül van (Ma · Napló · Edzés · Test), mellette külön a „+”, fölöttük minden fülön a „Kérdezd Boopot” sor. A Ma oldal tetején a Terhelés, a Regeneráció és az Alvás gyűrűje; mindegyik a saját részletes lapjára visz, mért értékekkel és 30 napos görbékkel. Alattuk Boop üzenete, a kaja, a mai edzés, az Egészségfigyelő és a nap idővonala. A beszélgetés is az új kinézetet kapta. A Pénz, a Levél, az Évad, az Energia, a Forma, a napi kapacitás, az emlékeztetők és a receptek most rejtve vannak; a kódjuk és az adataik megmaradtak. A Napló, az Edzés és a Test fül egyelőre a mostani lapokat nyitja, az új változatuk a következő szeletekben jön."
+  },
+  "379b6c466": {
+    "cim": "Új Napló fül: mai bejelentkezés, gyors jelölők, bejegyzések, Mai számok",
+    "datum": "2026-12-07",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.5"
+    ],
+    "mi_valtozott": "A Napló fül az új, sötét kinézetben nyit. Fent a mai bejelentkezés összefoglalója (este a nap lezárása is innen indul). Alatta gyors jelölők: víz (+2 dl), kávé és ital egy koppintással (hosszan nyomva egy levonása), és a kiegészítők. Ide írhatod a mai napló-sorokat, látod a nap edzését és sportját, és a „Mai számok” részt: kaja-pontszám, stressz a saját szokásodhoz mérve, edzés és kardió percei, lépések. Alul a korábbi napok, koppintásra a nap részleteivel. A kávé és az ital száma a szerverre kerül, így nem vész el."
   }
 }
