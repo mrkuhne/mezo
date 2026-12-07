@@ -57,16 +57,8 @@ public class DayMarkerService {
             throw new SystemRuntimeErrorException(
                 SystemMessage.field("DAY_MARKER_DATE_OUT_OF_WINDOW", "date").build(), HttpStatus.BAD_REQUEST);
         }
-        DayMarkerEntity row = repository.findByCreatedByAndMarkerDateAndKindAndDeletedFalse(userId, date, kind)
-            .orElseGet(() -> {
-                DayMarkerEntity e = new DayMarkerEntity();
-                e.setCreatedBy(userId); // server-side from the principal, never from the client
-                e.setMarkerDate(date);
-                e.setKind(kind);
-                return e;
-            });
-        row.setCount(request.getCount());
-        return toResponse(repository.saveAndFlush(row));
+        repository.upsert(userId, date, kind, request.getCount()); // created_by from the principal, never the client
+        return toResponse(repository.findByCreatedByAndMarkerDateAndKindAndDeletedFalse(userId, date, kind).orElseThrow());
     }
 
     private static DayMarkerResponse toResponse(DayMarkerEntity e) {

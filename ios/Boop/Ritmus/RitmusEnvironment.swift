@@ -58,6 +58,10 @@ final class RitmusEnvironment {
     private(set) var marksTick = 0
     @ObservationIgnored var dayMarkersSource: (@Sendable (_ from: String, _ to: String) async throws -> [DayMarkerPayload])?
     func dayMarksChanged() { marksTick += 1 }
+    /// Every local mark write bumps the generation and stamps its day/kind key, so a server read that started before the
+    /// write never undoes it (`refreshDayMarks`).
+    @ObservationIgnored var dayMarkGeneration = 0
+    @ObservationIgnored var dayMarkWrittenAt: [String: Int] = [:]
     /// The signed-in user's reminders (a seam: tests hand in their own).
     @ObservationIgnored var reminderStore: @MainActor () -> ReminderStore? = { ReminderHub.store }
     /// Lets the outbox's delivery listener reach the chat attached after it.

@@ -140,7 +140,7 @@ struct NaploPage: View {
             water: water, waterProblem: etel.dayProblem != nil,
             caffeine: counts[.caffeine], alcohol: counts[.alcohol],
             onWater: { Task { markNote = await etel.addWater(200) } },
-            onMark: { kind, delta in Task { await mark(env, kind, delta: delta, from: counts[kind] ?? 0) } },
+            onMark: { kind, delta in Task { await mark(env, kind, delta: delta) } },
             onSupplements: { openPick(.quick(.supplements)) })
         if let markNote {
             Text(markNote).font(.footnote).foregroundStyle(VK.ink3)
@@ -149,11 +149,9 @@ struct NaploPage: View {
         }
     }
 
-    private func mark(_ env: RitmusEnvironment, _ kind: DayMarkKind, delta: Int, from count: Int) async {
-        let next = count + delta
-        guard next >= 0, next <= DayMarkerPayload.maxCount else { return }
+    private func mark(_ env: RitmusEnvironment, _ kind: DayMarkKind, delta: Int) async {
         do {
-            try await env.setDayMark(kind, count: next)
+            try await env.stepDayMark(kind, by: delta)
             markNote = nil
         } catch {
             markNote = "Most nem sikerült elmenteni — próbáld újra."

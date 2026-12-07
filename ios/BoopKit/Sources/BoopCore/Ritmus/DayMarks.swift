@@ -56,6 +56,16 @@ public final class DayMarksStore: @unchecked Sendable {
         }
     }
 
+    /// Forgets the day's count of `kind` (a write that could not be kept, on a day/kind never set before).
+    public func clear(day: String, kind: DayMarkKind) {
+        lock.withLock {
+            var d = days[day] ?? [:]
+            d[kind.rawValue] = nil
+            days[day] = d.isEmpty ? nil : d
+            write(around: day)
+        }
+    }
+
     /// The server's markers for `dayList` merged in: every day/kind for which `pending` answers false takes the server's
     /// value (absent on the server = absent here); a pending one keeps the phone's.
     public func merge(server: [DayMarkerPayload], days dayList: [String], pending: Set<String>) {
