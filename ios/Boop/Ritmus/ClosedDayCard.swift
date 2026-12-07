@@ -13,35 +13,35 @@ struct ClosedDayCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            NKMono("A MAI NAPOD")
+            Text("A mai napod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             ForEach(rows, id: \.label) { row in
                 HStack {
-                    Text(row.label).nkFont(15).foregroundStyle(.white.opacity(0.7))
+                    Text(row.label).font(.subheadline).foregroundStyle(VK.ink2)
                     Spacer()
-                    Text(row.value).nkFont(15, .medium).foregroundStyle(.white)
+                    Text(row.value).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 }
                 .accessibilityElement(children: .combine)
             }
             if let quote {
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                Rectangle().fill(VK.hairline).frame(height: 1)
                 switch quote {
                 case .text(let t):
-                    Text("„\(t)”").nkFont(16, design: .serif).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                    Text("„\(t)”").font(.body).foregroundStyle(VK.ink.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 case .waitingForTranscript:
-                    Text("Hangfelvétel · szöveggé alakítom, amint lesz net").nkFont(14).foregroundStyle(.white.opacity(0.8))
+                    Text("Hangfelvétel · szöveggé alakítom, amint lesz net").font(.subheadline).foregroundStyle(VK.ink2)
                 case .transcriptFailed:
                     if let onRetry {
                         RefusedRow(text: "Hangfelvétel · nem sikerült leírni", onRetry: onRetry)
                     } else {
-                        Text("Hangfelvétel · nem sikerült leírni").nkFont(14).foregroundStyle(.white.opacity(0.8))
+                        Text("Hangfelvétel · nem sikerült leírni").font(.subheadline).foregroundStyle(VK.ink2)
                     }
                 }
             }
             if let onRetrySend {
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                Rectangle().fill(VK.hairline).frame(height: 1)
                 RefusedRow(text: "A zárás · nem sikerült elküldeni", onRetry: onRetrySend)
             }
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
     }
 }

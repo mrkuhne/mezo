@@ -6,15 +6,16 @@ allapot: Ellenőrzés
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B3]
-osszefoglalo: Négy rövid lépés alkonyi égbolt alatt — hogy vagy, sikerült-e a cél, milyen volt a nap, és ha van kedved, mesélj.
+osszefoglalo: Négy rövid lépés egy lila esti fejléc alatt — hogy vagy, sikerült-e a cél, milyen volt a nap, és ha van kedved, mesélj.
 ---
 
 ## Mit csinál
-**„ESTI ZÁRÁS · EGY PERC / Zárjuk le a napot”** — egy oldal, négy számozott lépés, mindegyik kipipálódik:
+**„Esti zárás · egy perc / Zárjuk le a napot”** — egy oldal, négy számozott kártya a sötét alapon, felül lila, világító
+fejléccel (az új sötét kinézet, 2026-12-07); mindegyik lépés kipipálódik:
 
-1. **Hogy vagy most?** — energia 1–10, tíz kis élő gömb közül egy koppintás (ez az esti kitöltés energiája).
-2. **A nap célja** — Sikerült · Részben · Nem; alatta **„BOOP CÉLJAI · MAGUKTÓL”** az adatokból kipipálva.
-3. **Milyen volt a nap?** — öt élő gömb: *Nehéz … Rendben … Remek*.
+1. **Hogy vagy most?** — energia 1–10, tíz kis kör közül egy koppintás (ez az esti kitöltés energiája).
+2. **A nap célja** — Sikerült · Részben · Nem; alatta **„Boop céljai · maguktól”** az adatokból kipipálva.
+3. **Milyen volt a nap?** — öt lila kör, egyre erősebb színnel: *Nehéz … Rendben … Remek*.
 4. **Mesélj** (ha van kedved) — hangnapló vagy begépelt szöveg.
 
 A **„Lezárom a napot”** a 3. lépés után aktív („A napot az értékelés zárja le, a többi elhagyható.”). Utána: Boop

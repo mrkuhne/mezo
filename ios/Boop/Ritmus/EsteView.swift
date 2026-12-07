@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The evening close, full screen (spec §5.4, approved spike `RitmusEste.swift`): the dusk sky, "ESTI ZÁRÁS · EGY PERC /
+/// The evening close, full screen (spec §5.4, approved spike `RitmusEste.swift`; new look S6 `mezo-r36n9.288.10`): a lit head, "ESTI ZÁRÁS · EGY PERC /
 /// Zárjuk le a napot", four numbered steps that tick when answered — energy on ten living orbs, the goal of the day with
 /// *Sikerült · Részben · Nem* and Boop's own goals, the day on five living orbs, *Mesélj* (voice or typed) — and
 /// *Lezárom a napot*, enabled by the rating. Closed: "LEZÁRVA · 21:33 / Jó éjszakát", Boop's sentence, "A MAI NAPOD",
@@ -12,11 +12,11 @@ struct EsteView: View {
     let brief: Brief?
     let onClose: () -> Void
     @State private var flow: EsteFlow
-    @State private var motion = OrbMotion()
     @State private var voice: VoiceRowPhase = .idle
     @State private var micProblem: String?
 
-    private static let hue = Hue.pulzus
+    /// The evening's colour: the sleep violet (S6) — the day is turning into the night.
+    private static let hue = VK.alvas2
 
     init(env: RitmusEnvironment, brief: Brief?, date: String? = nil, onClose: @escaping () -> Void) {
         self.env = env; self.brief = brief; self.onClose = onClose
@@ -32,16 +32,13 @@ struct EsteView: View {
                 }
                 .padding(.horizontal, 16).padding(.top, -40).padding(.bottom, 50)
             }
-            .nkTopBounceLock()
             .animation(.spring(response: 0.5, dampingFraction: 0.85), value: flow.showsSummary)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .ignoresSafeArea(edges: .top)
-        .background(NKGround(hue: Self.hue))
+        .background(VK.ground.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .onDisappear {
-            motion.stop()
             if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
             // closed without closing the day: a kept recording goes
             flow.abandon()
@@ -57,39 +54,29 @@ struct EsteView: View {
     // MARK: - The sky
 
     private var head: some View {
-        ZStack(alignment: .top) {
-            Color.clear.frame(height: 300)
-                .overlay { PaintedLandscape(hue: Self.hue) }
-                .clipped()
-                .mask(LinearGradient(stops: [.init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
-                                     startPoint: .top, endPoint: .bottom))
-            VStack(spacing: 0) {
+        VStack(spacing: 0) {
                 HStack {
-                    Button(action: onClose) {
-                        Image(systemName: "chevron.down").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
-                            .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Bezárom")
+                    VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
                     Spacer()
                     TimelineView(.everyMinute) { _ in
-                        Text(CheckinFlow.clock(env.clock(), env.calendar)).nkFont(13, .semibold, design: .monospaced)
-                            .foregroundStyle(.white.opacity(0.8))
+                        Text(CheckinFlow.clock(env.clock(), env.calendar)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(VK.ink2)
                     }
                 }
-                .padding(.horizontal, 16).padding(.top, 58)
+                .padding(.horizontal, 16).padding(.top, 8)
                 VStack(spacing: 8) {
-                    Text(flow.showsSummary ? (flow.closedLabel ?? "LEZÁRVA")
+                    Text(vkSentence(flow.showsSummary ? (flow.closedLabel ?? "LEZÁRVA")
                          : flow.isCatchUp ? "PÓTLÁS · \(NaploDate.label(flow.date, today: env.today, calendar: env.calendar).uppercased())"
-                         : "ESTI ZÁRÁS · EGY PERC")
-                        .nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.8))
-                    Text(flow.showsSummary ? "Jó éjszakát" : "Zárjuk le a napot").nkFont(38, design: .serif).foregroundStyle(.white)
+                         : "ESTI ZÁRÁS · EGY PERC"))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Text(flow.showsSummary ? "Jó éjszakát" : "Zárjuk le a napot").font(.title.weight(.bold)).foregroundStyle(VK.ink)
                         .multilineTextAlignment(.center)
-                    if flow.showsSummary && flow.offline { OfflineChip().padding(.top, 6) }
+                        .accessibilityAddTraits(.isHeader)
+                    if flow.showsSummary && flow.offline { VKOfflineChip().padding(.top, 6) }
                 }
-                .padding(.top, 40).padding(.horizontal, 20)
+                .padding(.top, 22).padding(.bottom, 64).padding(.horizontal, 20)
             }
-        }
+            .background { VKHeroPanel(tone: .alvas) }
     }
 
     // MARK: - The four steps
@@ -97,7 +84,7 @@ struct EsteView: View {
     private var steps: some View {
         VStack(spacing: 12) {
             step(1, "HOGY VAGY MOST?", done: flow.stepsDone[0]) {
-                LevelRow(palette: Hue.mozgas.orb, value: flow.energy, size: 26, motion: motion) { k in
+                VKLevelRow(hue: VK.terheles, value: flow.energy, size: 24) { k in
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { flow.pickEnergy(k) }
                 }
             }
@@ -105,21 +92,21 @@ struct EsteView: View {
             step(3, "MILYEN VOLT A NAP?", done: flow.stepsDone[2]) { ratingRow }
             step(4, "MESÉLJ", done: flow.stepsDone[3], optional: true) {
                 VStack(alignment: .leading, spacing: 10) {
-                    VoiceRecorderRow(phase: voice, prompt: "Mesélj a napodról", micEnabled: env.recorder != nil,
+                    VKVoiceRecorderRow(phase: voice, prompt: "Mesélj a napodról", micEnabled: env.recorder != nil,
                                      onMic: mic, onTyped: typed)
                     if let micProblem {
-                        Text(micProblem).nkFont(13).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
+                        Text(micProblem).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
             VStack(spacing: 8) {
-                NKPill("Lezárom a napot", glyph: "spark-cream", wide: false) { Task { await flow.closeDay() } }
-                    .opacity(flow.canClose ? 1 : 0.45)
+                VKButton("Lezárom a napot") { Task { await flow.closeDay() } }
+                    .frame(maxWidth: 280)
                     .disabled(!flow.canClose)
-                Text("A napot az értékelés zárja le, a többi elhagyható.").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                Text("A napot az értékelés zárja le, a többi elhagyható.").font(.footnote).foregroundStyle(VK.ink3)
                     .multilineTextAlignment(.center)
                 if let problem = flow.saveProblem {
-                    Text(problem).nkFont(13).foregroundStyle(Color(hex: 0xF7A8C4)).multilineTextAlignment(.center)
+                    Text(problem).font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
                 }
             }
             .padding(.top, 6)
@@ -129,30 +116,31 @@ struct EsteView: View {
     @ViewBuilder private var goalStep: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let goal = flow.goalText {
-                Text(goal).nkFont(21, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(goal).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ForEach(EsteFlow.outcomes, id: \.id) { o in
                         let on = flow.outcome == o.id
                         Button {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { flow.pickOutcome(o.id) }
                         } label: {
-                            Text(o.label).nkFont(15, .semibold).foregroundStyle(on ? NK.ground : .white)
+                            Text(o.label).font(.subheadline.weight(.semibold)).foregroundStyle(on ? VK.ground : VK.ink)
+                                .lineLimit(1).minimumScaleFactor(0.7)
                                 .frame(maxWidth: .infinity).frame(height: 42)
                                 .background(Capsule().fill(on ? .white : .white.opacity(0.08)))
                                 .overlay(Capsule().stroke(.white.opacity(on ? 0 : 0.14)))
                                 .contentShape(Capsule())
                         }
-                        .buttonStyle(PressStyle())
+                        .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
                 .sensoryFeedback(.selection, trigger: flow.outcome)
             } else {
-                Text("Ma nem tűztél ki célt.").nkFont(15).foregroundStyle(.white.opacity(0.6))
+                Text("Ma nem tűztél ki célt.").font(.subheadline).foregroundStyle(VK.ink2)
             }
             if !flow.planGoals.isEmpty {
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
-                NKMono("BOOP CÉLJAI · MAGUKTÓL")
+                Rectangle().fill(VK.hairline).frame(height: 1)
+                Text("Boop céljai · maguktól").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 ForEach(flow.planGoals, id: \.id) { g in boopGoal(g) }
             }
         }
@@ -163,12 +151,12 @@ struct EsteView: View {
             ZStack {
                 Circle().fill(g.met == true ? .white : .clear)
                 Circle().stroke(.white.opacity(g.met == true ? 0 : 0.35), lineWidth: 1.2)
-                if g.met == true { NKGlyph("check-ink", NK.ground, size: 13) }
+                if g.met == true { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(VK.ground) }
             }
             .frame(width: 22, height: 22)
-            Text(g.title).nkFont(15).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            Text(g.title).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(g.result.isEmpty ? (g.met == nil ? "még előtted" : "") : g.result).nkFont(13).foregroundStyle(.white.opacity(0.55))
+            Text(g.result.isEmpty ? (g.met == nil ? "még előtted" : "") : g.result).font(.footnote).foregroundStyle(VK.ink3)
                 .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
@@ -179,11 +167,13 @@ struct EsteView: View {
             ForEach(1...5, id: \.self) { k in
                 let on = k <= (flow.rating ?? 0)
                 VStack(spacing: 6) {
-                    LivingOrb(palette: Self.hue.orb, size: 38, level: Double(k) / 5, glow: false, motion: motion)
-                        .allowsHitTesting(false)
-                        .saturation(on ? 1 : 0.15).opacity(on ? 1 : 0.55)
-                        .scaleEffect(k == flow.rating ? 1.14 : 1)
-                    Text(["Nehéz", "", "Rendben", "", "Remek"][k - 1]).nkFont(11).foregroundStyle(.white.opacity(0.55)).frame(height: 12)
+                    Circle().fill(on ? AnyShapeStyle(Self.hue.opacity(0.4 + 0.6 * Double(k) / 5)) : AnyShapeStyle(VK.track))
+                        .frame(width: 38, height: 38)
+                        .overlay(Circle().strokeBorder(.white.opacity(k == flow.rating ? 0.9 : 0), lineWidth: 1.5))
+                        .shadow(color: on ? Self.hue.opacity(0.5) : .clear, radius: k == flow.rating ? 10 : 5)
+                        .scaleEffect(k == flow.rating ? 1.12 : 1)
+                    Text(["Nehéz", "", "Rendben", "", "Remek"][k - 1]).font(.caption).foregroundStyle(VK.ink3)
+                        .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
@@ -202,18 +192,18 @@ struct EsteView: View {
                 ZStack {
                     Circle().fill(done ? .white : .clear)
                     Circle().stroke(.white.opacity(done ? 0 : 0.35), lineWidth: 1.2)
-                    if done { NKGlyph("check-ink", NK.ground, size: 13) }
-                    else { Text("\(n)").font(.custom(Lagy.outfitFamily, size: 13).weight(.medium)).foregroundStyle(.white.opacity(0.8)) }
+                    if done { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(VK.ground) }
+                    else { Text("\(n)").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink2) }
                 }
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
-                NKMono(label)
+                Text(vkSentence(label)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 Spacer()
-                if optional { Text("ha van kedved").nkFont(12).foregroundStyle(.white.opacity(0.45)) }
+                if optional { Text("ha van kedved").font(.footnote).foregroundStyle(VK.ink3) }
             }
             content()
         }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(24)
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
     }
 
     // MARK: - Closed
@@ -221,14 +211,14 @@ struct EsteView: View {
     private var summary: some View {
         VStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    LivingOrb(palette: Hue.forma.orb, size: 22, level: 0.85, glow: false, motion: motion).allowsHitTesting(false)
-                    NKMono("BOOP")
+                HStack(spacing: 10) {
+                    VKBoopDot(size: 24)
+                    Text("Boop").font(.headline).foregroundStyle(VK.ink)
                 }
-                Text(flow.boopText).nkFont(19, design: .serif).lineSpacing(4).foregroundStyle(.white)
+                Text(flow.boopText).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
+            .padding(20).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
             .accessibilityElement(children: .combine)
 
             ClosedDayCard(rows: flow.summaryRows, quote: flow.journalQuote,
@@ -237,17 +227,18 @@ struct EsteView: View {
 
             if let bedtime = flow.bedtimeLine {
                 HStack(spacing: 12) {
-                    NKGlyph("bell-cream", .white, size: 18)
-                    Text(bedtime).nkFont(15, .medium).foregroundStyle(.white)
+                    VKGlyphDisc(icon: "bell.fill", hue: Self.hue, size: 34)
+                    Text(bedtime).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                 }
-                .padding(16).nkGlass(20)
+                .padding(16).background { VKCardBackground(radius: 20) }
                 .accessibilityElement(children: .combine)
             }
 
             HStack(spacing: 10) {
-                NKPill("Kész", wide: false, action: onClose)
-                NKPill("Módosítom", primary: false, wide: false) {
+                VKButton("Kész", action: onClose)
+                VKButton("Módosítom", primary: false) {
                     voice = .idle
                     micProblem = nil
                     withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { flow.reopen() }
