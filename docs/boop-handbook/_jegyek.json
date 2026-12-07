@@ -3410,5 +3410,16 @@
     "mit_kapsz": "A Test fülön elöl az alvás és a súly, alattuk testzsír, izomtömeg, nyugalmi pulzus, HRV, légzés, véroxigén, csuklóhő és VO₂max — mindegyik a saját megszokott sávodhoz mérve, színnel jelezve, ha jobb vagy rosszabb; ahol nincs adat vagy még tanul, ezt kimondja. A Ma oldal Egészségfigyelője megmondja, mi tér el, és ide visz.",
     "session": "Boop — Test fül",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.9": {
+    "cim": "Napló fül — soros elrendezés és heti napválasztó",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Napló"
+    ],
+    "mit_kapsz": "A Napló fül soronként mutatja a kézi rögzítést (víz, kávé, ital, kiegészítők, sport) és az automatikus számokat; fent a hét napjai, egy koppintással bármelyik napra váltasz.",
+    "session": "Boop — Napló fül",
+    "szulo": "mezo-r36n9.288"
   }
 }
