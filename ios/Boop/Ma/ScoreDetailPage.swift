@@ -1,0 +1,149 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// The shared pattern of the three score pages (spec §5.3, spike `VilagosRegen`, `mezo-r36n9.288.3`): back and info,
+/// the title and the day, the big ring in the lit panel, two value cards, Boop's reading, „Miért nincs adat?" when the
+/// ring is empty, the score's part of the day's timeline, and the trends against your own usual band.
+struct ScoreDetailPage: View {
+    let kind: ScoreKind
+    let onBack: () -> Void
+    let onChat: () -> Void
+
+    @Environment(MorningStore.self) private var morning: MorningStore?
+    @Environment(VitalsStore.self) private var vitals: VitalsStore?
+    @State private var info = false
+
+    private var brief: Brief? { morning?.brief }
+    private var content: ScoreDetailContent { ScoreDetailContent(kind: kind, brief: brief, vitals: vitals?.readings ?? [:],
+                                                                 vitalsUnavailable: vitals?.unavailable ?? true) }
+
+    var body: some View {
+        let c = content
+        ScrollView {
+            VStack(spacing: VK.gap) {
+                hero(c)
+                VStack(spacing: VK.gap) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(c.values.indices, id: \.self) { i in
+                            let v = c.values[i]
+                            VKValueCard(icon: v.icon, title: v.title, value: v.value, unit: v.unit, delta: v.delta,
+                                        deltaColor: v.deltaColor, note: v.note)
+                        }
+                    }
+                    if let reading = c.reading {
+                        VKBoopMessageCard(title: reading.title, text: reading.text, time: brief.map { maClock($0.generatedAt) },
+                                          lineLimit: 8, onOpen: onChat)
+                    }
+                    if let why = c.whyNoData { whyCard(why) }
+                    if !c.timeline.isEmpty { MaTimeline(entries: c.timeline) }
+                    if !c.trends.isEmpty {
+                        VKSectionTitle("Trendek")
+                        ForEach(c.trends.indices, id: \.self) { i in
+                            let t = c.trends[i]
+                            VKTrendCard(icon: t.icon, title: t.title, value: t.value, unit: t.unit, status: t.status,
+                                        series: t.series, band: t.band, hue: c.hue.strong, accessibility: t.accessibility)
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.bottom, 60)
+        }
+        .scrollIndicators(.hidden)
+        .background(VK.ground.ignoresSafeArea())
+        .overlay(alignment: .top) {
+            VKTopButtons(onBack: onBack, onInfo: { info = true })
+                .padding(.horizontal, 16).padding(.top, 4)
+        }
+        .task { await vitals?.load() }
+        .sheet(isPresented: $info) {
+            ScoreInfoSheet(kind: kind)
+                .presentationDetents([.medium, .large])
+                .presentationBackground(VK.ground)
+                .presentationDragIndicator(.visible)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func hero(_ c: ScoreDetailContent) -> some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 4) {
+                Text(kind.title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Ma, \(maShortDate(Date()))").font(.title3).foregroundStyle(VK.ink2)
+            }
+            .padding(.top, 58)
+            ZStack {
+                VKRing(spec: c.ring.spec, size: 200, stroke: 16)
+                VStack(spacing: 4) {
+                    VKRingCenter(percent: c.ring.percent, learning: c.ring.spec.learning, size: 200, hero: true)
+                    if c.ring.percent == nil && c.ring.learning == nil {
+                        Text("Nincs mai adat").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
+                    } else if !c.heroWord.isEmpty {
+                        Text(c.heroWord).font(.headline).foregroundStyle(c.hue.light)
+                    }
+                }
+            }
+            .frame(height: 240)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(c.ring.accessibility)
+            if !c.baseline.isEmpty {
+                Text(c.baseline).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 26)
+        .background { VKHeroPanel(tone: c.ring.percent == nil && c.ring.learning == nil ? .nodata : c.tone) }
+    }
+
+    private func whyCard(_ text: String) -> some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 8) {
+                VKCardHead(icon: "questionmark.circle", title: "Miért nincs adat?", arrow: false)
+                Text(text).font(.body).foregroundStyle(VK.ink.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// „dec. 7."
+func maShortDate(_ date: Date) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "hu_HU")
+    f.dateFormat = "MMM d."
+    return f.string(from: date)
+}
+
+/// What each score means, in the owner's words (the ⓘ button).
+struct ScoreInfoSheet: View {
+    let kind: ScoreKind
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(kind.title).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
+            }
+            .padding(24)
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private var text: String {
+        switch kind {
+        case .regeneracio:
+            "Mennyire pihented ki magad. Az éjszakai alvásodból, a nyugalmi pulzusodnak a saját szokásodhoz mért "
+            + "eltéréséből és a tegnapi terhelésből számolom, 0 és 100 % között. Az első két hétben még tanulom, mi a "
+            + "szokásos nálad; addig a gyűrű szakaszokban telik."
+        case .alvas:
+            "Az éjszakád pontszáma: 70 %-ban az, hogy mennyit aludtál a célodhoz képest, 30 %-ban a minősége "
+            + "(mélyalvás, ébredések). Az órádról vagy a kézzel rögzített alvásból jön."
+        case .terheles:
+            "A mai terhelésed: az edzéseid (mennyire voltak nehezek és meddig tartottak), a sport és a lépéseid. "
+            + "Logaritmikus, így a nehéz napok sem szaladnak el; 100 % egy kemény nap, de túl is mehet rajta. "
+            + "A sraffozott sáv a mai célod, a Regenerációdból számolva: kipihenten több fér bele, fáradtan kevesebb."
+        }
+    }
+}

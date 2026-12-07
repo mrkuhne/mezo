@@ -67,7 +67,7 @@ public struct VitalReading: Sendable, Equatable {
 public let vitalsDaysNeeded = 7
 
 /// Linear-interpolated percentile of sorted values (p in 0…1).
-func percentile(_ sorted: [Double], _ p: Double) -> Double {
+public func percentile(_ sorted: [Double], _ p: Double) -> Double {
     guard sorted.count > 1 else { return sorted.first ?? 0 }
     let pos = p * Double(sorted.count - 1)
     let lo = Int(pos.rounded(.down)), hi = Int(pos.rounded(.up))

@@ -61,6 +61,8 @@ struct ShellView: View {
     /// What a pick asks for. From the "+" sheet it waits until that sheet is gone (two presentations never overlap);
     /// from a page (the home screen's quick doors) it opens at once.
     private func handle(_ pick: CapturePick, afterSheet: Bool) {
+        // a hidden area's door never opens anything (spec §8, `mezo-r36n9.288.3`)
+        guard !HiddenAreas.isHidden(pick) else { return }
         if afterSheet {
             switch pick {
             case .cover(let cover): coverAfterCapture = cover
@@ -130,7 +132,8 @@ struct ShellView: View {
     }
 
     var body: some View {
-        KezdolapView()
+        // The four-tab shell (`mezo-r36n9.288.3`); the orb-ring home (`KezdolapView`) stays in the code, unreferenced.
+        VilagosShell()
             .environment(router)
         .onChange(of: covered, initial: true) { _, now in router.shellCovered = now }
         .onChange(of: router.workoutAsked, initial: true) { _, asked in
@@ -222,11 +225,13 @@ struct ShellView: View {
             }
         }
         // The Emlékeztetők page (a reminder's notification, Ma's „Mind”) and the new-reminder sheet (the "+" door).
-        .fullScreenCover(isPresented: Binding(get: { [r = router.reminders] in r == .page }, set: { if !$0 { router.reminders = nil } }),
+        .fullScreenCover(isPresented: Binding(get: { [r = router.reminders] in r == .page && !HiddenAreas.isHidden(.emlekeztetok) },
+                                              set: { if !$0 { router.reminders = nil } }),
                          onDismiss: openCoverAfterSheet) {
             EmlekeztetokPage { router.reminders = nil }
         }
-        .sheet(isPresented: Binding(get: { [r = router.reminders] in r == .new }, set: { if !$0 { router.reminders = nil } })) {
+        .sheet(isPresented: Binding(get: { [r = router.reminders] in r == .new && !HiddenAreas.isHidden(.emlekeztetok) },
+                                    set: { if !$0 { router.reminders = nil } })) {
             if let store = ReminderHub.store {
                 ReminderEditSheet(draft: ReminderDraft(), store: store) { router.reminders = nil }
                     .presentationDetents([.large])
@@ -236,7 +241,7 @@ struct ShellView: View {
             }
         }
         // The Sunday weekly review (`mezo-r36n9.196`): its notification, the Ma wall card, Évad › Most / Hét.
-        .fullScreenCover(isPresented: Binding(get: { [r = router.review] in r }, set: { router.review = $0 }),
+        .fullScreenCover(isPresented: Binding(get: { [r = router.review] in r && !HiddenAreas.isHidden(.evad) }, set: { router.review = $0 }),
                          onDismiss: { reviewWindow = nil; openCoverAfterSheet() }) {
             // fallback: asked before the shell was up (a cold launch from the notification), so no onChange captured it
             if let window = reviewWindow ?? evadReviewWindow(now: BoopClock.now()) ?? WeeklyReviewFlow.previewWindow {
@@ -262,6 +267,8 @@ struct ShellView: View {
         }
         .onChange(of: router.review) { _, asked in
             guard asked else { return }
+            // Évad is hidden: the weekly review is asked for by nothing visible, and a stray ask is dropped
+            if HiddenAreas.isHidden(.evad) { router.review = false; return }
             if capturing || account {
                 router.review = false
                 capturing = false
@@ -275,6 +282,7 @@ struct ShellView: View {
             }
         }
         .onChange(of: router.reminders) { _, asked in
+            if asked != nil, HiddenAreas.isHidden(.emlekeztetok) { router.reminders = nil; return }
             guard asked == .page, capturing || account else { return }
             router.reminders = nil
             capturing = false
