@@ -3487,5 +3487,16 @@
     "mit_kapsz": "A Heti tervben egy napra a saját edzésedet is beteheted, nem csak edzésidőt és sportot.",
     "session": "Edzés — új Edzés fül",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.297": {
+    "cim": "Régi, piros app-tesztek javítása (emlékeztető-pipák, kapacitás visszavonás)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A fő ágon is bukó öt app-teszt rendbetétele, hogy a tesztsor újra tiszta legyen.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }
