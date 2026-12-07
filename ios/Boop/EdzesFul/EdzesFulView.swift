@@ -18,22 +18,31 @@ struct EdzesFulView: View {
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
-            VStack(spacing: VK.gap) {
+            VStack(spacing: 22) {
                 EdzesFulHero(model: model, actions: actions)
-                VStack(spacing: VK.gap) {
-                    // With no mezociklus and nothing today the build card says it all — no second „nincs edzés" card.
-                    if model.mezo != nil || model.today.kind != .none {
-                        EdzesFulTodayCard(today: model.today, ageText: model.ageText, actions: actions)
+                VStack(spacing: 30) {
+                    // today and the block
+                    VStack(spacing: 18) {
+                        // With no mezociklus and nothing today the build card says it all — no second „nincs edzés" card.
+                        if model.mezo != nil || model.today.kind != .none {
+                            EdzesFulTodayCard(today: model.today, ageText: model.ageText, actions: actions)
+                                .edzesTint(EdzesFulHue.gym.strong, at: .topLeading, strength: 0.26)
+                        }
+                        if let mezo = model.mezo {
+                            EdzesFulMezoCard(mezo: mezo, onOpen: actions.openMezo)
+                                .edzesTint(EdzesFulHue.gym.light, at: .bottomTrailing, strength: 0.12)
+                        } else {
+                            EdzesFulBuildCard(onOpen: actions.buildOrStart)
+                                .edzesTint(EdzesFulHue.gym.strong, at: .topLeading, strength: 0.2)
+                        }
+                        EdzesFulPlanButtons(actions: actions)
                     }
-                    if let mezo = model.mezo {
-                        EdzesFulMezoCard(mezo: mezo, onOpen: actions.openMezo)
-                    } else {
-                        EdzesFulBuildCard(onOpen: actions.buildOrStart)
-                    }
-                    EdzesFulPlanButtons(actions: actions)
                     EdzesFulLoads(loads: model.loads).id("loads")
                     EdzesFulMuscles(muscles: model.muscles).id("muscles")
+                        .edzesTint(EdzesFulHue.gym.strong, at: .topLeading, strength: 0.12)
+                        .edzesTint(EdzesFulHue.sport.strong, at: .bottomTrailing, strength: 0.16)
                     EdzesFulSportCard(sport: model.sport, onOpen: actions.openSport, onLog: actions.logSport).id("bottom")
+                        .edzesTint(EdzesFulHue.sport.strong, at: .topTrailing, strength: 0.24)
                 }
                 .padding(.horizontal, 16)
             }
@@ -50,6 +59,17 @@ struct EdzesFulView: View {
         #endif
         }
         .background(VK.ground.ignoresSafeArea())
+    }
+}
+
+/// A soft wash of colour under a card's glass, from one corner (owner round 6: „nagyon egyszínű, monoton").
+private extension View {
+    func edzesTint(_ color: Color, at corner: UnitPoint, strength: Double) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous)
+                .fill(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner,
+                                     startRadius: 0, endRadius: 340))
+        )
     }
 }
 
@@ -477,7 +497,7 @@ private struct EdzesFulMuscles: View {
 
     var body: some View {
         VKCard {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 20) {
                 HStack(alignment: .firstTextBaseline) {
                     VKCardHead(icon: "figure.strengthtraining.traditional", title: "Izmok terhelése", arrow: false)
                     Spacer()
@@ -491,7 +511,7 @@ private struct EdzesFulMuscles: View {
                         .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .leading),
-                                             count: typeSize.isAccessibilitySize ? 1 : 2), alignment: .leading, spacing: 18) {
+                                             count: typeSize.isAccessibilitySize ? 1 : 2), alignment: .leading, spacing: 24) {
                         ForEach(muscles) { row($0) }
                     }
                 }
@@ -554,10 +574,14 @@ private struct EdzesFulLoads: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Terhelés a héten").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
-                .accessibilityAddTraits(.isHeader).padding(.horizontal, 4).padding(.top, 10)
+                .accessibilityAddTraits(.isHeader).padding(.horizontal, 4).padding(.bottom, 4)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: VK.gap),
                                      count: typeSize.isAccessibilitySize ? 1 : 2), spacing: VK.gap) {
-                ForEach(loads) { EdzesFulLoadCard(load: $0) }
+                ForEach(loads) { l in
+                    EdzesFulLoadCard(load: l)
+                        .edzesTint(l.status == .high ? VK.worse : l.status == .optimal ? EdzesFulHue.gym.strong : .white,
+                                   at: .top, strength: l.status == .calibrating || l.status == .low ? 0.05 : 0.2)
+                }
             }
         }
     }
@@ -681,7 +705,7 @@ private struct EdzesFulSportCard: View {
 
     var body: some View {
         VKCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 Button(action: onOpen) {
                     VKCardHead(icon: "figure.volleyball", title: "Sport",
                                trailing: sport.planned > 0 ? "\(sport.done)/\(sport.planned) a héten" : nil)
