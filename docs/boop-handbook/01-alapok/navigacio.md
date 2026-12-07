@@ -17,7 +17,7 @@ osszefoglalo: Az app alján négy fül van (Ma · Napló · Edzés · Test), mel
 | **Ma** | Az **[új Ma oldal](../02-ma/uj-ma-oldal)**: a három napi pontszám gyűrűje, Boop üzenete, kaja, sport, egészség és a nap idővonala |
 | **Napló** | Az új Napló oldal (Világos S3): bejelentkezés, jelölők, napló, aktivitások, mai számok, előző napok — részletek: Napló fül |
 | **Edzés** | Ideiglenesen az eddigi Edzés szoba, a saját belső füleivel |
-| **Test** | Ideiglenesen két ajtó: **Alvás** és **Súly** — a saját szobájuk nyílik a Test fül fölé |
+| **Test** | Elöl az alvás és a súly, alattuk a testi értékek a saját szokásos sávodhoz mérve; az alvás és a súly részletei a saját szobájukban nyílnak a Test fül fölé (lásd: A Test fül) |
 
 A sáv mellett, külön gombon a **„+”** a gyors rögzítést nyitja. A sáv fölött minden fülön ott a **„Kérdezd Boopot”**
 sor: a beszélgetést nyitja, az új, sötét kinézetben. Egy szoba (Alvás, Súly, Étel, Sport) a fül fölé nyílik,
@@ -41,7 +41,7 @@ Nincs.
 Nincs.
 
 ## Mi jön még
-- Az igazi Napló, Edzés és Test fül a világos újrahúzás következő szeleteiben.
+- Az igazi Napló és Edzés fül a világos újrahúzás következő szeleteiben.
 - A gömbök kora véget ért: a kör kódja megmaradt, de nem nyílik meg.
 
 ## Mi marad ki
