@@ -17,7 +17,7 @@ extension UUID {
 /// of capture (`capturedAt`, written with the phone's UTC offset — see `FlexibleISO8601Transcoder`). Reads take neither.
 /// Every call throws `FoodFetchError`.
 public struct FoodClient: Sendable {
-    private let client: Client
+    let client: Client // internal: KajaClient.swift (same module) reads it
     private let cal: Calendar
     private let photos: FoodPhotoStore?
 
@@ -1131,7 +1131,7 @@ public struct FoodClient: Sendable {
 
     /// `mapsRefusals`: read an undecodable 400 as a refusal and a 502/503 as "unavailable". Only for calls nobody queues:
     /// a queued capture must keep retrying through a proxy's HTML 400 (it falls to `.server`, which the outbox retries).
-    private func call<T>(mapsRefusals: Bool = false, _ work: () async throws -> T) async throws -> T {
+    func call<T>(mapsRefusals: Bool = false, _ work: () async throws -> T) async throws -> T {
         do { return try await work() }
         catch let e as FoodFetchError { throw e }
         catch {
