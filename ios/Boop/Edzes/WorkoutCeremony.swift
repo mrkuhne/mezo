@@ -71,7 +71,7 @@ struct WorkoutCeremony: View {
             let k = min(g.size.width / 340,
                         facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
             ZStack {
-                NK.ground.ignoresSafeArea()
+                VK.ground.ignoresSafeArea()
                 if details {
                     WorkoutCeremonyDetails(facts: facts, energy: energy, notes: notes, review: review, safeTop: safeTop,
                                            onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
@@ -116,10 +116,9 @@ struct WorkoutCeremony: View {
         let stageTop: CGFloat = 14 + eyebrowHeight + 12
         return ScrollView {
             VStack(spacing: 0) {
-                Text(facts.eyebrow.uppercased())
-                    .nkFont(11, .semibold, design: .monospaced).tracking(1.7)
-                    .foregroundStyle(.white.opacity(0.9))
-                    .shadow(color: .black.opacity(0.4), radius: 4)
+                Text(facts.eyebrow)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(VK.ink)
                     .multilineTextAlignment(.center)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .accessibilityLabel(facts.eyebrow)
@@ -132,7 +131,7 @@ struct WorkoutCeremony: View {
                         WorkoutRecordCard(records: facts.records)
                             .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.record, length: 0.35,
                                                       rise: 20, grow: 0.07,
-                                                      glow: Color(hex: 0xFFA63D).opacity(0.28)))
+                                                      glow: VK.terheles.opacity(0.28)))
                     }
                     WorkoutNumbersCard(totals: facts.totals, hue: hue, pass: pass)
                         .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.cards, length: 0.45, fade: 0.35, rise: 18))
@@ -153,10 +152,10 @@ struct WorkoutCeremony: View {
         }
         .scrollIndicators(.hidden)
         .scrollDisabled(!pass.settled)
-        .modifier(CeremonyStatusVeil(safeTop: safeTop))
+        .modifier(VKWStatusVeil(safeTop: safeTop))
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CeremonyFooter {
-                CeremonyButton(title: "Részletek", hue: hue, chevron: true) { go(toDetails: true) }
+            VKWFooter {
+                VKWButton(title: "Részletek", trailing: "chevron.right") { go(toDetails: true) }
             }
             .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.workoutTotal - 0.3, length: 0.3, rise: 24))
         }
@@ -194,7 +193,7 @@ struct WorkoutCeremony: View {
     private var verdict: some View {
         VStack(spacing: 6) {
             Text(facts.result.verdict)
-                .nkFont(42, design: .serif).foregroundStyle(.white)
+                .font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                 .multilineTextAlignment(.center)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .fixedSize(horizontal: false, vertical: true)
@@ -202,12 +201,11 @@ struct WorkoutCeremony: View {
                 .accessibilityFocused($focus, equals: .verdict)
             if let subtitle = facts.subtitle {
                 Text(subtitle)
-                    .nkFont(16).foregroundStyle(.white.opacity(0.86))
+                    .font(.callout).foregroundStyle(VK.ink)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .shadow(color: .black.opacity(0.55), radius: 8)
         .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.verdict, length: 0.45, rise: 14, grow: 0.06))
     }
 }

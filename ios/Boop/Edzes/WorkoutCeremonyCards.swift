@@ -10,15 +10,11 @@ struct WorkoutRecordCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
-                NKGlyph("medal-sun", NK.gold, size: 34)
-                    .background {
-                        Circle().fill(RadialGradient(colors: [Color(hex: 0xFFB347).opacity(0.5), .clear], center: .center,
-                                                     startRadius: 0, endRadius: 36)).frame(width: 72, height: 72)
-                    }
+                VKGlyphDisc(icon: "medal.fill", hue: vkGold, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("EZ A TIÉD MOSTANTÓL").nkFont(10, .semibold, design: .monospaced).tracking(1.5)
-                        .foregroundStyle(NK.gold)
-                    Text("\(records.count) új rekord").nkFont(23, design: .serif).foregroundStyle(.white)
+                    Text("Ez a tiéd mostantól").font(.footnote.weight(.semibold))
+                        .foregroundStyle(vkGold)
+                    Text("\(records.count) új rekord").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                 }
                 Spacer(minLength: 0)
             }
@@ -26,10 +22,18 @@ struct WorkoutRecordCard: View {
             .accessibilityAddTraits(.isHeader)
             WorkoutRecordRows(records: records)
                 .padding(.horizontal, 15)
-                .nkInnerCard()
+                .vkInner()
         }
         .padding(14)
-        .modifier(CeremonyCard(gold: true))
+        .background {
+            // Gold is the record's alone: a faint gold wash and rim on the one card that holds records.
+            let shape = RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous)
+            ZStack {
+                VKCardBackground()
+                shape.fill(LinearGradient(colors: [vkGold.opacity(0.16), .clear], startPoint: .topLeading, endPoint: .center))
+                shape.strokeBorder(vkGold.opacity(0.45), lineWidth: 1)
+            }
+        }
     }
 }
 
@@ -51,16 +55,16 @@ struct WorkoutRecordRows: View {
     /// above „előtte …" (spec 2026-11-30 §5.9).
     private func row(_ record: WorkoutRecord) -> some View {
         HStack(spacing: 12) {
-            NKGlyph("medal-sun", Color(hex: 0xF2C94C), size: 20)
+            VKWGlyph("medal-sun", vkGold, size: 20)
             VStack(alignment: .leading, spacing: 2) {
-                Text(record.name).nkFont(15, .medium).foregroundStyle(.white)
+                Text(record.name).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                 if let label = record.label {
-                    Text(label).nkFont(13).foregroundStyle(Color(hex: 0xF2C94C).opacity(0.9))
+                    Text(label).font(.footnote).foregroundStyle(vkGold.opacity(0.9))
                 }
                 if type.isAccessibilitySize { value(record) }
                 if let before = record.before {
-                    Text("előtte \(before)").nkFont(12, design: .monospaced)
-                        .foregroundStyle(.white.opacity(0.45))
+                    Text("előtte \(before)").font(.caption.weight(.medium))
+                        .foregroundStyle(VK.ink3)
                 }
             }
             Spacer(minLength: 0)
@@ -71,7 +75,7 @@ struct WorkoutRecordRows: View {
     }
 
     private func value(_ record: WorkoutRecord) -> some View {
-        Text(record.value).nkFont(16, .medium).foregroundStyle(Color(hex: 0xF2C94C))
+        Text(record.value).font(.callout.weight(.medium)).foregroundStyle(vkGold)
     }
 }
 
@@ -92,10 +96,10 @@ struct WorkoutNumbersCard: View {
                     TimelineView(.animation(paused: pass.paused)) { timeline in
                         let p = CeremonyClock.ramp(pass.time(at: timeline.date), from: CeremonyClock.cards, length: 0.6)
                         Text(ceremonyNumber(Int((Double(total.value) * p).rounded())))
-                            .nkFont(31, .medium).monospacedDigit().foregroundStyle(hue.glow)
+                            .font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.terheles2)
                             .lineLimit(1).minimumScaleFactor(0.6)
                     }
-                    Text(total.label).nkFont(12).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center)
+                    Text(total.label).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
                 // The final number, also while it counts up.
@@ -104,7 +108,7 @@ struct WorkoutNumbersCard: View {
             }
         }
         .padding(.vertical, 18).padding(.horizontal, 8)
-        .modifier(CeremonyCard())
+        .background { VKCardBackground() }
     }
 }
 

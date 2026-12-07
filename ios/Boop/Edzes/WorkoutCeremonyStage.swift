@@ -2,7 +2,7 @@ import SwiftUI
 import Observation
 import BoopDesign
 
-// The ceremony's one pass and its stage: sky, rays, orb and star arc (mezo-r36n9.240.6, look approved in #157).
+// The ceremony's one pass and its stage: the lit panel, the fill ring and the star arc (mezo-r36n9.240.6, look approved in #157).
 
 // MARK: - The pass
 
@@ -110,7 +110,7 @@ struct CeremonyArrival: ViewModifier {
 
 // MARK: - The stage
 
-/// Where the orb and the stars are, in points from the stage's top.
+/// Where the ring and the stars are, in points from the stage's top.
 struct CeremonyStage {
     let k: CGFloat
     let hasStars: Bool
@@ -148,57 +148,24 @@ struct CeremonyStageView: View {
     private func scene(_ t: Double) -> some View {
         let ratio = ratio ?? 0
         let rise = CeremonyClock.ease(t / CeremonyClock.starsEnd)
-        let warm = stars == nil ? 0.45 : 0.55 + 0.45 * ratio
-        let skyHeight = (top + stage.orbY + stage.orb * 0.2) / 0.62
-        let orbY = top + stage.orbY + (1 - rise) * 120 * stage.k
+        let height = top + stage.orbY + stage.orb * 0.62
+        let orbY = top + stage.orbY
         let center = width / 2
+        // The lit head panel carries the stage; the ring is the day's fill (it was the rising orb), and the stars light
+        // around it as before.
         return ZStack(alignment: .top) {
-            CeremonyLand(hue: hue).equatable().padding(.horizontal, -30).frame(width: width, height: skyHeight)
-            // Night over the sky: it thins as the orb comes up. The top stays deep, so the gold has something to
-            // shine against.
-            LinearGradient(colors: [Color(hex: 0x0B1030), Color(hex: 0x1B1638), Color(hex: 0x0D1218)],
-                           startPoint: .top, endPoint: .bottom)
-                .opacity(0.94 - 0.94 * rise * warm)
-                .frame(height: skyHeight)
-            LinearGradient(stops: [.init(color: Color(hex: 0x0D1136).opacity(0.86), location: 0),
-                                   .init(color: Color(hex: 0x1E1B48).opacity(0.62), location: 0.36),
-                                   .init(color: .clear, location: 0.62)],
-                           startPoint: .top, endPoint: .bottom)
-                .frame(height: skyHeight)
-            // The sun's own light, behind the orb.
-            CeremonyRays().equatable()
-                .frame(width: 540 * stage.k, height: 540 * stage.k)
-                .scaleEffect(0.6 + 0.4 * rise)
-                .rotationEffect(.degrees(-8 + 8 * rise))
-                .opacity(rise * warm * 0.9)
+            VKHeroPanel(tone: .terheles)
+                .frame(width: width, height: height)
+                .opacity(0.55 + 0.45 * rise)
+            VKRing(spec: VKRingSpec(value: stars == nil ? nil : ratio * rise, hue: .terheles),
+                   size: stage.orb, stroke: 14 * stage.k, sweeps: false)
                 .position(x: center, y: orbY)
-                .frame(height: skyHeight)
-            StillOrb(palette: hue.orb, size: stage.orb, level: stars == nil ? 0 : ratio * rise)
-                .saturation(stars == nil ? 0.45 : 1.15)
-                .brightness(stars == nil ? 0 : 0.07 * rise)
-                .background {
-                    Circle().fill(RadialGradient(colors: [Color(hex: 0xFFD98C).opacity(0.8 * warm), hue.glow.opacity(0.3), .clear],
-                                                 center: .center, startRadius: stage.orb * 0.3, endRadius: stage.orb * 0.9))
-                        .frame(width: stage.orb * 1.8, height: stage.orb * 1.8)
-                        .opacity(rise)
-                }
-                .position(x: center, y: orbY)
-                .frame(height: skyHeight)
-            // The near hills again, softly masked, in front of the orb: it comes up out of them.
-            CeremonyLand(hue: hue).equatable().padding(.horizontal, -30).frame(width: width, height: skyHeight)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.66), .init(color: .black, location: 0.76)],
-                                     startPoint: .top, endPoint: .bottom))
-            LinearGradient(stops: [.init(color: .clear, location: 0.56),
-                                   .init(color: NK.ground.opacity(0.55), location: 0.68),
-                                   .init(color: NK.ground, location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-                .frame(height: skyHeight)
+                .frame(height: height)
             if let stars {
-                starArc(stars: stars, t: t, center: center).frame(height: skyHeight)
+                starArc(stars: stars, t: t, center: center).frame(height: height)
             }
         }
-        .frame(width: width, height: skyHeight, alignment: .top)
-        .clipped()
+        .frame(width: width, height: height, alignment: .top)
     }
 
     private func starArc(stars: Double, t: Double, center: CGFloat) -> some View {
@@ -228,34 +195,5 @@ struct CeremonyStageView: View {
             out += spots.map { ($0, t - CeremonyClock.fiveStarBurst, Double(1.7 * stage.k)) }
         }
         return out
-    }
-}
-
-/// The painted land, drawn once: its inputs never change during the pass.
-struct CeremonyLand: View, Equatable {
-    let hue: Hue
-    nonisolated static func == (a: CeremonyLand, b: CeremonyLand) -> Bool { a.hue == b.hue }
-    var body: some View { PaintedLandscape(hue: hue) }
-}
-
-private struct CeremonyRays: View, Equatable {
-    nonisolated static func == (a: CeremonyRays, b: CeremonyRays) -> Bool { true }
-    var body: some View {
-        Canvas { ctx, s in
-            let c = CGPoint(x: s.width / 2, y: s.height / 2), r = s.width / 2
-            ctx.blendMode = .plusLighter
-            ctx.addFilter(.blur(radius: 7))
-            for i in 0..<18 {
-                let a = Double(i) / 18 * 2 * .pi, half = 0.045 + 0.04 * abs(sin(Double(i) * 2.4))
-                let reach = r * (0.72 + 0.28 * abs(cos(Double(i) * 1.7)))
-                var p = Path()
-                p.move(to: c)
-                p.addLine(to: CGPoint(x: c.x + cos(a - half) * reach, y: c.y + sin(a - half) * reach))
-                p.addLine(to: CGPoint(x: c.x + cos(a + half) * reach, y: c.y + sin(a + half) * reach))
-                p.closeSubpath()
-                ctx.fill(p, with: .radialGradient(Gradient(colors: [Color(hex: 0xFFE2A0).opacity(0.42), Color(hex: 0xFFC070).opacity(0)]),
-                                                  center: c, startRadius: r * 0.2, endRadius: reach))
-            }
-        }
     }
 }
