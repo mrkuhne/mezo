@@ -27,6 +27,7 @@ struct MaPage: View {
     @State private var pastDay: Date?
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
+    @State private var calendarOpen = false
 
     private var brief: Brief? { pastDay == nil ? morning?.brief : pastBrief }
 
@@ -71,6 +72,18 @@ struct MaPage: View {
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood() } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
+        .sheet(isPresented: $calendarOpen) {
+            VKCalendarSheet(selected: pastDay ?? Date(), hue: .terheles, latest: Date()) { picked in
+                calendarOpen = false
+                pick(picked)
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(VK.ground)
+        }
+        #if DEBUG
+        // Simulator review: `-maCalendar YES` opens the calendar.
+        .task { if UserDefaults.standard.bool(forKey: "maCalendar") { calendarOpen = true } }
+        #endif
     }
 
     private func loadFood() async {
@@ -88,8 +101,7 @@ struct MaPage: View {
             HStack(alignment: .top, spacing: 4) {
                 ForEach(dailyScores(brief)) { ring in
                     Button { onScore(ring.kind) } label: {
-                        VKScoreRing(title: ring.kind.title, spec: ring.spec, percent: ring.percent, caption: ring.caption,
-                                    accessibility: ring.accessibility)
+                        MaDialScore(ring: ring)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
@@ -103,24 +115,16 @@ struct MaPage: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .top, spacing: 12) {
+            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`) — replaces the 14-day menu
+            VKCalendarButton { calendarOpen = true }
             VStack(alignment: .leading, spacing: 10) {
-                Menu {
-                    ForEach(0..<14, id: \.self) { back in
-                        let day = Calendar.current.date(byAdding: .day, value: -back, to: Date()) ?? Date()
-                        Button(back == 0 ? "Ma" : (back == 1 ? "Tegnap" : maDateLabel(day))) { pick(back == 0 ? nil : day) }
-                    }
-                } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(pastDay == nil ? "Ma" : "Korábbi nap").font(.subheadline).foregroundStyle(VK.ink2)
-                        HStack(spacing: 6) {
-                            Text(maDateLabel(pastDay ?? Date())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                            Image(systemName: "chevron.down").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(pastDay == nil ? "Ma" : "Korábbi nap").font(.subheadline).foregroundStyle(VK.ink2)
+                    Text(maDateLabel(pastDay ?? Date())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityLabel(pastDay == nil ? "Ma, \(maDateLabel(Date()))" : maDateLabel(pastDay!))
-                .accessibilityHint("Korábbi nap választása")
                 if pastDay == nil {
                     Text("\(greeting())!").font(.title.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
                 } else {
@@ -145,6 +149,8 @@ struct MaPage: View {
     }
 
     private func pick(_ day: Date?) {
+        // today picked from the calendar = back to the live day (the store's brief)
+        let day = day.flatMap { Calendar.current.isDateInToday($0) ? nil : $0 }
         pastDay = day
         pastBrief = nil
         pastFailed = false
@@ -217,16 +223,52 @@ struct MaPage: View {
     }
 }
 
+
 extension ScoreRing {
-    /// The kit's drawing of this ring.
-    var spec: VKRingSpec {
-        let hue: VKHue = switch kind {
+    /// The dial's state: learning nights, no data, or a value (`.288.15`).
+    var dialState: VKDialState {
+        if let learning { return .learning(done: learning.done, of: learning.of) }
+        return percent == nil ? .nodata : .normal
+    }
+    var dialHue: VKHue {
+        switch kind {
         case .terheles: .terheles
         case .regeneracio: .regeneracio
         case .alvas: .alvas
         }
-        return VKRingSpec(value: fraction, hue: hue, band: band.map(vkBandTrim),
-                          learning: learning.map { .init(done: $0.done, of: $0.of) }, over: over)
+    }
+    /// The Terhelés target band on the dial's 0–100 scale.
+    var dialBand: ClosedRange<Double>? {
+        band.map { b in
+            let lo = Double(min(max(b.lowerBound, 0), 100)), hi = Double(min(max(b.upperBound, 0), 100))
+            return lo...max(lo, hi)
+        }
+    }
+    var dialText: String? { percent.map { "\($0)" } }
+}
+
+/// One of Ma's three daily scores: the app's dial (`VKDialRing`, owner 2026-12-07) with its name and caption under it.
+/// Replaces the kit's `VKScoreRing` here; the Terhelés band lights the dial's rim, over 100 % a bright bar at its end.
+struct MaDialScore: View {
+    let ring: ScoreRing
+    var size: CGFloat = 100
+
+    var body: some View {
+        VStack(spacing: 10) {
+            VKDialRing(value: ring.percent.map(Double.init), word: nil, hue: ring.dialHue, band: ring.dialBand,
+                       state: ring.dialState, size: size, endLabels: false, valueText: ring.dialText,
+                       accessibilityName: ring.kind.title, over: ring.over)
+            VStack(spacing: 2) {
+                Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(ring.caption).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ring.accessibility)
     }
 }
 

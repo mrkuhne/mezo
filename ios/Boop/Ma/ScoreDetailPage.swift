@@ -83,18 +83,17 @@ struct ScoreDetailPage: View {
                 Text("Ma, \(maShortDate(Date()))").font(.title3).foregroundStyle(VK.ink2)
             }
             .padding(.top, 58)
-            ZStack {
-                VKRing(spec: c.ring.spec, size: 200, stroke: 16)
-                VStack(spacing: 4) {
-                    VKRingCenter(percent: c.ring.percent, learning: c.ring.spec.learning, size: 200, hero: true)
-                    if c.ring.percent == nil && c.ring.learning == nil {
-                        Text("Nincs mai adat").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
-                    } else if !c.heroWord.isEmpty {
-                        Text(c.heroWord).font(.headline).foregroundStyle(c.hue.light)
-                    }
+            // the app's dial (owner 2026-12-07, `.288.15`): the Terhelés target band lights the rim, over 100 % a
+            // bright bar at the arc's end; the word under the number is the score's verdict
+            VStack(spacing: 6) {
+                VKDialRing(value: c.ring.percent.map(Double.init), word: c.heroWord.isEmpty ? nil : c.heroWord,
+                           hue: c.ring.dialHue, band: c.ring.dialBand, state: c.ring.dialState, size: 230,
+                           valueText: c.ring.dialText, accessibilityName: kind.title, over: c.ring.over)
+                if c.ring.percent == nil && c.ring.learning == nil {
+                    Text("Nincs mai adat").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
                 }
             }
-            .frame(height: 240)
+            .frame(minHeight: 240)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(c.ring.accessibility)
             if !c.baseline.isEmpty {
@@ -145,14 +144,14 @@ struct ScoreInfoSheet: View {
         case .regeneracio:
             "Mennyire pihented ki magad. Az éjszakai alvásodból, a nyugalmi pulzusodnak a saját szokásodhoz mért "
             + "eltéréséből és a tegnapi terhelésből számolom, 0 és 100 % között. Az első két hétben még tanulom, mi a "
-            + "szokásos nálad; addig a gyűrű szakaszokban telik."
+            + "szokásos nálad; addig a számlap közepén azt látod, hány éjszakát gyűjtöttem már."
         case .alvas:
             "Az éjszakád pontszáma: 70 %-ban az, hogy mennyit aludtál a célodhoz képest, 30 %-ban a minősége "
             + "(mélyalvás, ébredések). Az órádról vagy a kézzel rögzített alvásból jön."
         case .terheles:
             "A mai terhelésed: az edzéseid (mennyire voltak nehezek és meddig tartottak), a sport és a lépéseid. "
             + "Logaritmikus, így a nehéz napok sem szaladnak el; 100 % egy kemény nap, de túl is mehet rajta. "
-            + "A sraffozott sáv a mai célod, a Regenerációdból számolva: kipihenten több fér bele, fáradtan kevesebb."
+            + "A számlap szélén világító sáv a mai célod, a Regenerációdból számolva: kipihenten több fér bele, fáradtan kevesebb."
         }
     }
 }

@@ -170,8 +170,9 @@ struct MaHealthCard: View {
                         }
                         Spacer(minLength: 8)
                         if let summary {
-                            VKTickDial(fraction: Double(summary.normal) / Double(max(summary.checked, 1)),
-                                       center: "\(summary.normal)/\(summary.checked)", sub: "normál")
+                            VKDialRing(value: Double(summary.normal), max: Double(max(summary.checked, 1)), word: "normál",
+                                       hue: .regeneracio, size: 96, endLabels: false,
+                                       valueText: "\(summary.normal)/\(summary.checked)", accessibilityName: "Egészségfigyelő")
                         }
                     }
                 }

@@ -42,6 +42,8 @@ public struct VKDialRing: View {
     let endLabels: Bool
     let valueText: String?
     let accessibilityName: String
+    /// The value is past the scale's top (Terhelés over 100 %): a bright marker past the arc's end (S7, `.288.15`).
+    let over: Bool
 
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,7 +54,7 @@ public struct VKDialRing: View {
 
     public init(value: Double?, max: Double = 100, word: String?, hue: VKHue, band: ClosedRange<Double>? = nil,
                 state: VKDialState = .normal, size: CGFloat, endLabels: Bool = true, valueText: String? = nil,
-                accessibilityName: String = "Pontszám") {
+                accessibilityName: String = "Pontszám", over: Bool = false) {
         self.value = value
         self.max = max
         self.word = word
@@ -63,6 +65,7 @@ public struct VKDialRing: View {
         self.endLabels = endLabels
         self.valueText = valueText
         self.accessibilityName = accessibilityName
+        self.over = over
     }
 
     private var target: Double { state == .normal ? (value ?? 0) : 0 }
@@ -73,7 +76,8 @@ public struct VKDialRing: View {
                                          center: .init(x: 0.4, y: 0.3), startRadius: 4, endRadius: size * 0.7))
             Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.04)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
-            VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal)
+            VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
+                        over: over && state == .normal && value != nil)
             centre
             if endLabels {
                 Text("0").font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)
@@ -151,6 +155,7 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
     let hue: VKHue
     let band: ClosedRange<Double>?
     let lit: Bool
+    var over: Bool = false
 
     var animatableData: Double {
         get { shown }
@@ -206,6 +211,14 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                     tick.addLine(to: CGPoint(x: c.x + cos(av) * r * 0.86, y: c.y + sin(av) * r * 0.86))
                     ctx.stroke(tick, with: .color(.white), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
                 }
+            }
+            if over {
+                // past the top: a bright bar across the arc's end, glowing in the hue
+                let a = (VKDialRing.start + VKDialRing.sweep) * .pi / 180
+                var bar = Path()
+                bar.move(to: CGPoint(x: c.x + cos(a) * r * 0.58, y: c.y + sin(a) * r * 0.58))
+                bar.addLine(to: CGPoint(x: c.x + cos(a) * r * 0.88, y: c.y + sin(a) * r * 0.88))
+                glow.stroke(bar, with: .color(.white), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
             }
         }
     }
