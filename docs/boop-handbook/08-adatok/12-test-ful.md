@@ -10,8 +10,11 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
 ---
 
 ## Mit csinál
+- **Naptár gomb** a bal felső sarokban: egy korábbi napot választva a fül azt mutatja, ami akkor volt — az Egészség
+  értékeit az akkori napig tartó 30 nap szokásos sávjához mérve, az alvást aznap reggelig, a súlytrendet és a heti
+  tempót azon a napon (a négy héttel korábbi trendhez képest). „Vissza a mai napra” hozza vissza a mát.
 - **Fejrész:** egy mondat arról, hogy minden a megszokott tartományban van-e, vagy mi tér el („Nyugalmi pulzus
-  magasabb, HRV alacsonyabb a szokásosnál”), mellette egy számláló („7/9 normál”) és piros címkék az eltérőkről.
+  magasabb, HRV alacsonyabb a szokásosnál”), mellette egy számlap („7/9 normál”, ugyanaz a számlap, mint a pontszámoknál) és piros címkék az eltérőkről.
 - **Alvás:** a tegnap éjszaka hossza, lefekvés–ébredés, az Alvás pontszám, és 14 éjszaka oszlopokban a szokásos
   sávod előtt. „Éjszaka részletei” az alvás lapját nyitja, „Kézi rögzítés” egy éjszaka kézi beírását.
 - **Súly:** a súlytrend, a heti tempó és az évad célja. A tempó zöld, ha a célod felé haladsz (fogyásnál lefelé,

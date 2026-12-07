@@ -12,13 +12,13 @@ osszefoglalo: A Napló fül a napod műhelye: fent a hét napjai, alatta bejelen
 ## Mit csinál
 A Napló fül (az alsó sáv második helye) fentről lefelé ezt mutatja:
 
-- **Fejléc** — a kiválasztott nap dátuma és egy sor arról, hogyan áll („2 bejelentkezés · utolsó 14:10”, vagy „Még nincs mai bejegyzés”), alatta a **hét napjai** (hétfőtől vasárnapig). Egy napra koppintva az egész fül arra a napra vált; a pipás kör azt jelzi, hogy aznap volt bejegyzés. A sávot oldalra húzva az előző hétre lapozol (a jövő napjai nem választhatók).
+- **Fejléc** — bal felső sarokban a **naptár gomb**: bármelyik korábbi nap kiválasztható, a pötty azokat a napokat jelöli, amikor volt bejegyzés. Mellette a kiválasztott nap dátuma és egy sor arról, hogyan áll („2 bejelentkezés · utolsó 14:10”, vagy „Még nincs mai bejegyzés”), alatta a **hét napjai** (hétfőtől vasárnapig). Egy napra koppintva az egész fül arra a napra vált; a pipás kör azt jelzi, hogy aznap volt bejegyzés. A sávot oldalra húzva az előző hétre lapozol (a jövő napjai nem választhatók).
 - **Bejelentkezés** — a nap bejelentkezéseinek legfrissebb válasza öt kis sávon (energia, hangulat, stressz, test, fej), 1–10 között. Ma egy gomb indítja az újat, délután 6 után a **Napzárás** is; korábbi napon csak megmutatja.
 - **Kézi rögzítés** — soronként: **Víz** (+2 dl, a napi célhoz képest), **Koffein** és **Alkohol** (mínusz és plusz gomb), **Kiegészítők** (csak ma, a meglévő lista), **Sport rögzítése** (a sportnapló).
 - **Mai bejegyzések** — ma egy beírómező („Mi történt ma?”) és **Mentés**; korábbi napon a nap sorai és egy **Hozzáírás** gomb (a meglévő naplóablak).
 - **Automatikus** — soronként, magától: **Lépés** (a célhoz képest, körrel), **Edzés** (perc; koppintásra az Edzés fül), **Kardió** (perc), **Stressz** (a szokásodhoz mérve), **Kaja-pontszám**.
 
-A korábbi napok listája kikerült: a régebbi napokat a heti sáv és később a naptár hozza.
+A korábbi napok listája kikerült: a régebbi napokat a heti sáv és a naptár gomb hozza.
 
 ## Hogyan működik
 A jelölők azonnal látszanak és net nélkül is megmaradnak; a telefon magától elküldi őket a szerverre, ha van net.
