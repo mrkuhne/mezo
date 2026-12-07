@@ -54,74 +54,54 @@ struct SportLogSheet: View {
     private var health: SportHealthWorkout? { editing != nil || tonight?.moment == "DONE" ? nil : tonight?.health }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                NKMono(editing.map { ([sportMonthDay($0.date), $0.time].compactMap { $0 }).joined(separator: " · ").uppercased() }
-                       ?? "SPORT RÖGZÍTÉSE")
-                Text(title).nkFont(28, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                if let h = health {
-                    VStack(alignment: .leading, spacing: 8) {
+        VKSheetFrame(tone: .terheles,
+                     eyebrow: editing.map { ([sportMonthDay($0.date), $0.time].compactMap { $0 }).joined(separator: " · ") }
+                         ?? "Sport rögzítése",
+                     title: title) {
+            if let h = health {
+                VKCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 6) {
-                            NKGlyph("check-ink", .white, size: 14).accessibilityHidden(true)
-                            Text("Az órádról").nkFont(13, .semibold).foregroundStyle(.white)
+                            Image(systemName: "applewatch").font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                            Text("Az órádról").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         }
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .top, spacing: 22) { watchFigures(h) }
                             VStack(alignment: .leading, spacing: 10) { watchFigures(h) }
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16).nkGlass(22)
-                } else {
-                    NKFlowRow {
-                        ForEach(SportKind.chips, id: \.self) { k in
-                            Button { kind = k } label: { SportChipView(text: k.name, on: k == kind) }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(k.name)
-                                .accessibilityAddTraits(k == kind ? .isSelected : [])
-                        }
-                    }
-                    row("Mennyi ideig?") {
-                        SportStepper(text: sportClock(minutes), less: "Rövidebb", more: "Hosszabb",
-                                     down: { minutes = max(15, minutes - 15) }, up: { minutes = min(300, minutes + 15) })
-                    }
                 }
-                if withWhen, health == nil {
-                    WhenRow(eyebrow: "MIKOR SPORTOLTÁL", hue: .sport, withTime: true, choice: $when)
-                }
-                row("Milyen nehéz volt?", sub: sportEffortWord(rpe)) { effortRow }
-                if kind.hasSetsAndShoulder {
-                    row("Hány szettet játszottál?") {
-                        SportStepper(text: "\(sets)", less: "Kevesebb szett", more: "Több szett",
-                                     down: { sets = max(0, sets - 1) }, up: { sets = min(50, sets + 1) })
-                    }
-                    row("Hogy bírta a vállad?", sub: shoulder >= 7 ? "erősen terhelt" : "rendben") {
-                        SportStepper(text: "\(shoulder)", less: "Kevesebb", more: "Több",
-                                     down: { shoulder = max(1, shoulder - 1) }, up: { shoulder = min(10, shoulder + 1) })
-                    }
-                }
-                row("Jegyzet") {
-                    TextField("", text: $note, prompt: Text("például: sok ütés a hálónál").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
-                        .nkFont(15).foregroundStyle(.white).padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.07)))
-                        .accessibilityLabel("Jegyzet")
-                }
-                if let problem { Text(problem).nkFont(13.5).foregroundStyle(Hue.sport.glow) }
-                NKPill(busy ? "Mentem…" : "Mentés", glyph: "check-ink") { Task { await save() } }
-                    .disabled(busy)
-                    .padding(.top, 6)
-                if editing != nil {
-                    NKPill("Alkalom törlése", primary: false) { confirmDelete = true }
-                        .disabled(busy)
-                        .confirmationDialog("Törlöd ezt az alkalmat?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                            Button("Törlés", role: .destructive) { Task { await delete() } }
-                            Button("Mégse", role: .cancel) {}
-                        } message: {
-                            Text("Kikerül a naplóból és a heti számból is. Ezt nem lehet visszavonni.")
-                        }
-                }
+            } else {
+                SportKindCard(title: "Milyen sport?", selected: kind) { kind = $0 }
+                SportStepperCard(label: "Mennyi ideig?", value: sportClock(minutes), less: "Rövidebb", more: "Hosszabb",
+                                 down: { minutes = max(15, minutes - 15) }, up: { minutes = min(300, minutes + 15) })
             }
-            .padding(22)
+            if withWhen, health == nil {
+                VWhenRow(title: "Mikor sportoltál", hue: sportBlueLight, withTime: true, choice: $when)
+            }
+            SportFormCard("Milyen nehéz volt?", sub: sportEffortWord(rpe)) { effortRow }
+            if kind.hasSetsAndShoulder {
+                SportStepperCard(label: "Hány szettet játszottál?", value: "\(sets)", less: "Kevesebb szett", more: "Több szett",
+                                 down: { sets = max(0, sets - 1) }, up: { sets = min(50, sets + 1) })
+                SportStepperCard(label: "Hogy bírta a vállad?", value: "\(shoulder)", less: "Kevesebb", more: "Több",
+                                 down: { shoulder = max(1, shoulder - 1) }, up: { shoulder = min(10, shoulder + 1) },
+                                 sub: shoulder >= 7 ? "erősen terhelt" : "rendben")
+            }
+            SportTextCard(title: "Jegyzet", prompt: "például: sok ütés a hálónál", text: $note, multiline: true)
+            if let problem { SportProblemLine(text: problem) }
+            VKButton(busy ? "Mentem…" : "Mentés") { Task { await save() } }
+                .disabled(busy)
+                .padding(.top, 6)
+            if editing != nil {
+                SportDestructiveLine(title: "Alkalom törlése") { confirmDelete = true }
+                    .disabled(busy)
+                    .confirmationDialog("Törlöd ezt az alkalmat?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button("Törlés", role: .destructive) { Task { await delete() } }
+                        Button("Mégse", role: .cancel) {}
+                    } message: {
+                        Text("Kikerül a naplóból és a heti számból is. Ezt nem lehet visszavonni.")
+                    }
+            }
         }
     }
 
@@ -132,18 +112,9 @@ struct SportLogSheet: View {
     }
 
     @ViewBuilder private func watchFigures(_ h: SportHealthWorkout) -> some View {
-        figure(sportClock(h.minutes), sportRange(h) ?? "az órádról")
-        if let kcal = h.kcal { figure("\(kcal)", "kcal", lit: true) }
-        if let hr = h.avgHr { figure("\(hr)", "átlagpulzus") }
-    }
-
-    private func figure(_ value: String, _ label: String, lit: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.custom(Lagy.outfitFamily, size: 24, relativeTo: .title2).weight(.medium))
-                .foregroundStyle(lit ? Hue.sport.glow : .white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.75))
-        }
-        .accessibilityElement(children: .combine)
+        SportBigNumber(SportFigure(sportClock(h.minutes), sportRange(h) ?? "az órádról"))
+        if let kcal = h.kcal { SportBigNumber(SportFigure("\(kcal)", "kcal", lit: true)) }
+        if let hr = h.avgHr { SportBigNumber(SportFigure("\(hr)", "átlagpulzus")) }
     }
 
     /// One to ten; two rows of five at the accessibility sizes.
@@ -154,10 +125,11 @@ struct SportLogSheet: View {
                 HStack(spacing: 4) {
                     ForEach(Array(r), id: \.self) { n in
                         Button { rpe = n } label: {
-                            Text("\(n)").nkFont(14, n == rpe ? .semibold : .regular)
-                                .foregroundStyle(n == rpe ? NK.ground : .white.opacity(0.85))
-                                .frame(maxWidth: .infinity, minHeight: 40)
-                                .background(RoundedRectangle(cornerRadius: 10).fill(n == rpe ? Hue.sport.glow : .white.opacity(0.08)))
+                            Text("\(n)").font(.subheadline.weight(n == rpe ? .bold : .regular)).monospacedDigit()
+                                .foregroundStyle(n == rpe ? VK.ground : VK.ink)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(n == rpe ? Color.white : .white.opacity(0.08)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Megterhelés \(n)")
@@ -165,17 +137,6 @@ struct SportLogSheet: View {
                     }
                 }
             }
-        }
-    }
-
-    private func row<C: View>(_ title: String, sub: String? = nil, @ViewBuilder _ c: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).nkFont(15.5, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                Spacer()
-                if let sub { Text(sub).nkFont(13).foregroundStyle(Hue.sport.glow) }
-            }
-            c()
         }
     }
 
@@ -238,31 +199,6 @@ extension SportLogSheet {
         return "Most nem sikerült — próbáld újra."
     }
 }
-
-/// − value + with whole-word VoiceOver labels.
-private struct SportStepper: View {
-    let text: String
-    let less: String, more: String
-    let down: () -> Void, up: () -> Void
-    var body: some View {
-        HStack(spacing: 18) {
-            step("−", less, down)
-            Text(text).font(.nkNumber(30)).foregroundStyle(.white).frame(minWidth: 44).lineLimit(1).minimumScaleFactor(0.6)
-            step("+", more, up)
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .contain)
-    }
-    private func step(_ t: String, _ label: String, _ a: @escaping () -> Void) -> some View {
-        Button(action: a) {
-            Text(t).font(.system(size: 22, weight: .medium)).foregroundStyle(.white)
-                .frame(width: 48, height: 44).background(Circle().fill(.white.opacity(0.1)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
 /// Sport → „Ma kihagyom" (spec §5.6): eight reasons; illness or injury does not count as a skip, and the gym follows.
 struct SportSkipSheet: View {
     let tonight: SportTonight?
@@ -273,46 +209,30 @@ struct SportSkipSheet: View {
     @State private var problem: String?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                NKMono(eyebrow)
-                Text("Kihagyod a mai \(sportAccusative(kind))?").nkFont(28, design: .serif).foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Az ok nem kötelező, de segít: betegségnél nem számít kihagyásnak, és a kondit is ehhez igazítom.")
-                    .nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
-                let perRow = typeSize.isAccessibilitySize ? 1 : 2
-                let all = SportSkipReason.allCases
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(stride(from: 0, to: all.count, by: perRow)), id: \.self) { i in
-                        HStack(spacing: 8) {
-                            ForEach(all[i..<min(i + perRow, all.count)], id: \.self) { r in
-                                Button { reason = r } label: {
-                                    Text(r.label).nkFont(14.5, r == reason ? .semibold : .regular)
-                                        .foregroundStyle(r == reason ? NK.ground : .white)
-                                        .padding(.horizontal, 12)
-                                        .frame(maxWidth: .infinity, minHeight: 46)
-                                        .background(Capsule().fill(r == reason ? Hue.sport.glow : .white.opacity(0.09)))
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(r.label)
-                                .accessibilityAddTraits(r == reason ? .isSelected : [])
-                            }
-                        }
+        VKSheetFrame(tone: .terheles, eyebrow: eyebrow, title: "Kihagyod a mai \(sportAccusative(kind))?") {
+            Text("Az ok nem kötelező, de segít: betegségnél nem számít kihagyásnak, és a kondit is ehhez igazítom.")
+                .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+            VKCard(padding: 16) {
+                NKFlowRow {
+                    ForEach(SportSkipReason.allCases, id: \.self) { r in
+                        VKChip(r.label, on: r == reason) { reason = r }
+                            .frame(minHeight: 44)
+                            .accessibilityLabel(r.label)
                     }
                 }
-                if let problem { Text(problem).nkFont(13.5).foregroundStyle(Hue.sport.glow).fixedSize(horizontal: false, vertical: true) }
-                NKPill(busy ? "Küldöm…" : "Kihagyom") { Task { await send() } }
-                    .disabled(busy)
-                    .padding(.top, 6)
             }
-            .padding(22)
+            if let problem { SportProblemLine(text: problem) }
+            VKButton(busy ? "Küldöm…" : "Kihagyom") { Task { await send() } }
+                .disabled(busy)
+                .padding(.top, 6)
         }
     }
 
     private var kind: SportKind { tonight?.sportKind ?? .other }
     private var eyebrow: String {
-        let part = tonight?.time.map { "MA · \($0)" } ?? "MA"
-        return "\(part) · \(kind.name.uppercased())"
+        let part = tonight?.time.map { "Ma · \($0)" } ?? "Ma"
+        return "\(part) · \(kind.name)"
     }
 
     private func send() async {

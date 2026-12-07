@@ -26,49 +26,31 @@ struct SportSlotSheet: View {
     private var edited: SportSlot { var s = slot; s.location = place; return s }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                NKMono(isNew ? "ÚJ RENDSZERES ALKALOM" : "RENDSZERES ALKALOM")
-                Text(isNew ? "Mikor sportolsz?" : sportSlotTitle(slot)).font(.nkSerif(28)).foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                SportFormRow("Milyen sport?") { SportKindChips(selected: $slot.sport) }
-                SportFormRow("Melyik nap?") {
-                    HStack(spacing: 6) {
-                        ForEach(0..<7, id: \.self) { d in
-                            SportTile(text: sportDayTiles[d], on: d == slot.dayOfWeek, label: sportDayNames[d]) { slot.dayOfWeek = d }
-                        }
+        VKSheetFrame(tone: .terheles, eyebrow: isNew ? "Új rendszeres alkalom" : "Rendszeres alkalom",
+                     title: isNew ? "Mikor sportolsz?" : sportSlotTitle(slot)) {
+            SportKindCard(title: "Milyen sport?", selected: SportKind(wire: slot.sport)) { slot.sport = $0.rawValue }
+            SportFormCard("Melyik nap?") {
+                HStack(spacing: 6) {
+                    ForEach(0..<7, id: \.self) { d in
+                        SportDayTile(text: sportDayTiles[d], on: d == slot.dayOfWeek, label: sportDayNames[d]) { slot.dayOfWeek = d }
                     }
-                }
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 14) { timeRows }
-                    VStack(alignment: .leading, spacing: 18) { timeRows }
-                }
-                SportFormRow("Edzés vagy meccs?") { SportMatchToggle(match: Binding(get: { slot.isMatch }, set: { slot.kind = $0 ? "match" : "training" })) }
-                SportFormRow("Hol?") { SportPlaceField(text: $place) }
-                let effect = sportSlotEffect(edited, others: others, week: week)
-                VStack(alignment: .leading, spacing: 8) {
-                    NKMono("EZ VÁLTOZIK")
-                    Text(effect.text).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
-                    if let c = effect.clash { Text(c).nkFont(13.5).foregroundStyle(Hue.sport.glow).fixedSize(horizontal: false, vertical: true) }
-                }
-                .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(20)
-                .accessibilityElement(children: .combine)
-                if let problem { SportSheetProblem(text: problem) }
-                NKPill(busy ? "Mentem…" : problem != nil ? "Újra próbálom" : isNew ? "Felveszem" : "Mentés", glyph: "check-ink") {
-                    Task { await run { try await save(edited) } }
-                }
-                .disabled(busy)
-                .padding(.top, 4)
-                if !isNew {
-                    Button { Task { await run { try await delete(slot) } } } label: {
-                        Text("Alkalom törlése").nkFont(15, .medium).foregroundStyle(Hue.sport.glow).frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(busy)
                 }
             }
-            .padding(22)
+            timeRows
+            SportFormCard("Edzés vagy meccs?") { SportMatchToggle(match: Binding(get: { slot.isMatch }, set: { slot.kind = $0 ? "match" : "training" })) }
+            SportTextCard(title: "Hol?", prompt: "például: Sportcsarnok", text: $place)
+            let effect = sportSlotEffect(edited, others: others, week: week)
+            SportEffectCard(text: effect.text, clash: effect.clash)
+            if let problem { SportProblemLine(text: problem) }
+            VKButton(busy ? "Mentem…" : problem != nil ? "Újra próbálom" : isNew ? "Felveszem" : "Mentés") {
+                Task { await run { try await save(edited) } }
+            }
+            .disabled(busy)
+            .padding(.top, 4)
+            if !isNew {
+                SportDestructiveLine(title: "Alkalom törlése") { Task { await run { try await delete(slot) } } }
+                    .disabled(busy)
+            }
         }
         #if DEBUG
         // Simulator review: `-sportAutoSave YES` presses the save button once (with `-sportSaveFail YES`: the failed state).
@@ -77,14 +59,10 @@ struct SportSlotSheet: View {
     }
 
     @ViewBuilder private var timeRows: some View {
-        SportFormRow("Kezdés") {
-            SportHetStepper(value: slot.time, less: "Korábban", more: "Később",
-                            minus: { slot.time = sportShiftTime(slot.time, by: -15) }, plus: { slot.time = sportShiftTime(slot.time, by: 15) })
-        }
-        SportFormRow("Hossz") {
-            SportHetStepper(value: sportLength(slot.durationMin), less: "Rövidebb", more: "Hosszabb",
-                            minus: { slot.durationMin = max(15, slot.durationMin - 15) }, plus: { slot.durationMin = min(360, slot.durationMin + 15) })
-        }
+        SportStepperCard(label: "Kezdés", value: slot.time, less: "Korábban", more: "Később",
+                         down: { slot.time = sportShiftTime(slot.time, by: -15) }, up: { slot.time = sportShiftTime(slot.time, by: 15) })
+        SportStepperCard(label: "Hossz", value: sportLength(slot.durationMin), less: "Rövidebb", more: "Hosszabb",
+                         down: { slot.durationMin = max(15, slot.durationMin - 15) }, up: { slot.durationMin = min(360, slot.durationMin + 15) })
     }
 
     private func run(_ op: () async throws -> Void) async {
@@ -119,74 +97,53 @@ struct SportEventSheet: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                NKMono(existing == nil ? "ÚJ ESEMÉNY" : "EGYSZERI ESEMÉNY")
-                if let e = existing { shown(e) } else { form }
-                if let problem { SportSheetProblem(text: problem) }
-                if let e = existing {
-                    Button { Task { await run { try await delete(e) } } } label: {
-                        Text(busy ? "Törlöm…" : problem != nil ? "Újra próbálom a törlést" : "Esemény törlése")
-                            .nkFont(15, .medium).foregroundStyle(Hue.sport.glow).frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(busy)
-                } else {
-                    NKPill(busy ? "Mentem…" : problem != nil ? "Újra próbálom" : "Felveszem", glyph: "check-ink") {
-                        var d = draft
-                        d.location = place
-                        Task { await run { try await create(d) } }
-                    }
-                    .disabled(busy)
-                    .padding(.top, 4)
+        VKSheetFrame(tone: .terheles, eyebrow: existing == nil ? "Új esemény" : "Egyszeri esemény",
+                     title: existing.map(sportEventTitle) ?? "Mikor lesz?") {
+            if let e = existing { shown(e) } else { form }
+            if let problem { SportProblemLine(text: problem) }
+            if let e = existing {
+                SportDestructiveLine(title: busy ? "Törlöm…" : problem != nil ? "Újra próbálom a törlést" : "Esemény törlése") {
+                    Task { await run { try await delete(e) } }
                 }
+                .disabled(busy)
+            } else {
+                VKButton(busy ? "Mentem…" : problem != nil ? "Újra próbálom" : "Felveszem") {
+                    var d = draft
+                    d.location = place
+                    Task { await run { try await create(d) } }
+                }
+                .disabled(busy)
+                .padding(.top, 4)
             }
-            .padding(22)
         }
     }
 
     private func shown(_ e: SportEvent) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(sportEventTitle(e)).font(.nkSerif(28)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text("\(sportEventDateLabel(e.date)) · \(sportEventLine(e))").nkFont(15).foregroundStyle(.white.opacity(0.8))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(sportEventEffect).nkFont(13.5).foregroundStyle(Hue.sport.glow).fixedSize(horizontal: false, vertical: true)
+        VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(sportEventDateLabel(e.date)) · \(sportEventLine(e))").font(.body).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(sportEventEffect).font(.subheadline).foregroundStyle(sportBlueLight).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
     @ViewBuilder private var form: some View {
-        Text("Mikor lesz?").font(.nkSerif(28)).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
-        SportFormRow("Milyen sport?") { SportKindChips(selected: $draft.sport) }
-        SportFormRow("Melyik nap?") {
-            SportHetStepper(value: sportEventDateLabel(draft.date), less: "Egy nappal korábban", more: "Egy nappal később",
-                            minus: { if draft.date > today { draft.date = sportAddDays(draft.date, -1) } },
-                            plus: { if draft.date < sportAddDays(today, 365) { draft.date = sportAddDays(draft.date, 1) } })
-        }
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 14) { timeRows }
-            VStack(alignment: .leading, spacing: 18) { timeRows }
-        }
-        SportFormRow("Edzés vagy meccs?") { SportMatchToggle(match: Binding(get: { draft.kind == "match" }, set: { draft.kind = $0 ? "match" : "training" })) }
-        SportFormRow("Hol?") { SportPlaceField(text: $place) }
-        VStack(alignment: .leading, spacing: 8) {
-            NKMono("EZ VÁLTOZIK")
-            Text("\(sportEventDateLabel(draft.date).prefix(1).uppercased() + sportEventDateLabel(draft.date).dropFirst()) \(draft.time)-kor \(draft.sportKind.name.lowercased()), \(sportLength(draft.durationMin)). \(sportEventEffect)")
-                .nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(20)
-        .accessibilityElement(children: .combine)
+        SportKindCard(title: "Milyen sport?", selected: SportKind(wire: draft.sport)) { draft.sport = $0.rawValue }
+        SportStepperCard(label: "Melyik nap?", value: sportEventDateLabel(draft.date), less: "Egy nappal korábban", more: "Egy nappal később",
+                         down: { if draft.date > today { draft.date = sportAddDays(draft.date, -1) } },
+                         up: { if draft.date < sportAddDays(today, 365) { draft.date = sportAddDays(draft.date, 1) } })
+        timeRows
+        SportFormCard("Edzés vagy meccs?") { SportMatchToggle(match: Binding(get: { draft.kind == "match" }, set: { draft.kind = $0 ? "match" : "training" })) }
+        SportTextCard(title: "Hol?", prompt: "például: Sportcsarnok", text: $place)
+        SportEffectCard(text: "\(sportEventDateLabel(draft.date).prefix(1).uppercased() + sportEventDateLabel(draft.date).dropFirst()) \(draft.time)-kor \(draft.sportKind.name.lowercased()), \(sportLength(draft.durationMin)). \(sportEventEffect)")
     }
 
     @ViewBuilder private var timeRows: some View {
-        SportFormRow("Kezdés") {
-            SportHetStepper(value: draft.time, less: "Korábban", more: "Később",
-                            minus: { draft.time = sportShiftTime(draft.time, by: -15) }, plus: { draft.time = sportShiftTime(draft.time, by: 15) })
-        }
-        SportFormRow("Hossz") {
-            SportHetStepper(value: sportLength(draft.durationMin), less: "Rövidebb", more: "Hosszabb",
-                            minus: { draft.durationMin = max(15, draft.durationMin - 15) }, plus: { draft.durationMin = min(360, draft.durationMin + 15) })
-        }
+        SportStepperCard(label: "Kezdés", value: draft.time, less: "Korábban", more: "Később",
+                         down: { draft.time = sportShiftTime(draft.time, by: -15) }, up: { draft.time = sportShiftTime(draft.time, by: 15) })
+        SportStepperCard(label: "Hossz", value: sportLength(draft.durationMin), less: "Rövidebb", more: "Hosszabb",
+                         down: { draft.durationMin = max(15, draft.durationMin - 15) }, up: { draft.durationMin = min(360, draft.durationMin + 15) })
     }
 
     private func run(_ op: () async throws -> Void) async {
@@ -210,48 +167,18 @@ func sportSaveProblem(_ error: Error) -> String {
 
 // MARK: - Shared form bits
 
-private struct SportFormRow<C: View>: View {
-    let title: String
-    @ViewBuilder let content: () -> C
-    init(_ title: String, @ViewBuilder _ content: @escaping () -> C) { self.title = title; self.content = content }
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).nkFont(15.5, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// The eleven sports as chips that wrap whole words.
-private struct SportKindChips: View {
-    @Binding var selected: String
-    var body: some View {
-        NKFlowRow {
-            ForEach(SportKind.chips, id: \.self) { k in
-                let on = SportKind(wire: selected) == k
-                Button { selected = k.rawValue } label: { SportChipView(text: k == .other ? "Egyéb" : k.name, on: on) }
-                    .buttonStyle(.plain)
-                    .frame(minHeight: 44)
-                    .accessibilityLabel(k == .other ? "Egyéb" : k.name)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-    }
-}
-
-private struct SportTile: View {
+private struct SportDayTile: View {
     let text: String
     let on: Bool
     let label: String
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(text).nkFont(14, on ? .semibold : .regular)
-                .foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+            Text(text).font(.subheadline.weight(on ? .bold : .regular))
+                .foregroundStyle(on ? VK.ground : VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 12).fill(on ? Hue.sport.glow : .white.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? Color.white : .white.opacity(0.08)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -262,62 +189,6 @@ private struct SportTile: View {
 private struct SportMatchToggle: View {
     @Binding var match: Bool
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach([false, true], id: \.self) { m in
-                Button { match = m } label: {
-                    Text(m ? "Meccs" : "Edzés").nkFont(14.5, m == match ? .semibold : .regular)
-                        .foregroundStyle(m == match ? NK.ground : .white)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(m == match ? Hue.sport.glow : .white.opacity(0.09)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(m == match ? .isSelected : [])
-            }
-        }
-    }
-}
-
-private struct SportPlaceField: View {
-    @Binding var text: String
-    var body: some View {
-        TextField("", text: $text, prompt: Text("például: Sportcsarnok").foregroundStyle(.white.opacity(0.4)))
-            .nkFont(15).foregroundStyle(.white).padding(12)
-            .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.07)))
-            .accessibilityLabel("Hol")
-    }
-}
-
-/// − value + (spike stepper), whole-word VoiceOver labels.
-private struct SportHetStepper: View {
-    let value: String
-    let less: String, more: String
-    let minus: () -> Void, plus: () -> Void
-    var body: some View {
-        HStack(spacing: 10) {
-            step("−", less, minus)
-            Text(value).font(.nkNumber(20)).foregroundStyle(.white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity)
-                .accessibilityLabel(value)
-            step("+", more, plus)
-        }
-        .accessibilityElement(children: .contain)
-    }
-    private func step(_ t: String, _ label: String, _ a: @escaping () -> Void) -> some View {
-        Button(action: a) {
-            Text(t).font(.system(size: 20, weight: .medium)).foregroundStyle(.white)
-                .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(0.1)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
-private struct SportSheetProblem: View {
-    let text: String
-    var body: some View {
-        Text(text).nkFont(13.5).foregroundStyle(Hue.sport.glow).fixedSize(horizontal: false, vertical: true)
-            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Hue.sport.glow.opacity(0.12)))
-            .accessibilityAddTraits(.isStaticText)
+        VKSegments(["Edzés", "Meccs"], selected: Binding(get: { match ? "Meccs" : "Edzés" }, set: { match = $0 == "Meccs" }))
     }
 }

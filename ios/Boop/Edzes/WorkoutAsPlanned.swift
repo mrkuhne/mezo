@@ -99,30 +99,32 @@ struct WorkoutAsPlannedSheet: View {
     }
 
     var body: some View {
-        NKSheetFrame(hue: .mozgas, eyebrow: "Edzés pótlása · \(dayWord)", title: model.workout?.title ?? model.title,
+        VKSheetFrame(tone: .terheles, eyebrow: "Edzés pótlása · \(dayWord)", title: model.workout?.title ?? model.title,
                      closable: !model.booking) {
-            VStack(alignment: .leading, spacing: 14) {
-                if model.loading {
-                    Text("Nézem a terv sorozatait…").nkFont(14).foregroundStyle(.white.opacity(0.6))
-                } else if let problem = model.problem, model.workout == nil {
+            if model.loading {
+                Text("Nézem a terv sorozatait…").font(.subheadline).foregroundStyle(VK.ink2)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+            } else if let problem = model.problem, model.workout == nil {
+                VKCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(problem).nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
-                        NKPill("Újra", primary: false) { Task { await model.load() } }
+                        Text(problem).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                        VKButton("Újra", primary: false) { Task { await model.load() } }
                     }
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(24)
-                } else {
-                    sets
-                    when
-                    Text("A terv számaival könyvelem; a súlyt gyakorlatonként itt átírhatod, utána már nem.")
-                        .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
-                    if let problem = model.problem {
-                        Text(problem).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
-                    }
+                }
+            } else {
+                sets
+                when
+                Text("A terv számaival könyvelem; a súlyt gyakorlatonként itt átírhatod, utána már nem.")
+                    .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                if let problem = model.problem {
+                    Text(problem).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 }
             }
         }
         .safeAreaInset(edge: .bottom) {
-            QuickFoot(title: "Megvolt", busy: model.booking, disabled: model.payload == nil) {
+            VKSheetFoot(title: "Megvolt", busy: model.booking, disabled: model.payload == nil) {
                 Task { if let toast = await model.book(ritmus: ritmus) { onDone(toast) } }
             }
         }
@@ -134,71 +136,68 @@ struct WorkoutAsPlannedSheet: View {
     }
 
     private var sets: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            NKMono("A TERV SOROZATAI").padding(.bottom, 10)
-            ForEach(Array(model.rows.enumerated()), id: \.element.id) { k, r in
-                if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-                Button {
-                    if model.editing == r.id { model.editing = nil } else { model.editing = r.id; weightText = "" }
-                } label: {
-                    HStack(spacing: 10) {
-                        Text(r.name).nkFont(15, .medium).foregroundStyle(.white).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(r.setsText).nkFont(12.5, design: .monospaced)
-                            .foregroundStyle(r.needsWeight ? .white.opacity(0.5) : Hue.mozgas.glow)
+        VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("A terv sorozatai").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.bottom, 6)
+                ForEach(Array(model.rows.enumerated()), id: \.element.id) { k, r in
+                    if k > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                    Button {
+                        if model.editing == r.id { model.editing = nil } else { model.editing = r.id; weightText = "" }
+                    } label: {
+                        HStack(spacing: 10) {
+                            Text(r.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(r.setsText).font(.footnote.weight(.medium)).monospacedDigit()
+                                .foregroundStyle(r.needsWeight ? VK.ink3 : VK.terheles2)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
-                    .frame(minHeight: 40)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("A súly átírása")
-                .frameProbe("asp.\(r.name)")
-                if model.editing == r.id {
-                    HStack(spacing: 10) {
-                        TextField("", text: $weightText, prompt: Text("kg").foregroundStyle(.white.opacity(0.4)))
-                            .keyboardType(.decimalPad).nkFont(16).foregroundStyle(.white)
-                            .onChange(of: weightText) { model.setWeight(weightText, for: r.id) }
-                        Text("kg").nkFont(13).foregroundStyle(.white.opacity(0.55))
-                        Button("Kész") { model.editing = nil }.nkFont(13, .semibold).foregroundStyle(.white).buttonStyle(.plain)
+                    .buttonStyle(.plain)
+                    .accessibilityHint("A súly átírása")
+                    .frameProbe("asp.\(r.name)")
+                    if model.editing == r.id {
+                        HStack(spacing: 10) {
+                            TextField("", text: $weightText, prompt: Text("kg").foregroundStyle(VK.ink3))
+                                .keyboardType(.decimalPad).font(.body).foregroundStyle(VK.ink)
+                                .onChange(of: weightText) { model.setWeight(weightText, for: r.id) }
+                            Text("kg").font(.subheadline).foregroundStyle(VK.ink2)
+                            Button("Kész") { model.editing = nil }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                                .buttonStyle(.plain).frame(minWidth: 44, minHeight: 44)
+                        }
+                        .padding(.horizontal, 12).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.07)))
+                        .padding(.bottom, 8)
                     }
-                    .padding(12).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.06)))
-                    .padding(.bottom, 8)
                 }
             }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(24)
     }
 
     private var when: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                NKGlyph("clock-ink", .white.opacity(0.7), size: 14)
-                NKMono("MIKOR")
-                Spacer(minLength: 8)
-                Text(model.startLabel).nkFont(13, .medium).foregroundStyle(Hue.mozgas.glow)
-            }
-            HStack(spacing: 8) {
-                chip("A terv ideje", on: model.planTime) { model.pickPlanTime() }
-                chip("Más időpont", on: !model.planTime) { model.pickOtherTime() }
-            }
-            if !model.planTime {
-                DatePicker("Mikor", selection: Binding(get: { model.startedAt }, set: { model.startedAt = $0 }),
-                           displayedComponents: [.hourAndMinute])
-                    .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(Hue.mozgas.glow)
-                    .environment(\.locale, Locale(identifier: "hu_HU"))
+        VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 7) {
+                    Image(systemName: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                    Text("Mikor").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Spacer(minLength: 8)
+                    Text(model.startLabel).font(.subheadline.weight(.semibold)).foregroundStyle(VK.terheles2)
+                }
+                HStack(spacing: 8) {
+                    chip("A terv ideje", on: model.planTime) { model.pickPlanTime() }
+                    chip("Más időpont", on: !model.planTime) { model.pickOtherTime() }
+                }
+                if !model.planTime {
+                    DatePicker("Mikor", selection: Binding(get: { model.startedAt }, set: { model.startedAt = $0 }),
+                               displayedComponents: [.hourAndMinute])
+                        .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(VK.terheles2)
+                        .environment(\.locale, Locale(identifier: "hu_HU"))
+                }
             }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(24)
     }
 
     private func chip(_ text: String, on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(text).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : .white.opacity(0.85))
-                .padding(.horizontal, 12).frame(minHeight: 34)
-                .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.08)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-        .frameProbe("asp.chip.\(text)")
+        VKChip(text, on: on, action: action)
+            .frameProbe("asp.chip.\(text)")
     }
 }

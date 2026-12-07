@@ -3,9 +3,9 @@ import BoopCore
 import BoopDesign
 
 /// Sport → Hét (`mezo-r36n9.204`, spec §5.3, spike `SportHet` + `SportBeosztas`): the week's totals and its two lanes
-/// (filled = done, outlined = planned, today in coral), the six-week load, then the weekly rhythm — the recurring
-/// slots, the one-off events and the eleven kinds he can enter. The week comes from `SportStore`, the rest from its
-/// `schedule`; every sheet is presented by the room (page level).
+/// (filled = done, outlined = planned, today in the sport's blue), the six-week load, then the weekly rhythm — the
+/// recurring slots, the one-off events and the eleven kinds he can enter. The week comes from `SportStore`, the rest
+/// from its `schedule`; every sheet is presented by the room (page level).
 struct SportHet: View {
     let week: SportOverview
     let schedule: SportScheduleStore
@@ -14,18 +14,19 @@ struct SportHet: View {
 
     var body: some View {
         hero
-        SportGlassCard("TERHELÉS · 6 HÉT", trailing: "megterhelés × perc") { loadCard }
+        SportGlassCard("Terhelés · 6 hét", trailing: "megterhelés × perc") { loadCard }
         VStack(alignment: .leading, spacing: 4) {
-            NKMono("A HETI REND")
+            Text("A heti rend").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                .accessibilityAddTraits(.isHeader)
             Text("Itt állítod, mikor sportolsz. A kondi napjait az Évadban, a sportot itt — a kettő együtt adja a hetet.")
-                .nkFont(13).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4).padding(.top, 10)
         .accessibilityElement(children: .combine)
-        SportGlassCard("RENDSZERES ALKALMAK", trailing: schedule.slots.map { "\($0.count)" }) { slotsCard }
-        SportGlassCard("EGYSZERI ESEMÉNYEK", trailing: schedule.events.map { "\($0.count)" }) { eventsCard }
-        SportGlassCard("MILYEN SPORTOT ÍRHATSZ BE") {
+        SportGlassCard("Rendszeres alkalmak", trailing: schedule.slots.map { "\($0.count)" }) { slotsCard }
+        SportGlassCard("Egyszeri események", trailing: schedule.events.map { "\($0.count)" }) { eventsCard }
+        SportGlassCard("Milyen sportot írhatsz be") {
             let used = Set((schedule.slots ?? []).map(\.sportKind))
             NKFlowRow {
                 ForEach(SportKind.chips, id: \.self) { k in
@@ -40,52 +41,45 @@ struct SportHet: View {
     // MARK: - Hero
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 22) { figures }
-                VStack(alignment: .leading, spacing: 10) { figures }
-            }
-            HStack(alignment: .bottom, spacing: 8) {
-                ForEach(sportLanes(week)) { d in
-                    VStack(spacing: 5) {
-                        lane(d.gymShare, color: sportGymColor, done: d.gymDone)
-                        lane(d.sportShare, color: Hue.sport.glow, done: d.sportDone)
-                        Text(d.name).nkFont(11.5, d.today ? .semibold : .regular)
-                            .foregroundStyle(d.today ? Hue.sport.glow : .white.opacity(0.65))
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(d.label)
+        VKCard(padding: 18) {
+            VStack(alignment: .leading, spacing: 14) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 22) { figures }
+                    VStack(alignment: .leading, spacing: 10) { figures }
                 }
+                HStack(alignment: .bottom, spacing: 8) {
+                    ForEach(sportLanes(week)) { d in
+                        VStack(spacing: 5) {
+                            lane(d.gymShare, color: sportGymColor, done: d.gymDone)
+                            lane(d.sportShare, color: sportBlue, done: d.sportDone)
+                            Text(d.name).font(.caption.weight(d.today ? .bold : .regular))
+                                .foregroundStyle(d.today ? sportBlueLight : VK.ink2)
+                                .lineLimit(1).minimumScaleFactor(0.5)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(d.label)
+                    }
+                }
+                .frame(minHeight: 130)
+                NKFlowRow(spacing: 16) {
+                    legend(Circle().fill(sportGymColor), "kondi")
+                    legend(Circle().fill(sportBlue), "sport")
+                    legend(RoundedRectangle(cornerRadius: 2).stroke(VK.ink2, lineWidth: 1), "tervben")
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Jelmagyarázat: kitöltött sáv kész, körvonalas tervben; felül kondi, alul sport.")
             }
-            .frame(minHeight: 130)
-            NKFlowRow(spacing: 16) {
-                legend(Circle().fill(sportGymColor), "kondi")
-                legend(Circle().fill(Hue.sport.glow), "sport")
-                legend(RoundedRectangle(cornerRadius: 2).stroke(.white.opacity(0.6), lineWidth: 1), "tervben")
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Jelmagyarázat: kitöltött sáv kész, körvonalas tervben; felül kondi, alul sport.")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18).nkGlass(28)
     }
 
     @ViewBuilder private var figures: some View {
-        ForEach(Array(sportWeekFigures(week).enumerated()), id: \.offset) { _, f in
-            VStack(alignment: .leading, spacing: 1) {
-                Text(f.value).font(.custom(Lagy.outfitFamily, size: 24, relativeTo: .title2).weight(.medium))
-                    .foregroundStyle(f.lit ? Hue.sport.glow : .white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                Text(f.label).nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.75))
-            }
-            .accessibilityElement(children: .combine)
-        }
+        ForEach(Array(sportWeekFigures(week).enumerated()), id: \.offset) { _, f in SportBigNumber(f) }
     }
 
     private func lane(_ share: Double, color: Color, done: Bool) -> some View {
         ZStack(alignment: .bottom) {
-            RoundedRectangle(cornerRadius: 6).fill(.white.opacity(0.05)).frame(height: 52)
+            RoundedRectangle(cornerRadius: 6).fill(VK.track).frame(height: 52)
             if share > 0 {
                 RoundedRectangle(cornerRadius: 6).fill(done ? color : color.opacity(0.18))
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(color, lineWidth: done ? 0 : 1.2))
@@ -97,7 +91,7 @@ struct SportHet: View {
     private func legend<S: View>(_ swatch: S, _ text: String) -> some View {
         HStack(spacing: 6) {
             swatch.frame(width: 9, height: 8)
-            Text(text).nkFont(12.5).foregroundStyle(.white.opacity(0.8))
+            Text(text).font(.footnote).foregroundStyle(VK.ink2)
         }
     }
 
@@ -110,12 +104,12 @@ struct SportHet: View {
                     ForEach(sportLoadBars(load)) { w in
                         VStack(spacing: 4) {
                             VStack(spacing: 2) {
-                                if w.sport > 0 { RoundedRectangle(cornerRadius: 4).fill(Hue.sport.glow).frame(height: max(3, CGFloat(w.sportShare) * 110)) }
+                                if w.sport > 0 { RoundedRectangle(cornerRadius: 4).fill(sportBlue).frame(height: max(3, CGFloat(w.sportShare) * 110)) }
                                 if w.gym > 0 { RoundedRectangle(cornerRadius: 4).fill(sportGymColor).frame(height: max(3, CGFloat(w.gymShare) * 110)) }
                             }
                             .frame(height: 114, alignment: .bottom)
-                            Text(w.label).nkFont(10.5, w.current ? .semibold : .regular)
-                                .foregroundStyle(.white.opacity(w.current ? 0.95 : 0.55)).lineLimit(1).minimumScaleFactor(0.5)
+                            Text(w.label).font(.caption2.weight(w.current ? .bold : .regular))
+                                .foregroundStyle(w.current ? VK.ink : VK.ink3).lineLimit(1).minimumScaleFactor(0.5)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -123,16 +117,15 @@ struct SportHet: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(sportLoadSummary(load))
                 if let note = sportLoadUnknownNote(load) {
-                    Text(note).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    Text(note).font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
                 }
             }
         } else if schedule.weeksLoad != nil {
-            quiet("Még nincs terhelési adat — az első rögzített alkalom után itt lesz.")
+            SportQuiet("Még nincs terhelési adat — az első rögzített alkalom után itt lesz.")
         } else if schedule.problem != nil || schedule.offline {
-            quiet(schedule.offline ? "Nincs net — a terhelést később mutatom." : "A terhelést most nem érem el.")
+            SportQuiet(schedule.offline ? "Nincs net — a terhelést később mutatom." : "A terhelést most nem érem el.")
         } else {
-            RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.06)).frame(height: 130)
-                .accessibilityLabel("Töltöm")
+            SportSkeleton(height: 130)
         }
     }
 
@@ -142,10 +135,11 @@ struct SportHet: View {
         VStack(alignment: .leading, spacing: 0) {
             if let slots = schedule.slots {
                 if slots.isEmpty {
-                    quiet("Még nincs rendszeres alkalmad. Vedd fel, mikor sportolsz, és mellé teszem a kondit.")
+                    SportQuiet("Még nincs rendszeres alkalmad. Vedd fel, mikor sportolsz, és mellé teszem a kondit.")
                         .padding(.vertical, 6)
                 }
-                ForEach(slots, id: \.self.listID) { sl in
+                ForEach(Array(slots.enumerated()), id: \.element.listID) { k, sl in
+                    if k > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
                     Button { open(.slot(sl)) } label: {
                         row(title: sportSlotTitle(sl), line: sportSlotLine(sl))
                     }
@@ -154,23 +148,23 @@ struct SportHet: View {
                     .accessibilityHint("Megnyitja a szerkesztést")
                 }
             } else if schedule.problem != nil {
-                quiet(schedule.problem == .offline ? "Nincs net, és még nincs elmentett heti rended." : "A heti rendedet most nem érem el.")
+                SportQuiet(schedule.problem == .offline ? "Nincs net, és még nincs elmentett heti rended." : "A heti rendedet most nem érem el.")
                     .padding(.vertical, 6)
             } else {
-                RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.06)).frame(height: 54).padding(.vertical, 6)
-                    .accessibilityLabel("Töltöm")
+                SportSkeleton().padding(.vertical, 6)
             }
             if let gone = schedule.removed {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Kitöröltem: \(sportSlotTitle(gone))").nkFont(13).foregroundStyle(.white.opacity(0.7))
+                    Text("Kitöröltem: \(sportSlotTitle(gone))").font(.footnote).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Button(action: restore) { Text("Visszavonás").nkFont(14, .semibold).foregroundStyle(Hue.sport.glow) }.buttonStyle(.plain)
+                    Button(action: restore) { Text("Visszavonás").font(.subheadline.weight(.semibold)).foregroundStyle(sportBlueLight) }
+                        .buttonStyle(.plain)
                         .frame(minHeight: 44)
                 }
                 .padding(.top, 4)
             }
-            NKPill("Új rendszeres alkalom", glyph: "plus-ink", primary: false) { open(.newSlot) }
+            VKButton("Új rendszeres alkalom", primary: false) { open(.newSlot) }
                 .padding(.top, 8)
                 .disabled(schedule.slots == nil)
         }
@@ -182,7 +176,7 @@ struct SportHet: View {
         VStack(alignment: .leading, spacing: 10) {
             if let events = schedule.events {
                 if events.isEmpty {
-                    quiet("Nincs előtted egyszeri esemény. Ide jön például egy torna vagy egy hétvégi túra.")
+                    SportQuiet("Nincs előtted egyszeri esemény. Ide jön például egy torna vagy egy hétvégi túra.")
                 }
                 ForEach(events) { e in
                     Button { open(.event(e)) } label: { eventRow(e) }
@@ -192,11 +186,11 @@ struct SportHet: View {
                         .accessibilityHint("Megnyitja, itt törölheted")
                 }
             } else if schedule.problem != nil {
-                quiet("Az eseményeidet most nem érem el.")
+                SportQuiet("Az eseményeidet most nem érem el.")
             } else {
-                RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.06)).frame(height: 54).accessibilityLabel("Töltöm")
+                SportSkeleton()
             }
-            NKPill("Új esemény", glyph: "plus-ink", primary: false) { open(.newEvent) }
+            VKButton("Új esemény", primary: false) { open(.newEvent) }
         }
     }
 
@@ -204,18 +198,18 @@ struct SportHet: View {
         let tile = sportEventTile(e.date)
         return HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 0) {
-                Text(tile.month).font(.nkMono(10, .semibold)).foregroundStyle(Hue.sport.glow)
-                Text(tile.day).font(.nkNumber(26)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                Text(vkSentence(tile.month)).font(.caption.weight(.semibold)).foregroundStyle(sportBlueLight)
+                Text(tile.day).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
+                    .foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.6)
             }
-            .frame(width: 50, height: 54).background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.08)))
+            .frame(width: 54, height: 58).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
             VStack(alignment: .leading, spacing: 2) {
-                Text(sportEventTitle(e)).nkFont(15, .medium).foregroundStyle(.white)
-                Text(sportEventLine(e)).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
-                Text(sportEventEffect).nkFont(12.5).foregroundStyle(Hue.sport.glow).fixedSize(horizontal: false, vertical: true)
+                Text(sportEventTitle(e)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                Text(sportEventLine(e)).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(sportEventEffect).font(.footnote).foregroundStyle(sportBlueLight).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
-                .padding(.top, 4)
+            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(VK.ink3).padding(.top, 4)
         }
         .contentShape(Rectangle())
     }
@@ -224,20 +218,15 @@ struct SportHet: View {
 
     private func row(title: String, line: String) -> some View {
         HStack(spacing: 12) {
-            NKGlyph("ball-sun", .white, size: 18).accessibilityHidden(true)
+            VKGlyphDisc(icon: "sportscourt.fill", hue: sportBlue, size: 34)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).nkFont(15, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                Text(line).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                Text(line).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(VK.ink3)
         }
         .padding(.vertical, 10).frame(minHeight: 44).contentShape(Rectangle())
-    }
-
-    private func quiet(_ text: String) -> some View {
-        Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.72)).fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
