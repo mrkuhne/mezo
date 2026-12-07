@@ -39,19 +39,7 @@ struct NapView: View {
         { atrendezes = false; openDestination(.chat) }
     }
 
-    private var state: NapEmptyState {
-        guard let link else { return .notConnected }
-        var progress: Double?
-        var online = true, failed = false
-        switch link.sync.phase {
-        case .running(let p): progress = p
-        case .failed(.offline): online = false
-        case .failed: failed = true
-        default: break
-        }
-        let t = link.sync.totals ?? link.sync.lastSummary
-        return .from(connected: link.connected, syncProgress: progress, nights: t?.nights ?? 0, calendarRows: t?.events ?? 0, online: online, syncFailed: failed)
-    }
+    private var state: NapEmptyState { napEmptyState(link) }
 
     /// Simulator review (`-preview shell`) always shows the brief (the preview user is never connected), unless
     /// `-previewEmpty YES` asks for the empty states.
@@ -186,6 +174,22 @@ struct NapView: View {
         default: break
         }
     }
+}
+
+
+/// The morning's empty state from the Health link (shared by Nap and the Világos Ma page).
+@MainActor func napEmptyState(_ link: HealthLink?) -> NapEmptyState {
+        guard let link else { return .notConnected }
+        var progress: Double?
+        var online = true, failed = false
+        switch link.sync.phase {
+        case .running(let p): progress = p
+        case .failed(.offline): online = false
+        case .failed: failed = true
+        default: break
+        }
+        let t = link.sync.totals ?? link.sync.lastSummary
+        return .from(connected: link.connected, syncProgress: progress, nights: t?.nights ?? 0, calendarRows: t?.events ?? 0, online: online, syncFailed: failed)
 }
 
 /// The page-level sheets of Ma and its rooms (boop-ios.md §9): the detail sheet behind a Boop mondja phrase or a

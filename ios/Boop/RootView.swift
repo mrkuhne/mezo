@@ -25,6 +25,8 @@ struct RootView: View {
     @State private var suly: SulyStore?
     /// The Sport area's data (`mezo-r36n9.203`): the week of gym + sport, tonight's sport, the hints.
     @State private var sport: SportStore?
+    /// The vital readings of the new Ma page and score pages (`mezo-r36n9.288.3`).
+    @State private var vitals: VitalsStore?
     /// The day capacity's writes (B7, mezo-r36n9.17): his label of how an event felt.
     @State private var kapacitas: KapacitasClient?
     /// The season's load-vs-recovery read for the Évad page (B7 K2).
@@ -85,6 +87,7 @@ struct RootView: View {
         .environment(sport)
         .environment(\.kapacitasClient, kapacitas)
         .environment(kapacitasStore)
+        .environment(vitals)
         .onChange(of: session.state, initial: true) { _, state in updateLink(state) }
         .background { if let link, case .ready = session.state { SyncTriggers(link: link) } }
         .background {
@@ -103,7 +106,11 @@ struct RootView: View {
             if let ritmus, let kapacitasStore, case .ready = session.state { KapacitasTriggers(env: ritmus, store: kapacitasStore) }
         }
         .background {
-            if let evad, case .ready(let me) = session.state { WeeklyReviewTriggers(store: evad).id(me.id) }
+            // Évad is hidden (`mezo-r36n9.288.3`): its Sunday notification is not armed, and a pending one is removed
+            if let evad, case .ready(let me) = session.state {
+                if HiddenAreas.isHidden(HiddenArea.evad) { Color.clear.task { await WeeklyReviewReminder.signedOut(center: SystemReminderCenter()) } }
+                else { WeeklyReviewTriggers(store: evad).id(me.id) }
+            }
         }
     }
 
@@ -124,7 +131,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; sport = nil; kapacitas = nil; kapacitasStore = nil
+            penz = nil; level = nil; evad = nil; suly = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -156,6 +163,7 @@ struct RootView: View {
                 suly = SulyPreview.store(cache: cache)
                 Task { await SulyPreview.primeCache(previewCache) }
                 sport = SportPreview.store(cache: cache)
+                vitals = VitalsStore(reader: PreviewVitalsReader())
                 // B7 K3: the Átrendezés week answers from fixtures; the rest goes on to PreviewTransport
                 kapacitas = KapacitasClient(raw: KapacitasPreview.raw)
                 let previewKap = KapacitasStore(client: kapacitas, cache: cache, outbox: ritmus?.outbox)
@@ -186,6 +194,7 @@ struct RootView: View {
             evad = EvadStore(client: EvadClient(raw: session.raw), cache: cache)
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)
             sport = SportStore(client: SportClient(raw: session.raw), cache: cache)
+            vitals = VitalsStore(reader: HealthKitReader())
             kapacitas = KapacitasClient(raw: session.raw)
             let liveKap = KapacitasStore(client: kapacitas, cache: cache, outbox: ritmus?.outbox)
             kapacitasStore = liveKap

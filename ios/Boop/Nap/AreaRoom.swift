@@ -221,7 +221,7 @@ struct AreaRoom: View {
             NKMenuItem(glyph: "chart-deep", name: "Előzmények", sub: "A hét napjai") { selected = "Előzmények" },
             NKMenuItem(glyph: "heart-cream", name: "Pulzus", sub: "Nyugalmi és napi pulzus") { ctx.drill(.pulzus) },
             NKMenuItem(glyph: "moon-cream", name: "Mi hat rá", sub: "Amit a számaidban látok") { selected = "Hét" },
-        ], hue: hue)
+        ].filter { $0.id != "Pulzus" || !HiddenAreas.isHidden(.pulzus) }, hue: hue)
     }
 
     @ViewBuilder private var alvasHet: some View {

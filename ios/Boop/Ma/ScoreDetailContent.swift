@@ -1,0 +1,168 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// What a score page shows for one score (spec §5.3): a pure picture of the brief and the vital readings.
+struct ScoreDetailContent {
+    struct Value { let icon, title: String; let value: String?; let unit: String; let delta: String?; let deltaColor: Color; let note: String }
+    struct Reading { let title: String; let text: String }
+    struct Trend {
+        let icon, title: String; let value: String?; let unit: String
+        let status: (text: String, color: Color, icon: String)?
+        let series: [Double?]; let band: ClosedRange<Double>?; let accessibility: String
+    }
+
+    let kind: ScoreKind
+    let ring: ScoreRing
+    let hue: VKHue
+    let tone: VKHeroTone
+    let heroWord: String
+    let baseline: String
+    let values: [Value]
+    let reading: Reading?
+    let whyNoData: String?
+    let timeline: [TimelineEntry]
+    let trends: [Trend]
+
+    init(kind: ScoreKind, brief: Brief?, vitals: [VitalKind: VitalReading], vitalsUnavailable: Bool) {
+        self.kind = kind
+        let ring = dailyScores(brief).first { $0.kind == kind }!
+        self.ring = ring
+        let all = brief.map(dayTimeline) ?? []
+        switch kind {
+        case .regeneracio:
+            hue = .regeneracio; tone = .regeneracio
+            let m = brief?.metric(.forma)
+            heroWord = ring.percent == nil ? "" : (m?.headline ?? "")
+            baseline = ring.percent == nil ? "" : ring.caption
+            values = [Self.vitalValue(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals),
+                      Self.vitalValue(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
+            reading = m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Boop olvasata" : $0.headline, text: $0.sentence) }
+            if let l = ring.learning {
+                whyNoData = "Még tanulom a szokásodat: \(l.done) éjszakát ismerek a \(l.of)-ből. Ha minden éjjel hordod az órát, két hét után megjelenik a pontszám."
+            } else if ring.percent == nil {
+                whyNoData = "Ma még nem látom a tegnapi éjszakát. Ha nem volt rajtad az óra, rögzítsd az alvást a „+” gombbal."
+            } else { whyNoData = nil }
+            timeline = all.filter { [.sleep, .checkin, .workout, .sport].contains($0.kind) }
+            trends = [Self.vitalTrend(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals),
+                      Self.vitalTrend(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
+        case .alvas:
+            hue = .alvas; tone = .alvas
+            let m = brief?.metric(.alvas)
+            let sleep = brief?.day.sleep
+            heroWord = ring.percent == nil ? "" : (m?.headline ?? "")
+            baseline = sleep.map { s in
+                [s.bedtime.map { "Lefekvés \($0)" }, s.wakeup.map { "ébredés \($0)" }].compactMap { $0 }.joined(separator: " · ")
+            } ?? ""
+            let target = brief?.day.bedtimeTarget
+            values = [
+                Value(icon: "bed.double.fill", title: "Alvásidő", value: sleep.map { sleepDuration($0.totalMin) }, unit: "",
+                      delta: nil, deltaColor: VK.ink2, note: target.map { "Ma este cél: \($0)" } ?? "tegnap éjjel"),
+                Value(icon: "moon.zzz.fill", title: "Mélyalvás", value: sleep?.deepMin.map(sleepDuration), unit: "",
+                      delta: nil, deltaColor: VK.ink2, note: "tegnap éjjel"),
+            ]
+            reading = m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Boop olvasata" : $0.headline, text: $0.sentence) }
+            whyNoData = ring.percent == nil
+                ? "Nem látom a tegnapi éjszakát. Ha nem volt rajtad az óra, a „+” gombbal kézzel is rögzítheted az alvást." : nil
+            timeline = all.filter { $0.kind == .sleep || $0.kind == .bedtime }
+            let deep = (brief?.day.deepSleepWeek ?? []).map { $0.map(Double.init) }
+            let known = deep.compactMap { $0 }.sorted()
+            let deepBand: ClosedRange<Double>? = known.count >= 5 ? percentile(known, 0.2)...percentile(known, 0.8) : nil
+            trends = [
+                Trend(icon: "moon.zzz.fill", title: "Mélyalvás · 7 nap", value: (deep.last ?? nil).map { "\(Int($0))" }, unit: "perc",
+                      status: nil, series: deep, band: deepBand,
+                      accessibility: "Mélyalvás az elmúlt hét napban" + ((deep.last ?? nil).map { ", tegnap \(Int($0)) perc" } ?? "")),
+                Self.vitalTrend(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals),
+            ]
+        case .terheles:
+            hue = .terheles; tone = .terheles
+            let t = brief?.terheles
+            heroWord = switch t?.state {
+            case .under: "A cél alatt"
+            case .in: "A célsávban"
+            case .over: "A cél felett"
+            case .learning: "Tanulom a célod"
+            default: ""
+            }
+            baseline = ring.band.map { "Mai cél: \($0.lowerBound)–\($0.upperBound) % — a Regenerációdból" } ?? ""
+            let steps = brief?.day.steps
+            let kcal = brief?.day.activeKcal
+            values = [
+                Self.measured(.steps, "figure.walk", "Lépés", steps.map(Double.init), vitals,
+                              goal: brief.map { "cél \(maThousands($0.day.stepsGoal))" }),
+                Self.measured(.activeKcal, "flame.fill", "Aktív energia", kcal.map(Double.init), vitals, goal: nil),
+            ]
+            reading = Self.terhelesReading(ring: ring, state: t?.state)
+            whyNoData = ring.percent == nil
+                ? "Ma még nem látok se lépést, se edzést. Amint az órád vagy a telefonod szinkronizál, vagy rögzítesz egy edzést, megjelenik." : nil
+            timeline = all.filter { $0.kind == .workout || $0.kind == .sport }
+            trends = [Self.vitalTrend(.steps, "figure.walk", "Lépés", vitals),
+                      Self.vitalTrend(.activeKcal, "flame.fill", "Aktív energia", vitals)]
+        }
+        _ = vitalsUnavailable
+    }
+
+    private static func terhelesReading(ring: ScoreRing, state: Brief.Terheles.State?) -> Reading? {
+        guard let p = ring.percent else { return nil }
+        guard let band = ring.band else {
+            return Reading(title: "Ma eddig \(p) %", text: "A mai célsávodat a Regenerációdból számolom; amíg azt még tanulom, csak a terhelést mutatom.")
+        }
+        let text: String = switch state {
+        case .under: "Ma eddig \(p) %, a mai célod \(band.lowerBound)–\(band.upperBound) %. Belefér még egy edzés vagy egy hosszabb séta."
+        case .over: "Ma eddig \(p) %, ez a mai célod (\(band.lowerBound)–\(band.upperBound) %) felett van. Este pihenj, és feküdj le időben."
+        default: "Ma eddig \(p) %, épp a mai célodban (\(band.lowerBound)–\(band.upperBound) %). Ezt a szintet érdemes tartani."
+        }
+        return Reading(title: "A mai terhelésed", text: text)
+    }
+
+    /// A value card of a vital: today's value, how it sits against your usual range.
+    private static func vitalValue(_ k: VitalKind, _ icon: String, _ title: String, _ r: [VitalKind: VitalReading]) -> Value {
+        measured(k, icon, title, r[k]?.today, r, goal: nil)
+    }
+
+    private static func measured(_ k: VitalKind, _ icon: String, _ title: String, _ value: Double?,
+                                 _ r: [VitalKind: VitalReading], goal: String?) -> Value {
+        let reading = r[k]
+        let normal = reading?.normal
+        let note: String = normal.map { "szokásos \(k.format($0.lowerBound))–\(k.format($0.upperBound))" }
+            ?? (reading?.calibrating.map { "még tanulom (\($0.have)/\($0.need) nap)" } ?? (goal ?? "nincs még adat"))
+        var delta: String?
+        var color = VK.ink2
+        // steps and active energy still grow during the day: no verdict against a whole day's normal
+        let cumulative = k == .steps || k == .activeKcal
+        if let value, let normal, !cumulative {
+            if normal.contains(value) { delta = "a szokásos sávban" }
+            else {
+                let above = value > normal.upperBound
+                let diff = above ? value - normal.upperBound : normal.lowerBound - value
+                delta = "\(above ? "+" : "−")\(k.format(diff)) a szokásodhoz"
+                let good: Bool = switch k.polarity {
+                case .higherBetter: above
+                case .higherWorse: !above
+                case .neutral: false
+                }
+                color = good ? VK.better : VK.worse
+            }
+        }
+        return Value(icon: icon, title: title, value: value.map(k.format), unit: k == .steps ? "" : k.unit,
+                     delta: delta, deltaColor: color, note: note)
+    }
+
+    private static func vitalTrend(_ k: VitalKind, _ icon: String, _ title: String, _ r: [VitalKind: VitalReading]) -> Trend {
+        let reading = r[k]
+        // steps and active kcal grow through the day: today so far is no verdict against a whole-day normal
+        let cumulative = k == .steps || k == .activeKcal
+        let verdict: (text: String, color: Color, icon: String)? = switch reading?.status {
+        case .inRange: ("Normál tartomány", VK.better, "checkmark.circle.fill")
+        case .better: ("A szokásosnál jobb", VK.better, "arrow.up.circle.fill")
+        case .worse: ("Eltér a szokásostól", VK.worse, "exclamationmark.circle.fill")
+        case .calibrating: ("Még tanulom", VK.ink3, "clock")
+        default: nil
+        }
+        let status = cumulative ? (reading?.today == nil ? nil : ("Ma eddig", VK.ink3, "clock")) : verdict
+        let value = reading?.today.map(k.format)
+        let label = "\(title)" + (value.map { ", ma \($0)" } ?? ", ma nincs adat") + (status.map { ", \($0.text)" } ?? "")
+        return Trend(icon: icon, title: "\(title) · 30 nap", value: value, unit: k == .steps ? "" : k.unit, status: status,
+                     series: reading?.series ?? [], band: reading?.normal, accessibility: label)
+    }
+}

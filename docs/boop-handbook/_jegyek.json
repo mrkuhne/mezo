@@ -3309,5 +3309,17 @@
       "Ma"
     ],
     "mit_kapsz": "Világos, nyugodt Boop négy füllel (Ma · Napló · Edzés · Test) és három napi pontszámmal: Terhelés, Regeneráció, Alvás."
+  },
+  "mezo-r36n9.288.3": {
+    "cim": "S1 Új kinézet, négy fül és az új Ma oldal",
+    "tipus": "Új funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Alapok"
+    ],
+    "mit_kapsz": "Az app alján négy fül (Ma · Napló · Edzés · Test) és külön „+”, minden fülön „Kérdezd Boopot” sáv; a Ma oldalon a három napi gyűrű (Terhelés, Regeneráció, Alvás) valódi adatokkal, mindegyikből részletoldal; a nem fő részek elrejtve.",
+    "session": "Ma — új váz és kezdőoldal",
+    "szulo": "mezo-r36n9.288"
   }
 }

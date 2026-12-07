@@ -122,20 +122,27 @@ struct SulyMa: View {
         }
     }
 
+    private var openEvadAction: @MainActor @Sendable () -> Void { { [openEvad] in openEvad() } }
+
     /// The goal as one row: the target and its date (or the band), the planned pace, and where it is changed.
     private func goalRow(_ season: EvadOverview?) -> NKAreaRow {
+        // Évad is hidden (`mezo-r36n9.288.3`): the row shows the goal but points nowhere
+        let evadShown = !HiddenAreas.isHidden(HiddenArea.evad)
         guard let season else {
+            if !evadShown { return NKAreaRow(id: "goal", glyph: "star-sun", title: "Nincs évad") }
             return NKAreaRow(id: "goal", glyph: "star-sun", title: "Nincs évad", sub: "a súlycélt az Évadban állítod") { openEvad() }
         }
         let course = SulyCourse(trajectory: season.head.trajectory)
         if course == .maintain, let band = season.weight.band ?? season.pillars.weight.band {
             return NKAreaRow(id: "goal", glyph: "star-sun", title: "Tartás · \(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg",
-                             sub: "az évad súlyának tartása · az évadban módosítod") { openEvad() }
+                             sub: evadShown ? "az évad súlyának tartása · az évadban módosítod" : "az évad súlyának tartása",
+                             action: evadShown ? openEvadAction : nil)
         }
         let title = [season.weight.targetKg.map { "\(sulyKg($0)) kg" }, sulyDateText(season.pillars.weight.targetDate)]
             .compactMap { $0 }.joined(separator: " · ")
-        let sub = [season.weight.kgPerWeek.map { "heti \(sulyKg(abs($0))) kg" }, "az évadban módosítod"].compactMap { $0 }.joined(separator: " · ")
-        return NKAreaRow(id: "goal", glyph: "star-sun", title: title.isEmpty ? season.head.title : title, sub: sub) { openEvad() }
+        let sub = [season.weight.kgPerWeek.map { "heti \(sulyKg(abs($0))) kg" }, evadShown ? "az évadban módosítod" : nil].compactMap { $0 }.joined(separator: " · ")
+        return NKAreaRow(id: "goal", glyph: "star-sun", title: title.isEmpty ? season.head.title : title, sub: sub,
+                         action: evadShown ? openEvadAction : nil)
     }
 }
 

@@ -45,13 +45,18 @@ final class ReminderScheduler {
     /// Signed out (or handed over): no refresh arms anything any more; only the clear still runs.
     @ObservationIgnored private(set) var retired = false
 
+    /// Emlékeztetők is hidden (`mezo-r36n9.288.3`): a refresh arms nothing and clears what this family armed before;
+    /// the reminders stay stored and come back when the area does.
+    @ObservationIgnored private let hidden: Bool
+
     /// The work queued last (a scheduler that takes over waits for it).
     var tail: Task<Void, Never>? { inFlight }
 
     init(store: ReminderStore, alarms: AlarmScheduling, center: ReminderCenter, book: AlarmIdBook? = nil,
          clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar? = nil,
-         startingAfter: Task<Void, Never>? = nil) {
+         startingAfter: Task<Void, Never>? = nil, hidden: Bool = false) {
         self.inFlight = startingAfter
+        self.hidden = hidden
         self.store = store
         self.alarms = alarms
         self.book = book ?? AlarmIdBook.inMemory()
@@ -124,6 +129,10 @@ final class ReminderScheduler {
 
     private func run(askPermission: Bool) async {
         guard !retired else { return }
+        if hidden {
+            await clearAll(); state = [:]; horizon = ArmHorizon(); todayOverflow = false
+            return
+        }
         let calendar = makeCalendar()
         let reminders = store.file.reminders.filter(\.enabled)
         let byId = Dictionary(reminders.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })

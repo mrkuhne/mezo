@@ -1442,7 +1442,7 @@ struct PreviewTransport: ClientTransport {
          "brief":\#(briefLines),
          "energy":{"hourly":[\#(hourly)],"dipHour":15},
          "tonightTip":"\#(tonightTip)",
-         "nextMealTip":"Ebédre tegyél be egy jó adag fehérjét.",
+         "nextMealTip":"Ebédre tegyél be egy jó adag fehérjét.",\#(Self.previewTerheles(learning: learning))
          "conflict":\#(evening || recovering ? "null" : conflict),
          "day":{"sleep":{"bedtime":"23:05","wakeup":"06:17","totalMin":432,"deepMin":88,"remMin":96,"lightMin":238,"awakeMin":30,
                   "hypnogram":[{"stage":2,"minutes":40},{"stage":3,"minutes":50},{"stage":2,"minutes":60},{"stage":1,"minutes":45},{"stage":0,"minutes":10},{"stage":2,"minutes":90},{"stage":3,"minutes":38},{"stage":1,"minutes":51},{"stage":2,"minutes":48}]},
@@ -1498,3 +1498,19 @@ struct PreviewTransport: ClientTransport {
     }
 }
 #endif
+
+extension PreviewTransport {
+    /// The brief's Terhelés block (`mezo-r36n9.288.3`): `-previewTerheles over|nodata|learning|absent`, default a
+    /// 34 % day inside a 20–40 % band; a learning brief has no band.
+    static func previewTerheles(learning: Bool) -> String {
+        switch UserDefaults.standard.string(forKey: "previewTerheles") {
+        case "absent": return ""
+        case "nodata": return #""terheles":{"score":null,"targetMin":null,"targetMax":null,"state":"nodata"},"#
+        case "over": return #""terheles":{"score":112,"targetMin":45,"targetMax":75,"state":"over"},"#
+        case "learning": return #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning"},"#
+        default:
+            return learning ? #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning"},"#
+                : #""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in"},"#
+        }
+    }
+}

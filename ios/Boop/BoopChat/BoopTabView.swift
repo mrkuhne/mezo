@@ -51,9 +51,12 @@ struct BoopTabView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             ScrollViewReader { proxy in
-                NKTabPage(hue: .forma, heroHeight: 250, compact: nil) {
+                // The Világos look (`mezo-r36n9.288.3`): the dark ground, a lit head panel, kit cards — no painted sky.
+                ScrollView {
                     head
-                } content: {
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 28)
+                        .background { VKHeroPanel(tone: .ma) }
                     VStack(alignment: .leading, spacing: 16) {
                         if let chat {
                             if !chat.chips.isEmpty { sees(chat.chips) }
@@ -64,10 +67,13 @@ struct BoopTabView: View {
                         Color.clear.frame(height: 150).id("end")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, -30)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 18)
                     .animation(.spring(response: 0.4, dampingFraction: 0.85), value: chat?.lines)
                     .animation(.easeOut(duration: 0.25), value: chat?.answering)
                 }
+                .scrollIndicators(.hidden)
+                .background(VK.ground.ignoresSafeArea())
                 .onChange(of: chat?.lines.count) { withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
                 .onChange(of: chat?.answering) { withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
             }
@@ -90,10 +96,10 @@ struct BoopTabView: View {
 
     private var head: some View {
         VStack(spacing: 8) {
-            StillOrb(palette: Hue.forma.orb, size: 54, level: 0.8).padding(.top, 70)
-            Text("Boop").nkFont(32, design: .serif).foregroundStyle(.white)
+            VKBoopDot(size: 48).padding(.top, 70)
+            Text("Boop").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
             Text("Kérdezz bármit a mai napodról — tudom, mi történt.")
-                .nkFont(14).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).padding(.horizontal, 24)
+                .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center).padding(.horizontal, 24)
         }
         // The head has a fixed height: past this size its words would run into the first block.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -103,7 +109,7 @@ struct BoopTabView: View {
 
     private func sees(_ chips: [DayChip]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            NKMono("BOOP LÁTJA · MOST")
+            Text("Boop látja · most").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             ScrollView(.horizontal) {
                 HStack(spacing: 8) { ForEach(chips) { chip(ChipFace($0)) } }
             }
@@ -123,22 +129,22 @@ struct BoopTabView: View {
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 9)
-        .nkGlass(16)
+        .background { VKCardBackground(radius: 16) }
         .accessibilityElement(children: .combine)
     }
 
     private func suggestions(_ questions: [String]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            NKMono("MA KÉRDEZHETED")
+            Text("Ma kérdezheted").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             ForEach(questions, id: \.self) { q in
                 Button { Task { await ask(q) } } label: {
                     HStack {
-                        Text(q).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                        Text(q).font(.body.weight(.medium)).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
                         Spacer()
                         Image(systemName: "arrow.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
                     }
                     .padding(.horizontal, 16).frame(minHeight: 50)
-                    .nkGlass(18)
+                    .background { VKCardBackground(radius: 18) }
                     .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -152,8 +158,8 @@ struct BoopTabView: View {
     @ViewBuilder private func bubble(_ line: ChatLine) -> some View {
         if line.who == .boop {
             HStack(alignment: .top, spacing: 10) {
-                StillOrb(palette: Hue.forma.orb, size: 26, level: 0.8).padding(.top, 4)
-                Text(line.text).nkFont(17, design: .serif).lineSpacing(4).foregroundStyle(.white)
+                VKBoopDot(size: 24).padding(.top, 2)
+                Text(line.text).font(.body).lineSpacing(4).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 10)
             }
@@ -162,7 +168,7 @@ struct BoopTabView: View {
             VStack(alignment: .trailing, spacing: 6) {
                 HStack {
                     Spacer(minLength: 50)
-                    Text(line.text).nkFont(15.5).lineSpacing(2).foregroundStyle(.white)
+                    Text(line.text).font(.body).lineSpacing(2).foregroundStyle(VK.ink)
                         .padding(14)
                         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.12)))
                 }
@@ -180,8 +186,8 @@ struct BoopTabView: View {
     /// Boop is answering: a quiet ellipsis in his place.
     private var waiting: some View {
         HStack(alignment: .top, spacing: 10) {
-            StillOrb(palette: Hue.forma.orb, size: 26, level: 0.8).padding(.top, 4)
-            Text("…").nkFont(17, design: .serif).foregroundStyle(.white.opacity(0.7))
+            VKBoopDot(size: 24).padding(.top, 2)
+            Text("…").font(.body).foregroundStyle(VK.ink2)
             Spacer()
         }
         .accessibilityLabel("Boop válaszol")
@@ -196,7 +202,7 @@ struct BoopTabView: View {
             if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
             HStack(spacing: 10) {
                 TextField("", text: $input, prompt: Text(prompt).foregroundStyle(.white.opacity(0.45)))
-                    .nkFont(16).foregroundStyle(.white)
+                    .font(.body).foregroundStyle(VK.ink)
                     .focused($typing)
                     .submitLabel(.send)
                     .onSubmit { send() }

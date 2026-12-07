@@ -102,10 +102,11 @@ struct WeeklyReviewTests {
         #expect(center.removedDeliveredPrefixes == [evadReviewReminderPrefix])
     }
 
-    @Test func reviewRouteOpensTheFlow() async {
+    /// Évad is hidden (`mezo-r36n9.288.3`): a late tap on the Sunday notification opens nothing; un-hidden it opens the flow.
+    @Test func reviewRouteOpensTheFlowOnlyWhileEvadIsShown() async {
         RitmusRouter.shared.review = false
         ReminderPresenter.shared.handleTap(route: "boop://heti-atnezes")
-        #expect(RitmusRouter.shared.review == true)
+        #expect(RitmusRouter.shared.review == !HiddenAreas.isHidden(HiddenArea.evad))
         RitmusRouter.shared.review = false
     }
 }

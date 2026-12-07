@@ -97,7 +97,8 @@ enum HeadlessContext {
                           book: AlarmIdBook? = nil) -> ReminderScheduler {
         if let c = cachedScheduler, c.userId == parts.userId { return c.scheduler }
         let s = ReminderScheduler(store: parts.store, alarms: alarms ?? SystemAlarmScheduler(), center: center ?? SystemReminderCenter(),
-                                  book: book ?? AlarmIdBook(userKey: parts.userId.uuidString))
+                                  book: book ?? AlarmIdBook(userKey: parts.userId.uuidString),
+                                  hidden: HiddenAreas.isHidden(.emlekeztetok))
         cachedScheduler = (parts.userId, s)
         return s
     }

@@ -219,7 +219,8 @@ struct MaiView<Below: View, Drill: View, Sheets: ViewModifier>: View {
     }
 
     private func openRoom(_ h: Hue) {
-        guard path.isEmpty else { return }
+        // a hidden area's room never opens from inside another (`mezo-r36n9.288.3`)
+        guard path.isEmpty, !HiddenAreas.isHidden(h) else { return }
         path.append(h)
     }
 
