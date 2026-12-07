@@ -1762,5 +1762,19 @@
       "mezo-r36n9.288.10"
     ],
     "mi_valtozott": "A kitöltés kérdéseinél a gömb helyett egy nagy gyűrűt húzol, minden kérdésnek saját színű, világító fejléce van; a mentés utáni oldal (energiagörbe, válaszok, Boop mondata) is sötét kártyákra került. Az esti zárás festett égbolt helyett lila, világító fejlécet és négy számozott kártyát kapott; a nap értékelése öt egyre erősebb lila kör. Működésükben semmi nem változott."
+  },
+  "0a6373c93": {
+    "cim": "Az Alvás és a Súly oldal, az éjszaka részletei és a fiók az új sötét kinézetben",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Világos újrahúzás",
+    "jegyek": [
+      "mezo-r36n9.288.10"
+    ],
+    "mi_valtozott": "A Test fülről nyíló Alvás és Súly oldal festett égbolt és gömb helyett világító fejlécet kapott egy gyűrűvel, alatta Ma · Hét · Előzmények (illetve Ma · Test · Napló) váltóval és sötét kártyákkal. Az éjszaka részletei lap lila árnyalatú szakaszokkal, a fiók lap sötét kártyával jelenik meg. Minden adat és gomb megmaradt; a régi Alvás oldal két „hamarosan” gombja (keresés, beállítások) elmaradt."
   }
 }
