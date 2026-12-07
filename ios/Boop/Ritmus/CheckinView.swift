@@ -2,8 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The full-screen check-in (spec §5.2, approved spike `RitmusCheckin.swift`): a painted sky in the item's hue, a mono
-/// label, the serif question, and a large living orb whose liquid is the answer — swipe up or down on it (26 pt a step,
+/// The full-screen check-in (spec §5.2; new look S6 `mezo-r36n9.288.10`, spec §11): a lit head in the item's tone, the
+/// label and the question, and a large ring whose arc is the answer — swipe up or down on it (26 pt a step,
 /// a soft haptic each), *Tovább* keeps it, *Kihagyom* leaves it out, "Most csak ennyi" (from the second item) saves
 /// what is answered. After saving it turns into the payoff (`CheckinDone`). Presented as a full-screen cover at page
 /// level (boop-ios.md §9).
@@ -39,22 +39,23 @@ struct CheckinView: View {
     // MARK: - The question
 
     private var q: CheckInQuestion { flow.current }
-    private var hue: Hue { Self.hue(for: q) }
+    private var look: (tone: VKHeroTone, ring: VKHue) { Self.look(for: q) }
 
     private var question: some View {
-        ZStack {
-            NKGround(hue: hue)
-            PaintedLandscape(hue: hue).ignoresSafeArea()
-                .overlay(LinearGradient(colors: [.clear, NK.ground.opacity(0.9)], startPoint: .center, endPoint: .bottom).ignoresSafeArea())
-                .animation(.easeInOut(duration: 0.6), value: flow.index)
+        ZStack(alignment: .top) {
+            VK.ground.ignoresSafeArea()
             VStack(spacing: 0) {
-                topBar
-                header
+                VStack(spacing: 0) {
+                    topBar
+                    header
+                }
+                .padding(.bottom, 26)
+                .background { VKHeroPanel(tone: look.tone).animation(.easeInOut(duration: 0.6), value: flow.index) }
                 Spacer(minLength: 12)
                 answerArea
                 Spacer(minLength: 12)
                 if let problem = flow.saveProblem {
-                    Text(problem).nkFont(13).foregroundStyle(Color(hex: 0xF7A8C4)).multilineTextAlignment(.center)
+                    Text(problem).font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
                         .padding(.horizontal, 24).padding(.bottom, 10)
                 }
                 buttons
@@ -64,16 +65,11 @@ struct CheckinView: View {
 
     private var topBar: some View {
         HStack {
-            Button(action: onClose) {
-                Image(systemName: "chevron.down").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Bezárom")
+            VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
             Spacer()
             HStack(spacing: 6) {
                 ForEach(flow.questions.indices, id: \.self) { k in
-                    Capsule().fill(.white.opacity(k <= flow.index ? 0.95 : 0.3)).frame(width: k == flow.index ? 22 : 7, height: 7)
+                    Capsule().fill(k <= flow.index ? VK.ink : VK.ink3).frame(width: k == flow.index ? 22 : 7, height: 7)
                 }
             }
             .animation(.easeInOut(duration: 0.3), value: flow.index)
@@ -82,45 +78,46 @@ struct CheckinView: View {
             Spacer()
             Group {
                 if flow.isCatchUp {
-                    Text(flow.momentLabel).nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(flow.momentLabel).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
                 } else if flow.canQuickExit {
                     Button { Task { await flow.quickExit() } } label: {
-                        Text("Most csak ennyi").nkFont(13, .semibold).foregroundStyle(.white).lineLimit(1)
-                            .padding(.horizontal, 12).frame(height: 34).glassEffect(.clear.interactive(), in: .capsule)
+                        Text("Most csak ennyi").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
+                            .padding(.horizontal, 12).frame(minHeight: 36).glassEffect(.regular.interactive(), in: .capsule)
                     }
                     .buttonStyle(.plain)
                     .disabled(flow.saving)
                 } else {
-                    Text(flow.momentLabel).nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.75)).fixedSize()
+                    Text(flow.momentLabel).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).fixedSize()
                 }
             }
             .frame(width: 130, alignment: .trailing)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
         .padding(.horizontal, 16).padding(.top, 8)
     }
 
     private var header: some View {
         VStack(spacing: 10) {
-            Text(q.label.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.8))
-            if flow.isCatchUp { Text("Ahogy akkor voltál.").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
-            Text(q.question).nkFont(34, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center)
-                .frame(minHeight: 90)
+            Text(q.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            if flow.isCatchUp { Text("Ahogy akkor voltál.").font(.subheadline).foregroundStyle(VK.ink2) }
+            Text(q.question).font(.title.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             if let why = q.why {
                 HStack(alignment: .top, spacing: 8) {
-                    StillOrb(palette: Hue.forma.orb, size: 18, level: 0.8)
-                    Text(why).nkFont(14).foregroundStyle(.white.opacity(0.78)).multilineTextAlignment(.leading)
+                    VKBoopDot(size: 16).padding(.top, 2)
+                    Text(why).font(.subheadline).foregroundStyle(VK.ink.opacity(0.82)).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 6)
             }
             if flow.index == 0, let notice = flow.overwriteNotice {
-                Text(notice).nkFont(14).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
+                Text(notice).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(Capsule().fill(.white.opacity(0.08)))
             }
         }
-        .padding(.horizontal, 28).padding(.top, 30)
+        .padding(.horizontal, 28).padding(.top, 26)
         .id(flow.index).transition(.opacity)
     }
 
@@ -128,25 +125,25 @@ struct CheckinView: View {
         switch q.kind {
         case .pain where flow.painStage == .gate:
             HStack(spacing: 12) {
-                NKPill("Nem", primary: false) { Task { await flow.answerPain(false) } }
-                NKPill("Igen") { Task { await flow.answerPain(true) } }
+                VKButton("Nem", primary: false) { Task { await flow.answerPain(false) } }
+                VKButton("Igen") { Task { await flow.answerPain(true) } }
             }
             .padding(.horizontal, 28)
         case .pain:
             VStack(spacing: 14) {
                 chips
-                orb(size: 170)
+                dial(size: 150)
                 hint("Mennyire fáj? · húzd fel vagy le")
             }
         case .craving:
             VStack(spacing: 14) {
-                orb(size: 190)
+                dial(size: 170)
                 hint(hintText)
                 chips
             }
         case .scale:
-            VStack(spacing: 4) {
-                orb(size: 220)
+            VStack(spacing: 8) {
+                dial(size: 200)
                 hint(hintText)
             }
         }
@@ -157,25 +154,23 @@ struct CheckinView: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).nkFont(13).foregroundStyle(.white.opacity(0.65)).padding(.top, 4)
+        Text(text).font(.footnote).foregroundStyle(VK.ink3).padding(.top, 4)
     }
 
-    /// The orb is the answer: swipe up or down on it, the liquid follows.
-    private func orb(size: CGFloat) -> some View {
+    /// The ring is the answer: swipe up or down on it, the arc follows (26 pt a step, a soft haptic each).
+    private func dial(size: CGFloat) -> some View {
         let v = flow.value
         return ZStack {
-            Circle().fill(hue.sky[2].opacity(0.35)).frame(width: size * 1.36).blur(radius: 60)
-            LivingOrb(palette: hue.orb, size: size, level: max(0.04, Double(v) / 10), glow: false, motion: motion, refills: false)
-                .allowsHitTesting(false)
+            VKRing(spec: VKRingSpec(value: max(0.02, Double(v) / 10), hue: look.ring), size: size, stroke: 16, sweeps: false)
             VStack(spacing: 0) {
-                Text("\(v)").font(.nkNumber(size * 0.355)).foregroundStyle(.white)
+                Text("\(v)").font(.system(size: size * 0.32, weight: .light)).monospacedDigit().foregroundStyle(VK.ink)
                     .contentTransition(.numericText(value: Double(v)))
-                Text("a 10-ből").nkFont(13).foregroundStyle(.white.opacity(0.75))
+                Text("a 10-ből").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3)
             }
-            .shadow(color: .black.opacity(0.3), radius: 8)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .allowsHitTesting(false)
         }
-        .frame(width: size * 1.36, height: size * 1.18)
+        .frame(width: size * 1.36, height: size * 1.2)
         .contentShape(Circle())
         .gesture(
             DragGesture(minimumDistance: 2)
@@ -199,14 +194,7 @@ struct CheckinView: View {
     private var chips: some View {
         ChipFlow(spacing: 8) {
             ForEach(q.options, id: \.id) { option in
-                let on = flow.isSelected(option.id)
-                Button { flow.toggleOption(option.id) } label: {
-                    Text(option.label).nkFont(14, .semibold).foregroundStyle(on ? NK.ground : .white)
-                        .padding(.horizontal, 14).frame(minHeight: 36)
-                        .background(Capsule().fill(on ? .white : .white.opacity(0.12)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
+                VKChip(option.label, on: flow.isSelected(option.id)) { flow.toggleOption(option.id) }
             }
         }
         .padding(.horizontal, 24)
@@ -216,26 +204,25 @@ struct CheckinView: View {
     @ViewBuilder private var buttons: some View {
         HStack(spacing: 10) {
             if q.kind == .pain && flow.painStage == .gate {
-                NKPill("Kihagyom", primary: false) { Task { await flow.skip() } }
+                VKButton("Kihagyom", primary: false) { Task { await flow.skip() } }
             } else {
-                NKPill("Kihagyom", primary: false) { Task { await flow.skip() } }.frame(width: 130)
-                NKPill(flow.isLast ? "Kész" : "Tovább") { Task { await flow.next() } }
+                VKButton("Kihagyom", primary: false) { Task { await flow.skip() } }.frame(width: 140)
+                VKButton(flow.isLast ? "Kész" : "Tovább") { Task { await flow.next() } }
             }
         }
         .disabled(flow.saving)
         .padding(.horizontal, 20).padding(.bottom, 20)
     }
 
-    /// The item's colour world (spike order): energia Mozgás, hangulat Pulzus, feszültség Forma, test Fuel,
-    /// fejtisztaság Alvás, the question of the day Pulzus.
-    static func hue(for q: CheckInQuestion) -> Hue {
+    /// The item's light and ring in the new look (S6): energia the load's orange, test the recovery green,
+    /// fejtisztaság the sleep violet; hangulat, feszültség and the question of the day Ma's warm lighting.
+    static func look(for q: CheckInQuestion) -> (tone: VKHeroTone, ring: VKHue) {
         switch q.key {
-        case "energy": .mozgas
-        case "mood": .pulzus
-        case "stress": .forma
-        case "body": .fuel
-        case "mental": .alvas
-        default: .pulzus
+        case "energy": (.terheles, .terheles)
+        case "body": (.regeneracio, .regeneracio)
+        case "mental": (.alvas, .alvas)
+        case "stress": (.naplo, VKHue(strong: VK.fat, light: Color(red: 0.70, green: 0.82, blue: 1.0)))
+        default: (.ma, VKHue(strong: VK.protein, light: Color(red: 1.0, green: 0.70, blue: 0.78)))
         }
     }
 }

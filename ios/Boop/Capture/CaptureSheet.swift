@@ -65,37 +65,38 @@ struct CaptureSheet: View {
     @State private var text = ""
 
     var body: some View {
-        NKSheetFrame(hue: .forma, eyebrow: "Rögzítés", title: "Mit rögzítesz?") {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 12) {
-                    NKGlyph("bowl-cream", .white, size: 24)
-                        .frame(width: 48, height: 48).background(Circle().fill(.white.opacity(0.1)))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Étkezés").nkFont(17, .semibold).foregroundStyle(.white)
-                        Text("Boop kiszámolja, és megmondja, belefér-e").nkFont(13).foregroundStyle(.white.opacity(0.55))
+        VKSheetFrame(tone: .ma, eyebrow: "Rögzítés", title: "Mit rögzítesz?") {
+            VKCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 12) {
+                        VKGlyphDisc(icon: "fork.knife", hue: VK.carbs, size: 44)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Étkezés").font(.headline).foregroundStyle(VK.ink)
+                            Text("Boop kiszámolja, és megmondja, belefér-e").font(.footnote).foregroundStyle(VK.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(Self.foodChips, id: \.title) { chip($0.title, $0.pick) }
                     }
                 }
-                HStack(spacing: 8) {
-                    ForEach(Self.foodChips, id: \.title) { chip($0.glyph, $0.title, $0.pick) }
-                }
             }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
 
             doorGrid
 
             HStack(spacing: 10) {
-                TextField("", text: $text, prompt: Text("Mondd vagy írd: ebéd, csirke rizzsel…").foregroundStyle(.white.opacity(0.45)))
-                    .nkFont(15).foregroundStyle(.white)
+                TextField("", text: $text, prompt: Text("Mondd vagy írd: ebéd, csirke rizzsel…").foregroundStyle(VK.ink3))
+                    .font(.body).foregroundStyle(VK.ink)
                     .submitLabel(.send)
                     .onSubmit {
                         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
                         onPick(.meal(.text, text: words))
                     }
-                StillOrb(palette: Hue.forma.orb, size: 26, level: 0.8)
+                VKBoopDot(size: 24)
             }
-            .padding(.horizontal, 18).frame(height: 54)
-            .background(Capsule().fill(.white.opacity(0.08)))
-            .overlay(Capsule().stroke(.white.opacity(0.12)))
+            .padding(.horizontal, 18).frame(minHeight: 54)
+            .glassEffect(.regular, in: .capsule)
+            .padding(.top, 4)
         }
     }
 
@@ -145,30 +146,63 @@ struct CaptureSheet: View {
         ("bell-cream", "Emlékeztető", "bármire", .reminder),
     ]
 
-    private func chip(_ glyph: String, _ title: String, _ pick: CapturePick) -> some View {
+    private func chip(_ title: String, _ pick: CapturePick) -> some View {
         Button { onPick(pick) } label: {
             VStack(spacing: 6) {
-                NKGlyph(glyph, .white, size: 18)
-                Text(title).nkFont(12.5, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
+                Image(systemName: Self.icon(pick)).font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
+                    .accessibilityHidden(true)
+                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .frame(maxWidth: .infinity).frame(height: 62)
+            .frame(maxWidth: .infinity).frame(minHeight: 64)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.08)))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
     }
 
     private func door(_ d: (glyph: String, title: String, sub: String, pick: CapturePick)) -> some View {
-        Button { onPick(d.pick) } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                NKGlyph(d.glyph, .white, size: 20)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(d.title).nkFont(14, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(d.sub).nkFont(11.5).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
-                }
+        VKTile(icon: Self.icon(d.pick), hue: Self.hue(d.pick), title: d.title, sub: d.sub) { onPick(d.pick) }
+    }
+
+    /// The new look's glyph for a pick (SF Symbols, filled — spec §11).
+    static func icon(_ pick: CapturePick) -> String {
+        switch pick {
+        case .meal(let e, _):
+            switch e {
+            case .photo: "camera.fill"
+            case .text: "pencil"
+            case .barcode: "barcode.viewfinder"
+            case .recipe: "book.fill"
+            case .pantry: "cabinet.fill"
+            case .drink: "cup.and.saucer.fill"
+            default: "fork.knife"
             }
-            .padding(12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 88).nkGlass(18)
+        case .quick(let q):
+            switch q {
+            case .water: "drop.fill"
+            case .supplements: "pills.fill"
+            case .sport: "sportscourt.fill"
+            case .weight: "scalemass.fill"
+            case .sleep: "moon.fill"
+            case .journal: "square.and.pencil"
+            }
+        case .area: "dumbbell.fill"
+        case .cover: "checkmark.bubble.fill"
+        case .penzExpense: "banknote.fill"
+        case .reminder: "bell.fill"
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(d.title) · \(d.sub)")
+    }
+
+    /// The disc colour of a door: the score hue it feeds (load orange, sleep violet, recovery green), food macros' warm.
+    static func hue(_ pick: CapturePick) -> Color {
+        switch pick {
+        case .quick(.water): VK.fat
+        case .quick(.supplements): VK.regen
+        case .quick(.sport), .area: VK.terheles
+        case .quick(.weight): VK.regen2
+        case .quick(.sleep): VK.alvas2
+        case .quick(.journal), .cover: VK.terheles2
+        default: VK.ink2
+        }
     }
 }

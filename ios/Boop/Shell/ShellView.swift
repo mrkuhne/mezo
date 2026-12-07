@@ -166,7 +166,7 @@ struct ShellView: View {
                 capturing = false
             }
                 .presentationDetents([.height(760), .large])
-                .presentationBackground(NK.ground)
+                .presentationBackground(VK.ground)
                 .presentationCornerRadius(34)
                 .presentationDragIndicator(.visible)
         }
