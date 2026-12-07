@@ -1693,5 +1693,46 @@
       "mezo-r36n9.288.3"
     ],
     "mi_valtozott": "Az app a sötét, finoman világló új kinézetben nyit. Alul négy fül van (Ma · Napló · Edzés · Test), mellette külön a „+”, fölöttük minden fülön a „Kérdezd Boopot” sor. A Ma oldal tetején a Terhelés, a Regeneráció és az Alvás gyűrűje; mindegyik a saját részletes lapjára visz, mért értékekkel és 30 napos görbékkel. Alattuk Boop üzenete, a kaja, a mai edzés, az Egészségfigyelő és a nap idővonala. A beszélgetés is az új kinézetet kapta. A Pénz, a Levél, az Évad, az Energia, a Forma, a napi kapacitás, az emlékeztetők és a receptek most rejtve vannak; a kódjuk és az adataik megmaradtak. A Napló, az Edzés és a Test fül egyelőre a mostani lapokat nyitja, az új változatuk a következő szeletekben jön."
+  },
+  "379b6c466": {
+    "cim": "Új Napló fül: mai bejelentkezés, gyors jelölők, bejegyzések, Mai számok",
+    "datum": "2026-12-07",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.5"
+    ],
+    "mi_valtozott": "A Napló fül az új, sötét kinézetben nyit. Fent a mai bejelentkezés összefoglalója (este a nap lezárása is innen indul). Alatta gyors jelölők: víz (+2 dl), kávé és ital egy koppintással (hosszan nyomva egy levonása), és a kiegészítők. Ide írhatod a mai napló-sorokat, látod a nap edzését és sportját, és a „Mai számok” részt: kaja-pontszám, stressz a saját szokásodhoz mérve, edzés és kardió percei, lépések. Alul a korábbi napok, koppintásra a nap részleteivel. A kávé és az ital száma a szerverre kerül, így nem vész el."
+  },
+  "166195bf5": {
+    "cim": "Új Test fül: alvás és súly elöl, a testi értékek a saját sávodhoz mérve",
+    "datum": "2026-12-07",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.7"
+    ],
+    "mi_valtozott": "A Test fül az új, sötét kinézetben nyit. Fent egy összefoglaló megmondja, hány mért értéked van a megszokott sávodban, és megnevezi, ami eltér; ha egyszerre több fáradtságjel is messze kilóg, szól, hogy pihenj többet. Elöl az alvás (az elmúlt 14 éjszaka a szokásos hosszadhoz mérve, koppintásra az Alvás oldal, gombbal kézi rögzítés) és a súly (trend, heti tempó az évad céljához mérve színezve, koppintásra a Súly oldal, gombbal mérés rögzítése). Alattuk testzsír, izomtömeg, nyugalmi pulzus, HRV, légzés, véroxigén, csuklóhő (eltérésként) és VO₂max, mindegyik a saját sávodban. Ahol nincs adat, még tanul vagy régi a mérés, azt kimondja, sosem nullát mutat. A Ma oldal Egészségfigyelője ugyanezt az összefoglalót mutatja, és ide visz."
+  },
+  "c74539483": {
+    "cim": "Napló fül: soros elrendezés és heti napválasztó",
+    "datum": "2026-12-07",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.9"
+    ],
+    "mi_valtozott": "A Napló fül tetején a hét napjai vannak: egy koppintással bármelyik napra váltasz, oldalra húzva az előző hétre lapozol, a pipás kör jelzi, hol volt bejegyzés. Alatta minden elem egy sor: kézi rögzítés (víz +2 dl, kávé és ital mínusz–plusz gombbal, kiegészítők, sport) és automatikus számok (lépés körrel, edzés, kardió, stressz, kaja-pontszám). A bejelentkezés és a mai bejegyzések maradtak, a korábbi napok listája kikerült."
   }
 }

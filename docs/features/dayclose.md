@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-11-26
+updated: 2026-12-07
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -13,6 +13,8 @@ key_files:
   - ios/Boop/Ritmus/EsteFlow.swift
 related: [boop-ios, ritual, intention, journal, companion, today]
 ---
+
+> **2026-12-07 — Világos S3 (`mezo-r36n9.288.5`): no day-close change.** `RitmusClient` gained `sendDayMarker`/`fetchDayMarkers` and the outbox a `dayMarker` kind for the Napló tab's quick marks ([`day-markers.md`](day-markers.md)); the evening close is untouched.
 
 > **2026-11-24 — Close catch-up from the Napló (Boop, `mezo-r36n9.159`).** No server change: a past day's close is `PUT /api/day-close/{date}` with `capturedAt` = that day 21:00 (the merged 20:00 check-in and `closedAt` follow it), inside the existing window; the day's goal comes from the ledger and Boop's plan goals from that day's brief (`getBoopBrief?date=`).
 

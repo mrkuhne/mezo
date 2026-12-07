@@ -5,7 +5,20 @@ import BoopCore
 /// Simulator review (`mezo-r36n9.288.3`): Apple Health in the simulator is empty, so thirty invented days of the
 /// overnight values, steps and active energy. `-previewVitals none|calibrating|off` (default: all in range).
 struct PreviewVitalsReader: HealthReader {
-    func sleepSamples(from: Date, to: Date) async throws -> [SleepSample] { [] }
+    /// Thirty invented nights for the Test tab's sleep card (`mezo-r36n9.288.7`): ~7 hours, one night missing.
+    func sleepSamples(from: Date, to: Date) async throws -> [SleepSample] {
+        if UserDefaults.standard.string(forKey: "previewVitals") == "none" { return [] }
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: to)
+        return (0..<30).compactMap { back -> SleepSample? in
+            guard back != 9 else { return nil }
+            let wakeDay = cal.date(byAdding: .day, value: -back, to: today) ?? today
+            let minutes = 420 + Int(25 * sin(Double(back) * 1.3))
+            let wake = wakeDay.addingTimeInterval(6.4 * 3600)
+            return SleepSample(start: wake.addingTimeInterval(-Double(minutes) * 60), end: wake, stage: .core,
+                               source: "Preview", bundle: "com.apple.health.preview", device: "Watch7,1")
+        }
+    }
     func sleepChanges(anchor: Data?, from: Date) async throws -> HealthChange<SleepSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func workoutChanges(anchor: Data?, from: Date) async throws -> HealthChange<WorkoutSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func sampleChanges(_ metric: HealthMetric, anchor: Data?, from: Date) async throws -> HealthChange<HealthSampleValue> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
@@ -18,7 +31,7 @@ struct PreviewVitalsReader: HealthReader {
     func dayTotals(from: Date, to: Date, calendar: Calendar) async throws -> [DayTotals] {
         let mode = UserDefaults.standard.string(forKey: "previewVitals")
         if mode == "none" { throw Denied() }
-        let count = mode == "calibrating" ? 4 : 31
+        let count = mode == "calibrating" ? 4 : 90
         return (0..<count).map { i in
             let back = count - 1 - i
             let day = calendar.date(byAdding: .day, value: -back, to: to) ?? to
@@ -34,6 +47,7 @@ struct PreviewVitalsReader: HealthReader {
             d.wristTempC = 36.1 + w * 0.12
             d.steps = isToday ? 6240 : Int(8200 + w * 2400)
             d.activeKcal = isToday ? 310 : Int(520 + w * 160)
+            if back % 9 == 3 { d.vo2max = 43.5 + w * 0.5 }
             return d
         }
     }

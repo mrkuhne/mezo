@@ -1,0 +1,214 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// The readings both the Test tab and Ma's Egészségfigyelő are built from (`mezo-r36n9.288.7`): Health's vitals and
+/// nights (VitalsStore), the scale's body samples and the weight trend (the Súly snapshot), last night from the brief.
+struct BodyInputs {
+    let vitals: [VitalKind: VitalReading]
+    let sleep: SleepReading?
+    let sparse: [SparseKind: SparseReading]
+    let weight: WeightReading
+
+    var summary: BodySummary? { bodySummary(vitals: vitals, sleep: sleep, sparse: sparse) }
+}
+
+@MainActor
+func bodyInputs(vitals: VitalsStore?, suly: SulySnapshot?, brief: Brief?, today: String) -> BodyInputs {
+    let serverNight = brief.flatMap { $0.date == today ? $0.day.sleep?.totalMin : nil }
+    let haveNights = !(vitals?.nights.isEmpty ?? true) || serverNight != nil
+    let sleep = haveNights ? sleepReading(nights: vitals?.nights ?? [], serverLastNight: serverNight, today: today) : nil
+    func ms(_ s: [SulyBodySample]) -> [BodyMeasurement] { s.map { BodyMeasurement(date: testDay($0.date), value: $0.value) } }
+    var sparse: [SparseKind: SparseReading] = [:]
+    if let suly {
+        sparse[.bodyFat] = sparseReading(.bodyFat, ms(suly.fatPct), today: today)
+        sparse[.leanMass] = sparseReading(.leanMass, ms(suly.leanKg), today: today)
+    }
+    if let vitals { sparse[.vo2max] = sparseReading(.vo2max, vitals.vo2, today: today) }
+    return BodyInputs(vitals: vitals?.readings ?? [:], sleep: sleep, sparse: sparse, weight: weightReading(suly, today: today))
+}
+
+/// The local day string of a moment.
+func testDay(_ date: Date, _ calendar: Calendar = .current) -> String {
+    let c = calendar.dateComponents([.year, .month, .day], from: date)
+    return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+}
+
+/// „21,8" — Hungarian decimals.
+func testNum(_ v: Double, _ digits: Int = 1) -> String {
+    String(format: "%.\(digits)f", locale: Locale(identifier: "hu_HU"), v)
+}
+
+/// „78" / „78,5" — a weight without a needless „,0".
+func testKg(_ v: Double) -> String {
+    let r = (v * 10).rounded() / 10
+    return r == r.rounded() ? "\(Int(r))" : testNum(r)
+}
+
+/// „+0,1" / „−0,2" — a signed deviation.
+func testSigned(_ v: Double) -> String {
+    let r = (v * 10).rounded() / 10
+    return (r > 0 ? "+" : (r < 0 ? "−" : "±")) + testNum(abs(r))
+}
+
+/// „ma" · „tegnap" · „5 napja".
+func testAge(_ days: Int) -> String { days <= 0 ? "ma" : (days == 1 ? "tegnap" : "\(days) napja") }
+
+// MARK: - The page's state
+
+enum TestLoad { case loading, unavailable, ready }
+
+@MainActor
+func testLoad(_ vitals: VitalsStore?) -> TestLoad {
+    guard let vitals, vitals.loaded else { return .loading }
+    return vitals.unavailable ? .unavailable : .ready
+}
+
+/// Ma's Egészségfigyelő summary: the same rule as the Test tab's top — without Health (or before it loaded) no
+/// summary, so an older scale picture never reads as "everything is normal" next to the tab's connect offer.
+func maHealthSummary(_ inputs: BodyInputs, load: TestLoad) -> BodySummary? {
+    load == .ready ? inputs.summary : nil
+}
+
+/// The card's second line: how many of the counted values are in range.
+func maHealthSub(_ s: BodySummary) -> String {
+    s.off.isEmpty ? "\(s.checked) mért érték, mind a szokásos sávodban" : "\(s.normal) / \(s.checked) érték a szokásos sávodban"
+}
+
+@MainActor
+func testState(_ inputs: BodyInputs, load: TestLoad, brief: Brief?, today: String,
+               sulyProblem: Bool, sulyAge: String?) -> TestState {
+    TestState(hero: testHero(inputs.summary, load: load, inputs: inputs),
+              sleep: testSleep(inputs.sleep, brief: brief, today: today, load: load),
+              weight: testWeight(inputs.weight, problem: sulyProblem, age: sulyAge),
+              groups: testGroups(inputs, load: load))
+}
+
+private func testHero(_ s: BodySummary?, load: TestLoad, inputs: BodyInputs) -> TestState.Hero {
+    // no Health permission comes first: the connect offer, even when an older scale picture still counts
+    if let s, load != .unavailable {
+        let t = bodySummaryText(s)
+        return .init(headline: t.headline, sentence: t.sentence, dial: (s.normal, s.checked), off: s.off.map(\.item.name),
+                     tone: s.off.isEmpty ? .regeneracio : .terheles, connect: false)
+    }
+    switch load {
+    case .loading:
+        return .init(headline: "Betöltöm…", sentence: "Az Egészség adataidat olvasom.", dial: nil, off: [], tone: .nodata, connect: false)
+    case .unavailable:
+        return .init(headline: "Nem látom az Egészség adataidat",
+                     sentence: "Kapcsold össze az Egészség appal, és az órád méréseit itt látod a saját szokásodhoz mérve.",
+                     dial: nil, off: [], tone: .nodata, connect: true)
+    case .ready:
+        let learning = inputs.vitals.values.contains { $0.calibrating != nil && !$0.series.compactMap { $0 }.isEmpty }
+        return learning
+            ? .init(headline: "Még tanulom a szokásodat", sentence: "Egy hét mérés után látom, mi a szokásos neked.",
+                    dial: nil, off: [], tone: .nodata, connect: false)
+            : .init(headline: "Ma még nincs friss mérés", sentence: "Ha az óra szinkronizált, itt látod, a szokásos sávodban vagy-e.",
+                    dial: nil, off: [], tone: .nodata, connect: false)
+    }
+}
+
+private func testSleep(_ r: SleepReading?, brief: Brief?, today: String, load: TestLoad) -> TestState.Sleep {
+    let night = brief.flatMap { $0.date == today ? $0.day.sleep : nil }
+    let times: String? = night.flatMap { n in
+        guard let b = n.bedtime, let w = n.wakeup else { return nil }
+        return "\(b) – \(w)"
+    }
+    let score = dailyScores(brief).first { $0.kind == .alvas }?.percent
+    let status: TestStatus? = switch r?.status {
+    case .inRange: .normal
+    case .shorter: .worse("Rövidebb a szokásosnál")
+    case .longer: TestStatus(text: "Hosszabb a szokásosnál", color: VK.ink2, icon: "arrow.up.circle.fill")
+    case .calibrating: r.flatMap { $0.calibrating }.map { .learning($0.have, $0.need) }
+    case .missing: .none
+    case nil: load == .loading ? nil : .none
+    }
+    return .init(lastNight: r?.lastNight.map { "\($0 / 60) ó \($0 % 60) p" }, times: times, score: score, nights: r?.nights ?? [],
+                 band: r?.normal, status: status)
+}
+
+private func testWeight(_ w: WeightReading, problem: Bool, age: String?) -> TestState.Weight {
+    let pace: String? = w.kgPerWeek.map { r in
+        let v = (r * 10).rounded() / 10
+        return (v > 0 ? "+" : (v < 0 ? "−" : "±")) + testNum(abs(v)) + " kg / hét"
+    }
+    let color: Color = switch w.verdict { case .better: VK.better; case .worse: VK.worse; case .neutral: VK.ink2 }
+    let goal: String? = w.hasSeason ? {
+        let word = switch w.course { case .cut: "fogyás"; case .bulk: "izomépítés"; case .maintain: "súlytartás" }
+        return w.targetKg.map { "Cél: \(testKg($0)) kg · \(word)" } ?? "Évad: \(word)"
+    }() : nil
+    let note: String? = problem && w.trendKg == nil ? "A súlyodat most nem érem el." : age.map { "\($0) adat, nincs net" }
+    return .init(kg: w.trendKg.map { testNum($0) }, pace: pace, paceColor: color, goal: goal, series: w.series,
+                 lastWeighIn: w.lastWeighInDaysAgo.map(testAge), note: note)
+}
+
+private func testGroups(_ i: BodyInputs, load: TestLoad) -> [TestState.Group] {
+    [
+        .init(id: "comp", title: "Testösszetétel", empty: "A mérleged testzsír- és izomtömeg-mérései itt jelennek meg.",
+              metrics: [sparseMetric(.bodyFat, i.sparse[.bodyFat], icon: "drop.fill", title: "Testzsír", unit: "%", hue: VK.regen),
+                        sparseMetric(.leanMass, i.sparse[.leanMass], icon: "figure.strengthtraining.traditional",
+                                     title: "Izomtömeg", unit: "kg", hue: VK.regen)]),
+        .init(id: "heart", title: "Szív és légzés", empty: "Az órád éjszakai mérései itt jelennek meg.",
+              metrics: [vitalMetric(.restingHr, i.vitals[.restingHr], icon: "heart.fill", hue: VK.terheles, load: load),
+                        vitalMetric(.hrv, i.vitals[.hrv], icon: "waveform.path.ecg", hue: VK.regen, load: load),
+                        vitalMetric(.respRate, i.vitals[.respRate], icon: "lungs.fill", hue: VK.alvas2, load: load),
+                        vitalMetric(.spo2, i.vitals[.spo2], icon: "drop.degreesign.fill", hue: VK.alvas2, load: load)]),
+        .init(id: "other", title: "Erőnlét és hőmérséklet", empty: "A csuklóhőmérséklet és a VO₂max itt jelenik meg, ha az órád méri.",
+              metrics: [vitalMetric(.wristTemp, i.vitals[.wristTemp], icon: "thermometer.medium", hue: VK.terheles2, load: load),
+                        sparseMetric(.vo2max, i.sparse[.vo2max], icon: "figure.run", title: "VO₂max", unit: "ml/kg/perc", hue: VK.regen)]),
+    ]
+}
+
+private func verdict(_ s: VitalStatus, above: Bool) -> TestStatus {
+    switch s {
+    case .inRange: return .normal
+    case .better: return .better
+    case .worse: return .worse(above ? "Magasabb a szokásosnál" : "Alacsonyabb a szokásosnál")
+    case .calibrating, .missing: return .none
+    }
+}
+
+private func vitalMetric(_ k: VitalKind, _ r: VitalReading?, icon: String, hue: Color, load: TestLoad) -> TestState.Metric {
+    let name = BodyItem.vital(k).name
+    let temp = k == .wristTemp
+    // wrist temperature is shown against your typical value (± °C); while learning, as measured
+    let shift = temp ? (r?.baseline ?? 0) : 0
+    let value: String? = r?.today.map { v in temp && r?.baseline != nil ? testSigned(v - shift) : formatVital(k, v) }
+    let above = (r?.today ?? 0) > (r?.normal?.upperBound ?? .infinity)
+    let status: TestStatus? = switch r?.status {
+    case .calibrating: r?.calibrating.map { .learning($0.have, $0.need) }
+    case .missing: TestStatus(text: "Ma nincs mérés", color: VK.ink3, icon: "minus.circle")
+    case let s?: verdict(s, above: above)
+    case nil: load == .loading ? nil : .none
+    }
+    let series = (r?.series ?? []).map { $0.map { $0 - shift } }
+    let band = r?.normal.map { ($0.lowerBound - shift)...($0.upperBound - shift) }
+    let unit = switch k { case .restingHr, .respRate: "/perc"; case .hrv: "ms"; case .spo2: "%"; case .wristTemp: "°C"; default: "" }
+    let label = "\(name)" + (value.map { ", \($0) \(unit)" } ?? ", nincs mai adat") + (status.map { ", \($0.text)" } ?? "")
+    return .init(id: k.rawValue, icon: icon, title: "\(name) · 30 nap", value: value, unit: unit, status: status,
+                 series: series, band: band, hue: hue, accessibility: label, measured: !(r?.series.compactMap { $0 }.isEmpty ?? true))
+}
+
+private func formatVital(_ k: VitalKind, _ v: Double) -> String {
+    switch k {
+    case .respRate, .wristTemp: testNum(v)
+    default: "\(Int(v.rounded()))"
+    }
+}
+
+private func sparseMetric(_ k: SparseKind, _ r: SparseReading?, icon: String, title: String, unit: String, hue: Color) -> TestState.Metric {
+    let value = r?.latest.map { k == .vo2max ? "\(Int($0.rounded()))" : testNum($0) }
+    let above = (r?.latest ?? 0) > (r?.normal?.upperBound ?? .infinity)
+    let status: TestStatus = {
+        guard let r, r.latest != nil else { return .none }
+        if !r.fresh, let age = r.ageDays { return .stale("\(age) napja mérve") }
+        switch r.status {
+        case .calibrating: return r.calibrating.map { .learning($0.have, $0.need) } ?? .none
+        case let s: return verdict(s, above: above)
+        }
+    }()
+    let label = title + (value.map { ", \($0) \(unit)" } ?? ", nincs mérés") + ", \(status.text)"
+    return .init(id: k.rawValue, icon: icon, title: "\(title) · 90 nap", value: value, unit: unit, status: status,
+                 series: (r?.series ?? []).map { Optional($0) }, band: r?.normal, hue: hue,
+                 accessibility: label, measured: !(r?.series.isEmpty ?? true))
+}

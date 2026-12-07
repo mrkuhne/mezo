@@ -38,7 +38,10 @@ public enum Polarity: Sendable { case higherBetter, higherWorse, neutral }
 public enum VitalStatus: Sendable, Equatable { case inRange, better, worse, calibrating, missing }
 
 public struct VitalReading: Sendable, Equatable {
-    public struct Calibrating: Sendable, Equatable { public let have: Int; public let need: Int }
+    public struct Calibrating: Sendable, Equatable {
+        public let have: Int; public let need: Int
+        public init(have: Int, need: Int) { self.have = have; self.need = need }
+    }
 
     public let kind: VitalKind
     /// Today's value (overnight values: last night's when today has none yet); nil = missing, never 0.
@@ -48,6 +51,20 @@ public struct VitalReading: Sendable, Equatable {
     /// Your usual range: the 20th–80th percentile of the earlier days; nil while calibrating.
     public let normal: ClosedRange<Double>?
     public let calibrating: Calibrating?
+    /// The median of the earlier days (your typical value); nil while calibrating. Wrist temperature is shown against it.
+    public let baseline: Double?
+
+    public init(kind: VitalKind, today: Double?, series: [Double?], normal: ClosedRange<Double>?, calibrating: Calibrating?,
+                baseline: Double? = nil) {
+        self.kind = kind; self.today = today; self.series = series; self.normal = normal; self.calibrating = calibrating
+        self.baseline = baseline
+    }
+
+    /// Today's value minus your typical one (wrist temperature: „+0,3 °C"); nil when either is missing.
+    public var deviation: Double? {
+        guard let today, let baseline else { return nil }
+        return today - baseline
+    }
 
     public var status: VitalStatus {
         guard normal != nil || calibrating == nil else { return .calibrating }
@@ -74,9 +91,11 @@ public func percentile(_ sorted: [Double], _ p: Double) -> Double {
     return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - Double(lo))
 }
 
-/// Every vital's reading from Health's daily rows (any order); `today` is the local day string (yyyy-MM-dd).
-public func vitalReadings(_ days: [DayTotals], today: String) -> [VitalKind: VitalReading] {
-    let sorted = days.filter { $0.date <= today }.sorted { $0.date < $1.date }
+/// Every vital's reading from Health's daily rows (any order); `today` is the local day string (yyyy-MM-dd). Only the
+/// last `window` days count (the owner's call 2026-12-07: your usual range is the last 30 days).
+public func vitalReadings(_ days: [DayTotals], today: String, window: Int = 30) -> [VitalKind: VitalReading] {
+    let first = vitalsDayNumber(today).map { vitalsDay($0 - (window - 1)) } ?? ""
+    let sorted = days.filter { $0.date <= today && $0.date >= first }.sorted { $0.date < $1.date }
     var out: [VitalKind: VitalReading] = [:]
     for kind in VitalKind.allCases {
         let series = sorted.map { kind.value($0) }
@@ -95,7 +114,7 @@ public func vitalReadings(_ days: [DayTotals], today: String) -> [VitalKind: Vit
             ? percentile(earlier, 0.2)...percentile(earlier, 0.8) : nil
         let calibrating = normal == nil ? VitalReading.Calibrating(have: earlier.count, need: vitalsDaysNeeded) : nil
         out[kind] = VitalReading(kind: kind, today: idx.flatMap { series[$0] }, series: series, normal: normal,
-                                 calibrating: calibrating)
+                                 calibrating: calibrating, baseline: normal == nil ? nil : percentile(earlier, 0.5))
     }
     return out
 }
@@ -105,26 +124,4 @@ private func isYesterday(_ day: String, of today: String) -> Bool {
     f.timeZone = TimeZone(identifier: "UTC"); f.dateFormat = "yyyy-MM-dd"
     guard let d = f.date(from: day), let t = f.date(from: today) else { return false }
     return t.timeIntervalSince(d) == 86_400
-}
-
-/// The Egészségfigyelő's summary: how many of the five watched values were checkable today, how many sit in your
-/// usual range, and which are off. nil when none could be checked (no Health, still calibrating, nothing today).
-public struct HealthWatch: Sendable, Equatable {
-    public let checked: Int
-    public let normal: Int
-    public let off: [VitalKind]
-}
-
-public func healthWatch(_ readings: [VitalKind: VitalReading]) -> HealthWatch? {
-    var checked = 0, normal = 0
-    var off: [VitalKind] = []
-    for kind in VitalKind.watched {
-        guard let r = readings[kind] else { continue }
-        switch r.status {
-        case .inRange, .better: checked += 1; normal += 1
-        case .worse: checked += 1; off.append(kind)
-        case .calibrating, .missing: break
-        }
-    }
-    return checked == 0 ? nil : HealthWatch(checked: checked, normal: normal, off: off)
 }

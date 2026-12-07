@@ -37,6 +37,7 @@ struct VilagosShell: View {
                 }
             }
             VKBottomChrome(tab: tabBinding, onAsk: { open(.chat) }, onPlus: openCapture)
+                .ignoresSafeArea(.keyboard, edges: .bottom)   // stays under the keyboard (Napló's journal field, S3)
                 .opacity(overlayUp ? 0 : 1)
                 .allowsHitTesting(!overlayUp)
                 .accessibilityHidden(overlayUp)
@@ -82,8 +83,7 @@ struct VilagosShell: View {
             MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
                    onChat: { open(.chat) })
         case .naplo:
-            NapokOnlyRoom(brief: morning?.brief, onBack: { select(.ma) }, onMa: { select(.ma) })
-                .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
+            NaploPage(onTab: select)   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
             #if DEBUG
             if let v = EdzesFulFixture.asked { EdzesFulFixtureTab(variant: v) } else { edzesTab }
@@ -91,7 +91,8 @@ struct VilagosShell: View {
             edzesTab
             #endif
         case .test:
-            TestPlaceholder { open(.room(RoomEntry($0), over: .test)) }
+            TestTab(onSleep: { open(.room(RoomEntry(.alvas), over: .test)) },
+                    onWeight: { open(.room(RoomEntry(.suly), over: .test)) })
         }
     }
 
@@ -152,42 +153,4 @@ struct VilagosShell: View {
         }
     }
     #endif
-}
-
-/// Test — a clean placeholder until S5 (spec §5.7): the two core rooms that will lead the tab, Alvás and Súly.
-struct TestPlaceholder: View {
-    let open: (Hue) -> Void
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: VK.gap) {
-                Text("Test").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 12).padding(.horizontal, 4)
-                door(icon: "moon.fill", title: "Alvás", text: "Az éjszakáid, a mélyalvás, a lefekvési cél.", hue: .alvas, color: VK.alvas2)
-                door(icon: "scalemass.fill", title: "Súly", text: "A mérések, a trend és a testösszetétel.", hue: .suly, color: VK.regen2)
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 170)
-        }
-        .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
-    }
-
-    private func door(icon: String, title: String, text: String, hue: Hue, color: Color) -> some View {
-        Button { open(hue) } label: {
-            VKCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    VKCardHead(icon: icon, title: title)
-                    Text(text).font(.body).foregroundStyle(VK.ink.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                Circle().fill(color.opacity(0.35)).frame(width: 60, height: 60).blur(radius: 30).allowsHitTesting(false)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(text)")
-        .accessibilityAddTraits(.isButton)
-    }
 }

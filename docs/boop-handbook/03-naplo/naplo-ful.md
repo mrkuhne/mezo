@@ -1,0 +1,55 @@
+---
+cim: A Napló fül — bejelentkezés, jelölők, napló, mai számok
+szint: Funkció
+terulet: Napló
+allapot: Ellenőrzés
+hol: [iPhone app, Háttérrendszer]
+szulo: 00-attekintes
+szakasz: [Világos S3]
+osszefoglalo: A Napló fül a napod műhelye: fent a hét napjai, alatta bejelentkezés, kézi sorok (víz, koffein, alkohol, kiegészítők, sport), napló és az automatikus számok, soronként.
+---
+
+## Mit csinál
+A Napló fül (az alsó sáv második helye) fentről lefelé ezt mutatja:
+
+- **Fejléc** — a kiválasztott nap dátuma és egy sor arról, hogyan áll („2 bejelentkezés · utolsó 14:10”, vagy „Még nincs mai bejegyzés”), alatta a **hét napjai** (hétfőtől vasárnapig). Egy napra koppintva az egész fül arra a napra vált; a pipás kör azt jelzi, hogy aznap volt bejegyzés. A sávot oldalra húzva az előző hétre lapozol (a jövő napjai nem választhatók).
+- **Bejelentkezés** — a nap bejelentkezéseinek legfrissebb válasza öt kis sávon (energia, hangulat, stressz, test, fej), 1–10 között. Ma egy gomb indítja az újat, délután 6 után a **Napzárás** is; korábbi napon csak megmutatja.
+- **Kézi rögzítés** — soronként: **Víz** (+2 dl, a napi célhoz képest), **Koffein** és **Alkohol** (mínusz és plusz gomb), **Kiegészítők** (csak ma, a meglévő lista), **Sport rögzítése** (a sportnapló).
+- **Mai bejegyzések** — ma egy beírómező („Mi történt ma?”) és **Mentés**; korábbi napon a nap sorai és egy **Hozzáírás** gomb (a meglévő naplóablak).
+- **Automatikus** — soronként, magától: **Lépés** (a célhoz képest, körrel), **Edzés** (perc; koppintásra az Edzés fül), **Kardió** (perc), **Stressz** (a szokásodhoz mérve), **Kaja-pontszám**.
+
+A korábbi napok listája kikerült: a régebbi napokat a heti sáv és később a naptár hozza.
+
+## Hogyan működik
+A jelölők azonnal látszanak és net nélkül is megmaradnak; a telefon magától elküldi őket a szerverre, ha van net.
+A koffein és az alkohol egész szám naponta; ha két helyen is átírod, az utolsó beírás marad. Legfeljebb egy hétre
+visszamenőleg jelölhetsz; régebbi napon a szám csak látszik. Ami még úton van a szerverre, azt a frissítés nem írja felül.
+A víz továbbra is csak net mellett működik, mint eddig.
+
+**Mai számok szabályai, egyszerűen:**
+- **Kaja** — a mai pontozott étkezések átlaga, ugyanaz a szám, mint a Ma fül Kaja kártyáján.
+- **Stressz** — a legutolsó mai bejelentkezés stresszválasza (1–10, a magasabb a rosszabb). A saját 14 napos átlagodhoz képest színezzük: legalább 2 ponttal magasabb = rosszabb, legalább 2 ponttal alacsonyabb = jobb. Ehhez legalább 3 nap adat kell.
+- **Edzés** — a mai befejezett edzés percei.
+- **Kardió** — a mai befejezett sportok perceinek összege.
+- **Lépés** — a mai lépések a célhoz képest.
+Ha nincs adat, kötőjel („–”) vagy „nincs adat” látszik, a stressznél soha nem nulla. Korábbi napon minden szám arra a napra szól.
+
+## Miért így
+A napi dolgok eddig szétszórva voltak. A Napló fül egy helyre hozza, amit napközben rögzítesz, és azt, amit a nap
+mutat, így nem kell több helyre bekopogni. A koffein és az alkohol azért kapott saját tárolót, mert eddig sehol
+nem volt hova menteni őket.
+
+## Beállítások
+Nincs külön beállítás.
+
+## Adattáblák
+| Tábla | Mit tárol |
+|---|---|
+| `day_marker` | Naponta és fajtánként (koffein, alkohol) egy egész szám |
+
+## Mi jön még
+- A bejelentkezés, a napzárás és egy nap részletei még a régi képernyők — később kapják az új kinézetet.
+
+## Mi marad ki
+- A víz levonása (a víz továbbra is csak hozzáadható).
+- Hangjegyzet felvétele közvetlenül erről a fülről (a Másik napra ablak a meglévő naplót nyitja).

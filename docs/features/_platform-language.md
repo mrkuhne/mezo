@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-11-26
+updated: 2026-12-07
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -12,6 +12,8 @@ key_files:
   - backend/src/main/resources/messages_en.properties
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
+
+> **2026-12-07 — reviewed after Világos S3 (`mezo-r36n9.288.5`).** One new message key pair in `messages_hu`/`messages_en`: `DAY_MARKER_DATE_OUT_OF_WINDOW` (see [`day-markers.md`](day-markers.md)); no mechanism change.
 
 > **2026-11-29 — recipe prose v3 (`mezo-r36n9.225`, `mezo-r36n9.220`).** In the recipe prose prompt the Hungarian rules are a separate block (`LANGUAGE_HU`), replaced by `LANGUAGE_NEUTRAL` in `SYSTEM_PROMPT_NEUTRAL`. Plant category names on the score card are now bundle keys (`FUEL_SCORE_PLANT_CATEGORY_*`) in both languages (parity kept); a newly configured plant category needs its key in both. The Hungarian fibre and portion sentences were reworded.
 

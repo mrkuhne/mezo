@@ -1497,7 +1497,6 @@ struct PreviewTransport: ClientTransport {
         return #","capacity":{"verdict":"\#(verdict)","reason":"\#(reason)","ratio":\#(ratio),"tanulo":true,"labelledDays":9,"calendarKnown":\#(calendar),"demand":[\#(demand.joined(separator: ","))],"factors":[\#(factors)]}"#
     }
 }
-#endif
 
 extension PreviewTransport {
     /// The brief's Terhelés block (`mezo-r36n9.288.3`): `-previewTerheles over|nodata|learning|absent`, default a
@@ -1514,3 +1513,4 @@ extension PreviewTransport {
         }
     }
 }
+#endif

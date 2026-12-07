@@ -64,23 +64,32 @@ struct VitalsTests {
         #expect(r.status == .missing)
     }
 
-    @Test func healthWatchCountsFive() {
+    @Test func summaryCountsFive() {
         var d = Self.days(11) { _ in 55 }
         for i in d.indices { d[i].hrvMs = 50; d[i].respRate = 14; d[i].spo2Pct = 97; d[i].wristTempC = 36.1 }
-        let w = healthWatch(vitalReadings(d, today: "2026-12-07"))
-        #expect(w == HealthWatch(checked: 5, normal: 5, off: []))
+        let s = bodySummary(vitals: vitalReadings(d, today: "2026-12-07"), sleep: nil, sparse: [:])
+        #expect(s?.checked == 5)
+        #expect(s?.normal == 5)
+        #expect(s?.off == [])
     }
 
-    @Test func healthWatchListsOff() {
+    @Test func summaryListsOff() {
         var d = Self.days(11) { i in i < 10 ? 55 : 66 }
         for i in d.indices { d[i].respRate = 14 }
-        let w = healthWatch(vitalReadings(d, today: "2026-12-07"))
-        #expect(w?.checked == 2)
-        #expect(w?.off == [.restingHr])
+        let s = bodySummary(vitals: vitalReadings(d, today: "2026-12-07"), sleep: nil, sparse: [:])
+        #expect(s?.checked == 2)
+        #expect(s?.off == [BodyFlag(item: .vital(.restingHr), direction: .higher)])
     }
 
-    @Test func healthWatchNilWithoutData() {
-        #expect(healthWatch(vitalReadings([], today: "2026-12-07")) == nil)
+    @Test func summaryNilWithoutData() {
+        #expect(bodySummary(vitals: vitalReadings([], today: "2026-12-07"), sleep: nil, sparse: [:]) == nil)
+    }
+
+    @Test func windowDropsOlderDays() {
+        let d = Self.days(31) { i in i == 0 ? 99 : 55 }   // the oldest row is 30 days back: outside a 30-day window
+        let r = vitalReadings(d, today: "2026-12-07")[.restingHr]!
+        #expect(r.series.count == 30)
+        #expect(!r.series.contains(99))
     }
 
     @MainActor @Test func storeKeepsReadingsOnError() async {
