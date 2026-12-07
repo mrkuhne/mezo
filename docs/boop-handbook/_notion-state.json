@@ -488,7 +488,7 @@
     },
     "kezikonyv:01-alapok/navigacio": {
       "page_id": "4168968e-752b-81f1-a428-f1eff627e50a",
-      "hash": "c892b47a82d0"
+      "hash": "0f402acc2afe"
     },
     "kezikonyv:01-alapok/net-nelkul": {
       "page_id": "4168968e-752b-815c-bee7-c4032ca1468f",
@@ -4512,7 +4512,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "a8a6af0ffbd1"
+      "hash": "eb82b00f8415"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -4536,7 +4536,7 @@
     },
     "jegyek:mezo-r36n9.288.5": {
       "page_id": "42f8968e-752b-811c-af24-cf051934cd5a",
-      "hash": "327f967a8338"
+      "hash": "4973dc433103"
     },
     "kiadasok:379b6c466": {
       "page_id": "42f8968e-752b-8187-8052-e6a7aea2a6a6",
@@ -4553,6 +4553,22 @@
     "jegyek:mezo-r36n9.293": {
       "page_id": "42f8968e-752b-8124-bf23-edf1a1b4f3e6",
       "hash": "22b327fc1e53"
+    },
+    "jegyek:mezo-r36n9.288.7": {
+      "page_id": "42f8968e-752b-8199-b5d2-ca28d286fcac",
+      "hash": "60af0b3239dc"
+    },
+    "dontesek:d-2026-12-07-boop-test-ful": {
+      "page_id": "42f8968e-752b-8155-844d-e87b8a6ac1e6",
+      "hash": "462bcc994a0b"
+    },
+    "kiadasok:166195bf5": {
+      "page_id": "42f8968e-752b-81d8-bf4e-eab7cc7f6981",
+      "hash": "35c328b1296d"
+    },
+    "kezikonyv:08-adatok/12-test-ful": {
+      "page_id": "42f8968e-752b-8138-96fe-cfa0c50d39a4",
+      "hash": "996c5c6d2db0"
     }
   }
 }
