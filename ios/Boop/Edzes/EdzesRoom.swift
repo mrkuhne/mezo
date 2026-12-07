@@ -397,7 +397,7 @@ struct EdzesRoom: View {
     /// A mezociklus started, restarted, closed or edited: today, the block, the week and the year re-read.
     private func refreshAfterMezo() async {
         await store?.load(force: true)
-        await store?.loadBlock()
+        await store?.loadBlock(force: true)
         await weekReview?.load()
         await prepareBuilder(fresh: true)
         await year?.load()
