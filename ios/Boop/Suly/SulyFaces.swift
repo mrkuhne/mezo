@@ -52,13 +52,17 @@ func sulyCurveTrailing(_ season: EvadOverview?) -> String {
 }
 
 /// A weigh-in row: the weekday, the date and the source, the kilograms.
-func sulyLogRow(_ log: SulyLog, calendar: Calendar) -> NKAreaRow {
-    NKAreaRow(id: log.id, glyph: log.note == nil ? "scale-ink" : "pen-sun",
+func sulyLogRow(_ log: SulyLog, calendar: Calendar) -> VKListRow {
+    VKListRow(id: log.id, icon: log.note == nil ? "scalemass.fill" : "pencil",
               title: "\(sulyLogTitle(log, calendar: calendar)) · \(sulyShortDate(log.date))",
-              sub: log.note ?? "mérés", value: sulyKg(log.kg), valueSub: "kg")
+              sub: log.note ?? "mérés", value: sulyKg(log.kg), unit: "kg")
 }
 
 /// A line of the room when there is nothing to draw: quiet, never an invented number.
 @MainActor func sulyQuietLine(_ text: String) -> some View {
-    Text(text).nkFont(14).foregroundStyle(.white.opacity(0.6)).frame(maxWidth: .infinity, alignment: .leading)
+    Text(text).font(.subheadline).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
 }
+
+/// The Súly room's colour in the new look: the gold of the Test page's weight card (S6).
+let sulyGold = VK.terheles2

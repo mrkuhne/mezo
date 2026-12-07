@@ -8,19 +8,24 @@ struct EnAccountSection: View {
     @Binding var asking: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            NKMono("A FIÓKOD")
-            HStack(spacing: 12) {
-                Text(String(me.name.prefix(1))).font(.nkNumber(22)).foregroundStyle(.white).frame(width: 52, height: 52)
-                    .background(Circle().fill(.white.opacity(0.12)))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(me.name).nkFont(17, .medium).foregroundStyle(.white)
-                    Text(me.email).nkFont(13.5).foregroundStyle(.white.opacity(0.6))
+        VKCard(padding: 20) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("A fiókod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                HStack(spacing: 14) {
+                    Text(String(me.name.prefix(1))).font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
+                        .frame(width: 54, height: 54)
+                        .background(Circle().fill(VK.alvas.opacity(0.35)))
+                        .overlay(Circle().strokeBorder(.white.opacity(0.14)))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(me.name).font(.headline).foregroundStyle(VK.ink)
+                        Text(me.email).font(.subheadline).foregroundStyle(VK.ink2)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .accessibilityElement(children: .combine)
+                VKButton("Kijelentkezés", primary: false) { asking = true }
             }
-            NKPill("Kijelentkezés", primary: false) { asking = true }
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
     }
 }

@@ -12,7 +12,7 @@ struct SulyMa: View {
     let openEvad: () -> Void
     let capture: () -> Void
     let ask: () -> Void
-    private let hue = sulyHue
+    private let hue = sulyGold
     private let calendar = sulyCalendar()
 
     var body: some View {
@@ -20,24 +20,27 @@ struct SulyMa: View {
             let today = sulyTodayString(calendar)
             let week = sulyThisWeek(s.logs, today: today, calendar: calendar)
             highlight(s, week: week, store: store)
-            NKStatRow(stats(s), hue: hue)
+            VKStatRow(stats(s), hue: hue)
             curveBlock(s)
-            NKBare("A hét mérései", hue: hue, glyph: "clock-ink", trailing: week.isEmpty ? nil : "\(week.count) mérés") {
-                if week.isEmpty {
-                    sulyQuietLine("Ezen a héten még nincs mérés. A trend a múlt hét méréseiből él tovább.")
-                } else {
-                    NKRowList(week.map { sulyLogRow($0, calendar: calendar) }, hue: hue)
+            if week.isEmpty {
+                VKCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("A hét mérései").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        sulyQuietLine("Ezen a héten még nincs mérés. A trend a múlt hét méréseiből él tovább.")
+                    }
                 }
+            } else {
+                VKList(title: "A hét mérései", trailing: "\(week.count) mérés", rows: week.map { sulyLogRow($0, calendar: calendar) }, hue: hue)
             }
-            goalBlock(s)
-            NKInfoRow(sulyRuleInfo.title, hue: hue) { openInfo(sulyRuleInfo) }
+            VKList(title: "A cél", rows: [goalRow(s.season)], hue: hue)
+            VKList(rows: [VKListRow(id: "rule", icon: "info.circle", title: sulyRuleInfo.title) { openInfo(sulyRuleInfo) }], hue: hue)
         } else if let store, let problem = store.problem {
-            NKBare("MA", hue: hue, state: .failed(problem == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.",
-                                                 { Task { await store.load(force: true) } })) { EmptyView() }
+            VKBlockState(title: "Ma", failed: problem == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.",
+                         retry: { Task { await store.load(force: true) } })
         } else {
-            NKBare("MA", hue: hue, state: .loading) { EmptyView() }
+            VKBlockState(title: "Ma")
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a súlyodról") { ask() }
+        VKAskRow("Kérdezd meg Boopot a súlyodról") { ask() }
     }
 
     private func highlight(_ s: SulySnapshot, week: [SulyLog], store: SulyStore) -> some View {
@@ -57,22 +60,30 @@ struct SulyMa: View {
             text = "Ma még nem mértél"
             sub = "\(week.count) mérés a héten; \(direction)."
         }
-        return NKHighlight(hue: hue, label: "Ami ma számít", text: text, sub: sub,
-                           actions: [NKHighlightAction("Súly rögzítése") { capture() }])
-            .nkStale(store.ageText.map { NKStale(age: $0, loud: store.offline) })
+        return VKCard {
+            VStack(alignment: .leading, spacing: 10) {
+                VKCardHead(icon: "scalemass.fill", title: "Ami ma számít", trailing: store.ageText.map { "\($0) frissítve" }, arrow: false)
+                Text(text).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                Text(sub).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                if store.offline, let age = store.ageText {
+                    Text("Nincs net — a \(age) elmentett adatot látod.").font(.footnote).foregroundStyle(VK.worse)
+                }
+                VKButton("Súly rögzítése") { capture() }.padding(.top, 4)
+            }
+        }
     }
 
-    private func stats(_ s: SulySnapshot) -> [NKStat] {
+    private func stats(_ s: SulySnapshot) -> [VKStat] {
         let trend = s.trend?.latestTrendKg ?? s.season?.weight.trendKg
         let rate = s.trend?.last4wRateKgPerWeek
         let course = SulyCourse(trajectory: s.season?.head.trajectory)
-        var out = [NKStat(value: trend.map(sulyKg), unit: "kg", label: "most (trend)",
+        var out = [VKStat(value: trend.map(sulyKg), unit: "kg", label: "most (trend)",
                           trend: rate.map { $0 < -0.05 ? -1 : ($0 > 0.05 ? 1 : 0) } ?? 0, hot: true)]
         if let season = s.season {
             if course == .maintain, let band = season.weight.band ?? season.pillars.weight.band {
-                out.append(NKStat(value: "\(sulyKg(band.lowKg))–\(sulyKg(band.highKg))", unit: "kg", label: "a sáv"))
+                out.append(VKStat(value: "\(sulyKg(band.lowKg))–\(sulyKg(band.highKg))", unit: "kg", label: "a sáv"))
             } else if let target = season.weight.targetKg {
-                out.append(NKStat(value: sulyKg(target), unit: "kg",
+                out.append(VKStat(value: sulyKg(target), unit: "kg",
                                   label: sulyDateText(season.pillars.weight.targetDate).map { "a cél · \($0)" } ?? "a cél"))
             }
             // The word follows the trend's own direction; a plan going the other way says where it points.
@@ -81,67 +92,70 @@ struct SulyMa: View {
                 let wrongWay = rate.map { ($0 > 0) != (p > 0) } ?? false
                 return "terv \(sulyKg(abs(p)))" + (wrongWay ? (p > 0 ? " felfelé" : " lefelé") : "")
             }
-            out.append(NKStat(value: rate.map { sulyKg(abs($0)) }, unit: "kg",
+            out.append(VKStat(value: rate.map { sulyKg(abs($0)) }, unit: "kg",
                               label: [what, planned].compactMap { $0 }.joined(separator: " · ")))
         } else {
-            out.append(NKStat(value: rate.map { sulyKg(abs($0)) }, unit: "kg",
+            out.append(VKStat(value: rate.map { sulyKg(abs($0)) }, unit: "kg",
                               label: rate.map { $0 < 0 ? "heti fogyás" : "heti hízás" } ?? "heti változás"))
-            out.append(NKStat(value: s.logs.isEmpty ? nil : "\(s.logs.count)", unit: "", label: "mérés eddig"))
+            out.append(VKStat(value: s.logs.isEmpty ? nil : "\(s.logs.count)", unit: "", label: "mérés eddig"))
         }
         return out
     }
 
     @ViewBuilder private func curveBlock(_ s: SulySnapshot) -> some View {
         if let c = sulyCurve(s.season, trend: s.trend) {
-            NKBare("A súlyod", hue: hue, glyph: "scale-ink", trailing: sulyCurveTrailing(s.season)) {
-                let floor = (c.values + [c.target].compactMap { $0 }).min()! - 1
-                NKCurve(values: c.values.map { $0 - floor }, labels: c.labels, hue: hue,
-                        target: c.target.map { $0 - floor }, nowIndex: c.now, height: 140, planAfterNow: s.season != nil)
+            VKCard {
+              VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("A súlyod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Spacer()
+                    Text(sulyCurveTrailing(s.season)).font(.footnote).foregroundStyle(VK.ink3)
+                }
+                VKPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: s.season != nil)
+                    .frame(height: 160)
                 if let season = s.season, let target = season.weight.targetKg,
                    let trend = s.trend?.latestTrendKg ?? season.weight.trendKg, let start = season.weight.series.first?.kg {
                     let done = start - trend, left = trend - target
                     let rate = s.trend?.last4wRateKgPerWeek ?? 0
                     let weeks = abs(rate) > 0.01 && (left * rate) < 0 ? Int((abs(left) / abs(rate)).rounded(.up)) : nil
-                    NKStatRow([
-                        NKStat(value: sulyKg(abs(done)), unit: "kg", label: done < 0 ? "eddig feljött" : "eddig lement", hot: true),
-                        NKStat(value: sulyKg(abs(left)), unit: "kg", label: "van még hátra"),
-                        NKStat(value: weeks.map { "\($0)" }, unit: "hét", label: "ennyi kell még ezen az ütemen"),
+                    VKStatRow([
+                        VKStat(value: sulyKg(abs(done)), unit: "kg", label: done < 0 ? "eddig feljött" : "eddig lement", hot: true),
+                        VKStat(value: sulyKg(abs(left)), unit: "kg", label: "van még hátra"),
+                        VKStat(value: weeks.map { "\($0)" }, unit: "hét", label: "ennyi kell még ezen az ütemen"),
                     ], hue: hue)
                 }
+              }
             }
         } else {
-            NKBare("A súlyod", hue: hue, glyph: "scale-ink") {
-                sulyQuietLine("Két mérés után megjelenik a trended vonala.")
+            VKCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("A súlyod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    sulyQuietLine("Két mérés után megjelenik a trended vonala.")
+                }
             }
-        }
-    }
-
-    private func goalBlock(_ s: SulySnapshot) -> some View {
-        NKBare("A cél", hue: hue, glyph: "star-sun") {
-            NKRowList([goalRow(s.season)], hue: hue)
         }
     }
 
     private var openEvadAction: @MainActor @Sendable () -> Void { { [openEvad] in openEvad() } }
 
     /// The goal as one row: the target and its date (or the band), the planned pace, and where it is changed.
-    private func goalRow(_ season: EvadOverview?) -> NKAreaRow {
+    private func goalRow(_ season: EvadOverview?) -> VKListRow {
         // Évad is hidden (`mezo-r36n9.288.3`): the row shows the goal but points nowhere
         let evadShown = !HiddenAreas.isHidden(HiddenArea.evad)
         guard let season else {
-            if !evadShown { return NKAreaRow(id: "goal", glyph: "star-sun", title: "Nincs évad") }
-            return NKAreaRow(id: "goal", glyph: "star-sun", title: "Nincs évad", sub: "a súlycélt az Évadban állítod") { openEvad() }
+            if !evadShown { return VKListRow(id: "goal", icon: "star.fill", title: "Nincs évad") }
+            return VKListRow(id: "goal", icon: "star.fill", title: "Nincs évad", sub: "a súlycélt az Évadban állítod") { openEvad() }
         }
         let course = SulyCourse(trajectory: season.head.trajectory)
         if course == .maintain, let band = season.weight.band ?? season.pillars.weight.band {
-            return NKAreaRow(id: "goal", glyph: "star-sun", title: "Tartás · \(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg",
+            return VKListRow(id: "goal", icon: "star.fill", title: "Tartás · \(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg",
                              sub: evadShown ? "az évad súlyának tartása · az évadban módosítod" : "az évad súlyának tartása",
                              action: evadShown ? openEvadAction : nil)
         }
         let title = [season.weight.targetKg.map { "\(sulyKg($0)) kg" }, sulyDateText(season.pillars.weight.targetDate)]
             .compactMap { $0 }.joined(separator: " · ")
         let sub = [season.weight.kgPerWeek.map { "heti \(sulyKg(abs($0))) kg" }, evadShown ? "az évadban módosítod" : nil].compactMap { $0 }.joined(separator: " · ")
-        return NKAreaRow(id: "goal", glyph: "star-sun", title: title.isEmpty ? season.head.title : title, sub: sub,
+        return VKListRow(id: "goal", icon: "star.fill", title: title.isEmpty ? season.head.title : title, sub: sub,
                          action: evadShown ? openEvadAction : nil)
     }
 }
@@ -153,33 +167,36 @@ struct SulyTest: View {
     let store: SulyStore?
     let openInfo: (SulyInfo) -> Void
     let ask: () -> Void
-    private let hue = sulyHue
+    private let hue = sulyGold
 
     var body: some View {
         if let store, let s = store.snapshot {
             let now = Date()
             let fat = sulyLatest(s.fatPct, now: now), lean = sulyLatest(s.leanKg, now: now)
-            NKStatRow([
-                NKStat(value: fat.map { sulyKg($0) }, unit: "%", label: "testzsír", trend: trendOf(s.fatPct), hot: true),
-                NKStat(value: lean.map { sulyKg($0) }, unit: "kg", label: "izomtömeg", trend: trendOf(s.leanKg)),
-                NKStat(value: store.bmi.map { sulyKg($0) }, unit: "", label: s.heightCm == nil ? "BMI · nincs magasság" : "BMI"),
+            VKStatRow([
+                VKStat(value: fat.map { sulyKg($0) }, unit: "%", label: "testzsír", trend: trendOf(s.fatPct), hot: true),
+                VKStat(value: lean.map { sulyKg($0) }, unit: "kg", label: "izomtömeg", trend: trendOf(s.leanKg)),
+                VKStat(value: store.bmi.map { sulyKg($0) }, unit: "", label: s.heightCm == nil ? "BMI · nincs magasság" : "BMI"),
             ], hue: hue)
-            .nkStale(store.ageText.map { NKStale(age: $0, loud: store.offline) })
-            line("Testzsír", glyph: "body-cream", samples: s.fatPct, unit: "%")
-            line("Izomtömeg", glyph: "dumbbell-ink", samples: s.leanKg, unit: "kg")
-            if s.fatPct.isEmpty && s.leanKg.isEmpty {
-                NKBare("A Feelfit mérleg", hue: hue, glyph: "scale-ink") {
-                    sulyQuietLine("A testzsír és az izomtömeg a Feelfit mérlegről, az Apple Egészségen át jön ide. Még nincs mérés az elmúlt 90 napból.")
-                }
+            if let age = store.ageText {
+                Text(store.offline ? "Nincs net — a \(age) elmentett adatot látod." : "Frissítve: \(age)")
+                    .font(.footnote).foregroundStyle(store.offline ? VK.worse : VK.ink3)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
             }
-            NKInfoRow(sulyBodyInfo.title, hue: hue) { openInfo(sulyBodyInfo) }
+            line("Testzsír", samples: s.fatPct, unit: "%")
+            line("Izomtömeg", samples: s.leanKg, unit: "kg")
+            if s.fatPct.isEmpty && s.leanKg.isEmpty {
+                VKNote(icon: "scalemass", title: "A Feelfit mérleg",
+                       line: "A testzsír és az izomtömeg a Feelfit mérlegről, az Apple Egészségen át jön ide. Még nincs mérés az elmúlt 90 napból.")
+            }
+            VKList(rows: [VKListRow(id: "body", icon: "info.circle", title: sulyBodyInfo.title) { openInfo(sulyBodyInfo) }], hue: hue)
         } else if let store, let problem = store.problem {
-            NKBare("TEST", hue: hue, state: .failed(problem == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.",
-                                                   { Task { await store.load(force: true) } })) { EmptyView() }
+            VKBlockState(title: "Test", failed: problem == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.",
+                         retry: { Task { await store.load(force: true) } })
         } else {
-            NKBare("TEST", hue: hue, state: .loading) { EmptyView() }
+            VKBlockState(title: "Test")
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a testedről") { ask() }
+        VKAskRow("Kérdezd meg Boopot a testedről") { ask() }
     }
 
     private func trendOf(_ samples: [SulyBodySample]) -> Int {
@@ -187,14 +204,23 @@ struct SulyTest: View {
         return last < first - 0.05 ? -1 : (last > first + 0.05 ? 1 : 0)
     }
 
-    @ViewBuilder private func line(_ label: String, glyph: String, samples: [SulyBodySample], unit: String) -> some View {
+    @ViewBuilder private func line(_ label: String, samples: [SulyBodySample], unit: String) -> some View {
         if samples.count >= 2 {
-            NKBare(label, hue: hue, glyph: glyph, trailing: "90 nap") {
-                let values = samples.map(\.value)
-                let floor = values.min()! - (unit == "%" ? 2 : 1)
-                NKCurve(values: values.map { $0 - floor }, labels: lineLabels(samples), hue: hue, nowIndex: values.count - 1, height: 120)
-                sulyQuietLine("\(samples.count) mérés · a Feelfit mérlegről, az Apple Egészségen át.")
+            VKCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        Spacer()
+                        Text("90 nap").font(.footnote).foregroundStyle(VK.ink3)
+                    }
+                    let values = samples.map(\.value)
+                    VKPlanCurve(values: values, labels: lineLabels(samples), hue: hue, now: values.count - 1)
+                        .frame(height: 130)
+                    Text("\(samples.count) mérés · a Feelfit mérlegről, az Apple Egészségen át.").font(.footnote).foregroundStyle(VK.ink3)
+                }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(label), 90 nap: legutóbb \(sulyKg(samples[samples.count - 1].value)) \(unit)")
         }
     }
 
@@ -218,30 +244,29 @@ struct SulyTest: View {
 struct SulyNaplo: View {
     let store: SulyStore?
     let capture: () -> Void
-    private let hue = sulyHue
+    private let hue = sulyGold
     private let calendar = sulyCalendar()
 
     var body: some View {
         if let store, let s = store.snapshot {
             let weeks = sulyWeeks(s.logs, today: sulyTodayString(calendar), calendar: calendar)
             if weeks.isEmpty {
-                NKBare("Mérések", hue: hue, glyph: "scale-ink") {
-                    sulyQuietLine("Még nincs mérés az elmúlt tizenkét hétből. Lépj a mérlegre, vagy rögzíts egyet kézzel.")
-                }
+                VKNote(icon: "scalemass", title: "Mérések",
+                       line: "Még nincs mérés az elmúlt tizenkét hétből. Lépj a mérlegre, vagy rögzíts egyet kézzel.")
+                VKButton("Súly rögzítése") { capture() }
             }
             ForEach(weeks, id: \.label) { w in
-                NKBare(w.label, hue: hue, glyph: "scale-ink", trailing: w.averageKg.map { "átlag \(sulyKg($0)) kg" }) {
-                    NKRowList(w.logs.map { sulyLogRow($0, calendar: calendar) }, hue: hue)
-                }
+                VKList(title: vkSentence(w.label), trailing: w.averageKg.map { "átlag \(sulyKg($0)) kg" },
+                       rows: w.logs.map { sulyLogRow($0, calendar: calendar) }, hue: hue)
             }
             if !weeks.isEmpty, s.logs.count > weeks.reduce(0) { $0 + $1.logs.count } {
                 sulyQuietLine("A régebbi méréseid a trendben élnek tovább.")
             }
         } else if let store, let problem = store.problem {
-            NKBare("NAPLÓ", hue: hue, state: .failed(problem == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.",
-                                                    { Task { await store.load(force: true) } })) { EmptyView() }
+            VKBlockState(title: "Napló", failed: problem == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.",
+                         retry: { Task { await store.load(force: true) } })
         } else {
-            NKBare("NAPLÓ", hue: hue, state: .loading) { EmptyView() }
+            VKBlockState(title: "Napló")
         }
     }
 }
