@@ -101,4 +101,12 @@ leaving alkohol/koffein out for now (víz + kiegészítők only).
 
 ## 6. Eltérések a tervtől
 
-(filled in during the build)
+- No microphone on the tab: the journal is typed; „Másik napra" opens the existing journal sheet (voice stays there).
+- Water has no „levonás" (the food server has no water undo); kávé/ital tiles have −1 via long press / VoiceOver action.
+- No backend test populator (the shared IT base class imports are a hot spot); `DayMarkerApiIT` seeds over HTTP.
+- Shared shell file: besides the Napló line, the bottom bar stays under the keyboard (`.ignoresSafeArea(.keyboard)`),
+  otherwise it covered the journal field.
+- The keyboard bar carries „Mentés" too (its own row covered the card's button); the section is „Mai bejegyzések".
+- The Kiegészítők tile shows „Adagok" (it opens the existing supplements sheet).
+- Review fixes: store-first taps (quick double tap, midnight), late server read, refused-write cleanup, native upsert.
+- Found, not caused here: fixed-date test time bombs (Boop reminder tests, BoopKit `KapacitasStoreTests`) → `mezo-r36n9.282`/`.290`.
