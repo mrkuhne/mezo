@@ -1680,5 +1680,18 @@
       "mezo-r36n9.288.2"
     ],
     "mi_valtozott": "Elkészült a harmadik napi pontszám, a Terhelés: az edzések nehézségéből és perceiből, a lépésekből és az aktív kalóriából napi százalékot számol (100 % egy kemény nap, lehet fölötte is), és a Regenerációból mai célsávot ad, például 45–75 %. Adat nélkül „nincs adat”, sosem 0. A szám a nap folyamán élőben nő, és Boop szövegei is látják. A telefonon akkor jelenik meg, amikor az új világos Ma oldal kirajzolja a gyűrűt."
+  },
+  "7fee1a429": {
+    "cim": "Új kinézet: négy fül, az új Ma oldal és a három pontszám lapja",
+    "datum": "2026-12-07",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.3"
+    ],
+    "mi_valtozott": "Az app a sötét, finoman világló új kinézetben nyit. Alul négy fül van (Ma · Napló · Edzés · Test), mellette külön a „+”, fölöttük minden fülön a „Kérdezd Boopot” sor. A Ma oldal tetején a Terhelés, a Regeneráció és az Alvás gyűrűje; mindegyik a saját részletes lapjára visz, mért értékekkel és 30 napos görbékkel. Alattuk Boop üzenete, a kaja, a mai edzés, az Egészségfigyelő és a nap idővonala. A beszélgetés is az új kinézetet kapta. A Pénz, a Levél, az Évad, az Energia, a Forma, a napi kapacitás, az emlékeztetők és a receptek most rejtve vannak; a kódjuk és az adataik megmaradtak. A Napló, az Edzés és a Test fül egyelőre a mostani lapokat nyitja, az új változatuk a következő szeletekben jön."
   }
 }
