@@ -388,7 +388,8 @@ struct ReminderHubTests {
             let st = ReminderStore(fileURL: FileManager.default.temporaryDirectory
                 .appendingPathComponent("hub-\(UUID().uuidString)/reminders.json"))
             st.upsert(Reminder(title: "x", hour: 23, minute: 59, repeats: .daily, strength: .alarm))
-            return ReminderHub.Parts(store: st, alarms: id == a ? alarmsA : alarmsB, center: center, book: .inMemory())
+            return ReminderHub.Parts(store: st, alarms: id == a ? alarmsA : alarmsB, center: center, book: .inMemory(),
+                                     hidden: false)
         }
         ReminderHub.activate(for: a, make: make)
         await ReminderHub.scheduler!.refresh(askPermission: false)

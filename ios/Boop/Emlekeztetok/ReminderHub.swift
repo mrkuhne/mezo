@@ -45,6 +45,8 @@ enum ReminderHub {
         let alarms: AlarmScheduling
         let center: ReminderCenter
         let book: AlarmIdBook
+        /// Emlékeztetők hidden (`mezo-r36n9.288.3`): the scheduler arms nothing. A test of the kept code passes false.
+        var hidden: Bool = HiddenAreas.isHidden(.emlekeztetok)
     }
 
     /// Test seam: the parts of one user's reminders.
@@ -60,7 +62,7 @@ enum ReminderHub {
         let (s, alarms, center) = (p.store, p.alarms, p.center)
         store = s
         scheduler = ReminderScheduler(store: s, alarms: alarms, center: center, book: p.book, startingAfter: handoff,
-                                      hidden: HiddenAreas.isHidden(.emlekeztetok))
+                                      hidden: p.hidden)
         let key = id.uuidString
         if let old = restEnd { Task { await old.signedOut() } }
         restEnd = RestEndSignal(alarms: alarms, center: center, mode: { RestEndMode.load(userKey: key) })
