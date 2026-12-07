@@ -49,6 +49,11 @@
 - **Gauges:** Kardió = the week's sport load, Izom = the week's gym load (`/api/train/sport/load`). Band = 0.8×–1.3× the
   average of the previous four weeks that had any load; < 3 such weeks → „Tanulom” (grey, no band). Scale top =
   max(value, band top) × 1.35, rounded to tens. Below the band „Alacsony”, inside „Optimális”, above „Magas” (red).
+  **Dependency — one dial for the whole app (owner, 2026-12-07, relayed by the parent session):** every ring uses the
+  Kaja session's `VKDialRing` (knurled bezel, 270–300° tick ring, lit ticks in the area's hue, number + word in the
+  centre, „0”/top at the ends). If it is on main when step 2 merges, the two gauges are built on it (asked Kaja for an
+  optional optimal-band mark); otherwise they ship on the spike's gauge and swap to `VKDialRing` in a small follow-up
+  commit as soon as it lands — no second dial component is added to the kit.
 - **Wiring:** `EdzesRoom` renders `EdzesFulView` as its face; every action maps to an existing flow: Indítás /
   Folytatom → the existing start; eredmény → result; Másik nap → `OtherDaySheet`; mezociklus card → existing detail;
   build card → start page layer (Új építése → existing builder; Tervezett/Sablon/Korábbi → existing
