@@ -11,8 +11,9 @@
   `VKRing` and swaps to `VKDialRing` once it is on main (same for any other ring on a deep screen).
 - **Owner feedback on the first draft (2026-12-07):** (a) the ground is too dark everywhere — the greyer ground
   `#202125` comes with the Edzés session's kit merge, and every repainted screen uses `VK.ground`, so it follows;
-  the screenshots below were taken with that ground. (b) The „+" sheet is **one card** holding only icon buttons with
-  their names (no tile per door); the doors' short lines stay as VoiceOver text. Same rule for every grid of choices
+  the screenshots below were taken with that ground. (b) The „+" is **one floating panel** over the „+" button (no sheet, no
+  „Rögzítés / Mit rögzítesz?" head, no free-text line — free-text meals start from „Szöveg"), holding only icon buttons
+  with their names; the doors' short lines stay as VoiceOver text. Same rule for every grid of choices
   on the deep screens (the quick-log sheets, Este's choices).
 - **App only.** No server, contract, `BoopAPI`, project-file or production data change.
 

@@ -38,6 +38,7 @@ struct ShellView: View {
     /// The meal sheet after a save from the global „+" (mezo-r36n9.240, spec §5.4).
     @State private var moment = MealMomentModel()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The cash expense sheet the "+" sheet asked for (opens once that sheet has gone), and whether it is up.
     @State private var penzAfterCapture = false
     @State private var penzCapture = false
@@ -135,6 +136,16 @@ struct ShellView: View {
         // The four-tab shell (`mezo-r36n9.288.3`); the orb-ring home (`KezdolapView`) stays in the code, unreferenced.
         VilagosShell()
             .environment(router)
+            // The „+" panel is a layer, not a sheet (owner 2026-12-07): a pick opens its target at once.
+            .overlay {
+                if capturing {
+                    CapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
+                                 onClose: { capturing = false })
+                        .transition(reduceMotion ? .opacity
+                                    : .opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
+                }
+            }
+            .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.32, dampingFraction: 0.86), value: capturing)
         .onChange(of: covered, initial: true) { _, now in router.shellCovered = now }
         .onChange(of: router.workoutAsked, initial: true) { _, asked in
             // Nothing to lose on these two: they go at once. The rest closes when he is done with it.
@@ -160,16 +171,6 @@ struct ShellView: View {
         .preferredColorScheme(.dark)
         // page-level presentations (boop-ios.md §9)
         .environment(\.openPick, { handle($0, afterSheet: false) })
-        .sheet(isPresented: $capturing, onDismiss: openCoverAfterSheet) {
-            CaptureSheet { pick in
-                handle(pick, afterSheet: true)
-                capturing = false
-            }
-                .presentationDetents([.height(660), .large])
-                .presentationBackground(VK.ground)
-                .presentationCornerRadius(34)
-                .presentationDragIndicator(.visible)
-        }
         .sheet(item: $meal, onDismiss: { moment.surfaceClosed() }) { start in
             MealComposerSheet(start: start) { saved in
                 Self.mealDone(saved, current: meal?.id == start.id, meal: &meal, moment: moment, ritmus: ritmus)

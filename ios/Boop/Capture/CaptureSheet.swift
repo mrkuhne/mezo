@@ -62,35 +62,25 @@ extension EnvironmentValues {
 /// Check-in opens its cover, "Edzés indítása" opens the Edzés room, the rest are the quick log's own sheets.
 struct CaptureSheet: View {
     let onPick: (CapturePick) -> Void
-    @State private var text = ""
 
     var body: some View {
-        VKSheetFrame(tone: .ma, eyebrow: "Rögzítés", title: "Mit rögzítesz?") {
-            // One card, only icon buttons with their names inside (owner 2026-12-07: „egy kocka és azon belül csak
-            // az ikonok"): the meal entrances first, then the quick doors.
-            VKCard(padding: 16) {
-                VStack(alignment: .leading, spacing: 14) {
-                    groupLabel("Étkezés")
-                    grid(Self.foodChips.map { ($0.title, $0.pick) })
-                    Rectangle().fill(VK.hairline).frame(height: 1)
-                    groupLabel("Gyors rögzítés")
-                    grid(Self.doors.map { ($0.title, $0.pick) })
-                }
-            }
-
-            HStack(spacing: 10) {
-                TextField("", text: $text, prompt: Text("Mondd vagy írd: ebéd, csirke rizzsel…").foregroundStyle(VK.ink3))
-                    .font(.body).foregroundStyle(VK.ink)
-                    .submitLabel(.send)
-                    .onSubmit {
-                        let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                        onPick(.meal(.text, text: words))
-                    }
-                VKBoopDot(size: 24)
-            }
-            .padding(.horizontal, 18).frame(minHeight: 54)
-            .glassEffect(.regular, in: .capsule)
-            .padding(.top, 4)
+        // A floating panel over the „+" (owner 2026-12-07): no head, no text line — one card of icon buttons with their
+        // names, the meal entrances first, then the quick doors. Free-text meals start from „Szöveg".
+        VStack(alignment: .leading, spacing: 14) {
+            groupLabel("Étkezés")
+            grid(Self.foodChips.map { ($0.title, $0.pick) })
+            Rectangle().fill(VK.hairline).frame(height: 1)
+            groupLabel("Gyors rögzítés")
+            grid(Self.doors.map { ($0.title, $0.pick) })
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+            shape.fill(VK.ground.opacity(0.55)).glassEffect(.regular, in: shape)
+                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.04)],
+                                                           startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
         }
     }
 
@@ -108,7 +98,7 @@ struct CaptureSheet: View {
     private func iconButton(_ title: String, _ pick: CapturePick) -> some View {
         Button { onPick(pick) } label: {
             VStack(spacing: 7) {
-                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 52)
+                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 50)
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
@@ -190,6 +180,27 @@ struct CaptureSheet: View {
         case .quick(.journal), .cover: VK.terheles2
         case .meal: VK.carbs
         default: VK.ink2
+        }
+    }
+}
+
+/// The „+" panel as a layer of the shell (owner 2026-12-07): a dimmed ground that closes it on a tap, the panel rising
+/// from the „+" in the bottom-right corner. Reduced motion: a fade only. VoiceOver: modal, the escape gesture closes.
+struct CapturePanel: View {
+    let onPick: (CapturePick) -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Color.black.opacity(0.45).ignoresSafeArea()
+                .onTapGesture(perform: onClose)
+                .accessibilityLabel("Bezárom")
+                .accessibilityAddTraits(.isButton)
+            CaptureSheet(onPick: onPick)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 92)   // above the bottom bar and its „+"
+                .accessibilityAddTraits(.isModal)
+                .accessibilityAction(.escape, onClose)
         }
     }
 }
