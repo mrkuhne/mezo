@@ -9,10 +9,10 @@ struct RefusedRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(text).nkFont(14).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button(action: onRetry) {
-                Text("Újra").nkFont(14, .semibold).foregroundStyle(.white)
+                Text("Újra").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .padding(.horizontal, 14).frame(height: 32)
                     .background(Capsule().fill(.white.opacity(0.12)))
                     .contentShape(Capsule())

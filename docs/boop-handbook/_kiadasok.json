@@ -1734,5 +1734,19 @@
       "mezo-r36n9.288.9"
     ],
     "mi_valtozott": "A Napló fül tetején a hét napjai vannak: egy koppintással bármelyik napra váltasz, oldalra húzva az előző hétre lapozol, a pipás kör jelzi, hol volt bejegyzés. Alatta minden elem egy sor: kézi rögzítés (víz +2 dl, kávé és ital mínusz–plusz gombbal, kiegészítők, sport) és automatikus számok (lépés körrel, edzés, kardió, stressz, kaja-pontszám). A bejelentkezés és a mai bejegyzések maradtak, a korábbi napok listája kikerült."
+  },
+  "e251b647c": {
+    "cim": "A „+” egy lebegő panel lett, a gyors rögzítések az új sötét kinézetben",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Világos újrahúzás",
+    "jegyek": [
+      "mezo-r36n9.288.10"
+    ],
+    "mi_valtozott": "A „+” gomb már nem egy felcsúszó lapot nyit, hanem egyetlen lebegő panelt közvetlenül a gomb fölött, benne csak ikonos gombok a nevükkel. A víz, kiegészítők, súly, alvás és napló gyors rögzítése az új, sötét kinézetet kapta: világító fejléc, egy kártya a választásoknak."
   }
 }
