@@ -89,7 +89,13 @@ struct VilagosShell: View {
                 .environment(\.roomEntry, RoomEntry(.mozgas))
                 .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
         case .test:
+            #if DEBUG
+            TestPage(state: .preview(UserDefaults.standard.string(forKey: "previewTest") ?? "default"),
+                     onSleep: { open(.room(RoomEntry(.alvas), over: .test)) }, onSleepLog: {},
+                     onWeight: { open(.room(RoomEntry(.suly), over: .test)) }, onWeightLog: {})
+            #else
             TestPlaceholder { open(.room(RoomEntry($0), over: .test)) }
+            #endif
         }
     }
 

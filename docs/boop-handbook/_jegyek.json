@@ -3398,5 +3398,18 @@
     "mit_kapsz": "Éjfél után is a friss nap látszik, a testsúly olvasása gyorsabb, és az alváskártya egy forrásból mutat.",
     "session": "Boop — Test fül",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.288.7": {
+    "cim": "S5 Test fül: alvás és súly elöl, a többi testi érték mögöttük",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Test",
+      "Alvás",
+      "Súly"
+    ],
+    "mit_kapsz": "A Test fülön elöl az alvás és a súly, alattuk testzsír, izomtömeg, nyugalmi pulzus, HRV, légzés, véroxigén, csuklóhő és VO₂max — mindegyik a saját megszokott sávodhoz mérve, színnel jelezve, ha jobb vagy rosszabb; ahol nincs adat vagy még tanul, ezt kimondja. A Ma oldal Egészségfigyelője megmondja, mi tér el, és ide visz.",
+    "session": "Boop — Test fül",
+    "szulo": "mezo-r36n9.288"
   }
 }
