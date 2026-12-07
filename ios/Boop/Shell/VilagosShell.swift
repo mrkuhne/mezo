@@ -85,12 +85,20 @@ struct VilagosShell: View {
             NapokOnlyRoom(brief: morning?.brief, onBack: { select(.ma) }, onMa: { select(.ma) })
                 .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
         case .edzes:
-            NapView(initialRoom: .mozgas, onHome: { select(.ma) })
-                .environment(\.roomEntry, RoomEntry(.mozgas))
-                .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
+            #if DEBUG
+            if let v = EdzesFulFixture.asked { EdzesFulFixtureTab(variant: v) } else { edzesTab }
+            #else
+            edzesTab
+            #endif
         case .test:
             TestPlaceholder { open(.room(RoomEntry($0), over: .test)) }
         }
+    }
+
+    private var edzesTab: some View {
+        NapView(initialRoom: .mozgas, onHome: { select(.ma) })
+            .environment(\.roomEntry, RoomEntry(.mozgas))
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
     }
 
     @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {

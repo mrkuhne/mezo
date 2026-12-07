@@ -3354,5 +3354,16 @@
     "mit_kapsz": "A pontszám-lapok görbéje magát a pontszámot is mutatja napról napra, nem csak a mért értékeket.",
     "session": "Ma — új váz és kezdőoldal",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.6": {
+    "cim": "S4 Az új Edzés fül",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az Edzés fülön egy pillantásra: a hét napjai (tervezett, kész, pihenő, ma), a mai edzés egy nagy Indítás gombbal, a sport (röplabda, futás, bármi) és az elmúlt hetek terhelése; ha nincs futó mezociklus, egy kártya, amivel újat építesz vagy sablonból indítasz.",
+    "session": "Edzés — új Edzés fül",
+    "szulo": "mezo-r36n9.288"
   }
 }
