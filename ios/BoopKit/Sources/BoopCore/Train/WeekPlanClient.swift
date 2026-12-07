@@ -56,9 +56,43 @@ public extension WireExercise {
     }
 }
 
+/// One muscle's fatigue right now of `GET /api/train/sport/recovery` (0…1; the two parts add up to it).
+public struct WireMuscleRecovery: Decodable, Equatable, Sendable {
+    public var muscle: String
+    public var fatigue: Double
+    public var gymPart: Double
+    public var sportPart: Double
+    public init(muscle: String, fatigue: Double, gymPart: Double, sportPart: Double) {
+        self.muscle = muscle; self.fatigue = fatigue; self.gymPart = gymPart; self.sportPart = sportPart
+    }
+    enum CodingKeys: String, CodingKey { case muscle, fatigue, gymPart, sportPart }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        muscle = try c.decode(String.self, forKey: .muscle)
+        fatigue = (try? c.decodeIfPresent(Double.self, forKey: .fatigue)) ?? 0
+        gymPart = (try? c.decodeIfPresent(Double.self, forKey: .gymPart)) ?? 0
+        sportPart = (try? c.decodeIfPresent(Double.self, forKey: .sportPart)) ?? 0
+    }
+}
+
+public struct WireSportRecovery: Decodable, Equatable, Sendable {
+    public var muscles: [WireMuscleRecovery]
+    public init(muscles: [WireMuscleRecovery]) { self.muscles = muscles }
+    enum CodingKeys: String, CodingKey { case muscles }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        muscles = (try? c.decodeIfPresent([WireMuscleRecovery].self, forKey: .muscles)) ?? []
+    }
+}
+
 /// The Heti terv page's gym times and the Egyedi edzés page's own workouts (`mezo-r36n9.288.6`), on the same lenient
 /// client as the block builder. Paths and operation ids are the contract's (`api/feature/train/train.yml`).
 public extension PlanClient {
+    /// The Edzés tab's „Izmok terhelése": fatigue per muscle right now (step 4).
+    func sportRecovery() async throws(PlanFetchError) -> WireSportRecovery {
+        try await raw.get("/api/train/sport/recovery", operationID: "getSportRecovery")
+    }
+
     func gymSchedule() async throws(PlanFetchError) -> [WireGymSlot] {
         try await raw.get("/api/train/gym-schedule", operationID: "getGymSchedule")
     }

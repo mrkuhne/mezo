@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.SportBodyResponse;
 import io.mrkuhne.mezo.api.dto.SportGapsResponse;
 import io.mrkuhne.mezo.api.dto.SportLoadResponse;
 import io.mrkuhne.mezo.api.dto.SportOverviewResponse;
+import io.mrkuhne.mezo.api.dto.SportRecoveryResponse;
 import io.mrkuhne.mezo.api.dto.SportShoulderResponse;
 import io.mrkuhne.mezo.feature.train.service.sport.SportReadService;
 import io.mrkuhne.mezo.techcore.security.CurrentUserId;
@@ -35,6 +36,11 @@ public class SportReadController implements SportApi {
     @Override
     public SportBodyResponse getSportBody(LocalDate week) {
         return sportReadService.body(currentUserId.get(), week);
+    }
+
+    @Override
+    public SportRecoveryResponse getSportRecovery() {
+        return sportReadService.recovery(currentUserId.get());
     }
 
     @Override

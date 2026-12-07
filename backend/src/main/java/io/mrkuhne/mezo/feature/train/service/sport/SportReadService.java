@@ -13,7 +13,9 @@ import io.mrkuhne.mezo.api.dto.SportLoadResponse;
 import io.mrkuhne.mezo.api.dto.SportLoadWeek;
 import io.mrkuhne.mezo.api.dto.SportLoggedSession;
 import io.mrkuhne.mezo.api.dto.SportMuscleHeat;
+import io.mrkuhne.mezo.api.dto.SportMuscleRecovery;
 import io.mrkuhne.mezo.api.dto.SportOverviewResponse;
+import io.mrkuhne.mezo.api.dto.SportRecoveryResponse;
 import io.mrkuhne.mezo.api.dto.SportShoulderResponse;
 import io.mrkuhne.mezo.api.dto.SportShoulderWeek;
 import io.mrkuhne.mezo.api.dto.SportSkipInfo;
@@ -50,6 +52,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -167,6 +170,20 @@ public class SportReadService {
             .sharedMuscles((int) heat.stream().filter(h -> h.gymLoad() > 0 && h.sportLoad() > 0).count())
             .shoulderAverage(SportMath.shoulderAverage(sport))
             .sportUnknown(SportMath.sportWithoutHeat(sport));
+    }
+
+    /** Fatigue per muscle right now from the last 7 days (decay makes older sessions negligible). */
+    @Transactional(readOnly = true)
+    public SportRecoveryResponse recovery(UUID user) {
+        Instant now = now();
+        LocalDate today = SportWeek.today(now, zoneProperties.zoneId());
+        LocalDate from = today.minusDays(7);
+        List<SportMath.Recovery> rows = SportMath.recovery(gymSessions(user, from, today),
+            sportFacts(sportSessions(user, from, today)), LocalDateTime.ofInstant(now, zoneProperties.zoneId()));
+        return new SportRecoveryResponse().asOf(now.atZone(zoneProperties.zoneId()).toOffsetDateTime())
+            .muscles(rows.stream().map(r -> new SportMuscleRecovery().muscle(r.muscle())
+                .fatigue(BigDecimal.valueOf(r.fatigue())).gymPart(BigDecimal.valueOf(r.gymPart()))
+                .sportPart(BigDecimal.valueOf(r.sportPart()))).toList());
     }
 
     @Transactional(readOnly = true)

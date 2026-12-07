@@ -59,3 +59,20 @@ import BoopCore
         #expect(b.name == "Saját edzés" && b.detail == "Még nincs benne gyakorlat")
     }
 }
+
+@Suite struct EdzesFulRecoveryTests {
+    @Test func groupsTakeTheirMostTiredMuscleAndItsSplit() {
+        let r = WireSportRecovery(muscles: [
+            WireMuscleRecovery(muscle: "quad", fatigue: 0.9, gymPart: 0.3, sportPart: 0.6),
+            WireMuscleRecovery(muscle: "ham", fatigue: 0.4, gymPart: 0.4, sportPart: 0),
+            WireMuscleRecovery(muscle: "biceps-long", fatigue: 0.25, gymPart: 0.25, sportPart: 0),
+        ])
+        let m = EdzesFulBuild.muscles(recovery: r)
+        #expect(m.count == 8)
+        let comb = m.first { $0.name == "Comb" }
+        #expect(comb?.level == 0.9 && comb?.gymShare == 33 && comb?.sportShare == 67)
+        #expect(m.first { $0.name == "Bicepsz" }?.level == 0.25)
+        #expect(m.first { $0.name == "Mell" }?.level == 0 && m.first { $0.name == "Mell" }?.gymShare == 0)
+        #expect(EdzesFulBuild.muscles(recovery: WireSportRecovery(muscles: [])).allSatisfy { $0.level == 0 })
+    }
+}

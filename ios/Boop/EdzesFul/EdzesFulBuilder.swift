@@ -270,6 +270,16 @@ enum EdzesFulBuild {
         }
     }
 
+    /// The eight groups from the server's fatigue right now: level = the group's most tired muscle, the split = that
+    /// muscle's gym and sport parts. An empty answer (nothing in the last week) → eight rested groups.
+    static func muscles(recovery: WireSportRecovery) -> [EdzesFulMuscle] {
+        Group.allCases.map { g in
+            let top = recovery.muscles.filter { group(of: $0.muscle) == g }.max { $0.fatigue < $1.fatigue }
+            return muscle(g, level: top?.fatigue ?? 0, gym: Int(((top?.gymPart ?? 0) * 1000).rounded()),
+                          sport: Int(((top?.sportPart ?? 0) * 1000).rounded()))
+        }
+    }
+
     static func muscle(_ g: Group, level: Double, gym: Int, sport: Int) -> EdzesFulMuscle {
         let total = max(1, gym + sport)
         let gymShare = gym + sport == 0 ? 0 : Int((Double(gym) * 100 / Double(total)).rounded())

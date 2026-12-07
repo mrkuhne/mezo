@@ -14,7 +14,9 @@ import io.mrkuhne.mezo.api.dto.SportLaneItem;
 import io.mrkuhne.mezo.api.dto.SportLoadResponse;
 import io.mrkuhne.mezo.api.dto.SportLoadWeek;
 import io.mrkuhne.mezo.api.dto.SportMuscleHeat;
+import io.mrkuhne.mezo.api.dto.SportMuscleRecovery;
 import io.mrkuhne.mezo.api.dto.SportOverviewResponse;
+import io.mrkuhne.mezo.api.dto.SportRecoveryResponse;
 import io.mrkuhne.mezo.api.dto.SportShoulderResponse;
 import io.mrkuhne.mezo.api.dto.SportTonight;
 import io.mrkuhne.mezo.api.dto.SportWeekDay;
@@ -59,7 +61,7 @@ class SportReadContractIT extends ApiIntegrationTest {
 
     @Test
     void testEverySportRead_shouldReturn401_whenUnauthenticated() {
-        for (String path : new String[] {"overview", "load", "body", "shoulder", "gaps"}) {
+        for (String path : new String[] {"overview", "load", "body", "shoulder", "gaps", "recovery"}) {
             getForBody("/api/train/sport/" + path, null, HttpStatus.UNAUTHORIZED, Void.class);
         }
     }
@@ -295,6 +297,38 @@ class SportReadContractIT extends ApiIntegrationTest {
                 assertThat(h.getDate()).isEqualTo(day);
                 assertThat(h.getSeverity()).isEqualTo(SportHint.SeverityEnum.WATCH);
             });
+    }
+
+    @Test
+    void testGetSportRecovery_shouldShowTodaysLoadSplitByLayer_whenGymAndVolleyballWereToday() {
+        RegisteredUser user = registerUser("Sport Recovery");
+        LocalDate day = today();
+        // gym: 60 min, 3 quad sets at RIR 2 → RPE 8 → load 480 on quad
+        WorkoutSessionEntity template = train.createCustomTemplateDay(user.id(), "Láb");
+        ExerciseEntity squat = train.createExercise(user.id(), template.getId(), "Guggolás", "quad", "compound");
+        WorkoutSessionEntity done = train.createWorkoutInstance(user.id(), template, day, "completed");
+        done.setActiveSeconds(3600);
+        train.save(done);
+        for (int i = 0; i < 3; i++) {
+            train.createLoggedSet(user.id(), squat.getId(), done.getId(), i, "100", 8, 2);
+        }
+        SportSessionEntity vb = train.createSportSessionAt(user.id(), day, "10:00", 90);
+        vb.setRpe(new BigDecimal("7"));
+        sportSessions.saveAndFlush(vb);
+
+        SportRecoveryResponse r = getForBody("/api/train/sport/recovery", user.headers(), HttpStatus.OK,
+            SportRecoveryResponse.class);
+        assertThat(r.getAsOf()).isNotNull();
+        assertThat(r.getMuscles()).filteredOn(m -> m.getMuscle().equals("quad")).singleElement().satisfies(m -> {
+            assertThat(m.getFatigue()).isEqualByComparingTo("1.0"); // 480/250 + 567/700, at most a day old → capped
+            assertThat(m.getGymPart()).isPositive();
+            assertThat(m.getSportPart()).isPositive();
+        });
+        assertThat(r.getMuscles()).extracting(SportMuscleRecovery::getMuscle).contains("shoulder-side", "calf");
+
+        RegisteredUser empty = registerUser("Sport Recovery Empty");
+        assertThat(getForBody("/api/train/sport/recovery", empty.headers(), HttpStatus.OK,
+            SportRecoveryResponse.class).getMuscles()).isEmpty();
     }
 
     private SportOverviewResponse overview(RegisteredUser user) {

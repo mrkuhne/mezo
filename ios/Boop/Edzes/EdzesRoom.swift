@@ -122,6 +122,8 @@ struct EdzesRoom: View {
     @State private var fulLayer: EdzesFulLayer?
     @State private var fulCalendar = false
     @State private var fulSportLog = false
+    /// „Izmok terhelése" from the server's fatigue now; nil (not deployed yet, offline) = the week's heat.
+    @State private var fulRecovery: WireSportRecovery?
     @State private var fulBusy = false
 
     init(tab: EdzesTab = .ma) {
@@ -506,6 +508,7 @@ struct EdzesRoom: View {
             }
         }
         .task {
+            if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }
             guard let sportStore else { return }
             await sportStore.load()
             await sportStore.schedule.load()
@@ -543,7 +546,7 @@ struct EdzesRoom: View {
             week: EdzesFulBuild.week(selected: selected, today: today, overview: week, gymDone: gymDone),
             today: card, mezo: fulMezo,
             loads: EdzesFulBuild.loads(sportStore?.schedule.weeksLoad?.weeks ?? [], weekStart: week?.weekStart),
-            muscles: EdzesFulBuild.muscles(sportStore?.bodyWeek.body),
+            muscles: fulRecovery.map { EdzesFulBuild.muscles(recovery: $0) } ?? EdzesFulBuild.muscles(sportStore?.bodyWeek.body),
             sport: fulSport, ageText: nil)
     }
 

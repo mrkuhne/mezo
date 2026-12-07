@@ -29,7 +29,10 @@ osszefoglalo: Az alsó sáv Edzés füle egy oldalon mutatja a hetet, a mai edz�
   „Optimális”, fölötte „Magas”. Ha még nincs három ilyen hét, „Tanulom”.
 - **Izmok terhelése** — nyolc csoport (Mell, Hát, Váll, Bicepsz, Tricepsz, Comb, Far, Törzs), mindegyik egy kis,
   a csoportra vágott testtérképpel, „NN % terhelés” felirattal és egy tízpöttyös sávval: narancs = edzőterem,
-  kék = sport, a szürke maradék a kipihent rész.
+  kék = sport, a szürke maradék a kipihent rész. A szám azt mutatja, **mennyire fáradt most** az izom: az elmúlt hét
+  minden edzése és sportja hozzáad, és idővel lecseng (edzőterem 48 óra, sport 36 óra alatt feleződik); 100 % nagyjából
+  egy kemény alkalom friss terhelése (például egy edzés után közvetlenül), két nappal később kb. a fele. Ha a szerver
+  épp nem érhető el, a kártya a hét összesített terhelését mutatja.
 - **Sport kártya** — a hét sportjai (megvolt / tervezett / kimaradt), alul **Sport rögzítése**.
 
 ### Heti terv készítése
@@ -62,11 +65,10 @@ gombok csendesek, több a térköz, minden kártyának saját színárnyalata; a
 - Heti edzésidők: a szerver heti edzőterem-időpontjai (napok + óra).
 - Saját edzések: a szerver saját edzés listája (név + gyakorlatok).
 - Sportok: a meglévő heti sportrend és az egyszeri sportesemények.
-- A számlapok a heti terhelés-összesítőből, az izmok a heti izomterhelésből számolnak.
+- A számlapok a heti terhelés-összesítőből, az izmok a „most mennyire fáradt” szerverolvasásból számolnak.
 
 ## Mi jön még
 
-- Az izmok kártyája a „most mennyire vagy elfáradva” szerverolvasásra vált (lecsengő terhelés, nem heti összeg).
 - A számlapok átállnak az egész app közös számlapjára, amint az elkészül.
 - Saját edzést egy adott napra tenni — ehhez szerveroldali változás kell (külön jegy).
 
