@@ -11,7 +11,34 @@ enum KajaHue {
     static let water = Color(red: 0.36, green: 0.70, blue: 0.98)
 }
 
+extension KSFactor {
+    /// Each contributor its own colour (owner round 1: „ne legyen ennyire egy világ").
+    var hue: Color {
+        func c(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
+        switch name {
+        case "Rost": return c(0.55, 0.80, 0.22)
+        case "Növényi változatosság": return c(0.30, 0.78, 0.45)
+        case "Hüvelyes, olajos mag": return c(0.85, 0.62, 0.35)
+        case "Feldolgozatlan étel": return c(0.25, 0.75, 0.75)
+        case "Fehérje": return VK.protein
+        case "Víz": return c(0.36, 0.70, 0.98)
+        case "Rendszeresség": return c(0.62, 0.52, 0.98)
+        case "Edzés utáni evés": return VK.terheles
+        case "Makró-egyensúly": return VK.carbs
+        case "Hozzáadott cukor": return c(0.98, 0.45, 0.65)
+        case "Só": return c(0.70, 0.78, 0.86)
+        case "Telített zsír": return c(0.98, 0.75, 0.30)
+        case "Ultra-feldolgozott étel": return c(0.93, 0.36, 0.27)
+        case "Vércukor-kiugrás": return c(0.98, 0.55, 0.20)
+        default: return c(0.6, 0.6, 0.65)
+        }
+    }
+    var isLimit: Bool { points < 0 || ["Hozzáadott cukor", "Telített zsír", "Só", "Ultra-feldolgozott étel", "Vércukor-kiugrás"].contains(name) }
+}
+
 enum KajaSpike {
+    /// S4 round 4's greyer dark (#202125) until it lands in the kit.
+    static let ground = Color(red: 0.125, green: 0.13, blue: 0.145)
     static var asked: String? { UserDefaults.standard.string(forKey: "kajaSpike") }
     static var scroll: String? { UserDefaults.standard.string(forKey: "kajaScroll") }
 }
@@ -53,6 +80,7 @@ struct KSMeal: Identifiable {
     let kcal: Int, p: Int, c: Int, f: Int
     let icon: String
     let glucose: Int?      // 0 low, 1 mid, 2 high, nil unknown
+    var score: Int = 70    // the meal's own score (server, 0–100)
 }
 
 struct KSModel {
@@ -81,12 +109,12 @@ struct KSModel {
                   isToday: i == 3, isSelected: i == 3)
         }
         let meals: [KSMeal] = locked
-            ? [KSMeal(hour: 8.25, name: "Zabkása áfonyával", kcal: 410, p: 18, c: 62, f: 9, icon: "cup.and.saucer.fill", glucose: 1)]
+            ? [KSMeal(hour: 8.25, name: "Zabkása áfonyával", kcal: 410, p: 18, c: 62, f: 9, icon: "cup.and.saucer.fill", glucose: 1, score: 78)]
             : [
-                KSMeal(hour: 8.25, name: "Zabkása áfonyával", kcal: 410, p: 18, c: 62, f: 9, icon: "cup.and.saucer.fill", glucose: 1),
-                KSMeal(hour: 10.75, name: "Görög joghurt dióval", kcal: 240, p: 17, c: 12, f: 14, icon: "takeoutbag.and.cup.and.straw.fill", glucose: 0),
-                KSMeal(hour: 13.0, name: "Csirkés bulgursaláta", kcal: 620, p: 44, c: 58, f: 21, icon: "fork.knife", glucose: 1),
-                KSMeal(hour: 16.5, name: "Banán", kcal: 105, p: 1, c: 27, f: 0, icon: "leaf.fill", glucose: 2),
+                KSMeal(hour: 8.25, name: "Zabkása áfonyával", kcal: 410, p: 18, c: 62, f: 9, icon: "cup.and.saucer.fill", glucose: 1, score: 78),
+                KSMeal(hour: 10.75, name: "Görög joghurt dióval", kcal: 240, p: 17, c: 12, f: 14, icon: "takeoutbag.and.cup.and.straw.fill", glucose: 0, score: 84),
+                KSMeal(hour: 13.0, name: "Csirkés bulgursaláta", kcal: 620, p: 44, c: 58, f: 21, icon: "fork.knife", glucose: 1, score: 81),
+                KSMeal(hour: 16.5, name: "Banán", kcal: 105, p: 1, c: 27, f: 0, icon: "leaf.fill", glucose: 2, score: 62),
             ]
         let eaten = meals.reduce(0) { $0 + $1.kcal }
         let factors: [KSFactor] = [

@@ -7,26 +7,38 @@ import BoopDesign
 struct KajaSpikeRoot: View {
     let onClose: () -> Void
     @State private var sub: String?
+    @State private var meal: KSMeal?
+    @State private var factor: KSFactor?
 
     var body: some View {
         let asked = KajaSpike.asked ?? "page"
         let model = KSModel.make(locked: asked == "locked")
         ZStack {
-            KajaSpikePage(model: model, onClose: onClose, onOpen: { s in withAnimation(.smooth) { sub = s } })
+            KajaSpikePage(model: model, onClose: onClose,
+                          onOpen: { s in withAnimation(.smooth) { sub = s } },
+                          onMeal: { m in withAnimation(.smooth) { meal = m } },
+                          onFactor: { factor = $0 })
             if let sub {
                 Group {
                     switch sub {
-                    case "timeline": KajaSpikeTimelinePage(model: model) { withAnimation(.smooth) { self.sub = nil } }
                     case "search": KajaSpikeSearchPage { withAnimation(.smooth) { self.sub = nil } }
                     case "goals": KajaSpikeGoalsPage(model: model) { withAnimation(.smooth) { self.sub = nil } }
-                    default: KajaSpikeFactorsPage(model: model) { withAnimation(.smooth) { self.sub = nil } }
+                    default: KajaSpikeScorePage(model: model) { withAnimation(.smooth) { self.sub = nil } }
                     }
                 }
-                .transition(.move(edge: .trailing))
-                .zIndex(2)
+                .transition(.move(edge: .trailing)).zIndex(2)
+            }
+            if let meal {
+                KajaSpikeMealPage(meal: meal) { withAnimation(.smooth) { self.meal = nil } }
+                    .transition(.move(edge: .trailing)).zIndex(3)
             }
         }
-        .onAppear { if ["timeline", "search", "goals", "factors"].contains(asked) { sub = asked } }
+        .sheet(item: $factor) { f in KajaSpikeFactorSheet(factor: f).presentationDetents([.medium, .large]) }
+        .onAppear {
+            if ["search", "goals", "score"].contains(asked) { sub = asked }
+            if asked == "meal" { meal = model.meals[2] }
+            if asked == "factor" { factor = model.factors[0] }
+        }
     }
 }
 
@@ -34,35 +46,32 @@ struct KajaSpikePage: View {
     let model: KSModel
     let onClose: () -> Void
     let onOpen: (String) -> Void
+    let onMeal: (KSMeal) -> Void
+    let onFactor: (KSFactor) -> Void
     @State private var grams = true
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: VK.gap) {
-                    KSHero(model: model, onClose: onClose)
+                    KSHero(model: model, onClose: onClose, onScore: { onOpen("score") })
                     VStack(spacing: VK.gap) {
                         KSSmallCards(model: model)
-                        KSSearchRow(onOpen: { onOpen("search") })
-                        KSGoalsCard(model: model, onOpen: { onOpen("goals") })
-                        KSMacroCard(model: model, grams: $grams).id("mid")
-                        KSNetEnergyCard(model: model)
-                        KSGlucoseCard(model: model)
+                        KSSearchButton(onOpen: { onOpen("search") })
+                        KSGoalsCard(model: model, onOpen: { onOpen("goals") }).ksTint(KajaHue.kaja.strong, at: .topTrailing, strength: 0.16)
+                        KSMacroCard(model: model, grams: $grams).ksTint(VK.fat, at: .topLeading, strength: 0.16).ksTint(VK.protein, at: .bottomTrailing, strength: 0.14).id("mid")
+                        KSNetEnergyCard(model: model).ksTint(VK.terheles, at: .bottomLeading, strength: 0.16).ksTint(VK.alvas, at: .topTrailing, strength: 0.14)
+                        KSGlucoseCard(model: model).ksTint(VK.terheles2, at: .top, strength: 0.14)
                         if !model.factors.isEmpty {
-                            VKSectionTitle("Minőségi tényezők")
-                            KSFactorList(factors: Array(model.factors.sorted { abs($0.points) > abs($1.points) }.prefix(8)))
-                            Button { onOpen("factors") } label: {
-                                Text("Összes tényező (\(model.factors.count))").font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(VK.ink2).frame(maxWidth: .infinity).padding(.vertical, 14)
-                                    .background { VKCardBackground(radius: 18) }
-                            }.buttonStyle(.plain)
+                            VKSectionTitle("Minőségi tényezők").id("factors")
+                            KSFactorList(factors: model.factors.sorted { abs($0.points) > abs($1.points) }, onTap: onFactor)
                         }
                         VKSectionTitle("Idővonal").id("bottom")
-                        KSTimelineCard(model: model, onOpen: { onOpen("timeline") })
+                        KSDayGrid(model: model, onMeal: onMeal)
                     }
                     .padding(.horizontal, 16)
                 }
-                .padding(.bottom, 60)
+                .padding(.bottom, 120)
             }
             .scrollIndicators(.hidden)
             .task {
@@ -71,7 +80,15 @@ struct KajaSpikePage: View {
                 proxy.scrollTo(to, anchor: .top)
             }
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(KajaSpike.ground.ignoresSafeArea())
+    }
+}
+
+extension View {
+    /// A soft wash of colour under a card's glass, from one corner (as S4 round 6).
+    func ksTint(_ color: Color, at corner: UnitPoint = .topLeading, strength: Double = 0.22) -> some View {
+        background(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous)
+            .fill(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner, startRadius: 0, endRadius: 340)))
     }
 }
 
@@ -80,6 +97,7 @@ struct KajaSpikePage: View {
 private struct KSHero: View {
     let model: KSModel
     let onClose: () -> Void
+    let onScore: () -> Void
 
     var body: some View {
         VStack(spacing: 18) {
@@ -99,23 +117,17 @@ private struct KSHero: View {
             }
             .padding(.top, 6)
             KSWeekStrip(days: model.days)
-            ZStack {
-                VKRing(spec: VKRingSpec(value: model.locked ? nil : Double(model.score) / 100, hue: KajaHue.kaja),
-                       size: 200, stroke: 16)
-                if model.locked {
-                    VStack(spacing: 6) {
-                        Image(systemName: "lock.fill").font(.system(size: 34, weight: .semibold)).foregroundStyle(VK.ink)
-                        Text("Kaja-pontszám").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3)
-                    }
-                } else {
-                    VStack(spacing: 2) {
-                        Text("\(model.score)").font(.system(size: 64, weight: .light)).monospacedDigit().foregroundStyle(VK.ink)
-                        Text("Kaja-pontszám").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3)
-                    }
-                }
+            HStack(spacing: 26) {
+                KSFork()
+                KSDialRing(value: model.locked ? nil : model.score, word: "jó nap", hue: KajaHue.kaja, locked: model.locked)
+                KSKnife()
             }
-            .padding(.top, 30)
-            .padding(.bottom, 10)
+            .padding(.top, 14)
+            .padding(.bottom, 4)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onScore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Megnyitja, miből áll a pontszám")
             Group {
                 if model.locked {
                     (Text("Rögzíts még ") + Text("\(model.kcalToUnlock) kcal").bold().foregroundStyle(VK.ink)
@@ -211,33 +223,26 @@ private struct KSSmallCards: View {
     }
 }
 
-// MARK: - Receptek · Ételek · Kamra
+// MARK: - One search door: Receptek · Ételek · Kamra
 
-private struct KSSearchRow: View {
+private struct KSSearchButton: View {
     let onOpen: () -> Void
     var body: some View {
-        HStack(spacing: 10) {
-            tile("book.closed.fill", "Receptek", "12")
-            tile("magnifyingglass", "Ételek", "34")
-            tile("cabinet.fill", "Kamra", "8")
-        }
-    }
-    private func tile(_ icon: String, _ name: String, _ count: String) -> some View {
         Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 8) {
-                ZStack {
-                    Circle().fill(KajaHue.kaja.strong.opacity(0.22))
-                    Image(systemName: icon).font(.system(size: 15, weight: .bold)).foregroundStyle(KajaHue.kaja.light)
-                }.frame(width: 34, height: 34)
-                Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text(count).font(.footnote).foregroundStyle(VK.ink3)
+            HStack(spacing: 12) {
+                Image(systemName: "magnifyingglass").font(.headline).foregroundStyle(KajaHue.kaja.light)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Receptek, ételek, kamra").font(.headline).foregroundStyle(VK.ink)
+                    Text("12 recept · 34 étel · 8 a kamrában").font(.footnote).foregroundStyle(VK.ink3)
+                }
+                Spacer()
+                Image(systemName: "barcode.viewfinder").font(.title3).foregroundStyle(VK.ink2)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background { VKCardBackground(radius: 20) }
+            .padding(16)
+            .background { VKCardBackground(radius: 22) }
+            .ksTint(KajaHue.kaja.strong, at: .leading, strength: 0.18)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(name) keresése, \(count)")
     }
 }
 
@@ -402,7 +407,7 @@ private struct KSNetScale: View {
                                                   startPoint: .leading, endPoint: .trailing))
                         .frame(height: 10)
                         .shadow(color: VK.fat.opacity(0.4), radius: 6)
-                    Circle().fill(VK.ground).frame(width: 20, height: 20)
+                    Circle().fill(KajaSpike.ground).frame(width: 20, height: 20)
                         .overlay(Circle().strokeBorder(.white, lineWidth: 3))
                         .offset(x: x - 10)
                 }
@@ -498,7 +503,7 @@ struct KSGlucoseCurve: View {
                 ForEach(meals) { m in
                     let x = ((m.hour - from) / (to - from)) * w
                     Circle().fill(m.glucose.map(color) ?? VK.ink3).frame(width: 9, height: 9)
-                        .overlay(Circle().strokeBorder(VK.ground, lineWidth: 2))
+                        .overlay(Circle().strokeBorder(KajaSpike.ground, lineWidth: 2))
                         .position(x: x, y: h - 4)
                 }
                 // now line
@@ -515,54 +520,55 @@ struct KSGlucoseCurve: View {
     }
 }
 
-// MARK: - Minőségi tényezők
+// MARK: - Minőségi tényezők — all on the page, each its own colour, tap → detail sheet
 
 struct KSFactorList: View {
     let factors: [KSFactor]
+    let onTap: (KSFactor) -> Void
     var body: some View {
-        VStack(spacing: 10) {
-            ForEach(factors) { f in KSFactorRow(factor: f) }
+        VStack(spacing: 8) {
+            ForEach(factors) { f in
+                Button { onTap(f) } label: { KSFactorRow(factor: f) }.buttonStyle(.plain)
+            }
         }
     }
 }
 
-private struct KSFactorRow: View {
+struct KSFactorRow: View {
     let factor: KSFactor
     var body: some View {
-        let positive = factor.points >= 0 && !(factor.points == 0 && isLimit)
         HStack(spacing: 12) {
             ZStack {
-                Circle().fill((positive ? VK.better : VK.worse).opacity(0.18))
-                Image(systemName: factor.icon).font(.system(size: 14, weight: .bold)).foregroundStyle(positive ? VK.better : VK.worse)
+                Circle().fill(factor.hue.opacity(0.22))
+                Image(systemName: factor.icon).font(.system(size: 14, weight: .bold)).foregroundStyle(factor.hue)
             }.frame(width: 34, height: 34)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(factor.name).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text(factor.note).font(.caption).foregroundStyle(VK.ink3).lineLimit(1)
-            }
+            Text(factor.name).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 6)
-            KSFactorBar(points: factor.points, max: factor.max, limit: isLimit).frame(width: 64, height: 12)
+            KSFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(width: 70, height: 12)
             Text(signed).font(.subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(factor.points > 0 ? VK.better : (factor.points < 0 ? VK.worse : VK.ink3))
-                .frame(width: 40, alignment: .trailing)
-            Image(systemName: "arrow.right").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3)
+                .frame(width: 42, alignment: .trailing)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
         .background { VKCardBackground(radius: 18) }
+        .ksTint(factor.hue, at: .leading, strength: 0.12)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
-    private var isLimit: Bool { factor.points < 0 || ["Hozzáadott cukor", "Telített zsír", "Só", "Ultra-feldolgozott étel"].contains(factor.name) }
-    private var signed: String {
+    var signed: String {
         let v = factor.points
         let s = v == floor(v) ? String(Int(abs(v))) : String(format: "%.1f", abs(v)).replacingOccurrences(of: ".", with: ",")
-        return v > 0 ? "+\(s)" : (isLimit ? "−\(s)" : s)
+        return v > 0 ? "+\(s)" : (factor.isLimit ? "−\(s)" : s)
     }
 }
 
-/// Positive: a green fill from the left; a limit: a centre tick, red growing to the right of it.
-private struct KSFactorBar: View {
+/// Positive: a fill from the left in the factor's colour; a limit: a tick at its threshold, red past it.
+struct KSFactorBar: View {
     let points: Double
     let max: Double
     let limit: Bool
+    let hue: Color
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
@@ -574,10 +580,10 @@ private struct KSFactorBar: View {
                     if f > 0 { Capsule().fill(VK.worse).frame(width: w * 0.65 * f, height: 6).offset(x: w * 0.35) }
                     Circle().fill(.white).frame(width: 11, height: 11).offset(x: w * 0.35 + w * 0.65 * f - 5.5)
                 } else {
-                    Capsule().fill(LinearGradient(colors: [VK.better.opacity(0.6), VK.better], startPoint: .leading, endPoint: .trailing))
+                    Capsule().fill(LinearGradient(colors: [hue.opacity(0.55), hue], startPoint: .leading, endPoint: .trailing))
                         .frame(width: Swift.max(w * f, 6), height: 6)
                     Circle().fill(.white).frame(width: 11, height: 11).offset(x: Swift.max(w * f - 5.5, 0))
-                        .shadow(color: VK.better, radius: 4)
+                        .shadow(color: hue, radius: 4)
                 }
             }
             .frame(height: 12)
@@ -586,32 +592,95 @@ private struct KSFactorBar: View {
     }
 }
 
-// MARK: - Idővonal (on the page)
+// MARK: - Idővonal — the full day on the page: hour grid, „+" on every hour, meals as small cards
 
-private struct KSTimelineCard: View {
+struct KSDayGrid: View {
     let model: KSModel
-    let onOpen: () -> Void
+    let onMeal: (KSMeal) -> Void
+    private let hourHeight: CGFloat = 58
+    private let from = 6, to = 23
+
     var body: some View {
-        Button(action: onOpen) {
-            VKCard(padding: 10) {
+        VKCard(padding: 12) {
+            ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
-                    ForEach(model.meals) { m in
-                        VKTimelineRow(time: KSModel.time(m.hour), title: m.name,
-                                      detail: "\(m.kcal) kcal · F \(m.p) g · Sz \(m.c) g · Zs \(m.f) g",
-                                      color: KajaHue.kaja.strong, icon: m.icon, last: false)
+                    ForEach(from..<to, id: \.self) { h in
+                        HStack(spacing: 8) {
+                            Text(String(format: "%02d:00", h)).font(.caption).monospacedDigit()
+                                .foregroundStyle(h == 16 ? KajaHue.water : VK.ink3).frame(width: 40, alignment: .leading)
+                            Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(VK.ink3)
+                                .frame(width: 24, height: 24).background(Circle().fill(.white.opacity(0.06)))
+                                .accessibilityLabel("Étkezés rögzítése \(h) órára")
+                            Rectangle().fill(VK.hairline).frame(height: 1)
+                        }
+                        .frame(height: hourHeight, alignment: .top)
                     }
-                    VKTimelineRow(time: "19:00", title: "Vacsora", detail: "kb. 900 kcal maradt", color: KajaHue.kaja.strong,
-                                  icon: "fork.knife", planned: true, last: true)
-                    HStack {
-                        Text("Teljes nap").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        Spacer()
-                        Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
-                    }
-                    .padding(.horizontal, 10).padding(.vertical, 12)
+                }
+                Rectangle().fill(KajaHue.water).frame(height: 1.5)
+                    .offset(y: y(16.9) + 11).padding(.leading, 40)
+                marker(at: 15.0, length: 1.0, title: "Felsőtest A · 62 perc · 410 kcal égetve", color: VK.terheles, icon: "dumbbell.fill")
+                ForEach(model.meals) { m in
+                    Button { onMeal(m) } label: { mealCard(m) }.buttonStyle(.plain)
+                        .padding(.leading, 74).offset(y: y(m.hour) + 2)
                 }
             }
         }
-        .buttonStyle(.plain)
+    }
+
+    private func y(_ hour: Double) -> CGFloat { CGFloat(hour - Double(from)) * hourHeight }
+
+    private func mealCard(_ m: KSMeal) -> some View {
+        HStack(spacing: 10) {
+            ZStack {
+                Circle().fill(KajaHue.kaja.strong.opacity(0.22))
+                Image(systemName: m.icon).font(.system(size: 13, weight: .bold)).foregroundStyle(KajaHue.kaja.light)
+            }.frame(width: 32, height: 32)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
+                HStack(spacing: 7) {
+                    Text("\(m.kcal) kcal").foregroundStyle(VK.ink2)
+                    Text("Zs \(m.f)").foregroundStyle(VK.fat)
+                    Text("Sz \(m.c)").foregroundStyle(VK.carbs)
+                    Text("F \(m.p)").foregroundStyle(VK.protein)
+                }.font(.caption2.weight(.semibold)).monospacedDigit()
+            }
+            Spacer(minLength: 4)
+            KSMiniScore(score: m.score)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 7)
+        .background { VKCardBackground(radius: 16) }
+        .ksTint(KajaHue.kaja.strong, at: .leading, strength: 0.14)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(m.name), \(m.kcal) kilokalória, pontszám \(m.score)")
+    }
+
+    private func marker(at hour: Double, length: Double, title: String, color: Color, icon: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon).font(.caption.weight(.bold)).foregroundStyle(color)
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2).lineLimit(1)
+            Spacer()
+        }
+        .padding(.horizontal, 10).padding(.top, 6)
+        .frame(height: CGFloat(length) * hourHeight - 6, alignment: .top)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(color.opacity(0.10))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(color.opacity(0.25), lineWidth: 1)))
+        .padding(.leading, 74)
+        .offset(y: y(hour) + 3)
+    }
+}
+
+/// A meal's own score as a small ring with the number.
+struct KSMiniScore: View {
+    let score: Int
+    var size: CGFloat = 34
+    var body: some View {
+        ZStack {
+            Circle().stroke(VK.track, lineWidth: 3.5)
+            Circle().trim(from: 0, to: Double(score) / 100)
+                .stroke(KajaHue.kaja.strong, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+            Text("\(score)").font(.system(size: size * 0.34, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(VK.ink)
+        }
+        .frame(width: size, height: size)
     }
 }
 #endif
