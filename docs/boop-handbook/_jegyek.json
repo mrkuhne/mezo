@@ -3365,5 +3365,38 @@
     "mit_kapsz": "A Napló fül egy helyen mutatja a mai bejelentkezést, a gyors jelölőket (víz, koffein, alkohol, kiegészítők), a mai naplósorokat, az edzéseket és öt mai számot, alatta az előző 13 napot.",
     "session": "Boop — Napló fül",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.291": {
+    "cim": "Tesztek: az emlékeztető-pipák tesztjei a dátum múlásával elromlottak",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A gépi ellenőrzés újra zöld lesz: a tesztek nem rögzített naptári napra épülnek, így nem romlanak el maguktól két hét után.",
+    "session": "Boop — Napló fül",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.292": {
+    "cim": "Tesztek: régóta piros iPhone-tesztek a fő ágon (kapacitás, emlékeztető-pipák)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A régóta piros iPhone-tesztek rendbe jönnek, így egy új hiba nem vész el a régi pirosak között.",
+    "session": "Boop — Test fül",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.293": {
+    "cim": "Test fül: apró javítások az átnézés után",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Test"
+    ],
+    "mit_kapsz": "Éjfél után is a friss nap látszik, a testsúly olvasása gyorsabb, és az alváskártya egy forrásból mutat.",
+    "session": "Boop — Test fül",
+    "szulo": "mezo-r36n9"
   }
 }
