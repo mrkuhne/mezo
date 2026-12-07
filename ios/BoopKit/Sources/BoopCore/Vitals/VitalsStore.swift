@@ -12,6 +12,8 @@ public final class VitalsStore {
     public private(set) var nights: [NightMinutes] = []
     /// The local day the readings were made for.
     public private(set) var today: String = ""
+    /// Health's daily rows as read (the last 90 days), so a past day can be judged too (`.288.15`).
+    public private(set) var days: [DayTotals] = []
     /// The read failed and nothing was ever read (no Health permission, or Health unavailable).
     public private(set) var unavailable = false
     public private(set) var loaded = false
@@ -42,6 +44,7 @@ public final class VitalsStore {
             let samples = try? await reader.sleepSamples(from: sleepStart.addingTimeInterval(-12 * 3600), to: now)
             today = Self.day(now, calendar)
             readings = vitalReadings(days, today: today)
+            self.days = days
             vo2 = vo2Measurements(days)
             // a failed sleep read keeps the nights read before
             if let samples { nights = buildNights(samples, calendar: cal).map { NightMinutes(date: $0.date, minutes: Int(($0.durationH * 60).rounded())) } }
@@ -52,6 +55,12 @@ public final class VitalsStore {
             lastRead = now   // a failed read waits like a good one; no retry on every appear
         }
         loaded = true
+    }
+
+    /// The readings as they stood on `day`: today's are the stored ones, a past day is judged against the 30 days before
+    /// it from the rows already read (no new Health read).
+    public func readings(on day: String) -> [VitalKind: VitalReading] {
+        day == today || day.isEmpty ? readings : vitalReadings(days, today: day)
     }
 
     static func day(_ date: Date, _ calendar: Calendar) -> String {

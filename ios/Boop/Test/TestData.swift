@@ -14,7 +14,8 @@ struct BodyInputs {
 }
 
 @MainActor
-func bodyInputs(vitals: VitalsStore?, suly: SulySnapshot?, brief: Brief?, today: String) -> BodyInputs {
+func bodyInputs(vitals: VitalsStore?, suly: SulySnapshot?, brief: Brief?, today: String, past: Bool = false) -> BodyInputs {
+    let suly = past ? suly.map { sulyAsOf($0, day: today) } : suly
     let serverNight = brief.flatMap { $0.date == today ? $0.day.sleep?.totalMin : nil }
     let haveNights = !(vitals?.nights.isEmpty ?? true) || serverNight != nil
     let sleep = haveNights ? sleepReading(nights: vitals?.nights ?? [], serverLastNight: serverNight, today: today) : nil
@@ -25,7 +26,37 @@ func bodyInputs(vitals: VitalsStore?, suly: SulySnapshot?, brief: Brief?, today:
         sparse[.leanMass] = sparseReading(.leanMass, ms(suly.leanKg), today: today)
     }
     if let vitals { sparse[.vo2max] = sparseReading(.vo2max, vitals.vo2, today: today) }
-    return BodyInputs(vitals: vitals?.readings ?? [:], sleep: sleep, sparse: sparse, weight: weightReading(suly, today: today))
+    return BodyInputs(vitals: vitals?.readings(on: today) ?? [:], sleep: sleep, sparse: sparse, weight: weightReading(suly, today: today))
+}
+
+/// The Súly picture as it stood on a past `day` (the Test tab's calendar, `.288.15`): the trend and the weigh-ins up to
+/// that day, the trend's value that day, the 4-week rate from the trend itself (nil without a point 28 days earlier).
+/// The season stays (its target is not dated).
+func sulyAsOf(_ s: SulySnapshot, day: String) -> SulySnapshot {
+    guard let dayNo = vitalsDayNumber(day) else { return s }
+    func upTo(_ d: String) -> Bool { (vitalsDayNumber(d) ?? .max) <= dayNo }
+    let trend = s.trend.map { t -> SulyTrend in
+        let series = t.ewmaSeries.filter { upTo($0.date) }.sorted { $0.date < $1.date }
+        let last = series.last
+        let monthBack = last.flatMap { l in
+            series.last { (vitalsDayNumber($0.date) ?? .max) <= (vitalsDayNumber(l.date) ?? 0) - 28 }
+        }
+        let rate = (last != nil && monthBack != nil) ? (last!.trendKg - monthBack!.trendKg) / 4 : nil
+        return SulyTrend(ewmaSeries: series, latestTrendKg: last?.trendKg, weeklyRateKgPerWeek: nil,
+                         weeklyRatePctPerWeek: nil, last4wRateKgPerWeek: rate,
+                         dataSufficiency: series.isEmpty ? "none" : t.dataSufficiency)
+    }
+    let cut = Calendar.current.date(byAdding: .day, value: 1, to: testNoon(day) ?? Date()).map { Calendar.current.startOfDay(for: $0) }
+    func before(_ x: [SulyBodySample]) -> [SulyBodySample] { cut.map { c in x.filter { $0.date < c } } ?? x }
+    return SulySnapshot(season: s.season, trend: trend, logs: s.logs.filter { upTo($0.date) },
+                        fatPct: before(s.fatPct), leanKg: before(s.leanKg), heightCm: s.heightCm, fetchedAt: s.fetchedAt)
+}
+
+/// Noon of a „yyyy-MM-dd" day in the device's zone.
+func testNoon(_ day: String) -> Date? {
+    let p = day.split(separator: "-").compactMap { Int($0) }
+    guard p.count == 3 else { return nil }
+    return Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12))
 }
 
 /// The local day string of a moment.

@@ -15,26 +15,63 @@ struct TestTab: View {
     @Environment(\.openPick) private var openPick
     @Environment(\.scenePhase) private var scenePhase
     @State private var connecting = false
+    /// A past day picked from the calendar (`.288.15`), and its brief once it is here; nil = today.
+    @State private var pastDay: String?
+    @State private var pastBrief: Brief?
+    @State private var calendarOpen = false
 
     var body: some View {
-        TestPage(state: state, onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+        TestPage(state: state, pastDay: pastDay.flatMap(testNoon), onCalendar: { calendarOpen = true },
+                 onToday: { pick(nil) }, onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
                  onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true })
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: suly != nil) { await suly?.load() }
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
+            .sheet(isPresented: $calendarOpen) {
+                VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .regeneracio, latest: Date()) { picked in
+                    calendarOpen = false
+                    pick(picked)
+                }
+                .presentationDetents([.medium, .large])
+                .presentationBackground(VK.ground)
+            }
+            #if DEBUG
+            // Simulator review: `-testDay yyyy-MM-dd` opens a past day, `-testCalendar YES` the calendar.
+            .task {
+                let d = UserDefaults.standard
+                if let day = d.string(forKey: "testDay") { pick(testNoon(day)) }
+                if d.bool(forKey: "testCalendar") { calendarOpen = true }
+            }
+            #endif
+    }
+
+    private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
+
+    /// A picked day: today (or later) goes back to the live page; a past day is judged from what is already read.
+    private func pick(_ date: Date?) {
+        let day = date.map { testDay($0) }
+        let next = (day == nil || day! >= testDay(Date())) ? nil : day
+        guard next != pastDay else { return }
+        pastDay = next
+        pastBrief = nil
+        guard let next, let morning else { return }
+        Task {
+            let b = try? await morning.brief(for: next)
+            if pastDay == next { pastBrief = b }
+        }
     }
 
     private var state: TestState {
         #if DEBUG
         if let mode = UserDefaults.standard.string(forKey: "previewTest") { return .preview(mode) }
         #endif
-        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
-        let brief = morning?.brief
-        let inputs = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: today)
+        let day = pastDay ?? today
+        let brief = pastDay == nil ? morning?.brief : pastBrief
+        let inputs = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: day, past: pastDay != nil)
         let load = testLoad(vitals)
-        return testState(inputs, load: load, brief: brief, today: today,
-                         sulyProblem: suly?.problem != nil, sulyAge: suly?.ageText)
+        return testState(inputs, load: load, brief: brief, today: day,
+                         sulyProblem: suly?.problem != nil, sulyAge: pastDay == nil ? suly?.ageText : nil)
     }
 }
 
@@ -42,6 +79,10 @@ struct TestTab: View {
 /// then Alvás and Súly first (owner), then every other body value as a trend card against your own usual range.
 struct TestPage: View {
     let state: TestState
+    /// The picked past day (nil = today): the head names it and offers the way back.
+    var pastDay: Date? = nil
+    var onCalendar: () -> Void = {}
+    var onToday: () -> Void = {}
     let onSleep: () -> Void
     let onSleepLog: () -> Void
     let onWeight: () -> Void
@@ -93,8 +134,24 @@ struct TestPage: View {
     private var hero: some View {
         let h = state.hero
         return VStack(alignment: .leading, spacing: 16) {
-            Text("Test").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                .accessibilityAddTraits(.isHeader)
+            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`)
+            HStack(alignment: .center, spacing: 12) {
+                VKCalendarButton(action: onCalendar)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Test").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    if let pastDay {
+                        Text(maDateLabel(pastDay)).font(.subheadline).foregroundStyle(VK.ink2)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            if pastDay != nil {
+                Button("Vissza a mai napra", action: onToday)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+            }
             // at the accessibility sizes the dial goes under the words instead of squeezing them
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
                                                       : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
@@ -106,8 +163,9 @@ struct TestPage: View {
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                 if let d = h.dial {
-                    VKTickDial(fraction: Double(d.normal) / Double(max(d.checked, 1)), center: "\(d.normal)/\(d.checked)",
-                               sub: "normál", size: 104)
+                    VKDialRing(value: Double(d.normal), max: Double(max(d.checked, 1)), word: "normál", hue: .regeneracio,
+                               size: 108, endLabels: false, valueText: "\(d.normal)/\(d.checked)",
+                               accessibilityName: "Egészségfigyelő")
                 }
             }
             .accessibilityElement(children: .ignore)

@@ -3498,5 +3498,18 @@
     "mit_kapsz": "A fő ágon is bukó öt app-teszt rendbetétele, hogy a tesztsor újra tiszta legyen.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.288.15": {
+    "cim": "Ma, Napló és Test fül egységesítése: naptár gomb és számlap",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Napló",
+      "Apple Health és adatok"
+    ],
+    "mit_kapsz": "Minden fül bal felső sarkában ugyanaz a naptár gomb: a Ma, a Napló és a Test fülön is bármelyik korábbi napot megnézheted (a Test fül ezt most tanulta meg). A Ma oldal három pontszáma, a három pontszám-lap és az Egészségfigyelő számlálója ugyanazt a számlapot kapta, mint a Kaja és az Edzés; a Terhelés célsávja a számlap szélén világít, 100 fölött egy fényes vonás jelzi.",
+    "session": "Boop — egységes fülek",
+    "szulo": "mezo-r36n9.288"
   }
 }

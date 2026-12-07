@@ -6,7 +6,7 @@ import BoopDesign
 /// day): the week's days on top to jump between, then the chosen day's check-in, its manual rows (víz, kávé, ital,
 /// kiegészítők, sport), its journal lines and its automatic rows (lépés, edzés, kardió, stressz, kaja-pontszám), one
 /// line each. The check-in, the evening close and the quick sheets are the existing screens; every presentation
-/// hangs at this page's level (boop-ios.md §9). Older days come from the calendar (the Edzés tab's, later here too).
+/// hangs at this page's level (boop-ios.md §9). Older days come from the week strip and the top-left calendar (`.288.15`).
 struct NaploPage: View {
     let onTab: (VKTab) -> Void
 
@@ -25,6 +25,7 @@ struct NaploPage: View {
     @State private var saving = false
     @State private var journalProblem: String?
     @FocusState private var typing: Bool
+    @State private var calendarOpen = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -62,6 +63,22 @@ struct NaploPage: View {
         }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
+        .sheet(isPresented: $calendarOpen) {
+            if let env {
+                let d = day(env)
+                VKCalendarSheet(selected: NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now(), hue: .terheles,
+                                marks: Self.entryMarks(env), latest: BoopClock.now()) { picked in
+                    calendarOpen = false
+                    pick(Self.ymd(picked, calendar: env.calendar))
+                }
+                .presentationDetents([.medium, .large])
+                .presentationBackground(VK.ground)
+            }
+        }
+        #if DEBUG
+        // Simulator review: `-naploCalendar YES` opens the calendar.
+        .task(id: env != nil) { if env != nil, UserDefaults.standard.bool(forKey: "naploCalendar") { calendarOpen = true } }
+        #endif
         .toolbar {
             // the keyboard's own bar covers the card's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
@@ -73,6 +90,23 @@ struct NaploPage: View {
                 Button("Kész") { typing = false }
             }
         }
+    }
+
+    /// „yyyy-MM-dd" of a picked calendar day in the ledger's calendar.
+    static func ymd(_ date: Date, calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// The calendar's dots: the days of the last 90 that hold a check-in, an evening close or a journal line (the
+    /// week strip's rule).
+    static func entryMarks(_ env: RitmusEnvironment) -> Set<String> {
+        guard let noon = NaploCatchUpModel.noon(env.today, calendar: env.calendar) else { return [] }
+        return Set((0..<90).compactMap { back -> String? in
+            guard let d = env.calendar.date(byAdding: .day, value: -back, to: noon) else { return nil }
+            let key = ymd(d, calendar: env.calendar)
+            return NaploWeek.hasEntry(env.ledger.ledger(for: key)) ? key : nil
+        })
     }
 
     /// The chosen day; today until the owner picks another.
@@ -117,8 +151,14 @@ struct NaploPage: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Napló").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                .accessibilityAddTraits(.isHeader)
+            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`): any older day
+            HStack(alignment: .center, spacing: 12) {
+                VKCalendarButton { calendarOpen = true }
+                    .disabled(env == nil)
+                Text("Napló").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+            }
             if let env {
                 let d = day(env)
                 Text(d == env.today ? "Ma · \(maDateLabel(BoopClock.now()))"

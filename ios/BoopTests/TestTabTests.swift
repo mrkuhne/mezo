@@ -98,4 +98,25 @@ struct TestTabTests {
         let s = maHealthSummary(i, load: .ready)!
         #expect(maHealthSub(s) == "1 mért érték, mind a szokásos sávodban")
     }
+
+    /// A past day (`.288.15`): the Súly picture stops at that day and its rate comes from the trend 28 days back.
+    @Test func sulyAsOfCutsAtThePickedDay() {
+        func d(_ n: Int) -> String {
+            let base = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 12))!
+            return testDay(Calendar.current.date(byAdding: .day, value: -n, to: base)!)
+        }
+        let series = (0...40).map { SulyTrendPoint(date: d(40 - $0), trendKg: 80 + Double($0) * 0.1) }  // rising 0,1 kg a day
+        let trend = SulyTrend(ewmaSeries: series, latestTrendKg: 84, weeklyRateKgPerWeek: 0.7, weeklyRatePctPerWeek: nil,
+                              last4wRateKgPerWeek: 0.7, dataSufficiency: "full")
+        let snap = SulySnapshot(season: nil, trend: trend,
+                                logs: [SulyLog(id: "a", date: d(10), kg: 83), SulyLog(id: "b", date: d(1), kg: 84)],
+                                fatPct: [], leanKg: [], fetchedAt: Date())
+        let past = sulyAsOf(snap, day: d(5))
+        #expect(past.trend?.ewmaSeries.last?.date == d(5))
+        #expect(abs((past.trend?.latestTrendKg ?? 0) - 83.5) < 0.0001)
+        #expect(abs((past.trend?.last4wRateKgPerWeek ?? 0) - 0.7) < 0.0001)
+        #expect(past.logs.map(\.id) == ["a"])
+        // too early for a month of trend: no rate rather than an invented one
+        #expect(sulyAsOf(snap, day: d(20)).trend?.last4wRateKgPerWeek == nil)
+    }
 }
