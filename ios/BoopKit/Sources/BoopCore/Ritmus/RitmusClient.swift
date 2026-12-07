@@ -92,6 +92,7 @@ public struct RitmusClient: OutboxSender {
             case .dayAdjustment:
                 return await kapacitas?.send(item) ?? .retryLater
             case .supplementTick: return try await sendSupplementTick(item)
+            case .dayMarker: return try await sendDayMarker(item)
             }
         } catch {
             // An answer whose body would not decode still carries its status; otherwise (no network, a timeout) the
@@ -250,6 +251,35 @@ public struct RitmusClient: OutboxSender {
             case .notFound: return Self.map(404)
             case .unauthorized, .unavailable, .conflict, .server: return .retryLater
             }
+        }
+    }
+
+    /// A Napló day marker (`mezo-r36n9.288.5`): the day's whole count of one kind (idempotent, last write wins).
+    private func sendDayMarker(_ item: OutboxItem) async throws -> OutboxSendResult {
+        guard let p = RitmusPayload.decode(DayMarkerPayload.self, from: item.payload) else { return malformed("day marker") }
+        switch try await client.setDayMarker(path: .init(date: p.day, kind: p.kind.rawValue), body: .json(.init(count: p.count))) {
+        case .ok: return .sent(nil)
+        case .badRequest: return Self.map(400)
+        case .unauthorized: return Self.map(401)
+        case .undocumented(let code, _): return Self.map(code)
+        }
+    }
+
+    /// The day markers of `from...to` (`yyyy-MM-dd`, both ends inclusive).
+    public func fetchDayMarkers(from: String, to: String) async throws -> [DayMarkerPayload] {
+        do {
+            switch try await client.listDayMarkers(query: .init(from: from, to: to)) {
+            case .ok(let ok):
+                return try ok.body.json.items.compactMap { m in
+                    DayMarkKind(rawValue: m.kind).map { DayMarkerPayload(day: m.date, kind: $0, count: m.count) }
+                }
+            case .unauthorized: throw RitmusFetchError.unauthorized
+            case .badRequest, .undocumented: throw RitmusFetchError.server
+            }
+        } catch let e as RitmusFetchError {
+            throw e
+        } catch {
+            throw Self.isNoConnection(error) ? RitmusFetchError.offline : RitmusFetchError.server
         }
     }
 
