@@ -172,34 +172,76 @@ private struct EdzesFulTodayCard: View {
 
     var body: some View {
         VKCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 16) {
-                    EdzesFulGlyphOrb(icon: icon, hue: EdzesFulHue.gym, size: 46)
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 8) {
-                            Text(today.label.uppercased()).font(.caption.weight(.bold)).tracking(1.2)
-                                .foregroundStyle(EdzesFulHue.gym.light)
-                            if today.progress != nil {
-                                Text("FUT").font(.caption2.weight(.heavy)).tracking(1)
-                                    .foregroundStyle(.black.opacity(0.8))
-                                    .padding(.horizontal, 7).padding(.vertical, 2)
-                                    .background(Capsule().fill(EdzesFulHue.gym.light))
-                            }
-                            Spacer(minLength: 0)
-                            if let ageText { Text(ageText).font(.footnote).foregroundStyle(VK.ink3) }
-                        }
-                        Text(today.title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let line = today.line {
-                            Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                        }
+            VStack(alignment: .leading, spacing: 0) {
+                // head: the little light, what it is, where it sits
+                HStack(spacing: 10) {
+                    EdzesFulGlyphOrb(icon: icon, hue: EdzesFulHue.gym, size: 30)
+                    Text(today.label.uppercased()).font(.caption.weight(.bold)).tracking(1.2)
+                        .foregroundStyle(EdzesFulHue.gym.light)
+                    if today.progress != nil {
+                        Text("FUT").font(.caption2.weight(.heavy)).tracking(1).foregroundStyle(.black.opacity(0.8))
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Capsule().fill(EdzesFulHue.gym.light))
+                    }
+                    Spacer(minLength: 8)
+                    if let badge = today.badge {
+                        Text(badge).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2).lineLimit(1)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(Capsule().fill(.white.opacity(0.07)))
+                    } else if let ageText {
+                        Text(ageText).font(.footnote).foregroundStyle(VK.ink3)
                     }
                 }
-                if let p = today.progress { progress(p) }
-                primary
-                if today.canTakeToday { link("Mégis a mai napot csinálom", action: actions.takeToday) }
-                if today.canPickOtherDay { link("Másik napot csinálok ma", action: actions.otherDay) }
+                // the workout itself
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(today.title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let focus = today.focus {
+                        Text(focus).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    } else if let line = today.line {
+                        Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.top, 14)
+                // the facts, in tiles
+                if !today.facts.isEmpty {
+                    facts.padding(.top, 18)
+                }
+                if let p = today.progress { progress(p).padding(.top, 16) }
+                // the acts
+                actionsRow.padding(.top, 18)
             }
+        }
+    }
+
+    private var facts: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(today.facts.enumerated()), id: \.element.id) { i, f in
+                if i > 0 { Rectangle().fill(VK.hairline).frame(width: 1, height: 34) }
+                VStack(spacing: 3) {
+                    Text(f.value).font(.system(.headline, design: .rounded).weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(f.label).font(.caption).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.05)))
+    }
+
+    @ViewBuilder private var actionsRow: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 10) {
+                primary
+                if today.canPickOtherDay && today.primary != .none {
+                    EdzesFulBigButton(title: "Másik nap", icon: "arrow.left.arrow.right", filled: false, action: actions.otherDay)
+                        .frame(maxWidth: 150)
+                }
+            }
+            if today.canPickOtherDay && today.primary == .none { link("Másik napot csinálok ma", action: actions.otherDay) }
+            if today.canTakeToday { link("Mégis a mai napot csinálom", action: actions.takeToday) }
         }
     }
 
@@ -437,7 +479,7 @@ private struct EdzesFulMuscles: View {
         VKCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline) {
-                    VKCardHead(icon: "figure.strengthtraining.traditional", title: "Izmok állapota", arrow: false)
+                    VKCardHead(icon: "figure.strengthtraining.traditional", title: "Izmok terhelése", arrow: false)
                     Spacer()
                     HStack(spacing: 10) {
                         dot("terem", EdzesFulHue.gym.strong)
@@ -445,7 +487,7 @@ private struct EdzesFulMuscles: View {
                     }
                 }
                 if muscles.isEmpty {
-                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire pihent.")
+                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
                         .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .leading),
@@ -469,8 +511,12 @@ private struct EdzesFulMuscles: View {
                 .frame(width: 46, height: 46)
             VStack(alignment: .leading, spacing: 4) {
                 Text(m.name).font(.headline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text("\(100 - Int((min(m.level, 1) * 100).rounded())) % pihent").font(.subheadline)
-                    .monospacedDigit().foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.8)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(Int((min(m.level, 1) * 100).rounded())) %").font(.subheadline.weight(.semibold))
+                        .monospacedDigit().foregroundStyle(VK.ink2)
+                    Text("terhelés").font(.subheadline).foregroundStyle(VK.ink3)
+                }
+                .lineLimit(1).minimumScaleFactor(0.8)
                 EdzesFulSegmentBar(used: m.level, gymPart: Double(m.gymShare) / Double(total))
             }
         }
@@ -538,7 +584,7 @@ private struct EdzesFulLoadCard: View {
 
     var body: some View {
         VKCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(load.title).font(.headline).foregroundStyle(VK.ink)
                     Spacer()
@@ -546,7 +592,15 @@ private struct EdzesFulLoadCard: View {
                 }
                 Text(statusText).font(.title3.weight(.semibold)).foregroundStyle(statusColor)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                EdzesFulGauge(load: load).frame(height: 150).padding(.top, 8).padding(.bottom, 10)
+                EdzesFulGauge(load: load).frame(height: 140).padding(.top, 18)
+                HStack {
+                    Text("0")
+                    Spacer()
+                    Text(load.status == .calibrating ? "0" : "\(load.top)")
+                }
+                .font(.caption2).monospacedDigit().foregroundStyle(VK.ink3)
+                .padding(.horizontal, 22).padding(.top, -6).padding(.bottom, 12)
+                .accessibilityHidden(true)
                 HStack(spacing: 5) {
                     Capsule().fill(EdzesFulHue.gym.light).frame(width: 14, height: 4)
                     Text("Optimális:").foregroundStyle(VK.ink3)
@@ -609,11 +663,6 @@ private struct EdzesFulGauge: View {
             ctx.stroke(dot, with: .color(VK.ground.opacity(0.9)), lineWidth: 3)
             let inner = Path(ellipseIn: CGRect(x: d.x - 3.5, y: d.y - 3.5, width: 7, height: 7))
             ctx.fill(inner, with: .color(VK.ground))
-            ctx.draw(Text("0").font(.caption2).foregroundStyle(VK.ink3),
-                     at: CGPoint(x: c.x + cos(Angle.degrees(start).radians) * (r - 9), y: c.y + sin(Angle.degrees(start).radians) * (r - 9) + 14))
-            ctx.draw(Text(calibrating ? "0" : "\(load.top)").font(.caption2).foregroundStyle(VK.ink3),
-                     at: CGPoint(x: c.x + cos(Angle.degrees(start + sweep).radians) * (r - 9),
-                                 y: c.y + sin(Angle.degrees(start + sweep).radians) * (r - 9) + 14))
         }
         .overlay {
             Text("\(calibrating ? 0 : load.value)").font(.system(size: 34, weight: .semibold, design: .rounded))

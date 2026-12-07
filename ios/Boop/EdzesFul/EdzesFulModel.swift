@@ -42,13 +42,26 @@ struct EdzesFulToday: Equatable {
     var kind: Kind
     var label: String
     var title: String
-    /// „kb. 62 perc · 17:30".
+    /// One quiet sentence when there are no facts (rest day, done, no plan).
     var line: String?
     var primary: Primary
     /// 0…1 while a workout runs.
     var progress: Double?
     var canPickOtherDay: Bool
     var canTakeToday: Bool
+    /// Where it sits in the mezociklus („3. hét · 2. nap"), shown at the head's right.
+    var badge: String? = nil
+    /// The muscles it works („Mell, hát, váll").
+    var focus: String? = nil
+    /// Start time, length, exercise count — each a value with its small label (owner round 5: tagolt, strukturált).
+    var facts: [EdzesFulFact] = []
+}
+
+struct EdzesFulFact: Equatable, Identifiable {
+    var id: String { label }
+    var icon: String
+    var value: String
+    var label: String
 }
 
 struct EdzesFulMezo: Equatable {

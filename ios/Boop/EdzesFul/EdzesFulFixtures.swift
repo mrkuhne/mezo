@@ -27,9 +27,13 @@ enum EdzesFulFixture {
             today = EdzesFulToday(kind: .rest, label: "ma", title: "Pihenőnap", line: "Holnap: Láb · 17:30",
                                   primary: .none, canPickOtherDay: true, canTakeToday: false)
         default:
-            today = EdzesFulToday(kind: .workout, label: "ma", title: "Felsőtest A", line: "kb. 62 perc · 17:30",
+            today = EdzesFulToday(kind: .workout, label: "mai edzés", title: "Felsőtest A", line: nil,
                                   primary: v == "running" ? .resume : .start, progress: v == "running" ? 0.38 : nil,
-                                  canPickOtherDay: v != "running", canTakeToday: false)
+                                  canPickOtherDay: v != "running", canTakeToday: false,
+                                  badge: "3. hét · 2. nap", focus: "Mell, hát, váll, kar",
+                                  facts: [.init(icon: "clock", value: "17:30", label: "kezdés"),
+                                          .init(icon: "timer", value: "62 perc", label: "kb. hossz"),
+                                          .init(icon: "list.bullet", value: "6", label: "gyakorlat")])
         }
         let mezo = hasMezo ? fixtureMezo : nil
         let muscles: [(String, Double, Int, Int, [String])] = [
@@ -57,7 +61,7 @@ enum EdzesFulFixture {
             ],
             muscles: muscles.map { m in
                 EdzesFulMuscle(name: m.0, tokens: m.4, level: m.1, gymShare: m.2, sportShare: m.3,
-                               accessibility: "\(m.0): \(100 - Int(m.1 * 100)) százalékban pihent")
+                               accessibility: "\(m.0): \(Int(m.1 * 100)) százalékos terhelés")
             },
             sport: sportBlock, ageText: nil)
     }
