@@ -18,23 +18,41 @@ public class BoopScores {
     private static final LocalTime FUEL_TO = LocalTime.of(21, 0);
 
     /** {@code state}: good (>=70), okay (50-69), tired (<50) or learning (forma unknown). */
+    /** {@code terheles} (mezo-r36n9.288.2) is never null from {@link #compute}; its own fields carry "no data". */
     public record Scores(Integer forma, Integer alvas, Integer mozgas, Integer fuel, Integer pulzus,
-                         Integer pulzusBpm, String state) {}
+                         Integer pulzusBpm, String state, BoopTerheles.Terheles terheles) {
+
+        /** Without a Terhelés score. */
+        public Scores(Integer forma, Integer alvas, Integer mozgas, Integer fuel, Integer pulzus, Integer pulzusBpm,
+                      String state) {
+            this(forma, alvas, mozgas, fuel, pulzus, pulzusBpm, state, null);
+        }
+    }
+
+    /** Default curve of {@code mezo.boop.terheles-*} for the property-less constructors. */
+    private static final int TERHELES_FULL_UNITS = 1200;
+    private static final int TERHELES_CURVE_UNITS = 300;
 
     private final int stepsGoal;
     private final int nightsNeeded;
+    private final BoopTerheles terheles;
 
     public BoopScores(int stepsGoal) {
         this(stepsGoal, MIN_NIGHTS_FOR_FORMA);
     }
 
     public BoopScores(int stepsGoal, int nightsNeeded) {
+        this(stepsGoal, nightsNeeded, new BoopTerheles(TERHELES_FULL_UNITS, TERHELES_CURVE_UNITS));
+    }
+
+    private BoopScores(int stepsGoal, int nightsNeeded, BoopTerheles terheles) {
         this.stepsGoal = stepsGoal;
         this.nightsNeeded = nightsNeeded;
+        this.terheles = terheles;
     }
 
     public BoopScores(BoopProperties props) {
-        this(props.stepsGoal(), props.nightsNeeded());
+        this(props.stepsGoal(), props.nightsNeeded(), new BoopTerheles(props));
     }
 
     public Scores compute(BoopDay d, LocalTime now) {
@@ -55,7 +73,8 @@ public class BoopScores {
             double p = pulzus == null ? 70 : pulzus; // no resting HR: neutral
             forma = (int) Math.round(0.45 * alvas + 0.35 * p + 0.20 * load);
         }
-        return new Scores(forma, alvas, mozgas, fuel, pulzus, d.restingHr(), stateOf(forma));
+        return new Scores(forma, alvas, mozgas, fuel, pulzus, d.restingHr(), stateOf(forma),
+            terheles.compute(d, forma));
     }
 
     static String stateOf(Integer forma) {

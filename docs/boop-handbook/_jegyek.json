@@ -3277,5 +3277,15 @@
     "munkamenet": "Mezociklus-frissítés javítása",
     "mit_kapsz": "Ma nem látsz változást: az emlékeztetők és a vitaminok összekötésének négy belső ellenőrzése hibát jelez, ezt kell kivizsgálni.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.288.2": {
+    "cim": "Terhelés napi pontszám a szerveren, célsáv a Regenerációból",
+    "tipus": "Új funkció",
+    "szakasz": "Világos újrahúzás",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A szerver minden nap kiszámolja a Terhelést (0–100 % fölött is) és a mai célsávot; a Ma oldal gyűrűje ebből töltődik majd.",
+    "session": "Terhelés — napi pontszám"
   }
 }

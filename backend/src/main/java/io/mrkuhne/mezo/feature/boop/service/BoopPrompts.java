@@ -55,6 +55,33 @@ final class BoopPrompts {
         this.nightsNeeded = nightsNeeded;
     }
 
+    /**
+     * The Terhelés line (mezo-r36n9.288.2): the band from Regeneráció and where the day stands against it — never
+     * the exact %, which grows during the day while these words stay cached (the ring shows the live number).
+     */
+    static String terheles(BoopTerheles.Terheles t) {
+        StringBuilder b = new StringBuilder("[Terhelés] ");
+        if (t == null || t.score() == null) {
+            b.append(NO_DATA);
+        } else {
+            b.append(t.score() > 100 ? "kemény napnál is több" : t.score() >= 70 ? "erős nap" : t.score() >= 35
+                ? "közepes nap" : "könnyű nap").append(" (a pontos százalékot ne írd, napközben nő)");
+        }
+        if (t != null && t.targetMin() != null) {
+            b.append(", mai cél ").append(t.targetMin()).append('–').append(t.targetMax()).append(" %");
+            if (t.score() != null) {
+                b.append(switch (t.state()) {
+                    case "under" -> ", eddig a cél alatt";
+                    case "over" -> ", a cél fölött";
+                    default -> ", a célsávban";
+                });
+            }
+        } else {
+            b.append(", mai cél: még nincs (a regenerációt még tanulom)");
+        }
+        return b.append('\n').toString();
+    }
+
     String context(BoopDay d, Scores s, LocalTime now, Conflict conflict) {
         return context(d, s, now, conflict, null);
     }
@@ -92,6 +119,8 @@ final class BoopPrompts {
             .append(", szokásos ").append(d.baselineRestingHr() == null ? NO_DATA
                 : Math.round(d.baselineRestingHr()) + " bpm")
             .append('\n');
+
+        b.append(terheles(s.terheles()));
 
         b.append("[Mozgás] pontszám ").append(score(s.mozgas()))
             .append(", lépés ").append(d.steps() == null ? NO_DATA : d.steps())

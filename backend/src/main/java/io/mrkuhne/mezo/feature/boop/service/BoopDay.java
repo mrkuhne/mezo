@@ -59,10 +59,28 @@ public record BoopDay(
         String seasonRules,
         /** Boop Sport S1 (mezo-r36n9.201): today's sport, the second layer next to {@link #session}; clock order,
          *  empty without sport. A sport log or the sport's own Health workout ticks these, never the gym. */
-        List<Sport> sport) {
+        List<Sport> sport,
+        /** Boop Terhelés (mezo-r36n9.288.2): today's training sessions, each once (logs are the truth, a matched
+         *  Health workout only lends minutes; unmatched Health workouts count as their own item); empty when none. */
+        List<LoadItem> todayLoad) {
 
     public BoopDay {
         sport = sport == null ? List.of() : List.copyOf(sport);
+        todayLoad = todayLoad == null ? List.of() : List.copyOf(todayLoad);
+    }
+
+    /** The pre-Terhelés shape — no today's load list. */
+    public BoopDay(LocalDate date, Sleep sleep, int sleepTargetMin, LocalTime bedtimeTarget, int nightsKnown,
+                   List<Integer> deepSleepWeek, List<Integer> restingHrWeek, Double baselineRestingHr,
+                   Double baselineDeepMin, Integer restingHr, HrToday hrToday, Integer steps, Integer activeKcal,
+                   Session session, WorkoutLoad yesterdayLoad, List<Meal> meals, int kcalSoFar, int kcalTarget,
+                   int proteinG, int proteinTarget, int carbsG, int fatG, List<Checkin> checkins, Intention intention,
+                   List<Observation> observations, Calendar calendar, Weight weight, Recovery recovery,
+                   String seasonRules, List<Sport> sport) {
+        this(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek, baselineRestingHr,
+            baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals, kcalSoFar,
+            kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar, weight,
+            recovery, seasonRules, sport, List.of());
     }
 
     /** The pre-sport shape — season rules, no sport layer. */
@@ -76,7 +94,7 @@ public record BoopDay(
         this(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek, baselineRestingHr,
             baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals, kcalSoFar,
             kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar, weight,
-            recovery, seasonRules, List.of());
+            recovery, seasonRules, List.of(), List.of());
     }
 
     /** The pre-season shape — no season rules. */
@@ -97,7 +115,7 @@ public record BoopDay(
         return new BoopDay(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek,
             baselineRestingHr, baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals,
             kcalSoFar, kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar,
-            weight, recovery, rules == null ? "" : rules, sport);
+            weight, recovery, rules == null ? "" : rules, sport, todayLoad);
     }
 
     /** Number of quarter-hour busy slots covering 06:00–24:00. */
@@ -157,6 +175,10 @@ public record BoopDay(
     }
 
     public record WorkoutLoad(int minutes, int kcal) {}
+
+    /** One training session of the day for the Terhelés score: {@code kind} gym|sport|health, {@code minutes} its
+     *  length (0 when unknown), {@code rpe} its effort 1–10 or null (the score then uses the kind's default). */
+    public record LoadItem(String kind, int minutes, Double rpe) {}
 
     public record Meal(LocalTime time, String title, String slot, int kcal, int proteinG, boolean logged) {}
 

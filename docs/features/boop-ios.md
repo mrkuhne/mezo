@@ -2,8 +2,8 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-03
-tags: [ios, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
+updated: 2026-12-07
+tags: [ios, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
   - ios/BoopKit/Sources
@@ -1463,7 +1463,7 @@ Details: [`capacity.md`](capacity.md) §4.
 iOS also uses the existing `decidePattern` for the observation swipes. `BoopBrief` carries `date`, `generatedAt`, `state`
 (`good|okay|tired|learning`), `nightsKnown`, `metrics[5]` (`forma|alvas|mozgas|fuel|pulzus`: nullable `score`, `display`, `caption`,
 `headline`, `sentence`, `trendUp`), `brief[]` (text + link), `energy{hourly[19], dipHour}`, `tonightTip`, `nextMealTip`, `conflict`,
-and `day` (sleep + hypnogram stages 0 awake · 1 REM · 2 light · 3 deep, week series, `hrToday{min,avg,max}`, steps, session, meals,
+`terheles{score,targetMin,targetMax,state}` (optional, S2 `mezo-r36n9.288.2`, see §Formulas), and `day` (sleep + hypnogram stages 0 awake · 1 REM · 2 light · 3 deep, week series, `hrToday{min,avg,max}`, steps, session, meals,
 check-ins, intention, observations, calendar `busySlots[72]` = 06:00–24:00 in 15-minute slots, weight, recovery). Nullable by design:
 session minutes/time/plannedTime, sleep stage minutes, sleep `bedtime`/`wakeup` (a night may be logged without times) and `day.steps` /
 `day.activeKcal` (null without a wearable day, never a fake 0).
@@ -1560,6 +1560,16 @@ All scores are integers 0–100 (`clamp(round(x))`), computed from the assembled
   **neutral 70 when resting HR is missing** (a missing watch reading must not blank the hero); only the final forma is rounded.
   `null` when `nightsKnown < 14` (60-day window) or alvás is null.
 - **state** (the **forma thresholds**): `≥ 70` good · `50–69` okay · `< 50` tired · forma null → learning (still orb, "még tanulom", no rise).
+- **terheles** (S2 of the light redesign, `mezo-r36n9.288.2`, 2026-12-07; `BoopTerheles`, spec
+  [`2026-12-07-boop-vilagos-ujrahuzas-design.md`](../superpowers/specs/2026-12-07-boop-vilagos-ujrahuzas-design.md) §10) — load units
+  `TE = Σ RPE × minutes` over `BoopDay.todayLoad` (each session once, the `yesterdayLoad` dedupe; gym RPE = `10 − mean RIR` of the
+  instance's working sets, clamped 5–10, default 7; sport = the log's RPE, default 6; unmatched Health workout 5) `+ steps/1000 × 20`
+  (no steps: `activeKcal × 0.6`). `score = round(100 × ln(1 + TE/300) / ln(1 + 1200/300))`, never capped (constants
+  `mezo.boop.terheles-full-units` / `-curve-units`). No steps, no active energy and no session → `score` null. Band from forma:
+  85+ → 60–90, 70–84 → 45–75, 50–69 → 30–55, 35–49 → 15–35, < 35 → 0–20, forma null → no band; kímélő mód caps at 0–20.
+  `state` = `nodata | learning | under | in | over`. **Overlaid fresh on every brief read** (the stored payload only refreshes on an
+  input-hash change); the hash carries only the state, so Boop's words (the prompt's `[Terhelés]` line) refresh when the day crosses
+  the band.
 - **Energy curve** — 19 hourly points, index 0 = 06:00 … 18 = 24:00. Template by linear interpolation between anchors
   (06: 0.35, 10: 0.82, 11: 0.82, 14: 0.38, 15: 0.38, 17: 0.66, 18: 0.66, 24: 0.20), × `scale = 0.6 + 0.4 × forma / 100` (0.8 when forma is null).
   Then: first logged meal between 11:00 and 15:00 later than 13:30 → −0.05 at 14:00 and 15:00; a session at hour *h* → +0.06 at *h*, −0.08 at *h*+1 and *h*+2.

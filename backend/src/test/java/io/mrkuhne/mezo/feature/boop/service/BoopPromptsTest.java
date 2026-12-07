@@ -66,4 +66,18 @@ class BoopPromptsTest {
             + " ételek (NOVA ≤ 2)\n");
         assertThat(prompts.context(base, SCORES, LocalTime.of(8, 0), null)).doesNotContain("[Évad]");
     }
+
+    @Test
+    void terhelesLineCarriesScoreBandAndState() {
+        assertThat(BoopPrompts.terheles(new BoopTerheles.Terheles(112, 45, 75, "over")))
+            .isEqualTo("[Terhelés] kemény napnál is több (a pontos százalékot ne írd, napközben nő), mai cél 45–75 %,"
+                + " a cél fölött\n");
+        assertThat(BoopPrompts.terheles(new BoopTerheles.Terheles(null, 45, 75, "nodata")))
+            .isEqualTo("[Terhelés] nincs adat, mai cél 45–75 %\n");
+        assertThat(BoopPrompts.terheles(new BoopTerheles.Terheles(30, null, null, "learning")))
+            .contains("még nincs");
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
+        assertThat(prompts.context(d, new BoopScores(9000).compute(d, LocalTime.of(8, 0)), LocalTime.of(8, 0), null))
+            .contains("[Terhelés] könnyű nap").doesNotContain("15 %");
+    }
 }
