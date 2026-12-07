@@ -1,0 +1,354 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// The Test tab (spec §5.7, `mezo-r36n9.288.7`): reads Health (VitalsStore), the Súly snapshot and the brief, and
+/// hands the page one built state. Reads when the tab appears and when the app comes back, never at launch.
+struct TestTab: View {
+    let onSleep: () -> Void
+    let onWeight: () -> Void
+
+    @Environment(VitalsStore.self) private var vitals: VitalsStore?
+    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(MorningStore.self) private var morning: MorningStore?
+    @Environment(HealthLink.self) private var link: HealthLink?
+    @Environment(\.openPick) private var openPick
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var connecting = false
+
+    var body: some View {
+        TestPage(state: state, onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true })
+            .task(id: vitals != nil) { await vitals?.load() }
+            .task(id: suly != nil) { await suly?.load() }
+            .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
+            .connectCover(link, isPresented: $connecting)
+    }
+
+    private var state: TestState {
+        #if DEBUG
+        if let mode = UserDefaults.standard.string(forKey: "previewTest") { return .preview(mode) }
+        #endif
+        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
+        let brief = morning?.brief
+        let inputs = bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: today)
+        let load = testLoad(vitals)
+        return testState(inputs, load: load, brief: brief, today: today,
+                         sulyProblem: suly?.problem != nil, sulyAge: suly?.ageText)
+    }
+}
+
+/// **Test** — the body tab (spec §5.7, §11, `mezo-r36n9.288.7`): the Egészségfigyelő summary in the lit top panel,
+/// then Alvás and Súly first (owner), then every other body value as a trend card against your own usual range.
+struct TestPage: View {
+    let state: TestState
+    let onSleep: () -> Void
+    let onSleepLog: () -> Void
+    let onWeight: () -> Void
+    let onWeightLog: () -> Void
+    let onConnect: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ScrollViewReader { proxy in
+        ScrollView {
+            VStack(spacing: VK.gap) {
+                hero
+                VStack(spacing: VK.gap) {
+                    TestSleepCard(sleep: state.sleep, onOpen: onSleep, onLog: onSleepLog).id("sleep")
+                    TestWeightCard(weight: state.weight, onOpen: onWeight, onLog: onWeightLog).id("weight")
+                    ForEach(state.groups) { g in
+                        VKSectionTitle(g.title).id(g.id)
+                        if g.metrics.contains(where: \.measured) {
+                            ForEach(g.metrics) { m in
+                                VKTrendCard(icon: m.icon, title: m.title, value: m.value, unit: m.unit,
+                                            status: m.status.map { ($0.text, $0.color, $0.icon) }, series: m.series, band: m.band,
+                                            hue: m.hue, accessibility: m.accessibility)
+                            }
+                        } else {
+                            VKCard {
+                                Text(g.empty).font(.subheadline).foregroundStyle(VK.ink2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.bottom, 170)
+        }
+        .scrollIndicators(.hidden)
+        #if DEBUG
+        // Simulator review: `-testScroll sleep|weight|comp|heart|other`.
+        .task {
+            guard let to = UserDefaults.standard.string(forKey: "testScroll") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            proxy.scrollTo(to, anchor: .top)
+        }
+        #endif
+        }
+        .background(VK.ground.ignoresSafeArea())
+    }
+
+    private var hero: some View {
+        let h = state.hero
+        return VStack(alignment: .leading, spacing: 16) {
+            Text("Test").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                .accessibilityAddTraits(.isHeader)
+            // at the accessibility sizes the dial goes under the words instead of squeezing them
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                                                      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+            layout {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
+                if let d = h.dial {
+                    VKTickDial(fraction: Double(d.normal) / Double(max(d.checked, 1)), center: "\(d.normal)/\(d.checked)",
+                               sub: "normál", size: 104)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(h.headline + ". " + h.sentence + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
+            if !h.off.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { chips(h.off) }
+                    VStack(alignment: .leading, spacing: 8) { chips(h.off) }
+                }
+                .accessibilityHidden(true)
+            }
+            if h.connect {
+                Button(action: onConnect) {
+                    Text("Kapcsold össze").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ground)
+                        .padding(.horizontal, 18).frame(minHeight: 44)
+                        .background(Capsule().fill(VK.ink))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 26)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { VKHeroPanel(tone: h.tone) }
+    }
+
+    @ViewBuilder private func chips(_ names: [String]) -> some View {
+        ForEach(names, id: \.self) { name in
+            HStack(spacing: 5) {
+                Circle().fill(VK.worse).frame(width: 7, height: 7)
+                Text(name).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Capsule().fill(VK.worse.opacity(0.18)))
+        }
+    }
+}
+
+/// The Alvás lead card: last night, the Alvás score, fourteen nights as bars over your usual length.
+struct TestSleepCard: View {
+    let sleep: TestState.Sleep
+    let onOpen: () -> Void
+    let onLog: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var label: String {
+        var parts: [String] = ["Alvás: " + (sleep.lastNight ?? "nincs éjszaka")]
+        if let s = sleep.status { parts.append(s.text) }
+        if let p = sleep.score { parts.append("alváspontszám \(p) százalék") }
+        return parts.joined(separator: ", ")
+    }
+
+    /// The head's note; dropped at the accessibility sizes, where it would split the title (the label still says it).
+    private var trailing: String? {
+        guard !typeSize.isAccessibilitySize, let p = sleep.score else { return nil }
+        return "\(p) %"
+    }
+
+    var body: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 14) {
+                Button(action: onOpen) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        VKCardHead(icon: "moon.fill", title: "Alvás", trailing: trailing)
+                        TestFiguresAndChart {
+                            VStack(alignment: .leading, spacing: 6) {
+                                if let n = sleep.lastNight {
+                                    Text(n).font(.system(.largeTitle, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
+                                        .lineLimit(1).minimumScaleFactor(0.7)
+                                } else {
+                                    Text("Nincs éjszaka").font(.title2.weight(.semibold)).foregroundStyle(VK.ink3)
+                                }
+                                if let t = sleep.times { Text(t).font(.footnote).foregroundStyle(VK.ink3) }
+                                if let s = sleep.status { VKStatus(s.text, color: s.color, icon: s.icon) }
+                            }
+                        } chart: {
+                            if !sleep.nights.compactMap({ $0 }).isEmpty {
+                                TestNightBars(nights: sleep.nights, band: sleep.band, hue: VK.alvas, light: VK.alvas2)
+                            }
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityHint("Megnyitja az éjszaka részleteit")
+                .accessibilityAddTraits(.isButton)
+                TestActionRow(primary: "Éjszaka részletei", onPrimary: onOpen, secondary: "Kézi rögzítés", onSecondary: onLog)
+            }
+        }
+    }
+}
+
+/// The Súly lead card: trend weight, the weekly pace against the season's goal, thirty days of weigh-ins.
+struct TestWeightCard: View {
+    let weight: TestState.Weight
+    let onOpen: () -> Void
+    let onLog: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var label: String {
+        var parts: [String] = ["Súly: " + (weight.kg.map { "\($0) kilogramm" } ?? "nincs mérés")]
+        if let p = weight.pace { parts.append(p) }
+        if let l = weight.lastWeighIn { parts.append("utolsó mérés \(l)") }
+        if let g = weight.goal { parts.append(g) }
+        if let n = weight.note { parts.append(n) }
+        return parts.joined(separator: ", ")
+    }
+
+    private var trailing: String? { typeSize.isAccessibilitySize ? nil : weight.lastWeighIn }
+
+    var body: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 14) {
+                Button(action: onOpen) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        VKCardHead(icon: "scalemass.fill", title: "Súly", trailing: trailing)
+                        TestFiguresAndChart {
+                            VStack(alignment: .leading, spacing: 6) {
+                                if let kg = weight.kg { VKNumber(kg, unit: "kg") }
+                                else { Text("Nincs mérés").font(.title2.weight(.semibold)).foregroundStyle(VK.ink3) }
+                                if let p = weight.pace { Text(p).font(.subheadline.weight(.semibold)).foregroundStyle(weight.paceColor) }
+                                if let g = weight.goal { Text(g).font(.footnote).foregroundStyle(VK.ink3) }
+                                if let n = weight.note { Text(n).font(.footnote).foregroundStyle(VK.ink3) }
+                            }
+                        } chart: {
+                            if weight.series.count > 1 {
+                                VKGlowLine(values: weight.series.map { Optional($0) }, band: nil, hue: VK.terheles2)
+                            }
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityHint("Megnyitja a Súly részleteit")
+                .accessibilityAddTraits(.isButton)
+                TestActionRow(primary: "Súly részletei", onPrimary: onOpen, secondary: "Mérés rögzítése", onSecondary: onLog)
+            }
+        }
+    }
+}
+
+/// A lead card's figures with the chart beside them; at large text or narrow widths the chart moves under them.
+struct TestFiguresAndChart<Figures: View, Chart: View>: View {
+    @ViewBuilder let figures: Figures
+    @ViewBuilder let chart: Chart
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .bottom, spacing: 12) {
+                figures.fixedSize()
+                Spacer(minLength: 0)
+                chart.frame(width: 150, height: 84)
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                figures.fixedSize(horizontal: false, vertical: true)
+                chart.frame(maxWidth: .infinity).frame(height: 84)
+            }
+        }
+    }
+}
+
+/// Two quiet buttons at the bottom of a lead card.
+struct TestActionRow: View {
+    let primary: String
+    let onPrimary: () -> Void
+    let secondary: String
+    let onSecondary: () -> Void
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { buttons }
+            VStack(spacing: 10) { buttons }
+        }
+    }
+    @ViewBuilder private var buttons: some View {
+        pill(primary, icon: "arrow.right", action: onPrimary)
+        pill(secondary, icon: "plus", action: onSecondary)
+    }
+    private func pill(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: icon).font(.footnote.weight(.bold)).accessibilityHidden(true)
+                Text(title).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center)
+            }
+            .foregroundStyle(VK.ink)
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Capsule().fill(.white.opacity(0.08)))
+            .overlay(Capsule().strokeBorder(.white.opacity(0.1), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Fourteen nights as bars, your usual length as a faint strip; the last night lit in the hue. A missing night
+/// is a dotted stub, never a zero bar.
+struct TestNightBars: View {
+    let nights: [Double?]
+    let band: ClosedRange<Double>?
+    let hue: Color
+    let light: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            guard !nights.isEmpty else { return }
+            let vs = nights.compactMap { $0 } + (band.map { [$0.lowerBound, $0.upperBound] } ?? [])
+            let hi = (vs.max() ?? 480) * 1.12, lo = 0.0
+            func y(_ v: Double) -> CGFloat { size.height * CGFloat(1 - (v - lo) / max(hi - lo, 1)) }
+            let n = CGFloat(nights.count)
+            let slot = size.width / n, w = max(slot * 0.56, 3)
+            if let band {
+                let top = y(band.upperBound), bottom = y(band.lowerBound)
+                ctx.fill(Path(roundedRect: CGRect(x: 0, y: top, width: size.width, height: max(bottom - top, 1)), cornerRadius: 4),
+                         with: .color(hue.opacity(0.16)))
+            }
+            for (i, v) in nights.enumerated() {
+                let x = slot * CGFloat(i) + (slot - w) / 2
+                let last = i == nights.count - 1
+                guard let v else {
+                    ctx.stroke(Path { p in p.move(to: CGPoint(x: x + w / 2, y: size.height - 2)); p.addLine(to: CGPoint(x: x + w / 2, y: size.height - 12)) },
+                               with: .color(VK.ink3), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [1.5, 3]))
+                    continue
+                }
+                let rect = CGRect(x: x, y: y(v), width: w, height: size.height - y(v))
+                let path = Path(roundedRect: rect, cornerRadius: w / 2)
+                if last {
+                    var glow = ctx
+                    glow.addFilter(.blur(radius: 6))
+                    glow.fill(path, with: .color(hue.opacity(0.8)))
+                    ctx.fill(path, with: .linearGradient(Gradient(colors: [light, hue]), startPoint: CGPoint(x: 0, y: rect.minY),
+                                                         endPoint: CGPoint(x: 0, y: rect.maxY)))
+                } else {
+                    let inBand = band?.contains(v) ?? true
+                    ctx.fill(path, with: .color(inBand ? VK.curveBase.opacity(0.55) : light.opacity(0.75)))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

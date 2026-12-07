@@ -2737,5 +2737,17 @@
     "valasztas": "A próbaváltozat második körének sötét változata („menjünk a sötéttel”): izzó gyűrűk, saját fényes fejlécpanel, kigyulladó görbék, üvegsáv alul.",
     "miert": "Az első, egyszerű világos kör „csöves” volt a Bevelhez és a Sleep Cycle-höz képest; a sötét változat fényei, átmenetei és izzásai tetszettek.",
     "kovetkezmeny": "Az átépítés minden lépése a sötét kinézetből épül (a terv 11. része rögzíti a színeket, méreteket). A szerkezet nem változik: Ma · Napló · Edzés · Test + „+”, három gyűrű."
+  },
+  "d-2026-12-07-boop-test-ful": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Apple Health és adatok"
+    ],
+    "cim": "A Test fül: a súly színe a célhoz igazodik, a szokásos sáv 30 napos",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "A Test fül mintája jóváhagyva („Mehet, ajánlással”): a súly heti tempója zöld, ha a célod felé haladsz, piros, ha távolodsz; a testi értékek szokásos sávja az utolsó 30 napból számol.",
+    "miert": "A fogyás vagy izomépítés célja dönti el, mi a jó irány; a 30 napos sávot a Ma oldal pontszámai is használják, így a két oldal nem mond ellent egymásnak.",
+    "kovetkezmeny": "Súlytartásnál és évad nélkül a súly szürke marad; a ritkán mért értékek (testzsír, izomtömeg, VO₂max) 90 napra néznek vissza, mert ritkán mérjük őket."
   }
 }
