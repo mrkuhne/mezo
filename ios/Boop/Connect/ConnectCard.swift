@@ -13,32 +13,34 @@ struct ConnectCard: View {
         Group {
             if link.connected {
                 Button { Task { await link.syncNow() } } label: {
-                    NKRow(glyph: "heart-cream", title: "Beérkezett adatok", tags: tags)
+                    VKTagRow(icon: "heart.fill", hue: VK.worse, title: "Beérkezett adatok", tags: tags)
                 }
-                .buttonStyle(PressStyle())
+                .buttonStyle(.plain)
+                .accessibilityHint("Most frissítem")
             } else {
                 Button(action: onConnect) {
-                    NKRow(glyph: "heart-cream", title: "Kössük össze az Egészséget és a naptárat", tags: [NKTag("alvás, mozgás, naptár")], chevron: true)
+                    VKTagRow(icon: "heart.fill", hue: VK.worse, title: "Kössük össze az Egészséget és a naptárat",
+                             tags: [VKTag("alvás, mozgás, naptár")], chevron: true)
                 }
-                .buttonStyle(PressStyle())
+                .buttonStyle(.plain)
             }
         }
     }
 
     /// Two chips at most: the counts, then one status (refreshing › failed › calendar refused › last refresh).
-    private var tags: [NKTag] {
-        var out: [NKTag] = []
+    private var tags: [VKTag] {
+        var out: [VKTag] = []
         if let last = link.sync.totals ?? link.sync.lastSummary {    // everything synced so far (mezo-r36n9.5)
-            out.append(NKTag(countsChip(last), warn: last.nights + last.days + last.workouts == 0))
+            out.append(VKTag(countsChip(last), warn: last.nights + last.days + last.workouts == 0))
         }
         switch link.sync.phase {
-        case .running: out.append(NKTag("frissítem…"))
-        case .failed: out.append(NKTag("nem sikerült frissíteni", warn: true))
+        case .running: out.append(VKTag("frissítem…"))
+        case .failed: out.append(VKTag("nem sikerült frissíteni", warn: true))
         default:
-            if link.calendarAccess == .denied { out.append(NKTag("naptár: nincs engedély", warn: true)) }
-            else if link.sync.calendarFailed { out.append(NKTag("naptár: nem ment át", warn: true)) }
+            if link.calendarAccess == .denied { out.append(VKTag("naptár: nincs engedély", warn: true)) }
+            else if link.sync.calendarFailed { out.append(VKTag("naptár: nem ment át", warn: true)) }
             else if let at = link.sync.lastSyncedAt {
-                out.append(NKTag("frissítve \(at.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))"))
+                out.append(VKTag("frissítve \(at.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))"))
             }
         }
         return out
