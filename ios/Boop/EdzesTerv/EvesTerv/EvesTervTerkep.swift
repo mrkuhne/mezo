@@ -88,7 +88,7 @@ struct EvesTervTerkep: View {
         .sheet(item: Binding(get: { sheetBlock.map(EvesSheetID.init) }, set: { sheetBlock = $0?.id })) { s in
             EvesTervBlokkSheet(model: model, blockId: s.id)
                 .presentationDetents([.large])
-                .presentationBackground(NK.ground)
+                .presentationBackground(VK.ground)
                 .presentationCornerRadius(34)
                 .presentationDragIndicator(.visible)
         }
@@ -104,43 +104,38 @@ struct EvesTervTerkep: View {
     // MARK: the map
 
     private func map(_ plan: WireYearPlan, age: String?) -> some View {
-        ZStack {
-            PlanSky(height: 260)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    UjBlokkHead(eyebrow: "ÉVES TERV · \(evesYears(plan))", title: evesHeadTitle(plan),
-                                sentence: evesHeadSentence(plan), onClose: onClose)
+        ScrollView {
+            UjBlokkPage(eyebrow: "Éves terv · \(evesYears(plan))", title: evesHeadTitle(plan),
+                        sentence: evesHeadSentence(plan), onClose: onClose) {
+                VStack(alignment: .leading, spacing: 18) {
                     if let age {
-                        Text(age.uppercased()).nkFont(10, .medium, design: .monospaced).tracking(1.3)
-                            .foregroundStyle(.white.opacity(0.55))
+                        Text(age).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
                             .padding(.horizontal, 10).padding(.vertical, 5)
                             .background(Capsule().fill(.white.opacity(0.08)))
                             .accessibilityLabel("Régebbi adat: \(age)")
                     }
                     if let e = model.actionError {
-                        Text(evesErrorText(e)).nkFont(13.5).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                        Text(evesErrorText(e)).font(.footnote).foregroundStyle(PlanInk.warn).fixedSize(horizontal: false, vertical: true)
                     }
 
                     if evesInClosing(plan) { review(plan) }
                     if let unlinked = plan.unlinkedRunning { unlinkedBanner(unlinked, plan: plan) }
 
-                    YearStrip(plan: plan)
-                        .padding(16)
-                        .nkGlass(24)
+                    VKCard { YearStrip(plan: plan) }
 
                     lines(plan)
                     noFocusCards(plan)
                     blocks(plan)
                     archiveButton
                 }
-                .nkTopBounceLock()
-                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 40)
                 .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: plan)
             }
-            .scrollPosition($position)
-            .scrollIndicators(.hidden)
-            .modifier(EvesInitialScroll(position: $position))
+            .nkTopBounceLock()
         }
+        .scrollPosition($position)
+        .scrollIndicators(.hidden)
+        .modifier(EvesInitialScroll(position: $position))
+        .background(VK.ground.ignoresSafeArea())
     }
 
     private func lines(_ plan: WireYearPlan) -> some View {
@@ -155,27 +150,21 @@ struct EvesTervTerkep: View {
     @ViewBuilder private func noFocusCards(_ plan: WireYearPlan) -> some View {
         let notes = plan.warnings.filter { $0.code == "no_focus_this_year" && $0.group != nil }
         ForEach(notes, id: \.self) { n in
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 10) {
-                    PlanMark(.flame, color: planWarn, size: 18).padding(.top, 1)
-                    Text(evesNoFocusTitle(n) ?? "").nkFont(15, .semibold).foregroundStyle(planWarn)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let label = evesNoFocusAction(n, plan: plan), let id = n.blockId, let focus = evesNoFocusNewFocus(n, plan: plan) {
-                    Button { Task { await model.setFocus(id, focus) } } label: {
-                        Text(label).nkFont(14, .semibold).foregroundStyle(planWarn).multilineTextAlignment(.leading)
-                            .padding(.horizontal, 18).padding(.vertical, 10).frame(minHeight: 44)
-                            .background(Capsule().stroke(planWarn.opacity(0.6), lineWidth: 1))
-                            .contentShape(Capsule())
+            UjBlokkTintCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .top, spacing: 10) {
+                        PlanMark(.flame, color: PlanInk.warn, size: 18).padding(.top, 1)
+                        Text(evesNoFocusTitle(n) ?? "").font(.subheadline.weight(.semibold)).foregroundStyle(PlanInk.warn)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(model.saving)
-                } else {
-                    Text("Egész évben Tartáson marad.").nkFont(13).foregroundStyle(.white.opacity(0.8))
+                    if let label = evesNoFocusAction(n, plan: plan), let id = n.blockId, let focus = evesNoFocusNewFocus(n, plan: plan) {
+                        UjBlokkPillButton(title: label, warn: true) { Task { await model.setFocus(id, focus) } }
+                            .disabled(model.saving)
+                    } else {
+                        Text("Egész évben Tartáson marad.").font(.footnote).foregroundStyle(VK.ink2)
+                    }
                 }
             }
-            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(planWarn.opacity(0.1)))
         }
     }
 
@@ -184,17 +173,17 @@ struct EvesTervTerkep: View {
     private func blocks(_ plan: WireYearPlan) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             UjBlokkLabel("Mezociklusok", trailing: "koppints egyre")
-            VStack(spacing: 0) {
-                ForEach(Array(evesRows(plan).enumerated()), id: \.element.id) { i, row in
-                    if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
-                    let tappable = row.block.map { !$0.isConsolidation && $0.id != nil } ?? false
-                    Button { if tappable { sheetBlock = row.block?.id } } label: { rowView(row, plan: plan) }
-                        .buttonStyle(.plain)
-                        .disabled(!tappable)
+            VKCard(padding: 14) {
+                VStack(spacing: 0) {
+                    ForEach(Array(evesRows(plan).enumerated()), id: \.element.id) { i, row in
+                        if i > 0 { Rectangle().fill(VK.hairline).frame(height: 0.5) }
+                        let tappable = row.block.map { !$0.isConsolidation && $0.id != nil } ?? false
+                        Button { if tappable { sheetBlock = row.block?.id } } label: { rowView(row, plan: plan) }
+                            .buttonStyle(.plain)
+                            .disabled(!tappable)
+                    }
                 }
             }
-            .padding(.horizontal, 14).padding(.vertical, 4)
-            .nkGlass(24)
         }
     }
 
@@ -206,36 +195,36 @@ struct EvesTervTerkep: View {
         let loading = row.block.map { !$0.isConsolidation } ?? false
         return HStack(spacing: 12) {
             ZStack {
-                Circle().fill(isRunning ? planHue.glow : .white.opacity(done ? 0.14 : 0.07))
+                Circle().fill(isRunning ? PlanInk.accent : .white.opacity(done ? 0.14 : 0.07))
                 if done {
-                    PlanMark(.check, color: .white.opacity(0.8), size: 13)
+                    PlanMark(.check, color: VK.ink2, size: 13)
                 } else if loading, let o = row.block?.ordinal {
-                    Text("\(o)").nkFont(13, .semibold, design: .monospaced).foregroundStyle(isRunning ? NK.ground : .white.opacity(skipped ? 0.4 : 0.8))
+                    Text("\(o)").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(isRunning ? VK.ground : (skipped ? VK.ink3 : VK.ink2))
                 } else {
-                    PlanMark(row.block?.isConsolidation == true ? .keep : .feather, color: .white.opacity(0.6), size: 13)
+                    PlanMark(row.block?.isConsolidation == true ? .keep : .feather, color: VK.ink2, size: 13)
                 }
             }
             .frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 3) {
-                Text(row.title).nkFont(16, design: .serif).foregroundStyle(.white.opacity(done || skipped || !loading ? 0.6 : 1))
-                    .strikethrough(skipped, color: .white.opacity(0.4))
+                Text(row.title).font(.headline).foregroundStyle(done || skipped || !loading ? VK.ink2 : VK.ink)
+                    .strikethrough(skipped, color: VK.ink3)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(evesDate(row.start)) – \(evesDate(row.end)) · \(row.kindText)").nkFont(10.5, design: .monospaced)
-                    .foregroundStyle(.white.opacity(0.5))
+                Text("\(evesDate(row.start)) – \(evesDate(row.end)) · \(row.kindText)").font(.footnote).monospacedDigit()
+                    .foregroundStyle(VK.ink3)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 6)
             if loading, let status {
-                Text(status.text).nkFont(11, .medium)
-                    .foregroundStyle(isRunning ? NK.ground : (status == .next ? planHue.glow : .white.opacity(done || skipped ? 0.5 : 0.6)))
+                Text(status.text).font(.caption.weight(.medium))
+                    .foregroundStyle(isRunning ? VK.ground : (status == .next ? PlanInk.accent : (done || skipped ? VK.ink3 : VK.ink2)))
                     .lineLimit(1).fixedSize()
                     .padding(.horizontal, 9).padding(.vertical, 4)
-                    .background(Capsule().fill(isRunning ? planHue.glow : .white.opacity(status == .next ? 0.1 : 0.05)))
+                    .background(Capsule().fill(isRunning ? PlanInk.accent : .white.opacity(status == .next ? 0.1 : 0.05)))
             } else {
-                Text("\(row.weeks) hét").nkFont(11, .medium).foregroundStyle(.white.opacity(0.5)).fixedSize()
+                Text("\(row.weeks) hét").font(.caption.weight(.medium)).foregroundStyle(VK.ink3).fixedSize()
             }
         }
-        .padding(.vertical, 11)
+        .padding(.vertical, 11).frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -246,68 +235,57 @@ struct EvesTervTerkep: View {
     /// next planned block.
     private func unlinkedBanner(_ u: WireYearUnlinked, plan: WireYearPlan) -> some View {
         let target = plan.blocks.first { $0.status == "planned" && !$0.isConsolidation && $0.id != nil }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 10) {
-                PlanMark(.flag, color: planWarn, size: 18).padding(.top, 1)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(evesUnlinkedTitle(u)).nkFont(15, .semibold).foregroundStyle(planWarn)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(evesUnlinkedText(u))
-                        .nkFont(13).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+        return UjBlokkTintCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 10) {
+                    PlanMark(.flag, color: PlanInk.warn, size: 18).padding(.top, 1)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(evesUnlinkedTitle(u)).font(.subheadline.weight(.semibold)).foregroundStyle(PlanInk.warn)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(evesUnlinkedText(u))
+                            .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-            }
-            if let id = target?.id {
-                Button { Task { await model.linkRunning(id) } } label: {
-                    Text("Hozzákötöm a következő mezociklushoz").nkFont(14, .semibold).foregroundStyle(planWarn)
-                        .padding(.horizontal, 18).frame(minHeight: 44)
-                        .background(Capsule().stroke(planWarn.opacity(0.6), lineWidth: 1))
-                        .contentShape(Capsule())
+                if let id = target?.id {
+                    UjBlokkPillButton(title: "Hozzákötöm a következő mezociklushoz", warn: true) { Task { await model.linkRunning(id) } }
+                        .disabled(model.saving)
                 }
-                .buttonStyle(.plain)
-                .disabled(model.saving)
             }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(planWarn.opacity(0.1)))
     }
 
     /// The year's last weeks: what it brought, and the next year.
     private func review(_ plan: WireYearPlan) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("AZ ÉV VÉGE").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(planHue.glow)
-            Text(evesReviewLine(plan.review)).nkFont(24, design: .serif).foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true)
-            if !plan.review.focused.isEmpty {
-                reviewLine("Fókuszt kapott", evesPlainList(plan.review.focused), tone: .good)
+        VKCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Az év vége").font(.subheadline.weight(.semibold)).foregroundStyle(PlanInk.accent)
+                    .accessibilityAddTraits(.isHeader)
+                Text(evesReviewLine(plan.review)).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !plan.review.focused.isEmpty {
+                    reviewLine("Fókuszt kapott", evesPlainList(plan.review.focused), tone: .good)
+                }
+                if !plan.review.unfocused.isEmpty {
+                    reviewLine("Nem kapott fókuszt", evesPlainList(plan.review.unfocused), tone: .neutral)
+                }
+                VKButton("Jövő évi terv") { onCreate(true) }
+                    .disabled(model.saving)
             }
-            if !plan.review.unfocused.isEmpty {
-                reviewLine("Nem kapott fókuszt", evesPlainList(plan.review.unfocused), tone: .neutral)
-            }
-            Button { onCreate(true) } label: {
-                Text("Jövő évi terv").nkFont(16, .semibold).foregroundStyle(NK.ground)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Capsule().fill(planHue.glow))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(PressStyle())
-            .disabled(model.saving)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .nkGlass(24)
     }
 
     private func reviewLine(_ label: String, _ text: String, tone: PlanTone) -> some View {
         HStack(alignment: .top, spacing: 9) {
             PlanMark(tone.mark, color: tone.color, size: 14).padding(.top, 2)
             (Text("\(label): ").bold() + Text(text))
-                .nkFont(13.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                .font(.footnote).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var archiveButton: some View {
         Button { confirmArchive = true } label: {
-            Text("Éves terv lezárása").nkFont(14, .medium).foregroundStyle(.white.opacity(0.55))
+            Text("Éves terv lezárása").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }

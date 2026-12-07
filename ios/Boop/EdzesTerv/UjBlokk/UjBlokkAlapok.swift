@@ -16,67 +16,61 @@ struct UjBlokkAlapok: View {
     static let muscles = ["back", "chest", "shoulder", "biceps", "triceps", "quad", "ham", "glute", "calf"]
 
     var body: some View {
-        ZStack {
-            PlanSky(height: 260)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
-                    UjBlokkHead(eyebrow: model.prefill == nil ? "ÚJ BLOKK · 1/2" : "ÚJ BLOKK · 1/2 · AZ ÉVES TERVBŐL", title: "Alapok",
-                                sentence: model.prefill.map(ujBlokkYearSentence) ?? "Három dolog kell, a többit én számolom.",
-                                onClose: onClose)
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        if model.tiersLocked {
-                            // The consolidation's length is the year plan's: no stepper.
-                            UjBlokkLabel("Hány hét")
-                            Text("\(model.weeks) hetes lezárás").nkFont(20, .medium).foregroundStyle(.white)
-                        } else {
-                            UjBlokkLabel("Hány hét", trailing: "az utolsó könnyítő")
-                            HStack(spacing: 6) {
-                                ForEach(Array(NewBlockModel.weekRange), id: \.self) { w in
-                                    UjBlokkChoice(text: "\(w)", on: model.weeks == w, sub: "hét") { model.weeks = w }
-                                }
-                            }
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        UjBlokkLabel("Meddig tarthat egy edzés")
+        ScrollView {
+            UjBlokkPage(eyebrow: model.prefill == nil ? "Új blokk · 1/2" : "Új blokk · 1/2 · az éves tervből", title: "Alapok",
+                        sentence: model.prefill.map(ujBlokkYearSentence) ?? "Három dolog kell, a többit én számolom.",
+                        onClose: onClose) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if model.tiersLocked {
+                        // The consolidation's length is the year plan's: no stepper.
+                        UjBlokkLabel("Hány hét")
+                        Text("\(model.weeks) hetes lezárás").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                    } else {
+                        UjBlokkLabel("Hány hét", trailing: "az utolsó könnyítő")
                         HStack(spacing: 6) {
-                            // A fix may set minutes outside the choices (e.g. 105): it shows as its own, selected pill.
-                            ForEach(model.minuteOptions, id: \.self) { m in
-                                UjBlokkChoice(text: "\(m)", on: model.minutes == m, sub: "perc") { model.minutes = m; blocked = nil }
+                            ForEach(Array(NewBlockModel.weekRange), id: \.self) { w in
+                                UjBlokkChoice(text: "\(w)", on: model.weeks == w, sub: "hét") { model.weeks = w }
                             }
                         }
-                        Text("Pihenővel együtt. Ha egy lehetőség hosszabb, megmutatom, de nem vágok le a heti sorozatokból.")
-                            .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
                     }
+                }
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        UjBlokkLabel("Edzésnapok")
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("az évadodból:").nkFont(14).foregroundStyle(.white.opacity(0.6))
-                            Text(daysLine).nkFont(20, .medium).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                VStack(alignment: .leading, spacing: 12) {
+                    UjBlokkLabel("Meddig tarthat egy edzés")
+                    HStack(spacing: 6) {
+                        // A fix may set minutes outside the choices (e.g. 105): it shows as its own, selected pill.
+                        ForEach(model.minuteOptions, id: \.self) { m in
+                            UjBlokkChoice(text: "\(m)", on: model.minutes == m, sub: "perc") { model.minutes = m; blocked = nil }
                         }
-                        Text("Az Évad oldalon állíthatod át; amíg a mezociklus fut, ezek a napok maradnak.")
-                            .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .nkGlass(22)
+                    Text("Pihenővel együtt. Ha egy lehetőség hosszabb, megmutatom, de nem vágok le a heti sorozatokból.")
+                        .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                }
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        UjBlokkLabel("Izmok", trailing: "mire figyeljünk")
-                        budget
+                PlanCard("Edzésnapok") {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("az évadodból:").font(.subheadline).foregroundStyle(VK.ink2)
+                        Text(daysLine).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    Text("Az Évad oldalon állíthatod át; amíg a mezociklus fut, ezek a napok maradnak.")
+                        .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    UjBlokkLabel("Izmok", trailing: "mire figyeljünk")
+                    budget
+                    VKCard(padding: 16) {
                         VStack(spacing: 0) {
                             ForEach(Array(Self.muscles.enumerated()), id: \.element) { i, m in
-                                if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 0.5) }
                                 VStack(alignment: .leading, spacing: 8) {
                                     UjBlokkTierRow(name: SubMuscles.groupName(m), tier: MuscleTier(wire: model.tier(m)),
                                                    disabled: { model.tiersLocked || model.check(m, to: $0.rawValue) != .ok }) { set(m, $0) }
                                         .disabled(model.tiersLocked)
                                     if let b = blocked, b.muscle == m {
                                         HStack(alignment: .top, spacing: 8) {
-                                            PlanMark(.shield, color: planWarn, size: 14).padding(.top, 2)
-                                            Text(b.text).nkFont(13).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                                            PlanMark(.shield, color: PlanInk.warn, size: 14).padding(.top, 2)
+                                            Text(b.text).font(.footnote).foregroundStyle(PlanInk.warn).fixedSize(horizontal: false, vertical: true)
                                         }
                                         .transition(.opacity)
                                     }
@@ -85,22 +79,20 @@ struct UjBlokkAlapok: View {
                             }
                         }
                         .animation(reduceMotion ? nil : .snappy, value: blocked)
-                        .padding(.horizontal, 16).padding(.vertical, 6)
-                        .nkGlass(22)
-                        if model.tiersLocked {
-                            Text("A lezárásban minden izom Tartáson marad, könnyű szinten.")
-                                .nkFont(13).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
-                        }
-                        Text("Hangsúly: itt építünk a legtöbbet. Építés: rendesen nő. Tartás: megtartja, amit eddig felépítettél.")
-                            .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
                     }
+                    if model.tiersLocked {
+                        Text("A lezárásban minden izom Tartáson marad, könnyű szinten.")
+                            .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("Hangsúly: itt építünk a legtöbbet. Építés: rendesen nő. Tartás: megtartja, amit eddig felépítettél.")
+                        .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
                 }
-                .nkTopBounceLock()
-                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 30)
             }
-            .scrollIndicators(.hidden)
-            .modifier(PlanInitialScroll())
+            .nkTopBounceLock()
         }
+        .scrollIndicators(.hidden)
+        .modifier(PlanInitialScroll())
+        .background(VK.ground.ignoresSafeArea())
         .sensoryFeedback(.selection, trigger: model.tiers)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             UjBlokkBottomBar(title: "Mutasd a lehetőségeket", action: onNext)
@@ -127,12 +119,13 @@ struct UjBlokkAlapok: View {
         } else if case .failed(let e) = model.phase {
             UjBlokkNotice(title: "A keretet most nem érem el", text: planErrorText(e)) { Task { await model.retry() } }
         } else {
-            HStack(spacing: 10) {
-                ProgressView().tint(.white)
-                Text("Számolom a heti keretet").nkFont(13).foregroundStyle(.white.opacity(0.6))
+            VKCard {
+                HStack(spacing: 10) {
+                    ProgressView().tint(.white)
+                    Text("Számolom a heti keretet").font(.footnote).foregroundStyle(VK.ink2)
+                }
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
             }
-            .padding(16).frame(maxWidth: .infinity, minHeight: 86, alignment: .leading)
-            .nkGlass(22)
         }
     }
 }
@@ -146,7 +139,7 @@ struct UjBlokkTierRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(name).nkFont(15).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
+            Text(name).font(.subheadline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
                 .frame(width: 96, alignment: .leading)
             PlanTierSwitch(tier: tier, compact: true, disabled: disabled, set: set).frame(maxWidth: 240)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -169,11 +162,11 @@ struct PlanTierSwitch: View {
             ForEach(all, id: \.self) { item in
                 let off = item != tier && disabled(item)
                 Button { withAnimation(reduceMotion ? nil : .snappy) { set(item) } } label: {
-                    Text(item.hungarian).nkFont(compact ? 12.5 : 13, .semibold)
-                        .foregroundStyle(item == tier ? NK.ground : .white.opacity(off ? 0.22 : 0.7))
+                    Text(item.hungarian).font(.footnote.weight(.semibold))
+                        .foregroundStyle(item == tier ? VK.ground : (off ? VK.ink3.opacity(0.6) : VK.ink2))
                         .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: compact ? 34 : 36)
-                        .background { if item == tier { Capsule().fill(item == .maintain ? .white : planTierColor(item)) } }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background { if item == tier { Capsule().fill(item == .maintain ? Color.white : planTierColor(item)) } }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -182,7 +175,8 @@ struct PlanTierSwitch: View {
             }
         }
         .padding(compact ? 3 : 4)
-        .background(Capsule().fill(.white.opacity(0.08)))
+        .background(Capsule().fill(.white.opacity(0.07)).overlay(Capsule().strokeBorder(.white.opacity(0.10))))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 

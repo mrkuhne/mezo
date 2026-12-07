@@ -28,8 +28,8 @@ struct YearStrip: View {
             if let current {
                 GeometryReader { geo in
                     let x = geo.size.width * (CGFloat(current) - 0.5) / CGFloat(total)
-                    Text("ITT TARTASZ · \(plan.currentWeek ?? current). HÉT").nkFont(9, .semibold, design: .monospaced).tracking(1.1)
-                        .foregroundStyle(planHue.glow).fixedSize()
+                    Text("Itt tartasz · \(plan.currentWeek ?? current). hét").font(.caption2.weight(.semibold))
+                        .foregroundStyle(PlanInk.accent).fixedSize()
                         .position(x: min(max(x, 60), geo.size.width - 60), y: 6)
                 }
                 .frame(height: 12)
@@ -38,22 +38,22 @@ struct YearStrip: View {
                 ForEach(Array(weeks.enumerated()), id: \.offset) { i, w in column(i + 1, w) }
             }
             .frame(height: half * 2)
-            .overlay { Rectangle().fill(.white.opacity(0.18)).frame(height: 1) }
+            .overlay { Rectangle().fill(VK.hairline).frame(height: 1) }
             .overlay {
                 if let current {
                     GeometryReader { geo in
                         let x = geo.size.width * (CGFloat(current) - 0.5) / CGFloat(total)
-                        Rectangle().fill(planHue.glow).frame(width: 1.5, height: half * 2 + 10).position(x: x, y: half)
+                        Rectangle().fill(PlanInk.accent).frame(width: 1.5, height: half * 2 + 10).position(x: x, y: half)
                     }
                 }
             }
             GeometryReader { geo in
                 ForEach([1, 14, 27, 40], id: \.self) { w in
                     Text(evesMonth(evesMonday(week: w, start: plan.startDate)))
-                        .nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.45)).fixedSize()
+                        .font(.caption2).foregroundStyle(VK.ink3).fixedSize()
                         .position(x: geo.size.width * (CGFloat(w) - 1) / CGFloat(total) + 14, y: 6)
                 }
-                Text("\(total)").nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.45)).fixedSize()
+                Text("\(total)").font(.caption2).foregroundStyle(VK.ink3).fixedSize()
                     .position(x: geo.size.width - 7, y: 6)
             }
             .frame(height: 12)
@@ -97,9 +97,9 @@ struct YearStrip: View {
 
     private func fill(_ w: Int, _ week: EvesStripWeek) -> Color {
         guard let current else { return .white.opacity(0.5) }
-        if w == current { return planHue.glow }
+        if w == current { return PlanInk.accent }
         if w < current { return .white.opacity(0.32) }
-        if week.running { return planHue.glow.opacity(0.4) }
+        if week.running { return PlanInk.fill.opacity(0.45) }
         return .white.opacity(0.16)
     }
 }
