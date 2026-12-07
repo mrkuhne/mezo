@@ -54,6 +54,18 @@ paths:
         '401':
           description: Missing/invalid token
           content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+  /api/train/sport/recovery:
+    get:
+      tags: [Sport]
+      operationId: getSportRecovery
+      summary: Per-muscle fatigue right now — the last 7 days' gym and sport load, decaying (gym 48 h, sport 36 h half-life)
+      responses:
+        '200':
+          description: The muscles that still carry load, most tired first
+          content: { application/json: { schema: { $ref: '#/components/schemas/SportRecoveryResponse' } } }
+        '401':
+          description: Missing/invalid token
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
   /api/train/sport/shoulder:
     get:
       tags: [Sport]
@@ -251,6 +263,20 @@ components:
         sharedMuscles: { type: integer, description: Muscles that got work from both layers }
         shoulderAverage: { type: number, nullable: true, description: The week's average shoulder strain after sport }
         sportUnknown: { type: integer, description: 'Sport sessions that add no heat (no effort, no duration or an unmapped kind)' }
+    SportMuscleRecovery:
+      type: object
+      required: [muscle, fatigue, gymPart, sportPart]
+      properties:
+        muscle: { type: string, description: 'Fine muscle token, for example quad or back-wide' }
+        fatigue: { type: number, description: '0..1 — 1 = about one hard session of load on it right now (capped)' }
+        gymPart: { type: number, description: '0..1 — the gym share of fatigue; gymPart + sportPart = fatigue' }
+        sportPart: { type: number, description: '0..1 — the sport share of fatigue' }
+    SportRecoveryResponse:
+      type: object
+      required: [asOf, muscles]
+      properties:
+        asOf: { type: string, format: date-time }
+        muscles: { type: array, items: { $ref: '#/components/schemas/SportMuscleRecovery' } }
     SportShoulderWeek:
       type: object
       required: [weekStart, sessions]

@@ -111,10 +111,11 @@ struct SportEventSheet: View {
     @State private var busy = false
     @State private var problem: String?
 
-    init(existing: SportEvent?, today: String, create: @escaping (SportEventDraft) async throws -> Void,
+    /// `date` pre-fills the new event's day (the Edzés tab's Heti terv „+" on a day); nil = a week from today.
+    init(existing: SportEvent?, today: String, date: String? = nil, create: @escaping (SportEventDraft) async throws -> Void,
          delete: @escaping (SportEvent) async throws -> Void) {
         self.existing = existing; self.today = today; self.create = create; self.delete = delete
-        _draft = State(initialValue: SportEventDraft(date: sportAddDays(today, 7), time: "09:00", durationMin: 120, kind: "match"))
+        _draft = State(initialValue: SportEventDraft(date: date ?? sportAddDays(today, 7), time: "09:00", durationMin: 120, kind: "match"))
     }
 
     var body: some View {
