@@ -3332,7 +3332,7 @@
     },
     "kezikonyv:07-edzes/20-mezociklusaim": {
       "page_id": "4248968e-752b-81d6-9999-cd970298e62b",
-      "hash": "fb3123177faf"
+      "hash": "8935dd6fbffe"
     },
     "jegyek:mezo-r36n9.184": {
       "page_id": "4258968e-752b-8120-9091-c0c8758e57be",
@@ -4317,6 +4317,18 @@
     "dontesek:d-2026-12-03-rpg-apro-elteresek-maradnak": {
       "page_id": "42b8968e-752b-815c-a205-fb8f8b128539",
       "hash": "7b9142002e68"
+    },
+    "jegyek:mezo-r36n9.286": {
+      "page_id": "42f8968e-752b-8160-8a89-f87cc58bb126",
+      "hash": "bd5f8e063fe2"
+    },
+    "jegyek:mezo-r36n9.287": {
+      "page_id": "42f8968e-752b-81e7-bc22-ee7369d5c4aa",
+      "hash": "b9b73827ef92"
+    },
+    "kiadasok:2f658facc": {
+      "page_id": "42f8968e-752b-81fc-b9dc-f1c716f474f4",
+      "hash": "3fc203d4d906"
     }
   }
 }
