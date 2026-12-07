@@ -1862,5 +1862,19 @@
       "mezo-r36n9.288.15"
     ],
     "mi_valtozott": "Minden fül bal felső sarkában ugyanaz a naptár gomb: a Ma, a Napló és a Test fülön is bármelyik korábbi nap megnézhető, a Test fül ezt most tanulta meg (az akkori értékek az akkori szokásos sávhoz mérve, az akkori súlytrenddel). A Ma oldal három pontszáma, a pontszám-lapok és az Egészségfigyelő számlálója a Kaja és az Edzés számlapját kapta; a Terhelés célsávja a számlap szélén világít, 100 fölött egy fényes vonás jelzi."
+  },
+  "ee8450fe0": {
+    "cim": "Számlap a szobákban: Alvás, Súly, Sport, Mezociklus",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.16"
+    ],
+    "mi_valtozott": "Az Alvás, a Súly és a Sport szoba fejlécében, a Sport kártyáján és a Mezociklus-lapokon (lista, részletek, zárójelentés) is a számlap látszik, ugyanaz, mint a Ma oldalon, a Kajánál és az Edzésnél. Gyűrű csak a betöltést és a haladást jelző helyeken maradt (Egészség-betöltés, szinkron, edzés utáni ünneplés, heti átnézés)."
   }
 }
