@@ -6,6 +6,9 @@
 - **No new visual round:** every screen is rebuilt from the approved S1 kit (`BoopDesign/Vilagos/`, VK*). New kit
   pieces are only compositions of §11 tokens: `VKSheetFrame`, `VKCloseButton`, `VKButton`, `VKChip`, `VKTile`,
   `VKGlyphDisc` (`VKSheet.swift`), `VKRing(sweeps:)` for a ring dragged as an answer.
+- **Rings:** owner decision 2026-12-07 (relayed by the programme session): every progress ring becomes one shared
+  „dial" (`VKDialRing`, built by the Kaja session). No second ring is built here: the check-in answer uses today's
+  `VKRing` and swaps to `VKDialRing` once it is on main (same for any other ring on a deep screen).
 - **App only.** No server, contract, `BoopAPI`, project-file or production data change.
 
 ## The inventory — reachable from the new shell, still in the old look
