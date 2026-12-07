@@ -1,0 +1,130 @@
+import Foundation
+
+/// The measured values the new Ma page, the score pages and (S5) the Test tab read against **your own** normal
+/// (spec §6 "baseline-relative semantic colour", `mezo-r36n9.288.3`). Computed on the phone from Apple Health's daily
+/// rows — no server call, works offline.
+public enum VitalKind: String, CaseIterable, Sendable {
+    case restingHr, hrv, respRate, spo2, wristTemp, steps, activeKcal
+
+    public var polarity: Polarity {
+        switch self {
+        case .restingHr, .respRate: .higherWorse
+        case .hrv, .spo2, .steps, .activeKcal: .higherBetter
+        case .wristTemp: .neutral
+        }
+    }
+
+    /// Overnight values belong to the night: before the watch has written today's, last night's row counts.
+    var overnight: Bool { self == .hrv || self == .respRate || self == .spo2 || self == .wristTemp || self == .restingHr }
+
+    /// The five the Egészségfigyelő watches.
+    public static let watched: [VitalKind] = [.restingHr, .hrv, .respRate, .spo2, .wristTemp]
+
+    func value(_ d: DayTotals) -> Double? {
+        switch self {
+        case .restingHr: d.restingHr.map(Double.init)
+        case .hrv: d.hrvMs
+        case .respRate: d.respRate
+        case .spo2: d.spo2Pct
+        case .wristTemp: d.wristTempC
+        case .steps: d.steps.map(Double.init)
+        case .activeKcal: d.activeKcal.map(Double.init)
+        }
+    }
+}
+
+public enum Polarity: Sendable { case higherBetter, higherWorse, neutral }
+
+public enum VitalStatus: Sendable, Equatable { case inRange, better, worse, calibrating, missing }
+
+public struct VitalReading: Sendable, Equatable {
+    public struct Calibrating: Sendable, Equatable { public let have: Int; public let need: Int }
+
+    public let kind: VitalKind
+    /// Today's value (overnight values: last night's when today has none yet); nil = missing, never 0.
+    public let today: Double?
+    /// The window's days, oldest first, gaps nil.
+    public let series: [Double?]
+    /// Your usual range: the 20th–80th percentile of the earlier days; nil while calibrating.
+    public let normal: ClosedRange<Double>?
+    public let calibrating: Calibrating?
+
+    public var status: VitalStatus {
+        guard normal != nil || calibrating == nil else { return .calibrating }
+        guard let today else { return .missing }
+        guard let normal else { return .calibrating }
+        if normal.contains(today) { return .inRange }
+        let above = today > normal.upperBound
+        switch kind.polarity {
+        case .higherBetter: return above ? .better : .worse
+        case .higherWorse: return above ? .worse : .better
+        case .neutral: return .worse
+        }
+    }
+}
+
+/// Days needed before a usual range is drawn.
+public let vitalsDaysNeeded = 7
+
+/// Linear-interpolated percentile of sorted values (p in 0…1).
+func percentile(_ sorted: [Double], _ p: Double) -> Double {
+    guard sorted.count > 1 else { return sorted.first ?? 0 }
+    let pos = p * Double(sorted.count - 1)
+    let lo = Int(pos.rounded(.down)), hi = Int(pos.rounded(.up))
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - Double(lo))
+}
+
+/// Every vital's reading from Health's daily rows (any order); `today` is the local day string (yyyy-MM-dd).
+public func vitalReadings(_ days: [DayTotals], today: String) -> [VitalKind: VitalReading] {
+    let sorted = days.filter { $0.date <= today }.sorted { $0.date < $1.date }
+    var out: [VitalKind: VitalReading] = [:]
+    for kind in VitalKind.allCases {
+        let series = sorted.map { kind.value($0) }
+        // which index holds "today's" value
+        var idx: Int? = nil
+        if let last = sorted.indices.last, sorted[last].date == today, series[last] != nil {
+            idx = last
+        } else if kind.overnight, let last = sorted.indices.last {
+            // last night's row: today without a value yet, or the newest row is yesterday's
+            let candidate = sorted[last].date == today ? last - 1 : last
+            if candidate >= 0, series[candidate] != nil, isYesterday(sorted[candidate].date, of: today) { idx = candidate }
+        }
+        let earlierEnd = idx ?? (sorted.last?.date == today ? sorted.count - 1 : sorted.count)
+        let earlier = series.prefix(max(earlierEnd, 0)).compactMap { $0 }.sorted()
+        let normal: ClosedRange<Double>? = earlier.count >= vitalsDaysNeeded
+            ? percentile(earlier, 0.2)...percentile(earlier, 0.8) : nil
+        let calibrating = normal == nil ? VitalReading.Calibrating(have: earlier.count, need: vitalsDaysNeeded) : nil
+        out[kind] = VitalReading(kind: kind, today: idx.flatMap { series[$0] }, series: series, normal: normal,
+                                 calibrating: calibrating)
+    }
+    return out
+}
+
+private func isYesterday(_ day: String, of today: String) -> Bool {
+    let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = TimeZone(identifier: "UTC"); f.dateFormat = "yyyy-MM-dd"
+    guard let d = f.date(from: day), let t = f.date(from: today) else { return false }
+    return t.timeIntervalSince(d) == 86_400
+}
+
+/// The Egészségfigyelő's summary: how many of the five watched values were checkable today, how many sit in your
+/// usual range, and which are off. nil when none could be checked (no Health, still calibrating, nothing today).
+public struct HealthWatch: Sendable, Equatable {
+    public let checked: Int
+    public let normal: Int
+    public let off: [VitalKind]
+}
+
+public func healthWatch(_ readings: [VitalKind: VitalReading]) -> HealthWatch? {
+    var checked = 0, normal = 0
+    var off: [VitalKind] = []
+    for kind in VitalKind.watched {
+        guard let r = readings[kind] else { continue }
+        switch r.status {
+        case .inRange, .better: checked += 1; normal += 1
+        case .worse: checked += 1; off.append(kind)
+        case .calibrating, .missing: break
+        }
+    }
+    return checked == 0 ? nil : HealthWatch(checked: checked, normal: normal, off: off)
+}
