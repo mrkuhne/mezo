@@ -81,6 +81,43 @@ class KajaDayApiIT extends ApiIntegrationTest {
         });
     }
 
+    /** Step 2: micro goals come from the food composition table; a day it cannot match says „nincs adat”. */
+    @Test
+    void testGetKajaDay_shouldFillMicroGoalsFromTheCompositionTable() throws Exception {
+        UUID owner = ownerId();
+        PantryItemEntity chicken = pantryPopulator.createFood(owner, "Csirkemell", DAY.plusMonths(1));
+        postMeal(chicken, "lunch", DAY + "T13:00:00+01:00", 1200);
+        PantryItemEntity odd = pantryPopulator.createFood(owner, "Zxqv különlegesség", DAY.plusMonths(1));
+        postMeal(odd, "lunch", DAY.plusDays(1) + "T13:00:00+01:00", 1200);
+
+        JsonNode known = day(DAY);
+        JsonNode potassium = goal(known, "potassium");
+        assertThat(potassium.get("group").asText()).isEqualTo("TARGET");
+        assertThat(potassium.get("unit").asText()).isEqualTo("mg");
+        assertThat(potassium.get("value").asInt()).isEqualTo(3072); // 1200 g × 256 mg / 100 g
+        assertThat(contributorKeys(known)).contains("micros", "veg-fruit", "processed-meat");
+
+        JsonNode unknown = day(DAY.plusDays(1));
+        assertThat(goal(unknown, "potassium").get("value").isNull()).isTrue();
+        // review I-1: a pantry category alone is no tag knowledge — no zero for veg-fruit / wholegrain
+        assertThat(contributorKeys(unknown)).doesNotContain("micros", "veg-fruit", "wholegrain", "processed-meat");
+    }
+
+    private static JsonNode goal(JsonNode day, String key) {
+        for (JsonNode g : day.get("goals")) {
+            if (g.get("key").asText().equals(key)) {
+                return g;
+            }
+        }
+        throw new AssertionError("no goal " + key);
+    }
+
+    private static List<String> contributorKeys(JsonNode day) {
+        List<String> keys = new ArrayList<>();
+        day.get("contributors").forEach(c -> keys.add(c.get("key").asText()));
+        return keys;
+    }
+
     /** Final review I-1: the week strip's ring for a day is that day's own score, history inputs included. */
     @Test
     void testGetKajaDay_weekRingEqualsTheDaysOwnScore_whenLateEatingApplies() throws Exception {

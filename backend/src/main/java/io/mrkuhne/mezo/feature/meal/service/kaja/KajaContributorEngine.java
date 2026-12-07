@@ -32,6 +32,11 @@ public class KajaContributorEngine {
     private static final double MAIN_MEAL_KCAL = 300;
     private static final double LATE_MEAL_KCAL = 400;
     private static final int LOGGED_DAYS_FOR_REGULARITY = 7;
+    private static final double VEG_FRUIT_PORTION_G = 80;
+    private static final int VEG_FRUIT_PORTIONS = 5;
+    private static final double WHOLEGRAIN_G = 60;
+    private static final double PROCESSED_MEAT_G = 50;
+    private static final double FRIED_ITEMS = 2;
 
     private final KajaProperties props;
 
@@ -63,6 +68,10 @@ public class KajaContributorEngine {
         add(raws, "macro-balance", +1, d.macroBalance());
         add(raws, "water", +1, d.water());
         add(raws, "regularity", +1, d.regularity());
+        add(raws, "veg-fruit", +1, d.vegFruit());
+        add(raws, "wholegrain", +1, d.wholegrain());
+        add(raws, "omega3", +1, d.omega3());
+        add(raws, "micros", +1, d.micros());
         add(raws, "sugar", -1, d.sugar());
         add(raws, "salt", -1, d.salt());
         add(raws, "satfat", -1, d.satfat());
@@ -71,6 +80,8 @@ public class KajaContributorEngine {
         add(raws, "late-eating", -1, d.lateEating());
         add(raws, "alcohol", -1, d.alcohol());
         add(raws, "sensitivity", -1, d.sensitivity());
+        add(raws, "processed-meat", -1, d.processedMeat());
+        add(raws, "fried", -1, d.fried());
 
         double weightSum = raws.stream().filter(r -> r.sign > 0).mapToDouble(r -> r.weight).sum();
         double scale = weightSum > 0 ? 100.0 / weightSum : 0;
@@ -180,6 +191,99 @@ public class KajaContributorEngine {
             }
             return new Fraction(g / t, fmt("%d g a %d g-os célból", Math.round(g), Math.round(t)),
                 mealsBy(l -> nz(l.fiberG())));
+        }
+
+        // ── step 2 (mezo-r36n9.288.8 Task 10): tags and micros from the food composition table ──
+
+        private boolean tagsKnown() {
+            return coverageOf(Line::tags) >= MIN_COVERAGE;
+        }
+
+        private boolean tagged(Line l, String... tags) {
+            if (l.tags() == null) {
+                return false;
+            }
+            for (String t : tags) {
+                if (l.tags().contains(t)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private double gramsTagged(String... tags) {
+            return in.lines().stream().filter(l -> tagged(l, tags) && l.grams() != null).mapToDouble(Line::grams).sum();
+        }
+
+        /** Five portions of 80 g (WHO) fill it. */
+        Fraction vegFruit() {
+            if (!tagsKnown()) {
+                return null;
+            }
+            double portions = gramsTagged("veg", "fruit") / VEG_FRUIT_PORTION_G;
+            return new Fraction(portions / VEG_FRUIT_PORTIONS, fmt("%.1f adag a %d-ből", portions, VEG_FRUIT_PORTIONS),
+                mealsBy(l -> tagged(l, "veg", "fruit") ? l.kcal() : 0));
+        }
+
+        /** One cooked portion (60 g) of whole grain fills it. */
+        Fraction wholegrain() {
+            if (!tagsKnown()) {
+                return null;
+            }
+            double g = gramsTagged("wholegrain");
+            return new Fraction(g / WHOLEGRAIN_G, g <= 0 ? "ma még nem volt" : fmt("%d g teljes kiőrlésű", (int) Math.round(g)),
+                mealsBy(l -> tagged(l, "wholegrain") ? l.kcal() : 0));
+        }
+
+        /** An omega-3 food (oily fish, walnut, flax, chia, canola) in the last three days fills it. */
+        Fraction omega3() {
+            Integer days = in.omega3Days();
+            if (days == null) {
+                return null;
+            }
+            return new Fraction(days > 0 ? 1 : 0, days > 0 ? "volt az utóbbi 3 napban" : "az utóbbi 3 napban nem volt",
+                mealsBy(l -> tagged(l, "omega3") ? l.kcal() : 0));
+        }
+
+        /** Vitamins and minerals: the share of the KNOWN micro goals that are met (≥ 90 %); unknown ones never count. */
+        Fraction micros() {
+            int known = 0, met = 0;
+            for (String key : FoodComposition.MICRO_KEYS) {
+                Double t = target(key);
+                Double v = dayFact(l -> l.micros() == null ? null : l.micros().get(key));
+                if (t == null || v == null) {
+                    continue;
+                }
+                known++;
+                if (v >= t * 0.9) {
+                    met++;
+                }
+            }
+            if (known == 0) {
+                return null;
+            }
+            return new Fraction((double) met / known, fmt("%d cél teljesült az ismert %d-ből", met, known), List.of());
+        }
+
+        /** 50 g of processed meat (WHO) takes the whole cap. */
+        Fraction processedMeat() {
+            if (!tagsKnown()) {
+                return null;
+            }
+            double g = gramsTagged("processed_meat");
+            List<UUID> meals = mealsBy(l -> tagged(l, "processed_meat") ? l.kcal() : 0);
+            return new Fraction(g / PROCESSED_MEAT_G, meals.isEmpty() ? "nem volt" : fmt("%d g feldolgozott hús", (int) Math.round(g)),
+                meals);
+        }
+
+        /** Two deep-fried items take the whole cap. */
+        Fraction fried() {
+            if (!tagsKnown()) {
+                return null;
+            }
+            long n = in.lines().stream().filter(l -> tagged(l, "fried")).count();
+            return new Fraction(n / FRIED_ITEMS, n == 0 ? "nem volt" : fmt("%d olajban sült étel", n),
+                mealsBy(l -> tagged(l, "fried") ? l.kcal() : 0));
         }
 
         Fraction plants() {

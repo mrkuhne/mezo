@@ -40,6 +40,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -75,6 +77,7 @@ public class KajaDayService {
     private final DayPlanService dayPlanService;
     private final OwnerZoneProperties ownerZone;
     private final ObjectProvider<Clock> clock;
+    private final FoodComposition composition;
 
     @Transactional(readOnly = true)
     public KajaDay day(UUID owner, LocalDate date) {
@@ -84,7 +87,8 @@ public class KajaDayService {
     /** {@code withWeek = false} leaves the week strip empty — the score-only reads of Ma and Napló skip six days. */
     @Transactional(readOnly = true)
     public KajaDay day(UUID owner, LocalDate date, boolean withWeek) {
-        Assembled a = assemble(owner, date, true);
+        Map<LocalDate, Boolean> omega3Memo = new HashMap<>();
+        Assembled a = assemble(owner, date, true, omega3Memo);
         KajaResult r = a.result;
         Integer active = activeKcal(owner, date);
         int eaten = (int) Math.round(a.eatenKcal);
@@ -103,7 +107,7 @@ public class KajaDayService {
             .goals(goalItems(a))
             .contributors(r.contributors().stream().map(KajaDayService::contributor).toList())
             .meals(a.mealEntities.stream().map(m -> meal(m, a, r)).toList())
-            .week(withWeek ? week(owner, date, a) : List.of())
+            .week(withWeek ? week(owner, date, a, omega3Memo) : List.of())
             .build();
     }
 
@@ -114,7 +118,7 @@ public class KajaDayService {
         return goalItem(g, null);
     }
 
-    private List<KajaWeekDay> week(UUID owner, LocalDate date, Assembled current) {
+    private List<KajaWeekDay> week(UUID owner, LocalDate date, Assembled current, Map<LocalDate, Boolean> omega3Memo) {
         LocalDate monday = date.with(DayOfWeek.MONDAY);
         LocalDate today = today();
         List<KajaWeekDay> out = new ArrayList<>(7);
@@ -125,7 +129,7 @@ public class KajaDayService {
                 continue;
             }
             // full: the ring must be the day's own score, history-based contributors included (final review I-1)
-            Assembled a = d.equals(date) ? current : assemble(owner, d, true);
+            Assembled a = d.equals(date) ? current : assemble(owner, d, true, omega3Memo);
             out.add(KajaWeekDay.builder().date(d).score(a.result.score())
                 .locked(a.result.locked() && !a.mealEntities.isEmpty()).build());
         }
@@ -133,7 +137,7 @@ public class KajaDayService {
     }
 
     /** Everything the engine needs for one day; {@code full} adds the history-based inputs (sleep, regularity). */
-    private Assembled assemble(UUID owner, LocalDate date, boolean full) {
+    private Assembled assemble(UUID owner, LocalDate date, boolean full, Map<LocalDate, Boolean> omega3Memo) {
         ZoneId zone = ownerZone.zoneId();
         List<MealEntity> dayMeals = meals.findWithItemsByCreatedByAndMealDateAndDeletedFalseOrderByLoggedAtAsc(owner, date);
         List<KajaGoal> goals = goalService.goals(owner, date);
@@ -145,8 +149,7 @@ public class KajaDayService {
         for (MealEntity m : dayMeals) {
             double kcal = 0, p = 0, c = 0, f = 0, sugar = 0, fiber = 0;
             for (ScoredLine l : mealService.scoringLinesOf(owner, m)) {
-                Line line = new Line(m.getId(), d(l.kcal()), d(l.p()), d(l.c()), d(l.f()), n(l.fiberG()), n(l.sugarG()),
-                    n(l.saltG()), n(l.saturatedFatG()), l.nova(), l.category());
+                Line line = toLine(m.getId(), l);
                 lines.add(line);
                 kcal += line.kcal();
                 p += line.p();
@@ -170,8 +173,10 @@ public class KajaDayService {
         Boolean alcohol = dayMarkers.findByCreatedByAndMarkerDateAndKindAndDeletedFalse(owner, date, "ALCOHOL")
             .map(DayMarkerEntity::getCount).map(cnt -> cnt > 0).orElse(null);
 
+        omega3Memo.put(date, dayHasOmega3(lines));
+        Integer omega3Days = full ? omega3Days(owner, date, omega3Memo) : null;
         KajaDayInput in = new KajaDayInput(lines, engineMeals, targets, water > 0 ? water : null, workoutEnds, bedtime,
-            loggedDays, windows, now, alcohol, null);
+            loggedDays, windows, now, alcohol, null, omega3Days);
         Assembled a = new Assembled();
         a.mealEntities = dayMeals;
         a.lines = lines;
@@ -182,6 +187,56 @@ public class KajaDayService {
         a.result = engine.score(in);
         a.creatineG = full ? creatineG(owner, date) : null;
         return a;
+    }
+
+    /**
+     * A scoring line with its step-2 extras: grams, the composition table's micros for those grams and the food's tags
+     * (both null when the name matches no food or the unit is not a mass).
+     */
+    private Line toLine(UUID mealId, ScoredLine l) {
+        Double grams = n(l.amountG());
+        Optional<FoodComposition.Food> food = composition.match(l.name());
+        Map<String, Double> micros = null;
+        if (food.isPresent() && grams != null) {
+            Map<String, Double> m = new HashMap<>();
+            food.get().per100().forEach((k, v) -> m.put(k, v * grams / 100.0));
+            micros = m;
+        }
+        // tags only from a matched food with grams: a pantry category alone is no knowledge of them (review I-1)
+        Set<String> tags = micros != null ? food.get().tags() : null;
+        String category = l.category() != null ? l.category()
+            : food.flatMap(f -> f.tags().stream().map(TAG_CATEGORY::get).filter(Objects::nonNull).findFirst()).orElse(null);
+        return new Line(mealId, d(l.kcal()), d(l.p()), d(l.c()), d(l.f()), n(l.fiberG()), n(l.sugarG()), n(l.saltG()),
+            n(l.saturatedFatG()), l.nova(), category, grams, micros, tags);
+    }
+
+    private static Boolean dayHasOmega3(List<Line> lines) {
+        if (lines.stream().noneMatch(l -> l.tags() != null)) {
+            return null;
+        }
+        return lines.stream().anyMatch(l -> l.tags() != null && l.tags().contains("omega3"));
+    }
+
+    /** Days of the last three (today included) with an omega-3 food; null when none of them has tagged lines. */
+    private Integer omega3Days(UUID owner, LocalDate date, Map<LocalDate, Boolean> memo) {
+        int hits = 0;
+        boolean anyKnown = false;
+        for (int i = 0; i < 3; i++) {
+            LocalDate d = date.minusDays(i);
+            if (!memo.containsKey(d)) { // the memo keeps nulls: "no tagged line that day"
+                List<Line> ls = new ArrayList<>();
+                for (MealEntity m : meals.findWithItemsByCreatedByAndMealDateAndDeletedFalseOrderByLoggedAtAsc(owner, d)) {
+                    mealService.scoringLinesOf(owner, m).forEach(l -> ls.add(toLine(m.getId(), l)));
+                }
+                memo.put(d, dayHasOmega3(ls));
+            }
+            Boolean has = memo.get(d);
+            if (has != null) {
+                anyKnown = true;
+                hits += has ? 1 : 0;
+            }
+        }
+        return anyKnown ? hits : null;
     }
 
     private LocalTime medianBedtime(UUID owner, LocalDate date) {
@@ -269,13 +324,31 @@ public class KajaDayService {
             case "satfat" -> known(a.lines, Line::satfatG);
             case "water" -> a.water == null ? null : a.water.doubleValue();
             case "creatine" -> a.creatineG;
-            default -> null;
+            default -> FoodComposition.MICRO_KEYS.contains(key) ? coveredMicro(a, key) : null;
         };
         if (v == null) {
             return null;
         }
-        int scale = "salt".equals(key) || "creatine".equals(key) ? 1 : 0;
+        int scale = "salt".equals(key) || "creatine".equals(key) || "iron".equals(key) || "zinc".equals(key)
+            || "vitd".equals(key) || "b12".equals(key) ? 1 : 0;
         return BigDecimal.valueOf(v).setScale(scale, RoundingMode.HALF_UP);
+    }
+
+    /** A micro's day amount scaled up from the lines that know it; null below half the day's kcal (step 2). */
+    private static Double coveredMicro(Assembled a, String key) {
+        if (a.eatenKcal <= 0) {
+            return null;
+        }
+        double covered = 0, sum = 0;
+        for (Line l : a.lines) {
+            Double v = l.micros() == null ? null : l.micros().get(key);
+            if (v != null) {
+                covered += l.kcal();
+                sum += v;
+            }
+        }
+        double coverage = covered / a.eatenKcal;
+        return coverage < 0.5 ? null : sum / coverage;
     }
 
     private static Double known(List<Line> lines, Function<Line, Double> fact) {
@@ -346,6 +419,9 @@ public class KajaDayService {
     private static BigDecimal round2(double v) {
         return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP);
     }
+
+    private static final Map<String, String> TAG_CATEGORY = Map.of("veg", "vegetables", "fruit", "fruits",
+        "legume", "legumes", "wholegrain", "grains");
 
     private static double d(BigDecimal v) {
         return v == null ? 0 : v.doubleValue();

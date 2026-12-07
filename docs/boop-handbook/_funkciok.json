@@ -1015,7 +1015,7 @@
     "cim": "Kaja-nap: napi pontszám, összetevők, célok",
     "terulet": "Étel",
     "app": "Kész",
-    "mit_tud": "Egy napra összerakja a Kaja-oldal mindenét: 0–100-as napi pontszám a pluszt adó és levonó szempontokból, étkezések idővonala, makrók, nettó energia (evett mínusz mozgás), vércukor-görbe, heti napok, és a célok (energia, cél, határ — köztük napi 20 g kreatin). Bármelyik cél kézzel átírható, és visszaállítható az automatikusra.",
+    "mit_tud": "Egy napra összerakja a Kaja-oldal mindenét: 0–100-as napi pontszám a pluszt adó és levonó szempontokból, étkezések idővonala, makrók, nettó energia (evett mínusz mozgás), vércukor-görbe, heti napok, és a célok (energia, cél, határ — köztük napi 20 g kreatin). A vitaminokat és ásványi anyagokat egy beépített nyilvános élelmiszer-adatbázisból számolja a tételek neve és grammja alapján, a régi napokra is. Bármelyik cél kézzel átírható, és visszaállítható az automatikusra.",
     "app_megjegyzes": "A Kaja oldal, a Ma kártya és a Napló pontszáma ebből jön; a célok átírása az appból megy.",
     "jegyek": [
       "mezo-r36n9.288.8"
