@@ -1653,5 +1653,19 @@
       "mezo-r36n9.247"
     ],
     "mi_valtozott": "Elkészült a Boop RPG, a Boop külön, játékos másolata: a kezdőlapja egy élő völgy, ahol minden helyhez egy terület tartozik. Kilenc lépésben épült meg a váz, a völgy, majd az Edzés, a Sport, a Súly, az Alvás, az Energia és az Étel, végül a Napló pótlása a Kertben. Hat terület teljes másolat; ami ezeken kívül van, ott az áll, hogy a Boop appban van. Nem tölt fel semmit az Egészségbe, az értesítései alapból kikapcsolva vannak. Fent van a telefonodon a Boop mellett, kitalált adatokkal; a fiókodat csak a te igened után kötjük rá. A telepítés hét napig érvényes, utána újra kell tenni."
+  },
+  "2f658facc": {
+    "cim": "Újraindítás után az Edzés lap rögtön az 1. hetet mutatja",
+    "datum": "2026-12-07",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Edzés",
+    "jegyek": [
+      "mezo-r36n9.286"
+    ],
+    "mi_valtozott": "Ha újraindítod a mezociklust, az Edzés lap fejléce, a hetek sávja és a mezociklus terhelése azonnal az új futam 1. hetét mutatja. Eddig a régi hét maradt kint, amíg be nem zártad és újra nem nyitottad az appot. A szerveren minden rendben volt, csak a telefon nem kérte le újra a futó mezociklust."
   }
 }
