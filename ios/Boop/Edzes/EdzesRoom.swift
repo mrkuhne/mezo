@@ -504,6 +504,7 @@ struct EdzesRoom: View {
             SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
                 sportStore?.noteLogged(payload)
                 fulSportLog = false
+                Task { if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r } }
                 toast = "\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve"
             }
         }
@@ -516,7 +517,8 @@ struct EdzesRoom: View {
         }
     }
 
-    private var fulToday: String { store?.day ?? EdzesFulBuild.ymd(Date()) }
+    /// Budapest's today, the same calendar the week strip and the dials use.
+    private var fulToday: String { EdzesFulBuild.ymd(Date()) }
 
     private func fulPick(_ date: String) {
         withAnimation(.smooth(duration: 0.25)) { fulDay = date == fulToday ? nil : date }
@@ -665,10 +667,14 @@ struct EdzesRoom: View {
         case .custom:
             EdzesFulCustomLayer(onBack: { fulShow(nil) }, onStart: { id in
                 Task {
-                    guard let uuid = UUID(uuidString: id) else { return }
-                    if let message = await store?.pick(uuid) { toast = message; return }
+                    guard let store, let uuid = UUID(uuidString: id) else { return }
+                    // The server answers today's read with a running workout before any picked day.
+                    if store.session != nil { toast = "Már fut egy edzés — előbb fejezd be, utána indíthatod ezt."; return }
+                    if let message = await store.pick(uuid) { toast = message; return }
                     fulShow(nil)
-                    startOrResume()
+                    // An own workout is extra: today's mezociklus day being done does not stop it (no `doneToday`).
+                    Task { await store.load(force: true) }
+                    phase = .briefing
                 }
             })
         }

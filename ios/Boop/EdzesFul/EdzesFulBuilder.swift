@@ -117,6 +117,14 @@ enum EdzesFulBuild {
         let item = gym.first(where: \.done) ?? gym.first
         let label = dayTitle(date, today: today).lowercased()
         let past = date < today
+        let known = overview.map { date >= $0.weekStart && date <= $0.weekEnd } ?? false
+        if !known && !gymDone.contains(date) {
+            // Only this week's lanes are known here: never call another week's day a rest day.
+            return EdzesFulToday(kind: past ? .past : .future, label: label, title: dateLine(date),
+                                 line: past ? "Ennek a napnak az edzéseit a Napló mutatja."
+                                            : "Ezt a hetet a Heti tervben nézheted meg.",
+                                 primary: .none, canPickOtherDay: false, canTakeToday: false)
+        }
         if gymDone.contains(date) || item?.done == true {
             return EdzesFulToday(kind: .past, label: label, title: item?.label ?? "Edzés megvolt",
                                  line: item.flatMap(lineOf) ?? "Ezen a napon megvolt az edzés.",

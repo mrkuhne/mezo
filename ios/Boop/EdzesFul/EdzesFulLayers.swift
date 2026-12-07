@@ -127,6 +127,8 @@ struct EdzesFulPlanLayer: View {
     @Environment(SportStore.self) private var sport: SportStore?
     @State private var offset = 0
     @State private var gymSlots: [WireGymSlot] = []
+    /// The weekly gym times arrived: the sheet saves a full replace, so it never opens on an unknown list.
+    @State private var gymLoaded = false
     @State private var gymSheet: Int?
     @State private var slotSheet: SlotSheet?
     @State private var eventSheet: EventSheet?
@@ -147,7 +149,7 @@ struct EdzesFulPlanLayer: View {
         EdzesFulWeekPlanPage(model: model, onBack: onBack,
                              onWeek: { delta in withAnimation(.smooth(duration: 0.25)) { offset = max(-4, min(8, offset + delta)) } },
                              onMezo: onOpenMezo, onBuild: onBuild,
-                             onGymTimes: { gymSheet = -1 },
+                             onGymTimes: { openGym(-1) },
                              onAdd: add, onItem: open)
             .task { await loadGym(); await sport?.schedule.load() }
             .sheet(item: Binding(get: { gymSheet.map(GymDay.init) }, set: { gymSheet = $0?.day })) { d in
@@ -203,14 +205,23 @@ struct EdzesFulPlanLayer: View {
 
     private func loadGym() async {
         guard let plan else { return }
-        if let slots = try? await plan.gymSchedule() { gymSlots = slots }
+        if let slots = try? await plan.gymSchedule() { gymSlots = slots; gymLoaded = true }
+    }
+
+    /// Opens „Mikor mész edzeni" (−1 = no day in focus) once the current times are known; otherwise one more try.
+    private func openGym(_ day: Int) {
+        if gymLoaded { gymSheet = day; return }
+        Task {
+            await loadGym()
+            if gymLoaded { gymSheet = day } else { toast = "Most nem érem el az edzésidőidet — próbáld újra kicsit később." }
+        }
     }
 
     private func weekday(of date: String) -> Int { EdzesFulBuild.weekdayIndex(date) ?? 0 }
 
     private func add(_ day: EdzesFulPlanDay, _ kind: EdzesFulWeekPlanPage.AddKind) {
         switch kind {
-        case .gym: gymSheet = weekday(of: day.date)
+        case .gym: openGym(weekday(of: day.date))
         case .sportWeekly:
             var slot = sportNewSlot()
             slot.dayOfWeek = weekday(of: day.date)
@@ -223,7 +234,7 @@ struct EdzesFulPlanLayer: View {
         if item.id.hasPrefix("mezo-") { onOpenMezo(); return }
         if item.id.hasPrefix("gym-") {
             let id = String(item.id.dropFirst(4))
-            gymSheet = gymSlots.first { $0.id == id }?.dayOfWeek ?? -1
+            openGym(gymSlots.first { $0.id == id }?.dayOfWeek ?? -1)
             return
         }
         if item.id.hasPrefix("slot-"), let slot = sport?.schedule.slots?.first(where: { "slot-\($0.id ?? "")" == item.id }) {
@@ -238,6 +249,9 @@ struct EdzesFulPlanLayer: View {
 /// „Mikor mész edzeni": the seven days, each switched on with its time. Saving replaces the weekly gym times.
 struct EdzesFulGymTimesSheet: View {
     let save: ([WireGymSlotInput]) async throws -> Void
+    /// A second (third …) time on the same day: the sheet edits one per day, the rest ride along unchanged while
+    /// that day stays on.
+    private let extras: [WireGymSlotInput]
     @State private var on: [Bool]
     @State private var times: [Date]
     @State private var busy = false
@@ -250,7 +264,12 @@ struct EdzesFulGymTimesSheet: View {
         self.save = save
         var on = Array(repeating: false, count: 7)
         var times = Array(repeating: Self.date("17:30"), count: 7)
-        for s in slots where (0..<7).contains(s.dayOfWeek) { on[s.dayOfWeek] = true; times[s.dayOfWeek] = Self.date(s.time) }
+        var extras: [WireGymSlotInput] = []
+        for s in slots.sorted(by: { $0.time < $1.time }) where (0..<7).contains(s.dayOfWeek) {
+            if on[s.dayOfWeek] { extras.append(WireGymSlotInput(dayOfWeek: s.dayOfWeek, time: s.time)); continue }
+            on[s.dayOfWeek] = true; times[s.dayOfWeek] = Self.date(s.time)
+        }
+        self.extras = extras
         if let focusDay, (0..<7).contains(focusDay) { on[focusDay] = true }
         _on = State(initialValue: on); _times = State(initialValue: times)
     }
@@ -301,6 +320,7 @@ struct EdzesFulGymTimesSheet: View {
                     Button("Mentés") {
                         busy = true; problem = nil
                         let inputs = (0..<7).filter { on[$0] }.map { WireGymSlotInput(dayOfWeek: $0, time: Self.hhmm(times[$0])) }
+                            + extras.filter { on[$0.dayOfWeek] }
                         Task {
                             do { try await save(inputs) } catch { problem = "Most nem sikerült elmenteni. Próbáld újra." }
                             busy = false
@@ -418,7 +438,6 @@ struct EdzesFulCustomEditor: View {
                         }
                     }
                     .onDelete { exercises.remove(atOffsets: $0) }
-                    .onMove { exercises.move(fromOffsets: $0, toOffset: $1) }
                     Button { picking = true } label: { Label("Gyakorlat hozzáadása", systemImage: "plus") }
                         .tint(VKHue.terheles.light)
                 }

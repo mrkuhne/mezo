@@ -50,9 +50,10 @@ public extension WireExercise {
     var asInput: WireExerciseInput {
         WireExerciseInput(name: name, muscle: muscle, warmupSets: warmupSets ?? 0, workingSets: workingSets,
                           repMin: repMin ?? 8, repMax: repMax ?? 12, targetRIR: targetRIR ?? 2,
-                          anchorWeightKg: anchorWeightKg, type: type ?? "COMPOUND", warning: nil, catalogId: catalogId,
-                          countsTowardVolume: true, trainingStyle: nil, restSec: nil, overrides: nil, technique: nil,
-                          techniqueSource: nil, challenge: nil)
+                          anchorWeightKg: anchorWeightKg, type: type ?? "COMPOUND", warning: warning, catalogId: catalogId,
+                          countsTowardVolume: countsTowardVolume ?? true, trainingStyle: trainingStyle, restSec: restSec,
+                          overrides: overrides, technique: technique, techniqueSource: techniqueSource,
+                          challenge: challenge)
     }
 }
 

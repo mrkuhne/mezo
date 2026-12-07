@@ -57,6 +57,8 @@ import BoopCore
         let sport = EdzesFulBuild.otherDay("2026-12-08", today: "2026-12-10", overview: overview, gymDone: [])
         #expect(sport.kind == .sport && sport.line == "Megvolt")
         #expect(done.label == "hétfő")
+        let otherWeek = EdzesFulBuild.otherDay("2026-12-02", today: "2026-12-10", overview: overview, gymDone: [])
+        #expect(otherWeek.title == "december 2., szerda" && otherWeek.kind == .past && otherWeek.title != "Pihenőnap")
     }
 
     @Test func dialLearnsThenJudges() {

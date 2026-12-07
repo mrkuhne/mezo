@@ -139,7 +139,7 @@ public final class SportMath {
      * How tired each muscle is at {@code now}: every done gym session and logged sport session adds its per-muscle load
      * (the same split as {@link #body}), decaying by its half-life from noon of its day; ÷ the muscle's one-hard-session
      * reference per layer; summed and capped at 1 (the two parts shrink in proportion when capped). Sessions after
-     * {@code now}'s day are ignored. Muscles under 0.01 are left out; most tired first (ties: muscle name).
+     * {@code now}'s day are ignored. Muscles that round to 0.00 are left out; most tired first (ties: muscle name).
      */
     public static List<Recovery> recovery(List<GymSession> gym, List<SportSession> sport, LocalDateTime now) {
         Map<String, double[]> acc = new TreeMap<>(); // muscle → [gym part, sport part]
@@ -171,8 +171,10 @@ public final class SportMath {
             }
             double scale = total > 1 ? 1 / total : 1;
             double gymPart = round2(v[0] * scale);
-            double sportPart = round2(v[1] * scale);
-            out.add(new Recovery(muscle, round2(Math.min(1, total)), gymPart, sportPart));
+            double fatigue = round2(Math.min(1, total));
+            // The sport part is the rest, so the two parts always add up to the rounded fatigue.
+            double sportPart = v[1] <= 0 ? 0 : round2(Math.max(0, fatigue - gymPart));
+            out.add(new Recovery(muscle, fatigue, gymPart, sportPart));
         });
         out.sort(Comparator.comparingDouble(Recovery::fatigue).reversed().thenComparing(Recovery::muscle));
         return out;
