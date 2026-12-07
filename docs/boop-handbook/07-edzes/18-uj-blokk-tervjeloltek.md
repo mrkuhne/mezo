@@ -72,6 +72,9 @@ megjelenik választhatóként), egy megnevezett izom Hangsúly helyett Építés
 | `mezo.volume.evaluator.set-seconds` | Egy sorozat munkaideje a becsült edzésidőben (stílusos blokknál) | 40 mp |
 | `mezo.volume.evaluator.transition-minutes` | Gyakorlatváltásonként számolt perc | 1 |
 
+### Az új sötét kinézet (2026-12-07)
+Az „Új blokk” lépései (alapok, a két jelölt, „nem fér bele”) sötét lapon, narancs világító fejléccel jönnek, amely a tartalommal együtt görgethető. A jelöltek hete narancs oszlopokkal látszik, a választások egy-egy kártyában vannak, a címkék rendes betűsek. Működés változatlan.
+
 ## Adattáblák
 Nincs új tábla: a jelöltek csak a kérés idejére léteznek; a kiválasztott terv a megszokott sablonként és blokkként mentődik.
 

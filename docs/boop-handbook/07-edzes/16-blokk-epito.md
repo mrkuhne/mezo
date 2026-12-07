@@ -188,6 +188,9 @@ Gomb, funkció és sorrend nem változott.
 | A blokk „Technikák” kapcsolója (`mesocycle.techniques_enabled`) | Kerülhet-e technika és kihívás a gyakorlatokra | ki |
 | A blokk edzésmódja (`mesocycle.training_style`) | Ismétléstartomány, tartalék és pihenő a blokk gyakorlatain | nincs |
 
+### Az új sötét kinézet (2026-12-07)
+Az építő ma sötét lap narancs, világító fejléccel. Az Izmok · Napok · Mezociklus fülek az alsó sávból felülre, a fejléc alá kerültek; lent már csak a fő gomb van. Az izom-ábra egy testfelet mutat, rajta az aktuális izom világít. A napok lapjai, a technika-választó, a „miért” lap és a heti átnézés kártyái mind az új sötét lapokon nyílnak (az ismétlés- és tartalékszerkesztő kicsit magasabb lett). A heti összegzés haladását gyűrű mutatja. Működés változatlan.
+
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|

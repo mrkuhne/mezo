@@ -39,6 +39,9 @@ pontosítás: a „javító lap” csak futó edzésen él, ezért a súly a Meg
 ## Beállítások
 Nincs.
 
+### Az új sötét kinézet (2026-12-07)
+A „Megvolt” lap az új sötét kinézetet viseli: világító fejléc, kártyák, a „Mikor” rész új köntösben, lent a megszokott mentés-sáv. Működés változatlan.
+
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|

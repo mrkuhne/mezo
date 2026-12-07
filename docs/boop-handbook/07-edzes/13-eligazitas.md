@@ -50,6 +50,9 @@ gyakorlatból még nincs legutóbbi értéked, akkor marad a terv — nem talál
 
 **Pihenőnap vagy deload** sosem lesz küldetés. Ha a motor szándékosan levett a terhelésből, az nem kihívás.
 
+### Az új sötét kinézet (2026-12-07)
+Az eligazítás ma sötét lap: felül narancs, világító fejléc a nap címével és mondatával, alatta külön kártyán az idősáv, a számok és a küldetések (ezek továbbra is lapozhatók), majd egyetlen kártyán a mai sor. Tartalom és működés változatlan.
+
 ## Hol találod
 
 Edzés terület → **Ma** → „Indítás". Ha az edzés már fut, az „Indítás" helyén „Folytatom" áll, és a kártyán látod,

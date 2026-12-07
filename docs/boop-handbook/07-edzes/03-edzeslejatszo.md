@@ -92,7 +92,7 @@ szintén kártyában ül.
 
 **Ünnepi lezárás két oldalon (2026-12, te kérted vissza: #153–#157; a telefonodra még nem került fel):**
 
-- **Első oldal — az ünneplés.** Kel a nap, a gömb felemelkedik és megtelik, a csillagok balról jobbra kigyúlnak, utána jön az
+- **Első oldal — az ünneplés.** A narancs gyűrű megtelik, a csillagok balról jobbra kigyúlnak, utána jön az
   értékelő mondat, az arany rekordkártya (minden rekordnál ott áll, hogy napi rekord vagy összesített csúcs, és mi volt előtte) és
   a nap számai. Ez nem egészen 3 másodperc, és egy koppintás azonnal a végére
   ugrik. Az utolsó elért csillagnál a telefon egyszer rezeg.
@@ -217,6 +217,9 @@ Az ajánlás azért ilyen szerény, mert a döntés a tiéd marad: Boop csak a r
 | `mezo.feature.closing-block.enabled` | Rögzített záró gyakorlatpár minden edzés végén | ki |
 | `mezo.train.substitute.feedback-window` | Egy gyakorlat hány legutóbbi gyakorlat utáni válasza számít az ajánlásnál | 3 |
 | `mezo.train.substitute.record-window-days` | Hány napig számít a csere közben jelzett „nem esik jól” | 42 nap |
+
+### Az új sötét kinézet (2026-12-07)
+Az eligazítás, a lejátszó, a pihenő, a csere, a rekordok, a technika és az ünnepi lezárás az új sötét kinézetet viseli: szürkés sötét alap, kártyák, rendes betűk (a csupa nagybetűs címkék helyett), a súly és az ismétlés nagy, egy pillantással olvasható számokkal, legalább ujjnyi gombokkal. Az ünneplés első oldalán a festett ég és a felkelő gömb helyett egy narancs, világító fejléc és egy gyűrű van, amely annyira telik meg, amennyit a napi tervből megcsináltál; a csillagok, a szikrák és a rezgés ugyanazok. Arany csak a rekordoknál és a csillagoknál maradt. A fő gombok fehérek. Minden szám, mentés és lépés ugyanúgy működik, mint eddig.
 
 ## Adattáblák
 | Tábla | Mit tárol |
