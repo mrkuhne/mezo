@@ -1848,5 +1848,19 @@
       "mezo-r36n9.288.8"
     ],
     "mi_valtozott": "A Kaja-célok között megjelent kilenc vitamin és ásványi anyag (kálium, magnézium, kalcium, vas, cink, C-, D-, B12-vitamin, folsav), és a pontszámba hat új szempont került: zöldség és gyümölcs, teljes kiőrlésű gabona, omega-3, vitaminok, feldolgozott hús, olajban sült étel. Az adatok egy beépített, nyilvános élelmiszer-adatbázisból jönnek a tételek neve és grammja alapján, ezért a régi napokra is látszanak; amit nem ismer fel, ott „nincs adat”."
+  },
+  "faf73ccc9": {
+    "cim": "Egységes fülek: naptár gomb és számlap a Ma, Napló és Test fülön",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.15"
+    ],
+    "mi_valtozott": "Minden fül bal felső sarkában ugyanaz a naptár gomb: a Ma, a Napló és a Test fülön is bármelyik korábbi nap megnézhető, a Test fül ezt most tanulta meg (az akkori értékek az akkori szokásos sávhoz mérve, az akkori súlytrenddel). A Ma oldal három pontszáma, a pontszám-lapok és az Egészségfigyelő számlálója a Kaja és az Edzés számlapját kapta; a Terhelés célsávja a számlap szélén világít, 100 fölött egy fényes vonás jelzi."
   }
 }
