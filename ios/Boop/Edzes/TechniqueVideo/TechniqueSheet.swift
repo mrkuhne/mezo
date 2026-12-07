@@ -28,7 +28,7 @@ struct TechniqueSheet: View {
     }
 
     var body: some View {
-        NKSheetFrame(hue: hue, eyebrow: state.target.name, title: "Technika") {
+        VKSheetFrame(tone: .terheles, eyebrow: state.target.name, title: "Technika") {
             VStack(alignment: .leading, spacing: 30) {
                 if let onBack { backButton(onBack) }
                 if restEnds != nil { TechniqueRestLineBox(clock: restClock, hue: hue) }
@@ -58,9 +58,9 @@ struct TechniqueSheet: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.left").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
-                Text("Beállítások").nkFont(15, .medium)
+                Text("Beállítások").font(.subheadline.weight(.medium))
             }
-            .foregroundStyle(.white.opacity(0.85)).frame(minHeight: 44).contentShape(Rectangle())
+            .foregroundStyle(VK.ink).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -74,18 +74,18 @@ struct TechniqueSheet: View {
         case .loading:
             HStack(spacing: 12) {
                 ProgressView().tint(.white)
-                Text("Keresem a videót").nkFont(15).foregroundStyle(.white.opacity(0.8))
+                Text("Keresem a videót").font(.subheadline).foregroundStyle(VK.ink)
             }
-            .frame(maxWidth: .infinity, minHeight: 90).nkInnerCard()
+            .frame(maxWidth: .infinity, minHeight: 90).vkInner()
             .accessibilityElement(children: .combine)
         case .failed:
             VStack(alignment: .leading, spacing: 12) {
-                Text("Nem tudtam betölteni a videó adatait").nkFont(16, .medium).foregroundStyle(.white)
+                Text("Nem tudtam betölteni a videó adatait").font(.callout.weight(.medium)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 pill("Újra") { Task { await state.retryCatalog() } }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16).nkInnerCard()
+            .padding(16).vkInner()
         case .none:
             empty
         case .link:
@@ -93,7 +93,7 @@ struct TechniqueSheet: View {
                 if let link = state.playable {
                     stage(link)
                     if link.provider == .instagram, state.playback.mountsPlayer {
-                        Text("Ha nem indul el, nyisd meg kint.").nkFont(13).foregroundStyle(.white.opacity(0.75))
+                        Text("Ha nem indul el, nyisd meg kint.").font(.footnote).foregroundStyle(VK.ink2)
                     }
                 }
                 if state.editing {
@@ -104,7 +104,7 @@ struct TechniqueSheet: View {
                 }
                 if let problem = state.problem, !state.editing { problemText(problem) }
             }
-            .workoutCard(.hero, h: 10, v: 14, hue: hue)
+            .vkWorkoutCard(.hero, h: 10, v: 14, hue: hue)
         }
     }
 
@@ -112,7 +112,7 @@ struct TechniqueSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             if state.removedLink != nil {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Töröltem a videót").nkFont(17, .medium).foregroundStyle(.white)
+                    Text("Töröltem a videót").font(.body.weight(.medium)).foregroundStyle(VK.ink)
                     pill("Visszavonom") { Task { await state.undo() } }
                         .disabled(state.saving)
                     if let p = state.undoProblem { problemText(p) }
@@ -120,11 +120,11 @@ struct TechniqueSheet: View {
                 .accessibilityElement(children: .contain)
             } else if !state.editing {
                 VStack(alignment: .leading, spacing: 10) {
-                    TechniqueVideoGlyph(color: hue.glow, size: 40)
+                    TechniqueVideoGlyph(color: VK.terheles, size: 40)
                     // „technikavideó" is one long word: on its own line it shrinks rather than break in the middle.
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Még nincs").nkFont(22, design: .serif).foregroundStyle(.white)
-                        Text("technikavideó").nkFont(22, design: .serif).foregroundStyle(.white)
+                        Text("Még nincs").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                        Text("technikavideó").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                             .lineLimit(1).minimumScaleFactor(0.5)
                     }
                     .accessibilityElement(children: .combine)
@@ -135,7 +135,7 @@ struct TechniqueSheet: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .workoutCard(.hero, h: 10, v: 14, hue: hue)
+        .vkWorkoutCard(.hero, h: 10, v: 14, hue: hue)
     }
 
     /// Our own card until a tap; then the player, or why it can't play.
@@ -170,7 +170,7 @@ struct TechniqueSheet: View {
                 .frame(height: stageHeight(link))
                 if case .loading(true) = state.playback.state {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Lassan töltődik").nkFont(14).foregroundStyle(.white.opacity(0.8))
+                        Text("Lassan töltődik").font(.subheadline).foregroundStyle(VK.ink)
                         HStack(spacing: 8) {
                             pill("Újra") { state.play() }
                             if let url = state.outsideURL { pill("Megnyitás kint", arrow: true) { openURL(url) } }
@@ -194,18 +194,18 @@ struct TechniqueSheet: View {
     private func poster(_ link: TechniqueVideoLink) -> some View {
         Button { state.play() } label: {
             ZStack(alignment: .bottomLeading) {
-                PaintedLandscape(hue: hue).opacity(0.55)
-                LinearGradient(colors: [NK.ground.opacity(0.15), NK.ground.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+                VKHeroPanel(tone: .terheles).opacity(0.85)
+                LinearGradient(colors: [VK.ground.opacity(0.15), VK.ground.opacity(0.85)], startPoint: .top, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 10) {
                     Spacer(minLength: 0)
-                    TechniquePlayTriangle().fill(NK.ground).frame(width: 20, height: 22).padding(.leading, 3)
+                    TechniquePlayTriangle().fill(VK.ground).frame(width: 20, height: 22).padding(.leading, 3)
                         .frame(width: 64, height: 64).background(Circle().fill(.white))
                         .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(link.provider.displayName)-videó").nkFont(20, design: .serif).foregroundStyle(.white)
+                        Text("\(link.provider.displayName)-videó").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
                         if link.provider == .youtube {
-                            Text("Némítva indul").nkFont(12).foregroundStyle(.white.opacity(0.7))
+                            Text("Némítva indul").font(.caption).foregroundStyle(VK.ink2)
                         }
                     }
                 }
@@ -225,11 +225,11 @@ struct TechniqueSheet: View {
     private func message(_ text: String, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             TechniqueVideoGlyph(color: .white.opacity(0.6), size: 30)
-            Text(text).nkFont(17, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(.body.weight(.medium)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
             if retry { pill("Újra") { state.play() } }
         }
         .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
-        .padding(16).nkInnerCard()
+        .padding(16).vkInner()
     }
 
     /// Quiet capsules in a row; a column at the accessibility text sizes, where the words no longer fit.
@@ -253,12 +253,12 @@ struct TechniqueSheet: View {
 
     private var editor: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(state.savedLink == nil ? "Új videó" : "Másik videó").nkFont(17, .medium).foregroundStyle(.white)
-            TextField("", text: $state.draft, prompt: Text("YouTube- vagy Instagram-link").foregroundStyle(.white.opacity(0.45)), axis: .vertical)
+            Text(state.savedLink == nil ? "Új videó" : "Másik videó").font(.body.weight(.medium)).foregroundStyle(VK.ink)
+            TextField("", text: $state.draft, prompt: Text("YouTube- vagy Instagram-link").foregroundStyle(VK.ink3), axis: .vertical)
                 .lineLimit(1...3)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                .nkFont(15).foregroundStyle(.white)
-                .padding(14).nkInnerCard()
+                .font(.subheadline).foregroundStyle(VK.ink)
+                .padding(14).vkInner()
                 .accessibilityLabel("A videó linkje")
                 .onChange(of: state.draft) { state.draftChanged() }
             PasteButton(payloadType: String.self) { values in
@@ -266,9 +266,10 @@ struct TechniqueSheet: View {
             }
             .buttonBorderShape(.capsule).tint(.white.opacity(0.16))
             if let problem = state.problem { problemText(problem) }
-            NKCardActions(primary: NKCardAction(state.saving ? "Mentem" : "Mentés",
-                                                enabled: !state.saving && !state.draft.isEmpty) { Task { await state.save() } },
-                          quiet: [NKCardAction("Mégse", enabled: !state.saving) { animate { state.cancelEditing() } }])
+            VKWButton(title: state.saving ? "Mentem" : "Mentés", height: 54) { Task { await state.save() } }
+                .disabled(state.saving || state.draft.isEmpty)
+            VKWButton(title: "Mégse", primary: false, height: 54) { animate { state.cancelEditing() } }
+                .disabled(state.saving)
         }
         .disabled(state.saving)
     }
@@ -283,21 +284,21 @@ struct TechniqueSheet: View {
                     still("Kiinduló", BoopConfig.mediaURL(s.start))
                     still("Végpont", BoopConfig.mediaURL(s.end))
                 }
-                Text("A képek a gyakorlattárból jönnek.").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                Text("A képek a gyakorlattárból jönnek.").font(.caption).foregroundStyle(VK.ink2)
             }
         } else {
-            NKNoFreshData("Ehhez a gyakorlathoz nincs bemutató kép")
+            VKWNote("Ehhez a gyakorlathoz nincs bemutató kép")
         }
     }
 
     private func notePart(_ note: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("JEGYZET").nkFont(10, .medium, design: .monospaced).tracking(1.2).foregroundStyle(.white.opacity(0.5))
-            Text(note).nkFont(15).foregroundStyle(.white.opacity(0.85))
+            Text("Jegyzet").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+            Text(note).font(.subheadline).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14).nkInnerCard()
+        .padding(14).vkInner()
     }
 
     private func still(_ label: String, _ url: URL?) -> some View {
@@ -308,8 +309,8 @@ struct TechniqueSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .allowsHitTesting(false)
-            Text(label.uppercased()).nkFont(9, .medium, design: .monospaced).tracking(1.1)
-                .foregroundStyle(.white.opacity(0.5))
+            Text(label).font(.footnote.weight(.semibold))
+                .foregroundStyle(VK.ink2)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -320,19 +321,19 @@ struct TechniqueSheet: View {
     // MARK: Small parts
 
     private func problemText(_ text: String) -> some View {
-        Text(text).nkFont(14, .medium).foregroundStyle(NK.under).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(.subheadline.weight(.medium)).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
     }
 
     private func quiet(_ text: String) -> some View {
-        Text(text).nkFont(16, .medium).foregroundStyle(.white.opacity(0.85))
+        Text(text).font(.callout.weight(.medium)).foregroundStyle(VK.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16).nkInnerCard()
+            .padding(16).vkInner()
     }
 
     private func primary(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(16, .semibold).foregroundStyle(NK.ground)
+            Text(title).font(.callout.weight(.semibold)).foregroundStyle(VK.ground)
                 .multilineTextAlignment(.center).padding(.horizontal, 16).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(Capsule().fill(.white))
@@ -343,12 +344,12 @@ struct TechniqueSheet: View {
     private func pill(_ title: String, arrow: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(title).nkFont(14, .medium).lineLimit(1).fixedSize()
+                Text(title).font(.subheadline.weight(.medium)).lineLimit(1).fixedSize()
                 if arrow {
                     Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .semibold)).accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(VK.ink)
             .padding(.horizontal, 14).frame(minHeight: 44)
             .background(Capsule().fill(.white.opacity(0.10)).overlay(Capsule().stroke(.white.opacity(0.16))))
             .contentShape(Capsule())

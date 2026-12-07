@@ -56,7 +56,7 @@ struct SwapSheet: View {
     private var failed: Bool { if case .failed = load { true } else { false } }
 
     var body: some View {
-        NKSheetFrame(hue: hue, eyebrow: outgoing?.name ?? "Gyakorlat",
+        VKSheetFrame(tone: .terheles, eyebrow: outgoing?.name ?? "Gyakorlat",
                      title: wholeBlock ? "Mire cseréljük a mezociklus végéig?" : "Mit csinálsz ma helyette?") {
             VStack(alignment: .leading, spacing: 12) {
                 // The chips need the outgoing exercise's catalogue row; a custom exercise has none, and then
@@ -65,7 +65,7 @@ struct SwapSheet: View {
                 if let asking { askPick(asking) }
                 if let note { noteLine(note) }
                 if swapping {
-                    Text("Cserélem…").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                    Text("Cserélem…").font(.footnote).foregroundStyle(VK.ink2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if let problem { problemBox(problem) }
@@ -73,11 +73,11 @@ struct SwapSheet: View {
                 fullList
                 Text(wholeBlock ? "A csere a mezociklus végéig szól: a nap minden további alkalmán ez lesz. A döntés a tiéd — a teljes listából bármit választhatsz."
                                 : "A csere csak a mai edzésre szól, a mezociklusod nem változik. A döntés a tiéd — a teljes listából bármit választhatsz.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.45))
+                    .font(.caption).foregroundStyle(VK.ink3)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: openGym) {
-                    Text("Mi van a termemben ›").nkFont(13, .medium).foregroundStyle(.white.opacity(0.8))
+                    Text("Mi van a termemben ›").font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
@@ -174,8 +174,8 @@ struct SwapSheet: View {
     private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         let off = failed || swapping
         return Button(action: action) {
-            Text(title).nkFont(13, .medium).lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(on ? NK.ground : .white)
+            Text(title).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(on ? VK.ground : .white)
                 .padding(.horizontal, 14).frame(minHeight: 38)
                 .background(Capsule().fill(on ? .white : .white.opacity(0.1)))
                 .overlay(Capsule().strokeBorder(.white.opacity(on ? 0 : 0.18), lineWidth: 0.5))
@@ -190,16 +190,16 @@ struct SwapSheet: View {
     /// The exercise needs several portable kinds: which one is missing? The bench, which rarely is, comes last.
     private func askPick(_ kinds: [EquipmentKind]) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text("Melyik hiányzik a termedből?").nkFont(13).foregroundStyle(.white.opacity(0.7))
+            Text("Melyik hiányzik a termedből?").font(.footnote).foregroundStyle(VK.ink2)
             ForEach(kinds, id: \.self) { k in
                 Button {
                     if let out = outRow { guarded { await apply(.kind(k), out) } }
                 } label: {
                     HStack {
-                        Text(k.label).nkFont(15).foregroundStyle(.white)
+                        Text(k.label).font(.subheadline).foregroundStyle(VK.ink)
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.35))
+                            .foregroundStyle(VK.ink3)
                     }
                     .padding(.horizontal, 14).frame(minHeight: 44)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
@@ -214,7 +214,7 @@ struct SwapSheet: View {
     /// The line and its *visszavonom* side by side; a long kind name („Húzódzkodó és tolódzkodó állvány") puts
     /// the undo under the line instead of squeezing the sentence.
     private func noteLine(_ text: String) -> some View {
-        let line = Text(text).nkFont(12).foregroundStyle(.white.opacity(0.7))
+        let line = Text(text).font(.caption).foregroundStyle(VK.ink2)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) { line.fixedSize(); undoButton }
             VStack(alignment: .leading, spacing: 2) {
@@ -240,15 +240,15 @@ struct SwapSheet: View {
             }
             .disabled(busy)
             .buttonStyle(.plain).font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(.white).underline()
+            .foregroundStyle(VK.ink).underline()
             .frame(minHeight: 28)
         }
     }
 
     private func problemBox(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 9) {
-            NKGlyph("bolt-peach", Color(hex: 0xE8A07A), size: 16)
-            Text(text).nkFont(13).foregroundStyle(.white.opacity(0.85))
+            VKWGlyph("bolt-peach", VK.terheles2, size: 16)
+            Text(text).font(.footnote).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
@@ -262,11 +262,11 @@ struct SwapSheet: View {
         switch load {
         case .loading:
             header
-            Text("Keresem…").nkFont(13).foregroundStyle(.white.opacity(0.6))
+            Text("Keresem…").font(.footnote).foregroundStyle(VK.ink2)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .failed:
             Text("Most nem érem el az ajánlásokat — a teljes listából választhatsz.")
-                .nkFont(13).foregroundStyle(.white.opacity(0.75))
+                .font(.footnote).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .ready(let s):
@@ -274,7 +274,7 @@ struct SwapSheet: View {
             let picks = Array(s.suggestions.filter { !taken.contains($0.exercise.name.lowercased()) }.prefix(5))
             header
             if picks.isEmpty {
-                NKNoFreshData("Ezekkel a feltételekkel nincs jó ajánlásom — nézd meg a teljes listát")
+                VKWNote("Ezekkel a feltételekkel nincs jó ajánlásom — nézd meg a teljes listát")
             }
             ForEach(Array(picks.enumerated()), id: \.element.id) { i, p in
                 Button { onPick(p.exercise) } label: { card(p, first: i == 0) }
@@ -286,8 +286,8 @@ struct SwapSheet: View {
     }
 
     private var header: some View {
-        Text("AJÁNLOM").nkFont(10, .medium, design: .monospaced).tracking(1.4)
-            .foregroundStyle(.white.opacity(0.5)).padding(.top, 4)
+        Text("Ajánlom").font(.subheadline.weight(.semibold))
+            .foregroundStyle(VK.ink2).padding(.top, 4)
     }
 
     private func card(_ p: Substitute, first: Bool) -> some View {
@@ -320,10 +320,10 @@ struct SwapSheet: View {
                 if reduceMotion { showAll.toggle() } else { withAnimation(.easeInOut(duration: 0.2)) { showAll.toggle() } }
             } label: {
                 HStack {
-                    Text("Minden gyakorlat").nkFont(15, .medium).foregroundStyle(.white)
+                    Text("Minden gyakorlat").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                     Spacer()
                     Image(systemName: showAll ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.45))
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
                 }
                 .padding(.vertical, 12)
                 .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
@@ -335,10 +335,10 @@ struct SwapSheet: View {
         }
         if showAll || failed {
             if catalog.isEmpty {
-                NKNoFreshData("A gyakorlatlistát most nem érem el")
+                VKWNote("A gyakorlatlistát most nem érem el")
             } else {
-                TextField("", text: $query, prompt: Text("Keresés").foregroundStyle(.white.opacity(0.4)))
-                    .font(.system(size: 15)).foregroundStyle(.white)
+                TextField("", text: $query, prompt: Text("Keresés").foregroundStyle(VK.ink3))
+                    .font(.system(size: 15)).foregroundStyle(VK.ink)
                     .autocorrectionDisabled()
                     .padding(.horizontal, 14).frame(minHeight: 44)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
@@ -355,7 +355,7 @@ struct SwapSheet: View {
                         .buttonStyle(.plain)
                         .disabled(swapping)
                 }
-                if all.isEmpty { NKNoFreshData("Nincs ilyen gyakorlat a listában") }
+                if all.isEmpty { VKWNote("Nincs ilyen gyakorlat a listában") }
             }
         }
     }
@@ -403,17 +403,17 @@ struct ExercisePickCard: View {
         HStack(alignment: .top, spacing: 12) {
             NKRemoteThumb(image, size: 44, corner: 12)
             VStack(alignment: .leading, spacing: 4) {
-                Text(name).nkFont(17, .medium).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                Text(name).font(.body.weight(.medium)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(role).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
-                Text(reason).nkFont(14).foregroundStyle(.white.opacity(0.82))
+                Text(role).font(.caption).foregroundStyle(VK.ink2).lineLimit(1)
+                Text(reason).font(.subheadline).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
                 if let footnote {
-                    Text(footnote).nkFont(12, design: .monospaced).foregroundStyle(hue.glow)
+                    Text(footnote).font(.caption.weight(.medium)).foregroundStyle(VK.terheles2)
                 } else if let last {
-                    Text("Legutóbb: \(last)").nkFont(12, design: .monospaced).foregroundStyle(hue.glow)
+                    Text("Legutóbb: \(last)").font(.caption.weight(.medium)).foregroundStyle(VK.terheles2)
                 } else {
-                    Text("Ezt még nem csináltad").nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.4))
+                    Text("Ezt még nem csináltad").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -439,12 +439,12 @@ struct ExercisePickRow: View {
         HStack(spacing: 12) {
             NKRemoteThumb(image, size: 44, corner: 12).opacity(quiet == nil ? 1 : 0.6)
             VStack(alignment: .leading, spacing: 3) {
-                Text(name).nkFont(15).foregroundStyle(.white.opacity(quiet == nil ? 1 : 0.6)).lineLimit(1)
-                Text(role).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45)).lineLimit(1)
+                Text(name).font(.subheadline).foregroundStyle(.white.opacity(quiet == nil ? 1 : 0.6)).lineLimit(1)
+                Text(role).font(.caption2.weight(.medium)).foregroundStyle(VK.ink3).lineLimit(1)
             }
             Spacer(minLength: 0)
             if let quiet {
-                Text(quiet).nkFont(10, .medium, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                Text(quiet).font(.caption2.weight(.medium)).foregroundStyle(VK.ink2)
                     .lineLimit(1)
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(Capsule().fill(.white.opacity(0.08)))

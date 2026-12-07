@@ -34,47 +34,45 @@ struct WorkoutBriefing: View {
     private var taken: [TrainMission] { missions.filter { !released.contains($0.exerciseId) } }
 
     var body: some View {
-        ZStack {
-            NK.ground.ignoresSafeArea()
-            RadialGradient(colors: [hue.glow.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 420)
-                .ignoresSafeArea()
+        ScrollView {
             VStack(spacing: 0) {
-                header
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        // **The hero** (spec §5.5): the day's title and its three numbers, one card drawn behind them
-                        // with the page's own 20 spacing inside — the start button stays exactly where it was.
-                        VStack(alignment: .leading, spacing: 20) {
-                            title
-                            if let minutes = workout.durationEst { NKTimeRange(minutes: minutes, hue: hue, inner: true) }
-                            numbers
-                        }
-                        .workoutCard(.hero, v: 10, hue: hue)
-                        if let warning { warningCard(warning) }
-                        if !missions.isEmpty { missionSection }
-                        lineUp
-                        if let sentence { boopCard(sentence) }
-                        startButton
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
-                    .padding(.bottom, 44)
+                // The day's name and what it asks, on the lit head panel (the page's own tone is the training one).
+                VStack(alignment: .leading, spacing: 18) {
+                    header.padding(.horizontal, -8)
+                    title
                 }
-                .scrollIndicators(.hidden)
+                .padding(.horizontal, 22).padding(.top, 4).padding(.bottom, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { VKHeroPanel(tone: .terheles) }
+                VStack(alignment: .leading, spacing: 16) {
+                    if let minutes = workout.durationEst { VKTimeRange(minutes: minutes) }
+                    numbers
+                    if let warning { warningCard(warning) }
+                    if !missions.isEmpty { missionSection }
+                    lineUp
+                    if let sentence { boopCard(sentence) }
+                    startButton
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 44)
             }
         }
+        .scrollIndicators(.hidden)
+        .background(VK.ground.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .sheet(item: $why) { mission in
-            NKSheetFrame(hue: hue, eyebrow: mission.exerciseName, title: mission.kind.hungarian) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(mission.why).nkFont(15).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
-                    Text("Ezt a mondatot az edzésmotor írta, nem Boop fogalmazta újra.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.45))
+            VKSheetFrame(tone: .terheles, eyebrow: mission.exerciseName, title: mission.kind.hungarian) {
+                VKCard {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(mission.why).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
+                        Text("Ezt a mondatot az edzésmotor írta, nem Boop fogalmazta újra.")
+                            .font(.footnote).foregroundStyle(VK.ink3)
+                    }
                 }
-                .workoutCard(h: 8, v: 8)
             }
             .presentationDetents([.medium])
-            .presentationBackground(NK.ground)
+            .presentationBackground(VK.ground)
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
@@ -84,39 +82,31 @@ struct WorkoutBriefing: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Button(action: onClose) {
-                Image(systemName: "chevron.down").nkFont(16, .semibold).foregroundStyle(.white)
-                    .frame(width: 42, height: 42)
-            }
-            .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
-            .accessibilityLabel("Vissza")
-            .frameProbe("brief.close")
+            VKCloseButton(symbol: "chevron.down", label: "Vissza", action: onClose)
+                .frameProbe("brief.close")
             VStack(spacing: 1) {
-                Text("Eligazítás").nkFont(15, .medium).foregroundStyle(.white)
+                Text("Eligazítás").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 if let dayLine {
-                    Text(dayLine).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+                    Text(dayLine).font(.caption).foregroundStyle(VK.ink2).lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity)
-            Color.clear.frame(width: 42, height: 42)
+            Color.clear.frame(width: 44, height: 44)
         }
-        .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 6)
+        .padding(.horizontal, 14).padding(.top, 8)
     }
 
-    /// „Pull Day." — the day's own name, big, with the full stop in the hue. The title is the server's.
+    /// „Pull Day." — the day's own name, big. The title is the server's.
     private var title: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(workout.title ?? "A mai edzés")
-                    .nkFont(40, design: .serif).foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(".").nkFont(40, design: .serif).foregroundStyle(hue.glow)
-            }
-            Text(lede).nkFont(15).foregroundStyle(.white.opacity(0.72)).lineSpacing(2)
+            Text(workout.title ?? "A mai edzés")
+                .font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(lede).font(.subheadline).foregroundStyle(VK.ink2).lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 6)
     }
 
     /// „5 gyakorlat, 16 éles sorozat. Hát, bicepsz." — counted from the plan, never rounded up.
@@ -149,11 +139,11 @@ struct WorkoutBriefing: View {
     }
 
     private var numbers: some View {
-        NKStatRow([
-            NKStat(value: "\(workout.exercises.count)", label: "gyakorlat", hot: true),
-            NKStat(value: workingSets > 0 ? "\(workingSets)" : nil, label: "éles sorozat"),
-            NKStat(value: missions.isEmpty ? nil : "\(taken.count)", label: "küldetés"),
-        ], hue: hue)
+        VKStatRow([
+            VKStat(value: "\(workout.exercises.count)", label: "gyakorlat", hot: true),
+            VKStat(value: workingSets > 0 ? "\(workingSets)" : nil, label: "éles sorozat"),
+            VKStat(value: missions.isEmpty ? nil : "\(taken.count)", label: "küldetés"),
+        ], hue: VK.terheles)
     }
 
     // MARK: Watch out
@@ -171,17 +161,17 @@ struct WorkoutBriefing: View {
     }
 
     private func warningCard(_ w: (title: String, line: String)) -> some View {
-        HStack(alignment: .top, spacing: 11) {
-            NKGlyph("bolt-peach", Color(hex: 0xE8A07A), size: 19)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(w.title).nkFont(15, .medium).foregroundStyle(.white)
-                Text(w.line).nkFont(13).foregroundStyle(.white.opacity(0.72))
-                    .fixedSize(horizontal: false, vertical: true)
+        VKCard(padding: 14) {
+            HStack(alignment: .top, spacing: 11) {
+                VKWGlyph("bolt-peach", VK.terheles2, size: 19)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(w.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text(w.line).font(.footnote).foregroundStyle(VK.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
-        .padding(14)
-        .workoutCard(v: 0)
         .accessibilityElement(children: .combine)
     }
 
@@ -189,15 +179,16 @@ struct WorkoutBriefing: View {
 
     private var missionSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Mit vállalsz ma?").nkFont(21, design: .serif).foregroundStyle(.white)
-                Spacer(minLength: 8)
-                Text("passzolni ér").nkFont(12).foregroundStyle(.white.opacity(0.45))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Mit vállalsz ma?").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text("passzolni ér").font(.footnote).foregroundStyle(VK.ink3)
             }
-            NKCarousel(missions, hue: hue, height: 276, widthFraction: 0.74) { m in
-                NKMissionCard(kicker: m.kind.hungarian, glyph: m.kind.glyph, exercise: m.exerciseName,
+            .padding(.horizontal, 4)
+            NKCarousel(missions, hue: hue, height: 290, widthFraction: 0.74) { m in
+                VKMissionCard(kicker: m.kind.hungarian, glyph: m.kind.glyph, exercise: m.exerciseName,
                               target: targetText(m), from: fromText(m),
-                              taken: !released.contains(m.exerciseId), hue: hue,
+                              taken: !released.contains(m.exerciseId),
                               photo: { NKRemoteBanner(BoopConfig.mediaURL(m.photo), hue: hue, height: 118) },
                               onWhy: { why = m },
                               onToggle: {
@@ -209,7 +200,7 @@ struct WorkoutBriefing: View {
             .frameProbe("brief.carousel")
             Text(running ? "Az edzés már fut, ezek a döntések megvannak — a súlyokat a lejátszóban írod át."
                          : "Amit elengedsz, a legutóbbi számaival megy — a gyakorlat marad.")
-                .nkFont(12).foregroundStyle(.white.opacity(0.45))
+                .font(.footnote).foregroundStyle(VK.ink3)
         }
     }
 
@@ -227,42 +218,42 @@ struct WorkoutBriefing: View {
 
     private var lineUp: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("A mai sor").nkFont(21, design: .serif).foregroundStyle(.white)
-                Spacer(minLength: 8)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("A mai sor").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                    .accessibilityAddTraits(.isHeader)
                 if workingSets > 0 {
-                    Text("\(workingSets) sorozat").nkFont(12, design: .monospaced)
-                        .foregroundStyle(.white.opacity(0.45))
+                    Text("\(workingSets) sorozat").font(.footnote).foregroundStyle(VK.ink3)
                 }
             }
-            VStack(spacing: 8) {
-                ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { i, e in
-                    lineUpRow(i + 1, e)
+            .padding(.horizontal, 4)
+            VKCard(padding: 6) {
+                VStack(spacing: 0) {
+                    ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { i, e in
+                        if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 52) }
+                        lineUpRow(i + 1, e)
+                    }
                 }
             }
         }
-        .workoutCard(v: 10)
     }
 
     private func lineUpRow(_ number: Int, _ e: PlannedExercise) -> some View {
         HStack(spacing: 12) {
             Text(String(format: "%02d", number))
-                .nkFont(13, .medium, design: .monospaced).foregroundStyle(.white.opacity(0.35))
+                .font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink3)
             NKRemoteThumb(BoopConfig.mediaURL(e.imageStartURL), size: 46)
             VStack(alignment: .leading, spacing: 2) {
-                Text(SubMuscles.name(e.muscle).uppercased())
-                    .nkFont(9, .medium, design: .monospaced).tracking(1.1)
-                    .foregroundStyle(hue.glow.opacity(0.85))
-                Text(e.name).nkFont(15).foregroundStyle(.white).lineLimit(2)
+                Text(vkSentence(SubMuscles.name(e.muscle)))
+                    .font(.caption.weight(.semibold)).foregroundStyle(VK.terheles2)
+                Text(e.name).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink).lineLimit(2)
             }
             Spacer(minLength: 0)
             if missions.contains(where: { $0.exerciseId == e.id && !released.contains($0.exerciseId) }) {
-                NKGlyph("star-sun", NK.gold, size: 15)
+                VKWGlyph("star-sun", vkGold, size: 15)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 9)
+        .padding(.horizontal, 10).padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.06)))
         .accessibilityElement(children: .combine)
     }
 
@@ -275,34 +266,24 @@ struct WorkoutBriefing: View {
     }
 
     private func boopCard(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 11) {
-            NKGlyph("spark-sage", .white.opacity(0.8), size: 18)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Boop").nkFont(12, .semibold, design: .monospaced).tracking(0.8)
-                    .foregroundStyle(.white.opacity(0.55))
-                Text(text).nkFont(14).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
+        VKCard(padding: 14) {
+            HStack(alignment: .top, spacing: 11) {
+                VKBoopDot(size: 26)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Boop").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Text(text).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
-        .padding(14)
-        .workoutCard(.quiet, v: 0)
         .accessibilityElement(children: .combine)
     }
 
     private var startButton: some View {
-        Button(action: onStart) {
-            HStack(spacing: 9) {
-                NKGlyph("bolt-ink", NK.ground, size: 17)
-                Text(startLabel).nkFont(17, .semibold).foregroundStyle(NK.ground)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background(Capsule().fill(hue.glow))
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 4)
-        .frameProbe("brief.start")
+        VKWButton(title: startLabel, leading: "bolt.fill", height: 58, action: onStart)
+            .padding(.top, 4)
+            .frameProbe("brief.start")
     }
 
     private var startLabel: String {

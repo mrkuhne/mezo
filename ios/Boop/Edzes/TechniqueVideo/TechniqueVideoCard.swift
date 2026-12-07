@@ -33,7 +33,7 @@ struct TechniquePlayTriangle: Shape {
 /// The small white play badge on the exercise photo (card B, #179).
 struct TechniquePlayBadge: View {
     var body: some View {
-        TechniquePlayTriangle().fill(NK.ground).frame(width: 8, height: 9).padding(.leading, 1.5)
+        TechniquePlayTriangle().fill(VK.ground).frame(width: 8, height: 9).padding(.leading, 1.5)
             .frame(width: 24, height: 24).background(Circle().fill(.white))
             .accessibilityHidden(true)
     }

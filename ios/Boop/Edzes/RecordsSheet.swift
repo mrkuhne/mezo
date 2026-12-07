@@ -13,7 +13,7 @@ struct RecordsSheet: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        NKSheetFrame(hue: hue, eyebrow: name, title: "Rekordok") {
+        VKSheetFrame(tone: .terheles, eyebrow: name, title: "Rekordok") {
             content.padding(.top, model.legacy || model.isEmpty ? 0 : 8)
         }
         .task { await onAppearLoad() }
@@ -21,8 +21,14 @@ struct RecordsSheet: View {
 
     @ViewBuilder private var content: some View {
         if model.isEmpty {
-            NKNotLiveYet(hue: hue, title: "Ezzel még nincs előzményed",
-                         line: "Amint néhány szettet rögzítesz ebből a gyakorlatból, itt fognak állni a rekordjaid.")
+            VKCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Ezzel még nincs előzményed").font(.headline).foregroundStyle(VK.ink)
+                    Text("Amint néhány szettet rögzítesz ebből a gyakorlatból, itt fognak állni a rekordjaid.")
+                        .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
         } else if model.legacy {
             legacy
         } else {
@@ -44,44 +50,44 @@ struct RecordsSheet: View {
     private func hero(_ title: String, _ best: RecordSet) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 9) {
-                NKGlyph("medal-sun", NK.gold, size: 22)
-                Text(title).nkFont(19, design: .serif).foregroundStyle(.white)
+                VKWGlyph("medal-sun", vkGold, size: 22)
+                Text(title).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) { heroValue(best) }
                 VStack(alignment: .leading, spacing: 0) { heroValue(best) }
             }
-            .foregroundStyle(NK.gold)
+            .foregroundStyle(vkGold)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            Text(evesDate(best.date)).nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.55))
+            Text(evesDate(best.date)).font(.caption.weight(.medium)).foregroundStyle(VK.ink2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
-        .workoutCard(.hero, hue: hue)
+        .vkWorkoutCard(.hero, hue: hue)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(title, best))
     }
 
     @ViewBuilder private func heroValue(_ best: RecordSet) -> some View {
-        if let kg = best.weightKg { Text(nkKg(kg)).nkFont(44, .medium) }
-        Text("× \(best.reps)").nkFont(30, .medium).opacity(0.85)
+        if let kg = best.weightKg { Text(nkKg(kg)).font(.system(.largeTitle, design: .rounded).weight(.semibold)).monospacedDigit() }
+        Text("× \(best.reps)").font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit().opacity(0.85)
     }
 
     private func firstTime(_ title: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 9) {
-                StillOrb(palette: hue.orb, size: 24, level: 0.35)
-                Text(title).nkFont(19, design: .serif).foregroundStyle(.white)
+                VKWGlyph("star-sun", VK.terheles2, size: 22)
+                Text(title).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Ezen a napon ez az első alkalmad. A mai edzésed lesz az alap.")
-                .nkFont(16).foregroundStyle(.white.opacity(0.8))
+                .font(.callout).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
-        .workoutCard(.hero, hue: hue)
+        .vkWorkoutCard(.hero, hue: hue)
         .accessibilityElement(children: .combine)
     }
 
@@ -96,15 +102,15 @@ struct RecordsSheet: View {
     private func allTimeRow(_ best: RecordSet) -> some View {
         rowLayout(stacked: 6, inline: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Összesített csúcs").nkFont(14).foregroundStyle(.white.opacity(0.75))
-                Text(evesDate(best.date)).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                Text("Összesített csúcs").font(.subheadline).foregroundStyle(VK.ink2)
+                Text(evesDate(best.date)).font(.caption2.weight(.medium)).foregroundStyle(VK.ink3)
             }
             if !type.isAccessibilitySize { Spacer(minLength: 8) }
-            Text(recordText(best)).nkFont(19, .medium).foregroundStyle(.white)
+            Text(recordText(best)).font(.title3.weight(.medium)).foregroundStyle(VK.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8).padding(.vertical, 4)
-        .workoutCard()
+        .vkWorkoutCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken("Összesített csúcs", best))
     }
@@ -114,36 +120,36 @@ struct RecordsSheet: View {
     private var days: some View {
         let scale = model.scale
         return VStack(alignment: .leading, spacing: 14) {
-            heading("A HÉT NAPJAI")
+            heading("A hét napjai")
             ForEach(model.days) { row in
                 dayRow(row, at: scale.flatMap { s in row.best?.weightKg.map { ($0 - s.low) / (s.high - s.low) } })
             }
-            // The scale's ends: the orbs are positions on it, never bar lengths, because it doesn't start at zero.
+            // The scale's ends: the dots are positions on it, never bar lengths, because it doesn't start at zero.
             if let scale, !type.isAccessibilitySize {
                 HStack { Text(nkKg(scale.low)); Spacer(); Text(nkKg(scale.high)) }
-                    .nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.4))
+                    .font(.caption2.weight(.medium)).foregroundStyle(VK.ink3)
                     .padding(.top, -8)
                     .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
-        .workoutCard()
+        .vkWorkoutCard()
     }
 
     private func dayRow(_ row: RecordsSheetModel.DayRow, at x: Double?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             rowLayout(stacked: 4, inline: 8) {
-                Text(row.name).nkFont(15, row.isCurrent ? .semibold : .regular)
+                Text(row.name).font(.subheadline.weight(row.isCurrent ? .semibold : .regular))
                     .foregroundStyle(.white.opacity(row.isCurrent ? 1 : 0.7))
                 if row.isCurrent {
-                    Text("ez a nap").nkFont(10, .semibold, design: .monospaced).foregroundStyle(NK.ground)
+                    Text("ez a nap").font(.caption2.weight(.semibold)).foregroundStyle(VK.ground)
                         .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Capsule().fill(hue.glow))
+                        .background(Capsule().fill(VK.terheles))
                 }
                 if !type.isAccessibilitySize { Spacer(minLength: 8) }
                 Text(row.text)
-                    .nkFont(15, row.isCurrent && row.best != nil ? .medium : .regular)
+                    .font(.subheadline.weight(row.isCurrent && row.best != nil ? .medium : .regular))
                     .foregroundStyle(.white.opacity(row.best == nil ? 0.45 : row.isCurrent ? 1 : 0.75))
             }
             if !type.isAccessibilitySize { track(x, lit: row.isCurrent) }
@@ -164,8 +170,9 @@ struct RecordsSheet: View {
             ZStack(alignment: .leading) {
                 if let x {
                     Capsule().fill(.white.opacity(0.1)).frame(height: 4)
-                    StillOrb(palette: hue.orb, size: size, level: lit ? 0.8 : 0.35)
-                        .opacity(lit ? 1 : 0.6)
+                    Circle().fill(lit ? VK.terheles : VK.terheles.opacity(0.45))
+                        .frame(width: size, height: size)
+                        .shadow(color: VK.terheles.opacity(lit ? 0.6 : 0), radius: 6)
                         .offset(x: g.size.width * x - size / 2)
                 } else {
                     MidLine().stroke(.white.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [3, 5]))
@@ -190,7 +197,7 @@ struct RecordsSheet: View {
     @ViewBuilder private var totals: some View {
         switch model.totals {
         case .empty: EmptyView()
-        case .failed: totalsCard { NKNoFreshData(Self.failedLine) }
+        case .failed: totalsCard { VKWNote(Self.failedLine) }
         case .loading: totalsCard { loadingRows }
         case .rows(let record): totalsCard { recordRows(record) }
         }
@@ -198,12 +205,12 @@ struct RecordsSheet: View {
 
     private func totalsCard(@ViewBuilder _ rows: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            heading("ÖSSZESEN")
+            heading("Összesen")
             rows()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
-        .workoutCard()
+        .vkWorkoutCard()
     }
 
     /// The three rows with a dash for each value; the numbers replace them without animation.
@@ -242,9 +249,9 @@ struct RecordsSheet: View {
                 }
                 row("Eddig összesen", "\(r.sessionCount) alkalom · \(r.totalSets) szett", nil)
             }
-            .workoutCard(h: 10, v: 4)
-        case .failed: NKNoFreshData(Self.failedLine).workoutCard(h: 10, v: 4)
-        case .loading: loadingRows.workoutCard(h: 10, v: 4)
+            .vkWorkoutCard(h: 10, v: 4)
+        case .failed: VKWNote(Self.failedLine).vkWorkoutCard(h: 10, v: 4)
+        case .loading: loadingRows.vkWorkoutCard(h: 10, v: 4)
         case .empty: EmptyView()
         }
     }
@@ -253,8 +260,8 @@ struct RecordsSheet: View {
 
     private func heading(_ text: String) -> some View {
         HStack(spacing: 8) {
-            Capsule().fill(hue.glow).frame(width: 3, height: 13)
-            Text(text).nkFont(10, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.6))
+            Capsule().fill(VK.terheles).frame(width: 3, height: 13)
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
         }
         .accessibilityAddTraits(.isHeader)
     }
@@ -271,11 +278,11 @@ struct RecordsSheet: View {
                      last: Bool = false, spoken: String? = nil) -> some View {
         rowLayout(stacked: 4, inline: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).nkFont(13).foregroundStyle(.white.opacity(0.65))
-                if let date { Text(date).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.4)) }
+                Text(label).font(.footnote).foregroundStyle(VK.ink2)
+                if let date { Text(date).font(.caption2.weight(.medium)).foregroundStyle(VK.ink3) }
             }
             if !type.isAccessibilitySize { Spacer(minLength: 8) }
-            Text(value).nkFont(17, .medium).foregroundStyle(gold ? NK.gold : .white)
+            Text(value).font(.body.weight(.medium)).foregroundStyle(gold ? vkGold : .white)
                 .accessibilityLabel(spoken ?? value)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
