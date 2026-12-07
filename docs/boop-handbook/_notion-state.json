@@ -4132,7 +4132,7 @@
     },
     "jegyek:mezo-r36n9.247": {
       "page_id": "42b8968e-752b-81c2-bd1f-f01890cfd185",
-      "hash": "dd298ffdc0e3"
+      "hash": "215179ab8985"
     },
     "jegyek:mezo-r36n9.280": {
       "page_id": "42b8968e-752b-81e6-9589-f51bc50ef9a8",
@@ -4329,6 +4329,10 @@
     "kiadasok:2f658facc": {
       "page_id": "42f8968e-752b-81fc-b9dc-f1c716f474f4",
       "hash": "3fc203d4d906"
+    },
+    "dontesek:d-2026-12-07-rpg-szunetel": {
+      "page_id": "42f8968e-752b-81aa-803c-f6f830b3e0fc",
+      "hash": "ba6d62e5c9ea"
     }
   }
 }
