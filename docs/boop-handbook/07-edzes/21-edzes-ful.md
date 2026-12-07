@@ -24,7 +24,7 @@ osszefoglalo: Az alsó sáv Edzés füle egy oldalon mutatja a hetet, a mai edz�
   mezociklus részletes oldala. Ha nincs futó mezociklus: „Mezociklus építése / indítása” kártya → a kezdőoldal
   (Új építése · Tervezett · Sablonok · Korábbiak, újra).
 - **Heti terv készítése · Egyedi edzés · Egyedi sport** gombok (lent részletezve).
-- **Terhelés a héten** — két narancs mutatós számlap: **Kardió** (a hét sportterhelése) és **Izom** (a hét edzőtermi
+- **Terhelés a héten** — két narancs számlap (az app közös számlapja): **Kardió** (a hét sportterhelése) és **Izom** (a hét edzőtermi
   terhelése). A sáv az előző négy, terheléssel rendelkező hét átlagának 0,8–1,3-szorosa: alatta „Alacsony”, benne
   „Optimális”, fölötte „Magas”. Ha még nincs három ilyen hét, „Tanulom”.
 - **Izmok terhelése** — nyolc csoport (Mell, Hát, Váll, Bicepsz, Tricepsz, Comb, Far, Törzs), mindegyik egy kis,
@@ -69,7 +69,6 @@ gombok csendesek, több a térköz, minden kártyának saját színárnyalata; a
 
 ## Mi jön még
 
-- A számlapok átállnak az egész app közös számlapjára, amint az elkészül.
 - Saját edzést egy adott napra tenni — ehhez szerveroldali változás kell (külön jegy).
 
 ## Ami kimarad

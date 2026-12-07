@@ -616,15 +616,13 @@ private struct EdzesFulLoadCard: View {
                 }
                 Text(statusText).font(.title3.weight(.semibold)).foregroundStyle(statusColor)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                EdzesFulGauge(load: load).frame(height: 140).padding(.top, 18)
-                HStack {
-                    Text("0")
-                    Spacer()
-                    Text(load.status == .calibrating ? "0" : "\(load.top)")
-                }
-                .font(.caption2).monospacedDigit().foregroundStyle(VK.ink3)
-                .padding(.horizontal, 22).padding(.top, -6).padding(.bottom, 12)
-                .accessibilityHidden(true)
+                // The app's one dial (owner 2026-12-07, Kaja's `VKDialRing`): ticks lit up to this week's load, the
+                // optimal band marked, „0" and the scale's top at the ends. Learning = no band yet.
+                VKDialRing(value: Double(load.value), max: Double(max(1, load.top)), word: nil, hue: .terheles,
+                           band: load.status == .calibrating ? nil : Double(load.low)...Double(load.high),
+                           size: 150, valueText: "\(load.value)", accessibilityName: load.title)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 14).padding(.bottom, 10)
                 HStack(spacing: 5) {
                     Capsule().fill(EdzesFulHue.gym.light).frame(width: 14, height: 4)
                     Text("Optimális:").foregroundStyle(VK.ink3)
@@ -640,61 +638,6 @@ private struct EdzesFulLoadCard: View {
     }
 }
 
-/// A 270° dial: a dark track with fine ticks, the optimal band lit along its outer edge, a soft trail up to this
-/// week's value and a dot on it; the number in the middle, the scale's ends under the arc.
-private struct EdzesFulGauge: View {
-    let load: EdzesFulLoad
-    private let start = 135.0, sweep = 270.0
-
-    var body: some View {
-        let top = Double(max(1, load.top))
-        let calibrating = load.status == .calibrating
-        let frac = calibrating ? 0 : min(1, Double(load.value) / top)
-        Canvas { ctx, size in
-            let side = min(size.width, size.height * 1.12)
-            let c = CGPoint(x: size.width / 2, y: side / 2 + 4)
-            let r = side / 2 - 10
-            func arc(_ from: Double, _ to: Double, _ radius: Double) -> Path {
-                var p = Path()
-                p.addArc(center: c, radius: radius, startAngle: .degrees(start + sweep * from),
-                         endAngle: .degrees(start + sweep * to), clockwise: false)
-                return p
-            }
-            ctx.stroke(arc(0, 1, r - 9), with: .color(.white.opacity(0.06)), style: StrokeStyle(lineWidth: 18, lineCap: .round))
-            for i in 0...44 {
-                let a = Angle.degrees(start + sweep * Double(i) / 44).radians
-                let p1 = CGPoint(x: c.x + cos(a) * (r - 22), y: c.y + sin(a) * (r - 22))
-                let p2 = CGPoint(x: c.x + cos(a) * (r - 14), y: c.y + sin(a) * (r - 14))
-                var t = Path(); t.move(to: p1); t.addLine(to: p2)
-                ctx.stroke(t, with: .color(.white.opacity(0.12)), lineWidth: 1.2)
-            }
-            if !calibrating {
-                ctx.stroke(arc(Double(load.low) / top, Double(load.high) / top, r + 2),
-                           with: .linearGradient(Gradient(colors: [EdzesFulHue.gym.strong, EdzesFulHue.gym.light]),
-                                                 startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: size.width, y: 0)),
-                           style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                if frac > 0.01 {
-                    ctx.stroke(arc(max(0, frac - 0.22), frac, r - 9),
-                               with: .color(EdzesFulHue.gym.strong.opacity(0.28)), style: StrokeStyle(lineWidth: 18, lineCap: .round))
-                }
-            } else {
-                ctx.stroke(arc(0.35, 0.65, r + 2), with: .color(.white.opacity(0.18)), style: StrokeStyle(lineWidth: 4, lineCap: .round))
-            }
-            let a = Angle.degrees(start + sweep * frac).radians
-            let d = CGPoint(x: c.x + cos(a) * (r - 9), y: c.y + sin(a) * (r - 9))
-            let dot = Path(ellipseIn: CGRect(x: d.x - 9, y: d.y - 9, width: 18, height: 18))
-            ctx.fill(dot, with: .color(calibrating ? Color.white.opacity(0.35) : EdzesFulHue.gym.light))
-            ctx.stroke(dot, with: .color(VK.ground.opacity(0.9)), lineWidth: 3)
-            let inner = Path(ellipseIn: CGRect(x: d.x - 3.5, y: d.y - 3.5, width: 7, height: 7))
-            ctx.fill(inner, with: .color(VK.ground))
-        }
-        .overlay {
-            Text("\(calibrating ? 0 : load.value)").font(.system(size: 34, weight: .semibold, design: .rounded))
-                .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6)
-        }
-        .accessibilityHidden(true)
-    }
-}
 
 // MARK: - Sport
 
