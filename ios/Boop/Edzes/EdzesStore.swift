@@ -445,7 +445,7 @@ final class EdzesStore {
     }
 
     /// `yyyy-MM-dd` of the day this store is about, in the device's own calendar.
-    private var day: String { Self.ymd(clock()) }
+    var day: String { Self.ymd(clock()) }
 
     private static func ymd(_ date: Date) -> String {
         var cal = Calendar(identifier: .gregorian)

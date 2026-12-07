@@ -562,6 +562,20 @@
     ],
     "csomag": "train"
   },
+  "sport-izom-faradtsag": {
+    "cim": "Izmok terhelése most: mennyire fáradt egy izom",
+    "terulet": "Edzés",
+    "app": "Kész",
+    "mit_tud": "Izmonként kiszámolja, mennyire fáradt most: az elmúlt hét minden edzése és sportja hozzáad, és idővel lecseng (edzőterem 48, sport 36 óra alatt feleződik); 100 % kb. egy kemény alkalom terhelése, külön mutatva a terem és a sport részét.",
+    "app_megjegyzes": "Az Edzés fül „Izmok terhelése” kártyája ebből rajzol nyolc csoportot (2026-12-07); ha nem éri el, a heti testtérképre esik vissza.",
+    "jegyek": [
+      "mezo-r36n9.288.6"
+    ],
+    "kezikonyv": [
+      "07-edzes/21-edzes-ful"
+    ],
+    "csomag": "train"
+  },
   "train-sport-vall": {
     "cim": "Vállterhelés hétről hétre",
     "terulet": "Edzés",

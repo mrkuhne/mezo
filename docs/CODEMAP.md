@@ -1422,9 +1422,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     DELETE /api/train/recovery/releases/{date} · POST /api/train/recovery/waive-comeback
 - **Contract** `api/feature/train/train-skip.yml` — 3 operations
   - **endpoints:** GET /api/train/skips · PUT /api/train/skips · DELETE /api/train/skips/{id}
-- **Contract** `api/feature/train/train-sport.yml` — 5 operations
+- **Contract** `api/feature/train/train-sport.yml` — 6 operations
   - **endpoints:** GET /api/train/sport/overview · GET /api/train/sport/load · GET /api/train/sport/body ·
-    GET /api/train/sport/shoulder · GET /api/train/sport/gaps
+    GET /api/train/sport/recovery · GET /api/train/sport/shoulder · GET /api/train/sport/gaps
 - **Contract** `api/feature/train/train-week-proposal.yml` — 2 operations
   - **endpoints:** GET /api/train/mesocycles/{id}/week-proposals ·
     POST /api/train/mesocycles/{id}/week-proposals/{proposalId}/decisions
@@ -1463,7 +1463,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/train/run-sessions · POST /api/train/run-sessions · GET /api/train/timing-profile ·
     POST /api/train/year-plans/preview · POST /api/train/year-plans · GET /api/train/year-plans/active ·
     PATCH /api/train/year-plans/blocks/{blockId} · POST /api/train/year-plans/{id}/archive
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 154 IT + 71 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 154 IT + 72 unit
   - **ITs:** `BlockCoverageIT`, `BlockExerciseSuggestionsIT`, `CatalogMediaResolutionIT`, `CatalogWriteContractIT`,
     `ClosingBlockIT`, `ClosingBlockSwitchOffIT`, `ClosingBlockVolumeFlagIT`, `ComebackTodayIT`, `CrossDayWorkoutIT`,
     `CustomWorkoutIT`, `ExerciseCatalogContractIT`, `ExerciseCatalogLoaderIT`, `ExerciseCatalogPermissionIT`,

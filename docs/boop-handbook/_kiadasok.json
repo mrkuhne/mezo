@@ -1776,5 +1776,19 @@
       "mezo-r36n9.288.10"
     ],
     "mi_valtozott": "A Test fülről nyíló Alvás és Súly oldal festett égbolt és gömb helyett világító fejlécet kapott egy gyűrűvel, alatta Ma · Hét · Előzmények (illetve Ma · Test · Napló) váltóval és sötét kártyákkal. Az éjszaka részletei lap lila árnyalatú szakaszokkal, a fiók lap sötét kártyával jelenik meg. Minden adat és gomb megmaradt; a régi Alvás oldal két „hamarosan” gombja (keresés, beállítások) elmaradt."
+  },
+  "6b1266aad": {
+    "cim": "Az új Edzés fül",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Világos újrahúzás",
+    "jegyek": [
+      "mezo-r36n9.288.6"
+    ],
+    "mi_valtozott": "Az alsó sáv Edzés füle új oldalt kapott: fent a hét napjai és naptár gomb, tagolt mai edzés kártya (Indítás, Másik nap), mezociklus kártya, heti terhelés két számlapon (Kardió, Izom), az izmok terhelése nyolc csoportban, sport kártya. Új oldalak: Heti terv (edzésidők, sportok minden héten vagy csak ezen a héten), Egyedi edzés (saját edzések indítása, készítése, szerkesztése), Egyedi sport. Az Indítástól minden a régi. Az izmok kártyája azt mutatja, mennyire fáradt most egy izom (a terhelés idővel lecseng)."
   }
 }

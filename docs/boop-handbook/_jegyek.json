@@ -3432,5 +3432,16 @@
     "mit_kapsz": "A fülekről nyíló belső képernyők (bejelentkezés, este, alvás, súly, gyors rögzítés, beállítások) is az új sötét kinézetet kapják, ugyanazokkal a gombokkal és adatokkal.",
     "session": "Boop — mély képernyők átfestése",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.6": {
+    "cim": "S4 Az új Edzés fül",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az Edzés fülön egy pillantásra: a hét napjai (tervezett, kész, pihenő, ma), a mai edzés egy nagy Indítás gombbal, a sport (röplabda, futás, bármi) és az elmúlt hetek terhelése; ha nincs futó mezociklus, egy kártya, amivel újat építesz vagy sablonból indítasz.",
+    "session": "Edzés — új Edzés fül",
+    "szulo": "mezo-r36n9.288"
   }
 }
