@@ -2,10 +2,11 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **Napló** — the second tab (spec §5.5, §8, §11, `mezo-r36n9.288.5`): today's check-in, the quick marks (víz,
-/// koffein, alkohol, kiegészítők), the free-text journal, the day's activities, „Mai számok" computed on the phone,
-/// and the earlier days. The check-in, the evening close, the day detail and the quick sheets are the existing
-/// screens (they are lightened in their own S6 slices); every presentation hangs at this page's level (boop-ios.md §9).
+/// **Napló** — the second tab (spec §5.5, §8, §11, `mezo-r36n9.288.5`; reshaped on the owner's feedback the same
+/// day): the week's days on top to jump between, then the chosen day's check-in, its manual rows (víz, kávé, ital,
+/// kiegészítők, sport), its journal lines and its automatic rows (lépés, edzés, kardió, stressz, kaja-pontszám), one
+/// line each. The check-in, the evening close and the quick sheets are the existing screens; every presentation
+/// hangs at this page's level (boop-ios.md §9). Older days come from the calendar (the Edzés tab's, later here too).
 struct NaploPage: View {
     let onTab: (VKTab) -> Void
 
@@ -15,7 +16,8 @@ struct NaploPage: View {
     @Environment(\.openPick) private var openPick
     @Environment(\.scenePhase) private var scenePhase
     @State private var etel = EtelStore()
-    @State private var openDay: NapOpenDay?
+    @State private var selected: String?
+    @State private var pastBrief: Brief?
     @State private var markNote: String?
     @State private var draft = ""
     @State private var saving = false
@@ -27,7 +29,7 @@ struct NaploPage: View {
             ScrollView {
                 VStack(spacing: VK.gap) {
                     hero
-                    VStack(spacing: VK.gap) {
+                    VStack(spacing: 10) {
                         if let env {
                             content(env)
                         } else {
@@ -41,8 +43,9 @@ struct NaploPage: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             #if DEBUG
-            // Simulator review: `-naploScroll marks|numbers|days`.
+            // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
             .task {
+                if let day = UserDefaults.standard.string(forKey: "naploDay") { pick(day) }
                 guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
                 try? await Task.sleep(for: .milliseconds(900))
                 proxy.scrollTo(to, anchor: .top)
@@ -53,13 +56,6 @@ struct NaploPage: View {
         .task(id: env.map(ObjectIdentifier.init)) { await refresh() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
-        .sheet(item: $openDay) { day in
-            if let env {
-                NaploDayDetail(env: env, date: day.id)
-                    .presentationDetents([.large]).presentationBackground(NK.ground).presentationCornerRadius(34)
-                    .presentationDragIndicator(.visible)
-            }
-        }
         .toolbar {
             // the keyboard's own bar covers the card's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
@@ -73,16 +69,38 @@ struct NaploPage: View {
         }
     }
 
+    /// The chosen day; today until the owner picks another.
+    private func day(_ env: RitmusEnvironment) -> String { selected ?? env.today }
+
+    private func pick(_ day: String) {
+        guard let env else { return }
+        let next: String? = day == env.today ? nil : day
+        guard next != selected else { return }
+        selected = next
+        pastBrief = nil
+        markNote = nil
+        Task { await loadFood(); await loadPastBrief() }
+    }
+
     private func refresh() async {
         async let food: Void = loadFood()
         async let naplo: Void = env?.refreshNaplo() ?? ()
         async let marks: Void = env?.refreshDayMarks() ?? ()
-        _ = await (food, naplo, marks)
+        async let past: Void = loadPastBrief()
+        _ = await (food, naplo, marks, past)
     }
 
     private func loadFood() async {
-        guard let food else { return }
-        await etel.loadDay(food: food, now: BoopClock.now())
+        guard let food, let env else { return }
+        let d = day(env)
+        let when = d == env.today ? BoopClock.now() : (NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now())
+        await etel.loadDay(food: food, now: when)
+    }
+
+    private func loadPastBrief() async {
+        guard let env, let morning, let d = selected, d != env.today else { return }
+        let b = try? await morning.brief(for: d)
+        if selected == d { pastBrief = b }
     }
 
     // MARK: - Hero
@@ -91,57 +109,74 @@ struct NaploPage: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Napló").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(maDateLabel(BoopClock.now())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)
             if let env {
-                Text(naploDaySoFar(env.ledger.ledger(for: env.today), calendar: env.calendar))
+                let d = day(env)
+                Text(d == env.today ? "Ma · \(maDateLabel(BoopClock.now()))"
+                     : maDateLabel(NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now()))
+                    .font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)
+                Text(naploDaySoFar(env.ledger.ledger(for: d), calendar: env.calendar, today: d == env.today))
                     .font(.subheadline).foregroundStyle(VK.ink2)
+                NaploWeekStrip(days: NaploWeek.days(today: env.today, selected: d) {
+                    NaploWeek.hasEntry(env.ledger.ledger(for: $0))
+                }, onPick: pick)
+                .padding(.top, 10)
+            } else {
+                Text(maDateLabel(BoopClock.now())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.top, 18)
-        .padding(.bottom, 26)
+        .padding(.bottom, 22)
         .background { VKHeroPanel(tone: .naplo) }
     }
 
     // MARK: - Sections
 
     @ViewBuilder private func content(_ env: RitmusEnvironment) -> some View {
-        let today = env.ledger.ledger(for: env.today)
-        let brief = morning?.brief
-        NaploCheckinCard(checkIn: NaploCheckinSummary(today.checkIns), calendar: env.calendar,
-                         evening: BoopClock.now().hourOf(env.calendar) >= 18,
+        let d = day(env)
+        let isToday = d == env.today
+        let ledger = env.ledger.ledger(for: d)
+        let brief = isToday ? morning?.brief : pastBrief
+        NaploCheckinCard(checkIn: NaploCheckinSummary(ledger.checkIns), calendar: env.calendar,
+                         evening: isToday && BoopClock.now().hourOf(env.calendar) >= 18, isToday: isToday,
                          onCheckIn: { openPick(.cover(.checkin)) }, onClose: { openPick(.cover(.este)) })
 
-        VKSectionTitle("Gyors jelölők").id("marks")
-        marks(env)
+        VKSectionTitle(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual").padding(.top, 8)
+        manualRows(env, day: d, isToday: isToday)
 
-        VKSectionTitle("Mai bejegyzések")
-        NaploJournalCard(lines: today.journal, calendar: env.calendar, draft: $draft, typing: $typing,
+        VKSectionTitle(isToday ? "Mai bejegyzések" : "Bejegyzések").padding(.top, 8)
+        NaploJournalCard(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
                          saving: saving, problem: journalProblem,
-                         onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) })
+                         onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) },
+                         isToday: isToday)
 
-        VKSectionTitle("Aktivitások")
-        NaploActivitiesCard(session: brief?.day.session, sport: brief?.day.sport ?? [], loaded: brief != nil,
-                            onOpen: { onTab(.edzes) }, onLog: { openPick(.quick(.sport)) })
-
-        VKSectionTitle("Mai számok").id("numbers")
-        NaploNumbersGrid(numbers: numbers(env, brief: brief), foodLoaded: etel.day != nil || etel.dayProblem != nil)
-
-        VKSectionTitle("Korábbi napok").id("days")
-        NaploPastDays(env: env) { openDay = NapOpenDay(id: $0) }
+        VKSectionTitle("Automatikus").id("auto").padding(.top, 8)
+        autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
     }
 
-    @ViewBuilder private func marks(_ env: RitmusEnvironment) -> some View {
+    @ViewBuilder private func manualRows(_ env: RitmusEnvironment, day d: String, isToday: Bool) -> some View {
         let _ = env.marksTick   // redraw on every tap and server read
-        let counts = env.dayMarks.counts(day: env.today)
+        let counts = env.dayMarks.counts(day: d)
         let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
-        NaploMarksGrid(
-            water: water, waterProblem: etel.dayProblem != nil,
-            caffeine: counts[.caffeine], alcohol: counts[.alcohol],
-            onWater: { Task { markNote = await etel.addWater(200) } },
-            onMark: { kind, delta in Task { await mark(env, kind, delta: delta) } },
-            onSupplements: { openPick(.quick(.supplements)) })
+        let canWrite = Self.markWritable(d, today: env.today)
+
+        NaploRow(icon: "drop.fill", hue: VK.fat, title: "Víz",
+                 value: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
+                    ?? (etel.dayProblem != nil ? "most nem elérhető" : "–"),
+                 accessory: water == nil ? .none : .add("+2 dl", a11y: "Két deci víz hozzáadása") {
+                     Task { markNote = await etel.addWater(200) }
+                 },
+                 a11y: water.map { "Víz: \(naploWater($0.ml))" + ($0.target > 0 ? ", a cél \(naploWater($0.target))" : "") }
+                    ?? "Víz: nincs adat")
+        markRow(env, .caffeine, day: d, count: counts[.caffeine], canWrite: canWrite)
+        markRow(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
+        if isToday {
+            NaploRow(icon: "pills.fill", hue: VK.regen2, title: "Kiegészítők", value: "mai adagok", accessory: .arrow,
+                     a11y: "Kiegészítők. Megnyitja a mai adagokat.") { openPick(.quick(.supplements)) }
+        }
+        NaploRow(icon: "figure.run", hue: VK.regen, title: "Sport rögzítése", value: nil, accessory: .arrow,
+                 a11y: "Sport rögzítése") { openPick(.quick(.sport)) }
         if let markNote {
             Text(markNote).font(.footnote).foregroundStyle(VK.ink3)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
@@ -149,9 +184,66 @@ struct NaploPage: View {
         }
     }
 
-    private func mark(_ env: RitmusEnvironment, _ kind: DayMarkKind, delta: Int) async {
+    private func markRow(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
+        let (icon, hue, title, unit, one): (String, Color, String, String, String) = switch kind {
+        case .caffeine: ("cup.and.saucer.fill", VK.terheles2, "Koffein", "csésze", "Egy csésze")
+        case .alcohol: ("wineglass.fill", VK.protein, "Alkohol", "ital", "Egy ital")
+        }
+        let c = count ?? 0
+        return NaploRow(icon: icon, hue: hue, title: title, value: count.map { "\($0) \(unit)" } ?? "– \(unit)",
+                        valueColor: count == nil ? VK.ink3 : VK.ink2,
+                        accessory: canWrite ? .stepper(minus: c > 0 ? { Task { await mark(env, kind, delta: -1, day: d) } } : nil,
+                                                       plus: { Task { await mark(env, kind, delta: 1, day: d) } },
+                                                       plusLabel: "\(one) hozzáadása", minusLabel: "\(one) levonása")
+                                            : .none,
+                        a11y: "\(title): \(c) \(unit)")
+    }
+
+    /// The server takes a day marker from seven days back to tomorrow (owner zone); older days only show.
+    static func markWritable(_ day: String, today: String) -> Bool {
+        day >= NaploDays.range(endingOn: today, count: 8).from && day <= today
+    }
+
+    @ViewBuilder private func autoRows(_ env: RitmusEnvironment, day d: String, brief: Brief?) -> some View {
+        let n = numbers(env, day: d, brief: brief)
+        let loading = brief == nil
+        NaploRow(icon: "figure.walk", hue: VK.terheles, title: "Lépés",
+                 value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat"),
+                 accessory: n.steps.map { .ring(Double($0) / Double(max(n.stepsGoal, 1))) } ?? .none,
+                 a11y: n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
+        NaploRow(icon: "dumbbell.fill", hue: VK.terheles2, title: "Edzés",
+                 value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
+                 valueColor: n.edzes == nil ? VK.ink3 : VK.ink2, accessory: .arrow,
+                 a11y: "Edzés: " + (n.edzes.map { "\($0) perc" } ?? "nincs kész edzés")) { onTab(.edzes) }
+        NaploRow(icon: "heart.fill", hue: VK.regen, title: "Kardió",
+                 value: n.kardio.map { "\($0) perc" } ?? "0 perc", valueColor: n.kardio == nil ? VK.ink3 : VK.ink2,
+                 a11y: "Kardió: \(n.kardio ?? 0) perc")
+        stressRow(n.stress)
+        NaploRow(icon: "fork.knife", hue: VK.carbs, title: "Kaja-pontszám",
+                 value: n.kaja.map { "\($0) / 100" } ?? (etel.day != nil || etel.dayProblem != nil ? "nincs pontozott étkezés" : "–"),
+                 valueColor: n.kaja == nil ? VK.ink3 : VK.ink2,
+                 accessory: n.kaja.map { .ring(Double($0) / 100) } ?? .none,
+                 a11y: n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs pontozott étkezés")
+    }
+
+    private func stressRow(_ s: NaploNumbers.Stress?) -> some View {
+        let word: String? = s.flatMap { s in
+            switch s.tone {
+            case .worse: "magasabb a szokottnál"
+            case .better: "alacsonyabb a szokottnál"
+            case .neutral: s.baseline == nil ? nil : "a szokott szinten"
+            }
+        }
+        let color: Color = switch s?.tone { case .worse: VK.worse; case .better: VK.better; default: VK.ink2 }
+        let value = s.map { s in ["\(s.value) / 10", word].compactMap { $0 }.joined(separator: " · ") } ?? "nincs bejelentkezés"
+        return NaploRow(icon: "waveform.path.ecg", hue: VK.worse, title: "Stressz", value: value,
+                        valueColor: s == nil ? VK.ink3 : color,
+                        a11y: "Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"))
+    }
+
+    private func mark(_ env: RitmusEnvironment, _ kind: DayMarkKind, delta: Int, day: String) async {
         do {
-            try await env.stepDayMark(kind, by: delta)
+            try await env.stepDayMark(kind, by: delta, day: day)
             markNote = nil
         } catch {
             markNote = "Most nem sikerült elmenteni — próbáld újra."
@@ -173,22 +265,21 @@ struct NaploPage: View {
         }
     }
 
-    private func numbers(_ env: RitmusEnvironment, brief: Brief?) -> NaploNumbers {
-        let history = NaploDays.days(from: NaploDays.range(endingOn: env.today).from, to: env.today)
-            .filter { $0 != env.today }
+    private func numbers(_ env: RitmusEnvironment, day d: String, brief: Brief?) -> NaploNumbers {
+        let history = NaploDays.days(from: NaploDays.range(endingOn: d).from, to: d)
+            .filter { $0 != d }
             .compactMap { NaploNumbers.latestStress(env.ledger.ledger(for: $0).checkIns) }
-        let briefToday = brief?.date == env.today ? brief : nil
         return NaploNumbers(kaja: etelDayPoints(etel.day),
-                            stressToday: NaploNumbers.latestStress(env.ledger.ledger(for: env.today).checkIns),
+                            stressToday: NaploNumbers.latestStress(env.ledger.ledger(for: d).checkIns),
                             stressHistory: history,
-                            gymMinutes: NaploNumbers.gymMinutes(briefToday?.day.session),
-                            sportMinutes: NaploNumbers.sportMinutes(briefToday?.day.sport ?? []),
-                            steps: briefToday?.day.steps, stepsGoal: briefToday?.day.stepsGoal ?? 8000)
+                            gymMinutes: NaploNumbers.gymMinutes(brief?.day.session),
+                            sportMinutes: NaploNumbers.sportMinutes(brief?.day.sport ?? []),
+                            steps: brief?.day.steps, stepsGoal: brief?.day.stepsGoal ?? 8000)
     }
 }
 
 /// The hero's one line on the day so far: „2 bejelentkezés · utolsó 14:10 · 1 napló-sor", or nothing yet.
-func naploDaySoFar(_ day: DayLedger, calendar: Calendar) -> String {
+func naploDaySoFar(_ day: DayLedger, calendar: Calendar, today: Bool = true) -> String {
     var parts: [String] = []
     if let last = day.checkIns.max(by: { $0.capturedAt < $1.capturedAt }) {
         parts.append("\(day.checkIns.count) bejelentkezés · utolsó \(naploTime(last.capturedAt, calendar: calendar))")
@@ -196,7 +287,7 @@ func naploDaySoFar(_ day: DayLedger, calendar: Calendar) -> String {
     let lines = day.journal.filter { !($0.text ?? "").isEmpty }.count
     if lines > 0 { parts.append("\(lines) napló-sor") }
     if day.close != nil { parts.append("a nap lezárva") }
-    return parts.isEmpty ? "Még nincs mai bejegyzés" : parts.joined(separator: " · ")
+    return parts.isEmpty ? (today ? "Még nincs mai bejegyzés" : "Nincs bejegyzés") : parts.joined(separator: " · ")
 }
 
 /// „14:10" in the phone's calendar.
