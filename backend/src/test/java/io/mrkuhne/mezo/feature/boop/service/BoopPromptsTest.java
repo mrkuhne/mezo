@@ -72,7 +72,7 @@ class BoopPromptsTest {
         assertThat(BoopPrompts.terheles(new BoopTerheles.Terheles(112, 45, 75, "over")))
             .isEqualTo("[Terhelés] 112 % (100 % = kemény nap, lehet fölötte is), mai cél 45–75 %, a cél fölött\n");
         assertThat(BoopPrompts.terheles(new BoopTerheles.Terheles(null, 45, 75, "nodata")))
-            .isEqualTo("[Terhelés] –, mai cél 45–75 %\n");
+            .isEqualTo("[Terhelés] nincs adat, mai cél 45–75 %\n");
         assertThat(BoopPrompts.terheles(new BoopTerheles.Terheles(30, null, null, "learning")))
             .contains("még nincs");
         BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
