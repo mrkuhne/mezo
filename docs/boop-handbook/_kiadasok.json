@@ -1833,5 +1833,20 @@
       "mezo-r36n9.288.10"
     ],
     "mi_valtozott": "Az eligazítás, az edzéslejátszó (emelés, pihenő, csere, rekordok, technika), az ünnepi lezárás, a Sport szoba és lapjai, a „Megvolt” lap, a Mezociklusaim oldalai, a blokképítő és a heti átnézés, az „Új blokk” lépései és az éves terv sötét alapot, narancs világító fejlécet és kártyákat kapott. Az ünneplésben a gömb helyett egy telő gyűrű van, a csillagok maradtak. Minden szám, mentés és lépés ugyanúgy működik."
+  },
+  "0599d6c4e": {
+    "cim": "Kaja oldal: vitaminok, ásványi anyagok és hat új szempont",
+    "datum": "2026-12-07",
+    "verzio": "3.62.0",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app",
+      "Szerver"
+    ],
+    "szakasz": "Világos újrahúzás",
+    "jegyek": [
+      "mezo-r36n9.288.8"
+    ],
+    "mi_valtozott": "A Kaja-célok között megjelent kilenc vitamin és ásványi anyag (kálium, magnézium, kalcium, vas, cink, C-, D-, B12-vitamin, folsav), és a pontszámba hat új szempont került: zöldség és gyümölcs, teljes kiőrlésű gabona, omega-3, vitaminok, feldolgozott hús, olajban sült étel. Az adatok egy beépített, nyilvános élelmiszer-adatbázisból jönnek a tételek neve és grammja alapján, ezért a régi napokra is látszanak; amit nem ismer fel, ott „nincs adat”."
   }
 }
