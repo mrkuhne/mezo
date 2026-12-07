@@ -45,7 +45,6 @@ struct NaploPage: View {
             #if DEBUG
             // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
             .task {
-                if let day = UserDefaults.standard.string(forKey: "naploDay") { pick(day) }
                 guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
                 try? await Task.sleep(for: .milliseconds(900))
                 proxy.scrollTo(to, anchor: .top)
@@ -53,7 +52,12 @@ struct NaploPage: View {
             #endif
         }
         .background(VK.ground.ignoresSafeArea())
-        .task(id: env.map(ObjectIdentifier.init)) { await refresh() }
+        .task(id: env.map(ObjectIdentifier.init)) {
+            #if DEBUG
+            if let day = UserDefaults.standard.string(forKey: "naploDay"), env != nil { pick(day) }
+            #endif
+            await refresh()
+        }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
         .toolbar {
@@ -118,7 +122,7 @@ struct NaploPage: View {
                     .font(.subheadline).foregroundStyle(VK.ink2)
                 NaploWeekStrip(days: NaploWeek.days(today: env.today, selected: d) {
                     NaploWeek.hasEntry(env.ledger.ledger(for: $0))
-                }, onPick: pick)
+                }, onPick: pick, onWeek: { weeks in pick(NaploWeek.shift(d, weeks: weeks, today: env.today)) })
                 .padding(.top, 10)
             } else {
                 Text(maDateLabel(BoopClock.now())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)

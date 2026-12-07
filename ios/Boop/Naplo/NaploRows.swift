@@ -39,6 +39,22 @@ enum NaploWeek {
         }
     }
 
+    /// The same weekday `weeks` weeks away, never past today (a later week lands on today).
+    static func shift(_ day: String, weeks: Int, today: String) -> String {
+        guard let moved = shiftDays(day, by: weeks * 7) else { return day }
+        return min(moved, today)
+    }
+
+    private static func shiftDays(_ day: String, by: Int) -> String? {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let p = day.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3, let d = cal.date(from: DateComponents(year: p[0], month: p[1], day: p[2])),
+              let s = cal.date(byAdding: .day, value: by, to: d) else { return nil }
+        let c = cal.dateComponents([.year, .month, .day], from: s)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
     /// A day has an entry when the phone's ledger holds a check-in, a non-empty journal line or the close.
     static func hasEntry(_ ledger: DayLedger) -> Bool {
         !ledger.checkIns.isEmpty || ledger.close != nil
@@ -49,6 +65,8 @@ enum NaploWeek {
 struct NaploWeekStrip: View {
     let days: [NaploWeekDay]
     let onPick: (String) -> Void
+    /// −1 = the week before, +1 = the week after (a swipe, or the VoiceOver actions).
+    var onWeek: (Int) -> Void = { _ in }
     private let gold = VKHue.terheles
 
     var body: some View {
@@ -86,6 +104,17 @@ struct NaploWeekStrip: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 24).onEnded { g in
+            guard abs(g.translation.width) > abs(g.translation.height), abs(g.translation.width) > 50 else { return }
+            onWeek(g.translation.width > 0 ? -1 : 1)
+        })
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("A hét napjai")
+        .accessibilityActions {
+            Button("Előző hét") { onWeek(-1) }
+            if !days.contains(where: { $0.isToday || $0.isFuture }) { Button("Következő hét") { onWeek(1) } }
+        }
     }
 
     @ViewBuilder private func mark(_ day: NaploWeekDay) -> some View {
@@ -134,6 +163,7 @@ struct NaploRow: View {
             Image(systemName: icon).font(.subheadline.weight(.semibold)).foregroundStyle(hue)
                 .frame(width: 32, height: 32)
                 .background(hue.opacity(0.16), in: .circle)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // the glyph keeps its disc; the words grow
                 .accessibilityHidden(true)
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) { titleText; valueText }
@@ -143,7 +173,7 @@ struct NaploRow: View {
                 Spacer(minLength: 8)
                 valueText
             }
-            accessoryView
+            accessoryView.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(.leading, 14).padding(.trailing, 10)
         .frame(minHeight: 58)
@@ -163,13 +193,14 @@ struct NaploRow: View {
     }
 
     private var titleText: some View {
-        Text(title).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
+        Text(title).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(3)
     }
 
     @ViewBuilder private var valueText: some View {
         if let value {
             Text(value).font(.subheadline).monospacedDigit().foregroundStyle(valueColor)
-                .lineLimit(1).minimumScaleFactor(0.75).contentTransition(.numericText())
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.75)
+                .contentTransition(.numericText())
         }
     }
 
