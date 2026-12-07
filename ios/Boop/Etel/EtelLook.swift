@@ -24,6 +24,19 @@ enum EtelLook {
         l.headShade = Color(hex: 0x0F2F2B).opacity(0.68)
         return l
     }
+
+    /// The same pages opened from Kaja (`mezo-r36n9.288.8`): the Világos grey ground and cards, the Kaja lime for lit
+    /// numbers. Per-card food tints stay (decision #187: Étel is the one place with tinted cards).
+    static var kaja: NKRoomLook {
+        var l = room
+        l.card = NKCardPaint(fill: [Color(hex: 0x2C2D31), Color(hex: 0x26272B)], edge: [.white.opacity(0.10), .white.opacity(0.04)])
+        l.ground = [Color(hex: 0x202125), Color(hex: 0x1C1D21), Color(hex: 0x202125)]
+        l.hot = VKHue.kaja.light
+        l.accent = VKHue.kaja.strong
+        l.headInk = nil
+        l.headShade = Color(hex: 0x15161A).opacity(0.7)
+        return l
+    }
 }
 
 /// Secondary text: white at `EtelLook.soft`, full white with Increase Contrast.

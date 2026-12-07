@@ -6,7 +6,7 @@ import BoopDesign
 /// kódot ne töröljük". Hidden = unreachable from the UI — tabs, the „+" sheet, notification taps, widgets, the doors
 /// inside the core rooms. Their code and data stay; un-hiding one is removing it from `hidden`.
 enum HiddenArea: CaseIterable {
-    case penz, level, evad, energia, formaRoom, kapacitas, emlekeztetok, receptek
+    case penz, level, evad, energia, formaRoom, kapacitas, emlekeztetok, menu
 }
 
 enum HiddenAreas {
@@ -39,7 +39,8 @@ enum HiddenAreas {
         case .penzExpense: isHidden(HiddenArea.penz)
         case .reminder: isHidden(.emlekeztetok)
         case .area(let hue): isHidden(hue)
-        case .meal(let entrance, _): (entrance == .recipe || entrance == .pantry) && isHidden(.receptek)
+        // Recipes and the pantry are back (Kaja, `mezo-r36n9.288.8`); only the weekly menu stays hidden.
+        case .meal: false
         case .cover, .quick: false
         }
     }

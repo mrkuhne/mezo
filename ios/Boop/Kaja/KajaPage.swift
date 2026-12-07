@@ -68,12 +68,14 @@ struct KajaRoot: View {
             MealDetailPage(store: etel, initial: m, label: etelSlotLabel(m.slot), onSaved: { Task { await reload() } },
                            onDelete: { meal, title in undo.delete(meal, title: title, in: etel) },
                            onClose: { detailMeal = nil })
+                .environment(\.nkRoomLook, EtelLook.kaja)
         }
         .sheet(item: $composer, onDismiss: { Task { await reload() } }) { start in
             MealComposerSheet(start: start) { _ in
                 composer = nil
                 Task { await reload() }
             }
+            .environment(\.nkRoomLook, EtelLook.kaja)
         }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
