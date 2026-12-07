@@ -101,6 +101,20 @@ function buildTickets() {
   const epic = JSON.parse(execFileSync('bd', ['show', EPIC, '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: BD_BUFFER }));
   issues.push(Array.isArray(epic) ? epic[0] : epic);
   const overlay = readJson(join(HB, '_jegyek.json'));
+  // Deeper tickets (a slice under a programme ticket, e.g. mezo-r36n9.288.2) are not direct children of the epic:
+  // they reach the board only when they have an overlay row — so a programme's untranslated sub-issues never
+  // turn into "missing overlay" warnings (mezo-r36n9.288.2).
+  const listed = new Set(issues.map((i) => i.id));
+  for (const id of Object.keys(overlay)) {
+    if (listed.has(id) || !id.startsWith(`${EPIC}.`)) continue;
+    try {
+      const shown = JSON.parse(execFileSync('bd', ['show', id, '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: BD_BUFFER }));
+      const issue = Array.isArray(shown) ? shown[0] : shown;
+      if (issue?.id) issues.push(issue);
+    } catch {
+      // an overlay row for an issue bd no longer knows stays off the board, as before
+    }
+  }
   const missing = [];
   const out = [];
   // szakasz option → the slice's ticket, for a non-slice ticket's "which slice is this" relation. A slice with
