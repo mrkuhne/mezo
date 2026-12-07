@@ -103,104 +103,393 @@ struct KajaSpikeScorePage: View {
     }
 }
 
-// MARK: - Meal detail (the real build reuses today's meal detail page)
+// MARK: - Meal detail — today's meal page (photo, pills, macros, score + eight dimensions, blood sugar, foods,
+// Javítás · Törlés) carried over and restyled in the new kit
 
 struct KajaSpikeMealPage: View {
     let meal: KSMeal
     let onClose: () -> Void
-    private let dims: [(String, Double, Color)] = [
-        ("Makró-arány", 0.86, VK.carbs), ("Feldolgozottság", 0.92, Color(red: 0.25, green: 0.75, blue: 0.75)),
-        ("WHO-határok", 0.70, Color(red: 0.98, green: 0.45, blue: 0.65)), ("Zsírminőség", 0.81, VK.terheles2),
-        ("Rost", 0.64, Color(red: 0.55, green: 0.80, blue: 0.22)), ("Növényi változatosság", 0.75, Color(red: 0.30, green: 0.78, blue: 0.45)),
-        ("Energiasűrűség", 0.88, VK.fat), ("Időzítés", 0.90, Color(red: 0.62, green: 0.52, blue: 0.98)),
+    private struct Dim: Identifiable { let id: String; let name: String; let value: Int; let hue: Color; let icon: String }
+    private let dims: [Dim] = [
+        Dim(id: "macro", name: "Makró-arány", value: 86, hue: VK.carbs, icon: "chart.pie.fill"),
+        Dim(id: "nova", name: "Feldolgozottság", value: 92, hue: Color(red: 0.25, green: 0.75, blue: 0.75), icon: "sparkles"),
+        Dim(id: "who", name: "WHO-határok", value: 70, hue: Color(red: 0.98, green: 0.45, blue: 0.65), icon: "checkmark.shield.fill"),
+        Dim(id: "fat", name: "Zsírminőség", value: 81, hue: VK.terheles2, icon: "drop.triangle.fill"),
+        Dim(id: "micro", name: "Rost", value: 64, hue: Color(red: 0.55, green: 0.80, blue: 0.22), icon: "leaf.fill"),
+        Dim(id: "plant", name: "Növények", value: 75, hue: Color(red: 0.30, green: 0.78, blue: 0.45), icon: "square.grid.3x3.fill"),
+        Dim(id: "density", name: "Energiasűrűség", value: 88, hue: VK.fat, icon: "scalemass.fill"),
+        Dim(id: "context", name: "Időzítés", value: 90, hue: Color(red: 0.62, green: 0.52, blue: 0.98), icon: "clock.fill"),
     ]
+    private let foods: [(String, String, Int)] = [("Bulgur, főtt", "180 g", 151), ("Csirkemell, sült", "140 g", 231),
+                                                   ("Paradicsom", "120 g", 22), ("Uborka", "100 g", 12),
+                                                   ("Feta", "40 g", 106), ("Olívaolaj", "10 g", 88)]
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: VK.gap) {
+                    hero
+                    VStack(alignment: .leading, spacing: VK.gap) {
+                        macroTiles
+                        scoreCard
+                        dimensionGrid
+                        glucoseCard
+                        foodsCard
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .padding(.bottom, 130)
+            }
+            .scrollIndicators(.hidden)
+            actionBar
+        }
+        .background(KajaSpike.ground.ignoresSafeArea())
+    }
+
+    /// The photo (or the drawn food when there is none) under the title, a gradient so white type reads.
+    private var hero: some View {
+        ZStack(alignment: .bottomLeading) {
+            LinearGradient(colors: [Color(red: 0.42, green: 0.48, blue: 0.20), Color(red: 0.22, green: 0.30, blue: 0.16), KajaSpike.ground],
+                           startPoint: .topTrailing, endPoint: .bottom)
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: meal.icon).font(.system(size: 120, weight: .bold)).foregroundStyle(.white.opacity(0.10))
+                        .padding(.top, 70).padding(.trailing, 20)
+                }
+                .frame(height: 300)
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous))
+                .padding(.top, -60)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) {
+                    pill("Ebéd", "fork.knife", tinted: true)
+                    pill(KSModel.time(meal.hour), "clock")
+                    pill("6 tétel", nil)
+                }
+                Text(meal.name).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 20).padding(.bottom, 22)
+        }
+        .overlay(alignment: .topLeading) {
+            Button(action: onClose) {
+                Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
+                    .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
+            }.buttonStyle(.plain).accessibilityLabel("Vissza").padding(.leading, 16).padding(.top, 4)
+        }
+    }
+
+    private func pill(_ t: String, _ icon: String?, tinted: Bool = false) -> some View {
+        HStack(spacing: 5) {
+            if let icon { Image(systemName: icon).font(.caption.weight(.bold)) }
+            Text(t).font(.footnote.weight(.semibold))
+        }
+        .foregroundStyle(tinted ? KajaHue.kaja.light : VK.ink2)
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(Capsule().fill(tinted ? KajaHue.kaja.strong.opacity(0.22) : .white.opacity(0.10)))
+    }
+
+    private var macroTiles: some View {
+        HStack(spacing: 8) {
+            tile("\(meal.kcal)", "kcal", VK.ink, nil)
+            tile("\(meal.p) g", "fehérje", VK.protein, Double(meal.p) / 140)
+            tile("\(meal.c) g", "szénhidrát", VK.carbs, Double(meal.c) / 290)
+            tile("\(meal.f) g", "zsír", VK.fat, Double(meal.f) / 85)
+        }
+    }
+
+    private func tile(_ v: String, _ label: String, _ hue: Color, _ share: Double?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(v).font(.system(.headline, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.caption).foregroundStyle(hue == VK.ink ? VK.ink3 : hue)
+            if let share {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) { Capsule().fill(VK.track); Capsule().fill(hue).frame(width: g.size.width * min(share, 1)) }
+                }.frame(height: 4)
+                Text("a napi \(Int((share * 100).rounded())) %-a").font(.caption2).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.7)
+            } else {
+                Text("a napi cél 24 %-a").font(.caption2).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 10)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background { VKCardBackground(radius: 18) }
+        .ksTint(hue == VK.ink ? KajaHue.kaja.strong : hue, at: .topLeading, strength: 0.14)
+    }
+
+    private var scoreCard: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 16) {
+                    KSDialRing(value: meal.score, word: "erős", hue: KajaHue.kaja, size: 112)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Kiegyensúlyozott, laktató ebéd").font(.headline).foregroundStyle(VK.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 4) {
+                            Image(systemName: "checkmark.seal.fill").font(.caption2.weight(.bold))
+                            Text("biztos becslés · 6 tételből")
+                        }.font(.caption).foregroundStyle(VK.ink3)
+                    }
+                }
+                HStack(alignment: .top, spacing: 10) {
+                    VKBoopDot(size: 22)
+                    Text("Sok fehérje és teljes kiőrlésű gabona; a feta miatt a só kicsit magas. Legközelebb fele adag feta, több uborka.")
+                        .font(.subheadline).foregroundStyle(VK.ink2).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .ksTint(KajaHue.kaja.strong, at: .topLeading, strength: 0.16)
+    }
+
+    private var dimensionGrid: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VKSectionTitle("Miből áll össze")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                ForEach(dims) { d in
+                    VStack(spacing: 8) {
+                        ZStack {
+                            Circle().stroke(VK.track, lineWidth: 4)
+                            Circle().trim(from: 0, to: Double(d.value) / 100)
+                                .stroke(d.hue, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+                                .shadow(color: d.hue.opacity(0.6), radius: 4)
+                            Image(systemName: d.icon).font(.system(size: 13, weight: .bold)).foregroundStyle(d.hue)
+                        }
+                        .frame(width: 42, height: 42)
+                        Text(d.name).font(.caption2.weight(.semibold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+                            .lineLimit(2).minimumScaleFactor(0.8).frame(height: 28, alignment: .top)
+                        Text("\(d.value)").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink2)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background { VKCardBackground(radius: 18) }
+                    .overlay(alignment: .topTrailing) {
+                        if d.id == "micro" { badge("gyenge", VK.worse) } else if d.id == "nova" { badge("erős", VK.better) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func badge(_ t: String, _ c: Color) -> some View {
+        Text(t).font(.system(size: 9, weight: .bold)).foregroundStyle(c)
+            .padding(.horizontal, 5).padding(.vertical, 2).background(Capsule().fill(c.opacity(0.18))).padding(5)
+    }
+
+    private var glucoseCard: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    VKCardHead(icon: "waveform.path.ecg", title: "Vércukor-válasz", arrow: true)
+                }
+                Text("Egy szelídebb domb.").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                KSGlucoseCurve(meals: [KSMeal(hour: 0.3, name: "", kcal: 0, p: 0, c: 0, f: 0, icon: "", glucose: 1)], from: 0, to: 3.2, now: 3.2, hourLabels: false)
+                    .frame(height: 90)
+                Text("Energia: egyenletes · vissza az alapra: kb. 2 óra · éhség: későn").font(.footnote).foregroundStyle(VK.ink3)
+            }
+        }
+        .ksTint(VK.terheles2, at: .topTrailing, strength: 0.14)
+    }
+
+    private var foodsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VKSectionTitle("Miből állt")
+            VKCard(padding: 14) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "book.closed.fill").font(.caption.weight(.bold)).foregroundStyle(VK.carbs)
+                        Text("Csirkés bulgursaláta receptből").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                    }.padding(.bottom, 8)
+                    ForEach(Array(foods.enumerated()), id: \.offset) { k, f in
+                        if k > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                        HStack {
+                            Text(f.0).font(.subheadline).foregroundStyle(VK.ink)
+                            Spacer()
+                            Text(f.1).font(.footnote).foregroundStyle(VK.ink3)
+                            Text("\(f.2) kcal").font(.footnote.weight(.medium)).monospacedDigit().foregroundStyle(VK.ink2)
+                                .frame(width: 64, alignment: .trailing)
+                        }
+                        .padding(.vertical, 10)
+                    }
+                }
+            }
+        }
+    }
+
+    private var actionBar: some View {
+        HStack(spacing: 10) {
+            Label("Javítás", systemImage: "pencil").font(.headline).foregroundStyle(.black)
+                .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(KajaHue.kaja.light))
+            Label("Törlés", systemImage: "trash").font(.headline).foregroundStyle(VK.worse)
+                .frame(maxWidth: .infinity, minHeight: 50).glassEffect(.regular, in: .capsule)
+        }
+        .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 6)
+        .background(LinearGradient(colors: [.clear, KajaSpike.ground], startPoint: .top, endPoint: .center).ignoresSafeArea())
+    }
+}
+
+// MARK: - Contributor detail — a page of its own
+
+struct KajaSpikeFactorPage: View {
+    let factor: KSFactor
+    let onClose: () -> Void
+    private let week: [(String, Double)] = [("H", 24), ("K", 31), ("Sze", 19), ("Cs", 36), ("P", 27), ("Szo", 22), ("Ma", 29)]
+    private let goal = 35.0
+    private let sources: [(String, Double)] = [("Csirkés bulgursaláta", 11), ("Zabkása áfonyával", 8), ("Banán", 3.1), ("Görög joghurt dióval", 2.4)]
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
-                KSSubHead(title: meal.name, onClose: onClose)
-                HStack(spacing: 16) {
-                    KSMiniScore(score: meal.score, size: 84)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(KSModel.time(meal.hour)) · \(meal.kcal) kcal").font(.headline).foregroundStyle(VK.ink)
-                        HStack(spacing: 10) {
-                            Text("Zs \(meal.f) g").foregroundStyle(VK.fat)
-                            Text("Sz \(meal.c) g").foregroundStyle(VK.carbs)
-                            Text("F \(meal.p) g").foregroundStyle(VK.protein)
-                        }.font(.subheadline.weight(.semibold))
-                    }
-                }
-                VKSectionTitle("Miből áll a pontszám")
+                KSSubHead(title: factor.name, onClose: onClose)
+                heroCard
+                scaleCard
+                VKSectionTitle("Ami ma adta")
+                sourcesCard
+                VKSectionTitle("Az elmúlt hét")
+                weekCard
+                VKSectionTitle("Ötletek a hiányzó 6 g-hoz")
+                tipsRow
+                VKSectionTitle("Mit mér és miért")
                 VKCard {
-                    VStack(spacing: 12) {
-                        ForEach(dims, id: \.0) { d in
-                            HStack(spacing: 10) {
-                                Text(d.0).font(.subheadline).foregroundStyle(VK.ink).frame(width: 150, alignment: .leading)
-                                GeometryReader { g in
-                                    ZStack(alignment: .leading) {
-                                        Capsule().fill(VK.track)
-                                        Capsule().fill(d.2).frame(width: g.size.width * d.1)
-                                    }
-                                }.frame(height: 6)
-                                Text("\(Int(d.1 * 100))").font(.footnote).monospacedDigit().foregroundStyle(VK.ink2).frame(width: 28, alignment: .trailing)
-                            }
-                        }
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("A napi rostbevitelt a célodhoz képest. A cél a korod és a kalóriacélod alapján: 35 g.")
+                            .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        Text("A rost lassítja a vércukor emelkedését, tovább tart jól lakottan, és a bélflórát táplálja.")
+                            .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 6) {
+                            Image(systemName: "info.circle").font(.caption)
+                            Text("Forrás: az ételeid összetevői · EFSA-ajánlás")
+                        }.font(.caption).foregroundStyle(VK.ink3)
                     }
                 }
-                Text("A valódi építésben ez a mai étkezés-részletező oldal (vércukor, összetevők, javítás) — változatlanul.")
-                    .font(.footnote).foregroundStyle(VK.ink3).padding(.horizontal, 4)
             }
             .padding(.horizontal, 16).padding(.bottom, 80)
         }
         .scrollIndicators(.hidden)
         .background(KajaSpike.ground.ignoresSafeArea())
     }
-}
 
-// MARK: - Contributor detail sheet
-
-struct KajaSpikeFactorSheet: View {
-    let factor: KSFactor
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 12) {
+    private var heroCard: some View {
+        VKCard {
+            HStack(alignment: .center, spacing: 18) {
                 ZStack {
-                    Circle().fill(factor.hue.opacity(0.22))
-                    Image(systemName: factor.icon).font(.system(size: 20, weight: .bold)).foregroundStyle(factor.hue)
-                }.frame(width: 48, height: 48)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(factor.name).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                    Text(KSFactorRow(factor: factor).signed + " pont a mai pontszámban").font(.subheadline)
-                        .foregroundStyle(factor.points >= 0 ? VK.better : VK.worse)
+                    Circle().stroke(VK.track, lineWidth: 10)
+                    Circle().trim(from: 0, to: 29 / goal)
+                        .stroke(AngularGradient(colors: [factor.hue.opacity(0.4), factor.hue], center: .center),
+                                style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
+                        .shadow(color: factor.hue.opacity(0.7), radius: 8)
+                    Image(systemName: factor.icon).font(.system(size: 26, weight: .bold)).foregroundStyle(factor.hue)
+                }
+                .frame(width: 92, height: 92)
+                VStack(alignment: .leading, spacing: 4) {
+                    (Text("29").font(.system(size: 44, weight: .light)) + Text(" / 35 g").font(.title3.weight(.medium)).foregroundStyle(VK.ink3))
+                        .monospacedDigit().foregroundStyle(VK.ink)
+                    Text(KSFactorRow(factor: factor).signed + " pont a Kaja-pontszámban")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(factor.points >= 0 ? VK.better : VK.worse)
+                    Text("Még 6 g a teljes 10 ponthoz").font(.footnote).foregroundStyle(VK.ink3)
                 }
             }
-            VKCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("MA").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(VK.ink3)
-                    Text(factor.note.prefix(1).uppercased() + factor.note.dropFirst()).font(.headline).foregroundStyle(VK.ink)
-                    KSFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(height: 12)
-                }
-            }
-            VKCard {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("AMI MA ADTA").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(VK.ink3)
-                    Text("Csirkés bulgursaláta · 11 g").font(.subheadline).foregroundStyle(VK.ink)
-                    Text("Zabkása áfonyával · 8 g").font(.subheadline).foregroundStyle(VK.ink)
-                    Text("Görög joghurt dióval · 3 g").font(.subheadline).foregroundStyle(VK.ink)
-                }
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Mit mér?").font(.headline).foregroundStyle(VK.ink)
-                Text("Mennyi rost jutott ma a tányérodra a napi célodhoz képest. A rost lassítja a vércukor emelkedését és tovább tart jól lakottan.")
-                    .font(.subheadline).foregroundStyle(VK.ink2)
-                Text("Tipp: egy marék bab vagy lencse a vacsorában a hiányzó 6 g-ot hozza.").font(.subheadline.weight(.medium))
-                    .foregroundStyle(factor.hue).padding(.top, 4)
-            }
-            Spacer()
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(KajaSpike.ground.ignoresSafeArea())
-        .presentationBackground(KajaSpike.ground)
+        .ksTint(factor.hue, at: .topLeading, strength: 0.22)
+    }
+
+    /// How grams turn into points: the scale with today's position.
+    private var scaleCard: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 12) {
+                VKCardHead(icon: "ruler", title: "Így ad pontot", arrow: false)
+                GeometryReader { g in
+                    let w = g.size.width
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(LinearGradient(colors: [factor.hue.opacity(0.15), factor.hue], startPoint: .leading, endPoint: .trailing))
+                            .frame(height: 10)
+                        ForEach([0.0, 0.5, 1.0], id: \.self) { t in
+                            Rectangle().fill(.white.opacity(0.4)).frame(width: 1, height: 16).offset(x: w * t - 0.5)
+                        }
+                        Circle().fill(.white).frame(width: 18, height: 18).shadow(color: factor.hue, radius: 6)
+                            .offset(x: w * (29 / goal) - 9)
+                    }
+                    .frame(height: 18)
+                }
+                .frame(height: 18)
+                HStack {
+                    Text("0 g · 0 pont"); Spacer(); Text("17 g · 5"); Spacer(); Text("35 g · 10")
+                }.font(.caption2).monospacedDigit().foregroundStyle(VK.ink3)
+            }
+        }
+    }
+
+    private var sourcesCard: some View {
+        VKCard(padding: 14) {
+            VStack(spacing: 12) {
+                ForEach(sources, id: \.0) { s in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(s.0).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
+                            Spacer()
+                            Text(String(format: "%.1f g", s.1).replacingOccurrences(of: ".", with: ",")).font(.footnote).monospacedDigit().foregroundStyle(VK.ink2)
+                        }
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(VK.track)
+                                Capsule().fill(factor.hue).frame(width: g.size.width * s.1 / 29)
+                            }
+                        }.frame(height: 5)
+                    }
+                }
+            }
+        }
+    }
+
+    private var weekCard: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .bottom, spacing: 10) {
+                    ForEach(week, id: \.0) { d in
+                        VStack(spacing: 6) {
+                            Text("\(Int(d.1))").font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(d.1 >= goal ? factor.hue : VK.ink3)
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(d.0 == "Ma" ? AnyShapeStyle(LinearGradient(colors: [factor.hue, factor.hue.opacity(0.6)], startPoint: .top, endPoint: .bottom))
+                                                  : AnyShapeStyle(factor.hue.opacity(0.35)))
+                                .frame(height: CGFloat(d.1) * 2.6)
+                            Text(d.0).font(.caption2.weight(.semibold)).foregroundStyle(d.0 == "Ma" ? VK.ink : VK.ink3)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(height: 130, alignment: .bottom)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(.white.opacity(0.5)).frame(height: 1).offset(y: -CGFloat(goal) * 2.6 - 18)
+                        .overlay(alignment: .trailing) { Text("cél").font(.caption2).foregroundStyle(VK.ink3).offset(y: -CGFloat(goal) * 2.6 - 28) }
+                }
+                Text("Heti átlag: 27 g — a cél 77 %-a").font(.footnote).foregroundStyle(VK.ink3)
+            }
+        }
+    }
+
+    private var tipsRow: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                tip("Lencse", "fél bögre", "+8 g", "circle.hexagongrid.fill")
+                tip("Málna", "1 marék", "+4 g", "leaf.fill")
+                tip("Chia mag", "1 evőkanál", "+5 g", "sparkles")
+                tip("Brokkoli", "150 g", "+4 g", "carrot.fill")
+            }
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func tip(_ name: String, _ amount: String, _ gain: String, _ icon: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack {
+                Circle().fill(factor.hue.opacity(0.22))
+                Image(systemName: icon).font(.system(size: 15, weight: .bold)).foregroundStyle(factor.hue)
+            }.frame(width: 36, height: 36)
+            Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+            Text(amount).font(.caption).foregroundStyle(VK.ink3)
+            Text(gain).font(.headline).foregroundStyle(factor.hue)
+        }
+        .frame(width: 112, alignment: .leading)
+        .padding(14)
+        .background { VKCardBackground(radius: 20) }
+        .ksTint(factor.hue, at: .topLeading, strength: 0.14)
     }
 }
 

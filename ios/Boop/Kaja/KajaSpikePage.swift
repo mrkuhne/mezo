@@ -17,7 +17,7 @@ struct KajaSpikeRoot: View {
             KajaSpikePage(model: model, onClose: onClose,
                           onOpen: { s in withAnimation(.smooth) { sub = s } },
                           onMeal: { m in withAnimation(.smooth) { meal = m } },
-                          onFactor: { factor = $0 })
+                          onFactor: { f in withAnimation(.smooth) { factor = f } })
             if let sub {
                 Group {
                     switch sub {
@@ -28,12 +28,15 @@ struct KajaSpikeRoot: View {
                 }
                 .transition(.move(edge: .trailing)).zIndex(2)
             }
+            if let factor {
+                KajaSpikeFactorPage(factor: factor) { withAnimation(.smooth) { self.factor = nil } }
+                    .transition(.move(edge: .trailing)).zIndex(3)
+            }
             if let meal {
                 KajaSpikeMealPage(meal: meal) { withAnimation(.smooth) { self.meal = nil } }
                     .transition(.move(edge: .trailing)).zIndex(3)
             }
         }
-        .sheet(item: $factor) { f in KajaSpikeFactorSheet(factor: f).presentationDetents([.medium, .large]) }
         .onAppear {
             if ["search", "goals", "score"].contains(asked) { sub = asked }
             if asked == "meal" { meal = model.meals[2] }
@@ -457,6 +460,7 @@ struct KSGlucoseCurve: View {
     let from: Double
     let to: Double
     let now: Double
+    var hourLabels = true
 
     private func height(_ level: Int) -> Double { [0.28, 0.55, 0.95][level] }
     private func color(_ level: Int) -> Color { [KajaHue.kaja.strong, VK.terheles2, VK.terheles][level] }
@@ -510,7 +514,7 @@ struct KSGlucoseCurve: View {
                 let nx = ((now - from) / (to - from)) * w
                 Rectangle().fill(.white.opacity(0.35)).frame(width: 1, height: h).position(x: nx, y: h / 2)
                 // hour labels
-                ForEach([6, 10, 14, 18, 22], id: \.self) { hr in
+                ForEach(hourLabels ? [6, 10, 14, 18, 22] : [], id: \.self) { hr in
                     Text("\(hr):00").font(.caption2).monospacedDigit().foregroundStyle(VK.ink3)
                         .position(x: min(max((Double(hr) - from) / (to - from) * w, 16), w - 16), y: h + 13)
                 }
