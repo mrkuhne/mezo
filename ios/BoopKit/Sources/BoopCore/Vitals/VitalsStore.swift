@@ -1,11 +1,17 @@
 import Foundation
 import Observation
 
-/// The last 30 days of Health's daily rows, turned into vital readings (`mezo-r36n9.288.3`). One read, kept for
-/// ten minutes; the last readings stay on screen when a read fails. Never runs at launch on its own: the Ma page asks.
+/// Health's daily rows (90 days: the vitals judge the last 30, VO₂max looks further back) and the last 31 nights
+/// (`mezo-r36n9.288.3`, `.288.7`). One read, kept for ten minutes; the last readings stay on screen when a read fails. Never runs at launch on its own: the Ma page asks.
 @MainActor @Observable
 public final class VitalsStore {
     public private(set) var readings: [VitalKind: VitalReading] = [:]
+    /// VO₂max estimates of the last 90 days.
+    public private(set) var vo2: [Measurement] = []
+    /// Health's nights of the last month (asleep minutes by wake day); empty when sleep could not be read.
+    public private(set) var nights: [NightMinutes] = []
+    /// The local day the readings were made for.
+    public private(set) var today: String = ""
     /// The read failed and nothing was ever read (no Health permission, or Health unavailable).
     public private(set) var unavailable = false
     public private(set) var loaded = false
@@ -20,8 +26,6 @@ public final class VitalsStore {
         self.reader = reader; self.calendar = calendar; self.clock = clock
     }
 
-    public var watch: HealthWatch? { healthWatch(readings) }
-
     public func load(force: Bool = false) async {
         guard let reader else { unavailable = readings.isEmpty; loaded = true; return }
         let now = clock()
@@ -29,10 +33,17 @@ public final class VitalsStore {
         guard !inFlight else { return }
         inFlight = true
         defer { inFlight = false }
-        let start = calendar.date(byAdding: .day, value: -30, to: calendar.startOfDay(for: now)) ?? now
+        let start = calendar.date(byAdding: .day, value: -SparseKind.windowDays, to: calendar.startOfDay(for: now)) ?? now
+        let sleepStart = calendar.date(byAdding: .day, value: -31, to: calendar.startOfDay(for: now)) ?? now
+        let cal = calendar
         do {
             let days = try await reader.dayTotals(from: start, to: now, calendar: calendar)
-            readings = vitalReadings(days, today: Self.day(now, calendar))
+            // sleep is a nicety on top: a failed sleep read keeps the vitals
+            let samples = (try? await reader.sleepSamples(from: sleepStart.addingTimeInterval(-12 * 3600), to: now)) ?? []
+            today = Self.day(now, calendar)
+            readings = vitalReadings(days, today: today)
+            vo2 = vo2Measurements(days)
+            nights = buildNights(samples, calendar: cal).map { NightMinutes(date: $0.date, minutes: Int(($0.durationH * 60).rounded())) }
             lastRead = now
             unavailable = false
         } catch {
