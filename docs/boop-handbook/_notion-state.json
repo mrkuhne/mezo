@@ -488,7 +488,7 @@
     },
     "kezikonyv:01-alapok/navigacio": {
       "page_id": "4168968e-752b-81f1-a428-f1eff627e50a",
-      "hash": "4055ad1957ad"
+      "hash": "c892b47a82d0"
     },
     "kezikonyv:01-alapok/net-nelkul": {
       "page_id": "4168968e-752b-815c-bee7-c4032ca1468f",
@@ -592,11 +592,11 @@
     },
     "kezikonyv:03-naplo/napok-lista": {
       "page_id": "4168968e-752b-8154-b39e-c2567a928484",
-      "hash": "015215e2a888"
+      "hash": "981b9c3f5bc8"
     },
     "kezikonyv:03-naplo/widget-es-zarolt-kepernyo": {
       "page_id": "4168968e-752b-81fc-8eee-d3c3791cb992",
-      "hash": "ea98ddaf4c80"
+      "hash": "73279749d1c8"
     },
     "kezikonyv:04-terv/00-attekintes": {
       "page_id": "4168968e-752b-81c6-a15f-d115f1a8c6e1",
@@ -4525,6 +4525,34 @@
     "jegyek:mezo-r36n9.288.4": {
       "page_id": "42f8968e-752b-811b-b562-ee1492a2df1d",
       "hash": "c7bc2c3f6878"
+    },
+    "jegyek:mezo-r36n9.292": {
+      "page_id": "42f8968e-752b-8137-956e-dac76d8682d5",
+      "hash": "c9b0d5add29a"
+    },
+    "jegyek:mezo-r36n9.291": {
+      "page_id": "42f8968e-752b-815a-ad29-ddd18895f907",
+      "hash": "435b70281a68"
+    },
+    "jegyek:mezo-r36n9.288.5": {
+      "page_id": "42f8968e-752b-811c-af24-cf051934cd5a",
+      "hash": "327f967a8338"
+    },
+    "kiadasok:379b6c466": {
+      "page_id": "42f8968e-752b-8187-8052-e6a7aea2a6a6",
+      "hash": "289d81d8f954"
+    },
+    "kezikonyv:03-naplo/naplo-ful": {
+      "page_id": "42f8968e-752b-81bb-9adc-edcb99264d49",
+      "hash": "9d45c50af2c9"
+    },
+    "funkciok:napi-jelolok": {
+      "page_id": "42f8968e-752b-81de-8503-cbc7abfd52da",
+      "hash": "a0b9a246c77b"
+    },
+    "jegyek:mezo-r36n9.293": {
+      "page_id": "42f8968e-752b-8124-bf23-edf1a1b4f3e6",
+      "hash": "22b327fc1e53"
     }
   }
 }
