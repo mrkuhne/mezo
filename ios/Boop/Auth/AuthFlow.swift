@@ -10,19 +10,20 @@ enum AuthCopy {
     static let all = [signInEyebrow, signInTitle, signInSub, registerEyebrow, registerTitle, registerSub, signIn, register, haveInvite, haveAccount]
 }
 
-/// The top of both auth screens: wordmark, a living orb, eyebrow, serif title, one line.
+/// The top of both auth screens: the wordmark, Boop's face, the eyebrow, a bold title, one line (new look, S6).
 private struct AuthHead: View {
     let eyebrow: String, title: String, sub: String, orb: CGFloat
-    @State private var motion = OrbMotion()
     var body: some View {
         VStack(spacing: 0) {
-            Text("boop").font(.custom(Lagy.outfitFamily, size: 30).weight(.light)).tracking(4).foregroundStyle(.white).padding(.top, 70)
-            LivingOrb(palette: Hue.forma.orb, size: orb, level: 0.8, glow: true, motion: motion).allowsHitTesting(false).padding(.top, 26)
-            Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.75)).padding(.top, 26)
-            Text(title).nkFont(40, design: .serif).foregroundStyle(.white).padding(.top, 6)
-            Text(sub).nkFont(16).foregroundStyle(.white.opacity(0.8)).padding(.top, 6)
+            Text("boop").font(.system(.title, design: .rounded).weight(.light)).tracking(4).foregroundStyle(VK.ink).padding(.top, 70)
+                .accessibilityLabel("Boop")
+            VKBoopDot(size: orb * 0.62).frame(height: orb).padding(.top, 20)
+            Text(eyebrow).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.top, 20)
+            Text(title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 6)
+                .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+            Text(sub).font(.body).foregroundStyle(VK.ink2).padding(.top, 6).multilineTextAlignment(.center)
         }
-        .onDisappear { motion.stop() }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -44,16 +45,16 @@ struct SignInView: View {
     @State private var busy = false
 
     var body: some View {
-        NKSkyScreen(hue: .forma, onBack: nil) {
+        VKScreen(tone: .ma, onBack: nil) {
             VStack(spacing: 0) {
                 AuthHead(eyebrow: AuthCopy.signInEyebrow, title: AuthCopy.signInTitle, sub: AuthCopy.signInSub, orb: 130)
                 VStack(alignment: .leading, spacing: 14) {
                     if let serverError { ServerErrorCard(error: serverError) }
-                    NKField("E-mail cím", text: $form.email, kind: .email, content: .username, problem: shown[.email])
-                    NKField("Jelszó", text: $form.password, kind: .password, content: .password, problem: shown[.password])
-                    NKPill(busy ? "Pillanat…" : AuthCopy.signIn) { if !busy { submit() } }.padding(.top, 10)
+                    VKField("E-mail cím", text: $form.email, kind: .email, content: .username, problem: shown[.email])
+                    VKField("Jelszó", text: $form.password, kind: .password, content: .password, problem: shown[.password])
+                    VKButton(busy ? "Pillanat…" : AuthCopy.signIn) { if !busy { submit() } }.padding(.top, 10)
                     Button(action: onRegister) {
-                        Text(AuthCopy.haveInvite).nkFont(15, .semibold).foregroundStyle(.white.opacity(0.85))
+                        Text(AuthCopy.haveInvite).font(.body.weight(.semibold)).foregroundStyle(VK.ink2)
                             .frame(maxWidth: .infinity).frame(height: 44)
                     }
                     .buttonStyle(.plain)
@@ -92,18 +93,18 @@ struct RegisterView: View {
     @State private var busy = false
 
     var body: some View {
-        NKSkyScreen(hue: .forma, onBack: onBack) {
+        VKScreen(tone: .ma, onBack: onBack) {
             VStack(spacing: 0) {
                 AuthHead(eyebrow: AuthCopy.registerEyebrow, title: AuthCopy.registerTitle, sub: AuthCopy.registerSub, orb: 96)
                 VStack(alignment: .leading, spacing: 14) {
                     if let serverError, !isFieldError(serverError) { ServerErrorCard(error: serverError) }
-                    NKField("Meghívókód", text: $form.invite, kind: .code, problem: problem(.invite, "inviteCode"))
-                    NKField("A neved", text: $form.name, kind: .name, content: .name, problem: problem(.name, "name"))
-                    NKField("E-mail cím", text: $form.email, kind: .email, content: .username, problem: problem(.email, "email"))
-                    NKField("Jelszó · legalább 8 karakter", text: $form.password, kind: .password, content: .newPassword, problem: problem(.password, "password"))
-                    NKPill(busy ? "Pillanat…" : AuthCopy.register) { if !busy { submit() } }.padding(.top, 10)
+                    VKField("Meghívókód", text: $form.invite, kind: .code, problem: problem(.invite, "inviteCode"))
+                    VKField("A neved", text: $form.name, kind: .name, content: .name, problem: problem(.name, "name"))
+                    VKField("E-mail cím", text: $form.email, kind: .email, content: .username, problem: problem(.email, "email"))
+                    VKField("Jelszó · legalább 8 karakter", text: $form.password, kind: .password, content: .newPassword, problem: problem(.password, "password"))
+                    VKButton(busy ? "Pillanat…" : AuthCopy.register) { if !busy { submit() } }.padding(.top, 10)
                     Button(action: onBack) {
-                        Text(AuthCopy.haveAccount).nkFont(15, .semibold).foregroundStyle(.white.opacity(0.85))
+                        Text(AuthCopy.haveAccount).font(.body.weight(.semibold)).foregroundStyle(VK.ink2)
                             .frame(maxWidth: .infinity).frame(height: 44)
                     }
                     .buttonStyle(.plain)
@@ -151,12 +152,13 @@ private struct ServerErrorCard: View {
     let error: AuthError
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            NKGlyph("repeat-peach", Color(hex: 0xF7A8C4), size: 20)
-            Text(hungarianText(error)).nkFont(14, .medium).foregroundStyle(.white)
+            Image(systemName: "exclamationmark.circle.fill").font(.body).foregroundStyle(VK.worse).accessibilityHidden(true)
+            Text(hungarianText(error)).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .nkGlass(18)
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color(hex: 0xF06A9A).opacity(0.6), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.worse.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(VK.worse.opacity(0.6), lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 }

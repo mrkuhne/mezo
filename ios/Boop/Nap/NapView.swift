@@ -135,39 +135,58 @@ struct NapView: View {
         return nil
     }
 
+    /// Not connected, syncing, learning, offline, loading or a failed brief — in the new look (S6 `mezo-r36n9.288.10`):
+    /// back and the account on the glass, a quiet lit head with a still ring holding the state's word, the words and
+    /// the one action; the Health row and the calendar note below.
     private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
-        NKTabPage(hue: .forma, heroHeight: nil, compact: NKCompact(palette: Hue.forma.orb, title: "Forma", value: copy.orb, line: copy.title)) {
-            VStack(spacing: 0) {
-                NKTitleRow(bellCount: 0, onBell: { toast = "Az értesítések hamarosan" }, onPlus: nil,
-                           onAvatar: openAccount, onBack: onHome)
-                    .padding(.top, 54)
-                // the phases have nothing to scroll to yet: the strip only says where the day is
-                NKTabStrip(tabs: DayPhase.allCases.map(\.name),
-                           selected: .constant(DayPhase.at(BoopClock.now()).name))
-                    .allowsHitTesting(false)
-                    .accessibilityHint("A napod betöltése után működik")
-                    .padding(.top, 10)
-                RisingOrb(hue: .forma, score: nil, display: copy.orb, caption: copy.orbCaption, motion: motion)
-                    .frame(height: 260).padding(.top, 20)
-                    .saturation(offline ? 0.35 : 1)
-                Text(copy.caps).nkFont(14, .semibold).tracking(2.6).foregroundStyle(.white.opacity(0.85)).padding(.top, 22)
-                Text(copy.title).nkFont(38, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center).minimumScaleFactor(0.7)
-                    .padding(.horizontal, 20).padding(.top, 10)
-                Text(copy.sentence).nkFont(16).lineSpacing(3).foregroundStyle(.white.opacity(0.82)).multilineTextAlignment(.center)
-                    .padding(.horizontal, 30).padding(.top, 10)
-                if let action = copy.action {
-                    NKPill(action, wide: false, action: onAction).padding(.top, 18)
+        ScrollView {
+            VStack(spacing: VK.gap) {
+                VStack(spacing: 14) {
+                    HStack {
+                        if let onHome { VKCloseButton(symbol: "chevron.left", label: "Vissza") { onHome() } }
+                        Spacer()
+                        VKCloseButton(symbol: "person.crop.circle", label: "A fiókod", action: openAccount)
+                    }
+                    .padding(.top, 8)
+                    ZStack {
+                        VKRing(spec: VKRingSpec(value: s.syncFraction, hue: .neutral), size: 150, stroke: 12, sweeps: false)
+                        VStack(spacing: 2) {
+                            Text(copy.orb).font(.system(.largeTitle, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
+                                .monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
+                            if let c = copy.orbCaption { Text(c).font(.footnote).foregroundStyle(VK.ink2) }
+                        }
+                        .frame(width: 110)
+                    }
+                    .opacity(offline ? 0.6 : 1)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([copy.orb == "–" ? nil : copy.orb, copy.orbCaption].compactMap { $0 }.joined(separator: " "))
+                    .accessibilityHidden(copy.orb == "–")
+                    Text(vkSentence(copy.caps)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Text(copy.title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+                    Text(copy.sentence).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let action = copy.action {
+                        VKButton(action, action: onAction).frame(maxWidth: 280).padding(.top, 4)
+                    }
                 }
-                Spacer(minLength: 0)
+                .padding(.horizontal, 20).padding(.bottom, 28)
+                .frame(maxWidth: .infinity)
+                .background { VKHeroPanel(tone: .nodata) }
+                VStack(spacing: 12) {
+                    if let link { ConnectCard(link: link) { connecting = true } }
+                    if s == .noCalendar {
+                        VKNote(icon: "calendar", title: "A naptárad még üres nálam",
+                               line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
+                    }
+                }
+                .padding(.horizontal, 16)
             }
-        } content: {
-            if let link { ConnectCard(link: link) { connecting = true } }
-            if s == .noCalendar {
-                NKBoopCard(pre: "A naptárad még üres nálam. Add hozzá a Google-fiókod az iPhone-on: ",
-                           em: "Beállítások › Naptár › Fiókok", post: ", és onnan én is látom.")
-            }
-            Color.clear.frame(height: 90)
+            .padding(.bottom, 120)
         }
+        .scrollIndicators(.hidden)
+        .background(VK.ground.ignoresSafeArea())
+        .preferredColorScheme(.dark)
     }
 
     private func act(_ s: NapEmptyState) {
@@ -305,5 +324,16 @@ func napCopy(_ s: NapEmptyState) -> NapCopy {
     case .ready:
         NapCopy(orb: "✓", orbCaption: nil, caps: "KÉSZEN ÁLLOK", title: "Holnap reggel jön az első üzenetem",
                 sentence: "Minden adatod megvan. Reggel elmondom, hogyan aludtál és mire lesz erőd.", action: nil)
+    }
+}
+
+extension NapEmptyState {
+    /// How far the empty page's still ring is filled: the backfill's progress, or the nights learned out of 14.
+    var syncFraction: Double? {
+        switch self {
+        case .syncing(let p): p
+        case .learning(let n): Double(n) / Double(NapEmptyState.nightsNeeded)
+        default: nil
+        }
     }
 }
