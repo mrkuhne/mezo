@@ -128,7 +128,9 @@ struct ScoreDetailContent {
             ?? (reading?.calibrating.map { "még tanulom (\($0.have)/\($0.need) nap)" } ?? (goal ?? "nincs még adat"))
         var delta: String?
         var color = VK.ink2
-        if let value, let normal {
+        // steps and active energy still grow during the day: no verdict against a whole day's normal
+        let cumulative = k == .steps || k == .activeKcal
+        if let value, let normal, !cumulative {
             if normal.contains(value) { delta = "a szokásos sávban" }
             else {
                 let above = value > normal.upperBound
