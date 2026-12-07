@@ -3432,5 +3432,16 @@
     "mit_kapsz": "A fülekről nyíló belső képernyők (bejelentkezés, este, alvás, súly, gyors rögzítés, beállítások) is az új sötét kinézetet kapják, ugyanazokkal a gombokkal és adatokkal.",
     "session": "Boop — mély képernyők átfestése",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.8": {
+    "cim": "S6 Kaja oldal: napi Kaja-pontszám, célok, minőségi tényezők, vércukor-idővonal",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Az Étel helyén a Kaja oldal: egy 0–100-as napi Kaja-pontszám számlapon (evőeszközök között), ami megmondja, mi vitte fel és mi húzta le; Kaja-célok (kalória, makrók, rost, víz, napi 20 g kreatin, cukor, só, telített zsír), mindegyik automatikusan számolva és átírható; makrók, nettó energia, becsült vércukorhatás a nap idővonalán; minden tényező saját oldallal; egy kereső a receptekhez, a szokásos ételekhez és a kamrához. A Ma kártya és a Napló is ezt a pontszámot mutatja.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9.288"
   }
 }

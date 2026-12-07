@@ -15,7 +15,8 @@ struct CaptureSheetTests {
     @Test func theTrimmedSheetShowsNoHiddenDoor() {
         #expect(CaptureSheet.doors.map(\.title) == ["Víz", "Kiegészítők", "Edzés indítása", "Sport", "Súly", "Check-in",
                                                     "Napló", "Alvás"])
-        #expect(CaptureSheet.foodChips.map(\.title) == ["Fotó", "Szöveg", "Vonalkód", "Ital"])
+        // recipes and pantry are back (mezo-r36n9.288.8): only the weekly menu stays hidden
+        #expect(CaptureSheet.foodChips.map(\.title) == ["Fotó", "Szöveg", "Vonalkód", "Recept", "Kamra", "Ital"])
     }
 
     @Test func everyDoorOpensSomethingReal() {

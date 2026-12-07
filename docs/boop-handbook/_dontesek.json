@@ -2749,5 +2749,30 @@
     "valasztas": "A Test fül mintája jóváhagyva („Mehet, ajánlással”): a súly heti tempója zöld, ha a célod felé haladsz, piros, ha távolodsz; a testi értékek szokásos sávja az utolsó 30 napból számol.",
     "miert": "A fogyás vagy izomépítés célja dönti el, mi a jó irány; a 30 napos sávot a Ma oldal pontszámai is használják, így a két oldal nem mond ellent egymásnak.",
     "kovetkezmeny": "Súlytartásnál és évad nélkül a súly szürke marad; a ritkán mért értékek (testzsír, izomtömeg, VO₂max) 90 napra néznek vissza, mert ritkán mérjük őket."
+  },
+  "d-2026-12-07-boop-szamlap": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Étel",
+      "Ma"
+    ],
+    "cim": "Minden pontszám ugyanazt a számlapot kapja",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "A Kaja oldal számlapja (rovátkás gyűrű, 0 és 100 a két végén, középen a szám és egy szó) lesz minden pontszám közös formája; a Kaja oldalon kisebb méretben, kés és villa között.",
+    "miert": "Egy forma minden pontszámra: egy pillantásra olvasható, és az oldalak egymás mellett is egyformán beszélnek.",
+    "kovetkezmeny": "A többi oldal (Ma, Test, Edzés) a saját soron következő munkájában veszi át ugyanezt a számlapot."
+  },
+  "d-2026-12-07-kaja-kreatin": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Étel"
+    ],
+    "cim": "Napi 20 g kreatin a Kaja-célok között",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A Kaja-célok közé bekerült a kreatin, napi 20 g-os céllal; a bevitt mennyiséget a táplálékkiegészítő-pipákból számolja (a kamra adagjával), és mint minden cél, átírható.",
+    "miert": "A tulajdonos kérése a terv futása közben.",
+    "kovetkezmeny": "Ha nincs kreatin-pipa a napon, a cél „nincs adat”-ot mutat, nem nullát; a 20 g telítő adag — ha ez fenntartó adagra (3–5 g) változik, a célt egy érintéssel át lehet írni."
   }
 }

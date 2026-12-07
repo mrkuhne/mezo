@@ -275,3 +275,9 @@ extracts from the meal photo / text — no extra AI call (owner condition: „au
 - Server scoring: `feature/nutrition/service/MealScoringService.java` (per meal; no day aggregate);
   `companion/service/DayEvaluationEngine.java` (closed-day base score, internal).
 - S4 day picker: `feat/boop-vilagos-s4-edzes` — `VKCalendar.swift`, week strip (to become `VKWeekStrip`).
+
+## 11. Addendum (2026-12-07, during the build)
+
+- **One dial for every score** (owner, spike rounds): the Kaja hero uses `VKDialRing`, the dial the other score pages (Terhelés, Regeneráció, Alvás) move to as well; S4 adopts it once it is on main. Recorded in `_dontesek.json` (`d-2026-12-07-boop-szamlap`).
+- **Daily 20 g creatine goal** (owner: „vegyünk fel napi 20g kreatint”): a target-group goal `creatine`, automatic value 20 g, overridable like every other goal (`d-2026-12-07-kaja-kreatin`).
+- **Recipes and pantry are visible again**: only the weekly menu (Étel › Hét) stays hidden — the Kaja search needs both.

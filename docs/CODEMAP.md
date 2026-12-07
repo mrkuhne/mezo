@@ -33,7 +33,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | [lifegoal](#lifegoal) | ✓ | 1 | [lifegoal](features/lifegoal.md) |
 | [llmlog](#llmlog) | ✓ | 2 | [companion](features/companion.md) |
 | [mail](#mail) | ✓ | 1 | [mail](features/mail.md) |
-| [meal](#meal) | ✓ | 3 | [fuel](features/fuel.md) |
+| [meal](#meal) | ✓ | 4 | [fuel](features/fuel.md) |
 | [medication](#medication) | ✓ | 1 | · |
 | [needs](#needs) | ✓ | 1 | [needs](features/needs.md) |
 | [notification](#notification) | ✓ | 1 | [_platform-notifications](features/_platform-notifications.md) |
@@ -622,7 +622,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -875,24 +875,29 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
-  - **entities→tables:** `MealEntity`→`meal`, `MealItemEntity`→`meal_item`, `WaterLogEntity`→`water_log`
-  - **repositories:** `MealItemRepository`, `MealRepository`, `WaterLogRepository`
+  - **entities→tables:** `KajaGoalOverrideEntity`→`kaja_goal_override`, `MealEntity`→`meal`,
+    `MealItemEntity`→`meal_item`, `WaterLogEntity`→`water_log`
+  - **repositories:** `KajaGoalOverrideRepository`, `MealItemRepository`, `MealRepository`, `WaterLogRepository`
   - **services:** `FuelDayService`, `GoalDailyIntakeAdapter`, `GoalIntakeAdherenceAdapter`, `MealAiDraftService`,
     `MealAiDraftValidator`, `MealCoachContextReader`, `MealCoachEagerListener`, `MealCoachLlm`, `MealCoachPrompt`,
     `MealCoachService`, `MealCoachStore`, `MealCompositeLines`, `MealDraftLlm`, `MealPhotoService`, `MealSavedEvent`,
     `MealService`, `WaterLogService`
-  - **controllers→contract:** `FuelPlanController`→`FuelPlanApi`, `MealAiDraftController`→`MealAiLogApi`,
-    `MealController`→`MealApi`, `MealPhotoController`→`MealPhotoApi`
+  - **controllers→contract:** `FuelPlanController`→`FuelPlanApi`, `KajaController`→`KajaApi`,
+    `MealAiDraftController`→`MealAiLogApi`, `MealController`→`MealApi`, `MealPhotoController`→`MealPhotoApi`
   - **mappers:** `MealMapper`
   - **config:** `MealAiLogProperties`
-  - **other:** `DayPlanService`, `FuelPlanMapper`, `MealDayAdjustmentPort`, `MealItemRecipeOverrideJson`,
-    `MealProvenanceJson`, `MealRescoreRunner`, `MealSaturatedFatBackfillRunner`, `SeasonContextPort`, `SeasonMenuPort`
+  - **other:** `DayPlanService`, `EfsaReference`, `FuelPlanMapper`, `KajaContributorEngine`, `KajaDayInput`,
+    `KajaDayService`, `KajaGoal`, `KajaGoalService`, `KajaProperties`, `KajaResult`, `MealDayAdjustmentPort`,
+    `MealItemRecipeOverrideJson`, `MealProvenanceJson`, `MealRescoreRunner`, `MealSaturatedFatBackfillRunner`,
+    `SeasonContextPort`, `SeasonMenuPort`
 - **Contract** `api/feature/meal/fuel-plan.yml` — 2 operations
   - **endpoints:** GET /api/fuel/plan/{date} · GET /api/fuel/usuals
+- **Contract** `api/feature/meal/kaja.yml` — 2 operations
+  - **endpoints:** GET /api/fuel/kaja/{date} · PUT /api/fuel/kaja/goals/{key}
 - **Contract** `api/feature/meal/meal-photo.yml` — 4 operations
   - **endpoints:** POST /api/meal/{id}/photo · GET /api/meal/{id}/photo · DELETE /api/meal/{id}/photo ·
     DELETE /api/meal/photos
@@ -900,14 +905,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **endpoints:** GET /api/fuel/day/{date} · GET /api/fuel/week/{start} · POST /api/meal · PUT /api/meal/{id} ·
     DELETE /api/meal/{id} · POST /api/meal/ai-draft · GET /api/recipe/{id}/logs · GET /api/meal/coach ·
     GET /api/meal/{id}/coach · POST /api/water-log · DELETE /api/water-log/{id}
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 30 IT + 10 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 32 IT + 12 unit
   - **ITs:** `ClientRefIdempotencyIT`, `FuelDayMovementIT`, `FuelDayRecoveryIT`, `FuelDayServiceIT`,
-    `GoalDailyIntakeAdapterIT`, `GoalIntakeAdherenceAdapterIT`, `MealAiDraftApiIT`, `MealAiDraftServiceIT`,
-    `MealAiDraftSwitchOffApiIT`, `MealAiLlmUnavailableApiIT`, `MealAiUploadLimitApiIT`, `MealApiIT`, `MealCoachApiIT`,
-    `MealCoachServiceIT`, `MealCoachStoreIT`, `MealCoachSwitchOffApiIT`, `MealDrinkApiIT`, `MealItemRecipeOverridesIT`,
-    `MealOverridesIT`, `MealOverridesScoringIT`, `MealOverridesServiceIT`, `MealPhotoIT`,
-    `MealRecipeCompositeScoringIT`, `MealRepositoryIT`, `MealRescoreRunnerIT`, `MealSaturatedFatBackfillRunnerIT`,
-    `MealServiceIT`, `NutritionTargetsPropertiesIT`, `RecipeLogsServiceIT`, `WaterLogApiIT`
+    `GoalDailyIntakeAdapterIT`, `GoalIntakeAdherenceAdapterIT`, `KajaDayApiIT`, `KajaGoalServiceIT`,
+    `MealAiDraftApiIT`, `MealAiDraftServiceIT`, `MealAiDraftSwitchOffApiIT`, `MealAiLlmUnavailableApiIT`,
+    `MealAiUploadLimitApiIT`, `MealApiIT`, `MealCoachApiIT`, `MealCoachServiceIT`, `MealCoachStoreIT`,
+    `MealCoachSwitchOffApiIT`, `MealDrinkApiIT`, `MealItemRecipeOverridesIT`, `MealOverridesIT`,
+    `MealOverridesScoringIT`, `MealOverridesServiceIT`, `MealPhotoIT`, `MealRecipeCompositeScoringIT`,
+    `MealRepositoryIT`, `MealRescoreRunnerIT`, `MealSaturatedFatBackfillRunnerIT`, `MealServiceIT`,
+    `NutritionTargetsPropertiesIT`, `RecipeLogsServiceIT`, `WaterLogApiIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `MealPopulator`,
     `PantryCatalogPopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `RecipePopulator`,
     `RecoveryPeriodPopulator`, `TrainPopulator`, `WaterLogPopulator`, `WeightLogPopulator`
@@ -963,7 +969,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **entities→tables:** `DietSettingsEntity`→`diet_settings`, `SensitivityProfileEntity`→`sensitivity_profile`
@@ -1341,7 +1347,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-01, done) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-01, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-07, done)
