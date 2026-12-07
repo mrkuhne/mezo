@@ -6,8 +6,8 @@ import BoopCore
 /// its own state; nothing here reads a store or the clock.
 enum EdzesFulBuild {
     static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
-    private static let dayNames = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
-    private static let months = ["január", "február", "március", "április", "május", "június", "július", "augusztus",
+    static let dayNames = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
+    static let months = ["január", "február", "március", "április", "május", "június", "július", "augusztus",
                                  "szeptember", "október", "november", "december"]
 
     static let calendar: Calendar = {

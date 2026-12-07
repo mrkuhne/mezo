@@ -115,6 +115,14 @@ struct EdzesRoom: View {
     /// Every mezociklus — the Mezociklus tab's card actions, tiles and pages (mezo-r36n9.177).
     @State private var mezo: MezociklusokModel?
     @State private var mezoFlow = MezoFlowState()
+    /// S4 (`mezo-r36n9.288.6`): the shell's Edzés tab shows the Világos face; the room's flows stay the same.
+    @Environment(\.edzesVilagos) private var vilagos
+    @Environment(SportStore.self) private var sportStore: SportStore?
+    @State private var fulDay: String?
+    @State private var fulLayer: EdzesFulLayer?
+    @State private var fulCalendar = false
+    @State private var fulSportLog = false
+    @State private var fulBusy = false
 
     init(tab: EdzesTab = .ma) {
         #if DEBUG
@@ -132,6 +140,10 @@ struct EdzesRoom: View {
 
     var body: some View {
         let c = brief.map { maiCopy($0, .mozgas) }
+        Group {
+        if vilagos {
+            vilagosFace
+        } else {
         NKAreaPage(hue: hue, name: areaName(hue), eyebrow: areaEyebrow(hue, tab: selected),
                    level: c?.score.map { Double($0) / 100 }, display: c?.score.map { "\($0)" },
                    headline: c?.headline ?? "Még gyűjtöm a mai képet",
@@ -145,6 +157,8 @@ struct EdzesRoom: View {
                    onAsk: { openDestination(.chat) }) {
             content
             Color.clear.frame(height: 10)
+        }
+        }
         }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
@@ -460,6 +474,230 @@ struct EdzesRoom: View {
         case .blokk: blokk
         case .gyakorlatok: gyakorlatok
         case .elozmenyek: elozmenyek
+        }
+    }
+
+    // MARK: - Világos face (S4)
+
+    @ViewBuilder private var vilagosFace: some View {
+        ZStack {
+            EdzesFulView(model: fulModel, actions: fulActions)
+            if let layer = fulLayer {
+                fulLayerView(layer)
+                    .background(VK.ground.ignoresSafeArea())
+                    .transition(.move(edge: .trailing))
+                    .zIndex(2)
+            }
+        }
+        .sheet(isPresented: $fulCalendar) {
+            VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
+                            marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
+                fulCalendar = false
+                fulPick(EdzesFulBuild.ymd(picked))
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(VK.ground)
+        }
+        .sheet(isPresented: $fulSportLog) {
+            SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
+                sportStore?.noteLogged(payload)
+                fulSportLog = false
+                toast = "\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve"
+            }
+        }
+        .task {
+            guard let sportStore else { return }
+            await sportStore.load()
+            await sportStore.schedule.load()
+            await sportStore.bodyWeek.load()
+        }
+    }
+
+    private var fulToday: String { store?.day ?? EdzesFulBuild.ymd(Date()) }
+
+    private func fulPick(_ date: String) {
+        withAnimation(.smooth(duration: 0.25)) { fulDay = date == fulToday ? nil : date }
+    }
+
+    private func fulShow(_ layer: EdzesFulLayer?) {
+        withAnimation(.smooth(duration: 0.3)) { fulLayer = layer }
+    }
+
+    private var fulCalendarMarks: Set<String> {
+        var marks = Set(workout?.weekDoneDates ?? [])
+        for d in sportStore?.week?.days ?? [] where d.gym.contains(where: \.done) || d.sport.contains(where: \.done) {
+            marks.insert(d.date)
+        }
+        return marks
+    }
+
+    private var fulModel: EdzesFulModel {
+        let today = fulToday
+        let selected = fulDay ?? today
+        let gymDone = Set(workout?.weekDoneDates ?? [])
+        let week = sportStore?.week
+        let card = selected == today ? fulTodayCard
+            : EdzesFulBuild.otherDay(selected, today: today, overview: week, gymDone: gymDone)
+        return EdzesFulModel(
+            dayTitle: EdzesFulBuild.dayTitle(selected, today: today), dateLine: EdzesFulBuild.dateLine(selected),
+            week: EdzesFulBuild.week(selected: selected, today: today, overview: week, gymDone: gymDone),
+            today: card, mezo: fulMezo,
+            loads: EdzesFulBuild.loads(sportStore?.schedule.weeksLoad?.weeks ?? [], weekStart: week?.weekStart),
+            muscles: EdzesFulBuild.muscles(sportStore?.bodyWeek.body),
+            sport: fulSport, ageText: nil)
+    }
+
+    private var fulMezo: EdzesFulMezo? {
+        if let r = mezo?.groups.running {
+            return EdzesFulMezo(title: r.title, split: r.split, week: r.currentWeek, weeks: r.weeks, loads: r.loads,
+                                phases: r.phases, dateText: r.dateText)
+        }
+        // The list has not arrived (or failed) but today's block is known: show it from the block, never „nincs".
+        guard let b = block, b.weeks > 0 else { return nil }
+        let loads = (1...b.weeks).map { 0.45 + 0.5 * Double($0) / Double(b.weeks) }
+        return EdzesFulMezo(title: b.title, split: b.split.isEmpty ? nil : b.split, week: b.currentWeek, weeks: b.weeks,
+                            loads: loads, phases: [], dateText: EdzesFulBuild.dateLine(b.endDate).components(separatedBy: ",").first.map { "\($0)-ig" } ?? "")
+    }
+
+    private var fulSport: EdzesFulSport {
+        let today = fulToday
+        let rows: [EdzesFulSport.Row] = (sportStore?.week?.days ?? []).flatMap { d in
+            d.sport.filter { $0.state != "SKIPPED" }.enumerated().map { i, item in
+                let when = [EdzesFulBuild.dayTitle(d.date, today: today).lowercased(), item.time].compactMap { $0 }
+                    .joined(separator: " ")
+                let detail = item.done ? item.durationMin.map { "\($0) perc" }
+                    : d.date < today ? "kimaradt" : item.durationMin.map { "tervezett, \($0) perc" } ?? "tervezett"
+                return EdzesFulSport.Row(id: "\(d.date)-\(i)", name: item.label ?? item.kind.name, when: when,
+                                         done: item.done, detail: detail)
+            }
+        }
+        return EdzesFulSport(rows: rows, done: rows.filter(\.done).count, planned: rows.count)
+    }
+
+    /// Today's card from the room's own decision (`maKind`), in the Világos shape.
+    private var fulTodayCard: EdzesFulToday {
+        let kind = maKind
+        let primaryKind = MaHeroPrimary.resolve(kind, running: running, hasResult: store?.finishedToday != nil)
+        let primary: EdzesFulToday.Primary = switch primaryKind {
+        case .start: .start
+        case .resume: .resume
+        case .result: .result
+        case .none: .none
+        }
+        let takeToday = kind == .potlas && store?.session == nil && store?.pickedDay != nil
+        switch kind {
+        case .today, .potlas, .done:
+            let own = brief?.day.session?.title ?? workout?.title ?? ""
+            let title = kind == .potlas ? (workout?.title ?? own) : kind == .done ? doneTitle(own) : own
+            let dayNumber = block?.days.firstIndex(where: \.isCurrent).map { $0 + 1 }
+            return EdzesFulToday(
+                kind: kind == .done ? .done : kind == .potlas ? .potlas : .workout,
+                label: kind == .done ? "megvolt" : kind == .potlas ? "pótlás" : "mai edzés",
+                title: title, line: kind == .potlas ? maTimeLine(kind) : nil, primary: primary,
+                progress: runningProgress, canPickOtherDay: canPickOtherDay && kind != .done, canTakeToday: takeToday,
+                badge: EdzesFulBuild.badge(currentWeek: block?.currentWeek, dayNumber: dayNumber),
+                focus: EdzesFulBuild.focus(workout?.exercises.map(\.muscle) ?? []),
+                facts: kind == .done ? [] : EdzesFulBuild.facts(
+                    time: kind == .potlas ? nil : (brief?.day.session?.time ?? brief?.day.session?.plannedTime),
+                    minutes: workout?.durationEst ?? brief?.day.session?.minutes,
+                    exercises: workout?.exercises.count ?? 0))
+        case .rest:
+            if let line = sportDayLine {
+                return EdzesFulToday(kind: .sport, label: "ma", title: "Ma sport van", line: line, primary: .none,
+                                     canPickOtherDay: canPickOtherDay, canTakeToday: false)
+            }
+            return EdzesFulToday(kind: .rest, label: "ma", title: "Pihenőnap",
+                                 line: store?.todayIndex.flatMap { maNextSessionLine(days: block?.days ?? [], todayIndex: $0) }
+                                     ?? "A mezociklusod szerint ma nincs edzés.",
+                                 primary: .none, canPickOtherDay: canPickOtherDay, canTakeToday: false)
+        case .none:
+            if let line = sportDayLine {
+                return EdzesFulToday(kind: .sport, label: "ma", title: "Ma sport van", line: line, primary: .none,
+                                     canPickOtherDay: false, canTakeToday: false)
+            }
+            if store?.problem != nil, workout == nil {
+                return EdzesFulToday(kind: .unreachable, label: "ma", title: "Most nem érem el",
+                                     line: "A mai edzéstervedet most nem érem el. Ha visszajön a net, itt lesz.",
+                                     primary: .none, canPickOtherDay: false, canTakeToday: false)
+            }
+            if store?.today == nil {
+                return EdzesFulToday(kind: .loading, label: "ma", title: "Betöltöm…", line: "Betöltöm a mai edzésedet.",
+                                     primary: .none, canPickOtherDay: false, canTakeToday: false)
+            }
+            return EdzesFulToday(kind: .none, label: "ma", title: "Ma nincs edzés",
+                                 line: "Nincs futó mezociklusod, ami mára edzést tervezne.", primary: .none,
+                                 canPickOtherDay: false, canTakeToday: false)
+        }
+    }
+
+    private var fulActions: EdzesFulActions {
+        EdzesFulActions(
+            start: { startOrResume() },
+            result: { phase = .result },
+            otherDay: { showOtherDays = true },
+            takeToday: { released = []; Task { _ = await store?.pick(nil) } },
+            openMezo: { if let r = mezo?.groups.running { mezoFlow.cover = .detail(r) } else { mezoFlow.cover = .list } },
+            buildOrStart: { fulShow(.start) },
+            openSport: { openDestination(.room(RoomEntry(.sport))) },
+            logSport: { fulSportLog = true },
+            customWorkout: { fulShow(.custom) },
+            customSport: { fulSportLog = true },
+            weekPlan: { fulShow(.plan) },
+            calendar: { fulCalendar = true },
+            pickDay: { fulPick($0) },
+            openSettings: { showGym = true },
+            openScore: {})
+    }
+
+    @ViewBuilder private func fulLayerView(_ layer: EdzesFulLayer) -> some View {
+        switch layer {
+        case .start:
+            EdzesFulStartPage(options: fulStartOptions, loading: fulBusy,
+                              onBack: { fulShow(nil) },
+                              onBuild: { fulShow(nil); openNewBlock() },
+                              onStart: { option in Task { await fulStart(option) } })
+        case .plan:
+            EdzesFulPlanLayer(onBack: { fulShow(nil) }, mezo: fulMezo,
+                              onBuild: { fulShow(.start) }, onOpenMezo: fulActions.openMezo)
+        case .custom:
+            EdzesFulCustomLayer(onBack: { fulShow(nil) }, onStart: { id in
+                Task {
+                    guard let uuid = UUID(uuidString: id) else { return }
+                    if let message = await store?.pick(uuid) { toast = message; return }
+                    fulShow(nil)
+                    startOrResume()
+                }
+            })
+        }
+    }
+
+    private var fulStartOptions: [EdzesFulStartOption] {
+        let g = mezo?.groups ?? .empty
+        func opt(_ c: MezoCard, _ kind: EdzesFulStartOption.Kind) -> EdzesFulStartOption {
+            let detail = [c.split, c.weeks > 0 ? "\(c.weeks) hét" : nil, c.dateText.isEmpty ? nil : c.dateText]
+                .compactMap { $0 }.joined(separator: " · ")
+            return EdzesFulStartOption(id: c.id, kind: kind, title: c.title, detail: detail, loads: c.loads)
+        }
+        return g.upcoming.map { opt($0, .planned) } + g.templates.map { opt($0, .template) } + g.closed.map { opt($0, .closed) }
+    }
+
+    private func fulStart(_ option: EdzesFulStartOption) async {
+        guard let mezo, !fulBusy else { return }
+        let g = mezo.groups
+        fulBusy = true
+        defer { fulBusy = false }
+        var started: WireBlock?
+        switch option.kind {
+        case .planned: if let c = g.upcoming.first(where: { $0.id == option.id }) { started = await mezo.activate(planned: c) }
+        case .template: if let c = g.templates.first(where: { $0.id == option.id }) { started = await mezo.start(template: c) }
+        case .closed: if let c = g.closed.first(where: { $0.id == option.id }) { started = await mezo.rerun(closed: c) }
+        }
+        if started != nil {
+            await refreshAfterMezo()
+            fulShow(nil)
+            toast = "Elindult: \(option.title)"
+        } else {
+            toast = mezo.lastError ?? "Most nem sikerült elindítani"
         }
     }
 

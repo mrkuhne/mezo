@@ -99,6 +99,7 @@ struct VilagosShell: View {
     private var edzesTab: some View {
         NapView(initialRoom: .mozgas, onHome: { select(.ma) })
             .environment(\.roomEntry, RoomEntry(.mozgas))
+            .environment(\.edzesVilagos, true)
             .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
     }
 
