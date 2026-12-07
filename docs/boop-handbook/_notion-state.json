@@ -3408,7 +3408,7 @@
     },
     "kezikonyv:02-ma/widgetek": {
       "page_id": "4258968e-752b-81b0-a626-d2f5b937dfc9",
-      "hash": "5ecb34aa8b5a"
+      "hash": "606ec43d92c4"
     },
     "jegyek:mezo-r36n9.194": {
       "page_id": "4258968e-752b-811b-a3f1-fb9748757c9e",
@@ -4333,6 +4333,14 @@
     "dontesek:d-2026-12-07-rpg-szunetel": {
       "page_id": "42f8968e-752b-81aa-803c-f6f830b3e0fc",
       "hash": "ba6d62e5c9ea"
+    },
+    "kezikonyv:02-ma/terheles-pontszam": {
+      "page_id": "42f8968e-752b-81a0-ae75-c15ce7c34367",
+      "hash": "e5db2cbff5ec"
+    },
+    "funkciok:boop-terheles-pontszam": {
+      "page_id": "42f8968e-752b-810e-80e7-d324323fa996",
+      "hash": "pending-relations"
     }
   }
 }

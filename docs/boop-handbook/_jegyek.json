@@ -3280,8 +3280,8 @@
   },
   "mezo-r36n9.288.2": {
     "cim": "Terhelés napi pontszám a szerveren, célsáv a Regenerációból",
-    "tipus": "Új funkció",
-    "szakasz": "Világos újrahúzás",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
     "terulet": [
       "Ma"
     ],
@@ -3298,5 +3298,14 @@
     ],
     "mit_kapsz": "Képeken láthattad az új Ma oldalt és a Regeneráció részletoldalt világos és sötét változatban; a sötétet választottad, és a színei, méretei bekerültek a tervbe, ebből épül az új app.",
     "munkamenet": "workout-session-issues-da4878"
+  },
+  "mezo-r36n9.288": {
+    "cim": "Világos újrahúzás: négy fül, plusz gomb, három napi pontszám",
+    "tipus": "Szakasz",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "Világos, nyugodt Boop négy füllel (Ma · Napló · Edzés · Test) és három napi pontszámmal: Terhelés, Regeneráció, Alvás."
   }
 }
