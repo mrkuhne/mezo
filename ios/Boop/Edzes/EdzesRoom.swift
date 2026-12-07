@@ -168,13 +168,13 @@ struct EdzesRoom: View {
         .sheet(isPresented: $showRestEnd) {
             if let key = ReminderHub.userKey {
                 RestEndSheet(hue: hue, userKey: key, onChanged: { Task { await ReminderHub.restEnd?.modeChanged() } })
-                    .presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
             }
         }
         .sheet(isPresented: $showGym) {
             if let store {
                 GymSheet(store: store, hue: hue)
-                    .presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
             }
         }
         // The per-user folders are built when the session signs in, which can land a render
@@ -317,7 +317,7 @@ struct EdzesRoom: View {
                 Task { if let message = await store?.pick(id) { toast = message } }
             }
             .presentationDetents([.medium, .large])
-            .presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
         }
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
