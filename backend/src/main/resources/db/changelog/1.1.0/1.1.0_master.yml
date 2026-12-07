@@ -692,3 +692,10 @@ databaseChangeLog:
         - sqlFile:
             relativeToChangelogFile: true
             path: script/202612071800_mezo-r36n9.288.5_create_day_marker.sql
+  - changeSet:
+      id: "1.1.0:202612072000_mezo-r36n9.288.8_create_kaja_goal_override"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612072000_mezo-r36n9.288.8_create_kaja_goal_override.sql
