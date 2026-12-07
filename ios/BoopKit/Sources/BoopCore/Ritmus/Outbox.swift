@@ -24,6 +24,9 @@ public enum OutboxKind: String, Codable, CaseIterable, Sendable {
     /// A supplement daypart group taken (the room, the quick sheet, the alarm): `FoodClient.tickGroupIntakes` with the
     /// derived `supplementRef` as the key. **Never rename.**
     case supplementTick
+    /// A Napló day marker (`mezo-r36n9.288.5`): the day's whole count of one kind, `PUT /api/day-markers/{day}/{kind}`.
+    /// **Never rename.**
+    case dayMarker
 }
 
 /// One pending write. `id` is the client ref the server keys idempotency on, so a resend never duplicates.
@@ -251,6 +254,13 @@ public actor Outbox {
                 ("supplement|\(item.date)|\(p.daypart)", false)
             } else {
                 ("supplement|\(item.id.uuidString)", false)
+            }
+        // One day's count of one kind is one chain, in tap order: each write carries the whole count, the last wins.
+        case .dayMarker:
+            if let p = RitmusPayload.decode(DayMarkerPayload.self, from: item.payload) {
+                ("daymark|\(p.day)|\(p.kind.rawValue)", true)
+            } else {
+                ("daymark|\(item.id.uuidString)", false)
             }
         }
     }

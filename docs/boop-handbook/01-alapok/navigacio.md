@@ -15,7 +15,7 @@ osszefoglalo: Az app alján négy fül van (Ma · Napló · Edzés · Test), mel
 | Fül | Mi van rajta most |
 |---|---|
 | **Ma** | Az **[új Ma oldal](../02-ma/uj-ma-oldal)**: a három napi pontszám gyűrűje, Boop üzenete, kaja, sport, egészség és a nap idővonala |
-| **Napló** | Ideiglenesen az eddigi Napok lap (az elmúlt 14 nap); az új Napló a következő szeletekben jön |
+| **Napló** | Az új Napló oldal (Világos S3): bejelentkezés, jelölők, napló, aktivitások, mai számok, előző napok — részletek: Napló fül |
 | **Edzés** | Ideiglenesen az eddigi Edzés szoba, a saját belső füleivel |
 | **Test** | Ideiglenesen két ajtó: **Alvás** és **Súly** — a saját szobájuk nyílik a Test fül fölé |
 

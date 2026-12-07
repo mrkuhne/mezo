@@ -9,7 +9,7 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion/embedding/MemoryEmbeddingWriter.java
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/DecisionContextAssemblerAdapter.java
   - api/feature/journal/journal.yml
-related: [dayclose, boop-ios, me, companion, ritual, _platform-data-layer, _platform-api-backend, _platform-notifications]
+related: [dayclose, day-markers, boop-ios, me, companion, ritual, _platform-data-layer, _platform-api-backend, _platform-notifications]
 ---
 
 # Journal — Free-Prose Notes + Narrative Memory Embedding

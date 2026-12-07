@@ -3354,5 +3354,16 @@
     "mit_kapsz": "A pontszám-lapok görbéje magát a pontszámot is mutatja napról napra, nem csak a mért értékeket.",
     "session": "Ma — új váz és kezdőoldal",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.5": {
+    "cim": "Napló fül — bejelentkezés, jelölők, napló, mai számok",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Napló"
+    ],
+    "mit_kapsz": "A Napló fül egy helyen mutatja a mai bejelentkezést, a gyors jelölőket (víz, koffein, alkohol, kiegészítők), a mai naplósorokat, az edzéseket és öt mai számot, alatta az előző 13 napot.",
+    "session": "Boop — Napló fül",
+    "szulo": "mezo-r36n9.288"
   }
 }
