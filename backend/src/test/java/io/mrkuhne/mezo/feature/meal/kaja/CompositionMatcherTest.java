@@ -32,6 +32,31 @@ class CompositionMatcherTest {
         assertThat(TABLE.match(null)).isEmpty();
     }
 
+    /** Step-2 review I-2: short aliases match whole words only; a dish of two foods is not one of them. */
+    @Test
+    void shortAliasesNeedTheWholeWord() {
+        assertThat(TABLE.match("zabtej")).isEmpty();
+        assertThat(TABLE.match("babapiskóta")).isEmpty();
+        assertThat(TABLE.match("borjúpörkölt")).isEmpty();
+        assertThat(TABLE.match("májkrém")).isEmpty();
+        assertThat(TABLE.match("diós bejgli")).isEmpty();
+        assertThat(TABLE.match("almás pite")).isEmpty();
+        assertThat(TABLE.match("Vajtök krémleves").orElseThrow().tags()).contains("veg");
+    }
+
+    @Test
+    void aDishOfTwoFoodsMatchesNeither() {
+        assertThat(TABLE.match("sonkás pizza")).isEmpty();
+        assertThat(TABLE.match("kolbászos lecsó")).isEmpty();
+        assertThat(TABLE.match("csirkemell")).isPresent(); // csirke inside csirkemell is the same word, not a dish
+    }
+
+    @Test
+    void juiceAndGyrosCarryNoFlatteringOrPunishingTag() {
+        assertThat(TABLE.match("narancslé").orElseThrow().tags()).doesNotContain("fruit");
+        assertThat(TABLE.match("gyros").orElseThrow().tags()).doesNotContain("fried");
+    }
+
     @Test
     void tagsComeFromTheSeed() {
         assertThat(TABLE.match("Lazac").orElseThrow().tags()).contains("omega3");

@@ -58,35 +58,63 @@ public class FoodComposition {
     }
 
     /**
-     * The food a line name names: every alias word must appear in order, the earlier words exactly and the last one
-     * as a word start (Hungarian suffixes: „csirkemellel”); the longest alias wins. Empty when nothing matches.
+     * The food a line name names. Every alias word must appear in order: the earlier words exactly, the last one as a
+     * word start (Hungarian suffixes: „csirkemellel”) — but only when it has at least {@value #PREFIX_MIN} letters, so
+     * „zab” never names „zabtej” nor „bab” „babapiskóta”. An alias inside a longer alias's words is dropped
+     * („kenyér” in „teljes kiőrlésű kenyér”); if two different foods remain, the line is a dish („sonkás pizza”) and
+     * names neither. Empty when nothing matches.
      */
     public Optional<Food> match(String name) {
         if (name == null || name.isBlank()) {
             return Optional.empty();
         }
         String[] tokens = words(name);
-        Alias best = null;
+        List<Hit> hits = new ArrayList<>();
         for (Alias a : aliases) {
-            if ((best == null || a.length() > best.length()) && contains(tokens, a.words())) {
-                best = a;
+            int at = indexOf(tokens, a.words());
+            if (at >= 0) {
+                hits.add(new Hit(a, at, at + a.words().length));
             }
         }
-        return Optional.ofNullable(best).map(Alias::food);
+        List<Hit> kept = hits.stream().filter(h -> hits.stream().noneMatch(o -> o != h && o.covers(h))).toList();
+        Set<Food> foods = kept.stream().map(h -> h.alias().food()).collect(Collectors.toSet());
+        return foods.size() == 1 ? Optional.of(foods.iterator().next()) : Optional.empty();
     }
 
-    private static boolean contains(String[] tokens, String[] alias) {
+    private static final int PREFIX_MIN = 5;
+
+    /** An alias found at tokens [from, to). */
+    private record Hit(Alias alias, int from, int to) {
+        /** Strictly the bigger match over the same words (more tokens, or the same tokens and a longer alias). */
+        boolean covers(Hit o) {
+            boolean spans = from <= o.from && to >= o.to;
+            return spans && (to - from > o.to - o.from || alias.length() > o.alias.length());
+        }
+    }
+
+    /** A word start, allowing the Hungarian final-vowel lengthening before a suffix: sonka → sonkás, alma → almás. */
+    private static boolean startsWithStem(String token, String alias) {
+        if (token.startsWith(alias)) {
+            return true;
+        }
+        char last = alias.charAt(alias.length() - 1);
+        char longer = last == 'a' ? 'á' : last == 'e' ? 'é' : 0;
+        return longer != 0 && token.startsWith(alias.substring(0, alias.length() - 1) + longer);
+    }
+
+    private static int indexOf(String[] tokens, String[] alias) {
         for (int i = 0; i + alias.length <= tokens.length; i++) {
             boolean ok = true;
             for (int j = 0; j < alias.length && ok; j++) {
                 String t = tokens[i + j];
-                ok = j == alias.length - 1 ? t.startsWith(alias[j]) : t.equals(alias[j]);
+                boolean last = j == alias.length - 1;
+                ok = last && alias[j].length() >= PREFIX_MIN ? startsWithStem(t, alias[j]) : t.equals(alias[j]);
             }
             if (ok) {
-                return true;
+                return i;
             }
         }
-        return false;
+        return -1;
     }
 
     private static String[] words(String s) {

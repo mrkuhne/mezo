@@ -37,7 +37,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -191,8 +190,8 @@ public class KajaDayService {
     }
 
     /**
-     * A scoring line with its step-2 extras: grams, the composition table's micros for those grams (null when the
-     * name matches no food or the unit is not a mass), and tags — the food's own plus the pantry category's.
+     * A scoring line with its step-2 extras: grams, the composition table's micros for those grams and the food's tags
+     * (both null when the name matches no food or the unit is not a mass).
      */
     private Line toLine(UUID mealId, ScoredLine l) {
         Double grams = n(l.amountG());
@@ -203,14 +202,8 @@ public class KajaDayService {
             food.get().per100().forEach((k, v) -> m.put(k, v * grams / 100.0));
             micros = m;
         }
-        Set<String> tags = null;
-        if (food.isPresent() || l.category() != null) {
-            tags = new HashSet<>(food.map(FoodComposition.Food::tags).orElse(Set.of()));
-            String fromCategory = CATEGORY_TAG.get(l.category());
-            if (fromCategory != null) {
-                tags.add(fromCategory);
-            }
-        }
+        // tags only from a matched food with grams: a pantry category alone is no knowledge of them (review I-1)
+        Set<String> tags = micros != null ? food.get().tags() : null;
         String category = l.category() != null ? l.category()
             : food.flatMap(f -> f.tags().stream().map(TAG_CATEGORY::get).filter(Objects::nonNull).findFirst()).orElse(null);
         return new Line(mealId, d(l.kcal()), d(l.p()), d(l.c()), d(l.f()), n(l.fiberG()), n(l.sugarG()), n(l.saltG()),
@@ -427,8 +420,6 @@ public class KajaDayService {
         return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private static final Map<String, String> CATEGORY_TAG = Map.of("vegetables", "veg", "fruits", "fruit",
-        "legumes", "legume");
     private static final Map<String, String> TAG_CATEGORY = Map.of("veg", "vegetables", "fruit", "fruits",
         "legume", "legumes", "wholegrain", "grains");
 

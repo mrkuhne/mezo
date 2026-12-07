@@ -99,7 +99,8 @@ class KajaDayApiIT extends ApiIntegrationTest {
 
         JsonNode unknown = day(DAY.plusDays(1));
         assertThat(goal(unknown, "potassium").get("value").isNull()).isTrue();
-        assertThat(contributorKeys(unknown)).doesNotContain("micros");
+        // review I-1: a pantry category alone is no tag knowledge — no zero for veg-fruit / wholegrain
+        assertThat(contributorKeys(unknown)).doesNotContain("micros", "veg-fruit", "wholegrain", "processed-meat");
     }
 
     private static JsonNode goal(JsonNode day, String key) {
