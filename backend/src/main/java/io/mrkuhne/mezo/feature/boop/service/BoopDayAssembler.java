@@ -180,7 +180,8 @@ public class BoopDayAssembler {
             weight(user, date),
             recovery(user, date),
             seasonContext.render(user, date),
-            training.sport());
+            training.sport(),
+            loadItems(user, date, zone));
     }
 
     // ------------------------------------------------------------------ sleep
@@ -372,39 +373,54 @@ public class BoopDayAssembler {
             ? (int) Duration.between(w.getStartAt(), w.getEndAt()).toMinutes() : 0;
     }
 
-    /**
-     * Yesterday's training load, each real session counted ONCE. The owner's logged gym / sport
-     * sessions are the truth; a live Health workout that {@link WorkoutReconciler} matches to one
-     * of them is not an extra load — it only lends minutes / kcal where the log has none. Health
-     * workouts with no logged counterpart (a run, a Watch-only workout) count as they are.
-     */
+    /** Yesterday's training load: the sum of yesterday's {@link #loadItems} (each real session once). */
     private BoopDay.WorkoutLoad yesterdayLoad(UUID user, LocalDate date, ZoneId zone) {
-        LocalDate yesterday = date.minusDays(1);
-        List<LoggedSession> logged = loggedSessions.loggedSessions(user, yesterday, yesterday, zone);
-        Map<UUID, Integer> lentMinutes = new HashMap<>();
-        Map<UUID, Integer> lentKcal = new HashMap<>();
         int minutes = 0;
         int kcal = 0;
+        for (Load l : loads(user, date.minusDays(1), zone)) {
+            minutes += l.item().minutes();
+            kcal += l.kcal();
+        }
+        return new BoopDay.WorkoutLoad(minutes, kcal);
+    }
+
+    /** A day's training sessions for the Terhelés score (mezo-r36n9.288.2). */
+    private List<BoopDay.LoadItem> loadItems(UUID user, LocalDate date, ZoneId zone) {
+        return loads(user, date, zone).stream().map(Load::item).toList();
+    }
+
+    private record Load(BoopDay.LoadItem item, int kcal) {}
+
+    /**
+     * A day's training load, each real session counted ONCE. The owner's logged gym / sport
+     * sessions are the truth; a live Health workout that {@link WorkoutReconciler} matches to one
+     * of them is not an extra load — it only lends minutes / kcal where the log has none. Health
+     * workouts with no logged counterpart (a run, a Watch-only workout) count as they are (no effort value).
+     */
+    private List<Load> loads(UUID user, LocalDate day, ZoneId zone) {
+        List<LoggedSession> logged = loggedSessions.loggedSessions(user, day, day, zone);
+        Map<UUID, Integer> lentMinutes = new HashMap<>();
+        Map<UUID, Integer> lentKcal = new HashMap<>();
+        List<Load> out = new ArrayList<>();
         for (WearableWorkoutEntity w : wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(
-                user, yesterday, yesterday)) {
-            int wMinutes = w.getStartAt() != null && w.getEndAt() != null && w.getEndAt().isAfter(w.getStartAt())
-                ? (int) Duration.between(w.getStartAt(), w.getEndAt()).toMinutes() : 0;
+                user, day, day)) {
+            int wMinutes = workoutMinutes(w);
             int wKcal = w.getKcal() == null ? 0 : w.getKcal();
-            Optional<LoggedSession> match = reconciler.match(new WorkoutReconciler.HealthWorkout(
-                w.getActivityType(), w.getStartAt(), w.getEndAt(), w.getKcal(), w.getAvgHr()), logged);
+            Optional<LoggedSession> match = reconciler.match(health(w), logged);
             if (match.isPresent()) {
                 lentMinutes.merge(match.get().id(), wMinutes, Math::max);
                 lentKcal.merge(match.get().id(), wKcal, Integer::sum);
             } else {
-                minutes += wMinutes;
-                kcal += wKcal;
+                out.add(new Load(new BoopDay.LoadItem("health", wMinutes, null), wKcal));
             }
         }
         for (LoggedSession s : logged) {
-            minutes += s.minutes() > 0 ? s.minutes() : lentMinutes.getOrDefault(s.id(), 0);
-            kcal += s.kcal() != null ? s.kcal() : lentKcal.getOrDefault(s.id(), 0);
+            int minutes = s.minutes() > 0 ? s.minutes() : lentMinutes.getOrDefault(s.id(), 0);
+            int kcal = s.kcal() != null ? s.kcal() : lentKcal.getOrDefault(s.id(), 0);
+            String kind = s.kind() == LoggedSession.Kind.GYM ? "gym" : "sport";
+            out.add(new Load(new BoopDay.LoadItem(kind, minutes, s.rpe()), kcal));
         }
-        return new BoopDay.WorkoutLoad(minutes, kcal);
+        return out;
     }
 
     // ------------------------------------------------------------------ fuel

@@ -17,6 +17,8 @@ import org.springframework.validation.annotation.Validated;
  *                     fewer means the "learning" state.
  * @param llmTimeout   how long the brief waits for the LLM's words before it answers with the rule
  *                     verdicts (the phone gives up after 20 s; a slow model must not cost the brief).
+ * @param terhelesFullUnits  load units (RPE × minutes + movement) that read as 100 % Terhelés (mezo-r36n9.288.2).
+ * @param terhelesCurveUnits the log curve's scale: {@code 100 × ln(1 + TE/curve) / ln(1 + full/curve)}.
  */
 @Validated
 @ConfigurationProperties(prefix = "mezo.boop")
@@ -24,5 +26,7 @@ public record BoopProperties(
         @DefaultValue("9000") @Min(1) int stepsGoal,
         @DefaultValue("3") @Min(0) int regenPerDay,
         @DefaultValue("14") @Min(1) int nightsNeeded,
-        @DefaultValue("8s") @NotNull Duration llmTimeout) {
+        @DefaultValue("8s") @NotNull Duration llmTimeout,
+        @DefaultValue("1200") @Min(1) int terhelesFullUnits,
+        @DefaultValue("300") @Min(1) int terhelesCurveUnits) {
 }
