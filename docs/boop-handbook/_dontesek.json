@@ -2737,5 +2737,17 @@
     "valasztas": "A próbaváltozat második körének sötét változata („menjünk a sötéttel”): izzó gyűrűk, saját fényes fejlécpanel, kigyulladó görbék, üvegsáv alul.",
     "miert": "Az első, egyszerű világos kör „csöves” volt a Bevelhez és a Sleep Cycle-höz képest; a sötét változat fényei, átmenetei és izzásai tetszettek.",
     "kovetkezmeny": "Az átépítés minden lépése a sötét kinézetből épül (a terv 11. része rögzíti a színeket, méreteket). A szerkezet nem változik: Ma · Napló · Edzés · Test + „+”, három gyűrű."
+  },
+  "d-2026-12-07-boop-edzes-ful": {
+    "datum": "2026-12-07",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Az új Edzés fül: heti sáv és naptár, tagolt mai edzés, terhelésmérők, izmok terhelése, szürkébb sötét alap",
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "Hat körös minta után jóváhagyva („Jó, mehet a terv”): fent a hét napjai és bal felső sarokban naptár gomb (minden fülön ez lesz a napválasztó); a mai edzés kártyán név, hol tartunk a mezociklusban, a dolgoztatott izmok, kezdés, hossz és gyakorlatszám, Indítás és Másik nap; mezociklus kártya, alatta Heti terv készítése, Egyedi edzés és Egyedi sport; Kardió és Izom terhelésmérő narancsban; izmonként a terhelés kis izomképpel és összeadódó terem és sport sávval; az indítás utáni részek változatlanok; a sötét alap mindenhol szürkébb lesz.",
+    "miert": "Az előző Edzés oldal puritán és zsúfolt volt; a Bevel-szerű tagolás egy pillantással megmutatja, mi a mai teendő és mennyire fáradtak az izmok, a már tökéletesített edzésindítás pedig nem változik.",
+    "kovetkezmeny": "Új szerver olvasás kell az izmok pillanatnyi terheléséhez; saját edzést adott napra tenni később, külön jegyben."
   }
 }
