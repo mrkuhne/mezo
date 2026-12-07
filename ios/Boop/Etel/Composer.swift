@@ -33,6 +33,10 @@ struct MealStart: Identifiable {
     var editing: BoopCore.Meal?
     /// When the meal was eaten, if not now: a window card's „+" on a window already over (`mezo-r36n9.184`).
     var at: Date?
+    /// A recipe or a usual meal already chosen elsewhere (the Kaja search page, `mezo-r36n9.288.8`): the composer
+    /// opens straight on its draft instead of the list.
+    var recipe: Recipe?
+    var usual: UsualMeal?
 
     /// The composer's mode: the Ital door, a drink card reopened from the room (`mezo-r36n9.160`), or a drink corrected.
     var kind: MealKind {
@@ -644,6 +648,8 @@ private struct MealComposerHost: View {
         }
         #endif
         .task {
+            if let recipe = start.recipe { model.show(.recipes); await model.useRecipe(recipe); return }
+            if let usual = start.usual { await model.chooseUsual(usual); return }
             if let stage = start.entrance.openingStage { model.show(stage); return }
             switch start.entrance {
             case .photo: choosePhoto()

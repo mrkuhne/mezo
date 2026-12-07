@@ -234,3 +234,6 @@ struct KVModel {
         }
     }
 }
+
+/// „egy kiugrás” → „Egy kiugrás”: only the first letter goes up (`capitalized` would lift every word).
+func kajaSentence(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }

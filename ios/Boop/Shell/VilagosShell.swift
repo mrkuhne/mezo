@@ -95,13 +95,9 @@ struct VilagosShell: View {
     }
 
     @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {
-        #if DEBUG
-        if entry.hue == .fuel, KajaSpike.asked != nil {   // throwaway Kaja spike (mezo-r36n9.288.8)
-            KajaSpikeRoot(onClose: { close { room = nil } })
+        if entry.hue == .fuel {   // the Kaja page (mezo-r36n9.288.8)
+            KajaRoot(onClose: { close { room = nil } })
         } else { roomPageReal(entry) }
-        #else
-        roomPageReal(entry)
-        #endif
     }
 
     @ViewBuilder private func roomPageReal(_ entry: RoomEntry) -> some View {

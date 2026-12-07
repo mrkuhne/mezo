@@ -13,6 +13,12 @@ extension FoodClient {
         }
     }
 
+    /// The day a moment falls on, in the food calendar.
+    public func kajaDay(on moment: Date) async throws -> KajaDay {
+        let c = calendar.dateComponents([.year, .month, .day], from: moment)
+        return try await kajaDay(String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0))
+    }
+
     /// The owner's own target for one goal; `nil` returns it to the automatic value.
     public func setKajaGoal(_ key: String, _ value: Double?, date: String? = nil) async throws -> KajaGoal {
         try await call(mapsRefusals: true) {

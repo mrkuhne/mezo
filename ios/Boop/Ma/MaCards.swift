@@ -17,7 +17,7 @@ struct MaKajaCard: View {
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    VKCardHead(icon: "fork.knife", title: "Kaja", trailing: points.map { "Étel-pontszám \($0)" })
+                    VKCardHead(icon: "fork.knife", title: "Kaja", trailing: points.map { "Kaja-pontszám \($0)" })
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(maThousands(d.kcalSoFar)).font(.system(.largeTitle, design: .rounded).weight(.semibold))
                             .monospacedDigit().foregroundStyle(VK.ink)
@@ -33,8 +33,8 @@ struct MaKajaCard: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Kaja: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából, fehérje \(d.proteinG) gramm, "
-                            + "szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm" + (points.map { ", étel-pontszám \($0)" } ?? ""))
-        .accessibilityHint("Megnyitja az Étel részt")
+                            + "szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm" + (points.map { ", Kaja-pontszám \($0)" } ?? ""))
+        .accessibilityHint("Megnyitja a Kaja oldalt")
         .accessibilityAddTraits(.isButton)
     }
 

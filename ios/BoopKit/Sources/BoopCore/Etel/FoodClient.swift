@@ -19,6 +19,8 @@ extension UUID {
 public struct FoodClient: Sendable {
     let client: Client // internal: KajaClient.swift (same module) reads it
     private let cal: Calendar
+    /// The day boundaries every food read uses (Europe/Budapest gregorian).
+    public var calendar: Calendar { cal }
     private let photos: FoodPhotoStore?
 
     /// `photos`: the same store the client was made with (`makeClient(photos:)`); nil = no picture is stored.
