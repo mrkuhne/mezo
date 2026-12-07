@@ -1748,5 +1748,19 @@
       "mezo-r36n9.288.10"
     ],
     "mi_valtozott": "A „+” gomb már nem egy felcsúszó lapot nyit, hanem egyetlen lebegő panelt közvetlenül a gomb fölött, benne csak ikonos gombok a nevükkel. A víz, kiegészítők, súly, alvás és napló gyors rögzítése az új, sötét kinézetet kapta: világító fejléc, egy kártya a választásoknak."
+  },
+  "9dbea0097": {
+    "cim": "A kitöltés és az esti zárás az új sötét kinézetben",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Világos újrahúzás",
+    "jegyek": [
+      "mezo-r36n9.288.10"
+    ],
+    "mi_valtozott": "A kitöltés kérdéseinél a gömb helyett egy nagy gyűrűt húzol, minden kérdésnek saját színű, világító fejléce van; a mentés utáni oldal (energiagörbe, válaszok, Boop mondata) is sötét kártyákra került. Az esti zárás festett égbolt helyett lila, világító fejlécet és négy számozott kártyát kapott; a nap értékelése öt egyre erősebb lila kör. Működésükben semmi nem változott."
   }
 }
