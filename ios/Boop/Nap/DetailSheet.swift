@@ -37,7 +37,7 @@ struct DetailSheetView: View {
             }
         }
         .presentationDetents([.medium, .large], selection: $detent)
-        .presentationBackground(NK.ground)
+        .presentationBackground(kind == .sleep ? VK.ground : NK.ground)   // the sleep sheet is in the new look (S6)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .onAppear {
