@@ -6,11 +6,11 @@ allapot: Élesben
 hol: [iPhone app]
 szulo: 00-attekintes
 szakasz: [B2, B3, B4, B5, Kezdőlap]
-osszefoglalo: Egy lap, ahonnan bármit rögzíthetsz, ami a webes gyors logolásban volt — étkezés, ital, víz, kiegészítők, edzés indítása, sport, súly, check-in, napló, alvás, kiadás —, a lebegő „+” gombról; a súly, az alvás, a sport és a naplósor egy hétre visszamenőleg is rögzíthető.
+osszefoglalo: Egy lebegő panel a „+” fölött, ahonnan bármit rögzíthetsz, ami a webes gyors logolásban volt — étkezés, ital, víz, kiegészítők, edzés indítása, sport, súly, check-in, napló, alvás, kiadás —, a lebegő „+” gombról; a súly, az alvás, a sport és a naplósor egy hétre visszamenőleg is rögzíthető.
 ---
 
 ## Mit csinál
-A lebegő üveg **„+”** gomb (jobb alsó sarok; a kör fölött és egy szoba sávja fölé följebb ülve, a beszélgetésen elrejtve; a képernyőolvasó „Rögzítés”-nek mondja) egy lapot nyit „Mit rögzítesz?” címmel. A kezdőlapon korábban Boop alatt álló **öt gyorsajtó** (Étkezés · Víz · Súly · Check-in · Napló) 2026-11-28 óta nincs — mind az öt ezen a lapon van. Rajta minden, ami a régi webes gyors logolásban volt (a tulajdonos döntése, 2026-11-24):
+A **„+”** gomb (az alsó sáv jobb végén, egy szoba fölött lebegő üveggomb; a képernyőolvasó „Rögzítés”-nek mondja) **2026-12-07 óta egy lebegő panelt nyit közvetlenül a gomb fölött** (a tulajdonos kérése): nincs fejléce, nincs alatta szövegsáv, csak egy sötét üvegkocka, benne színes ikonok a nevükkel — felül az étkezés négy bejárata, alatta a nyolc gyors rögzítő. Mögötte elsötétül az oldal; mellé koppintva bezárul. Egy ikonra koppintva azonnal az nyílik meg. A gyors rögzítők saját lapjai (víz, kiegészítők, súly, alvás, napló) az új sötét kinézetben vannak: egy kocka, benne a választási lehetőségek. A kezdőlapon korábban Boop alatt álló **öt gyorsajtó** (Étkezés · Víz · Súly · Check-in · Napló) 2026-11-28 óta nincs — mind az öt ezen a lapon van. Rajta minden, ami a régi webes gyors logolásban volt (a tulajdonos döntése, 2026-11-24):
 
 - **Étkezés** — Fotó · Szöveg · Vonalkód · Recept · Kamra · **Ital**: megnyitja az étkezés rögzítését a választott bejárattal
   (az Ital a hatodik, pont nélküli rekesz — lásd *Italok*);
@@ -28,7 +28,7 @@ A lebegő üveg **„+”** gomb (jobb alsó sarok; a kör fölött és egy szob
   és **melyik reggel ébredtél** (Ma · Tegnap · Más nap). Az órád mérte éjszakáit nem kell beírni, ez a kézi út (óra
   nélkül, vagy egy délutáni alváshoz); ha az órád már mérte azt az éjszakát, csak a minősítésed kerül mellé;
 - **Kiadás** — készpénz pár másodperc alatt (lásd a Pénz területet);
-- alul egy mező: „Mondd vagy írd: ebéd, csirke rizzsel…” — szöveges étkezés.
+- a szöveges étkezés a **Szöveg** ikonról indul (a korábbi alsó „Mondd vagy írd…” mező 2026-12-07-én megszűnt).
 
 ## Hogyan működik
 - A víz és a kiegészítők azonnal a szerverre mennek (net kell; net nélkül megmondja).
@@ -46,6 +46,7 @@ A lebegő üveg **„+”** gomb (jobb alsó sarok; a kör fölött és egy szob
 A spec szerint egyetlen gyűjtőlap van minden gyors rögzítésre, hogy ne kelljen keresgélni, melyik helyen kell valamit
 felvinni. A tulajdonos 2026-11-24-én kérte, hogy a lap a webes kilenc ajtót mind tudja, és a kezdőlapon is legyen
 gombja; 2026-11-28-án az alsó sáv eltűntével a „+” lebegő gombbá vált, a kezdőlapi gyorsajtók pedig megszűntek.
+2026-12-07-én az új sötét kinézettel a lap lebegő panellé egyszerűsödött: egy kocka, csak ikonok — „túl sok kocka össze-vissza” helyett egy pillantásra áttekinthető.
 
 ## Beállítások
 Nincs. A kiegészítők listáját az Étel szoba beállításaiban állítod össze.

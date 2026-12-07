@@ -155,7 +155,7 @@ struct ShellView: View {
         .environment(\.openDestination, { router.go($0) })
         .environment(\.openMeal, { meal = $0 })
         .environment(\.openCapture, { capturing = true })
-        .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
+        .vkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
         .mealMoment(moment)
         .onAppear {
             moment.onToast = { toast = $0 }
@@ -187,7 +187,7 @@ struct ShellView: View {
                 .penzSheetStyle([.large])
         }
         .sheet(item: $quick) { kind in
-            quickSheet(kind).penzSheetStyle([.large])
+            quickSheet(kind).vkSheetStyle([.large])
         }
         .sheet(isPresented: $previewNaploDay) {
             if let ritmus, let y = ritmus.calendar.date(byAdding: .day, value: -1, to: ritmus.clock()) {

@@ -56,7 +56,17 @@ struct QuickFoot: View {
 }
 
 @MainActor private func quickHint(_ text: String) -> some View {
-    Text(text).nkFont(12.5).foregroundStyle(.white.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
+    Text(text).font(.footnote).foregroundStyle(VK.ink3).frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+}
+
+@MainActor private func quickLabel(_ text: String) -> some View {
+    Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+}
+
+@MainActor private func quickProblem(_ text: String) -> some View {
+    Text(text).font(.footnote).foregroundStyle(VK.worse).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
 }
 
 // MARK: - Víz
@@ -72,26 +82,36 @@ struct WaterSheet: View {
     static let amounts = [100, 200, 300, 500, 750]
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: quickEyebrow, title: "Víz") {
-            VStack(alignment: .leading, spacing: 12) {
-                NKMono("MENNYIT ITTÁL?")
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                    ForEach(Self.amounts, id: \.self) { ml in
-                        Button { Task { await send(ml) } } label: {
-                            VStack(spacing: 4) {
-                                Text(waterLabel(ml)).nkFont(22, .semibold).foregroundStyle(.white)
-                                Text("\(ml) ml").nkFont(12).foregroundStyle(.white.opacity(0.55))
+        VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Víz") {
+            // one card, the amounts inside it (owner 2026-12-07: one card per choice grid)
+            VKCard(padding: 16) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Mennyit ittál?").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 14) {
+                        ForEach(Self.amounts, id: \.self) { ml in
+                            Button { Task { await send(ml) } } label: {
+                                VStack(spacing: 6) {
+                                    Image(systemName: "drop.fill").font(.system(size: 14 + CGFloat(Self.amounts.firstIndex(of: ml) ?? 0) * 2.5, weight: .semibold))
+                                        .foregroundStyle(VK.fat)
+                                        .frame(width: 52, height: 52).background(Circle().fill(VK.fat.opacity(0.22)))
+                                        .shadow(color: VK.fat.opacity(0.3), radius: 8)
+                                        .accessibilityHidden(true)
+                                    Text(waterLabel(ml)).font(.system(.headline, design: .rounded)).foregroundStyle(VK.ink)
+                                    Text("\(ml) ml").font(.caption).foregroundStyle(VK.ink3)
+                                }
+                                .frame(maxWidth: .infinity).contentShape(Rectangle())
                             }
-                            .frame(maxWidth: .infinity).frame(height: 74).nkGlass(18)
+                            .buttonStyle(.plain)
+                            .disabled(busy)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(waterLabel(ml)), \(ml) milliliter")
+                            .accessibilityAddTraits(.isButton)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(busy)
                     }
                 }
-                if let problem { Text(problem).nkFont(13.5).foregroundStyle(.white.opacity(0.8)) }
-                quickHint("Az Étel szoba Ma lapján ugyanez a számláló áll.")
             }
-            .padding(.horizontal, 2)
+            if let problem { quickProblem(problem) }
+            quickHint("Az Étel szoba Ma lapján ugyanez a számláló áll.")
         }
     }
 
@@ -129,18 +149,18 @@ struct WeightSheet: View {
     }
 
     var body: some View {
-        NKSheetFrame(hue: .forma, eyebrow: quickEyebrow, title: "Súly") {
-            VStack(alignment: .leading, spacing: 14) {
-                NKScale(label: "SÚLY", value: kg, step: 0.1, range: 30...250, hue: .forma, format: { kgText($0) },
+        VKSheetFrame(tone: .regeneracio, eyebrow: quickEyebrow, title: "Súly") {
+            VStack(alignment: .leading, spacing: 12) {
+                VKScale(label: "Súly", value: kg, step: 0.1, range: 30...250, hue: VK.regen2, format: { kgText($0) },
                         onChange: { kg = $0 },
                         onSet: { typed in
                             if let v = Double(typed.replacingOccurrences(of: ",", with: ".")) { kg = min(250, max(30, v)) }
                         })
-                WhenRow(eyebrow: "MELYIK NAP", hue: .forma, choice: $when)
+                VWhenRow(title: "Melyik nap", hue: VK.regen2, choice: $when)
                 quickHint("Reggel, étkezés előtt a legjobb. Egy napra a legutóbb beírt mérés számít.")
             }
         }
-        .safeAreaInset(edge: .bottom) { QuickFoot(title: "Rögzítem", busy: busy, error: problem) { Task { await save() } } }
+        .safeAreaInset(edge: .bottom) { VKSheetFoot(title: "Rögzítem", busy: busy, error: problem) { Task { await save() } } }
     }
 
     private func save() async {
@@ -180,27 +200,33 @@ struct SleepLogSheet: View {
     private var hours: Double? { sleepDurationHours(bedtime: bedText, wakeup: wakeText) }
 
     var body: some View {
-        NKSheetFrame(hue: .alvas, eyebrow: quickEyebrow, title: "Alvás") {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 12) {
-                    timeBox("LEFEKVÉS", $bed)
-                    timeBox("ÉBREDÉS", $wake)
+        VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Alvás") {
+            VStack(alignment: .leading, spacing: 12) {
+                VKCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 12) {
+                            timeBox("Lefekvés", "moon.fill", $bed)
+                            timeBox("Ébredés", "sun.max.fill", $wake)
+                        }
+                        Rectangle().fill(VK.hairline).frame(height: 1)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(hours.map(sleepHoursText) ?? "–").font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                                .foregroundStyle(hours == nil ? VK.ink3 : VK.ink).monospacedDigit()
+                            Text("alvás").font(.title3.weight(.medium)).foregroundStyle(VK.ink3)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(hours.map(sleepHoursText) ?? "–").nkFont(28, .semibold).foregroundStyle(.white)
-                    Text("alvás").nkFont(13).foregroundStyle(.white.opacity(0.55))
-                }
-                NKInlineStepper(label: "Milyen volt (1–10)", value: quality.map(String.init) ?? "–", hue: .alvas,
-                                onDown: { quality = quality.map { max(1, $0 - 1) } },
-                                onUp: { quality = min(10, (quality ?? 6) + 1) })
-                    .padding(14).nkGlass(16)
-                WhenRow(eyebrow: "MELYIK REGGEL ÉBREDTÉL", hue: .alvas, choice: $when)
+                VKStepper(label: "Milyen volt (1–10)", value: quality.map(String.init) ?? "–",
+                          onDown: { quality = quality.map { max(1, $0 - 1) } },
+                          onUp: { quality = min(10, (quality ?? 6) + 1) })
+                VWhenRow(title: "Melyik reggel ébredtél", hue: VK.alvas2, choice: $when)
                 if let note = whenSleepNote(when) { quickHint(note) }
                 quickHint("Ha az órád mérte az éjszakát, nem kell beírnod — ez a kézi út, például óra nélkül vagy egy délutáni alváshoz. Arra a reggelre kerül, amelyiket választod.")
             }
         }
         .safeAreaInset(edge: .bottom) {
-            QuickFoot(title: "Rögzítem", busy: busy, disabled: hours == nil, error: problem) { Task { await save() } }
+            VKSheetFoot(title: "Rögzítem", busy: busy, disabled: hours == nil, error: problem) { Task { await save() } }
         }
     }
 
@@ -209,16 +235,19 @@ struct SleepLogSheet: View {
         SleepLogPayload(date: morning, bedtime: bed, wakeup: wake, durationH: hours, quality: quality)
     }
 
-    private func timeBox(_ label: String, _ selection: Binding<Date>) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            NKMono(label)
-            DatePicker("", selection: selection, displayedComponents: .hourAndMinute)
+    private func timeBox(_ label: String, _ icon: String, _ selection: Binding<Date>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: icon).font(.footnote).foregroundStyle(VK.alvas2).accessibilityHidden(true)
+                Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            }
+            DatePicker(label, selection: selection, displayedComponents: .hourAndMinute)
                 .labelsHidden()
                 .datePickerStyle(.compact)
                 .colorScheme(.dark)
-                .tint(.white)
+                .tint(VK.alvas2)
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading).nkGlass(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func save() async {
@@ -252,20 +281,23 @@ struct JournalSheet: View {
     private var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        NKSheetFrame(hue: .alvas, eyebrow: quickEyebrow, title: "Napló") {
+        VKSheetFrame(tone: .naplo, eyebrow: quickEyebrow, title: "Napló") {
             VStack(alignment: .leading, spacing: 12) {
-                NKMono("MI TÖRTÉNT?")
-                TextField("", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(.white.opacity(0.4)), axis: .vertical)
-                    .lineLimit(3...8)
-                    .nkFont(16).foregroundStyle(.white)
-                    .focused($focused)
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(18)
-                WhenRow(eyebrow: "MELYIK NAP", hue: .alvas, choice: $when)
+                VKCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Mi történt?").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(VK.ink3), axis: .vertical)
+                            .lineLimit(3...8)
+                            .font(.body).foregroundStyle(VK.ink)
+                            .focused($focused)
+                    }
+                }
+                VWhenRow(title: "Melyik nap", hue: VK.terheles2, choice: $when)
                 quickHint("A Napló oldalon látod a nap sorai között; az esti zárás külön kérdez rá a napra.")
             }
         }
         .safeAreaInset(edge: .bottom) {
-            QuickFoot(title: "Mentem", busy: busy, disabled: words.isEmpty, error: problem) { Task { await save() } }
+            VKSheetFoot(title: "Mentem", busy: busy, disabled: words.isEmpty, error: problem) { Task { await save() } }
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -300,17 +332,23 @@ struct SupplementsSheet: View {
     @State private var note: String?
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: quickEyebrow, title: "Kiegészítők") {
+        VKSheetFrame(tone: .regeneracio, eyebrow: quickEyebrow, title: "Kiegészítők") {
             if !store.groupsLoaded {
-                quickHint("Töltöm a listádat…")
+                HStack(spacing: 10) { ProgressView().tint(VK.ink2); quickHint("Töltöm a listádat…") }
             } else if store.groups.isEmpty {
-                NKNotLiveYet(hue: .fuel, title: "Még nincs kiegészítő listád",
-                             line: "Az Étel szoba beállításaiban állítod össze; utána innen egy koppintás a bevétel.")
+                VKNote(icon: "pills", title: "Még nincs kiegészítő listád",
+                       line: "Az Étel szoba beállításaiban állítod össze; utána innen egy koppintás a bevétel.")
             } else {
-                ForEach(store.groups, id: \.key) { group in row(group) }
-                if let note {
-                    Text(note).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
+                // one card, a row per group
+                VKCard(padding: 4) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(store.groups.enumerated()), id: \.element.key) { i, group in
+                            if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 64) }
+                            row(group)
+                        }
+                    }
                 }
+                if let note { quickHint(note) }
                 quickHint("Egy koppintás az egész csoportot bevettnek jelöli; még egy visszavonja.")
             }
         }
@@ -323,16 +361,24 @@ struct SupplementsSheet: View {
     private func row(_ group: SupplementGroup) -> some View {
         let taken = store.isTaken(group)
         return HStack(spacing: 12) {
+            VKGlyphDisc(icon: taken ? "checkmark" : "pills.fill", hue: taken ? VK.better : VK.regen, size: 40)
             VStack(alignment: .leading, spacing: 2) {
-                Text(group.label).nkFont(16, .semibold).foregroundStyle(.white)
-                Text("\(group.count) tétel").nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                Text(group.label).font(.headline).foregroundStyle(VK.ink)
+                Text("\(group.count) tétel").font(.footnote).foregroundStyle(VK.ink3)
             }
             Spacer(minLength: 8)
-            NKPill(taken ? "Bevéve" : "Bevettem", glyph: taken ? "check-ink" : nil, primary: !taken, wide: false) {
-                Task { note = await store.toggle(group) }
+            Button { Task { note = await store.toggle(group) } } label: {
+                HStack(spacing: 5) {
+                    if taken { Image(systemName: "checkmark").font(.footnote.weight(.bold)).accessibilityHidden(true) }
+                    Text(taken ? "Bevéve" : "Bevettem").font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(taken ? VK.ink : VK.ground)
+                .padding(.horizontal, 14).frame(minHeight: 40)
+                .background { if taken { Capsule().fill(.white.opacity(0.10)) } else { Capsule().fill(.white) } }
             }
+            .buttonStyle(.plain)
             .disabled(store.isBusy(group))
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(18)
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
     }
 }

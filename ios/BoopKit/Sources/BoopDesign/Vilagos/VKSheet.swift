@@ -163,3 +163,89 @@ public struct VKGlyphDisc: View {
             .accessibilityHidden(true)
     }
 }
+
+/// A glass capsule that slides in from the top for 2.2 s („Víz · hozzáadva"), with a success haptic. With an action
+/// („Visszavonom") it stays 6 s and the action is a white capsule at its end. The new look of `nkToast` (S6).
+public struct VKToast: ViewModifier {
+    @Binding var text: String?
+    var action: String?
+    var onAction: () -> Void = {}
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    public func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                if let t = text {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill").font(.subheadline).foregroundStyle(VK.better)
+                            .accessibilityHidden(true)
+                        Text(t).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
+                        if let action {
+                            Button {
+                                onAction()
+                                withAnimation(.easeInOut) { text = nil }
+                            } label: {
+                                Text(action).font(.subheadline.weight(.bold)).foregroundStyle(VK.ground)
+                                    .padding(.horizontal, 12).frame(minHeight: 32)
+                                    .background(Capsule().fill(.white))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.leading, 16).padding(.trailing, action == nil ? 16 : 6).frame(minHeight: 44)
+                    // the glass is a background that takes no touches, so the action button gets its taps
+                    .background { Color.clear.glassEffect(.regular, in: .capsule).allowsHitTesting(false) }
+                    .padding(.top, 6).padding(.horizontal, 16)
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    .accessibilityElement(children: .combine)
+                    .task(id: t) {
+                        try? await Task.sleep(for: .seconds(action == nil ? 2.2 : 6))
+                        withAnimation(.easeInOut) { if text == t { text = nil } }
+                    }
+                }
+            }
+            .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.4, dampingFraction: 0.8), value: text)
+            .sensoryFeedback(.success, trigger: text) { _, new in new != nil }
+    }
+}
+
+public extension View {
+    func vkToast(_ text: Binding<String?>) -> some View { modifier(VKToast(text: text)) }
+    func vkToast(_ text: Binding<String?>, action: String?, onAction: @escaping () -> Void) -> some View {
+        modifier(VKToast(text: text, action: action, onAction: onAction))
+    }
+}
+
+/// The „+" floating over a room page in the new look: a glass circle bottom-right.
+public struct VKFloatingPlus: View {
+    let raised: Bool
+    let action: () -> Void
+    public init(raised: Bool, action: @escaping () -> Void) { self.raised = raised; self.action = action }
+    public var body: some View {
+        VStack {
+            Spacer(minLength: 0)
+            HStack {
+                Spacer(minLength: 0)
+                Button(action: action) {
+                    Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(VK.ink)
+                        .frame(width: 58, height: 58)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .circle)
+                .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+                .accessibilityLabel("Rögzítés")
+            }
+            .padding(.trailing, 20)
+            .padding(.bottom, raised ? 78 : 18)
+        }
+    }
+}
+
+public extension View {
+    /// How a new-look sheet is presented: the ground behind it, the large corner, the grabber.
+    func vkSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
+        presentationDetents(detents)
+            .presentationBackground(VK.ground)
+            .presentationCornerRadius(34)
+            .presentationDragIndicator(.visible)
+    }
+}
