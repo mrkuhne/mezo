@@ -1,39 +1,38 @@
-#if DEBUG
 import SwiftUI
 import BoopDesign
 
 // THROWAWAY SPIKE (mezo-r36n9.288.8): the Kaja page, top to bottom in the owner's order. See KajaSpikeFixtures.
 
-struct KajaSpikeRoot: View {
+struct KajaRoot: View {
     let onClose: () -> Void
     @State private var sub: String?
-    @State private var meal: KSMeal?
-    @State private var factor: KSFactor?
+    @State private var meal: KVMeal?
+    @State private var factor: KVFactor?
 
     var body: some View {
         let asked = KajaSpike.asked ?? "page"
-        let model = KSModel.make(locked: asked == "locked")
+        let model = KVModel.make(locked: asked == "locked")
         ZStack {
-            KajaSpikePage(model: model, onClose: onClose,
+            KajaPage(model: model, onClose: onClose,
                           onOpen: { s in withAnimation(.smooth) { sub = s } },
                           onMeal: { m in withAnimation(.smooth) { meal = m } },
                           onFactor: { f in withAnimation(.smooth) { factor = f } })
             if let sub {
                 Group {
                     switch sub {
-                    case "search": KajaSpikeSearchPage { withAnimation(.smooth) { self.sub = nil } }
-                    case "goals": KajaSpikeGoalsPage(model: model) { withAnimation(.smooth) { self.sub = nil } }
-                    default: KajaSpikeScorePage(model: model) { withAnimation(.smooth) { self.sub = nil } }
+                    case "search": KajaSearchPage { withAnimation(.smooth) { self.sub = nil } }
+                    case "goals": KajaGoalsPage(model: model) { withAnimation(.smooth) { self.sub = nil } }
+                    default: KajaScorePage(model: model) { withAnimation(.smooth) { self.sub = nil } }
                     }
                 }
                 .transition(.move(edge: .trailing)).zIndex(2)
             }
             if let factor {
-                KajaSpikeFactorPage(factor: factor) { withAnimation(.smooth) { self.factor = nil } }
+                KajaFactorPage(factor: factor) { withAnimation(.smooth) { self.factor = nil } }
                     .transition(.move(edge: .trailing)).zIndex(3)
             }
             if let meal {
-                KajaSpikeMealPage(meal: meal) { withAnimation(.smooth) { self.meal = nil } }
+                KajaMealPage(meal: meal) { withAnimation(.smooth) { self.meal = nil } }
                     .transition(.move(edge: .trailing)).zIndex(3)
             }
         }
@@ -45,32 +44,32 @@ struct KajaSpikeRoot: View {
     }
 }
 
-struct KajaSpikePage: View {
-    let model: KSModel
+struct KajaPage: View {
+    let model: KVModel
     let onClose: () -> Void
     let onOpen: (String) -> Void
-    let onMeal: (KSMeal) -> Void
-    let onFactor: (KSFactor) -> Void
+    let onMeal: (KVMeal) -> Void
+    let onFactor: (KVFactor) -> Void
     @State private var grams = true
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: VK.gap) {
-                    KSHero(model: model, onClose: onClose, onScore: { onOpen("score") })
+                    KVHero(model: model, onClose: onClose, onScore: { onOpen("score") })
                     VStack(spacing: VK.gap) {
-                        KSSmallCards(model: model)
-                        KSSearchButton(onOpen: { onOpen("search") })
-                        KSGoalsCard(model: model, onOpen: { onOpen("goals") }).ksTint(KajaHue.kaja.strong, at: .topTrailing, strength: 0.16)
-                        KSMacroCard(model: model, grams: $grams).ksTint(VK.fat, at: .topLeading, strength: 0.16).ksTint(VK.protein, at: .bottomTrailing, strength: 0.14).id("mid")
-                        KSNetEnergyCard(model: model).ksTint(VK.terheles, at: .bottomLeading, strength: 0.16).ksTint(VK.alvas, at: .topTrailing, strength: 0.14)
-                        KSGlucoseCard(model: model).ksTint(VK.terheles2, at: .top, strength: 0.14)
+                        KVSmallCards(model: model)
+                        KVSearchButton(onOpen: { onOpen("search") })
+                        KVGoalsCard(model: model, onOpen: { onOpen("goals") }).kajaTint(VKHue.kaja.strong, at: .topTrailing, strength: 0.16)
+                        KVMacroCard(model: model, grams: $grams).kajaTint(VK.fat, at: .topLeading, strength: 0.16).kajaTint(VK.protein, at: .bottomTrailing, strength: 0.14).id("mid")
+                        KVNetEnergyCard(model: model).kajaTint(VK.terheles, at: .bottomLeading, strength: 0.16).kajaTint(VK.alvas, at: .topTrailing, strength: 0.14)
+                        KVGlucoseCard(model: model).kajaTint(VK.terheles2, at: .top, strength: 0.14)
                         if !model.factors.isEmpty {
                             VKSectionTitle("Minőségi tényezők").id("factors")
-                            KSFactorList(factors: model.factors.sorted { abs($0.points) > abs($1.points) }, onTap: onFactor)
+                            KVFactorList(factors: model.factors.sorted { abs($0.points) > abs($1.points) }, onTap: onFactor)
                         }
                         VKSectionTitle("Idővonal").id("bottom")
-                        KSDayGrid(model: model, onMeal: onMeal)
+                        KVDayGrid(model: model, onMeal: onMeal)
                     }
                     .padding(.horizontal, 16)
                 }
@@ -83,13 +82,13 @@ struct KajaSpikePage: View {
                 proxy.scrollTo(to, anchor: .top)
             }
         }
-        .background(KajaSpike.ground.ignoresSafeArea())
+        .background(VK.ground.ignoresSafeArea())
     }
 }
 
 extension View {
     /// A soft wash of colour under a card's glass, from one corner (as S4 round 6).
-    func ksTint(_ color: Color, at corner: UnitPoint = .topLeading, strength: Double = 0.22) -> some View {
+    func kajaTint(_ color: Color, at corner: UnitPoint = .topLeading, strength: Double = 0.22) -> some View {
         background(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous)
             .fill(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner, startRadius: 0, endRadius: 340)))
     }
@@ -97,8 +96,8 @@ extension View {
 
 // MARK: - Hero: back, title + date, calendar, week strip, the big ring
 
-private struct KSHero: View {
-    let model: KSModel
+private struct KVHero: View {
+    let model: KVModel
     let onClose: () -> Void
     let onScore: () -> Void
 
@@ -119,11 +118,11 @@ private struct KSHero: View {
                     .accessibilityLabel("Naptár")
             }
             .padding(.top, 6)
-            KSWeekStrip(days: model.days)
+            KVWeekStrip(days: model.days)
             HStack(spacing: 26) {
-                KSFork()
-                KSDialRing(value: model.locked ? nil : model.score, word: "jó nap", hue: KajaHue.kaja, locked: model.locked)
-                KSKnife()
+                KVFork()
+                KVDialRing(value: model.locked ? nil : model.score, word: "jó nap", hue: VKHue.kaja, locked: model.locked)
+                KVKnife()
             }
             .padding(.top, 14)
             .padding(.bottom, 4)
@@ -143,12 +142,12 @@ private struct KSHero: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 26)
-        .background { KSHeroPanel() }
+        .background { KVHeroPanel() }
     }
 }
 
 /// Spike-local lighting: deep olive → moss → teal (our own; becomes `VKHeroTone.kaja` in the build).
-private struct KSHeroPanel: View {
+private struct KVHeroPanel: View {
     var body: some View {
         func c(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous)
@@ -164,8 +163,8 @@ private struct KSHeroPanel: View {
 }
 
 /// Spike copy of S4's week strip (production uses S4's `VKWeekStrip`): the mark is the day's Kaja ring.
-private struct KSWeekStrip: View {
-    let days: [KSDay]
+private struct KVWeekStrip: View {
+    let days: [KVDay]
     var body: some View {
         HStack(spacing: 4) {
             ForEach(days) { d in
@@ -177,9 +176,9 @@ private struct KSWeekStrip: View {
                         Circle().stroke(VK.track, lineWidth: 4)
                         if let s = d.score {
                             Circle().trim(from: 0, to: Double(s) / 100)
-                                .stroke(KajaHue.kaja.strong, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                                .stroke(VKHue.kaja.strong, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
-                                .shadow(color: KajaHue.kaja.strong.opacity(0.6), radius: 4)
+                                .shadow(color: VKHue.kaja.strong.opacity(0.6), radius: 4)
                         } else if d.id <= 3 {
                             Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(VK.ink3)
                         }
@@ -201,8 +200,8 @@ private struct KSWeekStrip: View {
 
 // MARK: - Small cards: Minőség · Vércukorhatás
 
-private struct KSSmallCards: View {
-    let model: KSModel
+private struct KVSmallCards: View {
+    let model: KVModel
     var body: some View {
         HStack(spacing: VK.gap) {
             small(icon: "rosette", title: "Minőség", value: model.locked ? nil : "Jó", sub: "8 jó tényező", fraction: 0.72)
@@ -215,7 +214,7 @@ private struct KSSmallCards: View {
                 VKCardHead(icon: icon, title: title, arrow: false)
                 if let value {
                     Text(value).font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
-                    VKTickBar(fraction: fraction, hue: KajaHue.kaja.strong, count: 22)
+                    VKTickBar(fraction: fraction, hue: VKHue.kaja.strong, count: 22)
                     Text(sub).font(.footnote).foregroundStyle(VK.ink3)
                 } else {
                     Text("–").font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink3)
@@ -228,12 +227,12 @@ private struct KSSmallCards: View {
 
 // MARK: - One search door: Receptek · Ételek · Kamra
 
-private struct KSSearchButton: View {
+private struct KVSearchButton: View {
     let onOpen: () -> Void
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass").font(.headline).foregroundStyle(KajaHue.kaja.light)
+                Image(systemName: "magnifyingglass").font(.headline).foregroundStyle(VKHue.kaja.light)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Receptek, ételek, kamra").font(.headline).foregroundStyle(VK.ink)
                     Text("12 recept · 34 étel · 8 a kamrában").font(.footnote).foregroundStyle(VK.ink3)
@@ -243,7 +242,7 @@ private struct KSSearchButton: View {
             }
             .padding(16)
             .background { VKCardBackground(radius: 22) }
-            .ksTint(KajaHue.kaja.strong, at: .leading, strength: 0.18)
+            .kajaTint(VKHue.kaja.strong, at: .leading, strength: 0.18)
         }
         .buttonStyle(.plain)
     }
@@ -251,8 +250,8 @@ private struct KSSearchButton: View {
 
 // MARK: - Kaja-célok
 
-private struct KSGoalsCard: View {
-    let model: KSModel
+private struct KVGoalsCard: View {
+    let model: KVModel
     let onOpen: () -> Void
     var body: some View {
         let (met, of) = model.goalsMet
@@ -268,29 +267,29 @@ private struct KSGoalsCard: View {
         }
         .buttonStyle(.plain)
     }
-    private func group(_ title: String, _ goals: [KSGoal], more: Int = 0) -> some View {
+    private func group(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(title.uppercased()).font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(VK.ink3)
                 Spacer()
                 if more > 0 { Text("+\(more) vitamin, ásványi anyag").font(.caption2).foregroundStyle(VK.ink3) }
             }
-            ForEach(goals) { g in KSGoalBar(goal: g, compact: true) }
+            ForEach(goals) { g in KVGoalBar(goal: g, compact: true) }
         }
     }
 }
 
-struct KSGoalBar: View {
-    let goal: KSGoal
+struct KVGoalBar: View {
+    let goal: KVGoal
     var compact = false
     var body: some View {
         let over = goal.kind == .limit && (goal.value ?? 0) > goal.goal
         let fraction = min((goal.value ?? 0) / goal.goal, 1)
-        let color: Color = goal.kind == .limit ? (over ? VK.worse : VK.ink2) : KajaHue.kaja.strong
+        let color: Color = goal.kind == .limit ? (over ? VK.worse : VK.ink2) : VKHue.kaja.strong
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline) {
                 Text(goal.name).font(compact ? .footnote.weight(.medium) : .subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(KajaHue.kaja.light) }
+                if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(VKHue.kaja.light) }
                 Spacer()
                 if let v = goal.value {
                     Text("\(fmt(v)) / \(fmt(goal.goal)) \(goal.unit)").font(.footnote).monospacedDigit()
@@ -322,8 +321,8 @@ struct KSGoalBar: View {
 
 // MARK: - Makrók
 
-private struct KSMacroCard: View {
-    let model: KSModel
+private struct KVMacroCard: View {
+    let model: KVModel
     @Binding var grams: Bool
     var body: some View {
         VKCard {
@@ -366,8 +365,8 @@ private struct KSMacroCard: View {
 
 // MARK: - Nettó energia
 
-private struct KSNetEnergyCard: View {
-    let model: KSModel
+private struct KVNetEnergyCard: View {
+    let model: KVModel
     var body: some View {
         let net = model.eaten - (model.burned ?? 0)
         VKCard {
@@ -383,7 +382,7 @@ private struct KSNetEnergyCard: View {
                         label("fork.knife", VK.fat, "\(model.eaten)", "evett")
                     }
                 }
-                KSNetScale(net: Double(net))
+                KVNetScale(net: Double(net))
             }
         }
     }
@@ -398,7 +397,7 @@ private struct KSNetEnergyCard: View {
     }
 }
 
-private struct KSNetScale: View {
+private struct KVNetScale: View {
     let net: Double
     var body: some View {
         VStack(spacing: 8) {
@@ -410,7 +409,7 @@ private struct KSNetScale: View {
                                                   startPoint: .leading, endPoint: .trailing))
                         .frame(height: 10)
                         .shadow(color: VK.fat.opacity(0.4), radius: 6)
-                    Circle().fill(KajaSpike.ground).frame(width: 20, height: 20)
+                    Circle().fill(VK.ground).frame(width: 20, height: 20)
                         .overlay(Circle().strokeBorder(.white, lineWidth: 3))
                         .offset(x: x - 10)
                 }
@@ -430,8 +429,8 @@ private struct KSNetScale: View {
 
 // MARK: - Vércukorhatás day curve (estimated)
 
-private struct KSGlucoseCard: View {
-    let model: KSModel
+private struct KVGlucoseCard: View {
+    let model: KVModel
     var body: some View {
         VKCard {
             VStack(alignment: .leading, spacing: 12) {
@@ -440,10 +439,10 @@ private struct KSGlucoseCard: View {
                     Text("becsült").font(.caption2.weight(.bold)).foregroundStyle(VK.ink3)
                         .padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().strokeBorder(VK.ink3, lineWidth: 1))
                 }
-                KSGlucoseCurve(meals: model.meals, from: 6, to: 22, now: 16.9)
+                KVGlucoseCurve(meals: model.meals, from: 6, to: 22, now: 16.9)
                     .frame(height: 120)
                 HStack(spacing: 14) {
-                    legend(KajaHue.kaja.strong, "szépen simít")
+                    legend(VKHue.kaja.strong, "szépen simít")
                     legend(VK.terheles2, "szelídebb domb")
                     legend(VK.terheles, "megdobja")
                 }
@@ -455,15 +454,15 @@ private struct KSGlucoseCard: View {
     }
 }
 
-struct KSGlucoseCurve: View {
-    let meals: [KSMeal]
+struct KVGlucoseCurve: View {
+    let meals: [KVMeal]
     let from: Double
     let to: Double
     let now: Double
     var hourLabels = true
 
     private func height(_ level: Int) -> Double { [0.28, 0.55, 0.95][level] }
-    private func color(_ level: Int) -> Color { [KajaHue.kaja.strong, VK.terheles2, VK.terheles][level] }
+    private func color(_ level: Int) -> Color { [VKHue.kaja.strong, VK.terheles2, VK.terheles][level] }
 
     /// Each meal: a 3-hour bump of its band's height; overlaps add up (capped).
     private func value(at h: Double) -> Double {
@@ -495,19 +494,19 @@ struct KSGlucoseCurve: View {
                     pts.forEach { p.addLine(to: $0) }
                     p.addLine(to: CGPoint(x: last.x, y: h - 4)); p.closeSubpath()
                 }
-                .fill(LinearGradient(colors: [VK.terheles.opacity(0.35), KajaHue.kaja.strong.opacity(0.05)], startPoint: .top, endPoint: .bottom))
+                .fill(LinearGradient(colors: [VK.terheles.opacity(0.35), VKHue.kaja.strong.opacity(0.05)], startPoint: .top, endPoint: .bottom))
                 Path { p in
                     guard let first = pts.first else { return }
                     p.move(to: first); pts.dropFirst().forEach { p.addLine(to: $0) }
                 }
-                .stroke(LinearGradient(colors: [VK.terheles, VK.terheles2, KajaHue.kaja.light], startPoint: .top, endPoint: .bottom),
+                .stroke(LinearGradient(colors: [VK.terheles, VK.terheles2, VKHue.kaja.light], startPoint: .top, endPoint: .bottom),
                         style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
                 .shadow(color: VK.terheles.opacity(0.5), radius: 6)
                 // meal markers on the time axis
                 ForEach(meals) { m in
                     let x = ((m.hour - from) / (to - from)) * w
                     Circle().fill(m.glucose.map(color) ?? VK.ink3).frame(width: 9, height: 9)
-                        .overlay(Circle().strokeBorder(KajaSpike.ground, lineWidth: 2))
+                        .overlay(Circle().strokeBorder(VK.ground, lineWidth: 2))
                         .position(x: x, y: h - 4)
                 }
                 // now line
@@ -526,20 +525,20 @@ struct KSGlucoseCurve: View {
 
 // MARK: - Minőségi tényezők — all on the page, each its own colour, tap → detail sheet
 
-struct KSFactorList: View {
-    let factors: [KSFactor]
-    let onTap: (KSFactor) -> Void
+struct KVFactorList: View {
+    let factors: [KVFactor]
+    let onTap: (KVFactor) -> Void
     var body: some View {
         VStack(spacing: 8) {
             ForEach(factors) { f in
-                Button { onTap(f) } label: { KSFactorRow(factor: f) }.buttonStyle(.plain)
+                Button { onTap(f) } label: { KVFactorRow(factor: f) }.buttonStyle(.plain)
             }
         }
     }
 }
 
-struct KSFactorRow: View {
-    let factor: KSFactor
+struct KVFactorRow: View {
+    let factor: KVFactor
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
@@ -548,7 +547,7 @@ struct KSFactorRow: View {
             }.frame(width: 34, height: 34)
             Text(factor.name).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 6)
-            KSFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(width: 70, height: 12)
+            KVFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(width: 70, height: 12)
             Text(signed).font(.subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(factor.points > 0 ? VK.better : (factor.points < 0 ? VK.worse : VK.ink3))
                 .frame(width: 42, alignment: .trailing)
@@ -556,7 +555,7 @@ struct KSFactorRow: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
         .background { VKCardBackground(radius: 18) }
-        .ksTint(factor.hue, at: .leading, strength: 0.12)
+        .kajaTint(factor.hue, at: .leading, strength: 0.12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -568,7 +567,7 @@ struct KSFactorRow: View {
 }
 
 /// Positive: a fill from the left in the factor's colour; a limit: a tick at its threshold, red past it.
-struct KSFactorBar: View {
+struct KVFactorBar: View {
     let points: Double
     let max: Double
     let limit: Bool
@@ -598,9 +597,9 @@ struct KSFactorBar: View {
 
 // MARK: - Idővonal — the full day on the page: hour grid, „+" on every hour, meals as small cards
 
-struct KSDayGrid: View {
-    let model: KSModel
-    let onMeal: (KSMeal) -> Void
+struct KVDayGrid: View {
+    let model: KVModel
+    let onMeal: (KVMeal) -> Void
     private let hourHeight: CGFloat = 58
     private let from = 6, to = 23
 
@@ -633,11 +632,11 @@ struct KSDayGrid: View {
 
     private func y(_ hour: Double) -> CGFloat { CGFloat(hour - Double(from)) * hourHeight }
 
-    private func mealCard(_ m: KSMeal) -> some View {
+    private func mealCard(_ m: KVMeal) -> some View {
         HStack(spacing: 10) {
             ZStack {
-                Circle().fill(KajaHue.kaja.strong.opacity(0.22))
-                Image(systemName: m.icon).font(.system(size: 13, weight: .bold)).foregroundStyle(KajaHue.kaja.light)
+                Circle().fill(VKHue.kaja.strong.opacity(0.22))
+                Image(systemName: m.icon).font(.system(size: 13, weight: .bold)).foregroundStyle(VKHue.kaja.light)
             }.frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
@@ -649,11 +648,11 @@ struct KSDayGrid: View {
                 }.font(.caption2.weight(.semibold)).monospacedDigit()
             }
             Spacer(minLength: 4)
-            KSMiniScore(score: m.score)
+            KVMiniScore(score: m.score)
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
         .background { VKCardBackground(radius: 16) }
-        .ksTint(KajaHue.kaja.strong, at: .leading, strength: 0.14)
+        .kajaTint(VKHue.kaja.strong, at: .leading, strength: 0.14)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(m.name), \(m.kcal) kilokalória, pontszám \(m.score)")
     }
@@ -674,17 +673,16 @@ struct KSDayGrid: View {
 }
 
 /// A meal's own score as a small ring with the number.
-struct KSMiniScore: View {
+struct KVMiniScore: View {
     let score: Int
     var size: CGFloat = 34
     var body: some View {
         ZStack {
             Circle().stroke(VK.track, lineWidth: 3.5)
             Circle().trim(from: 0, to: Double(score) / 100)
-                .stroke(KajaHue.kaja.strong, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                .stroke(VKHue.kaja.strong, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
             Text("\(score)").font(.system(size: size * 0.34, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(VK.ink)
         }
         .frame(width: size, height: size)
     }
 }
-#endif
