@@ -48,7 +48,7 @@ struct VilagosShell: View {
                     .accessibilityHidden(score != nil || chat)
                     .transition(layerTransition)
                     .zIndex(2)
-                NKFloatingPlus(raised: true) { openCapture() }.accessibilityHidden(score != nil || chat).zIndex(3)
+                VKFloatingPlus(raised: true) { openCapture() }.accessibilityHidden(score != nil || chat).zIndex(3)
             }
             if let score {
                 ScoreDetailPage(kind: score, onBack: { close { self.score = nil } }, onChat: { open(.chat) })

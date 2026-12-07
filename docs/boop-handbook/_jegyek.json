@@ -3421,5 +3421,16 @@
     "mit_kapsz": "A Napló fül soronként mutatja a kézi rögzítést (víz, kávé, ital, kiegészítők, sport) és az automatikus számokat; fent a hét napjai, egy koppintással bármelyik napra váltasz.",
     "session": "Boop — Napló fül",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.10": {
+    "cim": "Mély képernyők átfestése az új sötét kinézetre",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A fülekről nyíló belső képernyők (bejelentkezés, este, alvás, súly, gyors rögzítés, beállítások) is az új sötét kinézetet kapják, ugyanazokkal a gombokkal és adatokkal.",
+    "session": "Boop — mély képernyők átfestése",
+    "szulo": "mezo-r36n9.288"
   }
 }
