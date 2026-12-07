@@ -9,6 +9,11 @@
 - **Rings:** owner decision 2026-12-07 (relayed by the programme session): every progress ring becomes one shared
   „dial" (`VKDialRing`, built by the Kaja session). No second ring is built here: the check-in answer uses today's
   `VKRing` and swaps to `VKDialRing` once it is on main (same for any other ring on a deep screen).
+- **Owner feedback on the first draft (2026-12-07):** (a) the ground is too dark everywhere — the greyer ground
+  `#202125` comes with the Edzés session's kit merge, and every repainted screen uses `VK.ground`, so it follows;
+  the screenshots below were taken with that ground. (b) The „+" sheet is **one card** holding only icon buttons with
+  their names (no tile per door); the doors' short lines stay as VoiceOver text. Same rule for every grid of choices
+  on the deep screens (the quick-log sheets, Este's choices).
 - **App only.** No server, contract, `BoopAPI`, project-file or production data change.
 
 ## The inventory — reachable from the new shell, still in the old look
@@ -19,7 +24,7 @@ reminders page (hidden area guard holds everywhere).
 
 | # | Step (order = how often he meets it) | Screens | Size |
 |---|---|---|---|
-| 1 | **„+" sheet** | „Mit rögzítesz?", the toast every quick log ends with, the floating „+" over a room, the chat's two leftover glyphs | M |
+| 1 | **„+" sheet** | „Mit rögzítesz?" as one card of icon buttons, the toast every quick log ends with, the floating „+" over a room, the chat's two leftover glyphs | M |
 | 2 | **Quick-log sheets** | Víz, Kiegészítők, Súly (weight entry), Alvás (manual night), Napló line; the shared „Mikor?" row | M |
 | 3 | **Check-in** | the questions (the ring is the answer), the payoff page | L |
 | 4 | **Este (day close)** | the evening close, the closed-day card, the refused row | L |

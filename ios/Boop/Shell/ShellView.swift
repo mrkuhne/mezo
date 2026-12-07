@@ -165,7 +165,7 @@ struct ShellView: View {
                 handle(pick, afterSheet: true)
                 capturing = false
             }
-                .presentationDetents([.height(760), .large])
+                .presentationDetents([.height(660), .large])
                 .presentationBackground(VK.ground)
                 .presentationCornerRadius(34)
                 .presentationDragIndicator(.visible)

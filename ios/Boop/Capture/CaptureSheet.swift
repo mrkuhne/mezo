@@ -66,23 +66,17 @@ struct CaptureSheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .ma, eyebrow: "Rögzítés", title: "Mit rögzítesz?") {
-            VKCard {
+            // One card, only icon buttons with their names inside (owner 2026-12-07: „egy kocka és azon belül csak
+            // az ikonok"): the meal entrances first, then the quick doors.
+            VKCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 12) {
-                        VKGlyphDisc(icon: "fork.knife", hue: VK.carbs, size: 44)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Étkezés").font(.headline).foregroundStyle(VK.ink)
-                            Text("Boop kiszámolja, és megmondja, belefér-e").font(.footnote).foregroundStyle(VK.ink2)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    HStack(spacing: 8) {
-                        ForEach(Self.foodChips, id: \.title) { chip($0.title, $0.pick) }
-                    }
+                    groupLabel("Étkezés")
+                    grid(Self.foodChips.map { ($0.title, $0.pick) })
+                    Rectangle().fill(VK.hairline).frame(height: 1)
+                    groupLabel("Gyors rögzítés")
+                    grid(Self.doors.map { ($0.title, $0.pick) })
                 }
             }
-
-            doorGrid
 
             HStack(spacing: 10) {
                 TextField("", text: $text, prompt: Text("Mondd vagy írd: ebéd, csirke rizzsel…").foregroundStyle(VK.ink3))
@@ -100,20 +94,30 @@ struct CaptureSheet: View {
         }
     }
 
-    /// The doors in rows of three; the last row, when it is short, sits in the middle.
-    private var doorGrid: some View {
-        let rows = stride(from: 0, to: Self.doors.count, by: 3).map { Array(Self.doors[$0..<min($0 + 3, Self.doors.count)]) }
-        return VStack(spacing: 10) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: 10) {
-                    // a lone last tile sits in the middle: an empty cell of its own width on each side
-                    if row.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-                    ForEach(row, id: \.title) { door($0) }
-                    if row.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-                }
-                .frame(maxWidth: .infinity)
-            }
+    private func groupLabel(_ text: String) -> some View {
+        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityAddTraits(.isHeader)
+    }
+
+    /// Four to a row; each button is the hue disc and the name under it.
+    private func grid(_ items: [(title: String, pick: CapturePick)]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4), spacing: 14) {
+            ForEach(items, id: \.title) { item in iconButton(item.title, item.pick) }
         }
+    }
+
+    private func iconButton(_ title: String, _ pick: CapturePick) -> some View {
+        Button { onPick(pick) } label: {
+            VStack(spacing: 7) {
+                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 52)
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Self.doors.first { $0.pick == pick }.map { "\($0.title) · \($0.sub)" } ?? title)
     }
 
     /// The meal chips on the sheet: the core only (spec §5.8, `mezo-r36n9.288.3`) — Recept and Kamra belong to a
@@ -145,24 +149,6 @@ struct CaptureSheet: View {
         ("e-penz", "Kiadás", "készpénz", .penzExpense),
         ("bell-cream", "Emlékeztető", "bármire", .reminder),
     ]
-
-    private func chip(_ title: String, _ pick: CapturePick) -> some View {
-        Button { onPick(pick) } label: {
-            VStack(spacing: 6) {
-                Image(systemName: Self.icon(pick)).font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
-                    .accessibilityHidden(true)
-                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity).frame(minHeight: 64)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.08)))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func door(_ d: (glyph: String, title: String, sub: String, pick: CapturePick)) -> some View {
-        VKTile(icon: Self.icon(d.pick), hue: Self.hue(d.pick), title: d.title, sub: d.sub) { onPick(d.pick) }
-    }
 
     /// The new look's glyph for a pick (SF Symbols, filled — spec §11).
     static func icon(_ pick: CapturePick) -> String {
@@ -202,6 +188,7 @@ struct CaptureSheet: View {
         case .quick(.weight): VK.regen2
         case .quick(.sleep): VK.alvas2
         case .quick(.journal), .cover: VK.terheles2
+        case .meal: VK.carbs
         default: VK.ink2
         }
     }
