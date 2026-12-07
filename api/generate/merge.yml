@@ -23,6 +23,7 @@ inputs:
   - inputFile: ../feature/meal/meal.yml
   - inputFile: ../feature/meal/fuel-plan.yml
   - inputFile: ../feature/meal/meal-photo.yml
+  - inputFile: ../feature/meal/kaja.yml
   - inputFile: ../feature/medication/medication.yml
   - inputFile: ../feature/fuel/fuel.yml
   - inputFile: ../feature/companion/companion.yml

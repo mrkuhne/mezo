@@ -361,6 +361,12 @@ public class MealService {
      * one {@code buildItem} already loaded on the write path) and the pantry rows behind ALL their
      * lines come back in ONE batch read, as {@code RecipeService} does — never a query per line.
      */
+    /** The meal's scoring lines (recipe items expanded per ingredient) — the Kaja day engine's input (mezo-r36n9.288.8). */
+    @Transactional(readOnly = true)
+    public List<ScoredLine> scoringLinesOf(UUID userId, MealEntity meal) {
+        return scoringLines(userId, meal);
+    }
+
     private List<ScoredLine> scoringLines(UUID userId, MealEntity meal) {
         Map<UUID, RecipeEntity> recipes = recipesOf(userId, meal);
         Map<UUID, PantryItemEntity> pantryById = pantryForLinesOf(recipes.values());
