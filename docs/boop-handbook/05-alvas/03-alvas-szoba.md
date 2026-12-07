@@ -22,7 +22,7 @@ A Ma oldal reggeli részében az alvás a „Boop mondja” kártya kiemelt szav
 
 ### Az új sötét kinézet (2026-12-07)
 A szoba ma a Test fülről (az alvás-kártyáról) nyílik, és az új, sötét kinézetet viseli: felül lila, világító fejléc
-az alvás-pontszám gyűrűjével, a fő mondattal és Boop mondatával; alatta egy háromállású váltó — **Ma · Hét ·
+az alvás-pontszám számlapjával (ugyanaz a számlap, mint a Ma oldalon), a fő mondattal és Boop mondatával; alatta egy háromállású váltó — **Ma · Hét ·
 Előzmények**. A *Ma* az éjszaka kártyája („Az éjszaka részletei” gombbal), három szám (alvás, mély alvás, nyugalmi
 pulzus), az éjszaka menete és az alvás terület ikonos gombjai egy kártyában (Lefekvés, Előzmények, Mi hat rá). A
 *Hét* a mélyalvás hét oszlopa átlagvonallal, a heti átlag / legjobb / mai, és ami hatott rá. Az *Előzmények* a napok
