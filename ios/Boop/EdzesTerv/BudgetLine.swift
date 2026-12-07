@@ -73,11 +73,11 @@ struct PlanBudgetCard: View {
         VStack(alignment: .leading, spacing: compact ? 7 : 10) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if compact {
-                    Text("HETI KERET").nkFont(10, .semibold, design: .monospaced).tracking(1.2).foregroundStyle(.white.opacity(0.6))
+                    Text("Heti keret").planFont(12, .semibold).foregroundStyle(VK.ink2)
                 }
-                Text("\(data.used)").font(.nkNumber(compact ? 18 : 28)).foregroundStyle(data.over ? planWarn : .white)
+                Text("\(data.used)").planFont(compact ? 19 : 28, .semibold).foregroundStyle(data.over ? PlanInk.warn : VK.ink)
                     .contentTransition(.numericText())
-                Text("/ \(data.capacity) sorozat").nkFont(compact ? 12 : 14).foregroundStyle(.white.opacity(0.75))
+                Text("/ \(data.capacity) sorozat").planFont(compact ? 12 : 14).foregroundStyle(VK.ink2)
                     .lineLimit(1).fixedSize()
                 Spacer(minLength: 6)
                 emphasisCounter
@@ -87,7 +87,7 @@ struct PlanBudgetCard: View {
                 HStack(spacing: 2) {
                     segment(data.emphasize, total, geo.size.width, planTierColor(.emphasize))
                     segment(data.grow, total, geo.size.width, planTierColor(.grow))
-                    segment(data.maintain, total, geo.size.width, .white.opacity(0.55))
+                    segment(data.maintain, total, geo.size.width, VK.ink2)
                     Spacer(minLength: 0)
                 }
                 .frame(width: geo.size.width, alignment: .leading)
@@ -99,14 +99,14 @@ struct PlanBudgetCard: View {
                 Text(data.over ? "Túllépi a keretet: vegyél le egy izmot Tartásra, vagy adj hozzá időt."
                      : (data.full && !data.over ? "A keret tele: feljebb csak úgy tehetsz egy izmot, ha egy másikat lejjebb veszel."
                         : "\(data.week) · \(data.days) × \(data.minutes) perc · még \(data.capacity - data.used) sorozat fér bele"))
-                    .nkFont(12, design: data.over || data.full ? .default : .monospaced)
-                    .foregroundStyle(data.over ? planWarn : .white.opacity(0.55))
+                    .planFont(12, design: .default)
+                    .foregroundStyle(data.over ? PlanInk.warn : VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(compact ? 12 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .nkGlass(compact ? 18 : 22)
+        .background { VKCardBackground(radius: compact ? 18 : 22) }
         .animation(reduceMotion ? nil : .snappy, value: data.used)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Heti keret: \(data.used) a \(data.capacity) sorozatból, Hangsúly \(data.emphasizeCount) a \(data.emphasizeMax)-ből")
@@ -115,9 +115,9 @@ struct PlanBudgetCard: View {
     private var emphasisCounter: some View {
         let n = data.emphasizeCount, max = data.emphasizeMax
         return HStack(spacing: 5) {
-            Text("Hangsúly").nkFont(compact ? 11 : 12).foregroundStyle(.white.opacity(0.65))
-            Text("\(n) / \(max)").nkFont(compact ? 11 : 12, .semibold, design: .monospaced)
-                .foregroundStyle(n >= max ? NK.ground : .white.opacity(0.9))
+            Text("Hangsúly").planFont(compact ? 11 : 12).foregroundStyle(VK.ink2)
+            Text("\(n) / \(max)").planFont(compact ? 11 : 12, .semibold, design: .monospaced)
+                .foregroundStyle(n >= max ? VK.ground : VK.ink)
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(Capsule().fill(n >= max ? planTierColor(.emphasize) : .white.opacity(0.14)))
         }

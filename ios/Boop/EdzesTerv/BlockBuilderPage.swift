@@ -80,9 +80,10 @@ struct BlockBuilderPage: View {
 
     private var ready: some View {
         ZStack {
-            PlanSky(height: 150)
+            VK.ground.ignoresSafeArea()
             VStack(spacing: 0) {
                 head
+                tabs
                 if model.justCreated, !model.isTemplate { justCreatedLine }
                 if let data = budgetData { PlanBudgetCard(data: data, compact: true).padding(.horizontal, 20).padding(.bottom, 8) }
                 if model.evaluation == nil {
@@ -121,7 +122,7 @@ struct BlockBuilderPage: View {
                 }
                 // The fixed height, and .large too, so large Dynamic Type never clips the small editors.
                 .presentationDetents(sheet.compactHeight.map { [.height($0), .large] } ?? [.large])
-                .presentationBackground(sheet.compactHeight == nil ? NK.ground : Color(hex: 0x161B22).opacity(0.96))
+                .presentationBackground(VK.ground)
                 .presentationCornerRadius(sheet.compactHeight == nil ? nil : 30)
                 .presentationDragIndicator(sheet.compactHeight == nil ? .automatic : .visible)
             }
@@ -146,7 +147,7 @@ struct BlockBuilderPage: View {
                            dayName: { model.draft?.days[safe: $0]?.name },
                            weekday: { model.draft?.days[safe: $0]?.weekdayIndex })
                 .presentationDetents([.large])
-                .presentationBackground(NK.ground)
+                .presentationBackground(VK.ground)
                 .presentationCornerRadius(34)
                 .presentationDragIndicator(.visible)
         }
@@ -191,17 +192,17 @@ struct BlockBuilderPage: View {
             Button { confirmDiscard = true } label: {
                 Group {
                     if discarding { ProgressView().tint(.white) } else {
-                        Text("Mégsem, eldobom").nkFont(14, .medium).foregroundStyle(.white.opacity(0.8))
+                        Text("Mégsem, eldobom").planFont(14, .medium).foregroundStyle(VK.ink2)
                     }
                 }
-                .padding(.horizontal, 18).frame(minHeight: 40)
+                .padding(.horizontal, 18).frame(minHeight: 44)
                 .background(Capsule().stroke(.white.opacity(0.28), lineWidth: 1))
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .disabled(discarding)
             if let e = model.discardError {
-                Text(planErrorText(e)).nkFont(12.5).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                Text(planErrorText(e)).planFont(12.5).foregroundStyle(PlanInk.warn).fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -277,9 +278,9 @@ struct BlockBuilderPage: View {
             if model.evaluationError == nil {
                 ProgressView().tint(.white)
             } else {
-                Text(planErrorText(model.evaluationError ?? .server)).nkFont(15).foregroundStyle(.white.opacity(0.75))
+                Text(planErrorText(model.evaluationError ?? .server)).planFont(15).foregroundStyle(VK.ink2)
                     .multilineTextAlignment(.center).padding(.horizontal, 32)
-                Button("Újra") { Task { await model.evaluateNow() } }.nkFont(15, .semibold).foregroundStyle(planHue.glow)
+                Button("Újra") { Task { await model.evaluateNow() } }.planFont(15, .semibold).foregroundStyle(PlanInk.accent)
             }
             Spacer()
         }
@@ -289,35 +290,44 @@ struct BlockBuilderPage: View {
         HStack(alignment: .center, spacing: 12) {
             PlanCloseButton { if model.hasChanges { confirmLeave = true } else { onClose() } }
             VStack(alignment: .leading, spacing: 2) {
-                Text(scope).nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(.white.opacity(0.7))
+                Text(scope).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                 // Wraps between words (spec 2026-11-27 §6.1: never a cut-off or mid-word block title).
-                Text(model.draft?.title ?? "").nkFont(22, design: .serif).foregroundStyle(.white)
+                Text(model.draft?.title ?? "").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                     .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
             let out = model.outside.count
             HStack(spacing: 6) {
-                Circle().fill(out == 0 ? planGood : planWarn).frame(width: 7, height: 7)
+                Circle().fill(out == 0 ? PlanInk.good : PlanInk.warn).frame(width: 7, height: 7)
                 Text(model.evaluationStale ? "frissül…" : (out == 0 ? "minden a sávban" : "\(out) izom kilóg"))
-                    .nkFont(12, .medium).foregroundStyle(.white.opacity(0.9))
+                    .font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
                     .contentTransition(.numericText())
             }
             .padding(.horizontal, 11).padding(.vertical, 7)
             .background(Capsule().fill(.black.opacity(0.28)))
             .opacity(model.evaluation == nil ? 0 : 1)
         }
-        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 10)
+        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 18)
+        .background { VKHeroPanel(tone: .terheles) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// Izmok · Napok · Mezociklus, under the head.
+    private var tabs: some View {
+        VKSegments(Mode.allCases.map(\.rawValue), selected: Binding(
+            get: { mode.rawValue }, set: { mode = Mode(rawValue: $0) ?? mode }))
+            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
     }
 
     /// The one line that says what he is looking at.
     private var scope: String {
         // A template is edited apart from any run (mezo-r36n9.177): the head says so whatever the tab.
-        if model.isTemplate { return "SABLON SZERKESZTÉSE" }
+        if model.isTemplate { return "Sablon szerkesztése" }
         return switch mode {
-        case .izmok: "EGY HÉT · IZMONKÉNT"
-        case .napok: "EGY HÉT · NAPONKÉNT"
-        case .blokk: "A TELJES BLOKK · \(model.draft?.weeks ?? 0) HÉT"
+        case .izmok: "Egy hét · izmonként"
+        case .napok: "Egy hét · naponként"
+        case .blokk: "A teljes blokk · \(model.draft?.weeks ?? 0) hét"
         }
     }
 
@@ -333,56 +343,27 @@ struct BlockBuilderPage: View {
     }
 
     private var bar: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 2) {
-                ForEach(Mode.allCases, id: \.self) { item in
-                    Button { withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) { mode = item } } label: {
-                        VStack(spacing: 3) {
-                            NKGlyph(glyph(item), mode == item ? NK.ground : .white.opacity(0.75), size: 17)
-                            Text(item.rawValue).nkFont(10, .semibold).foregroundStyle(mode == item ? NK.ground : .white.opacity(0.75))
-                        }
-                        .frame(width: 62, height: 48)
-                        .background { if mode == item { Capsule().fill(.white) } }
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(mode == item ? .isSelected : [])
-                }
-            }
-            .padding(4)
-            .background(Capsule().fill(.ultraThinMaterial).overlay(Capsule().stroke(.white.opacity(0.12), lineWidth: 1)))
-
-            let p = primary
-            Button {
-                switch p {
-                case .align: withAnimation(reduceMotion ? nil : .snappy) { model.applyAllProposals() }
-                case .save: if model.needsReviewConfirm { edit.confirm = true } else { save() }
-                case .saving, .done: break
-                }
-            } label: {
-                Group {
-                    if p == .saving { ProgressView().tint(NK.ground) }
-                    else {
-                        // The label must fit the smallest iPhone (mezo-r36n9.118): a shorter wording, then shrink.
-                        ViewThatFits(in: .horizontal) {
-                            Text(label(p)).nkFont(15, .semibold).lineLimit(1).fixedSize()
-                            Text(shortLabel(p)).nkFont(15, .semibold).lineLimit(1).minimumScaleFactor(0.75)
-                        }
-                        .padding(.horizontal, 12)
+        let p = primary
+        return Group {
+            if p == .saving {
+                ProgressView().tint(VK.ground)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(Capsule().fill(.white))
+            } else {
+                VKButton(label(p), primary: p != .align) {
+                    switch p {
+                    case .align: withAnimation(reduceMotion ? nil : .snappy) { model.applyAllProposals() }
+                    case .save: if model.needsReviewConfirm { edit.confirm = true } else { save() }
+                    case .saving, .done: break
                     }
                 }
-                .foregroundStyle(p == .align ? .white : NK.ground)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Capsule().fill(p == .align ? AnyShapeStyle(.white.opacity(0.14)) : AnyShapeStyle(planHue.glow.opacity(p == .done ? 0.45 : 1))))
-                .overlay(Capsule().stroke(.white.opacity(p == .align ? 0.18 : 0), lineWidth: 1))
+                .disabled(p == .done || (p == .align && !model.canApplyProposals))
             }
-            .buttonStyle(.plain)
-            .disabled(p == .done || p == .saving || (p == .align && !model.canApplyProposals))
         }
+        .accessibilityLabel(p == .saving ? "Mentés folyamatban" : label(p))
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
-        // Fixed-size tab buttons, like the system tab bar: capped so the labels never cut off („Iz…").
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background(LinearGradient(colors: [NK.ground.opacity(0), NK.ground.opacity(0.95)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        .background(LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.95)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
     }
 
     private func label(_ p: Primary) -> String {
@@ -404,26 +385,18 @@ struct BlockBuilderPage: View {
     @ViewBuilder private var saveBanner: some View {
         if case .failed(let saved, let error) = model.saveState {
             VStack(alignment: .leading, spacing: 6) {
-                Text(saved.isEmpty ? "Nem sikerült menteni" : "Csak egy része mentődött el").nkFont(15, .semibold).foregroundStyle(.white)
+                Text(saved.isEmpty ? "Nem sikerült menteni" : "Csak egy része mentődött el").planFont(15, .semibold).foregroundStyle(VK.ink)
                 if !saved.isEmpty {
-                    Text("Elmentve: \(saved.joined(separator: ", ")).").nkFont(13).foregroundStyle(.white.opacity(0.8))
+                    Text("Elmentve: \(saved.joined(separator: ", ")).").planFont(13).foregroundStyle(VK.ink2)
                 }
-                Text(planErrorText(error)).nkFont(13).foregroundStyle(.white.opacity(0.8))
-                Button("Rendben") { model.resetSaveState() }.nkFont(14, .semibold).foregroundStyle(planHue.glow)
+                Text(planErrorText(error)).planFont(13).foregroundStyle(VK.ink2)
+                Button("Rendben") { model.resetSaveState() }.planFont(14, .semibold).foregroundStyle(PlanInk.accent)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(NK.ground.opacity(0.92)))
-            .nkGlass(20)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.ground.opacity(0.96)))
+            .background { VKCardBackground(radius: 20) }
             .padding(.horizontal, 16).padding(.top, 60)
             .transition(.opacity)
-        }
-    }
-
-    private func glyph(_ mode: Mode) -> String {
-        switch mode {
-        case .izmok: "dumbbell-ink"
-        case .napok: "clock-ink"
-        case .blokk: "chart-deep"
         }
     }
 }
@@ -452,16 +425,13 @@ private struct BuilderMusclesView: View {
         let glance = !hinted.isEmpty || !model.coverage.isEmpty
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                NKBodyMap(muscles.map { m in
-                    let fill = min(1, Double(m.weeklySets) / Double(max(1, m.band.high)))
-                    return NKBodyHeat(muscle: m.muscle, level: m.muscle == current ? 1 : fill * 0.12)
-                }, hue: planHue, views: .both)
-                .frame(maxWidth: .infinity).frame(height: glance ? 176 : 200)
+                VKMuscleMark(muscles: [current], level: 1, first: VK.terheles, second: VK.terheles2, firstShare: 1)
+                .frame(maxWidth: .infinity).frame(height: glance ? 140 : 160)
                 .padding(.horizontal, 40).padding(.top, 10).padding(.bottom, glance ? 2 : 10)
                 .accessibilityHidden(true)
                 if glance { glanceLine(hinted, current) }
             }
-            .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Color.black.opacity(0.42)).padding(.horizontal, 20))
+            .background { VKCardBackground(radius: 30).padding(.horizontal, 16) }
             .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: current)
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: glance)
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: hinted.count)
@@ -495,7 +465,7 @@ private struct BuilderMusclesView: View {
     /// With no hint on screen (only reserved room) the line is invisible and not reachable.
     @ViewBuilder private func glanceLine(_ hinted: [String], _ current: String) -> some View {
         if hinted.isEmpty {
-            Text("0 hiányzó kiegészítő mozgás").nkFont(12, .medium).frame(minHeight: 30).padding(.bottom, 4)
+            Text("0 hiányzó kiegészítő mozgás").planFont(12, .medium).frame(minHeight: 44)
                 .hidden().accessibilityHidden(true)
         } else {
             Button {
@@ -506,15 +476,14 @@ private struct BuilderMusclesView: View {
                 HStack(spacing: 7) {
                     Circle().strokeBorder(.white.opacity(0.55), lineWidth: 1.3).frame(width: 8, height: 8)
                     Text("\(hinted.count) hiányzó kiegészítő mozgás")
-                        .nkFont(12, .medium).foregroundStyle(.white.opacity(0.62))
+                        .planFont(12, .medium).foregroundStyle(VK.ink2)
                         .contentTransition(.numericText())
-                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(VK.ink3)
                 }
-                .padding(.horizontal, 12).frame(minHeight: 30)
+                .padding(.horizontal, 12).frame(minHeight: 44)
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .padding(.bottom, 4)
             .accessibilityHint("A következő izomra lép, ahol hiányzik egy kiegészítő mozgás")
         }
     }
@@ -529,14 +498,14 @@ private struct BuilderMusclesView: View {
                 Button { withAnimation(.smooth) { selected = m.muscle } } label: {
                     Group {
                         if m.muscle != current && hint {
-                            Circle().strokeBorder(out ? planWarn.opacity(0.9) : .white.opacity(0.7), lineWidth: 1.4).frame(width: 9, height: 9)
+                            Circle().strokeBorder(out ? PlanInk.warn.opacity(0.9) : .white.opacity(0.7), lineWidth: 1.4).frame(width: 9, height: 9)
                         } else {
                             Capsule()
-                                .fill(m.muscle == current ? Color.white : (out ? planWarn.opacity(0.85) : .white.opacity(0.22)))
+                                .fill(m.muscle == current ? Color.white : (out ? PlanInk.warn.opacity(0.85) : .white.opacity(0.22)))
                                 .frame(width: m.muscle == current ? 26 : 9, height: 9)
                         }
                     }
-                    .frame(height: 30)
+                    .frame(minWidth: 14, minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -568,9 +537,9 @@ private struct BuilderMuscleCard: View {
             ScrollView {
                 VStack(spacing: 12) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(SubMuscles.groupName(muscle)).nkFont(26, design: .serif).foregroundStyle(.white)
+                        Text(SubMuscles.groupName(muscle)).planFont(26, design: .serif).foregroundStyle(VK.ink)
                         Spacer()
-                        Text(verdict(m)).nkFont(13, .medium).foregroundStyle(inside ? planGood : planWarn)
+                        Text(verdict(m)).planFont(13, .medium).foregroundStyle(inside ? PlanInk.good : PlanInk.warn)
                     }
                     PlanTierSwitch(tier: tier, disabled: { RaiseCheck.rank($0.rawValue) > RaiseCheck.rank(tier.rawValue) && model.canRaise(muscle) != .ok }) {
                         let result = model.setTier(muscle, $0)
@@ -578,8 +547,8 @@ private struct BuilderMuscleCard: View {
                     }
                     if let blocked {
                         HStack(alignment: .top, spacing: 8) {
-                            PlanMark(.shield, color: planWarn, size: 14).padding(.top, 2)
-                            Text(blocked).nkFont(13).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                            PlanMark(.shield, color: PlanInk.warn, size: 14).padding(.top, 2)
+                            Text(blocked).planFont(13).foregroundStyle(PlanInk.warn).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }
                         .transition(.opacity)
@@ -589,8 +558,8 @@ private struct BuilderMuscleCard: View {
                         .frame(height: 124)
                         .overlay(alignment: .bottom) {
                             VStack(spacing: 0) {
-                                Text("\(m.weeklySets)").nkFont(44, .medium).foregroundStyle(.white).contentTransition(.numericText())
-                                Text("sorozat hetente").nkFont(11).foregroundStyle(.white.opacity(0.5))
+                                Text("\(m.weeklySets)").planFont(44, .medium).foregroundStyle(VK.ink).contentTransition(.numericText())
+                                Text("sorozat hetente").planFont(11).foregroundStyle(VK.ink2)
                             }
                             .accessibilityHidden(true)
                         }
@@ -600,29 +569,29 @@ private struct BuilderMuscleCard: View {
                     if !inside, model.indicesFresh {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .top, spacing: 10) {
-                                PlanMark(why ? .target : .spark, color: planWarn, size: 18).padding(.top, 1)
+                                PlanMark(why ? .target : .spark, color: PlanInk.warn, size: 18).padding(.top, 1)
                                 Text(why ? proposalRule : (model.proposalOnlyOnLockedDay(muscle) ? lockedProposalText : proposalText(m, draft)))
-                                    .nkFont(13).foregroundStyle(.white.opacity(0.85))
+                                    .planFont(13).foregroundStyle(VK.ink2)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             HStack(spacing: 16) {
                                 if !model.applicableEdits(muscle).isEmpty {
                                     Button { withAnimation(.snappy) { model.applyProposal(muscle) } } label: {
-                                        Text("Elfogadom").nkFont(14, .semibold).foregroundStyle(NK.ground)
-                                            .padding(.horizontal, 18).padding(.vertical, 9).background(Capsule().fill(.white))
+                                        Text("Elfogadom").planFont(14, .semibold).foregroundStyle(VK.ground)
+                                            .padding(.horizontal, 18).frame(minHeight: 44).background(Capsule().fill(.white))
                                     }
                                     .buttonStyle(.plain)
                                     .disabled(!model.canApplyProposals)
                                     .opacity(model.canApplyProposals ? 1 : 0.5)
                                 }
                                 Button { withAnimation(.snappy) { why.toggle() } } label: {
-                                    Text(why ? "a javaslat" : "miért?").nkFont(14, .medium).foregroundStyle(planHue.glow)
+                                    Text(why ? "a javaslat" : "miért?").planFont(14, .medium).foregroundStyle(PlanInk.accent)
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(planWarn.opacity(0.1)))
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(PlanInk.warn.opacity(0.1)))
                     }
                     coverage(draft)
                     bandReason(m, tier: tier, inside: inside)
@@ -642,7 +611,7 @@ private struct BuilderMuscleCard: View {
             #endif
             }
             .frame(maxHeight: .infinity, alignment: .top)
-            .nkGlass(30)
+            .background { VKCardBackground(radius: 30) }
             .padding(.vertical, 8)
             .sensoryFeedback(.impact(weight: .light), trigger: m.weeklySets)
             .sensoryFeedback(.selection, trigger: tier)
@@ -669,19 +638,19 @@ private struct BuilderMuscleCard: View {
                 .transition(.opacity)
         } else if let day = model.coverageAddedDay(muscle), let name = draft.days[safe: day]?.name {
             HStack(spacing: 8) {
-                PlanMark(.check, color: planGood, size: 14)
-                Text("Hozzáadva \(coverageAllative(name))").nkFont(13).foregroundStyle(.white.opacity(0.72))
-                Text("·").nkFont(13).foregroundStyle(.white.opacity(0.4))
+                PlanMark(.check, color: PlanInk.good, size: 14)
+                Text("Hozzáadva \(coverageAllative(name))").planFont(13).foregroundStyle(VK.ink2)
+                Text("·").planFont(13).foregroundStyle(VK.ink3)
                 Button {
                     withAnimation(reduceMotion ? nil : .snappy) { model.undoCoverage(muscle) }
                     ui.structuralEdit(day: day)
                 } label: {
-                    Text("visszavonom").nkFont(13, .medium).foregroundStyle(planHue.glow).frame(minHeight: 36).contentShape(Rectangle())
+                    Text("visszavonom").planFont(13, .medium).foregroundStyle(PlanInk.accent).frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 4).frame(minHeight: 36)
+            .padding(.horizontal, 4).frame(minHeight: 44)
             .id("coverage")
             .transition(.opacity)
         }
@@ -712,7 +681,7 @@ private struct BuilderMuscleCard: View {
             ForEach(spread, id: \.dayIndex) { s in
                 PlanPill("\(days[s.dayIndex].name) \(s.sets)", mark: .calendar)
             }
-            if m.band.sportAdjusted { PlanPill("a sport miatt lejjebb", color: planWarn, mark: .spark) }
+            if m.band.sportAdjusted { PlanPill("a sport miatt lejjebb", color: PlanInk.warn, mark: .spark) }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -723,17 +692,17 @@ private struct BuilderMuscleCard: View {
         Button { openWhy(m.muscle) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("MIÉRT EZ A SÁV").nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(planHue.glow)
+                    Text("Miért ez a sáv").planFont(12, .semibold).foregroundStyle(PlanInk.accent)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
                 }
                 Text(reasonText(m, tier: tier, inside: inside))
-                    .nkFont(13).foregroundStyle(.white.opacity(0.75))
+                    .planFont(13).foregroundStyle(VK.ink2)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.05)))
+            .background { VKCardBackground(radius: 18) }
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -829,13 +798,13 @@ private struct CoverageHintBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
-                Text("KIEGÉSZÍTŐ MOZGÁS").nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(.white.opacity(0.5))
+                Text("Kiegészítő mozgás").planFont(12, .semibold).foregroundStyle(VK.ink2)
                 Spacer(minLength: 8)
                 if !finding.whyText.isEmpty { whyToggle }
             }
-            verdict.nkFont(14).fixedSize(horizontal: false, vertical: true)
+            verdict.planFont(14).fixedSize(horizontal: false, vertical: true)
             if why {
-                Text(finding.whyText).nkFont(13).foregroundStyle(.white.opacity(0.72))
+                Text(finding.whyText).planFont(13).foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 12)
                     .overlay(alignment: .leading) { Capsule().fill(.white.opacity(0.18)).frame(width: 2) }
@@ -849,47 +818,47 @@ private struct CoverageHintBox: View {
                                  footnote: "\(dayName.lowercased()) · \(rx.workingSets) × \(rx.repMin == rx.repMax ? "\(rx.repMin)" : "\(rx.repMin)–\(rx.repMax)")")
             } else {
                 Text("Ehhez most nem találtam olyan gyakorlatot, ami a termedben megvan. A teljes listából választhatsz.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.72))
+                    .planFont(13).foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 18) {
                 if finding.proposal != nil, dayName != nil {
                     // A quiet capsule: the card's one white primary is the proposal's „Elfogadom".
                     Button(action: add) {
-                        Text("Hozzáadom").nkFont(14, .semibold).foregroundStyle(.white)
-                            .padding(.horizontal, 18).padding(.vertical, 9)
+                        Text("Hozzáadom").planFont(14, .semibold).foregroundStyle(VK.ink)
+                            .padding(.horizontal, 18).frame(minHeight: 44)
                             .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Hozzáadom: \(finding.proposal?.exercise.name ?? ""), \(coverageSublative(dayName ?? ""))")
                 }
                 Button(action: other) {
-                    Text("Mást választok").nkFont(14, .medium).foregroundStyle(.white.opacity(0.8))
-                        .frame(minHeight: 36).contentShape(Rectangle())
+                    Text("Mást választok").planFont(14, .medium).foregroundStyle(VK.ink2)
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Mást választok: \(SubMuscles.groupName(finding.group).lowercased())")
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .nkInnerCard(radius: 18)
+        .background { VKCardBackground(radius: 18) }
     }
 
     /// „Hiányzik a lábhajlítás — a combhajlítót most csak …": the head white, the rest quieter.
     private var verdict: Text {
         let text = finding.verdictText
-        guard let dash = text.range(of: " — ") else { return Text(text).foregroundStyle(.white) }
-        return Text(text[..<dash.lowerBound] + " — ").foregroundStyle(.white)
-            + Text(text[dash.upperBound...]).foregroundStyle(.white.opacity(0.72))
+        guard let dash = text.range(of: " — ") else { return Text(text).foregroundStyle(VK.ink) }
+        return Text(text[..<dash.lowerBound] + " — ").foregroundStyle(VK.ink)
+            + Text(text[dash.upperBound...]).foregroundStyle(VK.ink2)
     }
 
     private var whyToggle: some View {
         Button { if reduceMotion { why.toggle() } else { withAnimation(.snappy) { why.toggle() } } } label: {
             HStack(spacing: 5) {
-                Text("miért?").nkFont(13, .medium).foregroundStyle(planHue.glow)
-                Image(systemName: why ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(planHue.glow)
+                Text("miért?").planFont(13, .medium).foregroundStyle(PlanInk.accent)
+                Image(systemName: why ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(PlanInk.accent)
             }
-            .frame(minHeight: 28).contentShape(Rectangle())
+            .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(why ? "Miért — elrejtés" : "Miért")
@@ -919,21 +888,21 @@ private struct BuilderDaysView: View {
                     let minutes = item.exercises.isEmpty ? 0 : (model.day(index)?.minutesEstimate ?? 0)
                     Button { withAnimation(.snappy) { day = index; ui.menuRow = nil } } label: {
                         VStack(spacing: 5) {
-                            Text(String(item.weekday.prefix(3)).uppercased())
-                                .nkFont(11, .semibold, design: .monospaced).foregroundStyle(on ? NK.ground : .white.opacity(0.75))
+                            Text(String(item.weekday.prefix(3)))
+                                .planFont(11, .semibold, design: .monospaced).foregroundStyle(on ? VK.ground : VK.ink2)
                                 .lineLimit(1).minimumScaleFactor(0.7)
-                            Text(minutes == 0 ? "–" : "\(minutes)'").nkFont(15, .medium)
-                                .foregroundStyle(on ? NK.ground : .white.opacity(minutes == 0 ? 0.45 : 1))
+                            Text(minutes == 0 ? "–" : "\(minutes)'").planFont(15, .medium)
+                                .foregroundStyle(on ? VK.ground : (minutes == 0 ? VK.ink3 : VK.ink))
                                 .lineLimit(1).minimumScaleFactor(0.7)
                                 .contentTransition(.numericText())
-                            Capsule().fill(on ? NK.ground.opacity(0.5) : planHue.glow.opacity(minutes == 0 ? 0 : 0.8))
+                            Capsule().fill(on ? VK.ground.opacity(0.5) : PlanInk.accent.opacity(minutes == 0 ? 0 : 0.8))
                                 .frame(width: CGFloat(min(wide ? 34 : 40, 8 + minutes / 2)), height: 3)
                         }
                         .frame(maxWidth: .infinity, minHeight: 62)
                         .background(RoundedRectangle(cornerRadius: wide ? 16 : 18, style: .continuous).fill(on ? Color.white : .white.opacity(0.1)))
                         .overlay(alignment: .top) {
                             if item.weekdayIndex == todayIndex {
-                                Circle().fill(on ? NK.ground : planHue.glow).frame(width: 4, height: 4).padding(.top, 4)
+                                Circle().fill(on ? VK.ground : PlanInk.accent).frame(width: 4, height: 4).padding(.top, 4)
                             }
                         }
                     }
@@ -985,14 +954,15 @@ private struct BuilderDayCard: View {
                 VStack(alignment: .leading, spacing: 14) {
                   VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(day.name.uppercased()).nkFont(11, .semibold, design: .monospaced).tracking(1.4).foregroundStyle(planHue.glow)
-                        Text(day.exercises.isEmpty ? "Pihenőnap" : day.title).nkFont(28, design: .serif).foregroundStyle(.white)
+                        Text(day.name).planFont(11, .semibold, design: .monospaced).foregroundStyle(PlanInk.accent)
+                        Text(day.exercises.isEmpty ? "Pihenőnap" : day.title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                         if !day.exercises.isEmpty {
                             NKFlowRow(spacing: 6, rowSpacing: 6) {
                                 PlanPill("kb. \(evaluation?.minutesEstimate ?? 0) perc", mark: .timer)
                                 if evaluation?.sportSameDay == true { PlanPill("aznap sport is", mark: .spark) }
-                                if techniques > 0 { PlanPill("\(techniques) technika", color: planHue.glow, mark: .drop) }
+                                if techniques > 0 { PlanPill("\(techniques) technika", color: PlanInk.accent, mark: .drop) }
                             }
                             .padding(.top, 2)
                         }
@@ -1001,15 +971,15 @@ private struct BuilderDayCard: View {
                     if !day.exercises.isEmpty { muscleChips(evaluation) }
                     ForEach(Array((evaluation?.sessionCapWarnings ?? []).enumerated()), id: \.offset) { _, w in
                         Text("\(SubMuscles.groupName(w.muscle ?? "")): \(w.sets) sorozat egy edzésen. \(w.cap) fölött már nem ad többet, oszd el két napra.")
-                            .nkFont(13).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                            .planFont(13).foregroundStyle(PlanInk.warn).fixedSize(horizontal: false, vertical: true)
                     }
                     if !draft.techniquesEnabled, day.exercises.contains(where: { $0.stable && $0.judged }) {
                         Text("A technikák ki vannak kapcsolva ebben a mezociklusban. A Mezociklus fülön bekapcsolhatod.")
-                            .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                            .planFont(12).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                     if day.exercises.isEmpty {
                         Text("Pihenőnap — ha gyakorlatot teszel rá, edzésnap lesz.")
-                            .nkFont(15).foregroundStyle(.white.opacity(0.72)).fixedSize(horizontal: false, vertical: true)
+                            .planFont(15).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                   }
                   .frame(maxWidth: .infinity, alignment: .leading)
@@ -1017,8 +987,7 @@ private struct BuilderDayCard: View {
                     rows(draft, day, evaluation, locked: locked)
                 }
                 .padding(.horizontal, Self.inset).padding(.vertical, 22)
-                .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(NK.ground.opacity(0.62)))
-                .nkGlass(30)
+                .background { VKCardBackground(radius: 30) }
                 .padding(.horizontal, Self.margin).padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
@@ -1057,9 +1026,9 @@ private struct BuilderDayCard: View {
 
     private var lockLine: some View {
         HStack(alignment: .top, spacing: 10) {
-            PlanMark(.timer, color: planHue.glow, size: 18).padding(.top, 1)
+            PlanMark(.timer, color: PlanInk.accent, size: 18).padding(.top, 1)
             Text("Ezen a napon most fut az edzésed. A sorrendet, a sorozatokat és a technikát most is átírhatod, a futó edzés követi — gyakorlatot hozzáadni, cserélni vagy törölni utána lehet.")
-                .nkFont(14).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+                .planFont(14).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1072,12 +1041,12 @@ private struct BuilderDayCard: View {
                 let sets = model.sets(m.muscle, day: index)
                 let over = evaluation?.sessionCapWarnings.contains { $0.muscle == m.muscle } == true
                 HStack(spacing: 6) {
-                    Text(SubMuscles.groupName(m.muscle)).nkFont(12, .medium).foregroundStyle(.white.opacity(0.85))
-                    Text("\(sets)").nkFont(13, .semibold).foregroundStyle(over ? planWarn : planHue.glow)
+                    Text(SubMuscles.groupName(m.muscle)).planFont(12, .medium).foregroundStyle(VK.ink2)
+                    Text("\(sets)").planFont(13, .semibold).foregroundStyle(over ? PlanInk.warn : PlanInk.accent)
                         .contentTransition(.numericText())
                 }
                 .padding(.horizontal, 11).padding(.vertical, 6)
-                .background(Capsule().fill(over ? planWarn.opacity(0.16) : .white.opacity(0.08)))
+                .background(Capsule().fill(over ? PlanInk.warn.opacity(0.16) : .white.opacity(0.08)))
             }
         }
     }
@@ -1094,7 +1063,7 @@ private struct BuilderDayCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 8) {
                 handle(exercise)
-                Text(exercise.name).nkFont(16, .medium).foregroundStyle(.white.opacity(0.95))
+                Text(exercise.name).planFont(16, .medium).foregroundStyle(VK.ink2)
                     .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .accessibilityAddTraits(.isButton)
@@ -1150,12 +1119,12 @@ private struct BuilderDayCard: View {
     private func pills(_ draft: BlockDraft, _ exercise: DraftExercise, _ e: Int, locked: Bool) -> some View {
         NKFlowRow(spacing: 6, rowSpacing: 6) {
             if exercise.counts, exercise.type != "plyo" {
-                Text(SubMuscles.name(exercise.muscleKey)).nkFont(12, .medium).foregroundStyle(.white.opacity(0.8))
+                Text(SubMuscles.name(exercise.muscleKey)).planFont(12, .medium).foregroundStyle(VK.ink2)
                     .lineLimit(1).fixedSize()
                     .padding(.horizontal, 9).padding(.vertical, 4)
-                    .overlay(Capsule().strokeBorder(planHue.glow.opacity(0.35), lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(PlanInk.accent.opacity(0.35), lineWidth: 1))
             } else {
-                Text("ugrás · nem számít a sorozatokba").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                Text("ugrás · nem számít a sorozatokba").planFont(12).foregroundStyle(VK.ink2)
                     .lineLimit(1).fixedSize()
                     .padding(.vertical, 4)
             }
@@ -1242,7 +1211,7 @@ private struct BuilderDayCard: View {
             menuItem("Beállítások") { ui.menuRow = nil; ui.sheet = .settings(exercise.id) }
             if !locked {
                 Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
-                menuItem("Törlés", color: Color(hex: 0xF2A08A)) {
+                menuItem("Törlés", color: VK.worse) {
                     withAnimation(reduceMotion ? nil : .snappy) { delete(exercise) }
                 }
             }
@@ -1259,10 +1228,10 @@ private struct BuilderDayCard: View {
         ui.deleted = (row, at.day, at.index)
     }
 
-    private func menuItem(_ title: String, color: Color = .white, action: @escaping () -> Void) -> some View {
+    private func menuItem(_ title: String, color: Color = VK.ink, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Text(title).nkFont(16, .medium).foregroundStyle(color)
+                Text(title).planFont(16, .medium).foregroundStyle(color)
                 Spacer()
             }
             .padding(.horizontal, 16).frame(minHeight: 48)
@@ -1275,8 +1244,8 @@ private struct BuilderDayCard: View {
 
     private func undoLine(_ name: String) -> some View {
         HStack(spacing: 6) {
-            Text("\(name) törölve").nkFont(14).foregroundStyle(.white.opacity(0.6)).lineLimit(1).truncationMode(.middle)
-            Text("·").nkFont(14).foregroundStyle(.white.opacity(0.4))
+            Text("\(name) törölve").planFont(14).foregroundStyle(VK.ink2).lineLimit(1).truncationMode(.middle)
+            Text("·").planFont(14).foregroundStyle(VK.ink3)
             Button("visszavonom") {
                 withAnimation(reduceMotion ? nil : .snappy) {
                     if let d = ui.deleted { model.draft?.insert(day: d.day, d.row, at: d.index) }
@@ -1284,7 +1253,7 @@ private struct BuilderDayCard: View {
                 }
             }
             .buttonStyle(.plain).font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white).underline()
+            .foregroundStyle(VK.ink).underline()
             Spacer(minLength: 0)
         }
         .frame(minHeight: 48)
@@ -1294,10 +1263,10 @@ private struct BuilderDayCard: View {
     private var addRow: some View {
         Button { ui.menuRow = nil; ui.sheet = .add(index) } label: {
             HStack(spacing: 12) {
-                Text("+").nkFont(19, .medium).foregroundStyle(planHue.glow)
+                Text("+").planFont(19, .medium).foregroundStyle(PlanInk.accent)
                     .frame(width: 34, height: 34)
-                    .background(Circle().strokeBorder(planHue.glow.opacity(0.6), lineWidth: 1))
-                Text("Gyakorlat hozzáadása").nkFont(16, .medium).foregroundStyle(.white.opacity(0.9))
+                    .background(Circle().strokeBorder(PlanInk.accent.opacity(0.6), lineWidth: 1))
+                Text("Gyakorlat hozzáadása").planFont(16, .medium).foregroundStyle(VK.ink2)
                 Spacer()
             }
             .padding(.vertical, 12)
@@ -1319,13 +1288,13 @@ private struct BuilderTechniqueChip: View {
                 PlanMark(exercise.techniqueLockLabel == nil
                     ? (exercise.challenge ? .flag : Self.mark(exercise.technique)) : .shield,
                     color: color, size: 13)
-                Text(exercise.techniqueLockLabel ?? label).nkFont(12, .medium).foregroundStyle(color)
+                Text(exercise.techniqueLockLabel ?? label).planFont(12, .medium).foregroundStyle(color)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 if exercise.pickedByBoop {
-                    Text("Boop").nkFont(9, .semibold, design: .monospaced).tracking(0.8)
-                        .foregroundStyle(NK.ground)
+                    Text("Boop").planFont(9, .semibold, design: .monospaced)
+                        .foregroundStyle(VK.ground)
                         .padding(.horizontal, 5).padding(.vertical, 2)
-                        .background(Capsule().fill(planHue.glow))
+                        .background(Capsule().fill(PlanInk.accent))
                 }
             }
             .padding(.horizontal, 10).padding(.vertical, 5)
@@ -1345,9 +1314,9 @@ private struct BuilderTechniqueChip: View {
     }
 
     private var color: Color {
-        if exercise.technique != .none { return planHue.glow }
+        if exercise.technique != .none { return PlanInk.accent }
         if exercise.techniqueLockLabel != nil { return .white.opacity(0.4) }
-        return exercise.challenge ? planWarn : .white.opacity(0.55)
+        return exercise.challenge ? PlanInk.warn : .white.opacity(0.55)
     }
 
     static func mark(_ technique: SetTechnique) -> PlanMark.Kind {
@@ -1371,7 +1340,7 @@ private struct BuilderCellFace: ViewModifier {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.09), lineWidth: 0.5))
             .overlay(alignment: .topTrailing) {
-                if own { Circle().fill(planHue.glow).frame(width: 6, height: 6).padding(7).accessibilityHidden(true) }
+                if own { Circle().fill(PlanInk.accent).frame(width: 6, height: 6).padding(7).accessibilityHidden(true) }
             }
     }
 }
@@ -1398,9 +1367,9 @@ private struct BuilderSetCell: View {
                 }
             }
             VStack(spacing: 1) {
-                Text("\(value)").nkFont(narrow ? 20 : 22, .medium).foregroundStyle(warn ? planWarn : .white)
+                Text("\(value)").planFont(narrow ? 20 : 22, .medium).foregroundStyle(warn ? PlanInk.warn : VK.ink)
                     .contentTransition(.numericText())
-                Text("sorozat").nkFont(narrow ? 10 : 11).foregroundStyle(.white.opacity(0.55))
+                Text("sorozat").planFont(narrow ? 10 : 11).foregroundStyle(VK.ink2)
             }
             .allowsHitTesting(false)
         }
@@ -1414,7 +1383,7 @@ private struct BuilderSetCell: View {
 
     private func half(_ mark: String, _ edge: Alignment, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button { withAnimation(reduceMotion ? nil : .snappy) { action() } } label: {
-            Text(mark).nkFont(narrow ? 15 : 17, .medium).foregroundStyle(.white.opacity(0.85))
+            Text(mark).planFont(narrow ? 15 : 17, .medium).foregroundStyle(VK.ink2)
                 .frame(width: narrow ? 20 : 24, height: narrow ? 20 : 24)
                 .background(Circle().fill(.white.opacity(0.10)))
                 .padding(.horizontal, narrow ? 5 : 7)
@@ -1469,13 +1438,13 @@ private struct BuilderValueCell: View {
 
     private var face: some View {
         VStack(spacing: 1) {
-            Text(value).nkFont(narrow ? 20 : 22, .medium).foregroundStyle(warn ? planWarn : .white)
+            Text(value).planFont(narrow ? 20 : 22, .medium).foregroundStyle(warn ? PlanInk.warn : VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             HStack(spacing: 3) {
-                Text(word).nkFont(narrow ? 10 : 11).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(word).planFont(narrow ? 10 : 11).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
                 if edit != nil {
                     Image(systemName: "chevron.down").font(.system(size: narrow ? 7 : 8, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(VK.ink3)
                 }
             }
         }
@@ -1504,27 +1473,27 @@ private struct BuilderBlockView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("Az első hét a te terved. Innen a Hangsúly izmok hetente nőnek a sávjuk tetejéig, a Tartás marad, az utolsó hét könnyített.")
-                    .nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                    .planFont(14).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
 
                 styleChoice(draft)
                 minutesChoice
                 switches(draft)
 
-                NKSectionCard("Hétről hétre", hue: planHue, trailing: .text("\(path.count) hét")) {
+                PlanCard("Hétről hétre", trailing: "\(path.count) hét") {
                 VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .bottom, spacing: 8) {
                     ForEach(path, id: \.week) { w in
                         let rest = w.phase == "Deload"
                         VStack(spacing: 6) {
-                            Text("\(w.total)").nkFont(15, .semibold).foregroundStyle(.white).contentTransition(.numericText())
+                            Text("\(w.total)").planFont(15, .semibold).foregroundStyle(VK.ink).contentTransition(.numericText())
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(rest ? AnyShapeStyle(.white.opacity(0.06)) : AnyShapeStyle(LinearGradient(colors: [planHue.glow, planHue.glow.opacity(0.45)], startPoint: .top, endPoint: .bottom)))
-                                .overlay { if rest { RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(planHue.glow.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4])) } }
+                                .fill(rest ? AnyShapeStyle(.white.opacity(0.06)) : AnyShapeStyle(LinearGradient(colors: [PlanInk.accent, PlanInk.accent.opacity(0.45)], startPoint: .top, endPoint: .bottom)))
+                                .overlay { if rest { RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(PlanInk.accent.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4])) } }
                                 .frame(height: max(8, CGFloat(110 * Double(w.total) / peak)))
-                            Text("\(w.week). hét").nkFont(11, .medium).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(phaseName(w.phase)).nkFont(9, design: .monospaced).foregroundStyle(.white.opacity(0.45)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text("\(w.week). hét").planFont(11, .medium).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(phaseName(w.phase)).planFont(9, design: .monospaced).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.7)
                             let on = techniqueWeek(w, draft)
-                            PlanMark(on ? .drop : .keep, color: on ? planHue.glow : .white.opacity(0.25), size: 14)
+                            PlanMark(on ? .drop : .keep, color: on ? PlanInk.accent : .white.opacity(0.25), size: 14)
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
@@ -1535,7 +1504,7 @@ private struct BuilderBlockView: View {
 
                 NKFlowRow(spacing: 8, rowSpacing: 8) {
                     if draft?.techniquesEnabled == true {
-                        PlanPill("minden terhelő héten technika", color: planHue.glow, mark: .drop)
+                        PlanPill("minden terhelő héten technika", color: PlanInk.accent, mark: .drop)
                         PlanPill("a könnyített héten nincs", mark: .keep)
                     } else {
                         PlanPill("technikák kikapcsolva", mark: .keep)
@@ -1544,7 +1513,7 @@ private struct BuilderBlockView: View {
                 }
                 }
 
-                NKSectionCard("Izmonként", hue: planHue) {
+                PlanCard("Izmonként") {
                 VStack(spacing: 0) {
                     ForEach(Array(model.bandedMuscles.enumerated()), id: \.element.muscle) { i, m in
                         if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
@@ -1553,7 +1522,7 @@ private struct BuilderBlockView: View {
                         Button { openWhy(m.muscle) } label: {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(SubMuscles.groupName(m.muscle)).nkFont(15, .medium).foregroundStyle(.white.opacity(0.95))
+                                Text(SubMuscles.groupName(m.muscle)).planFont(15, .medium).foregroundStyle(VK.ink2)
                                 PlanTierPill(tier: draft?.tier(m.muscle) ?? .grow)
                             }
                             .frame(width: 104, alignment: .leading)
@@ -1561,16 +1530,16 @@ private struct BuilderBlockView: View {
                                 ForEach(Array(values.enumerated()), id: \.offset) { w, v in
                                     let rest = path[w].phase == "Deload"
                                     VStack(spacing: 3) {
-                                        Text("\(v)").nkFont(11, .medium, design: .monospaced)
-                                            .foregroundStyle(w > 0 && !rest && v > values[w - 1] ? planHue.glow : .white.opacity(0.6))
-                                        RoundedRectangle(cornerRadius: 3).fill(rest ? .white.opacity(0.22) : planHue.glow.opacity(0.75))
+                                        Text("\(v)").planFont(11, .medium, design: .monospaced)
+                                            .foregroundStyle(w > 0 && !rest && v > values[w - 1] ? PlanInk.accent : .white.opacity(0.6))
+                                        RoundedRectangle(cornerRadius: 3).fill(rest ? .white.opacity(0.22) : PlanInk.accent.opacity(0.75))
                                             .frame(height: CGFloat(4 + 26 * Double(v) / top))
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
                             }
                             .frame(height: 50, alignment: .bottom)
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.35))
+                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
                         }
                         .padding(.vertical, 10)
                         .contentShape(Rectangle())
@@ -1590,7 +1559,7 @@ private struct BuilderBlockView: View {
     }
 
     private func styleChoice(_ draft: BlockDraft?) -> some View {
-        NKSectionCard("Edzésmód · az egész blokkra", hue: planHue) {
+        PlanCard("Edzésmód · az egész blokkra") {
         VStack(alignment: .leading, spacing: 10) {
             // One column at the accessibility sizes: two squeezed tiles broke their names and lines.
             LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())]
@@ -1603,20 +1572,20 @@ private struct BuilderBlockView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                PlanMark(mark(item), color: on ? NK.ground : planHue.glow, size: 20)
+                                PlanMark(mark(item), color: on ? VK.ground : PlanInk.accent, size: 20)
                                 Spacer()
-                                if on { PlanMark(.check, color: NK.ground, size: 16) }
+                                if on { PlanMark(.check, color: VK.ground, size: 16) }
                             }
-                            Text(item.name).nkFont(15, .semibold).foregroundStyle(on ? NK.ground : .white)
+                            Text(item.name).planFont(15, .semibold).foregroundStyle(on ? VK.ground : VK.ink)
                                 .lineLimit(1).minimumScaleFactor(0.75)
-                            Text(item.line).nkFont(11).foregroundStyle(on ? NK.ground.opacity(0.75) : .white.opacity(0.55))
+                            Text(item.line).planFont(11).foregroundStyle(on ? VK.ground.opacity(0.75) : .white.opacity(0.55))
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
                         // Inside a section card: the faint inner fill, the chosen one in the hue (no glass on glass).
-                        .nkInnerCard(radius: 20)
-                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(on ? AnyShapeStyle(planHue.glow) : AnyShapeStyle(.clear)))
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.06)))
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(on ? AnyShapeStyle(PlanInk.accent) : AnyShapeStyle(.clear)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -1625,7 +1594,7 @@ private struct BuilderBlockView: View {
             Text(draft?.style == nil
                  ? "Most nincs edzésmód: a gyakorlatok a saját beállításukkal mennek. Ha választasz, az egész mezociklusra érvényes lesz."
                  : "Egy gyakorlatnál az eltérő beállítás megmarad.")
-                .nkFont(11).foregroundStyle(.white.opacity(0.45)).fixedSize(horizontal: false, vertical: true)
+                .planFont(11).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
         }
         }
         .sensoryFeedback(.selection, trigger: draft?.style)
@@ -1641,7 +1610,7 @@ private struct BuilderBlockView: View {
     /// How long a session may last (mezo-r36n9.113): the evaluator's capacity, the heti keret line under the head.
     /// Not saved with the block; „Nincs" hides the keret.
     private var minutesChoice: some View {
-        NKSectionCard("Meddig tarthat egy edzés", hue: planHue) {
+        PlanCard("Meddig tarthat egy edzés") {
             HStack(spacing: 6) {
                 // A target outside the choices (an intake fix's 105) shows as its own, selected pill.
                 ForEach(Array(Set(NewBlockModel.minuteChoices + [model.minutesTarget].compactMap { $0 })).sorted(), id: \.self) { m in
@@ -1656,8 +1625,8 @@ private struct BuilderBlockView: View {
     private func minutesPill(_ text: String, sub: String?, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 1) {
-                Text(text).nkFont(16, .medium).foregroundStyle(on ? NK.ground : .white).lineLimit(1).minimumScaleFactor(0.7)
-                if let sub { Text(sub).nkFont(10, design: .monospaced).foregroundStyle(on ? NK.ground.opacity(0.7) : .white.opacity(0.5)) }
+                Text(text).planFont(16, .medium).foregroundStyle(on ? VK.ground : VK.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if let sub { Text(sub).planFont(10, design: .monospaced).foregroundStyle(on ? VK.ground.opacity(0.7) : .white.opacity(0.5)) }
             }
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? Color.white : .white.opacity(0.09)))
@@ -1669,7 +1638,7 @@ private struct BuilderBlockView: View {
 
     /// The block's two switches: techniques, and who approves the week.
     private func switches(_ draft: BlockDraft?) -> some View {
-        NKSectionCard("Kapcsolók", hue: planHue) {
+        PlanCard("Kapcsolók") {
         VStack(spacing: 0) {
             toggleRow(title: "Technikák", text: "Pihenős drop, drop set, myo set és félismétlés a stabil gyakorlatok utolsó sorozatán.",
                       isOn: Binding(get: { model.draft?.techniquesEnabled ?? false }, set: { model.draft?.techniquesEnabled = $0 }))
@@ -1687,11 +1656,11 @@ private struct BuilderBlockView: View {
     private func toggleRow(title: String, text: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).nkFont(15, .medium).foregroundStyle(.white)
-                Text(text).nkFont(12).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                Text(title).planFont(15, .medium).foregroundStyle(VK.ink)
+                Text(text).planFont(12).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .tint(planHue.glow)
+        .tint(PlanInk.accent)
         .padding(.vertical, 12)
     }
 

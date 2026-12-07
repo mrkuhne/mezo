@@ -35,7 +35,7 @@ struct WeekReviewDeck: View {
         let muscles = review.reviewMuscles
         let count = muscles.count + 2
         return ZStack {
-            PlanSky(height: 340)
+            VK.ground.ignoresSafeArea()
             VStack(spacing: 0) {
                 top(review, count: count)
                 TabView(selection: $index) {
@@ -67,8 +67,9 @@ struct WeekReviewDeck: View {
             HStack {
                 PlanCloseButton(action: onClose)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(weekLine(review)).nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(.white.opacity(0.7))
-                    Text(review.isOpen ? "Ez változna a héten" : "Ez változott a héten").nkFont(20, design: .serif).foregroundStyle(.white)
+                    Text(weekLine(review)).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Text(review.isOpen ? "Ez változna a héten" : "Ez változott a héten").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                        .accessibilityAddTraits(.isHeader)
                 }
                 Spacer()
                 if review.isOpen, index < count - 1 {
@@ -76,20 +77,21 @@ struct WeekReviewDeck: View {
                         model.review?.acceptAllOpen()
                         withAnimation(reduceMotion ? nil : .smooth) { index = count - 1 }
                     } label: {
-                        Text("Mind elfogadom").nkFont(13, .semibold).foregroundStyle(.white)
-                            .padding(.horizontal, 13).padding(.vertical, 8).background(Capsule().fill(.black.opacity(0.28)))
+                        Text("Mind elfogadom").planFont(13, .semibold).foregroundStyle(VK.ink)
+                            .padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(.black.opacity(0.28)))
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
-        .padding(.horizontal, 20).padding(.top, 8)
+        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 18)
+        .background { VKHeroPanel(tone: .terheles) }
     }
 
     /// „3. HÉT · NOV. 30 – DEC. 6."
     private func weekLine(_ review: WeekReview) -> String {
-        guard let range = reviewWeekRange(review.createdAt) else { return "\(review.week). HÉT" }
-        return "\(review.week). HÉT · \(range)"
+        guard let range = reviewWeekRange(review.createdAt) else { return "\(review.week). hét" }
+        return vkSentence("\(review.week). HÉT · \(range)")
     }
 }
 
@@ -125,11 +127,12 @@ private struct ReviewMuscleCard: View {
             VStack(spacing: 12) {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(position) · \(tier.hungarian.uppercased())").nkFont(11, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(planHue.glow)
-                        Text(SubMuscles.groupName(muscle)).nkFont(34, design: .serif).foregroundStyle(.white)
+                        Text("\(position) · \(tier.hungarian)").font(.footnote.weight(.semibold)).foregroundStyle(PlanInk.accent)
+                        Text(SubMuscles.groupName(muscle)).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                            .accessibilityAddTraits(.isHeader)
                     }
                     Spacer()
-                    NKBodyMap([NKBodyHeat(muscle: muscle, level: 1)], hue: planHue, views: .auto)
+                    VKMuscleMark(muscles: [muscle], level: 1, first: VK.terheles, second: VK.terheles2, firstShare: 1)
                         .frame(width: 66, height: 100)
                         .accessibilityHidden(true)
                 }
@@ -152,35 +155,25 @@ private struct ReviewMuscleCard: View {
                     HStack(spacing: 10) {
                         let yes = lines.filter { review.decision($0.id) == .accepted }.count
                         Text(review.isOpen ? "\(yes) elfogadva · \(lines.count - yes) marad" : "\(lines.count) változás")
-                            .nkFont(14, .medium).foregroundStyle(.white.opacity(0.75))
+                            .planFont(14, .medium).foregroundStyle(VK.ink2)
                         Spacer()
-                        Button(action: next) {
-                            Text("Tovább").nkFont(16, .semibold).foregroundStyle(NK.ground)
-                                .padding(.horizontal, 30).frame(minHeight: 54).background(Capsule().fill(planHue.glow))
-                        }
-                        .buttonStyle(.plain)
+                        VKButton("Tovább", action: next).frame(maxWidth: 190)
                     }
                     .transition(.opacity)
                 } else {
                     HStack(spacing: 10) {
-                        Button { withAnimation(.snappy) { model.review?.decideAll(muscle, .kept) } } label: {
-                            Text(open == lines.count ? "Marad mind" : "A többi marad").nkFont(15, .semibold).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 54).background(Capsule().fill(.white.opacity(0.1)))
+                        VKButton(open == lines.count ? "Marad mind" : "A többi marad", primary: false) {
+                            withAnimation(.snappy) { model.review?.decideAll(muscle, .kept) }
                         }
-                        .buttonStyle(.plain)
-                        Button { withAnimation(.snappy) { model.review?.decideAll(muscle, .accepted) } } label: {
-                            Text(open == lines.count ? (lines.count == 1 ? "Elfogadom" : "Elfogadom mind") : "A többit is")
-                                .nkFont(16, .semibold).foregroundStyle(NK.ground)
-                                .frame(maxWidth: .infinity, minHeight: 54).background(Capsule().fill(.white))
+                        VKButton(open == lines.count ? (lines.count == 1 ? "Elfogadom" : "Elfogadom mind") : "A többit is") {
+                            withAnimation(.snappy) { model.review?.decideAll(muscle, .accepted) }
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
             .padding(20)
             .frame(maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(NK.ground.opacity(0.62)))
-            .nkGlass(34)
+            .background { VKCardBackground(radius: 34) }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
             .sensoryFeedback(.success, trigger: open == 0)
         }
@@ -199,43 +192,43 @@ private struct ReviewChangeTile: View {
         let off = decision == .kept
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                PlanMark(mark(line.kind), color: off ? .white.opacity(0.4) : planHue.glow, size: 22)
+                PlanMark(mark(line.kind), color: off ? VK.ink3 : PlanInk.accent, size: 22)
                     .frame(width: 38, height: 38)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(planHue.glow.opacity(off ? 0.05 : 0.14)))
+                    .background(Circle().fill(PlanInk.fill.opacity(off ? 0.06 : 0.2)))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(line.exerciseName).nkFont(16, .semibold).foregroundStyle(.white.opacity(off ? 0.5 : 0.97))
+                    Text(line.exerciseName).planFont(16, .semibold).foregroundStyle(off ? VK.ink2 : VK.ink)
                         .lineLimit(1).minimumScaleFactor(0.75)
                     HStack(spacing: 6) {
-                        if !line.dayName.isEmpty { PlanPill(line.dayName.uppercased(), mono: true, mark: .calendar) }
-                        PlanPill(line.kind.label.uppercased(), mono: true, color: planHue.glow)
+                        if !line.dayName.isEmpty { PlanPill(line.dayName, mono: true, mark: .calendar) }
+                        PlanPill(line.kind.label, mono: true, color: PlanInk.accent)
                     }
                 }
                 Spacer(minLength: 4)
                 if editable {
                     HStack(spacing: 8) {
-                        choice(.keep, on: decision == .kept, tint: .white, label: "Marad") { decide(decision == .kept ? nil : .kept) }
-                        choice(.check, on: decision == .accepted, tint: planGood, label: "Elfogadom") { decide(decision == .accepted ? nil : .accepted) }
+                        choice(.keep, on: decision == .kept, tint: Color.white, label: "Marad") { decide(decision == .kept ? nil : .kept) }
+                        choice(.check, on: decision == .accepted, tint: PlanInk.good, label: "Elfogadom") { decide(decision == .accepted ? nil : .accepted) }
                     }
                 } else if let decision {
-                    PlanMark(decision == .accepted ? .check : .keep, color: decision == .accepted ? planGood : .white.opacity(0.6), size: 20)
+                    PlanMark(decision == .accepted ? .check : .keep, color: decision == .accepted ? PlanInk.good : VK.ink2, size: 20)
                         .accessibilityLabel(decision == .accepted ? "Elfogadva" : "Marad")
                 }
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(from).nkFont(19, .medium).foregroundStyle(.white.opacity(0.45))
-                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                Text(from).planFont(19, .medium).foregroundStyle(VK.ink3)
+                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.ink3)
                     .accessibilityHidden(true)
-                Text(to).nkFont(26, .semibold).foregroundStyle(off ? .white.opacity(0.4) : planHue.glow)
-                    .strikethrough(off, color: .white.opacity(0.5))
+                Text(to).planFont(26, .semibold).foregroundStyle(off ? VK.ink3 : PlanInk.accent)
+                    .strikethrough(off, color: VK.ink3)
                     .lineLimit(1).minimumScaleFactor(0.6)
-                if off { Text("marad \(from)").nkFont(13, .medium).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+                if off { Text("marad \(from)").planFont(13, .medium).foregroundStyle(VK.ink2).lineLimit(1) }
             }
             .accessibilityElement(children: .combine)
             if let note = line.note {
                 HStack(alignment: .top, spacing: 8) {
-                    PlanMark(.spark, color: planHue.glow, size: 14).padding(.top, 2)
-                    Text(note).nkFont(13).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                    PlanMark(.spark, color: PlanInk.accent, size: 14).padding(.top, 2)
+                    Text(note).planFont(13).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !line.reasons.isEmpty {
@@ -248,9 +241,9 @@ private struct ReviewChangeTile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(decision == .accepted ? 0.1 : 0.055)))
+        .background { VKCardBackground(radius: 20) }
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .stroke(decision == .accepted ? planGood.opacity(0.55) : .white.opacity(0.08), lineWidth: 1))
+            .stroke(decision == .accepted ? PlanInk.good.opacity(0.7) : .clear, lineWidth: 1.5))
         .animation(.snappy, value: decision)
         .sensoryFeedback(.impact(weight: .light), trigger: decision)
     }
@@ -297,9 +290,10 @@ private struct ReviewChangeTile: View {
 
     private func choice(_ mark: PlanMark.Kind, on: Bool, tint: Color, label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            PlanMark(mark, color: on ? NK.ground : .white.opacity(0.8), size: 20)
-                .frame(width: 40, height: 40)
+            PlanMark(mark, color: on ? VK.ground : VK.ink2, size: 20)
+                .frame(width: 44, height: 44)
                 .background(Circle().fill(on ? tint : .white.opacity(0.1)))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -314,20 +308,21 @@ private struct ReviewQuietCard: View {
     var body: some View {
         let quiet = review.quietMuscles
         VStack(alignment: .leading, spacing: 16) {
-            Text("NEM VÁLTOZIK").nkFont(11, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(planHue.glow)
-            Text(quiet.isEmpty ? "Minden izomnál van valami" : "\(quiet.count) izom marad, ahol volt").nkFont(30, design: .serif).foregroundStyle(.white)
+            Text("Nem változik").font(.footnote.weight(.semibold)).foregroundStyle(PlanInk.accent)
+            Text(quiet.isEmpty ? "Minden izomnál van valami" : "\(quiet.count) izom marad, ahol volt").font(.title.weight(.bold)).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text("Ezek Tartás szinten vannak, vagy most nincs okunk lépni velük. Ugyanazt csinálod, mint múlt héten.")
-                .nkFont(14).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                .planFont(14).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array(quiet.enumerated()), id: \.element.muscle) { i, m in
                         if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
                         HStack {
-                            Text(SubMuscles.groupName(m.muscle)).nkFont(16, .medium).foregroundStyle(.white.opacity(0.95))
+                            Text(SubMuscles.groupName(m.muscle)).planFont(16, .medium).foregroundStyle(VK.ink2)
                             PlanTierPill(tier: m.tier)
                             Spacer()
-                            Text("\(m.setsBefore) sorozat").nkFont(15).foregroundStyle(.white.opacity(0.6))
+                            Text("\(m.setsBefore) sorozat").planFont(15).foregroundStyle(VK.ink2)
                         }
                         .padding(.vertical, 12)
                     }
@@ -335,16 +330,11 @@ private struct ReviewQuietCard: View {
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            Button(action: next) {
-                Text("Tovább az összegzéshez").nkFont(16, .semibold).foregroundStyle(NK.ground)
-                    .frame(maxWidth: .infinity, minHeight: 54).background(Capsule().fill(.white))
-            }
-            .buttonStyle(.plain)
+            VKButton("Tovább az összegzéshez", action: next)
         }
         .padding(22)
         .frame(maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(NK.ground.opacity(0.62)))
-        .nkGlass(34)
+        .background { VKCardBackground(radius: 34) }
         .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
     }
 }
@@ -364,14 +354,12 @@ private struct ReviewSummaryCard: View {
                     VStack(spacing: 16) {
                         HStack(alignment: .center, spacing: 18) {
                             ZStack {
-                                Circle().stroke(.white.opacity(0.1), lineWidth: 9)
-                                Circle().trim(from: 0, to: drawn ? CGFloat(yes + no) / CGFloat(max(1, review.lines.count)) : 0)
-                                    .stroke(AngularGradient(colors: [planHue.glow, planWarn, planHue.glow], center: .center),
-                                            style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                                    .rotationEffect(.degrees(-90))
+                                VKRing(spec: VKRingSpec(value: drawn ? Double(yes + no) / Double(max(1, review.lines.count)) : 0, hue: .terheles),
+                                       size: 110, stroke: 9)
                                 VStack(spacing: 0) {
-                                    Text("\(review.setsBefore + added)").nkFont(40, .medium).foregroundStyle(.white).contentTransition(.numericText())
-                                    Text("sorozat").nkFont(11).foregroundStyle(.white.opacity(0.55))
+                                    Text("\(review.setsBefore + added)").font(.system(.title, design: .rounded).weight(.semibold).monospacedDigit())
+                                        .foregroundStyle(VK.ink).contentTransition(.numericText())
+                                    Text("sorozat").font(.caption).foregroundStyle(VK.ink2)
                                 }
                             }
                             .frame(width: 124, height: 124)
@@ -381,11 +369,12 @@ private struct ReviewSummaryCard: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("A héten \(review.setsBefore + added) sorozat")
                             VStack(alignment: .leading, spacing: 6) {
-                                Text(headline(review, open: open)).nkFont(26, design: .serif).foregroundStyle(.white)
+                                Text(headline(review, open: open)).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text("múlt héten \(review.setsBefore) sorozat volt").nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                                    .accessibilityAddTraits(.isHeader)
+                                Text("múlt héten \(review.setsBefore) sorozat volt").font(.footnote).foregroundStyle(VK.ink2)
                                 HStack(spacing: 6) {
-                                    PlanPill("\(yes) elfogadva", color: planGood, mark: .check)
+                                    PlanPill("\(yes) elfogadva", color: PlanInk.good, mark: .check)
                                     PlanPill("\(no) marad", mark: .keep)
                                 }
                             }
@@ -414,14 +403,14 @@ private struct ReviewSummaryCard: View {
                                     ForEach(review.days, id: \.0) { index, name in
                                         let n = review.acceptedOn(day: index)
                                         VStack(spacing: 6) {
-                                            Text(String(name.prefix(3)).uppercased())
-                                                .nkFont(10, .semibold, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                                            Text(String(name.prefix(3)))
+                                                .font(.caption.weight(.semibold)).foregroundStyle(VK.ink2)
                                             ZStack {
-                                                Circle().fill(n > 0 ? planHue.glow.opacity(0.9) : .white.opacity(0.08)).frame(width: 34, height: 34)
+                                                Circle().fill(n > 0 ? PlanInk.accent.opacity(0.9) : .white.opacity(0.08)).frame(width: 34, height: 34)
                                                 if n > 0 {
-                                                    Text("\(n)").nkFont(15, .semibold).foregroundStyle(NK.ground)
+                                                    Text("\(n)").planFont(15, .semibold).foregroundStyle(VK.ground)
                                                 } else {
-                                                    PlanMark(.keep, color: .white.opacity(0.35), size: 14)
+                                                    PlanMark(.keep, color: VK.ink3, size: 14)
                                                 }
                                             }
                                         }
@@ -434,36 +423,31 @@ private struct ReviewSummaryCard: View {
                         }
 
                         if let error = model.sendError {
-                            Text(planErrorText(error)).nkFont(13).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                            Text(planErrorText(error)).planFont(13).foregroundStyle(PlanInk.warn).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
 
-                Button {
-                    if review.isOpen {
-                        Task { if await model.submitFinal() { onDone() } }
+                Group {
+                    if model.sending {
+                        ProgressView().tint(VK.ground).frame(maxWidth: .infinity, minHeight: 54).background(Capsule().fill(.white))
                     } else {
-                        onDone()
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        if model.sending { ProgressView().tint(NK.ground) } else {
-                            PlanMark(.spark, color: NK.ground, size: 18)
-                            Text(!review.isOpen ? "Rendben" : (open == 0 ? "Indulhat a hét" : "Így is indulhat, a többi marad"))
-                                .nkFont(16, .semibold).foregroundStyle(NK.ground).lineLimit(1).minimumScaleFactor(0.8)
+                        VKButton(!review.isOpen ? "Rendben" : (open == 0 ? "Indulhat a hét" : "Így is indulhat, a többi marad")) {
+                            if review.isOpen {
+                                Task { if await model.submitFinal() { onDone() } }
+                            } else {
+                                onDone()
+                            }
                         }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 56).background(Capsule().fill(planHue.glow))
                 }
-                .buttonStyle(.plain)
-                .disabled(model.sending)
+                .accessibilityLabel(model.sending ? "Küldés folyamatban" : (!review.isOpen ? "Rendben" : (open == 0 ? "Indulhat a hét" : "Így is indulhat, a többi marad")))
             }
             .padding(22)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(NK.ground.opacity(0.62)))
-            .nkGlass(34)
+            .background { VKCardBackground(radius: 34) }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
         }
     }
@@ -474,18 +458,18 @@ private struct ReviewSummaryCard: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text.uppercased()).nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(planHue.glow)
+        PlanLabel(text, color: PlanInk.accent)
     }
 
     private func tile(_ mark: PlanMark.Kind, _ value: String, _ name: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            PlanMark(mark, color: planHue.glow, size: 22)
-            Text(value).nkFont(26, .semibold).foregroundStyle(.white).contentTransition(.numericText())
-            Text(name).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+            PlanMark(mark, color: PlanInk.accent, size: 22)
+            Text(value).planFont(26, .semibold).foregroundStyle(VK.ink).contentTransition(.numericText())
+            Text(name).planFont(12).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.07)))
+        .background { VKCardBackground(radius: 20) }
         .accessibilityElement(children: .combine)
     }
 
@@ -495,14 +479,15 @@ private struct ReviewSummaryCard: View {
         let kept = lines.filter { review.decision($0.id) == .kept }.count
         let open = lines.count - yes.count - kept
         return HStack(spacing: 10) {
-            if NKBodyMark.canDraw(muscle) { NKBodyMark(muscle: muscle, hue: planHue, height: 40).frame(width: 26).accessibilityHidden(true) }
+            VKMuscleMark(muscles: [muscle], level: 1, first: VK.terheles, second: VK.terheles2, firstShare: 1, crop: true)
+                .frame(width: 36, height: 36).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 7) {
-                    Text(SubMuscles.groupName(muscle)).nkFont(15, .medium).foregroundStyle(.white.opacity(0.95))
+                    Text(SubMuscles.groupName(muscle)).planFont(15, .medium).foregroundStyle(VK.ink2)
                     PlanTierPill(tier: review.muscle(muscle)?.tier ?? .grow)
                 }
                 NKFlowRow(spacing: 6, rowSpacing: 6) {
-                    ForEach(yes) { line in PlanPill(short(line.kind), color: planHue.glow, mark: markOf(line.kind)) }
+                    ForEach(yes) { line in PlanPill(short(line.kind), color: PlanInk.accent, mark: markOf(line.kind)) }
                     if yes.isEmpty { PlanPill(open > 0 ? "még nem döntöttél" : "marad a múlt heti", mark: .keep) }
                 }
             }
@@ -557,22 +542,22 @@ struct WeekReviewEntrance: View {
             if model.phase == .ready, let review = model.review {
                 if review.isOpen {
                     let n = review.reviewMuscles.count
-                    NKHighlight(hue: hue, label: "Új hét · jóváhagyásra vár",
-                                text: n == 0 ? "Ezen a héten nem változna semmi" : "\(n) izomnál változna valami",
-                                sub: "\(summary(review)) Amíg nem hagyod jóvá, a múlt heti számok maradnak.",
-                                actions: [NKHighlightAction("Átnézem", action: openReview),
-                                          NKHighlightAction(accepting ? "Elfogadom…" : "Elfogadom átnézés nélkül", weight: .secondary) {
-                                              guard !accepting else { return }
-                                              accepting = true
-                                              Task { await model.acceptEverything(); accepting = false }
-                                          }])
+                    PlanHighlight(label: "Új hét · jóváhagyásra vár",
+                                  text: n == 0 ? "Ezen a héten nem változna semmi" : "\(n) izomnál változna valami",
+                                  sub: "\(summary(review)) Amíg nem hagyod jóvá, a múlt heti számok maradnak.",
+                                  actions: [("Átnézem", true, openReview),
+                                            (accepting ? "Elfogadom…" : "Elfogadom átnézés nélkül", false, {
+                                                guard !accepting else { return }
+                                                accepting = true
+                                                Task { await model.acceptEverything(); accepting = false }
+                                            })])
                     .matchedTransitionSource(id: PlanZoom.review, in: zoom)
-                    if let e = model.sendError { Text(planErrorText(e)).nkFont(13).foregroundStyle(planWarn) }
+                    if let e = model.sendError { Text(planErrorText(e)).planFont(13).foregroundStyle(PlanInk.warn) }
                 } else if review.status == "applied" || review.status == "auto_applied" {
-                    NKHighlight(hue: hue, label: "A \(review.week). hét",
-                                text: review.status == "auto_applied" ? "Magától életbe lépett" : "Indulhat, a hét számai élnek",
-                                sub: "\(review.lines.filter { review.decision($0.id) != .kept }.count) változás lépett életbe.",
-                                actions: [NKHighlightAction("Megnézem", weight: .secondary, action: openReview)])
+                    PlanHighlight(label: "A \(review.week). hét",
+                                  text: review.status == "auto_applied" ? "Magától életbe lépett" : "Indulhat, a hét számai élnek",
+                                  sub: "\(review.lines.filter { review.decision($0.id) != .kept }.count) változás lépett életbe.",
+                                  actions: [("Megnézem", false, openReview)])
                     .matchedTransitionSource(id: PlanZoom.review, in: zoom)
                 }
             }
@@ -589,5 +574,33 @@ struct WeekReviewEntrance: View {
         if weight > 0 { parts.append("\(weight) gyakorlatnál nő a súly") }
         if reps > 0 { parts.append("\(reps) ismétlésváltozás") }
         return parts.isEmpty ? "" : parts.joined(separator: ", ").prefix(1).uppercased() + parts.joined(separator: ", ").dropFirst() + "."
+    }
+}
+
+/// The week's card on the Mezociklus page: a label, the sentence, a line under it and its buttons (the first is the
+/// primary when marked) — replaces `NKHighlight`.
+private struct PlanHighlight: View {
+    let label: String
+    let text: String
+    let sub: String
+    let actions: [(String, Bool, @MainActor @Sendable () -> Void)]
+
+    var body: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 8) {
+                PlanLabel(label, color: PlanInk.accent)
+                Text(text).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !sub.isEmpty {
+                    Text(sub).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                VStack(spacing: 8) {
+                    ForEach(Array(actions.enumerated()), id: \.offset) { _, a in
+                        VKButton(a.0, primary: a.1) { a.2() }
+                    }
+                }
+                .padding(.top, 6)
+            }
+        }
     }
 }

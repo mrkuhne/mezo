@@ -90,7 +90,7 @@ struct MezoPreviewRoot: View {
 
     var body: some View {
         ZStack {
-            NK.ground.ignoresSafeArea()
+            VK.ground.ignoresSafeArea()
             NKAreaSubPage(hue: planHue, crumb: "Edzés", eyebrow: "Mezociklus", title: model.groups.running?.title ?? "Edzés",
                           sentence: "", onBack: nil) {
                 MezoHero(state: previewHeroState, hue: planHue, zoom: zoom, offlineReason: nil,
@@ -163,11 +163,22 @@ struct PlanPreviewRoot: View {
 
     var body: some View {
         ZStack {
-            NK.ground.ignoresSafeArea()
-            NKAreaSubPage(hue: planHue, crumb: "Edzés", eyebrow: "Mezociklus", title: "V-forma és kar",
-                          sentence: "Hathetes mezociklus, a *hát* és a *bicepsz* a hangsúly.", onBack: nil) {
-                WeekReviewEntrance(model: review, hue: planHue, zoom: zoom, openReview: { page = .review })
+            VK.ground.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: VK.gap) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Mezociklus").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                        Text("V-forma és kar").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                        Text("Hathetes mezociklus, a hát és a bicepsz a hangsúly.").font(.subheadline).foregroundStyle(VK.ink2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 22).padding(.top, 58).padding(.bottom, 24)
+                    .background { VKHeroPanel(tone: .terheles) }
+                    WeekReviewEntrance(model: review, hue: planHue, zoom: zoom, openReview: { page = .review })
+                        .padding(.horizontal, 16)
+                }
             }
+            .scrollIndicators(.hidden)
         }
         .task { async let b: Void = builder.load(); await review.load(); await b }
         .fullScreenCover(item: $page) { p in
