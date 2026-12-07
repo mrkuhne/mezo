@@ -158,7 +158,46 @@ components:
             - $ref: '#/components/schemas/BoopCapacity'
           nullable: true
           description: The day's capacity verdict (B7 K1); null when the capacity feature is off or its read failed.
+        terheles:
+          allOf:
+            - $ref: '#/components/schemas/BoopTerheles'
+          nullable: true
+          description: >-
+            The Terhelés daily load score (mezo-r36n9.288.2); absent from older
+            servers. Recomputed on every read, so it follows the live day.
         day: { $ref: '#/components/schemas/BoopDay' }
+    BoopTerheles:
+      type: object
+      description: >-
+        Today's load, 0..100+ % (logarithmic, never capped; 100 = a hard day),
+        with the target band derived from Regeneráció (forma). Missing data is
+        null, never 0.
+      required:
+        - state
+      properties:
+        score:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Percent, may exceed 100; null when the day has no data at all
+        targetMin:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Lower edge of today's target band (%); null while Regeneráció is unknown
+        targetMax:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Upper edge of today's target band (%); null while Regeneráció is unknown
+        state:
+          type: string
+          enum:
+            - nodata
+            - learning
+            - under
+            - in
+            - over
     BoopCapacity:
       type: object
       required: [verdict, reason, ratio, tanulo, labelledDays, calendarKnown, demand, factors]

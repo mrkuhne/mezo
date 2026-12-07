@@ -38849,17 +38849,21 @@ components:
           type: integer
           minimum: 0
           nullable: true
-          description: Percent, may exceed 100; null when the day has no data at all
+          description: 'Percent, may exceed 100; null when the day has no data at all'
         targetMin:
           type: integer
           minimum: 0
           nullable: true
-          description: Lower edge of today's target band (%); null while Regeneráció is unknown
+          description: >-
+            Lower edge of today's target band (%); null while Regeneráció is
+            unknown
         targetMax:
           type: integer
           minimum: 0
           nullable: true
-          description: Upper edge of today's target band (%); null while Regeneráció is unknown
+          description: >-
+            Upper edge of today's target band (%); null while Regeneráció is
+            unknown
         state:
           type: string
           enum:
