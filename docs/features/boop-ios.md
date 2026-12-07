@@ -1569,7 +1569,9 @@ All scores are integers 0–100 (`clamp(round(x))`), computed from the assembled
   85+ → 60–90, 70–84 → 45–75, 50–69 → 30–55, 35–49 → 15–35, < 35 → 0–20, forma null → no band; kímélő mód caps at 0–20.
   `state` = `nodata | learning | under | in | over`. **Overlaid fresh on every brief read** (the stored payload only refreshes on an
   input-hash change); the hash carries only the state, so Boop's words (the prompt's `[Terhelés]` line) refresh when the day crosses
-  the band.
+  the band. The prompt line gives a word level (könnyű / közepes / erős / kemény napnál is több) and the band, never the exact % (the
+  words stay cached while the ring grows). Past days keep their plain hash (no word regeneration of history). A log without a clock
+  time takes the same-kind unmatched Health workout of that day as its own (no double count; also tightens `yesterdayLoad`).
 - **Energy curve** — 19 hourly points, index 0 = 06:00 … 18 = 24:00. Template by linear interpolation between anchors
   (06: 0.35, 10: 0.82, 11: 0.82, 14: 0.38, 15: 0.38, 17: 0.66, 18: 0.66, 24: 0.20), × `scale = 0.6 + 0.4 × forma / 100` (0.8 when forma is null).
   Then: first logged meal between 11:00 and 15:00 later than 13:30 → −0.05 at 14:00 and 15:00; a session at hour *h* → +0.06 at *h*, −0.08 at *h*+1 and *h*+2.
