@@ -62,4 +62,5 @@ inputs:
   - inputFile: ../feature/season/season.yml
   - inputFile: ../feature/capacity/capacity.yml
   - inputFile: ../feature/mail/mail.yml
+  - inputFile: ../feature/day-marker/day-marker.yml
 output: ../openapi.yml

@@ -383,6 +383,11 @@ tags:
       day's digest, the "érdekel / nem érdekel" feedback and the sender rules.
       Every enum is a plain string on the wire (the phone decodes leniently). A
       sensitive card carries the sender only — never the subject or body.
+  - name: DayMarker
+    description: >-
+      Napi jelölők (mezo-r36n9.288.5) — per-day counters the Boop Napló tab taps
+      up (alcohol drinks, caffeine cups). One row per user + date + kind; the
+      phone sends the whole count (idempotent, last write wins).
 paths:
   /api/auth/login:
     post:
@@ -18840,6 +18845,96 @@ paths:
                 $ref: '#/components/schemas/MailRulesResponse'
         '400':
           description: Validation failure (a pattern is neither an address nor @domain)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/day-markers:
+    get:
+      tags:
+        - DayMarker
+      operationId: listDayMarkers
+      summary: >-
+        The day markers in a date range, both ends inclusive, at most 62 days
+        (DayMarker)
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: >-
+            Every stored marker in the range, oldest first (a day/kind never set
+            is absent, not zero)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayMarkerList'
+        '400':
+          description: 'Range invalid (to before from, or longer than 62 days)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/day-markers/{date}/{kind}':
+    put:
+      tags:
+        - DayMarker
+      operationId: setDayMarker
+      summary: >-
+        Set one day's count of one kind (upsert; a date at most 7 days back, at
+        most 1 day ahead) (DayMarker)
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: kind
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^(ALCOHOL|CAFFEINE)$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetDayMarkerRequest'
+      responses:
+        '200':
+          description: The stored marker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayMarkerResponse'
+        '400':
+          description: >-
+            Validation failure (count out of range, kind unknown, date outside
+            the window)
           content:
             application/json:
               schema:
@@ -44450,6 +44545,42 @@ components:
         nopes:
           type: integer
           description: Consecutive "nem érdekel" taps
+    SetDayMarkerRequest:
+      type: object
+      required:
+        - count
+      properties:
+        count:
+          type: integer
+          minimum: 0
+          maximum: 30
+          description: >-
+            The day's whole count (0 = none that day, which is different from
+            never set)
+    DayMarkerResponse:
+      type: object
+      required:
+        - date
+        - kind
+        - count
+      properties:
+        date:
+          type: string
+          format: date
+        kind:
+          type: string
+          description: ALCOHOL | CAFFEINE
+        count:
+          type: integer
+    DayMarkerList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayMarkerResponse'
   parameters:
     SportWeekParam:
       name: week
