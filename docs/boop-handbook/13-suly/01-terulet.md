@@ -37,6 +37,16 @@ Boop**. A fej gömbjében ugyanaz a szám áll, mint a kezdőlapon: **mennyire t
 - tartó évadnál a sáv közepétől mért távolság: a sávban 80–100, kívül egyre kevesebb, egy sávszélességgel kijjebb 0;
 - **évad nélkül, trend nélkül vagy kevés mérésnél „–”** — kitalált szám sosem áll a gömbön.
 
+### Az új sötét kinézet (2026-12-07)
+Az oldal ma a Test fül súly-kártyájáról nyílik, és az új sötét kinézetet viseli: felül arany, világító fejléc, benne
+egy gyűrű az ütem számával (gömb helyett), a fő mondat és Boop mondata; alatta egy háromállású váltó — **Ma · Test ·
+Napló**. Jobb felül a frissítés és a „Súly rögzítése” gomb, bal felül a vissza. A *Ma* lapon „Ami ma számít” kártya a
+rögzítés gombjával, három szám, a súlyod vonala (a jövő a tervezett ütem szaggatott vonala, a cél egy vízszintes
+szaggatott vonal), a hét mérései, a cél és „Honnan tudom, hogy pályán vagy?”. A *Test* a testzsír, izomtömeg és BMI
+számai és 90 napos vonalai; a *Napló* hetenként minden mérés az átlaggal (üresen egy „Súly rögzítése” gombbal). A
+nyilak a számok mellett csak az irányt mutatják (fel vagy le), nem jót vagy rosszat. A „Boop” fül helyén a
+„Kérdezd meg Boopot” sor áll.
+
 ## Hogyan működik
 1. A terület egyszerre olvassa az évad áttekintését (a cél, a tervezett ütem, a görbe), a szerver súlytrendjét
    (a kisimított vonal és a heti ütemek), a súlynaplót és — a telefonon — az Apple Egészség testzsír- és

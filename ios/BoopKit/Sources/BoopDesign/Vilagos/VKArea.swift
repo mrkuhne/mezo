@@ -49,7 +49,9 @@ public struct VKWeekBars: View {
     public var body: some View {
         GeometryReader { g in
             let top = max(1, (values.compactMap { $0 } + [average ?? 0]).max() ?? 1)
-            let H = g.size.height - 40
+            // 16 pt day label + 6 pt gap at the bottom, 22 pt for the lit number on top
+            let base = g.size.height - 22
+            let H = base - 22
             ZStack(alignment: .topLeading) {
                 HStack(alignment: .bottom, spacing: 0) {
                     ForEach(values.indices, id: \.self) { i in
@@ -73,6 +75,7 @@ public struct VKWeekBars: View {
                             }
                             Text(i < labels.count ? labels[i] : "").font(.caption2.weight(lit ? .bold : .regular))
                                 .foregroundStyle(lit ? VK.ink : VK.ink3).lineLimit(1).minimumScaleFactor(0.7)
+                                .frame(height: 16)
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
@@ -80,7 +83,7 @@ public struct VKWeekBars: View {
                     }
                 }
                 if let average {
-                    let y = 20 + H * (1 - average / top)
+                    let y = base - H * average / top
                     Path { p in p.move(to: CGPoint(x: 0, y: y)); p.addLine(to: CGPoint(x: g.size.width, y: y)) }
                         .stroke(VK.ink3, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         .accessibilityHidden(true)
@@ -148,10 +151,15 @@ public struct VKHypnogramLegend: View {
 /// One number of a stat row.
 public struct VKStat: Identifiable {
     public let id = UUID()
-    let value: String?, unit: String, label: String, trend: Int, hot: Bool
-    /// `trend`: 1 up (better), −1 down (worse), 0 none. `hot`: the row's main number, in the hue.
-    public init(value: String?, unit: String = "", label: String, trend: Int = 0, hot: Bool = false) {
-        self.value = value; self.unit = unit; self.label = label; self.trend = trend; self.hot = hot
+    let value: String?, unit: String, label: String, trend: Int, hot: Bool, upIsGood: Bool?
+    /// `trend`: 1 up, −1 down, 0 none — the arrow's colour is neutral unless `upIsGood` says which way is better.
+    /// `hot`: the row's main number, in the hue.
+    public init(value: String?, unit: String = "", label: String, trend: Int = 0, hot: Bool = false, upIsGood: Bool? = nil) {
+        self.value = value; self.unit = unit; self.label = label; self.trend = trend; self.hot = hot; self.upIsGood = upIsGood
+    }
+    var arrowColor: Color {
+        guard let upIsGood else { return VK.ink2 }
+        return (trend > 0) == upIsGood ? VK.better : VK.worse
     }
 }
 
@@ -178,7 +186,7 @@ public struct VKStatRow: View {
                             if !s.unit.isEmpty { Text(s.unit).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3) }
                             if s.trend != 0 {
                                 Image(systemName: s.trend > 0 ? "arrow.up" : "arrow.down").font(.caption.weight(.bold))
-                                    .foregroundStyle(s.trend > 0 ? VK.better : VK.worse)
+                                    .foregroundStyle(s.arrowColor)
                             }
                         }
                         Text(s.label).font(.caption).foregroundStyle(VK.ink2).lineLimit(2).minimumScaleFactor(0.8)
@@ -298,5 +306,174 @@ public struct VKDayList: View {
                 }
             }
         }
+    }
+}
+
+/// One row of a titled list: a lit glyph, the title and its line, the value with its unit; tappable when it has an
+/// action (then a chevron).
+public struct VKListRow: Identifiable {
+    public let id: String
+    let icon: String, title: String, sub: String?, value: String?, unit: String?
+    let action: (@MainActor () -> Void)?
+    public init(id: String, icon: String, title: String, sub: String? = nil, value: String? = nil, unit: String? = nil,
+                action: (@MainActor () -> Void)? = nil) {
+        self.id = id; self.icon = icon; self.title = title; self.sub = sub; self.value = value; self.unit = unit; self.action = action
+    }
+}
+
+/// A titled card of rows (the weigh-ins of a week, the goal, „how is it counted?").
+public struct VKList: View {
+    let title: String?
+    let trailing: String?
+    let rows: [VKListRow]
+    let hue: Color
+    public init(title: String? = nil, trailing: String? = nil, rows: [VKListRow], hue: Color) {
+        self.title = title; self.trailing = trailing; self.rows = rows; self.hue = hue
+    }
+    public var body: some View {
+        VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 0) {
+                if title != nil || trailing != nil {
+                    HStack {
+                        if let title { Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2) }
+                        Spacer(minLength: 8)
+                        if let trailing { Text(trailing).font(.footnote).foregroundStyle(VK.ink3) }
+                    }
+                    .padding(.bottom, 6)
+                }
+                ForEach(Array(rows.enumerated()), id: \.element.id) { k, r in
+                    if k > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                    if let action = r.action {
+                        Button(action: action) { row(r) }.buttonStyle(.plain)
+                    } else {
+                        row(r)
+                    }
+                }
+            }
+        }
+    }
+    private func row(_ r: VKListRow) -> some View {
+        HStack(spacing: 12) {
+            VKGlyphDisc(icon: r.icon, hue: hue, size: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(r.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                if let sub = r.sub, !sub.isEmpty {
+                    Text(sub).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 6)
+            if let v = r.value {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(v).font(.headline).monospacedDigit().foregroundStyle(VK.ink)
+                    if let u = r.unit { Text(u).font(.caption.weight(.semibold)).foregroundStyle(VK.ink3) }
+                }
+            }
+            if r.action != nil {
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(VK.ink3)
+            }
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(r.action != nil ? .isButton : [])
+    }
+}
+
+/// A block that is loading, or failed with a retry — said in words, never an invented number.
+public struct VKBlockState: View {
+    let title: String
+    let failed: String?
+    let retry: (() -> Void)?
+    public init(title: String, failed: String? = nil, retry: (() -> Void)? = nil) {
+        self.title = title; self.failed = failed; self.retry = retry
+    }
+    public var body: some View {
+        VKCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                if let failed {
+                    Text(failed).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                    if let retry { VKButton("Újra", primary: false, action: retry) }
+                } else {
+                    HStack(spacing: 10) {
+                        ProgressView().tint(VK.ink2)
+                        Text("Töltöm…").font(.subheadline).foregroundStyle(VK.ink2)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A line over time in a hue with an optional dashed target line and a "now" point; after `now` the line is the plan
+/// (dashed, quieter). Labels sit under the chart where non-empty.
+public struct VKPlanCurve: View {
+    let values: [Double]
+    let labels: [String]
+    let hue: Color
+    let target: Double?
+    let now: Int?
+    let planAfterNow: Bool
+    public init(values: [Double], labels: [String], hue: Color, target: Double? = nil, now: Int? = nil, planAfterNow: Bool = false) {
+        self.values = values; self.labels = labels; self.hue = hue; self.target = target; self.now = now; self.planAfterNow = planAfterNow
+    }
+    public var body: some View {
+        VStack(spacing: 6) {
+            Canvas { ctx, size in
+                guard values.count > 1 else { return }
+                var all: [Double] = values
+                if let target { all.append(target) }
+                let lo: Double = all.min() ?? 0
+                let hi: Double = max(all.max() ?? 1, lo + 0.5)
+                let pad: Double = (hi - lo) * 0.12
+                let inset: CGFloat = 8
+                let span: Double = hi - lo + pad * 2
+                let h: CGFloat = size.height - inset * 2
+                let w: CGFloat = size.width - inset * 2
+                let last: CGFloat = CGFloat(values.count - 1)
+                func y(_ v: Double) -> CGFloat {
+                    let f: Double = 1 - (v - lo + pad) / span
+                    return inset + h * CGFloat(f)
+                }
+                func x(_ i: Int) -> CGFloat { inset + w * CGFloat(i) / last }
+                if let target {
+                    var t = Path(); t.move(to: CGPoint(x: 0, y: y(target))); t.addLine(to: CGPoint(x: size.width, y: y(target)))
+                    ctx.stroke(t, with: .color(VK.ink3), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                }
+                let cut = planAfterNow ? min(max(now ?? values.count - 1, 0), values.count - 1) : values.count - 1
+                let past = (0...cut).map { CGPoint(x: x($0), y: y(values[$0])) }
+                if cut < values.count - 1 {
+                    let plan = (cut..<values.count).map { CGPoint(x: x($0), y: y(values[$0])) }
+                    ctx.stroke(vkSmoothPath(plan), with: .color(hue.opacity(0.5)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
+                }
+                if past.count > 1 {
+                    let p = vkSmoothPath(past)
+                    var fill = p
+                    let end: CGFloat = past[past.count - 1].x, start: CGFloat = past[0].x
+                    fill.addLine(to: CGPoint(x: end, y: size.height))
+                    fill.addLine(to: CGPoint(x: start, y: size.height))
+                    fill.closeSubpath()
+                    ctx.fill(fill, with: .linearGradient(Gradient(colors: [hue.opacity(0.28), hue.opacity(0)]),
+                                                         startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                    var glow = ctx; glow.addFilter(.blur(radius: 6))
+                    glow.stroke(p, with: .color(hue.opacity(0.8)), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    ctx.stroke(p, with: .color(hue), style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+                }
+                if let n = now, values.indices.contains(n) {
+                    let c = CGPoint(x: x(n), y: y(values[n]))
+                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)), with: .color(hue))
+                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - 2.2, y: c.y - 2.2, width: 4.4, height: 4.4)), with: .color(.white))
+                }
+            }
+            if labels.contains(where: { !$0.isEmpty }) {
+                HStack(spacing: 0) {
+                    ForEach(labels.indices, id: \.self) { i in
+                        Text(labels[i]).font(.caption2).foregroundStyle(VK.ink3).lineLimit(1).fixedSize()
+                        if i < labels.count - 1 { Spacer(minLength: 0) }
+                    }
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

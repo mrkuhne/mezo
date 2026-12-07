@@ -202,10 +202,7 @@ struct ShellView: View {
         }
         .sheet(isPresented: $account, onDismiss: openCoverAfterSheet) {
             AccountSheet(me: me)
-                .presentationDetents([.medium, .large])
-                .presentationBackground(NK.ground)
-                .presentationCornerRadius(34)
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle()
         }
         // The page reads the router's flag here, so the cover presents when anything below asks for it.
         .fullScreenCover(item: Binding(get: { [cover = router.cover] in cover }, set: { router.cover = $0 }),

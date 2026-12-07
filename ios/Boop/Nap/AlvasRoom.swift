@@ -102,7 +102,7 @@ struct AlvasRoom: View {
         VKStatRow([
             VKStat(value: s.map { hoursMinutes($0.totalMin) }, label: "alvás", hot: true),
             VKStat(value: s?.deepMin.map { "\($0)" }, unit: "p", label: "mély alvás",
-                   trend: deepTrend(s?.deepMin, week: brief.day.deepSleepWeek)),
+                   trend: deepTrend(s?.deepMin, week: brief.day.deepSleepWeek), upIsGood: true),
             VKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: "nyugalmi pulzus"),
         ], hue: Self.hue)
         if let s, roomShowsHypnogram(s) {
@@ -185,7 +185,7 @@ struct AlvasRoom: View {
                 VKStat(value: "\(average)", unit: unit, label: "heti átlag"),
                 VKStat(value: "\(known.max() ?? 0)", unit: unit, label: "a hét legjobbja"),
                 VKStat(value: today.map { "\($0)" }, unit: unit, label: "ma",
-                       trend: today.map { $0 == average ? 0 : ($0 > average ? 1 : -1) } ?? 0, hot: true),
+                       trend: today.map { $0 == average ? 0 : ($0 > average ? 1 : -1) } ?? 0, hot: true, upIsGood: true),
             ], hue: Self.hue)
         }
     }
