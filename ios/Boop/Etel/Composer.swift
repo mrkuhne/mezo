@@ -706,8 +706,11 @@ private struct MealComposerHost: View {
             VStack(alignment: .leading, spacing: 10) {
                 NKMono("VAGY LEÍRÁS NÉLKÜL")
                 HStack(spacing: 8) {
-                    entrance("book-sage", "Recept") { model.show(.recipes) }
-                    entrance("bowl-sage", "Kamra") { model.show(.pantry) }
+                    // Receptek is hidden (`mezo-r36n9.288.3`): no recipe or pantry entrance
+                    if !HiddenAreas.isHidden(.receptek) {
+                        entrance("book-sage", "Recept") { model.show(.recipes) }
+                        entrance("bowl-sage", "Kamra") { model.show(.pantry) }
+                    }
                     entrance("search-ink", "Vonalkód") { scan.reset(); model.show(.barcode) }
                     entrance("repeat-peach", "Szokásos") { model.show(.usuals) }
                 }
@@ -938,8 +941,10 @@ private struct MealComposerHost: View {
             EtelSheetCard(label: "HOZZÁTESZEK MÉG") {
                 HStack(spacing: 8) {
                     if !model.isEditing { entrance("camera-ink", "Fotó") { choosePhoto() } }
-                    entrance("book-sage", "Recept") { model.addMore(.recipes) }
-                    entrance("bowl-sage", "Kamra") { model.addMore(.pantry) }
+                    if !HiddenAreas.isHidden(.receptek) {
+                        entrance("book-sage", "Recept") { model.addMore(.recipes) }
+                        entrance("bowl-sage", "Kamra") { model.addMore(.pantry) }
+                    }
                     entrance("search-ink", "Vonalkód") { scan.reset(); model.addMore(.barcode) }
                 }
                 HStack(spacing: 8) {

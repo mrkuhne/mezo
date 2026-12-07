@@ -150,13 +150,16 @@ struct ScoreDetailContent {
 
     private static func vitalTrend(_ k: VitalKind, _ icon: String, _ title: String, _ r: [VitalKind: VitalReading]) -> Trend {
         let reading = r[k]
-        let status: (text: String, color: Color, icon: String)? = switch reading?.status {
+        // steps and active kcal grow through the day: today so far is no verdict against a whole-day normal
+        let cumulative = k == .steps || k == .activeKcal
+        let verdict: (text: String, color: Color, icon: String)? = switch reading?.status {
         case .inRange: ("Normál tartomány", VK.better, "checkmark.circle.fill")
         case .better: ("A szokásosnál jobb", VK.better, "arrow.up.circle.fill")
         case .worse: ("Eltér a szokásostól", VK.worse, "exclamationmark.circle.fill")
         case .calibrating: ("Még tanulom", VK.ink3, "clock")
         default: nil
         }
+        let status = cumulative ? (reading?.today == nil ? nil : ("Ma eddig", VK.ink3, "clock")) : verdict
         let value = reading?.today.map(k.format)
         let label = "\(title)" + (value.map { ", ma \($0)" } ?? ", ma nincs adat") + (status.map { ", \($0.text)" } ?? "")
         return Trend(icon: icon, title: "\(title) · 30 nap", value: value, unit: k == .steps ? "" : k.unit, status: status,

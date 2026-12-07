@@ -18,6 +18,8 @@ struct MaPage: View {
     @Environment(\.openAccount) private var openAccount
     @Environment(\.scenePhase) private var scenePhase
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    @Environment(HealthLink.self) private var link: HealthLink?
+    @State private var connecting = false
     @State private var etel = EtelStore()
     /// A past day picked from the date menu, and its brief once it is here.
     @State private var pastDay: Date?
@@ -43,6 +45,8 @@ struct MaPage: View {
                         MaTimeline(entries: dayTimeline(brief)).id("bottom")
                     } else if morning?.loading ?? false || (pastDay != nil && !pastFailed) {
                         MaPlaceholderCards()
+                    } else if pastDay == nil, problemNote == nil {
+                        emptyCard(napEmptyState(link))
                     }
                 }
                 .padding(.horizontal, 16)
@@ -60,9 +64,10 @@ struct MaPage: View {
         #endif
         }
         .background(VK.ground.ignoresSafeArea())
-        .task { await vitals?.load() }
+        .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood() } } }
+        .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
     }
 
@@ -167,6 +172,30 @@ struct MaPage: View {
         let offline = problem == .offline
         if morning.brief != nil { return offline ? "Nem frissült — nincs net." : "Nem frissült." }
         return offline ? "Nincs net — amint visszajön, betöltöm a napot." : "Most nem érem el Boopot."
+    }
+
+    /// No brief yet (not connected, first sync, learning, no calendar): the Nap page's state, in the kit's card.
+    private func emptyCard(_ state: NapEmptyState) -> some View {
+        let copy = napCopy(state)
+        return VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(copy.title).font(.headline).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                Text(copy.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                if let action = copy.action {
+                    Button(action) {
+                        switch state {
+                        case .notConnected: connecting = true
+                        case .offline, .syncFailed: Task { await link?.syncNow() }
+                        default: break
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .padding(.horizontal, 16).frame(minHeight: 44)
+                    .background(Capsule().fill(VK.ink.opacity(0.12)))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func problemCard(_ note: String) -> some View {

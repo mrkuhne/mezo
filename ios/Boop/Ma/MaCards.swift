@@ -176,10 +176,27 @@ struct MaHealthCard: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    /// Why there is no watch summary: still loading, no Health data, no measurement from last night yet (a known
+    /// normal but nothing to compare), or still learning the usual range.
+    private enum Gap { case loading, unavailable, noMeasurement, learning(have: Int) }
+
+    private var gap: Gap {
+        guard let vitals, vitals.loaded else { return .loading }
+        if vitals.unavailable { return .unavailable }
+        let watched = VitalKind.watched.compactMap { vitals.readings[$0] }
+        if watched.contains(where: { $0.normal != nil }) { return .noMeasurement }
+        if let have = watched.compactMap(\.calibrating?.have).max() { return .learning(have: have) }
+        return .unavailable
+    }
+
     private func headline(_ w: HealthWatch?) -> String {
         guard let w else {
-            if vitals?.unavailable ?? true { return "Nem látom az Egészség adataidat" }
-            return vitals?.loaded ?? false ? "Még tanulom a szokásodat" : "Betöltöm…"
+            switch gap {
+            case .loading: return "Betöltöm…"
+            case .unavailable: return "Nem látom az Egészség adataidat"
+            case .noMeasurement: return "Az éjszakáról még nincs mérés"
+            case .learning: return "Még tanulom a szokásodat"
+            }
         }
         if w.off.isEmpty { return "Minden a megszokott tartományban" }
         return w.off.map(\.name).joined(separator: ", ") + " eltér a szokásostól"
@@ -187,9 +204,12 @@ struct MaHealthCard: View {
 
     private func sub(_ w: HealthWatch?) -> String {
         guard let w else {
-            if vitals?.unavailable ?? true { return "Az Egészség app engedélye kell hozzá." }
-            let have = vitals?.readings[.restingHr]?.calibrating?.have ?? 0
-            return "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
+            switch gap {
+            case .loading: return "Az Egészség adataidat olvasom."
+            case .unavailable: return "Ha az óra és az Egészség app adatot ad, itt látod."
+            case .noMeasurement: return "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."
+            case .learning(let have): return "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
+            }
         }
         return "Pulzus, HRV, légzés, oxigén, hőmérséklet"
     }

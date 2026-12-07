@@ -33,7 +33,7 @@ struct VilagosShell: View {
                     tabPage(t)
                         .opacity(t == tab ? 1 : 0)
                         .allowsHitTesting(t == tab)
-                        .accessibilityHidden(t != tab)
+                        .accessibilityHidden(t != tab || overlayUp)
                 }
             }
             VKBottomChrome(tab: tabBinding, onAsk: { open(.chat) }, onPlus: openCapture)
@@ -44,12 +44,14 @@ struct VilagosShell: View {
             if let room {
                 roomPage(room)
                     .environment(\.nkFloatingPlus, true)
+                    .accessibilityHidden(score != nil || chat)
                     .transition(layerTransition)
                     .zIndex(2)
-                NKFloatingPlus(raised: true) { openCapture() }.zIndex(3)
+                NKFloatingPlus(raised: true) { openCapture() }.accessibilityHidden(score != nil || chat).zIndex(3)
             }
             if let score {
                 ScoreDetailPage(kind: score, onBack: { close { self.score = nil } }, onChat: { open(.chat) })
+                    .accessibilityHidden(chat)
                     .transition(layerTransition)
                     .zIndex(4)
             }
@@ -63,6 +65,9 @@ struct VilagosShell: View {
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
+        // „back to the workout" (rest-over notification, Lock Screen card): the player lives on the Edzés tab, which
+        // stays mounted once visited — bring it up so the player opens there, not over another tab
+        .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
         #endif

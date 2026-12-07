@@ -37,6 +37,7 @@ public final class VitalsStore {
             unavailable = false
         } catch {
             if readings.isEmpty { unavailable = true }
+            lastRead = now   // a failed read waits like a good one; no retry on every appear
         }
         loaded = true
     }

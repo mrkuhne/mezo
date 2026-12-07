@@ -18,18 +18,27 @@ struct ScoreDetailPage: View {
     private var content: ScoreDetailContent { ScoreDetailContent(kind: kind, brief: brief, vitals: vitals?.readings ?? [:],
                                                                  vitalsUnavailable: vitals?.unavailable ?? true) }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    @ViewBuilder private func valueCards(_ c: ScoreDetailContent) -> some View {
+        ForEach(c.values.indices, id: \.self) { i in
+            let v = c.values[i]
+            VKValueCard(icon: v.icon, title: v.title, value: v.value, unit: v.unit, delta: v.delta,
+                        deltaColor: v.deltaColor, note: v.note)
+        }
+    }
+
     var body: some View {
         let c = content
         ScrollView {
             VStack(spacing: VK.gap) {
                 hero(c)
                 VStack(spacing: VK.gap) {
-                    HStack(alignment: .top, spacing: 12) {
-                        ForEach(c.values.indices, id: \.self) { i in
-                            let v = c.values[i]
-                            VKValueCard(icon: v.icon, title: v.title, value: v.value, unit: v.unit, delta: v.delta,
-                                        deltaColor: v.deltaColor, note: v.note)
-                        }
+                    // side by side; stacked at the accessibility text sizes, where two would clip
+                    if typeSize.isAccessibilitySize {
+                        VStack(spacing: 12) { valueCards(c) }
+                    } else {
+                        HStack(alignment: .top, spacing: 12) { valueCards(c) }
                     }
                     if let reading = c.reading {
                         VKBoopMessageCard(title: reading.title, text: reading.text, time: brief.map { maClock($0.generatedAt) },
