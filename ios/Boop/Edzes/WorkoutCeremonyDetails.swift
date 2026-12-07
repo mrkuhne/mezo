@@ -29,7 +29,7 @@ struct WorkoutCeremonyDetails: View {
                 if type.isAccessibilitySize { backButton }
                 if facts.result.stars != nil {
                     Text("A csillagok a tervezett szettekből, ismétlésekből és súlyból számolnak.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.6))
+                        .font(.caption).foregroundStyle(VK.ink2)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 18).padding(.top, 4)
                 }
@@ -37,26 +37,14 @@ struct WorkoutCeremonyDetails: View {
             .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: energy)
             .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 22)
             .frame(maxWidth: .infinity)
-            .background(alignment: .top) {
-                ZStack {
-                    CeremonyLand(hue: hue).equatable()
-                    LinearGradient(stops: [.init(color: Color(hex: 0x0D1136).opacity(0.72), location: 0),
-                                           .init(color: Color(hex: 0x1E1B48).opacity(0.45), location: 0.5),
-                                           .init(color: NK.ground, location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                }
-                .frame(height: 300)
-                .padding(.top, -safeTop)
-                .accessibilityHidden(true)
-            }
             .nkTopBounceLock()
         }
         .scrollIndicators(.hidden)
-        .modifier(CeremonyStatusVeil(safeTop: safeTop))
+        .modifier(VKWStatusVeil(safeTop: safeTop))
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CeremonyFooter {
+            VKWFooter {
                 VStack(spacing: 2) {
-                    CeremonyButton(title: review ? "Vissza" : "Vissza a mai napra", hue: hue, action: onDone)
+                    VKWButton(title: review ? "Vissza" : "Vissza a mai napra", action: onDone)
                         .frameProbe("cer.done")
                     if !type.isAccessibilitySize { backButton }
                 }
@@ -71,7 +59,7 @@ struct WorkoutCeremonyDetails: View {
 
     private var backButton: some View {
         Button(action: onBack) {
-            Text("Vissza az értékeléshez").nkFont(15, .medium).foregroundStyle(.white.opacity(0.82))
+            Text("Vissza az értékeléshez").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
         }
@@ -81,16 +69,20 @@ struct WorkoutCeremonyDetails: View {
     private var recap: some View {
         VStack(spacing: 10) {
             if let stars = facts.result.stars { StarRow(stars: stars, size: 30) }
-            Text(facts.result.verdict).nkFont(30, design: .serif).foregroundStyle(.white)
+            Text(facts.result.verdict).font(.title.weight(.bold)).foregroundStyle(VK.ink)
                 .multilineTextAlignment(.center)
-            Text(facts.eyebrow).nkFont(13).foregroundStyle(.white.opacity(0.82))
+            Text(facts.eyebrow).font(.footnote).foregroundStyle(VK.ink)
                 .multilineTextAlignment(.center)
         }
-        .shadow(color: .black.opacity(0.5), radius: 6)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityFocused($recapFocused)
-        .padding(.bottom, 8)
+        // The recap sits on the lit head panel, full width; the cards start under its rounded edge.
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 26)
+        .background { VKHeroPanel(tone: .terheles) }
+        .padding(.horizontal, -20).padding(.top, -18)
+        .padding(.bottom, 6)
     }
 
     /// It says plainly whose number it is: the estimate, or the watch's own once its workout has synced.
@@ -101,27 +93,23 @@ struct WorkoutCeremonyDetails: View {
                                             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
         return HStack(spacing: 18) {
             if !type.isAccessibilitySize {
-                ZStack {
-                    StillOrb(palette: hue.orb, size: 76, level: 0.7)
-                        .background { Circle().fill(hue.glow.opacity(0.4)).blur(radius: 18).frame(width: 90, height: 90) }
-                    NKGlyph("flame-peach", .white, size: 28).shadow(color: .black.opacity(0.45), radius: 5)
-                }
+                VKGlyphDisc(icon: "flame.fill", hue: VK.terheles, size: 64)
             }
             VStack(alignment: .leading, spacing: 2) {
                 unit {
                     Text(watch ? number : "kb. \(number)")
-                        .nkFont(40, .medium).foregroundStyle(hue.glow).monospacedDigit()
+                        .font(.system(.largeTitle, design: .rounded).weight(.semibold)).foregroundStyle(VK.terheles2).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.5)
-                    Text("kcal").nkFont(17).foregroundStyle(.white.opacity(0.8)).fixedSize()
+                    Text("kcal").font(.body).foregroundStyle(VK.ink).fixedSize()
                 }
                 Text(watch ? "az órád mérte" : "becslés · az órád pontosítja")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.7))
+                    .font(.footnote).foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
         .padding(18)
-        .modifier(CeremonyCard())
+        .background { VKCardBackground() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(watch ? "\(energy.kcal) kilokalória, az órád mérte"
                                   : "Körülbelül \(energy.kcal) kilokalória, becslés")
@@ -132,9 +120,9 @@ struct WorkoutCeremonyDetails: View {
                                               : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Capsule().fill(hue.glow).frame(width: 3, height: 13)
-                Text("AMIT MA MEGDOLGOZTATTÁL").nkFont(10, .medium, design: .monospaced).tracking(1.6)
-                    .foregroundStyle(.white.opacity(0.75))
+                Capsule().fill(VK.terheles).frame(width: 3, height: 13)
+                Text("Amit ma megdolgoztattál").font(.subheadline.weight(.semibold))
+                    .foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -144,11 +132,11 @@ struct WorkoutCeremonyDetails: View {
                     ForEach(facts.muscleRows, id: \.name) { row in
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(row.name.capitalizedFirst).nkFont(13).foregroundStyle(.white.opacity(0.9))
-                                NKLevelBar(level: row.level, hue: hue)
+                                Text(row.name.capitalizedFirst).font(.footnote).foregroundStyle(VK.ink)
+                                VKWLevelBar(level: row.level)
                             }
-                            Text("\(row.sets)").nkFont(15, .medium, design: .monospaced)
-                                .foregroundStyle(.white.opacity(0.8)).fixedSize()
+                            Text("\(row.sets)").font(.subheadline.weight(.medium))
+                                .foregroundStyle(VK.ink).fixedSize()
                         }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(row.name), \(row.sets) szett")
@@ -158,26 +146,26 @@ struct WorkoutCeremonyDetails: View {
             }
         }
         .padding(16)
-        .modifier(CeremonyCard())
+        .background { VKCardBackground() }
     }
 
     private func noteRow(_ saved: String) -> some View {
         Button(action: onNote) {
             HStack(spacing: 12) {
-                NKGlyph("book-sage", .white.opacity(0.85), size: 18)
+                VKWGlyph("book-sage", .white.opacity(0.85), size: 18)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Hogy ment?").nkFont(15, .medium).foregroundStyle(.white)
+                    Text("Hogy ment?").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                     Text(saved.isEmpty ? "Írd ide, ha van mit." : saved)
-                        .nkFont(13).foregroundStyle(.white.opacity(0.72))
+                        .font(.footnote).foregroundStyle(VK.ink2)
                         .lineLimit(3).multilineTextAlignment(.leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(VK.ink2)
                     .accessibilityHidden(true)
             }
             .padding(16)
-            .modifier(CeremonyCard())
+            .background { VKCardBackground() }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())

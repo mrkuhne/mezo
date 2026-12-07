@@ -28,48 +28,27 @@ struct TechniquePicker: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("TECHNIKA · AZ UTOLSÓ SOROZATON").nkFont(10, .semibold, design: .monospaced).tracking(1.3)
-                        .foregroundStyle(planHue.glow)
-                    Text(exercise.name).nkFont(24, design: .serif).foregroundStyle(.white)
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        VKSheetFrame(tone: .terheles, eyebrow: "Technika · az utolsó sorozaton", title: exercise.name, closable: false) {
+            HStack {
+                Spacer(minLength: 0)
+                VKChip(showInfo ? "Leírások elrejtése" : "Mit jelentenek?", on: showInfo) {
+                    withAnimation(reduceMotion ? nil : .snappy) { showInfo.toggle() }
                 }
-                Spacer(minLength: 8)
-                Button { withAnimation(reduceMotion ? nil : .snappy) { showInfo.toggle() } } label: {
-                    Text("i").nkFont(17, .semibold, design: .serif)
-                        .foregroundStyle(showInfo ? NK.ground : .white)
-                        .frame(width: 38, height: 38)
-                        .background(Circle().fill(showInfo ? Color.white : .white.opacity(0.14)))
-                }
-                .buttonStyle(.plain)
                 .accessibilityLabel(showInfo ? "Leírások elrejtése" : "Mit jelentenek?")
             }
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    if recommendation != nil || aiNote != nil { recommendationCard }
-                    ForEach(SetTechnique.allCases, id: \.self) { t in row(t) }
-                    Text("A NAP KIHÍVÁSA").nkFont(10, .semibold, design: .monospaced).tracking(1.3)
-                        .foregroundStyle(planWarn).padding(.top, 10)
-                    challengeRow
-                    if exercise.pickedByBoop {
-                        Text("A mostani választást Boop tette ide a heti javaslatban. Ha átállítod, a te döntésed lesz.")
-                            .nkFont(12).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 6)
-                    }
-                }
+            if recommendation != nil || aiNote != nil { recommendationCard }
+            ForEach(SetTechnique.allCases, id: \.self) { t in row(t) }
+            PlanLabel("A nap kihívása", color: PlanInk.warn)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+            challengeRow
+            if exercise.pickedByBoop {
+                Text("A mostani választást Boop tette ide a heti javaslatban. Ha átállítod, a te döntésed lesz.")
+                    .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 6)
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-
         }
-        .padding(.horizontal, 22).padding(.top, 22).padding(.bottom, 12)
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(NK.ground.opacity(0.96))
-        .preferredColorScheme(.dark)
+        .vkSheetStyle([.large])
     }
 
     private func row(_ t: SetTechnique) -> some View {
@@ -82,22 +61,21 @@ struct TechniquePicker: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    PlanMark(mark(t), color: on ? NK.ground : (reason == nil ? planHue.glow : .white.opacity(0.3)), size: 20)
+                    PlanMark(mark(t), color: on ? VK.ground : (reason == nil ? PlanInk.accent : VK.ink3), size: 20)
                         .frame(width: 36, height: 36)
-                        .background(RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(on ? Color.white : planHue.glow.opacity(reason == nil ? 0.14 : 0.04)))
+                        .background(Circle().fill(on ? Color.white : PlanInk.fill.opacity(reason == nil ? 0.20 : 0.05)))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(t.name).nkFont(16, .semibold).foregroundStyle(.white.opacity(reason == nil ? 0.97 : 0.4))
+                        Text(t.name).planFont(16, .semibold).foregroundStyle(reason == nil ? VK.ink : VK.ink3)
                         if let reason {
-                            Text(reason).nkFont(12).foregroundStyle(.white.opacity(0.4)).fixedSize(horizontal: false, vertical: true)
+                            Text(reason).planFont(12).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Spacer(minLength: 6)
                     if on && exercise.pickedByBoop { boopTag }
-                    if on { PlanMark(.check, color: planGood, size: 18) }
+                    if on { PlanMark(.check, color: PlanInk.good, size: 18) }
                 }
                 if showInfo {
-                    Text(t.about).nkFont(13).foregroundStyle(.white.opacity(reason == nil ? 0.7 : 0.4))
+                    Text(t.about).planFont(13).foregroundStyle(reason == nil ? VK.ink2 : VK.ink3)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, 48)
                         .transition(.opacity)
@@ -105,9 +83,9 @@ struct TechniquePicker: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(on ? 0.1 : 0.05)))
+            .background { VKCardBackground(radius: 18) }
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(on ? planGood.opacity(0.5) : .white.opacity(0.06), lineWidth: 1))
+                .stroke(on ? PlanInk.good.opacity(0.7) : .clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
         .disabled(reason != nil)
@@ -119,38 +97,37 @@ struct TechniquePicker: View {
     /// „Boop ajánlása": the rule-based pick with its reason, the AI's sentence under it, and one tap to take it.
     private var recommendationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("BOOP AJÁNLÁSA").nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(planHue.glow)
+            PlanLabel("Boop ajánlása", color: PlanInk.accent)
             if let r = recommendation {
                 HStack(spacing: 10) {
-                    PlanMark(mark(r.technique), color: planHue.glow, size: 20)
+                    PlanMark(mark(r.technique), color: PlanInk.accent, size: 20)
                     Text(r.technique.name + (r.challengeFit ? " · jó kihívás-gyakorlat" : ""))
-                        .nkFont(16, .semibold).foregroundStyle(.white)
+                        .planFont(16, .semibold).foregroundStyle(VK.ink)
                 }
-                Text(r.reason).nkFont(13).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                Text(r.reason).planFont(13).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
             if let note = aiNote {
                 HStack(alignment: .top, spacing: 8) {
-                    PlanMark(.spark, color: planHue.glow, size: 14).padding(.top, 2)
-                    Text(note).nkFont(13).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                    PlanMark(.spark, color: PlanInk.accent, size: 14).padding(.top, 2)
+                    Text(note).planFont(13).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if let r = recommendation, r.technique != exercise.technique, exercise.unavailableReason(r.technique) == nil {
                 Button { choose(r.technique); onClose() } label: {
-                    Text("Ezt választom").nkFont(14, .semibold).foregroundStyle(NK.ground)
-                        .padding(.horizontal, 16).padding(.vertical, 8).background(Capsule().fill(.white))
+                    Text("Ezt választom").planFont(14, .semibold).foregroundStyle(VK.ground)
+                        .padding(.horizontal, 18).frame(minHeight: 44).background(Capsule().fill(.white))
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(planHue.glow.opacity(0.1)))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(planHue.glow.opacity(0.35), lineWidth: 1))
-        .padding(.bottom, 6)
+        .background { VKCardBackground(radius: 18) }
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(PlanInk.fill.opacity(0.45), lineWidth: 1))
     }
 
     private var boopTag: some View {
-        Text("BOOP").nkFont(9, .semibold, design: .monospaced).tracking(0.8).foregroundStyle(NK.ground)
-            .padding(.horizontal, 6).padding(.vertical, 3).background(Capsule().fill(planHue.glow))
+        Text("Boop").planFont(9, .semibold, design: .monospaced).foregroundStyle(VK.ground)
+            .padding(.horizontal, 6).padding(.vertical, 3).background(Capsule().fill(PlanInk.accent))
     }
 
     /// The day's challenge as a row of its own: half reps after the last set, one exercise a day.
@@ -164,24 +141,23 @@ struct TechniquePicker: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    PlanMark(.flag, color: on ? NK.ground : (reason == nil ? planWarn : .white.opacity(0.3)), size: 20)
+                    PlanMark(.flag, color: on ? VK.ground : (reason == nil ? PlanInk.warn : VK.ink3), size: 20)
                         .frame(width: 36, height: 36)
-                        .background(RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(on ? planWarn : planWarn.opacity(reason == nil ? 0.14 : 0.04)))
+                        .background(Circle().fill(on ? PlanInk.warn : PlanInk.fill.opacity(reason == nil ? 0.20 : 0.05)))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(on ? "Kihívás · koppints a levételhez" : (exercise.technique == .none ? "Kihívás a végén" : "Kihívás a technika után")).nkFont(16, .semibold)
-                            .foregroundStyle(.white.opacity(reason == nil ? 0.97 : 0.4))
+                        Text(on ? "Kihívás · koppints a levételhez" : (exercise.technique == .none ? "Kihívás a végén" : "Kihívás a technika után")).planFont(16, .semibold)
+                            .foregroundStyle(reason == nil ? VK.ink : VK.ink3)
                         if let reason {
-                            Text(reason).nkFont(12).foregroundStyle(.white.opacity(0.4)).fixedSize(horizontal: false, vertical: true)
+                            Text(reason).planFont(12).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Spacer(minLength: 6)
                     if on && exercise.pickedByBoop { boopTag }
-                    if on { PlanMark(.check, color: planGood, size: 18) }
+                    if on { PlanMark(.check, color: PlanInk.good, size: 18) }
                 }
                 if showInfo {
                     Text("Az utolsó sorozat után félismétlések a nyújtott helyzetben, amennyi megy — egy szám, amit legközelebb megdöntesz. Naponta egy gyakorlaton. Ha technika is van rajta, a kihívás utána jön, és csak az ugyanígy végzett korábbi alkalmakhoz mérjük.")
-                        .nkFont(13).foregroundStyle(.white.opacity(reason == nil ? 0.7 : 0.4))
+                        .planFont(13).foregroundStyle(reason == nil ? VK.ink2 : VK.ink3)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, 48)
                         .transition(.opacity)
@@ -189,9 +165,9 @@ struct TechniquePicker: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(on ? 0.1 : 0.05)))
+            .background { VKCardBackground(radius: 18) }
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(on ? planWarn.opacity(0.5) : .white.opacity(0.06), lineWidth: 1))
+                .stroke(on ? PlanInk.warn.opacity(0.7) : .clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
         .disabled(reason != nil)

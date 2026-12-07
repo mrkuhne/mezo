@@ -36,25 +36,25 @@ struct TechniqueRestLineView: View {
 
     private func row(_ left: Int) -> some View {
         HStack(spacing: 10) {
-            PlanMark(.timer, color: hue.glow, size: 20).accessibilityHidden(true)
+            PlanMark(.timer, color: VK.terheles, size: 20).accessibilityHidden(true)
             if left > 0 {
-                let word = Text("Pihenő").nkFont(15, .medium).foregroundStyle(.white).fixedSize()
+                let word = Text("Pihenő").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink).fixedSize()
                 let time = Text("\(left / 60):" + String(format: "%02d", left % 60))
-                    .nkFont(20, .medium, design: .monospaced).foregroundStyle(.white).fixedSize()
+                    .font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink).fixedSize()
                 // One line while it fits; at the largest text the time goes under the word.
                 ViewThatFits(in: .horizontal) {
                     HStack { word; Spacer(minLength: 8); time }
                     VStack(alignment: .leading, spacing: 0) { word; time }.frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                Text("Lejárt a pihenő").nkFont(15, .semibold).foregroundStyle(.white)
+                Text("Lejárt a pihenő").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 Spacer(minLength: 0)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 48)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(hue.glow.opacity(left > 0 ? 0.14 : 0.30))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(hue.glow.opacity(0.35))))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VK.terheles.opacity(left > 0 ? 0.14 : 0.30))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(VK.terheles.opacity(0.35))))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(left > 0 ? "Pihenő, \(left / 60) perc \(left % 60) másodperc van hátra" : "Lejárt a pihenő")
     }

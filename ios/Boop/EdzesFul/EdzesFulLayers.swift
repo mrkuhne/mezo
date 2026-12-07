@@ -176,7 +176,7 @@ struct EdzesFulPlanLayer: View {
                                    slotSheet = nil
                                    toast = "Törölve a heti rendből"
                                })
-                    .presentationBackground(NK.ground)
+                    .presentationBackground(VK.ground)
                     .presentationCornerRadius(34)
                     .presentationDragIndicator(.visible)
             }
@@ -194,7 +194,7 @@ struct EdzesFulPlanLayer: View {
                                     eventSheet = nil
                                     toast = "Törölve — az esemény kikerült"
                                 })
-                    .presentationBackground(NK.ground)
+                    .presentationBackground(VK.ground)
                     .presentationCornerRadius(34)
                     .presentationDragIndicator(.visible)
             }

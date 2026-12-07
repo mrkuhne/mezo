@@ -35,7 +35,7 @@ struct EvesTervPreviewRoot: View {
 
     var body: some View {
         ZStack {
-            NK.ground.ignoresSafeArea()
+            VK.ground.ignoresSafeArea()
             if let model {
                 EvesTervPage(model: model,
                              step: EvesTervPreview.screen == "letrehozas" ? .create(replace: false) : .map,

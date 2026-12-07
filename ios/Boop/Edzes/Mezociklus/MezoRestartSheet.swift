@@ -14,55 +14,48 @@ struct MezoRestartSheet: View {
 
     var body: some View {
         let stats = MezociklusokModel.restartStats(running: card)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text("MEZOCIKLUS · ÚJRAINDÍTÁS").nkFont(11, .semibold, design: .monospaced).foregroundStyle(hue.glow)
-                    .accessibilityHidden(true)
-                Text("Újrakezded ma az 1. héttől?").nkFont(24, .semibold).foregroundStyle(.white)
-                    .accessibilityAddTraits(.isHeader)
-                Text("A „\(card.title)” a mostani állapotával, minden módosításoddal együtt indul újra. A mostani futam (\(stats.week). hét \(mezoOf(stats.of))) lezárul, és zárójelentéssel megmarad a lezártak között.")
-                    .nkFont(15).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
-                // Edzés redesign (spec 2026-11-27 §5.4, mezo-r36n9.197.4): each section a card, the structure unchanged.
-                NKStatRow(statsRow(stats), hue: hue)
-                    .padding(16).nkInnerCard()
-                ForEach(MezociklusokModel.restartDrops(running: card, upcoming: model.groups.upcoming, today: Date())) { p in
-                    NKNote("A tervezett „\(p.title)” (\(p.dateText)) ezzel elmarad: az újraindított futam az ő heteire esik.", hue: hue)
-                }
+        VKSheetFrame(tone: .terheles, eyebrow: "Mezociklus · újraindítás", title: "Újrakezded ma az 1. héttől?",
+                     closable: !model.busy) {
+            Text("A „\(card.title)” a mostani állapotával, minden módosításoddal együtt indul újra. A mostani futam (\(stats.week). hét \(mezoOf(stats.of))) lezárul, és zárójelentéssel megmarad a lezártak között.")
+                .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+            // Edzés redesign (spec 2026-11-27 §5.4, mezo-r36n9.197.4): each section a card, the structure unchanged.
+            VKStatRow(statsRow(stats), hue: VK.terheles)
+            ForEach(MezociklusokModel.restartDrops(running: card, upcoming: model.groups.upcoming, today: Date())) { p in
+                VKNote(title: "Elmarad egy tervezett mezociklus",
+                       line: "A tervezett „\(p.title)” (\(p.dateText)) ezzel elmarad: az újraindított futam az ő heteire esik.")
+            }
+            VKCard(padding: 16) {
                 Toggle(isOn: $updateTemplate) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("A sablont is frissítem").nkFont(15, .semibold).foregroundStyle(.white)
+                        Text("A sablont is frissítem").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("A későbbi indítások is a módosításaiddal jönnek").nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+                        Text("A későbbi indítások is a módosításaiddal jönnek").font(.footnote).foregroundStyle(VK.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .tint(hue.glow)
+                .tint(VK.terheles)
                 .frame(minHeight: 44)
-                .padding(.horizontal, 16).padding(.vertical, 10).nkInnerCard()
-                if let error = model.lastError {
-                    Text(error).nkFont(13.5).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
-                }
-                MezoButton(title: "Újraindítás ma", style: .destructive, busy: model.busy) {
-                    Task { if await model.restart(running: card, updateTemplate: updateTemplate) != nil { onDone() } }
-                }
-                .disabled(model.busy)
-                Button(action: onCancel) {
-                    Text("Mégse").nkFont(15, .semibold).foregroundStyle(.white.opacity(0.8)).frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .disabled(model.busy)
             }
-            .padding(24)
+            if let error = model.lastError {
+                Text(error).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            MezoButton(title: "Újraindítás ma", style: .destructive, busy: model.busy) {
+                Task { if await model.restart(running: card, updateTemplate: updateTemplate) != nil { onDone() } }
+            }
+            .disabled(model.busy)
+            MezoButton(title: "Mégse", style: .secondary, action: onCancel)
+                .disabled(model.busy)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .interactiveDismissDisabled(model.busy)
     }
 
     /// Where he stands; the missed-workout count only when it was counted from logged data (it never is guessed).
-    private func statsRow(_ s: (week: Int, of: Int, done: Int?)) -> [NKStat] {
-        var out = [NKStat(value: "\(s.week)", target: "\(s.of)", label: "hétnél tartasz")]
-        if let done = s.done { out.append(NKStat(value: "\(done)", label: "edzés kész")) }
-        else { out.append(NKStat(value: "\(max(0, s.of - s.week))", label: "hét volt még hátra")) }
+    private func statsRow(_ s: (week: Int, of: Int, done: Int?)) -> [VKStat] {
+        var out = [VKStat(value: "\(s.week)", unit: "/ \(s.of)", label: "hétnél tartasz", hot: true)]
+        if let done = s.done { out.append(VKStat(value: "\(done)", label: "edzés kész")) }
+        else { out.append(VKStat(value: "\(max(0, s.of - s.week))", label: "hét volt még hátra")) }
         return out
     }
 }

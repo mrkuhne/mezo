@@ -94,6 +94,9 @@ mezociklust sosem érinti.
 ## Beállítások
 Nincs.
 
+### Az új sötét kinézet (2026-12-07)
+A Mezociklusaim lista, a részletes lap, a záró jelentés, az újraindítás és a lezárás lapja, a blokk terhelése és egy izom hetei ma sötét lapok narancs, világító fejléccel; a hetek íve, az izom-oszlopok és a heti grafikonok narancsban rajzolódnak, a figyelmeztetések piros-narancsban. A sablonok és napok kártyái kártyán kívül, oldalra lapozhatók. Az egész test ábrája a régi rajz maradt (az új készletben még nincs ilyen). Néhány megjegyzés rövid címet kapott („Nincs net”, „Hogyan olvasd”, „Jövő hét”, „Elmarad egy tervezett mezociklus”). Működés változatlan.
+
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|

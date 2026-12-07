@@ -14,11 +14,11 @@ struct TechniquePreviewRoot: View {
     private static let ig = "https://www.instagram.com/reel/PROBA0000/"
 
     var body: some View {
-        NK.ground.ignoresSafeArea()
+        VK.ground.ignoresSafeArea()
             .sheet(isPresented: .constant(true)) {
                 TechniqueSheet(target: target, videos: model, hue: .mozgas, restEnds: restEnds, onBack: nil, preset: preset)
                     .presentationDetents([.large])
-                    .presentationBackground(NK.ground)
+                    .presentationBackground(VK.ground)
                     .presentationCornerRadius(34)
                     .interactiveDismissDisabled()
                     .environment(\.techniquePlayer, UserDefaults.standard.bool(forKey: "previewTechniqueLive") ? .live : stub)
@@ -91,7 +91,7 @@ struct TechniquePreviewRoot: View {
     private var stub: TechniquePlayerFactory {
         let s = state
         return TechniquePlayerFactory { _, onEvent in
-            AnyView(Color.black.overlay(Text("Lejátszó (próba)").nkFont(13).foregroundStyle(.white.opacity(0.5)))
+            AnyView(Color.black.overlay(Text("Lejátszó (próba)").font(.footnote).foregroundStyle(VK.ink2))
                 .task {
                     try? await Task.sleep(for: .milliseconds(400))
                     switch s {

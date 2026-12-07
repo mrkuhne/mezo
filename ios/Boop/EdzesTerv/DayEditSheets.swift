@@ -62,8 +62,8 @@ enum DayEditSheet: Identifiable, Equatable {
     /// The small editors' fixed height; nil = a full-height sheet.
     var compactHeight: CGFloat? {
         switch self {
-        case .reps: 470
-        case .reserve: 400
+        case .reps: 580
+        case .reserve: 520
         default: nil
         }
     }
@@ -137,19 +137,19 @@ struct DayEditSettingsSheet: View {
                 }
             }()
             Button { withAnimation(reduceMotion ? nil : .snappy) { showsTechnique = true } } label: {
-                NKSectionCard("Technika", hue: planHue) {
+                PlanCard("Technika") {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Videó és képek").nkFont(15, .medium).foregroundStyle(.white)
-                                if let detail { Text(detail).nkFont(13).foregroundStyle(.white.opacity(0.65)) }
+                                Text("Videó és képek").planFont(15, .medium).foregroundStyle(VK.ink)
+                                if let detail { Text(detail).planFont(13).foregroundStyle(VK.ink2) }
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.45)).accessibilityHidden(true)
+                                .foregroundStyle(VK.ink3).accessibilityHidden(true)
                         }
                         Text("A videó rögtön mentődik, a terv mentésétől függetlenül.")
-                            .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                            .planFont(12).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 4)
@@ -164,13 +164,13 @@ struct DayEditSettingsSheet: View {
     }
 
     @ViewBuilder private func settings(_ row: DraftExercise, at: (day: Int, index: Int)) -> some View {
-            NKSheetFrame(hue: planHue, eyebrow: row.name, title: "Beállítások") {
+            VKSheetFrame(tone: .terheles, eyebrow: row.name, title: "Beállítások") {
                 field("Ismétlés sorozatonként", mine: row.overrides.contains("repRange")) {
                     HStack(spacing: 10) {
                         DayEditStepper(text: "\(row.repMin)", label: "Legkevesebb ismétlés",
                                        down: { if row.repMin > 1 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin - 1, max: row.repMax) } } },
                                        up: { if row.repMin < row.repMax { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin + 1, max: row.repMax) } } })
-                        Text("–").nkFont(20, .medium).foregroundStyle(.white.opacity(0.5))
+                        Text("–").planFont(20, .medium).foregroundStyle(VK.ink2)
                         DayEditStepper(text: "\(row.repMax)", label: "Legtöbb ismétlés",
                                        down: { if row.repMax > row.repMin { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin, max: row.repMax - 1) } } },
                                        up: { if row.repMax < 30 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin, max: row.repMax + 1) } } })
@@ -188,13 +188,13 @@ struct DayEditSettingsSheet: View {
                                            down: { edit { $0.setAnchor(day: at.day, at: at.index, max(0, kg - 0.5)) } },
                                            up: { edit { $0.setAnchor(day: at.day, at: at.index, kg + 0.5) } })
                             Button("törlöm") { edit { $0.setAnchor(day: at.day, at: at.index, nil) } }
-                                .buttonStyle(.plain).font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.7)).underline()
+                                .buttonStyle(.plain).font(.footnote.weight(.semibold))
+                                .foregroundStyle(VK.ink2).underline().frame(minHeight: 44)
                         }
                     } else {
                         Button { edit { $0.setAnchor(day: at.day, at: at.index, 20) } } label: {
-                            Text("+ megadom").nkFont(14, .medium).foregroundStyle(.white)
-                                .padding(.horizontal, 16).frame(minHeight: 38)
+                            Text("+ megadom").planFont(14, .medium).foregroundStyle(VK.ink)
+                                .padding(.horizontal, 16).frame(minHeight: 44)
                                 .background(Capsule().fill(.white.opacity(0.1)))
                         }
                         .buttonStyle(.plain)
@@ -205,12 +205,12 @@ struct DayEditSettingsSheet: View {
                 if !row.overrides.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .top, spacing: 9) {
-                            Circle().fill(planHue.glow).frame(width: 7, height: 7).padding(.top, 6)
+                            Circle().fill(PlanInk.accent).frame(width: 7, height: 7).padding(.top, 6)
                             Text("Ezt te állítottad; az edzésmód nem írja felül.")
-                                .nkFont(14).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                                .planFont(14).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                         }
                         Button { edit { $0.resetToStyle(day: at.day, at: at.index) } } label: {
-                            Text("Visszaállítom az edzésmódra").nkFont(14, .semibold).foregroundStyle(.white)
+                            Text("Visszaállítom az edzésmódra").planFont(14, .semibold).foregroundStyle(VK.ink)
                                 .padding(.horizontal, 16).frame(minHeight: 44)
                                 .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
                         }
@@ -221,17 +221,11 @@ struct DayEditSettingsSheet: View {
                 }
                 techniqueRow(row)
                 Text("A változás a következő edzéstől él; ami már kész, nem változik.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.45))
+                    .planFont(12).foregroundStyle(VK.ink3)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                // The sheet's one primary: white, as in every card (NKCardActions; the hue is for Indítás).
-                Button { dismiss() } label: {
-                    Text("Kész").nkFont(16, .semibold).foregroundStyle(NK.ground)
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Capsule().fill(.white))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
+                // The sheet's one primary: white.
+                VKButton("Kész") { dismiss() }.padding(.top, 4)
             }
     }
 
@@ -244,23 +238,23 @@ struct DayEditSettingsSheet: View {
     /// One group of the sheet as a section card (spec 2026-11-27 §5.6): the kit's head, the „te állítottad" tag
     /// under it and a hue rim while the value is his own.
     private func field(_ title: String, note: String? = nil, mine: Bool, @ViewBuilder control: () -> some View) -> some View {
-        NKSectionCard(title, hue: planHue) {
+        PlanCard(title) {
             VStack(alignment: .leading, spacing: 10) {
                 if mine { mineTag }
-                if let note { Text(note).nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true) }
+                if let note { Text(note).planFont(12).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
                 control()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 4)
         }
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(planHue.glow.opacity(mine ? 0.45 : 0), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).strokeBorder(PlanInk.accent.opacity(mine ? 0.45 : 0), lineWidth: 1))
     }
 
     private var mineTag: some View {
-        Text("TE ÁLLÍTOTTAD").nkFont(9, .semibold, design: .monospaced).tracking(1)
-            .foregroundStyle(NK.ground)
+        Text("Te állítottad").planFont(9, .semibold, design: .monospaced)
+            .foregroundStyle(VK.ground)
             .padding(.horizontal, 6).padding(.vertical, 3)
-            .background(Capsule().fill(planHue.glow))
+            .background(Capsule().fill(PlanInk.accent))
             .fixedSize()
     }
 }
@@ -285,19 +279,13 @@ struct DayEditValueSheet: View {
             let reps = field == .reps
             let key = reps ? "repRange" : "targetRir"
             let own = row.overrides.contains(key)
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(reps ? "ISMÉTLÉS" : "TARTALÉK").nkFont(11, .semibold, design: .monospaced).tracking(1.4)
-                        .foregroundStyle(planHue.glow)
-                    Text(row.name).nkFont(24, design: .serif).foregroundStyle(.white)
-                        .lineLimit(2).minimumScaleFactor(0.8)
-                }
+            VKSheetFrame(tone: .terheles, eyebrow: reps ? "Ismétlés" : "Tartalék", title: row.name) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(reps ? "\(row.repMin)–\(row.repMax)" : "\(row.targetRIR)")
-                        .nkFont(48, .medium).foregroundStyle(!reps && row.targetRIR == 0 ? planWarn : .white)
+                        .planFont(48, .medium).foregroundStyle(!reps && row.targetRIR == 0 ? PlanInk.warn : .white)
                         .contentTransition(.numericText())
                     Text(reps ? "ismétlés" : (row.targetRIR == 0 ? "bukásig" : "tartalék"))
-                        .nkFont(15).foregroundStyle(.white.opacity(0.6))
+                        .planFont(15).foregroundStyle(VK.ink2)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
@@ -314,35 +302,28 @@ struct DayEditValueSheet: View {
                         line("Tartalék ismétlés", "\(row.targetRIR)", label: "Tartalék",
                              down: { if row.targetRIR > 0 { edit { $0.setReserve(day: at.day, at: at.index, row.targetRIR - 1) } } },
                              up: { if row.targetRIR < 4 { edit { $0.setReserve(day: at.day, at: at.index, row.targetRIR + 1) } } })
-                        Text("0 = bukásig").nkFont(12).foregroundStyle(.white.opacity(0.45))
+                        Text("0 = bukásig").planFont(12).foregroundStyle(VK.ink3)
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 8)
                     }
                 }
                 .padding(.horizontal, 14)
-                .nkInnerCard(radius: 18)
+                .background { VKCardBackground(radius: 18) }
                 if own {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .top, spacing: 6) {
-                            Circle().fill(planHue.glow).frame(width: 6, height: 6).padding(.top, 6)
-                            Text("Ezt te állítottad; az edzésmód nem írja felül.").nkFont(13).foregroundStyle(.white.opacity(0.7))
+                            Circle().fill(PlanInk.accent).frame(width: 6, height: 6).padding(.top, 6)
+                            Text("Ezt te állítottad; az edzésmód nem írja felül.").planFont(13).foregroundStyle(VK.ink2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Button { edit { $0.resetToStyle(day: at.day, at: at.index, key: key) } } label: {
-                            Text("Visszaállítom az edzésmódra").nkFont(14, .semibold).foregroundStyle(.white).underline()
+                            Text("Visszaállítom az edzésmódra").planFont(14, .semibold).foregroundStyle(VK.ink).underline()
                                 .frame(minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                Spacer(minLength: 0)
-                Button { dismiss() } label: {
-                    Text("Kész").nkFont(16, .semibold).foregroundStyle(NK.ground)
-                        .frame(maxWidth: .infinity, minHeight: 52).background(Capsule().fill(.white))
-                }
-                .buttonStyle(.plain)
+                VKButton("Kész") { dismiss() }
             }
-            .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 12)
-            .preferredColorScheme(.dark)
         }
     }
 
@@ -354,7 +335,7 @@ struct DayEditValueSheet: View {
 
     private func line(_ title: String, _ text: String, label: String, down: @escaping () -> Void, up: @escaping () -> Void) -> some View {
         HStack {
-            Text(title).nkFont(15, .medium).foregroundStyle(.white.opacity(0.9))
+            Text(title).planFont(15, .medium).foregroundStyle(VK.ink2)
             Spacer()
             DayEditStepper(text: text, label: label, down: down, up: up)
         }
@@ -372,7 +353,7 @@ struct DayEditStepper: View {
     var body: some View {
         HStack(spacing: 8) {
             round("−", down)
-            Text(text).nkFont(19, .medium).foregroundStyle(.white).lineLimit(1).fixedSize()
+            Text(text).planFont(19, .medium).foregroundStyle(VK.ink).lineLimit(1).fixedSize()
                 .frame(minWidth: 30).contentTransition(.numericText())
             round("+", up)
         }
@@ -383,9 +364,10 @@ struct DayEditStepper: View {
 
     private func round(_ symbol: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(symbol).nkFont(19, .medium).foregroundStyle(.white.opacity(0.9))
-                .frame(width: 38, height: 38)
+            Text(symbol).planFont(19, .medium).foregroundStyle(VK.ink2)
+                .frame(width: 44, height: 44)
                 .background(Circle().fill(.white.opacity(0.11)))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
     }
@@ -419,7 +401,7 @@ private struct DayEditSuggestions: View {
     let load: DayEditSuggestLoad
     let taken: Set<String>
     let empty: String
-    var header = "AJÁNLOM"
+    var header = "Ajánlom"
     let onPick: (WireCatalogItem, Prescription?) -> Void
 
     var body: some View {
@@ -430,13 +412,13 @@ private struct DayEditSuggestions: View {
             ProgressView().tint(.white).frame(maxWidth: .infinity, minHeight: 90)
         case .failed:
             Text("Most nem érem el az ajánlásokat — a teljes listából választhatsz.")
-                .nkFont(14).foregroundStyle(.white.opacity(0.7))
+                .planFont(14).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .ready(let s):
             let picks = Array(s.suggestions.filter { !$0.exercise.isOn(taken) && $0.exercise.asCatalog != nil }.prefix(5))
             DayEditHeader(text: header)
-            if picks.isEmpty { NKNoFreshData(empty) }
+            if picks.isEmpty { PlanNoData(empty) }
             ForEach(Array(picks.enumerated()), id: \.element.exercise.id) { i, p in
                 Button { onPick(p.exercise, p.prescription) } label: { DayEditCard(s: p, first: i == 0) }.buttonStyle(.plain)
             }
@@ -447,8 +429,7 @@ private struct DayEditSuggestions: View {
 private struct DayEditHeader: View {
     let text: String
     var body: some View {
-        Text(text).nkFont(10, .medium, design: .monospaced).tracking(1.4)
-            .foregroundStyle(.white.opacity(0.5)).padding(.top, 4)
+        PlanLabel(text).padding(.top, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -486,13 +467,13 @@ private struct DayEditFullList: View {
             if reduceMotion { showAll.toggle() } else { withAnimation(.easeInOut(duration: 0.2)) { showAll.toggle() } }
         } label: {
             HStack {
-                Text("Minden gyakorlat").nkFont(15, .medium).foregroundStyle(.white)
+                Text("Minden gyakorlat").planFont(15, .medium).foregroundStyle(VK.ink)
                 Spacer()
                 Image(systemName: showAll || forced ? "chevron.down" : "chevron.right")
-                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.45))
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
             }
-            .padding(.vertical, 12)
-            .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
+            .padding(.vertical, 14)
+            .overlay(alignment: .top) { Rectangle().fill(VK.hairline).frame(height: 1) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -500,10 +481,10 @@ private struct DayEditFullList: View {
         .accessibilityAddTraits(.isHeader)
         if showAll || forced {
             if items.isEmpty && others.isEmpty {
-                NKNoFreshData("A gyakorlatlistát most nem érem el")
+                PlanNoData("A gyakorlatlistát most nem érem el")
             } else {
-                TextField("", text: $query, prompt: Text("Keresés").foregroundStyle(.white.opacity(0.4)))
-                    .font(.system(size: 15)).foregroundStyle(.white)
+                TextField("", text: $query, prompt: Text("Keresés").foregroundStyle(VK.ink3))
+                    .font(.system(size: 15)).foregroundStyle(VK.ink)
                     .autocorrectionDisabled()
                     .padding(.horizontal, 14).frame(minHeight: 44)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
@@ -511,7 +492,7 @@ private struct DayEditFullList: View {
                 ForEach(shown, id: \.id) { item in
                     Button { onPick(item) } label: { plainRow(item) }.buttonStyle(.plain)
                 }
-                if shown.isEmpty { NKNoFreshData("Nincs ilyen gyakorlat a listában") }
+                if shown.isEmpty { PlanNoData("Nincs ilyen gyakorlat a listában") }
             }
         }
     }
@@ -568,7 +549,7 @@ struct DayEditAddSheet: View {
         let taken = dayEditTaken(d)
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                NKSheetFrame(hue: planHue, eyebrow: d?.name ?? "", title: "Mit tegyünk a napra?") {
+                VKSheetFrame(tone: .terheles, eyebrow: d?.name ?? "", title: "Mit tegyünk a napra?") {
                     content(taken)
                 }
                 .scrollDisabled(open)
@@ -593,7 +574,7 @@ struct DayEditAddSheet: View {
             }
             .coordinateSpace(.named(Self.space))
         }
-        .background(NK.ground)
+        .background(VK.ground)
         .task(id: picked) {
             // Ticks apply live: the cards already on screen stay while the next read is on its way.
             let first = load.suggestions == nil
@@ -629,12 +610,12 @@ struct DayEditAddSheet: View {
             let nothingLow = load.suggestions.map { $0.suggestions.isEmpty } ?? false
             Text(nothingLow ? "Válassz izmot, és ajánlok hozzá."
                  : "Válassz izmot, és ajánlok hozzá. Addig a hét kevés izmaira ajánlok.")
-                .nkFont(14).foregroundStyle(.white.opacity(0.6))
+                .planFont(14).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if !nothingLow {
                 DayEditSuggestions(load: load, taken: taken, empty: "Most nincs jó ajánlásom — nézd meg a teljes listát",
-                                   header: "AJÁNLOM · A HÉT KEVÉS IZMAIRA", onPick: pick)
+                                   header: "Ajánlom · a hét kevés izmaira", onPick: pick)
                     .opacity(pending ? 0.4 : 1).disabled(pending)
             }
         } else {
@@ -647,7 +628,7 @@ struct DayEditAddSheet: View {
                         items: mine, others: none ? [] : pool.filter { !picked.contains(($0.muscle ?? "").lowercased()) },
                         label: load.label, onPick: { pick($0, load.prescription(for: $0)) })
         Text("Az új gyakorlat a nap végére kerül, az edzésmód szerinti sorozatokkal. A döntés a tiéd — a teljes listából bármit választhatsz.")
-            .nkFont(12).foregroundStyle(.white.opacity(0.45))
+            .planFont(12).foregroundStyle(VK.ink3)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -657,28 +638,28 @@ struct DayEditAddSheet: View {
         let parts = SubMuscles.summary(picked)
         return Button { animate { open.toggle() } } label: {
             HStack(spacing: 10) {
-                Text("Izmok").nkFont(14).foregroundStyle(.white.opacity(0.55))
+                Text("Izmok").planFont(14).foregroundStyle(VK.ink2)
                 Group {
                     if parts.isEmpty {
-                        Text("Minden izom").foregroundStyle(.white.opacity(0.9))
+                        Text("Minden izom").foregroundStyle(VK.ink2)
                     } else {
                         ViewThatFits(in: .horizontal) {
                             Text(parts.joined(separator: ", ")).lineLimit(1).fixedSize()
                             if parts.count > 1 { Text("\(parts[0]) +\(parts.count - 1)").lineLimit(1).fixedSize() }
                             Text(SubMuscles.shortSummary(picked) ?? "").lineLimit(1)
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(VK.ink)
                     }
                 }
-                .nkFont(15, .medium)
+                .planFont(15, .medium)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink2)
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
             .padding(.horizontal, 16).frame(minHeight: 50)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(white: open ? 0.17 : 0.12)))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(open ? 0.3 : 0.16), lineWidth: 0.5))
+            .background { VKCardBackground(radius: 16) }
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(open ? 0.35 : 0), lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -705,7 +686,7 @@ struct DayEditCheckbox: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-                .fill(mark == .off ? Color.clear : planHue.glow)
+                .fill(mark == .off ? Color.clear : PlanInk.accent)
             RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
                 .strokeBorder(mark == .off ? .white.opacity(0.42) : .clear, lineWidth: 1.5)
             switch mark {
@@ -715,9 +696,9 @@ struct DayEditCheckbox: View {
                     p.addLine(to: CGPoint(x: size * 0.43, y: size * 0.69))
                     p.addLine(to: CGPoint(x: size * 0.75, y: size * 0.33))
                 }
-                .stroke(NK.ground, style: StrokeStyle(lineWidth: size * 0.12, lineCap: .round, lineJoin: .round))
+                .stroke(VK.ground, style: StrokeStyle(lineWidth: size * 0.12, lineCap: .round, lineJoin: .round))
             case .partial:
-                Capsule().fill(NK.ground).frame(width: size * 0.5, height: size * 0.12)
+                Capsule().fill(VK.ground).frame(width: size * 0.5, height: size * 0.12)
             case .off: EmptyView()
             }
         }
@@ -742,22 +723,22 @@ struct DayEditMusclePanel: View {
             Rectangle().fill(.white.opacity(0.1)).frame(height: 0.5)
             HStack {
                 Button { picked = [] } label: {
-                    Text("Törlés").nkFont(15, .medium).foregroundStyle(.white.opacity(picked.isEmpty ? 0.35 : 0.85))
+                    Text("Törlés").planFont(15, .medium).foregroundStyle(picked.isEmpty ? VK.ink3 : VK.ink)
                         .padding(.horizontal, 6).frame(minHeight: 44)
                 }
                 .buttonStyle(.plain).disabled(picked.isEmpty)
                 Spacer()
                 Button(action: done) {
-                    Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                        .padding(.horizontal, 26).frame(minHeight: 40)
+                    Text("Kész").planFont(15, .semibold).foregroundStyle(VK.ground)
+                        .padding(.horizontal, 26).frame(minHeight: 44)
                         .background(Capsule().fill(.white))
                 }
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
         }
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(white: 0.115)))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.16), lineWidth: 0.5))
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(white: 0.17)))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.16), lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: .black.opacity(0.55), radius: 24, y: 12)
     }
@@ -787,14 +768,14 @@ struct DayEditMusclePanel: View {
             } label: {
                 HStack(spacing: 12) {
                     DayEditCheckbox(mark: m)
-                    Text(g.name).nkFont(16, .medium).foregroundStyle(.white)
+                    Text(g.name).planFont(16, .medium).foregroundStyle(VK.ink)
                     if SubMuscles.groupLow(g, under: under) { lowMark }
                     Spacer(minLength: 0)
                     if !single, m != .off {
-                        Text("\(on)/\(g.parts.count)").nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                        Text("\(on)/\(g.parts.count)").planFont(11, design: .monospaced).foregroundStyle(VK.ink3)
                     }
                 }
-                .frame(minHeight: 36)
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -811,7 +792,7 @@ struct DayEditMusclePanel: View {
     }
 
     private var lowMark: some View {
-        Text("kevés").nkFont(10, .semibold, design: .monospaced).foregroundStyle(planHue.glow)
+        Text("kevés").planFont(10, .semibold).foregroundStyle(PlanInk.accent)
     }
 
     private func partPill(_ g: SubMuscles.Group, _ p: SubMuscles.Part) -> some View {
@@ -822,10 +803,10 @@ struct DayEditMusclePanel: View {
         } label: {
             HStack(spacing: 7) {
                 DayEditCheckbox(mark: on ? .on : .off, size: 18)
-                Text(p.short).nkFont(14).foregroundStyle(.white.opacity(on ? 1 : 0.85)).lineLimit(1)
+                Text(p.short).planFont(14).foregroundStyle(on ? VK.ink : VK.ink2).lineLimit(1)
                 if low { lowMark }
             }
-            .padding(.leading, 8).padding(.trailing, 11).frame(minHeight: 36)
+            .padding(.leading, 8).padding(.trailing, 11).frame(minHeight: 44)
             .background(Capsule().fill(.white.opacity(on ? 0.13 : 0.06)))
             .contentShape(Capsule())
         }
@@ -851,13 +832,13 @@ struct DayEditSwapSheet: View {
             let row = draft.days[at.day].exercises[at.index]
             let taken = dayEditTaken(draft.days[at.day])
             let pool = dayEditPool(model, taken: taken)
-            NKSheetFrame(hue: planHue, eyebrow: row.name, title: "Mire cseréljük a mezociklus végéig?") {
+            VKSheetFrame(tone: .terheles, eyebrow: row.name, title: "Mire cseréljük a mezociklus végéig?") {
                 DayEditSuggestions(load: load, taken: taken, empty: "Most nincs jó ajánlásom — nézd meg a teljes listát", onPick: pick)
                 DayEditFullList(showAll: $showAll, query: $query, forced: load == .failed,
                                 items: pool.filter { $0.coarse == row.muscle }, others: pool.filter { $0.coarse != row.muscle },
                                 label: load.label, onPick: { pick($0, load.prescription(for: $0)) })
                 Text("A csere a mezociklus hátralévő részére szól, a technika és amit te állítottál, marad. A döntés a tiéd — a teljes listából bármit választhatsz.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.45))
+                    .planFont(12).foregroundStyle(VK.ink3)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

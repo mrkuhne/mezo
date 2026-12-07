@@ -67,11 +67,12 @@ struct UjBlokkFlow: View {
     /// „Ezzel kezdem" on its way: the AI picks the exercises, then the block is saved and started.
     private var creating: some View {
         ZStack {
-            NK.ground.opacity(0.82).ignoresSafeArea()
+            VK.ground.opacity(0.88).ignoresSafeArea()
             VStack(spacing: 14) {
                 ProgressView().tint(.white).controlSize(.large)
-                Text("Összerakom a mezociklust").nkFont(22, design: .serif).foregroundStyle(.white)
-                Text("Kiválasztom a gyakorlatokat, és elindítom.").nkFont(14).foregroundStyle(.white.opacity(0.7))
+                Text("Összerakom a mezociklust").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                    .multilineTextAlignment(.center)
+                Text("Kiválasztom a gyakorlatokat, és elindítom.").font(.subheadline).foregroundStyle(VK.ink2)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 32)
@@ -86,9 +87,10 @@ struct UjBlokkBlocked: Equatable {
     let text: String
 }
 
-// MARK: - Shared pieces of the flow (the spike's ET* pieces)
+// MARK: - Shared pieces of the flow (the spike's ET* pieces), in the Világos look (S6 step 10e)
 
-/// The head of a step: a round button, the scope line, the serif title, an optional sentence.
+/// The head of a step: the lit training panel with a round button, the scope line, a bold title and a sentence.
+/// Full width, reaching up under the status bar — put it first in the page's scroll content (`UjBlokkPage`).
 struct UjBlokkHead: View {
     let eyebrow: String
     let title: String
@@ -97,39 +99,36 @@ struct UjBlokkHead: View {
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Button(action: onClose) {
-                    Image(systemName: back ? "chevron.left" : "chevron.down").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
-                        .frame(width: 40, height: 40).background(Circle().fill(.white.opacity(0.14)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(back ? "Vissza" : "Bezárás")
-                Text(eyebrow).nkFont(10, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(.white.opacity(0.75))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                VKCloseButton(symbol: back ? "chevron.left" : "chevron.down", label: back ? "Vissza" : "Bezárás", action: onClose)
+                Text(eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
-            Text(title).nkFont(30, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             if let sentence {
-                Text(sentence).nkFont(15).foregroundStyle(.white.opacity(0.72)).fixedSize(horizontal: false, vertical: true)
+                Text(sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 24)
+        .background { VKHeroPanel(tone: .terheles) }
     }
 }
 
-/// A section label: the area's tick and mono caps.
+/// A section label: a quiet sentence-case line with an optional note on the right.
 struct UjBlokkLabel: View {
     let text: String
     var trailing: String? = nil
     init(_ text: String, trailing: String? = nil) { self.text = text; self.trailing = trailing }
     var body: some View {
         HStack(spacing: 8) {
-            Capsule().fill(planHue.glow).frame(width: 3, height: 13)
-            Text(text.uppercased()).nkFont(11, .medium, design: .monospaced).tracking(1.4).foregroundStyle(.white.opacity(0.6))
-                .lineLimit(1).minimumScaleFactor(0.8)
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 6)
-            if let trailing { Text(trailing).nkFont(12).foregroundStyle(.white.opacity(0.5)).lineLimit(1) }
+            if let trailing { Text(trailing).font(.footnote).foregroundStyle(VK.ink3).lineLimit(1) }
         }
     }
 }
@@ -140,17 +139,11 @@ struct UjBlokkBottomBar: View {
     var enabled = true
     let action: () -> Void
     var body: some View {
-        Button(action: action) {
-            Text(title).nkFont(16, .semibold).foregroundStyle(NK.ground).lineLimit(1).minimumScaleFactor(0.75)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Capsule().fill(planHue.glow.opacity(enabled ? 1 : 0.45)))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(PressStyle())
-        .disabled(!enabled)
-        .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
-        .background(LinearGradient(colors: [NK.ground.opacity(0), NK.ground.opacity(0.95)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        VKButton(title, action: action)
+            .disabled(!enabled)
+            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .background(LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.95)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
     }
 }
 
@@ -163,11 +156,15 @@ struct UjBlokkChoice: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 1) {
-                Text(text).nkFont(17, .medium).foregroundStyle(on ? NK.ground : .white).lineLimit(1).minimumScaleFactor(0.7)
-                if let sub { Text(sub).nkFont(10, design: .monospaced).foregroundStyle(on ? NK.ground.opacity(0.7) : .white.opacity(0.5)) }
+                Text(text).font(.headline).foregroundStyle(on ? VK.ground : VK.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if let sub { Text(sub).font(.caption2).foregroundStyle(on ? VK.ground.opacity(0.7) : VK.ink3) }
             }
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? Color.white : .white.opacity(0.09)))
+            .background {
+                if on { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white) }
+                else { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.085))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.12))) }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -175,14 +172,14 @@ struct UjBlokkChoice: View {
     }
 }
 
-/// One „why" line: a drawn mark in the tone's colour and the sentence.
+/// One „why" line: a mark in the tone's colour and the sentence.
 struct UjBlokkWhyLine: View {
     let tone: PlanTone
     let text: String
     var body: some View {
         HStack(alignment: .top, spacing: 9) {
             PlanMark(tone.mark, color: tone.color, size: 14).padding(.top, 2)
-            Text(text).nkFont(13.5).foregroundStyle(tone == .warn ? planWarn : .white.opacity(tone == .good ? 0.88 : 0.68))
+            Text(text).font(.footnote).foregroundStyle(tone == .warn ? PlanInk.warn : (tone == .good ? VK.ink : VK.ink2))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -195,20 +192,16 @@ struct UjBlokkNotice: View {
     var loading = false
     var retry: (() -> Void)? = nil
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if loading { ProgressView().tint(.white) } else { PlanMark(.shield, color: planHue.glow, size: 24) }
-            Text(title).nkFont(20, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Text(text).nkFont(14).foregroundStyle(.white.opacity(0.72)).fixedSize(horizontal: false, vertical: true)
-            if let retry {
-                Button(action: retry) {
-                    Text("Újra").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                        .padding(.horizontal, 24).frame(minHeight: 44).background(Capsule().fill(.white))
-                }
-                .buttonStyle(.plain)
+        VKCard {
+            VStack(alignment: .leading, spacing: 10) {
+                if loading { ProgressView().tint(.white) } else { VKGlyphDisc(icon: PlanMark.symbol(.shield), hue: PlanInk.accent, size: 36) }
+                Text(title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                if let retry { VKButton("Újra", primary: false, action: retry).padding(.top, 4) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .nkGlass(26)
     }
 }
 
@@ -225,20 +218,20 @@ struct UjBlokkDayBars: View {
             ForEach(Array(minutes.enumerated()), id: \.offset) { i, m in
                 VStack(spacing: 5) {
                     if let m {
-                        Text("\(m)").nkFont(12, .medium).foregroundStyle(m > limit ? planWarn : .white.opacity(0.9))
+                        Text("\(m)").font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(m > limit ? PlanInk.warn : VK.ink)
                             .lineLimit(1).fixedSize()
                     }
                     ZStack(alignment: .bottom) {
-                        RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.05)).frame(height: 44)
+                        RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.06)).frame(height: 44)
                         if let m {
                             RoundedRectangle(cornerRadius: 4)
-                                .fill(m > limit ? planWarn.opacity(0.85) : .white.opacity(0.32))
+                                .fill(m > limit ? PlanInk.warn.opacity(0.9) : PlanInk.fill.opacity(0.6))
                                 .frame(height: max(6, 44 * CGFloat(m) / top))
                         }
                     }
                     .frame(height: 44)
-                    Text(planWeekdayShort[i]).nkFont(10, .semibold, design: .monospaced)
-                        .foregroundStyle(.white.opacity(m == nil ? 0.3 : 0.65)).lineLimit(1).fixedSize()
+                    Text(planWeekdayShort[i]).font(.caption2.weight(.semibold))
+                        .foregroundStyle(m == nil ? VK.ink3 : VK.ink2).lineLimit(1).fixedSize()
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
@@ -247,7 +240,7 @@ struct UjBlokkDayBars: View {
         }
         .overlay(alignment: .bottom) {
             // The limit line across the bars, at the limit's height above the bars' floor (day label 12 + spacing 5).
-            Rectangle().fill(.white.opacity(0.45))
+            Rectangle().fill(VK.ink2)
                 .frame(height: 1)
                 .mask(HStack(spacing: 3) { ForEach(0..<40, id: \.self) { _ in Rectangle().frame(width: 4) } })
                 .padding(.bottom, 17 + 44 * CGFloat(limit) / top)

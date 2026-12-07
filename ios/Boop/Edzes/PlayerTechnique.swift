@@ -123,10 +123,10 @@ struct TechniqueHeadlineRow: View {
     let technique: SetTechnique?
     let hue: Hue
     var body: some View {
-        let tint = challenge ? planWarn : hue.glow
+        let tint = challenge ? planWarn : VK.terheles
         HStack(alignment: .firstTextBaseline, spacing: 7) {
             PlanMark(challenge ? .flag : techniqueMark(technique ?? .none), color: tint, size: 13)
-            Text(text).nkFont(14, .semibold).foregroundStyle(tint)
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
@@ -141,7 +141,7 @@ struct TechniqueSkippedRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
             PlanMark(challenge ? .flag : .keep, color: .white.opacity(0.5), size: 12)
-            Text(text).nkFont(13).foregroundStyle(.white.opacity(0.6))
+            Text(text).font(.footnote).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
@@ -163,32 +163,32 @@ struct TechniqueStepCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                PlanMark(techniqueMark(technique), color: hue.glow, size: 17)
-                Text("\(technique.name.uppercased()) · EZ AZ UTOLSÓ SOROZAT")
-                    .nkFont(10, .semibold, design: .monospaced).tracking(1.2)
-                    .foregroundStyle(hue.glow)
+                PlanMark(techniqueMark(technique), color: VK.terheles, size: 17)
+                Text("\(technique.name) · ez az utolsó sorozat")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(VK.terheles)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             ForEach(Array(lines.enumerated()), id: \.offset) { i, text in
                 HStack(spacing: 12) {
                     ZStack {
-                        Circle().fill(i < current ? AnyShapeStyle(NK.good)
-                                      : (i == current ? AnyShapeStyle(hue.glow) : AnyShapeStyle(.white.opacity(0.1))))
+                        Circle().fill(i < current ? AnyShapeStyle(VK.better)
+                                      : (i == current ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(.white.opacity(0.1))))
                             .frame(width: 26, height: 26)
                         if i < current {
-                            PlanMark(.check, color: NK.ground, size: 13)
+                            PlanMark(.check, color: VK.ground, size: 13)
                         } else {
-                            Text("\(i + 1)").nkFont(13, .bold)
-                                .foregroundStyle(i == current ? NK.ground : .white.opacity(0.6))
+                            Text("\(i + 1)").font(.footnote.weight(.bold))
+                                .foregroundStyle(i == current ? VK.ground : .white.opacity(0.6))
                         }
                     }
-                    Text(text).nkFont(15, i == current ? .semibold : .regular)
+                    Text(text).font(.subheadline.weight(i == current ? .semibold : .regular))
                         .foregroundStyle(.white.opacity(i == current ? 1 : (i < current ? 0.5 : 0.6)))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if i == current, let remaining {
-                        Text(clock(remaining)).nkFont(20, .semibold, design: .monospaced)
-                            .foregroundStyle(hue.glow)
+                        Text(clock(remaining)).font(.title3.weight(.semibold))
+                            .foregroundStyle(VK.terheles)
                             .contentTransition(.numericText(countsDown: true))
                     }
                 }
@@ -199,7 +199,7 @@ struct TechniqueStepCard: View {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(.white.opacity(0.1))
-                        Capsule().fill(hue.glow).frame(width: max(2, geo.size.width * CGFloat(min(1, remaining / total))))
+                        Capsule().fill(VK.terheles).frame(width: max(2, geo.size.width * CGFloat(min(1, remaining / total))))
                     }
                 }
                 .frame(height: 5)
@@ -207,8 +207,8 @@ struct TechniqueStepCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(hue.glow.opacity(0.1)))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(hue.glow.opacity(0.35), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VK.terheles.opacity(0.1)))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(VK.terheles.opacity(0.35), lineWidth: 1))
     }
 
     private func clock(_ t: TimeInterval) -> String {
@@ -232,26 +232,26 @@ struct PartialsCounter: View {
         VStack(spacing: 14) {
             HStack(spacing: 8) {
                 PlanMark(challenge ? .flag : .partials, color: accent, size: 18)
-                Text(challenge ? "KIHÍVÁS · AZONNAL, PIHENŐ NÉLKÜL" : "FÉLISMÉTLÉSEK · AZONNAL")
-                    .nkFont(11, .semibold, design: .monospaced).tracking(1.3).foregroundStyle(accent)
+                Text(challenge ? "Kihívás · azonnal, pihenő nélkül" : "Félismétlések · azonnal")
+                    .font(.caption2.weight(.semibold)).foregroundStyle(accent)
             }
-            Text("Félismétlések, amennyi megy").nkFont(26, design: .serif).foregroundStyle(.white)
+            Text("Félismétlések, amennyi megy").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                 .multilineTextAlignment(.center)
             Text("Csak az alsó, nyújtott fele a mozgásnak. Számold, és állj meg, amikor már nem megy tisztán.")
-                .nkFont(14).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
+                .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
             ZStack {
                 Circle().stroke(.white.opacity(0.1), lineWidth: 12)
                 Circle().trim(from: 0, to: min(1, CGFloat(count) / CGFloat(max(1, (best ?? max(count, 9)) + 1))))
-                    .stroke(beaten ? NK.gold : accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .stroke(beaten ? vkGold : accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(reduceMotion ? nil : .snappy, value: count)
                 VStack(spacing: 0) {
-                    Text("\(count)").nkFont(64, .medium).foregroundStyle(beaten ? NK.gold : .white)
+                    Text("\(count)").font(.system(size: 64, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(beaten ? vkGold : VK.ink)
                         .contentTransition(.numericText())
-                    Text(caption).nkFont(13, .medium)
-                        .foregroundStyle(beaten ? NK.gold : .white.opacity(0.55))
+                    Text(caption).font(.footnote.weight(.medium))
+                        .foregroundStyle(beaten ? vkGold : .white.opacity(0.55))
                 }
             }
             .frame(width: 200, height: 200)
@@ -269,7 +269,7 @@ struct PartialsCounter: View {
 
             HStack(spacing: 14) {
                 round("−") { count = max(0, count - 1) }
-                Text("koppints a körre minden ismétlésnél").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                Text("koppints a körre minden ismétlésnél").font(.caption).foregroundStyle(VK.ink2)
                     .multilineTextAlignment(.center)
                 round("+") { count += 1 }
             }
@@ -286,7 +286,7 @@ struct PartialsCounter: View {
 
     private func round(_ symbol: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(symbol).nkFont(24, .medium).foregroundStyle(.white)
+            Text(symbol).font(.title2.weight(.medium)).foregroundStyle(VK.ink)
                 .frame(width: 56, height: 56).background(Circle().fill(.white.opacity(0.1)))
         }
         .buttonStyle(.plain)

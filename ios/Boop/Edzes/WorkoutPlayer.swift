@@ -102,13 +102,9 @@ struct WorkoutPlayer: View {
 
     var body: some View {
         ZStack {
-            // **The player is dark.** Not the page's painted sky: the owner's own rule for this surface is a
-            // dark screen with one vivid accent, and a bright sunrise behind a weight number is the opposite of
-            // a gym at 7 p.m. The hue is here as a single glow behind the head, nothing more.
-            NK.ground.ignoresSafeArea()
-            RadialGradient(colors: [hue.glow.opacity(0.22), .clear], center: .top,
-                           startRadius: 0, endRadius: 420)
-                .ignoresSafeArea()
+            // **The player is dark** — the new look's grey ground, the training orange on the numbers and the
+            // set table, white for the one big button. No painted sky: a gym at 7 p.m. wants the number, not a view.
+            VK.ground.ignoresSafeArea()
             VStack(spacing: 0) {
                 header
                 ScrollView {
@@ -130,7 +126,7 @@ struct WorkoutPlayer: View {
             }
         }
         .preferredColorScheme(.dark)
-        .nkToast($toast)
+        .vkToast($toast)
         .onAppear {
             loadCurrent()
             #if DEBUG
@@ -192,7 +188,7 @@ struct WorkoutPlayer: View {
     private var allDone: some View {
         VStack(spacing: 18) {
             Text("Minden gyakorlat végére értél.")
-                .nkFont(17).foregroundStyle(.white)
+                .font(.body).foregroundStyle(VK.ink)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
             primary("Lezárom az edzést") { onFinish() }
@@ -212,35 +208,28 @@ struct WorkoutPlayer: View {
     private var header: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
-                Button(action: onMinimise) {
-                    Image(systemName: "chevron.down").nkFont(16, .semibold).foregroundStyle(.white)
-                        .frame(width: 42, height: 42)
-                }
-                .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
-                .accessibilityLabel("Kis méretre — az edzés tovább fut")
-                .frameProbe("player.minimise")
+                VKCloseButton(symbol: "chevron.down", label: "Kis méretre — az edzés tovább fut", action: onMinimise)
+                    .frameProbe("player.minimise")
 
                 VStack(spacing: 1) {
-                    Text(title).nkFont(15, .medium).foregroundStyle(.white).lineLimit(1)
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
                     Text("\(minutes) perc · \(session.progress.done) / \(session.progress.total) szett")
-                        .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.55))
+                        .font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(VK.ink2)
                 }
                 .frame(maxWidth: .infinity)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
 
                 // **The one „…" of the player**, top right, level with the minimise chevron (owner,
                 // 2026-11-17). It lived beside the exercise for a round, which put it out of reach on the
                 // rest screen — the exercise head is not on that screen at all. It still acts on the
                 // exercise he is on, rest or no rest.
-                Button { if let id = session.currentExerciseId { sheet = .exerciseMenu(id) } } label: {
-                    Image(systemName: "ellipsis").nkFont(16, .semibold).foregroundStyle(.white)
-                        .frame(width: 42, height: 42)
+                VKCloseButton(symbol: "ellipsis", label: "Mit csinálunk ezzel a gyakorlattal?") {
+                    if let id = session.currentExerciseId { sheet = .exerciseMenu(id) }
                 }
-                .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
-                .accessibilityLabel("Mit csinálunk ezzel a gyakorlattal?")
                 .disabled(session.currentExerciseId == nil)
                 .frameProbe("player.menu")
             }
-            NKSetStrip(strip, hue: hue)
+            VKSetStrip(strip, hue: hue)
                 .frame(height: 3)
                 .padding(.horizontal, 4)
         }
@@ -276,12 +265,12 @@ struct WorkoutPlayer: View {
                 if let note = e.note, !note.isEmpty {
                     Button { sheet = .note(e.id) } label: {
                         HStack(alignment: .top, spacing: 9) {
-                            NKGlyph("book-sage", .white.opacity(0.7), size: 15)
-                            Text(note).nkFont(13).foregroundStyle(.white.opacity(0.8))
+                            VKWGlyph("book-sage", .white.opacity(0.7), size: 15)
+                            Text(note).font(.footnote).foregroundStyle(VK.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .padding(12)
-                        .nkInnerCard()
+                        .vkInner()
                     }
                     .buttonStyle(.plain)
                     .frameProbe("player.note")
@@ -295,18 +284,18 @@ struct WorkoutPlayer: View {
 
                 if let plan = e.plan(at: e.logged.count), plan.technique == .topPause, let seconds = plan.topHoldSec {
                     HStack(alignment: .top, spacing: 10) {
-                        PlanMark(.timer, color: hue.glow, size: 20)
+                        PlanMark(.timer, color: VK.terheles, size: 20)
                         Text("Minden ismétlés tetején tartsd meg \(seconds) másodpercig.")
-                            .nkFont(15, .medium).foregroundStyle(.white)
+                            .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                     .padding(14)
-                    .nkInnerCard()
+                    .vkInner()
                     .accessibilityLabel("Minden ismétlés tetején tartsd meg \(seconds) másodpercig.")
                 }
             }
-            .workoutCard()
+            .vkWorkoutCard()
 
             numberPads
             // The plan and the sets, one quieter card under the scales.
@@ -314,7 +303,7 @@ struct WorkoutPlayer: View {
                 planLine(e)
                 setList(e)
             }
-            .workoutCard(.quiet)
+            .vkWorkoutCard(.quiet)
 
             primary(liftLabel(e)) { logSet() }
         }
@@ -341,7 +330,7 @@ struct WorkoutPlayer: View {
             VStack(alignment: .leading, spacing: 3) {
                 // The muscle group is gone from here (owner, 2026-11-17): standing in front of the machine
                 // he knows what he is working, and the name is the only thing worth the top of the screen.
-                Text(e.name).nkFont(26, design: .serif).foregroundStyle(.white)
+                Text(e.name).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 // What is special about this exercise today, said up front (owner decision 2026-11-17 #3) — in
                 // words, not bare pills, and also on a day that leaves it out (owner 2026-11-27, mezo-r36n9.195).
@@ -407,18 +396,18 @@ struct WorkoutPlayer: View {
         let plan = session.current.flatMap { $0.plan(at: $0.logged.count) }
         return VStack(spacing: 10) {
             HStack(spacing: 10) {
-                NKScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, hue: hue, tag: tag,
+                VKScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, hue: VK.terheles, tag: tag,
                         plan: plan?.targetKg, format: { $0 > 0 ? Self.plain($0) : "–" },
                         onChange: { kg = $0; touched = true },
                         onSet: { typed in if let v = Self.decimal(typed) { kg = max(0, v); touched = true } })
                 .frameProbe("player.kg")
-                NKScale(label: "Ismétlés", value: Double(reps), step: 1, range: 1...60, hue: hue, tag: tag,
+                VKScale(label: "Ismétlés", value: Double(reps), step: 1, range: 1...60, hue: VK.terheles, tag: tag,
                         plan: plan?.targetReps.map(Double.init), format: { "\(Int($0))" },
                         onChange: { reps = max(1, Int($0)); touched = true },
                         onSet: { typed in if let v = Int(typed.filter(\.isNumber)), v > 0 { reps = v; touched = true } })
                 .frameProbe("player.reps")
             }
-            NKInlineStepper(label: "Tartalék · ismétlés", value: rir >= 5 ? "5+" : "\(rir)", hue: hue,
+            VKInlineStepper(label: "Tartalék · ismétlés", value: rir >= 5 ? "5+" : "\(rir)", hue: hue,
                             onDown: { rir = max(0, rir - 1) },
                             onUp: { rir = min(5, rir + 1) })
             .frameProbe("player.rir")
@@ -429,8 +418,8 @@ struct WorkoutPlayer: View {
     private var tag: String? {
         guard !touched else { return nil }
         switch source {
-        case .plan: return "TERV"
-        case .previous: return "ELŐZŐ"
+        case .plan: return "terv"
+        case .previous: return "előző"
         case .none: return nil
         }
     }
@@ -446,8 +435,8 @@ struct WorkoutPlayer: View {
         let line = [known ?? "ehhez még nincs ajánlott súly, az első alkalom után lesz", repsText, rirText]
             .compactMap { $0 }.joined(separator: " · ")
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("TERV").nkFont(9, .semibold, design: .monospaced).tracking(1.2).foregroundStyle(hue.glow)
-            Text(line).nkFont(13, known == nil ? .regular : .medium)
+            Text("Terv").font(.caption.weight(.semibold)).foregroundStyle(VK.terheles)
+            Text(line).font(.footnote.weight(known == nil ? .regular : .medium))
                 .foregroundStyle(.white.opacity(known == nil ? 0.6 : 0.85))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -470,16 +459,16 @@ struct WorkoutPlayer: View {
     /// The exercise's sets as a list: what was lifted, the reserve, and **how it went against the plan** on the
     /// right. A done set opens for correction; the waiting ones show what the plan asks.
     private func setList(_ e: SessionExercise) -> some View {
-        NKSetTable(hue: hue) {
+        VKSetTable(hue: hue) {
             ForEach(Array(e.logged.enumerated()), id: \.element.id) { i, set in
-                NKSetRow(index: i + 1, kg: set.kg.map(Self.plain) ?? "–", reps: "\(set.reps)",
+                VKSetRow(index: i + 1, kg: set.kg.map(Self.plain) ?? "–", reps: "\(set.reps)",
                          reserve: set.rir.map { "\($0)" } ?? "–",
                          mark: mark(set.verdict), hue: hue) { sheet = .editSet(set.id) }
                 if let note = TechniqueLines.rowNote(plan: nil, logged: set) { techniqueNote(note, set.technique) }
             }
             ForEach(e.logged.count..<max(e.logged.count, e.setCount), id: \.self) { i in
                 let plan = e.plan(at: i)
-                NKSetRow(index: i + 1, kg: plan?.targetKg.map(Self.plain) ?? "–",
+                VKSetRow(index: i + 1, kg: plan?.targetKg.map(Self.plain) ?? "–",
                          reps: plan?.targetReps.map { "\($0)" } ?? "–",
                          reserve: plan?.targetRIR.map { "\($0)" } ?? "–",
                          mark: i == e.logged.count ? .now : .planned, hue: hue)
@@ -496,10 +485,10 @@ struct WorkoutPlayer: View {
     private func techniqueNote(_ text: String, _ t: SetTechnique?) -> some View {
         // The challenge's half reps wear the challenge's flag and yellow, like its pill in the head.
         let challenge = t == .partials && session.current?.liveChallenge == true
-        let tint = challenge ? planWarn : hue.glow
+        let tint = challenge ? planWarn : VK.terheles
         return HStack(spacing: 6) {
             if let t { PlanMark(challenge ? .flag : techniqueMark(t), color: tint, size: 12) }
-            Text(challenge ? "kihívás · \(text)" : text).nkFont(11, .medium).foregroundStyle(tint.opacity(0.9))
+            Text(challenge ? "kihívás · \(text)" : text).font(.caption2.weight(.medium)).foregroundStyle(tint.opacity(0.9))
                 .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
         }
@@ -510,7 +499,7 @@ struct WorkoutPlayer: View {
     /// A weight without its unit — the column header already says „KG".
     static func plain(_ kg: Double) -> String { nkKg(kg).replacingOccurrences(of: " kg", with: "") }
 
-    private func mark(_ verdict: SetVerdict) -> NKSetMark {
+    private func mark(_ verdict: SetVerdict) -> VKSetMark {
         switch verdict {
         case .record: .record
         case .above: .above
@@ -537,34 +526,20 @@ struct WorkoutPlayer: View {
 
     @ViewBuilder private var resting: some View {
         if let current = session.current {
-            NKRestBar(remaining: remaining, total: session.restTotal ?? WorkoutSession.restSeconds, hue: hue)
+            VKRestBar(remaining: remaining, total: session.restTotal ?? WorkoutSession.restSeconds, hue: hue)
                 .padding(.vertical, 6)
                 .frameProbe("player.restbar")
             // **The set just done, wherever it was.** Answering the three questions moves the session to the
             // next exercise while the rest runs on, so asking the *current* exercise for its last set left
             // this screen with nothing on it — a black screen he could not get out of.
             if let done = session.lastLogged { verdictCard(done.set, exercise: done.exercise) }
-            setList(current).workoutCard(.quiet)
+            setList(current).vkWorkoutCard(.quiet)
             if let next = nextUp { nextRow(next) }
             HStack(spacing: 10) {
-                Button { session.addRest() } label: {
-                    Text("+30 mp").nkFont(15, .medium).foregroundStyle(.white.opacity(0.85))
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Capsule().fill(.white.opacity(0.1)))
-                }
-                .buttonStyle(.plain)
-                .frameProbe("player.add30")
-                Button { session.skipRest() } label: {
-                    HStack(spacing: 6) {
-                        Text("Tovább").nkFont(16, .semibold)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
-                    }
-                    .foregroundStyle(NK.ground)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Capsule().fill(hue.glow))
-                }
-                .buttonStyle(.plain)
-                .frameProbe("player.skipRest")
+                VKWButton(title: "+30 mp", primary: false, height: 56) { session.addRest() }
+                    .frameProbe("player.add30")
+                VKWButton(title: "Tovább", trailing: "chevron.right", height: 56) { session.skipRest() }
+                    .frameProbe("player.skipRest")
             }
         }
     }
@@ -588,27 +563,27 @@ struct WorkoutPlayer: View {
             // The same mark as the set table's, so the card and the row agree at a glance.
             Group {
                 switch set.verdict {
-                case .record: NKGlyph("medal-sun", NK.gold, size: 26)
+                case .record: VKWGlyph("medal-sun", vkGold, size: 26)
                 case .below: Image(systemName: "arrow.down.right")
-                        .font(.system(size: 20, weight: .bold)).foregroundStyle(NK.under)
+                        .font(.system(size: 20, weight: .bold)).foregroundStyle(VK.worse)
                 default: Image(systemName: "arrow.up.right")
-                        .font(.system(size: 20, weight: .bold)).foregroundStyle(NK.good)
+                        .font(.system(size: 20, weight: .bold)).foregroundStyle(VK.better)
                 }
             }
             .frame(width: 26)
             VStack(alignment: .leading, spacing: 3) {
                 Text(verdictEyebrow(set, exercise))
-                    .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                    .font(.caption2.weight(.medium)).foregroundStyle(VK.ink2)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
-                Text(set.recordMark.map(recordTitle) ?? set.verdict.hungarian).nkFont(19, design: .serif).foregroundStyle(.white)
+                Text(set.recordMark.map(recordTitle) ?? set.verdict.hungarian).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
                 Text(verdictLine(set, exercise))
-                    .nkFont(13).foregroundStyle(.white.opacity(0.7))
+                    .font(.footnote).foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
         .padding(15)
-        .workoutCard(v: 0)
+        .vkWorkoutCard(v: 0)
         .frameProbe("player.verdict")
     }
 
@@ -642,17 +617,17 @@ struct WorkoutPlayer: View {
         HStack(spacing: 12) {
             NKRemoteThumb(BoopConfig.mediaURL(photo(for: next.exercise)), size: 40)
             VStack(alignment: .leading, spacing: 2) {
-                Text("KÖVETKEZIK · \(next.setIndex + 1). SZETT / \(next.exercise.setCount)")
-                    .nkFont(9, .medium, design: .monospaced).tracking(1)
-                    .foregroundStyle(.white.opacity(0.45))
+                Text("Következik · \(next.setIndex + 1). szett / \(next.exercise.setCount)")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(VK.ink3)
                 Text("\(next.exercise.name) · \(planText(next.exercise, next.setIndex))")
-                    .nkFont(14, .medium).foregroundStyle(.white.opacity(0.9))
+                    .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
         }
         .padding(13)
-        .workoutCard(.quiet, v: 0)
+        .vkWorkoutCard(.quiet, v: 0)
         .frameProbe("player.next")
     }
 
@@ -662,7 +637,7 @@ struct WorkoutPlayer: View {
     /// is time to lift — the step's own numbers.
     @ViewBuilder private var techniqueStep: some View {
         if let e = session.current, let run = session.technique, let plan = techniquePlanOfRun(e) {
-            exerciseHead(e).workoutCard()
+            exerciseHead(e).vkWorkoutCard()
             let card = TechniqueLines.lines(plan: plan, run: run)
             let resting: Bool = { if case .techniqueRest = session.step { return true } else { return false } }()
             TechniqueStepCard(technique: run.technique, lines: card.lines, current: card.current,
@@ -670,16 +645,7 @@ struct WorkoutPlayer: View {
             if resting {
                 HStack(spacing: 10) {
                     secondary("Elég volt · befejezem") { stopSteps() }
-                    Button { session.skipTechniqueRest() } label: {
-                        HStack(spacing: 6) {
-                            Text("Kezdem").nkFont(16, .semibold)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
-                        }
-                        .foregroundStyle(NK.ground)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Capsule().fill(hue.glow))
-                    }
-                    .buttonStyle(.plain)
+                    VKWButton(title: "Kezdem", trailing: "chevron.right", height: 56) { session.skipTechniqueRest() }
                     .frameProbe("player.tech.start")
                 }
             } else {
@@ -706,20 +672,20 @@ struct WorkoutPlayer: View {
     private func legPads(_ run: TechniqueRun) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 10) {
-                NKScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, hue: hue,
+                VKScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, hue: VK.terheles,
                         format: { $0 > 0 ? Self.plain($0) : "–" },
                         onChange: { kg = $0; touched = true },
                         onSet: { typed in if let v = Self.decimal(typed) { kg = max(0, v); touched = true } })
-                NKScale(label: "Ismétlés", value: Double(reps), step: 1, range: 0...60, hue: hue,
+                VKScale(label: "Ismétlés", value: Double(reps), step: 1, range: 0...60, hue: VK.terheles,
                         format: { "\(Int($0))" },
                         onChange: { reps = max(0, Int($0)); touched = true },
                         onSet: { typed in if let v = Int(typed.filter(\.isNumber)), v >= 0 { reps = v; touched = true } })
             }
             if run.next?.kind == .drop, let main = run.main.kg {
                 Text("\(run.next?.dropPercent ?? 30)%-kal kevesebb, mint \(nkKg(main))")
-                    .nkFont(12, .medium).foregroundStyle(hue.glow)
+                    .font(.caption.weight(.medium)).foregroundStyle(VK.terheles)
             } else if run.next?.kind == .mini, let min = run.next?.minReps {
-                Text("Ha \(min)-nál kevesebb jön ki, ott a vége.").nkFont(12).foregroundStyle(.white.opacity(0.55))
+                Text("Ha \(min)-nál kevesebb jön ki, ott a vége.").font(.caption).foregroundStyle(VK.ink2)
             }
         }
     }
@@ -746,13 +712,8 @@ struct WorkoutPlayer: View {
     }
 
     private func secondary(_ label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label).nkFont(15, .medium).foregroundStyle(.white.opacity(0.8))
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Capsule().fill(.white.opacity(0.1)))
-        }
-        .buttonStyle(.plain)
-        .frameProbe("player.secondary.\(label)")
+        VKWButton(title: label, primary: false, height: 56, action: action)
+            .frameProbe("player.secondary.\(label)")
     }
 
     // MARK: - The three questions
@@ -761,24 +722,24 @@ struct WorkoutPlayer: View {
         if let e = session.current {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Text("\(e.name) kész".uppercased())
-                        .nkFont(10, .medium, design: .monospaced).tracking(1.2)
-                        .foregroundStyle(.white.opacity(0.5))
+                    Text("\(e.name) kész")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(VK.ink2)
                     if e.recordCount > 0 {
                         HStack(spacing: 4) {
-                            NKGlyph("medal-sun", NK.gold, size: 12)
-                            Text("\(e.recordCount) rekord").nkFont(10, .semibold, design: .monospaced)
-                                .foregroundStyle(NK.gold)
+                            VKWGlyph("medal-sun", vkGold, size: 12)
+                            Text("\(e.recordCount) rekord").font(.caption2.weight(.semibold))
+                                .foregroundStyle(vkGold)
                         }
                         .padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(Capsule().fill(NK.gold.opacity(0.14)))
+                        .background(Capsule().fill(vkGold.opacity(0.14)))
                     }
                 }
-                Text("Hogy ment?").nkFont(28, design: .serif).foregroundStyle(.white)
+                Text("Hogy ment?").font(.title.weight(.bold)).foregroundStyle(VK.ink)
                 if let line = partialsLine(e) {
                     HStack(spacing: 6) {
-                        PlanMark(.flag, color: line.beaten ? NK.gold : planWarn, size: 13)
-                        Text(line.text).nkFont(13, .medium).foregroundStyle(line.beaten ? NK.gold : .white.opacity(0.75))
+                        PlanMark(.flag, color: line.beaten ? vkGold : planWarn, size: 13)
+                        Text(line.text).font(.footnote.weight(.medium)).foregroundStyle(line.beaten ? vkGold : .white.opacity(0.75))
                     }
                     .padding(.top, 2)
                 }
@@ -786,7 +747,7 @@ struct WorkoutPlayer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if case .rest = session.step {} else if nextUp != nil {
-                NKRestBar(remaining: remaining, total: session.restTotal ?? WorkoutSession.restSeconds, hue: hue)
+                VKRestBar(remaining: remaining, total: session.restTotal ?? WorkoutSession.restSeconds, hue: hue)
             }
             setList(e)
 
@@ -796,17 +757,17 @@ struct WorkoutPlayer: View {
                 question("Ízületi fájdalom", ["Nincs", "Enyhe", "Erős"], value: $feedback.jointPain)
                 question("Akarunk még?", ["Kevés volt", "Pont jó", "Sok volt"], value: $feedback.workload)
             }
-            .workoutCard()
+            .vkWorkoutCard()
 
             Button { sheet = .note(e.id) } label: {
                 HStack(spacing: 9) {
-                    NKGlyph("book-sage", .white.opacity(0.7), size: 15)
+                    VKWGlyph("book-sage", .white.opacity(0.7), size: 15)
                     Text(e.note?.isEmpty == false ? e.note! : "Jegyzet a következő alkalomra")
-                        .nkFont(13).foregroundStyle(.white.opacity(e.note?.isEmpty == false ? 0.85 : 0.5))
+                        .font(.footnote).foregroundStyle(.white.opacity(e.note?.isEmpty == false ? 0.85 : 0.5))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(13)
-                .workoutCard(v: 0)
+                .vkWorkoutCard(v: 0)
             }
             .buttonStyle(.plain)
             .frameProbe("player.debrief.note")
@@ -834,16 +795,16 @@ struct WorkoutPlayer: View {
 
     private func question(_ title: String, _ options: [String], value: Binding<Int>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).nkFont(13, .medium).foregroundStyle(.white.opacity(0.75))
+            Text(title).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
             HStack(spacing: 7) {
                 ForEach(Array(options.enumerated()), id: \.offset) { i, option in
                     Button { value.wrappedValue = i } label: {
                         Text(option)
-                            .nkFont(13, value.wrappedValue == i ? .semibold : .regular)
-                            .foregroundStyle(value.wrappedValue == i ? NK.ground : .white.opacity(0.75))
+                            .font(.footnote.weight(value.wrappedValue == i ? .semibold : .regular))
+                            .foregroundStyle(value.wrappedValue == i ? VK.ground : .white.opacity(0.75))
                             .lineLimit(1).minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Capsule().fill(value.wrappedValue == i ? hue.glow : .white.opacity(0.08)))
+                            .background(Capsule().fill(value.wrappedValue == i ? VK.terheles : .white.opacity(0.08)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -855,18 +816,9 @@ struct WorkoutPlayer: View {
     // MARK: - Shared bits
 
     private func primary(_ label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: "checkmark").font(.system(size: 15, weight: .bold))
-                Text(label).nkFont(17, .semibold)
-            }
-            .foregroundStyle(NK.ground)
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background(Capsule().fill(hue.glow))
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 2)
-        .frameProbe("player.primary")
+        VKWButton(title: label, leading: "checkmark", height: 60, action: action)
+            .padding(.top, 2)
+            .frameProbe("player.primary")
     }
 
     private func say(_ text: String) { toast = text }
@@ -985,7 +937,7 @@ struct WorkoutPlayer: View {
             }
         }
         .presentationDetents(sheet.isSwap || sheet.isGym || sheet.isRecords || sheet.isTechnique ? [.large] : [.medium, .large])
-        .presentationBackground(NK.ground)
+        .presentationBackground(VK.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
     }
@@ -995,14 +947,14 @@ struct WorkoutPlayer: View {
     /// when the sheet closes — however it closed. Before this it was written to the session only, and the session
     /// is thrown away with the workout.
     private func noteSheet(_ id: UUID) -> some View {
-        NKSheetFrame(hue: hue, eyebrow: session.exercises[id]?.name ?? "Gyakorlat", title: "Jegyzet") {
+        VKSheetFrame(tone: .terheles, eyebrow: session.exercises[id]?.name ?? "Gyakorlat", title: "Jegyzet") {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 14) {
                     TextField("Például: a váll végig nyugton volt", text: $noteDraft, axis: .vertical)
                         .lineLimit(3...6)
-                        .nkFont(15).foregroundStyle(.white)
+                        .font(.subheadline).foregroundStyle(VK.ink)
                         .focused($noteFocused)
-                        .padding(14).nkInnerCard()
+                        .padding(14).vkInner()
                         .frameProbe("note.field")
                         .onAppear {
                             noteOpen = id
@@ -1010,16 +962,11 @@ struct WorkoutPlayer: View {
                             noteFocused = true
                         }
                     Text("A jegyzet a gyakorlatnál marad: edzés közben végig látod, és a következő alkalommal is itt lesz.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.5))
+                        .font(.caption).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .workoutCard(h: 8, v: 6)
-                Button { sheet = nil } label: {
-                    Text("Mentés").nkFont(16, .semibold).foregroundStyle(NK.ground)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Capsule().fill(hue.glow))
-                }
-                .buttonStyle(.plain)
+                .vkWorkoutCard(h: 8, v: 6)
+                VKWButton(title: "Mentés", height: 54) { sheet = nil }
                 .frameProbe("note.save")
             }
         }
@@ -1050,12 +997,12 @@ struct WorkoutPlayer: View {
 
     private func editSheet(_ setId: UUID) -> some View {
         let found = session.all.compactMap { e in e.logged.first { $0.id == setId }.map { (e, $0) } }.first
-        return NKSheetFrame(hue: hue, eyebrow: found?.0.name ?? "Szett", title: "Szett javítása") {
+        return VKSheetFrame(tone: .terheles, eyebrow: found?.0.name ?? "Szett", title: "Szett javítása") {
             if let (e, set) = found {
                 let plan = e.plan(at: e.logged.firstIndex { $0.id == setId } ?? 0)
                 VStack(spacing: 12) {
                     HStack(spacing: 10) {
-                        NKScale(label: "Súly · kg", value: set.kg ?? 0, step: 0.5, range: 0...300, hue: hue,
+                        VKScale(label: "Súly · kg", value: set.kg ?? 0, step: 0.5, range: 0...300, hue: VK.terheles,
                                 plan: plan?.targetKg, format: { $0 > 0 ? Self.plain($0) : "–" },
                                 onChange: { correct(setId, kg: $0 > 0 ? $0 : nil, reps: set.reps, rir: set.rir) },
                                 onSet: { typed in
@@ -1063,7 +1010,7 @@ struct WorkoutPlayer: View {
                                         correct(setId, kg: v > 0 ? v : nil, reps: set.reps, rir: set.rir)
                                     }
                                 })
-                        NKScale(label: "Ismétlés", value: Double(set.reps), step: 1, range: 1...60, hue: hue,
+                        VKScale(label: "Ismétlés", value: Double(set.reps), step: 1, range: 1...60, hue: VK.terheles,
                                 plan: plan?.targetReps.map(Double.init), format: { "\(Int($0))" },
                                 onChange: { correct(setId, kg: set.kg, reps: max(1, Int($0)), rir: set.rir) },
                                 onSet: { typed in
@@ -1074,16 +1021,16 @@ struct WorkoutPlayer: View {
                     }
                     .frameProbe("edit.scales")
                     // The reserve too (owner, 2026-11-23: „RIR állítás nincs utólagos szett korrekciónál").
-                    NKInlineStepper(label: "Tartalék · ismétlés",
+                    VKInlineStepper(label: "Tartalék · ismétlés",
                                     value: set.rir.map { $0 >= 5 ? "5+" : "\($0)" } ?? "–", hue: hue,
                                     onDown: { correct(setId, kg: set.kg, reps: set.reps, rir: max(0, (set.rir ?? 2) - 1)) },
                                     onUp: { correct(setId, kg: set.kg, reps: set.reps, rir: min(5, (set.rir ?? 2) + 1)) })
                     .frameProbe("edit.rir")
                     Text("A javítás azonnal érvényes, és amint van net, a szerverre is felmegy — ugyanazt a sorozatot írja át, nem vesz fel újat.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.5))
+                        .font(.caption).foregroundStyle(VK.ink2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .workoutCard(h: 8, v: 8)
+                .vkWorkoutCard(h: 8, v: 8)
             }
         }
     }
@@ -1093,7 +1040,7 @@ struct WorkoutPlayer: View {
     private func exerciseMenuSheet(_ id: UUID) -> some View {
         let e = session.exercises[id]
         let left = session.progress.total - session.progress.done
-        return NKSheetFrame(hue: hue, eyebrow: e?.name ?? "Gyakorlat", title: "Mit csinálunk vele?") {
+        return VKSheetFrame(tone: .terheles, eyebrow: e?.name ?? "Gyakorlat", title: "Mit csinálunk vele?") {
             VStack(spacing: 0) {
                 menuRow("book-sage", "Jegyzet a gyakorlathoz") { sheet = .note(id) }
                 menuRow("bolt-sun", "Eligazítás — a mai edzés") { sheet = nil; onBriefing() }
@@ -1143,7 +1090,7 @@ struct WorkoutPlayer: View {
                     sheet = nil; onFinish()
                 }
             }
-            .workoutCard(h: 10, v: 4)
+            .vkWorkoutCard(h: 10, v: 4)
         }
     }
 
@@ -1152,10 +1099,9 @@ struct WorkoutPlayer: View {
     /// finished the session goes back to the first unfinished exercise after it, exactly as it would have.
     private var pickSheet: some View {
         let others = session.all.filter { !$0.isDone && $0.id != session.currentExerciseId }
-        return NKSheetFrame(hue: hue, eyebrow: "Edzés", title: "Mit csinálsz helyette?") {
+        return VKSheetFrame(tone: .terheles, eyebrow: "Edzés", title: "Mit csinálsz helyette?") {
             if others.isEmpty {
-                NKNotLiveYet(hue: hue, title: "Nincs mire váltani",
-                             line: "A mai sorból ez az egyetlen gyakorlat, ami még hátravan.")
+                VKWNote("Nincs mire váltani — a mai sorból ez az egyetlen gyakorlat, ami még hátravan.")
             } else {
                 VStack(spacing: 7) {
                     ForEach(others) { e in
@@ -1169,16 +1115,16 @@ struct WorkoutPlayer: View {
                             HStack(spacing: 11) {
                                 NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 42)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(SubMuscles.name(e.muscle).uppercased())
-                                        .nkFont(9, .medium, design: .monospaced).tracking(1.1)
-                                        .foregroundStyle(hue.glow.opacity(0.85))
-                                    Text(e.name).nkFont(15).foregroundStyle(.white).lineLimit(1)
+                                    Text(vkSentence(SubMuscles.name(e.muscle)))
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(VK.terheles.opacity(0.85))
+                                    Text(e.name).font(.subheadline).foregroundStyle(VK.ink).lineLimit(1)
                                     Text("\(e.logged.count) / \(e.setCount) szett · \(planText(e, e.logged.count))")
-                                        .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                                        .font(.caption2.weight(.medium)).foregroundStyle(VK.ink3)
                                 }
                                 Spacer(minLength: 0)
                                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(.white.opacity(0.35))
+                                    .foregroundStyle(VK.ink3)
                             }
                             .padding(.horizontal, 11).padding(.vertical, 9)
                             .frame(maxWidth: .infinity)
@@ -1189,11 +1135,11 @@ struct WorkoutPlayer: View {
                         .frameProbe("pick.\(e.name)")
                     }
                     Text("A terved sorrendje nem változik — ha ezzel megvagy, ott folytatod, ahol tartottál.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.45))
+                        .font(.caption).foregroundStyle(VK.ink3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 4)
                 }
-                .workoutCard(h: 8, v: 8)
+                .vkWorkoutCard(h: 8, v: 8)
             }
         }
     }
@@ -1254,11 +1200,11 @@ struct WorkoutPlayer: View {
     private func menuRow(_ glyph: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                NKGlyph(glyph, glyph.hasSuffix("-sun") ? NK.gold : .white.opacity(0.8), size: 17)
-                Text(label).nkFont(15).foregroundStyle(.white.opacity(0.9))
+                VKWGlyph(glyph, glyph.hasSuffix("-sun") ? vkGold : VK.ink2, size: 17).frame(width: 26)
+                Text(label).font(.subheadline).foregroundStyle(VK.ink)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(VK.ink3)
             }
             .padding(.vertical, 13)
             .contentShape(Rectangle())

@@ -39,6 +39,9 @@ Ez volt a leggyorsabb, mert a szerver már tudta, és pontosan a pótlást adja.
 ## Beállítások
 Nincs.
 
+### Az új sötét kinézet (2026-12-07)
+A „Másik napot csinálok ma” lap az új sötét lapon nyílik. Működés változatlan.
+
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|

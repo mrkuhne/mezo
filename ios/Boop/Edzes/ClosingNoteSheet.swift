@@ -19,21 +19,21 @@ struct ClosingNoteSheet: View {
         // the field is short and scrolls inside, and the page follows it as it grows: the line he types stays in sight.
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Hogy ment?").nkFont(28, design: .serif).foregroundStyle(.white)
+                Text("Hogy ment?").font(.title.weight(.bold)).foregroundStyle(VK.ink)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityAddTraits(.isHeader)
                 TextField("", text: $draft, axis: .vertical)
-                    .nkFont(17).foregroundStyle(.white).lineLimit(type.isAccessibilitySize ? 2...3 : 4...10)
+                    .font(.body).foregroundStyle(VK.ink).lineLimit(type.isAccessibilitySize ? 2...3 : 4...10)
                     .focused($focused)
                     .accessibilityLabel("Írd ide, ha van mit.")
                     .overlay(alignment: .topLeading) {
                         // The field's own hint is cut to one line.
                         if draft.isEmpty {
-                            Text("Írd ide, ha van mit.").nkFont(17).foregroundStyle(.white.opacity(0.4))
+                            Text("Írd ide, ha van mit.").font(.body).foregroundStyle(VK.ink3)
                                 .allowsHitTesting(false).accessibilityHidden(true)
                         }
                     }
-                    .padding(16).nkGlass(20)
+                    .padding(16).background { VKCardBackground(radius: 20) }
                     .onChange(of: draft) {
                         // Only past the limit: `clean` also trims, and a space he is typing must stay.
                         if draft.utf16.count > ClosingNotes.limit { draft = ClosingNotes.clean(draft) }
@@ -45,12 +45,12 @@ struct ClosingNoteSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CeremonyButton(title: "Mentem", hue: .mozgas) { onSave(draft) }
+            VKWButton(title: "Mentem") { onSave(draft) }
                 .padding(.horizontal, 20).padding(.vertical, 12)
-                .background(NK.ground)
+                .background(VK.ground)
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+        .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
         .onAppear { focused = true }
     }

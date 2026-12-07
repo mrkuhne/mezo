@@ -16,27 +16,33 @@ struct RestEndSheet: View {
     }
 
     var body: some View {
-        NKSheetFrame(hue: hue, eyebrow: "Edzés · beállítások", title: "Pihenő vége") {
+        VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Pihenő vége") {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Mi szóljon, ha lezárt telefonnál lejár a pihenő?")
-                        .nkFont(15).foregroundStyle(.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                    card(.vibrate, "Rezgés és rövid hang", "Alapból ez. Némított telefonon csak rezeg.")
-                    card(.alarm, "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
+                Text("Mi szóljon, ha lezárt telefonnál lejár a pihenő?")
+                    .font(.subheadline).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                // One card holding both choices.
+                VKCard(padding: 6) {
+                    VStack(spacing: 0) {
+                        card(.vibrate, "Rezgés és rövid hang", "Alapból ez. Némított telefonon csak rezeg.")
+                        Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12)
+                        card(.alarm, "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
+                    }
                 }
-                .workoutCard(h: 8, v: 6)
                 if denied {
                     Text("Az ébresztő nincs engedélyezve — a Beállításokban kapcsolhatod be.")
-                        .nkFont(13).foregroundStyle(hue.glow)
+                        .font(.footnote).foregroundStyle(VK.terheles2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Ha nyitva van az edzés a képernyőn, nem szól semmi — ott látod a számlálót.")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6))
+                    .font(.footnote).foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }
         }
         .presentationDetents([.large])
+        .presentationBackground(VK.ground)
+        .presentationCornerRadius(34)
     }
 
     private func card(_ m: RestEndMode, _ title: String, _ sub: String) -> some View {
@@ -44,19 +50,18 @@ struct RestEndSheet: View {
         return Button { choose(m) } label: {
             HStack(alignment: .top, spacing: 14) {
                 ZStack {
-                    Circle().strokeBorder(.white.opacity(0.7), lineWidth: 2).frame(width: 28, height: 28)
-                    if on { Circle().fill(hue.glow).frame(width: 14, height: 14) }
+                    Circle().strokeBorder(on ? VK.terheles : VK.ink3, lineWidth: 2).frame(width: 28, height: 28)
+                    if on { Circle().fill(VK.terheles).frame(width: 14, height: 14) }
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).nkFont(17, .semibold).foregroundStyle(.white)
-                    Text(sub).nkFont(14).foregroundStyle(.white.opacity(0.65))
+                    Text(title).font(.headline).foregroundStyle(VK.ink)
+                    Text(sub).font(.subheadline).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(.white.opacity(on ? 0.12 : 0.06)))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(on ? hue.glow.opacity(0.8) : .clear, lineWidth: 1))
+            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

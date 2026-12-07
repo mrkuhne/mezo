@@ -16,34 +16,30 @@ struct EvesTervLetrehozas: View {
     @State private var position = ScrollPosition()
 
     var body: some View {
-        ZStack {
-            PlanSky(height: 260)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
-                    UjBlokkHead(eyebrow: replaceActive ? "ÉVES TERV · JÖVŐ ÉV" : "ÉVES TERV · ÚJ", title: "Egy év, előre",
-                                sentence: "Megmondom, melyik mezociklus mikor jön és mire figyel. A gyakorlatokat mindig a mezociklus indulásakor rakom össze, a friss állapotodból.",
-                                onClose: onClose)
-                    start
-                    emphasis
-                    length
-                    proposal
-                }
-                .nkTopBounceLock()
-                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 30)
-                .disabled(model.saving)
+        ScrollView {
+            UjBlokkPage(eyebrow: replaceActive ? "Éves terv · jövő év" : "Éves terv · új", title: "Egy év, előre",
+                        sentence: "Megmondom, melyik mezociklus mikor jön és mire figyel. A gyakorlatokat mindig a mezociklus indulásakor rakom össze, a friss állapotodból.",
+                        onClose: onClose) {
+                start
+                VKCard { emphasis }
+                length
+                proposal
             }
-            .scrollPosition($position)
-            .scrollIndicators(.hidden)
-            .modifier(EvesInitialScroll(position: $position))
+            .nkTopBounceLock()
+            .disabled(model.saving)
         }
+        .scrollPosition($position)
+        .scrollIndicators(.hidden)
+        .modifier(EvesInitialScroll(position: $position))
+        .background(VK.ground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 if let e = model.actionError {
-                    Text(evesErrorText(e)).nkFont(13).foregroundStyle(planWarn)
+                    Text(evesErrorText(e)).font(.footnote).foregroundStyle(PlanInk.warn)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 22).padding(.top, 10)
-                        .background(NK.ground.opacity(0.95))
+                        .background(VK.ground.opacity(0.95))
                 }
                 UjBlokkBottomBar(title: model.saving ? "Mentem…" : "Elfogadom", enabled: model.preview != nil && model.previewError == nil && !model.saving) {
                     Task {
@@ -68,22 +64,22 @@ struct EvesTervLetrehozas: View {
                 }
                 Spacer(minLength: 4)
                 VStack(spacing: 1) {
-                    Text(evesDate(model.startMonday)).nkFont(20, .medium).foregroundStyle(.white)
+                    Text(evesDate(model.startMonday)).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                     Text("\(evesParts(model.startMonday).map { "\($0.year)" } ?? "") · hétfő")
-                        .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                        .font(.footnote).foregroundStyle(VK.ink3)
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 4)
                 stepButton("chevron.right", "Egy héttel később", enabled: true) { model.stepStart(by: 1) }
             }
             .padding(6)
-            .background(Capsule().fill(.white.opacity(0.07)))
+            .background(Capsule().fill(.white.opacity(0.07)).overlay(Capsule().strokeBorder(.white.opacity(0.10))))
         }
     }
 
     private func stepButton(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(enabled ? 1 : 0.3))
+            Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(enabled ? VK.ink : VK.ink3.opacity(0.6))
                 .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(enabled ? 0.1 : 0.04)))
         }
         .buttonStyle(.plain)
@@ -104,7 +100,7 @@ struct EvesTervLetrehozas: View {
                 }
             }
             Text("Amit kiválasztasz, azt kétszer teszem fókuszba; minden más izom legalább egyszer.")
-                .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -127,41 +123,41 @@ struct EvesTervLetrehozas: View {
         VStack(alignment: .leading, spacing: 14) {
             UjBlokkLabel("Így nézne ki", trailing: model.preview.map { "\(52 + $0.overrunWeeks) hét" } ?? "52 hét")
             if let plan = model.preview {
-                VStack(alignment: .leading, spacing: 16) {
-                    YearStrip(plan: plan, showsCurrent: false)
-                    Text("felül a felsőtest-mezociklusok, alul a láb-mezociklusok · üres: könnyítő hét")
-                        .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45)).fixedSize(horizontal: false, vertical: true)
-                    VStack(spacing: 0) {
-                        ForEach(evesRows(plan)) { row in
-                            HStack(spacing: 10) {
-                                Text(row.ordinalText).nkFont(11, .semibold, design: .monospaced)
-                                    .foregroundStyle(planHue.glow).frame(width: 16, alignment: .leading)
-                                Text(row.title).nkFont(14).foregroundStyle(.white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.85)
-                                Spacer(minLength: 6)
-                                Text(evesDate(row.start)).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5)).fixedSize()
+                VKCard {
+                    VStack(alignment: .leading, spacing: 16) {
+                        YearStrip(plan: plan, showsCurrent: false)
+                        Text("Felül a felsőtest-mezociklusok, alul a láb-mezociklusok · üres: könnyítő hét")
+                            .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                        VStack(spacing: 0) {
+                            ForEach(evesRows(plan)) { row in
+                                HStack(spacing: 10) {
+                                    Text(row.ordinalText).font(.footnote.weight(.semibold)).monospacedDigit()
+                                        .foregroundStyle(PlanInk.accent).frame(width: 18, alignment: .leading)
+                                    Text(row.title).font(.subheadline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.85)
+                                    Spacer(minLength: 6)
+                                    Text(evesDate(row.start)).font(.footnote).monospacedDigit().foregroundStyle(VK.ink3).fixedSize()
+                                }
+                                .padding(.vertical, 7)
+                                .accessibilityElement(children: .combine)
                             }
-                            .padding(.vertical, 7)
-                            .accessibilityElement(children: .combine)
                         }
                     }
                 }
-                .padding(16)
-                .nkGlass(24)
                 .opacity(model.previewError == nil ? 1 : 0.5)
 
                 let notes = plan.relaxed.compactMap(evesNoteText) + evesWarningLines(plan)
                 if !notes.isEmpty {
-                    HStack(alignment: .top, spacing: 10) {
-                        PlanMark(.keep, color: planWarn, size: 16).padding(.top, 2)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Amit nem tudtam teljesen").nkFont(14, .semibold).foregroundStyle(.white)
-                            ForEach(notes, id: \.self) { n in
-                                Text(n).nkFont(13).foregroundStyle(.white.opacity(0.78)).fixedSize(horizontal: false, vertical: true)
+                    UjBlokkTintCard {
+                        HStack(alignment: .top, spacing: 10) {
+                            PlanMark(.keep, color: PlanInk.warn, size: 16).padding(.top, 2)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Amit nem tudtam teljesen").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                                ForEach(notes, id: \.self) { n in
+                                    Text(n).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                                }
                             }
                         }
                     }
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(planWarn.opacity(0.1)))
                 }
             } else if let e = model.previewError {
                 UjBlokkNotice(title: "Most nem tudom kirakni az évet", text: evesErrorText(e)) {
@@ -171,7 +167,7 @@ struct EvesTervLetrehozas: View {
                 UjBlokkNotice(title: "Kirakom az évet", text: "A mezociklusokat és a dátumaikat a szerver számolja ki.", loading: true)
             }
             if model.preview != nil, let e = model.previewError {
-                Text(evesErrorText(e)).nkFont(12.5).foregroundStyle(planWarn).fixedSize(horizontal: false, vertical: true)
+                Text(evesErrorText(e)).font(.footnote).foregroundStyle(PlanInk.warn).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -191,7 +187,7 @@ struct EvesRow: Identifiable {
     var block: WireYearBlock? { if case .block(let b) = kind { b } else { nil } }
     var title: String { block.map(evesFocusTitle) ?? "Tartalék hetek" }
     var ordinalText: String { block.flatMap { $0.isConsolidation ? nil : "\($0.ordinal)" } ?? "·" }
-    var kindText: String { block.map(evesKindText) ?? "TARTALÉK" }
+    var kindText: String { block.map(evesKindText) ?? "Tartalék" }
 }
 
 /// The year's rows in order: the loading blocks, the buffer (when there is one), the consolidation.
@@ -219,11 +215,15 @@ struct EvesChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if on { PlanMark(.check, color: NK.ground, size: 11) }
-                Text(text).nkFont(14, .medium).foregroundStyle(on ? NK.ground : .white.opacity(0.85)).lineLimit(1).fixedSize()
+                if on { PlanMark(.check, color: VK.ground, size: 11) }
+                Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(on ? VK.ground : VK.ink).lineLimit(1).fixedSize()
             }
-            .padding(.horizontal, 14).frame(minHeight: 38)
-            .background(Capsule().fill(on ? planHue.glow : .white.opacity(0.09)))
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background {
+                if on { Capsule().fill(.white) }
+                else { Capsule().fill(.white.opacity(0.085)).overlay(Capsule().strokeBorder(.white.opacity(0.12))) }
+            }
+            .opacity(enabled ? 1 : 0.4)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

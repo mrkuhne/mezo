@@ -26,39 +26,39 @@ struct EdzesWeeksArc: View {
     private func column(_ w: NKBlockWeek) -> some View {
         VStack(spacing: compact ? 4 : 6) {
             if w.state == .current, !compact {
-                Text(w.phase.uppercased()).nkFont(9.5, .semibold, design: .monospaced).tracking(1.2)
-                    .foregroundStyle(hue.glow).lineLimit(1).fixedSize()
+                Text(vkSentence(w.phase)).font(.caption2.weight(.bold))
+                    .foregroundStyle(VK.terheles2).lineLimit(1).fixedSize()
             }
             ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: compact ? 4 : 7)
+                RoundedRectangle(cornerRadius: compact ? 4 : 7, style: .continuous)
                     .fill(fill(w))
                     .overlay {
                         if w.isDeload {
-                            RoundedRectangle(cornerRadius: compact ? 4 : 7)
-                                .strokeBorder(hue.glow.opacity(w.state == .future ? 0.45 : 0.7),
+                            RoundedRectangle(cornerRadius: compact ? 4 : 7, style: .continuous)
+                                .strokeBorder(VK.terheles.opacity(w.state == .future ? 0.45 : 0.8),
                                               style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         }
                     }
-                    .shadow(color: w.state == .current ? hue.glow.opacity(0.55) : .clear, radius: compact ? 6 : 10)
+                    .shadow(color: w.state == .current ? VK.terheles.opacity(0.5) : .clear, radius: compact ? 6 : 8)
                 if w.state == .past, !compact {
                     Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.8)).padding(.top, 6)
+                        .foregroundStyle(VK.ink.opacity(0.8)).padding(.top, 6)
                 }
             }
             .frame(height: max(compact ? 8 : 14, (height - (compact ? 20 : 34)) * w.load))
-            Text("\(w.week)").nkFont(compact ? 10.5 : 12, w.state == .current ? .semibold : .regular, design: .monospaced)
-                .foregroundStyle(.white.opacity(w.state == .current ? 0.95 : 0.45))
+            Text("\(w.week)").font(compact ? .caption2 : .caption).fontWeight(w.state == .current ? .bold : .regular).monospacedDigit()
+                .foregroundStyle(w.state == .current ? VK.ink : VK.ink3)
                 .lineLimit(1).fixedSize()
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func fill(_ w: NKBlockWeek) -> Color {
-        if w.isDeload { return .clear }
+    private func fill(_ w: NKBlockWeek) -> AnyShapeStyle {
+        if w.isDeload { return AnyShapeStyle(Color.clear) }
         switch w.state {
-        case .past: return .white.opacity(0.28)
-        case .current: return hue.glow
-        case .future: return .white.opacity(0.10)
+        case .past: return AnyShapeStyle(VK.terheles.opacity(0.4))
+        case .current: return AnyShapeStyle(LinearGradient(colors: [VK.terheles, VK.terheles.opacity(0.65)], startPoint: .top, endPoint: .bottom))
+        case .future: return AnyShapeStyle(VK.ink.opacity(0.10))
         }
     }
 

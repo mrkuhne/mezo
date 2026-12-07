@@ -50,6 +50,9 @@ Az **Edzés** szobából elérhető az **Éves terv**. Ha még nincs, azt látod
 | `mezo.year-plan.link-window-days` | Mekkora időablakban köti hozzá az indított blokkot a terv blokkjához | 14 nap |
 | `mezo.year-plan.pairs` | Melyik két izom lehet együtt fókusz egy blokkban | 11 megengedett pár |
 
+### Az új sötét kinézet (2026-12-07)
+Az éves terv (készítés, térkép, a blokk lapja, lezárás, kötetlen időszak) az új sötét kinézetet viseli: narancs, világító fejléc, az 52 hetes sáv narancs kiemeléssel, a mezociklusok egy kártyában, a blokk lapjának részei (fókusz, időzítés, sorrend) egy-egy kártyán. A címkék rendes betűsek („Felső”, „Láb”, „Lezárás”). Működés változatlan.
+
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|

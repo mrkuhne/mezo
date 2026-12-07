@@ -28,13 +28,13 @@ struct EdzesMuscleBars: View {
                     .accessibilityLabel("\(muscleName(b.muscle).capitalizedFirst): \(b.current) szett ezen a héten")
             }
             if more > 0 {
-                Text("+\(more) további izomcsoport").nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                Text("+\(more) további izomcsoport").font(.footnote).foregroundStyle(VK.ink3)
             }
         }
     }
 
     @ViewBuilder private func row(_ b: MuscleBand, most: Int) -> some View {
-        let name = Text(muscleName(b.muscle).capitalizedFirst).nkFont(14).foregroundStyle(.white.opacity(0.85))
+        let name = Text(muscleName(b.muscle).capitalizedFirst).font(.subheadline).foregroundStyle(VK.ink.opacity(0.88))
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
                 name.fixedSize(horizontal: false, vertical: true)
@@ -52,9 +52,9 @@ struct EdzesMuscleBars: View {
     private func bar(_ b: MuscleBand, most: Int) -> some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.08))
+                Capsule().fill(VK.track)
                     .frame(width: g.size.width * CGFloat(b.ceiling) / CGFloat(most))
-                Capsule().fill(hue.glow.opacity(0.9))
+                Capsule().fill(LinearGradient(colors: [VK.terheles, VK.terheles2], startPoint: .leading, endPoint: .trailing))
                     .frame(width: g.size.width * CGFloat(min(b.current, most)) / CGFloat(most))
             }
         }
@@ -62,6 +62,6 @@ struct EdzesMuscleBars: View {
     }
 
     private func number(_ b: MuscleBand) -> some View {
-        Text("\(b.current)").font(.nkNumber(18)).foregroundStyle(.white).monospacedDigit().fixedSize()
+        Text("\(b.current)").font(.system(.headline, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink).monospacedDigit().fixedSize()
     }
 }
