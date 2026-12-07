@@ -30,15 +30,16 @@ struct OnboardingFlow: View {
         Group {
             if let model {
                 switch model.step {
-                case .loading: ZStack { NKGround(hue: .forma); ProgressView().tint(.white) }.preferredColorScheme(.dark)
+                case .loading: ZStack { VK.ground.ignoresSafeArea(); ProgressView().tint(.white) }.preferredColorScheme(.dark)
                 case .failed:
-                    NKSkyScreen(hue: .alvas, onBack: nil) {
+                    VKScreen(tone: .nodata, onBack: nil) {
                         VStack(spacing: 14) {
                             Spacer(minLength: 220)
-                            StillOrb(palette: Hue.alvas.orb, size: 110, level: 0.3).saturation(0.3)
-                            Text("Most nem érem el az adataidat.").nkFont(30, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center).padding(.top, 10)
-                            Text(onboardingText(model.problem ?? .server)).nkFont(15.5).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
-                            NKPill("Újra próbálom") { Task { await model.start() } }.padding(.top, 14)
+                            VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
+                            Text("Most nem érem el az adataidat.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                                .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
+                            Text(onboardingText(model.problem ?? .server)).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                            VKButton("Újra próbálom") { Task { await model.start() } }.padding(.top, 14)
                         }
                     }
                 case .profile: ProfileStep(model: model, name: me.name)
@@ -52,7 +53,7 @@ struct OnboardingFlow: View {
                     }
                 }
             } else {
-                NKGround(hue: .forma)
+                VK.ground.ignoresSafeArea()
             }
         }
         .animation(.easeInOut(duration: 0.3), value: model?.step)
@@ -74,19 +75,19 @@ struct OnboardingFlow: View {
 @MainActor @Observable private final class HelloGate { var connecting = false; var showing = false }
 
 private struct HelloStep: View {
-    @State private var motion = OrbMotion()
     var body: some View {
-        NKSkyScreen(hue: .forma, onBack: nil) {
+        VKScreen(tone: .ma, onBack: nil) {
             VStack(spacing: 0) {
-                LivingOrb(palette: Hue.forma.orb, size: 220, level: 0.85, glow: true, motion: motion).allowsHitTesting(false).padding(.top, 110)
-                Text("MINDEN MEGVAN").nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.75)).padding(.top, 34)
-                Text("Szia, Boop vagyok").nkFont(42, design: .serif).foregroundStyle(.white).padding(.top, 8)
-                Text("Innentől én viszem a reggeleidet.").nkFont(16).foregroundStyle(.white.opacity(0.85)).padding(.top, 6)
-                Text("Holnap reggeltől én kezdem a napod: az alvásodból, a naptáradból és a tervedből mondom meg, mire figyelj. Ez a gömb vagyok én: minél jobb a napod, annál magasabbra kelek.")
-                    .nkFont(18, design: .serif).lineSpacing(4).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center).padding(.top, 20)
+                VKBoopDot(size: 120).frame(height: 200).padding(.top, 90)
+                Text("Minden megvan").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.top, 24)
+                Text("Szia, Boop vagyok").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Innentől én viszem a reggeleidet.").font(.body).foregroundStyle(VK.ink2).padding(.top, 6)
+                Text("Holnap reggeltől én kezdem a napod: az alvásodból, a naptáradból és a tervedből mondom meg, mire figyelj. Ez a kis fény vagyok én — itt találsz, ha kérdeznél.")
+                    .font(.title3).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.85)).multilineTextAlignment(.center).padding(.top, 20)
                 ProgressView().tint(.white).padding(.top, 28)
             }
+            .frame(maxWidth: .infinity)
         }
-        .onDisappear { motion.stop() }
     }
 }

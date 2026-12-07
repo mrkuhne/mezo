@@ -367,8 +367,8 @@ private struct WeeklyReviewTriggers: View {
 private struct Splash: View {
     var body: some View {
         ZStack {
-            NKGround(hue: .forma)
-            StillOrb(palette: Hue.forma.orb, size: 96, level: 0.8)
+            VK.ground.ignoresSafeArea()
+            VKBoopDot(size: 72)
         }
         .preferredColorScheme(.dark)
     }
@@ -377,14 +377,15 @@ private struct Splash: View {
 private struct OfflineView: View {
     @Environment(Session.self) private var session
     var body: some View {
-        NKSkyScreen(hue: .alvas, onBack: nil) {
+        VKScreen(tone: .nodata, onBack: nil) {
             VStack(spacing: 14) {
                 Spacer(minLength: 220)
-                StillOrb(palette: Hue.alvas.orb, size: 110, level: 0.3).saturation(0.3)
-                Text("Nem érem el a szervert.").nkFont(32, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center).padding(.top, 10)
+                VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
+                Text("Nem érem el a szervert.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                    .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
                 Text("A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.")
-                    .nkFont(15.5).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
-                NKPill("Újra próbálom") { Task { await session.retry() } }.padding(.top, 14)
+                    .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                VKButton("Újra próbálom") { Task { await session.retry() } }.padding(.top, 14)
             }
         }
     }

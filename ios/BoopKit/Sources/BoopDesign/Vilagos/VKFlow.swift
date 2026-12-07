@@ -86,3 +86,59 @@ public struct VKTagRow: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// A text field in the new look: the label above, a quiet card-fill box, the problem in the worse colour under it.
+public struct VKField: View {
+    let label: String
+    @Binding var text: String
+    let kind: LagyField.Kind, content: UITextContentType?, problem: String?
+    public init(_ label: String, text: Binding<String>, kind: LagyField.Kind = .name, content: UITextContentType? = nil, problem: String? = nil) {
+        self.label = label; self._text = text; self.kind = kind; self.content = content; self.problem = problem
+    }
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            Group {
+                if kind == .password { SecureField("", text: $text) } else { TextField("", text: $text) }
+            }
+            .font(.body).foregroundStyle(VK.ink).tint(.white)
+            .keyboardType(kind == .email ? .emailAddress : (kind == .code ? .asciiCapable : .default))
+            .textContentType(content)
+            .textInputAutocapitalization(kind.capitalizesWords ? .words : .never)
+            .autocorrectionDisabled(kind.autocorrectionDisabled)
+            .padding(.horizontal, 16).frame(minHeight: 52)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(problem == nil ? .white.opacity(0.12) : VK.worse.opacity(0.9), lineWidth: 1))
+            .accessibilityLabel(label)
+            if let problem {
+                Text(problem).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// A full screen on the ground with a soft lit top (sign-in, the greeting, offline) and an optional way back.
+public struct VKScreen<Content: View>: View {
+    let tone: VKHeroTone, onBack: (() -> Void)?, content: Content
+    public init(tone: VKHeroTone = .ma, onBack: (() -> Void)?, @ViewBuilder content: () -> Content) {
+        self.tone = tone; self.onBack = onBack; self.content = content()
+    }
+    public var body: some View {
+        ZStack(alignment: .topLeading) {
+            VK.ground.ignoresSafeArea()
+            VStack(spacing: 0) {
+                VKHeroPanel(tone: tone).frame(height: 380)
+                    .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
+                Spacer(minLength: 0)
+            }
+            .ignoresSafeArea()
+            ScrollView { content.padding(.horizontal, 20).padding(.bottom, 40) }
+                .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
+            if let onBack {
+                VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onBack).padding(.leading, 16).padding(.top, 4)
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}

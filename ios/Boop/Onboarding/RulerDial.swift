@@ -24,7 +24,7 @@ struct RulerDial: View {
                 var p = Path(); p.move(to: CGPoint(x: x, y: 6)); p.addLine(to: CGPoint(x: x, y: 6 + len))
                 ctx.stroke(p, with: .color(.white.opacity(0.7 * fade)), lineWidth: isMajor ? 1.6 : 1)
                 if isMajor {
-                    ctx.draw(Text(label(n * step)).font(.nkMono(11)).foregroundColor(Color.white.opacity(0.7 * fade)), at: CGPoint(x: x, y: 52))
+                    ctx.draw(Text(label(n * step)).font(.caption2.monospacedDigit()).foregroundColor(Color.white.opacity(0.7 * fade)), at: CGPoint(x: x, y: 52))
                 }
             }
         }
