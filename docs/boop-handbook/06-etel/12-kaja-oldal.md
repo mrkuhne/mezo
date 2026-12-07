@@ -36,15 +36,22 @@ szeletekben), étkezésenkénti pontok, a hét napjai és hogy hogyan számolunk
 ## Hogyan működik
 - A pontszám **csak akkor nyílik meg**, ha a napi kalóriacélod legalább 40 %-át rögzítetted; addig a számlap
   zárva, és kiírja, mennyi hiányzik még.
-- A pontot **18 tényező** adja: ami felfelé visz (rost, fehérje, növényi változatosság, hüvelyesek és magvak,
-  feldolgozatlan étel, víz, rendszeresség, makró-egyensúly, edzés utáni evés…) együtt legfeljebb 100 pont; a határok
-  túllépése (cukor, só, telített zsír, ultra-feldolgozott étel, vércukor-kiugrás, késői evés, alkohol) levon.
+- A pontot **24 tényező** adja: ami felfelé visz (rost, fehérje, növényi változatosság, hüvelyesek és magvak,
+  feldolgozatlan étel, víz, rendszeresség, makró-egyensúly, edzés utáni evés, zöldség és gyümölcs, teljes kiőrlésű gabona, omega-3, vitaminok és ásványi anyagok…) együtt legfeljebb 100 pont; a határok
+  túllépése (cukor, só, telített zsír, ultra-feldolgozott étel, vércukor-kiugrás, késői evés, alkohol, feldolgozott hús, olajban sült étel) levon.
   Amihez nincs adat, az kimarad, és nem von le.
 - A háttérrendszer számol mindent egy napra: az étkezéseid tételeiből, a vízből, a kiegészítő-pipákból
   (a kreatin a kamrás adaggal), az órád égetett energiájából, a szokásos lefekvési idődből és az edzéseidből.
 - A telefon az utolsó választ megjegyzi: az oldal azonnal megjelenik, a friss adat mögötte töltődik; net nélkül
   a megjegyzett napot mutatja, és jelzi, hogy nem friss.
 - A Ma kártya és a Napló „Mai számok” sora is ezt a Kaja-pontszámot mutatja.
+- **Vitaminok és ásványi anyagok** (kálium, magnézium, kalcium, vas, cink, C-, D-, B12-vitamin, folsav): minden
+  tételt a neve alapján egy beépített, nyilvános élelmiszer-adatbázissal párosítunk (az amerikai mezőgazdasági
+  minisztérium szabadon felhasználható adatai, kb. 170 gyakori étel magyar nevekkel), és a grammjával szorozzuk.
+  Ugyanez az adatbázis mondja meg, mi zöldség, gyümölcs, teljes kiőrlésű, omega-3-forrás, feldolgozott hús vagy
+  olajban sült. Mivel ez minden megnyitáskor számolódik, a **régi napokra is** működik — nem csak a legutóbbi 14-re.
+- Ha a nap kalóriájának kevesebb mint felét tudjuk párosítani, az adott vitamin célja „nincs adat”, és a tényező
+  kimarad; darabban rögzített tételt (pl. „1 db”) nem tudunk grammra váltani.
 
 ## Beállítások
 - Bármelyik cél átírható a Kaja-célok oldalon; „Vissza az automatikusra” törli a saját célt.
@@ -54,8 +61,8 @@ szeletekben), étkezésenkénti pontok, a hét napjai és hogy hogyan számolunk
 - Az étkezések, tételek, víz, kiegészítő-pipák és az óra adatai a meglévő táblákból jönnek.
 
 ## Mi jön még
-- Vitaminok és ásványi anyagok étkezésenként, és hozzájuk célok (következő lépés, az elmúlt 14 nap visszamenőleges
-  kiszámolásával).
+- Boop becslése a vitaminokra a fotós/szöveges rögzítésnél, és a vonalkódos termékek saját címkeadatai (külön jegy).
+- Az étkezés részletein a vitaminok soronként.
 
 ## Mi marad ki
 - A heti menü és a bevásárlólista egyelőre rejtve marad; a receptek és a kamra visszakerültek.

@@ -890,10 +890,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `MealAiDraftController`→`MealAiLogApi`, `MealController`→`MealApi`, `MealPhotoController`→`MealPhotoApi`
   - **mappers:** `MealMapper`
   - **config:** `MealAiLogProperties`
-  - **other:** `DayPlanService`, `EfsaReference`, `FuelPlanMapper`, `KajaContributorEngine`, `KajaDayInput`,
-    `KajaDayService`, `KajaGoal`, `KajaGoalService`, `KajaProperties`, `KajaResult`, `MealDayAdjustmentPort`,
-    `MealItemRecipeOverrideJson`, `MealProvenanceJson`, `MealRescoreRunner`, `MealSaturatedFatBackfillRunner`,
-    `SeasonContextPort`, `SeasonMenuPort`
+  - **other:** `DayPlanService`, `EfsaReference`, `FoodComposition`, `FuelPlanMapper`, `KajaContributorEngine`,
+    `KajaDayInput`, `KajaDayService`, `KajaGoal`, `KajaGoalService`, `KajaProperties`, `KajaResult`,
+    `MealDayAdjustmentPort`, `MealItemRecipeOverrideJson`, `MealProvenanceJson`, `MealRescoreRunner`,
+    `MealSaturatedFatBackfillRunner`, `SeasonContextPort`, `SeasonMenuPort`
 - **Contract** `api/feature/meal/fuel-plan.yml` — 2 operations
   - **endpoints:** GET /api/fuel/plan/{date} · GET /api/fuel/usuals
 - **Contract** `api/feature/meal/kaja.yml` — 2 operations
@@ -905,7 +905,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **endpoints:** GET /api/fuel/day/{date} · GET /api/fuel/week/{start} · POST /api/meal · PUT /api/meal/{id} ·
     DELETE /api/meal/{id} · POST /api/meal/ai-draft · GET /api/recipe/{id}/logs · GET /api/meal/coach ·
     GET /api/meal/{id}/coach · POST /api/water-log · DELETE /api/water-log/{id}
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 32 IT + 12 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 32 IT + 14 unit
   - **ITs:** `ClientRefIdempotencyIT`, `FuelDayMovementIT`, `FuelDayRecoveryIT`, `FuelDayServiceIT`,
     `GoalDailyIntakeAdapterIT`, `GoalIntakeAdherenceAdapterIT`, `KajaDayApiIT`, `KajaGoalServiceIT`,
     `MealAiDraftApiIT`, `MealAiDraftServiceIT`, `MealAiDraftSwitchOffApiIT`, `MealAiLlmUnavailableApiIT`,

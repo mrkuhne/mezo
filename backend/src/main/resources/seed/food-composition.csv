@@ -1,0 +1,175 @@
+fdc_id,name_en,aliases_hu,tags,potassium,magnesium,calcium,iron,zinc,vitc,vitd,b12,folate
+171477,"Chicken, broilers or fryers, breast, meat only, cooked, roasted",csirkemell;csirkemellfilé;csirke mell,,256.0,29.0,15.0,1.04,1.0,0.0,0.1,0.34,4.0
+172388,"Chicken, broilers or fryers, thigh, meat only, cooked, roasted",csirkecomb;csirke comb;felsőcomb,,269.0,24.0,9.0,1.13,1.92,0.0,0.2,0.42,5.0
+171054,"Chicken, broilers or fryers, meat only, cooked, roasted",csirke;csirkehús,,243.0,25.0,15.0,1.21,2.1,0.0,0.1,0.33,6.0
+171496,"Turkey, whole, breast, meat only, cooked, roasted",pulykamell;pulyka,,249.0,32.0,9.0,0.71,1.72,0.0,0.3,0.39,9.0
+174032,"Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled",darált marha;marhahús;marha,,318.0,21.0,18.0,2.6,6.31,0.0,0.0,2.64,9.0
+173118,"Beef, top sirloin, steak, separable lean only, trimmed to 1/8"" fat, choice, cooked, broiled",marhasteak;steak;bélszín,,369.0,25.0,17.0,2.01,5.58,0.0,0.1,1.64,9.0
+167882,"Pork, fresh, loin, center loin (chops), bone-in, separable lean only, cooked, pan-fried",sertéskaraj;karaj;sertéshús;sertés,,378.0,24.0,51.0,0.99,3.42,0.0,0.5,0.8,0.0
+167903,"Pork, fresh, ground, cooked",darált sertés,,362.0,24.0,22.0,1.29,3.21,0.7,0.5,0.54,6.0
+167914,"Pork, cured, bacon, cooked, baked",bacon;szalonna,processed_meat,539.0,30.0,10.0,1.49,3.36,0.0,,1.16,2.0
+173864,"Ham, sliced, regular (approximately 11% fat)",sonka;főtt sonka;sonkaszelet,processed_meat,287.0,22.0,24.0,1.02,1.35,4.0,0.7,0.42,7.0
+174579,"Sausage, pork and beef, fresh, cooked",kolbász;házi kolbász,processed_meat,189.0,12.0,10.0,1.13,1.87,0.0,0.7,0.43,2.0
+173862,"Frankfurter, beef, unheated",virsli;bécsi virsli,processed_meat,364.0,11.0,14.0,1.12,2.01,0.0,0.9,0.96,0.0
+174603,"Salami, Italian, pork",szalámi;téliszalámi,processed_meat,340.0,22.0,10.0,1.52,4.2,0.0,,2.8,2.0
+173856,"Bologna, pork",párizsi;felvágott,processed_meat,281.0,14.0,11.0,0.77,2.03,0.0,1.4,0.93,5.0
+171061,"Chicken, liver, all classes, cooked, simmered",máj;csirkemáj,,263.0,25.0,11.0,11.63,3.98,27.9,0.0,16.85,578.0
+175168,"Fish, salmon, Atlantic, farmed, cooked, dry heat",lazac;lazacfilé,omega3,384.0,30.0,15.0,0.34,0.43,3.7,13.1,2.8,34.0
+173709,"Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",tonhal;tonhalkonzerv,omega3,179.0,23.0,17.0,1.63,0.69,0.0,1.2,2.55,4.0
+175120,"Fish, mackerel, Atlantic, cooked, dry heat",makréla,omega3,401.0,97.0,15.0,1.57,0.94,0.4,,19.0,2.0
+175139,"Fish, sardine, Atlantic, canned in oil, drained solids with bone",szardínia,omega3,397.0,39.0,382.0,2.92,1.31,0.0,4.8,8.94,10.0
+175117,"Fish, herring, Atlantic, cooked, dry heat",hering,omega3,419.0,41.0,74.0,1.41,1.27,0.7,5.4,13.14,12.0
+173718,"Fish, trout, rainbow, farmed, cooked, dry heat",pisztráng,omega3,450.0,30.0,30.0,0.36,0.54,2.9,19.0,4.11,12.0
+171956,"Fish, cod, Atlantic, cooked, dry heat",tőkehal;hekk;fehér hal,,244.0,42.0,14.0,0.49,0.58,1.0,1.2,1.05,8.0
+175180,"Crustaceans, shrimp, cooked",garnélarák;garnéla;rák,,259.0,39.0,70.0,0.51,1.64,,,,
+174195,"Fish, fish sticks, frozen, prepared",rántott hal,fried,185.0,25.0,16.0,0.84,0.42,0.0,0.0,0.96,24.0
+171287,"Egg, whole, raw, fresh",tojás;tojások;egész tojás,,138.0,12.0,56.0,1.75,1.29,0.0,2.0,0.89,47.0
+173424,"Egg, whole, cooked, hard-boiled",főtt tojás;keménytojás,,126.0,10.0,50.0,1.19,1.05,0.0,2.2,1.11,44.0
+172187,"Egg, whole, cooked, scrambled",rántotta,,132.0,11.0,66.0,1.31,1.04,0.0,1.8,0.76,36.0
+173423,"Egg, whole, cooked, fried",tükörtojás;sült tojás,fried,152.0,13.0,62.0,1.89,1.39,0.0,2.2,0.97,51.0
+172183,"Egg, white, raw, fresh",tojásfehérje,,163.0,11.0,7.0,0.08,0.03,0.0,0.0,0.09,4.0
+171265,"Milk, whole, 3.25% milkfat, with added vitamin D","tej;teljes tej;3,5%-os tej",,132.0,10.0,113.0,0.03,0.37,0.0,1.3,0.45,5.0
+171267,"Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D","félzsíros tej;2,8%-os tej;1,5%-os tej",,140.0,11.0,120.0,0.02,0.48,0.2,1.2,0.53,5.0
+171269,"Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",sovány tej,,156.0,11.0,122.0,0.03,0.42,0.0,1.2,0.5,5.0
+171284,"Yogurt, plain, whole milk",joghurt;natúr joghurt,,155.0,12.0,121.0,0.05,0.59,0.5,0.1,0.37,7.0
+171304,"Yogurt, Greek, plain, whole milk",görög joghurt,,141.0,11.0,100.0,0.0,0.52,0.0,0.0,0.75,5.0
+170904,"Kefir, lowfat, plain, LIFEWAY",kefir,,164.0,12.0,130.0,0.04,0.46,0.2,1.0,0.29,13.0
+172182,"Cheese, cottage, lowfat, 2% milkfat",túró;tehéntúró,,125.0,9.0,111.0,0.13,0.51,0.0,0.0,0.47,8.0
+172179,"Cheese, cottage, creamed, large or small curd",cottage cheese;cottage,,104.0,8.0,83.0,0.07,0.4,0.0,0.1,0.43,12.0
+171257,"Cream, sour, cultured",tejföl,,125.0,10.0,101.0,0.07,0.33,0.9,0.0,0.21,6.0
+170859,"Cream, fluid, heavy whipping",tejszín;habtejszín,,95.0,7.0,66.0,0.1,0.24,0.6,1.6,0.16,4.0
+173430,"Butter, without salt",vaj,,24.0,2.0,24.0,0.02,0.09,0.0,0.0,0.17,3.0
+171241,"Cheese, gouda",trappista sajt;sajt;gouda,,121.0,29.0,700.0,0.24,3.9,0.0,0.5,1.54,21.0
+173419,"Cheese, edam",edami;edámi,,188.0,30.0,731.0,0.44,3.75,0.0,0.5,1.54,16.0
+170845,"Cheese, mozzarella, whole milk",mozzarella,,76.0,20.0,505.0,0.44,2.92,0.0,0.4,2.28,7.0
+170848,"Cheese, parmesan, hard",parmezán,,92.0,44.0,1184.0,0.82,2.75,0.0,0.5,1.2,7.0
+173420,"Cheese, feta",feta,,62.0,19.0,493.0,0.65,2.88,0.0,0.4,1.69,32.0
+173414,"Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",cheddar,,76.0,27.0,710.0,0.14,3.64,0.0,0.6,1.1,27.0
+173418,"Cheese, cream",krémsajt;natúr krémsajt,,132.0,9.0,97.0,0.11,0.5,0.0,0.0,0.22,9.0
+169705,Oats (Includes foods for USDA's Food Distribution Program),zabpehely;zab;zabkása,wholegrain,429.0,177.0,54.0,4.72,3.97,0.0,0.0,0.0,56.0
+171646,"Cereals ready-to-eat, granola, homemade",müzli,wholegrain,539.0,168.0,76.0,3.95,4.17,1.2,0.0,0.0,84.0
+174924,"Bread, white, commercially prepared (includes soft bread crumbs)",fehér kenyér;kenyér;toast kenyér;kalács,,126.0,23.0,144.0,3.61,0.74,0.0,0.0,0.0,171.0
+172688,"Bread, whole-wheat, commercially prepared",teljes kiőrlésű kenyér;barna kenyér;graham kenyér,wholegrain,254.0,75.0,161.0,2.47,1.77,0.0,0.0,0.0,42.0
+172684,"Bread, rye",rozskenyér,wholegrain,166.0,40.0,73.0,2.83,1.14,0.4,0.0,0.0,151.0
+172796,"Rolls, hamburger or hotdog, plain",zsemle;kifli;péksütemény,,122.0,23.0,144.0,3.43,0.73,1.3,0.0,0.2,131.0
+175037,"Tortillas, ready-to-bake or -fry, flour, refrigerated",pita;tortilla;wrap,,125.0,22.0,146.0,3.63,0.53,0.0,0.0,0.0,149.0
+168878,"Rice, white, long-grain, regular, enriched, cooked",fehér rizs;rizs;főtt rizs,,35.0,12.0,10.0,1.2,0.49,0.0,0.0,0.0,97.0
+169704,"Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",barna rizs,wholegrain,86.0,39.0,3.0,0.56,0.71,0.0,0.0,0.0,9.0
+169737,"Pasta, cooked, enriched, without added salt",tészta;spagetti;főtt tészta,,44.0,18.0,7.0,1.28,0.51,0.0,0.0,0.0,119.0
+168910,"Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)",teljes kiőrlésű tészta,wholegrain,96.0,54.0,13.0,1.72,1.34,0.0,0.0,0.0,21.0
+169700,"Couscous, cooked",kuszkusz,,58.0,8.0,8.0,0.38,0.26,0.0,0.0,0.0,15.0
+170287,"Bulgur, cooked",bulgur,wholegrain,68.0,32.0,10.0,0.96,0.57,0.0,0.0,0.0,18.0
+168917,"Quinoa, cooked",quinoa,wholegrain,172.0,64.0,17.0,1.49,1.09,0.0,0.0,0.0,42.0
+170686,"Buckwheat groats, roasted, cooked",hajdina,wholegrain,88.0,51.0,7.0,0.8,0.61,0.0,0.0,0.0,14.0
+168871,"Millet, cooked",köles,wholegrain,62.0,44.0,3.0,0.63,0.91,0.0,0.0,0.0,19.0
+168894,"Wheat flour, white, all-purpose, enriched, bleached",liszt;búzaliszt,,107.0,22.0,15.0,4.64,0.7,0.0,0.0,0.0,291.0
+170438,"Potatoes, boiled, cooked in skin, flesh, without salt",burgonya;krumpli;főtt krumpli,,379.0,22.0,5.0,0.31,0.3,13.0,0.0,0.0,10.0
+170118,"Potatoes, french fried, all types, salt not added in processing, frozen, oven-heated",sült krumpli;hasábburgonya,fried,451.0,26.0,12.0,0.74,0.38,13.3,0.0,,
+170037,"Potatoes, mashed, home-prepared, whole milk and margarine added",krumplipüré;burgonyapüré,,326.0,19.0,21.0,0.26,0.3,10.5,0.2,0.07,9.0
+168483,"Sweet potato, cooked, baked in skin, flesh, without salt",édesburgonya;batáta,veg,475.0,27.0,38.0,0.69,0.32,19.6,0.0,0.0,6.0
+172421,"Lentils, mature seeds, cooked, boiled, without salt",lencse,legume,369.0,36.0,19.0,3.33,1.27,1.5,0.0,0.0,181.0
+173757,"Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",csicseriborsó,legume,291.0,48.0,49.0,2.89,1.53,1.3,0.0,0.0,172.0
+175194,"Beans, kidney, red, mature seeds, cooked, boiled, without salt",bab;babkonzerv;vörösbab,legume,403.0,45.0,28.0,2.94,1.07,1.2,0.0,0.0,130.0
+175203,"Beans, white, mature seeds, cooked, boiled, without salt",fehérbab,legume,561.0,63.0,90.0,3.7,1.38,0.0,0.0,0.0,81.0
+173735,"Beans, black, mature seeds, cooked, boiled, without salt",fekete bab,legume,355.0,70.0,27.0,2.1,1.12,0.0,0.0,0.0,149.0
+170017,"Peas, green, frozen, cooked, boiled, drained, without salt",zöldborsó;borsó,veg,110.0,22.0,24.0,1.52,0.67,9.9,0.0,0.0,59.0
+169141,"Beans, snap, green, cooked, boiled, drained, without salt",zöldbab,veg,146.0,18.0,44.0,0.65,0.25,9.7,0.0,0.0,33.0
+172475,"Tofu, raw, firm, prepared with calcium sulfate",tofu,legume,237.0,58.0,683.0,2.66,1.57,0.2,0.0,0.0,29.0
+174289,"Hummus, commercial",humusz,legume,312.0,75.0,47.0,2.54,1.44,0.0,0.0,0.0,48.0
+169967,"Broccoli, cooked, boiled, drained, without salt",brokkoli,veg,293.0,21.0,40.0,0.67,0.45,64.9,0.0,0.0,108.0
+170397,"Cauliflower, cooked, boiled, drained, without salt",karfiol,veg,142.0,9.0,16.0,0.32,0.17,44.3,0.0,0.0,44.0
+168462,"Spinach, raw",spenót,veg,558.0,79.0,99.0,2.71,0.53,28.1,0.0,0.0,194.0
+169248,"Lettuce, iceberg (includes crisphead types), raw",saláta;fejes saláta;jégsaláta,veg,141.0,7.0,18.0,0.41,0.15,2.8,0.0,0.0,29.0
+169247,"Lettuce, cos or romaine, raw",római saláta,veg,247.0,14.0,33.0,0.97,0.23,4.0,0.0,0.0,136.0
+169387,"Arugula, raw",rukkola,veg,369.0,47.0,160.0,1.46,0.47,15.0,0.0,0.0,97.0
+170457,"Tomatoes, red, ripe, raw, year round average",paradicsom;koktélparadicsom,veg,237.0,11.0,10.0,0.27,0.17,13.7,0.0,0.0,15.0
+168409,"Cucumber, with peel, raw",uborka,veg,147.0,13.0,16.0,0.28,0.2,2.8,0.0,0.0,7.0
+170108,"Peppers, sweet, red, raw",paprika;kaliforniai paprika;tv paprika,veg,211.0,12.0,7.0,0.43,0.25,127.7,0.0,0.0,46.0
+170427,"Peppers, sweet, green, raw",zöldpaprika,veg,175.0,10.0,10.0,0.34,0.13,80.4,0.0,0.0,10.0
+170000,"Onions, raw",hagyma;vöröshagyma,veg,146.0,10.0,23.0,0.21,0.17,7.4,0.0,0.0,19.0
+169230,"Garlic, raw",fokhagyma,,401.0,25.0,181.0,1.7,1.16,31.2,0.0,0.0,3.0
+170393,"Carrots, raw",sárgarépa;répa,veg,320.0,12.0,33.0,0.3,0.24,5.9,0.0,0.0,19.0
+169291,"Squash, summer, zucchini, includes skin, raw",cukkini,veg,261.0,18.0,16.0,0.37,0.32,17.9,0.0,0.0,24.0
+169228,"Eggplant, raw",padlizsán,veg,229.0,14.0,9.0,0.23,0.16,2.2,0.0,0.0,22.0
+169251,"Mushrooms, white, raw",gomba;csiperke,veg,318.0,9.0,3.0,0.5,0.52,2.1,0.2,0.04,17.0
+169975,"Cabbage, raw",káposzta;fejes káposzta,veg,170.0,12.0,40.0,0.47,0.18,36.6,0.0,0.0,43.0
+169279,"Sauerkraut, canned, solids and liquids",savanyú káposzta,veg,170.0,13.0,30.0,1.47,0.19,14.7,0.0,0.0,24.0
+170388,"Cabbage, savoy, raw",kelkáposzta,veg,230.0,28.0,35.0,0.4,0.27,31.0,0.0,0.0,80.0
+169971,"Brussels sprouts, cooked, boiled, drained, without salt",kelbimbó,veg,317.0,20.0,36.0,1.2,0.33,62.0,0.0,0.0,60.0
+169146,"Beets, cooked, boiled, drained",cékla,veg,305.0,23.0,16.0,0.79,0.35,3.6,0.0,0.0,80.0
+169214,"Corn, sweet, yellow, canned, whole kernel, drained solids",kukorica;csemegekukorica,veg,132.0,13.0,3.0,0.27,0.32,1.8,0.0,0.0,39.0
+171705,"Avocados, raw, all commercial varieties",avokádó,veg,485.0,29.0,12.0,0.55,0.64,10.0,0.0,0.0,81.0
+169296,"Squash, winter, butternut, cooked, baked, without salt",sütőtök;tök,veg,284.0,29.0,41.0,0.6,0.13,15.1,0.0,0.0,19.0
+169276,"Radishes, raw",retek,veg,233.0,10.0,25.0,0.34,0.28,14.8,0.0,0.0,25.0
+169988,"Celery, raw",zeller,veg,260.0,11.0,40.0,0.2,0.13,3.1,0.0,0.0,36.0
+168390,"Asparagus, cooked, boiled, drained",spárga,veg,224.0,14.0,23.0,0.91,0.6,7.7,0.0,0.0,149.0
+169094,"Olives, ripe, canned (small-extra large)",olajbogyó,,8.0,4.0,88.0,6.28,0.22,0.9,0.0,0.0,0.0
+171688,"Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",alma,fruit,107.0,5.0,6.0,0.12,0.04,4.6,0.0,0.0,3.0
+173944,"Bananas, raw",banán,fruit,358.0,27.0,5.0,0.26,0.15,8.7,0.0,0.0,20.0
+169097,"Oranges, raw, all commercial varieties",narancs,fruit,181.0,10.0,40.0,0.1,0.07,53.2,0.0,0.0,30.0
+169105,"Tangerines, (mandarin oranges), raw",mandarin,fruit,166.0,12.0,37.0,0.15,0.07,26.7,0.0,0.0,16.0
+169118,"Pears, raw",körte,fruit,116.0,7.0,9.0,0.18,0.1,4.3,0.0,0.0,7.0
+174683,"Grapes, red or green (European type, such as Thompson seedless), raw",szőlő,fruit,191.0,7.0,10.0,0.36,0.07,3.2,0.0,0.0,2.0
+167762,"Strawberries, raw",eper,fruit,153.0,13.0,16.0,0.41,0.14,58.8,0.0,0.0,24.0
+171711,"Blueberries, raw",áfonya;kék áfonya,fruit,77.0,6.0,6.0,0.28,0.16,9.7,0.0,0.0,6.0
+167755,"Raspberries, raw",málna,fruit,151.0,22.0,25.0,0.69,0.42,26.2,0.0,0.0,21.0
+173946,"Blackberries, raw",szeder,fruit,162.0,20.0,29.0,0.62,0.53,21.0,0.0,0.0,25.0
+171719,"Cherries, sweet, raw",cseresznye;meggy,fruit,222.0,11.0,13.0,0.36,0.07,7.0,0.0,0.0,4.0
+169928,"Peaches, yellow, raw",barack;őszibarack,fruit,190.0,9.0,6.0,0.25,0.17,6.6,0.0,0.0,4.0
+171697,"Apricots, raw",sárgabarack,fruit,259.0,10.0,13.0,0.39,0.2,10.0,0.0,0.0,9.0
+169949,"Plums, raw",szilva,fruit,157.0,7.0,6.0,0.17,0.1,9.5,0.0,0.0,5.0
+168153,"Kiwifruit, green, raw",kiwi,fruit,312.0,17.0,34.0,0.31,0.14,92.7,0.0,0.0,25.0
+169124,"Pineapple, raw, all varieties",ananász,fruit,109.0,12.0,13.0,0.29,0.12,47.8,0.0,0.0,18.0
+169910,"Mangos, raw",mangó,fruit,168.0,10.0,11.0,0.16,0.09,36.4,0.0,0.0,43.0
+167765,"Watermelon, raw",dinnye;görögdinnye,fruit,112.0,10.0,7.0,0.24,0.1,8.1,0.0,0.0,3.0
+169092,"Melons, cantaloupe, raw",sárgadinnye,fruit,267.0,12.0,9.0,0.21,0.18,36.7,0.0,0.0,21.0
+167746,"Lemons, raw, without peel",citrom,fruit,138.0,8.0,26.0,0.6,0.06,53.0,0.0,0.0,11.0
+174673,"Grapefruit, raw, pink and red, all areas",grapefruit,fruit,135.0,9.0,22.0,0.08,0.07,31.2,0.0,0.0,13.0
+168165,"Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",mazsola,fruit,744.0,36.0,62.0,1.79,0.36,2.3,0.0,0.0,5.0
+168191,"Dates, medjool",datolya,fruit,696.0,54.0,64.0,0.9,0.44,0.0,0.0,,15.0
+168162,"Plums, dried (prunes), uncooked",aszalt szilva,fruit,732.0,41.0,43.0,0.93,0.44,0.6,0.0,0.0,4.0
+169098,"Orange juice, raw (Includes foods for USDA's Food Distribution Program)",narancslé,fruit,200.0,11.0,11.0,0.2,0.05,50.0,0.0,0.0,30.0
+173933,"Apple juice, canned or bottled, unsweetened, without added ascorbic acid",almalé,,101.0,5.0,8.0,0.12,0.02,0.9,0.0,0.0,0.0
+170187,"Nuts, walnuts, english",dió,omega3,441.0,158.0,98.0,2.91,3.09,1.3,0.0,0.0,98.0
+170567,"Nuts, almonds",mandula,,733.0,270.0,269.0,3.71,3.12,0.0,0.0,0.0,44.0
+172430,"Peanuts, all types, raw",mogyoró;földimogyoró,legume,705.0,168.0,92.0,4.58,3.27,0.0,0.0,0.0,240.0
+172470,"Peanut butter, smooth style, without salt",mogyoróvaj,legume,558.0,168.0,49.0,1.74,2.51,0.0,0.0,0.0,87.0
+170162,"Nuts, cashew nuts, raw",kesudió,,660.0,292.0,37.0,6.68,5.78,0.5,0.0,0.0,25.0
+170581,"Nuts, hazelnuts or filberts",törökmogyoró,,680.0,163.0,114.0,4.7,2.45,6.3,0.0,0.0,113.0
+170184,"Nuts, pistachio nuts, raw",pisztácia,,1025.0,121.0,105.0,3.92,2.2,5.6,0.0,0.0,51.0
+170562,"Seeds, sunflower seed kernels, dried",napraforgómag,,645.0,325.0,78.0,5.25,5.0,1.4,0.0,0.0,227.0
+170556,"Seeds, pumpkin and squash seed kernels, dried",tökmag,,809.0,592.0,46.0,8.82,7.81,1.9,0.0,0.0,58.0
+169414,"Seeds, flaxseed",lenmag,omega3,813.0,392.0,255.0,5.73,4.34,0.6,0.0,0.0,87.0
+170554,"Seeds, chia seeds, dried",chiamag;chia,omega3,407.0,335.0,631.0,7.72,4.58,1.6,,0.0,
+170150,"Seeds, sesame seeds, whole, dried",szezámmag,,468.0,351.0,975.0,14.55,7.75,0.0,0.0,0.0,97.0
+171413,"Oil, olive, salad or cooking",olívaolaj,,1.0,0.0,1.0,0.56,0.0,0.0,0.0,0.0,0.0
+171025,"Oil, sunflower, linoleic, (approx. 65%)",napraforgóolaj;étolaj;olaj,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+172336,"Oil, canola",repceolaj,omega3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+172346,"Margarine, regular, 80% fat, composite, stick, with salt",margarin,,18.0,3.0,3.0,0.06,0.0,0.2,0.0,0.1,1.0
+169640,Honey,méz,,52.0,2.0,6.0,0.42,0.22,0.5,0.0,0.0,2.0
+169655,"Sugars, granulated",cukor;kristálycukor,,2.0,0.0,1.0,0.05,0.01,0.0,0.0,0.0,0.0
+169641,Jams and preserves,lekvár;dzsem,,77.0,4.0,20.0,0.49,0.06,8.8,0.0,0.0,11.0
+170273,"Chocolate, dark, 70-85% cacao solids",étcsokoládé;csokoládé,,715.0,228.0,73.0,11.9,3.31,,,0.28,
+167587,"Candies, milk chocolate",tejcsokoládé,,372.0,63.0,189.0,2.35,2.3,0.0,0.0,0.75,11.0
+174950,"Cookies, butter, commercially prepared, enriched",keksz;háztartási keksz,,111.0,12.0,29.0,2.22,0.38,0.0,0.4,0.36,125.0
+169677,"Snacks, potato chips, plain, salted",chips;burgonyachips,fried,1196.0,63.0,21.0,1.28,1.09,21.6,0.0,0.0,29.0
+167959,"Snacks, popcorn, air-popped",popcorn,,329.0,144.0,7.0,3.19,3.08,0.0,0.0,0.0,31.0
+174990,"Doughnuts, cake-type, plain (includes unsugared, old-fashioned)",fánk,fried,134.0,17.0,40.0,2.53,0.5,0.0,0.0,0.06,145.0
+170317,"Pizza, cheese topping, regular crust, frozen, cooked",pizza,,152.0,23.0,179.0,2.27,1.32,1.2,0.0,0.78,65.0
+170693,"Fast foods, hamburger; single, regular patty; plain",hamburger,,197.0,27.0,62.0,3.06,2.52,0.0,0.1,0.89,100.0
+171475,"Chicken, broilers or fryers, breast, meat and skin, cooked, fried, batter",rántott csirke;rántott hús;rántotthús,fried,201.0,24.0,20.0,1.25,0.95,0.0,0.1,0.3,21.0
+173321,"Fast foods, chicken tenders",gyros;kebab,fried,373.0,28.0,17.0,0.73,0.71,1.1,0.2,0.16,23.0
+168550,"Peppers, sweet, red, sauteed",lecsó,veg,193.0,12.0,7.0,0.47,0.15,162.8,0.0,0.0,2.0
+171192,"Sauce, pasta, spaghetti/marinara, ready-to-serve",paradicsomszósz;passata,veg,320.0,18.0,26.0,0.73,0.2,2.0,0.0,0.0,13.0
+168556,Catsup,ketchup,,281.0,13.0,15.0,0.35,0.17,4.1,0.0,0.0,9.0
+171009,"Salad dressing, mayonnaise, regular",majonéz,,20.0,1.0,8.0,0.21,0.15,0.0,0.2,0.12,5.0
+172234,"Mustard, prepared, yellow",mustár,,152.0,48.0,63.0,1.61,0.64,0.3,0.0,0.0,7.0
+171890,"Beverages, coffee, brewed, prepared with tap water",kávé;fekete kávé;eszpresszó,,49.0,3.0,2.0,0.01,0.02,0.0,0.0,0.0,2.0
+173227,"Beverages, tea, black, brewed, prepared with tap water",tea,,37.0,3.0,0.0,0.02,0.02,0.0,0.0,0.0,5.0
+169593,"Cocoa, dry powder, unsweetened",kakaó,,1524.0,499.0,128.0,13.86,6.81,0.0,0.0,0.0,32.0
+168746,"Alcoholic beverage, beer, regular, all",sör,,27.0,6.0,4.0,0.02,0.01,0.0,0.0,0.02,6.0
+173190,"Alcoholic beverage, wine, table, red",bor;vörösbor,,127.0,12.0,8.0,0.46,0.14,0.0,0.0,0.0,1.0
+174837,"Alcoholic beverage, wine, table, white",fehérbor,,71.0,10.0,9.0,0.27,0.12,0.0,0.0,0.0,1.0
+174852,"Beverages, carbonated, cola, regular",üdítő;kóla,,5.0,0.0,1.0,0.02,0.09,0.0,0.0,0.0,0.0
+173180,"Beverages, Protein powder whey based",fehérjepor;tejsavófehérje;protein,,500.0,195.0,469.0,1.13,6.18,0.0,0.0,2.45,33.0
+172456,"Soymilk, original and vanilla, with added calcium, vitamins A and D",szójatej;szójaital,legume,122.0,15.0,123.0,0.42,0.26,0.0,1.1,0.85,9.0

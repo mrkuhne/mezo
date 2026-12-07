@@ -34,9 +34,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class KajaGoalService {
 
-    /** Step-1 keys in display order; the micronutrient keys join in step 2. */
+    /** Every goal key in display order; the micronutrients joined in step 2 („Érd el” group, EFSA reference). */
     public static final List<String> KEYS = List.of("kcal", "protein", "carbs", "fat", "fiber", "water", "creatine",
-        "sugar", "salt", "satfat");
+        "sugar", "salt", "satfat", "potassium", "magnesium", "calcium", "iron", "zinc", "vitc", "vitd", "b12", "folate");
+    private static final Map<String, String> MICRO_UNITS = Map.of("potassium", "mg", "magnesium", "mg", "calcium", "mg",
+        "iron", "mg", "zinc", "mg", "vitc", "mg", "vitd", "µg", "b12", "µg", "folate", "µg");
     /** Owner decision 2026-12-07: creatine 20 g a day as an „Érd el” goal (supplement intakes, no score effect). */
     public static final BigDecimal CREATINE_G = new BigDecimal("20");
     private static final BigDecimal MAX_VALUE = new BigDecimal("20000");
@@ -66,6 +68,7 @@ public class KajaGoalService {
         out.add(goal("sugar", Group.LIMIT, "g", EfsaReference.sugarLimitG(effectiveKcal), own));
         out.add(goal("salt", Group.LIMIT, "g", EfsaReference.SALT_LIMIT_G, own));
         out.add(goal("satfat", Group.LIMIT, "g", EfsaReference.satfatLimitG(effectiveKcal), own));
+        microReference(owner, day).forEach((key, ref) -> out.add(goal(key, Group.TARGET, MICRO_UNITS.get(key), ref, own)));
         return out;
     }
 
@@ -93,7 +96,7 @@ public class KajaGoalService {
         overrides.upsert(owner, key, value);
     }
 
-    /** Sex (M|F) and age at {@code day} from the biometric profile, for the micronutrient reference (step 2). */
+    /** Sex (M|F) and age at {@code day} from the biometric profile, for the micronutrient reference. */
     Map<String, BigDecimal> microReference(UUID owner, LocalDate day) {
         BiometricProfileEntity p = profiles.findByCreatedByAndDeletedFalse(owner).orElse(null);
         String sex = p == null ? null : p.getSex();
