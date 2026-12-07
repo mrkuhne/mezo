@@ -119,6 +119,21 @@ public struct Brief: Sendable, Equatable {
     /// The day's capacity verdict (B7, `mezo-r36n9.17`); nil when the server's capacity feature is off or its read
     /// failed — the Ma page then shows exactly what it showed before B7.
     public var capacity: Components.Schemas.BoopCapacity? = nil
+    /// Today's load (spec §10, `mezo-r36n9.288.2`); nil from an older server that sends no block.
+    public var terheles: Terheles? = nil
+
+    /// The Terhelés score: percent (may exceed 100, never capped), the target band from Regeneráció, and its state.
+    /// A missing score is nil, never 0.
+    public struct Terheles: Sendable, Equatable {
+        public enum State: String, Sendable { case nodata, learning, under, `in`, over }
+        public let score: Int?
+        public let targetMin: Int?
+        public let targetMax: Int?
+        public let state: State
+        public init(score: Int?, targetMin: Int?, targetMax: Int?, state: State) {
+            self.score = score; self.targetMin = targetMin; self.targetMax = targetMax; self.state = state
+        }
+    }
 
     /// The metric of a key. The server always sends all five; a missing one reads as "no data".
     public func metric(_ key: MetricKey) -> Metric {
@@ -173,7 +188,11 @@ extension Brief {
                           doneMinutes: $0.doneMinutes, avgHr: $0.avgHr)
                 }
             ),
-            capacity: b.capacity?.value1
+            capacity: b.capacity?.value1,
+            terheles: b.terheles.map(\.value1).map {
+                Terheles(score: $0.score, targetMin: $0.targetMin, targetMax: $0.targetMax,
+                         state: Terheles.State(rawValue: $0.state.rawValue) ?? .nodata)
+            }
         )
     }
 }
