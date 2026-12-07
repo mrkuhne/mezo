@@ -26,6 +26,7 @@ struct SportNaplo: View {
                 if let ageText { Text(vkSentence(ageText)).font(.footnote).foregroundStyle(VK.ink3).padding(.horizontal, 4) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
         if sessions.isEmpty && waiting.isEmpty {
             empty

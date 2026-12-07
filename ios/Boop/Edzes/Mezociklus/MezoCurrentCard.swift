@@ -71,7 +71,7 @@ struct MezoHero: View {
                     Image(systemName: "ellipsis").font(.system(size: 15, weight: .semibold)).foregroundStyle(VK.ink)
                         .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
                 }
-                .accessibilityLabel("További műveletek")
+                .accessibilityLabel("Továbbiak")
                 .accessibilityHint("Újraindítás, lezárás, mentés a sablonba")
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }

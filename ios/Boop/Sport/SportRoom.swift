@@ -97,6 +97,7 @@ struct SportRoom: View {
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     }
             switch selected {
             case "Hét":
@@ -150,6 +151,11 @@ struct SportRoom: View {
                 }
                 .buttonStyle(.plain).accessibilityLabel("Vissza")
                 Spacer()
+                // The old area page's room-level „Boop" door — reachable from every tab, Hét included.
+                Button { openDestination(.chat) } label: {
+                    VKBoopDot(size: 22).frame(width: 48, height: 48).glassEffect(.regular.interactive(), in: .circle)
+                }
+                .buttonStyle(.plain).accessibilityLabel("Boop").accessibilityHint("Kérdezd Boopot a sportodról")
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.horizontal, 16).padding(.top, 4)

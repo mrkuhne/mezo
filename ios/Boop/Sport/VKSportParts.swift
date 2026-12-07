@@ -150,9 +150,9 @@ struct SportKindCard: View {
         SportFormCard(title) {
             NKFlowRow {
                 ForEach(SportKind.chips, id: \.self) { k in
-                    VKChip(k == .other ? "Egyéb" : k.name, on: k == selected) { pick(k) }
+                    VKChip(k.name, on: k == selected) { pick(k) }
                         .frame(minHeight: 44)
-                        .accessibilityLabel(k == .other ? "Egyéb" : k.name)
+                        .accessibilityLabel(k.name)
                 }
             }
         }
