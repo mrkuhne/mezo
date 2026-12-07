@@ -1819,5 +1819,19 @@
       "mezo-r36n9.288.8"
     ],
     "mi_valtozott": "A Ma oldal Étel kártyája a Kaja oldalra visz: nagy számlapon a napi 0–100-as pontszám, minden szempont saját színnel és saját aloldallal (mit mér, miért, mely étkezések), az étkezések idővonala, makrók, nettó energia, vércukor-görbe, a hét napjai és a célok — köztük napi 20 g kreatin —, amelyeket egy érintéssel át lehet írni vagy visszaállítani. Egy kereső a receptek, a szokásos ételek és a kamra között, ahonnan egy érintéssel rögzíthetsz. A receptek és a kamra újra elérhetők; a Ma kártya és a Napló is a Kaja-pontszámot mutatja."
+  },
+  "a5834e518": {
+    "cim": "Az Edzés mély képernyői az új sötét kinézetben",
+    "datum": "2026-12-07",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Világos újrahúzás",
+    "jegyek": [
+      "mezo-r36n9.288.10"
+    ],
+    "mi_valtozott": "Az eligazítás, az edzéslejátszó (emelés, pihenő, csere, rekordok, technika), az ünnepi lezárás, a Sport szoba és lapjai, a „Megvolt” lap, a Mezociklusaim oldalai, a blokképítő és a heti átnézés, az „Új blokk” lépései és az éves terv sötét alapot, narancs világító fejlécet és kártyákat kapott. Az ünneplésben a gömb helyett egy telő gyűrű van, a csillagok maradtak. Minden szám, mentés és lépés ugyanúgy működik."
   }
 }
