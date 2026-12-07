@@ -1,16 +1,18 @@
 import SwiftUI
 
-// Throwaway S0 spike (mezo-r36n9.288.1): root + the Ma page. Invented content only.
+// Throwaway S0 spike (mezo-r36n9.288.1), round 2: root + the Ma page. Invented content only.
 
 enum VArgs {
     static var screen: String { UserDefaults.standard.string(forKey: "vilagosScreen") ?? "ma" }
     static var variant: String { UserDefaults.standard.string(forKey: "vilagosVariant") ?? "" }
     static var scroll: String { UserDefaults.standard.string(forKey: "vilagosScroll") ?? "top" }
+    static var dark: Bool { UserDefaults.standard.string(forKey: "vilagosTheme") == "dark" }
 }
 
 struct VilagosRoot: View {
     @State private var tab = 0
     @State private var path: [String] = VArgs.screen == "regen" ? ["regen"] : []
+    private let theme: VTheme = VArgs.dark ? .darkTheme : .light
     var body: some View {
         NavigationStack(path: $path) {
             VilagosMa(open: { path.append($0) })
@@ -21,221 +23,253 @@ struct VilagosRoot: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if path.isEmpty { VBottomChrome(tab: $tab) }
         }
-        .preferredColorScheme(.light)
-        .tint(VTok.ink)
+        .environment(\.vt, theme)
+        .preferredColorScheme(theme.dark ? .dark : .light)
+        .tint(theme.ink)
     }
 }
 
 struct VilagosMa: View {
     let open: (String) -> Void
+    @Environment(\.vt) private var t
     private var learning: Bool { VArgs.variant == "learning" }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: VTok.gap) {
-                    header.id("top")
-                    rings
-                    boopCard
-                    kajaCard.id("mid")
-                    sportCard
-                    healthCard
-                    timeline.id("bottom")
+                    hero.id("top")
+                    VStack(spacing: VTok.gap) {
+                        boopCard
+                        kajaCard.id("mid")
+                        sportCard
+                        healthCard
+                        timeline.id("bottom")
+                    }
+                    .padding(.horizontal, 16)
                 }
-                .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .scrollIndicators(.hidden)
             .background(alignment: .top) {
                 ZStack(alignment: .top) {
-                    VTok.ground
-                    VHeaderWash(colors: [VTok.terheles, VTok.regen, VTok.alvas])
-                }
-                .ignoresSafeArea()
+                    t.ground
+                    if !t.dark { VLightField(colors: [VTok.terheles2, VTok.regen2, VTok.alvas2]) }
+                }.ignoresSafeArea()
             }
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { proxy.scrollTo(VArgs.scroll, anchor: .top) }
         }
     }
 
-    // 1. Date + greeting + profile
+    // Header + three rings. Light: on the lit ground. Dark: inside one glowing panel.
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            header
+            rings
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, t.dark ? 26 : 4)
+        .background {
+            if t.dark {
+                UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous)
+                    .fill(MeshGradient(width: 3, height: 3, points: [
+                        [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.45], [1, 0.55], [0, 1], [0.5, 1], [1, 1],
+                    ], colors: [
+                        Color(red: 0.36, green: 0.20, blue: 0.16), Color(red: 0.30, green: 0.18, blue: 0.20), Color(red: 0.20, green: 0.17, blue: 0.30),
+                        Color(red: 0.42, green: 0.22, blue: 0.17), Color(red: 0.22, green: 0.16, blue: 0.19), Color(red: 0.16, green: 0.20, blue: 0.24),
+                        Color(red: 0.16, green: 0.12, blue: 0.13), Color(red: 0.11, green: 0.10, blue: 0.12), Color(red: 0.10, green: 0.12, blue: 0.14),
+                    ]))
+                    .overlay(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous)
+                        .strokeBorder(LinearGradient(colors: [.clear, .white.opacity(0.12)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                    .padding(.top, -120)
+            }
+        }
+    }
+
     private var header: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 10) {
                 Button {} label: {
-                    HStack(spacing: 4) {
-                        Text("Hétfő, december 7.").font(.subheadline.weight(.medium))
-                        Image(systemName: "chevron.down").font(.caption.weight(.semibold))
-                    }.foregroundStyle(VTok.ink2)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Ma").font(.subheadline).foregroundStyle(t.ink2)
+                        HStack(spacing: 6) {
+                            Text("dec. 7., hétfő").font(.title3.weight(.semibold)).foregroundStyle(t.ink)
+                            Image(systemName: "chevron.down").font(.subheadline.weight(.semibold)).foregroundStyle(t.ink2)
+                        }
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Korábbi napok")
-                Text("Jó reggelt!").font(.largeTitle.weight(.bold)).foregroundStyle(VTok.ink)
+                Text("Jó reggelt!").font(.title.weight(.bold)).foregroundStyle(t.ink).padding(.top, 8)
             }
             Spacer()
-            Text("K").font(.headline).foregroundStyle(VTok.ink)
-                .frame(width: 42, height: 42).background(.white, in: .circle)
-                .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
-                .accessibilityLabel("Profil")
+            HStack(spacing: 6) {
+                Image(systemName: "figure.run").font(.subheadline.weight(.semibold)).foregroundStyle(VTok.regen)
+                    .frame(width: 38, height: 38).background(VTok.regen.opacity(0.14), in: .circle)
+                    .accessibilityLabel("Mai mozgás")
+                Text("K").font(.subheadline.weight(.bold)).foregroundStyle(VTok.alvas)
+                    .frame(width: 38, height: 38).background(VTok.alvas.opacity(0.14), in: .circle)
+                    .accessibilityLabel("Profil")
+            }
+            .padding(5)
+            .glassEffect(.regular, in: .capsule)
         }
-        .padding(.top, 8).padding(.horizontal, 4)
+        .padding(.top, 6)
     }
 
-    // 2. Three rings
     private var rings: some View {
-        VCard(padding: 14) {
-            HStack(alignment: .top, spacing: 4) {
+        HStack(alignment: .top, spacing: 4) {
+            Button { open("terheles") } label: {
                 VScoreRing(title: "Terhelés",
                            spec: .init(value: 0.34, hue: VTok.terheles, hue2: VTok.terheles2, band: 0.20...0.40),
                            caption: "Mai cél 20–40 %")
-                    .onTapGesture { open("terheles") }
-                Button { open("regen") } label: {
-                    VScoreRing(title: "Regeneráció",
-                               spec: learning
-                                ? .init(value: nil, hue: VTok.regen, hue2: VTok.regen2, learning: (5, 14))
-                                : .init(value: 0.78, hue: VTok.regen, hue2: VTok.regen2),
-                               caption: learning ? "Tanul: 5 / 14 éjszaka" : "A szokásod felett")
-                }.buttonStyle(.plain)
+            }.buttonStyle(.plain)
+            Button { open("regen") } label: {
+                VScoreRing(title: "Regeneráció",
+                           spec: learning
+                            ? .init(value: nil, hue: VTok.regen, hue2: VTok.regen2, learning: (5, 14))
+                            : .init(value: 0.78, hue: VTok.regen, hue2: VTok.regen2),
+                           caption: learning ? "Még tanulja a szokásod" : "A szokásod felett")
+            }.buttonStyle(.plain)
+            Button { open("alvas") } label: {
                 VScoreRing(title: "Alvás",
                            spec: .init(value: 0.84, hue: VTok.alvas, hue2: VTok.alvas2),
                            caption: "7 ó 46 p")
-                    .onTapGesture { open("alvas") }
-            }
+            }.buttonStyle(.plain)
         }
     }
 
-    // 3. Boop üzenete
+    // Boop üzenete — title, the text fading out, time + round arrow
     private var boopCard: some View {
         VCard {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    VBoopDot(size: 26)
-                    Text("Boop üzenete").font(.headline).foregroundStyle(VTok.ink)
-                    Spacer()
-                    Text("7:42").font(.footnote).foregroundStyle(VTok.ink3)
+                HStack(spacing: 10) {
+                    VBoopDot(size: 24)
+                    Text(learning ? "Jó alap a mai napra" : "Ma belefér egy rendes edzés")
+                        .font(.title3.weight(.semibold)).foregroundStyle(t.ink)
                 }
                 Text(learning
-                     ? "Még tanulom a szokásos éjszakáidat, ezért a regenerációt csak becsülöm. A 7 ó 46 p alvás jó alap: a tervezett lábnap belefér."
-                     : "Jól kipihented magad, a regenerációd a szokásod felett van. A lábnap belefér, de a terhelést tartsd 40 % alatt, és ma este 23 óra előtt feküdj le.")
-                    .font(.body).foregroundStyle(VTok.ink).fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 4) {
-                    Text("Beszélgetés Boopkal").font(.subheadline.weight(.semibold))
-                    Image(systemName: "arrow.right").font(.footnote.weight(.semibold))
-                }.foregroundStyle(VTok.terheles)
+                     ? "Még tanulom a szokásos éjszakáidat, ezért a regenerációt csak becsülöm. A 7 ó 46 perc alvás jó alap, a lábnap belefér; figyeld, hogy érzed magad a bemelegítésnél, és ha nehéz, vegyél vissza a súlyokból."
+                     : "Jól kipihented magad, a regenerációd a szokásod felett van. A lábnap belefér, de a terhelést tartsd 40 % alatt, és ma este 23 óra előtt feküdj le, hogy holnap is így indulj.")
+                    .font(.body).foregroundStyle(t.ink).lineSpacing(3)
+                    .lineLimit(4)
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.72),
+                                                 .init(color: .black.opacity(0.15), location: 1)],
+                                         startPoint: .top, endPoint: .bottom))
+                HStack {
+                    Text("7:42").font(.footnote).foregroundStyle(t.ink3)
+                    Spacer()
+                    Image(systemName: "arrow.right").font(.body.weight(.semibold)).foregroundStyle(t.ink)
+                        .frame(width: 42, height: 42)
+                        .background(t.ink.opacity(t.dark ? 0.12 : 0.06), in: .circle)
+                        .accessibilityLabel("Beszélgetés Boopkal")
+                }
             }
         }
         .accessibilityElement(children: .combine)
     }
 
-    // 4. Kaja
+    // Kaja — calories + dot-matrix macros
     private var kajaCard: some View {
         VCard {
-            VStack(alignment: .leading, spacing: 12) {
-                VCardHead(title: "Kaja", trailing: "Étel-pontszám 82")
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("1 240").font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit()
-                    Text("/ 2 300 kcal").font(.subheadline).foregroundStyle(VTok.ink2)
-                }.foregroundStyle(VTok.ink)
-                ProgressBar(value: 0.54, color: VTok.terheles)
-                HStack(spacing: 14) {
-                    Macro(name: "Fehérje", value: "86 / 150 g", frac: 0.57, color: Color(red: 0.86, green: 0.36, blue: 0.40))
-                    Macro(name: "Szénhidrát", value: "120 / 240 g", frac: 0.5, color: Color(red: 0.95, green: 0.70, blue: 0.25))
-                    Macro(name: "Zsír", value: "38 / 75 g", frac: 0.51, color: Color(red: 0.36, green: 0.62, blue: 0.86))
+            VStack(alignment: .leading, spacing: 14) {
+                VCardHead(icon: "fork.knife", title: "Kaja", trailing: "Étel-pontszám 82")
+                VNumber(value: "1 240", unit: "/ 2 300 kcal")
+                HStack(alignment: .top, spacing: 12) {
+                    MacroDots(name: "Fehérje", value: "86 g", frac: 0.57, hue: Color(red: 0.95, green: 0.38, blue: 0.52))
+                    MacroDots(name: "Szénhidrát", value: "120 g", frac: 0.50, hue: Color(red: 0.98, green: 0.72, blue: 0.20))
+                    MacroDots(name: "Zsír", value: "38 g", frac: 0.51, hue: Color(red: 0.40, green: 0.62, blue: 0.98))
                 }
             }
         }
         .accessibilityElement(children: .combine)
     }
 
-    // 5. Sport
+    // Sport — today's workout, steps as a tick bar
     private var sportCard: some View {
         VCard {
-            VStack(alignment: .leading, spacing: 12) {
-                VCardHead(title: "Sport", trailing: "17:30")
+            VStack(alignment: .leading, spacing: 14) {
+                VCardHead(icon: "figure.strengthtraining.traditional", title: "Sport", trailing: "17:30")
                 HStack(spacing: 14) {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VTok.terheles.opacity(0.14))
-                        .frame(width: 52, height: 52)
-                        .overlay(Image(systemName: "figure.strengthtraining.traditional").font(.title3).foregroundStyle(VTok.terheles))
-                        .accessibilityHidden(true)
+                    ZStack {
+                        VRaisedDisc().frame(width: 54, height: 54)
+                        Image(systemName: "figure.strengthtraining.traditional").font(.title3.weight(.semibold))
+                            .foregroundStyle(LinearGradient(colors: [VTok.terheles2, VTok.terheles], startPoint: .top, endPoint: .bottom))
+                    }
+                    .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Lábnap").font(.title3.weight(.semibold)).foregroundStyle(VTok.ink)
-                        Text("5 gyakorlat · kb. 55 perc").font(.subheadline).foregroundStyle(VTok.ink2)
+                        Text("Lábnap").font(.title3.weight(.semibold)).foregroundStyle(t.ink)
+                        Text("5 gyakorlat · kb. 55 perc").font(.subheadline).foregroundStyle(t.ink2)
                     }
                     Spacer()
-                    Text("Indítás").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                        .padding(.horizontal, 16).padding(.vertical, 9).background(VTok.ink, in: .capsule)
+                    Text("Indítás").font(.subheadline.weight(.semibold)).foregroundStyle(t.dark ? .black : .white)
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .background(t.ink, in: .capsule)
                 }
-                Divider().overlay(VTok.hairline)
-                HStack {
-                    Text("Ma eddig").font(.footnote).foregroundStyle(VTok.ink2)
-                    Spacer()
-                    Text("6 240 lépés · 310 aktív kcal").font(.footnote.weight(.medium)).foregroundStyle(VTok.ink)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Lépés").font(.footnote.weight(.medium)).foregroundStyle(t.ink2)
+                        Spacer()
+                        Text("6 240").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(t.ink)
+                        + Text(" / 9 000").font(.footnote).foregroundStyle(t.ink3)
+                    }
+                    VTickBar(fraction: 0.69, hue: VTok.terheles).frame(height: 22)
                 }
             }
         }
     }
 
-    // 6. Egészségfigyelő
+    // Egészségfigyelő — summary + lit tick dial
     private var healthCard: some View {
         VCard {
-            VStack(alignment: .leading, spacing: 12) {
-                VCardHead(title: "Egészségfigyelő")
-                HStack(spacing: 10) {
-                    Circle().fill(VTok.better).frame(width: 10, height: 10)
-                    Text("Minden a megszokott tartományban").font(.body.weight(.medium)).foregroundStyle(VTok.ink)
-                }
-                HStack(spacing: 0) {
-                    ForEach(["Pulzus", "HRV", "Légzés", "Oxigén", "Hőmérs."], id: \.self) { n in
-                        VStack(spacing: 6) {
-                            Capsule().fill(VTok.better.opacity(0.85)).frame(width: 26, height: 6)
-                            Text(n).font(.caption2).foregroundStyle(VTok.ink2).lineLimit(1).minimumScaleFactor(0.7)
-                        }.frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 10) {
+                VCardHead(icon: "waveform.path.ecg", title: "Egészségfigyelő")
+                HStack(alignment: .center, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Minden a megszokott tartományban").font(.title3.weight(.semibold)).foregroundStyle(t.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Pulzus, HRV, légzés, oxigén, hőmérséklet").font(.footnote).foregroundStyle(t.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    Spacer(minLength: 0)
+                    VTickDial(fraction: 1, center: "5/5", sub: "normál")
                 }
             }
         }
         .accessibilityElement(children: .combine)
     }
 
-    // 8. Idővonal
     private var timeline: some View {
         VStack(alignment: .leading, spacing: 8) {
             VSectionTitle(text: "Idővonal")
-            VCard(padding: 6) {
+            VCard(padding: 8) {
                 VStack(spacing: 0) {
-                    TimelineRow(time: "23:12", title: "Alvás", detail: "7 ó 46 p · ébredés 6:58", color: VTok.alvas, icon: "moon.zzz")
-                    TimelineRow(time: "7:20", title: "Check-in", detail: "Energia 4/5 · stressz 2/5", color: VTok.regen, icon: "checkmark.circle")
+                    TimelineRow(time: "23:12", title: "Alvás", detail: "7 ó 46 p · ébredés 6:58", color: VTok.alvas, icon: "moon.zzz.fill")
+                    TimelineRow(time: "7:20", title: "Check-in", detail: "Energia 4/5 · stressz 2/5", color: VTok.regen, icon: "checkmark")
                     TimelineRow(time: "8:05", title: "Reggeli", detail: "Zabkása, áfonya · 520 kcal", color: VTok.terheles, icon: "fork.knife")
                     TimelineRow(time: "12:40", title: "Ebéd", detail: "Csirke, rizs, saláta · 720 kcal", color: VTok.terheles, icon: "fork.knife")
-                    TimelineRow(time: "17:30", title: "Lábnap", detail: "Tervezett", color: VTok.ink3, icon: "figure.strengthtraining.traditional", planned: true, last: true)
+                    TimelineRow(time: "17:30", title: "Lábnap", detail: "Tervezett", color: t.ink3, icon: "figure.strengthtraining.traditional", planned: true, last: true)
                 }
             }
         }
     }
 }
 
-private struct ProgressBar: View {
-    let value: Double
-    let color: Color
-    var body: some View {
-        GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(color.opacity(0.14))
-                Capsule().fill(color).frame(width: g.size.width * value)
-            }
-        }.frame(height: 8)
-    }
-}
-
-private struct Macro: View {
+private struct MacroDots: View {
     let name: String, value: String
     let frac: Double
-    let color: Color
+    let hue: Color
+    @Environment(\.vt) private var t
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(name).font(.caption).foregroundStyle(VTok.ink2).lineLimit(1).minimumScaleFactor(0.8)
-            ProgressBar(value: frac, color: color).frame(height: 5)
-            Text(value).font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(VTok.ink).lineLimit(1).minimumScaleFactor(0.7)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(t.ink)
+                Text(name).font(.caption).foregroundStyle(t.ink2).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            VDots(fraction: frac, hue: hue, cols: 7, rows: 3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -245,28 +279,37 @@ struct TimelineRow: View {
     let icon: String
     var planned = false
     var last = false
+    @Environment(\.vt) private var t
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(time).font(.footnote.weight(.medium)).monospacedDigit().foregroundStyle(VTok.ink2)
+            Text(time).font(.footnote.weight(.medium)).monospacedDigit().foregroundStyle(t.ink3)
                 .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 52, alignment: .trailing).padding(.top, 9)
+                .frame(width: 52, alignment: .trailing).padding(.top, 10)
             VStack(spacing: 0) {
-                Circle()
-                    .fill(planned ? .white : color.opacity(0.14))
-                    .overlay(Circle().stroke(planned ? VTok.ink3 : .clear, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])))
-                    .overlay(Image(systemName: icon).font(.system(size: 13, weight: .semibold)).foregroundStyle(planned ? VTok.ink3 : color))
-                    .frame(width: 32, height: 32)
-                if !last { Rectangle().fill(VTok.hairline).frame(width: 2).frame(maxHeight: .infinity) }
+                ZStack {
+                    if planned {
+                        Circle().strokeBorder(t.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                    } else {
+                        Circle().fill(color.opacity(t.dark ? 0.25 : 0.14))
+                        Circle().fill(color).frame(width: 30, height: 30).blur(radius: 10).opacity(t.dark ? 0.5 : 0.25)
+                    }
+                    Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundStyle(planned ? t.ink3 : color)
+                }
+                .frame(width: 34, height: 34)
+                if !last {
+                    Rectangle().fill(LinearGradient(colors: [color.opacity(0.35), t.hairline], startPoint: .top, endPoint: .bottom))
+                        .frame(width: 2).frame(maxHeight: .infinity)
+                }
             }
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold)).foregroundStyle(planned ? VTok.ink2 : VTok.ink)
-                Text(detail).font(.subheadline).foregroundStyle(VTok.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.body.weight(.semibold)).foregroundStyle(planned ? t.ink2 : t.ink)
+                Text(detail).font(.subheadline).foregroundStyle(t.ink2).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 5).padding(.bottom, last ? 8 : 16)
+            .padding(.top, 6).padding(.bottom, last ? 8 : 18)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 10).padding(.top, 6)
+        .padding(.horizontal, 8).padding(.top, 6)
         .accessibilityElement(children: .combine)
     }
 }
