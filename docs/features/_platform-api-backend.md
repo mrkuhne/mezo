@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-02
+updated: 2026-12-07
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -12,6 +12,8 @@ key_files:
   - backend/src/main/resources/messages_hu.properties
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
+
+> **2026-12-07 — reviewed after Világos S3 (`mezo-r36n9.288.5`).** One more feature contract, `api/feature/day-marker/day-marker.yml` (tag DayMarker, 2 endpoints, no feature switch), merged into `api/openapi.yml` and the iOS contract copy; new error code `DAY_MARKER_DATE_OUT_OF_WINDOW` in both message bundles. See [`day-markers.md`](day-markers.md).
 
 > **2026-12-02 — reviewed after per-day records (`mezo-r36n9.235`, additive contract, no platform change).** `train.yml`: optional `TodayExercise.catalogId`, `TodayExercise.recordBaseline` (new schemas `RecordBaseline`, `RecordBaselineDay`, reusing `RecordSetRef`) and `LastWeekRef.date`; `scope`/`source` are documented plain strings, not enums, because the Swift generator rejects unknown enum values and an older app must keep working when the server adds one. One new setting, `mezo.train.style.day-max-lag-days` (28). Details: [`train.md`](train.md) §4 *Per-day history*, [`boop-ios.md`](boop-ios.md).
 >

@@ -61,7 +61,12 @@ struct NaploPage: View {
             }
         }
         .toolbar {
+            // the keyboard's own bar covers the card's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
+                if typing, let env {
+                    Button("Mentés") { Task { await saveJournal(env) } }
+                        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
+                }
                 Spacer()
                 Button("Kész") { typing = false }
             }
@@ -111,7 +116,7 @@ struct NaploPage: View {
         VKSectionTitle("Gyors jelölők").id("marks")
         marks(env)
 
-        VKSectionTitle("Napló")
+        VKSectionTitle("Mai bejegyzések")
         NaploJournalCard(lines: today.journal, calendar: env.calendar, draft: $draft, typing: $typing,
                          saving: saving, problem: journalProblem,
                          onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) })

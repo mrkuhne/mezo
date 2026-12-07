@@ -4137,5 +4137,19 @@
       "02-ma/terheles-pontszam"
     ],
     "csomag": "boop"
+  },
+  "napi-jelolok": {
+    "cim": "Napi jelölők: alkohol és koffein",
+    "terulet": "Napló és napi ritmus",
+    "app": "Kész",
+    "mit_tud": "Naponta és fajtánként egy egész számot tárol (hány koffeines ital, hány alkoholos ital), napokra lekérdezhető; az utolsó beírás marad, egy hétre visszamenőleg és egy napra előre jelölhető.",
+    "app_megjegyzes": "A Napló fül Gyors jelölők sorának Koffein és Alkohol csempéje; net nélkül is megmarad, és később küldi el.",
+    "jegyek": [
+      "mezo-r36n9.288.5"
+    ],
+    "kezikonyv": [
+      "03-naplo/naplo-ful"
+    ],
+    "csomag": "daymarker"
   }
 }

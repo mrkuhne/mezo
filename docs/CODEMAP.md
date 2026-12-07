@@ -24,6 +24,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | [character](#character) | ✓ | 1 | [character](features/character.md) |
 | [companion](#companion) | ✓ | 5 | [character](features/character.md), [companion](features/companion.md), [dayclose](features/dayclose.md), [journal](features/journal.md), [lifegoal](features/lifegoal.md), [mail](features/mail.md), [me](features/me.md), [penz](features/penz.md), [today](features/today.md), [_platform-language](features/_platform-language.md) |
 | [dayclose](#dayclose) | ✓ | 1 | [boop-ios](features/boop-ios.md), [dayclose](features/dayclose.md) |
+| [daymarker](#daymarker) | ✓ | 1 | [day-markers](features/day-markers.md) |
 | [fuel](#fuel) | ✓ | 2 | [fuel](features/fuel.md) |
 | [goal](#goal) | ✓ | 1 | [goal-engine](features/goal-engine.md), [me](features/me.md), [season](features/season.md) |
 | [habit](#habit) | ✓ | 1 | [habit](features/habit.md) |
@@ -71,7 +72,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-11-19, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-11-26, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-07, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`
@@ -319,14 +320,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-11-28, shipped) ·
   [docs/features/companion.md](features/companion.md) (updated 2026-11-29, mixed) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-11-26, done) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-07, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-11-25, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-11-26, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-07, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
@@ -589,7 +590,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### dayclose
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-07, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-11-26, done)
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-07, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
   - **entities→tables:** `DayCloseEntity`→`day_close`, `DayCloseLineCacheEntity`→`day_close_line_cache`
@@ -604,6 +605,20 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/dayclose` — 2 IT + 0 unit
   - **ITs:** `DayCloseApiIT`, `DayCloseServiceIT`
   - **populators:** `DatabasePopulator`
+
+### daymarker
+
+*BE + API* · read next: [docs/features/day-markers.md](features/day-markers.md) (updated 2026-12-07, done)
+
+- **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/daymarker`
+  - **entities→tables:** `DayMarkerEntity`→`day_marker`
+  - **repositories:** `DayMarkerRepository`
+  - **services:** `DayMarkerService`
+  - **controllers→contract:** `DayMarkerController`→`DayMarkerApi`
+- **Contract** `api/feature/day-marker/day-marker.yml` — 2 operations
+  - **endpoints:** GET /api/day-markers · PUT /api/day-markers/{date}/{kind}
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/daymarker` — 1 IT + 0 unit
+  - **ITs:** `DayMarkerApiIT`
 
 ### fuel
 
