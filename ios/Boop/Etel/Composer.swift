@@ -536,6 +536,8 @@ final class MealComposerModel {
 /// Reads the signed-in user's food client and outbox from the environment and hosts the composer.
 struct MealComposerSheet: View {
     let start: MealStart
+    /// Étel's look by default; Kaja passes its own so the composer wears the Kaja glass and icons (`mezo-r36n9.298`).
+    var look: NKRoomLook = EtelLook.room
     let onDone: (MealSaved?) -> Void
     @Environment(\.foodClient) private var food
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -551,8 +553,8 @@ struct MealComposerSheet: View {
                 }
             }
         }
-        // Étel's look wherever it opens: from the room, from a meal's page and from the global „+".
-        .environment(\.nkRoomLook, EtelLook.room)
+        // Étel's look wherever it opens (room, a meal's page, the global „+"), unless the opener passes one.
+        .environment(\.nkRoomLook, look)
     }
 }
 
@@ -570,6 +572,7 @@ private struct MealComposerHost: View {
     @FocusState private var typing: Bool
     private let food: FoodClient
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.nkRoomLook) private var look
 
     init(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?, onDone: @escaping (MealSaved?) -> Void) {
         self.start = start; self.food = food; self.onDone = onDone
@@ -1063,8 +1066,12 @@ private struct MealComposerHost: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.05)))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(doubt ? Color(red: 0.96, green: 0.78, blue: 0.38).opacity(0.45) : .white.opacity(0.1)))
+        .background {
+            if look.card?.shine == true { KajaGlass(radius: 20) }
+            else { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.05)) }
+        }
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(doubt ? Color(red: 0.96, green: 0.78, blue: 0.38).opacity(0.45) : .white.opacity(look.card?.shine == true ? 0 : 0.1)))
     }
 
     private func stepButton(_ sign: String, _ label: String, _ action: @escaping () -> Void) -> some View {

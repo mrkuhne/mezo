@@ -59,7 +59,7 @@ struct MealDetailPage: View {
         .blur(radius: drawer == nil ? 0 : 14)
         .animation(reduceMotion ? nil : .snappy, value: drawer == nil)
         .sheet(item: Binding(get: { [c = composer] in c }, set: { composer = $0 })) { start in
-            MealComposerSheet(start: start) { saved in
+            MealComposerSheet(start: start, look: look.card?.shine == true ? EtelLook.kaja : EtelLook.room) { saved in
                 composer = nil
                 // A correction is always a toast (spec §5.1): no meal sheet here.
                 if let line = saved?.toast { toast = line }

@@ -240,8 +240,41 @@ struct EtelMedallion: View {
     let glyph: String
     var size: CGFloat = 44
     var lit: Bool = false
+    @Environment(\.nkRoomLook) private var look
+
+    /// Opened from Kaja (the look's shine, `mezo-r36n9.298`): the hand-drawn 3D icon, no disc.
+    static func kajaArt(_ glyph: String) -> String? {
+        switch glyph {
+        case "bowl-sage": return "kaja-search-pantry"
+        case "bowl-cream": return "kaja-wholegrain"
+        default: break
+        }
+        switch glyph.split(separator: "-").first.map(String.init) ?? "" {
+        case "book": return "kaja-search-recipe"
+        case "repeat": return "kaja-search-usual"
+        case "leaf": return "kaja-veg-fruit"
+        case "flame": return "kaja-protein"
+        case "fish": return "kaja-omega3"
+        case "sun": return "kaja-protein-spread"
+        case "drop": return "kaja-meal-drink"
+        case "honey": return "kaja-meal-snack"
+        case "spark", "plate": return "kaja-meal-main"
+        default: return nil
+        }
+    }
 
     var body: some View {
+        if look.card?.shine == true, let art = Self.kajaArt(glyph), UIImage(named: art) != nil {
+            Image(art).resizable().scaledToFit()
+                .frame(width: size * 1.05, height: size * 1.05)
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else {
+            disc
+        }
+    }
+
+    private var disc: some View {
         ZStack {
             Circle().fill(lit ? Hue.fuel.glow.opacity(0.18) : .white.opacity(0.08))
             NKGlyph(glyph, lit ? Hue.fuel.glow : .white.opacity(0.9), size: size * 0.4)

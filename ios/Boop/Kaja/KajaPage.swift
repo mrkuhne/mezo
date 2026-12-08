@@ -79,7 +79,7 @@ struct KajaRoot: View {
                 .environment(\.nkRoomLook, EtelLook.kaja)
         }
         .sheet(item: $composer, onDismiss: { Task { await reload() } }) { start in
-            MealComposerSheet(start: start) { _ in
+            MealComposerSheet(start: start, look: EtelLook.kaja) { _ in
                 composer = nil
                 Task { await reload() }
             }
