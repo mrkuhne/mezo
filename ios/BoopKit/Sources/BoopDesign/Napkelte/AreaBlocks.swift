@@ -980,13 +980,13 @@ public struct NKActions: View {
             ForEach(actions) { a in
                 Button(action: a.action) {
                     HStack(spacing: 7) {
-                        if let g = a.glyph { NKGlyph(g, a.primary ? NK.ground : .white, size: 15) }
+                        if let g = a.glyph { NKGlyph(g, a.primary ? NK.ground : VK.fg, size: 15) }
                         Text(a.title).nkFont(14.5, .semibold)
                             .foregroundStyle(a.primary ? NK.ground : VK.fg)
                     }
                     .padding(.horizontal, 16).frame(height: 42)
                     .background {
-                        if a.primary { Capsule().fill(.white) }
+                        if a.primary { Capsule().fill(VK.fg) }
                         else { Capsule().fill(VK.fg.opacity(0.10)).overlay(Capsule().stroke(VK.fg.opacity(0.18))) }
                     }
                 }

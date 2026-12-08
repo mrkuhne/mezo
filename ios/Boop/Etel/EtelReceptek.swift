@@ -318,7 +318,7 @@ struct EtelReceptek: View {
             VStack(alignment: .leading, spacing: 10) {
                 ZStack {
                     Circle().fill(LinearGradient(colors: tone.tile, startPoint: .topLeading, endPoint: .bottomTrailing))
-                    NKGlyph(glyph, NK.ground, size: 18)
+                    NKGlyph(glyph, VK.onHue, size: 18)
                 }
                 .frame(width: 40, height: 40).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {

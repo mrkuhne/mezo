@@ -199,7 +199,7 @@ struct OrbPathCards: View {
             Spacer(minLength: 0)
             if !m.logged {
                 Button { ctx.toast(soonToast("Fotózás")) } label: {
-                    NKGlyph("camera-ink", NK.ground, size: 15).frame(width: 34, height: 34).background(Circle().fill(.white))
+                    NKGlyph("camera-ink", NK.ground, size: 15).frame(width: 34, height: 34).background(Circle().fill(VK.fg))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Lefotózom")

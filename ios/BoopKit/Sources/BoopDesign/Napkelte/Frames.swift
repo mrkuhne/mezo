@@ -29,7 +29,7 @@ public struct NKTitleRow: View {
                     .overlay(alignment: .topTrailing) {
                         if bellCount > 0 {
                             Text("\(bellCount)").nkFont(10, .bold).foregroundStyle(NK.ground)
-                                .frame(minWidth: 16, minHeight: 16).background(Circle().fill(.white)).offset(x: -4, y: 6)
+                                .frame(minWidth: 16, minHeight: 16).background(Circle().fill(VK.fg)).offset(x: -4, y: 6)
                         }
                     }
             }

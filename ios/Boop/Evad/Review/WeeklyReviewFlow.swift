@@ -155,7 +155,7 @@ struct WeeklyReviewFlow: View {
             } label: {
                 Text(progress.canFinish() ? "Kész" : "Tovább").nkFont(17, .semibold).foregroundStyle(NK.ground)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(Capsule().fill(.white))
+                    .background(Capsule().fill(VK.fg))
             }
             .buttonStyle(.plain)
         }
@@ -201,7 +201,7 @@ struct WeeklyReviewClosed: View {
                 Button(action: close) {
                     Text("Rendben").nkFont(17, .semibold).foregroundStyle(NK.ground)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Capsule().fill(.white))
+                        .background(Capsule().fill(VK.fg))
                 }
                 .buttonStyle(.plain)
             }

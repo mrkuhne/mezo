@@ -158,7 +158,7 @@ public struct EnergyCurveCard: View {
             ForEach(dots) { d in
                 let on = selected == d.id
                 ZStack {
-                    Circle().fill(.white).frame(width: on ? 30 : 24)
+                    Circle().fill(VK.fg).frame(width: on ? 30 : 24)
                     Text("\(d.energy)").font(.custom(Lagy.outfitFamily, size: 13).weight(.semibold)).foregroundStyle(NK.ground)
                 }
                 .overlay {
@@ -432,7 +432,7 @@ public struct VoiceRecorderRow: View {
                     if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Button(action: commitTyped) {
                             Image(systemName: "arrow.up").font(.system(size: 14, weight: .bold)).foregroundStyle(NK.ground)
-                                .frame(width: 32, height: 32).background(Circle().fill(.white))
+                                .frame(width: 32, height: 32).background(Circle().fill(VK.fg))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Elküldöm")

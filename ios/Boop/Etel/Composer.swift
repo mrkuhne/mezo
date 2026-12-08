@@ -707,8 +707,8 @@ private struct MealComposerHost: View {
             if let p = model.problem { problemLine(p) }
             Button { typing = false; Task { await model.submit() } } label: {
                 HStack(spacing: 8) {
-                    NKGlyph("spark-cream", NK.ground, size: 16)
-                    Text(model.isOnline ? submitTitle : "Elteszem a telefonon").nkFont(16, .semibold).foregroundStyle(NK.ground)
+                    NKGlyph("spark-cream", VK.onHue, size: 16)
+                    Text(model.isOnline ? submitTitle : "Elteszem a telefonon").nkFont(16, .semibold).foregroundStyle(VK.onHue)
                 }
                 .frame(maxWidth: .infinity).frame(height: 52)
                 .background(Capsule().fill(model.canSubmit ? AnyShapeStyle(LinearGradient(colors: [.white, tint.opacity(0.9)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(.white.opacity(0.25))))
@@ -978,8 +978,8 @@ private struct MealComposerHost: View {
             HStack(spacing: 10) {
                 Button { Task { await save() } } label: {
                     HStack(spacing: 8) {
-                        NKGlyph("check-ink", NK.ground, size: 16)
-                        Text(model.saving ? "Mentem…" : "Mentem").nkFont(16, .semibold).foregroundStyle(NK.ground)
+                        NKGlyph("check-ink", VK.onHue, size: 16)
+                        Text(model.saving ? "Mentem…" : "Mentem").nkFont(16, .semibold).foregroundStyle(VK.onHue)
                     }
                     .frame(maxWidth: .infinity).frame(height: 52)
                     .background(Capsule().fill(model.canSave ? AnyShapeStyle(LinearGradient(colors: [.white, tint.opacity(0.9)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(.white.opacity(0.25))))

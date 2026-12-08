@@ -164,8 +164,8 @@ struct KovetkezikCard: View {
             }
             Button(action: onStart) {
                 HStack(spacing: 8) {
-                    NKGlyph("bolt-ink", NK.ground, size: 16)
-                    Text("Indítás").nkFont(16, .semibold).foregroundStyle(NK.ground)
+                    NKGlyph("bolt-ink", VK.onHue, size: 16)
+                    Text("Indítás").nkFont(16, .semibold).foregroundStyle(VK.onHue)
                 }
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(Capsule().fill(hue.glow))

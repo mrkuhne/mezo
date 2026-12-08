@@ -138,7 +138,7 @@ struct UjBlokkCandidateCard: View {
                     VStack(alignment: .leading, spacing: 5) {
                         if candidate.recommended {
                             Text("Ajánlott").font(.caption.weight(.semibold))
-                                .foregroundStyle(VK.ground)
+                                .foregroundStyle(VK.onHue)
                                 .padding(.horizontal, 9).padding(.vertical, 3)
                                 .background(Capsule().fill(PlanInk.accent))
                         } else if over {

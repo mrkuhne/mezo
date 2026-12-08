@@ -257,7 +257,7 @@ public struct NKToast: ViewModifier {
                             } label: {
                                 Text(action).nkFont(14, .bold).foregroundStyle(NK.ground)
                                     .padding(.horizontal, 12).frame(minHeight: 30)
-                                    .background(Capsule().fill(.white))
+                                    .background(Capsule().fill(VK.fg))
                             }
                             .buttonStyle(.plain)
                         }

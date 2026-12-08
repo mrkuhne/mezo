@@ -68,7 +68,7 @@ struct LevelMa: View {
                         Image(systemName: "arrow.right").nkFont(12, .bold)
                     }
                     .foregroundStyle(NK.ground)
-                    .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(.white))
+                    .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(VK.fg))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain).padding(.top, 4)

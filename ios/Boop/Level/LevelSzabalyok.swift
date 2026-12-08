@@ -54,7 +54,7 @@ struct LevelSzabalyok: View {
                         .onSubmit { addSender(rules) }
                     Button { addSender(rules) } label: {
                         Text("Ezt se olvasd").nkFont(14, .semibold).foregroundStyle(NK.ground)
-                            .lineLimit(1).fixedSize().padding(.horizontal, 14).frame(height: 44).background(Capsule().fill(.white))
+                            .lineLimit(1).fixedSize().padding(.horizontal, 14).frame(height: 44).background(Capsule().fill(VK.fg))
                             .opacity(levelRulesAdding(rules, .sensitive, pattern: newSender) == nil ? 0.5 : 1)
                     }
                     .buttonStyle(.plain).disabled(busy || levelRulesAdding(rules, .sensitive, pattern: newSender) == nil)
@@ -99,7 +99,7 @@ struct LevelSzabalyok: View {
                 .nkFont(20, design: .serif).lineSpacing(3).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             Button { Task { await change(levelRulesAdding(rules, .silent, pattern: p.fromAddress)) } } label: {
                 Text("Igen, tedd félre").nkFont(14.5, .semibold).foregroundStyle(NK.ground)
-                    .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(.white)).contentShape(Capsule())
+                    .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(VK.fg)).contentShape(Capsule())
             }
             .buttonStyle(.plain).disabled(busy)
         }

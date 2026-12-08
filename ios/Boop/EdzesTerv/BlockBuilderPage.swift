@@ -1292,7 +1292,7 @@ private struct BuilderTechniqueChip: View {
                     .lineLimit(1).minimumScaleFactor(0.8)
                 if exercise.pickedByBoop {
                     Text("Boop").planFont(9, .semibold, design: .monospaced)
-                        .foregroundStyle(VK.ground)
+                        .foregroundStyle(VK.onHue)
                         .padding(.horizontal, 5).padding(.vertical, 2)
                         .background(Capsule().fill(PlanInk.accent))
                 }

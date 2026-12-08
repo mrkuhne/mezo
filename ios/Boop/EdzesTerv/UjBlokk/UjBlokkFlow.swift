@@ -161,7 +161,7 @@ struct UjBlokkChoice: View {
             }
             .frame(maxWidth: .infinity, minHeight: 50)
             .background {
-                if on { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white) }
+                if on { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg) }
                 else { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.085))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(VK.fg.opacity(0.12))) }
             }

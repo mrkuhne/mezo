@@ -69,7 +69,7 @@ struct MezoTag: View {
     let hue: Hue
 
     var body: some View {
-        Text(text).font(.caption.weight(.semibold)).foregroundStyle(lit ? VK.ground : VK.ink2).lineLimit(1)
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(lit ? VK.onHue : VK.ink2).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 4)
             .background(Capsule().fill(lit ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(VK.ink.opacity(0.1))))
     }
@@ -96,7 +96,7 @@ struct MezoButton: View {
             .frame(maxWidth: .infinity, minHeight: 54)
             .background {
                 switch style {
-                case .primary: Capsule().fill(.white)
+                case .primary: Capsule().fill(VK.fg)
                 case .secondary: Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
                 case .destructive: Capsule().fill(VK.worse)
                 }

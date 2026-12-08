@@ -220,7 +220,7 @@ struct EvesChip: View {
             }
             .padding(.horizontal, 14).frame(minHeight: 44)
             .background {
-                if on { Capsule().fill(.white) }
+                if on { Capsule().fill(VK.fg) }
                 else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
             }
             .opacity(enabled ? 1 : 0.4)

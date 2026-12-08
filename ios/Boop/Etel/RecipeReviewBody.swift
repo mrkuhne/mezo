@@ -52,8 +52,8 @@ struct EtelPrimaryButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let glyph { NKGlyph(glyph, NK.ground, size: 16) }
-                Text(title).nkFont(16, .semibold).foregroundStyle(NK.ground).lineLimit(1).minimumScaleFactor(0.8)
+                if let glyph { NKGlyph(glyph, VK.onHue, size: 16) }
+                Text(title).nkFont(16, .semibold).foregroundStyle(VK.onHue).lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 14).frame(maxWidth: .infinity).frame(height: 52)
             .background(Capsule().fill(enabled

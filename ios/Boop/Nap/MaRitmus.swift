@@ -131,7 +131,7 @@ struct GoalBlock: View {
                     Button(action: onMic) {
                         ZStack {
                             if recording {
-                                Circle().fill(.white)
+                                Circle().fill(VK.fg)
                                 RoundedRectangle(cornerRadius: 3).fill(NK.ground).frame(width: 11, height: 11)
                             } else {
                                 NKGlyph("mic", VK.fg.opacity(micEnabled ? 0.8 : 0.3), size: 20)

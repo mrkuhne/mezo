@@ -292,7 +292,7 @@ struct EtelMenuCard: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             if typeSize < .xxLarge { Spacer(minLength: 6) }
                             if let tag = etelMenuTag(w.status) {
-                                Text(tag).nkFont(12, .semibold).foregroundStyle(NK.ground)
+                                Text(tag).nkFont(12, .semibold).foregroundStyle(VK.onHue)
                                     .padding(.horizontal, 10).frame(minHeight: 24).background(Capsule().fill(etelMenuHue.glow))
                             }
                         }

@@ -74,8 +74,8 @@ private struct SystemSchemeReader<Content: View>: View {
             .onAppear { refresh() }
             .task(id: following) {
                 while following && !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(1))
                     refresh()
+                    try? await Task.sleep(for: .seconds(1))
                 }
             }
         #if canImport(UIKit)
@@ -102,7 +102,8 @@ extension Color {
     /// One colour with a dark and a light answer, resolved by the view's own look.
     public static func vk(_ dark: Color, light: Color) -> Color {
         #if canImport(UIKit)
-        return Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? UIColor(light) : UIColor(dark) })
+        // resolved against the same traits, so a token built from another dynamic token never falls back to the phone's look
+        return Color(uiColor: UIColor { t in (t.userInterfaceStyle == .light ? UIColor(light) : UIColor(dark)).resolvedColor(with: t) })
         #else
         return dark
         #endif

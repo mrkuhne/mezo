@@ -526,7 +526,7 @@ public struct NKSetRow: View {
         let row = HStack(spacing: 0) {
             Text("\(index)")
                 .nkFont(12, .medium, design: .monospaced)
-                .foregroundStyle(live ? NK.ground : VK.fg.opacity(waiting ? 0.35 : 0.55))
+                .foregroundStyle(live ? VK.onHue : VK.fg.opacity(waiting ? 0.35 : 0.55))
                 .frame(width: Self.indexWidth - 8, height: 24)
                 .background(Capsule().fill(live ? hue.glow : VK.fg.opacity(0.08)))
                 .frame(width: Self.indexWidth)
@@ -807,7 +807,7 @@ public struct NKMissionCard<Photo: View>: View {
             Text(taken ? "VÁLLALVA" : "ELENGEDVE")
                 .nkFont(10, .semibold, design: .monospaced).tracking(0.8)
         }
-        .foregroundStyle(taken ? NK.ground : VK.fg.opacity(0.8))
+        .foregroundStyle(taken ? VK.onHue : VK.fg.opacity(0.8))
         .padding(.horizontal, 9).padding(.vertical, 5)
         .background(Capsule().fill(taken ? hue.glow : .black.opacity(0.5)))
     }

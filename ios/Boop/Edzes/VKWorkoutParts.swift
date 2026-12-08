@@ -291,7 +291,7 @@ struct VKSetRow: View {
         let row = HStack(spacing: 0) {
             Text("\(index)")
                 .font(.footnote.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(live ? VK.ground : waiting ? VK.ink3 : VK.ink2)
+                .foregroundStyle(live ? VK.onHue : waiting ? VK.ink3 : VK.ink2)
                 .frame(width: Self.indexWidth - 6, height: 24)
                 .background(Capsule().fill(live ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(VK.fg.opacity(0.08))))
                 .frame(width: Self.indexWidth)
@@ -483,11 +483,12 @@ struct VKMissionCard<Photo: View>: View {
                 photo.opacity(taken ? 1 : 0.5)
                 HStack(alignment: .top, spacing: 6) {
                     HStack(spacing: 6) {
-                        VKWGlyph(glyph, glyph.hasSuffix("-sun") ? vkGold : VK.ink, size: 13)
-                        Text(vkSentence(kicker)).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
+                        // keep-white: over the exercise photo, on a fixed dark veil in both looks
+                        VKWGlyph(glyph, glyph.hasSuffix("-sun") ? vkGold : .white, size: 13)
+                        Text(vkSentence(kicker)).font(.caption.weight(.semibold)).foregroundStyle(.white)
                     }
                     .padding(.horizontal, 9).padding(.vertical, 5)
-                    .background(Capsule().fill(VK.scrim(0.42)))
+                    .background(Capsule().fill(.black.opacity(0.42)))
                     Spacer(minLength: 0)
                     state
                 }
@@ -540,7 +541,7 @@ struct VKMissionCard<Photo: View>: View {
             Image(systemName: taken ? "checkmark" : "minus").font(.caption2.weight(.bold))
             Text(taken ? "Vállalva" : "Elengedve").font(.caption.weight(.semibold))
         }
-        .foregroundStyle(taken ? VK.ground : VK.ink)
+        .foregroundStyle(taken ? VK.onHue : VK.ink)
         .padding(.horizontal, 9).padding(.vertical, 5)
         .background(Capsule().fill(taken ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(Color.black.opacity(0.5))))
     }

@@ -44,6 +44,14 @@ struct AppearanceCard: View {
         }
     }
 
+    private func hint(_ option: AppearanceOption) -> String {
+        switch option {
+        case .dark: "Az app mindig sötét."
+        case .light: "Az app mindig világos."
+        case .system: "Követi a telefonod beállítását."
+        }
+    }
+
     private func tile(_ option: AppearanceOption) -> some View {
         let picked = option == current
         return Button { raw = option.rawValue } label: {
@@ -66,6 +74,7 @@ struct AppearanceCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(option.label)
+        .accessibilityHint(hint(option))
         .accessibilityAddTraits(picked ? [.isSelected, .isButton] : .isButton)
         .animation(.spring(duration: 0.3), value: picked)
     }
