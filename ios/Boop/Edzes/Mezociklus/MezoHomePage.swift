@@ -297,7 +297,7 @@ struct MezoHomePage: View {
         case .paused(let c, let days):
             let week = c.pausedWeek ?? c.currentWeek
             if days >= MezoHomeState.longPauseDays {
-                return "A(z) „\(c.title)” \(days / 7) hete szünetel. Ha készen állsz, ott folytatod, ahol abbahagytad: a \(week). héten."
+                return "\(hungarianArticle(c.title)) „\(c.title)” \(days / 7) hete szünetel. Ha készen állsz, ott folytatod, ahol abbahagytad: a \(week). héten."
             }
             return "Szünetel \(mezoPausedAgo(days)) — a \(week). hétnél állt meg. Folytatáskor ott folytatod, ahol abbahagytad."
         case .plannedOnly(let c):

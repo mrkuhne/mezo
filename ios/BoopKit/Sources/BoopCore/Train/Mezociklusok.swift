@@ -501,7 +501,7 @@ public func mezoLongPauseWallCandidates(_ groups: MezoGroups?, now: Date) -> [Wa
           days >= MezoHomeState.longPauseDays else { return [] }
     return [WallCandidate(
         id: MezoWallID.longPause, role: .improves, kind: .keszulj, area: WallSources.edzes, rank: 0.4,
-        text: "A *\(card.title)* \(days) napja szünetel",
+        text: "\(hungarianArticle(card.title)) *\(card.title)* \(days) napja szünetel",
         sub: "Ha készen állsz, a megállt hét elejéről folytatod.",
         primary: "Megnézem", settled: "Szünetelő mezociklus megnézve",
         why: "Két hete áll a mezociklusod. Nem sürgetlek, csak szólok, hogy egy koppintással folytathatod, és a vége annyival kitolódik.")]
