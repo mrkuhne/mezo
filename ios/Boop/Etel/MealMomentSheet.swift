@@ -141,26 +141,16 @@ struct MealMomentSheet: View {
         .accessibilityFocused($starsFocused)
     }
 
+    /// The meal's energy and macros counting up with the dial, each with its drawn icon (the same tile the meal,
+    /// recipe and pantry pages and the composer use).
     private func values(_ p: Double) -> some View {
         let m = moment.meal.macros
-        let items: [(String, Double, String)] = [("kcal", m.kcal, "kcal"), ("g fehérje", m.p, "gramm fehérje"),
-                                                 ("g szénhidrát", m.c, "gramm szénhidrát"), ("g zsír", m.f, "gramm zsír")]
+        let items: [(DayMacro, Double)] = [(.kcal, m.kcal), (.protein, m.p), (.carbs, m.c), (.fat, m.f)]
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: type >= .xxLarge ? 2 : 4)
         return LazyVGrid(columns: columns, spacing: 8) {
             ForEach(items, id: \.0) { item in
-                let final = Int(item.1.rounded())
-                VStack(spacing: 3) {
-                    Text(huInt(Int((Double(final) * p).rounded())))
-                        .nkFont(22, .medium).monospacedDigit().foregroundStyle(.white)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Text(item.0).nkFont(11).foregroundStyle(.white.opacity(0.75))
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12).padding(.horizontal, 3)
-                .background { KajaGlass(radius: 18) }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(huInt(final)) \(item.2)")
+                KajaMacroTile(macro: item.0, value: huInt(Int((item.1.rounded() * p).rounded())), numberSize: 22)
+                    .environment(\.nkRoomLook, EtelLook.kaja)
             }
         }
     }

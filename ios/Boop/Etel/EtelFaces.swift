@@ -96,7 +96,7 @@ extension EtelPill {
 
 // MARK: - Macros
 
-/// Energy and the three macros as four tiles, with what they are measured for underneath.
+/// Energy and the three macros as four tiles, each with its drawn icon (`KajaMacroTile`, shared with the reward sheet).
 struct EtelMacroTiles: View {
     let kcal: Double?, p: Double?, c: Double?, f: Double?
 
@@ -105,32 +105,15 @@ struct EtelMacroTiles: View {
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
-            tile(kcal.map { huInt(Int($0.rounded())) }, "kcal", "energia", .kcal, lit: true)
-            tile(p.map(grams), "g", "fehérje", .protein)
-            tile(c.map(grams), "g", "szénhidrát", .carbs)
-            tile(f.map(grams), "g", "zsír", .fat)
+            KajaMacroTile(macro: .kcal, value: kcal.map { huInt(Int($0.rounded())) })
+            KajaMacroTile(macro: .protein, value: p.map(grams))
+            KajaMacroTile(macro: .carbs, value: c.map(grams))
+            KajaMacroTile(macro: .fat, value: f.map(grams))
         }
     }
 
     private func grams(_ v: Double) -> String {
         v >= 10 || v == v.rounded() ? "\(Int(v.rounded()))" : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
-    }
-
-    private func tile(_ value: String?, _ unit: String, _ label: String, _ macro: DayMacro, lit: Bool = false) -> some View {
-        VStack(spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value ?? "–").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium))
-                    .foregroundStyle(value == nil ? .white.opacity(0.7) : (lit ? EtelLook.lit : .white)).monospacedDigit()
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                if value != nil { Text(unit).nkFont(10.5).foregroundStyle(.etelSoft) }
-            }
-            Capsule().fill(EtelPalette.dayMacro(macro)).frame(width: 26, height: 4).padding(.vertical, 2).opacity(value == nil ? 0.35 : 1)
-            Text(label).nkFont(10.5).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.black.opacity(0.2)))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(value.map { "\($0) \(unit)" } ?? "nincs adat")")
     }
 }
 

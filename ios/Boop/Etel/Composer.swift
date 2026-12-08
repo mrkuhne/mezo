@@ -1032,11 +1032,15 @@ private struct MealComposerHost: View {
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 6)
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
-                        .foregroundStyle(.white).monospacedDigit()
+                    HStack(spacing: 4) {
+                        KajaMacroIcon(macro: .kcal, size: 20)
+                        Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
+                            .foregroundStyle(.white).monospacedDigit()
+                    }
                     Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(huInt(Int(c.kcal.rounded()))) kilokalória")
             }
             Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
             // 2 · how much
@@ -1059,9 +1063,9 @@ private struct MealComposerHost: View {
             }
             // 3 · its macros, and the way off the plate
             HStack(spacing: 6) {
-                macroChip("F", c.p, lit: true)
-                macroChip("Sz", c.c)
-                macroChip("Zs", c.f)
+                KajaMacroChip(macro: .protein, amount: c.p)
+                KajaMacroChip(macro: .carbs, amount: c.c)
+                KajaMacroChip(macro: .fat, amount: c.f)
                 Spacer(minLength: 6)
                 Button { model.remove(i) } label: {
                     Text("Leveszem").nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.7))
@@ -1089,18 +1093,6 @@ private struct MealComposerHost: View {
                 .frame(width: 40, height: 40).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel(label)
-    }
-
-    /// One macro of a line: its letter, then the grams.
-    private func macroChip(_ letter: String, _ grams: Double, lit: Bool = false) -> some View {
-        HStack(spacing: 4) {
-            Text(letter).nkFont(11, .semibold).foregroundStyle(lit ? tint : .white.opacity(0.55))
-            Text("\(Int(grams.rounded())) g").nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.9)).monospacedDigit()
-        }
-        .padding(.horizontal, 9).frame(minHeight: 26)
-        .background(Capsule().fill(lit ? tint.opacity(0.14) : .white.opacity(0.08)))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(letter == "F" ? "fehérje" : letter == "Sz" ? "szénhidrát" : "zsír") \(Int(grams.rounded())) gramm")
     }
 
     /// The source pill's words, a long recipe name shortened so the pill fits its tile (mezo-r36n9.298: the pill did
@@ -1133,7 +1125,7 @@ private struct MealComposerHost: View {
                     if recipes.isEmpty { Text("Még nincs mentett recepted.").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
                     else { recipeFinder(recipes) }
                     ForEach(filterRecipes(recipes, query: listQuery).filter { listFilter == nil || $0.category == listFilter }) { r in
-                        row(r.name, "\(huInt(Int((r.macros.kcal / Double(max(r.servings, 1))).rounded()))) kcal · \(Int(r.perServing.p.rounded())) g fehérje adagonként",
+                        row(r.name, "adagonként", chips: [(.kcal, r.macros.kcal / Double(max(r.servings, 1))), (.protein, r.perServing.p)],
                             glyph: "book-sage", points: etelPoints(r.fit)) { Task { await model.useRecipe(r) } }
                     }
                 } else { loadingRow }
@@ -1150,7 +1142,7 @@ private struct MealComposerHost: View {
                     if rows.isEmpty { Text("A kamrád még üres, vagy nincs benne étel.").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
                     else { shelfFinder(rows) }
                     ForEach(Array(filterShelf(rows, query: listQuery, category: listFilter).enumerated()), id: \.offset) { _, p in
-                        row(p.name, "\(huInt(Int((p.kcal ?? 0).rounded()))) kcal / \(Int(p.per ?? 0)) \(p.unit ?? "")",
+                        row(p.name, "kcal / \(Int(p.per ?? 0)) \(p.unit ?? "")", chips: [(.kcal, p.kcal ?? 0)],
                             glyph: etelCategoryGlyph(p.category)) { model.use(DraftItem(pantry: p)) }
                     }
                 } else { loadingRow }
@@ -1193,13 +1185,18 @@ private struct MealComposerHost: View {
         Text("Betöltés folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
     }
 
-    private func row(_ title: String, _ sub: String, glyph: String, points: Int? = nil, _ action: @escaping () -> Void) -> some View {
+    /// One pick row. `chips`: energy and macros drawn with their icons (the same as everywhere), `sub` after them.
+    private func row(_ title: String, _ sub: String, chips: [(DayMacro, Double)] = [], glyph: String, points: Int? = nil,
+                     _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 EtelMedallion(glyph: glyph, size: 42)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
-                    Text(sub).nkFont(12.5).foregroundStyle(.etelSoft)
+                    HStack(spacing: 8) {
+                        ForEach(chips, id: \.0) { KajaMacroChip(macro: $0.0, amount: $0.1, iconSize: 14, capsule: false) }
+                        Text(sub).nkFont(12.5).foregroundStyle(.etelSoft)
+                    }
                 }
                 Spacer(minLength: 0)
                 if let points { EtelScoreRing(points: points, size: 34) }

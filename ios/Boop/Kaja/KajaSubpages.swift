@@ -343,6 +343,8 @@ struct KajaSearchPage: View {
         var open: (() -> Void)? = nil
         /// A pantry food's own drawing (its food group, `food-<art>`); nil = the glyph's picture.
         var picture: String? = nil
+        /// Energy and macros, drawn with their icons under the line (the same chips as the composer and timeline).
+        var macros: [(DayMacro, Double)] = []
     }
 
     private var rows: [Row] {
@@ -359,11 +361,11 @@ struct KajaSearchPage: View {
                 if filters.contains(.quick) && (mins == 0 || mins > 15) { continue }
                 var parts = ["recept"]
                 if mins > 0 { parts.append("\(mins) perc") }
-                parts.append("\(Int(kcal.rounded())) kcal · F \(Int(p.rounded())) g / adag")
+                parts.append("adagonként")
                 var start = MealStart(entrance: .recipe); start.recipe = r
                 out.append(Row(id: "r" + r.id.uuidString, title: r.name, sub: parts.joined(separator: " · "),
                                glyph: "book.closed.fill", color: VK.carbs, start: start,
-                               open: { [onOpenRecipe] in onOpenRecipe(r.id) }))
+                               open: { [onOpenRecipe] in onOpenRecipe(r.id) }, macros: [(.kcal, kcal), (.protein, p)]))
             }
         }
         if mode == .all || mode == .usuals, !filters.contains(.quick), !filters.contains(.home), !filters.contains(.starred) {
@@ -371,8 +373,9 @@ struct KajaSearchPage: View {
                 if filters.contains(.protein) { continue }
                 var start = MealStart(entrance: .usual); start.usual = u
                 out.append(Row(id: "u" + u.key, title: u.title,
-                               sub: "szokásos · \(u.count)×" + (u.kcal.map { " · \($0) kcal" } ?? ""),
-                               glyph: "arrow.counterclockwise", color: VKHue.kaja.light, start: start))
+                               sub: "szokásos · \(u.count)×",
+                               glyph: "arrow.counterclockwise", color: VKHue.kaja.light, start: start,
+                               macros: u.kcal.map { [(.kcal, Double($0))] } ?? []))
             }
         }
         if mode == .all || mode == .pantry, !filters.contains(.quick), !filters.contains(.starred) {
@@ -380,13 +383,13 @@ struct KajaSearchPage: View {
                 if filters.contains(.home) && !p.onShelf { continue }
                 if filters.contains(.protein) && (p.proteinG ?? 0) < 15 { continue }
                 let basis = p.per.map { "\(Int($0)) \(p.unit ?? "g")" } ?? ""
-                let facts = [p.kcal.map { "\(Int($0.rounded())) kcal" }, p.proteinG.map { "F \(Int($0.rounded())) g" }].compactMap { $0 }
-                let sub = (["kamra"] + (p.brand.map { [$0] } ?? []) + (basis.isEmpty ? [] : [basis + ": " + facts.joined(separator: " · ")]))
+                let facts: [(DayMacro, Double)] = [p.kcal.map { (DayMacro.kcal, $0) }, p.proteinG.map { (DayMacro.protein, $0) }].compactMap { $0 }
+                let sub = (["kamra"] + (p.brand.map { [$0] } ?? []) + (basis.isEmpty || facts.isEmpty ? [] : [basis + "-onként"]))
                     .joined(separator: " · ")
                 let start = p.servingFacts.map { MealStart(entrance: .serving, serving: $0) }
                 out.append(Row(id: "p" + ((p.id ?? p.catalogId)?.uuidString ?? p.name), title: p.name, sub: sub,
                                glyph: "cabinet.fill", color: Color(red: 0.85, green: 0.62, blue: 0.35), start: start,
-                               open: { [onOpenPantry] in onOpenPantry(p) }, picture: "food-\(EtelGroup.of(p.category).art)"))
+                               open: { [onOpenPantry] in onOpenPantry(p) }, picture: "food-\(EtelGroup.of(p.category).art)", macros: facts))
             }
         }
         return out
@@ -465,6 +468,13 @@ struct KajaSearchPage: View {
                                             .multilineTextAlignment(.leading)
                                         Text(r.sub).font(.caption).foregroundStyle(VK.ink3).lineLimit(2)
                                             .multilineTextAlignment(.leading)
+                                        if !r.macros.isEmpty {
+                                            HStack(spacing: 8) {
+                                                ForEach(r.macros, id: \.0) {
+                                                    KajaMacroChip(macro: $0.0, amount: $0.1, iconSize: 13, font: .caption.weight(.semibold), capsule: false)
+                                                }
+                                            }
+                                        }
                                     }
                                     Spacer(minLength: 0)
                                 }
@@ -472,7 +482,7 @@ struct KajaSearchPage: View {
                             }
                             .buttonStyle(.plain)
                             .disabled(r.open == nil && r.start == nil)
-                            .accessibilityLabel("\(r.title), \(r.sub)")
+                            .accessibilityLabel(([r.title, r.sub] + r.macros.map { "\(Int($0.1.rounded())) \($0.0.spokenUnit) \($0.0 == .kcal ? "" : $0.0.word)" }).joined(separator: ", "))
                             .accessibilityHint(r.open != nil ? "Megnyitja: megnézheted és szerkesztheted" : (r.start != nil ? "Rögzítem" : ""))
                             if let s = r.start {
                                 Button { onLog(s) } label: {

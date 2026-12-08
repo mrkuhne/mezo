@@ -533,7 +533,8 @@ struct KVGoalBar: View {
         let fraction = goal.goal > 0 ? min((goal.value ?? 0) / goal.goal, 1) : 0
         let color: Color = goal.kind == .limit ? (over ? VK.worse : VK.ink2) : VKHue.kaja.strong
         VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center) {
+                Image(goal.art).resizable().scaledToFit().frame(width: compact ? 18 : 22, height: compact ? 18 : 22).accessibilityHidden(true)
                 Text(goal.name).font(compact ? .footnote.weight(.medium) : .subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(VKHue.kaja.light) }
                 Spacer()
@@ -583,9 +584,9 @@ private struct KVMacroCard: View {
                     .padding(3).background(Capsule().fill(.white.opacity(0.08)))
                 }
                 HStack(alignment: .top, spacing: 14) {
-                    col(model.fat, model.fatGoal, "Zsír", VK.fat, kcalPer: 9)
-                    col(model.carbs, model.carbsGoal, "Szénhidrát", VK.carbs, kcalPer: 4)
-                    col(model.protein, model.proteinGoal, "Fehérje", VK.protein, kcalPer: 4)
+                    col(model.fat, model.fatGoal, .fat, kcalPer: 9)
+                    col(model.carbs, model.carbsGoal, .carbs, kcalPer: 4)
+                    col(model.protein, model.proteinGoal, .protein, kcalPer: 4)
                 }
             }
         }
@@ -596,13 +597,17 @@ private struct KVMacroCard: View {
                 .frame(width: 40, height: 30).background(Capsule().fill(on ? .white.opacity(0.16) : .clear))
         }.buttonStyle(.plain)
     }
-    private func col(_ v: Double, _ goal: Double, _ name: String, _ hue: Color, kcalPer: Double) -> some View {
+    private func col(_ v: Double, _ goal: Double, _ macro: DayMacro, kcalPer: Double) -> some View {
+        let hue = macro.hue
         let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
         return VStack(alignment: .leading, spacing: 10) {
             VKDots(fraction: v / goal, hue: hue, cols: 8, rows: 6)
             Text(grams ? "\(Int(v)) g" : "\(Int((v * kcalPer / max(total, 1) * 100).rounded())) %")
                 .font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
-            Text(name).font(.subheadline.weight(.medium)).foregroundStyle(hue)
+            HStack(spacing: 5) {
+                KajaMacroIcon(macro: macro, size: 18)
+                Text(macro.word.prefix(1).uppercased() + macro.word.dropFirst()).font(.subheadline.weight(.medium)).foregroundStyle(hue)
+            }
             Text("cél \(Int(goal)) g").font(.caption).foregroundStyle(VK.ink3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -901,11 +906,11 @@ struct KVDayGrid: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
                 HStack(spacing: 7) {
-                    Text("\(m.kcal) kcal").foregroundStyle(VK.ink2)
-                    Text("Zs \(m.f)").foregroundStyle(VK.fat)
-                    Text("Sz \(m.c)").foregroundStyle(VK.carbs)
-                    Text("F \(m.p)").foregroundStyle(VK.protein)
-                }.font(.caption2.weight(.semibold)).monospacedDigit()
+                    KajaMacroChip(macro: .kcal, amount: Double(m.kcal), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                    KajaMacroChip(macro: .protein, amount: Double(m.p), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                    KajaMacroChip(macro: .carbs, amount: Double(m.c), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                    KajaMacroChip(macro: .fat, amount: Double(m.f), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                }
             }
             Spacer(minLength: 4)
             KVMiniScore(score: m.score)
