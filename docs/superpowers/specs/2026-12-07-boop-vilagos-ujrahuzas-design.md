@@ -390,7 +390,15 @@ Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
   → use it as `KajaGlossIcon(symbol:hue:size:art: "<name>")` (drawn at size × 1.8). Without an asset the same view
   draws a gloss over the SF Symbol (darker offset copy, light → hue → deep gradient, white top gloss plusLighter
   70 %, hue 32 % shadow r 0.2·size y 0.1·size) — acceptable as a stand-in, never the target.
-- **Food-group drawings** (food rows, pantry, recipe parts): `ios/Boop/Etel/EtelArt.xcassets/food-<art>.imageset`,
+- **Energy and macros — one icon each, everywhere** (owner 2026-12-08: every element that repeats looks the same):
+  kcal = flame `kaja-macro-kcal`, fehérje = drumstick `kaja-protein`, szénhidrát = loaf `kaja-macro-carbs`, zsír =
+  avocado `kaja-macro-fat`. Every place that shows them uses the shared views (app, `ios/Boop/Kaja/KajaMacro.swift`):
+  `KajaMacroTile` (icon 26 over the number and "g fehérje"; reward sheet, composer totals, meal/recipe/pantry pages),
+  `KajaMacroChip` (icon 12–16 + "12 g"; plate lines, timeline items, pick/search rows, pending cards),
+  `KajaMacroIcon` (bare; Makrók card, goals). Never letters ("F / Sz / Zs") or plain "kcal · g fehérje" text again.
+  Goals use `KVGoal.art`: the macro icons, the factor icons where one matches (rost, víz, cukor, só, telített zsír),
+  `kaja-micros` for the rest. Kit target name: `VKMacroTile` / `VKMacroChip`.
+: `ios/Boop/Etel/EtelArt.xcassets/food-<art>.imageset`,
   picked by `EtelGroup.of(category).art`; shown at 36 in a 38 frame.
 
 ### 12.7 Where it lives, and how other pages get it
