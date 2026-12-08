@@ -38,3 +38,10 @@ omega3 0.40 0.66 0.92 · micros 0.72 0.56 0.95 · sugar 0.98 0.45 0.65 · salt 0
 upf 0.93 0.36 0.27 · glucose-spike 0.98 0.55 0.20 · late-eating 0.70 0.62 1.00 · alcohol 0.80 0.35 0.55 ·
 sensitivity 0.93 0.36 0.27 · processed-meat 0.93 0.36 0.27 · fried 0.98 0.55 0.20 ·
 meals and search: Kaja green 0.55 0.80 0.22 / light 0.84 0.95 0.48; recipe 0.98 0.72 0.20; pantry 0.85 0.62 0.35.
+
+## Non-Kaja set (mezo-r36n9.288.23)
+29 more icons for the other pages, same style and rules, files `ikon-<name>.svg` (ids `ikon-<name>-…`), gallery
+`nem-kaja-galeria.html` (120 and 34 pt). Generated from one script so every icon shares the shadow/gloss recipe;
+area colours: alvás #6E5CF2/#B39EFF, terhelés #FA8521, regeneráció #21B880, natural colours otherwise. Shipped as
+`Assets.xcassets/Ikon/kaja-ikon-<name>.imageset`, called with `art: "ikon-<name>"`. List and reuse rules: spec
+§12.6 „Non-Kaja icons”.
