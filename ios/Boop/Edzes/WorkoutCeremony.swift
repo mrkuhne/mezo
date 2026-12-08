@@ -82,7 +82,7 @@ struct WorkoutCeremony: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .sensoryFeedback(.success, trigger: pass.hapticCount)
         .onChange(of: reduceMotion) { if reduceMotion { pass.skip() } }
         .task { await pass.run() }

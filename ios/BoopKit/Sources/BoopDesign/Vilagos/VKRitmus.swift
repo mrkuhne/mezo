@@ -72,7 +72,7 @@ public struct VKEnergyCurveCard: View {
                 if let e = openPin {
                     HStack(spacing: 9) {
                         Image(systemName: vkSymbol(e.glyph)).font(.system(size: (15) * 0.85, weight: .semibold)).foregroundStyle(hue).frame(width: 15, height: 15)
-                        Text(e.detail.isEmpty ? e.label : e.detail).font(.footnote).foregroundStyle(.white.opacity(0.82))
+                        Text(e.detail.isEmpty ? e.label : e.detail).font(.footnote).foregroundStyle(VK.fg.opacity(0.82))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
@@ -115,19 +115,19 @@ public struct VKEnergyCurveCard: View {
                     .shadow(color: hue.opacity(0.9), radius: 6)
             }
             if let now, (EnergyCurveGeometry.startHour...EnergyCurveGeometry.endHour).contains(now) {
-                Rectangle().fill(.white.opacity(0.35)).frame(width: 1, height: h).offset(x: x(now))
+                Rectangle().fill(VK.fg.opacity(0.35)).frame(width: 1, height: h).offset(x: x(now))
                 Text("most").font(.caption).fontWeight(.semibold).foregroundStyle(VK.ink2)
                     .offset(x: x(now) + 4, y: 0)
             }
             ForEach(dots) { d in
                 let on = selected == d.id
                 ZStack {
-                    Circle().fill(.white).frame(width: on ? 30 : 24)
+                    Circle().fill(VK.fg).frame(width: on ? 30 : 24)
                     Text("\(d.energy)").font(.system(.footnote, design: .rounded)).fontWeight(.semibold).foregroundStyle(VK.ground)
                 }
                 .overlay {
                     if d.pending {
-                        Circle().stroke(.white.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])).frame(width: (on ? 30 : 24) + 12, height: (on ? 30 : 24) + 12)
+                        Circle().stroke(VK.fg.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])).frame(width: (on ? 30 : 24) + 12, height: (on ? 30 : 24) + 12)
                     }
                 }
                 .shadow(color: hue.opacity(0.8), radius: on ? 10 : 6)
@@ -157,13 +157,13 @@ public struct VKEnergyCurveCard: View {
                     ZStack {
                         Circle().fill(VK.ground.opacity(0.92))
                         Circle().stroke(hue.opacity(open ? 1 : 0.85), lineWidth: open ? 2.2 : 1.4)
-                        Image(systemName: vkSymbol(e.glyph)).font(.system(size: (open ? 14 : 12) * 0.85, weight: .semibold)).foregroundStyle(.white).frame(width: open ? 14 : 12, height: open ? 14 : 12)
+                        Image(systemName: vkSymbol(e.glyph)).font(.system(size: (open ? 14 : 12) * 0.85, weight: .semibold)).foregroundStyle(VK.fg).frame(width: open ? 14 : 12, height: open ? 14 : 12)
                     }
                     .frame(width: open ? 32 : 26, height: open ? 32 : 26)
                     .shadow(color: open ? hue.opacity(0.7) : .black.opacity(0.35), radius: open ? 9 : 4)
                     if room {
-                        Text(e.label).font(.caption).foregroundStyle(.white.opacity(0.7))
-                            .fixedSize().shadow(color: .black.opacity(0.5), radius: 3)
+                        Text(e.label).font(.caption).foregroundStyle(VK.fg.opacity(0.7))
+                            .fixedSize().shadow(color: VK.shade(0.5), radius: 3)
                     }
                 }
                 .position(x: min(w - 24, max(24, x(e.hour))), y: max(20, y(level) - 26 - lift))
@@ -175,7 +175,7 @@ public struct VKEnergyCurveCard: View {
                 .accessibilityAddTraits(.isButton)
             }
             ForEach([6, 9, 12, 15, 18, 21, 24], id: \.self) { hr in
-                Text(String(format: "%02d", hr % 24)).font(.caption).foregroundStyle(.white.opacity(0.4))
+                Text(String(format: "%02d", hr % 24)).font(.caption).foregroundStyle(VK.fg.opacity(0.4))
                     .position(x: min(w - 8, max(8, x(Double(hr)))), y: h + 12)
                     .accessibilityHidden(true)
             }
@@ -185,7 +185,7 @@ public struct VKEnergyCurveCard: View {
     private func legend(dashed: Bool, _ text: String) -> some View {
         HStack(spacing: 6) {
             Path { p in p.move(to: CGPoint(x: 0, y: 4)); p.addLine(to: CGPoint(x: 18, y: 4)) }
-                .stroke(.white.opacity(dashed ? 0.5 : 1), style: StrokeStyle(lineWidth: dashed ? 1.5 : 2, dash: dashed ? [3, 3] : []))
+                .stroke(VK.fg.opacity(dashed ? 0.5 : 1), style: StrokeStyle(lineWidth: dashed ? 1.5 : 2, dash: dashed ? [3, 3] : []))
                 .frame(width: 18, height: 8)
             Text(text).font(.footnote).foregroundStyle(VK.ink2)
         }
@@ -214,20 +214,20 @@ public struct VKCheckInDetail: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), alignment: .leading, spacing: 10) {
                 ForEach(answers.indices, id: \.self) { i in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(answers[i].value ?? "—").font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(.white)
+                        Text(answers[i].value ?? "—").font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.fg)
                         Text(answers[i].label).font(.footnote).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.8)
                         if let detail = answers[i].detail {
-                            Text(detail).font(.footnote).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                            Text(detail).font(.footnote).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .accessibilityElement(children: .combine)
                 }
             }
             if let note, !note.isEmpty {
-                Text("„\(note)”").font(.body).foregroundStyle(.white.opacity(0.85))
+                Text("„\(note)”").font(.body).foregroundStyle(VK.fg.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+            Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5)
             Text(vkSentence("AZ ÓRÁD EKKOR")).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             HStack(spacing: 0) {
                 cell("heart-cream", snapshot.hr.map(String.init) ?? "—", "pulzus")
@@ -246,8 +246,8 @@ public struct VKCheckInDetail: View {
     private func cell(_ glyph: String, _ value: String, _ label: String) -> some View {
         VStack(spacing: 3) {
             HStack(spacing: 5) {
-                Image(systemName: vkSymbol(glyph)).font(.system(size: (13) * 0.85, weight: .semibold)).foregroundStyle(.white.opacity(0.8)).frame(width: 13, height: 13)
-                Text(value).font(.body).fontWeight(.medium).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: vkSymbol(glyph)).font(.system(size: (13) * 0.85, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.8)).frame(width: 13, height: 13)
+                Text(value).font(.body).fontWeight(.medium).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.7)
             }
             Text(label).font(.caption).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.8)
         }
@@ -274,7 +274,7 @@ public struct VKLevelRow: View {
                 VStack(spacing: 5) {
                     Circle().fill(on ? AnyShapeStyle(hue.opacity(0.35 + 0.65 * Double(k) / Double(count))) : AnyShapeStyle(VK.track))
                         .frame(width: size, height: size)
-                        .overlay(Circle().strokeBorder(.white.opacity(value == k ? 0.9 : 0), lineWidth: 1.5))
+                        .overlay(Circle().strokeBorder(VK.fg.opacity(value == k ? 0.9 : 0), lineWidth: 1.5))
                         .shadow(color: on ? hue.opacity(0.5) : .clear, radius: value == k ? 8 : 4)
                         .scaleEffect(value == k ? 1.15 : 1)
                     Text("\(k)").font(.system(.footnote, design: .rounded)).fontWeight(value == k ? .semibold : .regular)
@@ -300,12 +300,12 @@ public struct VKOfflineChip: View {
     public init(_ text: String = "Nincs net · a telefonon van, elküldöm, amint lesz") { self.text = text }
     public var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: vkSymbol("offline")).font(.system(size: (16) * 0.85, weight: .semibold)).foregroundStyle(.white.opacity(0.8)).frame(width: 16, height: 16)
-            Text(text).font(.footnote).fontWeight(.medium).foregroundStyle(.white.opacity(0.8)).lineLimit(2).multilineTextAlignment(.leading)
+            Image(systemName: vkSymbol("offline")).font(.system(size: (16) * 0.85, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.8)).frame(width: 16, height: 16)
+            Text(text).font(.footnote).fontWeight(.medium).foregroundStyle(VK.fg.opacity(0.8)).lineLimit(2).multilineTextAlignment(.leading)
         }
         .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 34)
-        .background(Capsule().fill(.white.opacity(0.08)))
-        .overlay(Capsule().stroke(.white.opacity(0.12)))
+        .background(Capsule().fill(VK.fg.opacity(0.08)))
+        .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
         .accessibilityElement(children: .combine)
     }
 }
@@ -335,9 +335,9 @@ public struct VKVoiceRecorderRow: View {
                 } label: {
                     ZStack {
                         Circle().fill(recording ? .white : .white.opacity(0.1))
-                        Circle().stroke(.white.opacity(0.25))
+                        Circle().stroke(VK.fg.opacity(0.25))
                         if recording { RoundedRectangle(cornerRadius: 4).fill(VK.ground).frame(width: 18, height: 18) }
-                        else { Image(systemName: vkSymbol("mic")).font(.system(size: (26) * 0.85, weight: .semibold)).foregroundStyle(.white).frame(width: 26, height: 26) }
+                        else { Image(systemName: vkSymbol("mic")).font(.system(size: (26) * 0.85, weight: .semibold)).foregroundStyle(VK.fg).frame(width: 26, height: 26) }
                     }
                     .frame(width: 62, height: 62)
                 }
@@ -351,13 +351,13 @@ public struct VKVoiceRecorderRow: View {
             if phase == .idle {
                 HStack(spacing: 10) {
                     TextField("", text: $draft, prompt: Text("Vagy írd be…").foregroundStyle(VK.ink3), axis: .vertical)
-                        .lineLimit(1...5).font(.subheadline).foregroundStyle(.white).tint(.white)
+                        .lineLimit(1...5).font(.subheadline).foregroundStyle(VK.fg).tint(VK.fg)
                         .focused($typing).submitLabel(.done)
                         .onSubmit(commitTyped)
                     if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Button(action: commitTyped) {
                             Image(systemName: "arrow.up").font(.system(size: 14, weight: .bold)).foregroundStyle(VK.ground)
-                                .frame(width: 32, height: 32).background(Circle().fill(.white))
+                                .frame(width: 32, height: 32).background(Circle().fill(VK.fg))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Elküldöm")
@@ -365,11 +365,11 @@ public struct VKVoiceRecorderRow: View {
                 }
                 .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 8)
                 .frame(minHeight: 46)
-                .background(RoundedRectangle(cornerRadius: 23, style: .continuous).fill(.white.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 23, style: .continuous).fill(VK.fg.opacity(0.08)))
                 .transition(.opacity)
             }
             if case .saved(let text?, _) = phase {
-                Text("„\(text)”").font(.body).lineSpacing(3).foregroundStyle(.white.opacity(0.9))
+                Text("„\(text)”").font(.body).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
                     .transition(.opacity)
             }
@@ -384,12 +384,12 @@ public struct VKVoiceRecorderRow: View {
             Text(String(format: "%d:%02d · koppints, ha kész", seconds / 60, seconds % 60))
                 .font(.footnote).foregroundStyle(VK.ink2)
         case .transcribing:
-            Text("Leírom…").font(.subheadline).fontWeight(.medium).foregroundStyle(.white)
+            Text("Leírom…").font(.subheadline).fontWeight(.medium).foregroundStyle(VK.fg)
         case .saved(let text, let typed):
-            Text(typed ? "Elmentve" : (text == nil ? "Felvétel elmentve" : "Leírtam")).font(.subheadline).fontWeight(.medium).foregroundStyle(.white)
+            Text(typed ? "Elmentve" : (text == nil ? "Felvétel elmentve" : "Leírtam")).font(.subheadline).fontWeight(.medium).foregroundStyle(VK.fg)
             Text(text == nil ? "szöveggé alakítom, amint lesz net" : "a nap mellé kerül").font(.footnote).foregroundStyle(VK.ink3)
         case .idle:
-            Text(prompt).font(.body).fontWeight(.medium).foregroundStyle(.white)
+            Text(prompt).font(.body).fontWeight(.medium).foregroundStyle(VK.fg)
             Text("ha van kedved · mondd be vagy írd le").font(.footnote).foregroundStyle(VK.ink3)
         }
     }

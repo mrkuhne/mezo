@@ -330,7 +330,7 @@ struct EdzesFulGymTimesSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -480,7 +480,7 @@ struct EdzesFulCustomEditor: View {
                 .presentationBackground(VK.ground)
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -526,7 +526,7 @@ struct EdzesFulCatalogPicker: View {
             .navigationTitle("Gyakorlat")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .task {
             guard let plan else { failed = true; return }
             do { items = try await plan.catalog().sorted { $0.name < $1.name } } catch { failed = true }

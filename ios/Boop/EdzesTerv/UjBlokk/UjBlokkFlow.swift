@@ -61,7 +61,7 @@ struct UjBlokkFlow: View {
         .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: step)
         .onChange(of: model.phase) { _, phase in if case .created = phase { onCreated(model.minutes) } }
         .task { if model.phase == .editing { await model.refresh() } }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     /// „Ezzel kezdem" on its way: the AI picks the exercises, then the block is saved and started.

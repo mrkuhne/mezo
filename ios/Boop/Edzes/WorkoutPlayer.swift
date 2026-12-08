@@ -125,7 +125,7 @@ struct WorkoutPlayer: View {
                 .scrollIndicators(.hidden)
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .vkToast($toast)
         .onAppear {
             loadCurrent()

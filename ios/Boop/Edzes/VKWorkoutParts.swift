@@ -53,7 +53,7 @@ extension View {
         background {
             Group {
                 if tone == .quiet {
-                    RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).fill(.white.opacity(0.04))
+                    RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).fill(VK.fg.opacity(0.04))
                         .overlay(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).strokeBorder(VK.hairline))
                 } else {
                     VKGlass()
@@ -66,7 +66,7 @@ extension View {
 
     /// A quiet panel inside a card (a field, a note, a row): no second glass on glass.
     func vkInner(radius: CGFloat = 18) -> some View {
-        background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(.white.opacity(0.06)))
+        background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(VK.fg.opacity(0.06)))
     }
 }
 
@@ -95,8 +95,8 @@ struct VKWButton: View {
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: height)
             .background {
-                if primary { Capsule().fill(.white) }
-                else { Capsule().fill(.white.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
+                if primary { Capsule().fill(VK.fg) }
+                else { Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
             }
             .contentShape(Capsule())
             .opacity(enabled ? 1 : 0.45)
@@ -308,7 +308,7 @@ struct VKSetRow: View {
         .background {
             ZStack {
                 if waiting {
-                    shape.fill(.white.opacity(0.035)).overlay(shape.strokeBorder(VK.hairline, lineWidth: 1))
+                    shape.fill(VK.fg.opacity(0.035)).overlay(shape.strokeBorder(VK.hairline, lineWidth: 1))
                 } else {
                     VKGlass(radius: 16)
                 }
@@ -403,7 +403,7 @@ struct VKInlineStepper: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(.white.opacity(0.1)))
+                .background(Circle().fill(VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain)
         .accessibilityHidden(true)
@@ -487,7 +487,7 @@ struct VKMissionCard<Photo: View>: View {
                         Text(vkSentence(kicker)).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
                     }
                     .padding(.horizontal, 9).padding(.vertical, 5)
-                    .background(Capsule().fill(.black.opacity(0.42)))
+                    .background(Capsule().fill(VK.scrim(0.42)))
                     Spacer(minLength: 0)
                     state
                 }
@@ -506,7 +506,7 @@ struct VKMissionCard<Photo: View>: View {
                 Button(action: onWhy) {
                     Text("Miért ez?").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(.white.opacity(0.1)))
+                        .background(Capsule().fill(VK.fg.opacity(0.1)))
                 }
                 .buttonStyle(.plain)
                 Button(action: onToggle) {
@@ -516,7 +516,7 @@ struct VKMissionCard<Photo: View>: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background {
                             Capsule().fill(taken ? Color.white.opacity(0.1) : Color.white)
-                                .overlay { if taken { Capsule().strokeBorder(.white.opacity(0.22), lineWidth: 1) } }
+                                .overlay { if taken { Capsule().strokeBorder(VK.fg.opacity(0.22), lineWidth: 1) } }
                         }
                 }
                 .buttonStyle(.plain)

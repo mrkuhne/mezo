@@ -61,12 +61,12 @@ public struct NKNewsCard: View {
                     NKGlyph(holdingGlyph, hue.glow, size: 13)
                     Text(holding).nkFont(12, .semibold).foregroundStyle(hue.glow).lineLimit(1)
                     if !sleeve.isEmpty {
-                        Text("·").nkFont(12).foregroundStyle(.white.opacity(0.3))
-                        Text(sleeve).nkFont(12).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
+                        Text("·").nkFont(12).foregroundStyle(VK.fg.opacity(0.3))
+                        Text(sleeve).nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
-                Text(title).nkFont(19, design: .serif).lineSpacing(2).foregroundStyle(.white)
+                Text(title).nkFont(19, design: .serif).lineSpacing(2).foregroundStyle(VK.fg)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 9)
 
@@ -77,19 +77,19 @@ public struct NKNewsCard: View {
                 if !verdict.isEmpty {
                     Text(verdict).nkFont(13.5).lineSpacing(3)
                         .multilineTextAlignment(.leading)
-                        .foregroundStyle(.white.opacity(0.72))
+                        .foregroundStyle(VK.fg.opacity(0.72))
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 9)
                 }
 
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5).padding(.top, 13)
+                Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5).padding(.top, 13)
 
                 HStack(spacing: 8) {
                     NKConfidenceDots(level: confidence)
-                    Text(confidenceText.lowercased() + " biztonság").nkFont(11.5).foregroundStyle(.white.opacity(0.5))
+                    Text(confidenceText.lowercased() + " biztonság").nkFont(11.5).foregroundStyle(VK.fg.opacity(0.5))
                         .lineLimit(1).minimumScaleFactor(0.8)
                     if sourceCount > 0 {
-                        Text("·").nkFont(11.5).foregroundStyle(.white.opacity(0.25))
-                        Text("\(sourceCount) forrás").nkFont(11.5).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
+                        Text("·").nkFont(11.5).foregroundStyle(VK.fg.opacity(0.25))
+                        Text("\(sourceCount) forrás").nkFont(11.5).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1)
                     }
                     Spacer(minLength: 4)
                     Text("Elemzés").nkFont(12.5, .semibold).foregroundStyle(hue.glow)
@@ -100,8 +100,8 @@ public struct NKNewsCard: View {
             .padding(17)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white.opacity(0.055))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.1)))
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VK.fg.opacity(0.055))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(VK.fg.opacity(0.1)))
             )
             .contentShape(Rectangle())
         }
@@ -129,7 +129,7 @@ public struct NKNewsEffect: View {
             .foregroundStyle(negative ? NKNews.warm : hue.glow).monospacedDigit().lineLimit(1).fixedSize()
     }
     private var caption: some View {
-        Text(note).nkFont(size > 28 ? 13.5 : 12.5).foregroundStyle(.white.opacity(size > 28 ? 0.6 : 0.55))
+        Text(note).nkFont(size > 28 ? 13.5 : 12.5).foregroundStyle(VK.fg.opacity(size > 28 ? 0.6 : 0.55))
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -164,8 +164,8 @@ public struct NKNothingToDo: View {
         HStack(alignment: .top, spacing: 11) {
             NKGlyph("check-ink", hue.glow, size: 17).padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Nincs teendőd").nkFont(15, .semibold).foregroundStyle(.white)
-                Text(reason).nkFont(13).lineSpacing(3).foregroundStyle(.white.opacity(0.65))
+                Text("Nincs teendőd").nkFont(15, .semibold).foregroundStyle(VK.fg)
+                Text(reason).nkFont(13).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

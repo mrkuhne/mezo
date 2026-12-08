@@ -43,7 +43,7 @@ public struct NKRoomLook: Equatable, Sendable {
     }
 
     func soft(_ own: Double, _ contrast: ColorSchemeContrast) -> Color {
-        .white.opacity(softOpacity(own, contrast))
+        VK.fg.opacity(softOpacity(own, contrast))
     }
 }
 
@@ -55,9 +55,14 @@ struct NKGlassModifier: ViewModifier {
     let radius: CGFloat
     @Environment(\.nkRoomLook) private var look
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        if let p = look.card, p.shine {
+        if scheme == .light || look.card == nil || look.card?.shine == true {
+            // light mode and the Kaja-minta rooms: the pillow card (§13.3)
+            content.background(VKPillow(radius: radius, dark: scheme == .dark)
+                .overlay(contrast == .increased ? shape.strokeBorder(VK.fg.opacity(0.6), lineWidth: 1) : nil))
+        } else if let p = look.card, p.shine {
             content.background(
                 shape.fill(LinearGradient(colors: p.fill, startPoint: .topLeading, endPoint: .bottomTrailing))
                     .overlay(shape.fill(LinearGradient(stops: [.init(color: .white.opacity(0.10), location: 0),

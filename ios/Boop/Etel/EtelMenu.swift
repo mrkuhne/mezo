@@ -230,7 +230,7 @@ struct EvadSwapSheet: View {
             do throws(PlanFetchError) { options = try await menu.alternatives(for: meal) } catch { problem = evadErrorText(error) }
         }
         .presentationDetents([.medium, .large])
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private func choose(_ a: EvadMenuAlternative) {

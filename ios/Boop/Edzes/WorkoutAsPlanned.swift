@@ -189,7 +189,7 @@ struct WorkoutAsPlannedSheet: View {
                 if !model.planTime {
                     DatePicker("Mikor", selection: Binding(get: { model.startedAt }, set: { model.startedAt = $0 }),
                                displayedComponents: [.hourAndMinute])
-                        .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(VK.terheles2)
+                        .datePickerStyle(.compact).labelsHidden().tint(VK.terheles2)
                         .environment(\.locale, Locale(identifier: "hu_HU"))
                 }
             }

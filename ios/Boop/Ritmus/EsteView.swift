@@ -37,7 +37,7 @@ struct EsteView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(VK.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .onDisappear {
             if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
             // closed without closing the day: a kept recording goes

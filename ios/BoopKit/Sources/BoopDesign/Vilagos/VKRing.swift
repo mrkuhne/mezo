@@ -42,7 +42,7 @@ public struct VKRing: View {
             Circle().fill(RadialGradient(colors: [.white.opacity(0.07), .white.opacity(0)],
                                          center: .init(x: 0.35, y: 0.25), startRadius: 2, endRadius: size * 0.7))
                 .frame(width: size + stroke * 2.6, height: size + stroke * 2.6)
-            Circle().stroke(.white.opacity(0.05), lineWidth: 1).frame(width: size - stroke * 2.4, height: size - stroke * 2.4)
+            Circle().stroke(VK.fg.opacity(0.05), lineWidth: 1).frame(width: size - stroke * 2.4, height: size - stroke * 2.4)
             Circle().stroke(VK.track, lineWidth: stroke)
             if let band = spec.band {
                 Circle().trim(from: band.lowerBound, to: band.upperBound)
@@ -69,7 +69,7 @@ public struct VKRing: View {
             }
             if spec.over {
                 // past a full turn: a bright tick across the track at 12 o'clock
-                Capsule().fill(.white.opacity(0.9))
+                Capsule().fill(VK.fg.opacity(0.9))
                     .frame(width: 3, height: stroke + 6)
                     .offset(y: -size / 2)
                     .shadow(color: spec.hue.strong, radius: 4)

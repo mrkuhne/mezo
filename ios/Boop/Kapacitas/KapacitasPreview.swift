@@ -270,7 +270,7 @@ struct KapacitasPreviewRoot: View {
                     .environment(store)
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .task {
             let root = FileManager.default.temporaryDirectory.appendingPathComponent("kapacitas-preview", isDirectory: true)
             try? FileManager.default.removeItem(at: root)

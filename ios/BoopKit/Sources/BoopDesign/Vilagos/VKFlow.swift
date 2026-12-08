@@ -42,7 +42,7 @@ public struct VKFlowFrame<Content: View>: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -101,13 +101,13 @@ public struct VKField: View {
             Group {
                 if kind == .password { SecureField("", text: $text) } else { TextField("", text: $text) }
             }
-            .font(.body).foregroundStyle(VK.ink).tint(.white)
+            .font(.body).foregroundStyle(VK.ink).tint(VK.fg)
             .keyboardType(kind == .email ? .emailAddress : (kind == .code ? .asciiCapable : .default))
             .textContentType(content)
             .textInputAutocapitalization(kind.capitalizesWords ? .words : .never)
             .autocorrectionDisabled(kind.autocorrectionDisabled)
             .padding(.horizontal, 16).frame(minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(problem == nil ? .white.opacity(0.12) : VK.worse.opacity(0.9), lineWidth: 1))
             .accessibilityLabel(label)
@@ -139,6 +139,6 @@ public struct VKScreen<Content: View>: View {
                 VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onBack).padding(.leading, 16).padding(.top, 4)
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }

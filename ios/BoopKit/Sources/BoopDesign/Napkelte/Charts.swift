@@ -29,7 +29,7 @@ public struct Hypnogram: View {
                 let r = CGRect(x: x, y: CGFloat(st) * row + row * 0.18, width: w, height: row * 0.64)
                 if let pm = prevMid {
                     var l = Path(); l.move(to: CGPoint(x: x, y: pm)); l.addLine(to: CGPoint(x: x, y: r.midY))
-                    ctx.stroke(l, with: .color(.white.opacity(0.25)), lineWidth: 1)
+                    ctx.stroke(l, with: .color(VK.fg.opacity(0.25)), lineWidth: 1)
                 }
                 ctx.fill(Path(roundedRect: r, cornerRadius: 2), with: .color(stageColors[st]))
                 prevMid = r.midY
@@ -52,10 +52,10 @@ public struct HypnogramLegend: View {
                 let r = rows[i]
                 HStack(spacing: 10) {
                     Capsule().fill(stageColors[min(3, max(0, r.stage))]).frame(width: 14 + 80 * r.share, height: 7).frame(width: 96, alignment: .leading)
-                    Text(r.label).nkFont(15).foregroundStyle(.white)
-                    Text(r.time).nkFont(15).foregroundStyle(.white.opacity(0.75))
+                    Text(r.label).nkFont(15).foregroundStyle(VK.fg)
+                    Text(r.time).nkFont(15).foregroundStyle(VK.fg.opacity(0.75))
                     Spacer()
-                    Text("\(Int((r.share * 100).rounded()))%").nkFont(12, .medium, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                    Text("\(Int((r.share * 100).rounded()))%").nkFont(12, .medium, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -85,8 +85,8 @@ public struct GlowLine: View {
             if let n = nowAt {
                 let nx = s.width * n
                 var now = Path(); now.move(to: CGPoint(x: nx, y: 0)); now.addLine(to: CGPoint(x: nx, y: s.height))
-                ctx.stroke(now, with: .color(Color.white.opacity(0.5)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
-                ctx.draw(Text("MOST").font(.nkMono(10, .bold)).foregroundColor(Color.white.opacity(0.8)), at: CGPoint(x: nx + 22, y: 8))
+                ctx.stroke(now, with: .color(VK.fg.opacity(0.5)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                ctx.draw(Text("MOST").font(.nkMono(10, .bold)).foregroundColor(VK.fg.opacity(0.8)), at: CGPoint(x: nx + 22, y: 8))
             }
         }
         .accessibilityHidden(true)
@@ -151,21 +151,21 @@ public struct WeekBars: View {
                         let last = i == (lit ?? (values.count - 1))
                         VStack(spacing: 6) {
                             Spacer(minLength: 0)
-                            if last { Text(weekBarValueLabel(values[i], unit: unit)).nkFont(11, .bold, design: .monospaced).foregroundStyle(.white) }
+                            if last { Text(weekBarValueLabel(values[i], unit: unit)).nkFont(11, .bold, design: .monospaced).foregroundStyle(VK.fg) }
                             if let v = values[i], marked.contains(i) {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .stroke(.white.opacity(last ? 0.95 : 0.45), style: StrokeStyle(lineWidth: 1.5))
+                                    .stroke(VK.fg.opacity(last ? 0.95 : 0.45), style: StrokeStyle(lineWidth: 1.5))
                                     .frame(width: 22, height: max(6, H - y(v)))
                             } else if let v = values[i] {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.white.opacity(last ? 0.95 : 0.28))
+                                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(VK.fg.opacity(last ? 0.95 : 0.28))
                                     .frame(width: 22, height: max(6, H - y(v)))
                             } else {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .stroke(.white.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                                    .stroke(VK.fg.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                                     .frame(width: 22, height: 10)
                             }
                             Text(i < labels.count ? labels[i] : "").nkFont(11, last ? .semibold : .regular)
-                                .foregroundStyle(.white.opacity(last ? 1 : 0.5))
+                                .foregroundStyle(VK.fg.opacity(last ? 1 : 0.5))
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
@@ -174,9 +174,9 @@ public struct WeekBars: View {
                 }
                 if let average {
                     Path { p in p.move(to: CGPoint(x: 0, y: y(average))); p.addLine(to: CGPoint(x: g.size.width, y: y(average))) }
-                        .stroke(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                        .stroke(VK.fg.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         .accessibilityHidden(true)
-                    Text("\(lineLabel) \(Int(average.rounded()))\(unit)").nkFont(10, .medium, design: .monospaced).foregroundStyle(.white.opacity(0.7))
+                    Text("\(lineLabel) \(Int(average.rounded()))\(unit)").nkFont(10, .medium, design: .monospaced).foregroundStyle(VK.fg.opacity(0.7))
                         .offset(y: y(average) - 16)
                 }
             }
@@ -194,7 +194,7 @@ public struct BusyRibbon: View {
             let w = s.width / CGFloat(slots.count)
             for (k, busy) in slots.enumerated() where busy > 0 {
                 ctx.fill(Path(roundedRect: CGRect(x: CGFloat(k) * w + 0.5, y: 0, width: max(1, w - 1), height: s.height), cornerRadius: 2),
-                         with: .color(.white.opacity(min(1, busy) * 0.7)))
+                         with: .color(VK.fg.opacity(min(1, busy) * 0.7)))
             }
             if let t = trainingSlot {
                 ctx.fill(Path(roundedRect: CGRect(x: CGFloat(t) * w, y: -2, width: w * 4, height: s.height + 4), cornerRadius: 3), with: .color(Color(hex: 0xF7C27A)))

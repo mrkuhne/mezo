@@ -469,3 +469,88 @@ uppercase caption2 bold, tracking 0.8, ink3 (`KVGoalsCard`).
 
 **Done** (`mezo-r36n9.288.22`, 2026-12-08): the shared pieces are in the kit under the `VK*` names above; the app-only
 `Kaja*` view types are gone. Production code must not duplicate the views.
+
+## 13. Light mode and the pillow look (owner 2026-12-08, `mezo-r36n9.288.27`)
+
+The owner asked for „egy light mode kapcsoló, ami light modeba rakja az appot” and chose **the whole app at once**
+(not main pages first). Round 1 of the simulator spike (dynamic tokens, flat white cards) was „nem tetszik annyira, a
+glossy 3D kártya része nem jön át”, with Bevel's light Nutrition / Recovery pages as the reference. Round 2 added the
+**pillow card** and the **embossed dial plate with a gloss swoosh** — „tetszik … ezek nagy bombák, ezeket a sötétbe is
+át kéne vezetni” — so round 3 carried both into dark, and the owner approved it („Igen, mehet a terv”, decision
+`d-2026-12-08-vilagos-mod`). Where §12 and this section differ (card build, dial build), **§13 wins in both looks**.
+Executable reference: branch `feat/boop-vilagos-mod` spike commits `5d3f924a5…fcd2ac85c` (kit files
+`Vilagos/VKAppearance.swift`, `VKTokens.swift`, `VKGlass.swift` (`VKPillow`, `VKPillowPaint`), `VKDialRing.swift`
+(`VKDialPlate`, `VKDialGloss`), `VKHero.swift`; app `Shell/AppearanceCard.swift`); spike switch `-vkDarkClassic YES`
+shows the old §12 dark glass for comparison (removed in the build).
+
+### 13.1 The setting
+
+- **Kinézet** card at the top of the Fiók sheet: three tiles, each a tiny drawn page in its look — **Sötét**,
+  **Világos**, **Rendszer szerint** (diagonal half-and-half); selected tile = Alvás-violet 2.5 pt ring + check; a
+  footnote says what the choice does; selection haptic. VoiceOver: each tile a button with the label and „kijelölve”.
+- Stored in `UserDefaults.standard` under `boop.appearance` (`dark` / `light` / `system`); **default `dark`** — nothing
+  changes until he picks. Rendszer szerint follows the phone (re-read when the app becomes active).
+- Mechanics: `vkAppearanceRoot()` once on the app root applies the scheme and puts the resolved one (never nil) into
+  `\.vkScheme`; every sheet / cover / page that used to force `.preferredColorScheme(.dark)` uses `.vkScheme()`; date
+  pickers no longer force `.colorScheme(.dark)`. Switching cross-fades 0.25 s.
+
+### 13.2 Colours (each token answers in both looks; `Color.vk(dark, light:)`)
+
+| Token | Dark | Light |
+|---|---|---|
+| ground `VK.ground` | `#202125` | `#F0F0F5` (0.941, 0.941, 0.961) |
+| ink / ink2 / ink3 | white / white 64 % / white 36 % | `#17181C` / `#4A4B52` / `#666770` (ink3 ≥ 4.5 : 1 on the light ground) |
+| contrast ink `VK.fg` (every old literal white on glass) | white | `#17181C` |
+| track · hairline | white 8 % · white 8 % | black 7 % · black 8 % |
+| curve base | `#9EBDC7` 85 % | rgb(0.42, 0.52, 0.57) 85 % |
+| Terhelés strong / light / text | `#FA8521` / `#FFC74D` / light | `#FA8521` / `#FFB03D` / `#A84A00` |
+| Regeneráció | `#21B880` / `#8CE6A8` / light | `#21B880` / `#4FD399` / `#08734A` |
+| Alvás | `#6E5CF2` / `#B39EFF` / light | `#6E5CF2` / `#9485FF` / `#5440D6` |
+| Kaja | rgb(0.55,0.80,0.22) / rgb(0.84,0.95,0.48) / light | rgb(0.42,0.70,0.12) / rgb(0.66,0.86,0.30) / `#3D7008` |
+| neutral | white 55 % / white 80 % | black 45 % / black 25 % / ink2 |
+
+- **Hue as text** = `VKHue.text` (dark: the light end; light: the deep shade above, WCAG AA on white). A hue's light end
+  is never small text in light.
+- Semantic (better / worse), macro and water colours keep their values in both looks (used as fills and arcs).
+- **Primary button**: `VK.fg` capsule with the label in `VK.ground` (dark: white capsule, dark label; light: ink capsule,
+  light label). A filled hue button (Indítás): dark = hue 22 % fill + light-end label; light = solid strong hue + white
+  label.
+- **Hero mesh** in light: each §11/§12 deep tone lifted to a pastel of the same hue — top row 46 %, middle 32 %, bottom
+  row 12 % toward the ground (`VKHeroTone.Tone.pastel`), never an inverted colour; bottom rim black 6 %.
+
+### 13.3 The pillow card (`VKPillow`, both looks — replaces §12.2 glass)
+
+| Layer | Light | Dark |
+|---|---|---|
+| fill (top → bottom) | white → rgb(0.962, 0.962, 0.976) | rgb(0.205, 0.21, 0.232) → rgb(0.160, 0.165, 0.182) |
+| glint (topLeading → 0.4) | white → 0 | white 7 % → 0 |
+| underside (inner, 8 pt stroke, blur 5, bottom 45 %) | rgb(0.30, 0.28, 0.45) 10 % | black 35 % |
+| top rim 1.5 pt (top → 0.5) | white → 0 | white 24 % → 0 |
+| hairline 0.6 pt | rgb(0.30, 0.28, 0.45) 7 % | white 6 % |
+| halo | none | `Color(white: 0.85)` 6 %, r 14 |
+| shadow | rgb(0.36, 0.33, 0.55) 16 %, r 18, y 10 | black 55 %, r 18, y 10 |
+| contact shadow | black 6 %, r 1.5, y 1 | black 45 %, r 1.5, y 1 |
+
+Radii, tints (`.vkTint`) and gaps stay as §12.2. Every `VKGlass` / `VKGlassCard` / `VKCard` draws the pillow.
+
+### 13.4 The embossed dial (`VKDialRing`, both looks)
+
+- **Plate** (`VKDialPlate`, the full dial size): linear topLeading → bottomTrailing, light white → rgb(0.95, 0.95,
+  0.97), dark rgb(0.23, 0.235, 0.26) → rgb(0.135, 0.14, 0.155); rim 1.5 pt light white → rgb(0.30, 0.28, 0.45) 10 %,
+  dark white 28 % → black 40 %; shadow light rgb(0.36, 0.33, 0.55) 22 % / dark black 60 %, radius 0.11 × size,
+  y 0.06 × size; highlight shadow light white / dark white 5 %, radius 0.05 × size, offset −0.03 × size.
+- **Face** (r 0.84): light rgb(0.93, 0.93, 0.948) with a rgb(0.30, 0.28, 0.45) 14 % 2 pt edge; dark unchanged
+  (rgb(0.13, 0.14, 0.16), black 35 % edge). Unlit ticks `VK.fg` 14 %, bezel ticks `VK.fg` 9 %, band marker `VK.fg`.
+- **Gloss swoosh** (`VKDialGloss`): an ellipse 0.95 × 0.26 of the size, rotated −18°, horizontal gradient 0 → white
+  95 % (light) / 13 % (dark) → 0, blur 0.02 × size, masked to the face.
+- Lit-tick glow: dark hue 90 % r 5 (unchanged), light hue 45 % r 5. The word under the number uses `hue.text`.
+
+### 13.5 Icons, pictures, other pieces
+
+- The 3D icons' baked contact shadow (radial black 50 %) is heavy on light: each `kaja-*` imageset gets a **light
+  appearance variant** with the shadow at 22 % (generated from the dark SVG by script; nothing else changes).
+- Cutlery beside the Kaja dial: light silver rgb(0.55, 0.57, 0.64) 55 % → 22 %.
+- Equalizer unlit tick: dark white 12 %, light black 9 %.
+- Glass chrome (tab bar, „+”, Kérdezd Boopot, top buttons) is Liquid Glass and follows the look by itself.
+- Painted Napkelte skies / photo heads on the older NK pages keep their pictures; their white type gets the same
+  gradient-under-type rule (§ Napkelte) and the ink tokens elsewhere.

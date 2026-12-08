@@ -216,7 +216,7 @@ struct GlucoseDetail: View {
         .presentationBackground { EtelGround() }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private func section(_ label: String, @ViewBuilder _ content: () -> some View) -> some View {

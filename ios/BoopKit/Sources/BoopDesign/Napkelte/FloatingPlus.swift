@@ -21,7 +21,7 @@ public struct NKFloatingPlus: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)
-                .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+                .shadow(color: VK.shade(0.35), radius: 12, y: 4)
                 .accessibilityLabel("Rögzítés")
             }
             .padding(.trailing, 20)

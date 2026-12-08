@@ -114,8 +114,19 @@ import UIKit
         #expect(Self.contrast(ofSoftTextOn: Color(hex: 0x777777)) < 4.5)
     }
 
+    /// The tinted fills are dark-look cards (the light look draws the pillow instead, §13.3).
+    private static var darkEnv: EnvironmentValues { var e = EnvironmentValues(); e.colorScheme = .dark; return e }
+
+    @Test func secondaryTextReadsOnTheLightPillow() {
+        var e = EnvironmentValues(); e.colorScheme = .light
+        let soft = EtelSoft().resolve(in: e), a = Double(soft.opacity)
+        let pillow = [0.962, 0.962, 0.976]
+        let text = zip([soft.red, soft.green, soft.blue].map(Double.init), pillow).map { $0 * a + $1 * (1 - a) }
+        #expect(Self.ratio(text, pillow) >= 4.5)
+    }
+
     private static func rgb(_ color: Color) -> [Double] {
-        let c = color.resolve(in: EnvironmentValues())
+        let c = color.resolve(in: darkEnv)
         return [c.red, c.green, c.blue].map(Double.init)
     }
 
@@ -131,7 +142,7 @@ import UIKit
 
     /// `.etelSoft` laid over the fill, as the screen mixes it.
     private static func contrast(ofSoftTextOn fill: Color) -> Double {
-        let ground = rgb(fill), soft = EtelSoft().resolve(in: EnvironmentValues())
+        let ground = rgb(fill), soft = EtelSoft().resolve(in: darkEnv)
         let a = Double(soft.opacity)
         let text = zip([soft.red, soft.green, soft.blue].map(Double.init), ground).map { $0 * a + $1 * (1 - a) }
         return ratio(text, ground)

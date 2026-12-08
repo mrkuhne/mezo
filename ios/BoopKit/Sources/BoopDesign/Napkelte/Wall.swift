@@ -28,21 +28,21 @@ public struct NKWallQuestion: View {
                 NKMono("KÉRDEZEK")
                 Spacer()
             }
-            Text(prompt).nkFont(25, design: .serif).foregroundStyle(.white)
+            Text(prompt).nkFont(25, design: .serif).foregroundStyle(VK.fg)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-            Text(sub).nkFont(13.5).lineSpacing(3).foregroundStyle(.white.opacity(0.72))
+            Text(sub).nkFont(13.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             HStack(spacing: 10) {
                 Button(action: onAnswer) {
                     Text(answer).nkFont(15, .semibold).foregroundStyle(NK.ground)
                         .padding(.horizontal, 20).frame(height: 44)
-                        .background(Capsule().fill(.white.opacity(0.95))).contentShape(Capsule())
+                        .background(Capsule().fill(VK.fg.opacity(0.95))).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 Button(action: onLater) {
-                    Text(later).nkFont(15, .medium).foregroundStyle(.white.opacity(0.8))
+                    Text(later).nkFont(15, .medium).foregroundStyle(VK.fg.opacity(0.8))
                         .padding(.horizontal, 18).frame(height: 44)
-                        .background(Capsule().stroke(.white.opacity(0.35))).contentShape(Capsule())
+                        .background(Capsule().stroke(VK.fg.opacity(0.35))).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -106,7 +106,7 @@ public struct NKWallHero: View {
                     NKMono(item.eyebrow)
                     Spacer(minLength: 8)
                     if !item.when.isEmpty {
-                        Text(item.when).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                        Text(item.when).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5))
                     }
                 }
                 if let big = item.big {
@@ -115,7 +115,7 @@ public struct NKWallHero: View {
                             .foregroundStyle(item.hue.glow).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.6)
                         if !item.bigUnit.isEmpty {
-                            Text(item.bigUnit).nkFont(13).foregroundStyle(.white.opacity(0.6))
+                            Text(item.bigUnit).nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                         }
                     }
                     .padding(.top, 10)
@@ -130,8 +130,8 @@ public struct NKWallHero: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.07))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.white.opacity(0.12))))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VK.fg.opacity(0.07))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(VK.fg.opacity(0.12))))
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 }
@@ -147,20 +147,20 @@ struct NKWallActions: View {
                 Button { onAct(p) } label: {
                     Text(p).nkFont(14.5, .semibold).foregroundStyle(NK.ground)
                         .padding(.horizontal, 18).frame(height: 40)
-                        .background(Capsule().fill(.white.opacity(0.95))).contentShape(Capsule())
+                        .background(Capsule().fill(VK.fg.opacity(0.95))).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
             if let s = item.secondary {
                 Button { onAct(s) } label: {
-                    Text(s).nkFont(14.5, .medium).foregroundStyle(.white.opacity(0.85))
+                    Text(s).nkFont(14.5, .medium).foregroundStyle(VK.fg.opacity(0.85))
                         .padding(.horizontal, 16).frame(height: 40)
-                        .background(Capsule().stroke(.white.opacity(0.35))).contentShape(Capsule())
+                        .background(Capsule().stroke(VK.fg.opacity(0.35))).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
             Button(action: onWhy) {
-                Text("miért?").nkFont(14, .medium).foregroundStyle(.white.opacity(0.6))
+                Text("miért?").nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.6))
                     .underline(true, pattern: .dot).frame(height: 40)
             }
             .buttonStyle(.plain)
@@ -184,13 +184,13 @@ public struct NKWallRows: View {
         if !items.isEmpty {
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-                    if i > 0 { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5).padding(.leading, 68) }
+                    if i > 0 { Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5).padding(.leading, 68) }
                     row(item)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.06))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.white.opacity(0.1))))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VK.fg.opacity(0.06))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(VK.fg.opacity(0.1))))
         }
     }
 
@@ -198,7 +198,7 @@ public struct NKWallRows: View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
                 if let photo = item.photo {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08))
+                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08))
                         .overlay { photo.resizable().scaledToFill().nkPhotoTone() }
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 } else {
@@ -212,12 +212,12 @@ public struct NKWallRows: View {
                     NKMono(item.eyebrow)
                     Spacer(minLength: 6)
                     if !item.when.isEmpty {
-                        Text(item.when).nkFont(10.5, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                        Text(item.when).nkFont(10.5, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
                     }
                 }
                 NKHueText(item.text, hue: item.hue, size: 15, opacity: 0.95)
                 if !item.sub.isEmpty {
-                    Text(item.sub).nkFont(12.5).foregroundStyle(.white.opacity(0.58))
+                    Text(item.sub).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.58))
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(spacing: 14) {
@@ -230,12 +230,12 @@ public struct NKWallRows: View {
                     // the card's "no" (Átrendezés „Most nem") as a quiet link; the pressed label goes back to the wiring
                     if let sec = item.secondary {
                         Button { onAct(item.id, sec) } label: {
-                            Text(sec).nkFont(13.5, .medium).foregroundStyle(.white.opacity(0.7))
+                            Text(sec).nkFont(13.5, .medium).foregroundStyle(VK.fg.opacity(0.7))
                         }
                         .buttonStyle(.plain)
                     }
                     Button { onWhy(item.id) } label: {
-                        Text("miért?").nkFont(13).foregroundStyle(.white.opacity(0.5))
+                        Text("miért?").nkFont(13).foregroundStyle(VK.fg.opacity(0.5))
                             .underline(true, pattern: .dot)
                     }
                     .buttonStyle(.plain)
@@ -245,9 +245,9 @@ public struct NKWallRows: View {
             if let big = item.big {
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(big).font(.custom(Lagy.outfitFamily, size: 19).weight(.medium))
-                        .foregroundStyle(.white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                        .foregroundStyle(VK.fg).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     if !item.bigUnit.isEmpty {
-                        Text(item.bigUnit).nkFont(10.5).foregroundStyle(.white.opacity(0.5))
+                        Text(item.bigUnit).nkFont(10.5).foregroundStyle(VK.fg.opacity(0.5))
                     }
                 }
             }
@@ -265,14 +265,14 @@ public struct NKWallQuiet: View {
     public var body: some View {
         HStack(alignment: .top, spacing: 14) {
             StillOrb(palette: hue.orb, size: 34, level: 0.8)
-            Text(line).nkFont(17, design: .serif).foregroundStyle(.white.opacity(0.9))
+            Text(line).nkFont(17, design: .serif).foregroundStyle(VK.fg.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 18).padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.05))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.white.opacity(0.09))))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VK.fg.opacity(0.05))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(VK.fg.opacity(0.09))))
         .accessibilityElement(children: .combine)
     }
 }
@@ -297,13 +297,13 @@ public struct NKFoldRow<Content: View>: View {
             } label: {
                 HStack(spacing: 10) {
                     Capsule().fill(hue.glow).frame(width: 3, height: 15)
-                    Text(title).nkFont(16, .medium).foregroundStyle(.white)
+                    Text(title).nkFont(16, .medium).foregroundStyle(VK.fg)
                     if !sub.isEmpty {
-                        Text(sub).nkFont(13).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
+                        Text(sub).nkFont(13).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1)
                     }
                     Spacer(minLength: 6)
                     Image(systemName: "chevron.down").nkFont(13, .semibold)
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(VK.fg.opacity(0.5))
                         .rotationEffect(.degrees(open ? 0 : -90))
                 }
                 .padding(.horizontal, 16).frame(minHeight: 52)
@@ -320,8 +320,8 @@ public struct NKFoldRow<Content: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white.opacity(0.05))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.09))))
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VK.fg.opacity(0.05))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(VK.fg.opacity(0.09))))
     }
 }
 
@@ -332,10 +332,10 @@ public struct NKSettledRow: View {
     public var body: some View {
         HStack(spacing: 10) {
             NKDoneTick(hue: hue)
-            Text(line).nkFont(14).foregroundStyle(.white.opacity(0.8))
+            Text(line).nkFont(14).foregroundStyle(VK.fg.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
-            Text(at).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+            Text(at).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
         }
         .padding(.vertical, 8)
         .accessibilityElement(children: .combine)

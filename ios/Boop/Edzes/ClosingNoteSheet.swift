@@ -51,7 +51,7 @@ struct ClosingNoteSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .onAppear { focused = true }
     }
 }

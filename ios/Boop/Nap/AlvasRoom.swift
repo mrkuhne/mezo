@@ -51,7 +51,7 @@ struct AlvasRoom: View {
                 .presentationBackground(VK.ground)
                 .presentationDragIndicator(.visible)
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         #if DEBUG
         .onAppear { if let t = UserDefaults.standard.string(forKey: "previewRoomTab") { selected = t } }
         #endif

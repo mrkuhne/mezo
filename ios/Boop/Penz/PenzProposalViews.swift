@@ -384,7 +384,7 @@ struct PenzProposalWhySheet: View {
         .presentationBackground(NK.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

@@ -34,7 +34,7 @@ struct EvesTervBlokkSheet: View {
             UjBlokkBottomBar(title: "Kész") { dismiss() }
         }
         .background(VK.ground)
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private func content(_ block: WireYearBlock, plan: WireYearPlan) -> some View {

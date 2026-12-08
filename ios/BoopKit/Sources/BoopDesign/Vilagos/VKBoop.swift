@@ -46,7 +46,7 @@ public struct VKBoopMessageCard: View {
                         if let time { Text(time).font(.footnote).foregroundStyle(VK.ink3) }
                         Spacer()
                         Image(systemName: "arrow.right").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                            .frame(width: 44, height: 44).background(.white.opacity(0.10), in: .circle)
+                            .frame(width: 44, height: 44).background(VK.fg.opacity(0.10), in: .circle)
                             .accessibilityHidden(true)
                     }
                 }

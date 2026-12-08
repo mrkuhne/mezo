@@ -568,7 +568,7 @@ struct KajaGoalsPage: View {
                                         .font(.caption).foregroundStyle(VK.ink3)
                                     Spacer()
                                     Button("Átírom") { editing = g }
-                                        .font(.caption.weight(.semibold)).foregroundStyle(VKHue.kaja.light)
+                                        .font(.caption.weight(.semibold)).foregroundStyle(VKHue.kaja.text)
                                         .accessibilityLabel("\(g.name) célját átírom")
                                 }
                             }
@@ -622,7 +622,7 @@ struct KVGoalEditor: View {
                 Button {
                     Task { saving = true; if await onSet(goal.key, nil) { onDone() }; saving = false }
                 } label: {
-                    Text("Vissza az automatikusra").font(.subheadline.weight(.semibold)).foregroundStyle(VKHue.kaja.light)
+                    Text("Vissza az automatikusra").font(.subheadline.weight(.semibold)).foregroundStyle(VKHue.kaja.text)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.plain).disabled(saving)

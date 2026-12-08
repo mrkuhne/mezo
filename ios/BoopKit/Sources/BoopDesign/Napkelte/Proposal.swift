@@ -33,13 +33,13 @@ public struct NKProposalCard: View {
                 NKMono("BOOP JAVASOLJA")
                 Spacer()
                 Button(action: onWhy) {
-                    Text("miért?").nkFont(14, .semibold).foregroundStyle(.white).underline(pattern: .dot)
+                    Text("miért?").nkFont(14, .semibold).foregroundStyle(VK.fg).underline(pattern: .dot)
                         .padding(.vertical, 4).padding(.leading, 8)
                 }
                 .buttonStyle(.plain)
             }
-            Text(text).nkFont(compact ? 19 : 21, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Text(sub).nkFont(14).lineSpacing(2).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(compact ? 19 : 21, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
+            Text(sub).nkFont(14).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 pill("Elfogadom", primary: true, onAccept)
                 pill("Most nem", primary: false, onDismiss)
@@ -49,7 +49,7 @@ public struct NKProposalCard: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.1))
+            RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VK.fg.opacity(0.1))
                 .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .stroke(LinearGradient(colors: [.white.opacity(0.32), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 1)))
     }
@@ -73,11 +73,11 @@ public struct NKProposalCard: View {
             }
             .frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 1) {
-                Text(line).nkFont(14.5, .medium).foregroundStyle(.white.opacity(ok ? 1 : 0.6))
-                Text(ok ? "Elfogadtad" : "Szólok, ha újra számít").nkFont(12.5).foregroundStyle(.white.opacity(0.45))
+                Text(line).nkFont(14.5, .medium).foregroundStyle(VK.fg.opacity(ok ? 1 : 0.6))
+                Text(ok ? "Elfogadtad" : "Szólok, ha újra számít").nkFont(12.5).foregroundStyle(VK.fg.opacity(0.45))
             }
             Spacer(minLength: 8)
-            Button(action: onWhy) { Text("miért?").nkFont(13, .medium).foregroundStyle(.white.opacity(0.6)).padding(.vertical, 6) }
+            Button(action: onWhy) { Text("miért?").nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.6)).padding(.vertical, 6) }
                 .buttonStyle(.plain)
         }
         .padding(14)
@@ -107,12 +107,12 @@ public struct NKWhyBody: View {
                         StillOrb(palette: Hue.forma.orb, size: 22, level: 0.8)
                         NKMono("MIÉRT JAVASLOM?")
                     }
-                    Text(title).nkFont(32, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                    Text(title).nkFont(32, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 22).padding(.bottom, 4)
             }
             VStack(alignment: .leading, spacing: 26) {
-                Text(sub).nkFont(16).lineSpacing(3).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                Text(sub).nkFont(16).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
 
                 if !facts.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
@@ -122,11 +122,11 @@ public struct NKWhyBody: View {
                                 let f = facts[i]
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                                        Text(f.value).font(.nkNumber(26)).foregroundStyle(.white)
-                                        Text(f.unit).nkFont(12).foregroundStyle(.white.opacity(0.6))
+                                        Text(f.value).font(.nkNumber(26)).foregroundStyle(VK.fg)
+                                        Text(f.unit).nkFont(12).foregroundStyle(VK.fg.opacity(0.6))
                                     }
                                     .lineLimit(1).minimumScaleFactor(0.7)
-                                    Text(f.label).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                                    Text(f.label).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                                 }
                                 .padding(14).frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading).nkGlass(20)
                             }
@@ -142,13 +142,13 @@ public struct NKWhyBody: View {
                             HStack(alignment: .top, spacing: 12) {
                                 StillOrb(palette: e.palette, size: 22, level: 0.7).padding(.top, 1)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(e.label.uppercased()).nkFont(11, .semibold, design: .monospaced).tracking(1.2).foregroundStyle(.white.opacity(0.75))
+                                    Text(e.label.uppercased()).nkFont(11, .semibold, design: .monospaced).tracking(1.2).foregroundStyle(VK.fg.opacity(0.75))
                                     Text(e.text).nkFont(15).lineSpacing(2).italic(e.doubt)
-                                        .foregroundStyle(.white.opacity(e.doubt ? 0.7 : 0.92)).fixedSize(horizontal: false, vertical: true)
+                                        .foregroundStyle(VK.fg.opacity(e.doubt ? 0.7 : 0.92)).fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             .padding(.vertical, 12)
-                            if k < experts.count - 1 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 34) }
+                            if k < experts.count - 1 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 34) }
                         }
                     }
                     .padding(.horizontal, 18).padding(.vertical, 14)
@@ -160,7 +160,7 @@ public struct NKWhyBody: View {
                     StillOrb(palette: Hue.forma.orb, size: 26, level: 0.8)
                     VStack(alignment: .leading, spacing: 4) {
                         NKMono("BOOP")
-                        Text(closing).nkFont(18, design: .serif).lineSpacing(3).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                        Text(closing).nkFont(18, design: .serif).lineSpacing(3).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }

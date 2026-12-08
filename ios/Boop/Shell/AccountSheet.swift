@@ -19,6 +19,8 @@ struct AccountSheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .ma, eyebrow: "Fiók", title: "A fiókod") {
+            // light mode (mezo-r36n9.288.27): hidden until every screen is swept; DEBUG `-appearanceCard YES` shows it
+            if AppearanceCard.visible { AppearanceCard() }
             EnAccountSection(me: me, asking: $askingSignOut)
         }
         .confirmationDialog("Kijelentkezel?", isPresented: $askingSignOut, titleVisibility: .visible) {

@@ -131,7 +131,7 @@ struct ScoreDimensionDetail: View {
         .presentationBackground { EtelGround() }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     @ViewBuilder private var header: some View {

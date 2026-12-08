@@ -370,7 +370,7 @@ private struct Splash: View {
             VK.ground.ignoresSafeArea()
             VKBoopDot(size: 72)
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

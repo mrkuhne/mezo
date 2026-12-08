@@ -8,11 +8,11 @@ public struct NKTile<G: View>: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(label).nkFont(10.5, .medium, design: .monospaced).tracking(1.2).foregroundStyle(.white.opacity(0.6)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).nkFont(10.5, .medium, design: .monospaced).tracking(1.2).foregroundStyle(VK.fg.opacity(0.6)).lineLimit(1).minimumScaleFactor(0.7)
             graphic.frame(height: 56).frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 1) {
-                Text(value).font(.nkNumber(19)).foregroundStyle(.white).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
-                Text(sub).nkFont(11).foregroundStyle(.white.opacity(0.5)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(value).font(.nkNumber(19)).foregroundStyle(VK.fg).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
+                Text(sub).nkFont(11).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
         .padding(14)
@@ -43,7 +43,7 @@ public struct WaterGlass: View {
     public init(level: Double, dropping: Bool = false) { self.level = level; self.dropping = dropping }
     public var body: some View {
         ZStack(alignment: .bottom) {
-            GlassShape().fill(.white.opacity(0.06))
+            GlassShape().fill(VK.fg.opacity(0.06))
             TimelineView(.animation(paused: reduceMotion)) { tl in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 Canvas { ctx, s in
@@ -56,7 +56,7 @@ public struct WaterGlass: View {
                 }
             }
             .clipShape(GlassShape())
-            GlassShape().stroke(.white.opacity(0.55), lineWidth: 1.4)
+            GlassShape().stroke(VK.fg.opacity(0.55), lineWidth: 1.4)
             Circle().fill(Color(hex: 0x9ED4F5)).frame(width: 7, height: 7).offset(y: dropping ? -10 : -64).opacity(dropping ? 1 : 0)
         }
         .frame(width: 36, height: 52)
@@ -74,12 +74,12 @@ public struct StepTrail: View {
             p.move(to: CGPoint(x: 4, y: s.height - 6))
             p.addCurve(to: CGPoint(x: s.width * 0.5, y: s.height * 0.45), control1: CGPoint(x: s.width * 0.35, y: s.height), control2: CGPoint(x: s.width * 0.1, y: s.height * 0.4))
             p.addCurve(to: CGPoint(x: s.width - 4, y: 6), control1: CGPoint(x: s.width * 0.9, y: s.height * 0.5), control2: CGPoint(x: s.width * 0.6, y: 0))
-            ctx.stroke(p, with: .color(.white.opacity(0.18)), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [1, 5]))
+            ctx.stroke(p, with: .color(VK.fg.opacity(0.18)), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [1, 5]))
             let lit = p.trimmedPath(from: 0, to: min(1, max(0, progress)))
             var g = ctx; g.addFilter(.blur(radius: 4)); g.stroke(lit, with: .color(Hue.mozgas.glow), lineWidth: 4)
             ctx.stroke(lit, with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             if let end = lit.currentPoint { ctx.fill(Path(ellipseIn: CGRect(x: end.x - 4.5, y: end.y - 4.5, width: 9, height: 9)), with: .color(.white)) }
-            ctx.fill(Path(ellipseIn: CGRect(x: s.width - 8, y: 2, width: 8, height: 8)), with: .color(.white.opacity(0.35)))
+            ctx.fill(Path(ellipseIn: CGRect(x: s.width - 8, y: 2, width: 8, height: 8)), with: .color(VK.fg.opacity(0.35)))
         }
         .accessibilityHidden(true)
     }
@@ -131,7 +131,7 @@ public struct LevelBars: View {
         HStack(alignment: .bottom, spacing: 8) {
             ForEach(values.indices, id: \.self) { i in
                 ZStack(alignment: .bottom) {
-                    Capsule().fill(.white.opacity(0.1))
+                    Capsule().fill(VK.fg.opacity(0.1))
                     Capsule().fill(i < tints.count ? tints[i] : .white).frame(height: 52 * min(1, max(0, values[i])))
                 }
                 .frame(width: wide ? 22 : 12, height: 52)

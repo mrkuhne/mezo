@@ -1,0 +1,97 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+// Light mode (mezo-r36n9.288.27): the user's choice of look — Sötét, Világos or Rendszer szerint — and the colour
+// helper every kit token is built on, so one token answers in both looks.
+
+/// The user's appearance choice. Stored under `VKAppearance.storageKey` in the standard defaults.
+public enum VKAppearance: String, CaseIterable, Sendable, Identifiable {
+    case dark, light, system
+    public static let storageKey = "boop.appearance"
+    /// Dark stays the default: nothing changes until he picks another look.
+    public static let fallback: VKAppearance = .dark
+    public var id: String { rawValue }
+    public var label: String {
+        switch self {
+        case .dark: "Sötét"
+        case .light: "Világos"
+        case .system: "Rendszer szerint"
+        }
+    }
+    /// The scheme to force at the root; `nil` follows the phone.
+    public var scheme: ColorScheme? {
+        switch self {
+        case .dark: .dark
+        case .light: .light
+        case .system: nil
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// The resolved look (never `nil`), set once at the root so sheets and covers can pin the same one —
+    /// a presentation given `nil` does not reliably follow the phone.
+    @Entry public var vkScheme: ColorScheme = .dark
+}
+
+extension View {
+    /// Pins a sheet, cover or page to the user's look (replaces the old hard `.preferredColorScheme(.dark)`).
+    public func vkScheme() -> some View { modifier(VKSchemeModifier()) }
+
+    /// The app root: applies the stored choice and hands the resolved look down to every presentation.
+    public func vkAppearanceRoot() -> some View { modifier(VKAppearanceRoot()) }
+}
+
+private struct VKSchemeModifier: ViewModifier {
+    @Environment(\.vkScheme) private var scheme
+    func body(content: Content) -> some View { content.preferredColorScheme(scheme) }
+}
+
+private struct VKAppearanceRoot: ViewModifier {
+    @AppStorage(VKAppearance.storageKey) private var raw = VKAppearance.fallback.rawValue
+    func body(content: Content) -> some View {
+        let choice = VKAppearance(rawValue: raw) ?? .fallback
+        SystemSchemeReader { system in
+            content
+                .environment(\.vkScheme, choice.scheme ?? system)
+                .preferredColorScheme(choice.scheme ?? system)
+                .animation(.easeInOut(duration: 0.25), value: raw)
+        }
+    }
+}
+
+/// Reads the phone's own look, which the root override would otherwise hide.
+private struct SystemSchemeReader<Content: View>: View {
+    @ViewBuilder var content: (ColorScheme) -> Content
+    @State private var system: ColorScheme = .dark
+    var body: some View {
+        content(system)
+            .onAppear { system = Self.current() }
+        #if canImport(UIKit)
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                system = Self.current()
+            }
+        #endif
+    }
+    static func current() -> ColorScheme {
+        #if canImport(UIKit)
+        return UIScreen.main.traitCollection.userInterfaceStyle == .light ? .light : .dark
+        #else
+        return .dark
+        #endif
+    }
+}
+
+
+extension Color {
+    /// One colour with a dark and a light answer, resolved by the view's own look.
+    public static func vk(_ dark: Color, light: Color) -> Color {
+        #if canImport(UIKit)
+        return Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? UIColor(light) : UIColor(dark) })
+        #else
+        return dark
+        #endif
+    }
+}

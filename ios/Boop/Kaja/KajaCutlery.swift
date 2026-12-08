@@ -8,7 +8,7 @@ struct KVFork: View {
     var body: some View {
         Canvas { ctx, sz in
             let w = sz.width, h = sz.height
-            let shade = GraphicsContext.Shading.linearGradient(Gradient(colors: [.white.opacity(0.42), .white.opacity(0.16)]),
+            let shade = GraphicsContext.Shading.linearGradient(Gradient(colors: [Color.vk(.white.opacity(0.42), light: Color(red: 0.55, green: 0.57, blue: 0.64).opacity(0.55)), Color.vk(.white.opacity(0.16), light: Color(red: 0.55, green: 0.57, blue: 0.64).opacity(0.22))]),
                                                                startPoint: .zero, endPoint: CGPoint(x: w, y: h))
             for i in 0..<4 {
                 let x = w * (0.18 + Double(i) * 0.215)
@@ -26,7 +26,7 @@ struct KVKnife: View {
     var body: some View {
         Canvas { ctx, sz in
             let w = sz.width, h = sz.height
-            let shade = GraphicsContext.Shading.linearGradient(Gradient(colors: [.white.opacity(0.42), .white.opacity(0.16)]),
+            let shade = GraphicsContext.Shading.linearGradient(Gradient(colors: [Color.vk(.white.opacity(0.42), light: Color(red: 0.55, green: 0.57, blue: 0.64).opacity(0.55)), Color.vk(.white.opacity(0.16), light: Color(red: 0.55, green: 0.57, blue: 0.64).opacity(0.22))]),
                                                                startPoint: .zero, endPoint: CGPoint(x: w, y: h))
             var blade = Path()
             blade.move(to: CGPoint(x: w * 0.30, y: h * 0.52))

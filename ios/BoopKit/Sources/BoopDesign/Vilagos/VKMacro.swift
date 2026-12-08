@@ -58,16 +58,16 @@ public struct VKMacroTile: View {
         VStack(spacing: 4) {
             VKMacroIcon(macro: macro, size: 26).opacity(value == nil ? 0.45 : 1)
             Text(value ?? "–").nkFont(numberSize, .medium).monospacedDigit()
-                .foregroundStyle(value == nil ? .white.opacity(0.6) : .white)
+                .foregroundStyle(value == nil ? VK.fg.opacity(0.6) : VK.fg)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            Text(macro == .kcal ? "kcal" : "g \(macro.word)").nkFont(11).foregroundStyle(.white.opacity(0.7))
+            Text(macro == .kcal ? "kcal" : "g \(macro.word)").nkFont(11).foregroundStyle(VK.fg.opacity(0.7))
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 11).padding(.horizontal, 3)
         .background {
             if look.card?.shine == true { VKGlass(radius: 18) }
-            else { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.black.opacity(0.2)) }
+            else { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.scrim(0.2)) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(macro.word): \(value.map { "\($0) \(macro.spokenUnit)" } ?? "nincs adat")")
@@ -92,10 +92,10 @@ public struct VKMacroChip: View {
         HStack(spacing: 3) {
             VKMacroIcon(macro: macro, size: iconSize)
             Text(macro == .kcal ? Self.grouped(Int(amount.rounded())) : "\(Int(amount.rounded())) g")
-                .font(font).foregroundStyle(.white.opacity(0.9)).monospacedDigit()
+                .font(font).foregroundStyle(VK.fg.opacity(0.9)).monospacedDigit()
         }
         .padding(.horizontal, capsule ? 8 : 0).frame(minHeight: capsule ? 26 : nil)
-        .background { if capsule { Capsule().fill(.white.opacity(0.08)) } }
+        .background { if capsule { Capsule().fill(VK.fg.opacity(0.08)) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(macro.word) \(Int(amount.rounded())) \(macro.spokenUnit)")
     }

@@ -197,7 +197,7 @@ private struct EdzesFulTodayCard: View {
                 HStack(spacing: 10) {
                     EdzesFulGlyphOrb(icon: icon, hue: EdzesFulHue.gym, size: 30)
                     Text(today.label.uppercased()).font(.caption.weight(.bold)).tracking(1.2)
-                        .foregroundStyle(EdzesFulHue.gym.light)
+                        .foregroundStyle(EdzesFulHue.gym.text)
                     if today.progress != nil {
                         Text("FUT").font(.caption2.weight(.heavy)).tracking(1).foregroundStyle(.black.opacity(0.8))
                             .padding(.horizontal, 7).padding(.vertical, 2)
@@ -330,14 +330,14 @@ struct EdzesFulBigButton: View {
                 Image(systemName: icon).font(.subheadline.weight(.semibold))
                 Text(title).font(.subheadline.weight(.semibold))
             }
-            .foregroundStyle(filled ? hue.light : VK.ink)
+            .foregroundStyle(filled ? Color.vk(hue.light, light: .white) : VK.ink)
             .frame(maxWidth: .infinity, minHeight: 46)
             .background {
                 if filled {
-                    Capsule().fill(hue.strong.opacity(0.22))
+                    Capsule().fill(Color.vk(hue.strong.opacity(0.22), light: hue.strong))
                         .overlay(Capsule().strokeBorder(hue.light.opacity(0.35), lineWidth: 1))
                 } else {
-                    Capsule().fill(.white.opacity(0.08)).overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1))
+                    Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.14), lineWidth: 1))
                 }
             }
             .contentShape(Capsule())
@@ -464,7 +464,7 @@ private struct EdzesFulBuildCard: View {
                 HStack(alignment: .top, spacing: 16) {
                     EdzesFulGlyphOrb(icon: "calendar.badge.plus", hue: EdzesFulHue.gym)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("MEZOCIKLUS").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(EdzesFulHue.gym.light)
+                        Text("MEZOCIKLUS").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(EdzesFulHue.gym.text)
                         Text("Mezociklus építése / indítása").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }

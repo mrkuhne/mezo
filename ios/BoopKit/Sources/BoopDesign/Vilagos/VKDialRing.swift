@@ -31,6 +31,43 @@ public func vkDialTickRange(band: ClosedRange<Double>, max: Double, ticks: Int) 
     return index(band.lowerBound)...index(band.upperBound)
 }
 
+/// The raised plate under the dial (§13.4, both looks): a white disc lifted by a wide lavender shadow and a
+/// bright top-left edge, the face set into it — the Bevel-like embossed gauge.
+struct VKDialPlate: View {
+    let size: CGFloat
+    var dark = false
+    var body: some View {
+        let top = dark ? Color(red: 0.23, green: 0.235, blue: 0.26) : .white
+        let bottom = dark ? Color(red: 0.135, green: 0.14, blue: 0.155) : Color(red: 0.95, green: 0.95, blue: 0.97)
+        Circle().fill(LinearGradient(colors: [top, bottom], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(Circle().strokeBorder(LinearGradient(colors: dark ? [.white.opacity(0.28), .black.opacity(0.4)]
+                                                                  : [.white, Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10)],
+                                                          startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
+            .shadow(color: dark ? .black.opacity(0.6) : Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.22),
+                    radius: size * 0.11, x: 0, y: size * 0.06)
+            .shadow(color: dark ? .white.opacity(0.05) : .white, radius: size * 0.05, x: -size * 0.03, y: -size * 0.03)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A soft glossy swoosh across the dial's face (§13).
+struct VKDialGloss: View {
+    let size: CGFloat
+    var dark = false
+    var body: some View {
+        let peak = dark ? 0.13 : 0.95
+        Ellipse()
+            .fill(LinearGradient(colors: [.white.opacity(0.0), .white.opacity(peak), .white.opacity(0.0)], startPoint: .leading, endPoint: .trailing))
+            .frame(width: size * 0.95, height: size * 0.26)
+            .rotationEffect(.degrees(-18))
+            .offset(y: size * 0.02)
+            .blur(radius: size * 0.02)
+            .mask(Circle().frame(width: size * 1.68 / 2, height: size * 1.68 / 2))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 public struct VKDialRing: View {
     let value: Double?
     let max: Double
@@ -47,6 +84,7 @@ public struct VKDialRing: View {
 
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
 
     static let ticks = 64
     static let start = 135.0
@@ -72,12 +110,14 @@ public struct VKDialRing: View {
 
     public var body: some View {
         ZStack {
-            Circle().fill(RadialGradient(colors: [.white.opacity(0.10), .white.opacity(0.03)],
+            VKDialPlate(size: size, dark: scheme == .dark)
+            Circle().fill(RadialGradient(colors: [Color.vk(.white.opacity(0.10), light: .white), Color.vk(.white.opacity(0.03), light: .white.opacity(0.75))],
                                          center: .init(x: 0.4, y: 0.3), startRadius: 4, endRadius: size * 0.7))
-            Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.04)],
+            Circle().strokeBorder(LinearGradient(colors: [Color.vk(.white.opacity(0.22), light: .white), Color.vk(.white.opacity(0.04), light: .black.opacity(0.08))],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
             VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
                         over: over && state == .normal && value != nil)
+            VKDialGloss(size: size, dark: scheme == .dark)
             centre
             if endLabels {
                 Text("0").font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)
@@ -105,7 +145,7 @@ public struct VKDialRing: View {
             VStack(spacing: 2) {
                 Text("\(done)/\(of)").font(.system(size: size * 0.18, weight: .light)).monospacedDigit()
                     .foregroundStyle(VK.ink)
-                Text("Tanulom").font(.system(size: Swift.max(10, size * 0.075), weight: .medium)).foregroundStyle(hue.light)
+                Text("Tanulom").font(.system(size: Swift.max(10, size * 0.075), weight: .medium)).foregroundStyle(hue.text)
             }
         case .nodata:
             Text("–").font(.system(size: size * 0.24, weight: .light)).foregroundStyle(VK.ink3)
@@ -116,7 +156,7 @@ public struct VKDialRing: View {
                         .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6).lineLimit(1)
                     if let word {
                         Text(word).font(.system(size: Swift.max(10, size * 0.08), weight: .medium))
-                            .foregroundStyle(hue.light).lineLimit(1).minimumScaleFactor(0.7)
+                            .foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
                     }
                 }
                 .padding(.horizontal, size * 0.18)
@@ -171,16 +211,16 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                 var p = Path()
                 p.move(to: CGPoint(x: c.x + cos(a) * (r - 2), y: c.y + sin(a) * (r - 2)))
                 p.addLine(to: CGPoint(x: c.x + cos(a) * (r - 8), y: c.y + sin(a) * (r - 8)))
-                ctx.stroke(p, with: .color(.white.opacity(0.09)), lineWidth: 1)
+                ctx.stroke(p, with: .color(VK.fg.opacity(0.09)), lineWidth: 1)
             }
             let face = Path(ellipseIn: CGRect(x: c.x - r * 0.84, y: c.y - r * 0.84, width: r * 1.68, height: r * 1.68))
-            ctx.fill(face, with: .color(Color(red: 0.13, green: 0.14, blue: 0.16)))
-            ctx.stroke(face, with: .color(.black.opacity(0.35)), lineWidth: 2)
+            ctx.fill(face, with: .color(Color.vk(Color(red: 0.13, green: 0.14, blue: 0.16), light: Color(red: 0.93, green: 0.93, blue: 0.948))))
+            ctx.stroke(face, with: .color(Color.vk(.black.opacity(0.35), light: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.14))), lineWidth: 2)
 
             let ticks = VKDialRing.ticks
             let litCount = lit ? vkDialLitTicks(value: shown, max: max, ticks: ticks) : 0
             var glow = ctx
-            glow.addFilter(.shadow(color: hue.strong.opacity(0.9), radius: 5))
+            glow.addFilter(.shadow(color: Color.vk(hue.strong.opacity(0.9), light: hue.strong.opacity(0.45)), radius: 5))
             for i in 0..<ticks {
                 let t = Double(i) / Double(ticks - 1)
                 let a = (VKDialRing.start + VKDialRing.sweep * t) * .pi / 180
@@ -193,7 +233,7 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                     glow.stroke(p, with: .color(hue.light.mix(with: hue.strong, by: t)),
                                 style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
                 } else {
-                    ctx.stroke(p, with: .color(.white.opacity(0.14)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    ctx.stroke(p, with: .color(VK.fg.opacity(0.14)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 }
             }
             if let band {
@@ -209,7 +249,7 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                     var tick = Path()
                     tick.move(to: CGPoint(x: c.x + cos(av) * r * 0.77, y: c.y + sin(av) * r * 0.77))
                     tick.addLine(to: CGPoint(x: c.x + cos(av) * r * 0.86, y: c.y + sin(av) * r * 0.86))
-                    ctx.stroke(tick, with: .color(.white), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                    ctx.stroke(tick, with: .color(VK.fg), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
                 }
             }
             if over {

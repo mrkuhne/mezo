@@ -8,12 +8,13 @@ enum EtelLook {
     static let soft = 0.9
 
     /// A lit number or word on a card.
-    static let lit = Color(hex: 0xC6F5B8)
+    static let lit = Color.vk(Color(hex: 0xC6F5B8), light: VKHue.kaja.text)
 
     static var room: NKRoomLook {
         var l = NKRoomLook()
         l.card = EtelTone.base.paint()
-        l.ground = [Color(hex: 0x2C5650), Color(hex: 0x264C47), Color(hex: 0x2A5750)]
+        l.ground = [Color.vk(Color(hex: 0x2C5650), light: Color(hex: 0xE4F0EC)), Color.vk(Color(hex: 0x264C47), light: Color(hex: 0xEDF3F1)),
+                    Color.vk(Color(hex: 0x2A5750), light: Color(hex: 0xEAF2EF))]
         l.soft = soft
         l.hot = lit
         l.naturalPhotos = true
@@ -21,7 +22,7 @@ enum EtelLook {
         l.landFades = true
         l.proseScales = true
         l.headInk = Color(hex: 0x0B2B27)
-        l.headShade = Color(hex: 0x0F2F2B).opacity(0.68)
+        l.headShade = Color.vk(Color(hex: 0x0F2F2B).opacity(0.68), light: Color.white.opacity(0.45))
         return l
     }
 
@@ -29,12 +30,12 @@ enum EtelLook {
     /// numbers. Per-card food tints stay (decision #187: Étel is the one place with tinted cards).
     static var kaja: NKRoomLook {
         var l = room
-        l.card = NKCardPaint(fill: [Color(hex: 0x2C2D31), Color(hex: 0x26272B)], edge: [.white.opacity(0.10), .white.opacity(0.04)], shine: true)
-        l.ground = [Color(hex: 0x202125), Color(hex: 0x1C1D21), Color(hex: 0x202125)]
-        l.hot = VKHue.kaja.light
+        l.card = NKCardPaint(fill: [Color(hex: 0x2C2D31), Color(hex: 0x26272B)], edge: [VK.fg.opacity(0.10), VK.fg.opacity(0.04)], shine: true)
+        l.ground = [VK.ground, Color.vk(Color(hex: 0x1C1D21), light: Color(red: 0.925, green: 0.925, blue: 0.948)), VK.ground]
+        l.hot = VKHue.kaja.text
         l.accent = VKHue.kaja.strong
         l.headInk = nil
-        l.headShade = Color(hex: 0x15161A).opacity(0.7)
+        l.headShade = Color.vk(Color(hex: 0x15161A).opacity(0.7), light: Color.white.opacity(0.45))
         return l
     }
 }
@@ -43,7 +44,7 @@ enum EtelLook {
 struct EtelSoft: ShapeStyle {
     func opacity(_ contrast: ColorSchemeContrast) -> Double { contrast == .increased ? 1 : EtelLook.soft }
     func resolve(in env: EnvironmentValues) -> Color.Resolved {
-        Color.white.opacity(opacity(env.colorSchemeContrast)).resolve(in: env)
+        VK.fg.opacity(opacity(env.colorSchemeContrast)).resolve(in: env)
     }
 }
 extension ShapeStyle where Self == EtelSoft { static var etelSoft: EtelSoft { EtelSoft() } }

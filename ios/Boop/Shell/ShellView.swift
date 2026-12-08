@@ -168,7 +168,7 @@ struct ShellView: View {
             #endif
         }
         .onChange(of: scenePhase) { _, phase in if phase == .background { moment.undo.commitAllNow() } }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         // page-level presentations (boop-ios.md §9)
         .environment(\.openPick, { handle($0, afterSheet: false) })
         .sheet(item: $meal, onDismiss: { moment.surfaceClosed() }) { start in
@@ -350,7 +350,7 @@ struct ShellView: View {
             .buttonStyle(.plain).accessibilityLabel("Bezárom")
             .padding(.leading, 16).padding(.top, 8)
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
 }

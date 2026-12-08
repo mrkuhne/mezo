@@ -106,11 +106,11 @@ public struct NKSeasonLoadChart: View {
             HStack(spacing: 0) {
                 ForEach(weeks.indices, id: \.self) { i in
                     Text(weeks[i].label).font(.nkNumber(10.5))
-                        .foregroundStyle(.white.opacity(i == nowIndex ? 1 : 0.45)).frame(maxWidth: .infinity)
+                        .foregroundStyle(VK.fg.opacity(i == nowIndex ? 1 : 0.45)).frame(maxWidth: .infinity)
                 }
             }
             HStack(spacing: 14) {
-                legend { RoundedRectangle(cornerRadius: 3).fill(.white.opacity(0.5)).frame(width: 10, height: 10) } text: { "teher" }
+                legend { RoundedRectangle(cornerRadius: 3).fill(VK.fg.opacity(0.5)).frame(width: 10, height: 10) } text: { "teher" }
                 legend { Rectangle().fill(hue.glow).frame(width: 14, height: 2) } text: { "pihenés" }
                 legend { RoundedRectangle(cornerRadius: 3).fill(NK.under.opacity(0.8)).frame(width: 10, height: 10) }
                     text: { "több, mint amit pihentél" }
@@ -123,7 +123,7 @@ public struct NKSeasonLoadChart: View {
     }
 
     private func legend<Mark: View>(@ViewBuilder _ mark: () -> Mark, text: () -> String) -> some View {
-        HStack(spacing: 6) { mark(); Text(text()).nkFont(11.5).foregroundStyle(.white.opacity(0.55)) }
+        HStack(spacing: 6) { mark(); Text(text()).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55)) }
     }
 }
 
@@ -166,7 +166,7 @@ public struct NKWeekLoadStrip: View {
                         GeometryReader { g in
                             let h = g.size.height
                             ZStack(alignment: .bottom) {
-                                RoundedRectangle(cornerRadius: 7).fill(.white.opacity(0.06))
+                                RoundedRectangle(cornerRadius: 7).fill(VK.fg.opacity(0.06))
                                 RoundedRectangle(cornerRadius: 7)
                                     .fill(d.over ? NK.under.opacity(0.85) : .white.opacity(i == lit ? 0.75 : 0.42))
                                     .frame(height: min(h, h * CGFloat(d.demand / 1.2)))
@@ -176,8 +176,8 @@ public struct NKWeekLoadStrip: View {
                         }
                         .frame(height: 96)
                         Text(d.weekday).nkFont(13, i == lit ? .semibold : .regular)
-                            .foregroundStyle(.white.opacity(i == lit ? 1 : 0.7))
-                        Text(d.date).font(.nkNumber(11)).foregroundStyle(.white.opacity(0.45))
+                            .foregroundStyle(VK.fg.opacity(i == lit ? 1 : 0.7))
+                        Text(d.date).font(.nkNumber(11)).foregroundStyle(VK.fg.opacity(0.45))
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
@@ -186,12 +186,12 @@ public struct NKWeekLoadStrip: View {
             }
             HStack(spacing: 14) {
                 HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 3).fill(.white.opacity(0.6)).frame(width: 10, height: 10)
-                    Text("a nap terhe").nkFont(11.5).foregroundStyle(.white.opacity(0.55))
+                    RoundedRectangle(cornerRadius: 3).fill(VK.fg.opacity(0.6)).frame(width: 10, height: 10)
+                    Text("a nap terhe").nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55))
                 }
                 HStack(spacing: 6) {
                     Rectangle().fill(hue.glow).frame(width: 14, height: 2)
-                    Text("amennyit aznap bírsz").nkFont(11.5).foregroundStyle(.white.opacity(0.55))
+                    Text("amennyit aznap bírsz").nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55))
                 }
             }
         }

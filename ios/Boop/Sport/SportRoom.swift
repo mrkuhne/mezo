@@ -162,7 +162,7 @@ struct SportRoom: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .vkToast($toast)
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .sport {

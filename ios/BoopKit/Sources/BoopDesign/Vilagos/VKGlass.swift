@@ -4,30 +4,64 @@ import SwiftUI
 // Kaja page into the kit in mezo-r36n9.288.22): the glass every card, row and tile sits on, its colour wash, the
 // glossy 3D icon, the equalizer column and the mini score ring.
 
-/// A card's glass (§12.2): a brighter rim catching light at the top-left, a soft white sheen, a light grey-white halo
-/// and a drop shadow so it lifts off the dark ground.
+/// A card's surface: the pillow of §13.3 in the current look (it replaced §12.2's see-through glass).
 public struct VKGlass: View {
     var radius: CGFloat
+    @Environment(\.colorScheme) private var scheme
     public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
+    public var body: some View { VKPillow(radius: radius, dark: scheme == .dark) }
+}
+
+/// The card in both looks (§13.3, owner 2026-12-08: the Bevel-like raised feel): an opaque pillow — a bright top
+/// rim, a glint from the top-left, a soft shade gathering inside the bottom edge, and a wide lavender-grey shadow
+/// under it with a tight contact shadow, so it lifts off the pale ground the way the dark glass glows.
+public struct VKPillow: View {
+    var radius: CGFloat
+    var dark: Bool
+    public init(radius: CGFloat = VK.cardRadius, dark: Bool = false) { self.radius = radius; self.dark = dark }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(LinearGradient(colors: [.white.opacity(0.11), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom))
-            // sheen: a diagonal glint across the upper part
-            .overlay(shape.fill(LinearGradient(stops: [.init(color: .white.opacity(0.10), location: 0),
-                                                       .init(color: .white.opacity(0.0), location: 0.45)],
+        let p = dark ? VKPillowPaint.dark : VKPillowPaint.light
+        shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
+            // glint across the upper-left
+            .overlay(shape.fill(LinearGradient(stops: [.init(color: p.glint, location: 0), .init(color: p.glint.opacity(0), location: 0.4)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)))
-            // rim: bright at the top-left, a second highlight bottom-right, quiet in between
-            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.55), location: 0),
-                                                               .init(color: .white.opacity(0.10), location: 0.35),
-                                                               .init(color: .white.opacity(0.06), location: 0.7),
-                                                               .init(color: .white.opacity(0.28), location: 1)],
-                                                       startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.2))
-            // halo + drop shadow
-            .background(shape.fill(Color.white.opacity(0.001))
-                .shadow(color: Color(white: 0.85).opacity(0.16), radius: 14, x: 0, y: 0)
-                .shadow(color: .black.opacity(0.45), radius: 10, x: 0, y: 6))
+            // the inner shade along the bottom edge — the pillow's underside
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: p.underside.opacity(0), location: 0.55),
+                                                               .init(color: p.underside, location: 1)],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 8)
+                .blur(radius: 5).clipShape(shape))
+            // the bright top rim, then a hairline all round
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: p.rim, location: 0), .init(color: p.rim.opacity(0), location: 0.5)],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
+            .overlay(shape.strokeBorder(p.hairline, lineWidth: 0.6))
+            .background(shape.fill(p.bottom)
+                .shadow(color: p.halo, radius: 14, x: 0, y: 0)
+                .shadow(color: p.shadow, radius: 18, x: 0, y: 10)
+                .shadow(color: p.contact, radius: 1.5, x: 0, y: 1))
             .accessibilityHidden(true)
     }
+}
+
+/// The pillow's paint in each look (§13 light, §13.2 dark).
+public struct VKPillowPaint: Sendable {
+    let top, bottom, glint, underside, rim, hairline, halo, shadow, contact: Color
+    static let light = VKPillowPaint(
+        top: .white, bottom: Color(red: 0.962, green: 0.962, blue: 0.976), glint: .white,
+        underside: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10), rim: .white,
+        hairline: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.07), halo: .clear,
+        shadow: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.16), contact: .black.opacity(0.06))
+    static let dark = VKPillowPaint(
+        top: Color(red: 0.205, green: 0.21, blue: 0.232), bottom: Color(red: 0.160, green: 0.165, blue: 0.182),
+        glint: .white.opacity(0.07), underside: .black.opacity(0.35), rim: .white.opacity(0.24),
+        hairline: .white.opacity(0.06), halo: Color(white: 0.85).opacity(0.06),
+        shadow: .black.opacity(0.55), contact: .black.opacity(0.45))
+}
+
+/// Inks drawn on the glass in both looks.
+public enum VKGlassInk {
+    /// An unlit equalizer tick.
+    public static let tickOff = Color.vk(.white.opacity(0.12), light: .black.opacity(0.09))
 }
 
 /// Content on the glass, the kit's standard card (§12.2 `KajaCard`).
@@ -126,7 +160,7 @@ public struct VKTickColumn: View {
                     glow.stroke(p, with: .color(color.mix(with: .white, by: 0.08 + 0.4 * t)),
                                 style: StrokeStyle(lineWidth: min(step * 0.5, 4), lineCap: .round))
                 } else {
-                    ctx.stroke(p, with: .color(.white.opacity(0.12)), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
+                    ctx.stroke(p, with: .color(VKGlassInk.tickOff), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
                 }
             }
         }
