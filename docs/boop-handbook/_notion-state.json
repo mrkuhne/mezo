@@ -1956,7 +1956,7 @@
     },
     "funkciok:biometrics-testadatok": {
       "page_id": "41e8968e-752b-81bc-94a9-f055717e9845",
-      "hash": "pending-relations"
+      "hash": "45d61b0f1c4f"
     },
     "funkciok:biometrics-sulynaplo": {
       "page_id": "41e8968e-752b-81a8-9c57-ea8348c47a7a",
@@ -2128,7 +2128,7 @@
     },
     "funkciok:goal-sulycel": {
       "page_id": "41e8968e-752b-81a9-b154-e3890bc0e42c",
-      "hash": "pending-relations"
+      "hash": "2668912ee3b4"
     },
     "funkciok:goal-napi-keret": {
       "page_id": "41e8968e-752b-817a-92a3-c656b1f01945",
@@ -2164,19 +2164,19 @@
     },
     "funkciok:goal-megtanult-energiaigeny": {
       "page_id": "41e8968e-752b-8113-9618-ea6096d03c12",
-      "hash": "pending-relations"
+      "hash": "38aa49ecbccc"
     },
     "funkciok:goal-tanulas-heti-kartya": {
       "page_id": "41e8968e-752b-8129-97a2-ce1b7786ebdc",
-      "hash": "pending-relations"
+      "hash": "28648d0f724d"
     },
     "funkciok:goal-hogy-tanultam": {
       "page_id": "41e8968e-752b-819c-a0f2-df20035b32f7",
-      "hash": "pending-relations"
+      "hash": "e689a8566f3c"
     },
     "funkciok:goal-nap-jelolese": {
       "page_id": "41e8968e-752b-8167-b701-e555bb55fdf5",
-      "hash": "pending-relations"
+      "hash": "bc5a1ce0a85c"
     },
     "funkciok:lifegoal-celok": {
       "page_id": "41e8968e-752b-8156-b73f-e231398ed9ad",
@@ -4881,6 +4881,30 @@
     "funkciok:train-mezociklus-eletut": {
       "page_id": "4308968e-752b-81fd-9904-fa911f4c61a1",
       "hash": "64a84206709c"
+    },
+    "jegyek:mezo-r36n9.310": {
+      "page_id": "4308968e-752b-81c6-9b3d-db76f92c0307",
+      "hash": "164592bb188c"
+    },
+    "jegyek:mezo-r36n9.309": {
+      "page_id": "4308968e-752b-81a6-8072-e759958948b2",
+      "hash": "3212ac8c4606"
+    },
+    "jegyek:mezo-r36n9.288.29": {
+      "page_id": "4308968e-752b-8164-bf29-d09a13342ee5",
+      "hash": "0dbf8f74ec18"
+    },
+    "dontesek:d-2026-12-08-testadatok": {
+      "page_id": "4308968e-752b-8167-8001-edeb082ec0f2",
+      "hash": "890531c4e4bd"
+    },
+    "dontesek:d-2026-12-08-heti-tanulas": {
+      "page_id": "4308968e-752b-81fd-98f2-f008b8530330",
+      "hash": "57df030c4a4e"
+    },
+    "kiadasok:5f557ec1a": {
+      "page_id": "4308968e-752b-81ba-8c28-c752158ac354",
+      "hash": "97871e0595d8"
     }
   }
 }
