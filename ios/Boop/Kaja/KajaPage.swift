@@ -629,18 +629,19 @@ private struct KVNetEnergyCard: View {
                     }
                     Spacer()
                     HStack(spacing: 14) {
-                        label("flame.fill", VK.terheles, model.burned.map(String.init) ?? "–", "égetett")
-                        label("fork.knife", VK.fat, "\(model.eaten)", "evett")
+                        label(burnedEnergyArt, model.burned.map(String.init) ?? "–", "égetett")
+                        label(DayMacro.kcal.art, "\(model.eaten)", "evett")
                     }
                 }
                 if model.burned != nil { KVNetScale(net: Double(net)) }
             }
         }
     }
-    private func label(_ icon: String, _ c: Color, _ v: String, _ t: String) -> some View {
+    /// Burned is the bolt, eaten the kcal flame: the same drawn icons as everywhere else (owner 2026-12-08).
+    private func label(_ art: String, _ v: String, _ t: String) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: icon).font(.footnote.weight(.bold)).foregroundStyle(c)
+                Image(art).resizable().scaledToFit().frame(width: 18, height: 18).accessibilityHidden(true)
                 Text(v).font(.headline).monospacedDigit().foregroundStyle(VK.ink)
             }
             Text(t).font(.caption).foregroundStyle(VK.ink3)

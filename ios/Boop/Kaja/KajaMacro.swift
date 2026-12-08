@@ -29,6 +29,11 @@ extension DayMacro {
     var spokenUnit: String { self == .kcal ? "kilokalória" : "gramm" }
 }
 
+/// Burned (active) energy everywhere — the Kaja net-energy card, the workout summary, Ma's „Aktív energia”: the drawn
+/// bolt, so the flame only ever means eaten kcal (owner 2026-12-08).
+let burnedEnergyArt = "kaja-edzes-bolt"
+let burnedEnergySymbol = "bolt.fill"
+
 /// The macro's drawn icon; decorative (its row or tile speaks).
 struct KajaMacroIcon: View {
     let macro: DayMacro

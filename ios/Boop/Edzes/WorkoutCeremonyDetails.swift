@@ -93,7 +93,7 @@ struct WorkoutCeremonyDetails: View {
                                             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
         return HStack(spacing: 18) {
             if !type.isAccessibilitySize {
-                edzesIcon("flame.fill", hue: VK.terheles, size: 38.4).frame(width: 64, height: 64)
+                edzesIcon(burnedEnergySymbol, hue: VK.terheles, size: 38.4).frame(width: 64, height: 64)
             }
             VStack(alignment: .leading, spacing: 2) {
                 unit {

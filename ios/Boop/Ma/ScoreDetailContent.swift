@@ -90,14 +90,14 @@ struct ScoreDetailContent {
             values = [
                 Self.measured(.steps, "figure.walk", "Lépés", steps.map(Double.init), vitals,
                               goal: brief.map { "cél \(maThousands($0.day.stepsGoal))" }),
-                Self.measured(.activeKcal, "flame.fill", "Aktív energia", kcal.map(Double.init), vitals, goal: nil),
+                Self.measured(.activeKcal, burnedEnergySymbol, "Aktív energia", kcal.map(Double.init), vitals, goal: nil),
             ]
             reading = Self.terhelesReading(ring: ring, state: t?.state)
             whyNoData = ring.percent == nil
                 ? "Ma még nem látok se lépést, se edzést. Amint az órád vagy a telefonod szinkronizál, vagy rögzítesz egy edzést, megjelenik." : nil
             timeline = all.filter { $0.kind == .workout || $0.kind == .sport }
             trends = [Self.vitalTrend(.steps, "figure.walk", "Lépés", vitals),
-                      Self.vitalTrend(.activeKcal, "flame.fill", "Aktív energia", vitals)]
+                      Self.vitalTrend(.activeKcal, burnedEnergySymbol, "Aktív energia", vitals)]
         }
         _ = vitalsUnavailable
     }

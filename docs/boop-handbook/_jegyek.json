@@ -3570,5 +3570,18 @@
     "mit_kapsz": "Az Edzés fül és minden mögötte lévő oldal a Kaja-oldal fényes üvegkártyáit és 17 kézzel rajzolt ikonját kapta. A súly és ismétlés görgetésénél mellette halványan látszanak a szomszédos értékek, alatta egy kis equalizer csík, és minden lépés egy pici rezgés; a pihenő visszaszámlálója ugyanez a csík; a félismétlést függőleges görgővel számolod; a terv feje kiemelt kártya, a különleges szett lila.",
     "session": "Edzés — Kaja-minta kinézet",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.300": {
+    "cim": "Az égetett energia villám ikont kap",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel",
+      "Edzés",
+      "Ma"
+    ],
+    "mit_kapsz": "A láng mostantól csak az evett kalóriát jelenti. Az égetett energia mindenhol villám ikont kap: a Kaja oldal Nettó energia kártyáján, az edzés utáni összegzőn és a Ma oldal „Aktív energia” sorában.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }
