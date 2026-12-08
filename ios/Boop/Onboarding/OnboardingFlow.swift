@@ -2,11 +2,15 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// First run: profile → first weight → a short Boop hello, then the shell.
+/// First run: profile → first weight → Health → the guided setup from its step 4 (life style, goal, tempo, sleep —
+/// profile and weight were just asked, `mezo-r36n9.288.29`) → a short Boop hello, then the shell. Leaving the setup
+/// early is fine: the hello still comes, and onboarding completes exactly as before.
 struct OnboardingFlow: View {
     let me: Me
     @Environment(Session.self) private var session
     @Environment(HealthLink.self) private var link: HealthLink?
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
+    @Environment(SulyStore.self) private var suly: SulyStore?
     @State private var model: OnboardingModel?
     @State private var hello = HelloGate()
 
@@ -18,6 +22,7 @@ struct OnboardingFlow: View {
             case "weight": WeightStep(model: m)
             case "hello": HelloStep()
             case "connect": if let link { ConnectFlow(link: link) {} } else { Text("no link") }
+            case "wizard": if let testadatok { TDWizard(store: testadatok, suly: suly, first: 4) {} } else { Text("no store") }
             default: ProfileStep(model: m, name: me.name)
             }
         } else { flow }
@@ -45,9 +50,13 @@ struct OnboardingFlow: View {
                 case .profile: ProfileStep(model: model, name: me.name)
                 case .weight: WeightStep(model: model)
                 case .finishing:
-                    if let link, hello.connecting || !link.connected, !hello.showing {
+                    if let link, hello.connecting || !link.connected, !hello.setup, !hello.showing {
                         // `connected` flips after the permission step; `connecting` keeps the backfill on screen.
-                        ConnectFlow(link: link) { hello.showing = true }.onAppear { hello.connecting = true }
+                        ConnectFlow(link: link) { hello.setup = true }.onAppear { hello.connecting = true }
+                    } else if !hello.showing, let testadatok {
+                        // the guided setup from step 4: nothing asked twice; quitting or saving goes on to the hello
+                        TDWizard(store: testadatok, suly: suly, first: 4) { hello.showing = true }
+                            .onAppear { hello.setup = true }
                     } else {
                         HelloStep().onAppear { hello.showing = true }
                     }
@@ -72,7 +81,7 @@ struct OnboardingFlow: View {
 }
 
 /// Opens once the hello shows: after the connect flow, or straight away when already connected.
-@MainActor @Observable private final class HelloGate { var connecting = false; var showing = false }
+@MainActor @Observable private final class HelloGate { var connecting = false; var setup = false; var showing = false }
 
 private struct HelloStep: View {
     var body: some View {
