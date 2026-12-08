@@ -341,6 +341,8 @@ struct KajaSearchPage: View {
     private struct Row: Identifiable {
         let id: String, title: String, sub: String, glyph: String, color: Color, start: MealStart?
         var open: (() -> Void)? = nil
+        /// A pantry food's own drawing (its food group, `food-<art>`); nil = the glyph's picture.
+        var picture: String? = nil
     }
 
     private var rows: [Row] {
@@ -384,7 +386,7 @@ struct KajaSearchPage: View {
                 let start = p.servingFacts.map { MealStart(entrance: .serving, serving: $0) }
                 out.append(Row(id: "p" + ((p.id ?? p.catalogId)?.uuidString ?? p.name), title: p.name, sub: sub,
                                glyph: "cabinet.fill", color: Color(red: 0.85, green: 0.62, blue: 0.35), start: start,
-                               open: { [onOpenPantry] in onOpenPantry(p) }))
+                               open: { [onOpenPantry] in onOpenPantry(p) }, picture: "food-\(EtelGroup.of(p.category).art)"))
             }
         }
         return out
@@ -452,7 +454,12 @@ struct KajaSearchPage: View {
                         HStack(spacing: 8) {
                             Button { if let o = r.open { o() } else if let s = r.start { onLog(s) } } label: {
                                 HStack(spacing: 12) {
-                                    KajaGlossIcon(symbol: r.glyph, hue: r.color, size: 19).frame(width: 38, height: 38)
+                                    if let pic = r.picture, UIImage(named: pic) != nil {
+                                        Image(pic).resizable().scaledToFit().frame(width: 36, height: 36).frame(width: 38, height: 38)
+                                            .accessibilityHidden(true)
+                                    } else {
+                                        KajaGlossIcon(symbol: r.glyph, hue: r.color, size: 19).frame(width: 38, height: 38)
+                                    }
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(r.title).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
                                             .multilineTextAlignment(.leading)

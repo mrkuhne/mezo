@@ -144,6 +144,7 @@ struct KajaRoot: View {
             store = s
             await s.load(date: today)
             await etel.loadDay(food: food, now: Date())
+            await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
 
@@ -175,7 +176,7 @@ struct KajaRoot: View {
 
     private func select(_ d: String) async {
         await store?.select(date: d)
-        if let food { await etel.loadDay(food: food, now: date(d)) }
+        if let food { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
     }
 
     /// The days up to the shown day (two weeks first, more as the strip scrolls back, at most 9 weeks), each read
@@ -205,7 +206,7 @@ struct KajaRoot: View {
 
     private func reload() async {
         await store?.refresh()
-        if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)) }
+        if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
     }
 
     private func openMeal(_ id: UUID) {
