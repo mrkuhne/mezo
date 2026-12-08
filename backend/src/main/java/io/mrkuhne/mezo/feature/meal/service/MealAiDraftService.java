@@ -119,8 +119,19 @@ public class MealAiDraftService {
     // MealService's method-level txns).
     @Transactional
     public MealAiDraftResponse draft(UUID userId, LocalDate date, String text, MultipartFile photo) {
+        requireAvailable();
+        boolean hasPhoto = photo != null && !photo.isEmpty();
+        validate(text, hasPhoto ? photo.getSize() : 0, hasPhoto ? photo.getContentType() : null);
+        return draft(userId, date, text, hasPhoto ? readBytes(photo) : null, hasPhoto ? photo.getContentType() : null);
+    }
+
+    /**
+     * The same draft from raw bytes — the background job path (mezo-r36n9.303 Task 7). Inputs must already have
+     * passed {@link #validate}. Joins the caller's transaction or opens one.
+     */
+    @Transactional
+    public MealAiDraftResponse draft(UUID userId, LocalDate date, String text, byte[] photo, String mime) {
         MealDraftLlm port = requireAvailable();
-        validateInput(text, photo);
 
         Ctx base = loadContext(userId);
         List<MealPersonalList.Entry> personal = MealPersonalList.top(
@@ -130,13 +141,12 @@ public class MealAiDraftService {
         String userMessage = text == null ? "" : text;
 
         String answer;
-        if (photo != null && !photo.isEmpty()) {
-            byte[] original = readBytes(photo);
-            byte[] bytes = MealImageDownscaler.downscale(original);
-            String mime = bytes == original ? photo.getContentType() : "image/jpeg";
+        if (photo != null && photo.length > 0) {
+            byte[] bytes = MealImageDownscaler.downscale(photo);
+            String sentMime = bytes == photo ? mime : "image/jpeg";
             answer = llmCallContextHolder.runWith(
                     new LlmCallContext("meal_draft", "photo", null, null),
-                    () -> port.complete(systemPrompt, userMessage, bytes, mime));
+                    () -> port.complete(systemPrompt, userMessage, bytes, sentMime));
         } else {
             answer = llmCallContextHolder.runWith(
                     new LlmCallContext("meal_draft", "text", null, null),
@@ -146,20 +156,20 @@ public class MealAiDraftService {
         return toResponse(base, personal, MealRecognition.parse(answer));
     }
 
-    private void validateInput(String text, MultipartFile photo) {
+    /** Rejects an empty capture, an oversized photo or a photo type we do not read — 400 before any model call. */
+    public void validate(String text, long photoBytes, String photoMime) {
         boolean hasText = text != null && !text.isBlank();
-        boolean hasPhoto = photo != null && !photo.isEmpty();
+        boolean hasPhoto = photoBytes > 0;
         if (!hasText && !hasPhoto) {
             throw new SystemRuntimeErrorException(
                     SystemMessage.error("MEAL_AI_INPUT_REQUIRED").build(), HttpStatus.BAD_REQUEST);
         }
         if (hasPhoto) {
-            if (photo.getSize() > props.maxPhotoBytes()) {
+            if (photoBytes > props.maxPhotoBytes()) {
                 throw new SystemRuntimeErrorException(
                         SystemMessage.field("VALIDATION_INVALID_VALUE", "photo").build(), HttpStatus.BAD_REQUEST);
             }
-            String mime = photo.getContentType();
-            if (mime == null || !props.allowedMimeTypes().contains(mime)) {
+            if (photoMime == null || !props.allowedMimeTypes().contains(photoMime)) {
                 throw new SystemRuntimeErrorException(
                         SystemMessage.field("VALIDATION_INVALID_VALUE", "photo").build(), HttpStatus.BAD_REQUEST);
             }
