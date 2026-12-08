@@ -7,12 +7,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * mezo-ibxy: actuator lives on a SEPARATE management port (cluster-internal, no JWT).
  * health + prometheus are open there; on the app port they are not mapped at all, so the
  * JWT chain answers 401 like for any unknown path.
+ *
+ * <p>The shared test config switches the management server off (mezo-bmv8t, it leaked a child
+ * context per cached context); this class turns it back on with a random port for its own context.
  */
+@TestPropertySource(properties = "management.server.port=0")
 class ManagementPortIT extends ApiIntegrationTest {
 
     @LocalManagementPort

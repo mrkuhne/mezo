@@ -2786,5 +2786,18 @@
     "valasztas": "A Kaja-célok közé bekerült a kreatin, napi 20 g-os céllal; a bevitt mennyiséget a táplálékkiegészítő-pipákból számolja (a kamra adagjával), és mint minden cél, átírható.",
     "miert": "A tulajdonos kérése a terv futása közben.",
     "kovetkezmeny": "Ha nincs kreatin-pipa a napon, a cél „nincs adat”-ot mutat, nem nullát; a 20 g telítő adag — ha ez fenntartó adagra (3–5 g) változik, a célt egy érintéssel át lehet írni."
+  },
+  "d-2026-12-08-kaja-minta-kanon": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Megjelenés",
+      "Egész app"
+    ],
+    "cim": "A Kaja-oldal kinézete lesz az egész app mintája",
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "A tulajdonos szavaival: „színek, timeline stílus, ikonok, shadow, border, gloss … mostantól mindenhova ezek kellenek”. A Kaja-oldal színei, üvegkártyái (keret, csillogás, árnyék), napi idővonala, gombjai és a kézzel rajzolt térbeli ikonok minden oldalon kötelezők.",
+    "miert": "A tulajdonos a szimulátorban végignyomkodta az új Kaja-oldalt, és ez tetszett neki a legjobban; egységes, prémium kinézetet akar az egész appban.",
+    "kovetkezmeny": "A pontos értékeket a világos-újrahúzás terv 12. fejezete rögzíti; ahol a korábbi sötét alap eltér, a 12. fejezet érvényes. A többi oldal ezekre épül; a közös darabok a Kaja-munka beolvasztása után kerülnek át a közös készletbe, egy külön feladatban."
   }
 }

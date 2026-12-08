@@ -1876,5 +1876,19 @@
       "mezo-r36n9.288.16"
     ],
     "mi_valtozott": "Az Alvás, a Súly és a Sport szoba fejlécében, a Sport kártyáján és a Mezociklus-lapokon (lista, részletek, zárójelentés) is a számlap látszik, ugyanaz, mint a Ma oldalon, a Kajánál és az Edzésnél. Gyűrű csak a betöltést és a haladást jelző helyeken maradt (Egészség-betöltés, szinkron, edzés utáni ünneplés, heti átnézés)."
+  },
+  "bbb30d65e": {
+    "cim": "Görgetésre összecsukódó alsó sáv",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.18"
+    ],
+    "mi_valtozott": "Ha bármelyik fülön lefelé görgetsz, az alsó sáv és a „Kérdezd Boopot” sor egyetlen keskeny sorrá húzódik össze: balra az a fül, ahol vagy, középen a „Kérdezd Boopot”, jobbra a plusz. Felfelé görgetve vagy a fül ikonjára koppintva újra kinyílik. A mozgást az iPhone saját fülsávja adja, ezért minden oldalon egyformán sima."
   }
 }
