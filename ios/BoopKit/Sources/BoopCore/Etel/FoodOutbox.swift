@@ -53,10 +53,13 @@ public struct MealDraftSender: OutboxSender {
                                                 clientRef: item.id)
             draft.photo = nil
             // A drink stays a drink (`mezo-r36n9.160`): the slot never falls back to the clock's window.
-            if let slot = capture.kind.fixedSlot { draft.slot = slot }
+            if let slot = capture.kind.fixedSlot ?? capture.slot { draft.slot = slot }
             let file = ReadyFile(draft: draft, capturedAt: item.capturedAt, photoRef: capture.photoRef, text: capture.text)
             try RitmusFiles.write(try JSONEncoder().encode(file), to: FoodOutbox.readyURL(item.id, in: directory))
             return .sent(nil)
+        } catch is CancellationError {
+            // The background window closed mid-poll: not a failed attempt, the job keeps running on the server.
+            return .offline
         } catch let e as FoodFetchError {
             switch e {
             case .offline: return .offline

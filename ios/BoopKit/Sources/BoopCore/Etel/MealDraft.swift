@@ -12,11 +12,13 @@ public struct MealCapture: Codable, Equatable, Sendable {
     /// A meal or a drink (`mezo-r36n9.160`): a drink keeps its own slot whatever the clock says. A queue written
     /// before drinks existed decodes as a meal.
     public var kind: MealKind
-    public init(text: String?, barcode: String? = nil, photoRef: UUID? = nil, kind: MealKind = .meal) {
-        self.text = text; self.barcode = barcode; self.photoRef = photoRef; self.kind = kind
+    /// The window the owner picked by back-dating the capture (`mezo-r36n9.303`); nil = the server's clock guess.
+    public var slot: String?
+    public init(text: String?, barcode: String? = nil, photoRef: UUID? = nil, kind: MealKind = .meal, slot: String? = nil) {
+        self.text = text; self.barcode = barcode; self.photoRef = photoRef; self.kind = kind; self.slot = slot
     }
 
-    private enum CodingKeys: String, CodingKey { case text, barcode, photoRef, kind }
+    private enum CodingKeys: String, CodingKey { case text, barcode, photoRef, kind, slot }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -24,6 +26,7 @@ public struct MealCapture: Codable, Equatable, Sendable {
         barcode = try c.decodeIfPresent(String.self, forKey: .barcode)
         photoRef = try c.decodeIfPresent(UUID.self, forKey: .photoRef)
         kind = try c.decodeIfPresent(MealKind.self, forKey: .kind) ?? .meal
+        slot = try c.decodeIfPresent(String.self, forKey: .slot)
     }
 }
 

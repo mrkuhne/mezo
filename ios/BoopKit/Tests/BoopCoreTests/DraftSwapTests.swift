@@ -39,4 +39,13 @@ struct DraftSwapTests {
         let item = try JSONDecoder().decode(DraftItem.self, from: Data(json.utf8))
         #expect(item.saidName == nil && item.alternatives == nil && !item.isUnsure)
     }
+
+    /// An alternative with neither a shelf item nor a recipe is an estimate, never a pantry line without an id.
+    @Test func swap_toAnEstimate_staysAnEstimate() {
+        let guess = DraftAlternative(pantryItemId: nil, recipeId: nil, name: "Kenyér (becslés)", amount: 1, unit: "szelet",
+                                     per: 1, basisUnit: "szelet", kcal: 80, proteinG: 3, carbsG: 15, fatG: 1, timesLogged: 0)
+        let after = unsure().swapped(to: guess)
+        #expect(after.source == .estimate)
+        #expect(after.pantryItemId == nil)
+    }
 }

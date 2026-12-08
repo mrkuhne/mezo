@@ -318,7 +318,8 @@ final class MealComposerModel {
         var ref: UUID?
         do {
             ref = try photo.map { try outbox.storePhoto($0, rescale: false) }
-            try await outbox.enqueueMeal(draft: MealCapture(text: words.isEmpty ? nil : words, barcode: barcode, kind: kind), photoRef: ref, capturedAt: capturedAt)
+            try await outbox.enqueueMeal(draft: MealCapture(text: words.isEmpty ? nil : words, barcode: barcode, kind: kind,
+                                                                 slot: chosenAt != nil ? slot(at: capturedAt) : nil), photoRef: ref, capturedAt: capturedAt)
             await discardReplaced()
             changed()
             chip = switch why {

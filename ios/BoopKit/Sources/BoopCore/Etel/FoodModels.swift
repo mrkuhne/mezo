@@ -362,7 +362,7 @@ public struct DraftItem: Codable, Equatable, Sendable {
     /// The same line as one of its alternatives: that item's numbers and amount, what he said kept, and the item it
     /// replaced offered back as an alternative. Sure from now on — he chose it.
     public func swapped(to alt: DraftAlternative) -> DraftItem {
-        var out = DraftItem(source: alt.recipeId != nil ? .recipe : .pantry, pantryItemId: alt.pantryItemId,
+        var out = DraftItem(source: alt.recipeId != nil ? .recipe : alt.pantryItemId != nil ? .pantry : .estimate, pantryItemId: alt.pantryItemId,
                             recipeId: alt.recipeId, name: alt.name, amount: alt.amount, unit: alt.unit, per: alt.per,
                             basisUnit: alt.basisUnit, kcal: alt.kcal, proteinG: alt.proteinG, carbsG: alt.carbsG,
                             fatG: alt.fatG, confidence: 1, needsReview: false)

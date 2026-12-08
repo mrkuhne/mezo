@@ -317,4 +317,27 @@ final class FoodOutboxTests {
         let ready = await food.pendingDrafts()
         #expect(ready.map(\.kind) == [.drink, .meal])
     }
+
+    /// A back-dated capture keeps the window the owner picked on the job path (`mezo-r36n9.303`).
+    @Test func backDatedCapture_keepsItsChosenSlot() async throws {
+        let (food, _) = make()
+        _ = try await food.enqueueMeal(draft: MealCapture(text: "rántotta", slot: "breakfast"), photoRef: nil, capturedAt: afterMidnight)
+        await food.flush()
+        let ready = await food.pendingDrafts()
+        guard case .ready(let draft) = try #require(ready.first).state else { Issue.record("not ready"); return }
+        #expect(draft.slot == "breakfast")
+    }
+
+    /// The background window closing mid-poll is not a failed attempt: the item waits, its retry budget untouched.
+    @Test func cancelledSend_isOffline_notAFailedAttempt() async throws {
+        let sender = MealDraftSender(drafter: CancellingDrafter(), directory: dir)
+        let payload = try JSONEncoder().encode(MealCapture(text: "leves"))
+        let item = OutboxItem(id: UUID(), kind: .mealDraft, date: "2026-11-13", capturedAt: afterMidnight, payload: payload)
+        #expect(await sender.send(item) == .offline)
+    }
+}
+
+/// Throws what a cancelled background task throws.
+struct CancellingDrafter: MealDrafting {
+    func draft(date: Date, text: String?, photo: Data?, barcode: String?) async throws -> MealDraft { throw CancellationError() }
 }
