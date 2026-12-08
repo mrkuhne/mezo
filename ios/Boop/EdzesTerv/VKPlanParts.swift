@@ -62,7 +62,7 @@ struct PlanCard<Content: View>: View {
         self.title = title; self.trailing = trailing; self.content = content()
     }
     var body: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)

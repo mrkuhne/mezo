@@ -29,9 +29,9 @@ struct EdzesFulStartPage: View {
                     buildCard
                     VKSectionTitle("Indítás abból, ami megvan")
                     if loading && options.isEmpty {
-                        KajaCard { Text("Betöltöm a mezociklusaidat…").font(.body).foregroundStyle(VK.ink2) }
+                        VKGlassCard { Text("Betöltöm a mezociklusaidat…").font(.body).foregroundStyle(VK.ink2) }
                     } else if options.isEmpty {
-                        KajaCard {
+                        VKGlassCard {
                             Text("Még nincs sablonod vagy korábbi mezociklusod. Az első építés után itt indíthatod újra.")
                                 .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                         }
@@ -70,7 +70,7 @@ struct EdzesFulStartPage: View {
     }
 
     private var buildCard: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 EdzesCardHead(icon: "sparkles", title: "Új építése", arrow: false)
                 Text("Boop 2–3 felosztást javasol az évad edzésnapjaira és a heti idődre. Te választasz, utána még mindent átírhatsz.")
@@ -90,7 +90,7 @@ struct EdzesFulStartPage: View {
     }
 
     private func row(_ o: EdzesFulStartOption) -> some View {
-        KajaCard {
+        VKGlassCard {
             HStack(alignment: .center, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(o.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)

@@ -25,7 +25,7 @@ struct MezoRestartSheet: View {
                 VKNote(title: "Elmarad egy tervezett mezociklus",
                        line: "A tervezett „\(p.title)” (\(p.dateText)) ezzel elmarad: az újraindított futam az ő heteire esik.")
             }
-            KajaCard(padding: 16) {
+            VKGlassCard(padding: 16) {
                 Toggle(isOn: $updateTemplate) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("A sablont is frissítem").font(.body.weight(.semibold)).foregroundStyle(VK.ink)

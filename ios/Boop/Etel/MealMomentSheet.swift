@@ -149,7 +149,7 @@ struct MealMomentSheet: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: type >= .xxLarge ? 2 : 4)
         return LazyVGrid(columns: columns, spacing: 8) {
             ForEach(items, id: \.0) { item in
-                KajaMacroTile(macro: item.0, value: huInt(Int((item.1.rounded() * p).rounded())), numberSize: 22)
+                VKMacroTile(macro: item.0, value: huInt(Int((item.1.rounded() * p).rounded())), numberSize: 22)
                     .environment(\.nkRoomLook, EtelLook.kaja)
             }
         }
@@ -198,7 +198,7 @@ struct MealMomentSheet: View {
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background { KajaGlass(radius: 28) }
+                .background { VKGlass(radius: 28) }
                 .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())

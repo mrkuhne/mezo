@@ -59,7 +59,7 @@ struct UjBlokkAlapok: View {
                 VStack(alignment: .leading, spacing: 12) {
                     UjBlokkLabel("Izmok", trailing: "mire figyeljünk")
                     budget
-                    KajaCard(padding: 16) {
+                    VKGlassCard(padding: 16) {
                         VStack(spacing: 0) {
                             ForEach(Array(Self.muscles.enumerated()), id: \.element) { i, m in
                                 if i > 0 { Rectangle().fill(VK.hairline).frame(height: 0.5) }
@@ -119,7 +119,7 @@ struct UjBlokkAlapok: View {
         } else if case .failed(let e) = model.phase {
             UjBlokkNotice(title: "A keretet most nem érem el", text: planErrorText(e)) { Task { await model.retry() } }
         } else {
-            KajaCard {
+            VKGlassCard {
                 HStack(spacing: 10) {
                     ProgressView().tint(.white)
                     Text("Számolom a heti keretet").font(.footnote).foregroundStyle(VK.ink2)

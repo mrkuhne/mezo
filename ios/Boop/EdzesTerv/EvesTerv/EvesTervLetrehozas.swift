@@ -21,7 +21,7 @@ struct EvesTervLetrehozas: View {
                         sentence: "Megmondom, melyik mezociklus mikor jön és mire figyel. A gyakorlatokat mindig a mezociklus indulásakor rakom össze, a friss állapotodból.",
                         onClose: onClose) {
                 start
-                KajaCard { emphasis }
+                VKGlassCard { emphasis }
                 length
                 proposal
             }
@@ -123,7 +123,7 @@ struct EvesTervLetrehozas: View {
         VStack(alignment: .leading, spacing: 14) {
             UjBlokkLabel("Így nézne ki", trailing: model.preview.map { "\(52 + $0.overrunWeeks) hét" } ?? "52 hét")
             if let plan = model.preview {
-                KajaCard {
+                VKGlassCard {
                     VStack(alignment: .leading, spacing: 16) {
                         YearStrip(plan: plan, showsCurrent: false)
                         Text("Felül a felsőtest-mezociklusok, alul a láb-mezociklusok · üres: könnyítő hét")

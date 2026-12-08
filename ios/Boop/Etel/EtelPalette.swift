@@ -1,10 +1,12 @@
 import SwiftUI
+import BoopDesign
 
 // Étel colours (decision #140, owner 2026-11-28): one main colour — green — and two sub colours, honey and coral.
 // Every score dimension wears its own shade of the three families. Since mezo-r36n9.229 (decisions #187-#195) the
 // whole Étel room follows it: meal tones, macro marks and drawings live in EtelLook.swift and EtelMarks.swift.
 
-enum DayMacro: CaseIterable, Equatable, Sendable { case kcal, protein, carbs, fat }
+/// Energy and the three macros — the kit's `VKMacro` (mezo-r36n9.288.22).
+typealias DayMacro = VKMacro
 
 enum EtelPalette {
     static let main = Color(hex: 0x3FBF8F)    // zöld

@@ -121,7 +121,7 @@ struct EvesTervTerkep: View {
                     if evesInClosing(plan) { review(plan) }
                     if let unlinked = plan.unlinkedRunning { unlinkedBanner(unlinked, plan: plan) }
 
-                    KajaCard { YearStrip(plan: plan) }
+                    VKGlassCard { YearStrip(plan: plan) }
 
                     lines(plan)
                     noFocusCards(plan)
@@ -173,7 +173,7 @@ struct EvesTervTerkep: View {
     private func blocks(_ plan: WireYearPlan) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             UjBlokkLabel("Mezociklusok", trailing: "koppints egyre")
-            KajaCard(padding: 14) {
+            VKGlassCard(padding: 14) {
                 VStack(spacing: 0) {
                     ForEach(Array(evesRows(plan).enumerated()), id: \.element.id) { i, row in
                         if i > 0 { Rectangle().fill(VK.hairline).frame(height: 0.5) }
@@ -256,7 +256,7 @@ struct EvesTervTerkep: View {
 
     /// The year's last weeks: what it brought, and the next year.
     private func review(_ plan: WireYearPlan) -> some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Az év vége").font(.subheadline.weight(.semibold)).foregroundStyle(PlanInk.accent)
                     .accessibilityAddTraits(.isHeader)

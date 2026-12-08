@@ -5,6 +5,8 @@ public enum VKHeroTone: Sendable {
     case ma, terheles, regeneracio, alvas, nodata
     /// Napló (`mezo-r36n9.288.5`): warm amber into plum — a lamp-lit page.
     case naplo
+    /// Kaja (`mezo-r36n9.298`, §12.5): deep olive → moss → teal.
+    case kaja
 
     var colors: [Color] {
         func c(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
@@ -29,6 +31,10 @@ public enum VKHeroTone: Sendable {
             return [c(0.38, 0.24, 0.10), c(0.32, 0.18, 0.18), c(0.24, 0.14, 0.24),
                     c(0.40, 0.26, 0.12), c(0.22, 0.15, 0.17), c(0.18, 0.12, 0.20),
                     c(0.15, 0.11, 0.09), c(0.11, 0.09, 0.10), c(0.10, 0.08, 0.11)]
+        case .kaja:
+            return [c(0.22, 0.30, 0.08), c(0.16, 0.26, 0.10), c(0.08, 0.22, 0.22),
+                    c(0.26, 0.34, 0.10), c(0.12, 0.19, 0.11), c(0.08, 0.16, 0.17),
+                    c(0.10, 0.12, 0.07), c(0.08, 0.09, 0.08), c(0.07, 0.09, 0.10)]
         case .nodata:
             return [c(0.20, 0.20, 0.21), c(0.17, 0.17, 0.18), c(0.15, 0.15, 0.17),
                     c(0.21, 0.21, 0.22), c(0.14, 0.14, 0.15), c(0.13, 0.13, 0.14),

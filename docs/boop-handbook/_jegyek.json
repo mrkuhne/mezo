@@ -3584,6 +3584,7 @@
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
   },
+<<<<<<< HEAD
   "mezo-r36n9.301": {
     "cim": "Hiányzik a Kaja oldal evett–égetett csíkja az élesben",
     "tipus": "Hiba",
@@ -3594,5 +3595,61 @@
     "mit_kapsz": "November 27. óta a telefon nem küld aktív energiát, ezért a Kaja oldal nem tudja kirajzolni az evett és égetett kalória mérlegét. Először az Egészség appban nézzük meg, van-e mért aktív energia és Boop olvashatja-e; ha igen, az app olvasását javítjuk.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
+=======
+  "mezo-r36n9.288.19": {
+    "cim": "Kaja-minta: mi hiányzik még, és milyen sorrendben",
+    "tipus": "Felmérés",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "mit_kapsz": "Minden oldalt átnéztünk a Kaja-minta szabályai szerint; négy szeletre bontottuk, ami hiányzik, és kiegészítettük a szabálygyűjteményt (ételrajzok, célsorok, tételoldal, lapok).",
+    "session": "Kaja-minta átvezetése mindenhova",
+    "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.22": {
+    "cim": "Kaja-minta A: közös fényes üveg minden oldalon",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "mit_kapsz": "A Kaja-oldal fényes üvegkártyája (perem, csillogás, árnyék, derengés), az ikonja, kis gyűrűje és makróikonjai a közös készletbe kerülnek; minden oldal lapos kártyája egyszerre fényes üvegre vált.",
+    "session": "Kaja-minta átvezetése mindenhova",
+    "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.23": {
+    "cim": "Kaja-minta B: kb. 30 új rajzolt ikon",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "mit_kapsz": "Kézzel rajzolt, térbeli ikonok az alváshoz, pulzushoz, lépéshez, súlyhoz, vízhez, koffeinhez, a check-inhez, a „+” panelhez és a többi oldalhoz.",
+    "session": "Kaja-minta átvezetése mindenhova",
+    "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.24": {
+    "cim": "Kaja-minta C: Ma és a három pontszám-oldal",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "mit_kapsz": "A Ma oldal kártyái és idővonala Kaja-stílusban, a Kaja-kártyán a négy közös makróikon, a pontszám-oldalak kártyái és idővonala ugyanígy.",
+    "session": "Kaja-minta átvezetése mindenhova",
+    "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.25": {
+    "cim": "Kaja-minta D: Napló, Test, szobák, lapok, „+” panel",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "mit_kapsz": "Napló, Test, Alvás, Súly, Sport, a check-in, az esti zárás, a rögzítő lapok, a „+” panel és a beszélgetés a Kaja-mintában: színes derengés, rajzolt ikonok, fehér fő gombok.",
+    "session": "Kaja-minta átvezetése mindenhova",
+    "szulo": "mezo-r36n9.288"
+>>>>>>> daafb5705 (feat(ios): Kaja glass + shared Kaja pieces move into the Vilagos kit; VKCard draws the §12 glass (mezo-r36n9.288.22))
   }
 }

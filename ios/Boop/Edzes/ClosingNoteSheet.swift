@@ -33,7 +33,7 @@ struct ClosingNoteSheet: View {
                                 .allowsHitTesting(false).accessibilityHidden(true)
                         }
                     }
-                    .padding(16).background { KajaGlass(radius: 20) }
+                    .padding(16).background { VKGlass(radius: 20) }
                     .onChange(of: draft) {
                         // Only past the limit: `clean` also trims, and a space he is typing must stay.
                         if draft.utf16.count > ClosingNotes.limit { draft = ClosingNotes.clean(draft) }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The kit's card: radius 24, a faint white fill fading down, a 1 pt border lit at the top, no shadow (spec §11).
+/// The kit's card: radius 24 on the §12 glass (spec §12.2; was the flat §11 card until mezo-r36n9.288.22).
 public struct VKCard<Content: View>: View {
     var padding: CGFloat
     @ViewBuilder var content: Content
@@ -15,15 +15,11 @@ public struct VKCard<Content: View>: View {
     }
 }
 
+/// Every kit card's ground: the §12 glass (rim, sheen, halo, shadow — owner 2026-12-08, mezo-r36n9.288.22).
 public struct VKCardBackground: View {
     var radius: CGFloat
     public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
-    public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(LinearGradient(colors: [.white.opacity(0.085), .white.opacity(0.035)], startPoint: .top, endPoint: .bottom))
-            .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.14), .white.opacity(0.03)],
-                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1))
-    }
+    public var body: some View { VKGlass(radius: radius) }
 }
 
 /// A card's head: a small glyph and a quiet title, an optional trailing note, and the arrow when it opens something.

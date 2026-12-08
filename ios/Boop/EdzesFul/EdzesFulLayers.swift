@@ -290,7 +290,7 @@ struct EdzesFulGymTimesSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Kapcsold be a napokat, amikor edzőterembe mész, és add meg, hánykor.")
                         .font(.subheadline).foregroundStyle(VK.ink2)
-                    KajaCard(padding: 6) {
+                    VKGlassCard(padding: 6) {
                         VStack(spacing: 0) {
                             ForEach(0..<7, id: \.self) { i in
                                 HStack(spacing: 10) {
@@ -366,7 +366,7 @@ struct EdzesFulCustomLayer: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(20)
-                .background { KajaGlass() }
+                .background { VKGlass() }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 240)
             }

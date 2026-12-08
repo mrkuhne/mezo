@@ -1,0 +1,153 @@
+import SwiftUI
+
+// The Kaja-minta look, app-wide (owner 2026-12-08, spec 2026-12-07-boop-vilagos-ujrahuzas §12; moved from the app's
+// Kaja page into the kit in mezo-r36n9.288.22): the glass every card, row and tile sits on, its colour wash, the
+// glossy 3D icon, the equalizer column and the mini score ring.
+
+/// A card's glass (§12.2): a brighter rim catching light at the top-left, a soft white sheen, a light grey-white halo
+/// and a drop shadow so it lifts off the dark ground.
+public struct VKGlass: View {
+    var radius: CGFloat
+    public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape.fill(LinearGradient(colors: [.white.opacity(0.11), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+            // sheen: a diagonal glint across the upper part
+            .overlay(shape.fill(LinearGradient(stops: [.init(color: .white.opacity(0.10), location: 0),
+                                                       .init(color: .white.opacity(0.0), location: 0.45)],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing)))
+            // rim: bright at the top-left, a second highlight bottom-right, quiet in between
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.55), location: 0),
+                                                               .init(color: .white.opacity(0.10), location: 0.35),
+                                                               .init(color: .white.opacity(0.06), location: 0.7),
+                                                               .init(color: .white.opacity(0.28), location: 1)],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.2))
+            // halo + drop shadow
+            .background(shape.fill(Color.white.opacity(0.001))
+                .shadow(color: Color(white: 0.85).opacity(0.16), radius: 14, x: 0, y: 0)
+                .shadow(color: .black.opacity(0.45), radius: 10, x: 0, y: 6))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Content on the glass, the kit's standard card (§12.2 `KajaCard`).
+public struct VKGlassCard<Content: View>: View {
+    var padding: CGFloat
+    var radius: CGFloat
+    @ViewBuilder var content: Content
+    public init(padding: CGFloat = 18, radius: CGFloat = VK.cardRadius, @ViewBuilder content: () -> Content) {
+        self.padding = padding; self.radius = radius; self.content = content()
+    }
+    public var body: some View {
+        content.frame(maxWidth: .infinity, alignment: .leading).padding(padding).background { VKGlass(radius: radius) }
+    }
+}
+
+extension View {
+    /// A soft wash of colour under a card's glass, from one corner (§12.2): 22 % from top-leading for cards, 12–14 %
+    /// from `.leading` for list rows, in the row's own hue.
+    public func vkTint(_ color: Color, at corner: UnitPoint = .topLeading, strength: Double = 0.22,
+                       radius: CGFloat = VK.cardRadius) -> some View {
+        background(RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner, startRadius: 0, endRadius: 340)))
+    }
+}
+
+/// A bare glossy 3D icon (§12.6): the hand-drawn picture `kaja-<art>` from the app's asset catalog when there is one,
+/// else a code-drawn gloss over the system glyph (a stand-in, never the target).
+public struct VKGlossIcon: View {
+    let symbol: String
+    let hue: Color
+    var size: CGFloat
+    var art: String?
+
+    /// Glyphs that have a drawn picture without naming one.
+    public static let bySymbol: [String: String] = [
+        "cup.and.saucer.fill": "meal-breakfast", "fork.knife": "meal-main", "mug.fill": "meal-drink",
+        "takeoutbag.and.cup.and.straw.fill": "meal-snack", "book.closed.fill": "search-recipe",
+        "arrow.counterclockwise": "search-usual", "cabinet.fill": "search-pantry",
+    ]
+
+    public init(symbol: String, hue: Color, size: CGFloat = 20, art: String? = nil) {
+        self.symbol = symbol; self.hue = hue; self.size = size; self.art = art
+    }
+
+    public var body: some View {
+        if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
+            Image(name).resizable().scaledToFit().frame(width: size * 1.8, height: size * 1.8).accessibilityHidden(true)
+        } else {
+            gloss
+        }
+    }
+
+    private var gloss: some View {
+        let glyph = Image(systemName: symbol).font(.system(size: size, weight: .heavy))
+        return ZStack {
+            glyph.foregroundStyle(hue.mix(with: .black, by: 0.55)).offset(x: size * 0.03, y: size * 0.07)
+            glyph.foregroundStyle(LinearGradient(colors: [hue.mix(with: .white, by: 0.6), hue, hue.mix(with: .black, by: 0.25)],
+                                                 startPoint: .top, endPoint: .bottom))
+            glyph.foregroundStyle(LinearGradient(stops: [.init(color: .white.opacity(0.85), location: 0),
+                                                         .init(color: .white.opacity(0.0), location: 0.5)],
+                                                 startPoint: .top, endPoint: .bottom))
+                .blendMode(.plusLighter).opacity(0.7)
+        }
+        .shadow(color: hue.opacity(0.32), radius: size * 0.2, x: 0, y: size * 0.1)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One value as the dial's ticks stood up (§12.5 equalizer): short rounded dashes from the bottom, the lit ones
+/// running from the hue's deep end to its light end with a soft glow, the rest dim grey.
+public struct VKTickColumn: View {
+    let fraction: Double?
+    let color: Color
+    var picked: Bool
+    private let count = 20
+
+    public init(fraction: Double?, color: Color, picked: Bool = false) {
+        self.fraction = fraction; self.color = color; self.picked = picked
+    }
+
+    public var body: some View {
+        Canvas { ctx, sz in
+            let step = sz.height / CGFloat(count)
+            let lit = fraction.map { f in f > 0 ? max(1, Int((f * Double(count)).rounded())) : 0 } ?? 0
+            var glow = ctx
+            glow.addFilter(.shadow(color: color.opacity(picked ? 0.9 : 0.55), radius: picked ? 6 : 4))
+            let inset = sz.width * 0.14
+            for i in 0..<count {
+                let y = sz.height - step * (CGFloat(i) + 0.5)
+                var p = Path()
+                p.move(to: CGPoint(x: inset, y: y)); p.addLine(to: CGPoint(x: sz.width - inset, y: y))
+                if i < lit {
+                    let t = Double(i) / Double(max(count - 1, 1))
+                    glow.stroke(p, with: .color(color.mix(with: .white, by: 0.08 + 0.4 * t)),
+                                style: StrokeStyle(lineWidth: min(step * 0.5, 4), lineCap: .round))
+                } else {
+                    ctx.stroke(p, with: .color(.white.opacity(0.12)), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A small score ring with the number (§12.4): track 3.5 pt, the arc in the area's strong hue.
+public struct VKMiniScore: View {
+    let score: Int?
+    var size: CGFloat
+    var hue: Color
+    public init(score: Int?, size: CGFloat = 34, hue: Color = VKHue.kaja.strong) {
+        self.score = score; self.size = size; self.hue = hue
+    }
+    public var body: some View {
+        ZStack {
+            Circle().stroke(VK.track, lineWidth: 3.5)
+            Circle().trim(from: 0, to: Double(score ?? 0) / 100)
+                .stroke(hue, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+            Text(score.map(String.init) ?? "–").font(.system(size: size * 0.34, weight: .semibold, design: .rounded))
+                .monospacedDigit().foregroundStyle(VK.ink)
+        }
+        .frame(width: size, height: size)
+    }
+}

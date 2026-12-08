@@ -83,7 +83,7 @@ struct TechniquePicker: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { KajaGlass(radius: 18) }
+            .background { VKGlass(radius: 18) }
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(on ? PlanInk.good.opacity(0.7) : .clear, lineWidth: 1.5))
         }
@@ -121,7 +121,7 @@ struct TechniquePicker: View {
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background { KajaGlass(radius: 18) }
+        .background { VKGlass(radius: 18) }
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(PlanInk.fill.opacity(0.45), lineWidth: 1))
     }
 
@@ -165,7 +165,7 @@ struct TechniquePicker: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { KajaGlass(radius: 18) }
+            .background { VKGlass(radius: 18) }
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(on ? PlanInk.warn.opacity(0.7) : .clear, lineWidth: 1.5))
         }

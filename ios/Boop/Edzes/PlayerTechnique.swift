@@ -291,7 +291,7 @@ struct PartialsWheel: View {
         .padding(.vertical, 6)
         .background {
             ZStack {
-                KajaGlass(radius: 28)
+                VKGlass(radius: 28)
                 RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.06))
                     .frame(height: 92).padding(.horizontal, 40)
             }

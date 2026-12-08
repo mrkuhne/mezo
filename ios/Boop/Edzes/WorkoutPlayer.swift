@@ -468,7 +468,7 @@ struct WorkoutPlayer: View {
         .padding(14)
         .background {
             ZStack {
-                KajaGlass(radius: 20)
+                VKGlass(radius: 20)
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(RadialGradient(colors: [(special ? vkSpecial : VK.terheles).opacity(0.22), .clear],
                                          center: .topLeading, startRadius: 0, endRadius: 300))

@@ -191,7 +191,7 @@ private struct EdzesFulTodayCard: View {
     let actions: EdzesFulActions
 
     var body: some View {
-        KajaCard(padding: 20) {
+        VKGlassCard(padding: 20) {
             VStack(alignment: .leading, spacing: 0) {
                 // head: the little light, what it is, where it sits
                 HStack(spacing: 10) {
@@ -376,7 +376,7 @@ private struct EdzesFulPlanButtons: View {
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background { KajaGlass(radius: 18) }
+            .background { VKGlass(radius: 18) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -391,7 +391,7 @@ private struct EdzesFulMezoCard: View {
 
     var body: some View {
         Button(action: onOpen) {
-            KajaCard {
+            VKGlassCard {
                 VStack(alignment: .leading, spacing: 14) {
                     EdzesCardHead(icon: "chart.bar.fill", title: "Mezociklus", trailing: "\(mezo.week). hét / \(mezo.weeks)")
                     VStack(alignment: .leading, spacing: 2) {
@@ -459,7 +459,7 @@ private struct EdzesFulBuildCard: View {
     let onOpen: () -> Void
 
     var body: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 16) {
                     EdzesFulGlyphOrb(icon: "calendar.badge.plus", hue: EdzesFulHue.gym)
@@ -490,7 +490,7 @@ private struct EdzesFulMuscles: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(alignment: .firstTextBaseline) {
                     EdzesCardHead(icon: "figure.strengthtraining.traditional", title: "Izmok terhelése", arrow: false)
@@ -601,7 +601,7 @@ private struct EdzesFulLoadCard: View {
     }
 
     var body: some View {
-        KajaCard(padding: 16) {
+        VKGlassCard(padding: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(load.title).font(.headline).foregroundStyle(VK.ink)
@@ -641,7 +641,7 @@ private struct EdzesFulSportCard: View {
     let onLog: () -> Void
 
     var body: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 16) {
                 Button(action: onOpen) {
                     EdzesCardHead(icon: "figure.volleyball", title: "Sport",

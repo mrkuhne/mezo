@@ -2860,5 +2860,17 @@
     "valasztas": "Az Edzés minden oldala a Kaja-oldal üvegkártyáit és saját, kézzel rajzolt térbeli ikonokat kap (súlyzó, rúd, naptár, futás, stopper, csere, kihagyás, érem, kupa, láng, villám, csillag, csillanás, jegyzet, oszlopok, pipa, lejátszás).",
     "miert": "A 2026-12-08-i döntés szerint a Kaja-oldal kinézete az egész app mintája; a tulajdonos kérte a rajzolt ikonokat.",
     "kovetkezmeny": "A Kaja-darabok közös készletbe költöztetése külön feladat; addig az Edzés az app saját Kaja-darabjait használja."
+  },
+  "d-2026-12-08-kaja-minta-szeletek": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "A Kaja-minta négy szeletben jut el minden oldalra",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Előbb a közös alap (fényes üveg minden oldalon egyszerre), utána párhuzamosan a rajzolt ikonok, a Ma és a pontszám-oldalak, valamint a többi oldal. A Ma idővonala a Kaja-elemek kinézetét kapja, óránkénti rács nélkül. Az üres és töltődő állapotok, a kereső, a fülváltók és a szakaszcímek maradnak, amíg nem döntesz róluk.",
+    "miert": "A tulajdonos jóváhagyta a javaslatot: „igen, mehet”.",
+    "kovetkezmeny": "Az alap után három munkamenet futhat egyszerre, mert nem nyúlnak egymás részeihez."
   }
 }

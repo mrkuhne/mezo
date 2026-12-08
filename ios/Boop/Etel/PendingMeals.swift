@@ -25,10 +25,10 @@ struct PendingMealCards: View {
                     if case .ready(let d) = card.state {
                         let t = d.total
                         HStack(spacing: 10) {
-                            KajaMacroChip(macro: .kcal, amount: t.kcal, iconSize: 14, capsule: false)
-                            KajaMacroChip(macro: .protein, amount: t.p, iconSize: 14, capsule: false)
-                            KajaMacroChip(macro: .carbs, amount: t.c, iconSize: 14, capsule: false)
-                            KajaMacroChip(macro: .fat, amount: t.f, iconSize: 14, capsule: false)
+                            VKMacroChip(macro: .kcal, amount: t.kcal, iconSize: 14, capsule: false)
+                            VKMacroChip(macro: .protein, amount: t.p, iconSize: 14, capsule: false)
+                            VKMacroChip(macro: .carbs, amount: t.c, iconSize: 14, capsule: false)
+                            VKMacroChip(macro: .fat, amount: t.f, iconSize: 14, capsule: false)
                         }
                         if let notice = draftNotice(d) { Text(notice).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true) }
                     }

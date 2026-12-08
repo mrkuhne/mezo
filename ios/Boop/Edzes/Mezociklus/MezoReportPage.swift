@@ -46,7 +46,7 @@ struct MezoReportPage: View {
 
         let weeks = mezoReportWeeks(r)
         if !weeks.isEmpty {
-            KajaCard {
+            VKGlassCard {
                 VStack(alignment: .leading, spacing: 14) {
                     VKMezoHead(icon: "chart.bar.fill", title: "A hetek: terv és valóság") { EmptyView() }
                     weekBars(weeks)
@@ -55,7 +55,7 @@ struct MezoReportPage: View {
         }
         let lifts = (r.strength ?? []).filter { $0.deltaKg != nil }
         if !lifts.isEmpty {
-            KajaCard {
+            VKGlassCard {
                 VStack(alignment: .leading, spacing: 14) {
                     VKMezoHead(icon: "dumbbell.fill", title: "Erő") { EmptyView() }
                     let top = lifts.compactMap { $0.deltaKg.map(abs) }.max() ?? 1
@@ -69,14 +69,14 @@ struct MezoReportPage: View {
             }
         }
         if let own = r.selfEval?.trimmingCharacters(in: .whitespacesAndNewlines), !own.isEmpty {
-            KajaCard {
+            VKGlassCard {
                 VStack(alignment: .leading, spacing: 10) {
                     VKMezoHead(icon: "pencil", title: "A te értékelésed") { EmptyView() }
                     Text(own).font(.body).foregroundStyle(VK.ink.opacity(0.88)).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 10) {
                 VKMezoHead(icon: "sparkles", title: "Boop értékelése") { EmptyView() }
                 Group {

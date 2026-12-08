@@ -105,7 +105,7 @@ struct WorkoutAsPlannedSheet: View {
                 Text("Nézem a terv sorozatait…").font(.subheadline).foregroundStyle(VK.ink2)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
             } else if let problem = model.problem, model.workout == nil {
-                KajaCard(padding: 16) {
+                VKGlassCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(problem).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                         VKButton("Újra", primary: false) { Task { await model.load() } }
@@ -136,7 +136,7 @@ struct WorkoutAsPlannedSheet: View {
     }
 
     private var sets: some View {
-        KajaCard(padding: 16) {
+        VKGlassCard(padding: 16) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("A terv sorozatai").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.bottom, 6)
                 ForEach(Array(model.rows.enumerated()), id: \.element.id) { k, r in
@@ -174,7 +174,7 @@ struct WorkoutAsPlannedSheet: View {
     }
 
     private var when: some View {
-        KajaCard(padding: 16) {
+        VKGlassCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 7) {
                     Image(systemName: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)

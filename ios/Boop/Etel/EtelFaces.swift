@@ -96,7 +96,7 @@ extension EtelPill {
 
 // MARK: - Macros
 
-/// Energy and the three macros as four tiles, each with its drawn icon (`KajaMacroTile`, shared with the reward sheet).
+/// Energy and the three macros as four tiles, each with its drawn icon (`VKMacroTile`, shared with the reward sheet).
 struct EtelMacroTiles: View {
     let kcal: Double?, p: Double?, c: Double?, f: Double?
 
@@ -105,10 +105,10 @@ struct EtelMacroTiles: View {
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
-            KajaMacroTile(macro: .kcal, value: kcal.map { huInt(Int($0.rounded())) })
-            KajaMacroTile(macro: .protein, value: p.map(grams))
-            KajaMacroTile(macro: .carbs, value: c.map(grams))
-            KajaMacroTile(macro: .fat, value: f.map(grams))
+            VKMacroTile(macro: .kcal, value: kcal.map { huInt(Int($0.rounded())) })
+            VKMacroTile(macro: .protein, value: p.map(grams))
+            VKMacroTile(macro: .carbs, value: c.map(grams))
+            VKMacroTile(macro: .fat, value: f.map(grams))
         }
     }
 

@@ -192,7 +192,7 @@ struct UjBlokkNotice: View {
     var loading = false
     var retry: (() -> Void)? = nil
     var body: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 10) {
                 if loading { ProgressView().tint(.white) } else { edzesIcon(PlanMark.symbol(.shield), hue: PlanInk.accent, size: 21.6).frame(width: 36, height: 36) }
                 Text(title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)

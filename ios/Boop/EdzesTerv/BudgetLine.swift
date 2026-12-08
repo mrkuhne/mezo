@@ -106,7 +106,7 @@ struct PlanBudgetCard: View {
         }
         .padding(compact ? 12 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { KajaGlass(radius: compact ? 18 : 22) }
+        .background { VKGlass(radius: compact ? 18 : 22) }
         .animation(reduceMotion ? nil : .snappy, value: data.used)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Heti keret: \(data.used) a \(data.capacity) sorozatból, Hangsúly \(data.emphasizeCount) a \(data.emphasizeMax)-ből")

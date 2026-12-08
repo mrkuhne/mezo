@@ -24,7 +24,7 @@ struct UjBlokkNemFer: View {
         let longest = closest?.longest ?? 0
         let overTime = longest > model.minutes
         let fixes = candidates.fixes.compactMap { f in planFixTitle(f, days: model.days.count).map { (f, $0) } }
-        return KajaCard {
+        return VKGlassCard {
             VStack(alignment: .leading, spacing: 14) {
                 edzesIcon(PlanMark.symbol(.timer), hue: PlanInk.accent, size: 26.4).frame(width: 44, height: 44)
                 Text(overTime ? "Ebbe az időbe most nem fér bele jó terv" : "Így most nem fér bele jó terv")

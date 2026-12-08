@@ -808,7 +808,7 @@ private struct MealComposerHost: View {
             .background {
                 let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
                 if look.card?.shine == true {
-                    KajaGlass(radius: 24)
+                    VKGlass(radius: 24)
                         .overlay(shape.inset(by: 6).stroke(tint.opacity(0.35), style: StrokeStyle(lineWidth: 1.2, dash: [6, 5])))
                 } else {
                     shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.04)], startPoint: .top, endPoint: .bottom))
@@ -1033,7 +1033,7 @@ private struct MealComposerHost: View {
                 Spacer(minLength: 6)
                 VStack(alignment: .trailing, spacing: 0) {
                     HStack(spacing: 4) {
-                        KajaMacroIcon(macro: .kcal, size: 20)
+                        VKMacroIcon(macro: .kcal, size: 20)
                         Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
                             .foregroundStyle(.white).monospacedDigit()
                     }
@@ -1063,9 +1063,9 @@ private struct MealComposerHost: View {
             }
             // 3 · its macros, and the way off the plate
             HStack(spacing: 6) {
-                KajaMacroChip(macro: .protein, amount: c.p)
-                KajaMacroChip(macro: .carbs, amount: c.c)
-                KajaMacroChip(macro: .fat, amount: c.f)
+                VKMacroChip(macro: .protein, amount: c.p)
+                VKMacroChip(macro: .carbs, amount: c.c)
+                VKMacroChip(macro: .fat, amount: c.f)
                 Spacer(minLength: 6)
                 Button { model.remove(i) } label: {
                     Text("Leveszem").nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.7))
@@ -1080,7 +1080,7 @@ private struct MealComposerHost: View {
         }
         .padding(14)
         .background {
-            if look.card?.shine == true { KajaGlass(radius: 20) }
+            if look.card?.shine == true { VKGlass(radius: 20) }
             else { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.05)) }
         }
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -1194,7 +1194,7 @@ private struct MealComposerHost: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
                     HStack(spacing: 8) {
-                        ForEach(chips, id: \.0) { KajaMacroChip(macro: $0.0, amount: $0.1, iconSize: 14, capsule: false) }
+                        ForEach(chips, id: \.0) { VKMacroChip(macro: $0.0, amount: $0.1, iconSize: 14, capsule: false) }
                         Text(sub).nkFont(12.5).foregroundStyle(.etelSoft)
                     }
                 }

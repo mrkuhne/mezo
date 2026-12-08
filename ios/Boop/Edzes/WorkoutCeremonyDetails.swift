@@ -109,7 +109,7 @@ struct WorkoutCeremonyDetails: View {
             Spacer(minLength: 0)
         }
         .padding(18)
-        .background { KajaGlass() }
+        .background { VKGlass() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(watch ? "\(energy.kcal) kilokalória, az órád mérte"
                                   : "Körülbelül \(energy.kcal) kilokalória, becslés")
@@ -146,7 +146,7 @@ struct WorkoutCeremonyDetails: View {
             }
         }
         .padding(16)
-        .background { KajaGlass() }
+        .background { VKGlass() }
     }
 
     private func noteRow(_ saved: String) -> some View {
@@ -165,7 +165,7 @@ struct WorkoutCeremonyDetails: View {
                     .accessibilityHidden(true)
             }
             .padding(16)
-            .background { KajaGlass() }
+            .background { VKGlass() }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())

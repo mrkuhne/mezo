@@ -2,7 +2,7 @@ import SwiftUI
 import BoopDesign
 
 // The Edzés look (owner 2026-12-08, `mezo-r36n9.288.17`): the Kaja-minta canon (spec §12) — Kaja glass on every card
-// and the hand-drawn Edzés 3D icons (`kaja-edzes-<name>` in the app catalog), drawn through `KajaGlossIcon`.
+// and the hand-drawn Edzés 3D icons (`kaja-edzes-<name>` in the app catalog), drawn through `VKGlossIcon`.
 
 enum EdzesArt {
     /// SF Symbols that have a drawn Edzés picture.
@@ -24,8 +24,8 @@ enum EdzesArt {
 }
 
 /// A bare glossy icon for an Edzés screen: the drawn picture when there is one, else the gloss over the symbol.
-func edzesIcon(_ symbol: String, hue: Color, size: CGFloat) -> KajaGlossIcon {
-    KajaGlossIcon(symbol: symbol, hue: hue, size: size, art: EdzesArt.name(for: symbol))
+func edzesIcon(_ symbol: String, hue: Color, size: CGFloat) -> VKGlossIcon {
+    VKGlossIcon(symbol: symbol, hue: hue, size: size, art: EdzesArt.name(for: symbol))
 }
 
 /// The special (technique) set's colour — the drawn spark's violet.

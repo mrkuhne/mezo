@@ -29,7 +29,7 @@ struct WorkoutRecordCard: View {
             // Gold is the record's alone: a faint gold wash and rim on the one card that holds records.
             let shape = RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous)
             ZStack {
-                KajaGlass()
+                VKGlass()
                 shape.fill(LinearGradient(colors: [vkGold.opacity(0.16), .clear], startPoint: .topLeading, endPoint: .center))
                 shape.strokeBorder(vkGold.opacity(0.45), lineWidth: 1)
             }
@@ -108,7 +108,7 @@ struct WorkoutNumbersCard: View {
             }
         }
         .padding(.vertical, 18).padding(.horizontal, 8)
-        .background { KajaGlass() }
+        .background { VKGlass() }
     }
 }
 

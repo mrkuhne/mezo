@@ -117,7 +117,7 @@ struct GymSheet: View {
 
     private var switches: some View {
         VStack(spacing: VK.gap) {
-            KajaCard(padding: 0) {
+            VKGlassCard(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(EquipmentKind.allCases.enumerated()), id: \.element) { i, kind in
                         if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
@@ -134,7 +134,7 @@ struct GymSheet: View {
                 }
             }
 
-            KajaCard {
+            VKGlassCard {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Ami konkrétan hiányzik").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         .accessibilityAddTraits(.isHeader)

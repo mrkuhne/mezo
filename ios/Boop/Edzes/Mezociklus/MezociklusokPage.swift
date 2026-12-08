@@ -60,7 +60,7 @@ struct MezociklusokPage: View {
         if let running = g.running { hero(running) }
         if !g.upcoming.isEmpty {
             VKSectionTitle("Következik")
-            KajaCard(padding: 0) {
+            VKGlassCard(padding: 0) {
                 rows(g.upcoming) { plannedCard($0) }
             }
         }
@@ -78,7 +78,7 @@ struct MezociklusokPage: View {
                 VKSectionTitle("Lezártak")
                 Text("\(g.closed.count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
             }
-            KajaCard(padding: 0) {
+            VKGlassCard(padding: 0) {
                 rows(g.closed) { closedCard($0) }
             }
         }
@@ -128,7 +128,7 @@ struct MezociklusokPage: View {
                     Text(date.day).font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
                 }
                 .frame(width: 58, height: 64)
-                .background { KajaGlass(radius: 16) }
+                .background { VKGlass(radius: 16) }
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(m.title).font(.headline).foregroundStyle(VK.ink)
@@ -165,7 +165,7 @@ struct MezociklusokPage: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background { KajaGlass() }
+            .background { VKGlass() }
             .contentShape(RoundedRectangle(cornerRadius: VK.cardRadius))
         }
         .buttonStyle(.plain)
@@ -230,7 +230,7 @@ struct MezoPageHero<Content: View>: View {
     }
 
     var body: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 14) {
                 VKMezoHead(icon: Self.symbol(glyph), title: vkSentence(label)) {
                     if let trailing { trailing }

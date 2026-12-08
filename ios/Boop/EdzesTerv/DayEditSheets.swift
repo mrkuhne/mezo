@@ -307,7 +307,7 @@ struct DayEditValueSheet: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .background { KajaGlass(radius: 18) }
+                .background { VKGlass(radius: 18) }
                 if own {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .top, spacing: 6) {
@@ -658,7 +658,7 @@ struct DayEditAddSheet: View {
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
             .padding(.horizontal, 16).frame(minHeight: 50)
-            .background { KajaGlass(radius: 16) }
+            .background { VKGlass(radius: 16) }
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(open ? 0.35 : 0), lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }

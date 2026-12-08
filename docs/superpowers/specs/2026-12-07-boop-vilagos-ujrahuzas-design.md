@@ -325,7 +325,7 @@ Semantic and data colours (kit, `VK`): better `#21A86B`, worse `#ED5C45`; macros
 
 ### 12.2 Glass: border, gloss, shadow (the card)
 
-Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
+Every card, row and tile sits on **glass** — `VKGlass(radius:)` (kit):
 
 | Layer | Value |
 |---|---|
@@ -335,8 +335,8 @@ Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
 | halo | shadow `Color(white: 0.85)` 16 %, radius 14 |
 | drop shadow | black 45 %, radius 10, y 6 |
 
-- `KajaCard(padding: 18)` = content on `KajaGlass(radius: VK.cardRadius)`.
-- **Tint** `.kajaTint(color, at: corner, strength)`: a radial gradient of the colour at `strength` → 0, end radius
+- `VKGlassCard(padding: 18)` = content on `VKGlass(radius: VK.cardRadius)`.
+- **Tint** `.vkTint(color, at: corner, strength)`: a radial gradient of the colour at `strength` → 0, end radius
   340, clipped to the card shape. Default 22 % from topLeading; list rows 12–14 % from `.leading`, in the row's own
   hue (the factor's or the area's).
 - **Radii**: cards 24 (`VK.cardRadius`), factor / list rows 18, timeline items 16, inner tiles 16–20, sheets 34,
@@ -345,31 +345,31 @@ Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
 ### 12.3 Buttons
 
 - Primary: white capsule (white 95 %), label in the ground colour, semibold 15, min height 50–56, SF Symbol leading.
-- Secondary: glass capsule (`KajaGlass(radius: 28)`) or white 8 % fill with a white 16 % 1 pt stroke.
+- Secondary: glass capsule (`VKGlass(radius: 28)`) or white 8 % fill with a white 16 % 1 pt stroke.
 - A page's bottom action bar floats over content with a gradient clear → ground 90 % under it.
 
 ### 12.4 Timeline style (the day grid)
 
 `KVDayGrid` (app, `KajaPage.swift`):
-- Hours 6–23, 58 pt per hour, inside a `KajaCard(padding: 12)`.
+- Hours 6–23, 58 pt per hour, inside a `VKGlassCard(padding: 12)`.
 - Hour label: `.caption` monospaced, ink3, 40 pt column. Each hour row: a "+" in a 24 pt circle (white 6 %), 34 pt
   tap target; hairline divider between rows.
 - "Now" line: water colour, 1.5 pt.
-- Items: start 74 pt from the leading edge; each a `KajaGlass(radius: 16)` + `.kajaTint(hue.strong, at: .leading,
+- Items: start 74 pt from the leading edge; each a `VKGlass(radius: 16)` + `.vkTint(hue.strong, at: .leading,
   0.14)`. Inside: 3D icon size 17 in a 32 frame; name `.subheadline` semibold; a `.caption2` line (value in ink2, then
   the short macro letters coloured — "Zs" zsír, "Sz" szénhidrát, "F" fehérje); a mini score ring on the trailing edge.
-- Mini score `KVMiniScore`: 34 pt, track `VK.track` 3.5 pt, arc in the area's strong hue, rounded number at 0.34 × size.
+- Mini score `VKMiniScore`: 34 pt, track `VK.track` 3.5 pt, arc in the area's strong hue, rounded number at 0.34 × size.
 
 ### 12.5 Other settled pieces
 
 - **Score dial** `VKDialRing(value:word:hue:size:)` (kit): 168 pt on a page hero, 156 on the reward sheet; it
   sweeps itself over 1 s on appear. The word under the number: kiváló / erős / rendben / elmegy / rögzítve.
-- **Equalizer** `KVTickColumn` (app, `KajaSubpages.swift`): 20 ticks, inset 14 % of the width; lit ticks width
+- **Equalizer** `VKTickColumn` (kit, `VKGlass.swift`): 20 ticks, inset 14 % of the width; lit ticks width
   min(step × 0.5, 4), colour mixed with white by 0.08 + 0.4·t, glow shadow 55 % / radius 4 (picked: 90 % / 6); unlit
   white 12 %, width min(step × 0.42, 3); round caps.
-- **Factor row** `KVFactorRow`: `KajaGlass(radius: 18)`, tint factor hue 12 % from leading, icon 19 in a 34 frame,
+- **Factor row** `KVFactorRow`: `VKGlass(radius: 18)`, tint factor hue 12 % from leading, icon 19 in a 34 frame,
   bar 70 × 12, padding 14 / 12.
-- **Hero panel** `KVHeroPanel`: bottom corners 40, 3 × 3 MeshGradient, points `[0,0] [.5,0] [1,0] [0,.5] [.6,.45]
+- **Hero panel** `VKHeroPanel`: bottom corners 40, 3 × 3 MeshGradient, points `[0,0] [.5,0] [1,0] [0,.5] [.6,.45]
   [1,.55] [0,1] [.5,1] [1,1]`; Kaja colours rgb (0.22,0.30,0.08) (0.16,0.26,0.10) (0.08,0.22,0.22) (0.26,0.34,0.10)
   (0.12,0.19,0.11) (0.08,0.16,0.17) (0.10,0.12,0.07) (0.08,0.09,0.08) (0.07,0.09,0.10); stroke clear → white 12 %.
   Another area keeps the geometry and swaps in deep tones of its own hue.
@@ -387,17 +387,17 @@ Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
   `kaja/ikoncsomag.html`; shipped (31 today) in `ios/Boop/Assets.xcassets/Kaja/kaja-<name>.imageset/<name>.svg`.
 - **Adding one**: draw it to the brief → check it in the gallery at 34 pt → create `kaja-<name>.imageset/` with the
   SVG and a `Contents.json` of `{"images":[{"filename":"<name>.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}`
-  → use it as `KajaGlossIcon(symbol:hue:size:art: "<name>")` (drawn at size × 1.8). Without an asset the same view
+  → use it as `VKGlossIcon(symbol:hue:size:art: "<name>")` (drawn at size × 1.8). Without an asset the same view
   draws a gloss over the SF Symbol (darker offset copy, light → hue → deep gradient, white top gloss plusLighter
   70 %, hue 32 % shadow r 0.2·size y 0.1·size) — acceptable as a stand-in, never the target.
 - **Energy and macros — one icon each, everywhere** (owner 2026-12-08: every element that repeats looks the same):
   kcal = flame `kaja-macro-kcal`, fehérje = drumstick `kaja-protein`, szénhidrát = loaf `kaja-macro-carbs`, zsír =
-  avocado `kaja-macro-fat`. Every place that shows them uses the shared views (app, `ios/Boop/Kaja/KajaMacro.swift`):
-  `KajaMacroTile` (icon 26 over the number and "g fehérje"; reward sheet, composer totals, meal/recipe/pantry pages),
-  `KajaMacroChip` (icon 12–16 + "12 g"; plate lines, timeline items, pick/search rows, pending cards),
-  `KajaMacroIcon` (bare; Makrók card, goals). Never letters ("F / Sz / Zs") or plain "kcal · g fehérje" text again.
+  avocado `kaja-macro-fat`. Every place that shows them uses the shared views (kit, `Vilagos/VKMacro.swift`):
+  `VKMacroTile` (icon 26 over the number and "g fehérje"; reward sheet, composer totals, meal/recipe/pantry pages),
+  `VKMacroChip` (icon 12–16 + "12 g"; plate lines, timeline items, pick/search rows, pending cards),
+  `VKMacroIcon` (bare; Makrók card, goals). Never letters ("F / Sz / Zs") or plain "kcal · g fehérje" text again.
   Goals use `KVGoal.art`: the macro icons, the factor icons where one matches (rost, víz, cukor, só, telített zsír),
-  `kaja-micros` for the rest. Kit target name: `VKMacroTile` / `VKMacroChip`.
+  `kaja-micros` for the rest.
 - **Burned (active) energy = the drawn bolt** `kaja-edzes-bolt` (`burnedEnergyArt` / `burnedEnergySymbol` in
   `KajaMacro.swift`): Kaja net-energy card, workout summary, Ma „Aktív energia”. The flame only ever means eaten kcal
   (owner 2026-12-08, `mezo-r36n9.300`).
@@ -416,7 +416,7 @@ area's strong hue with a glow; limits in ink2, or worse-red when over, with an e
 Owner-settled order, top to bottom:
 1. `NKAreaSubPage` head: crumb (the area) under shine, eyebrow, title, photo or drawing
    (`BoopKit/Sources/BoopDesign/Napkelte/Area.swift`).
-2. Facts card: pills + the macro tiles (`KajaMacroTile`).
+2. Facts card: pills + the macro tiles (`VKMacroTile`).
 3. Boop's evaluation: `ScoreHeroCard` (`ios/Boop/Etel/ScoreBlocks.swift`) — score, verdict line, rosette, optional
    summary. **No Kaja-specific restyle**: it is the existing card in the room look (Kaja glass under shine). This is
    also the canon for "Boop's written verdict" on other pages.
@@ -429,10 +429,10 @@ Owner-settled order, top to bottom:
 
 - **Composer-type sheet**: radius 34, `.presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.kaja) }`,
   drag indicator visible, detents `[.large]` (wiring `ios/Boop/Shell/ShellView.swift`). Lit colour = the area's light
-  hue under shine. Photo drop zone: `KajaGlass(24)` with an inset-6 dashed stroke, tint 35 %.
+  hue under shine. Photo drop zone: `VKGlass(24)` with an inset-6 dashed stroke, tint 35 %.
 - **Reward sheet** (`ios/Boop/Etel/MealMomentSheet.swift`): fork · `VKDialRing(size 156)` · knife in an HStack
   (spacing 22); the dial word by stars (kiváló / erős / rendben / elmegy / rögzítve); gold stars, then a serif verdict
-  line; four `KajaMacroTile` on `KajaGlass(18)`; footer: glass „Vissza a naphoz” + white „Részletek ›” on a gradient
+  line; four `VKMacroTile` on `VKGlass(18)`; footer: glass „Vissza a naphoz” + white „Részletek ›” on a gradient
   into `MealMomentGround.base`; ground per §12.1.
 
 ### 12.6d Not settled yet (open — do not treat as canon)
@@ -448,13 +448,12 @@ uppercase caption2 bold, tracking 0.8, ink3 (`KVGoalsCard`).
 |---|---|---|
 | colours, radii, gap, area hues | **in the kit** (`VKTokens.swift`: `VK`, `VKHue`) | — |
 | score dial | **in the kit** (`VKDialRing.swift`) | — |
-| glass / glass card / tint | app, `KajaGlass`, `KajaCard`, `.kajaTint` | `VKGlass`, `VKGlassCard`, `.vkTint` |
-| 3D icon view | app, `KajaGlossIcon` (assets stay in the app catalog) | `VKGlossIcon` (asset name passed in) |
-| equalizer, mini score | app, `KVTickColumn`, `KVMiniScore` | `VKTickColumn`, `VKMiniScore` |
-| hero panel, day grid | app, `KVHeroPanel`, `KVDayGrid` | `VKHeroPanel` (mesh colours as a parameter); the day grid stays per page |
+| glass / glass card / tint | **in the kit** (`VKGlass.swift`: `VKGlass`, `VKGlassCard`, `.vkTint`); `VKCard`/`VKCardBackground` now draw the same glass | — |
+| 3D icon view | **in the kit** (`VKGlossIcon`, `art:` = asset name without the `kaja-` prefix; assets stay in the app catalog) | — |
+| equalizer, mini score | **in the kit** (`VKTickColumn`, `VKMiniScore(hue:)`) | — |
+| hero panel, day grid | hero **in the kit** (`VKHeroPanel(tone: .kaja)`); `KVDayGrid` app | the day grid stays per page |
 | room look | app, `EtelLook.kaja` | a shared dark room look for every NK sub-page |
+| macro icons / tile / chip | **in the kit** (`VKMacro.swift`: `VKMacro` — the app's `DayMacro` is a typealias —, `VKMacroIcon`, `VKMacroTile`, `VKMacroChip`) | — |
 
-**Order**: the Kaja code is on main (`278f39187`, `mezo-r36n9.298`), so any app-target file may use the
-`Kaja*`/`KV*`/`KajaMacro*` types directly; the move
-into the kit under the `VK*` names is its own issue, done by one session, so no two sessions copy them into the kit
-in parallel. Spikes may copy the values; production code must not duplicate the views.
+**Done** (`mezo-r36n9.288.22`, 2026-12-08): the shared pieces are in the kit under the `VK*` names above; the app-only
+`Kaja*` view types are gone. Production code must not duplicate the views.

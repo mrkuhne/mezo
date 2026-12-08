@@ -49,7 +49,7 @@ struct KajaScorePage: View {
                 }
                 .padding(.vertical, 8)
                 if !model.locked, let score = model.score {
-                    KajaCard {
+                    VKGlassCard {
                         VStack(alignment: .leading, spacing: 14) {
                             VKCardHead(icon: "plusminus", title: "Így jön ki", arrow: false)
                             line("Ami felfelé vitte", String(format: "+%.0f", plus), VK.better)
@@ -74,11 +74,11 @@ struct KajaScorePage: View {
                                 .font(.footnote).foregroundStyle(VK.ink3)
                         }
                     }
-                    .kajaTint(VKHue.kaja.strong, at: .topTrailing, strength: 0.16)
+                    .vkTint(VKHue.kaja.strong, at: .topTrailing, strength: 0.16)
                 }
                 if !model.meals.isEmpty {
                     VKSectionTitle("Étkezésenként")
-                    KajaCard(padding: 14) {
+                    VKGlassCard(padding: 14) {
                         VStack(spacing: 12) {
                             ForEach(model.meals) { m in
                                 Button { onMeal(m.id) } label: {
@@ -86,7 +86,7 @@ struct KajaScorePage: View {
                                         Text(KVModel.time(m.hour)).font(.footnote).monospacedDigit().foregroundStyle(VK.ink3)
                                         Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
                                         Spacer()
-                                        KVMiniScore(score: m.score, size: 30)
+                                        VKMiniScore(score: m.score, size: 30)
                                     }
                                     .contentShape(Rectangle())
                                 }
@@ -98,7 +98,7 @@ struct KajaScorePage: View {
                 }
                 if !model.week.isEmpty {
                     VKSectionTitle("A hét napjai")
-                    KajaCard {
+                    VKGlassCard {
                         HStack(alignment: .bottom, spacing: 10) {
                             ForEach(Array(model.week.enumerated()), id: \.offset) { i, d in
                                 VStack(spacing: 6) {
@@ -198,12 +198,12 @@ struct KajaFactorPage: View {
                 heroCard
                 if !meals.isEmpty {
                     VKSectionTitle(factor.isLimit ? (isShownDay ? "Ami ma lehúzta" : "Ami aznap lehúzta") : (isShownDay ? "Ami ma adta" : "Ami aznap adta"))
-                    KajaCard(padding: 14) {
+                    VKGlassCard(padding: 14) {
                         VStack(spacing: 12) {
                             ForEach(meals) { m in
                                 Button { onMeal(m.id) } label: {
                                     HStack(spacing: 12) {
-                                        KajaGlossIcon(symbol: m.icon, hue: factor.hue, size: 17).frame(width: 34, height: 34)
+                                        VKGlossIcon(symbol: m.icon, hue: factor.hue, size: 17).frame(width: 34, height: 34)
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
                                             Text("\(KVModel.time(m.hour)) · \(m.kcal) kcal").font(.caption).foregroundStyle(VK.ink3)
@@ -221,7 +221,7 @@ struct KajaFactorPage: View {
                     }
                 }
                 VKSectionTitle(factor.isLimit ? "Hogyan kerüld" : "Hogyan javíts rajta")
-                KajaCard {
+                VKGlassCard {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(copy.tips, id: \.self) { t in
                             HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -231,9 +231,9 @@ struct KajaFactorPage: View {
                         }
                     }
                 }
-                .kajaTint(factor.hue, at: .topLeading, strength: 0.12)
+                .vkTint(factor.hue, at: .topLeading, strength: 0.12)
                 VKSectionTitle("Mit mér és miért")
-                KajaCard {
+                VKGlassCard {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(copy.what).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                         Text(copy.why).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
@@ -251,7 +251,7 @@ struct KajaFactorPage: View {
     }
 
     private var heroCard: some View {
-        KajaCard {
+        VKGlassCard {
             HStack(alignment: .center, spacing: 18) {
                 ZStack {
                     Circle().stroke(VK.track, lineWidth: 10)
@@ -259,7 +259,7 @@ struct KajaFactorPage: View {
                         .stroke(AngularGradient(colors: [factor.hue.opacity(0.4), factor.hue], center: .center),
                                 style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
                         .shadow(color: factor.hue.opacity(0.7), radius: 8)
-                    KajaGlossIcon(symbol: factor.icon, hue: factor.hue, size: 28, art: factor.key)
+                    VKGlossIcon(symbol: factor.icon, hue: factor.hue, size: 28, art: factor.key)
                 }
                 .frame(width: 92, height: 92)
                 .accessibilityHidden(true)
@@ -276,7 +276,7 @@ struct KajaFactorPage: View {
                 }
             }
         }
-        .kajaTint(factor.hue, at: .topLeading, strength: 0.22)
+        .vkTint(factor.hue, at: .topLeading, strength: 0.22)
         .accessibilityElement(children: .combine)
     }
 }
@@ -407,7 +407,7 @@ struct KajaSearchPage: View {
                         .accessibilityLabel("Törlés")
                 }
             }
-            .padding(14).background { KajaGlass(radius: 18) }
+            .padding(14).background { VKGlass(radius: 18) }
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     ForEach(Mode.allCases, id: \.self) { m in
@@ -461,7 +461,7 @@ struct KajaSearchPage: View {
                                         Image(pic).resizable().scaledToFit().frame(width: 36, height: 36).frame(width: 38, height: 38)
                                             .accessibilityHidden(true)
                                     } else {
-                                        KajaGlossIcon(symbol: r.glyph, hue: r.color, size: 19).frame(width: 38, height: 38)
+                                        VKGlossIcon(symbol: r.glyph, hue: r.color, size: 19).frame(width: 38, height: 38)
                                     }
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(r.title).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
@@ -471,7 +471,7 @@ struct KajaSearchPage: View {
                                         if !r.macros.isEmpty {
                                             HStack(spacing: 8) {
                                                 ForEach(r.macros, id: \.0) {
-                                                    KajaMacroChip(macro: $0.0, amount: $0.1, iconSize: 13, font: .caption.weight(.semibold), capsule: false)
+                                                    VKMacroChip(macro: $0.0, amount: $0.1, iconSize: 13, font: .caption.weight(.semibold), capsule: false)
                                                 }
                                             }
                                         }
@@ -495,7 +495,7 @@ struct KajaSearchPage: View {
                             }
                         }
                         .padding(.vertical, 8).padding(.leading, 12).padding(.trailing, 4)
-                        .background { KajaGlass(radius: 18) }
+                        .background { VKGlass(radius: 18) }
                     }
                 }
                 .padding(.bottom, 100)
@@ -558,7 +558,7 @@ struct KajaGoalsPage: View {
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 VKSectionTitle(title)
-                KajaCard {
+                VKGlassCard {
                     VStack(spacing: 16) {
                         ForEach(goals) { g in
                             VStack(alignment: .leading, spacing: 6) {
@@ -609,7 +609,7 @@ struct KVGoalEditor: View {
                     .foregroundStyle(VK.ink).focused($focused).accessibilityLabel("Új cél, \(goal.unit)")
                 Text(goal.unit).font(.title3).foregroundStyle(VK.ink3)
             }
-            .padding(14).background { KajaGlass(radius: 18) }
+            .padding(14).background { VKGlass(radius: 18) }
             Button {
                 guard let v = parsed else { return }
                 Task { saving = true; if await onSet(goal.key, v * scale) { onDone() }; saving = false }
@@ -652,7 +652,7 @@ struct KVFactorPills: View {
                         let on = f.key == selected
                         Button { onPick(f) } label: {
                             HStack(spacing: 6) {
-                                KajaGlossIcon(symbol: f.icon, hue: f.hue, size: 14, art: f.key).frame(width: 28, height: 28)
+                                VKGlossIcon(symbol: f.icon, hue: f.hue, size: 14, art: f.key).frame(width: 28, height: 28)
                                 if on { Text(f.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1) }
                             }
                             .padding(.leading, 6).padding(.trailing, on ? 14 : 6).frame(height: 42)
@@ -796,7 +796,7 @@ struct KVFactorWeekChart: View {
             Text(text(v)).font(.caption.weight(.bold)).monospacedDigit()
                 .foregroundStyle(v == nil ? VK.ink3 : (bad ? VK.worse : ((v?.points ?? 0) > 0 ? VK.better : VK.ink2)))
                 .lineLimit(1).minimumScaleFactor(0.7)
-            KVTickColumn(fraction: v == nil ? nil : frac, color: color, picked: isPicked)
+            VKTickColumn(fraction: v == nil ? nil : frac, color: color, picked: isPicked)
             Text(d.label).font(.caption2.weight(.semibold)).foregroundStyle(isPicked || isShown ? VK.ink : VK.ink3)
             Text(d.number).font(.footnote.weight(isPicked ? .bold : .regular)).monospacedDigit()
                 .foregroundStyle(isPicked ? VK.ink : VK.ink2)
@@ -807,34 +807,3 @@ struct KVFactorWeekChart: View {
     }
 }
 
-/// One day as the dial's ticks stood up: short rounded dashes from the bottom, the lit ones running from the hue's
-/// deep end to its light end with a soft glow, the rest the dial's dim grey (mezo-r36n9.298; the owner picked it as „an equalizer").
-struct KVTickColumn: View {
-    let fraction: Double?
-    let color: Color
-    var picked = false
-    private let count = 20
-
-    var body: some View {
-        Canvas { ctx, sz in
-            let step = sz.height / CGFloat(count)
-            let lit = fraction.map { f in f > 0 ? max(1, Int((f * Double(count)).rounded())) : 0 } ?? 0
-            var glow = ctx
-            glow.addFilter(.shadow(color: color.opacity(picked ? 0.9 : 0.55), radius: picked ? 6 : 4))
-            let inset = sz.width * 0.14
-            for i in 0..<count {
-                let y = sz.height - step * (CGFloat(i) + 0.5)
-                var p = Path()
-                p.move(to: CGPoint(x: inset, y: y)); p.addLine(to: CGPoint(x: sz.width - inset, y: y))
-                if i < lit {
-                    let t = Double(i) / Double(max(count - 1, 1))
-                    glow.stroke(p, with: .color(color.mix(with: .white, by: 0.08 + 0.4 * t)),
-                                style: StrokeStyle(lineWidth: min(step * 0.5, 4), lineCap: .round))
-                } else {
-                    ctx.stroke(p, with: .color(.white.opacity(0.12)), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}

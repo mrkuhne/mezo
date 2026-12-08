@@ -56,7 +56,7 @@ extension View {
                     RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).fill(.white.opacity(0.04))
                         .overlay(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).strokeBorder(VK.hairline))
                 } else {
-                    KajaGlass()
+                    VKGlass()
                 }
             }
             .padding(.horizontal, -h).padding(.vertical, -v)
@@ -310,7 +310,7 @@ struct VKSetRow: View {
                 if waiting {
                     shape.fill(.white.opacity(0.035)).overlay(shape.strokeBorder(VK.hairline, lineWidth: 1))
                 } else {
-                    KajaGlass(radius: 16)
+                    VKGlass(radius: 16)
                 }
                 if let wash {
                     shape.fill(RadialGradient(colors: [wash.opacity(live ? 0.30 : 0.16), wash.opacity(0)],
@@ -387,7 +387,7 @@ struct VKInlineStepper: View {
             button("plus", "Több", onUp)
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
-        .background { KajaGlass() }
+        .background { VKGlass() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): \(value)")
         .accessibilityAdjustableAction { direction in
@@ -424,7 +424,7 @@ struct VKTimeRange: View {
     private var high: Int { Int((Double(minutes) * 1.1).rounded()) }
 
     var body: some View {
-        KajaCard(padding: 16) {
+        VKGlassCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
                     VKNumber("\(low)–\(high)", unit: "perc", font: .system(.largeTitle, design: .rounded).weight(.semibold))
@@ -525,7 +525,7 @@ struct VKMissionCard<Photo: View>: View {
             .padding(.horizontal, 12).padding(.bottom, 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background { KajaGlass() }
+        .background { VKGlass() }
         .clipShape(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous)

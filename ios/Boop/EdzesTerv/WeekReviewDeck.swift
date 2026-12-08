@@ -173,7 +173,7 @@ private struct ReviewMuscleCard: View {
             }
             .padding(20)
             .frame(maxHeight: .infinity)
-            .background { KajaGlass(radius: 34) }
+            .background { VKGlass(radius: 34) }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
             .sensoryFeedback(.success, trigger: open == 0)
         }
@@ -241,7 +241,7 @@ private struct ReviewChangeTile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { KajaGlass(radius: 20) }
+        .background { VKGlass(radius: 20) }
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
             .stroke(decision == .accepted ? PlanInk.good.opacity(0.7) : .clear, lineWidth: 1.5))
         .animation(.snappy, value: decision)
@@ -334,7 +334,7 @@ private struct ReviewQuietCard: View {
         }
         .padding(22)
         .frame(maxHeight: .infinity)
-        .background { KajaGlass(radius: 34) }
+        .background { VKGlass(radius: 34) }
         .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
     }
 }
@@ -447,7 +447,7 @@ private struct ReviewSummaryCard: View {
             }
             .padding(22)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { KajaGlass(radius: 34) }
+            .background { VKGlass(radius: 34) }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
         }
     }
@@ -469,7 +469,7 @@ private struct ReviewSummaryCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { KajaGlass(radius: 20) }
+        .background { VKGlass(radius: 20) }
         .accessibilityElement(children: .combine)
     }
 
@@ -586,7 +586,7 @@ private struct PlanHighlight: View {
     let actions: [(String, Bool, @MainActor @Sendable () -> Void)]
 
     var body: some View {
-        KajaCard {
+        VKGlassCard {
             VStack(alignment: .leading, spacing: 8) {
                 PlanLabel(label, color: PlanInk.accent)
                 Text(text).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
