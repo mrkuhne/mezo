@@ -4508,7 +4508,7 @@
     },
     "kezikonyv:01-alapok/vilagos-kinezet": {
       "page_id": "42f8968e-752b-813a-9290-f764e8aca364",
-      "hash": "f3bb6c5f1d39"
+      "hash": "734298f48612"
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
@@ -4745,6 +4745,34 @@
     "kiadasok:da3411f13": {
       "page_id": "4308968e-752b-8142-88d7-cb6e56134e93",
       "hash": "b752dd502a47"
+    },
+    "jegyek:mezo-r36n9.288.19": {
+      "page_id": "4308968e-752b-81bf-b64d-f1cd7b8d75a8",
+      "hash": "3c09cadff87c"
+    },
+    "jegyek:mezo-r36n9.288.22": {
+      "page_id": "4308968e-752b-8185-b200-dfcecc7ec806",
+      "hash": "db01737004a5"
+    },
+    "jegyek:mezo-r36n9.288.23": {
+      "page_id": "4308968e-752b-81ff-8968-d8ba48cc9831",
+      "hash": "2d0e9675b529"
+    },
+    "jegyek:mezo-r36n9.288.24": {
+      "page_id": "4308968e-752b-810d-847b-f5c1c4030d41",
+      "hash": "b64cc03c25d3"
+    },
+    "jegyek:mezo-r36n9.288.25": {
+      "page_id": "4308968e-752b-811e-94af-c16f5b790dda",
+      "hash": "5be64f7d485a"
+    },
+    "dontesek:d-2026-12-08-kaja-minta-szeletek": {
+      "page_id": "4308968e-752b-8120-b598-d6be86b77cee",
+      "hash": "c21bd7c2901f"
+    },
+    "kiadasok:1cfdca8bc": {
+      "page_id": "4308968e-752b-8155-a07f-ee5c54e1408d",
+      "hash": "920a9b57b937"
     }
   }
 }
