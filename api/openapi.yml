@@ -29522,6 +29522,10 @@ components:
         unit:
           type: string
           minLength: 1
+        saidName:
+          type: string
+          maxLength: 120
+          nullable: true
         name:
           type: string
           nullable: true

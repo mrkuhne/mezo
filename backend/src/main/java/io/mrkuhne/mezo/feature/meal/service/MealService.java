@@ -95,6 +95,7 @@ public class MealService {
     /** Boop B4: the owner zone dates the {@code capturedAt} window; "now" is the application Clock when one is defined (tests). */
     private final OwnerZoneProperties ownerZone;
     private final ObjectProvider<Clock> clock;
+    private final FoodAliasService foodAliasService;
 
     @Transactional
     public MealResponse create(UUID userId, MealRequest req) {
@@ -106,6 +107,7 @@ public class MealService {
         OffsetDateTime loggedAt = applyHeader(meal, req);
         meal.setProvenance(toProvenance(req.getProvenance())); // AI confirm path; NULL for manual rows
         rebuildItems(userId, meal, req.getItems());
+        learnAliases(userId, req.getItems());
         applyScore(userId, meal, loggedAt);
         MealResponse saved = mapper.toResponse(repository.save(meal)); // cascade=ALL persists the items
         events.publishEvent(new MealSavedEvent(userId, saved.getId()));
@@ -134,6 +136,7 @@ public class MealService {
         OffsetDateTime loggedAt = applyHeader(meal, req);
         meal.setProvenance(toProvenance(req.getProvenance()));
         rebuildItems(userId, meal, req.getItems());
+        learnAliases(userId, req.getItems());
         applyScore(userId, meal, loggedAt);
         MealResponse saved = mapper.toResponse(repository.save(meal));
         events.publishEvent(new MealSavedEvent(userId, saved.getId()));
@@ -474,6 +477,20 @@ public class MealService {
     }
 
     /** Full-replace the item collection from the request, in array order. */
+    /** A draft line saved with the word he said teaches the alias (mezo-r36n9.303); estimate lines teach nothing. */
+    private void learnAliases(UUID userId, List<MealItemRequest> items) {
+        for (MealItemRequest it : items) {
+            if (it.getSaidName() == null || it.getSaidName().isBlank()) {
+                continue;
+            }
+            if ("pantry".equals(it.getSource()) && it.getPantryItemId() != null) {
+                foodAliasService.learn(userId, it.getSaidName(), it.getPantryItemId(), null);
+            } else if ("recipe".equals(it.getSource()) && it.getRecipeId() != null) {
+                foodAliasService.learn(userId, it.getSaidName(), null, it.getRecipeId());
+            }
+        }
+    }
+
     private void rebuildItems(UUID userId, MealEntity meal, List<MealItemRequest> itemReqs) {
         meal.getItems().clear(); // orphanRemoval deletes any previously attached items
         for (int i = 0; i < itemReqs.size(); i++) {

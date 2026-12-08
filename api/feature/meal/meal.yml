@@ -401,6 +401,8 @@ components:
         pantryItemId: { type: string, format: uuid, nullable: true }
         amount: { type: number, exclusiveMinimum: 0 }
         unit: { type: string, minLength: 1 }
+        # what the owner SAID for this line in an AI draft (mezo-r36n9.303); with a pantry/recipe line it teaches an alias
+        saidName: { type: string, maxLength: 120, nullable: true }
         # estimate arm (AI meal logging, mezo-78rn): free-form line with its own macro snapshot,
         # referencing neither a recipe nor a pantry item — all nullable, ignored by recipe/pantry sources
         name: { type: string, nullable: true }

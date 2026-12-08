@@ -98,6 +98,11 @@ public final class PantryNameIndex {
         return key.isEmpty() ? Optional.empty() : Optional.ofNullable(byKey.get(key));
     }
 
+    /** {@link #normalize} after a trailing pack size ("Zabpehely 500 g") is stripped — the key a said name is remembered under. */
+    public static String normalizeWithoutPackSize(String raw) {
+        return raw == null ? "" : normalize(PACK_SIZE.matcher(raw).replaceFirst(""));
+    }
+
     /** True when the draft's unit spells the row's serving unit (blank draft unit never agrees). */
     public static boolean unitAgrees(String draftUnit, String servingUnit) {
         return unitsAgree(draftUnit, servingUnit);
