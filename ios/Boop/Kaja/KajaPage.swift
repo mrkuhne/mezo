@@ -63,6 +63,7 @@ struct KajaRoot: View {
             if let factor, let model {
                 KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek,
                                onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
+                               onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
                                onClose: { withAnimation(anim) { self.factor = nil } },
                                onMeal: openMeal)
                     .transition(.move(edge: .trailing)).zIndex(3)
@@ -133,21 +134,24 @@ struct KajaRoot: View {
         if let food { await etel.loadDay(food: food, now: date(d)) }
     }
 
-    /// The 7 days up to the shown day, each read without its own week strip, in parallel; the shown day comes from
-    /// the store so it is never stale.
-    private func loadFactorWeek() async {
+    /// The days up to the shown day (two weeks first, more as the strip scrolls back, at most 9 weeks), each read
+    /// without its own week strip, in parallel; the shown day comes from the store so it is never stale.
+    private func loadFactorWeek(count: Int = 14) async {
         guard let food, let d = store?.date else { return }
         let end = date(d)
-        let days = (0..<7).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: end) }.map(ymd)
-        if factorDays == days, factorWeek.count == 7 { return }
+        let n = min(count, 63)
+        let days = (0..<n).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: end) }.map(ymd)
+        if factorDays.last != d { factorWeek = [:] }
+        if factorDays == days || (factorDays.count >= n && factorDays.last == d) { return }
         factorDays = days
-        var out: [String: [KVFactor]] = [:]
+        var out = factorWeek
         if let today = model { out[d] = today.factors }
+        let missing = days.filter { out[$0] == nil }
         await withTaskGroup(of: (String, [KVFactor]?).self) { g in
-            for s in days where s != d {
+            for s in missing {
                 g.addTask { (s, try? await food.kajaDay(s, week: false).contributors.map(KVFactor.init)) }
             }
-            for await (s, f) in g { if let f { out[s] = f } }
+            for await (s, f) in g { out[s] = f ?? [] }
         }
         factorWeek = out
     }

@@ -150,6 +150,7 @@ struct KajaFactorPage: View {
     var days: [String] = []
     var week: [String: [KVFactor]] = [:]
     var onSwitch: (KVFactor) -> Void = { _ in }
+    var onMore: () -> Void = {}
     let onClose: () -> Void
     let onMeal: (UUID) -> Void
 
@@ -163,7 +164,8 @@ struct KajaFactorPage: View {
                 KVSubHead(title: factor.name, onClose: onClose)
                 KVFactorPills(factors: KVFactor.all(model.factors), selected: factor.key, onPick: onSwitch)
                     .padding(.horizontal, -16)
-                KVFactorWeekChart(factor: factor, days: days, week: week, shown: model.date)
+                KVFactorWeekChart(factor: factor, days: days, week: week, shown: model.date, onMore: onMore)
+                    .padding(.horizontal, -16)
                 heroCard
                 if !meals.isEmpty {
                     VKSectionTitle(factor.isLimit ? "Ami ma lehúzta" : "Ami ma adta")
@@ -617,6 +619,9 @@ struct KVFactorWeekChart: View {
     let days: [String]
     let week: [String: [KVFactor]]
     let shown: String
+    var onMore: () -> Void = {}
+    @State private var lead: String?
+    @State private var keep: String?
 
     private struct Day: Identifiable {
         let id: String
@@ -643,31 +648,75 @@ struct KVFactorWeekChart: View {
         return p > 0 ? "+\(Int(p))" : (p < 0 ? "−\(Int(abs(p)))" : "0")
     }
 
+    /// No card: the strip runs to both screen edges. Seven days stand clear, the one before and after fade out
+    /// to show it scrolls; it opens on the shown day and loads older days as it nears the start.
     var body: some View {
         let rows = rows
         let loaded = !days.isEmpty && rows.contains { week[$0.id] != nil }
-        let known = rows.compactMap(\.value)
+        let start = lead.flatMap { id in rows.firstIndex { $0.id == id } } ?? max(rows.count - 7, 0)
+        let visible = rows.isEmpty ? [] : Array(rows[start..<min(start + 7, rows.count)])
+        let known = visible.compactMap(\.value)
         let avg = known.isEmpty ? nil : known.map(\.points).reduce(0, +) / Double(known.count)
-        KajaCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Az elmúlt 7 nap").font(.headline).foregroundStyle(VK.ink)
-                    Spacer()
-                    if let avg {
-                        Text("átlag \(avg > 0 ? "+" : avg < 0 ? "−" : "")\(String(format: "%.1f", abs(avg)).replacingOccurrences(of: ".", with: ","))")
-                            .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink3)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(rangeTitle(visible)).font(.headline).foregroundStyle(VK.ink)
+                Spacer()
+                if let avg {
+                    Text("átlag \(avg > 0 ? "+" : avg < 0 ? "−" : "")\(String(format: "%.1f", abs(avg)).replacingOccurrences(of: ".", with: ","))")
+                        .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink3)
+                        .contentTransition(.numericText())
+                }
+            }
+            .padding(.horizontal, 16)
+            GeometryReader { geo in
+                let w = geo.size.width / 9
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .bottom, spacing: 0) {
+                        ForEach(rows) { d in
+                            column(d, isShown: d.id == shown).padding(.horizontal, 5).frame(width: w)
+                                .id(d.id)
+                                .onAppear {
+                                    guard d.id == rows.first?.id, days.count < 63, keep == nil else { return }
+                                    keep = lead ?? rows[max(rows.count - 7, 0)].id
+                                    onMore()
+                                }
+                        }
                     }
+                    .scrollTargetLayout()
                 }
-                HStack(alignment: .bottom, spacing: 8) {
-                    ForEach(rows) { d in column(d, isShown: d.id == shown) }
+                .contentMargins(.horizontal, w, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $lead, anchor: .leading)
+                .defaultScrollAnchor(.trailing)
+                .scrollIndicators(.hidden)
+                // Older days arrive at the front: hold the strip on the day it showed, then allow the next load.
+                .onChange(of: days.first) {
+                    guard let k = keep else { return }
+                    lead = k
+                    Task { try? await Task.sleep(for: .milliseconds(400)); keep = nil }
                 }
-                .frame(height: 230)
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.3), location: 0.07),
+                                             .init(color: .black, location: 1.0 / 9 + 0.02), .init(color: .black, location: 8.0 / 9 - 0.02),
+                                             .init(color: .black.opacity(0.3), location: 0.93), .init(color: .clear, location: 1)],
+                                     startPoint: .leading, endPoint: .trailing))
                 .overlay { if !loaded { ProgressView().tint(VK.ink3) } }
             }
+            .frame(height: 250)
         }
-        .kajaTint(factor.hue, at: .top, strength: 0.14)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Az elmúlt 7 nap: " + rows.map { "\($0.label) \($0.number): \($0.value == nil ? "nincs adat" : text($0.value) + " pont")" }.joined(separator: ", "))
+        .accessibilityLabel(rangeTitle(visible) + ": " + visible.map { "\($0.label) \($0.number): \($0.value == nil ? "nincs adat" : text($0.value) + " pont")" }.joined(separator: ", "))
+        .accessibilityHint("Húzd jobbra vagy balra a korábbi napokért")
+    }
+
+    /// „Az elmúlt 7 nap" at the newest week, otherwise the dates the clear seven span.
+    private func rangeTitle(_ v: [Day]) -> String {
+        guard let first = v.first, let last = v.last else { return "Az elmúlt 7 nap" }
+        if last.id == days.last { return "Az elmúlt 7 nap" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        let m = DateFormatter(); m.locale = Locale(identifier: "hu_HU"); m.dateFormat = "MMM d."
+        guard let a = f.date(from: first.id), let b = f.date(from: last.id) else { return "Az elmúlt 7 nap" }
+        return "\(m.string(from: a)) – \(m.string(from: b))"
     }
 
     private func column(_ d: Day, isShown: Bool) -> some View {
