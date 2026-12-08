@@ -464,7 +464,7 @@
     },
     "kezikonyv:01-alapok/fiok-lap": {
       "page_id": "4168968e-752b-819b-b550-d0428e95081e",
-      "hash": "8ca2545fb0d4"
+      "hash": "62c492f3135f"
     },
     "kezikonyv:01-alapok/fizetos-apple-fiok": {
       "page_id": "4168968e-752b-8155-a95b-cdab453c6b60",
@@ -484,23 +484,23 @@
     },
     "kezikonyv:01-alapok/napkelte-kinezet": {
       "page_id": "4168968e-752b-812a-9b5f-fd8f477ccda4",
-      "hash": "35c5ba13c84d"
+      "hash": "2803a33eb435"
     },
     "kezikonyv:01-alapok/navigacio": {
       "page_id": "4168968e-752b-81f1-a428-f1eff627e50a",
-      "hash": "bbf2b148ac98"
+      "hash": "9e68cc563b0b"
     },
     "kezikonyv:01-alapok/net-nelkul": {
       "page_id": "4168968e-752b-815c-bee7-c4032ca1468f",
-      "hash": "b732e6135d53"
+      "hash": "642347af0055"
     },
     "kezikonyv:01-alapok/telepites-a-telefonra": {
       "page_id": "4168968e-752b-8185-b34c-c477fe6deb9b",
-      "hash": "f1e7193253be"
+      "hash": "096c4414b32f"
     },
     "kezikonyv:01-alapok/terulet-vaz": {
       "page_id": "41a8968e-752b-8155-94b9-d2ecc92c2f61",
-      "hash": "930728b51a1e"
+      "hash": "a3315b0de2e5"
     },
     "kezikonyv:02-ma/00-attekintes": {
       "page_id": "4168968e-752b-81e7-9587-d27ec99c8ca4",
@@ -3104,7 +3104,7 @@
     },
     "kezikonyv:01-alapok/lapok-bezarasa": {
       "page_id": "4238968e-752b-8141-a471-fbe38783b294",
-      "hash": "d3344ee2d11b"
+      "hash": "b2228e2655a4"
     },
     "kezikonyv:06-etel/11-italok": {
       "page_id": "4238968e-752b-813b-b3b4-d7e91aa05173",
@@ -4308,7 +4308,7 @@
     },
     "kezikonyv:01-alapok/rpg-app": {
       "page_id": "42b8968e-752b-81b8-8425-c48020ace537",
-      "hash": "ff81ab4abfff"
+      "hash": "fedae3565fe3"
     },
     "jegyek:mezo-r36n9.283": {
       "page_id": "42b8968e-752b-8198-902b-d1b14fb9e690",
@@ -4508,7 +4508,7 @@
     },
     "kezikonyv:01-alapok/vilagos-kinezet": {
       "page_id": "42f8968e-752b-813a-9290-f764e8aca364",
-      "hash": "ab2612d191f0"
+      "hash": "4d0360c5f461"
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
@@ -4797,6 +4797,26 @@
     "kiadasok:d7028b54b": {
       "page_id": "4308968e-752b-81dd-9c2a-c0b033db7b4b",
       "hash": "5ad208ef70e3"
+    },
+    "dontesek:d-2026-12-08-vilagos-mod": {
+      "page_id": "4308968e-752b-8145-9bc3-ea6bf1c8bbbf",
+      "hash": "3cf95b2647b8"
+    },
+    "kiadasok:3693ed526": {
+      "page_id": "4308968e-752b-81ed-b8bc-e0ddbf1f12c5",
+      "hash": "5519351991fa"
+    },
+    "jegyek:mezo-r36n9.304": {
+      "page_id": "4308968e-752b-8191-83fe-de143eb32c8d",
+      "hash": "b2b7263284cd"
+    },
+    "jegyek:mezo-r36n9.288.27": {
+      "page_id": "4308968e-752b-8179-94b5-f3348c754767",
+      "hash": "95e9addaef7e"
+    },
+    "kezikonyv:01-alapok/kinezet-kapcsolo": {
+      "page_id": "4308968e-752b-81bb-863c-d1122a1bf2e5",
+      "hash": "a6760e184fd1"
     }
   }
 }

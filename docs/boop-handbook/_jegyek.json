@@ -3677,10 +3677,21 @@
     "tipus": "Kinézet",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Az egész app"
+      "Alapok"
     ],
     "mit_kapsz": "Egy kapcsoló a beállításokban, amivel az egész app világos kinézetre vált (és vissza sötétre), a mostani üveges, színes stílus megtartásával.",
     "session": "Boop — világos mód kapcsoló",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.304": {
+    "cim": "Ingadozó teszt javítása (reggeli adat, edzésidő áthelyezése)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Egy automatikus ellenőrzés néha ok nélkül hibát jelez, ha a gép le van terhelve; javítva megbízhatóan fut.",
+    "session": "Boop — világos mód kapcsoló",
+    "szulo": "mezo-r36n9"
   }
 }
