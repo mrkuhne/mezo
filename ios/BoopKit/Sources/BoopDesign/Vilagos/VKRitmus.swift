@@ -89,6 +89,7 @@ public struct VKEnergyCurveCard: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { VKCardBackground() }
+        .vkTint(hue, at: .topLeading, strength: 0.18)
     }
 
     @ViewBuilder private func plot(width w: CGFloat, plotHeight h: CGFloat) -> some View {
@@ -239,6 +240,7 @@ public struct VKCheckInDetail: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { VKCardBackground() }
+        .vkTint(VK.regen, at: .topLeading, strength: 0.16)
     }
 
     private func cell(_ glyph: String, _ value: String, _ label: String) -> some View {

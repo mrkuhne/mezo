@@ -29,7 +29,7 @@ public struct VKBoopMessageCard: View {
     }
     public var body: some View {
         Button(action: onOpen) {
-            VKCard(padding: 22) {
+            VKTintCard(hue: VK.terheles, strength: 0.18, padding: 22) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) {
                         VKBoopDot(size: 30)

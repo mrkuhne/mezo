@@ -163,6 +163,49 @@ public struct VKStat: Identifiable {
     }
 }
 
+/// A kit card with the §12.2 tint: a soft wash of the card's own hue from one corner (22 % top-leading by default).
+/// The tinted counterpart of `VKCard` for every card that belongs to an area or a factor (mezo-r36n9.288.25).
+public struct VKTintCard<Content: View>: View {
+    let hue: Color
+    var corner: UnitPoint
+    var strength: Double
+    var padding: CGFloat
+    @ViewBuilder var content: Content
+    public init(hue: Color, at corner: UnitPoint = .topLeading, strength: Double = 0.22, padding: CGFloat = 18,
+                @ViewBuilder content: () -> Content) {
+        self.hue = hue; self.corner = corner; self.strength = strength; self.padding = padding; self.content = content()
+    }
+    public var body: some View {
+        VKCard(padding: padding) { content }.vkTint(hue, at: corner, strength: strength)
+    }
+}
+
+/// A card head in the Kaja-minta look (§12.6): the glossy 3D icon of the card's thing, a quiet title, an optional
+/// trailing note, and the arrow when it opens something. `VKCardHead` with a drawn icon in place of the flat glyph.
+public struct VKGlossHead: View {
+    let icon: String
+    let hue: Color
+    let title: String
+    var art: String?
+    var trailing: String?
+    var arrow: Bool
+    public init(icon: String, hue: Color, title: String, art: String? = nil, trailing: String? = nil, arrow: Bool = true) {
+        self.icon = icon; self.hue = hue; self.title = title; self.art = art; self.trailing = trailing; self.arrow = arrow
+    }
+    public var body: some View {
+        HStack(spacing: 8) {
+            VKGlyphDisc(icon: icon, hue: hue, size: 30, art: art)
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            Spacer(minLength: 8)
+            if let trailing { Text(trailing).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3) }
+            if arrow {
+                Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 /// Up to three numbers side by side in one card, thin rules between them.
 public struct VKStatRow: View {
     let stats: [VKStat]
@@ -170,7 +213,7 @@ public struct VKStatRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     public init(_ stats: [VKStat], hue: Color) { self.stats = stats; self.hue = hue }
     public var body: some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: hue, strength: 0.18, padding: 16) {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                                                       : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
             layout {
@@ -259,6 +302,7 @@ public struct VKAskRow: View {
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background { VKCardBackground() }
+            .vkTint(VK.terheles, at: .leading, strength: 0.12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -281,7 +325,7 @@ public struct VKDayList: View {
     let hue: Color
     public init(title: String, rows: [VKDayRow], hue: Color) { self.title = title; self.rows = rows; self.hue = hue }
     public var body: some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: hue, strength: 0.16, padding: 16) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.bottom, 8)
                 ForEach(Array(rows.enumerated()), id: \.element.id) { k, r in
@@ -331,7 +375,7 @@ public struct VKList: View {
         self.title = title; self.trailing = trailing; self.rows = rows; self.hue = hue
     }
     public var body: some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: hue, strength: 0.16, padding: 16) {
             VStack(alignment: .leading, spacing: 0) {
                 if title != nil || trailing != nil {
                     HStack {

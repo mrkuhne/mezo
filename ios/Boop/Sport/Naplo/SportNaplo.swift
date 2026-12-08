@@ -48,7 +48,7 @@ struct SportNaplo: View {
     // MARK: - Hero
 
     private func hero(_ h: SportJournalHero) -> some View {
-        VKCard(padding: 18) {
+        VKTintCard(hue: sportBlue, padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Az elmúlt 4 hét").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 SportFigures(figures: h.figures)
@@ -68,7 +68,7 @@ struct SportNaplo: View {
     // MARK: - Cards
 
     private func card(_ c: SportJournalCard) -> some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: sportBlue, padding: 16) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -99,7 +99,7 @@ struct SportNaplo: View {
     private func waitingCard(_ p: SportSessionPayload) -> some View {
         let kind = SportKind(wire: p.sport)
         let eyebrow = ([sportMonthDay(p.date), p.time].compactMap { $0 }).joined(separator: " · ")
-        return VKCard(padding: 16) {
+        return VKTintCard(hue: sportBlue, padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(vkSentence(eyebrow)).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                 Text(kind.name).font(.title3.weight(.bold)).foregroundStyle(VK.ink)

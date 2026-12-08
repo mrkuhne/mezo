@@ -88,7 +88,7 @@ struct CaptureSheet: View {
         Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityAddTraits(.isHeader)
     }
 
-    /// Four to a row; each button is the hue disc and the name under it.
+    /// Four to a row; each button is the drawn icon and the name under it.
     private func grid(_ items: [(title: String, pick: CapturePick)]) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4), spacing: 14) {
             ForEach(items, id: \.title) { item in iconButton(item.title, item.pick) }
@@ -98,7 +98,7 @@ struct CaptureSheet: View {
     private func iconButton(_ title: String, _ pick: CapturePick) -> some View {
         Button { onPick(pick) } label: {
             VStack(spacing: 7) {
-                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 50)
+                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 50, art: Self.art(pick))
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
@@ -166,6 +166,18 @@ struct CaptureSheet: View {
         case .cover: "checkmark.bubble.fill"
         case .penzExpense: "banknote.fill"
         case .reminder: "bell.fill"
+        }
+    }
+
+    /// The drawn 3D picture of a door (§12.6, `kaja-<name>`); nil = the gloss stand-in over `icon` until it is drawn.
+    static func art(_ pick: CapturePick) -> String? {
+        switch pick {
+        case .meal(.drink, _): "meal-drink"
+        case .meal(.recipe, _): "search-recipe"
+        case .meal(.pantry, _): "search-pantry"
+        case .quick(.water): "water"
+        case .area: "edzes-dumbbell"
+        default: nil
         }
     }
 

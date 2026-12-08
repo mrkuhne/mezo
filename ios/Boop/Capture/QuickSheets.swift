@@ -84,18 +84,17 @@ struct WaterSheet: View {
     var body: some View {
         VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Víz") {
             // one card, the amounts inside it (owner 2026-12-07: one card per choice grid)
-            VKCard(padding: 16) {
+            VKTintCard(hue: VK.fat, strength: 0.16, padding: 16) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Mennyit ittál?").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 14) {
                         ForEach(Self.amounts, id: \.self) { ml in
                             Button { Task { await send(ml) } } label: {
                                 VStack(spacing: 6) {
-                                    Image(systemName: "drop.fill").font(.system(size: 14 + CGFloat(Self.amounts.firstIndex(of: ml) ?? 0) * 2.5, weight: .semibold))
-                                        .foregroundStyle(VK.fat)
-                                        .frame(width: 52, height: 52).background(Circle().fill(VK.fat.opacity(0.22)))
-                                        .shadow(color: VK.fat.opacity(0.3), radius: 8)
-                                        .accessibilityHidden(true)
+                                    // the drawn water drop (§12.6), a little bigger for each larger amount
+                                    VKGlyphDisc(icon: "drop.fill", hue: VK.fat,
+                                                size: 34 + CGFloat(Self.amounts.firstIndex(of: ml) ?? 0) * 4.5, art: "water")
+                                        .frame(width: 52, height: 52)
                                     Text(waterLabel(ml)).font(.system(.headline, design: .rounded)).foregroundStyle(VK.ink)
                                     Text("\(ml) ml").font(.caption).foregroundStyle(VK.ink3)
                                 }
@@ -156,6 +155,7 @@ struct WeightSheet: View {
                         onSet: { typed in
                             if let v = Double(typed.replacingOccurrences(of: ",", with: ".")) { kg = min(250, max(30, v)) }
                         })
+                    .vkTint(VK.regen2, strength: 0.16)
                 VWhenRow(title: "Melyik nap", hue: VK.regen2, choice: $when)
                 quickHint("Reggel, étkezés előtt a legjobb. Egy napra a legutóbb beírt mérés számít.")
             }
@@ -202,7 +202,7 @@ struct SleepLogSheet: View {
     var body: some View {
         VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Alvás") {
             VStack(alignment: .leading, spacing: 12) {
-                VKCard(padding: 16) {
+                VKTintCard(hue: VK.alvas, strength: 0.16, padding: 16) {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 12) {
                             timeBox("Lefekvés", "moon.fill", $bed)
@@ -283,7 +283,7 @@ struct JournalSheet: View {
     var body: some View {
         VKSheetFrame(tone: .naplo, eyebrow: quickEyebrow, title: "Napló") {
             VStack(alignment: .leading, spacing: 12) {
-                VKCard(padding: 16) {
+                VKTintCard(hue: VK.alvas2, strength: 0.16, padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Mi történt?").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(VK.ink3), axis: .vertical)
@@ -340,7 +340,7 @@ struct SupplementsSheet: View {
                        line: "Az Étel szoba beállításaiban állítod össze; utána innen egy koppintás a bevétel.")
             } else {
                 // one card, a row per group
-                VKCard(padding: 4) {
+                VKTintCard(hue: VK.regen, strength: 0.16, padding: 4) {
                     VStack(spacing: 0) {
                         ForEach(Array(store.groups.enumerated()), id: \.element.key) { i, group in
                             if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 64) }

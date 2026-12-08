@@ -119,7 +119,7 @@ struct SportEventSheet: View {
     }
 
     private func shown(_ e: SportEvent) -> some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: sportBlue, padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("\(sportEventDateLabel(e.date)) · \(sportEventLine(e))").font(.body).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)

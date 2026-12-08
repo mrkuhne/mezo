@@ -90,9 +90,9 @@ struct AlvasRoom: View {
 
     @ViewBuilder private var ma: some View {
         let s = brief.day.sleep
-        VKCard {
+        VKTintCard(hue: Self.hue) {
             VStack(alignment: .leading, spacing: 10) {
-                VKCardHead(icon: "moon.stars.fill", title: "Az éjszaka", arrow: false)
+                VKGlossHead(icon: "moon.stars.fill", hue: Self.hue, title: "Az éjszaka", arrow: false)
                 Text(maiCopy(brief, .alvas).headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                 Text(nightSub).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 VKButton(DrillText.sleepDetail, primary: false) { onLink(.sleep) }.padding(.top, 4)
@@ -105,7 +105,7 @@ struct AlvasRoom: View {
             VKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: "nyugalmi pulzus"),
         ], hue: Self.hue)
         if let s, roomShowsHypnogram(s) {
-            VKCard {
+            VKTintCard(hue: Self.hue) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Az éjszaka menete").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     VKHypnogram(segments: s.hypnogram.map { (stage: $0.stage, minutes: Double($0.minutes)) })
@@ -139,7 +139,7 @@ struct AlvasRoom: View {
 
     @ViewBuilder private var het: some View {
         let values = brief.day.deepSleepWeek
-        VKCard {
+        VKTintCard(hue: Self.hue) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Mélyalvás · 7 nap").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 if let w = weekSeries(values) {
@@ -155,7 +155,7 @@ struct AlvasRoom: View {
         }
         weekNumbers(values, unit: "p")
         if !brief.day.observations.isEmpty {
-            VKCard {
+            VKTintCard(hue: Self.hue) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Ami hatott rá").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     ForEach(Array(brief.day.observations.enumerated()), id: \.offset) { k, o in
@@ -211,7 +211,7 @@ struct AlvasRoom: View {
                                  time: ctx.reminder.isOn ? ctx.reminder.time : nil)
         if !steps.isEmpty {
             VKSectionTitle("Mit tehetsz")
-            VKCard(padding: 8) {
+            VKTintCard(hue: Self.hue, padding: 8) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(steps.enumerated()), id: \.element.id) { k, st in
                         VKTimelineRow(time: st.time, title: st.title, detail: st.sub, color: Self.hue, icon: vkSymbol(st.glyph),

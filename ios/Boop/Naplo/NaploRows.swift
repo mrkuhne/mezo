@@ -160,10 +160,8 @@ struct NaploRow: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            Image(systemName: icon).font(.subheadline.weight(.semibold)).foregroundStyle(hue)
-                .frame(width: 32, height: 32)
-                .background(hue.opacity(0.16), in: .circle)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // the glyph keeps its disc; the words grow
+            VKGlyphDisc(icon: icon, hue: hue, size: 34)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // the icon keeps its size; the words grow
                 .accessibilityHidden(true)
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) { titleText; valueText }
@@ -178,6 +176,7 @@ struct NaploRow: View {
         .padding(.leading, 14).padding(.trailing, 10)
         .frame(minHeight: 58)
         .background { VKCardBackground(radius: 18) }
+        .vkTint(hue, at: .leading, strength: 0.13, radius: 18)   // §12.2: a list row wears its own hue
 
         Group {
             if let onTap {

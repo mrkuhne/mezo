@@ -43,5 +43,6 @@ struct ClosedDayCard: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
+        .vkTint(VK.alvas2, strength: 0.16)
     }
 }

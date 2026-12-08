@@ -28,7 +28,7 @@ public struct VKWhenRow: View {
     }
 
     public var body: some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: hue, strength: 0.12, padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 7) {
                     Image(systemName: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
@@ -139,7 +139,10 @@ public struct VKSheetFoot: View {
             VKButton(busy ? "Rögzítem…" : title, action: action)
                 .disabled(busy || disabled)
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
-        .background(VK.ground.opacity(0.94))
+        .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 10)
+        // §12.3: the action bar floats over the content, a fade clear → ground 90 % under it
+        .background(LinearGradient(stops: [.init(color: VK.ground.opacity(0), location: 0),
+                                           .init(color: VK.ground.opacity(0.9), location: 0.35)],
+                                   startPoint: .top, endPoint: .bottom).allowsHitTesting(false))
     }
 }

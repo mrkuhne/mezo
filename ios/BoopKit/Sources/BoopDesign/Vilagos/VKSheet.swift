@@ -71,14 +71,18 @@ public struct VKCloseButton: View {
 public struct VKButton: View {
     let title: String
     let primary: Bool
+    var icon: String?
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
-    public init(_ title: String, primary: Bool = true, action: @escaping () -> Void) {
-        self.title = title; self.primary = primary; self.action = action
+    public init(_ title: String, primary: Bool = true, icon: String? = nil, action: @escaping () -> Void) {
+        self.title = title; self.primary = primary; self.icon = icon; self.action = action
     }
     public var body: some View {
         Button(action: action) {
-            Text(title).font(.body.weight(.semibold))
+            HStack(spacing: 8) {
+                if let icon { Image(systemName: icon).font(.body.weight(.semibold)).accessibilityHidden(true) }
+                Text(title).font(.body.weight(.semibold))
+            }
                 .foregroundStyle(primary ? VK.ground : VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 18)
@@ -140,6 +144,7 @@ public struct VKTile: View {
             }
             .padding(14).frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
             .background { VKCardBackground(radius: 20) }
+            .vkTint(hue, at: .topLeading, strength: 0.16, radius: 20)
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -149,19 +154,36 @@ public struct VKTile: View {
     }
 }
 
-/// A filled glyph in a hue-25 % disc with a soft glow of the hue — the timeline's icon language (spec §11).
+/// A row's or tile's icon in a `size` square: the §12.6 glossy 3D icon (`VKGlossIcon`, the drawn `kaja-<art>` picture
+/// when there is one, else the gloss stand-in over the glyph). Was the §11 hue-25 % disc until mezo-r36n9.288.25.
 public struct VKGlyphDisc: View {
     let icon: String
     let hue: Color
     var size: CGFloat
-    public init(icon: String, hue: Color, size: CGFloat = 36) { self.icon = icon; self.hue = hue; self.size = size }
+    var art: String?
+    public init(icon: String, hue: Color, size: CGFloat = 36, art: String? = nil) {
+        self.icon = icon; self.hue = hue; self.size = size; self.art = art
+    }
     public var body: some View {
-        Image(systemName: icon).font(.system(size: size * 0.44, weight: .semibold)).foregroundStyle(hue)
+        VKGlossIcon(symbol: icon, hue: hue, size: size * 0.5, art: art ?? VKArt.forSymbol[icon])
             .frame(width: size, height: size)
-            .background(Circle().fill(hue.opacity(0.25)))
-            .shadow(color: hue.opacity(0.35), radius: 8)
             .accessibilityHidden(true)
     }
+}
+
+/// The drawn picture (`kaja-<name>`, §12.6) a glyph stands in for outside the Kaja room. A missing asset falls back to
+/// the gloss stand-in, so a name may be listed before its drawing ships.
+public enum VKArt {
+    public static let forSymbol: [String: String] = [
+        // drawings that already ship (Kaja + Edzés sets)
+        "drop.fill": "water", "wineglass.fill": "alcohol", "flame.fill": "macro-kcal", "bolt.fill": "edzes-bolt",
+        "dumbbell.fill": "edzes-dumbbell", "figure.strengthtraining.traditional": "edzes-barbell",
+        "figure.run": "edzes-run", "timer": "edzes-timer", "calendar": "edzes-calendar", "trophy.fill": "edzes-trophy",
+        "star.fill": "edzes-star", "medal.fill": "edzes-medal", "sparkles": "edzes-spark", "note.text": "edzes-note",
+        "checkmark": "edzes-check", "checkmark.circle.fill": "edzes-check", "forward.fill": "edzes-skip",
+        "fork.knife": "meal-main", "cup.and.saucer.fill": "meal-breakfast", "mug.fill": "meal-drink",
+        "book.closed.fill": "search-recipe", "cabinet.fill": "search-pantry", "leaf.fill": "plants",
+    ]
 }
 
 /// A glass capsule that slides in from the top for 2.2 s („Víz · hozzáadva"), with a success haptic. With an action
