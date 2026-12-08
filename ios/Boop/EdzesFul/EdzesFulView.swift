@@ -330,14 +330,14 @@ struct EdzesFulBigButton: View {
                 Image(systemName: icon).font(.subheadline.weight(.semibold))
                 Text(title).font(.subheadline.weight(.semibold))
             }
-            .foregroundStyle(filled ? hue.light : VK.ink)
+            .foregroundStyle(filled ? Color.vk(hue.light, light: .white) : VK.ink)
             .frame(maxWidth: .infinity, minHeight: 46)
             .background {
                 if filled {
-                    Capsule().fill(hue.strong.opacity(0.22))
+                    Capsule().fill(Color.vk(hue.strong.opacity(0.22), light: hue.strong))
                         .overlay(Capsule().strokeBorder(hue.light.opacity(0.35), lineWidth: 1))
                 } else {
-                    Capsule().fill(.white.opacity(0.08)).overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1))
+                    Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.14), lineWidth: 1))
                 }
             }
             .contentShape(Capsule())

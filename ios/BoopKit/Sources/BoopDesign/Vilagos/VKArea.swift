@@ -21,7 +21,7 @@ public struct VKSegments: View {
                         .foregroundStyle(on ? VK.ground : VK.ink2)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background { if on { Capsule().fill(.white) } }
+                        .background { if on { Capsule().fill(VK.fg) } }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

@@ -95,7 +95,7 @@ struct VKWButton: View {
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: height)
             .background {
-                if primary { Capsule().fill(.white) }
+                if primary { Capsule().fill(VK.fg) }
                 else { Capsule().fill(.white.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
             }
             .contentShape(Capsule())

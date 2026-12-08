@@ -88,7 +88,7 @@ public struct VKButton: View {
                 .padding(.horizontal, 18)
                 .frame(maxWidth: .infinity, minHeight: 54)
                 .background {
-                    if primary { Capsule().fill(.white) }
+                    if primary { Capsule().fill(VK.fg) }
                     else { Capsule().fill(.white.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
                 }
                 .opacity(enabled ? 1 : 0.45)
@@ -111,7 +111,7 @@ public struct VKChip: View {
                 .foregroundStyle(on ? VK.ground : VK.ink)
                 .padding(.horizontal, 14).frame(minHeight: 38)
                 .background {
-                    if on { Capsule().fill(.white) }
+                    if on { Capsule().fill(VK.fg) }
                     else { Capsule().fill(.white.opacity(0.085)).overlay(Capsule().strokeBorder(.white.opacity(0.12))) }
                 }
         }
