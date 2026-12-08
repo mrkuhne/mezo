@@ -30,6 +30,7 @@ public class PlannedBlockStarter {
     private static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
     private static final String ACTIVE = "active";
     private static final String PLANNED = "planned";
+    private static final String PAUSED = "paused";
 
     private final MesocycleRepository mesocycles;
     private final TrainService trainService;
@@ -38,6 +39,9 @@ public class PlannedBlockStarter {
 
     @Transactional
     public void startDue(UUID owner) {
+        // A paused run waits for his hand (mezo-r36n9.288.28, spec §6.1): an auto-start must never silently close a run
+        // he deliberately paused. The planned run stays planned; he starts it himself.
+        if (!mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, PAUSED).isEmpty()) return;
         LocalDate today = LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
         // Only a run that starts after the running one; an older overdue planned run is stale and left alone.
         LocalDate after = mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, ACTIVE).stream()

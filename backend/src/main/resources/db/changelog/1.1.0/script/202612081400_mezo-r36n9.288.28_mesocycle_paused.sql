@@ -6,4 +6,4 @@ ALTER TABLE mesocycle ADD CONSTRAINT ck_mesocycle_status CHECK (status IN ('acti
 ALTER TABLE mesocycle ADD COLUMN paused_on date;
 ALTER TABLE mesocycle ADD COLUMN paused_week int;
 CREATE UNIQUE INDEX ux_mesocycle_one_current ON mesocycle (created_by)
-    WHERE deleted = false AND status IN ('active','paused');
+    WHERE is_deleted = false AND status IN ('active','paused');
