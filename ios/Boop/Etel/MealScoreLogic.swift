@@ -5,7 +5,7 @@ import BoopCore
 // without a score says so.
 
 /// The first text that is more than white space.
-private func firstNonBlank(_ texts: String?...) -> String? {
+func firstNonBlank(_ texts: String?...) -> String? {
     texts.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
 }
 

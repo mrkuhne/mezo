@@ -33,7 +33,8 @@ func scoreDimensionWhy(_ e: DimensionEntry, subject: ScoreSubject) -> String {
     case (.meal, let d?): d.detail
     case (.recipe, let d?) where d.points != nil: d.detail
     case (.recipe, _): "Még tanulom: ennél a receptnél nincs elég adat hozzá, a pontszám nélküle számol."
-    case (.food, let d?) where d.points != nil: d.detail
+    case (.food, let d?) where d.points != nil:
+        d.detail.trimmingCharacters(in: .whitespaces).isEmpty ? "Az étel címkéjének számaiból számoltam." : d.detail
     case (.food, _): "Még tanulom: ennél az ételnél nincs elég adat hozzá, a pontszám nélküle számol."
     }
 }

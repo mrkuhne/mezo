@@ -27,6 +27,7 @@ struct KajaRoot: View {
     @State private var composer: MealStart?
     /// From the search page (mezo-r36n9.298): a recipe's own page and a pantry item's sheet, to read or edit them.
     @State private var recipePage: KajaRecipeRef?
+    @State private var pantryPage: KajaPantryRef?
     @State private var kamraSheet: KamraSheet?
     @State private var calendarOpen = false
     @State private var toast: String?
@@ -61,7 +62,7 @@ struct KajaRoot: View {
                                                      if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
                                                      recipePage = KajaRecipeRef(id: id)
                                                  } },
-                                                 onOpenPantry: { row in kamraSheet = .item(row) })
+                                                 onOpenPantry: { row in pantryPage = KajaPantryRef(row: row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
                                                onSet: setGoal)
                     case .score: KajaScorePage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
@@ -90,17 +91,21 @@ struct KajaRoot: View {
             RecipeDetailPage(recipeId: ref.id, store: etel, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
                 .environment(\.nkRoomLook, EtelLook.kaja)
         }
+        .fullScreenCover(item: $pantryPage) { ref in
+            PantryItemDetailSheet(row: ref.row, store: etel, onEat: { facts in
+                pantryPage = nil
+                Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .serving, serving: facts) }
+            }, onToast: { toast = $0 }, onRefine: { route in
+                pantryPage = nil
+                Task { try? await Task.sleep(for: .milliseconds(450)); kamraSheet = .refine(ref.row, route) }
+            })
+            .environment(\.nkRoomLook, EtelLook.kaja)
+        }
         .sheet(item: $kamraSheet) { sheet in
             Group {
                 switch sheet {
-                case .item(let row):
-                    PantryItemDetailSheet(row: row, store: etel, onEat: { facts in
-                        kamraSheet = nil
-                        Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .serving, serving: facts) }
-                    }, onToast: { toast = $0 }, onRefine: { route in
-                        kamraSheet = nil
-                        Task { try? await Task.sleep(for: .milliseconds(450)); kamraSheet = .refine(row, route) }
-                    })
+                case .item:
+                    EmptyView()   // a pantry food opens as a full page (`pantryPage`)
                 case .refine(let row, let route):
                     PantryAddSheet(route: route, profile: etel.profile, replacing: row) { saved in
                         etel.shelfReplaced(saved)
@@ -920,3 +925,6 @@ struct KVMiniScore: View {
 
 /// A recipe opened from the Kaja search (its own page, full screen).
 struct KajaRecipeRef: Identifiable, Hashable { let id: UUID }
+
+/// A pantry food opened from Kaja's search as a full page.
+struct KajaPantryRef: Identifiable { let row: PantryRow; var id: String { row.rowKey } }

@@ -55,6 +55,8 @@ struct RecipeDetailPage: View {
     @State private var proseProblem: String?
     private static let proseFailed = "Most nem sikerült megírnom a magyarázatot. Nézz vissza később."
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The room look it was opened with (Étel or Kaja); its drawer keeps it.
+    @Environment(\.nkRoomLook) private var look
 
     private enum LoadState { case loading, ready, unavailable }
 
@@ -74,11 +76,12 @@ struct RecipeDetailPage: View {
                 steps(recipe)
                 history
             }
+            .overlay(alignment: .bottom) { actionBar(recipe) }
             .geometryGroup()   // one container under the blur, as on the meal page (mezo-r36n9.245)
             .blur(radius: openDim == nil ? 0 : 14)
             .animation(reduceMotion ? nil : .snappy, value: openDim == nil)
             // A real sheet, never a panel drawn over the page: its drag-down may close only itself (mezo-r36n9.226).
-            .sheet(item: Binding(get: { [d = openDim] in d }, set: { openDim = $0 })) { dimensionDrawer($0).environment(\.nkRoomLook, EtelLook.room) }
+            .sheet(item: Binding(get: { [d = openDim] in d }, set: { openDim = $0 })) { dimensionDrawer($0).environment(\.nkRoomLook, look) }
             .mealPhotoLibrary(isPresented: $showLibrary) { data in
                 guard let data else { show("Ezt a képet nem tudom megnyitni"); return }
                 Task { await setPhoto(data, recipe) }
@@ -120,7 +123,7 @@ struct RecipeDetailPage: View {
 
     // MARK: header
 
-    /// The recipe in pills, its macros per serving, and the one tap that logs a serving.
+    /// The recipe in pills, its macros per serving, the menu switch and the photo.
     private func header(_ r: Recipe) -> some View {
         let s = r.perServing
         return VStack(alignment: .leading, spacing: 14) {
@@ -140,13 +143,25 @@ struct RecipeDetailPage: View {
                 NKMono("EGY ADAG")
                 EtelMacroTiles(kcal: s.kcal, p: s.p, c: s.c, f: s.f)
             }
-            NKPill(logging ? "Rögzítem…" : "Megeszem 1 adagot", glyph: "plate-deep") { Task { await log(r) } }.disabled(logging)
             EtelMenuToggleRow(recipe: r, showsProblem: true)
             photoControls(r)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .nkGlass()
+    }
+
+    /// The one tap that logs a serving, at the bottom as the meal page's Javítás · Törlés (mezo-r36n9.298).
+    private func actionBar(_ r: Recipe) -> some View {
+        Button { Task { await log(r) } } label: {
+            Label(logging ? "Rögzítem…" : "Megeszem 1 adagot", systemImage: "fork.knife").nkFont(15, .semibold).foregroundStyle(NK.ground)
+                .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(.white.opacity(0.95)))
+        }
+        .buttonStyle(.plain)
+        .disabled(logging)
+        .accessibilityHint("Rögzít egy adagot most")
+        .padding(.horizontal, 18).padding(.top, 12).padding(.bottom, 8)
+        .background(LinearGradient(colors: [.clear, NK.ground.opacity(0.9)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
     }
 
     private func photoControls(_ r: Recipe) -> some View {

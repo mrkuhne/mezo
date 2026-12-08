@@ -38,7 +38,7 @@ struct MealDetailPage: View {
     }
 
     var body: some View {
-        NKAreaSubPage(hue: .fuel, crumb: "Étel", eyebrow: isDrink ? "Ital" : "Étkezés", title: title, photo: photo, onBack: onClose) {
+        NKAreaSubPage(hue: .fuel, crumb: look.card?.shine == true ? "Kaja" : "Étel", eyebrow: isDrink ? "Ital" : "Étkezés", title: title, photo: photo, onBack: onClose) {
             VStack(spacing: 12) {
                 facts
                     // Only a picture that exists is asked for in page size; it never reloads the day.
