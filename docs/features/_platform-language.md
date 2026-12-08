@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+> **2026-12-08 — mezociklus life-cycle codes (`mezo-r36n9.288.28`).** Both bundles gain `TRAIN_MESO_NOT_PAUSED`, `TRAIN_MESO_WEEKS_OVERLAP` (`{0}` = the planned run's title), `TRAIN_MESO_WEEKS_INVALID`, `TRAIN_DAY_NAME_INVALID`; `TRAIN_MESO_NOT_ACTIVE` now covers pausing too. Key parity kept.
+
 > **2026-12-07 — reviewed after Világos S3 (`mezo-r36n9.288.5`).** One new message key pair in `messages_hu`/`messages_en`: `DAY_MARKER_DATE_OUT_OF_WINDOW` (see [`day-markers.md`](day-markers.md)); no mechanism change.
 
 > **2026-11-29 — recipe prose v3 (`mezo-r36n9.225`, `mezo-r36n9.220`).** In the recipe prose prompt the Hungarian rules are a separate block (`LANGUAGE_HU`), replaced by `LANGUAGE_NEUTRAL` in `SYSTEM_PROMPT_NEUTRAL`. Plant category names on the score card are now bundle keys (`FUEL_SCORE_PLANT_CATEGORY_*`) in both languages (parity kept); a newly configured plant category needs its key in both. The Hungarian fibre and portion sentences were reworded.

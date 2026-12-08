@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-01
+updated: 2026-12-08
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -14,6 +14,8 @@ key_files:
   - ios/BoopKit/Sources/BoopCore/Evad
 related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 ---
+
+> **2026-12-08 — a paused block (`mezo-r36n9.288.28`).** `SeasonBlockPillar.paused` (optional boolean) is true when the season's current block is a paused mezociklus (`SeasonOverviewService.blockPillar`); `SeasonTrainAdapter.activeMesocycle` reads the current run (active or paused) through `MesocycleRepository.findCurrent`. Pause semantics: [`train.md`](train.md) §4 *Life cycle*.
 
 # Évad — the season (Boop B6) — Feature Documentation
 
