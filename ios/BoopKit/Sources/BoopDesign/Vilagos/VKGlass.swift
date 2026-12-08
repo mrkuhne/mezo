@@ -48,8 +48,10 @@ extension View {
     /// from `.leading` for list rows, in the row's own hue.
     public func vkTint(_ color: Color, at corner: UnitPoint = .topLeading, strength: Double = 0.22,
                        radius: CGFloat = VK.cardRadius) -> some View {
-        background(RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner, startRadius: 0, endRadius: 340)))
+        // the wash is clipped to the card's own corners: an unclipped gradient fill painted a square corner past the
+        // rounded rim (mezo-r36n9.288.24)
+        background(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner, startRadius: 0, endRadius: 340)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous)))
     }
 }
 

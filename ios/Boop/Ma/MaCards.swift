@@ -2,9 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// Kaja: kcal so far against the day's target, the three macros as dot matrices, the day's food score
-/// (spec §5.2 item 4). Szénhidrát and zsír have no own target on the brief: their share of the kcal target
-/// (50 % / 30 %) stands in.
+/// Kaja: kcal so far against the day's target, the three macros with their drawn icons and a thin bar each, the day's
+/// food score (spec §5.2 item 4, Kaja-minta §12.6: one icon per macro, never words or dot matrices). Szénhidrát and zsír
+/// have no own target on the brief: their share of the kcal target (50 % / 30 %) stands in.
 struct MaKajaCard: View {
     let brief: Brief
     let points: Int?
@@ -17,18 +17,25 @@ struct MaKajaCard: View {
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    VKCardHead(icon: "fork.knife", title: "Kaja", trailing: points.map { "Kaja-pontszám \($0)" })
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(maThousands(d.kcalSoFar)).font(.system(.largeTitle, design: .rounded).weight(.semibold))
-                            .monospacedDigit().foregroundStyle(VK.ink)
-                        Text("/ \(maThousands(d.kcalTarget)) kcal").font(.title3.weight(.medium)).foregroundStyle(VK.ink3)
+                    VKGlossCardHead(symbol: "fork.knife", art: "meal-main", hue: VKHue.kaja.light, title: "Kaja",
+                                    trailing: points.map { "Kaja-pontszám \($0)" })
+                    HStack(alignment: .center, spacing: 10) {
+                        VKMacroIcon(macro: .kcal, size: 34)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(maThousands(d.kcalSoFar)).font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                                .monospacedDigit().foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.6)
+                            Text("/ \(maThousands(d.kcalTarget)) kcal").font(.title3.weight(.medium)).foregroundStyle(VK.ink3)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                        }
                     }
                     ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: 16) { macros(carbsTarget: carbsTarget, fatTarget: fatTarget) }
+                        HStack(alignment: .top, spacing: 14) { macros(carbsTarget: carbsTarget, fatTarget: fatTarget) }
                         VStack(alignment: .leading, spacing: 12) { macros(carbsTarget: carbsTarget, fatTarget: fatTarget) }
                     }
                 }
             }
+            .vkTint(VKHue.kaja.strong, at: .topLeading, strength: 0.18)
+            .vkTint(VK.protein, at: .bottomTrailing, strength: 0.10)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -40,19 +47,35 @@ struct MaKajaCard: View {
 
     @ViewBuilder private func macros(carbsTarget: Double, fatTarget: Double) -> some View {
         let d = brief.day
-        macro(d.proteinG, "Fehérje", Double(d.proteinG) / max(Double(d.proteinTarget), 1), VK.protein)
-        macro(d.carbsG, "Szénhidrát", Double(d.carbsG) / max(carbsTarget, 1), VK.carbs)
-        macro(d.fatG, "Zsír", Double(d.fatG) / max(fatTarget, 1), VK.fat)
+        macro(.protein, d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1))
+        macro(.carbs, d.carbsG, Double(d.carbsG) / max(carbsTarget, 1))
+        macro(.fat, d.fatG, Double(d.fatG) / max(fatTarget, 1))
     }
 
-    private func macro(_ grams: Int, _ name: String, _ fraction: Double, _ color: Color) -> some View {
+    private func macro(_ m: VKMacro, _ grams: Int, _ fraction: Double) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("\(grams) g").font(.headline).monospacedDigit().foregroundStyle(VK.ink)
-                Text(name).font(.footnote).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            VKDots(fraction: fraction, hue: color)
+            VKMacroChip(macro: m, amount: Double(grams), iconSize: 20, font: .headline.monospacedDigit(), capsule: false)
+            MaMacroBar(fraction: fraction, hue: m.hue)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A macro's share of its target as a thin glowing bar (the Kaja-célok bar, §12.6a).
+struct MaMacroBar: View {
+    let fraction: Double
+    let hue: Color
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(VK.track)
+                Capsule().fill(hue).frame(width: max(5, g.size.width * min(max(fraction, 0), 1)))
+                    .shadow(color: hue.opacity(0.6), radius: 4)
+                    .opacity(fraction > 0 ? 1 : 0)
+            }
+        }
+        .frame(height: 5)
+        .accessibilityHidden(true)
     }
 }
 
@@ -87,12 +110,10 @@ struct MaSportCard: View {
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 16) {
-                    VKCardHead(icon: "figure.run", title: "Sport", trailing: item?.time)
+                    VKGlossCardHead(symbol: "figure.run", art: "edzes-run", hue: VK.terheles2, title: "Sport", trailing: item?.time)
                     if let item {
                         HStack(spacing: 14) {
-                            Image(systemName: item.icon).font(.title3.weight(.semibold)).foregroundStyle(VK.terheles2)
-                                .frame(width: 52, height: 52).background(.white.opacity(0.08), in: .circle)
-                                .accessibilityHidden(true)
+                            VKGlossIcon(symbol: item.icon, hue: VK.terheles2, size: 24, art: item.icon == "dumbbell.fill" ? "edzes-dumbbell" : "edzes-run").frame(width: 52, height: 52)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                                 if !item.detail.isEmpty { Text(item.detail).font(.subheadline).foregroundStyle(VK.ink2) }
@@ -124,6 +145,7 @@ struct MaSportCard: View {
                     }
                 }
             }
+            .vkTint(VK.terheles, at: .topLeading, strength: 0.18)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -160,7 +182,7 @@ struct MaHealthCard: View {
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    VKCardHead(icon: "waveform.path.ecg", title: "Egészségfigyelő")
+                    VKGlossCardHead(symbol: "waveform.path.ecg", hue: VK.regen2, title: "Egészségfigyelő")
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
@@ -177,6 +199,7 @@ struct MaHealthCard: View {
                     }
                 }
             }
+            .vkTint(VK.regen, at: .topLeading, strength: 0.16)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -223,25 +246,43 @@ struct MaHealthCard: View {
     }
 }
 
-/// The day's Idővonal (spec §5.2 item 8).
+/// The day's Idővonal (spec §5.2 item 8) as Kaja timeline items (§12.4, `mezo-r36n9.288.24`): glass, the kind's tint,
+/// the 3D icon, a meal's macro chips, the sleep's score — and no hour grid (owner decision).
 struct MaTimeline: View {
     let entries: [TimelineEntry]
+    /// The brief the entries came from: a meal's grams and the night's score are read from it.
+    var brief: Brief?
     var body: some View {
         VStack(spacing: VK.gap) {
             VKSectionTitle("Idővonal")
-            VKCard(padding: 10) {
+            VKGlassCard(padding: 12) {
                 if entries.isEmpty {
-                    Text("Ma még nem történt semmi.").font(.subheadline).foregroundStyle(VK.ink2).padding(12)
+                    Text("Ma még nem történt semmi.").font(.subheadline).foregroundStyle(VK.ink2).padding(6)
                 } else {
-                    VStack(spacing: 0) {
-                        ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
-                            VKTimelineRow(time: e.time, title: e.title, detail: e.detail, color: e.kind.color,
-                                          icon: e.kind.symbol, planned: e.planned, last: i == entries.count - 1)
+                    VStack(spacing: 8) {
+                        ForEach(entries) { e in
+                            VKTimelineItem(time: e.time, title: e.title, detail: e.detail, hue: e.kind.color,
+                                           symbol: e.kind.symbol, art: e.kind.art, planned: e.planned,
+                                           macros: macros(e), score: score(e))
                         }
                     }
                 }
             }
         }
+    }
+
+    /// A meal's kcal and protein as the shared macro chips (§12.6: never „kcal · g fehérje" text).
+    private func macros(_ e: TimelineEntry) -> [(VKMacro, Double)] {
+        guard e.kind == .meal, let brief, let i = Int(e.id.dropFirst("meal-".count)), brief.day.meals.indices.contains(i)
+        else { return [] }
+        let m = brief.day.meals[i]
+        return [(.kcal, Double(m.kcal)), (.protein, Double(m.proteinG))]
+    }
+
+    /// The night's Alvás score on the sleep item; the other items carry no score of their own.
+    private func score(_ e: TimelineEntry) -> Int? {
+        guard e.kind == .sleep else { return nil }
+        return dailyScores(brief).first { $0.kind == .alvas }?.percent.map { min($0, 100) }
     }
 }
 
@@ -267,6 +308,16 @@ extension TimelineEntry.Kind {
         case .workout: "dumbbell.fill"
         case .sport: "sportscourt.fill"
         case .bedtime: "bed.double.fill"
+        }
+    }
+    /// The drawn 3D icon (`kaja-<art>`), when one exists; the gloss over `symbol` stands in until then.
+    var art: String? {
+        switch self {
+        case .meal: "meal-main"
+        case .workout: "edzes-dumbbell"
+        case .sport: "edzes-run"
+        case .checkin: "edzes-check"
+        default: nil
         }
     }
     var color: Color {

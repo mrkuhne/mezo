@@ -4,7 +4,11 @@ import BoopDesign
 
 /// What a score page shows for one score (spec §5.3): a pure picture of the brief and the vital readings.
 struct ScoreDetailContent {
-    struct Value { let icon, title: String; let value: String?; let unit: String; let delta: String?; let deltaColor: Color; let note: String }
+    struct Value {
+        let icon, title: String; let value: String?; let unit: String; let delta: String?; let deltaColor: Color; let note: String
+        /// The drawn 3D icon (`kaja-<art>`) once it exists; the gloss over `icon` stands in until then.
+        var art: String? { icon == burnedEnergySymbol ? String(burnedEnergyArt.dropFirst("kaja-".count)) : nil }
+    }
     struct Reading { let title: String; let text: String }
     struct Trend {
         let icon, title: String; let value: String?; let unit: String

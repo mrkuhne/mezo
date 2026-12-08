@@ -5,7 +5,7 @@ terulet: Ma
 allapot: Élesben
 hol: [iPhone app, Háttérrendszer, Apple Health]
 szulo: 00-attekintes
-szakasz: [Világos S1]
+szakasz: [Világos S1, Kaja-minta C]
 osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyűrűje, alatta Boop üzenete, a kaja, a sport, az egészségfigyelő és a nap idővonala; minden gyűrű a saját részletes lapjára visz.
 ---
 
@@ -17,9 +17,18 @@ osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyű
 - **Kártyák:** Boop mai üzenete; **Kaja** (kalória és a három fő tápanyag a napi célhoz képest); **Sport** (a mai
   edzés, „Indítás” az Edzés fülre visz); **Egészség** (az Egészségfigyelő: az éjszakai értékek, az alvás és a
   friss mérleg- és VO₂max-értékek a saját normál sávodban vannak-e, és ha nem, melyik tér el; a Test fülre visz); **Idővonal** (alvás, check-in, étkezések, edzés, sport, lefekvés időrendben).
+- **Kinézet (Kaja-minta, 2026-12-08):** minden kártya fényes üveg, a saját színével halványan színezve (Kaja zöld,
+  Sport narancs, Egészségfigyelő zöldeskék), a fejében rajzolt, térbeli ikon. A Kaja kártyán a láng a kalóriát, a
+  csirkecomb a fehérjét, a kenyér a szénhidrátot, az avokádó a zsírt jelöli, mindegyik alatt egy vékony fénylő csík
+  mutatja, mennyi van meg a napi célból (pöttymátrix és feliratok nélkül). Az **idővonal** elemei a Kaja oldal
+  elemeihez hasonlók: bal oldalon az időpont, mellette üveg kártyácska a saját színével, rajzolt ikonnal; az
+  étkezéseknél a kalória és a fehérje ikonnal, az alvásnál az éjszaka pontszáma kis gyűrűben. Órarács nincs
+  (tulajdonosi döntés), a még csak tervezett elemek halványabbak.
 - **Pontszám lapok:** a számlapra koppintva nagy számlap (0 és 100 a két végén, közepén a szám és egy szó), a mai értékek kártyái, egy rövid magyarázat („Miért nincs
   adat?”, ha nincs), a nap idővonala és 30 napos görbék. A Regenerációnál a pulzusváltozékonyság és a nyugalmi
-  pulzus, az Alvásnál az alvásidő és a mélyalvás, a Terhelésnél a lépés és az aktív kalória.
+  pulzus, az Alvásnál az alvásidő és a mélyalvás, a Terhelésnél a lépés és az aktív kalória. Az értékkártyák és a
+  „Miért nincs adat?” kártya a pontszám színével színezett üveg, a fejükben rajzolt ikonnal (az aktív energiánál
+  a villám); az idővonal ugyanaz a Kaja-stílus, mint a Ma oldalon.
 
 ## Hogyan működik
 A gyűrűk a szerver reggeli összefoglalójából jönnek, a görbék és az Egészségfigyelő a telefon Egészség adataiból
@@ -40,6 +49,8 @@ Nincs.
 | `boop_brief` | A napi reggeli összefoglaló, benne a három pontszám és a Terhelés célsávja |
 
 ## Mi jön még
+- Néhány rajzolt ikon (alvás, lefekvés, pulzus, lépés, egészségfigyelő) még ideiglenes; a rajzolt változat egy
+  párhuzamos munkában készül, és utána a helyére kerül.
 - A pontszámok napi múltja a szerverről, hogy a görbe a pontszámot is mutassa, ne csak a mért értékeket.
 - Az Egészségfigyelő a szerveren számolva.
 
