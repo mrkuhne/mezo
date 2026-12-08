@@ -1947,5 +1947,19 @@
       "mezo-r36n9.288.22"
     ],
     "mi_valtozott": "A Kaja-oldal fényes üvegkártyája (fénylő perem, csillogás, halvány fényudvar, árnyék) most minden oldalon ott van: Ma, Napló, Test, Alvás, Súly, Sport, a három pontszám-oldal, a check-in, az esti zárás, a rögzítő lapok és a beszélgetés. A rajzolt ikonok és a színes derengés a következő szeletekben jönnek."
+  },
+  "21614d0a3": {
+    "cim": "Az energiacsík egy adattal is látszik",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.302"
+    ],
+    "mi_valtozott": "A Kaja oldal evett–égetett csíkja akkor is megjelenik, ha csak az evett vagy csak az égetett kalória ismert, így reggel, mozgásadat nélkül is látod, hol tartasz."
   }
 }
