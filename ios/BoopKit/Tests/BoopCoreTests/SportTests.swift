@@ -268,7 +268,10 @@ struct SportOutboxTests {
         let stub = StubTransport()
         stub.on("logSportSession", .json(201, #"{"id":"0b6f3c1e-1111-4a2b-9c3d-222233334444"}"#))
         let sender = Sender(train: TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub)))
-        let box = Outbox(directory: FileManager.default.temporaryDirectory.appendingPathComponent("sport-outbox-\(UUID().uuidString)"), sender: sender)
+        // The session's own evening: the outbox fails items dated over 7 days before its clock (mezo-r36n9.299).
+        let evening = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 20))!
+        let box = Outbox(directory: FileManager.default.temporaryDirectory.appendingPathComponent("sport-outbox-\(UUID().uuidString)"),
+                         sender: sender, clock: { evening })
         let p = SportSessionPayload(sport: "volleyball", date: "2026-11-25", time: "18:04", durationMinutes: 117, setsPlayed: 5,
                                     rpe: 7, shoulderStrain: 6, notes: "sok ütés a hálónál", kcalOverride: 812)
         try await box.enqueue(OutboxItem(kind: .sportSession, date: p.date, capturedAt: Date(), payload: TrainPayloadCodec.encode(p)))

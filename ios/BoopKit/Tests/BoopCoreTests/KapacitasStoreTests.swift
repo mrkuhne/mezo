@@ -200,7 +200,9 @@ struct KapacitasStoreTests {
         final class SlowSender: OutboxSender {
             func send(_ item: OutboxItem) async -> OutboxSendResult { try? await Task.sleep(for: .milliseconds(400)); return .sent(nil) }
         }
-        let outbox = Outbox(directory: Self.tempDir("flying"), sender: SlowSender())
+        // The fixture week's own day: the outbox fails items dated over 7 days before its clock (mezo-r36n9.297).
+        let weekDay = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 24, hour: 12))!
+        let outbox = Outbox(directory: Self.tempDir("flying"), sender: SlowSender(), clock: { weekDay })
         let stub = StubTransport()
         stub.on("getCapacityWeek", .json(200, Self.weekJSON()))
         stub.on("acceptCapacityProposal", .fail(URLError(.notConnectedToInternet)))

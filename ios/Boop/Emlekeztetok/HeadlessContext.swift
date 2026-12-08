@@ -68,20 +68,21 @@ enum HeadlessContext {
 
     /// nil when nobody is remembered as signed in. One `Outbox` actor per user (back-to-back presses share it).
     static func parts(userId: UUID? = BackgroundSyncHost.lastUserId, base: URL = .applicationSupportDirectory,
-                      calendar: Calendar = .current) -> Parts? {
+                      calendar: Calendar = .current, clock: @escaping @Sendable () -> Date = Date.init) -> Parts? {
         guard let userId else { return nil }
         if let c = cached, c.userId == userId, c.base == base { return c.parts }
-        let p = build(userId: userId, base: base, calendar: calendar)
+        let p = build(userId: userId, base: base, calendar: calendar, clock: clock)
         cached = (userId, base, p)
         if let s = cachedScheduler, s.userId != userId { handOver() }
         return p
     }
 
-    private static func build(userId: UUID, base: URL, calendar: Calendar) -> Parts {
+    /// `clock`: the reminder store's "today" (it prunes done keys older than 14 days); tests pass their fixture day.
+    private static func build(userId: UUID, base: URL, calendar: Calendar, clock: @escaping @Sendable () -> Date) -> Parts {
         let root = RitmusEnvironment.userRoot(for: userId, base: base)
         let dirs = RitmusEnvironment.directories(for: userId, base: base)
         return Parts(userId: userId,
-                     store: ReminderStore(fileURL: root.appendingPathComponent("reminders.json")),
+                     store: ReminderStore(fileURL: root.appendingPathComponent("reminders.json"), clock: clock),
                      outbox: Outbox(directory: dirs.outbox, sender: KeepOnly()),
                      taken: SupplementTakenStore(fileURL: root.appendingPathComponent("supplements-taken.json")),
                      calendar: calendar)
