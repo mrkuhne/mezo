@@ -183,6 +183,19 @@ public enum VKArt {
         "checkmark": "edzes-check", "checkmark.circle.fill": "edzes-check", "forward.fill": "edzes-skip",
         "fork.knife": "meal-main", "cup.and.saucer.fill": "meal-breakfast", "mug.fill": "meal-drink",
         "book.closed.fill": "search-recipe", "cabinet.fill": "search-pantry", "leaf.fill": "plants",
+        // slice B's non-Kaja set (mezo-r36n9.288.23, `Assets.xcassets/Ikon/kaja-ikon-*`, spec §12.6)
+        "moon.fill": "ikon-sleep", "moon.zzz.fill": "ikon-sleep", "moon.stars.fill": "ikon-sleep",
+        "heart.fill": "ikon-heart-rate", "waveform.path.ecg": "ikon-hrv", "figure.walk": "ikon-steps",
+        "gauge.with.dots.needle.67percent": "ikon-load", "battery.100.bolt": "ikon-recovery",
+        "scalemass.fill": "ikon-weight", "percent": "ikon-body-fat", "cup.and.heat.waves.fill": "ikon-caffeine",
+        "pills.fill": "ikon-supplements", "checkmark.bubble.fill": "ikon-checkin", "checklist": "ikon-checkin",
+        "book.fill": "ikon-journal", "square.and.pencil": "ikon-journal", "sunset.fill": "ikon-evening",
+        "sunrise.fill": "ikon-morning", "camera.fill": "ikon-photo", "pencil": "ikon-text",
+        "bubble.left.fill": "ikon-chat", "barcode.viewfinder": "ikon-barcode", "mic.fill": "ikon-mic",
+        "figure.outdoor.cycle": "ikon-cycling", "figure.pool.swim": "ikon-swim", "figure.yoga": "ikon-yoga",
+        "sportscourt.fill": "ikon-ball", "basketball.fill": "ikon-ball", "mountain.2.fill": "ikon-hike",
+        "target": "ikon-target", "gearshape.fill": "ikon-gear", "bell.fill": "ikon-bell",
+        "chart.line.uptrend.xyaxis": "ikon-trend", "bed.double.fill": "ikon-bed", "questionmark": "ikon-question",
     ]
 }
 

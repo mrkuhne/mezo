@@ -175,7 +175,17 @@ struct CaptureSheet: View {
         case .meal(.drink, _): "meal-drink"
         case .meal(.recipe, _): "search-recipe"
         case .meal(.pantry, _): "search-pantry"
+        case .meal(.photo, _): "ikon-photo"
+        case .meal(.text, _): "ikon-text"
+        case .meal(.barcode, _): "ikon-barcode"
         case .quick(.water): "water"
+        case .quick(.supplements): "ikon-supplements"
+        case .quick(.sport): "ikon-ball"
+        case .quick(.weight): "ikon-weight"
+        case .quick(.sleep): "ikon-sleep"
+        case .quick(.journal): "ikon-journal"
+        case .cover: "ikon-checkin"
+        case .reminder: "ikon-bell"
         case .area: "edzes-dumbbell"
         default: nil
         }
