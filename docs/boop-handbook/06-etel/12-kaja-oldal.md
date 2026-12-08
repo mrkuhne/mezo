@@ -22,7 +22,7 @@ egy szóval (gyenge · közepes · jó · kiváló nap), kés és villa között
 - **Kaja-célok** — kalória, fehérje, szénhidrát, zsír; rost, víz, **napi 20 g kreatin**; és a határok: cukor, só,
   telített zsír. Mindegyik automatikusan számolva (a korod, a súlyod és az európai ajánlás alapján), és
   mindegyik **átírható** („Átírom”), illetve visszaállítható az automatikusra. A saját célt „saját cél” jelzi.
-- **Makrók** pöttyökben, **Nettó energia** (evett mínusz égetett, ha az órád adja az égetettet).
+- **Makrók** pöttyökben, **Nettó energia** (evett mínusz égetett, ha az órád adja az égetettet); a csík akkor is látszik, ha csak az egyik adat van meg, például reggel, amikor még nincs mozgásadat.
 - **Vércukorhatás ma** — becsült görbe a nap idővonalán; minden étkezés egy pötty a várható hatás színével
   (szépen simít · szelídebb domb · megdobja); a pöttyre koppintva megnyílik az étkezés.
 - **Minőségi tényezők** — mindig mind a lapon, akkor is, ha még nincs hozzá adat (halványan, „–” jellel), mindegyik
