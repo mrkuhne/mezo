@@ -724,7 +724,7 @@
     },
     "kezikonyv:07-edzes/03-edzeslejatszo": {
       "page_id": "4168968e-752b-8153-a900-cd5b2e535717",
-      "hash": "f45a11ffb157"
+      "hash": "e1326bae3df9"
     },
     "kezikonyv:07-edzes/04-progresszio-motor": {
       "page_id": "4168968e-752b-819d-94a9-cbea5d321e46",
@@ -4516,7 +4516,7 @@
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
-      "hash": "660d2742919c"
+      "hash": "d237b498d6cd"
     },
     "jegyek:mezo-r36n9.289": {
       "page_id": "42f8968e-752b-81be-af4e-e14bf07df51c",
@@ -4592,7 +4592,7 @@
     },
     "kezikonyv:07-edzes/21-edzes-ful": {
       "page_id": "42f8968e-752b-81ec-b4e8-c379c77e6d0e",
-      "hash": "f872c72047e3"
+      "hash": "56b012dbeb10"
     },
     "funkciok:sport-izom-faradtsag": {
       "page_id": "42f8968e-752b-8161-bdfb-efc91ce4228b",
@@ -4640,7 +4640,7 @@
     },
     "jegyek:mezo-r36n9.297": {
       "page_id": "42f8968e-752b-817f-bd40-ca473f17bf87",
-      "hash": "3896e63c7298"
+      "hash": "5bbe707672ca"
     },
     "kiadasok:93f5ae7cd": {
       "page_id": "42f8968e-752b-8110-8831-f78da6dca148",
@@ -4704,7 +4704,35 @@
     },
     "jegyek:mezo-r36n9.299": {
       "page_id": "4308968e-752b-8124-97a6-d8a86450e9db",
-      "hash": "ffdec7db57da"
+      "hash": "c6d9619530c5"
+    },
+    "jegyek:mezo-r36n9.288.17": {
+      "page_id": "4308968e-752b-8134-88ff-c3dc74cde879",
+      "hash": "475bed74f1a2"
+    },
+    "dontesek:d-2026-12-08-edzes-gorgeto": {
+      "page_id": "4308968e-752b-8123-addb-d529aca617a3",
+      "hash": "7e46b2b8f889"
+    },
+    "dontesek:d-2026-12-08-edzes-equalizer-piheno": {
+      "page_id": "4308968e-752b-81b1-b07c-d8a76f39eb8b",
+      "hash": "662d2a1f6ad4"
+    },
+    "dontesek:d-2026-12-08-felismetles-gorgo": {
+      "page_id": "4308968e-752b-8157-972a-d2deef66db83",
+      "hash": "6043a86e3948"
+    },
+    "dontesek:d-2026-12-08-kulonleges-szett-lepesek": {
+      "page_id": "4308968e-752b-8157-b707-f4bddc7e81c9",
+      "hash": "4b43854ef157"
+    },
+    "dontesek:d-2026-12-08-edzes-kaja-minta": {
+      "page_id": "4308968e-752b-8125-8a16-ff962a369d7a",
+      "hash": "2f7c05cfde53"
+    },
+    "kiadasok:069e2f623": {
+      "page_id": "4308968e-752b-81f4-b714-d7e5eee73ac0",
+      "hash": "e895d00b3379"
     }
   }
 }
