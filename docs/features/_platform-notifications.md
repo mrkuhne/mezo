@@ -2,7 +2,7 @@
 title: Push Notifications Platform
 type: feature-platform
 status: mixed
-updated: 2026-11-19
+updated: 2026-12-08
 tags: [platform, notification, backend, frontend, pwa, proactive, security]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/notification
@@ -12,6 +12,8 @@ related: [proactive, today, ritual, me, fuel, insights, journal, companion, _pla
 ---
 
 # Push Notifications Platform — Feature Documentation
+
+> **2026-12-08 — An APNs sender exists again (`mezo-r36n9.303`).** `ApnsSender` (`feature/notification/service`) sends token-authenticated pushes (ES256 JWT built from the `.p8` key, per-device host by `apns_device.environment` sandbox/production, `apns-topic` = the device's own bundle id); a 410 / `BadDeviceToken` answer **invalidates** that device row. Config `mezo.apns.{enabled,key-id,team-id,key-pem}` (env `MEZO_APNS_ENABLED|KEY_ID|TEAM_ID|KEY_PEM`; the PEM comes from the Kubernetes secret `mezo-apns`); **off by default and a no-op until all four are set** (`ApnsProperties.configured()`). First and only message today: the fuel feature publishes `MealDraftReady` when a background AI meal draft is done and a listener pushes „Kész a naplózás — megnézed?" to the owner's devices; tapping it opens the Kaja page. Quiet-window and per-category preferences from the retired web push are **not** reinstated. See [`fuel.md`](fuel.md) and [`boop-ios.md`](boop-ios.md).
 
 > **2026-11-19 — Browser web push retired (`mezo-r36n9.97.7`, decision #52).** The web app was the
 > only push subscriber, so the whole web push half left the server: `techcore/webpush` (VAPID signer,
@@ -1626,6 +1628,7 @@ These rules are enforced by convention + this doc, not by a runtime check — a 
 **Backend — `feature/notification` (since 2026-11-19, `mezo-r36n9.97.7`: APNs device registration only)**
 - `backend/src/main/java/io/mrkuhne/mezo/feature/notification/controller/DeviceController.java`
 - `backend/src/main/java/io/mrkuhne/mezo/feature/notification/service/ApnsDeviceService.java`
+- `backend/src/main/java/io/mrkuhne/mezo/feature/notification/service/ApnsSender.java`, `config/ApnsProperties.java` (since `mezo-r36n9.303`)
 - `backend/src/main/java/io/mrkuhne/mezo/feature/notification/entity/ApnsDeviceEntity.java`
 - `backend/src/main/java/io/mrkuhne/mezo/feature/notification/repository/ApnsDeviceRepository.java`
 - `api/feature/device/device.yml`; migration `202611111120_mezo-r36n9.11_apns_device.sql` (`db/changelog/1.1.0/script/`)
