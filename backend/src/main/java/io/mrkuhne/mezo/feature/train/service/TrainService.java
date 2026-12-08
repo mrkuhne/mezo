@@ -353,6 +353,11 @@ public class TrainService {
     @Transactional
     public MesocycleResponse activateMesocycle(UUID createdBy, UUID id) {
         MesocycleEntity target = ownedMesoOrThrow(createdBy, id);
+        if ("paused".equals(target.getStatus())) {
+            // a paused run comes back through resume (its whole-week shift), never a bare activate
+            throw new SystemRuntimeErrorException(
+                SystemMessage.error(MesoTemplateService.MESO_NOT_ACTIVE).build(), HttpStatus.CONFLICT);
+        }
         if (!"active".equals(target.getStatus())) {
             // A block already running is untouched (idempotent re-activate above); a real activation needs a season.
             requireSeason(createdBy, target.getStartDate());

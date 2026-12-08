@@ -71,28 +71,32 @@ public class MesocyclePauseService {
         LocalDate today = today();
         int week = run.getPausedWeek() == null ? 1 : run.getPausedWeek();
         int shift = RecoveryReturnPolicy.shiftDays(run.getStartDate(), today, week);
+        LocalDate oldStart = run.getStartDate();
         run.setStartDate(run.getStartDate().plusDays(shift));
         if (run.getEndDate() != null) {
             run.setEndDate(run.getEndDate().plusDays(shift));
         }
         run.setStatus("active");
-        run.setCurrentWeek(MesoWeeks.clampWeek(run.getStartDate(), run.getWeeks()));
+        run.setCurrentWeek(MesoWeeks.weekOf(run.getStartDate(), today, run.getWeeks()));
         run.setPausedOn(null);
         run.setPausedWeek(null);
         mesocycles.saveAndFlush(run);
         if (shift > 0) {
-            pushPlannedRuns(owner, run);
+            pushPlannedRuns(owner, run, oldStart);
         }
         events.publishEvent(new MesocycleResumed(owner, id));
         return trainService.response(owner, run);
     }
 
-    /** A planned run starting before the resumed run's new end moves to start the day after it, keeping its length. */
-    private void pushPlannedRuns(UUID owner, MesocycleEntity run) {
+    /**
+     * A planned run after the paused run (by its start BEFORE the shift — a long pause leaves it in the past) that
+     * starts before the resumed run's new end moves to start at that end, keeping its length.
+     */
+    private void pushPlannedRuns(UUID owner, MesocycleEntity run, LocalDate oldStart) {
         LocalDate next = run.getEndDate();
         if (next == null) return;
         for (MesocycleEntity p : mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, "planned").stream()
-                .filter(p -> p.getStartDate() != null && !p.getStartDate().isBefore(run.getStartDate()))
+                .filter(p -> p.getStartDate() != null && p.getStartDate().isAfter(oldStart))
                 .sorted(Comparator.comparing(MesocycleEntity::getStartDate)).toList()) {
             if (!p.getStartDate().isBefore(next)) break;
             long shift = java.time.temporal.ChronoUnit.DAYS.between(p.getStartDate(), next);

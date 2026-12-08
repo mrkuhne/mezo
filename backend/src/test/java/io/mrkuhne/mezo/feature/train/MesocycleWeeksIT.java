@@ -55,6 +55,21 @@ class MesocycleWeeksIT extends ApiIntegrationTest {
     }
 
     @Test
+    void extendWhileInTheLightWeekKeepsItAndAddsNoSecond() {
+        HttpHeaders auth = ownerAuthHeaders();
+        // started three weeks ago: today is week 4, the 4-week template's light week
+        MesocycleResponse run = start(template(), LocalDate.now(BUD).minusWeeks(3),
+            MesoTemplateStartRequest.StatusEnum.ACTIVE, auth);
+
+        MesocycleResponse r = weeks(run.getId(), 6, null, auth, HttpStatus.OK, MesocycleResponse.class);
+        assertThat(curve(r)).containsExactly("MEV", "MAV", "MRV", "Deload", "MRV", "MRV");
+
+        // a light week asked for on top of the one already under way is ignored, not a second Deload
+        MesocycleResponse again = weeks(run.getId(), 6, 6, auth, HttpStatus.OK, MesocycleResponse.class);
+        assertThat(curve(again)).containsExactly("MEV", "MAV", "MRV", "Deload", "MRV", "MRV");
+    }
+
+    @Test
     void extendFourToSixMovesEndAndLightWeek() {
         HttpHeaders auth = ownerAuthHeaders();
         MesocycleResponse run = runningInWeek3(auth);

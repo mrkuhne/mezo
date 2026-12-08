@@ -410,13 +410,19 @@ public class TrainTools {
     /** scope=meso: the active mesocycle's full structure — weeks/phases/day-templates. */
     private String renderMeso(UUID userId, ToolContext toolContext) {
         MesocycleResponse active = trainService.listMesocycles(userId).stream()
-                .filter(m -> m.getStatus() == MesocycleResponse.StatusEnum.ACTIVE)
+                .filter(m -> m.getStatus() == MesocycleResponse.StatusEnum.ACTIVE
+                        || m.getStatus() == MesocycleResponse.StatusEnum.PAUSED)
                 .findFirst().orElse(null);
         if (active == null) {
             return "Mezociklus terv: " + ToolText.NO_DATA;
         }
         StringBuilder b = new StringBuilder("Mezociklus terv: ").append(active.getTitle())
                 .append(" — ").append(active.getCurrentWeek()).append('/').append(active.getWeeks()).append(". hét");
+        if (active.getStatus() == MesocycleResponse.StatusEnum.PAUSED) {
+            // paused by him (mezo-r36n9.288.28): never suggest starting a new block — that would close this one
+            b.append(" — SZÜNETEL ").append(active.getPausedOn()).append(" óta (a ")
+                .append(active.getPausedWeek()).append(". hétnél állt meg; folytatni a Mezociklus oldalon lehet)");
+        }
         if (active.getSplit() != null) {
             b.append(" (").append(active.getSplit()).append(')');
         }
@@ -438,7 +444,8 @@ public class TrainTools {
 
     private boolean hasActiveMeso(UUID userId) {
         return trainService.listMesocycles(userId).stream()
-                .anyMatch(m -> m.getStatus() == MesocycleResponse.StatusEnum.ACTIVE);
+                .anyMatch(m -> m.getStatus() == MesocycleResponse.StatusEnum.ACTIVE
+                        || m.getStatus() == MesocycleResponse.StatusEnum.PAUSED);
     }
 
     private List<RunningBlockResponse> activeRunningBlocks(UUID userId) {

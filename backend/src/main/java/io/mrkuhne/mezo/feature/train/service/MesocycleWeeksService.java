@@ -4,6 +4,8 @@ import io.mrkuhne.mezo.api.dto.MesocycleResponse;
 import io.mrkuhne.mezo.feature.train.BlockDaysChanged;
 import io.mrkuhne.mezo.feature.train.entity.MesocycleEntity;
 import io.mrkuhne.mezo.feature.train.entity.TrainingYearBlockEntity;
+import io.mrkuhne.mezo.feature.train.entity.MesoWeekProposalEntity;
+import io.mrkuhne.mezo.feature.train.repository.MesoWeekProposalRepository;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.TrainingYearBlockRepository;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
@@ -40,6 +42,7 @@ public class MesocycleWeeksService {
     private static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
 
     private final MesocycleRepository mesocycles;
+    private final MesoWeekProposalRepository proposals;
     private final TrainingYearBlockRepository yearBlocks;
     private final TrainService trainService;
     private final ApplicationEventPublisher events;
@@ -54,13 +57,18 @@ public class MesocycleWeeksService {
                 SystemMessage.error(ExerciseTechniqueService.RUN_NOT_EDITABLE).build(), HttpStatus.CONFLICT);
         }
         List<String> curve = run.getPhaseCurve() == null ? List.of() : run.getPhaseCurve();
-        boolean consolidation = !curve.isEmpty() && curve.stream().allMatch("MEV"::equals);
-        int current = startedWeek(run);
+        // consolidation = a ramp of only MEV weeks (a light week added to it does not turn it into a full block)
+        List<String> ramp = curve.stream().filter(p -> !DELOAD.equals(p)).toList();
+        boolean consolidation = !ramp.isEmpty() && ramp.stream().allMatch("MEV"::equals);
+        LocalDate today = today();
+        int current = startedWeek(run, today);
         boolean rangeOk = consolidation ? weeks >= 1 && weeks <= 3 : weeks >= 4 && weeks <= 8;
         if (!rangeOk || weeks < current + 1 || (lightWeek != null && (lightWeek < 1 || lightWeek <= current))) {
             throw invalid();
         }
-        Integer light = lightWeek == null ? null : Math.min(lightWeek, weeks);
+        // a light week already under way (a started week holds Deload) is spent: never a second one
+        boolean lightSpent = curve.stream().limit(current).anyMatch(DELOAD::equals);
+        Integer light = lightWeek == null || lightSpent ? null : Math.min(lightWeek, weeks);
         LocalDate newEnd = run.getStartDate().plusWeeks(weeks);
         mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, "planned").stream()
             .filter(p -> !p.getId().equals(id) && p.getStartDate() != null)
@@ -75,9 +83,17 @@ public class MesocycleWeeksService {
         run.setWeeks(weeks);
         run.setEndDate(newEnd);
         if ("active".equals(run.getStatus())) {
-            run.setCurrentWeek(MesoWeeks.clampWeek(run.getStartDate(), weeks));
+            run.setCurrentWeek(MesoWeeks.weekOf(run.getStartDate(), today, weeks));
         }
         mesocycles.saveAndFlush(run);
+        // a pending week proposal for a week that no longer exists expires (as on delete)
+        for (MesoWeekProposalEntity p : proposals.findByCreatedByAndMesocycleIdAndStatus(owner, id,
+                MesoWeekProposalEntity.STATUS_PENDING)) {
+            if (p.getWeek() != null && p.getWeek() > weeks) {
+                p.setStatus(MesoWeekProposalEntity.STATUS_EXPIRED);
+                proposals.save(p);
+            }
+        }
         for (TrainingYearBlockEntity b : yearBlocks.findByCreatedByAndMesocycleIdAndDeletedFalse(owner, id)) {
             b.setWeeks(weeks);
             yearBlocks.save(b);
@@ -110,11 +126,14 @@ public class MesocycleWeeksService {
     }
 
     /** The meso-week today falls in for a running or paused run (the paused week while paused); 0 for a planned one. */
-    private int startedWeek(MesocycleEntity run) {
+    private static int startedWeek(MesocycleEntity run, LocalDate today) {
         if ("paused".equals(run.getStatus()) && run.getPausedWeek() != null) return run.getPausedWeek();
         if (!"active".equals(run.getStatus())) return 0;
-        LocalDate today = LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
         return MesoWeeks.weekOf(run.getStartDate(), today, run.getWeeks());
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(clock.getIfAvailable(Clock::systemUTC).withZone(ZONE));
     }
 
     private static SystemRuntimeErrorException invalid() {

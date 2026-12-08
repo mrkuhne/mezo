@@ -170,6 +170,36 @@ class MesocyclePauseIT extends ApiIntegrationTest {
     }
 
     @Test
+    void resumeAfterAPauseLongerThanTheRunPushesThePlannedRunToo() {
+        HttpHeaders auth = ownerAuthHeaders();
+        MesocycleResponse run = runningInWeek3(auth);
+        pause(run.getId(), auth);
+        ageThePause(run.getId(), 56);   // paused eight weeks ago: the planned run's start is already past
+        LocalDate agedEnd = run.getEndDate().minusDays(56);
+        MesocycleEntity next = trainPopulator.createMesocycle(owner(), "Következő", "planned");
+        next.setStartDate(agedEnd);
+        next.setEndDate(agedEnd.plusWeeks(4));
+        mesocycleRepository.saveAndFlush(next);
+
+        MesocycleResponse back = resume(run.getId(), auth);
+
+        MesocycleResponse moved = listed(auth, next.getId());
+        assertThat(moved.getStartDate()).isEqualTo(back.getEndDate());
+        assertThat(moved.getEndDate()).isEqualTo(back.getEndDate().plusWeeks(4));
+    }
+
+    @Test
+    void activatingAPausedRunIs409SoItGoesThroughResume() {
+        HttpHeaders auth = ownerAuthHeaders();
+        MesocycleResponse run = runningInWeek3(auth);
+        pause(run.getId(), auth);
+
+        String body = postForBody(MESOCYCLES + "/" + run.getId() + "/activate", null, auth, HttpStatus.CONFLICT,
+            String.class);
+        assertHasRequestError(body, "TRAIN_MESO_NOT_ACTIVE");
+    }
+
+    @Test
     void resumePushesPlannedRunLater() {
         HttpHeaders auth = ownerAuthHeaders();
         MesocycleResponse run = runningInWeek3(auth);
