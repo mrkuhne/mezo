@@ -13,6 +13,8 @@ related: [proactive, today, ritual, me, fuel, insights, journal, companion, _pla
 
 # Push Notifications Platform — Feature Documentation
 
+> **2026-12-08 — Meal-ready push only to Boop (`mezo-r36n9.303`, review).** `MealDraftReadyPushAdapter` skips registered devices whose `bundle_id` is not `io.mrkuhne.boop`, so the RPG app's tokens never receive a meal push (the topic is the device's own bundle id).
+
 > **2026-12-08 — An APNs sender exists again (`mezo-r36n9.303`).** `ApnsSender` (`feature/notification/service`) sends token-authenticated pushes (ES256 JWT built from the `.p8` key, per-device host by `apns_device.environment` sandbox/production, `apns-topic` = the device's own bundle id); a 410 / `BadDeviceToken` answer **invalidates** that device row. Config `mezo.apns.{enabled,key-id,team-id,key-pem}` (env `MEZO_APNS_ENABLED|KEY_ID|TEAM_ID|KEY_PEM`; the PEM comes from the Kubernetes secret `mezo-apns`); **off by default and a no-op until all four are set** (`ApnsProperties.configured()`). First and only message today: the fuel feature publishes `MealDraftReady` when a background AI meal draft is done and a listener pushes „Kész a naplózás — megnézed?" to the owner's devices; tapping it opens the Kaja page. Quiet-window and per-category preferences from the retired web push are **not** reinstated. See [`fuel.md`](fuel.md) and [`boop-ios.md`](boop-ios.md).
 
 > **2026-11-19 — Browser web push retired (`mezo-r36n9.97.7`, decision #52).** The web app was the

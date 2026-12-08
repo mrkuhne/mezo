@@ -72,7 +72,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-11-19, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-07, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`
@@ -319,15 +319,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-11-28, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-11-29, mixed) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-07, done) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-08, mixed) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-08, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-11-25, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-07, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
@@ -590,7 +590,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### dayclose
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-08, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-07, done)
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
   - **entities→tables:** `DayCloseEntity`→`day_close`, `DayCloseLineCacheEntity`→`day_close_line_cache`
@@ -812,7 +812,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-11-29, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`
@@ -1002,7 +1002,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### pantry
 
-*BE + API* · read next: [docs/features/pantry.md](features/pantry.md) (updated 2026-11-19, done)
+*BE + API* · read next: [docs/features/pantry.md](features/pantry.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/pantry`
   - **entities→tables:** `PantryCatalogEntity`→`pantry_catalog`, `PantryImportEntity`→`pantry_import`,
