@@ -4,6 +4,14 @@ import BoopDesign
 /// Kinézet (light mode, mezo-r36n9.288.27): three tiles, each a tiny drawn page in its look — Sötét, Világos,
 /// Rendszer szerint (half and half). The choice is stored at once and the whole app follows it.
 struct AppearanceCard: View {
+    static var visible: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "appearanceCard")
+        #else
+        false
+        #endif
+    }
+
     @AppStorage(VKAppearance.storageKey) private var raw = VKAppearance.fallback.rawValue
 
     var body: some View {
