@@ -49,8 +49,6 @@ Nincs.
 | `boop_brief` | A napi reggeli összefoglaló, benne a három pontszám és a Terhelés célsávja |
 
 ## Mi jön még
-- Néhány rajzolt ikon (alvás, lefekvés, pulzus, lépés, egészségfigyelő) még ideiglenes; a rajzolt változat egy
-  párhuzamos munkában készül, és utána a helyére kerül.
 - A pontszámok napi múltja a szerverről, hogy a görbe a pontszámot is mutassa, ne csak a mért értékeket.
 - Az Egészségfigyelő a szerveren számolva.
 
