@@ -72,6 +72,8 @@ public class MealAiDraftController implements MealAiLogApi {
     private MealDraftJob toDto(MealDraftJobEntity job) {
         return new MealDraftJob()
                 .id(job.getId())
+                .clientRef(job.getClientRef())
+                .date(job.getMealDate())
                 .status(MealDraftJob.StatusEnum.fromValue(job.getStatus()))
                 .createdAt(job.getCreatedAt().atOffset(ZoneOffset.UTC))
                 .draft(MealDraftJobEntity.READY.equals(job.getStatus()) ? jobs.draftOf(job) : null)

@@ -53,6 +53,8 @@ class MealDraftJobApiIT extends ApiIntegrationTest {
         assertThat(first.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(again.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(again.getBody().getId()).isEqualTo(first.getBody().getId());
+        assertThat(first.getBody().getClientRef()).isEqualTo(ref);
+        assertThat(first.getBody().getDate()).isEqualTo(java.time.LocalDate.parse("2026-12-08"));
     }
 
     @Test

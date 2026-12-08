@@ -29884,12 +29884,23 @@ components:
       type: object
       required:
         - id
+        - clientRef
+        - date
         - status
         - createdAt
       properties:
         id:
           type: string
           format: uuid
+        clientRef:
+          type: string
+          format: uuid
+          description: >-
+            The phone's capture id this job answers (idempotency key) — lets the
+            app match it to its queue.
+        date:
+          type: string
+          format: date
         status:
           type: string
           enum:
