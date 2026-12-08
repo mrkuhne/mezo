@@ -296,7 +296,7 @@ glyphs and a selected-tab pill (white 14 %), a soft green → amber glow under t
 The owner tried the Kaja page (built in `mezo-r36n9.298`) in the simulator and made it the canon for **every** page:
 „színek, timeline stílus, ikonok, shadow, border, gloss … mostantól mindenhova ezek kellenek” (decision
 `d-2026-12-08-kaja-minta-kanon`). Where §11 and this section differ (ground colour, card treatment, shadow), **§12
-wins**. Executable reference: the iPhone app on branch `feat/boop-kaja-csillogas` (until merged), files
+wins**. Executable reference: the iPhone app on main (merged as `278f39187`), files
 `ios/Boop/Kaja/KajaGloss.swift`, `KajaPage.swift`, `KajaSubpages.swift`, `ios/Boop/Etel/MealMomentSheet.swift`;
 simulator launch `-preview shell -previewRoom etel` (Kaja page), `-previewMealMoment ot|ketto|foto` (reward sheet).
 
@@ -398,8 +398,46 @@ Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
   `KajaMacroIcon` (bare; Makrók card, goals). Never letters ("F / Sz / Zs") or plain "kcal · g fehérje" text again.
   Goals use `KVGoal.art`: the macro icons, the factor icons where one matches (rost, víz, cukor, só, telített zsír),
   `kaja-micros` for the rest. Kit target name: `VKMacroTile` / `VKMacroChip`.
-: `ios/Boop/Etel/EtelArt.xcassets/food-<art>.imageset`,
-  picked by `EtelGroup.of(category).art`; shown at 36 in a 38 frame.
+- **Food-group drawings** (food rows, pantry rows and page header, recipe parts):
+  `ios/Boop/Etel/EtelArt.xcassets/food-<art>.imageset`, picked by `EtelGroup.of(category).art`; shown at 36 in a 38
+  frame (search rows `ios/Boop/Kaja/KajaSubpages.swift`, `Row.picture`); the pantry page header shows it large with
+  shine.
+
+### 12.6a Goal rows (Kaja-célok)
+
+`KVGoalBar` (app, `KajaPage.swift`): icon 18 (`KVGoal.art`), name, value / goal + unit; a 5 pt bar — targets in the
+area's strong hue with a glow; limits in ink2, or worse-red when over, with an end tick.
+
+### 12.6b The item page (logged meal = the pattern; recipe and pantry follow it)
+
+Owner-settled order, top to bottom:
+1. `NKAreaSubPage` head: crumb (the area) under shine, eyebrow, title, photo or drawing
+   (`BoopKit/Sources/BoopDesign/Napkelte/Area.swift`).
+2. Facts card: pills + the macro tiles (`KajaMacroTile`).
+3. Boop's evaluation: `ScoreHeroCard` (`ios/Boop/Etel/ScoreBlocks.swift`) — score, verdict line, rosette, optional
+   summary. **No Kaja-specific restyle**: it is the existing card in the room look (Kaja glass under shine). This is
+   also the canon for "Boop's written verdict" on other pages.
+4. `ScoreTilesCard`: the dimension tiles; a tap opens a real sheet (not an overlay) that keeps the opener's look.
+5. Content (e.g. „MIBŐL ÁLLT” ingredients / recipe parts).
+6. Floating bottom action bar: white primary capsule + a secondary (`MealDetailPage.swift`, `RecipeDetail.swift`
+   „Megeszem 1 adagot”, `PantryItemDetail.swift`), over a gradient clear → ground 90 %.
+
+### 12.6c Sheets
+
+- **Composer-type sheet**: radius 34, `.presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.kaja) }`,
+  drag indicator visible, detents `[.large]` (wiring `ios/Boop/Shell/ShellView.swift`). Lit colour = the area's light
+  hue under shine. Photo drop zone: `KajaGlass(24)` with an inset-6 dashed stroke, tint 35 %.
+- **Reward sheet** (`ios/Boop/Etel/MealMomentSheet.swift`): fork · `VKDialRing(size 156)` · knife in an HStack
+  (spacing 22); the dial word by stars (kiváló / erős / rendben / elmegy / rögzítve); gold stars, then a serif verdict
+  line; four `KajaMacroTile` on `KajaGlass(18)`; footer: glass „Vissza a naphoz” + white „Részletek ›” on a gradient
+  into `MealMomentGround.base`; ground per §12.1.
+
+### 12.6d Not settled yet (open — do not treat as canon)
+
+Empty and loading states, the search field, segmented / capsule tabs and section heads were not decided by the
+owner. What exists today, for reference only: the Kaja search page (mode chips + filter chips, `KajaSubpages.swift`),
+the „Makrók” g / % segment (`KajaPage.swift`, `seg()`), card heads `VKCardHead` (`Vilagos/VKCard.swift`), group labels
+uppercase caption2 bold, tracking 0.8, ink3 (`KVGoalsCard`).
 
 ### 12.7 Where it lives, and how other pages get it
 
@@ -413,7 +451,7 @@ Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
 | hero panel, day grid | app, `KVHeroPanel`, `KVDayGrid` | `VKHeroPanel` (mesh colours as a parameter); the day grid stays per page |
 | room look | app, `EtelLook.kaja` | a shared dark room look for every NK sub-page |
 
-**Order**: the Kaja code lands on main with `feat/boop-kaja-csillogas` (`mezo-r36n9.298`). Until then, other pages
-build to the values above. After it lands, any app-target file may use the `Kaja*`/`KV*` types directly; the move
+**Order**: the Kaja code is on main (`278f39187`, `mezo-r36n9.298`), so any app-target file may use the
+`Kaja*`/`KV*`/`KajaMacro*` types directly; the move
 into the kit under the `VK*` names is its own issue, done by one session, so no two sessions copy them into the kit
 in parallel. Spikes may copy the values; production code must not duplicate the views.
