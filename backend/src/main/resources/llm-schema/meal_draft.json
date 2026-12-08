@@ -1,0 +1,115 @@
+{
+  "type": "object",
+  "properties": {
+    "slot": {
+      "type": "string",
+      "enum": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "snack"
+      ]
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "searchTerms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "amount": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "amountSource": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "estimated"
+            ]
+          },
+          "kcal": {
+            "type": "number"
+          },
+          "proteinG": {
+            "type": "number"
+          },
+          "carbsG": {
+            "type": "number"
+          },
+          "fatG": {
+            "type": "number"
+          },
+          "fiberG": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sugarG": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "saltG": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "saturatedFatG": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "searchTerms",
+          "amount",
+          "unit",
+          "amountSource",
+          "kcal",
+          "proteinG",
+          "carbsG",
+          "fatG",
+          "fiberG",
+          "sugarG",
+          "saltG",
+          "saturatedFatG"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "slot",
+    "title",
+    "note",
+    "items"
+  ]
+}

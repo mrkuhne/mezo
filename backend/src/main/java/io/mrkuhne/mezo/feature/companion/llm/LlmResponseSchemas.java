@@ -16,7 +16,8 @@ import org.springframework.core.io.ClassPathResource;
 final class LlmResponseSchemas {
 
     private static final Map<String, String> BY_FEATURE =
-        Map.of("recipe_breakdown", load("llm-schema/recipe_breakdown.json"));
+        Map.of("recipe_breakdown", load("llm-schema/recipe_breakdown.json"),
+            "meal_draft", load("llm-schema/meal_draft.json"));
 
     private LlmResponseSchemas() {
     }
