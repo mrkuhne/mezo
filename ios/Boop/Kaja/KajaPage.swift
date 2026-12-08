@@ -18,6 +18,9 @@ struct KajaRoot: View {
     @State private var undo = MealUndo()
     @State private var sub: Sub?
     @State private var factor: KVFactor?
+    /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
+    @State private var factorDays: [String] = []
+    @State private var factorWeek: [String: [KVFactor]] = [:]
     @State private var detailMeal: BoopCore.Meal?
     @State private var composer: MealStart?
     @State private var calendarOpen = false
@@ -58,7 +61,9 @@ struct KajaRoot: View {
                 .transition(.move(edge: .trailing)).zIndex(2)
             }
             if let factor, let model {
-                KajaFactorPage(factor: factor, model: model, onClose: { withAnimation(anim) { self.factor = nil } },
+                KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek,
+                               onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
+                               onClose: { withAnimation(anim) { self.factor = nil } },
                                onMeal: openMeal)
                     .transition(.move(edge: .trailing)).zIndex(3)
             }
@@ -104,7 +109,10 @@ struct KajaRoot: View {
                      onCalendar: { calendarOpen = true },
                      onOpen: { s in withAnimation(anim) { sub = s } },
                      onMeal: openMeal,
-                     onFactor: { f in withAnimation(anim) { factor = f } },
+                     onFactor: { f in
+                         withAnimation(anim) { factor = f }
+                         Task { await loadFactorWeek() }
+                     },
                      onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) })
                 .refreshable { await reload() }
         } else {
@@ -123,6 +131,25 @@ struct KajaRoot: View {
     private func select(_ d: String) async {
         await store?.select(date: d)
         if let food { await etel.loadDay(food: food, now: date(d)) }
+    }
+
+    /// The 7 days up to the shown day, each read without its own week strip, in parallel; the shown day comes from
+    /// the store so it is never stale.
+    private func loadFactorWeek() async {
+        guard let food, let d = store?.date else { return }
+        let end = date(d)
+        let days = (0..<7).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: end) }.map(ymd)
+        if factorDays == days, factorWeek.count == 7 { return }
+        factorDays = days
+        var out: [String: [KVFactor]] = [:]
+        if let today = model { out[d] = today.factors }
+        await withTaskGroup(of: (String, [KVFactor]?).self) { g in
+            for s in days where s != d {
+                g.addTask { (s, try? await food.kajaDay(s, week: false).contributors.map(KVFactor.init)) }
+            }
+            for await (s, f) in g { if let f { out[s] = f } }
+        }
+        factorWeek = out
     }
 
     private func reload() async {

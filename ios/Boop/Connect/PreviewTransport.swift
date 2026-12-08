@@ -416,13 +416,22 @@ struct PreviewTransport: ClientTransport {
             var cal = Calendar(identifier: .gregorian); cal.firstWeekday = 2
             let f = DateFormatter(); f.calendar = cal; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
             let picked = f.date(from: date) ?? Date()
+            // Each day its own invented points, so the factor page's 7-day timeline varies (mezo-r36n9.298).
+            let k = [1.0, 0.55, 0.85, 0.35, 0.95, 0.7, 0.8][cal.component(.day, from: picked) % 7]
+            var varied = contributors
+            if let re = try? NSRegularExpression(pattern: #""points":([0-9.]+)"#) {
+                for m in re.matches(in: contributors, range: NSRange(contributors.startIndex..., in: contributors)).reversed() {
+                    guard let r = Range(m.range(at: 1), in: varied), let v = Double(varied[r]) else { continue }
+                    varied.replaceSubrange(r, with: String(format: "%.1f", v * k))
+                }
+            }
             let monday = cal.dateInterval(of: .weekOfYear, for: picked)?.start ?? picked
             let week = (0..<7).map { i -> String in
                 let d = cal.date(byAdding: .day, value: i, to: monday) ?? monday
                 let s: Int? = d > picked ? nil : (d == cal.startOfDay(for: picked) ? (empty ? nil : 74) : [68, 81, 59, 77, 63, 70, 72][i])
                 return #"{"date":"\#(f.string(from: d))","score":\#(s.map(String.init) ?? "null"),"locked":false}"#
             }.joined(separator: ",")
-            return json(#"{"date":"\#(date)","locked":\#(empty),"kcalToUnlock":\#(empty ? 960 : 0),"score":\#(empty ? "null" : "74"),"quality":\#(empty ? "null" : #"{"word":"jó","fraction":0.76}"#),"glucose":\#(empty ? "null" : #"{"word":"egy kiugrás","spikes":1}"#),"energy":{"eatenKcal":\#(empty ? 0 : 1820),"activeKcal":640,"netKcal":\#(empty ? -640 : 1180)},"macros":{"p":\#(empty ? 0 : 118),"c":\#(empty ? 0 : 196),"f":\#(empty ? 0 : 58),"targetP":150,"targetC":260,"targetF":70},"goals":\#(goals),"contributors":\#(contributors),"meals":\#(meals),"week":[\#(week)]}"#)
+            return json(#"{"date":"\#(date)","locked":\#(empty),"kcalToUnlock":\#(empty ? 960 : 0),"score":\#(empty ? "null" : "74"),"quality":\#(empty ? "null" : #"{"word":"jó","fraction":0.76}"#),"glucose":\#(empty ? "null" : #"{"word":"egy kiugrás","spikes":1}"#),"energy":{"eatenKcal":\#(empty ? 0 : 1820),"activeKcal":640,"netKcal":\#(empty ? -640 : 1180)},"macros":{"p":\#(empty ? 0 : 118),"c":\#(empty ? 0 : 196),"f":\#(empty ? 0 : 58),"targetP":150,"targetC":260,"targetF":70},"goals":\#(goals),"contributors":\#(varied),"meals":\#(meals),"week":[\#(week)]}"#)
         case "setKajaGoal":
             let key = request.path?.split(separator: "?").first?.split(separator: "/").last.map(String.init) ?? "kcal"
             let body = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any]

@@ -147,6 +147,9 @@ struct KajaScorePage: View {
 struct KajaFactorPage: View {
     let factor: KVFactor
     let model: KVModel
+    var days: [String] = []
+    var week: [String: [KVFactor]] = [:]
+    var onSwitch: (KVFactor) -> Void = { _ in }
     let onClose: () -> Void
     let onMeal: (UUID) -> Void
 
@@ -158,6 +161,9 @@ struct KajaFactorPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
                 KVSubHead(title: factor.name, onClose: onClose)
+                KVFactorPills(factors: KVFactor.all(model.factors), selected: factor.key, onPick: onSwitch)
+                    .padding(.horizontal, -16)
+                KVFactorWeekChart(factor: factor, days: days, week: week, shown: model.date)
                 heroCard
                 if !meals.isEmpty {
                     VKSectionTitle(factor.isLimit ? "Ami ma lehúzta" : "Ami ma adta")
@@ -562,5 +568,134 @@ struct KVGoalEditor: View {
         .padding(20)
         .background(VK.ground.ignoresSafeArea())
         .onAppear { focused = true }
+    }
+}
+
+
+// MARK: - Factor page: the pill row and the 7-day timeline (owner 2026-12-08, mezo-r36n9.298)
+
+/// Every factor as an icon pill; the selected one also shows its name. Tapping switches the page to that factor.
+struct KVFactorPills: View {
+    let factors: [KVFactor]
+    let selected: String
+    let onPick: (KVFactor) -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(factors) { f in
+                        let on = f.key == selected
+                        Button { onPick(f) } label: {
+                            HStack(spacing: 6) {
+                                KajaGlossIcon(symbol: f.icon, hue: f.hue, size: 14, art: f.key).frame(width: 28, height: 28)
+                                if on { Text(f.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1) }
+                            }
+                            .padding(.leading, 6).padding(.trailing, on ? 14 : 6).frame(height: 42)
+                            .background(Capsule().fill(on ? f.hue.opacity(0.28) : .white.opacity(0.06)))
+                            .overlay(Capsule().strokeBorder(on ? f.hue.opacity(0.7) : .white.opacity(0.10), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .id(f.key)
+                        .accessibilityLabel(f.name)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 2)
+            }
+            .scrollIndicators(.hidden)
+            .onAppear { proxy.scrollTo(selected, anchor: .center) }
+            .onChange(of: selected) { _, k in withAnimation(.smooth) { proxy.scrollTo(k, anchor: .center) } }
+        }
+    }
+}
+
+/// The chosen factor on each of the 7 days up to the shown day: a bar per day (its points against that day's
+/// maximum), the points above it, the day under it; a day without data keeps an empty track and a dash.
+struct KVFactorWeekChart: View {
+    let factor: KVFactor
+    let days: [String]
+    let week: [String: [KVFactor]]
+    let shown: String
+
+    private struct Day: Identifiable {
+        let id: String
+        let label: String
+        let number: String
+        let value: KVFactor?
+    }
+
+    private var rows: [Day] {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        let names = ["V", "H", "K", "Sze", "Cs", "P", "Szo"]
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = .current
+        return days.map { d in
+            let date = f.date(from: d) ?? Date()
+            let hit = week[d]?.first { $0.key == factor.key }
+            return Day(id: d, label: names[cal.component(.weekday, from: date) - 1], number: String(cal.component(.day, from: date)),
+                       value: (hit?.hasData ?? false) ? hit : nil)
+        }
+    }
+
+    private func text(_ v: KVFactor?) -> String {
+        guard let v else { return "–" }
+        let p = v.points.rounded()
+        return p > 0 ? "+\(Int(p))" : (p < 0 ? "−\(Int(abs(p)))" : "0")
+    }
+
+    var body: some View {
+        let rows = rows
+        let loaded = !days.isEmpty && rows.contains { week[$0.id] != nil }
+        let known = rows.compactMap(\.value)
+        let avg = known.isEmpty ? nil : known.map(\.points).reduce(0, +) / Double(known.count)
+        KajaCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Az elmúlt 7 nap").font(.headline).foregroundStyle(VK.ink)
+                    Spacer()
+                    if let avg {
+                        Text("átlag \(avg > 0 ? "+" : avg < 0 ? "−" : "")\(String(format: "%.1f", abs(avg)).replacingOccurrences(of: ".", with: ","))")
+                            .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink3)
+                    }
+                }
+                HStack(alignment: .bottom, spacing: 8) {
+                    ForEach(rows) { d in column(d, isShown: d.id == shown) }
+                }
+                .frame(height: 230)
+                .overlay { if !loaded { ProgressView().tint(VK.ink3) } }
+            }
+        }
+        .kajaTint(factor.hue, at: .top, strength: 0.14)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Az elmúlt 7 nap: " + rows.map { "\($0.label) \($0.number): \($0.value == nil ? "nincs adat" : text($0.value) + " pont")" }.joined(separator: ", "))
+    }
+
+    private func column(_ d: Day, isShown: Bool) -> some View {
+        let v = d.value
+        let frac = v.map { $0.max > 0 ? min(abs($0.points) / $0.max, 1) : 0 } ?? 0
+        let bad = factor.isLimit && (v?.points ?? 0) < 0
+        let color = bad ? VK.worse : factor.hue
+        return VStack(spacing: 6) {
+            Text(text(v)).font(.caption.weight(.bold)).monospacedDigit()
+                .foregroundStyle(v == nil ? VK.ink3 : (bad ? VK.worse : ((v?.points ?? 0) > 0 ? VK.better : VK.ink2)))
+                .lineLimit(1).minimumScaleFactor(0.7)
+            GeometryReader { geo in
+                ZStack(alignment: .bottom) {
+                    Capsule().fill(.white.opacity(0.06))
+                    if v != nil {
+                        Capsule()
+                            .fill(LinearGradient(colors: [color, color.opacity(0.45)], startPoint: .top, endPoint: .bottom))
+                            .frame(height: max(geo.size.height * frac, 8))
+                            .shadow(color: color.opacity(isShown ? 0.6 : 0.25), radius: isShown ? 8 : 4)
+                    }
+                }
+            }
+            Text(d.label).font(.caption2.weight(.semibold)).foregroundStyle(isShown ? VK.ink : VK.ink3)
+            Text(d.number).font(.footnote.weight(isShown ? .bold : .regular)).monospacedDigit()
+                .foregroundStyle(isShown ? VK.ink : VK.ink2)
+                .frame(width: 28, height: 22)
+                .background(Capsule().fill(isShown ? factor.hue.opacity(0.35) : .clear))
+        }
+        .frame(maxWidth: .infinity)
     }
 }
