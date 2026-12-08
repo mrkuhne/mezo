@@ -35,12 +35,13 @@ Napló, a Test, az Alvás, a Súly és a Sport oldal, a három pontszám-oldal, 
 beszélgetés minden kártyája egyszerre átváltott rá. A rajzolt ikonok, a színes derengés és a Kaja-stílusú
 idővonal a következő szeletekben (B, C, D) jönnek.
 
-A második lépésben (B szelet) elkészült 29 új, kézzel rajzolt térbeli ikon a Kaján kívüli oldalakra, ugyanabban a
+A második lépésben (B szelet) elkészült 33 új, kézzel rajzolt térbeli ikon a Kaján kívüli oldalakra, ugyanabban a
 stílusban, mint a Kaja ikonjai: alvás, mélyalvás, szívritmus-változékonyság, pulzus, lépés, terhelés (kettlebell),
 regeneráció (töltődő elem), súly (mérleg), testzsír (mérőszalag), koffein (kávészem), étrend-kiegészítő (kapszula),
 check-in (írótábla pipával), napló (jegyzetfüzet), reggel és este (kelő és lenyugvó nap), fotó, írás (ceruza),
 beszélgetés (szövegbuborék), vonalkód, hang (mikrofon), kerékpár, úszás, jóga, labdasport, túra, cél, beállítások,
-emlékeztető (csengő) és trend. Ahol már volt jó rajz, azt használjuk tovább, nem rajzoltuk újra: az aktív energia a
+emlékeztető (csengő), trend, ágy (lefekvés), alvásidő (óra holddal), egészségfigyelő (szívritmus-képernyő) és
+a „Miért nincs adat?” kérdőjel. Ahol már volt jó rajz, azt használjuk tovább, nem rajzoltuk újra: az aktív energia a
 villám, az idő a stopper, a futás a cipő, az erősítés a súlyzó, az alkohol, a recept, a kamra, az ital és a víz a
 Kaja-ikon. Az ikonok már az appban vannak; az oldalakra a C és a D szelet teszi ki őket, addig a helyükön a régi,
 egyszerűbb ikon látszik.
