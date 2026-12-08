@@ -12,4 +12,6 @@ public interface ApnsDeviceRepository extends JpaRepository<ApnsDeviceEntity, UU
     Optional<ApnsDeviceEntity> findByDeviceId(UUID deviceId);
 
     List<ApnsDeviceEntity> findByToken(String token);
+
+    List<ApnsDeviceEntity> findByCreatedByAndInvalidatedAtIsNull(UUID createdBy);
 }

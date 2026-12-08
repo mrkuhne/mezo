@@ -238,6 +238,12 @@ mezo:
       - image/png
       - image/webp
     confidence-threshold: 0.6
+  # Apple push, token auth (mezo-r36n9.303). Secret mezo-apns supplies the .p8 key; off until it exists.
+  apns:
+    enabled: ${MEZO_APNS_ENABLED:false}
+    key-id: ${MEZO_APNS_KEY_ID:}
+    team-id: ${MEZO_APNS_TEAM_ID:}
+    key-pem: ${MEZO_APNS_KEY_PEM:}
   meal-ai-log:
     max-photo-bytes: 5000000
     allowed-mime-types:
