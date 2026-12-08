@@ -36,7 +36,7 @@ public interface MesocycleRepository extends JpaRepository<MesocycleEntity, UUID
 
     /**
      * The owner's current run — active or paused (mezo-r36n9.288.28); at most one (unique index
-     * {@code ux_mesocycle_one_current}). Readers of "training today" keep asking for {@code active} only.
+     * {@code uq_mesocycle_one_current}). Readers of "training today" keep asking for {@code active} only.
      */
     @Query("select m from MesocycleEntity m where m.createdBy = :createdBy and m.deleted = false"
         + " and m.status in ('active', 'paused')")

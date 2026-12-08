@@ -56,7 +56,7 @@ class ExerciseRecordServiceIT extends AbstractIntegrationTest {
 
     /** meso + template day + instance; returns the instance for set linkage. */
     private WorkoutSessionEntity instanceFor(UUID by, String title) {
-        // archived: one current run per user (ux_mesocycle_one_current); records ignore status
+        // archived: one current run per user (uq_mesocycle_one_current); records ignore status
         MesocycleEntity meso = trainPopulator.createMesocycle(by, title, "archived");
         WorkoutSessionEntity template =
             trainPopulator.createWorkoutSession(by, meso.getId(), "Hét", "Push", 0, "planned");
