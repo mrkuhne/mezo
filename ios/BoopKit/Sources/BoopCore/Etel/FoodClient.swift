@@ -1274,11 +1274,19 @@ extension FoodClient {
     }
 
     static func map(_ i: Components.Schemas.MealAiDraftItem) -> DraftItem {
-        DraftItem(source: DraftSource(rawValue: i.source) ?? .estimate, pantryItemId: i.pantryItemId.flatMap(UUID.init(uuidString:)),
+        var d = DraftItem(source: DraftSource(rawValue: i.source) ?? .estimate, pantryItemId: i.pantryItemId.flatMap(UUID.init(uuidString:)),
                   recipeId: i.recipeId.flatMap(UUID.init(uuidString:)), name: i.name, amount: i.amount, unit: i.unit, per: i.per,
                   basisUnit: i.basisUnit, kcal: i.kcal, proteinG: i.proteinG, carbsG: i.carbsG, fatG: i.fatG, nova: i.nova,
                   fiberG: i.fiberG, sugarG: i.sugarG, saltG: i.saltG, saturatedFatG: i.saturatedFatG,
                   confidence: i.confidence, needsReview: i.needsReview)
+        d.saidName = i.saidName; d.amountBasis = i.amountBasis
+        d.alternatives = i.alternatives?.map { a in
+            DraftAlternative(pantryItemId: a.pantryItemId.flatMap(UUID.init(uuidString:)),
+                             recipeId: a.recipeId.flatMap(UUID.init(uuidString:)), name: a.name, amount: a.amount,
+                             unit: a.unit, per: a.per, basisUnit: a.basisUnit, kcal: a.kcal, proteinG: a.proteinG,
+                             carbsG: a.carbsG, fatG: a.fatG, timesLogged: a.timesLogged)
+        }
+        return d
     }
 
     /// A scanned product as one draft line: macros per `per` of its unit, the amount the label's serving (grams by default).
@@ -1306,7 +1314,7 @@ extension FoodClient {
     static func itemRequest(_ i: DraftItem) -> Components.Schemas.MealItemRequest {
         Components.Schemas.MealItemRequest(
             source: i.source.rawValue, recipeId: i.recipeId?.wire, pantryItemId: i.pantryItemId?.wire,
-            amount: i.amount, unit: i.unit, name: i.name, per: i.per, basisUnit: i.basisUnit, kcal: i.kcal, proteinG: i.proteinG,
+            amount: i.amount, unit: i.unit, saidName: i.saidName, name: i.name, per: i.per, basisUnit: i.basisUnit, kcal: i.kcal, proteinG: i.proteinG,
             carbsG: i.carbsG, fatG: i.fatG, nova: i.nova, fiberG: i.fiberG, sugarG: i.sugarG, saltG: i.saltG, saturatedFatG: i.saturatedFatG,
             ingredientOverrides: i.ingredientOverrides.map { $0.map { o in
                 Components.Schemas.MealIngredientOverrideRequest(lineOrder: o.lineOrder, pantryItemId: o.pantryItemId.wire, amount: o.amount)

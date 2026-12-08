@@ -476,6 +476,12 @@ final class MealComposerModel {
         guard draft?.items.indices.contains(index) == true, value >= 0 else { return }
         draft?.items[index].amount = value
     }
+    /// He picked another of his items for an uncertain line (mezo-r36n9.303); what he said travels with it, so the
+    /// save teaches the server his item for it.
+    func swap(_ index: Int, to alt: DraftAlternative) {
+        guard let item = draft?.items[safe: index] else { return }
+        draft?.items[index] = item.swapped(to: alt)
+    }
     func rename(_ index: Int, _ name: String) {
         guard draft?.items.indices.contains(index) == true else { return }
         draft?.items[index].name = name
@@ -582,6 +588,8 @@ private struct MealComposerHost: View {
     let onDone: (MealSaved?) -> Void
     @State private var model: MealComposerModel
     @State private var showLibrary = false
+    /// The uncertain line whose „Melyik volt?" sheet is open.
+    @State private var swapping: Int?
     /// The typed search and the chosen chip of the recipe / shelf list; cleared whenever the list changes.
     @State private var listQuery = ""
     @State private var listFilter: String?
@@ -641,6 +649,19 @@ private struct MealComposerHost: View {
     }
 
     @ViewBuilder private var sheetBody: some View {
+        sheetFrame.sheet(item: Binding(get: { swapping.map(SwapRow.init) }, set: { swapping = $0?.index })) { row in
+            if let item = model.draft?.items[safe: row.index] {
+                DraftSwapSheet(item: item) { alt in model.swap(row.index, to: alt); swapping = nil }
+                    .presentationDetents([.medium, .large])
+                    .presentationBackground(.ultraThinMaterial)
+                    .presentationCornerRadius(30)
+            }
+        }
+    }
+
+    private struct SwapRow: Identifiable { let index: Int; var id: Int { index } }
+
+    @ViewBuilder private var sheetFrame: some View {
         NKSheetFrame(hue: .fuel, eyebrow: model.kind == .drink ? "Ital · \(time)" : "Rögzítés · \(etelSlotLabel(model.slot(at: model.capturedAt))) · \(time)", title: title,
                      closable: !(model.stage == .working || model.saving)) {
             switch model.stage {
@@ -1050,7 +1071,16 @@ private struct MealComposerHost: View {
                 VStack(alignment: .leading, spacing: 4) {
                     TextField("", text: Binding(get: { item.name }, set: { model.rename(i, $0) }))
                         .nkFont(16, .medium).foregroundStyle(VK.fg)
-                    EtelPill(text: sourceTag(item), tone: doubt ? .warn : (item.source == .estimate ? .plain : .hue))
+                    if item.isUnsure {
+                        Button { swapping = i } label: { EtelPill(text: "Nem vagyok biztos · koppints", tone: .warn) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Koppints, és válaszd ki, melyik volt")
+                    } else {
+                        EtelPill(text: sourceTag(item), tone: doubt ? .warn : (item.source == .estimate ? .plain : .hue))
+                    }
+                    if item.amountBasis == "USUAL" {
+                        EtelPill(text: "nálad szokásos \(huNumber(item.amount)) \(item.unit)", tone: .muted)
+                    }
                 }
                 // A long recipe name in the source pill must truncate, never widen the whole sheet (mezo-r36n9.298).
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
