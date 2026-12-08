@@ -31,6 +31,36 @@ public func vkDialTickRange(band: ClosedRange<Double>, max: Double, ticks: Int) 
     return index(band.lowerBound)...index(band.upperBound)
 }
 
+/// The light look's raised plate under the dial (§13): a white disc lifted by a wide lavender shadow and a
+/// bright top-left edge, the face set into it — the Bevel-like embossed gauge.
+struct VKDialPlate: View {
+    let size: CGFloat
+    var body: some View {
+        Circle().fill(LinearGradient(colors: [.white, Color(red: 0.95, green: 0.95, blue: 0.97)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(Circle().strokeBorder(LinearGradient(colors: [.white, Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10)],
+                                                          startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
+            .shadow(color: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.22), radius: size * 0.11, x: 0, y: size * 0.06)
+            .shadow(color: .white, radius: size * 0.05, x: -size * 0.03, y: -size * 0.03)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A soft glossy swoosh across the dial's face in the light look (§13).
+struct VKDialGloss: View {
+    let size: CGFloat
+    var body: some View {
+        Ellipse()
+            .fill(LinearGradient(colors: [.white.opacity(0.0), .white.opacity(0.95), .white.opacity(0.0)], startPoint: .leading, endPoint: .trailing))
+            .frame(width: size * 0.95, height: size * 0.26)
+            .rotationEffect(.degrees(-18))
+            .offset(y: size * 0.02)
+            .blur(radius: size * 0.02)
+            .mask(Circle().frame(width: size * 1.68 / 2, height: size * 1.68 / 2))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 public struct VKDialRing: View {
     let value: Double?
     let max: Double
@@ -47,6 +77,7 @@ public struct VKDialRing: View {
 
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
 
     static let ticks = 64
     static let start = 135.0
@@ -72,12 +103,14 @@ public struct VKDialRing: View {
 
     public var body: some View {
         ZStack {
+            if scheme == .light { VKDialPlate(size: size) }
             Circle().fill(RadialGradient(colors: [Color.vk(.white.opacity(0.10), light: .white), Color.vk(.white.opacity(0.03), light: .white.opacity(0.75))],
                                          center: .init(x: 0.4, y: 0.3), startRadius: 4, endRadius: size * 0.7))
             Circle().strokeBorder(LinearGradient(colors: [Color.vk(.white.opacity(0.22), light: .white), Color.vk(.white.opacity(0.04), light: .black.opacity(0.08))],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
             VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
                         over: over && state == .normal && value != nil)
+            if scheme == .light { VKDialGloss(size: size) }
             centre
             if endLabels {
                 Text("0").font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)
@@ -174,8 +207,8 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                 ctx.stroke(p, with: .color(VK.fg.opacity(0.09)), lineWidth: 1)
             }
             let face = Path(ellipseIn: CGRect(x: c.x - r * 0.84, y: c.y - r * 0.84, width: r * 1.68, height: r * 1.68))
-            ctx.fill(face, with: .color(Color.vk(Color(red: 0.13, green: 0.14, blue: 0.16), light: Color(red: 0.975, green: 0.975, blue: 0.985))))
-            ctx.stroke(face, with: .color(Color.vk(.black.opacity(0.35), light: .black.opacity(0.07))), lineWidth: 2)
+            ctx.fill(face, with: .color(Color.vk(Color(red: 0.13, green: 0.14, blue: 0.16), light: Color(red: 0.93, green: 0.93, blue: 0.948))))
+            ctx.stroke(face, with: .color(Color.vk(.black.opacity(0.35), light: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.14))), lineWidth: 2)
 
             let ticks = VKDialRing.ticks
             let litCount = lit ? vkDialLitTicks(value: shown, max: max, ticks: ticks) : 0

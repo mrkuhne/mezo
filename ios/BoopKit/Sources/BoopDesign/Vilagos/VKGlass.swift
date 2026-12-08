@@ -8,10 +8,15 @@ import SwiftUI
 /// and a drop shadow so it lifts off the dark ground.
 public struct VKGlass: View {
     var radius: CGFloat
+    @Environment(\.colorScheme) private var scheme
     public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
     public var body: some View {
+        if scheme == .light { VKPillow(radius: radius) } else { dark }
+    }
+
+    private var dark: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(LinearGradient(colors: [VKGlassInk.fillTop, VKGlassInk.fillBottom], startPoint: .top, endPoint: .bottom))
+        return         shape.fill(LinearGradient(colors: [VKGlassInk.fillTop, VKGlassInk.fillBottom], startPoint: .top, endPoint: .bottom))
             // sheen: a diagonal glint across the upper part
             .overlay(shape.fill(LinearGradient(stops: [.init(color: VKGlassInk.sheen, location: 0),
                                                        .init(color: .white.opacity(0.0), location: 0.45)],
@@ -26,6 +31,34 @@ public struct VKGlass: View {
             .background(shape.fill(Color.white.opacity(0.001))
                 .shadow(color: VKGlassInk.halo, radius: 14, x: 0, y: 0)
                 .shadow(color: VKGlassInk.drop, radius: 10, x: 0, y: 6))
+            .accessibilityHidden(true)
+    }
+}
+
+/// The light look's card (§13, owner 2026-12-08: the Bevel-like raised feel): an opaque white pillow — a bright top
+/// rim, a glint from the top-left, a soft shade gathering inside the bottom edge, and a wide lavender-grey shadow
+/// under it with a tight contact shadow, so it lifts off the pale ground the way the dark glass glows.
+public struct VKPillow: View {
+    var radius: CGFloat
+    public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape.fill(LinearGradient(colors: [.white, Color(red: 0.962, green: 0.962, blue: 0.976)], startPoint: .top, endPoint: .bottom))
+            // glint across the upper-left
+            .overlay(shape.fill(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0), location: 0.4)],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing)))
+            // the inner shade along the bottom edge — the pillow's underside
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.55),
+                                                               .init(color: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10), location: 1)],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 8)
+                .blur(radius: 5).clipShape(shape))
+            // the bright top rim, then a hairline all round
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0), location: 0.5)],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
+            .overlay(shape.strokeBorder(Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.07), lineWidth: 0.6))
+            .background(shape.fill(Color.white)
+                .shadow(color: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.16), radius: 18, x: 0, y: 10)
+                .shadow(color: .black.opacity(0.06), radius: 1.5, x: 0, y: 1))
             .accessibilityHidden(true)
     }
 }
