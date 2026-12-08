@@ -1736,7 +1736,7 @@
     },
     "funkciok:meal-ai-vazlat": {
       "page_id": "41e8968e-752b-8111-a7d6-f1525e153544",
-      "hash": "ea50770274cc"
+      "hash": "03c1e5bc616f"
     },
     "funkciok:meal-rogzites": {
       "page_id": "41e8968e-752b-81bb-a4b6-face14858bab",
@@ -4812,11 +4812,43 @@
     },
     "jegyek:mezo-r36n9.288.27": {
       "page_id": "4308968e-752b-8179-94b5-f3348c754767",
-      "hash": "95e9addaef7e"
+      "hash": "8c13135ec6fd"
     },
     "kezikonyv:01-alapok/kinezet-kapcsolo": {
       "page_id": "4308968e-752b-81bb-863c-d1122a1bf2e5",
       "hash": "a6760e184fd1"
+    },
+    "jegyek:mezo-r36n9.303": {
+      "page_id": "4308968e-752b-8140-9412-dc198317d714",
+      "hash": "dd966c55b3b0"
+    },
+    "jegyek:mezo-r36n9.306": {
+      "page_id": "4308968e-752b-8171-9ee6-cf5524c9386a",
+      "hash": "bf064f59eecb"
+    },
+    "dontesek:d-2026-12-08-etel-bizonytalan-tetel": {
+      "page_id": "4308968e-752b-810c-8d86-c52f8626125d",
+      "hash": "0036814ce1d1"
+    },
+    "dontesek:d-2026-12-08-etel-ertesites": {
+      "page_id": "4308968e-752b-8122-b9c1-fb69d9187c43",
+      "hash": "ce5a7d2635f2"
+    },
+    "dontesek:d-2026-12-08-etel-szokasos-adag": {
+      "page_id": "4308968e-752b-819e-803d-fa2a2ae3fc09",
+      "hash": "c9498cd13171"
+    },
+    "kiadasok:8456eaa02": {
+      "page_id": "4308968e-752b-81b7-912e-fa4cf2fc31f6",
+      "hash": "28ed5a7e189d"
+    },
+    "kezikonyv:06-etel/13-ai-naplozas": {
+      "page_id": "4308968e-752b-812c-9e93-f3ffcf0d2de2",
+      "hash": "2798ad96610a"
+    },
+    "funkciok:meal-ai-hatterben": {
+      "page_id": "4308968e-752b-8114-8ade-f98ed44a3388",
+      "hash": "db36574d87fa"
     }
   }
 }
