@@ -129,6 +129,30 @@ public final class TestadatokStore {
         }
     }
 
+    /// Only the Monday card — the Ma page's light read (it opens at launch; the full page load waits for the Test tab).
+    public func loadCard() async {
+        await primeFromCache()
+        guard let client else { return }
+        if case .success(let c) = await Self.attempt({ try await client.weeklyCard() }) {
+            card = c
+            await putCache(c.map { [$0] } ?? [], "card")
+        }
+    }
+
+    /// Usable days (judged good, or marked complete) in the 28 days ending yesterday — the new learner's count toward
+    /// the first learning (10). Nil when none of the four weeks could be read.
+    public func usableLast28() async -> Int? {
+        var total = 0
+        var read = false
+        for back in [28, 21, 14, 7] {
+            guard let start = tdAddDays(today, -back) else { continue }
+            let d = await days(weekStart: start)
+            if daysProblem == nil || !d.isEmpty { read = true }
+            total += d.filter { $0.status == "usable" || $0.status == "confirmed_complete" }.count
+        }
+        return read ? total : nil
+    }
+
     // MARK: - Body data
 
     /// Reads the profile fresh, lays the edit over it and PUTs the whole — nothing he did not touch is wiped. On any

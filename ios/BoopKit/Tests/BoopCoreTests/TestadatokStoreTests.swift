@@ -337,4 +337,35 @@ struct TestadatokStoreTests {
         await s.dismissCard()
         #expect(s.card != nil)
     }
+
+    // MARK: Ma's light read and the new learner's count
+
+    @Test func loadCardReadsOnlyTheCard() async {
+        let stub = StubTransport()
+        stub.on("getExpenditureWeeklyCard", .json(200, TDFixtures.cardJSON))
+        let s = Self.store(stub)
+        await s.loadCard()
+        #expect(s.card?.status == "holding" && stub.ops == ["getExpenditureWeeklyCard"])
+    }
+
+    @Test func usableLast28CountsGoodAndConfirmedDaysOverFourWeeks() async {
+        let stub = StubTransport()
+        stub.on("getIntakeDays", .json(200, #"[{"date":"2026-11-10","kcal":2100,"status":"usable"},{"date":"2026-11-11","kcal":900,"status":"suspicious"}]"#))
+        stub.on("getIntakeDays", .json(200, #"[{"date":"2026-11-17","kcal":2100,"status":"confirmed_complete"}]"#))
+        stub.on("getIntakeDays", .json(200, "[]"))
+        stub.on("getIntakeDays", .json(200, #"[{"date":"2026-12-01","kcal":2000,"status":"usable"}]"#))
+        let s = Self.store(stub)
+        let n = await s.usableLast28()
+        #expect(n == 3)
+        #expect(stub.sent.first?.path == "/api/goals/expenditure/days?from=2026-11-10&to=2026-11-16")
+        #expect(stub.sent.last?.path == "/api/goals/expenditure/days?from=2026-12-01&to=2026-12-07")
+    }
+
+    @Test func usableLast28OfflineIsUnknown() async {
+        let stub = StubTransport()
+        for _ in 0..<4 { stub.on("getIntakeDays", .fail(URLError(.notConnectedToInternet))) }
+        let s = Self.store(stub)
+        let n = await s.usableLast28()
+        #expect(n == nil)
+    }
 }
