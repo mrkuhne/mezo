@@ -21,7 +21,7 @@ struct SportGlassCard<C: View>: View {
         self.label = label; self.trailing = trailing; self.content = content
     }
     var body: some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: sportBlue, padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
@@ -127,7 +127,7 @@ struct SportFormCard<C: View>: View {
         self.title = title; self.sub = sub; self.content = content
     }
     var body: some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: sportBlue, padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
@@ -167,7 +167,7 @@ struct SportStepperCard: View {
     let down: () -> Void, up: () -> Void
     var sub: String?
     var body: some View {
-        VKCard(padding: 14) {
+        VKTintCard(hue: sportBlue, padding: 14) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
@@ -233,7 +233,7 @@ struct SportEffectCard: View {
     let text: String
     var clash: String?
     var body: some View {
-        VKCard(padding: 16) {
+        VKTintCard(hue: sportBlue, padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Ez változik").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 Text(text).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
@@ -311,7 +311,7 @@ struct SportWhyPage: View {
             Text(why.sub).font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
             if !why.facts.isEmpty {
-                VKCard(padding: 16) {
+                VKTintCard(hue: sportBlue, padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Amit látok").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         ViewThatFits(in: .horizontal) {
@@ -322,7 +322,7 @@ struct SportWhyPage: View {
                 }
             }
             if !why.experts.isEmpty {
-                VKCard(padding: 16) {
+                VKTintCard(hue: sportBlue, padding: 16) {
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Ki mit lát benne").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         ForEach(Array(why.experts.enumerated()), id: \.offset) { _, e in

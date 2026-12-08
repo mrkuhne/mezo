@@ -55,7 +55,7 @@ struct SportTest: View {
 
     private func mapCard(_ b: SportBodyWeek) -> some View {
         let heat = sportBodyHeat(b, mode).map { NKBodyHeat(muscle: $0.muscle, level: $0.level) }
-        return VKCard(padding: 18) {
+        return VKTintCard(hue: sportBlue, padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
                 NKFlowRow {
                     ForEach(SportMapMode.allCases, id: \.self) { m in

@@ -112,6 +112,7 @@ struct CheckinDone: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
+            .vkTint(VK.terheles, strength: 0.16)
             .accessibilityElement(children: .combine)
             .transition(.opacity)
         }

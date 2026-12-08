@@ -204,6 +204,7 @@ struct EsteView: View {
             content()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
+        .vkTint(Self.hue, strength: 0.16)
     }
 
     // MARK: - Closed
@@ -219,6 +220,7 @@ struct EsteView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
+            .vkTint(VK.terheles, strength: 0.16)
             .accessibilityElement(children: .combine)
 
             ClosedDayCard(rows: flow.summaryRows, quote: flow.journalQuote,
@@ -233,6 +235,7 @@ struct EsteView: View {
                     Spacer()
                 }
                 .padding(16).background { VKCardBackground(radius: 20) }
+                .vkTint(Self.hue, at: .leading, strength: 0.13, radius: 20)
                 .accessibilityElement(children: .combine)
             }
 

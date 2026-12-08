@@ -28,7 +28,7 @@ struct SportMa: View {
     // MARK: - Hero
 
     private func heroCard(_ h: SportHero) -> some View {
-        VKCard(padding: 18) {
+        VKTintCard(hue: sportBlue, padding: 18) {
             VStack(alignment: .leading, spacing: 16) {
                 let title = VStack(alignment: .leading, spacing: 4) {
                     Text(vkSentence(h.eyebrow)).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
@@ -180,6 +180,7 @@ struct SportMa: View {
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background { VKCardBackground(radius: 20) }
+        .vkTint(sportBlue, at: .top, strength: d.today ? 0.2 : 0.08, radius: 20)
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
             .strokeBorder(d.today ? sportBlue.opacity(0.8) : .clear, lineWidth: 1.5))
         .accessibilityElement(children: .ignore)

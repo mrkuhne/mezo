@@ -39,9 +39,9 @@ struct NaploCheckinCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        VKCard {
+        VKTintCard(hue: VK.regen) {
             VStack(alignment: .leading, spacing: 14) {
-                VKCardHead(icon: "checkmark.bubble.fill", title: "Bejelentkezés",
+                VKGlossCardHead(symbol: "checkmark.bubble.fill", art: "ikon-checkin", hue: VK.regen, title: "Bejelentkezés",
                            trailing: checkIn.map { "\(naploTime($0.time, calendar: calendar))" }, arrow: false)
                 if let checkIn {
                     VStack(spacing: 10) {
@@ -107,10 +107,14 @@ struct NaploPillButton: View {
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: icon)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(prominent ? Color.black : VK.ink)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(prominent ? AnyShapeStyle(VK.terheles2) : AnyShapeStyle(Color.white.opacity(0.10)), in: .capsule)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(prominent ? VK.ground : VK.ink)
+                .padding(.horizontal, 18).frame(minHeight: 50)
+                // §12.3: primary = white capsule, ground-colour label; secondary = white 8 % with a white 16 % rim
+                .background {
+                    if prominent { Capsule().fill(.white.opacity(0.95)) }
+                    else { Capsule().fill(.white.opacity(0.08)).overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 1)) }
+                }
         }
         .buttonStyle(PressStyle())
     }
@@ -136,7 +140,7 @@ struct NaploJournalCard: View {
     private var words: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VKCard {
+        VKTintCard(hue: VK.alvas2, strength: 0.18) {
             VStack(alignment: .leading, spacing: 14) {
                 if isToday {
                 TextField("", text: $draft, prompt: Text("Mi történt ma?").foregroundStyle(VK.ink3), axis: .vertical)

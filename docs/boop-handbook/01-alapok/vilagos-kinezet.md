@@ -46,13 +46,24 @@ villám, az idő a stopper, a futás a cipő, az erősítés a súlyzó, az alko
 Kaja-ikon. Az ikonok már az appban vannak; az oldalakra a C és a D szelet teszi ki őket, addig a helyükön a régi,
 egyszerűbb ikon látszik.
 
+**D szelet — Napló, Test, szobák, lapok, „+” panel, beszélgetés.** Minden kártya és sor a saját színében
+dereng (a bal felső sarokból, a soroknál balról): a bejelentkezés zölden, az alvás lilán, a súly aranyban, a sport
+kéken, a víz kéken, Boop üzenetei és a beszélgetés kérdései narancsban. A lapos színes korongok helyén rajzolt,
+térbeli ikonok vannak — a B szelet rajzai (alvás, súly, kiegészítő, check-in, napló, fotó, írás, vonalkód,
+labdasport, csengő, koffein, lépés, pulzus…) és a már meglévő Kaja- és Edzés-rajzok (víz, alkohol, ital, recept,
+kamra, súlyzó); ahol egy jelre még nincs rajz, ott egy fényes, rajzoltnak ható helyettes áll. A fő gombok fehér kapszulák
+sötét felirattal (például a Napló „Bejelentkezés” gombja és a Test kártyák „részletei” gombja); a mellékgombok
+halvány üvegkapszulák. A rögzítő lapok alján a gomb lebeg, alatta a tartalom finoman elsötétül. Változatlan
+maradt (tulajdonosi döntés): az üres és töltődő állapotok, a kereső, a fülváltók és a szakaszcímek.
+Közben javult egy hiba is: a színes derengés eddig szögletesen kilógott a kerek kártyák sarkán (a Kaja oldalon
+is) — most a kártya formáját követi.
+
 ## Adattáblák
 Nincs.
 
 ## Mi jön még
-A Ma és a pontszám-oldalak Kaja-stílusú idővonala és makróikonjai (C), a Napló,
-Test, szobák, lapok és a „+” panel színes derengése és fehér fő gombjai (D). Nyitott, még nem eldöntött: üres és
-töltődő állapotok, kereső, fülváltók, szakaszcímek.
+A Ma és a pontszám-oldalak Kaja-stílusú idővonala és makróikonjai (C). A régi, festett égboltos napi
+részletlap (a Napló egy korábbi napja az Alvás/Nap szobából) még a Napkelte kinézetben van.
 
 ## Mi marad ki
 Fehér kártyás világos téma.

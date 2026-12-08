@@ -22,6 +22,18 @@ struct ChipFace: Equatable {
         }
     }
 
+    /// The chip's own hue (§12.2 tint + the drawn icon's colour): the score or area it is about.
+    var hue: Color {
+        switch glyph {
+        case "moon-cream": VK.alvas2
+        case "ball-sun", "dumbbell-ink": VK.terheles
+        case "bowl-cream": VKHue.kaja.strong
+        case "pen-sun": VK.regen
+        case "star-sun": VK.terheles2
+        default: VK.ink2
+        }
+    }
+
     init(glyph: String, title: String, sub: String) { self.glyph = glyph; self.title = title; self.sub = sub }
 
     init(_ chip: DayChip) {
@@ -134,7 +146,7 @@ struct BoopTabView: View {
 
     private func chip(_ face: ChipFace) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: face.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(VK.ink2).frame(width: 16).accessibilityHidden(true)
+            VKGlyphDisc(icon: face.symbol, hue: face.hue, size: 26)
             VStack(alignment: .leading, spacing: 1) {
                 Text(face.title).nkFont(13.5, .semibold).foregroundStyle(.white).lineLimit(1)
                 if !face.sub.isEmpty {
@@ -144,6 +156,7 @@ struct BoopTabView: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 9)
         .background { VKCardBackground(radius: 16) }
+        .vkTint(face.hue, at: .leading, strength: 0.13, radius: 16)
         .accessibilityElement(children: .combine)
     }
 
@@ -159,6 +172,7 @@ struct BoopTabView: View {
                     }
                     .padding(.horizontal, 16).frame(minHeight: 50)
                     .background { VKCardBackground(radius: 18) }
+                    .vkTint(VK.terheles, at: .leading, strength: 0.12, radius: 18)   // §12.2: Boop's own warm hue
                     .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(.plain)

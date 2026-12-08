@@ -60,9 +60,9 @@ struct SulyMa: View {
             text = "Ma még nem mértél"
             sub = "\(week.count) mérés a héten; \(direction)."
         }
-        return VKCard {
+        return VKTintCard(hue: sulyGold) {
             VStack(alignment: .leading, spacing: 10) {
-                VKCardHead(icon: "scalemass.fill", title: "Ami ma számít", trailing: store.ageText.map { "\($0) frissítve" }, arrow: false)
+                VKGlossCardHead(symbol: "scalemass.fill", art: "ikon-weight", hue: sulyGold, title: "Ami ma számít", trailing: store.ageText.map { "\($0) frissítve" }, arrow: false)
                 Text(text).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                 Text(sub).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 if store.offline, let age = store.ageText {
@@ -104,7 +104,7 @@ struct SulyMa: View {
 
     @ViewBuilder private func curveBlock(_ s: SulySnapshot) -> some View {
         if let c = sulyCurve(s.season, trend: s.trend) {
-            VKCard {
+            VKTintCard(hue: sulyGold) {
               VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("A súlyod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
@@ -206,7 +206,7 @@ struct SulyTest: View {
 
     @ViewBuilder private func line(_ label: String, samples: [SulyBodySample], unit: String) -> some View {
         if samples.count >= 2 {
-            VKCard {
+            VKTintCard(hue: sulyGold) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)

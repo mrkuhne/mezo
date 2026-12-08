@@ -59,7 +59,7 @@ struct SportLogSheet: View {
                          ?? "Sport rögzítése",
                      title: title) {
             if let h = health {
-                VKCard(padding: 16) {
+                VKTintCard(hue: sportBlue, padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 6) {
                             Image(systemName: "applewatch").font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
@@ -213,7 +213,7 @@ struct SportSkipSheet: View {
             Text("Az ok nem kötelező, de segít: betegségnél nem számít kihagyásnak, és a kondit is ehhez igazítom.")
                 .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
-            VKCard(padding: 16) {
+            VKTintCard(hue: sportBlue, padding: 16) {
                 NKFlowRow {
                     ForEach(SportSkipReason.allCases, id: \.self) { r in
                         VKChip(r.label, on: r == reason) { reason = r }

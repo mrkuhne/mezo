@@ -236,7 +236,7 @@ struct NaploPage: View {
 
     private func markRow(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
         let (icon, hue, title, unit, one): (String, Color, String, String, String) = switch kind {
-        case .caffeine: ("cup.and.saucer.fill", VK.terheles2, "Koffein", "csésze", "Egy csésze")
+        case .caffeine: ("cup.and.heat.waves.fill", VK.terheles2, "Koffein", "csésze", "Egy csésze")
         case .alcohol: ("wineglass.fill", VK.protein, "Alkohol", "ital", "Egy ital")
         }
         let c = count ?? 0

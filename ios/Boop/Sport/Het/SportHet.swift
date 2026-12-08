@@ -41,7 +41,7 @@ struct SportHet: View {
     // MARK: - Hero
 
     private var hero: some View {
-        VKCard(padding: 18) {
+        VKTintCard(hue: sportBlue, padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 22) { figures }

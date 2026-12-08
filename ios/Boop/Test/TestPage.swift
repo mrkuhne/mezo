@@ -105,6 +105,7 @@ struct TestPage: View {
                                 VKTrendCard(icon: m.icon, title: m.title, value: m.value, unit: m.unit,
                                             status: m.status.map { ($0.text, $0.color, $0.icon) }, series: m.series, band: m.band,
                                             hue: m.hue, accessibility: m.accessibility)
+                                    .vkTint(m.hue, strength: 0.18)
                             }
                         } else {
                             VKCard {
@@ -227,11 +228,11 @@ struct TestSleepCard: View {
     }
 
     var body: some View {
-        VKCard {
+        VKTintCard(hue: VK.alvas) {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
-                        VKCardHead(icon: "moon.fill", title: "Alvás", trailing: trailing)
+                        VKGlossCardHead(symbol: "moon.fill", art: "ikon-sleep", hue: VK.alvas, title: "Alvás", trailing: trailing)
                         TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let n = sleep.lastNight {
@@ -281,11 +282,11 @@ struct TestWeightCard: View {
     private var trailing: String? { typeSize.isAccessibilitySize ? nil : weight.lastWeighIn }
 
     var body: some View {
-        VKCard {
+        VKTintCard(hue: VK.terheles2) {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
-                        VKCardHead(icon: "scalemass.fill", title: "Súly", trailing: trailing)
+                        VKGlossCardHead(symbol: "scalemass.fill", art: "ikon-weight", hue: VK.terheles2, title: "Súly", trailing: trailing)
                         TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let kg = weight.kg { VKNumber(kg, unit: "kg") }
@@ -345,20 +346,23 @@ struct TestActionRow: View {
         }
     }
     @ViewBuilder private var buttons: some View {
-        pill(primary, icon: "arrow.right", action: onPrimary)
-        pill(secondary, icon: "plus", action: onSecondary)
+        pill(primary, icon: "arrow.right", lead: true, action: onPrimary)
+        pill(secondary, icon: "plus", lead: false, action: onSecondary)
     }
-    private func pill(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+    /// §12.3: the lead action is the white capsule, the other the quiet one.
+    private func pill(_ title: String, icon: String, lead: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: icon).font(.footnote.weight(.bold)).accessibilityHidden(true)
-                Text(title).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center)
+                Text(title).font(.system(size: 15, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center)
             }
-            .foregroundStyle(VK.ink)
+            .foregroundStyle(lead ? VK.ground : VK.ink)
             .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Capsule().fill(.white.opacity(0.08)))
-            .overlay(Capsule().strokeBorder(.white.opacity(0.1), lineWidth: 1))
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background {
+                if lead { Capsule().fill(.white.opacity(0.95)) }
+                else { Capsule().fill(.white.opacity(0.08)).overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 1)) }
+            }
         }
         .buttonStyle(.plain)
     }
