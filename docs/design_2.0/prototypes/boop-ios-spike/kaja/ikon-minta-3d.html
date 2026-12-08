@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaja – saját 3D ikonok, minta</title>
+<style>
+  :root { --ground:#202125; --ink:#f2f2f4; --ink2:#c9c9cf; --ink3:#8b8b93; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  p.lead { color:var(--ink2); margin:0 0 32px; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+  .tile { border-radius:26px; padding:28px 20px 22px; text-align:center;
+          background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));
+          border:1.2px solid rgba(255,255,255,.18);
+          box-shadow:0 0 14px rgba(217,217,217,.16),0 6px 10px rgba(0,0,0,.45); }
+  .tile svg { width:170px; height:170px; display:block; margin:0 auto 10px; }
+  .tile h2 { font-size:19px; margin:4px 0 4px; }
+  .tile .what { color:var(--ink3); font-size:14px; line-height:1.4; }
+  h3 { margin:44px 0 12px; font-size:20px; }
+  .rows { display:flex; flex-direction:column; gap:8px; max-width:440px; }
+  .row { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px;
+         background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));
+         border:1.2px solid rgba(255,255,255,.18);
+         box-shadow:0 0 14px rgba(217,217,217,.16),0 6px 10px rgba(0,0,0,.45); }
+  .row svg { width:34px; height:34px; flex:none; }
+  .row .name { font-weight:600; font-size:17px; flex:1; }
+  .bar { width:70px; height:6px; border-radius:3px; background:rgba(255,255,255,.12); position:relative; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:3px; }
+  .pts { width:36px; text-align:right; font-weight:600; color:#4cc38a; font-variant-numeric:tabular-nums; }
+  .chev { color:var(--ink3); }
+  .note { color:var(--ink3); font-size:14px; margin-top:28px; line-height:1.5; max-width:640px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Saját 3D ikonok – három minta</h1>
+  <p class="lead">Három különböző fajta ikon, hogy látszódjon, milyen lenne a teljes csomag: egy átlátszó anyag (víz),
+     egy étel (répa) és egy elvont fogalom (rendszeresség). Lent ugyanezek a valódi sorméretben, ahogy a Kaja oldalon állnának.</p>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
+      <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>
+
+      <!-- Water -->
+      <radialGradient id="wBody" cx="38%" cy="35%" r="75%">
+        <stop offset="0" stop-color="#bfe6ff"/><stop offset=".35" stop-color="#5cb6f7"/>
+        <stop offset=".8" stop-color="#1f6fd1"/><stop offset="1" stop-color="#16489a"/>
+      </radialGradient>
+      <linearGradient id="wRim" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#9fe0ff" stop-opacity=".9"/><stop offset=".35" stop-color="#9fe0ff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="wGloss" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+
+      <!-- Carrot -->
+      <linearGradient id="cBody" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffb35c"/><stop offset=".45" stop-color="#ff8a1f"/>
+        <stop offset=".85" stop-color="#d9580a"/><stop offset="1" stop-color="#b8460a"/>
+      </linearGradient>
+      <linearGradient id="cLeaf" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#1f7a35"/><stop offset=".6" stop-color="#3fbf5a"/><stop offset="1" stop-color="#9be86a"/>
+      </linearGradient>
+      <linearGradient id="cLeaf2" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#196a2d"/><stop offset="1" stop-color="#5fd46c"/>
+      </linearGradient>
+
+      <!-- Clock -->
+      <linearGradient id="kRing" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d9ceff"/><stop offset=".45" stop-color="#9b84f5"/><stop offset="1" stop-color="#4b33a8"/>
+      </linearGradient>
+      <radialGradient id="kFace" cx="50%" cy="38%" r="70%">
+        <stop offset="0" stop-color="#3a3060"/><stop offset="1" stop-color="#191530"/>
+      </radialGradient>
+      <linearGradient id="kHand" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9bcff"/>
+      </linearGradient>
+      <linearGradient id="kGlass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+
+      <!-- symbols -->
+      <symbol id="water" viewBox="0 0 120 120">
+        <ellipse cx="60" cy="108" rx="26" ry="5" fill="#000" opacity=".45" filter="url(#soft)"/>
+        <path d="M60 10 C60 10 25 52 25 76 A35 35 0 0 0 95 76 C95 52 60 10 60 10 Z" fill="url(#wBody)"/>
+        <path d="M60 10 C60 10 25 52 25 76 A35 35 0 0 0 95 76 C95 52 60 10 60 10 Z" fill="url(#wRim)"/>
+        <path d="M60 10 C60 10 25 52 25 76 A35 35 0 0 0 95 76 C95 52 60 10 60 10 Z" fill="none" stroke="#dff4ff" stroke-opacity=".45" stroke-width="1.2"/>
+        <path d="M41 70 C41 58 50 44 56 36 C52 48 48 58 48 70 C48 76 46 79 44 79 C42 79 41 75 41 70 Z" fill="url(#wGloss)" opacity=".85"/>
+        <ellipse cx="72" cy="92" rx="10" ry="4.5" fill="#cfefff" opacity=".35" filter="url(#softer)"/>
+        <circle cx="47" cy="84" r="3" fill="#fff" opacity=".9"/>
+      </symbol>
+
+      <symbol id="carrot" viewBox="0 0 120 120">
+        <ellipse cx="58" cy="108" rx="30" ry="5" fill="#000" opacity=".45" filter="url(#soft)"/>
+        <g transform="rotate(-32 60 62)">
+          <path d="M60 20 C54 6 44 4 40 10 C48 12 54 18 57 28 Z" fill="url(#cLeaf2)"/>
+          <path d="M61 26 C60 8 66 0 74 2 C70 8 66 16 64 28 Z" fill="url(#cLeaf)"/>
+          <path d="M60 28 C58 12 50 2 58 0 C62 8 63 16 62 28 Z" fill="url(#cLeaf)"/>
+          <path d="M60 110 C53 94 42 54 42 40 Q42 26 60 26 Q78 26 78 40 C78 54 67 94 60 110 Z" fill="url(#cBody)"/>
+          <g fill="none" stroke="#a8400a" stroke-width="2" stroke-linecap="round" opacity=".55">
+            <path d="M48 50 Q53 52 57 50"/><path d="M64 62 Q69 64 73 61"/><path d="M50 74 Q54 76 58 74"/><path d="M62 88 Q65 90 68 88"/>
+          </g>
+          <path d="M49 38 C48 54 52 74 56 90 C50 74 46 56 46 42 Q46 34 52 31 C50 33 49 35 49 38 Z" fill="#fff" opacity=".55"/>
+          <ellipse cx="60" cy="29" rx="15" ry="3.2" fill="#ffd29a" opacity=".55"/>
+        </g>
+      </symbol>
+
+      <symbol id="clock" viewBox="0 0 120 120">
+        <ellipse cx="60" cy="110" rx="32" ry="5" fill="#000" opacity=".45" filter="url(#soft)"/>
+        <circle cx="60" cy="62" r="44" fill="#3a2788"/>
+        <circle cx="60" cy="58" r="44" fill="url(#kRing)"/>
+        <circle cx="60" cy="58" r="34" fill="#2a2150"/>
+        <circle cx="60" cy="59" r="32" fill="url(#kFace)"/>
+        <g fill="#b9a8ff" opacity=".85">
+          <rect x="58.5" y="30" width="3" height="7" rx="1.5"/><rect x="58.5" y="81" width="3" height="7" rx="1.5"/>
+          <rect x="31" y="57.5" width="7" height="3" rx="1.5"/><rect x="82" y="57.5" width="7" height="3" rx="1.5"/>
+        </g>
+        <g transform="translate(1.5 3)" opacity=".5" filter="url(#softer)" fill="#000">
+          <rect x="57" y="40" width="6" height="22" rx="3"/><rect x="58" y="56" width="22" height="6" rx="3"/>
+        </g>
+        <rect x="57" y="38" width="6" height="23" rx="3" fill="url(#kHand)"/>
+        <rect x="58" y="55" width="22" height="6" rx="3" fill="url(#kHand)"/>
+        <circle cx="60" cy="58" r="5.5" fill="#fff"/><circle cx="60" cy="58" r="2.4" fill="#9b84f5"/>
+        <path d="M24 52 A36 36 0 0 1 96 52 C86 40 74 34 60 34 C46 34 34 40 24 52 Z" fill="url(#kGlass)"/>
+        <ellipse cx="42" cy="30" rx="9" ry="4" fill="#fff" opacity=".7" transform="rotate(-28 42 30)"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="grid">
+    <div class="tile"><svg><use href="#water"/></svg><h2>Víz</h2>
+      <div class="what">Átlátszó, folyékony anyag: fény törik benne, alul visszacsillan.</div></div>
+    <div class="tile"><svg><use href="#carrot"/></svg><h2>Zöldség és gyümölcs</h2>
+      <div class="what">Étel: saját forma, felületi rajzolat, két szín (répa és levél).</div></div>
+    <div class="tile"><svg><use href="#clock"/></svg><h2>Rendszeresség</h2>
+      <div class="what">Elvont fogalom: kis tárgyként, vastag peremmel és üveglappal.</div></div>
+  </div>
+
+  <h3>Valódi sorméretben</h3>
+  <div class="rows">
+    <div class="row"><svg><use href="#water"/></svg><span class="name">Víz</span>
+      <span class="bar"><i style="width:70%;background:linear-gradient(90deg,#5cb6f799,#5cb6f7)"></i></span><span class="pts">+6</span><span class="chev">›</span></div>
+    <div class="row"><svg><use href="#carrot"/></svg><span class="name">Zöldség és gyümölcs</span>
+      <span class="bar"><i style="width:55%;background:linear-gradient(90deg,#4cc77399,#4cc773)"></i></span><span class="pts">+5</span><span class="chev">›</span></div>
+    <div class="row"><svg><use href="#clock"/></svg><span class="name">Rendszeresség</span>
+      <span class="bar"><i style="width:85%;background:linear-gradient(90deg,#9e85fa99,#9e85fa)"></i></span><span class="pts">+7</span><span class="chev">›</span></div>
+  </div>
+
+  <p class="note">Minta, a teljes csomag nem ilyen kész: ha tetszik ez az irány, mind a ~25 ikont ebben a stílusban rajzolnám meg
+     (tényezők, étkezések, kereső), és az appba képként kerülnének be. A színek ugyanazok maradnak, mint most a tényezőké.</p>
+</main>
+</body>
+</html>

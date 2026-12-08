@@ -46,7 +46,7 @@ struct KajaGlossIcon: View {
                                                  startPoint: .top, endPoint: .bottom))
                 .blendMode(.plusLighter).opacity(0.7)
         }
-        .shadow(color: hue.opacity(0.6), radius: size * 0.35, x: 0, y: size * 0.15)
+        .shadow(color: hue.opacity(0.32), radius: size * 0.2, x: 0, y: size * 0.1)
         .accessibilityHidden(true)
     }
 }
