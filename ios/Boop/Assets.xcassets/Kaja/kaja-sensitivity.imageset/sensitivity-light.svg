@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="sensitivity-shadow"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sensitivity-body" cx="32%" cy="25%" r="85%"><stop offset="0" stop-color="#ffa894"/><stop offset=".4" stop-color="#ed5c45"/><stop offset=".85" stop-color="#b3311f"/><stop offset="1" stop-color="#8f2618"/></radialGradient>
+    <linearGradient id="sensitivity-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb3a3" stop-opacity=".7"/><stop offset=".3" stop-color="#ffb3a3" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sensitivity-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4f0"/><stop offset="1" stop-color="#ffbfb0"/></linearGradient>
+    <linearGradient id="sensitivity-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="110" rx="30" ry="5" fill="url(#sensitivity-shadow)"/>
+  <path d="M60 14 C72 22 84 25 96 25 C96 62 86 88 60 104 C34 88 24 62 24 25 C36 25 48 22 60 14 Z" fill="#7a1f13" stroke="#7a1f13" stroke-width="6" stroke-linejoin="round" transform="translate(0 4)"/>
+  <path d="M60 14 C72 22 84 25 96 25 C96 62 86 88 60 104 C34 88 24 62 24 25 C36 25 48 22 60 14 Z" fill="url(#sensitivity-body)" stroke="#ed5c45" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M60 14 C72 22 84 25 96 25 C96 62 86 88 60 104 C34 88 24 62 24 25 C36 25 48 22 60 14 Z" fill="url(#sensitivity-rim)"/>
+  <path d="M60 22 C71 29 81 32 89 32 C88 62 80 82 60 95 C40 82 32 62 31 32 C39 32 49 29 60 22 Z" fill="none" stroke="#ffc2b5" stroke-opacity=".35" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#7a1f13" opacity=".55" transform="translate(1.5 2.5)"><path d="M54 36 Q54 31 60 31 Q66 31 66 36 L64 66 Q63.5 70 60 70 Q56.5 70 56 66 Z"/><circle cx="60" cy="81" r="6.5"/></g>
+  <path d="M54 36 Q54 31 60 31 Q66 31 66 36 L64 66 Q63.5 70 60 70 Q56.5 70 56 66 Z" fill="url(#sensitivity-mark)"/>
+  <circle cx="60" cy="81" r="6.5" fill="url(#sensitivity-mark)"/>
+  <path d="M57 36 Q57 34 60 34" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M30 30 C40 30 50 27 58 21 C51 33 43 48 37 68 C33 56 30 44 30 30 Z" fill="url(#sensitivity-gloss)" opacity=".8"/>
+  <circle cx="37" cy="38" r="2.6" fill="#fff"/>
+</svg>

@@ -294,7 +294,7 @@ private struct WeekRow: View {
                         .font(.caption).foregroundStyle(VK.ink3)
                     if week.isCurrent {
                         Text("Most").font(.caption2.weight(.bold))
-                            .foregroundStyle(VK.ground)
+                            .foregroundStyle(VK.onHue)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Capsule().fill(VK.terheles))
                     }

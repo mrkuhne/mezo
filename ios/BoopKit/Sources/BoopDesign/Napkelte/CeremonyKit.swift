@@ -44,7 +44,7 @@ public struct CeremonyButton: View {
                     Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(NK.ground)
+            .foregroundStyle(VK.onHue)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Capsule().fill(hue.glow))

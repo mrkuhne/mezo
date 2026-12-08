@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="macro-balance-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="macro-balance-carbs" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe29a"/><stop offset="0.5" stop-color="#fab833"/><stop offset="1" stop-color="#d48a12"/>
+    </linearGradient>
+    <linearGradient id="macro-balance-protein" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb3c5"/><stop offset="0.5" stop-color="#f26185"/><stop offset="1" stop-color="#c63e62"/>
+    </linearGradient>
+    <linearGradient id="macro-balance-fat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c4dcff"/><stop offset="0.45" stop-color="#669efa"/><stop offset="1" stop-color="#3a6fd0"/>
+    </linearGradient>
+    <linearGradient id="macro-balance-carbs-side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d48a12"/><stop offset="1" stop-color="#8a5506"/>
+    </linearGradient>
+    <linearGradient id="macro-balance-protein-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e05478"/><stop offset="0.6" stop-color="#b8365a"/><stop offset="1" stop-color="#7d2340"/>
+    </linearGradient>
+    <linearGradient id="macro-balance-fat-side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f86e6"/><stop offset="1" stop-color="#2a4f9a"/>
+    </linearGradient>
+    <linearGradient id="macro-balance-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="104" rx="46" ry="6" fill="url(#macro-balance-shadow)"/>
+  <g transform="translate(0 8)">
+    <!-- side wall (front half), split at 0/30/150/180 degrees -->
+    <path d="M104 52 A44 30 0 0 1 98.1 67 L98.1 83 A44 30 0 0 0 104 68 Z" fill="url(#macro-balance-carbs-side)"/>
+    <path d="M98.1 67 A44 30 0 0 1 21.9 67 L21.9 83 A44 30 0 0 0 98.1 83 Z" fill="url(#macro-balance-protein-side)"/>
+    <path d="M21.9 67 A44 30 0 0 1 16 52 L16 68 A44 30 0 0 0 21.9 83 Z" fill="url(#macro-balance-fat-side)"/>
+    <path d="M93.7 87.3 A44 30 0 0 1 26.3 87.3" fill="none" stroke="#ff9fb6" stroke-opacity="0.45" stroke-width="1.6"/>
+    <!-- top face wedges -->
+    <path d="M60 52 L60 22 A44 30 0 0 1 98.1 67 Z" fill="url(#macro-balance-carbs)"/>
+    <path d="M60 52 L98.1 67 A44 30 0 0 1 21.9 67 Z" fill="url(#macro-balance-protein)"/>
+    <path d="M60 52 L21.9 67 A44 30 0 0 1 60 22 Z" fill="url(#macro-balance-fat)"/>
+    <!-- seams -->
+    <g fill="none" stroke="#202125" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round">
+      <path d="M60 52 L60 22"/><path d="M60 52 L98.1 67"/><path d="M60 52 L21.9 67"/>
+      <path d="M98.1 67 L98.1 83"/><path d="M21.9 67 L21.9 83"/>
+    </g>
+    <ellipse cx="60" cy="52" rx="44" ry="30" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.2"/>
+    <!-- gloss on the upper-left of the top face -->
+    <path d="M22 48 C26 34 42 25 58 25 C46 28 34 34 28 46 C26 50 22 51 22 48 Z" fill="url(#macro-balance-gloss)" opacity="0.85"/>
+    <circle cx="34" cy="50" r="3" fill="#fff" opacity="0.9"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-trophy-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-trophy-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="edzes-trophy-cup" cx="30%" cy="25%" r="85%"><stop offset="0" stop-color="#fff3b8"/><stop offset="0.35" stop-color="#ffcf4a"/><stop offset="0.75" stop-color="#d9930f"/><stop offset="1" stop-color="#8a5a06"/></radialGradient>
+    <linearGradient id="edzes-trophy-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf4a"/><stop offset="0.5" stop-color="#c88a10"/><stop offset="1" stop-color="#6e4504"/></linearGradient>
+    <linearGradient id="edzes-trophy-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff1a8" stop-opacity="0.8"/><stop offset="0.35" stop-color="#fff1a8" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="36" ry="6" fill="url(#edzes-trophy-shadow)"/>
+  <g fill="none" stroke="#c88a10" stroke-width="7" stroke-linecap="round"><path d="M30 26 C18 24 12 30 14 40 C16 50 26 54 36 56"/><path d="M90 26 C102 24 108 30 106 40 C104 50 94 54 84 56"/></g>
+  <g fill="none" stroke="#ffe58a" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M28 24.5 C19 24 14 29 15.5 37"/></g>
+  <path d="M52 70 L68 70 L66 86 L54 86 Z" fill="url(#edzes-trophy-base)"/>
+  <rect x="34" y="86" width="52" height="10" rx="3" fill="#6e4504"/>
+  <rect x="34" y="82" width="52" height="12" rx="3.5" fill="url(#edzes-trophy-base)"/>
+  <path d="M28 16 L92 16 L90 40 C88 62 76 72 60 72 C44 72 32 62 30 40 Z" fill="url(#edzes-trophy-cup)"/>
+  <path d="M28 16 L92 16 L90 40 C88 62 76 72 60 72 C44 72 32 62 30 40 Z" fill="url(#edzes-trophy-rim)"/>
+  <ellipse cx="60" cy="16.5" rx="32" ry="3.2" fill="#fff6c8" opacity=".75"/>
+  <path d="M37 24 C37 40 40 52 48 62 C42 58 36 46 34 24 Z" fill="url(#edzes-trophy-gloss)" opacity=".9"/>
+  <rect x="38" y="84" width="30" height="3" rx="1.5" fill="#fff" opacity=".55"/>
+  <circle cx="44" cy="44" r="2.6" fill="#fff" opacity=".9"/>
+</svg>

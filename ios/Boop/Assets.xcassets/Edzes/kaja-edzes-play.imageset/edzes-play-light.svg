@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-play-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-play-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="edzes-play-body" cx="30%" cy="30%" r="85%"><stop offset="0" stop-color="#ffdc8a"/><stop offset="0.35" stop-color="#fa8521"/><stop offset="0.85" stop-color="#c35a0a"/><stop offset="1" stop-color="#8a3a04"/></radialGradient>
+    <linearGradient id="edzes-play-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd08a" stop-opacity="0.8"/><stop offset="0.3" stop-color="#ffd08a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="58" cy="108" rx="36" ry="6" fill="url(#edzes-play-shadow)"/>
+  <path d="M28.0 32.0 Q28.0 20.0 38.3 26.2 L87.7 55.8 Q98.0 62.0 87.7 68.2 L38.3 97.8 Q28.0 104.0 28.0 92.0 Z" fill="#7a3606"/>
+  <path d="M28.0 28.0 Q28.0 16.0 38.3 22.2 L87.7 51.8 Q98.0 58.0 87.7 64.2 L38.3 93.8 Q28.0 100.0 28.0 88.0 Z" fill="url(#edzes-play-body)"/>
+  <path d="M28.0 28.0 Q28.0 16.0 38.3 22.2 L87.7 51.8 Q98.0 58.0 87.7 64.2 L38.3 93.8 Q28.0 100.0 28.0 88.0 Z" fill="url(#edzes-play-rim)"/>
+  <path d="M34 32 C34 26 38 24 43 27 L66 41 C54 40 42 46 34 58 Z" fill="url(#edzes-play-gloss)" opacity=".9"/>
+  <circle cx="38" cy="70" r="2.6" fill="#fff" opacity=".9"/>
+</svg>

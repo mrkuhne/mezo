@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="water-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="water-body" cx="38%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#bfe6ff"/><stop offset=".35" stop-color="#5cb6f7"/>
+      <stop offset=".8" stop-color="#1f6fd1"/><stop offset="1" stop-color="#16489a"/>
+    </radialGradient>
+    <linearGradient id="water-rim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#9fe0ff" stop-opacity=".9"/><stop offset=".35" stop-color="#9fe0ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="water-reflect" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#cfefff" stop-opacity=".55"/><stop offset="1" stop-color="#cfefff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="33" ry="8" fill="url(#water-shadow)"/>
+  <path d="M60 10 C60 10 25 52 25 76 A35 35 0 0 0 95 76 C95 52 60 10 60 10 Z" fill="url(#water-body)"/>
+  <path d="M60 10 C60 10 25 52 25 76 A35 35 0 0 0 95 76 C95 52 60 10 60 10 Z" fill="url(#water-rim)"/>
+  <path d="M60 10 C60 10 25 52 25 76 A35 35 0 0 0 95 76 C95 52 60 10 60 10 Z" fill="none" stroke="#dff4ff" stroke-opacity=".45" stroke-width="1.2"/>
+  <path d="M41 70 C41 58 50 44 56 36 C52 48 48 58 48 70 C48 76 46 79 44 79 C42 79 41 75 41 70 Z" fill="url(#water-gloss)" opacity=".85"/>
+  <ellipse cx="72" cy="92" rx="13" ry="6.5" fill="url(#water-reflect)"/>
+  <circle cx="47" cy="84" r="3" fill="#fff" opacity=".9"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-blocks-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-blocks-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="edzes-blocks-body" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#ffc74d"/><stop offset="0.4" stop-color="#fa8521"/><stop offset="1" stop-color="#a84a08"/></linearGradient>
+    <linearGradient id="edzes-blocks-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd08a" stop-opacity="0.8"/><stop offset="0.25" stop-color="#ffd08a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="46" ry="6" fill="url(#edzes-blocks-shadow)"/>
+  <rect x="18" y="68" width="24" height="36" rx="7" fill="#7a3606"/>
+  <rect x="48" y="50" width="24" height="54" rx="7" fill="#7a3606"/>
+  <rect x="78" y="26" width="24" height="78" rx="7" fill="#7a3606"/>
+  <rect x="18" y="64" width="24" height="36" rx="7" fill="url(#edzes-blocks-body)"/>
+  <rect x="18" y="64" width="24" height="36" rx="7" fill="url(#edzes-blocks-rim)"/>
+  <rect x="21.5" y="68" width="5" height="20" rx="2.5" fill="url(#edzes-blocks-gloss)" opacity=".85"/>
+  <rect x="48" y="46" width="24" height="54" rx="7" fill="url(#edzes-blocks-body)"/>
+  <rect x="48" y="46" width="24" height="54" rx="7" fill="url(#edzes-blocks-rim)"/>
+  <rect x="51.5" y="50" width="5" height="30" rx="2.5" fill="url(#edzes-blocks-gloss)" opacity=".85"/>
+  <rect x="78" y="22" width="24" height="78" rx="7" fill="url(#edzes-blocks-body)"/>
+  <rect x="78" y="22" width="24" height="78" rx="7" fill="url(#edzes-blocks-rim)"/>
+  <rect x="81.5" y="26" width="5" height="43" rx="2.5" fill="url(#edzes-blocks-gloss)" opacity=".85"/>
+  <circle cx="24" cy="92" r="2.4" fill="#fff" opacity=".9"/>
+</svg>

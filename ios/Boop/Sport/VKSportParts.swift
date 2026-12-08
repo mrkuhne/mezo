@@ -42,7 +42,7 @@ struct SportChipView: View {
     var on = false
     var body: some View {
         Text(text).font(.footnote.weight(on ? .semibold : .regular))
-            .foregroundStyle(on ? VK.ground : VK.ink)
+            .foregroundStyle(on ? VK.onHue : VK.ink)
             .padding(.horizontal, 12).frame(minHeight: 30)
             .background {
                 if on { Capsule().fill(sportBlueLight) }

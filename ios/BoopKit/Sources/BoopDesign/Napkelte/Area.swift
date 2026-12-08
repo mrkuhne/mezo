@@ -26,7 +26,7 @@ public struct NKBadge: View {
         } else if count > 0 {
             Text("\(count)")
                 .font(.custom(Lagy.outfitFamily, size: 12).weight(.semibold))
-                .foregroundStyle(NK.ground)
+                .foregroundStyle(VK.onHue)
                 .frame(minWidth: 20, minHeight: 20)
                 .padding(.horizontal, 5)
                 .background(Capsule().fill(hue.glow))
@@ -456,7 +456,7 @@ public struct NKAreaBar: View {
                 NKGlyph(glyph, on ? hue.glow : VK.fg.opacity(0.65), size: 19)
                 if badge > 0 {
                     Text("\(badge)").font(.custom(Lagy.outfitFamily, size: 10).weight(.semibold))
-                        .foregroundStyle(NK.ground)
+                        .foregroundStyle(VK.onHue)
                         .frame(minWidth: 14, minHeight: 14)
                         .background(Circle().fill(hue.glow))
                         .offset(x: 9, y: -6)

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-calendar-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-calendar-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="edzes-calendar-page" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e8eaf0"/><stop offset="1" stop-color="#b8bdc8"/></linearGradient>
+    <linearGradient id="edzes-calendar-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc74d"/><stop offset="0.4" stop-color="#fa8521"/><stop offset="1" stop-color="#a84a08"/></linearGradient>
+    <linearGradient id="edzes-calendar-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9ecf2"/><stop offset="0.5" stop-color="#8d94a2"/><stop offset="1" stop-color="#3b404a"/></linearGradient>
+    <linearGradient id="edzes-calendar-tick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb15c"/><stop offset="1" stop-color="#c95d0a"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="42" ry="6" fill="url(#edzes-calendar-shadow)"/>
+  <rect x="18" y="28" width="84" height="76" rx="12" fill="#7d828e"/>
+  <rect x="18" y="24" width="84" height="76" rx="12" fill="url(#edzes-calendar-page)"/>
+  <path d="M18 46 L18 36 Q18 24 30 24 L90 24 Q102 24 102 36 L102 46 Z" fill="url(#edzes-calendar-band)"/>
+  <rect x="24" y="27" width="56" height="5" rx="2.5" fill="url(#edzes-calendar-gloss)" opacity=".8"/>
+  <rect x="35" y="12" width="9" height="22" rx="4.5" fill="url(#edzes-calendar-ring)"/>
+  <rect x="76" y="12" width="9" height="22" rx="4.5" fill="url(#edzes-calendar-ring)"/>
+  <path d="M40 74 L53 87 L80 58" fill="none" stroke="#9a4606" stroke-opacity=".35" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.5 3)"/>
+  <path d="M40 72 L53 85 L80 56" fill="none" stroke="url(#edzes-calendar-tick)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="23" y="50" width="5" height="40" rx="2.5" fill="url(#edzes-calendar-gloss)" opacity=".7"/>
+  <rect x="24" y="95" width="72" height="3" rx="1.5" fill="#fff" opacity=".5"/>
+  <circle cx="45" cy="70" r="2.4" fill="#fff" opacity=".9"/>
+</svg>

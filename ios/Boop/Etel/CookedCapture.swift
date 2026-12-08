@@ -196,8 +196,8 @@ struct CookedCaptureSheet: View {
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VK.fg.opacity(0.14)))
                         Button { capture.removePhoto(at: i) } label: {
-                            Text("Törlöm").nkFont(10.5, .semibold).foregroundStyle(VK.fg)
-                                .padding(.horizontal, 8).frame(minHeight: 24).background(Capsule().fill(VK.scrim(0.55)))
+                            Text("Törlöm").nkFont(10.5, .semibold).foregroundStyle(.white)   // keep-white: over the photo
+                                .padding(.horizontal, 8).frame(minHeight: 24).background(Capsule().fill(.black.opacity(0.55)))
                                 .padding(5).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).accessibilityLabel("A(z) \(i + 1). fotó törlése")

@@ -284,7 +284,7 @@ struct EtelMa: View {
     }
 
     private func headName(_ name: String, _ w: PlanWindow?, _ tone: EtelTone, most: Most) -> some View {
-        let badge = Text("MOST").nkFont(10, .semibold, design: .monospaced).foregroundStyle(NK.ground).fixedSize()
+        let badge = Text("MOST").nkFont(10, .semibold, design: .monospaced).foregroundStyle(VK.onHue).fixedSize()
             .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(tone.bright))
         return VStack(alignment: .leading, spacing: 2) {
             if most == .above { badge.padding(.bottom, 2) }
@@ -630,7 +630,7 @@ struct EtelMa: View {
                     rowOrStack(12).callAsFunction {
                         ZStack {
                             Circle().fill(done ? EtelTone.lunch.bright : EtelPalette.honey.opacity(0.22))
-                            NKGlyph(done ? "check-sage" : "spark-cream", done ? NK.ground : EtelPalette.honey, size: 17)
+                            NKGlyph(done ? "check-sage" : "spark-cream", done ? VK.onHue : EtelPalette.honey, size: 17)
                         }
                         .frame(width: 40, height: 40).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {

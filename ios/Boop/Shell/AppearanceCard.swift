@@ -4,25 +4,26 @@ import BoopDesign
 /// Kinézet (light mode, mezo-r36n9.288.27): three tiles, each a tiny drawn page in its look — Sötét, Világos,
 /// Rendszer szerint (half and half). The choice is stored at once and the whole app follows it.
 struct AppearanceCard: View {
-    static var visible: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "appearanceCard")
-        #else
-        false
-        #endif
-    }
-
     @AppStorage(VKAppearance.storageKey) private var raw = VKAppearance.fallback.rawValue
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VKGlassCard(padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
-                    Image(systemName: "circle.lefthalf.filled").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
-                        .accessibilityHidden(true)
+                    // a drawn half-moon (no SF Symbols in Boop besides chevrons)
+                    ZStack {
+                        Circle().strokeBorder(VK.ink3, lineWidth: 1.5)
+                        Circle().fill(VK.ink3).mask(HStack(spacing: 0) { Rectangle(); Color.clear })
+                    }
+                    .frame(width: 14, height: 14)
+                    .accessibilityHidden(true)
                     Text("Kinézet").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 }
-                HStack(spacing: 10) {
+                // the largest text sizes stack the tiles, so the names never break mid-word
+                let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
                     ForEach(VKAppearance.allCases) { option in
                         tile(option)
                     }
@@ -43,6 +44,14 @@ struct AppearanceCard: View {
         }
     }
 
+    private func hint(_ option: AppearanceOption) -> String {
+        switch option {
+        case .dark: "Az app mindig sötét."
+        case .light: "Az app mindig világos."
+        case .system: "Követi a telefonod beállítását."
+        }
+    }
+
     private func tile(_ option: AppearanceOption) -> some View {
         let picked = option == current
         return Button { raw = option.rawValue } label: {
@@ -53,9 +62,7 @@ struct AppearanceCard: View {
                         .strokeBorder(picked ? VK.alvas : VK.hairline, lineWidth: picked ? 2.5 : 1))
                     .overlay(alignment: .bottomTrailing) {
                         if picked {
-                            Image(systemName: "checkmark.circle.fill").font(.system(size: 20, weight: .semibold))
-                                .symbolRenderingMode(.palette).foregroundStyle(.white, VK.alvas)
-                                .padding(6).transition(.scale.combined(with: .opacity))
+                            PickedMark().padding(6).transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                         }
                     }
                 Text(option.label).font(.footnote.weight(picked ? .semibold : .regular))
@@ -67,12 +74,28 @@ struct AppearanceCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(option.label)
+        .accessibilityHint(hint(option))
         .accessibilityAddTraits(picked ? [.isSelected, .isButton] : .isButton)
         .animation(.spring(duration: 0.3), value: picked)
     }
 }
 
 private typealias AppearanceOption = VKAppearance
+
+/// The picked tile's mark: a drawn check in an Alvás-violet disc (no SF Symbols in Boop besides chevrons).
+private struct PickedMark: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(VK.alvas)
+            Path { p in
+                p.move(to: CGPoint(x: 5.5, y: 10.5)); p.addLine(to: CGPoint(x: 8.6, y: 13.5)); p.addLine(to: CGPoint(x: 14.5, y: 7))
+            }
+            .stroke(Color.white, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))   // keep-white: on the violet disc
+        }
+        .frame(width: 20, height: 20)
+        .accessibilityHidden(true)
+    }
+}
 
 /// A thumbnail page: ground, a hero band in the brand's warm tones, two cards and a ring — drawn in its own look.
 private struct MiniPage: View {
@@ -96,8 +119,9 @@ private struct MiniPage: View {
 
     private func page(dark: Bool) -> some View {
         let ground = dark ? Color(red: 0.125, green: 0.13, blue: 0.145) : Color(red: 0.937, green: 0.937, blue: 0.953)
-        let card = dark ? VK.fg.opacity(0.09) : VK.fg
-        let line = dark ? VK.fg.opacity(0.30) : Color.black.opacity(0.16)
+        // fixed colours: each tile draws its own look whatever the app's current one is (keep-white)
+        let card = dark ? Color.white.opacity(0.09) : Color.white
+        let line = dark ? Color.white.opacity(0.30) : Color.black.opacity(0.16)
         let hero = dark ? [Color(red: 0.36, green: 0.20, blue: 0.16), Color(red: 0.20, green: 0.17, blue: 0.30)]
                         : [Color(red: 1.0, green: 0.86, blue: 0.80), Color(red: 0.88, green: 0.86, blue: 1.0)]
         return VStack(spacing: 5) {

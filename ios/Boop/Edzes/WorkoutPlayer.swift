@@ -844,7 +844,7 @@ struct WorkoutPlayer: View {
                     Button { value.wrappedValue = i } label: {
                         Text(option)
                             .font(.footnote.weight(value.wrappedValue == i ? .semibold : .regular))
-                            .foregroundStyle(value.wrappedValue == i ? VK.ground : VK.fg.opacity(0.75))
+                            .foregroundStyle(value.wrappedValue == i ? VK.onHue : VK.fg.opacity(0.75))
                             .lineLimit(1).minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Capsule().fill(value.wrappedValue == i ? VK.terheles : VK.fg.opacity(0.08)))

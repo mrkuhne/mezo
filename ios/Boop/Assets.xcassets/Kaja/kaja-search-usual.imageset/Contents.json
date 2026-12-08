@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "search-usual.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"search-usual.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"search-usual-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

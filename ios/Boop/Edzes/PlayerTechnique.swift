@@ -176,10 +176,10 @@ struct TechniqueStepCard: View {
                                       : (i == current ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(VK.fg.opacity(0.1))))
                             .frame(width: 26, height: 26)
                         if i < current {
-                            PlanMark(.check, color: VK.ground, size: 13)
+                            PlanMark(.check, color: VK.onHue, size: 13)
                         } else {
                             Text("\(i + 1)").font(.footnote.weight(.bold))
-                                .foregroundStyle(i == current ? VK.ground : VK.fg.opacity(0.6))
+                                .foregroundStyle(i == current ? VK.onHue : VK.fg.opacity(0.6))
                         }
                     }
                     Text(text).font(.subheadline.weight(i == current ? .semibold : .regular))

@@ -244,7 +244,7 @@ struct PenzProposalPage: View {
                 HStack(alignment: .top, spacing: 10) {
                     ZStack {
                         Circle().stroke(VK.fg.opacity(picked ? 0 : 0.35), lineWidth: 1.5)
-                        if picked { Circle().fill(hue.glow); NKGlyph("check-ink", NK.ground, size: 14) }
+                        if picked { Circle().fill(hue.glow); NKGlyph("check-ink", VK.onHue, size: 14) }
                     }
                     .frame(width: 22, height: 22).padding(.top, 1)
                     VStack(alignment: .leading, spacing: 3) {
@@ -293,7 +293,7 @@ struct PenzProposalPage: View {
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle().stroke(VK.fg.opacity(step.done ? 0 : 0.35), lineWidth: 1.5)
-                                if step.done { Circle().fill(hue.glow); NKGlyph("check-ink", NK.ground, size: 15) }
+                                if step.done { Circle().fill(hue.glow); NKGlyph("check-ink", VK.onHue, size: 15) }
                             }
                             .frame(width: 26, height: 26)
                             VStack(alignment: .leading, spacing: 2) {

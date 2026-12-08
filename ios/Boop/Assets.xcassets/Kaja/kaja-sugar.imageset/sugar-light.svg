@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="sugar-shadow"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sugar-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fbe3ee"/></linearGradient>
+    <linearGradient id="sugar-left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf0f5"/><stop offset="1" stop-color="#f2c2d6"/></linearGradient>
+    <linearGradient id="sugar-right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b3cd"/><stop offset="1" stop-color="#e2709c"/></linearGradient>
+    <linearGradient id="sugar-gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sugar-spark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fa73a6"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="34" ry="5.5" fill="url(#sugar-shadow)"/>
+  <g stroke-linejoin="round" stroke-width="3">
+    <polygon points="32,64 60,74 60,104 32,94" fill="url(#sugar-left)" stroke="#f2c2d6"/>
+    <polygon points="60,74 88,64 88,94 60,104" fill="url(#sugar-right)" stroke="#e98ab0"/>
+    <polygon points="32,64 60,54 88,64 60,74" fill="url(#sugar-top)" stroke="#ffffff"/>
+    <polygon points="39,36 63,27 84,37 84,61 60,70 39,60" fill="#d9729c" opacity=".35" stroke="none" transform="translate(2 4)"/>
+    <polygon points="39,36 60,45 60,70 39,60" fill="url(#sugar-left)" stroke="#f2c2d6"/>
+    <polygon points="60,45 84,37 84,61 60,70" fill="url(#sugar-right)" stroke="#e98ab0"/>
+    <polygon points="39,36 63,27 84,37 60,45" fill="url(#sugar-top)" stroke="#ffffff"/>
+  </g>
+  <path d="M38 64 L58 57 L66 60 L44 67 Z" fill="url(#sugar-gloss)"/>
+  <path d="M44 36 L61 30 L67 33 L49 39 Z" fill="url(#sugar-gloss)"/>
+  <path d="M35 68 L35 88 L39 90 L39 70 Z" fill="#fff" opacity=".6"/>
+  <g fill="#e2709c" opacity=".35">
+    <circle cx="70" cy="80" r="1.6"/><circle cx="78" cy="88" r="1.4"/><circle cx="46" cy="84" r="1.4"/><circle cx="72" cy="52" r="1.4"/><circle cx="50" cy="56" r="1.2"/>
+  </g>
+  <circle cx="45" cy="38" r="2.6" fill="#fff"/>
+  <path d="M98 14 Q98 24 106 24 Q98 24 98 34 Q98 24 90 24 Q98 24 98 14 Z" fill="url(#sugar-spark)"/>
+  <path d="M20 36 Q20 42 25 42 Q20 42 20 48 Q20 42 15 42 Q20 42 20 36 Z" fill="url(#sugar-spark)"/>
+  <path d="M100 50 Q100 54 104 54 Q100 54 100 58 Q100 54 96 54 Q100 54 100 50 Z" fill="#ffd0e2"/>
+</svg>

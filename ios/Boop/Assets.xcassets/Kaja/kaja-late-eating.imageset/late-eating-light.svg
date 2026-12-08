@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="late-eating-shadow"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="late-eating-body" cx="30%" cy="35%" r="80%"><stop offset="0" stop-color="#ece6ff"/><stop offset=".35" stop-color="#b39eff"/><stop offset=".8" stop-color="#6c53cc"/><stop offset="1" stop-color="#4a3696"/></radialGradient>
+    <linearGradient id="late-eating-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d7ccff" stop-opacity=".8"/><stop offset=".3" stop-color="#d7ccff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="late-eating-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="late-eating-star" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#ffe08a"/><stop offset="1" stop-color="#e9b440"/></linearGradient>
+  </defs>
+  <ellipse cx="58" cy="108" rx="30" ry="5" fill="url(#late-eating-shadow)"/>
+  <path d="M57.3 20 A40 40 0 1 0 96.6 70.5 A32 32 0 1 1 57.3 20 Z" fill="url(#late-eating-body)" stroke="#b39eff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M57.3 20 A40 40 0 1 0 96.6 70.5 A32 32 0 1 1 57.3 20 Z" fill="url(#late-eating-rim)"/>
+  <path d="M44 28 C30 38 24 56 28 72 C30 78 34 80 35 74 C33 58 37 42 48 31 C50 28 48 25 44 28 Z" fill="url(#late-eating-gloss)" opacity=".85"/>
+  <circle cx="33" cy="82" r="2.8" fill="#fff" opacity=".9"/>
+  <ellipse cx="70" cy="93" rx="10" ry="3.2" fill="#e6deff" opacity=".35" transform="rotate(-18 70 93)"/>
+  <polygon points="95,20 97.65,26.36 104.51,26.91 99.28,31.39 100.88,38.09 95,34.5 89.12,38.09 90.72,31.39 85.49,26.91 92.35,26.36" fill="url(#late-eating-star)" stroke="#ffe08a" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="92.5" cy="27.5" r="1.4" fill="#fff"/>
+</svg>

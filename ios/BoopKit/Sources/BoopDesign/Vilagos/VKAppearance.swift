@@ -53,7 +53,7 @@ private struct VKAppearanceRoot: ViewModifier {
     @AppStorage(VKAppearance.storageKey) private var raw = VKAppearance.fallback.rawValue
     func body(content: Content) -> some View {
         let choice = VKAppearance(rawValue: raw) ?? .fallback
-        SystemSchemeReader { system in
+        SystemSchemeReader(following: choice == .system) { system in
             content
                 .environment(\.vkScheme, choice.scheme ?? system)
                 .preferredColorScheme(choice.scheme ?? system)
@@ -62,18 +62,31 @@ private struct VKAppearanceRoot: ViewModifier {
     }
 }
 
-/// Reads the phone's own look, which the root override would otherwise hide.
+/// Reads the phone's own look, which the root override hides from every view and scene trait. The screen's traits
+/// stay the phone's, but UIKit offers no change callback for them, so while "Rendszer szerint" is chosen the reader
+/// looks once a second (one property read) and on every return to the app.
 private struct SystemSchemeReader<Content: View>: View {
+    var following: Bool
     @ViewBuilder var content: (ColorScheme) -> Content
-    @State private var system: ColorScheme = .dark
+    @State private var system: ColorScheme = Self.current()
     var body: some View {
         content(system)
-            .onAppear { system = Self.current() }
+            .onAppear { refresh() }
+            .task(id: following) {
+                while following && !Task.isCancelled {
+                    refresh()
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
         #if canImport(UIKit)
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                system = Self.current()
+                refresh()
             }
         #endif
+    }
+    private func refresh() {
+        let now = Self.current()
+        if now != system { system = now }
     }
     static func current() -> ColorScheme {
         #if canImport(UIKit)
@@ -89,7 +102,8 @@ extension Color {
     /// One colour with a dark and a light answer, resolved by the view's own look.
     public static func vk(_ dark: Color, light: Color) -> Color {
         #if canImport(UIKit)
-        return Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? UIColor(light) : UIColor(dark) })
+        // resolved against the same traits, so a token built from another dynamic token never falls back to the phone's look
+        return Color(uiColor: UIColor { t in (t.userInterfaceStyle == .light ? UIColor(light) : UIColor(dark)).resolvedColor(with: t) })
         #else
         return dark
         #endif

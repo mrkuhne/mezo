@@ -87,7 +87,7 @@ public struct DayPath<Card: View>: View {
                 Button { onAction?(st) } label: {
                     Text(a).nkFont(13.5, .semibold).foregroundStyle(NK.ground)
                         .padding(.horizontal, 13).frame(height: 34)
-                        .background(Capsule().fill(.white))
+                        .background(Capsule().fill(VK.fg))
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 8)

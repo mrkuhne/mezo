@@ -143,7 +143,7 @@ struct RecordsSheet: View {
                 Text(row.name).font(.subheadline.weight(row.isCurrent ? .semibold : .regular))
                     .foregroundStyle(VK.fg.opacity(row.isCurrent ? 1 : 0.7))
                 if row.isCurrent {
-                    Text("ez a nap").font(.caption2.weight(.semibold)).foregroundStyle(VK.ground)
+                    Text("ez a nap").font(.caption2.weight(.semibold)).foregroundStyle(VK.onHue)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(VK.terheles))
                 }

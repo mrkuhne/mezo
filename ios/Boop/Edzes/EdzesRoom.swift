@@ -758,7 +758,7 @@ struct EdzesRoom: View {
                     .foregroundStyle(hue.glowText)
                 if runningProgress != nil {
                     Text("FUT").nkFont(9, .semibold, design: .monospaced).tracking(1.2)
-                        .foregroundStyle(NK.ground)
+                        .foregroundStyle(VK.onHue)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(Capsule().fill(hue.glow))
                 }
@@ -1454,7 +1454,7 @@ private struct DayCard: View {
                     .foregroundStyle(today ? hue.glowText : VK.fg.opacity(0.5))
                 if today {
                     Text("MA").nkFont(9, .semibold, design: .monospaced).tracking(1.2)
-                        .foregroundStyle(NK.ground)
+                        .foregroundStyle(VK.onHue)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(Capsule().fill(hue.glow))
                 }

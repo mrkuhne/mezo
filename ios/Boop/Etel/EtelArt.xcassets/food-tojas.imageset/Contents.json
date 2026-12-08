@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "food-tojas.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"food-tojas.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"food-tojas-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

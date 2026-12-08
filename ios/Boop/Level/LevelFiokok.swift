@@ -76,7 +76,7 @@ struct LevelFiokok: View {
                         Text(signingIn ? "Belépek…" : "Belépés Google-lel").nkFont(16, .semibold)
                     }
                     .foregroundStyle(NK.ground)
-                    .frame(maxWidth: .infinity).frame(height: 50).background(Capsule().fill(.white))
+                    .frame(maxWidth: .infinity).frame(height: 50).background(Capsule().fill(VK.fg))
                     .opacity(canSignIn && !signingIn ? 1 : 0.5).contentShape(Capsule())
                 }
                 .buttonStyle(.plain).disabled(!canSignIn || signingIn)
@@ -140,7 +140,7 @@ struct LevelFiokok: View {
                         if running { ProgressView().tint(NK.ground).controlSize(.small) }
                         Text("Átnézés most").nkFont(15, .semibold)
                     }
-                    .foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 48).background(Capsule().fill(.white))
+                    .foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 48).background(Capsule().fill(VK.fg))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain).disabled(running)

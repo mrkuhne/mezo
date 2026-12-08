@@ -38,6 +38,10 @@ public enum VK {
                                             light: Color(red: 0.42, green: 0.52, blue: 0.57).opacity(0.85))
 
     /// A drop shadow that is black on the dark ground and a soft lavender-grey on the light one (§13.3).
+    /// Ink on a saturated hue fill (badges, live set numbers, glow capsules): always the dark ground, in both looks —
+    /// the dynamic `VK.ground` turns near-white in light and drops below 2.5 : 1 on orange or yellow.
+    public static let onHue = Color(red: 0.125, green: 0.13, blue: 0.145)
+
     public static func shade(_ opacity: Double) -> Color {
         Color.vk(.black.opacity(opacity), light: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(opacity * 0.4))
     }

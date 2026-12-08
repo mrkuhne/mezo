@@ -134,7 +134,7 @@ struct MaWall: View {
                     if n > 0 {
                         Text("\(n)").nkFont(13, .semibold).foregroundStyle(NK.ground)
                             .frame(minWidth: 22, minHeight: 22)
-                            .background(Capsule().fill(.white))
+                            .background(Capsule().fill(VK.fg))
                     }
                     Spacer(minLength: 0)
                 }

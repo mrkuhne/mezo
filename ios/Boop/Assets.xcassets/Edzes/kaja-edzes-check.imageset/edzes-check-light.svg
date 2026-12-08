@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-check-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-check-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="edzes-check-body" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#b6f5d2"/><stop offset="0.35" stop-color="#3cc887"/><stop offset="0.8" stop-color="#21a86b"/><stop offset="1" stop-color="#0f6a40"/></radialGradient>
+    <linearGradient id="edzes-check-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8ff0bf" stop-opacity="0.8"/><stop offset="0.35" stop-color="#8ff0bf" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="110" rx="38" ry="7" fill="url(#edzes-check-shadow)"/>
+  <circle cx="60" cy="62" r="42" fill="#0b4d2e"/>
+  <circle cx="60" cy="58" r="42" fill="url(#edzes-check-body)"/>
+  <circle cx="60" cy="58" r="42" fill="url(#edzes-check-rim)"/>
+  <path d="M40 60 L54 74 L82 44" fill="none" stroke="#0b4d2e" stroke-opacity=".45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.5 3.5)"/>
+  <path d="M40 60 L54 74 L82 44" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 52 A36 36 0 0 1 84 28 C74 22 64 20 56 21 C40 23 28 36 24 52 Z" fill="url(#edzes-check-gloss)" opacity=".7"/>
+  <ellipse cx="38" cy="32" rx="8" ry="3.6" fill="#fff" opacity=".75" transform="rotate(-38 38 32)"/>
+</svg>

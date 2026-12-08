@@ -126,7 +126,7 @@ struct TechniquePicker: View {
     }
 
     private var boopTag: some View {
-        Text("Boop").planFont(9, .semibold, design: .monospaced).foregroundStyle(VK.ground)
+        Text("Boop").planFont(9, .semibold, design: .monospaced).foregroundStyle(VK.onHue)
             .padding(.horizontal, 6).padding(.vertical, 3).background(Capsule().fill(PlanInk.accent))
     }
 
@@ -141,7 +141,7 @@ struct TechniquePicker: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    PlanMark(.flag, color: on ? VK.ground : (reason == nil ? PlanInk.warn : VK.ink3), size: 20)
+                    PlanMark(.flag, color: on ? VK.onHue : (reason == nil ? PlanInk.warn : VK.ink3), size: 20)
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(on ? PlanInk.warn : PlanInk.fill.opacity(reason == nil ? 0.20 : 0.05)))
                     VStack(alignment: .leading, spacing: 2) {

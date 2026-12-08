@@ -60,7 +60,7 @@ struct LevelMarkRowView: View {
             VStack(alignment: .trailing, spacing: 4) {
                 if !row.mark.isEmpty {
                     Text(row.mark).nkFont(12, .semibold)
-                        .foregroundStyle(row.soon ? NK.ground : VK.fg.opacity(0.85))
+                        .foregroundStyle(row.soon ? VK.onHue : VK.fg.opacity(0.85))
                         .padding(.horizontal, 10).frame(height: 24)
                         .background(Capsule().fill(row.soon ? AnyShapeStyle(hue) : AnyShapeStyle(Color.clear)))
                         .overlay(Capsule().stroke(row.soon ? .clear : VK.fg.opacity(0.25)))

@@ -165,7 +165,8 @@ struct TechniqueSheet: View {
                         .id(attempt)
                         .clipShape(RoundedRectangle(cornerRadius: link.provider == .youtube ? 0 : 20, style: .continuous))
                     // Until the player is ready there is nothing of it to cover; afterwards nothing is ever over it.
-                    if !ready { ProgressView().tint(VK.fg).accessibilityLabel("Tölt a videó") }
+                    if !ready { ProgressView().tint(.white)   // keep-white: on the black video stage
+                       .accessibilityLabel("Tölt a videó") }
                 }
                 .frame(height: stageHeight(link))
                 if case .loading(true) = state.playback.state {

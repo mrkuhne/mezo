@@ -78,6 +78,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewWhen tegnap` | the Súly / Alvás / Sport / Napló quick sheets and the Ital sheet open on yesterday (the Mikor row's Tegnap chip) |
 | `-previewOpen checkin -previewCatchup YES` | the check-in as yesterday's missed dél catch-up (PÓTLÁS · TEGNAP · DÉL) |
 | `-previewOpen drink` | the composer in drink mode (Ital · Mit ittál?, `mezo-r36n9.160`); `-previewHome etel -previewDrinks YES` puts two drinks on the preview day (the ITALOK group) |
+| `-appearance light\|dark\|system` | stores the Fiók sheet's **Kinézet** choice before the first view (DEBUG; it persists like a real pick, the app then follows it) (`mezo-r36n9.288.27`) |
 | `-previewMealMoment ot\|ketto\|foto` | with `-preview shell`: opens the meal result sheet through the shared presenter 1.5 s after launch, on an invented meal (5 stars · 2 stars · 4 stars with „a fotó még a telefonon vár”); any real save in preview mode also opens it (the preview save scores 0.68) (`mezo-r36n9.240`) |
 | `-previewOpen megvolt` | the Megvolt sheet for yesterday's preview template day (`mezo-r36n9.161`) |
 | `-previewOpen chatAnswer\|chatAsk\|chatQueued` | the Boop tab: one answered question / one asked at launch whose answer takes 8 s / one question waiting for the net (use with `-previewOffline YES`) |

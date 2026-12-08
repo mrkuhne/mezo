@@ -2872,5 +2872,17 @@
     "valasztas": "Előbb a közös alap (fényes üveg minden oldalon egyszerre), utána párhuzamosan a rajzolt ikonok, a Ma és a pontszám-oldalak, valamint a többi oldal. A Ma idővonala a Kaja-elemek kinézetét kapja, óránkénti rács nélkül. Az üres és töltődő állapotok, a kereső, a fülváltók és a szakaszcímek maradnak, amíg nem döntesz róluk.",
     "miert": "A tulajdonos jóváhagyta a javaslatot: „igen, mehet”.",
     "kovetkezmeny": "Az alap után három munkamenet futhat egyszerre, mert nem nyúlnak egymás részeihez."
+  },
+  "d-2026-12-08-vilagos-mod": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Világos mód kapcsoló, párnás kártyák mindkét kinézetben",
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "A Fiók lapon Kinézet kapcsoló (Sötét · Világos · Rendszer szerint, alapból Sötét), ami egyszerre az egész appot váltja. A világos kinézet halványszürke alap, fehér párnás kártyák, dombornyomott korong csillanással, pasztell fejlécek. A párnás kártya és a dombornyomott korong a sötét kinézetbe is átkerült.",
+    "miert": "A tulajdonos kérte („egyszerre az egész”), az első, fényes 3D kártyás próbát elvetette, a párnásat jóváhagyta és kérte a sötétbe is („ezeket a sötétbe is át kéne vezetni”), majd a tervet: „Jóváhagyom, mehet”.",
+    "kovetkezmeny": "Minden új képernyőt mindkét kinézetben kell megrajzolni és ellenőrizni; a színek a közös készlet két-válaszos színeiből jönnek."
   }
 }

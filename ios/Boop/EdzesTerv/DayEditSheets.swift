@@ -252,7 +252,7 @@ struct DayEditSettingsSheet: View {
 
     private var mineTag: some View {
         Text("Te állítottad").planFont(9, .semibold, design: .monospaced)
-            .foregroundStyle(VK.ground)
+            .foregroundStyle(VK.onHue)
             .padding(.horizontal, 6).padding(.vertical, 3)
             .background(Capsule().fill(PlanInk.accent))
             .fixedSize()
