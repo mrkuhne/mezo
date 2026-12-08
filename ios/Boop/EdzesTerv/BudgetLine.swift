@@ -67,6 +67,8 @@ struct PlanBudget: Equatable {
 struct PlanBudgetCard: View {
     let data: PlanBudget
     var compact = false
+    /// False = the line stands on the page without a card (the editor's Heti keret, spec 2026-12-08 §7.4).
+    var card = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -104,9 +106,9 @@ struct PlanBudgetCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(compact ? 12 : 16)
+        .padding(card ? (compact ? 12 : 16) : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKGlass(radius: compact ? 18 : 22) }
+        .background { if card { VKGlass(radius: compact ? 18 : 22) } }
         .animation(reduceMotion ? nil : .snappy, value: data.used)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Heti keret: \(data.used) a \(data.capacity) sorozatból, Hangsúly \(data.emphasizeCount) a \(data.emphasizeMax)-ből")

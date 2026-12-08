@@ -15,6 +15,8 @@ func mezoTimeline(_ m: MezoCard) -> [NKBlockWeek] {
         let state: NKBlockWeek.State = switch m.kind {
         case .closed: .past
         case .running: w < m.currentWeek ? .past : (w == m.currentWeek ? .current : .future)
+        case .paused:
+            w < (m.pausedWeek ?? m.currentWeek) ? .past : (w == (m.pausedWeek ?? m.currentWeek) ? .current : .future)
         case .planned, .template: .future
         }
         let phase = m.phases.indices.contains(i) ? m.phases[i] : ""
@@ -176,7 +178,7 @@ struct MezoFlowState {
         if let t = card.templateId { return BlockBuilderModel(client: plan, source: .template(id: t)) }
         guard let id = card.blockId, let t = try? await plan.rerun(id: id) else { return nil }
         return BlockBuilderModel(client: plan, source: .template(id: t))
-    case .running:
+    case .running, .paused:
         return BlockBuilderModel(client: plan)
     }
 }
@@ -185,8 +187,10 @@ extension View {
     /// The tab's sheets, pages and the save confirmation. `onChanged` runs after anything that changed the server's
     /// mezociklusok (the room re-reads its block and week).
     func mezoFlow(_ state: Binding<MezoFlowState>, model: MezociklusokModel?, plan: PlanClient?, hue: Hue,
-                  toast: Binding<String?>, onChanged: @escaping () -> Void) -> some View {
-        modifier(MezoFlowModifier(state: state, model: model, plan: plan, hue: hue, toast: toast, onChanged: onChanged))
+                  toast: Binding<String?>, onNewBlock: (() -> Void)? = nil, onYear: (() -> Void)? = nil,
+                  onChanged: @escaping () -> Void) -> some View {
+        modifier(MezoFlowModifier(state: state, model: model, plan: plan, hue: hue, toast: toast, onNewBlock: onNewBlock,
+                                  onYear: onYear, onChanged: onChanged))
     }
 }
 
@@ -196,7 +200,16 @@ private struct MezoFlowModifier: ViewModifier {
     let plan: PlanClient?
     let hue: Hue
     @Binding var toast: String?
+    let onNewBlock: (() -> Void)?
+    let onYear: (() -> Void)?
     let onChanged: () -> Void
+
+    /// A page of the room cannot rise over the cover that is still going down.
+    private func afterCover(_ f: (() -> Void)?) {
+        state.cover = nil
+        guard let f else { return }
+        Task { try? await Task.sleep(for: .milliseconds(450)); f() }
+    }
 
     func body(content: Content) -> some View {
         content
@@ -227,13 +240,17 @@ private struct MezoFlowModifier: ViewModifier {
                 if let model, let plan {
                     switch cover {
                     case .list:
-                        MezociklusokPage(model: model, plan: plan, hue: hue,
-                                         onBack: { state.cover = nil },
-                                         onStarted: { message in state.cover = nil; toast = message; onChanged() })
+                        MezoHomePage(model: model, plan: plan, hue: hue, canCreate: onNewBlock != nil,
+                                     onBack: { state.cover = nil },
+                                     onStarted: { message in state.cover = nil; toast = message; onChanged() },
+                                     onChanged: onChanged,
+                                     onNewBlock: { afterCover(onNewBlock) },
+                                     onYear: { afterCover(onYear) })
                     case .detail(let card):
                         MezoDetailPage(card: card, model: model, plan: plan, hue: hue,
                                        onBack: { state.cover = nil },
-                                       onStarted: { message in state.cover = nil; toast = message; onChanged() })
+                                       onStarted: { message in state.cover = nil; toast = message; onChanged() },
+                                       onDeleted: { text in state.cover = nil; toast = text; onChanged() })
                     case .report(let id):
                         MezoReportPage(blockId: id, plan: plan, hue: hue) { state.cover = nil }
                     }

@@ -208,6 +208,8 @@ public final class BlockBuilderModel {
             })
             return .object(d)
         })
+        o["weeks"] = .int(draft.weeks)
+        o["phaseCurve"] = .array(draft.phaseCurve.map { .string($0) })
         o["musclePriorities"] = json(draft.prioritiesWire)
         o["sportGroups"] = json(draft.sportGroups)
         o["trainingStyle"] = draft.style.map { .string($0.rawValue) } ?? .null
@@ -609,6 +611,15 @@ public final class BlockBuilderModel {
                 try await client.savePriorities(blockId: working.blockId,
                                                 WirePrioritiesRequest(musclePriorities: working.prioritiesWire, sportGroups: working.sportGroups))
                 saved.append("az izmok szintje")
+            }
+            for index in rest.names where working.days.indices.contains(index) {
+                let day = working.days[index]
+                _ = try await client.renameDay(blockId: working.blockId, dayId: day.id, name: day.title)
+                saved.append("a nap neve (\(day.title))")
+            }
+            if rest.weeks {
+                _ = try await client.updateWeeks(id: working.blockId, weeks: working.weeks, lightWeek: working.lightWeek(after: working.startedWeek))
+                saved.append("a hetek száma")
             }
             for index in rest.days where working.days.indices.contains(index) {
                 let day = working.days[index]

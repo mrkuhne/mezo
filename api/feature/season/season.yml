@@ -568,6 +568,7 @@ components:
         title: { type: string, nullable: true, description: 'The running block name; null without a block' }
         mesocycleId: { type: string, format: uuid, nullable: true }
         blockWeeks: { type: integer, nullable: true }
+        paused: { type: boolean, nullable: true, description: 'True while the block is paused — the season shows „Mezociklus szünetel” (mezo-r36n9.288.28)' }
         fromWeek: { type: integer, nullable: true, description: 'Season week the block starts in' }
         toWeek: { type: integer, nullable: true }
         gymDays: { type: array, items: { type: integer } }

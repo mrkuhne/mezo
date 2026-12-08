@@ -196,6 +196,7 @@ public class SeasonOverviewService {
             .title(block.map(SeasonTrainPort.Block::title).orElse(null))
             .mesocycleId(block.map(SeasonTrainPort.Block::id).orElse(null))
             .blockWeeks(block.map(SeasonTrainPort.Block::weeks).orElse(null))
+            .paused(block.map(b -> "paused".equals(b.status())).orElse(null))
             .fromWeek(block.map(b -> weekOf(s, b.startDate())).orElse(null))
             .toWeek(block.filter(b -> b.endDate() != null).map(b -> weekOf(s, b.endDate().minusDays(1))).orElse(null))
             .gymDays(new ArrayList<>(draft.gymDaysOrEmpty()))

@@ -71,12 +71,6 @@ enum EdzesFulFixture {
                                           phases: ["Alap", "Alap", "Építés", "Építés", "Csúcs", "Pihenőhét"],
                                           dateText: "nov. 23 – jan. 3")
 
-    static let startOptions: [EdzesFulStartOption] = [
-        .init(id: "t1", kind: .template, title: "Erő és tömeg", detail: "Felső / alsó · 6 hét · 4 nap", loads: [0.45, 0.6, 0.72, 0.85, 1.0, 0.3]),
-        .init(id: "t2", kind: .template, title: "Váll és hát", detail: "Push / pull / láb · 5 hét · 3 nap", loads: [0.5, 0.7, 0.85, 1.0, 0.3]),
-        .init(id: "c1", kind: .closed, title: "Nyári hipertrófia", detail: "Lezárva szept. 28 · 8 hét", loads: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 0.3]),
-    ]
-
     static let plan: EdzesFulWeekPlanModel = {
         let names = ["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat", "Vasárnap"]
         let items: [[EdzesFulPlanItem]] = [
@@ -114,15 +108,12 @@ struct EdzesFulFixtureTab: View {
     var body: some View {
         ZStack {
             EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
-                openMezo: {}, buildOrStart: { show("start") }, customWorkout: { show("custom") },
+                openMezo: {}, buildOrStart: {}, customWorkout: { show("custom") },
                 weekPlan: { show("plan") }, calendar: { calendar = true },
                 pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
             if let layer {
                 Group {
                     switch layer {
-                    case "start":
-                        EdzesFulStartPage(options: EdzesFulFixture.startOptions, loading: false,
-                                          onBack: { show(nil) }, onBuild: {}, onStart: { _ in })
                     case "plan":
                         EdzesFulWeekPlanPage(model: EdzesFulFixture.plan, onBack: { show(nil) })
                     default:
@@ -139,7 +130,7 @@ struct EdzesFulFixtureTab: View {
                 .presentationBackground(VK.ground)
         }
         .onAppear {
-            if ["start", "plan", "custom"].contains(variant) { layer = variant }
+            if ["plan", "custom"].contains(variant) { layer = variant }
             if variant == "calendar" { calendar = true }
         }
     }

@@ -3748,5 +3748,16 @@
     ],
     "mit_kapsz": "Semmi látható: egy néha ok nélkül elbukó ellenőrzés megbízható lett.",
     "session": "Boop tesztek"
+  },
+  "mezo-r36n9.288.28": {
+    "cim": "Mezociklus életút: üres állapot, indítás, szünet, törlés, szerkesztés",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Egy helyen minden, ami egy mezociklussal történhet: üresen ajánlatot kapsz, egy futót egy koppintással szüneteltethetsz és később folytathatsz (a vége kitolódik), régi vagy elrontott blokkot törölhetsz úgy, hogy egy elvégzett edzés sem vész el, és a futó blokk hosszát, napneveit, gyakorlatait a teljes szerkesztőben átírhatod. Minden komoly lépés előtt megnézed, mi lesz belőle.",
+    "session": "Boop — mezociklus életút",
+    "szulo": "mezo-r36n9.288"
   }
 }

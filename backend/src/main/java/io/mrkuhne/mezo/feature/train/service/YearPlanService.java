@@ -288,7 +288,7 @@ public class YearPlanService {
      */
     private LocalDate nextYearStart(UUID owner, Layout layout, LocalDate today) {
         LocalDate after = layout.end();
-        for (MesocycleEntity m : mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, ACTIVE_RUN)) {
+        for (MesocycleEntity m : mesocycles.findCurrent(owner).stream().toList()) {
             if (m.getEndDate() != null && m.getEndDate().isAfter(after) && consolidationRun(owner, m)) {
                 after = m.getEndDate();
             }
@@ -322,7 +322,7 @@ public class YearPlanService {
             if (b.getMesocycleId() != null) linked.add(b.getMesocycleId());
         });
 
-        Optional<MesocycleEntity> active = mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, ACTIVE_RUN)
+        Optional<MesocycleEntity> active = mesocycles.findCurrent(owner).stream().toList()
             .stream()
             .filter(m -> m.getStartDate() != null)
             .max(Comparator.comparing(MesocycleEntity::getStartDate));
@@ -435,7 +435,7 @@ public class YearPlanService {
     private YearGenerator.Adopted adoptable(UUID owner, LocalDate start) {
         List<String> order = new ArrayList<>(properties.kindGroups().getOrDefault(YearGenerator.UPPER, List.of()));
         order.addAll(properties.kindGroups().getOrDefault(YearGenerator.LOWER, List.of()));
-        return mesocycles.findByCreatedByAndStatusAndDeletedFalse(owner, ACTIVE_RUN).stream()
+        return mesocycles.findCurrent(owner).stream().toList().stream()
             .filter(m -> m.getStartDate() != null && m.getEndDate() != null && m.getWeeks() != null)
             .filter(m -> start.isBefore(m.getEndDate()))
             .max(Comparator.comparing(MesocycleEntity::getStartDate))

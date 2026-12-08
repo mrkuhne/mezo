@@ -158,4 +158,17 @@ class PlannedBlockStarterIT extends AbstractIntegrationTest {
         assertThat(activations(newest.getId())).isEqualTo(1);
         assertThat(events.seen).hasSize(1);
     }
+
+    @Test
+    void doesNotStartWhilePaused() {
+        UUID owner = databasePopulator.populateUser("starter-paused@test.local");
+        MesocycleEntity paused = meso(owner, LocalDate.of(2026, 11, 2), "paused");
+        MesocycleEntity due = meso(owner, LocalDate.of(2026, 11, 20), "planned");
+
+        starter.startDue(owner);
+
+        assertThat(status(due.getId())).isEqualTo("planned");
+        assertThat(status(paused.getId())).isEqualTo("paused");
+        assertThat(events.seen).isEmpty();
+    }
 }

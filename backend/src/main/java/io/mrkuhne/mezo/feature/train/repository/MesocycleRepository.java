@@ -34,6 +34,14 @@ public interface MesocycleRepository extends JpaRepository<MesocycleEntity, UUID
     /** All owned mesocycles in one status — the activate flow archives the previous active ones. */
     List<MesocycleEntity> findByCreatedByAndStatusAndDeletedFalse(UUID createdBy, String status);
 
+    /**
+     * The owner's current run — active or paused (mezo-r36n9.288.28); at most one (unique index
+     * {@code ux_mesocycle_one_current}). Readers of "training today" keep asking for {@code active} only.
+     */
+    @Query("select m from MesocycleEntity m where m.createdBy = :createdBy and m.deleted = false"
+        + " and m.status in ('active', 'paused')")
+    Optional<MesocycleEntity> findCurrent(@Param("createdBy") UUID createdBy);
+
     /** How many runs were started from a template — the template library's {@code runCount}. */
     long countByTemplateIdAndCreatedByAndDeletedFalse(UUID templateId, UUID createdBy);
 

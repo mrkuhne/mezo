@@ -97,7 +97,7 @@ public class TrainPopulator {
         m.setPhaseCurve(List.of("MEV", "MAV", "Deload"));
         m.setVolumeRecompute(new VolumeRecomputeJson("Vasárnap", "Vasárnap", "batch",
             List.of(new VolumeRecomputeJson.Change("back", "MRV +2", "stabil", null))));
-        return mesocycleRepository.saveAndFlush(m);
+        return saveRun(m);
     }
 
     /**
@@ -126,6 +126,22 @@ public class TrainPopulator {
         m.setPhaseCurve(curve);
         m.setVolumeRecompute(new VolumeRecomputeJson("Vasárnap", "Vasárnap", "batch",
             List.of(new VolumeRecomputeJson.Change("back", "MRV +2", "stabil", null))));
+        return saveRun(m);
+    }
+
+    /**
+     * One current (active or paused) run per user — {@code ux_mesocycle_one_current}, mezo-r36n9.288.28. A fixture
+     * that makes a second current run closes the earlier one first, as activating a run does in the product.
+     */
+    private MesocycleEntity saveRun(MesocycleEntity m) {
+        if ("active".equals(m.getStatus()) || "paused".equals(m.getStatus())) {
+            mesocycleRepository.findCurrent(m.getCreatedBy())
+                .filter(prev -> !prev.getId().equals(m.getId()))
+                .ifPresent(prev -> {
+                prev.setStatus("archived");
+                mesocycleRepository.saveAndFlush(prev);
+            });
+        }
         return mesocycleRepository.saveAndFlush(m);
     }
 
@@ -194,6 +210,11 @@ public class TrainPopulator {
      */
     public MesocycleEntity activeMesoStartedWeeksAgo(
         UUID createdBy, int weeksAgo, int weeks, List<String> phaseCurve) {
+        return saveRun(runStartedWeeksAgo(createdBy, weeksAgo, weeks, phaseCurve));
+    }
+
+    private MesocycleEntity runStartedWeeksAgo(
+        UUID createdBy, int weeksAgo, int weeks, List<String> phaseCurve) {
         MesocycleEntity m = new MesocycleEntity();
         m.setVolumeModel((short) 2); // fixtures exercise the amount model; migration tests flip a run back to 1
         m.setCreatedBy(createdBy);
@@ -209,7 +230,7 @@ public class TrainPopulator {
         m.setStyle("RP · " + weeks + " hét");
         m.setPhaseCurve(phaseCurve);
         m.setVolumeRecompute(null);
-        return mesocycleRepository.saveAndFlush(m);
+        return m;
     }
 
     /**
@@ -221,9 +242,9 @@ public class TrainPopulator {
      */
     public MesocycleEntity activeMesoStartedWeeksAgo(
         UUID createdBy, int weeksAgo, int weeks, int currentWeek, List<String> phaseCurve) {
-        MesocycleEntity m = activeMesoStartedWeeksAgo(createdBy, weeksAgo, weeks, phaseCurve);
+        MesocycleEntity m = runStartedWeeksAgo(createdBy, weeksAgo, weeks, phaseCurve);
         m.setCurrentWeek(currentWeek);
-        return mesocycleRepository.saveAndFlush(m);
+        return saveRun(m);
     }
 
     /**
@@ -234,11 +255,11 @@ public class TrainPopulator {
      */
     public MesocycleEntity legacyArchivedMesoStartedWeeksAgo(
         UUID createdBy, int weeksAgo, int weeks, List<String> phaseCurve) {
-        MesocycleEntity m = activeMesoStartedWeeksAgo(createdBy, weeksAgo, weeks, phaseCurve);
+        MesocycleEntity m = runStartedWeeksAgo(createdBy, weeksAgo, weeks, phaseCurve);
         m.setStatus("archived");
         m.setCurrentWeek(weeks);
         m.setClosedAt(null);
-        return mesocycleRepository.saveAndFlush(m);
+        return saveRun(m);
     }
 
     /** A template day (templateSessionId null) hanging off a meso — logSet's exercise chain root. */

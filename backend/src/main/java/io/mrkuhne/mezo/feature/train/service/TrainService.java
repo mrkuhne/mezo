@@ -353,12 +353,19 @@ public class TrainService {
     @Transactional
     public MesocycleResponse activateMesocycle(UUID createdBy, UUID id) {
         MesocycleEntity target = ownedMesoOrThrow(createdBy, id);
+        if ("paused".equals(target.getStatus())) {
+            // a paused run comes back through resume (its whole-week shift), never a bare activate
+            throw new SystemRuntimeErrorException(
+                SystemMessage.error(MesoTemplateService.MESO_NOT_ACTIVE).build(), HttpStatus.CONFLICT);
+        }
         if (!"active".equals(target.getStatus())) {
             // A block already running is untouched (idempotent re-activate above); a real activation needs a season.
             requireSeason(createdBy, target.getStartDate());
             // Single-active invariant (spec rule): activating archives every other active meso.
-            archiveActiveMesos(createdBy);
+            archiveActiveMesos(createdBy, target.getId());
             target.setStatus("active");
+            target.setPausedOn(null);
+            target.setPausedWeek(null);
             target.setCurrentWeek(MesoWeeks.clampWeek(target.getStartDate(), target.getWeeks()));
             // An archived or planned run that was never converted (volume_model 1; the one-time migration
             // covers only active and planned runs, and a planned one may have been created before it) was
@@ -476,6 +483,8 @@ public class TrainService {
         boolean hasNote = selfEval != null && !selfEval.isBlank();
         if (!"archived".equals(target.getStatus())) {
             target.setStatus("archived");
+            target.setPausedOn(null);
+            target.setPausedWeek(null);
             // timestamptz stores micros — truncate so the pre/post-persist responses match
             target.setClosedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
             MesocycleReportEntity report = reportService.computeAndStore(target);
@@ -755,10 +764,34 @@ public class TrainService {
             .build();
     }
 
-    /** Single-active invariant: archives every currently active meso of the owner. */
+    /** Single-active invariant: closes every current (active or paused) meso of the owner. */
     private void archiveActiveMesos(UUID createdBy) {
-        mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(createdBy, "active")
-            .forEach(m -> m.setStatus("archived"));
+        archiveActiveMesos(createdBy, null);
+    }
+
+    /**
+     * Closes the owner's current run (active or paused, mezo-r36n9.288.28) except {@code keep} the way
+     * {@link #closeMesocycle} does — closedAt, frozen report, {@link MesocycleClosed} — so a run ended by starting the
+     * next one has a report too. Flushed at once: Hibernate writes inserts before updates, and the new run's insert
+     * must not meet the old row still active under {@code ux_mesocycle_one_current}.
+     */
+    private void archiveActiveMesos(UUID createdBy, UUID keep) {
+        mesocycleRepository.findCurrent(createdBy)
+            .filter(m -> !m.getId().equals(keep))
+            .ifPresent(m -> {
+                m.setStatus("archived");
+                m.setPausedOn(null);
+                m.setPausedWeek(null);
+                m.setClosedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+                reportService.computeAndStore(m);
+                eventPublisher.publishEvent(new MesocycleClosed(createdBy, m.getId()));
+                mesocycleRepository.flush();
+            });
+    }
+
+    /** The wire shape of a run, for the life-cycle services in this package (mezo-r36n9.288.28). */
+    MesocycleResponse response(UUID createdBy, MesocycleEntity m) {
+        return assembleResponse(createdBy, m);
     }
 
     /** Ownership gate: a missing row and a foreign row are indistinguishable to the caller (404). */

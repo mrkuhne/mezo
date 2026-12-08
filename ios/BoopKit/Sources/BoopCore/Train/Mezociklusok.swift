@@ -13,7 +13,8 @@ public struct MezoDayPeek: Equatable, Sendable {
 }
 
 public struct MezoCard: Identifiable, Equatable, Sendable {
-    public enum Kind: Equatable, Sendable { case running, planned, closed, template }
+    /// `paused`: the current run, stopped by him (mezo-r36n9.288.28) — `MezoGroups.running` holds it too.
+    public enum Kind: Equatable, Sendable { case running, paused, planned, closed, template }
 
     /// Unique across kinds (a template and a run never share it).
     public let id: String
@@ -39,6 +40,43 @@ public struct MezoCard: Identifiable, Equatable, Sendable {
     public let days: [MezoDayPeek]
     /// yyyy-MM-dd; nil for a template.
     public var startDate: String? = nil
+    /// yyyy-MM-dd the run was paused and the meso-week it stopped in; nil unless `paused`.
+    public var pausedOn: String? = nil
+    public var pausedWeek: Int? = nil
+    /// yyyy-MM-dd the run ends (the day after its last day); nil for a template.
+    public var endDate: String? = nil
+}
+
+/// What the Mezociklus home leads with (mezo-r36n9.288.28, spec 2026-12-08 §5).
+public enum MezoHomeState: Equatable, Sendable {
+    case running(MezoCard)
+    /// `days`: how long it has been paused; 14 or more is a long pause.
+    case paused(MezoCard, days: Int)
+    case plannedOnly(MezoCard)
+    case empty
+
+    public static let longPauseDays = 14
+}
+
+/// The home's state from the groups: the current run (running or paused) first, else the next planned run.
+public func mezoHomeState(_ g: MezoGroups, today: Date) -> MezoHomeState {
+    if let r = g.running {
+        if r.kind == .paused { return .paused(r, days: mezoDaysSince(r.pausedOn, today: today)) }
+        return .running(r)
+    }
+    if let next = g.upcoming.first { return .plannedOnly(next) }
+    return .empty
+}
+
+/// Whole days from `iso` (yyyy-MM-dd) to `today` in Budapest; 0 when unknown or in the future.
+public func mezoDaysSince(_ iso: String?, today: Date) -> Int {
+    guard let iso else { return 0 }
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "Europe/Budapest") ?? .current
+    let f = DateFormatter()
+    f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+    guard let d = f.date(from: String(iso.prefix(10))) else { return 0 }
+    return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: d), to: cal.startOfDay(for: today)).day ?? 0)
 }
 
 public struct MezoGroups: Equatable, Sendable {
@@ -55,6 +93,7 @@ public struct MezoGroups: Equatable, Sendable {
 
 public func mezoCards(blocks: [WireBlock], templates: [WireTemplate]) -> MezoGroups {
     let running = blocks.first { $0.status == "active" }.map { card(block: $0, kind: .running) }
+        ?? blocks.first { $0.status == "paused" }.map { card(block: $0, kind: .paused) }
     let upcoming = blocks.filter { $0.status == "planned" }
         .sorted { ($0.startDate ?? "") < ($1.startDate ?? "") }
         .map { card(block: $0, kind: .planned) }
@@ -87,7 +126,7 @@ private func card(block b: WireBlock, kind: MezoCard.Kind) -> MezoCard {
                     heat: mezoHeat(days.flatMap { $0.exercises.map { (muscle: $0.muscle, sets: $0.workingSets) } }),
                     runCount: 0, hasReport: b.hasReport ?? false, adherence: nil, templateId: b.templateId, blockId: b.id,
                     days: days.map { MezoDayPeek(name: $0.day, focus: $0.type, exerciseCount: $0.exercises.count) },
-                    startDate: b.startDate)
+                    startDate: b.startDate, pausedOn: b.pausedOn, pausedWeek: b.pausedWeek, endDate: b.endDate)
 }
 
 func mezoLoads(_ curve: [String]) -> [Double] {
@@ -312,6 +351,49 @@ public final class MezociklusokModel {
         }
     }
 
+    /// Pauses the running run (mezo-r36n9.288.28): instant, the home offers an undo (`resume` the same day).
+    public func pause(running: MezoCard) async -> WireBlock? {
+        guard let id = running.blockId else { return nil }
+        return await act { () throws(PlanFetchError) -> WireBlock in try await client.pause(id: id) }
+    }
+
+    /// Resumes the paused run in the week it stopped in; the same day as the pause it is the undo.
+    public func resume(paused: MezoCard) async -> WireBlock? {
+        guard let id = paused.blockId else { return nil }
+        return await act { () throws(PlanFetchError) -> WireBlock in try await client.resume(id: id) }
+    }
+
+    /// Deletes a run (any state) or a template; logged workouts and records stay.
+    public func delete(_ card: MezoCard) async -> Bool {
+        if card.kind == .template {
+            guard let id = card.templateId else { return false }
+            return await act { () throws(PlanFetchError) -> Bool in try await client.deleteTemplate(id: id); return true } != nil
+        }
+        guard let id = card.blockId else { return false }
+        return await act { () throws(PlanFetchError) -> Bool in try await client.deleteBlock(id: id); return true } != nil
+    }
+
+    /// The end date a resume today would give (yyyy-MM-dd): whole weeks so today falls in the week it stopped in —
+    /// the server's rule, shown in the confirmation before he taps.
+    public nonisolated static func resumeEnd(paused: MezoCard, today: Date) -> String? {
+        guard let start = paused.startDate, let end = paused.endDate, let week = paused.pausedWeek else { return nil }
+        let since = mezoDaysSince(start, today: today)
+        let shift = max(0, since / 7 + 1 - week) * 7
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Budapest") ?? .current
+        let f = DateFormatter()
+        f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        guard let e = f.date(from: String(end.prefix(10))), let moved = cal.date(byAdding: .day, value: shift, to: e) else { return nil }
+        return f.string(from: moved)
+    }
+
+    /// Where a planned run moves on resume — the server's rule: only when it starts before the resumed run's new end,
+    /// and then it starts exactly at that end (yyyy-MM-dd); nil when it stays put.
+    public nonisolated static func resumedPlannedStart(newEnd: String, planned: MezoCard) -> String? {
+        guard let start = planned.startDate else { return nil }
+        return String(start.prefix(10)) < String(newEnd.prefix(10)) ? String(newEnd.prefix(10)) : nil
+    }
+
     /// Where the running one stands, for the restart sheet. `done` (workouts done) only when it can be counted from
     /// logged data — the list does not carry it, so it is nil rather than a guess.
     public nonisolated static func restartStats(running: MezoCard) -> (week: Int, of: Int, done: Int?) {
@@ -338,10 +420,14 @@ public final class MezociklusokModel {
         case .offline: "Most nem érem el a szervert — próbáld újra, ha van net."
         case .unauthorized: "Lejárt a bejelentkezésed. Lépj be újra."
         case .notFound: "Ezt a mezociklust már nem találom."
-        case .rejected: "A szerver ezt így nem fogadta el."
         case .conflict("SEASON_REQUIRED"): "Mezociklust csak futó évadban indíthatsz. Az Évad oldalon indíthatsz egyet."
         case .conflict("TRAIN_MESO_NOT_ACTIVE"): "Ez a mezociklus közben már nem fut, ezért nem változott."
+        case .conflict("TRAIN_MESO_NOT_PAUSED"): "Ez a mezociklus már fut, nincs mit folytatni."
+        case .conflict("TRAIN_MESO_WEEKS_OVERLAP"): "Így belecsúszna a következő tervezett mezociklusodba."
+        case .rejected("TRAIN_MESO_WEEKS_INVALID"): "A már elkezdett heteket nem lehet levágni, a könnyített hét pedig csak előtted álló hét lehet."
+        case .rejected("TRAIN_DAY_NAME_INVALID"): "A nap neve 1 és 40 karakter között legyen."
         case .conflict: "Ez közben megváltozott, ezért nem történt semmi."
+        case .rejected: "A szerver ezt így nem fogadta el."
         case .dayWorkoutRunning: "Most fut egy edzésed — fejezd be előbb."
         case .server: "Valami elakadt a szerveren. Próbáld újra kicsit később."
         }
@@ -405,5 +491,34 @@ public final class MezoReportModel {
     public func stop() {
         poll?.cancel()
         poll = nil
+    }
+}
+
+// MARK: - the long-pause wall card (spec 2026-12-08 §7.6)
+
+public enum MezoWallID {
+    public static let longPause = "edzes-hosszu-szunet"
+}
+
+/// One Ma wall card once the current run has been paused for `MezoHomeState.longPauseDays` or more; no push (spec §12).
+/// `groups` comes from the Mezociklus list's saved copy (`MezociklusokModel.cachedGroups`), so the wall makes no
+/// call of its own; nil (never opened) says nothing.
+public func mezoLongPauseWallCandidates(_ groups: MezoGroups?, now: Date) -> [WallCandidate] {
+    guard let groups, case .paused(let card, let days) = mezoHomeState(groups, today: now),
+          days >= MezoHomeState.longPauseDays else { return [] }
+    return [WallCandidate(
+        id: MezoWallID.longPause, role: .improves, kind: .keszulj, area: WallSources.edzes, rank: 0.4,
+        text: "\(hungarianArticle(card.title)) *\(card.title)* \(days) napja szünetel",
+        sub: "Ha készen állsz, a megállt hét elejéről folytatod.",
+        primary: "Megnézem", settled: "Szünetelő mezociklus megnézve",
+        why: "Két hete áll a mezociklusod. Nem sürgetlek, csak szólok, hogy egy koppintással folytathatod, és a vége annyival kitolódik.")]
+}
+
+extension MezociklusokModel {
+    /// The list's saved copy only, no network — for readers outside the room (the Ma wall).
+    public static func cachedGroups(_ cache: ServerCache?) async -> MezoGroups? {
+        guard let hit = await cache?.get(Snapshot.self, endpoint: cacheEndpoint, date: cacheKey, maxAge: cacheMaxAge)
+        else { return nil }
+        return mezoCards(blocks: hit.value.blocks, templates: hit.value.templates)
     }
 }

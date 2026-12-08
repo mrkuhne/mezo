@@ -152,6 +152,40 @@ public struct PlanClient: Sendable {
         _ = try await raw.sendRaw(.post, "/api/train/mesocycles/\(id)/discard", operationID: "discardMesocycle")
     }
 
+    // MARK: the life cycle (mezo-r36n9.288.28)
+
+    /// Pauses the running run (idempotent). 409 `TRAIN_MESO_NOT_ACTIVE`, or `.dayWorkoutRunning` while a workout runs.
+    public func pause(id: String) async throws(PlanFetchError) -> WireBlock {
+        try await raw.decodeBody(try await raw.sendRaw(.post, "/api/train/mesocycles/\(id)/pause", operationID: "pauseMesocycle"))
+    }
+
+    /// Resumes a paused run in the week it stopped in (the dates move by whole weeks; the pause day = an undo).
+    public func resume(id: String) async throws(PlanFetchError) -> WireBlock {
+        try await raw.decodeBody(try await raw.sendRaw(.post, "/api/train/mesocycles/\(id)/resume", operationID: "resumeMesocycle"))
+    }
+
+    /// Deletes a run in any state; his logged workouts, records and the template stay.
+    public func deleteBlock(id: String) async throws(PlanFetchError) {
+        _ = try await raw.sendRaw(.delete, "/api/train/mesocycles/\(id)", operationID: "deleteMesocycle")
+    }
+
+    /// New weeks and light week. `.rejected("TRAIN_MESO_WEEKS_INVALID")` / `.conflict("TRAIN_MESO_WEEKS_OVERLAP")`.
+    public func updateWeeks(id: String, weeks: Int, lightWeek: Int?) async throws(PlanFetchError) -> WireBlock {
+        try await raw.send(.put, "/api/train/mesocycles/\(id)/weeks", operationID: "updateMesocycleWeeks",
+                           body: WireWeeksRequest(weeks: weeks, lightWeek: lightWeek))
+    }
+
+    /// Renames one day of a run (1–40 characters after trimming); a logged workout keeps its old name.
+    public func renameDay(blockId: String, dayId: String, name: String) async throws(PlanFetchError) -> WireBlock {
+        try await raw.send(.patch, "/api/train/mesocycles/\(blockId)/days/\(dayId)", operationID: "renameMesocycleDay",
+                           body: WireRenameDayRequest(type: name))
+    }
+
+    /// Deletes a saved template (soft); runs made from it keep working.
+    public func deleteTemplate(id: String) async throws(PlanFetchError) {
+        _ = try await raw.sendRaw(.delete, "/api/train/meso-templates/\(id)", operationID: "deleteMesoTemplate")
+    }
+
     // MARK: the Éves terv (mezo-r36n9.113)
 
     /// The proposed year: rotation, re-dated layout and warnings. Nothing is saved.

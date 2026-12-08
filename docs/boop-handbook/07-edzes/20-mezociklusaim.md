@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B5]
-osszefoglalo: Minden mezociklusodnak saját oldala van — a futó, a tervezett, a sablonjaid és a lezártak —, onnan indítod, újraindítod, zárod le és mented sablonba.
+osszefoglalo: Egy helyen minden, ami egy mezociklussal történhet — üresen ajánlatot kapsz, a futót szüneteltetheted és folytathatod, a régit törölheted úgy, hogy egy edzés sem vész el, és a teljes szerkesztőben átírhatod a hosszát, a napjait és a gyakorlatait.
 ---
 
 ## Mit csinál
@@ -32,19 +32,43 @@ ha van tervezett, az is a kártyán látszik a **Megnézem** gombbal. Ha a mezoc
 nyugodt sor áll, a két kis kártya marad. Az első megnyitáskor, amíg az első válasz meg nem jön, a fő kártya csak annyit
 mond: „Töltöm a mezociklusodat…” — nem villan fel tévesen a „Nincs futó mezociklusod”.
 
-**A Mezociklusaim oldal** (új kinézet 2026-11-28, az Edzés újratervezés 4. lépése). Felül egy fő kártya, alatta
-csoportonként egy-egy üvegkártya:
-- **Most fut — a fő kártya.** A futó mezociklus címe, „3. hét a 8-ból · 5 napos” (például), a hetek íve (a mostani hét
-  világít) és a test, amelyen látszik, mely izmok kapnak munkát. Rákoppintva visszavisz a Mezociklus fülre.
-- **Következik** — egy kártyán belül soronként a tervezett (még el nem indult) mezociklusok, dátummal és kis görbével.
-- **Sablonjaim** — vízszintesen lapozható kis lapok (nem egy nagy kártyába zárva, alattuk pöttyök): a test, egy kis terhelés-görbe és az „N×” szám,
-  hányszor futtattad le; a fejben a sablonok száma.
-- **Lezártak** — egy kártyán belül soronként a befejezett mezociklusok, a legfrissebb felül, mindegyik a teljesítés
-  gyűrűjével; a fejben a darabszám.
+**A Mezociklusaim kezdőlap** (2026-12-08, a mezociklus életútja). Ez az egyetlen hely, ahol minden történik; a régi
+lista és az Edzés fül egy koppintásos indítóoldala megszűnt. Négyféle lehet, aszerint, mi a helyzet:
+- **Fut egy mezociklus.** Felül a hetek sávja (a megcsinált hetek kipipálva, a mostani kiemelve); egy hétre koppintva
+  alatta megjelenik, mi van azon a héten. Egyetlen nagy gomb: **Szerkesztés**. Alatta két kis kártya (Rekordok, Eddig),
+  koppintásra bővebben. A **Teendők** négy csempe: **Szünet**, **Újraindítás**, **Mentés sablonba**, **Lezárás**; legalul piros
+  **Törlés** sor.
+- **Szünetel.** A sáv a megállt hétnél áll, a nagy gomb **Folytatás**. A két kis kártya: mióta szünetel, és hány hét van
+  hátra. Két hét szünet után a lap szelíden emlékeztet, és a **Ma** oldalon is megjelenik egy kártya (értesítés nem jön).
+- **Csak tervezett van.** A tervezett mezociklus a kezdés napjával és hosszával, a gomb **Megnézem**, és indítható ma is.
+- **Nincs semmi.** „Hogyan kezdjük?” — **Boop javasol** (kész tervek a heteidre és az idődre), **Sablonból**, **Korábbiból**,
+  és az **Éves terv**.
 
-Ha még nincs semmid: „Még nincs mezociklusod — indíts egyet”. Betöltés közben a kártyán belül egy nyugodt töltés-sor
-látszik, hibánál ugyanott újrapróbálható üzenet. Ha nincs hálózat, a legutóbb mentett lista jelenik meg a korával, a
-gombok pedig ki vannak kapcsolva, és megmondják, miért.
+A jobb felső **„…”** gomb a könyvtárat nyitja: Boop javaslatai, a tervezettek, a sablonok és a lezártak lapozva, és az Éves terv.
+Bármelyik kártyára koppintva a részletoldal nyílik. Ha nincs hálózat, a legutóbb mentett állapot látszik a korával, a
+gombok ki vannak kapcsolva, és megmondják, miért.
+
+**Szünet.** Egy koppintás, azonnal megtörténik, és alul ott a **Visszavonás** — ha meggondolod magad aznap, semmi sem
+változik. Szünet alatt nem indul el magától a tervezett következő mezociklus. Futó edzés közben nem lehet szüneteltetni.
+
+**Folytatás.** Előtte megmutatja, mikorra tolódik a vége („Az új vége: …”, például), és ha egy tervezett mezociklus útban
+van, azt is, hogy az később indul. A megállt hét **elejéről** folytatod; az azon a héten már megcsinált edzések megmaradnak.
+
+**Törlés.** Előtte elmondja, mi marad: **a sablon és minden elvégzett edzésed** megmarad, csak a terv, a zárójelentés és a
+heti javaslatok tűnnek el. Az éves tervben a helye üres tervként megmarad. Sablont is lehet törölni; az a futamokat nem érinti.
+
+**A szerkesztő** (2026-12-08, új kinézet). Három fül: **Izmok · Napok · Mezociklus**.
+- **Napok:** felül a napok címei lapozva (a szomszédos halványan látszik), a ceruzával átnevezheted a napot. Alatta a nap
+  összesítője: perc, gyakorlat, technika, sorozat, és izmonként egy sáv. Minden gyakorlat külön kártya: sorozat, ismétlés és
+  tartalék (RIR) mindig látszik; a fogaskerék a beállítások lapját nyitja (sorozat és tartalék görgetve, a nyolc
+  ismétléstartomány közül az edzésmódod szerint ajánlott megjelölve, kezdősúly, videó). Ha túl sok a sorozat egy
+  gyakorlaton (5 fölött), egy izomnál egy edzésen (8 fölött) vagy a napon (22 fölött), a kártya borostyán színű lesz, és
+  egy sor megmondja, miért.
+- **Izmok:** izmonként egy kártya a test kivágott részével, egy mutatóval (hány sorozat hetente a sávhoz képest) és a hét
+  napjaival.
+- **Mezociklus:** a **hetek száma** (4–8) és a **könnyű hét** helye. A már elkezdett hetek zárva vannak; ha rövidítéskor a
+  könnyű hét lemaradna, a végére kerül, és ezt ki is írja. Ha a hosszabbítás belefutna a következő tervezett mezociklusba,
+  szól, és a mentés nem megy át.
 
 **A részletoldal.** Bármelyik kártyára koppintva megnyílik. Felül a cím, alatta a fő kártya: **a hetek íve** (ugyanaz a
 grafika, mint a Mezociklus fülön), a jobb felső sarkában egy címke — *fut*, *következik*, *lezárt* vagy *sablon* —, alatta
@@ -85,11 +109,16 @@ mezociklust sosem érinti.
 2. Az Indítás, Újrafuttatás, Újraindítás és Lezárás mind a háttérrendszerben fut le egyetlen lépésként; a telefon csak az eredményt mutatja.
 3. A zárójelentést a szerver a lezáráskor **befagyasztja**; Boop szöveges értékelése **néhány perccel később** érkezik, addig „készül” látszik.
 4. A hiányzó edzések száma csak akkor jelenik meg, ha a naplózott adatokból kiszámolható.
+5. A szünet, a folytatás, a törlés, a hossz és a napnév mind egy-egy lépés a háttérrendszerben. Egyszerre csak egy futó
+   vagy szünetelő mezociklusod lehet; egy új indítása előbb lezárja a régit a zárójelentésével.
+6. A Ma oldal emlékeztetője a telefonon mentett listából dolgozik, külön lekérés nélkül.
 
 ## Miért így
 - Az újraindítás egy lépés, hogy félúton ne maradhass két mezociklus vagy semmi között.
 - A koppintás sosem indít: egy véletlen érintés ne zárjon le egy futó mezociklust.
 - A sablon külön van a futótól, hogy egy kísérletezés ne rontsa el a bevált tervet.
+- A szünet azért van, hogy egy kiesett hét (betegség, utazás) miatt ne kelljen elölről kezdeni.
+- A törlés nem visz el edzést: a naplózott sorozatok a terv napjaira mutatnak, ezért azok a háttérben megmaradnak.
 
 ## Beállítások
 Nincs.
@@ -100,7 +129,7 @@ A Mezociklusaim lista, a részletes lap, a záró jelentés, az újraindítás �
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|
-| `mesocycle` | A futam: állapot, kezdés, lezárás, befagyasztott zárójelentés |
+| `mesocycle` | A futam: állapot (fut · tervezett · szünetel · lezárt), kezdés, lezárás, mikor és melyik héten állt meg |
 | `meso_template` | A sablon; a mentés és az újraindítás ezt írja felül |
 
 ## Mi jön még
@@ -109,3 +138,6 @@ Nincs betervezve.
 ## Mi marad ki
 - A hiányzó edzések száma nem jelenik meg, ha nem számolható ki naplózott adatból — nem találunk ki számot.
 - Boop értékelése percekkel később jön, nem a lezárás pillanatában.
+- Futó mezociklusnál a Rekordok kártya még üres („–”), és a hetek megcsinált edzésszámai sem látszanak: ehhez még nincs
+  adat a háttérrendszerben, a rekordokat a zárójelentés gyűjti össze.
+- A szünet nem küld értesítést, csak a Ma oldalon jelenik meg egy kártya.

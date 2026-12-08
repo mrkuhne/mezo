@@ -25,6 +25,9 @@ public struct WireBlock: Codable, Equatable, Sendable {
     // The mezociklus list (mezo-r36n9.177) — absent on older answers.
     public var endDate: String? = nil
     public var closedAt: String? = nil
+    /// The day a paused run stopped and the meso-week it stopped in (mezo-r36n9.288.28); nil unless `paused`.
+    public var pausedOn: String? = nil
+    public var pausedWeek: Int? = nil
     public var templateId: String? = nil
     public var hasReport: Bool? = nil
     public var split: String? = nil
@@ -768,4 +771,17 @@ public struct WireTemplateStart: Encodable, Equatable, Sendable {
     public init(startDate: String, status: String, yearBlockId: String? = nil) {
         self.startDate = startDate; self.status = status; self.yearBlockId = yearBlockId
     }
+}
+
+/// `PUT /mesocycles/{id}/weeks` (mezo-r36n9.288.28): the new weeks and the 1-based light week (nil = none).
+public struct WireWeeksRequest: Encodable, Equatable, Sendable {
+    public let weeks: Int
+    public let lightWeek: Int?
+    public init(weeks: Int, lightWeek: Int?) { self.weeks = weeks; self.lightWeek = lightWeek }
+}
+
+/// `PATCH /mesocycles/{id}/days/{dayId}` (mezo-r36n9.288.28): the day's new name.
+public struct WireRenameDayRequest: Encodable, Equatable, Sendable {
+    public let type: String
+    public init(type: String) { self.type = type }
 }

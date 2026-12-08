@@ -138,4 +138,12 @@ public class MesocycleEntity extends OwnedEntity {
     /** When this mesocycle actually closed (archived/finished) — null while active or planned. */
     @Column(name = "closed_at")
     private Instant closedAt;
+
+    /** The day the run was paused (mezo-r36n9.288.28); null unless status is paused. */
+    @Column(name = "paused_on")
+    private java.time.LocalDate pausedOn;
+
+    /** The meso-week the run stopped in; resume restarts that week from its first day. Null unless paused. */
+    @Column(name = "paused_week")
+    private Integer pausedWeek;
 }

@@ -87,6 +87,7 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
     @Autowired private SleepGoalPopulator sleepGoalPopulator;
     @Autowired private CheckInPopulator checkInPopulator;
     @Autowired private TrainPopulator trainPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.train.repository.MesocycleRepository mesocycleRepository;
     @Autowired private WorkoutDayAdjustmentPopulator workoutDayAdjustmentPopulator;
     @Autowired private SportSlotSkipPopulator sportSlotSkipPopulator;
     @Autowired private PlannedSkipPopulator plannedSkipPopulator;
@@ -458,6 +459,20 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
                 .contains(todayLabel).contains("Húzódzkodás 3×6-8");
         assertThat(audit.toRefsEnvelope().refs())
                 .contains(new RefsEnvelope.Ref("TrainingPlan", LocalDate.now().toString()));
+    }
+
+    @Test
+    void testGetTrainingPlan_shouldSayPaused_whenTheCurrentMesoIsPaused() {
+        UUID owner = userPopulator.createUser().getId();
+        MesocycleEntity meso = trainPopulator.createMesocycle(owner, "Blokk", "paused");
+        meso.setPausedOn(LocalDate.parse("2026-11-02"));
+        meso.setPausedWeek(3);
+        mesocycleRepository.saveAndFlush(meso);
+
+        String out = trainTools.getTrainingPlan("meso", null, ctx(owner));
+
+        assertThat(out).startsWith("Mezociklus terv: Blokk").contains("SZÜNETEL 2026-11-02 óta")
+                .contains("a 3. hétnél állt meg");
     }
 
     @Test

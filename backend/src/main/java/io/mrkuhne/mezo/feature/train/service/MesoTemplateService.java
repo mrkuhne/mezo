@@ -192,7 +192,8 @@ public class MesoTemplateService {
     private MesocycleEntity lockedActiveRun(UUID createdBy, UUID id) {
         MesocycleEntity run = mesocycleRepository.findLockedByIdAndCreatedByAndDeletedFalse(id, createdBy)
             .orElseThrow(OwnershipGuard::notFound);
-        if (!"active".equals(run.getStatus())) {
+        // A paused run restarts like a running one (mezo-r36n9.288.28).
+        if (!"active".equals(run.getStatus()) && !"paused".equals(run.getStatus())) {
             throw notActive();
         }
         return run;

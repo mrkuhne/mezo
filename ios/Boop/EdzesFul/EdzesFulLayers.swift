@@ -17,7 +17,7 @@ extension EnvironmentValues {
 }
 
 /// The in-place pages over the Edzés tab.
-enum EdzesFulLayer: Equatable { case start, plan, custom }
+enum EdzesFulLayer: Equatable { case plan, custom }
 
 // MARK: - Heti terv (pure builder)
 

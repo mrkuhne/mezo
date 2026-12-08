@@ -2920,5 +2920,17 @@
     "valasztas": "Ha megmondod az adagot, az számít; ha nem, a szokásos adagodat veszi (legalább háromszori rögzítés után), különben becsül.",
     "miert": "A saját szokásod pontosabb egy általános becslésnél.",
     "kovetkezmeny": "A sor jelzi, ha az adag a szokásodból jött."
+  },
+  "d-2026-12-08-mezociklus-eletut": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A mezociklus teljes életútja egy helyen: szünet, folytatás, törlés, hossz és napnevek",
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "A futó blokk egy koppintással szünetel (visszavonható), folytatáskor a megállt hét elejéről indul és a vége annyival kitolódik; szünet alatt a tervezett blokk nem indul el magától, 14 nap után egy emlékeztető kártya jön. Törléskor a sablon és minden elvégzett edzés megmarad, csak a terv, az értékelés és a javaslatok mennek. A futó blokk hossza (4–8 hét) és napnevei a szerkesztőben átírhatók; könnyű hét nélkül nem lehet. Az Edzés fül külön indítóoldala megszűnt, minden indítás előtt átnézés van.",
+    "miert": "A tulajdonos kérte („hogy tudsz újakat létrehozni, törölni, deaktiválni, újraindítani, szerkeszteni”), a próbaváltozatot több körben alakította, majd jóváhagyta: „Jó, mehet a terv”, és a tervet: „Igen, mehet”.",
+    "kovetkezmeny": "Egy embernek egyszerre csak egy futó vagy szünetelő blokkja lehet; egy kiesett hét miatt nem kell újrakezdeni."
   }
 }

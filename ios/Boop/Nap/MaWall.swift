@@ -29,6 +29,9 @@ struct MaWall: View {
     @AppStorage("wallActed") private var actedRaw = ""
     @AppStorage("wallSettled") private var settledRaw = ""
     @State private var why: WallCandidate?
+    /// The Mezociklus list's saved copy (no call of its own): a run paused for 14+ days is a wall card (mezo-r36n9.288.28).
+    @State private var mezoGroups: MezoGroups?
+    @Environment(\.serverCache) private var serverCache
     /// The season (B6 Évad): its overview and experiments feed the `evad` source; a tap on its card opens the Évad
     /// place (an experiment proposal's „Indulhat" starts it instead).
     @Environment(EvadStore.self) private var evad: EvadStore?
@@ -59,6 +62,9 @@ struct MaWall: View {
         })
         r.register(WallSource(id: WallSources.edzes) { [brief] input in
             edzesWallCandidates(brief, now: input.now)
+        })
+        r.register(WallSource(id: MezoWallID.longPause) { [groups = mezoGroups] input in
+            mezoLongPauseWallCandidates(groups, now: input.now)
         })
         r.register(WallSource(id: "brief") { [brief] input in
             briefWallCandidates(brief, now: input.now)
@@ -165,6 +171,7 @@ struct MaWall: View {
             if evad?.overview != nil { await evad?.experiments.load() }
         }
         .task(id: level.map(ObjectIdentifier.init)) { await level?.refresh() }
+        .task { mezoGroups = await MezociklusokModel.cachedGroups(serverCache) }
         // the sport overview, cache-first (the ring reads the same store)
         .task(id: sport.map(ObjectIdentifier.init)) { await sport?.load() }
         // the current week's proposals (B7 K3): the week read generates them on the server's first call
@@ -236,6 +243,7 @@ struct MaWall: View {
         if c.id.hasPrefix("etel-window") { onMeal() }
         else if c.id == "etel-supplements" { onEtelRoom() }
         else if c.id == "edzes-keszulj" || c.id == "edzes-megvolt" { onDrill(.mozgas) }
+        else if c.id == MezoWallID.longPause { openDestination(.room(RoomEntry(.mozgas, sub: "mezo"))) }
         else if c.area == WallSources.level { onDrill(.level) }
         else if c.area == WallSources.sport {
             // „Kiegészítem" lands on the Log sheet with the Watch's workout; every other sport card on the room

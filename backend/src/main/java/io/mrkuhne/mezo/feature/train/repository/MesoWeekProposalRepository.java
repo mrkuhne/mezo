@@ -76,4 +76,7 @@ public interface MesoWeekProposalRepository extends JpaRepository<MesoWeekPropos
         + " order by p.week asc")
     List<MesoWeekProposalEntity> findAllClosedWeekly(
         @Param("createdBy") UUID createdBy, @Param("mesocycleId") UUID mesocycleId);
+
+    /** The run's proposals in one status (mezo-r36n9.288.28: a deleted run's pending ones expire). */
+    List<MesoWeekProposalEntity> findByCreatedByAndMesocycleIdAndStatus(UUID createdBy, UUID mesocycleId, String status);
 }

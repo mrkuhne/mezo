@@ -104,7 +104,8 @@ struct MezoPreviewRoot: View {
             }
         }
         .nkToast($toast)
-        .mezoFlow($flow, model: model, plan: PlanPreview.client, hue: planHue, toast: $toast) {}
+        .mezoFlow($flow, model: model, plan: PlanPreview.client, hue: planHue, toast: $toast,
+                   onNewBlock: { toast = "Új mezociklus" }, onYear: { toast = "Éves terv" }) {}
         .fullScreenCover(item: $loadBlock) { b in
             BlockLoadPage(block: b, hue: planHue, age: nil, onBack: { loadBlock = nil })
         }
@@ -125,7 +126,7 @@ struct MezoPreviewRoot: View {
             await model.load()
             let g = model.groups
             switch state {
-            case "list", "offline", "empty": flow.cover = .list
+            case "list", "offline", "empty", "paused", "pausedLong", "plannedOnly": flow.cover = .list
             case "detail": if let t = g.templates.first { flow.cover = .detail(t) }
             case "detailClosed": if let c = g.closed.first { flow.cover = .detail(c) }
             case "restart": if let r = g.running { flow.sheet = .restart(r) }
@@ -318,6 +319,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
     nonisolated(unsafe) static var mezoOffline = false
     private var mezoRuns: [[String: Any]]?
     private var reportReads: [String: Int] = [:]
+    /// Templates deleted in this preview run (`deleteMesoTemplate`).
+    private var deletedTemplates: Set<String> = []
 
     private static let mezoTemplateIds = ["7e000000-0000-4000-8000-0000000000a1", "7e000000-0000-4000-8000-0000000000a2",
                                           "7e000000-0000-4000-8000-0000000000a3"]
@@ -327,6 +330,11 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         guard state != "empty" else { mezoRuns = []; return [] }
         var running = block
         running["startDate"] = "2026-11-16"; running["templateId"] = Self.mezoTemplateIds[0]; running["split"] = "5 napos"
+        // `-previewMezo paused` (mezo-r36n9.288.28): stopped six days ago (pausedLong: sixteen), in its 3rd week.
+        if state == "paused" || state == "pausedLong" {
+            running["status"] = "paused"; running["pausedWeek"] = 3; running["currentWeek"] = 3
+            running["pausedOn"] = Self.isoDay(daysAgo: state == "pausedLong" ? 16 : 6); running["endDate"] = "2026-12-28"
+        }
         func run(_ id: String, _ title: String, _ status: String, _ start: String, _ end: String?, report: Bool,
                  split: String, curve: [String], days: [[String: Any]]) -> [String: Any] {
             var r: [String: Any] = ["id": id, "title": title, "shortTitle": title, "status": status, "weeks": curve.count,
@@ -351,8 +359,15 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             run("b0000000-0000-4000-8000-0000000000c3", "Váll és hát", "archived", "2026-05-05", "2026-06-15", report: false,
                 split: "felső-alsó", curve: curve6, days: Array(base.prefix(3))),
         ]
-        mezoRuns = all
-        return all
+        // `-previewMezo plannedOnly`: nothing runs, the next one waits.
+        mezoRuns = state == "plannedOnly" ? Array(all.dropFirst()) : all
+        return mezoRuns ?? all
+    }
+
+    private static func isoDay(daysAgo: Int) -> String {
+        let d = Calendar(identifier: .gregorian).date(byAdding: .day, value: -daysAgo, to: Date()) ?? Date()
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: d)
     }
 
     private func templates(_ state: String) -> [[String: Any]] {
@@ -367,7 +382,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         return [t(0, "V-forma és kar", runs: 3, split: "5 napos", curve: ["MEV", "MAV", "MAV", "MAV", "MRV", "Deload"], days: base),
                 t(1, "Erő · Tél", runs: 0, split: "felső-alsó", curve: ["MEV", "MAV", "MRV", "MRV", "MRV", "Deload"], days: Array(base.prefix(4))),
                 t(2, "Váll és hát", runs: 1, split: "felső-alsó", curve: ["MEV", "MEV", "MAV", "MAV", "MRV", "MRV", "MRV", "Deload"],
-                  days: Array(base.prefix(3)))]
+                  days: Array(base.prefix(3)))].filter { !deletedTemplates.contains($0["id"] as? String ?? "") }
     }
 
     /// The mezociklus operations; nil hands the call to the builder's own answers.
@@ -414,6 +429,36 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             return fresh
         case "updateMesoTemplate":
             return sent
+        // The life-cycle operations (mezo-r36n9.288.28): pause, resume, delete a run or a template, weeks, a day's name.
+        case "pauseMesocycle":
+            var all = runs(state)
+            guard let i = all.firstIndex(where: { $0["id"] as? String == id }) else { return nil }
+            all[i]["status"] = "paused"; all[i]["pausedOn"] = Self.isoDay(daysAgo: 0)
+            all[i]["pausedWeek"] = all[i]["currentWeek"] ?? 1; all[i]["endDate"] = all[i]["endDate"] ?? "2026-12-28"
+            mezoRuns = all
+            return all[i]
+        case "resumeMesocycle":
+            var all = runs(state)
+            guard let i = all.firstIndex(where: { $0["id"] as? String == id }) else { return nil }
+            all[i]["status"] = "active"; all[i].removeValue(forKey: "pausedOn"); all[i].removeValue(forKey: "pausedWeek")
+            mezoRuns = all
+            return all[i]
+        case "deleteMesocycle":
+            let target = path?.split(separator: "/").last.map(String.init)
+            mezoRuns = runs(state).filter { $0["id"] as? String != target }
+            return [String: Any]()
+        case "deleteMesoTemplate":
+            if let target = path?.split(separator: "/").last.map(String.init) { deletedTemplates.insert(target) }
+            return [String: Any]()
+        case "updateMesocycleWeeks":
+            var all = runs(state)
+            guard let i = all.firstIndex(where: { $0["id"] as? String == id }) else { return nil }
+            if let w = sent?["weeks"] as? Int { all[i]["weeks"] = w }
+            mezoRuns = all
+            return all[i]
+        case "renameMesocycleDay":
+            let blockId = path?.split(separator: "/").dropLast(2).last.map(String.init)
+            return runs(state).first { $0["id"] as? String == blockId } ?? block
         case "getMesocycleReport":
             guard let id = path?.split(separator: "/").dropLast().last.map(String.init) else { return nil }
             reportReads[id, default: 0] += 1

@@ -124,7 +124,6 @@ struct EdzesRoom: View {
     @State private var fulSportLog = false
     /// „Izmok terhelése" from the server's fatigue now; nil (not deployed yet, offline) = the week's heat.
     @State private var fulRecovery: WireSportRecovery?
-    @State private var fulBusy = false
 
     init(tab: EdzesTab = .ma) {
         #if DEBUG
@@ -234,7 +233,8 @@ struct EdzesRoom: View {
         .fullScreenCover(item: $yearPlan) { cover in
             EvesTervPage(model: cover.model) { yearPlan = nil }
         }
-        .mezoFlow($mezoFlow, model: mezo, plan: plan, hue: hue, toast: $toast) { Task { await refreshAfterMezo() } }
+        .mezoFlow($mezoFlow, model: mezo, plan: plan, hue: hue, toast: $toast,
+                   onNewBlock: { openNewBlock() }, onYear: { openYearPlan() }) { Task { await refreshAfterMezo() } }
         // The year may have moved on behind a cover (a block started from the card, an edit on the map): read it again.
         .onChange(of: page) { _, now in if now == nil { Task { await year?.load() } } }
         .onChange(of: yearPlan?.id) { _, now in if now == nil { Task { await year?.load() } } }
@@ -321,6 +321,8 @@ struct EdzesRoom: View {
         }
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
+            // the Ma wall's long-pause card (mezo-r36n9.288.28) lands on the Mezociklus home
+            if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "mezo" { tookEntry = true; mezoFlow.cover = .list }
             if store == nil {
                 store = EdzesStore(client: train, cache: cache, folder: workoutFolder, saveVideo: plan?.techniqueVideos.save)
             }
@@ -641,8 +643,8 @@ struct EdzesRoom: View {
             result: { phase = .result },
             otherDay: { showOtherDays = true },
             takeToday: { released = []; Task { _ = await store?.pick(nil) } },
-            openMezo: { if let r = mezo?.groups.running { mezoFlow.cover = .detail(r) } else { mezoFlow.cover = .list } },
-            buildOrStart: { fulShow(.start) },
+            openMezo: { mezoFlow.cover = .list },
+            buildOrStart: { mezoFlow.cover = .list },
             openSport: { openDestination(.room(RoomEntry(.sport))) },
             logSport: { fulSportLog = true },
             customWorkout: { fulShow(.custom) },
@@ -656,14 +658,9 @@ struct EdzesRoom: View {
 
     @ViewBuilder private func fulLayerView(_ layer: EdzesFulLayer) -> some View {
         switch layer {
-        case .start:
-            EdzesFulStartPage(options: fulStartOptions, loading: fulBusy,
-                              onBack: { fulShow(nil) },
-                              onBuild: { fulShow(nil); openNewBlock() },
-                              onStart: { option in Task { await fulStart(option) } })
         case .plan:
             EdzesFulPlanLayer(onBack: { fulShow(nil) }, mezo: fulMezo,
-                              onBuild: { fulShow(.start) }, onOpenMezo: fulActions.openMezo)
+                              onBuild: { mezoFlow.cover = .list }, onOpenMezo: fulActions.openMezo)
         case .custom:
             EdzesFulCustomLayer(onBack: { fulShow(nil) }, onStart: { id in
                 Task {
@@ -677,36 +674,6 @@ struct EdzesRoom: View {
                     phase = .briefing
                 }
             })
-        }
-    }
-
-    private var fulStartOptions: [EdzesFulStartOption] {
-        let g = mezo?.groups ?? .empty
-        func opt(_ c: MezoCard, _ kind: EdzesFulStartOption.Kind) -> EdzesFulStartOption {
-            let detail = [c.split, c.weeks > 0 ? "\(c.weeks) hét" : nil, c.dateText.isEmpty ? nil : c.dateText]
-                .compactMap { $0 }.joined(separator: " · ")
-            return EdzesFulStartOption(id: c.id, kind: kind, title: c.title, detail: detail, loads: c.loads)
-        }
-        return g.upcoming.map { opt($0, .planned) } + g.templates.map { opt($0, .template) } + g.closed.map { opt($0, .closed) }
-    }
-
-    private func fulStart(_ option: EdzesFulStartOption) async {
-        guard let mezo, !fulBusy else { return }
-        let g = mezo.groups
-        fulBusy = true
-        defer { fulBusy = false }
-        var started: WireBlock?
-        switch option.kind {
-        case .planned: if let c = g.upcoming.first(where: { $0.id == option.id }) { started = await mezo.activate(planned: c) }
-        case .template: if let c = g.templates.first(where: { $0.id == option.id }) { started = await mezo.start(template: c) }
-        case .closed: if let c = g.closed.first(where: { $0.id == option.id }) { started = await mezo.rerun(closed: c) }
-        }
-        if started != nil {
-            await refreshAfterMezo()
-            fulShow(nil)
-            toast = "Elindult: \(option.title)"
-        } else {
-            toast = mezo.lastError ?? "Most nem sikerült elindítani"
         }
     }
 

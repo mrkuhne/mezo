@@ -200,8 +200,8 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
 
     @Override
     public Optional<Block> activeMesocycle(UUID owner) {
-        return mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(owner, "active").stream()
-            .findFirst().map(SeasonTrainAdapter::block);
+        // The current run — a paused one too (mezo-r36n9.288.28): the season shows „Mezociklus szünetel".
+        return mesocycleRepository.findCurrent(owner).map(SeasonTrainAdapter::block);
     }
 
     @Override
