@@ -132,6 +132,24 @@ public struct FoodClient: Sendable {
             draft.draftId = UUID(uuidString: ai.draftId)
             draft.items = ai.items.map(Self.map)
         }
+        return try await addingLookup(to: draft, barcode: barcode)
+    }
+
+    /// `draft(date:text:photo:barcode:)` with the model part run as a server job (mezo-r36n9.303).
+    public func draft(date: Date, text: String?, photo: Data?, barcode: String?, clientRef: UUID) async throws -> MealDraft {
+        let words = text?.trimmingCharacters(in: .whitespacesAndNewlines)
+        var draft = MealDraft(date: ymd(date), slot: Self.slot(at: date, cal: cal), title: nil, items: [], barcode: barcode, photo: photo)
+        if (words?.isEmpty == false) || photo != nil {
+            let ai = try await DraftJobRunner(jobs: self).run(clientRef: clientRef, date: date,
+                                                              text: words?.isEmpty == false ? words : nil, photo: photo)
+            draft.slot = ai.slot; draft.title = ai.title; draft.note = ai.note
+            draft.draftId = ai.draftId; draft.items = ai.items
+        }
+        return try await addingLookup(to: draft, barcode: barcode)
+    }
+
+    private func addingLookup(to input: MealDraft, barcode: String?) async throws -> MealDraft {
+        var draft = input
         if let barcode, !barcode.isEmpty {
             // A failed lookup must not throw away the model call before it (the owner is standing in a shop).
             do {

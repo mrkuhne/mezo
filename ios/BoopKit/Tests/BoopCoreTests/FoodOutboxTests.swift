@@ -8,6 +8,11 @@ import UniformTypeIdentifiers
 /// Computes a canned draft and remembers what it was asked; it has no way to save anything.
 actor FakeDrafter: MealDrafting {
     private(set) var asked: [(date: Date, text: String?, photoBytes: Int?, barcode: String?)] = []
+    private(set) var clientRefs: [UUID] = []
+    func draft(date: Date, text: String?, photo: Data?, barcode: String?, clientRef: UUID) async throws -> MealDraft {
+        clientRefs.append(clientRef)
+        return try await draft(date: date, text: text, photo: photo, barcode: barcode)
+    }
     var fail: FoodFetchError?
     func setFail(_ e: FoodFetchError?) { fail = e }
     func draft(date: Date, text: String?, photo: Data?, barcode: String?) async throws -> MealDraft {
@@ -66,6 +71,25 @@ final class FoodOutboxTests {
         // ... and it survives a relaunch with the same instant, to the second.
         let (again, _) = make()
         #expect(await again.pendingDrafts().first?.capturedAt == afterMidnight)
+    }
+
+    /// Every queued capture, text-only included, drafts through a server job keyed by its queue id (mezo-r36n9.303), so
+    /// a retry after a slow poll picks up the same job instead of buying a second draft.
+    @Test func textOnly_capture_goesThroughJob() async throws {
+        let (food, _) = make()
+        let id = try await food.enqueueMeal(draft: MealCapture(text: "csirke rizzsel"), photoRef: nil, capturedAt: afterMidnight)
+        await food.flush()
+        #expect(await drafter.clientRefs == [id])
+    }
+
+    /// A slow poll is not „no net": the item stays queued for a later retry, no offline error is reported.
+    @Test func slowPoll_staysPendingNoOfflineError() async throws {
+        let (food, box) = make()
+        await drafter.setFail(.slow)
+        let id = try await food.enqueueMeal(draft: MealCapture(text: "csirke rizzsel"), photoRef: nil, capturedAt: afterMidnight)
+        await food.flush()
+        #expect(await box.queued(id) != nil)
+        #expect(await food.pendingDrafts().first.map { if case .ready = $0.state { false } else { true } } == true)
     }
 
     /// A drink queued offline is still a drink when the net computes it (`mezo-r36n9.160`): the sender stamps the

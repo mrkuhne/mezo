@@ -4,6 +4,15 @@ import OSLog
 /// Computes a meal draft — `FoodClient` in the app, a fake in tests. It can only draft: nothing here saves a meal.
 public protocol MealDrafting: Sendable {
     func draft(date: Date, text: String?, photo: Data?, barcode: String?) async throws -> MealDraft
+    /// The same draft through a server job keyed by the capture's id (mezo-r36n9.303): a slow model never times the
+    /// request out, and a retry with the same `clientRef` picks up the same job.
+    func draft(date: Date, text: String?, photo: Data?, barcode: String?, clientRef: UUID) async throws -> MealDraft
+}
+
+public extension MealDrafting {
+    func draft(date: Date, text: String?, photo: Data?, barcode: String?, clientRef: UUID) async throws -> MealDraft {
+        try await draft(date: date, text: text, photo: photo, barcode: barcode)
+    }
 }
 
 extension FoodClient: MealDrafting {}
@@ -40,7 +49,8 @@ public struct MealDraftSender: OutboxSender {
             photo = bytes
         }
         do {
-            var draft = try await drafter.draft(date: item.capturedAt, text: capture.text, photo: photo, barcode: capture.barcode)
+            var draft = try await drafter.draft(date: item.capturedAt, text: capture.text, photo: photo, barcode: capture.barcode,
+                                                clientRef: item.id)
             draft.photo = nil
             // A drink stays a drink (`mezo-r36n9.160`): the slot never falls back to the clock's window.
             if let slot = capture.kind.fixedSlot { draft.slot = slot }
