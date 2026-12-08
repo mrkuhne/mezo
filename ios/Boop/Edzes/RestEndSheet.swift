@@ -23,7 +23,7 @@ struct RestEndSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // One card holding both choices.
-                VKCard(padding: 6) {
+                KajaCard(padding: 6) {
                     VStack(spacing: 0) {
                         card(.vibrate, "Rezgés és rövid hang", "Alapból ez. Némított telefonon csak rezeg.")
                         Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12)

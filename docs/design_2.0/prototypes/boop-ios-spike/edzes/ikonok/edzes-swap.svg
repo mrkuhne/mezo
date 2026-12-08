@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-swap-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-swap-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="edzes-swap-body" gradientUnits="userSpaceOnUse" x1="20" y1="18" x2="96" y2="100"><stop offset="0" stop-color="#ffc74d"/><stop offset=".45" stop-color="#fa8521"/><stop offset="1" stop-color="#a84a08"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="109" rx="38" ry="6" fill="url(#edzes-swap-shadow)"/>
+  <g transform="translate(0 4)" fill="#7a3606" stroke="#7a3606">
+  <path d="M28.7 51.3 A32 32 0 0 1 83.8 36.6" fill="none" stroke-width="13" stroke-linecap="round"/><path d="M92.3 28.9 Q94.2 27.2 94.3 29.7 L95.0 46.7 Q95.2 49.2 92.7 48.9 L75.8 46.3 Q73.4 46.0 75.2 44.3 Z" stroke="none"/>
+  <path d="M91.3 64.7 A32 32 0 0 1 36.2 79.4" fill="none" stroke-width="13" stroke-linecap="round"/><path d="M27.7 87.1 Q25.8 88.8 25.7 86.3 L25.0 69.3 Q24.8 66.8 27.3 67.1 L44.2 69.7 Q46.6 70.0 44.8 71.7 Z" stroke="none"/>
+  </g>
+  <path d="M28.7 51.3 A32 32 0 0 1 83.8 36.6" fill="none" stroke="url(#edzes-swap-body)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M92.3 28.9 Q94.2 27.2 94.3 29.7 L95.0 46.7 Q95.2 49.2 92.7 48.9 L75.8 46.3 Q73.4 46.0 75.2 44.3 Z" fill="url(#edzes-swap-body)"/>
+  <path d="M91.3 64.7 A32 32 0 0 1 36.2 79.4" fill="none" stroke="url(#edzes-swap-body)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M27.7 87.1 Q25.8 88.8 25.7 86.3 L25.0 69.3 Q24.8 66.8 27.3 67.1 L44.2 69.7 Q46.6 70.0 44.8 71.7 Z" fill="url(#edzes-swap-body)"/>
+  <path d="M32 46 A30 30 0 0 1 60 29" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M84 76 A30 30 0 0 1 70 85" fill="none" stroke="#ffd08a" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="36" cy="38" r="2.4" fill="#fff" opacity=".9"/>
+</svg>

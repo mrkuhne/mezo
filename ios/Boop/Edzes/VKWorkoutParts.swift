@@ -42,8 +42,7 @@ struct VKWGlyph: View {
     let size: CGFloat
     init(_ name: String, _ color: Color, size: CGFloat) { self.name = name; self.color = color; self.size = size }
     var body: some View {
-        Image(systemName: vkWSymbol(name)).font(.system(size: size * 0.92, weight: .semibold))
-            .foregroundStyle(color).accessibilityHidden(true)
+        edzesIcon(vkWSymbol(name), hue: color, size: size * 0.92)
     }
 }
 
@@ -57,7 +56,7 @@ extension View {
                     RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).fill(.white.opacity(0.04))
                         .overlay(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).strokeBorder(VK.hairline))
                 } else {
-                    VKCardBackground()
+                    KajaGlass()
                 }
             }
             .padding(.horizontal, -h).padding(.vertical, -v)
@@ -365,7 +364,7 @@ struct VKInlineStepper: View {
             button("plus", "Több", onUp)
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
-        .background { VKCardBackground() }
+        .background { KajaGlass() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): \(value)")
         .accessibilityAdjustableAction { direction in
@@ -402,7 +401,7 @@ struct VKTimeRange: View {
     private var high: Int { Int((Double(minutes) * 1.1).rounded()) }
 
     var body: some View {
-        VKCard(padding: 16) {
+        KajaCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
                     VKNumber("\(low)–\(high)", unit: "perc", font: .system(.largeTitle, design: .rounded).weight(.semibold))
@@ -503,7 +502,7 @@ struct VKMissionCard<Photo: View>: View {
             .padding(.horizontal, 12).padding(.bottom, 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background { VKCardBackground() }
+        .background { KajaGlass() }
         .clipShape(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous)

@@ -19,7 +19,7 @@ struct MuscleWhySheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .terheles, eyebrow: "Miért ez a sáv", title: SubMuscles.groupName(muscle.muscle)) {
-            VKCard {
+            KajaCard {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .center) {
                         PlanTierPill(tier: tier)
@@ -82,7 +82,7 @@ struct MuscleWhySheet: View {
     }
 
     private func box(_ title: String, _ text: String) -> some View {
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(PlanInk.accent)
                 Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)

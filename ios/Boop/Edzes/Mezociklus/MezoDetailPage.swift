@@ -29,7 +29,7 @@ struct MezoDetailPage: View {
                                height: min(dayCardHeight, 360), widthFraction: 0.46) { item in dayCard(item.day) }
             }
             if !card.heat.isEmpty {
-                VKCard {
+                KajaCard {
                     VStack(alignment: .leading, spacing: 14) {
                         VKMezoHead(icon: "figure.arms.open", title: "Mit kapnak az izmok") { EmptyView() }
                         HStack(spacing: 18) {
@@ -119,9 +119,9 @@ struct MezoDetailPage: View {
 
     private func reportTeaser(_ id: String) -> some View {
         Button { showReport = true } label: {
-            VKCard {
+            KajaCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    VKCardHead(icon: "medal", title: "Hogy sikerült")
+                    EdzesCardHead(icon: "medal", title: "Hogy sikerült")
                     HStack(spacing: 16) {
                         MezoRing(value: card.adherence, hue: hue, size: 76)
                         VStack(alignment: .leading, spacing: 4) {
@@ -158,7 +158,7 @@ struct MezoDetailPage: View {
             Text("\(d.exerciseCount) gyakorlat").font(.footnote).monospacedDigit().foregroundStyle(VK.ink3)
         }
         .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background { VKCardBackground() }
+        .background { KajaGlass() }
         .accessibilityElement(children: .combine)
     }
 

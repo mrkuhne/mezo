@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-barbell-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-barbell-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="edzes-barbell-plate" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffc74d"/><stop offset="0.4" stop-color="#fa8521"/><stop offset="1" stop-color="#a84a08"/></radialGradient>
+    <linearGradient id="edzes-barbell-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c55a0c"/><stop offset="1" stop-color="#6e2c04"/></linearGradient>
+    <linearGradient id="edzes-barbell-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f8"/><stop offset="0.45" stop-color="#9aa1ae"/><stop offset="1" stop-color="#3a3f49"/></linearGradient>
+    <linearGradient id="edzes-barbell-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd08a" stop-opacity="0.8"/><stop offset="0.4" stop-color="#ffd08a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="50" ry="6" fill="url(#edzes-barbell-shadow)"/>
+  <rect x="6" y="55" width="108" height="9" rx="4.5" fill="url(#edzes-barbell-bar)"/>
+  <ellipse cx="34" cy="60" rx="13" ry="38" fill="url(#edzes-barbell-edge)"/>
+  <ellipse cx="28" cy="60" rx="13" ry="38" fill="url(#edzes-barbell-plate)"/>
+  <ellipse cx="28" cy="60" rx="13" ry="38" fill="url(#edzes-barbell-rim)"/>
+  <ellipse cx="92" cy="60" rx="13" ry="38" fill="url(#edzes-barbell-edge)"/>
+  <ellipse cx="86" cy="60" rx="13" ry="38" fill="url(#edzes-barbell-plate)"/>
+  <ellipse cx="86" cy="60" rx="13" ry="38" fill="url(#edzes-barbell-rim)"/>
+  <ellipse cx="28" cy="60" rx="4" ry="10" fill="#7a3606" opacity=".6"/>
+  <ellipse cx="86" cy="60" rx="4" ry="10" fill="#7a3606" opacity=".6"/>
+  <rect x="40" y="56" width="40" height="3" rx="1.5" fill="#fff" opacity=".6"/>
+  <path d="M22 36 C20 44 19 52 19 60 C19 52 21 44 25 30 Z" fill="url(#edzes-barbell-gloss)" opacity=".9"/>
+  <ellipse cx="22" cy="44" rx="3.2" ry="12" fill="url(#edzes-barbell-gloss)" opacity=".8"/>
+  <ellipse cx="80" cy="44" rx="3" ry="11" fill="url(#edzes-barbell-gloss)" opacity=".6"/>
+  <circle cx="23" cy="76" r="2.6" fill="#fff" opacity=".85"/>
+</svg>

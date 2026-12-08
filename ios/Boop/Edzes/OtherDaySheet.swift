@@ -11,7 +11,7 @@ struct OtherDaySheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .terheles, eyebrow: "Másik nap", title: "Melyik napot csinálod ma?") {
-            VKCard(padding: 0) {
+            KajaCard(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(choices.enumerated()), id: \.element.id) { i, c in
                         if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }

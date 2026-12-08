@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-dumbbell-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-dumbbell-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="edzes-dumbbell-head" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#a7adba"/><stop offset="0.35" stop-color="#5b616e"/><stop offset="0.8" stop-color="#2c3038"/><stop offset="1" stop-color="#1b1d23"/></linearGradient>
+    <linearGradient id="edzes-dumbbell-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d35"/><stop offset="1" stop-color="#121318"/></linearGradient>
+    <linearGradient id="edzes-dumbbell-grip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc74d"/><stop offset="0.45" stop-color="#fa8521"/><stop offset="1" stop-color="#a84a08"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="46" ry="6" fill="url(#edzes-dumbbell-shadow)"/>
+  <g transform="rotate(-16 60 62)">
+  <rect x="36" y="56" width="48" height="16" rx="6" fill="#7a3606"/>
+  <rect x="36" y="52" width="48" height="16" rx="6" fill="url(#edzes-dumbbell-grip)"/>
+  <rect x="40" y="54" width="40" height="4.5" rx="2.2" fill="url(#edzes-dumbbell-gloss)" opacity=".85"/>
+  <path d="M19.3 34.4 Q21.0 32.0 24.0 32.0 L26.0 32.0 Q29.0 32.0 30.7 34.4 L36.3 42.2 Q38.0 44.6 38.0 47.6 L38.0 80.4 Q38.0 83.4 36.3 85.8 L30.7 93.6 Q29.0 96.0 26.0 96.0 L24.0 96.0 Q21.0 96.0 19.3 93.6 L13.7 85.8 Q12.0 83.4 12.0 80.4 L12.0 47.6 Q12.0 44.6 13.7 42.2 Z" fill="url(#edzes-dumbbell-side)"/>
+  <path d="M19.3 30.4 Q21.0 28.0 24.0 28.0 L26.0 28.0 Q29.0 28.0 30.7 30.4 L36.3 38.2 Q38.0 40.6 38.0 43.6 L38.0 76.4 Q38.0 79.4 36.3 81.8 L30.7 89.6 Q29.0 92.0 26.0 92.0 L24.0 92.0 Q21.0 92.0 19.3 89.6 L13.7 81.8 Q12.0 79.4 12.0 76.4 L12.0 43.6 Q12.0 40.6 13.7 38.2 Z" fill="url(#edzes-dumbbell-head)"/>
+  <path d="M89.3 34.4 Q91.0 32.0 94.0 32.0 L96.0 32.0 Q99.0 32.0 100.7 34.4 L106.3 42.2 Q108.0 44.6 108.0 47.6 L108.0 80.4 Q108.0 83.4 106.3 85.8 L100.7 93.6 Q99.0 96.0 96.0 96.0 L94.0 96.0 Q91.0 96.0 89.3 93.6 L83.7 85.8 Q82.0 83.4 82.0 80.4 L82.0 47.6 Q82.0 44.6 83.7 42.2 Z" fill="url(#edzes-dumbbell-side)"/>
+  <path d="M89.3 30.4 Q91.0 28.0 94.0 28.0 L96.0 28.0 Q99.0 28.0 100.7 30.4 L106.3 38.2 Q108.0 40.6 108.0 43.6 L108.0 76.4 Q108.0 79.4 106.3 81.8 L100.7 89.6 Q99.0 92.0 96.0 92.0 L94.0 92.0 Q91.0 92.0 89.3 89.6 L83.7 81.8 Q82.0 79.4 82.0 76.4 L82.0 43.6 Q82.0 40.6 83.7 38.2 Z" fill="url(#edzes-dumbbell-head)"/>
+  <rect x="34" y="34" width="6" height="52" rx="3" fill="url(#edzes-dumbbell-grip)"/>
+  <rect x="80" y="34" width="6" height="52" rx="3" fill="url(#edzes-dumbbell-grip)"/>
+  <rect x="16" y="34" width="5" height="32" rx="2.5" fill="url(#edzes-dumbbell-gloss)" opacity=".8"/>
+  <rect x="86" y="34" width="4.5" height="28" rx="2.2" fill="url(#edzes-dumbbell-gloss)" opacity=".6"/>
+  <path d="M19.3 30.4 Q21.0 28.0 24.0 28.0 L26.0 28.0 Q29.0 28.0 30.7 30.4 L36.3 38.2 Q38.0 40.6 38.0 43.6 L38.0 76.4 Q38.0 79.4 36.3 81.8 L30.7 89.6 Q29.0 92.0 26.0 92.0 L24.0 92.0 Q21.0 92.0 19.3 89.6 L13.7 81.8 Q12.0 79.4 12.0 76.4 L12.0 43.6 Q12.0 40.6 13.7 38.2 Z" fill="none" stroke="#c9ced8" stroke-opacity=".35" stroke-width="1.2"/>
+  <path d="M89.3 30.4 Q91.0 28.0 94.0 28.0 L96.0 28.0 Q99.0 28.0 100.7 30.4 L106.3 38.2 Q108.0 40.6 108.0 43.6 L108.0 76.4 Q108.0 79.4 106.3 81.8 L100.7 89.6 Q99.0 92.0 96.0 92.0 L94.0 92.0 Q91.0 92.0 89.3 89.6 L83.7 81.8 Q82.0 79.4 82.0 76.4 L82.0 43.6 Q82.0 40.6 83.7 38.2 Z" fill="none" stroke="#c9ced8" stroke-opacity=".35" stroke-width="1.2"/>
+  <circle cx="22" cy="76" r="2.6" fill="#fff" opacity=".85"/>
+  </g>
+</svg>

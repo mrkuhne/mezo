@@ -93,7 +93,7 @@ struct BlockLoadPage: View {
             VKSectionTitle("Izmonként")
             Text("Ahol a legtöbb hely van, elöl").font(.footnote).foregroundStyle(VK.ink3)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4).padding(.bottom, 8)
-            VKCard(padding: 0) {
+            KajaCard(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(bands.enumerated()), id: \.element.id) { i, band in
                         if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
@@ -191,7 +191,7 @@ private struct MuscleWeeksPage: View {
                 VKStat(value: "\(band.mrv)", unit: "szett", label: "ennyit bír el"),
             ], hue: VK.terheles2)
             if NKBodyMark.canDraw(band.muscle) {
-                VKCard {
+                KajaCard {
                     VStack(alignment: .leading, spacing: 10) {
                         VKMezoHead(icon: "figure.arms.open", title: "Hol van") { EmptyView() }
                         NKBodyMap([NKBodyHeat(muscle: band.muscle, level: 1)], hue: hue)
@@ -202,7 +202,7 @@ private struct MuscleWeeksPage: View {
                 }
             }
             VKSectionTitle("Hétről hétre")
-            VKCard(padding: 0) {
+            KajaCard(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(band.weeks.enumerated()), id: \.element.week) { i, week in
                         if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
