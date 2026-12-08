@@ -1975,5 +1975,19 @@
       "mezo-r36n9.288.24"
     ],
     "mi_valtozott": "A Ma oldal kártyái a saját színükkel színezett fényes üvegen állnak, a fejükben rajzolt ikonnal. A Kaja kártyán láng, csirkecomb, kenyér és avokádó jelzi a kalóriát és a három fő tápanyagot, mindegyik alatt egy vékony fénylő csíkkal. Az idővonal elemei a Kaja oldal mintájára készültek (üveg, szín, rajzolt ikon, az étkezésnél kalória és fehérje, az alvásnál a pontszám), órarács nélkül. A Terhelés, Regeneráció és Alvás oldal értékkártyái és idővonala ugyanígy néz ki. Javítva: a színezett kártyák sarkán eddig egy szögletes folt látszott (a Kaja oldalon is), ez eltűnt. Nagy betűméretnél a Sport kártya gombja és az idővonal időpontja már nem törik szét."
+  },
+  "6fc582f10": {
+    "cim": "Kaja-minta D: Napló, Test, szobák, lapok, „+” panel, beszélgetés",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.25"
+    ],
+    "mi_valtozott": "A Napló, a Test, az Alvás, a Súly és a Sport szoba, a check-in, az esti zárás, a rögzítő lapok, a „+” panel és a Boop-beszélgetés kártyái és sorai most a saját színükben derengenek, a lapos korongok helyén a rajzolt térbeli ikonok vannak (alvás, súly, kiegészítő, check-in, napló, fotó, vonalkód, sport…), a fő gombok fehér kapszulák (például a Napló „Bejelentkezés” gombja). Javult az is, hogy a színes derengés szögletesen kilógott a kártyák sarkán — a Kaja oldalon is."
   }
 }
