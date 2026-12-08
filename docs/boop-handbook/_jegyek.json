@@ -3765,9 +3765,9 @@
     "tipus": "Funkció",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Test",
+      "Apple Health és adatok",
       "Ma",
-      "Kaja"
+      "Étel"
     ],
     "mit_kapsz": "Egy helyen, a Test fülön beállíthatod a testadataidat, a súlycélodat (három tempóval) és az alvásigényedet, egy rövid vezetett beállítással. Látod, honnan jön a napi kalóriád és mit tanult az app, és hétfőnként egy kártya megmutatja a heti tanulást, ahol a hiányosan felírt napokat megjelölheted.",
     "session": "Test — testadatok és célok",
@@ -3778,7 +3778,7 @@
     "tipus": "Hiba",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Test",
+      "Apple Health és adatok",
       "Ma"
     ],
     "mit_kapsz": "Ha net nélkül nyomod meg a „Rendben”-t a hétfői kártyán, az app szól, hogy később eltünteti; utazáskor a „tegnap” a fiókod időzónája szerint számít.",

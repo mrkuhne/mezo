@@ -2936,8 +2936,8 @@
   "d-2026-12-08-testadatok": {
     "datum": "2026-12-08",
     "terulet": [
-      "Test",
-      "Célok és évad"
+      "Apple Health és adatok",
+      "Évad"
     ],
     "cim": "Testadatok és célok egy helyen a Test fülön, vezetett beállítással",
     "levaltotta": "—",
@@ -2949,7 +2949,7 @@
   "d-2026-12-08-heti-tanulas": {
     "datum": "2026-12-08",
     "terulet": [
-      "Test",
+      "Apple Health és adatok",
       "Ma"
     ],
     "cim": "Hétfői tanulás-kártya és részletes heti oldal, a kiszűrési szabály marad",
