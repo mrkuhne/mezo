@@ -54,7 +54,7 @@ struct ReminderActionsTests {
     let userId = UUID()
 
     private func parts() -> HeadlessContext.Parts {
-        HeadlessContext.parts(userId: userId, base: base)!
+        HeadlessContext.parts(userId: userId, base: base, clock: { [now] in now })!
     }
 
     @Test func doneTicksTheOccurrence() async {

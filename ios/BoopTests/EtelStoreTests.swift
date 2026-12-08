@@ -190,7 +190,7 @@ struct EtelStoreTests {
                                     sender: RetryingSender(), line: { _, _ in "" },
                                     snapshot: { _ in CheckInSnapshotValue(hrBpm: 78, hrvMs: 38, hrvUsualMs: 50) }, plans: nil,
                                     clock: { now }, calendar: .current)
-        let reminders = ReminderStore(fileURL: root.appendingPathComponent("reminders.json"))
+        let reminders = ReminderStore(fileURL: root.appendingPathComponent("reminders.json"), clock: { now })
         let linked = Reminder(title: "Reggeli kiegészítők", hour: 8, minute: 0, repeats: .daily, strength: .alarm,
                               link: .supplement(daypart: "morning"))
         let other = Reminder(title: "Este", hour: 21, minute: 0, repeats: .daily, link: .supplement(daypart: "evening"))
@@ -213,7 +213,7 @@ struct EtelStoreTests {
                                     sender: RetryingSender(), line: { _, _ in "" },
                                     snapshot: { _ in CheckInSnapshotValue(hrBpm: 78, hrvMs: 38, hrvUsualMs: 50) }, plans: nil,
                                     clock: { now }, calendar: .current)
-        let reminders = ReminderStore(fileURL: root.appendingPathComponent("reminders.json"))
+        let reminders = ReminderStore(fileURL: root.appendingPathComponent("reminders.json"), clock: { now })
         let linked = Reminder(title: "Reggeli", hour: 8, minute: 0, repeats: .daily, strength: .alarm, link: .supplement(daypart: "morning"))
         reminders.upsert(linked)
         env.reminderStore = { reminders }
