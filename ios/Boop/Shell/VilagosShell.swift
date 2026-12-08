@@ -3,7 +3,8 @@ import BoopCore
 import BoopDesign
 
 /// **The new shell** (spec §5.1, §11, `mezo-r36n9.288.3`): four tabs — Ma · Napló · Edzés · Test — a separate „+",
-/// and the „Kérdezd Boopot" bar on every tab. Rooms, score pages and the chat lie over the tabs as layers (never as
+/// and the „Kérdezd Boopot" bar on every tab. It is the native tab bar (`mezo-r36n9.288.18`): scrolling down on any
+/// tab folds it into one row — the tab's icon · Kérdezd Boopot · „+" — and scrolling up or a tap on the icon opens it. Rooms, score pages and the chat lie over the tabs as layers (never as
 /// presentations: the shell's own sheets and covers must stay free to present — boop-ios.md §9). Every destination
 /// goes through `shellPlace(for:)`, which answers nil for a hidden area.
 ///
@@ -14,8 +15,6 @@ struct VilagosShell: View {
     @State private var room: RoomEntry?
     @State private var score: ScoreKind?
     @State private var chat = false
-    /// Tabs opened at least once stay alive (the Edzés room keeps its place); the others are not built at launch.
-    @State private var visited: Set<VKTab> = []
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -72,12 +71,11 @@ struct VilagosShell: View {
                     .zIndex(5)
             }
         }
-        .onAppear { visited.insert(tab) }
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
         // „back to the workout" (rest-over notification, Lock Screen card): the player lives on the Edzés tab, which
-        // stays mounted once visited — bring it up so the player opens there, not over another tab
+        // stays mounted once opened (TabView keeps it) — bring it up so the player opens there, not over another tab
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
@@ -129,7 +127,6 @@ struct VilagosShell: View {
     }
 
     private func select(_ t: VKTab) {
-        visited.insert(t)
         tabRaw = t.rawValue
     }
 
@@ -202,6 +199,7 @@ private struct AskBoopAccessory: View {
         .accessibilityLabel("Kérdezd Boopot")
         .accessibilityHint("Megnyitja a beszélgetést Booppal")
         .accessibilityAddTraits(.isButton)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 
