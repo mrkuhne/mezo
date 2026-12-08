@@ -53,7 +53,7 @@ csempék, a Kaja zöldje, a jutalomnál ugyanaz a számlap kés és villa közö
 **Ugyanaz az ikon mindenhol.** A kalória (láng), a fehérje (csirkecomb), a szénhidrát (kenyér) és a zsír (avokádó)
 mindenhol ugyanazzal a rajzolt ikonnal jelenik meg: a jutalomképernyőn, a rögzítő összesítőjében és a tányér minden
 során, az idővonal étkezésein, a Makrók kártyán, a Kaja-céloknál (a rost, víz, cukor, só és telített zsír is a saját
-ikonjával), a keresés és a recept- és kamralista soraiban. Betűk („F / Sz / Zs”) sehol nincsenek többé.
+ikonjával), a keresés és a recept- és kamralista soraiban. Betűk („F / Sz / Zs”) sehol nincsenek többé. Az égetett energia (a Nettó energia kártyán, az edzés utáni összegzőn és a Ma oldal „Aktív energia” sorában) villám ikont kap, hogy a láng csak az evett kalóriát jelentse.
 
 ## Hogyan működik
 - A pontszám **csak akkor nyílik meg**, ha a napi kalóriacélod legalább 40 %-át rögzítetted; addig a számlap

@@ -398,6 +398,9 @@ Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
   `KajaMacroIcon` (bare; Makrók card, goals). Never letters ("F / Sz / Zs") or plain "kcal · g fehérje" text again.
   Goals use `KVGoal.art`: the macro icons, the factor icons where one matches (rost, víz, cukor, só, telített zsír),
   `kaja-micros` for the rest. Kit target name: `VKMacroTile` / `VKMacroChip`.
+- **Burned (active) energy = the drawn bolt** `kaja-edzes-bolt` (`burnedEnergyArt` / `burnedEnergySymbol` in
+  `KajaMacro.swift`): Kaja net-energy card, workout summary, Ma „Aktív energia”. The flame only ever means eaten kcal
+  (owner 2026-12-08, `mezo-r36n9.300`).
 - **Food-group drawings** (food rows, pantry rows and page header, recipe parts):
   `ios/Boop/Etel/EtelArt.xcassets/food-<art>.imageset`, picked by `EtelGroup.of(category).art`; shown at 36 in a 38
   frame (search rows `ios/Boop/Kaja/KajaSubpages.swift`, `Row.picture`); the pantry page header shows it large with
