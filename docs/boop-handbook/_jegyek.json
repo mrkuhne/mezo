@@ -3548,5 +3548,16 @@
     "mit_kapsz": "Ha bármelyik fülön lefelé görgetsz, az alsó sáv és a „Kérdezd Boopot” sor egyetlen keskeny sorrá húzódik össze: balra az a fül, ahol vagy, középen a „Kérdezd Boopot”, jobbra a plusz. Felfelé görgetve vagy a fül ikonjára koppintva újra kinyílik. Így több hely jut a tartalomnak.",
     "session": "Boop — összecsukódó sáv",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.299": {
+    "cim": "Egy sport-teszt hibásan bukik a főágon",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Egy automatikus ellenőrzés, ami azt nézi, hogy a net nélkül rögzített sport a net visszatértekor egyszer felmegy-e, most mindig bukik. Ha kijavítjuk, újra megbízhatóan jelez, ha ez a funkció elromlik.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }
