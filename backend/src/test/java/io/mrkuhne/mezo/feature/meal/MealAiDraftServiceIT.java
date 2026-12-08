@@ -448,4 +448,55 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         assertThat(res.getItems().getFirst().getPantryItemId()).isEqualTo(pantry.getId()); // by name, the code was ignored
     }
+
+    @Test
+    void hybrid_validId_isUsed() {
+        UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
+        PantryItemEntity pantry = pantryItemPopulator.createFood(owner, "Teljes kiőrlésű pehely", LocalDate.now().plusDays(30));
+
+        String json = """
+            {"slot":"breakfast","title":null,"note":null,"items":[
+              {"name":"zabkása","searchTerms":[],"amount":70,"unit":"g","amountSource":"stated","code":null,
+               "pantryItemId":"%s","recipeId":null,"kcal":250,"proteinG":9,"carbsG":40,"fatG":5}
+            ]}""".formatted(pantry.getId());
+        MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
+
+        MealAiDraftItem line = res.getItems().getFirst();
+        assertThat(line.getSource()).isEqualTo("pantry");
+        assertThat(line.getPantryItemId()).isEqualTo(pantry.getId()); // nothing lexical links the words: the id did
+        assertThat(line.getNeedsReview()).isFalse();
+        assertThat(line.getAmount()).isEqualByComparingTo("70");
+        assertThat(line.getSaidName()).isEqualTo("zabkása");
+    }
+
+    @Test
+    void hybrid_inventedId_fallsBackToMatcher() {
+        UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
+        PantryItemEntity pantry = pantryItemPopulator.createFood(owner, "Zabpehely", LocalDate.now().plusDays(30));
+
+        String json = """
+            {"slot":"breakfast","title":null,"note":null,"items":[
+              {"name":"zabpehely","searchTerms":[],"amount":60,"unit":"g","amountSource":"stated","code":null,
+               "pantryItemId":"%s","recipeId":"not-a-uuid","kcal":220,"proteinG":8,"carbsG":38,"fatG":4}
+            ]}""".formatted(UUID.randomUUID());
+        MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
+
+        assertThat(res.getItems().getFirst().getPantryItemId()).isEqualTo(pantry.getId()); // the matcher, by name
+    }
+
+    @Test
+    void hybrid_code_mapsToShelfItem() {
+        UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
+        PantryItemEntity usual = pantryItemPopulator.createFood(owner, "Teljes kiőrlésű pehely", LocalDate.now().plusDays(30));
+        mealPopulator.createPantryMeal(owner, usual, LocalDate.now().minusDays(1)); // on his list as code 1
+
+        String json = """
+            {"slot":"breakfast","title":null,"note":null,"items":[
+              {"name":"zabkása","searchTerms":[],"amount":50,"unit":"g","amountSource":"stated","code":1,
+               "pantryItemId":null,"recipeId":null,"kcal":190,"proteinG":7,"carbsG":32,"fatG":3}
+            ]}""";
+        MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
+
+        assertThat(res.getItems().getFirst().getPantryItemId()).isEqualTo(usual.getId());
+    }
 }

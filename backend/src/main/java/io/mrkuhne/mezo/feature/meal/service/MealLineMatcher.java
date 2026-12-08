@@ -75,6 +75,71 @@ public final class MealLineMatcher {
         return List.copyOf(best.values());
     }
 
+    /** What the model said the item IS: a shelf row or a recipe, already checked against his shelf / recipes. */
+    public record Claim(UUID pantryItemId, UUID recipeId) {
+    }
+
+    /**
+     * The model's pick, validated: its personal-list code first, else a copied shelf id / recipe id. Null when it
+     * gave none or the code / id is unknown (invented, malformed or not his) — the matcher then decides alone.
+     */
+    public static Claim validClaim(RecognizedItem item, Map<Integer, MealPersonalList.Entry> codes,
+            List<ShelfRef> shelf, List<RecipeRef> recipes) {
+        MealPersonalList.Entry coded = item.code() == null ? null : codes.get(item.code());
+        if (coded != null) {
+            return new Claim(coded.food().pantryItemId(), coded.food().recipeId());
+        }
+        UUID pantryId = parseId(item.pantryItemId());
+        if (pantryId != null && shelf.stream().anyMatch(s -> s.pantryItemId().equals(pantryId))) {
+            return new Claim(pantryId, null);
+        }
+        UUID recipeId = parseId(item.recipeId());
+        if (recipeId != null && recipes.stream().anyMatch(r -> r.id().equals(recipeId))) {
+            return new Claim(null, recipeId);
+        }
+        return null;
+    }
+
+    private static UUID parseId(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.strip());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * {@link #match} with the model's validated claim: a dominant learned alias still wins first (what he taught
+     * beats what the model says); else the claim is taken as HIGH; else the lexical + habit matcher decides.
+     */
+    public static MatchResult matchClaimed(RecognizedItem item, List<AliasHit> aliases, Claim claim,
+            List<Candidate> shortlist, Map<UUID, HabitStat> habits, List<RecipeRef> recipes, List<ShelfRef> shelf) {
+        Map<UUID, ShelfRef> shelfById = new LinkedHashMap<>();
+        shelf.forEach(s -> shelfById.put(s.pantryItemId(), s));
+        Map<UUID, RecipeRef> recipeById = new LinkedHashMap<>();
+        recipes.forEach(r -> recipeById.put(r.id(), r));
+        MatchResult byAlias = decideByAlias(aliases, shelfById, recipeById, habits);
+        if (byAlias != null) {
+            return byAlias;
+        }
+        if (claim != null) {
+            if (claim.pantryItemId() != null && shelfById.containsKey(claim.pantryItemId())) {
+                ShelfRef s = shelfById.get(claim.pantryItemId());
+                return new MatchResult(new MatchOption(s.pantryItemId(), s.catalogId(), null, s.name(), 1.0,
+                    habits.getOrDefault(s.pantryItemId(), HabitStat.NONE)), Confidence.HIGH, List.of());
+            }
+            if (claim.recipeId() != null && recipeById.containsKey(claim.recipeId())) {
+                RecipeRef r = recipeById.get(claim.recipeId());
+                return new MatchResult(new MatchOption(null, null, r.id(), r.name(), 1.0,
+                    habits.getOrDefault(r.id(), HabitStat.NONE)), Confidence.HIGH, List.of());
+            }
+        }
+        return match(item, aliases, shortlist, habits, recipes, shelf);
+    }
+
     public static MatchResult match(RecognizedItem item, List<AliasHit> aliases, List<Candidate> shortlist,
             Map<UUID, HabitStat> habits, List<RecipeRef> recipes, List<ShelfRef> shelf) {
         Map<UUID, ShelfRef> shelfByCatalog = new LinkedHashMap<>();

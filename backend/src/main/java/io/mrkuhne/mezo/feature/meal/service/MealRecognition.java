@@ -22,14 +22,23 @@ public final class MealRecognition {
     public record RecognizedItem(String name, List<String> searchTerms, BigDecimal amount, String unit,
             AmountSource amountSource, BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG,
             BigDecimal fatG, BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG,
-            Integer code) {
+            Integer code, String pantryItemId, String recipeId) {
+
+        /** Without a catalog id / recipe id claim. */
+        public RecognizedItem(String name, List<String> searchTerms, BigDecimal amount, String unit,
+                AmountSource amountSource, BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG,
+                BigDecimal fatG, BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG,
+                Integer code) {
+            this(name, searchTerms, amount, unit, amountSource, kcal, proteinG, carbsG, fatG, fiberG, sugarG, saltG,
+                saturatedFatG, code, null, null);
+        }
 
         /** Without a personal-list code. */
         public RecognizedItem(String name, List<String> searchTerms, BigDecimal amount, String unit,
                 AmountSource amountSource, BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG,
                 BigDecimal fatG, BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG) {
             this(name, searchTerms, amount, unit, amountSource, kcal, proteinG, carbsG, fatG, fiberG, sugarG, saltG,
-                saturatedFatG, null);
+                saturatedFatG, null, null, null);
         }
     }
 
@@ -93,6 +102,36 @@ public final class MealRecognition {
         return SYSTEM_PROMPT_NEUTRAL;
     }
 
+    private static final String HYBRID_PROMPT = SYSTEM_PROMPT
+        .replace("\"saturatedFatG\":number|null,\"code\":integer|null}]}",
+            "\"saturatedFatG\":number|null,\"code\":integer|null,\"pantryItemId\":string|null,\"recipeId\":string|null}]}")
+        .replace("- Nothing edible recognized", """
+        - pantryItemId / recipeId: when the food is clearly the same item as a line of the PANTRY CATALOG or the
+          RECIPES below, copy its EXACT id; otherwise null. NEVER invent or alter an id. When the food is also on
+          the PERSONAL LIST, give the code as well. The server checks every id and code.
+        - Nothing edible recognized""");
+
+    private static final String HYBRID_PROMPT_NEUTRAL = HYBRID_PROMPT
+        .replace("from Hungarian free text", "from free text")
+        .replace("in plain Hungarian", "in plain language")
+        .replace("short Hungarian synonyms", "short synonyms")
+        .replace("short Hungarian meal title", "short meal title");
+
+    /**
+     * The hybrid prompt: rules, then the owner's catalog (his shelf + recipes, with ids; stable, so cacheable), then
+     * the personal list (codes; changes with his habits, so last). Sections are pre-rendered; blank = omitted.
+     */
+    public static String hybridPrompt(String catalogSection, String personalSection, boolean hungarian) {
+        StringBuilder sb = new StringBuilder(hungarian ? HYBRID_PROMPT : HYBRID_PROMPT_NEUTRAL);
+        if (catalogSection != null && !catalogSection.isBlank()) {
+            sb.append('\n').append(catalogSection);
+        }
+        if (personalSection != null && !personalSection.isBlank()) {
+            sb.append('\n').append(personalSection);
+        }
+        return sb.toString();
+    }
+
     /** The prompt followed by the owner's personal list ({@link MealPersonalList#promptSection}); blank list = plain prompt. */
     public static String systemPrompt(String personalSection, boolean hungarian) {
         String base = hungarian ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
@@ -102,7 +141,8 @@ public final class MealRecognition {
     /** Raw answer shape: the enum and the search-term list are normalised after reading. */
     private record RawItem(String name, List<String> searchTerms, BigDecimal amount, String unit,
             String amountSource, BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG,
-            BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG, Integer code) {
+            BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG, Integer code,
+            String pantryItemId, String recipeId) {
     }
 
     private record Raw(String slot, String title, String note, List<RawItem> items) {
@@ -122,11 +162,16 @@ public final class MealRecognition {
         }
     }
 
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
+    }
+
     private static RecognizedItem toItem(RawItem r) {
         List<String> terms = r.searchTerms() == null ? List.of() : r.searchTerms().stream()
             .filter(t -> t != null && !t.isBlank()).map(String::strip).limit(MAX_SEARCH_TERMS).toList();
         AmountSource source = "stated".equalsIgnoreCase(r.amountSource()) ? AmountSource.STATED : AmountSource.ESTIMATED;
         return new RecognizedItem(r.name(), terms, r.amount(), r.unit(), source, r.kcal(), r.proteinG(),
-            r.carbsG(), r.fatG(), r.fiberG(), r.sugarG(), r.saltG(), r.saturatedFatG(), r.code());
+            r.carbsG(), r.fatG(), r.fiberG(), r.sugarG(), r.saltG(), r.saturatedFatG(), r.code(),
+            blankToNull(r.pantryItemId()), blankToNull(r.recipeId()));
     }
 }

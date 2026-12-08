@@ -31,4 +31,24 @@ class MealRecognitionTest {
         assertThat(MealRecognition.systemPrompt()).contains("saturatedFatG especially");
         assertThat(MealRecognition.systemPromptNeutral()).doesNotContain("Hungarian free text");
     }
+
+    @Test
+    void hybridPrompt_carriesCatalogThenPersonalList_andTheIdRule() {
+        String prompt = MealRecognition.hybridPrompt("PANTRY CATALOG (id | name | brand | serving):\nx | A | - | 100 g\n",
+            "PERSONAL LIST (code | name | serving):\n1 | A | 100 g\n", true);
+
+        assertThat(prompt).contains("pantryItemId / recipeId", "NEVER invent or alter an id");
+        assertThat(prompt.indexOf("PANTRY CATALOG")).isLessThan(prompt.indexOf("PERSONAL LIST (code"));
+        assertThat(MealRecognition.hybridPrompt("", "", false)).doesNotContainIgnoringCase("hungarian");
+    }
+
+    @Test
+    void parse_readsClaimedIds() {
+        var rec = MealRecognition.parse("{\"slot\":\"snack\",\"title\":null,\"note\":null,\"items\":[{\"name\":\"a\","
+            + "\"searchTerms\":[],\"amount\":1,\"unit\":\"g\",\"amountSource\":\"stated\",\"kcal\":1,\"proteinG\":0,"
+            + "\"carbsG\":0,\"fatG\":0,\"code\":3,\"pantryItemId\":\"abc\",\"recipeId\":\"\"}]}");
+        assertThat(rec.items().getFirst().code()).isEqualTo(3);
+        assertThat(rec.items().getFirst().pantryItemId()).isEqualTo("abc");
+        assertThat(rec.items().getFirst().recipeId()).isNull();
+    }
 }

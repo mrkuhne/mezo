@@ -35,7 +35,6 @@ import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -80,8 +79,6 @@ public class MealAiDraftService {
     /** Confidence of a LOW-matched line: it is flagged for review, the number only has to read "not sure". */
     private static final BigDecimal LOW_CONFIDENCE = new BigDecimal("0.5");
     private static final int PAST_AMOUNTS_LIMIT = 20;
-    /** A personal-list code outweighs any learned alias (the matcher needs 2x the runner-up). */
-    private static final int CODE_ALIAS_USES = 1_000_000;
     private static final Set<String> SERVING_UNITS = Set.of("adag", "db", "tál", "serving", "portion");
     private static final int MAX_ALTERNATIVES = 3;
 
@@ -136,7 +133,7 @@ public class MealAiDraftService {
         Ctx base = loadContext(userId);
         List<MealPersonalList.Entry> personal = MealPersonalList.top(
                 mealHabits.forOwner(userId, null), base.foods(), MealPersonalList.LIMIT);
-        String systemPrompt = MealRecognition.systemPrompt(
+        String systemPrompt = MealRecognition.hybridPrompt(catalogSection(base),
                 MealPersonalList.promptSection(personal), "hu".equals(messages.language()));
         String userMessage = text == null ? "" : text;
 
@@ -190,6 +187,23 @@ public class MealAiDraftService {
             List<ShelfRef> shelf, Map<UUID, RecipeEntity> recipeById, List<RecipeRef> recipeRefs,
             Map<UUID, MealPersonalList.Food> foods, Map<UUID, HabitStat> habits,
             Map<Integer, MealPersonalList.Entry> codes) {
+    }
+
+    /** The old catalog block, ids and all: his shelf rows and recipes (the model copies an id, the server checks it). */
+    private String catalogSection(Ctx ctx) {
+        StringBuilder sb = new StringBuilder("PANTRY CATALOG (id | name | brand | serving):\n");
+        for (PantryItemEntity p : ctx.shelfById().values()) {
+            var c = p.getCatalog();
+            sb.append(p.getId()).append(" | ").append(c.getName()).append(" | ")
+              .append(c.getBrand() == null ? "-" : c.getBrand()).append(" | ")
+              .append(c.getServingAmount() == null ? "100" : c.getServingAmount())
+              .append(' ').append(c.getServingUnit() == null ? "g" : c.getServingUnit()).append('\n');
+        }
+        sb.append("\nRECIPES (id | name):\n");
+        for (RecipeEntity r : ctx.recipeById().values()) {
+            sb.append(r.getId()).append(" | ").append(r.getName()).append('\n');
+        }
+        return sb.toString();
     }
 
     private Ctx loadContext(UUID userId) {
@@ -264,15 +278,14 @@ public class MealAiDraftService {
         if (item.name() == null || item.name().isBlank()) {
             return null;
         }
-        List<AliasHit> aliases = new ArrayList<>(foodAliasService.lookup(ctx.userId(), item.name()));
-        MealPersonalList.Entry coded = item.code() == null ? null : ctx.codes().get(item.code());
-        if (coded != null) { // the model said "this is item N of his list": as sure as a well-used alias
-            aliases.add(0, new AliasHit(coded.food().pantryItemId(), coded.food().recipeId(), CODE_ALIAS_USES, Instant.now()));
-        } else if (item.code() != null) {
-            log.warn("Meal AI draft: unknown personal-list code {} for '{}' — matcher decides", item.code(), item.name());
+        List<AliasHit> aliases = foodAliasService.lookup(ctx.userId(), item.name());
+        MealLineMatcher.Claim claim = MealLineMatcher.validClaim(item, ctx.codes(), ctx.shelf(), ctx.recipeRefs());
+        if (claim == null && (item.code() != null || item.pantryItemId() != null || item.recipeId() != null)) {
+            log.warn("Meal AI draft: invalid model pick for '{}' (code {}, ids {}/{}) — matcher decides", item.name(),
+                    item.code(), item.pantryItemId(), item.recipeId());
         }
-        MatchResult result = MealLineMatcher.match(item, aliases, MealLineMatcher.shortlist(ctx.matcher(), item),
-                ctx.habits(), ctx.recipeRefs(), ctx.shelf());
+        MatchResult result = MealLineMatcher.matchClaimed(item, aliases, claim,
+                MealLineMatcher.shortlist(ctx.matcher(), item), ctx.habits(), ctx.recipeRefs(), ctx.shelf());
 
         MealAiDraftItem line = result.pick() == null ? null : pickedLine(ctx, item, result.pick());
         if (line == null) {
@@ -366,7 +379,7 @@ public class MealAiDraftService {
 
     private static RecognizedItem withAmount(RecognizedItem i, BigDecimal amount, String unit, AmountSource source) {
         return new RecognizedItem(i.name(), i.searchTerms(), amount, unit, source, i.kcal(), i.proteinG(),
-                i.carbsG(), i.fatG(), i.fiberG(), i.sugarG(), i.saltG(), i.saturatedFatG(), i.code());
+                i.carbsG(), i.fatG(), i.fiberG(), i.sugarG(), i.saltG(), i.saturatedFatG(), i.code(), i.pantryItemId(), i.recipeId());
     }
 
     /** Matched pantry line: snapshot numbers from the DB row, never the LLM; amount from his words, his usual, else the estimate. */

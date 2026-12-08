@@ -903,7 +903,7 @@ mezo:
           # Per-feature level (mezo-r36n9.303): the meal draft only RECOGNIZES now (matching is deterministic),
           # so it needs far less thinking than the tier default; the level is the replay-measured one.
           features:
-            "[meal_draft]": low
+            "[meal_draft]": none
         # How long ONE attempt may take, per feature (mezo-r36n9.231); others keep the client's 60 s.
         # The recipe prose took 20-91 s in our tests; the client drops and restarts an attempt
         # at 60 s, which fits the 104-243 s seen in production (single attempts are not logged).

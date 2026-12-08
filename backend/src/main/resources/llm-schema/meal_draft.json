@@ -90,6 +90,18 @@
               "integer",
               "null"
             ]
+          },
+          "pantryItemId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipeId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -107,7 +119,9 @@
           "sugarG",
           "saltG",
           "saturatedFatG",
-          "code"
+          "code",
+          "pantryItemId",
+          "recipeId"
         ]
       }
     }
