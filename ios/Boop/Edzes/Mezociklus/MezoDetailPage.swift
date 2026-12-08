@@ -74,6 +74,7 @@ struct MezoDetailPage: View {
     private var eyebrow: String {
         switch card.kind {
         case .running: "Most fut · \(card.currentWeek). hét"
+        case .paused: "Szünetel · a \(card.pausedWeek ?? card.currentWeek). hétnél állt meg"
         case .planned: "Következik · \(card.dateText)"
         case .closed: "Lezárt · \(card.dateText)"
         case .template: card.runCount == 0 ? "Sablon · még nem futott" : "Sablon · \(card.runCount)-szor futott"
@@ -86,6 +87,7 @@ struct MezoDetailPage: View {
         case .closed: "Így ment, és innen újra is futtathatod, ugyanezzel a tervvel."
         case .planned: "Ez a következő. Elindíthatod korábban is."
         case .running: "Ez fut most."
+        case .paused: "Szünetel. Ha folytatod, ott indul, ahol abbahagytad."
         }
     }
 
@@ -111,6 +113,7 @@ struct MezoDetailPage: View {
     private var statusTag: String {
         switch card.kind {
         case .running: "fut"
+        case .paused: "szünetel"
         case .planned: "következik"
         case .closed: "lezárt"
         case .template: "sablon"
@@ -191,7 +194,7 @@ struct MezoDetailPage: View {
             case .template: await model.start(template: card)
             case .planned: await model.activate(planned: card)
             case .closed: await model.rerun(closed: card)
-            case .running: nil
+            case .running, .paused: nil
             }
             if let started { onStarted("Elindult: \(started.title) · 1. hét") }
         }

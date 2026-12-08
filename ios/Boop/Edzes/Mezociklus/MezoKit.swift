@@ -15,6 +15,8 @@ func mezoTimeline(_ m: MezoCard) -> [NKBlockWeek] {
         let state: NKBlockWeek.State = switch m.kind {
         case .closed: .past
         case .running: w < m.currentWeek ? .past : (w == m.currentWeek ? .current : .future)
+        case .paused:
+            w < (m.pausedWeek ?? m.currentWeek) ? .past : (w == (m.pausedWeek ?? m.currentWeek) ? .current : .future)
         case .planned, .template: .future
         }
         let phase = m.phases.indices.contains(i) ? m.phases[i] : ""
@@ -176,7 +178,7 @@ struct MezoFlowState {
         if let t = card.templateId { return BlockBuilderModel(client: plan, source: .template(id: t)) }
         guard let id = card.blockId, let t = try? await plan.rerun(id: id) else { return nil }
         return BlockBuilderModel(client: plan, source: .template(id: t))
-    case .running:
+    case .running, .paused:
         return BlockBuilderModel(client: plan)
     }
 }
