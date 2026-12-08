@@ -4660,7 +4660,7 @@
     },
     "kezikonyv:06-etel/12-kaja-oldal": {
       "page_id": "42f8968e-752b-81a8-aa0f-dd85dd1457f3",
-      "hash": "43d99288dd38"
+      "hash": "68ee18986224"
     },
     "funkciok:meal-kaja-nap": {
       "page_id": "42f8968e-752b-81b1-8e97-dc42bac666e0",
@@ -4756,15 +4756,15 @@
     },
     "jegyek:mezo-r36n9.288.23": {
       "page_id": "4308968e-752b-81ff-8968-d8ba48cc9831",
-      "hash": "2d0e9675b529"
+      "hash": "51f97a887306"
     },
     "jegyek:mezo-r36n9.288.24": {
       "page_id": "4308968e-752b-810d-847b-f5c1c4030d41",
-      "hash": "b64cc03c25d3"
+      "hash": "56c917dd8cab"
     },
     "jegyek:mezo-r36n9.288.25": {
       "page_id": "4308968e-752b-811e-94af-c16f5b790dda",
-      "hash": "5be64f7d485a"
+      "hash": "6d9755b88bf3"
     },
     "dontesek:d-2026-12-08-kaja-minta-szeletek": {
       "page_id": "4308968e-752b-8120-b598-d6be86b77cee",
@@ -4773,6 +4773,14 @@
     "kiadasok:1cfdca8bc": {
       "page_id": "4308968e-752b-8155-a07f-ee5c54e1408d",
       "hash": "920a9b57b937"
+    },
+    "jegyek:mezo-r36n9.302": {
+      "page_id": "4308968e-752b-8117-9b30-dd785bba8a13",
+      "hash": "cc6cf5163fa0"
+    },
+    "kiadasok:21614d0a3": {
+      "page_id": "4308968e-752b-814e-b976-eca206654cc3",
+      "hash": "7bf115ee2a22"
     }
   }
 }
