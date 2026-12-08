@@ -2,8 +2,11 @@ package io.mrkuhne.mezo.feature.meal.service;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 
 /**
  * Stage 1 of the meal draft (mezo-r36n9.303): the catalog-free RECOGNITION call. The model only says what is on
@@ -86,7 +89,7 @@ public final class MealRecognition {
     private record Raw(String slot, String title, String note, List<RawItem> items) {
     }
 
-    /** @throws IllegalArgumentException when the answer holds no readable JSON object */
+    /** @throws SystemRuntimeErrorException (502 MEAL_AI_EXTRACT_FAILED) when the answer holds no readable JSON object */
     public static Recognition parse(String answer) {
         try {
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
@@ -95,7 +98,8 @@ public final class MealRecognition {
                 .map(MealRecognition::toItem).toList();
             return new Recognition(raw.slot(), raw.title(), raw.note(), items);
         } catch (Exception e) {
-            throw new IllegalArgumentException("Unreadable meal recognition answer", e);
+            throw new SystemRuntimeErrorException(
+                SystemMessage.error("MEAL_AI_EXTRACT_FAILED").build(), HttpStatus.BAD_GATEWAY);
         }
     }
 
