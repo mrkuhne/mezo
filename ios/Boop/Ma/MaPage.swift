@@ -45,7 +45,7 @@ struct MaPage: View {
                         if pastDay == nil {
                             MaHealthCard(vitals: vitals) { onTab(.test) }
                         }
-                        MaTimeline(entries: dayTimeline(brief)).id("bottom")
+                        MaTimeline(entries: dayTimeline(brief), brief: brief).id("bottom")
                     } else if morning?.loading ?? false || (pastDay != nil && !pastFailed) {
                         MaPlaceholderCards()
                     } else if pastDay == nil, problemNote == nil {

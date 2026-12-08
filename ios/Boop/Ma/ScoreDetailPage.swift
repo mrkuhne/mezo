@@ -23,8 +23,7 @@ struct ScoreDetailPage: View {
     @ViewBuilder private func valueCards(_ c: ScoreDetailContent) -> some View {
         ForEach(c.values.indices, id: \.self) { i in
             let v = c.values[i]
-            VKValueCard(icon: v.icon, title: v.title, value: v.value, unit: v.unit, delta: v.delta,
-                        deltaColor: v.deltaColor, note: v.note)
+            ScoreValueCard(value: v, hue: c.hue)
         }
     }
 
@@ -44,14 +43,15 @@ struct ScoreDetailPage: View {
                         VKBoopMessageCard(title: reading.title, text: reading.text, time: brief.map { maClock($0.generatedAt) },
                                           lineLimit: 8, onOpen: onChat)
                     }
-                    if let why = c.whyNoData { whyCard(why) }
-                    if !c.timeline.isEmpty { MaTimeline(entries: c.timeline) }
+                    if let why = c.whyNoData { whyCard(why, hue: c.hue) }
+                    if !c.timeline.isEmpty { MaTimeline(entries: c.timeline, brief: brief) }
                     if !c.trends.isEmpty {
                         VKSectionTitle("Trendek")
                         ForEach(c.trends.indices, id: \.self) { i in
                             let t = c.trends[i]
                             VKTrendCard(icon: t.icon, title: t.title, value: t.value, unit: t.unit, status: t.status,
                                         series: t.series, band: t.band, hue: c.hue.strong, accessibility: t.accessibility)
+                                .vkTint(c.hue.strong, at: .topTrailing, strength: 0.12)
                         }
                     }
                 }
@@ -106,13 +106,49 @@ struct ScoreDetailPage: View {
         .background { VKHeroPanel(tone: c.ring.percent == nil && c.ring.learning == nil ? .nodata : c.tone) }
     }
 
-    private func whyCard(_ text: String) -> some View {
+    private func whyCard(_ text: String, hue: VKHue) -> some View {
         VKCard {
             VStack(alignment: .leading, spacing: 8) {
-                VKCardHead(icon: "questionmark.circle", title: "Miért nincs adat?", arrow: false)
+                VKGlossCardHead(symbol: "questionmark.circle.fill", art: "ikon-question", hue: hue.light, title: "Miért nincs adat?", arrow: false)
                 Text(text).font(.body).foregroundStyle(VK.ink.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
             }
         }
+        .vkTint(hue.strong, at: .topLeading, strength: 0.14)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A score page's value card in the Kaja-minta look (§12.2, `mezo-r36n9.288.24`): glass washed in the score's hue, the
+/// value's glossy 3D icon in the head, the big number, how it sits against your usual and the note.
+struct ScoreValueCard: View {
+    let value: ScoreDetailContent.Value
+    let hue: VKHue
+    var body: some View {
+        VKCard(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    VKGlossIcon(symbol: value.icon, hue: hue.light, size: 15, art: value.art).frame(width: 28, height: 28)
+                    Text(value.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        .lineLimit(2).minimumScaleFactor(0.75)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                Rectangle().fill(VK.hairline).frame(height: 1)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(value.value ?? "–").font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(value.value == nil ? VK.ink3 : VK.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(value.unit).font(.headline).foregroundStyle(VK.ink3)
+                    }
+                    if let delta = value.delta {
+                        Text(delta).font(.caption.weight(.semibold)).foregroundStyle(value.deltaColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(value.note).font(.caption).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 14)
+            }
+        }
+        .vkTint(hue.strong, at: .topLeading, strength: 0.20)
         .accessibilityElement(children: .combine)
     }
 }

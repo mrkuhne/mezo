@@ -49,3 +49,110 @@ public struct VKTimelineRow: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// One item of a day's timeline in the Kaja-minta look (spec §12.4, `mezo-r36n9.288.24`): the time in a quiet column,
+/// then the item on glass (radius 16) washed in its hue from the leading edge, the glossy 3D icon, the name, a detail
+/// line (or the macro chips of a meal) and, when the item has one, its mini score on the trailing edge. No hour grid
+/// (owner decision): the items simply follow each other. `planned` (not happened yet) dims the glass, wash and icon.
+public struct VKTimelineItem: View {
+    let time: String
+    let title: String
+    let detail: String
+    let hue: Color
+    let symbol: String
+    var art: String?
+    var planned: Bool
+    var macros: [(VKMacro, Double)]
+    var score: Int?
+    var scoreHue: Color?
+
+    public init(time: String, title: String, detail: String, hue: Color, symbol: String, art: String? = nil,
+                planned: Bool = false, macros: [(VKMacro, Double)] = [], score: Int? = nil, scoreHue: Color? = nil) {
+        self.time = time; self.title = title; self.detail = detail; self.hue = hue; self.symbol = symbol; self.art = art
+        self.planned = planned; self.macros = macros; self.score = score; self.scoreHue = scoreHue
+    }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    public var body: some View {
+        // the time sits above the item at the accessibility text sizes, where the 40 pt column would cut it
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        layout {
+            Text(time).font(.caption).monospacedDigit().foregroundStyle(VK.ink3)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 40, alignment: .leading)
+            item
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibility)
+    }
+
+    private var item: some View {
+        HStack(spacing: 10) {
+            VKGlossIcon(symbol: symbol, hue: hue, size: 17, art: art).frame(width: 32, height: 32)
+                .saturation(planned ? 0.3 : 1).opacity(planned ? 0.7 : 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(planned ? VK.ink2 : VK.ink)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
+                if !macros.isEmpty {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 7) { chips }
+                        VStack(alignment: .leading, spacing: 2) { chips }
+                    }
+                } else if !detail.isEmpty {
+                    Text(detail).font(.caption2.weight(.medium)).foregroundStyle(VK.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 4)
+            if let score { VKMiniScore(score: score, hue: scoreHue ?? hue) }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .frame(minHeight: 48)
+        .background { VKGlass(radius: 16).opacity(planned ? 0.6 : 1) }
+        .vkTint(hue, at: .leading, strength: planned ? 0.07 : 0.14, radius: 16)
+    }
+
+    @ViewBuilder private var chips: some View {
+        ForEach(macros.indices, id: \.self) { i in
+            VKMacroChip(macro: macros[i].0, amount: macros[i].1, iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+        }
+    }
+
+    private var accessibility: String {
+        var parts = [time, title]
+        if !macros.isEmpty {
+            parts.append(macros.map { "\($0.0.word) \(Int($0.1.rounded())) \($0.0.spokenUnit)" }.joined(separator: ", "))
+        } else if !detail.isEmpty { parts.append(detail) }
+        if planned { parts.append("tervezett") }
+        if let score { parts.append("pontszám \(score)") }
+        return parts.joined(separator: ", ")
+    }
+}
+
+/// A card head in the Kaja-minta look (spec §12, `mezo-r36n9.288.24`): the area's glossy 3D icon instead of the quiet
+/// glyph, the title, an optional trailing note and the arrow when the card opens something.
+public struct VKGlossCardHead: View {
+    let symbol: String
+    var art: String?
+    let hue: Color
+    let title: String
+    var trailing: String?
+    var arrow: Bool
+    public init(symbol: String, art: String? = nil, hue: Color, title: String, trailing: String? = nil, arrow: Bool = true) {
+        self.symbol = symbol; self.art = art; self.hue = hue; self.title = title; self.trailing = trailing; self.arrow = arrow
+    }
+    public var body: some View {
+        HStack(spacing: 8) {
+            VKGlossIcon(symbol: symbol, hue: hue, size: 15, art: art).frame(width: 28, height: 28)
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            Spacer(minLength: 8)
+            if let trailing { Text(trailing).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3) }
+            if arrow {
+                Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}

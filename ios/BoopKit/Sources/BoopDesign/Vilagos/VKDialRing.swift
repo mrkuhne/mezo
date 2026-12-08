@@ -223,16 +223,3 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
         }
     }
 }
-
-public extension View {
-    /// A soft colour wash on a card (the Kaja page's tinted cards): a radial glow of `color` from `at`.
-    func vkTint(_ color: Color, at point: UnitPoint = .topLeading, strength: Double = 0.18) -> some View {
-        background(alignment: .center) {
-            GeometryReader { g in
-                RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: point, startRadius: 0,
-                               endRadius: Swift.max(g.size.width, g.size.height) * 0.9)
-            }
-            .allowsHitTesting(false)
-        }
-    }
-}
