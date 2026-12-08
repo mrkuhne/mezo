@@ -4824,7 +4824,7 @@
     },
     "jegyek:mezo-r36n9.306": {
       "page_id": "4308968e-752b-8171-9ee6-cf5524c9386a",
-      "hash": "bf064f59eecb"
+      "hash": "6ed03e269143"
     },
     "dontesek:d-2026-12-08-etel-bizonytalan-tetel": {
       "page_id": "4308968e-752b-810c-8d86-c52f8626125d",
@@ -4840,7 +4840,7 @@
     },
     "kiadasok:8456eaa02": {
       "page_id": "4308968e-752b-81b7-912e-fa4cf2fc31f6",
-      "hash": "28ed5a7e189d"
+      "hash": "0e98cf527ed0"
     },
     "kezikonyv:06-etel/13-ai-naplozas": {
       "page_id": "4308968e-752b-812c-9e93-f3ffcf0d2de2",
@@ -4849,6 +4849,18 @@
     "funkciok:meal-ai-hatterben": {
       "page_id": "4308968e-752b-8114-8ade-f98ed44a3388",
       "hash": "db36574d87fa"
+    },
+    "jegyek:mezo-r36n9.308": {
+      "page_id": "4308968e-752b-8135-80cb-f08c31383e81",
+      "hash": "300274a6794f"
+    },
+    "jegyek:mezo-r36n9.307": {
+      "page_id": "4308968e-752b-81ed-b06f-d2653bfd9db7",
+      "hash": "391f2cd97105"
+    },
+    "jegyek:mezo-r36n9.305": {
+      "page_id": "4308968e-752b-816e-a0d6-ce9ac6133887",
+      "hash": "c7876617d50d"
     }
   }
 }
