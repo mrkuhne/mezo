@@ -186,7 +186,7 @@ struct MaHealthCard: View {
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    VKGlossCardHead(symbol: "waveform.path.ecg", art: "ikon-heart-rate", hue: VK.regen2, title: "Egészségfigyelő")
+                    VKGlossCardHead(symbol: "waveform.path.ecg", art: "ikon-ecg", hue: VK.regen2, title: "Egészségfigyelő")
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
@@ -321,7 +321,8 @@ extension TimelineEntry.Kind {
         case .workout: "edzes-dumbbell"
         case .sport: "edzes-run"
         case .checkin: "ikon-checkin"
-        case .sleep, .bedtime: "ikon-sleep"
+        case .sleep: "ikon-sleep"
+        case .bedtime: "ikon-bed"
         }
     }
     var color: Color {

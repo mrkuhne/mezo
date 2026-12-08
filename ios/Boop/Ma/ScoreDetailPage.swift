@@ -109,7 +109,7 @@ struct ScoreDetailPage: View {
     private func whyCard(_ text: String, hue: VKHue) -> some View {
         VKCard {
             VStack(alignment: .leading, spacing: 8) {
-                VKGlossCardHead(symbol: "questionmark.circle.fill", hue: hue.light, title: "Miért nincs adat?", arrow: false)
+                VKGlossCardHead(symbol: "questionmark.circle.fill", art: "ikon-question", hue: hue.light, title: "Miért nincs adat?", arrow: false)
                 Text(text).font(.body).foregroundStyle(VK.ink.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
             }
         }

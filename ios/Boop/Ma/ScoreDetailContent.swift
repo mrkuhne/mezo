@@ -13,7 +13,7 @@ struct ScoreDetailContent {
             case "figure.walk": "ikon-steps"
             case "waveform.path.ecg": "ikon-hrv"
             case "heart.fill": "ikon-heart-rate"
-            case "bed.double.fill": "ikon-sleep"
+            case "bed.double.fill": "ikon-sleep-time"
             case "moon.zzz.fill": "ikon-deep-sleep"
             default: nil
             }
