@@ -1890,5 +1890,19 @@
       "mezo-r36n9.288.18"
     ],
     "mi_valtozott": "Ha bármelyik fülön lefelé görgetsz, az alsó sáv és a „Kérdezd Boopot” sor egyetlen keskeny sorrá húzódik össze: balra az a fül, ahol vagy, középen a „Kérdezd Boopot”, jobbra a plusz. Felfelé görgetve vagy a fül ikonjára koppintva újra kinyílik. A mozgást az iPhone saját fülsávja adja, ezért minden oldalon egyformán sima."
+  },
+  "278f39187": {
+    "cim": "Kaja: fényes üvegkártyák, saját 3D ikonok, egységes oldalak",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Új kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.298"
+    ],
+    "mi_valtozott": "A Kaja oldalon mindig ott van minden minőségi tényező, saját rajzolt, fényes 3D ikonnal, fényesebb üvegkártyákon; egy tényezőre koppintva a napjai hangszínszabályzó-szerű sorban. Az étkezés, a recept és a kamrás termék oldala egy mintára épül, Boop értékelésével. A rögzítés és a jutalomképernyő is a Kaja kinézetét kapta, és a kalória, fehérje, szénhidrát, zsír mindenhol ugyanazzal az ikonnal jelenik meg."
   }
 }
