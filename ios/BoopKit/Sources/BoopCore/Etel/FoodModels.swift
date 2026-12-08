@@ -348,6 +348,34 @@ public struct DraftItem: Codable, Equatable, Sendable {
     public var recipeName: String?
     /// A recipe line's ingredients at other amounts, carried through a correction (`mezo-r36n9.184`); nil elsewhere.
     public var ingredientOverrides: [IngredientOverride]? = nil
+    /// What he said or Boop saw for this line („alma") — sent back on save so the server learns his own item for it
+    /// (mezo-r36n9.303). Nil on lines that did not come from an AI draft.
+    public var saidName: String? = nil
+    /// Where the amount came from: `STATED` (he said it), `USUAL` (the median of his own logs), `ESTIMATED`.
+    public var amountBasis: String? = nil
+    /// Other items of his it may have been, most likely first (an uncertain match); nil or empty when sure.
+    public var alternatives: [DraftAlternative]? = nil
+
+    /// The line is a guess Boop wants him to check, with something to swap it for.
+    public var isUnsure: Bool { needsReview && !(alternatives ?? []).isEmpty }
+
+    /// The same line as one of its alternatives: that item's numbers and amount, what he said kept, and the item it
+    /// replaced offered back as an alternative. Sure from now on — he chose it.
+    public func swapped(to alt: DraftAlternative) -> DraftItem {
+        var out = DraftItem(source: alt.recipeId != nil ? .recipe : alt.pantryItemId != nil ? .pantry : .estimate, pantryItemId: alt.pantryItemId,
+                            recipeId: alt.recipeId, name: alt.name, amount: alt.amount, unit: alt.unit, per: alt.per,
+                            basisUnit: alt.basisUnit, kcal: alt.kcal, proteinG: alt.proteinG, carbsG: alt.carbsG,
+                            fatG: alt.fatG, confidence: 1, needsReview: false)
+        out.saidName = saidName
+        var rest = (alternatives ?? []).filter { $0 != alt }
+        if source != .estimate {
+            rest.insert(DraftAlternative(pantryItemId: pantryItemId, recipeId: recipeId, name: name, amount: amount,
+                                         unit: unit, per: per, basisUnit: basisUnit, kcal: kcal, proteinG: proteinG,
+                                         carbsG: carbsG, fatG: fatG, timesLogged: 0), at: 0)
+        }
+        out.alternatives = rest
+        return out
+    }
 
     public init(source: DraftSource, pantryItemId: UUID? = nil, recipeId: UUID? = nil, name: String, amount: Double, unit: String,
                 per: Double, basisUnit: String, kcal: Double, proteinG: Double, carbsG: Double, fatG: Double, nova: Int? = nil,
@@ -358,6 +386,27 @@ public struct DraftItem: Codable, Equatable, Sendable {
         self.kcal = kcal; self.proteinG = proteinG; self.carbsG = carbsG; self.fatG = fatG; self.nova = nova
         self.fiberG = fiberG; self.sugarG = sugarG; self.saltG = saltG; self.saturatedFatG = saturatedFatG
         self.confidence = confidence; self.needsReview = needsReview; self.allergens = allergens
+    }
+}
+
+/// One other item of his an uncertain line may have been (mezo-r36n9.303): its numbers per `per` `basisUnit`, the
+/// amount to start from, and how often he logged it lately.
+public struct DraftAlternative: Codable, Equatable, Sendable {
+    public var pantryItemId: UUID?
+    public var recipeId: UUID?
+    public var name: String
+    public var amount: Double
+    public var unit: String
+    public var per: Double
+    public var basisUnit: String
+    public var kcal: Double, proteinG: Double, carbsG: Double, fatG: Double
+    public var timesLogged: Int
+
+    public init(pantryItemId: UUID?, recipeId: UUID?, name: String, amount: Double, unit: String, per: Double,
+                basisUnit: String, kcal: Double, proteinG: Double, carbsG: Double, fatG: Double, timesLogged: Int) {
+        self.pantryItemId = pantryItemId; self.recipeId = recipeId; self.name = name; self.amount = amount
+        self.unit = unit; self.per = per; self.basisUnit = basisUnit; self.kcal = kcal; self.proteinG = proteinG
+        self.carbsG = carbsG; self.fatG = fatG; self.timesLogged = timesLogged
     }
 }
 
@@ -897,6 +946,8 @@ public enum SkipReason: String, Equatable, Sendable, CaseIterable {
 /// Why a food call did not come back.
 public enum FoodFetchError: Error, Equatable, Sendable {
     case offline, unauthorized
+    /// The server was reached but did not answer in time (mezo-r36n9.303) — not „no net".
+    case slow
     /// The model (draft / recipe reading) or an upstream service is not available.
     case unavailable
     case notFound

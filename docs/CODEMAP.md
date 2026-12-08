@@ -52,7 +52,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### appnotification
 
-*BE + API* · read next: [docs/features/_platform-notifications.md](features/_platform-notifications.md) (updated 2026-11-19, mixed)
+*BE + API* · read next: [docs/features/_platform-notifications.md](features/_platform-notifications.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/appnotification`
   - **sub-features:** `domain`
@@ -72,7 +72,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-11-19, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-07, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`
@@ -319,15 +319,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-11-28, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-11-29, mixed) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-07, done) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-08, mixed) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-08, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-11-25, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-07, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
@@ -590,7 +590,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### dayclose
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-08, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-07, done)
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
   - **entities→tables:** `DayCloseEntity`→`day_close`, `DayCloseLineCacheEntity`→`day_close_line_cache`
@@ -622,7 +622,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -812,7 +812,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-11-29, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`
@@ -875,17 +875,21 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
-  - **entities→tables:** `KajaGoalOverrideEntity`→`kaja_goal_override`, `MealEntity`→`meal`,
-    `MealItemEntity`→`meal_item`, `WaterLogEntity`→`water_log`
-  - **repositories:** `KajaGoalOverrideRepository`, `MealItemRepository`, `MealRepository`, `WaterLogRepository`
-  - **services:** `FuelDayService`, `GoalDailyIntakeAdapter`, `GoalIntakeAdherenceAdapter`, `MealAiDraftService`,
-    `MealAiDraftValidator`, `MealCoachContextReader`, `MealCoachEagerListener`, `MealCoachLlm`, `MealCoachPrompt`,
-    `MealCoachService`, `MealCoachStore`, `MealCompositeLines`, `MealDraftLlm`, `MealPhotoService`, `MealSavedEvent`,
-    `MealService`, `WaterLogService`
+  - **entities→tables:** `FoodAliasEntity`→`food_alias`, `KajaGoalOverrideEntity`→`kaja_goal_override`,
+    `MealDraftJobEntity`→`meal_draft_job`, `MealEntity`→`meal`, `MealItemEntity`→`meal_item`,
+    `WaterLogEntity`→`water_log`
+  - **repositories:** `FoodAliasRepository`, `KajaGoalOverrideRepository`, `MealDraftJobRepository`,
+    `MealItemRepository`, `MealRepository`, `WaterLogRepository`
+  - **services:** `FoodAliasService`, `FuelDayService`, `GoalDailyIntakeAdapter`, `GoalIntakeAdherenceAdapter`,
+    `MealAiDraftService`, `MealAiDraftValidator`, `MealAmountPrior`, `MealCoachContextReader`,
+    `MealCoachEagerListener`, `MealCoachLlm`, `MealCoachPrompt`, `MealCoachService`, `MealCoachStore`,
+    `MealCompositeLines`, `MealDraftJobRetentionJob`, `MealDraftJobService`, `MealDraftLlm`, `MealDraftReady`,
+    `MealHabits`, `MealImageDownscaler`, `MealLineMatcher`, `MealPersonalList`, `MealPhotoService`, `MealRecognition`,
+    `MealSavedEvent`, `MealService`, `WaterLogService`
   - **controllers→contract:** `FuelPlanController`→`FuelPlanApi`, `KajaController`→`KajaApi`,
     `MealAiDraftController`→`MealAiLogApi`, `MealController`→`MealApi`, `MealPhotoController`→`MealPhotoApi`
   - **mappers:** `MealMapper`
@@ -901,21 +905,23 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/meal/meal-photo.yml` — 4 operations
   - **endpoints:** POST /api/meal/{id}/photo · GET /api/meal/{id}/photo · DELETE /api/meal/{id}/photo ·
     DELETE /api/meal/photos
-- **Contract** `api/feature/meal/meal.yml` — 11 operations
+- **Contract** `api/feature/meal/meal.yml` — 15 operations
   - **endpoints:** GET /api/fuel/day/{date} · GET /api/fuel/week/{start} · POST /api/meal · PUT /api/meal/{id} ·
-    DELETE /api/meal/{id} · POST /api/meal/ai-draft · GET /api/recipe/{id}/logs · GET /api/meal/coach ·
-    GET /api/meal/{id}/coach · POST /api/water-log · DELETE /api/water-log/{id}
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 32 IT + 14 unit
-  - **ITs:** `ClientRefIdempotencyIT`, `FuelDayMovementIT`, `FuelDayRecoveryIT`, `FuelDayServiceIT`,
-    `GoalDailyIntakeAdapterIT`, `GoalIntakeAdherenceAdapterIT`, `KajaDayApiIT`, `KajaGoalServiceIT`,
-    `MealAiDraftApiIT`, `MealAiDraftServiceIT`, `MealAiDraftSwitchOffApiIT`, `MealAiLlmUnavailableApiIT`,
-    `MealAiUploadLimitApiIT`, `MealApiIT`, `MealCoachApiIT`, `MealCoachServiceIT`, `MealCoachStoreIT`,
-    `MealCoachSwitchOffApiIT`, `MealDrinkApiIT`, `MealItemRecipeOverridesIT`, `MealOverridesIT`,
-    `MealOverridesScoringIT`, `MealOverridesServiceIT`, `MealPhotoIT`, `MealRecipeCompositeScoringIT`,
-    `MealRepositoryIT`, `MealRescoreRunnerIT`, `MealSaturatedFatBackfillRunnerIT`, `MealServiceIT`,
-    `NutritionTargetsPropertiesIT`, `RecipeLogsServiceIT`, `WaterLogApiIT`
-  - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `MealPopulator`,
-    `PantryCatalogPopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `RecipePopulator`,
+    DELETE /api/meal/{id} · POST /api/meal/ai-draft · POST /api/meal/ai-draft-jobs · GET /api/meal/ai-draft-jobs ·
+    GET /api/meal/ai-draft-jobs/{id} · POST /api/meal/ai-draft-jobs/{id}/consume · GET /api/recipe/{id}/logs ·
+    GET /api/meal/coach · GET /api/meal/{id}/coach · POST /api/water-log · DELETE /api/water-log/{id}
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 36 IT + 20 unit
+  - **ITs:** `ClientRefIdempotencyIT`, `FoodAliasServiceIT`, `FuelDayMovementIT`, `FuelDayRecoveryIT`,
+    `FuelDayServiceIT`, `GoalDailyIntakeAdapterIT`, `GoalIntakeAdherenceAdapterIT`, `KajaDayApiIT`,
+    `KajaGoalServiceIT`, `MealAiDraftApiIT`, `MealAiDraftServiceIT`, `MealAiDraftSwitchOffApiIT`,
+    `MealAiLlmUnavailableApiIT`, `MealAiUploadLimitApiIT`, `MealApiIT`, `MealCoachApiIT`, `MealCoachServiceIT`,
+    `MealCoachStoreIT`, `MealCoachSwitchOffApiIT`, `MealDraftJobApiIT`, `MealDraftJobServiceIT`,
+    `MealDraftReadyPushIT`, `MealDrinkApiIT`, `MealItemRecipeOverridesIT`, `MealOverridesIT`, `MealOverridesScoringIT`,
+    `MealOverridesServiceIT`, `MealPhotoIT`, `MealRecipeCompositeScoringIT`, `MealRepositoryIT`, `MealRescoreRunnerIT`,
+    `MealSaturatedFatBackfillRunnerIT`, `MealServiceIT`, `NutritionTargetsPropertiesIT`, `RecipeLogsServiceIT`,
+    `WaterLogApiIT`
+  - **populators:** `ApnsDevicePopulator`, `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`,
+    `MealPopulator`, `PantryCatalogPopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `RecipePopulator`,
     `RecoveryPeriodPopulator`, `SleepLogPopulator`, `TrainPopulator`, `WaterLogPopulator`, `WeightLogPopulator`
 
 ### medication
@@ -955,21 +961,22 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### notification
 
-*BE + API* · read next: [docs/features/_platform-notifications.md](features/_platform-notifications.md) (updated 2026-11-19, mixed)
+*BE + API* · read next: [docs/features/_platform-notifications.md](features/_platform-notifications.md) (updated 2026-12-08, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/notification`
   - **entities→tables:** `ApnsDeviceEntity`→`apns_device`
   - **repositories:** `ApnsDeviceRepository`
-  - **services:** `ApnsDeviceService`
+  - **services:** `ApnsDeviceService`, `ApnsSender`, `MealDraftReadyPushAdapter`
   - **controllers→contract:** `DeviceController`→`DeviceApi`
+  - **config:** `ApnsProperties`
 - **Contract** `api/feature/device/device.yml` — 2 operations
   - **endpoints:** PUT /api/devices/apns · DELETE /api/devices/apns/{deviceId}
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/notification` — 2 IT + 0 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/notification` — 2 IT + 1 unit
   - **ITs:** `ApnsDeviceContractIT`, `DeviceRegistrationStillWorksIT`
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **entities→tables:** `DietSettingsEntity`→`diet_settings`, `SensitivityProfileEntity`→`sensitivity_profile`
@@ -995,7 +1002,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### pantry
 
-*BE + API* · read next: [docs/features/pantry.md](features/pantry.md) (updated 2026-11-19, done)
+*BE + API* · read next: [docs/features/pantry.md](features/pantry.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/pantry`
   - **entities→tables:** `PantryCatalogEntity`→`pantry_catalog`, `PantryImportEntity`→`pantry_import`,
@@ -1347,7 +1354,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-07, done) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-01, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-07, done)

@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -24,6 +24,8 @@ related: [boop-ios, ritual, intention, journal, companion, today]
 > **2026-11-25 — B7 K3 Task 19 (`mezo-r36n9.17`).** `RitmusClient` (the outbox sender this feature's close rides on) gained an optional `kapacitas: KapacitasOutboxSender?` for the new `OutboxKind.dayAdjustment` (an Átrendezés accept queued offline); the day-close path is unchanged. See [`capacity.md`](capacity.md).
 
 # Day close — the Boop evening close record — Feature Documentation
+
+> **2026-12-08 — outbox send mapping (`mezo-r36n9.303`).** `RitmusClient` treats the new `FoodFetchError.slow` (a timeout, not „no net”) like a server hiccup: the queued item is retried later instead of being reported offline.
 
 > **2026-11-20 — Boop L5 Pénz (`mezo-r36n9.103`): one more tenant of the outbox; no day-close change.** `RitmusClient.init` takes an optional `PenzOutboxSender`, and `send` routes the new `OutboxKind.penzExpense` (a cash expense typed on the phone) to it — `POST /api/penz/transactions` with the item id as `clientRef`. Its order group is the item itself (`penz|<id>`), so it never waits on, or holds back, the close, journal and check-in chain (see [`boop-ios.md`](boop-ios.md) §2 *The Pénz area*).
 

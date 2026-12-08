@@ -249,7 +249,7 @@ public struct RitmusClient: OutboxSender {
             case .offline: return .offline
             case .rejected: return Self.map(400)
             case .notFound: return Self.map(404)
-            case .unauthorized, .unavailable, .conflict, .server: return .retryLater
+            case .unauthorized, .unavailable, .conflict, .server, .slow: return .retryLater
             }
         }
     }

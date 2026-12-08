@@ -4,6 +4,15 @@ import OSLog
 /// Computes a meal draft — `FoodClient` in the app, a fake in tests. It can only draft: nothing here saves a meal.
 public protocol MealDrafting: Sendable {
     func draft(date: Date, text: String?, photo: Data?, barcode: String?) async throws -> MealDraft
+    /// The same draft through a server job keyed by the capture's id (mezo-r36n9.303): a slow model never times the
+    /// request out, and a retry with the same `clientRef` picks up the same job.
+    func draft(date: Date, text: String?, photo: Data?, barcode: String?, clientRef: UUID) async throws -> MealDraft
+}
+
+public extension MealDrafting {
+    func draft(date: Date, text: String?, photo: Data?, barcode: String?, clientRef: UUID) async throws -> MealDraft {
+        try await draft(date: date, text: text, photo: photo, barcode: barcode)
+    }
 }
 
 extension FoodClient: MealDrafting {}
@@ -40,17 +49,21 @@ public struct MealDraftSender: OutboxSender {
             photo = bytes
         }
         do {
-            var draft = try await drafter.draft(date: item.capturedAt, text: capture.text, photo: photo, barcode: capture.barcode)
+            var draft = try await drafter.draft(date: item.capturedAt, text: capture.text, photo: photo, barcode: capture.barcode,
+                                                clientRef: item.id)
             draft.photo = nil
             // A drink stays a drink (`mezo-r36n9.160`): the slot never falls back to the clock's window.
-            if let slot = capture.kind.fixedSlot { draft.slot = slot }
+            if let slot = capture.kind.fixedSlot ?? capture.slot { draft.slot = slot }
             let file = ReadyFile(draft: draft, capturedAt: item.capturedAt, photoRef: capture.photoRef, text: capture.text)
             try RitmusFiles.write(try JSONEncoder().encode(file), to: FoodOutbox.readyURL(item.id, in: directory))
             return .sent(nil)
+        } catch is CancellationError {
+            // The background window closed mid-poll: not a failed attempt, the job keeps running on the server.
+            return .offline
         } catch let e as FoodFetchError {
             switch e {
             case .offline: return .offline
-            case .unauthorized, .unavailable, .server: return .retryLater
+            case .unauthorized, .unavailable, .server, .slow: return .retryLater
             case .rejected, .notFound, .conflict: return .failed("A szerver nem fogadta el a rögzítést.")
             }
         } catch {

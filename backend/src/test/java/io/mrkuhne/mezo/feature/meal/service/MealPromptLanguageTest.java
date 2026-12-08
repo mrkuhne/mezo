@@ -22,10 +22,10 @@ class MealPromptLanguageTest {
 
     @Test
     void testDraftPrompt_shouldNotDemandHungarian_whenAccountIsEnglish() {
-        assertThat(MealAiDraftService.SYSTEM_PROMPT_HEAD)
+        assertThat(MealRecognition.systemPrompt())
             .contains("from Hungarian free text", "short Hungarian meal title");
-        assertThat(MealAiDraftService.SYSTEM_PROMPT_HEAD_NEUTRAL)
-            .startsWith("You extract ONE meal log from free text and/or a food photo.")
+        assertThat(MealRecognition.systemPromptNeutral())
+            .startsWith("You recognize ONE meal from free text and/or a food photo.")
             .doesNotContainIgnoringCase("hungarian")
             .contains("- title: short meal title;");
     }

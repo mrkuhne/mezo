@@ -6855,6 +6855,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/meal/ai-draft-jobs:
+    post:
+      tags:
+        - MealAiLog
+      operationId: submitMealDraftJob
+      summary: >-
+        Start a background AI meal draft (mezo-r36n9.303) — returns at once;
+        idempotent on clientRef
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - date
+                - clientRef
+              properties:
+                date:
+                  type: string
+                  format: date
+                clientRef:
+                  type: string
+                  format: uuid
+                text:
+                  type: string
+                  maxLength: 2000
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        '202':
+          description: Job accepted (or the existing job for this clientRef)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealDraftJob'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '503':
+          description: LLM port unavailable (companion off)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    get:
+      tags:
+        - MealAiLog
+      operationId: listMealDraftJobs
+      summary: >-
+        Finished drafts not yet opened or dropped (status=ready) — offered again
+        when the app comes back
+      parameters:
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - ready
+      responses:
+        '200':
+          description: Ready jobs (oldest first)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MealDraftJob'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/meal/ai-draft-jobs/{id}':
+    get:
+      tags:
+        - MealAiLog
+      operationId: getMealDraftJob
+      summary: >-
+        One background draft — pending, ready (with the draft), failed (with
+        errorCode) or consumed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealDraftJob'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/meal/ai-draft-jobs/{id}/consume':
+    post:
+      tags:
+        - MealAiLog
+      operationId: consumeMealDraftJob
+      summary: He saved or dropped the draft — it is never offered again (idempotent)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Consumed
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   '/api/recipe/{id}/logs':
     get:
       tags:
@@ -29525,6 +29672,10 @@ components:
         unit:
           type: string
           minLength: 1
+        saidName:
+          type: string
+          maxLength: 120
+          nullable: true
         name:
           type: string
           nullable: true
@@ -29732,6 +29883,44 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MealAiDraftItem'
+    MealDraftJob:
+      type: object
+      required:
+        - id
+        - clientRef
+        - date
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientRef:
+          type: string
+          format: uuid
+          description: >-
+            The phone's capture id this job answers (idempotency key) — lets the
+            app match it to its queue.
+        date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+            - pending
+            - ready
+            - failed
+            - consumed
+        createdAt:
+          type: string
+          format: date-time
+        draft:
+          allOf:
+            - $ref: '#/components/schemas/MealAiDraftResponse'
+          nullable: true
+        errorCode:
+          type: string
+          nullable: true
     MealAiDraftItem:
       type: object
       required:
@@ -29800,6 +29989,68 @@ components:
           maximum: 1
         needsReview:
           type: boolean
+        saidName:
+          type: string
+          description: >-
+            What the owner said / the model recognized for this line
+            (mezo-r36n9.303) - the word a saved line teaches as a learned alias.
+        amountBasis:
+          type: string
+          pattern: ^(stated|usual|estimated)$
+          description: >-
+            Where the amount started: his words, his usual (median of past logs)
+            or the model's estimate.
+        alternatives:
+          type: array
+          maxItems: 3
+          description: >-
+            On an uncertain (LOW) line: the other things it may have been, the
+            estimate option last. Empty on a sure line.
+          items:
+            $ref: '#/components/schemas/MealAiDraftAlternative'
+    MealAiDraftAlternative:
+      type: object
+      required:
+        - name
+        - amount
+        - unit
+        - per
+        - basisUnit
+        - kcal
+        - proteinG
+        - carbsG
+        - fatG
+        - timesLogged
+      properties:
+        pantryItemId:
+          type: string
+          format: uuid
+          nullable: true
+        recipeId:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        amount:
+          type: number
+        unit:
+          type: string
+        per:
+          type: number
+        basisUnit:
+          type: string
+        kcal:
+          type: number
+        proteinG:
+          type: number
+        carbsG:
+          type: number
+        fatG:
+          type: number
+        timesLogged:
+          type: integer
+          description: How often he logged it in the last 90 days.
     MealProvenance:
       type: object
       required:

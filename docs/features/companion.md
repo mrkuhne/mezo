@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-11-29
+updated: 2026-12-08
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -16,6 +16,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > **2026-11-21 — Boop Pénz weekly review (`mezo-r36n9.120`): the weekly adapter.** `companion/llm/PenzWeeklyReviewLlmAdapter` adapts the penz-owned `PenzWeeklyReviewLlm` port on the cheap tier (call tagged `penz_weekly/narrate`, payload-free in the audit log via `LlmCallContext.FEATURE_PENZ_WEEKLY`; a budget refusal, throttle or provider error is an empty answer). Since the `.119` review round an empty / unparseable answer stores the week `failed` (fallback sections shown) so the next run retries — see [`penz.md`](penz.md) §3.14. `FakeCompanionLlm` gained a scriptable weekly answer for ITs.
 
 # Companion (AI chat brain) — Feature Documentation
+
+> **2026-12-08 — the meal-draft call (`mezo-r36n9.303`).** `MealDraftLlmAdapter` now answers the recognition prompt (catalog + the owner's personal list) under the strict `meal_draft` JSON schema (`LlmResponseSchemas`), feature `meal_draft` at reasoning effort `none` with a 45 s request timeout; picks are validated server-side (see [`fuel.md`](fuel.md)).
 
 > **2026-11-21 — Boop Levél L1+L2 (`mezo-r36n9.38/.39`): one more port adapter.** `companion/llm/MailClassifierLlmAdapter` adapts the mail-owned `MailClassifierLlm` port (classify / batched score / screen, cheap tier, `LlmCallContext` slugs `mail_classify`, `mail_score`, `mail_screen`, all **payload-free** in `keepsPayload()`, also listed as throttled features); `FakeCompanionLlm` gained a `[fake-mail:<base64>]` script hook. See [`mail.md`](mail.md) §3.5.
 

@@ -54,9 +54,18 @@ struct FlexibleISO8601Transcoder: DateTranscoder {
     }
 }
 
-/// True when the failure is the network (no connection, timeout, DNS…), not the server.
-func isNetworkFailure(_ error: Error) -> Bool {
-    if error is URLError { return true }
-    if let c = error as? ClientError { return c.underlyingError is URLError }
-    return false
+/// Which kind of network failure (mezo-r36n9.303): no way to reach the server, or the server took too long.
+/// A timeout is not „no net" — the request reached a slow server — so callers that can tell the owner which one it
+/// was use `networkFailure(_:)`.
+public enum NetworkFailure: Equatable, Sendable { case offline, slow }
+
+/// `.slow` for a timeout, `.offline` for every other transport error (no connection, DNS, lost link…), nil when the
+/// failure is the server's answer, not the network.
+public func networkFailure(_ error: Error) -> NetworkFailure? {
+    let url = (error as? URLError) ?? ((error as? ClientError)?.underlyingError as? URLError)
+    guard let url else { return nil }
+    return url.code == .timedOut ? .slow : .offline
 }
+
+/// True when the failure is the network (no connection, timeout, DNS…), not the server.
+func isNetworkFailure(_ error: Error) -> Bool { networkFailure(error) != nil }

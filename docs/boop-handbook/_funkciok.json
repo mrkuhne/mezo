@@ -791,10 +791,11 @@
     "cim": "Étkezés vázlata fotóból, szövegből, vonalkódból",
     "terulet": "Étel",
     "app": "Kész",
-    "mit_tud": "Egy fotóból, szabad szövegből vagy vonalkódból Boop kiolvassa, mit ettél, és a kamrádhoz, receptjeidhez köti a tételeket. Egy jóváhagyandó vázlatot ad, semmit nem ment magától.",
+    "mit_tud": "Egy fotóból, szabad szövegből vagy vonalkódból Boop kiolvassa, mit ettél, és a kamrádhoz, receptjeidhez köti a tételeket. Egy jóváhagyandó vázlatot ad, semmit nem ment magától. Mostantól a kamrádból és a szokásaidból párosít, a bizonytalan tételhez a saját alternatíváidat kínálja, és az adagot a szokásodból veszi.",
     "app_megjegyzes": "Az app rögzítője fotót és szöveget együtt küld, a vázlatot jóváhagyásra mutatja, net nélkül is sorba állítja.",
     "jegyek": [
       "mezo-r36n9.14",
+      "mezo-r36n9.303",
       "mezo-r36n9.52",
       "mezo-r36n9.95"
     ],
@@ -4179,5 +4180,19 @@
       "03-naplo/naplo-ful"
     ],
     "csomag": "daymarker"
+  },
+  "meal-ai-hatterben": {
+    "cim": "Étkezés elemzése a háttérben, értesítéssel",
+    "terulet": "Étel",
+    "mit_tud": "Az elküldött leírást vagy fotót a szerver a háttérben elemzi, nem kell rá várnod; ha kész, értesítést küld, a vázlat pedig a Kaja oldalon vár jóváhagyásra. Az elemzések hét napig maradnak meg.",
+    "app": "Kész",
+    "app_megjegyzes": "Az app a Kaja oldalon kártyákat mutat, és értesítést kap; az Apple-értesítés a szerveren külön bekapcsolandó.",
+    "jegyek": [
+      "mezo-r36n9.303"
+    ],
+    "kezikonyv": [
+      "06-etel/13-ai-naplozas"
+    ],
+    "csomag": "meal"
   }
 }

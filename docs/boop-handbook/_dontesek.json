@@ -2884,5 +2884,41 @@
     "valasztas": "A Fiók lapon Kinézet kapcsoló (Sötét · Világos · Rendszer szerint, alapból Sötét), ami egyszerre az egész appot váltja. A világos kinézet halványszürke alap, fehér párnás kártyák, dombornyomott korong csillanással, pasztell fejlécek. A párnás kártya és a dombornyomott korong a sötét kinézetbe is átkerült.",
     "miert": "A tulajdonos kérte („egyszerre az egész”), az első, fényes 3D kártyás próbát elvetette, a párnásat jóváhagyta és kérte a sötétbe is („ezeket a sötétbe is át kéne vezetni”), majd a tervet: „Jóváhagyom, mehet”.",
     "kovetkezmeny": "Minden új képernyőt mindkét kinézetben kell megrajzolni és ellenőrizni; a színek a közös készlet két-válaszos színeiből jönnek."
+  },
+  "d-2026-12-08-etel-bizonytalan-tetel": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Étel"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "cim": "Bizonytalan tételnél okos tipp, és egy koppintással cserélhető",
+    "valasztas": "Ha Boop nem biztos benne, melyik ételedre gondoltál, a legvalószínűbbet teszi be, megjelöli, és egy koppintással lecserélheted a saját kamrádból.",
+    "miert": "Ne kelljen minden sort megerősíteni, de a tévedés se maradjon észrevétlen.",
+    "kovetkezmeny": "Amit választasz, Boop megjegyzi, és legközelebb ezzel kezdi."
+  },
+  "d-2026-12-08-etel-ertesites": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Étel"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "cim": "Ha kilépsz, amíg Boop elemez: értesítés, és visszatéréskor is jelez",
+    "valasztas": "Az elemzés a háttérben fut; ha kész, értesítést kapsz, és ha csak később nyitod meg az appot, ott is szól.",
+    "miert": "Ne kelljen a képernyő előtt várnod.",
+    "kovetkezmeny": "A szerveren be kell kapcsolni az Apple-értesítést; addig csak az app megnyitásakor jelez."
+  },
+  "d-2026-12-08-etel-szokasos-adag": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Étel"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "cim": "Az adag: szokásod, és amit mondasz",
+    "valasztas": "Ha megmondod az adagot, az számít; ha nem, a szokásos adagodat veszi (legalább háromszori rögzítés után), különben becsül.",
+    "miert": "A saját szokásod pontosabb egy általános becslésnél.",
+    "kovetkezmeny": "A sor jelzi, ha az adag a szokásodból jött."
   }
 }

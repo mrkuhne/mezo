@@ -58,6 +58,10 @@ final class MealComposerModel {
     private(set) var problem: String?
     /// What the offline chip says once the capture waits on the phone.
     private(set) var chip: String?
+    /// Set when a capture went to Boop as a background job: the sheet closes with this toast (mezo-r36n9.303).
+    private(set) var sent: String?
+    /// On in the app's sheet: text and photo captures go through the outbox as server jobs instead of one long request.
+    var backgroundJobs = false
     private(set) var capturedAt: Date
     /// The save's idempotency key: a retry after a lost answer is the same meal, never two.
     private(set) var clientRef = UUID()
@@ -276,6 +280,11 @@ final class MealComposerModel {
         capturedAt = stamp(); problem = nil
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard online() else { return await keep(words: words, why: .offline) }
+        // Text or a photo goes to Boop as a background job (mezo-r36n9.303): the sheet closes at once and the Kaja page
+        // shows the card until the draft is ready. A barcode alone stays instant (a lookup, no model).
+        if backgroundJobs, editingId == nil, barcode == nil, !words.isEmpty || photo != nil {
+            return await keep(words: words, why: .sent)
+        }
         stage = .working
         let started = ContinuousClock.now
         do {
@@ -290,6 +299,8 @@ final class MealComposerModel {
             await discardReplaced()
         } catch FoodFetchError.offline {
             await keep(words: words, why: .offline)
+        } catch FoodFetchError.slow {
+            await keep(words: words, why: .slow)
         } catch FoodFetchError.unavailable {
             await keep(words: words, why: .modelDown)
         } catch FoodFetchError.unauthorized {
@@ -299,7 +310,7 @@ final class MealComposerModel {
         }
     }
 
-    private enum Why { case offline, modelDown }
+    private enum Why { case offline, slow, modelDown, sent }
 
     private func keep(words: String, why: Why) async {
         guard let outbox else { stage = .pick; problem = "Most nem tudom eltenni a telefonra."; return }
@@ -307,12 +318,21 @@ final class MealComposerModel {
         var ref: UUID?
         do {
             ref = try photo.map { try outbox.storePhoto($0, rescale: false) }
-            try await outbox.enqueueMeal(draft: MealCapture(text: words.isEmpty ? nil : words, barcode: barcode, kind: kind), photoRef: ref, capturedAt: capturedAt)
+            try await outbox.enqueueMeal(draft: MealCapture(text: words.isEmpty ? nil : words, barcode: barcode, kind: kind,
+                                                                 slot: chosenAt != nil ? slot(at: capturedAt) : nil), photoRef: ref, capturedAt: capturedAt)
             await discardReplaced()
             changed()
-            chip = why == .offline ? "Nincs net · a telefonon van, elküldöm, amint lesz"
-                : "Most nem tudok számolni · a telefonon van, később újra próbálom"
+            chip = switch why {
+            case .offline: "Nincs net — a telefonon van, elküldöm, amint lesz."
+            case .slow: "A szerver most lassú — elküldtem, szólok, ha kész."
+            case .modelDown: "Most nem tudok számolni · a telefonon van, később újra próbálom"
+            case .sent: nil
+            }
             stage = .queued
+            if why == .sent {
+                sent = "Köszi, elküldtem — szólok, ha kész."
+                Task { await outbox.flush() }
+            }
         } catch {
             // The capture was rolled back as a whole: the photo file goes with it, nothing half-kept.
             if let ref { outbox.deletePhoto(ref) }
@@ -457,6 +477,12 @@ final class MealComposerModel {
         guard draft?.items.indices.contains(index) == true, value >= 0 else { return }
         draft?.items[index].amount = value
     }
+    /// He picked another of his items for an uncertain line (mezo-r36n9.303); what he said travels with it, so the
+    /// save teaches the server his item for it.
+    func swap(_ index: Int, to alt: DraftAlternative) {
+        guard let item = draft?.items[safe: index] else { return }
+        draft?.items[index] = item.swapped(to: alt)
+    }
     func rename(_ index: Int, _ name: String) {
         guard draft?.items.indices.contains(index) == true else { return }
         draft?.items[index].name = name
@@ -563,6 +589,8 @@ private struct MealComposerHost: View {
     let onDone: (MealSaved?) -> Void
     @State private var model: MealComposerModel
     @State private var showLibrary = false
+    /// The uncertain line whose „Melyik volt?" sheet is open.
+    @State private var swapping: Int?
     /// The typed search and the chosen chip of the recipe / shelf list; cleared whenever the list changes.
     @State private var listQuery = ""
     @State private var listFilter: String?
@@ -582,6 +610,7 @@ private struct MealComposerHost: View {
                                   kind: start.kind)
         m.text = start.text
         m.minWorking = .milliseconds(2600)
+        m.backgroundJobs = true
         m.changed = { [weak ritmus] in ritmus?.mealDraftsChanged() }
         if let meal = start.editing { m.beginEdit(meal) } else if let at = start.at { m.setTime(at) }
         if let card = start.card {
@@ -617,6 +646,23 @@ private struct MealComposerHost: View {
     }
 
     var body: some View {
+        sheetBody.onChange(of: model.sent) { _, message in if let message { onDone(.toast(message)) } }
+    }
+
+    @ViewBuilder private var sheetBody: some View {
+        sheetFrame.sheet(item: Binding(get: { swapping.map(SwapRow.init) }, set: { swapping = $0?.index })) { row in
+            if let item = model.draft?.items[safe: row.index] {
+                DraftSwapSheet(item: item) { alt in model.swap(row.index, to: alt); swapping = nil }
+                    .presentationDetents([.medium, .large])
+                    .presentationBackground(.ultraThinMaterial)
+                    .presentationCornerRadius(30)
+            }
+        }
+    }
+
+    private struct SwapRow: Identifiable { let index: Int; var id: Int { index } }
+
+    @ViewBuilder private var sheetFrame: some View {
         NKSheetFrame(hue: .fuel, eyebrow: model.kind == .drink ? "Ital · \(time)" : "Rögzítés · \(etelSlotLabel(model.slot(at: model.capturedAt))) · \(time)", title: title,
                      closable: !(model.stage == .working || model.saving)) {
             switch model.stage {
@@ -1026,7 +1072,16 @@ private struct MealComposerHost: View {
                 VStack(alignment: .leading, spacing: 4) {
                     TextField("", text: Binding(get: { item.name }, set: { model.rename(i, $0) }))
                         .nkFont(16, .medium).foregroundStyle(VK.fg)
-                    EtelPill(text: sourceTag(item), tone: doubt ? .warn : (item.source == .estimate ? .plain : .hue))
+                    if item.isUnsure {
+                        Button { swapping = i } label: { EtelPill(text: "Nem vagyok biztos · koppints", tone: .warn) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Koppints, és válaszd ki, melyik volt")
+                    } else {
+                        EtelPill(text: sourceTag(item), tone: doubt ? .warn : (item.source == .estimate ? .plain : .hue))
+                    }
+                    if item.amountBasis == "USUAL" {
+                        EtelPill(text: "nálad szokásos \(huNumber(item.amount)) \(item.unit)", tone: .muted)
+                    }
                 }
                 // A long recipe name in the source pill must truncate, never widen the whole sheet (mezo-r36n9.298).
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)

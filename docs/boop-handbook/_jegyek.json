@@ -3693,5 +3693,16 @@
     "mit_kapsz": "Egy automatikus ellenőrzés néha ok nélkül hibát jelez, ha a gép le van terhelve; javítva megbízhatóan fut.",
     "session": "Boop — világos mód kapcsoló",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.303": {
+    "cim": "Stabil, gyors AI ételnaplózás",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Elmondod vagy lefényképezed, mit ettél, és Boop a háttérben elemzi; kész állapotban értesít. A tételeket a saját kamrádból és szokásaidból párosítja, a bizonytalant egy koppintással cserélheted, az adag a szokásodból jön.",
+    "session": "Étel — AI naplózás",
+    "szulo": "mezo-r36n9"
   }
 }

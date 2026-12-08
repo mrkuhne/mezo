@@ -19,6 +19,7 @@ import java.util.UUID;
  * <p>Score = matched said words ÷ said words. A said word matches a food word when they are equal, or
  * when one is the beginning of the other and the shorter one has at least {@value #PREFIX_MIN} letters
  * (Hungarian compounds and suffixes: "csirkemell" ~ "csirkemellfilé", "olívaolajat" ~ "olívaolaj").
+ * A said word of at least {@value #PREFIX_MIN} letters found inside a longer food word counts {@value #COMPOUND_WEIGHT}.
  * Brand words count as food words; a row on the owner's shelf gets {@value #SHELF_BONUS} on top; ties
  * go to the shorter food name.
  */
@@ -26,6 +27,8 @@ public final class PantryMatcher {
 
     static final int PREFIX_MIN = 4;
     static final double SHELF_BONUS = 0.2;
+    /** A said word found inside a longer food word counts this much of a prefix hit. */
+    static final double COMPOUND_WEIGHT = 0.6;
 
     /** One candidate: {@code score} already carries the shelf bonus. */
     public record Candidate(PantryCatalogEntity food, double score, boolean onShelf) {}
@@ -62,11 +65,11 @@ public final class PantryMatcher {
         }
         List<Candidate> hits = new ArrayList<>();
         for (Indexed row : rows) {
-            long matched = said.stream().filter(word -> matches(word, row.words())).count();
+            double matched = matchedWeight(said, row.words());
             if (matched == 0) {
                 continue;
             }
-            double score = (double) matched / said.size() + (row.onShelf() ? SHELF_BONUS : 0);
+            double score = matched / said.size() + (row.onShelf() ? SHELF_BONUS : 0);
             hits.add(new Candidate(row.food(), score, row.onShelf()));
         }
         hits.sort(Comparator.comparingDouble(Candidate::score).reversed()
@@ -75,19 +78,58 @@ public final class PantryMatcher {
         return hits.size() <= limit ? List.copyOf(hits) : List.copyOf(hits.subList(0, limit));
     }
 
-    private static boolean matches(String said, Set<String> foodWords) {
+    /**
+     * The lexical score of one {@code saidName} against one food name (matched said words ÷ said words, no shelf
+     * bonus) — the same rule {@link #shortlist} applies, for callers that score non-catalog names such as recipes.
+     */
+    public static double score(String saidName, String foodName) {
+        List<String> said = tokens(saidName);
+        if (said.isEmpty()) {
+            return 0;
+        }
+        Set<String> words = new LinkedHashSet<>(tokens(foodName));
+        return matchedWeight(said, words) / said.size();
+    }
+
+    /**
+     * Sum of the word weights; two ADJACENT said words that together spell one food word count as both matched
+     * ("chia mag" ~ "Chiamag") — Hungarian compounds are written together on the shelf and apart in speech.
+     */
+    private static double matchedWeight(List<String> said, Set<String> foodWords) {
+        double sum = 0;
+        for (int i = 0; i < said.size(); i++) {
+            if (i + 1 < said.size() && foodWords.contains(said.get(i) + said.get(i + 1))) {
+                sum += 2;
+                i++;
+                continue;
+            }
+            sum += weight(said.get(i), foodWords);
+        }
+        return sum;
+    }
+
+    /**
+     * 1.0 for an equal word or a prefix match, {@value #COMPOUND_WEIGHT} when a said word of at least
+     * {@value #PREFIX_MIN} letters sits INSIDE a longer food word (Hungarian compounds: "kenyér" ~ "rozskenyér",
+     * "sonka" ~ "pulykamellsonka"), else 0.
+     */
+    private static double weight(String said, Set<String> foodWords) {
+        double best = 0;
         for (String word : foodWords) {
             if (word.equals(said)) {
-                return true;
+                return 1.0;
             }
             boolean saidIsShorter = said.length() <= word.length();
             String shorter = saidIsShorter ? said : word;
             String longer = saidIsShorter ? word : said;
             if (shorter.length() >= PREFIX_MIN && longer.startsWith(shorter)) {
-                return true;
+                return 1.0;
+            }
+            if (said.length() >= PREFIX_MIN && word.length() > said.length() && word.contains(said)) {
+                best = COMPOUND_WEIGHT;
             }
         }
-        return false;
+        return best;
     }
 
     /** Diacritics/punctuation folded, lower-cased, split on non-alphanumerics; words under 2 letters and bare numbers dropped. */

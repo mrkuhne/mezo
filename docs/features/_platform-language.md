@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -67,6 +67,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 > **2026-11-16 — the pantry allergen baseline (`mezo-r36n9.48`) added no translatable text.** Its derivation and its two boot-time backfills live in Java and log in Hungarian only; no message-bundle key, no new user-facing string. Recorded here because the change touched `backend/src/main/resources` (a new Liquibase changeset), not the bundles.
 
 # Language — Feature Documentation
+
+> **2026-12-08 — two meal-draft job messages (`mezo-r36n9.303`).** `MEAL_DRAFT_JOB_NOT_FOUND` and `MEAL_AI_DRAFT_FAILED` added in Hungarian and English; the draft-ready push text („Kész a(z) <slot> naplózása”) is Hungarian-only, like the other Boop notifications.
 
 > **2026-11-19 — Boop Pénz L4 (`mezo-r36n9.102`, no language-layer change).** Seventeen `PENZ_*` error codes (incl. `PENZ_CURRENCY_MISMATCH` and `PENZ_CLIENT_REF_CONFLICT` from the review round) were added to both `messages_hu.properties` and `messages_en.properties` (see [`penz.md`](penz.md) §4.2); the SMS ingest's principal carries the key owner, so the message language resolves as for a JWT user.
 

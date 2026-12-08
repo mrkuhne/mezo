@@ -97,4 +97,23 @@ public interface MealItemRepository extends JpaRepository<MealItemEntity, UUID> 
         + "and not exists (select 1 from MealItemEntity o join o.meal om where om.createdBy = :owner "
         + "and om.deleted = false and o.source = 'pantry' and o.pantryItemId = mi.pantryItemId and om.mealDate < :since)")
     List<UUID> findPantryFoodsFirstEatenSince(@Param("owner") UUID owner, @Param("since") LocalDate since);
+
+    /**
+     * Habit raw material (mezo-r36n9.303): one row per logged line since {@code since} — {@code [pantryItemId,
+     * recipeId, slot, loggedAt]}. A recipe's own line counts for the recipe, a plain pantry line for the pantry
+     * item; a pantry line that only marks a recipe's ingredient ({@code recipeId} set) counts for neither.
+     */
+    @Query("select mi.pantryItemId, mi.recipeId, m.slot, m.loggedAt from MealItemEntity mi join mi.meal m "
+        + "where m.createdBy = :owner and m.deleted = false and mi.deleted = false and m.mealDate >= :since "
+        + "and ((mi.source = 'recipe' and mi.recipeId is not null) "
+        + "or (mi.source = 'pantry' and mi.recipeId is null and mi.pantryItemId is not null))")
+    List<Object[]> habitRows(@Param("owner") UUID owner, @Param("since") LocalDate since);
+
+    /** What he logged of one pantry item in {@code unit}, newest meal first — the base of his usual amount (mezo-r36n9.303). */
+    @Query("select mi.amount from MealItemEntity mi join mi.meal m "
+        + "where m.createdBy = :owner and m.deleted = false and mi.deleted = false and mi.source = 'pantry' "
+        + "and mi.recipeId is null and mi.pantryItemId = :pantryItemId and mi.unit = :unit "
+        + "order by m.loggedAt desc")
+    List<java.math.BigDecimal> pastAmounts(@Param("owner") UUID owner, @Param("pantryItemId") UUID pantryItemId,
+        @Param("unit") String unit, org.springframework.data.domain.Pageable page);
 }

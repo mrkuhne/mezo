@@ -2,7 +2,17 @@ package io.mrkuhne.mezo.feature.meal.controller;
 
 import io.mrkuhne.mezo.api.controller.MealAiLogApi;
 import io.mrkuhne.mezo.api.dto.MealAiDraftResponse;
+import io.mrkuhne.mezo.api.dto.MealDraftJob;
+import io.mrkuhne.mezo.feature.meal.entity.MealDraftJobEntity;
 import io.mrkuhne.mezo.feature.meal.service.MealAiDraftService;
+import io.mrkuhne.mezo.feature.meal.service.MealDraftJobService;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import java.io.IOException;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.security.CurrentUserId;
 import java.time.LocalDate;
@@ -27,10 +37,62 @@ import org.springframework.web.multipart.MultipartFile;
 public class MealAiDraftController implements MealAiLogApi {
 
     private final MealAiDraftService service;
+    private final MealDraftJobService jobs;
     private final CurrentUserId currentUserId;
 
     @Override
     public MealAiDraftResponse draftMealFromAi(LocalDate date, String text, MultipartFile photo) {
         return service.draft(currentUserId.get(), date, text, photo);
+    }
+
+    // Background drafts (mezo-r36n9.303 Task 8) — submit returns at once, the phone polls or is told by push.
+
+    @Override
+    public MealDraftJob submitMealDraftJob(LocalDate date, UUID clientRef, String text, MultipartFile photo) {
+        boolean hasPhoto = photo != null && !photo.isEmpty();
+        UUID owner = currentUserId.get();
+        try {
+            return toDto(jobs.submit(owner, clientRef, date, text, hasPhoto ? bytes(photo) : null,
+                    hasPhoto ? photo.getContentType() : null));
+        } catch (org.springframework.dao.DataIntegrityViolationException raced) {
+            // Two submits of one capture at once: the other one created the job — answer with it.
+            return toDto(jobs.byClientRef(owner, clientRef).orElseThrow(() -> raced));
+        }
+    }
+
+    @Override
+    public List<MealDraftJob> listMealDraftJobs(String status) {
+        return jobs.listReady(currentUserId.get()).stream().map(this::toDto).toList();
+    }
+
+    @Override
+    public MealDraftJob getMealDraftJob(UUID id) {
+        return toDto(jobs.get(currentUserId.get(), id));
+    }
+
+    @Override
+    public void consumeMealDraftJob(UUID id) {
+        jobs.consume(currentUserId.get(), id);
+    }
+
+    private MealDraftJob toDto(MealDraftJobEntity job) {
+        return new MealDraftJob()
+                .id(job.getId())
+                .clientRef(job.getClientRef())
+                .date(job.getMealDate())
+                .status(MealDraftJob.StatusEnum.fromValue(
+                        MealDraftJobEntity.RUNNING.equals(job.getStatus()) ? MealDraftJobEntity.PENDING : job.getStatus()))
+                .createdAt(job.getCreatedAt().atOffset(ZoneOffset.UTC))
+                .draft(MealDraftJobEntity.READY.equals(job.getStatus()) ? jobs.draftOf(job) : null)
+                .errorCode(job.getErrorCode());
+    }
+
+    private static byte[] bytes(MultipartFile photo) {
+        try {
+            return photo.getBytes();
+        } catch (IOException e) {
+            throw new SystemRuntimeErrorException(
+                    SystemMessage.field("VALIDATION_INVALID_VALUE", "photo").build(), HttpStatus.BAD_REQUEST);
+        }
     }
 }

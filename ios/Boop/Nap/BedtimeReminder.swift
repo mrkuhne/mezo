@@ -181,7 +181,9 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
         let key = content.userInfo["key"] as? String
         switch response.actionIdentifier {
         case UNNotificationDefaultActionIdentifier:
-            await handleTap(route: content.userInfo["route"] as? String)
+            // A meal-draft push from the server carries only its job id (mezo-r36n9.303): it opens the Kaja page.
+            await handleTap(route: content.userInfo["route"] as? String
+                            ?? (content.userInfo["jobId"] != nil ? MealJobWatcher.notificationRoute : nil))
         case Self.doneAction:
             if let key { await ReminderActions.done(key: key) }
         case Self.snoozeAction:
@@ -197,7 +199,8 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
     /// the shell appears and presents it.
     @MainActor func handleTap(route: String?) {
         guard let route else { return }
-        if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
+        if route == MealJobWatcher.notificationRoute { RitmusRouter.shared.go(.room(RoomEntry(.fuel))) }
+        else if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
         else if RitmusRouter.shared.openWorkout(route: route) {}
         // Évad and Emlékeztetők are hidden (`mezo-r36n9.288.3`): a late tap on their notification opens nothing
         else if route == WeeklyReviewReminder.route { if !HiddenAreas.isHidden(HiddenArea.evad) { RitmusRouter.shared.openReview() } }
