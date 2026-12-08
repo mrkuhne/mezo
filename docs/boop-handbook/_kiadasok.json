@@ -1989,5 +1989,19 @@
       "mezo-r36n9.288.25"
     ],
     "mi_valtozott": "A Napló, a Test, az Alvás, a Súly és a Sport szoba, a check-in, az esti zárás, a rögzítő lapok, a „+” panel és a Boop-beszélgetés kártyái és sorai most a saját színükben derengenek, a lapos korongok helyén a rajzolt térbeli ikonok vannak (alvás, súly, kiegészítő, check-in, napló, fotó, vonalkód, sport…), a fő gombok fehér kapszulák (például a Napló „Bejelentkezés” gombja). Javult az is, hogy a színes derengés szögletesen kilógott a kártyák sarkán — a Kaja oldalon is."
+  },
+  "d7028b54b": {
+    "cim": "A korábbi napok részletlapja az új kinézetben",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.26"
+    ],
+    "mi_valtozott": "Ha megnyitsz egy korábbi napot, az is a Kaja-mintás kinézetben jelenik meg: világító fejléc a nap nevével, a pótlások zölden derengő kártyán rajzolt ikonokkal, az energiagörbe, a nap sorai és az ételfotók fényes üvegkártyákon. Ugyanazok a részek, ugyanabban a sorrendben."
   }
 }
