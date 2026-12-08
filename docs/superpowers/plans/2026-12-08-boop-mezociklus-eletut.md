@@ -61,7 +61,7 @@ this plan over from the spike branch (`git checkout spike/boop-mezociklus-eletut
 **Files:**
 - Modify: `api/feature/train/train.yml` (new ops after `discardMesocycle` `:100`; `status` enum gains `paused`;
   `MesocycleResponse` gains `pausedOn: date|null`, `pausedWeek: int|null`)
-- Create: `backend/src/main/resources/db/changelog/1.1.0/script/202612081200_mezo-r36n9.288.28_mesocycle_paused.sql`
+- Create: `backend/src/main/resources/db/changelog/1.1.0/script/202612081400_mezo-r36n9.288.28_mesocycle_paused.sql`
 - Modify: `backend/src/main/resources/db/changelog/1.1.0/1.1.0_master.yml` (append)
 - Modify: `backend/.../train/entity/MesocycleEntity.java` (`pausedOn LocalDate`, `pausedWeek Integer`)
 - Modify: the mapper that builds `MesocycleResponse` (`feature/train/mapper/`)
