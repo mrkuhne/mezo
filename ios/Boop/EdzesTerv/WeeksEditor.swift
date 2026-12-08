@@ -15,7 +15,7 @@ struct WeeksEditor: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The weeks already started: they keep their phase and are never cut. 0 for a template and a planned run.
-    private var started: Int { model.isTemplate ? 0 : (model.draft?.currentWeek ?? 0) }
+    private var started: Int { model.isTemplate ? 0 : (model.draft?.startedWeek ?? 0) }
 
     var body: some View {
         if let draft = model.draft {
@@ -61,7 +61,9 @@ struct WeeksEditor: View {
         let locked = w <= started
         let isLight = w == light
         return Button {
-            if locked { note = "A már elkezdett hetek nem változnak." } else { lightAsk = w }
+            if locked { note = "A már elkezdett hetek nem változnak." }
+            else if lightSpent { note = "A könnyítő hét már megvolt vagy most tart, ebben a mezociklusban nem lehet másik." }
+            else { lightAsk = w }
         } label: {
             VStack(spacing: 5) {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -117,17 +119,22 @@ struct WeeksEditor: View {
             return
         }
         // A light week that sat on the last week stays the last week when the block grows.
-        let light = draft.lightWeek.map { $0 == draft.weeks && weeks > draft.weeks ? weeks : $0 }
+        // only a light week still ahead moves; one under way stays where it is (BlockDraft.setWeeks keeps it)
+        let ahead = draft.lightWeek(after: started)
+        let light = ahead.map { $0 == draft.weeks && weeks > draft.weeks ? weeks : $0 }
         var moved = false
         apply { moved = $0.setWeeks(weeks, lightWeek: light, started: started) }
         if moved {
             note = "A könnyítő hét átkerült az utolsó, \(weeks). hétre."
-        } else if light != nil, light != draft.lightWeek {
+        } else if light != nil, light != ahead {
             note = "A könnyítő hét a végére, a \(weeks). hétre került."
         } else {
             note = nil
         }
     }
+
+    /// A started week already holds the light week: no second one (the server's rule, mezo-r36n9.288.28 review).
+    private var lightSpent: Bool { model.draft.map { $0.phaseCurve.prefix(started).contains("Deload") } ?? false }
 
     private func setLight(_ week: Int?, draft: BlockDraft) {
         apply { _ = $0.setWeeks(draft.weeks, lightWeek: week, started: started) }

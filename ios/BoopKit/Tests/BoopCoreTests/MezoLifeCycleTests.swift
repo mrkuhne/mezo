@@ -153,6 +153,47 @@ struct MezoLifeCycleTests {
         #expect(d.changes(since: PlanFixtures.draft).names == [0])
     }
 
+    @Test func startedWeekIsThePausedWeekOrTheLiveWeek() {
+        // the stored currentWeek lags the weekly rollover: the editor must use what the server uses
+        let paused = blocks(pausedJSON.replacingOccurrences(of: #""pausedWeek":2"#, with: #""pausedWeek":3"#))
+            .first { $0.status == "paused" }!
+        #expect(BlockDraft.startedWeek(of: paused, today: Self.now) == 3)
+        // active, started 2026-11-12 (stored currentWeek 2) → 2026-11-26 is its week 3
+        let active = blocks(PlanFixtures.mezoBlocksJSON().replacingOccurrences(of: "2026-11-16", with: "2026-11-12"))
+            .first { $0.status == "active" }!
+        #expect(active.currentWeek == 2)
+        #expect(BlockDraft.startedWeek(of: active, today: Self.now) == 3)
+        let planned = blocks().first { $0.status == "planned" }!
+        #expect(BlockDraft.startedWeek(of: planned, today: Self.now) == 0)
+    }
+
+    @Test func aLightWeekUnderWayIsSpentAndNeverSent() {
+        var d = PlanFixtures.draft
+        d.phaseCurve = ["MEV", "MAV", "MRV", "Deload"]; d.weeks = 4
+        // in week 4 (the light week): growing keeps it, adds no second one, and sends no light week
+        _ = d.setWeeks(6, lightWeek: 6, started: 4)
+        #expect(d.phaseCurve == ["MEV", "MAV", "MRV", "Deload", "MRV", "MRV"])
+        #expect(d.lightWeek(after: 4) == nil)
+        // a future light week is what goes to the server
+        var e = PlanFixtures.draft
+        e.phaseCurve = ["MEV", "MAV", "MRV", "Deload"]; e.weeks = 4
+        _ = e.setWeeks(5, lightWeek: 5, started: 2)
+        #expect(e.lightWeek(after: 2) == 5)
+    }
+
+    @Test func resumeMovesAPlannedRunOnlyWhenItIsInTheWay() {
+        let planned = mezoCards(blocks: blocks(), templates: []).upcoming.first! // starts 2027-01-04
+        #expect(MezociklusokModel.resumedPlannedStart(newEnd: "2027-01-10", planned: planned) == "2027-01-10")
+        #expect(MezociklusokModel.resumedPlannedStart(newEnd: "2027-01-04", planned: planned) == nil)
+        #expect(MezociklusokModel.resumedPlannedStart(newEnd: "2026-12-30", planned: planned) == nil)
+    }
+
+    @Test func aConsolidationBlockWithALightWeekStaysConsolidation() {
+        var d = PlanFixtures.draft
+        d.phaseCurve = ["MEV", "MEV", "Deload"]; d.weeks = 3
+        #expect(d.weekRange(started: 0) == 1...3)
+    }
+
     @Test func weeksKeepStartedWeeksAndMoveACutLightWeek() {
         var d = PlanFixtures.draft // 6 weeks, MEV MAV MAV MAV MRV Deload
         #expect(d.lightWeek == 6)

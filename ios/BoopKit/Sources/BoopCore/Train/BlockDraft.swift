@@ -306,6 +306,9 @@ public struct BlockDraft: Equatable, Sendable {
     /// Weeks and the per-week phase curve (`Deload` = the light week); editable from the Mezo tab (mezo-r36n9.288.28).
     public var weeks: Int
     public let currentWeek: Int
+    /// The weeks already started, as the server counts them (mezo-r36n9.288.28 review): the paused week while paused,
+    /// the live calendar week while running (the stored `currentWeek` lags the weekly rollover), 0 otherwise.
+    public let startedWeek: Int
     public var phaseCurve: [String]
     public var days: [DraftDay]
     /// Coarse muscle → tier; absent = Építés.
@@ -320,13 +323,14 @@ public struct BlockDraft: Equatable, Sendable {
     // MARK: building
 
     /// The draft of the running block. `catalog` supplies the technique attributes by catalog id.
-    public init(block: WireBlock, catalog: [WireCatalogItem]) {
+    public init(block: WireBlock, catalog: [WireCatalogItem], today: Date = Date()) {
         let byId = Dictionary(catalog.map { ($0.id.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
         catalogItems = byId
         blockId = block.id
         title = block.title
         weeks = block.weeks
         currentWeek = block.currentWeek
+        startedWeek = Self.startedWeek(of: block, today: today)
         phaseCurve = block.phaseCurve
         tiers = (block.musclePriorities ?? [:]).reduce(into: [:]) { $0[$1.key] = MuscleTier(wire: $1.value) }
         sportGroups = block.sportGroups ?? []
@@ -735,10 +739,24 @@ public struct BlockDraft: Equatable, Sendable {
     /// The 1-based light week, nil when there is none.
     public var lightWeek: Int? { phaseCurve.firstIndex(of: "Deload").map { $0 + 1 } }
 
+    /// The light week still ahead (after `started`) — what the server takes; nil when there is none or it is under way.
+    public func lightWeek(after started: Int) -> Int? {
+        phaseCurve.indices.first { $0 >= started && phaseCurve[$0] == "Deload" }.map { $0 + 1 }
+    }
+
+    /// The meso-week the server counts as started for this run (see `startedWeek`).
+    public static func startedWeek(of block: WireBlock, today: Date) -> Int {
+        if block.status == "paused", let w = block.pausedWeek { return w }
+        guard block.status == "active", let start = block.startDate else { return 0 }
+        let days = mezoDaysSince(start, today: today)
+        return min(max(1, days / 7 + 1), max(1, block.weeks))
+    }
+
     /// The weeks he may choose: never cutting a week already started (`started + 1` at least), within 4–8 (1–3 for a
-    /// consolidation block, every week MEV).
+    /// consolidation block: a ramp of only MEV, a light week on it or not).
     public func weekRange(started: Int) -> ClosedRange<Int> {
-        let consolidation = !phaseCurve.isEmpty && phaseCurve.allSatisfy { $0 == "MEV" }
+        let ramp = phaseCurve.filter { $0 != "Deload" }
+        let consolidation = !ramp.isEmpty && ramp.allSatisfy { $0 == "MEV" }
         let bounds = consolidation ? 1...3 : 4...8
         return max(bounds.lowerBound, min(bounds.upperBound, started + 1))...bounds.upperBound
     }
@@ -748,6 +766,9 @@ public struct BlockDraft: Equatable, Sendable {
     /// then, so the editor can say so before saving.
     @discardableResult
     public mutating func setWeeks(_ newWeeks: Int, lightWeek light: Int?, started: Int) -> Bool {
+        // a light week already under way (a started week holds it) is spent: never a second one
+        let spent = phaseCurve.prefix(started).contains("Deload")
+        let light = spent ? nil : light
         let moved = light.map { $0 > newWeeks } ?? false
         let placed = light.map { min($0, newWeeks) }
         let ramp = phaseCurve.filter { $0 != "Deload" }

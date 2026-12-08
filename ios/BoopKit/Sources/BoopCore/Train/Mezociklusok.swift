@@ -387,6 +387,13 @@ public final class MezociklusokModel {
         return f.string(from: moved)
     }
 
+    /// Where a planned run moves on resume — the server's rule: only when it starts before the resumed run's new end,
+    /// and then it starts exactly at that end (yyyy-MM-dd); nil when it stays put.
+    public nonisolated static func resumedPlannedStart(newEnd: String, planned: MezoCard) -> String? {
+        guard let start = planned.startDate else { return nil }
+        return String(start.prefix(10)) < String(newEnd.prefix(10)) ? String(newEnd.prefix(10)) : nil
+    }
+
     /// Where the running one stands, for the restart sheet. `done` (workouts done) only when it can be counted from
     /// logged data — the list does not carry it, so it is nil rather than a guess.
     public nonisolated static func restartStats(running: MezoCard) -> (week: Int, of: Int, done: Int?) {

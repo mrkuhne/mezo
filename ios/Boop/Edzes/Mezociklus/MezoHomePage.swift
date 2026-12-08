@@ -523,8 +523,8 @@ struct MezoHomePage: View {
         var message = "A hetek a mai naptól folytatódnak, a \(week). héttől."
         if let end = MezociklusokModel.resumeEnd(paused: c, today: today) {
             message = "A vége így \(mezoShortDate(end))."
-            let shift = mezoDaysBetween(c.endDate, end)
-            if shift > 0, let next = model.groups.upcoming.first, let moved = mezoAddDays(next.startDate, shift) {
+            if let next = model.groups.upcoming.first,
+               let moved = MezociklusokModel.resumedPlannedStart(newEnd: end, planned: next) {
                 message += " A tervezett „\(next.title)” \(mezoShortDate(moved).dropLast())-\(mezoSuffix(moved)) csúszik."
             }
         }

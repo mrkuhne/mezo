@@ -618,7 +618,7 @@ public final class BlockBuilderModel {
                 saved.append("a nap neve (\(day.title))")
             }
             if rest.weeks {
-                _ = try await client.updateWeeks(id: working.blockId, weeks: working.weeks, lightWeek: working.lightWeek)
+                _ = try await client.updateWeeks(id: working.blockId, weeks: working.weeks, lightWeek: working.lightWeek(after: working.startedWeek))
                 saved.append("a hetek száma")
             }
             for index in rest.days where working.days.indices.contains(index) {
