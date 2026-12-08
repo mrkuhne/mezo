@@ -42,6 +42,19 @@ szeletekben), étkezésenkénti pontok, a hét napjai és hogy hogyan számolunk
 A kártyák fényes üvegből vannak (világos perem, halvány fény körülöttük); ugyanez a kinézet az étkezés, a recept és
 a kamrás termék oldalán, ha a Kaja oldalról nyílik.
 
+**Egy minta a három oldalon.** Az étkezés, a recept és a kamrás termék oldala ugyanúgy épül fel: felül a kép vagy a
+rajz, a számok, alatta **Boop értékelése** a pontszámmal és egy mondattal, a nyolc szempont csempéi (koppintásra
+miért ennyi), lent egy gombsor. A recept alján a „Megeszem 1 adagot”, a kamrás terméknél a „Megeszem” és a
+pontosítás. A kamra sorai a termék csoportjának rajzát mutatják.
+
+**Rögzítés és jutalom.** A rögzítő („Ezt látom”) és az utána felugró jutalomképernyő is a Kaja kinézetét kapta: üveg
+csempék, a Kaja zöldje, a jutalomnál ugyanaz a számlap kés és villa között, csillagok, „Részletek” és „Vissza a naphoz”.
+
+**Ugyanaz az ikon mindenhol.** A kalória (láng), a fehérje (csirkecomb), a szénhidrát (kenyér) és a zsír (avokádó)
+mindenhol ugyanazzal a rajzolt ikonnal jelenik meg: a jutalomképernyőn, a rögzítő összesítőjében és a tányér minden
+során, az idővonal étkezésein, a Makrók kártyán, a Kaja-céloknál (a rost, víz, cukor, só és telített zsír is a saját
+ikonjával), a keresés és a recept- és kamralista soraiban. Betűk („F / Sz / Zs”) sehol nincsenek többé.
+
 ## Hogyan működik
 - A pontszám **csak akkor nyílik meg**, ha a napi kalóriacélod legalább 40 %-át rögzítetted; addig a számlap
   zárva, és kiírja, mennyi hiányzik még.
