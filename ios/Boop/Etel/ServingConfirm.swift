@@ -126,7 +126,7 @@ struct ServingConfirm: View {
             HStack(spacing: 12) {
                 NKThumb(image: nil, glyph: "bowl-cream", size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(state.facts.name).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2)
+                    Text(state.facts.name).nkFont(15.5, .medium).foregroundStyle(VK.fg).lineLimit(2)
                     if let brand = state.facts.brand, !brand.isEmpty { Text(brand).nkFont(12.5).foregroundStyle(.etelSoft) }
                 }
                 Spacer(minLength: 0)
@@ -138,35 +138,35 @@ struct ServingConfirm: View {
                 .pickerStyle(.segmented)
                 if state.mode == .grams {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("\(huAmount(state.grams)) \(state.facts.unit)").nkFont(32, .light).foregroundStyle(.white)
+                        Text("\(huAmount(state.grams)) \(state.facts.unit)").nkFont(32, .light).foregroundStyle(VK.fg)
                             .minimumScaleFactor(0.6).lineLimit(1)
-                        Slider(value: $state.grams, in: 5...max(1000, state.grams), step: 5).tint(.white.opacity(0.8))
+                        Slider(value: $state.grams, in: 5...max(1000, state.grams), step: 5).tint(VK.fg.opacity(0.8))
                             .accessibilityLabel("Mennyiség")
                     }
                 } else {
                     Text(state.mode == .basis ? "\(huAmount(state.facts.per)) \(state.facts.unit)" : state.servingNote)
-                        .nkFont(state.mode == .basis ? 32 : 18, .light).foregroundStyle(.white)
+                        .nkFont(state.mode == .basis ? 32 : 18, .light).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if state.hasNutrition {
                     Text(state.macroSummary)
-                        .nkFont(13.5, design: .monospaced).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(13.5, design: .monospaced).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Ehhez a termékhez nincs tápérték-adat, ezért a kalóriát nem tudom számolni — a vázlatban kézzel javíthatod.")
-                        .nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
                 }
                 Text("A nyilvános adatbázis adagadata gyakran a teljes dobozra vonatkozik, ezért mindig megkérdezem.")
                     .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 Button { onConfirm(state.line()) } label: {
                     Text("Hozzáadom").nkFont(16, .semibold).foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 50)
-                        .background(Capsule().fill(.white.opacity(state.canConfirm ? 0.95 : 0.3)))
+                        .background(Capsule().fill(VK.fg.opacity(state.canConfirm ? 0.95 : 0.3)))
                 }
                 .buttonStyle(.plain).disabled(!state.canConfirm)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             Button(action: onBack) {
-                Text("Vissza").nkFont(15).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(.white.opacity(0.1)))
+                Text("Vissza").nkFont(15).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(VK.fg.opacity(0.1)))
             }
             .buttonStyle(.plain)
         }

@@ -163,11 +163,11 @@ struct VKSetStrip: View {
     }
 
     private func colour(_ group: NKSetStrip.Group, _ i: Int) -> Color {
-        if group.skipped { return .white.opacity(0.07) }
+        if group.skipped { return VK.fg.opacity(0.07) }
         if group.records.contains(i) { return vkGold }
         if i < group.done { return VK.terheles }
-        if group.current == i { return .white.opacity(0.55) }
-        return .white.opacity(0.14)
+        if group.current == i { return VK.fg.opacity(0.55) }
+        return VK.fg.opacity(0.14)
     }
 
     private var label: String {
@@ -188,7 +188,7 @@ enum VKSetMark: Equatable {
         case .record: vkGold
         case .above, .onTarget: VK.better
         case .below: VK.worse
-        case .planned, .now: .white.opacity(0.3)
+        case .planned, .now: VK.fg.opacity(0.3)
         }
     }
     var arrow: String? {
@@ -293,7 +293,7 @@ struct VKSetRow: View {
                 .font(.footnote.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(live ? VK.ground : waiting ? VK.ink3 : VK.ink2)
                 .frame(width: Self.indexWidth - 6, height: 24)
-                .background(Capsule().fill(live ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(Color.white.opacity(0.08))))
+                .background(Capsule().fill(live ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(VK.fg.opacity(0.08))))
                 .frame(width: Self.indexWidth)
             cell(kg, font: .headline).frame(maxWidth: .infinity, alignment: .center)
             divider
@@ -515,7 +515,7 @@ struct VKMissionCard<Photo: View>: View {
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background {
-                            Capsule().fill(taken ? Color.white.opacity(0.1) : Color.white)
+                            Capsule().fill(taken ? VK.fg.opacity(0.1) : VK.fg)
                                 .overlay { if taken { Capsule().strokeBorder(VK.fg.opacity(0.22), lineWidth: 1) } }
                         }
                 }

@@ -70,16 +70,16 @@ struct AtrendezesPage: View {
         NKBare("A heted", hue: kapacitasHue, glyph: "chart-deep", trailing: "teher és bírás") {
             KapWeekStrip(week: week)
             if let note = dayNote(week) {
-                Text(note).nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                Text(note).nkFont(13).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
             }
             if week.days.contains(where: { !$0.calendarKnown }) {
                 Text("A naptáradat nem látom, ezért most csak a tested jelei számítanak.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
             }
         }
         .nkStale(store.weekAgeText(monday).map { NKStale(age: $0) })
         if let notice = store.notice {
-            Text(notice).nkFont(13).foregroundStyle(.white.opacity(0.7))
+            Text(notice).nkFont(13).foregroundStyle(VK.fg.opacity(0.7))
                 .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
         }
         KapProposalList(week: week, monday: monday, store: store, more: { detail = KapDetailPick(id: $0) })

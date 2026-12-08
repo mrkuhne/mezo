@@ -141,7 +141,7 @@ struct RecordsSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             rowLayout(stacked: 4, inline: 8) {
                 Text(row.name).font(.subheadline.weight(row.isCurrent ? .semibold : .regular))
-                    .foregroundStyle(.white.opacity(row.isCurrent ? 1 : 0.7))
+                    .foregroundStyle(VK.fg.opacity(row.isCurrent ? 1 : 0.7))
                 if row.isCurrent {
                     Text("ez a nap").font(.caption2.weight(.semibold)).foregroundStyle(VK.ground)
                         .padding(.horizontal, 8).padding(.vertical, 3)
@@ -150,7 +150,7 @@ struct RecordsSheet: View {
                 if !type.isAccessibilitySize { Spacer(minLength: 8) }
                 Text(row.text)
                     .font(.subheadline.weight(row.isCurrent && row.best != nil ? .medium : .regular))
-                    .foregroundStyle(.white.opacity(row.best == nil ? 0.45 : row.isCurrent ? 1 : 0.75))
+                    .foregroundStyle(VK.fg.opacity(row.best == nil ? 0.45 : row.isCurrent ? 1 : 0.75))
             }
             if !type.isAccessibilitySize { track(x, lit: row.isCurrent) }
         }
@@ -169,13 +169,13 @@ struct RecordsSheet: View {
         return GeometryReader { g in
             ZStack(alignment: .leading) {
                 if let x {
-                    Capsule().fill(.white.opacity(0.1)).frame(height: 4)
+                    Capsule().fill(VK.fg.opacity(0.1)).frame(height: 4)
                     Circle().fill(lit ? VK.terheles : VK.terheles.opacity(0.45))
                         .frame(width: size, height: size)
                         .shadow(color: VK.terheles.opacity(lit ? 0.6 : 0), radius: 6)
                         .offset(x: g.size.width * x - size / 2)
                 } else {
-                    MidLine().stroke(.white.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [3, 5]))
+                    MidLine().stroke(VK.fg.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [3, 5]))
                         .frame(height: 2)
                 }
             }
@@ -282,12 +282,12 @@ struct RecordsSheet: View {
                 if let date { Text(date).font(.caption2.weight(.medium)).foregroundStyle(VK.ink3) }
             }
             if !type.isAccessibilitySize { Spacer(minLength: 8) }
-            Text(value).font(.body.weight(.medium)).foregroundStyle(gold ? vkGold : .white)
+            Text(value).font(.body.weight(.medium)).foregroundStyle(gold ? vkGold : VK.fg)
                 .accessibilityLabel(spoken ?? value)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 9)
-        .overlay(alignment: .bottom) { if !last { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) } }
+        .overlay(alignment: .bottom) { if !last { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) } }
         .accessibilityElement(children: .combine)
         .frameProbe("rec.\(label)")
     }

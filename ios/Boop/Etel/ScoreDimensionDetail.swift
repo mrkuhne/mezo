@@ -108,7 +108,7 @@ struct ScoreDimensionDetail: View {
                         ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
                             HStack(alignment: .top, spacing: 10) {
                                 NKGlyph("spark-cream", EtelPalette.honey, size: 15).padding(.top, 2).accessibilityHidden(true)
-                                Text(tip.text).nkFont(14.5).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+                                Text(tip.text).nkFont(14.5).foregroundStyle(VK.fg.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
@@ -118,7 +118,7 @@ struct ScoreDimensionDetail: View {
                 }
                 Button(action: close) {
                     Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(.white.opacity(0.95)))
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
                 .buttonStyle(.plain)
             }
@@ -170,19 +170,19 @@ struct ScoreDimensionDetail: View {
     }
 
     private var name: some View {
-        Text(entry.name).nkFont(Self.nameSize, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+        Text(entry.name).nkFont(Self.nameSize, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
     }
 
     private var points: some View {
         Text(entry.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 40).weight(.light))
-            .foregroundStyle(isWeak ? EtelPalette.amber : .white)
+            .foregroundStyle(isWeak ? EtelPalette.amber : VK.fg)
             .accessibilityLabel(subject.spokenPoints(entry.points))
     }
 
     private func block(_ label: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             NKMono(label)
-            Text(text).nkFont(15).lineSpacing(3.5).foregroundStyle(.white.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(15).lineSpacing(3.5).foregroundStyle(VK.fg.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -210,15 +210,15 @@ struct ScoreDimensionDetail: View {
             ForEach(Array(d.context.enumerated()), id: \.offset) { _, row in
                 let line = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
                 line {
-                    Text(row.label).nkFont(14, .medium).foregroundStyle(.white)
+                    Text(row.label).nkFont(14, .medium).foregroundStyle(VK.fg)
                     if !stacked { Spacer() }
-                    Text(row.value).nkFont(14).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(stacked ? .leading : .trailing)
+                    Text(row.value).nkFont(14).foregroundStyle(VK.fg.opacity(0.8)).multilineTextAlignment(stacked ? .leading : .trailing)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.05)))
     }
 
     private func macroFact(_ name: String, _ percent: Double, _ target: String) -> some View {
@@ -229,14 +229,14 @@ struct ScoreDimensionDetail: View {
     private func fact(_ name: String, _ value: String, _ ref: String, _ fraction: Double, over: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if stacked {
-                Text(name).nkFont(14, .medium).foregroundStyle(.white)
+                Text(name).nkFont(14, .medium).foregroundStyle(VK.fg)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline) { factValues(value, ref, over: over) }
                     VStack(alignment: .leading, spacing: 2) { factValues(value, ref, over: over) }
                 }
             } else {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(name).nkFont(14, .medium).foregroundStyle(.white)
+                    Text(name).nkFont(14, .medium).foregroundStyle(VK.fg)
                     Spacer()
                     factValues(value, ref, over: over)
                 }
@@ -247,7 +247,7 @@ struct ScoreDimensionDetail: View {
     }
 
     @ViewBuilder private func factValues(_ value: String, _ ref: String, over: Bool) -> some View {
-        Text(value).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
+        Text(value).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(VK.fg)
         if !ref.isEmpty { Text(ref).nkFont(12).foregroundStyle(.etelSoft) }
         if over { EtelPill(text: "felett", tone: .warn) }
     }
@@ -261,7 +261,7 @@ struct ScoreDimensionDetail: View {
                 ViewThatFits(in: .horizontal) {
                     if !stacked {
                         HStack(spacing: 10) {
-                            Text(src.name).nkFont(14).foregroundStyle(.white.opacity(0.85)).frame(width: 96, alignment: .leading).lineLimit(2)
+                            Text(src.name).nkFont(14).foregroundStyle(VK.fg.opacity(0.85)).frame(width: 96, alignment: .leading).lineLimit(2)
                             ScoreBar(fraction: src.share, color: c.opacity(0.85), height: 7)
                             Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.etelSoft).fixedSize()
                         }
@@ -269,7 +269,7 @@ struct ScoreDimensionDetail: View {
                     VStack(alignment: .leading, spacing: 4) {
                         let line = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())
                         line {
-                            Text(src.name).nkFont(14).foregroundStyle(.white.opacity(0.85))
+                            Text(src.name).nkFont(14).foregroundStyle(VK.fg.opacity(0.85))
                             if !stacked { Spacer() }
                             Text(contributorAmount(src)).nkFont(12.5).foregroundStyle(.etelSoft)
                         }

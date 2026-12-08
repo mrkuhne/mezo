@@ -53,11 +53,11 @@ struct LevelFiokok: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    Text("Belépés a Gmailedbe").nkFont(20, design: .serif).foregroundStyle(.white)
+                    Text("Belépés a Gmailedbe").nkFont(20, design: .serif).foregroundStyle(VK.fg)
                 }
-                Text(levelReadOnlyLine).nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.82))
+                Text(levelReadOnlyLine).nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(levelNeverLine).nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.82))
+                Text(levelNeverLine).nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
                 if !canSignIn {
                     Text(levelGoogleUnconfiguredLine).nkFont(13.5).lineSpacing(3).foregroundStyle(levelAmber)
@@ -82,7 +82,7 @@ struct LevelFiokok: View {
                 .buttonStyle(.plain).disabled(!canSignIn || signingIn)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
-            Text(levelICloudLine).nkFont(12.5).lineSpacing(3).foregroundStyle(.white.opacity(0.5))
+            Text(levelICloudLine).nkFont(12.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -120,11 +120,11 @@ struct LevelFiokok: View {
                 HStack(spacing: 12) {
                     ZStack { Circle().fill(hue.glow.opacity(0.22)); LevelGlyph(color: hue.glow, size: 20) }.frame(width: 44, height: 44)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(store.mailbox?.address ?? "").nkFont(16, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(levelLastRunLine(store.mailbox, now: now)).nkFont(13).foregroundStyle(.white.opacity(0.6))
+                        Text(store.mailbox?.address ?? "").nkFont(16, .semibold).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(levelLastRunLine(store.mailbox, now: now)).nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                     }
                 }
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5)
                 HStack(alignment: .top, spacing: 10) {
                     Circle().fill(silent ? levelAmber : green).frame(width: 9, height: 9).padding(.top, 5)
                     Text(silent ? "Két futás óta nem jött új levél." : "Rendben")
@@ -145,9 +145,9 @@ struct LevelFiokok: View {
                 }
                 .buttonStyle(.plain).disabled(running)
                 Button { onDetach() } label: {
-                    Text("Lecsatolás").nkFont(15, .semibold).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity).frame(height: 48).background(Capsule().fill(.white.opacity(0.1)))
-                        .overlay(Capsule().stroke(.white.opacity(0.2))).contentShape(Capsule())
+                    Text("Lecsatolás").nkFont(15, .semibold).foregroundStyle(VK.fg)
+                        .frame(maxWidth: .infinity).frame(height: 48).background(Capsule().fill(VK.fg.opacity(0.1)))
+                        .overlay(Capsule().stroke(VK.fg.opacity(0.2))).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -155,7 +155,7 @@ struct LevelFiokok: View {
                 Text(runLine).nkFont(13.5).foregroundStyle(levelAmber).transition(.opacity)
             }
             Text(levelDetachMessage)
-                .nkFont(12.5).lineSpacing(3).foregroundStyle(.white.opacity(0.5))
+                .nkFont(12.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.5))
         }
     }
 

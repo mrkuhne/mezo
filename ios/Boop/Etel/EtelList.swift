@@ -46,7 +46,7 @@ struct EtelListBody: View {
                 VStack(spacing: 0) {
                     ForEach(changed) { i in
                         HStack(spacing: 12) {
-                            Text(i.name).nkFont(15, .medium).foregroundStyle(.white.opacity(i.removed ? 0.5 : 1))
+                            Text(i.name).nkFont(15, .medium).foregroundStyle(VK.fg.opacity(i.removed ? 0.5 : 1))
                                 .strikethrough(i.removed)
                             Spacer()
                             Text(i.removed ? "már nem kell" : (i.amountText ?? "")).font(.nkNumber(14))
@@ -70,9 +70,9 @@ struct EtelListBody: View {
                     ForEach(l.staples) { chip in
                         Button { Task { await menu.toggleStaple(chip) } } label: {
                             Text(chip.onList ? chip.name : "+ \(chip.name)").nkFont(13.5, chip.onList ? .semibold : .regular)
-                                .foregroundStyle(chip.onList ? NK.ground : .white.opacity(0.85))
+                                .foregroundStyle(chip.onList ? NK.ground : VK.fg.opacity(0.85))
                                 .padding(.horizontal, 13).padding(.vertical, 8)
-                                .background(Capsule().fill(chip.onList ? .white.opacity(0.92) : .white.opacity(0.1)))
+                                .background(Capsule().fill(chip.onList ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1)))
                         }
                         .buttonStyle(.plain)
                         .disabled(menu.busy)
@@ -89,7 +89,7 @@ struct EtelListBody: View {
                 }
                 .foregroundStyle(NK.ground)
                 .padding(.horizontal, 18).padding(.vertical, 12)
-                .background(Capsule().fill(.white.opacity(0.95)))
+                .background(Capsule().fill(VK.fg.opacity(0.95)))
             }
             Spacer(minLength: 0)
         }
@@ -103,7 +103,7 @@ struct EtelListBody: View {
             HStack(spacing: 12) {
                 EvadTick(on: on)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).nkFont(15.5, .medium).foregroundStyle(.white.opacity(on ? 0.45 : 1)).strikethrough(on)
+                    Text(item.name).nkFont(15.5, .medium).foregroundStyle(VK.fg.opacity(on ? 0.45 : 1)).strikethrough(on)
                     if !item.forRecipes.isEmpty {
                         Text(item.forRecipes.joined(separator: ", ")).nkFont(12).foregroundStyle(.etelSoft)
                             .lineLimit(2)
@@ -111,7 +111,7 @@ struct EtelListBody: View {
                 }
                 Spacer()
                 if let a = item.amountText {
-                    Text(a).font(.nkNumber(15)).foregroundStyle(.white.opacity(on ? 0.4 : 0.8))
+                    Text(a).font(.nkNumber(15)).foregroundStyle(VK.fg.opacity(on ? 0.4 : 0.8))
                 }
             }
             .padding(.vertical, 10).contentShape(Rectangle())
@@ -126,7 +126,7 @@ struct EvadTick: View {
     let on: Bool
     var body: some View {
         ZStack {
-            Circle().stroke(.white.opacity(on ? 0 : 0.4), lineWidth: 1.5)
+            Circle().stroke(VK.fg.opacity(on ? 0 : 0.4), lineWidth: 1.5)
             if on {
                 Circle().fill(etelMenuHue.glow)
                 Path { p in
@@ -174,7 +174,7 @@ struct EvadPastListsPage: View {
                             ForEach(g.items) { i in
                                 HStack(spacing: 12) {
                                     EvadTick(on: i.checked)
-                                    Text(i.name).nkFont(15).foregroundStyle(.white.opacity(i.checked ? 0.5 : 0.9))
+                                    Text(i.name).nkFont(15).foregroundStyle(VK.fg.opacity(i.checked ? 0.5 : 0.9))
                                     Spacer()
                                     if let a = i.amountText { Text(a).font(.nkNumber(14)).foregroundStyle(.etelSoft) }
                                 }
@@ -217,9 +217,9 @@ struct EvadStaplesPage: View {
                     NKFlowRow {
                         ForEach(list, id: \.self) { n in
                             Button { list.removeAll { $0 == n }; names = list } label: {
-                                Text("\(n)  ×").nkFont(13.5).foregroundStyle(.white.opacity(0.9))
+                                Text("\(n)  ×").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.9))
                                     .padding(.horizontal, 13).padding(.vertical, 8)
-                                    .background(Capsule().fill(.white.opacity(0.1)))
+                                    .background(Capsule().fill(VK.fg.opacity(0.1)))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("\(n) törlése")
@@ -227,14 +227,14 @@ struct EvadStaplesPage: View {
                     }
                     HStack(spacing: 10) {
                         TextField("Új tétel", text: $draft)
-                            .nkFont(15).foregroundStyle(.white)
+                            .nkFont(15).foregroundStyle(VK.fg)
                             .padding(.horizontal, 14).padding(.vertical, 10)
-                            .background(Capsule().fill(.white.opacity(0.08)))
+                            .background(Capsule().fill(VK.fg.opacity(0.08)))
                             .submitLabel(.done)
                             .onSubmit(add)
                         Button(action: add) {
-                            NKGlyph("plus-ink", .white, size: 18).frame(width: 40, height: 40)
-                                .background(Circle().fill(.white.opacity(0.1)))
+                            NKGlyph("plus-ink", VK.fg, size: 18).frame(width: 40, height: 40)
+                                .background(Circle().fill(VK.fg.opacity(0.1)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Hozzáadás")
@@ -319,7 +319,7 @@ struct EtelListCard: View {
                         }
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
-                                Capsule().fill(.white.opacity(0.1))
+                                Capsule().fill(VK.fg.opacity(0.1))
                                 Capsule().fill(etelMenuHue.glow).frame(width: g.size.width * Double(done) / Double(max(1, live.count)))
                             }
                         }
@@ -327,9 +327,9 @@ struct EtelListCard: View {
                         NKFlowRow {
                             ForEach(evadShelfGroups(l), id: \.key) { g in
                                 Text("\(g.title) \(g.items.filter { !$0.checked && !$0.removed }.count)").nkFont(12.5)
-                                    .foregroundStyle(.white.opacity(0.8))
+                                    .foregroundStyle(VK.fg.opacity(0.8))
                                     .padding(.horizontal, 10).frame(minHeight: 28)
-                                    .background(Capsule().fill(.white.opacity(0.08)))
+                                    .background(Capsule().fill(VK.fg.opacity(0.08)))
                             }
                         }
                         EvadText(live.count - done > 0 ? "\(live.count - done) tétel van még hátra" : "Minden a kosárban.",

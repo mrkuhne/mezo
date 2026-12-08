@@ -51,8 +51,8 @@ struct PulseSheet: View {
                 HStack(alignment: .firstTextBaseline) {
                     ForEach(0..<3, id: \.self) { i in
                         VStack(alignment: i == 0 ? .leading : i == 1 ? .center : .trailing, spacing: 2) {
-                            Text(values[i].map(String.init) ?? "–").font(.nkNumber(30)).foregroundStyle(.white)
-                            Text(["legalacsonyabb", "átlag", "legmagasabb"][i]).nkFont(12).foregroundStyle(.white.opacity(0.6))
+                            Text(values[i].map(String.init) ?? "–").font(.nkNumber(30)).foregroundStyle(VK.fg)
+                            Text(["legalacsonyabb", "átlag", "legmagasabb"][i]).nkFont(12).foregroundStyle(VK.fg.opacity(0.6))
                         }
                         .frame(maxWidth: .infinity, alignment: i == 0 ? .leading : i == 1 ? .center : .trailing)
                         .accessibilityElement(children: .combine)
@@ -69,7 +69,7 @@ struct PulseSheet: View {
         GeometryReader { g in
             let w = g.size.width
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.1))
+                Capsule().fill(VK.fg.opacity(0.1))
                 Capsule().fill(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.75)], startPoint: .leading, endPoint: .trailing))
                 if let avg {
                     Circle().fill(.white).frame(width: 12, height: 12)

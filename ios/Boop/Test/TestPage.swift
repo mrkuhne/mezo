@@ -360,8 +360,8 @@ struct TestActionRow: View {
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background {
-                if lead { Capsule().fill(.white.opacity(0.95)) }
-                else { Capsule().fill(.white.opacity(0.08)).overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 1)) }
+                if lead { Capsule().fill(VK.fg.opacity(0.95)) }
+                else { Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.16), lineWidth: 1)) }
             }
         }
         .buttonStyle(.plain)

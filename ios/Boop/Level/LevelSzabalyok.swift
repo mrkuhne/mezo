@@ -34,10 +34,10 @@ struct LevelSzabalyok: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(rules.sensitive.filter { $0.origin == .seed }.enumerated()), id: \.offset) { _, r in
                     HStack(spacing: 12) {
-                        Image(systemName: "lock").nkFont(13, .semibold).foregroundStyle(.white.opacity(0.6)).frame(width: 24)
-                        Text(levelPlain(r.pattern)).nkFont(15).foregroundStyle(.white)
+                        Image(systemName: "lock").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.6)).frame(width: 24)
+                        Text(levelPlain(r.pattern)).nkFont(15).foregroundStyle(VK.fg)
                         Spacer()
-                        Text("mindig").nkFont(12).foregroundStyle(.white.opacity(0.4))
+                        Text("mindig").nkFont(12).foregroundStyle(VK.fg.opacity(0.4))
                     }
                     .padding(.vertical, 11).accessibilityElement(children: .combine)
                     LevelHairline(inset: 36)
@@ -46,11 +46,11 @@ struct LevelSzabalyok: View {
                     removable(r.pattern, sub: "te tetted ide") { await change(levelRulesRemoving(rules, .sensitive, pattern: r.pattern)) }
                 }
                 HStack(spacing: 10) {
-                    TextField("", text: $newSender, prompt: Text("Feladó, akit se olvassak").foregroundStyle(.white.opacity(0.4)))
-                        .nkFont(14.5).foregroundStyle(.white)
+                    TextField("", text: $newSender, prompt: Text("Feladó, akit se olvassak").foregroundStyle(VK.fg.opacity(0.4)))
+                        .nkFont(14.5).foregroundStyle(VK.fg)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .padding(.horizontal, 14).frame(height: 44)
-                        .background(Capsule().fill(.white.opacity(0.08))).overlay(Capsule().stroke(.white.opacity(0.14)))
+                        .background(Capsule().fill(VK.fg.opacity(0.08))).overlay(Capsule().stroke(VK.fg.opacity(0.14)))
                         .onSubmit { addSender(rules) }
                     Button { addSender(rules) } label: {
                         Text("Ezt se olvasd").nkFont(14, .semibold).foregroundStyle(NK.ground)
@@ -96,7 +96,7 @@ struct LevelSzabalyok: View {
                 NKMono("JAVASLAT")
             }
             Text("\(levelPlain(p.fromAddress)) leveleit \(levelTimesWord(p.nopes)) dobtad el — tegyem csendben félre?")
-                .nkFont(20, design: .serif).lineSpacing(3).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                .nkFont(20, design: .serif).lineSpacing(3).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             Button { Task { await change(levelRulesAdding(rules, .silent, pattern: p.fromAddress)) } } label: {
                 Text("Igen, tedd félre").nkFont(14.5, .semibold).foregroundStyle(NK.ground)
                     .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(.white)).contentShape(Capsule())
@@ -112,15 +112,15 @@ struct LevelSzabalyok: View {
     private func removable(_ name: String, sub: String, remove: @escaping () async -> Void) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                ZStack { Circle().fill(.white.opacity(0.08)); NKGlyph("person-sage", .white.opacity(0.9), size: 14) }.frame(width: 32, height: 32)
+                ZStack { Circle().fill(VK.fg.opacity(0.08)); NKGlyph("person-sage", VK.fg.opacity(0.9), size: 14) }.frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(levelPlain(name)).nkFont(15).foregroundStyle(.white)
-                    Text(sub).nkFont(12).foregroundStyle(.white.opacity(0.5))
+                    Text(levelPlain(name)).nkFont(15).foregroundStyle(VK.fg)
+                    Text(sub).nkFont(12).foregroundStyle(VK.fg.opacity(0.5))
                 }
                 Spacer()
                 Button { Task { await remove() } } label: {
-                    Text("Töröl").nkFont(12.5, .semibold).foregroundStyle(.white.opacity(0.8))
-                        .padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(.white.opacity(0.1)))
+                    Text("Töröl").nkFont(12.5, .semibold).foregroundStyle(VK.fg.opacity(0.8))
+                        .padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(VK.fg.opacity(0.1)))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain).disabled(busy)

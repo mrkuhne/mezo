@@ -33,7 +33,7 @@ struct PenzCaptureSheet: View {
                 NKNotLiveYet(hue: penzHue, title: "Még nincs készpénz számlád",
                              line: "A készpénzt egy „Készpénz” nevű számlára írom. Egy érintéssel létrehozom, utána rögtön rögzíthetsz.")
                 if let error {
-                    Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 NKPill(saving ? "Létrehozom…" : "Készpénz számla létrehozása", glyph: "plus-ink") {
                     Task {
@@ -50,7 +50,7 @@ struct PenzCaptureSheet: View {
             if let account = store?.cashAccount {
                 VStack(spacing: 6) {
                     if let error {
-                        Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
                     }
                     NKPill(saving ? "Rögzítem…" : "Rögzítem", glyph: "plus-ink") { Task { await save(account) } }
                         .disabled(minor == nil || saving)
@@ -67,35 +67,35 @@ struct PenzCaptureSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             NKMono("MENNYI")
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                TextField("", text: $amount, prompt: Text("0").foregroundStyle(.white.opacity(0.3)))
+                TextField("", text: $amount, prompt: Text("0").foregroundStyle(VK.fg.opacity(0.3)))
                     .keyboardType(.numberPad)
                     .focused($amountFocused)
-                    .font(.custom(Lagy.outfitFamily, size: 44).weight(.light)).foregroundStyle(.white)
+                    .font(.custom(Lagy.outfitFamily, size: 44).weight(.light)).foregroundStyle(VK.fg)
                     .monospacedDigit()
                     .onChange(of: amount) { _, new in
                         // Grouped as he types: "34500" reads "34 500".
                         if let m = penzParseFt(new) { let f = penzOutfit(penzFt(m)); if f != new { amount = f } }
                     }
                     .accessibilityLabel("Összeg forintban")
-                Text("Ft").nkFont(18).foregroundStyle(.white.opacity(0.6))
+                Text("Ft").nkFont(18).foregroundStyle(VK.fg.opacity(0.6))
             }
-            Text("\(penzArticle(account.name)) \(account.name) számlára kerül, mai dátummal.").nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+            Text("\(penzArticle(account.name)) \(account.name) számlára kerül, mai dátummal.").nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5))
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
 
         VStack(alignment: .leading, spacing: 12) {
             NKMono("MIRE")
             PenzCategoryChips(categories: penzExpenseCategories(store?.categories ?? []), selected: $category)
-            TextField("", text: $note, prompt: Text("Megjegyzés, ha kell (pl. piac)").foregroundStyle(.white.opacity(0.4)))
-                .nkFont(15).foregroundStyle(.white)
+            TextField("", text: $note, prompt: Text("Megjegyzés, ha kell (pl. piac)").foregroundStyle(VK.fg.opacity(0.4)))
+                .nkFont(15).foregroundStyle(VK.fg)
                 .padding(.horizontal, 16).frame(height: 48)
-                .background(Capsule().fill(.white.opacity(0.08)))
-                .overlay(Capsule().stroke(.white.opacity(0.12)))
+                .background(Capsule().fill(VK.fg.opacity(0.08)))
+                .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
 
         Text("Net nélkül is megmarad: a telefonon vár, és elküldöm, amint lesz kapcsolat.")
-            .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
+            .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func save(_ account: PenzAccount) async {
@@ -145,16 +145,16 @@ struct PenzReviewSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(t.note ?? "Banki tétel").nkFont(16, .semibold).foregroundStyle(.white)
+                    Text(t.note ?? "Banki tétel").nkFont(16, .semibold).foregroundStyle(VK.fg)
                     Text("\(penzDayTitle(t.date)) · \(penzSourceText(t, accounts: store.accounts))")
-                        .nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                        .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55))
                 }
                 Spacer()
-                Text(penzOutfit(penzFt(t.amount.hufMinor))).font(.custom(Lagy.outfitFamily, size: 20).weight(.medium)).foregroundStyle(.white)
-                Text("Ft").nkFont(12).foregroundStyle(.white.opacity(0.55))
+                Text(penzOutfit(penzFt(t.amount.hufMinor))).font(.custom(Lagy.outfitFamily, size: 20).weight(.medium)).foregroundStyle(VK.fg)
+                Text("Ft").nkFont(12).foregroundStyle(VK.fg.opacity(0.55))
             }
             PenzCategoryChips(categories: cats, selected: Binding(get: { picked }, set: { choice[t.id] = $0 }))
-            if let e = errors[t.id] { Text(e).nkFont(13).foregroundStyle(.white.opacity(0.75)) }
+            if let e = errors[t.id] { Text(e).nkFont(13).foregroundStyle(VK.fg.opacity(0.75)) }
             NKPill(saving == t.id ? "Mentem…" : "Rendben", glyph: "check-ink", primary: true, wide: true) {
                 Task { await confirm(t, picked) }
             }
@@ -185,11 +185,11 @@ struct PenzEditLinesSheet: View {
             if let s = store.value?.settings {
                 field("AMIT HAVONTA FÉLRETESZEL", "A megtakarítási cél — a befektetett összeg külön jön hozzá.", $savings)
                 field("GYAKORLÁS", "A havi játékkeret. Külön sor, hogy ne a befektetésből menjen.", $practice)
-                if let error { Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading) }
+                if let error { Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading) }
                 NKPill(saving ? "Mentem…" : "Mentés", glyph: "check-ink") { Task { await save() } }
                     .disabled(saving || parsed(savings) == nil || parsed(practice) == nil)
                 Text("A többi sor — a bevétel, a fix kiadások, az előző hónap hiánya — a tételeidből jön, ezért ott nincs mit átírni.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
+                    .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
                     .onAppear {
                         if savings.isEmpty { savings = penzFt(s.savingsTargetHufMinor) }
                         if practice.isEmpty { practice = penzFt(s.practiceMonthlyHufMinor) }
@@ -213,10 +213,10 @@ struct PenzEditLinesSheet: View {
             NKMono(label)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 TextField("", text: text).keyboardType(.numberPad)
-                    .font(.custom(Lagy.outfitFamily, size: 32).weight(.light)).foregroundStyle(.white).monospacedDigit()
-                Text("Ft / hó").nkFont(15).foregroundStyle(.white.opacity(0.6))
+                    .font(.custom(Lagy.outfitFamily, size: 32).weight(.light)).foregroundStyle(VK.fg).monospacedDigit()
+                Text("Ft / hó").nkFont(15).foregroundStyle(VK.fg.opacity(0.6))
             }
-            Text(sub).nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+            Text(sub).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
     }
@@ -258,19 +258,19 @@ struct PenzCloseSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             NKMono(name.uppercased())
             if remaining > 0 {
-                Text(penzOutfit("\(penzFtUnit(remaining)) maradt")).font(.custom(Lagy.outfitFamily, size: 32).weight(.light)).foregroundStyle(.white)
-                Text("Te döntöd el, mi legyen vele. Magától semmi nem történik.").nkFont(14).foregroundStyle(.white.opacity(0.7))
+                Text(penzOutfit("\(penzFtUnit(remaining)) maradt")).font(.custom(Lagy.outfitFamily, size: 32).weight(.light)).foregroundStyle(VK.fg)
+                Text("Te döntöd el, mi legyen vele. Magától semmi nem történik.").nkFont(14).foregroundStyle(VK.fg.opacity(0.7))
             } else {
                 Text(penzOutfit(deficit > 0 ? "\(penzFtUnit(deficit))-tal csúsztál el" : "Pont kijött"))
-                    .font(.custom(Lagy.outfitFamily, size: 28).weight(.light)).foregroundStyle(.white)
+                    .font(.custom(Lagy.outfitFamily, size: 28).weight(.light)).foregroundStyle(VK.fg)
                 Text(deficit > 0
                      ? "A hiány a következő hónap levezetésében külön sorként jelenik meg — nem tüntetem el, és nem írom felül a múltat."
                      : "Nincs maradék és nincs hiány, így nincs miről dönteni — csak lezárjuk.")
-                    .nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-        if let error { Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading) }
+        if let error { Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading) }
         if remaining > 0 {
             NKPill(saving == "transferred" ? "Átvezetem…" : "Átteszem a megtakarításba", glyph: "star-sun") {
                 Task { await close(m, "transferred") }
@@ -315,7 +315,7 @@ struct PenzBudgetsSheet: View {
                     }, hue: penzHue)
                 }
                 Text("A kereteket egyelőre nem itt állítod be — ez az oldal csak megmutatja, hol tartasz.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
+                    .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -345,24 +345,24 @@ struct PenzAddGoalSheet: View {
                     kindChip("Vásárlás", glyph: "leaf-sage", on: purchase) { purchase = true }
                 }
                 TextField("", text: $name, prompt: Text(purchase ? "Mit vennél? (pl. futócipő)" : "Mire gyűjtesz? (pl. nyári út)")
-                    .foregroundStyle(.white.opacity(0.4)))
-                    .nkFont(16).foregroundStyle(.white)
+                    .foregroundStyle(VK.fg.opacity(0.4)))
+                    .nkFont(16).foregroundStyle(VK.fg)
                     .padding(.horizontal, 16).frame(height: 50)
-                    .background(Capsule().fill(.white.opacity(0.08))).overlay(Capsule().stroke(.white.opacity(0.12)))
+                    .background(Capsule().fill(VK.fg.opacity(0.08))).overlay(Capsule().stroke(VK.fg.opacity(0.12)))
                 amountField("MENNYI KELL", $target)
                 amountField("EBBŐL MÁR MEGVAN (NEM KÖTELEZŐ)", $saved)
-                Toggle(isOn: $hasDue) { Text("Van határideje").nkFont(15).foregroundStyle(.white) }.tint(penzHue.glow)
+                Toggle(isOn: $hasDue) { Text("Van határideje").nkFont(15).foregroundStyle(VK.fg) }.tint(penzHue.glow)
                 if hasDue {
                     DatePicker("Határidő", selection: $due, in: Date()..., displayedComponents: .date)
-                        .environment(\.locale, Locale(identifier: "hu_HU")).nkFont(15).foregroundStyle(.white)
+                        .environment(\.locale, Locale(identifier: "hu_HU")).nkFont(15).foregroundStyle(VK.fg)
                 }
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             if purchase {
                 Text("Hogy melyik lehetőséget és melyik hónapban érdemes megvenni, azt Boop egy későbbi lépésben fogja megmondani. Most a gyűjtést követed.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.55)).frame(maxWidth: .infinity, alignment: .leading)
+                    .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55)).frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let error { Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading) }
+            if let error { Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading) }
             NKPill(saving ? "Mentem…" : "Hozzáadom", glyph: "plus-ink") { Task { await save() } }
                 .disabled(saving || name.trimmingCharacters(in: .whitespaces).isEmpty || penzParseFt(target) == nil)
         }
@@ -372,10 +372,10 @@ struct PenzAddGoalSheet: View {
         Button(action: tap) {
             HStack(spacing: 6) {
                 NKGlyph(glyph, on ? NK.ground : .white, size: 14)
-                Text(title).nkFont(14, .semibold).foregroundStyle(on ? NK.ground : .white)
+                Text(title).nkFont(14, .semibold).foregroundStyle(on ? NK.ground : VK.fg)
             }
             .padding(.horizontal, 14).frame(height: 38)
-            .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(Color.white.opacity(0.08))))
+            .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
         }
         .buttonStyle(.plain)
     }
@@ -384,9 +384,9 @@ struct PenzAddGoalSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             NKMono(label)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                TextField("", text: text, prompt: Text("0").foregroundStyle(.white.opacity(0.3))).keyboardType(.numberPad)
-                    .font(.custom(Lagy.outfitFamily, size: 28).weight(.light)).foregroundStyle(.white).monospacedDigit()
-                Text("Ft").nkFont(15).foregroundStyle(.white.opacity(0.6))
+                TextField("", text: text, prompt: Text("0").foregroundStyle(VK.fg.opacity(0.3))).keyboardType(.numberPad)
+                    .font(.custom(Lagy.outfitFamily, size: 28).weight(.light)).foregroundStyle(VK.fg).monospacedDigit()
+                Text("Ft").nkFont(15).foregroundStyle(VK.fg.opacity(0.6))
             }
         }
     }

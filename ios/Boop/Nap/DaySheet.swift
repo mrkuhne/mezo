@@ -163,11 +163,11 @@ struct DaySheet: View {
                         Text("\(h)")
                     }
                 }
-                .nkFont(11, .medium, design: .monospaced).foregroundStyle(.white.opacity(0.45)).padding(.top, 6)
+                .nkFont(11, .medium, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45)).padding(.top, 6)
                 Text(d.calendar.count == 0 ? "Ma nincs esemény a naptáradban" : "\(d.calendar.count) esemény · Naptár")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5)).padding(.top, 8)
+                    .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).padding(.top, 8)
                 if brief.energy.hourly.count > 1 {
-                    Text("Tartsd lenyomva a görbét, és húzd végig").nkFont(12).foregroundStyle(.white.opacity(0.4))
+                    Text("Tartsd lenyomva a görbét, és húzd végig").nkFont(12).foregroundStyle(VK.fg.opacity(0.4))
                 }
             }
             // B7: what the day asks against what he can carry (spike screen 06); absent without a capacity block
@@ -211,10 +211,10 @@ struct DaySheet: View {
     private func conflictCard(_ c: Brief.Conflict) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                NKGlyph("clock-ink", .white, size: 16)
+                NKGlyph("clock-ink", VK.fg, size: 16)
                 NKMono("ÜTKÖZÉS")
             }
-            Text(c.text).nkFont(15.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            Text(c.text).nkFont(15.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 NKPill(moveButtonTitle(c.suggestedTime), wide: false) { move(to: c.suggestedTime) }
                 NKPill("Marad így", primary: false, wide: false) { store.keepConflict() }
@@ -302,9 +302,9 @@ private struct EnergyMagnifier: View {
         ForEach(Array(curveAnchors(input).enumerated()), id: \.offset) { _, a in
             let on = a == active
             ZStack {
-                Circle().fill(on ? Color.white : NK.ground)
-                Circle().stroke(.white.opacity(on ? 0 : 0.55), lineWidth: 1)
-                NKGlyph(a.glyph, on ? NK.ground : .white.opacity(0.85), size: 9)
+                Circle().fill(on ? VK.fg : NK.ground)
+                Circle().stroke(VK.fg.opacity(on ? 0 : 0.55), lineWidth: 1)
+                NKGlyph(a.glyph, on ? NK.ground : VK.fg.opacity(0.85), size: 9)
             }
             .frame(width: 17, height: 17)
             .scaleEffect(on ? 1.2 : 1)
@@ -328,11 +328,11 @@ private struct EnergyMagnifier: View {
             }
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(r.time).font(.nkNumber(20)).foregroundStyle(.white)
+                    Text(r.time).font(.nkNumber(20)).foregroundStyle(VK.fg)
                     Spacer(minLength: 6)
-                    Text(r.percent.map { "energia \($0)%" } ?? "energia –").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.85))
+                    Text(r.percent.map { "energia \($0)%" } ?? "energia –").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(0.85))
                 }
-                Text(r.what).nkFont(12.5).foregroundStyle(.white.opacity(r.what == "Szabad idő" ? 0.6 : 0.9)).lineLimit(2)
+                Text(r.what).nkFont(12.5).foregroundStyle(VK.fg.opacity(r.what == "Szabad idő" ? 0.6 : 0.9)).lineLimit(2)
             }
             .padding(12)
             .frame(width: cardW, alignment: .leading)

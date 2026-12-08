@@ -14,7 +14,7 @@ struct RefusedRow: View {
             Button(action: onRetry) {
                 Text("Újra").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .padding(.horizontal, 14).frame(height: 32)
-                    .background(Capsule().fill(.white.opacity(0.12)))
+                    .background(Capsule().fill(VK.fg.opacity(0.12)))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)

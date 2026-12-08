@@ -99,7 +99,7 @@ struct RecipeWorkshopSheet: View {
             if let reviewing {
                 Button { self.reviewing = nil } label: {
                     HStack(spacing: 6) { Image(systemName: "chevron.left"); Text("Vissza a beszélgetéshez") }
-                        .nkFont(14).foregroundStyle(.white.opacity(0.8)).frame(minHeight: 40)
+                        .nkFont(14).foregroundStyle(VK.fg.opacity(0.8)).frame(minHeight: 40)
                 }
                 .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading)
                 ReviewBody(model: reviewing, profile: profile, onSaved: onSaved)
@@ -114,18 +114,18 @@ struct RecipeWorkshopSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             if model.messages.isEmpty {
                 Text("Írd le, mit szeretnél — Boop a szabályaid és a kamrád szerint kitalál egy receptet. Ami nincs a kamrádban, azt megjelöli, és nem kerül a mentett receptbe.")
-                    .nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
                 FlowRow { ForEach(starters, id: \.self) { s in
                     Button { Task { await model.send(s) } } label: {
-                        Text(s).nkFont(13).foregroundStyle(.white.opacity(0.9)).multilineTextAlignment(.leading)
-                            .padding(.horizontal, 12).padding(.vertical, 8).background(Capsule().fill(.white.opacity(0.1)))
+                        Text(s).nkFont(13).foregroundStyle(VK.fg.opacity(0.9)).multilineTextAlignment(.leading)
+                            .padding(.horizontal, 12).padding(.vertical, 8).background(Capsule().fill(VK.fg.opacity(0.1)))
                     }
                     .buttonStyle(.plain)
                 } }
             }
             ForEach(Array(model.messages.enumerated()), id: \.offset) { _, m in bubble(m) }
             if model.busy {
-                HStack(spacing: 10) { ProgressView().tint(.white); Text("Boop gondolkodik…").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
+                HStack(spacing: 10) { ProgressView().tint(VK.fg); Text("Boop gondolkodik…").nkFont(14).foregroundStyle(VK.fg.opacity(0.7)) }
                     .accessibilityElement(children: .combine)
             }
         }
@@ -138,14 +138,14 @@ struct RecipeWorkshopSheet: View {
                 Text(problem).nkFont(13.5).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
-                TextField("", text: $model.input, prompt: Text(model.draft == nil ? "Mit szeretnél enni?" : "Mit változtassak?").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
-                    .lineLimit(1...4).nkFont(15).foregroundStyle(.white).focused($typing).submitLabel(.send)
+                TextField("", text: $model.input, prompt: Text(model.draft == nil ? "Mit szeretnél enni?" : "Mit változtassak?").foregroundStyle(VK.fg.opacity(0.7)), axis: .vertical)
+                    .lineLimit(1...4).nkFont(15).foregroundStyle(VK.fg).focused($typing).submitLabel(.send)
                     .onSubmit { Task { await model.send() } }
-                    .padding(.horizontal, 16).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white.opacity(0.08)))
+                    .padding(.horizontal, 16).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VK.fg.opacity(0.08)))
                     .accessibilityLabel("Üzenet Boopnak")
                 Button { typing = false; Task { await model.send() } } label: {
                     Image(systemName: "arrow.up").nkFont(16, .bold).foregroundStyle(NK.ground).frame(width: 44, height: 44)
-                        .background(Circle().fill(.white.opacity(model.canSend ? 0.95 : 0.3)))
+                        .background(Circle().fill(VK.fg.opacity(model.canSend ? 0.95 : 0.3)))
                 }
                 .buttonStyle(.plain).disabled(!model.canSend).accessibilityLabel("Küldés")
             }
@@ -153,7 +153,7 @@ struct RecipeWorkshopSheet: View {
     }
 
     private func bubble(_ m: WorkshopChatMessage) -> some View {
-        Text(m.text).nkFont(15).lineSpacing(2).foregroundStyle(.white.opacity(m.fromUser ? 0.7 : 0.95))
+        Text(m.text).nkFont(15).lineSpacing(2).foregroundStyle(VK.fg.opacity(m.fromUser ? 0.7 : 0.95))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: m.fromUser ? .trailing : .leading)
             .multilineTextAlignment(m.fromUser ? .trailing : .leading)
@@ -163,17 +163,17 @@ struct RecipeWorkshopSheet: View {
     private func draftCard(_ d: WorkshopDraft) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             NKMono("A TERV")
-            Text(d.name).nkFont(20, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            Text(d.name).nkFont(20, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             Text("\(d.servings) adag · \(d.lines.count) hozzávaló · \(d.steps.count) lépés").nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft)
             ForEach(Array(d.lines.enumerated()), id: \.offset) { _, l in
                 HStack(spacing: 8) {
-                    Text(l.name).nkFont(14.5).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                    Text(l.name).nkFont(14.5).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     Text("\(l.amount == l.amount.rounded() ? "\(Int(l.amount))" : String(format: "%.1f", l.amount)) \(l.unit)")
                         .nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft)
                     if l.source != "pantry" {
                         Text("nincs a kamrádban").nkFont(10.5, .medium).foregroundStyle(.etelSoft)
-                            .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(.white.opacity(0.1)))
+                            .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(VK.fg.opacity(0.1)))
                     }
                 }
             }

@@ -173,7 +173,7 @@ struct UjBlokkCandidateCard: View {
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { VKGlass() }
-            .overlay(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).strokeBorder(.white.opacity(selected ? 0.85 : 0), lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).strokeBorder(VK.fg.opacity(selected ? 0.85 : 0), lineWidth: 1.5))
             .contentShape(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -182,9 +182,9 @@ struct UjBlokkCandidateCard: View {
 
     private var selectMark: some View {
         ZStack {
-            Circle().stroke(.white.opacity(selected ? 0 : 0.35), lineWidth: 1.5)
+            Circle().stroke(VK.fg.opacity(selected ? 0 : 0.35), lineWidth: 1.5)
             if selected {
-                Circle().fill(.white)
+                Circle().fill(VK.fg)
                 PlanMark(.check, color: VK.ground, size: 13)
             }
         }

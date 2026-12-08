@@ -49,17 +49,17 @@ struct ReminderEditSheet: View {
             label("MIRE SZÓLJAK?")
             if draft.isLinked {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(draft.title).nkFont(22, design: .serif).foregroundStyle(.white)
-                    Text("A kiegészítőknél szerkeszted").nkFont(13).foregroundStyle(.white.opacity(0.55))
+                    Text(draft.title).nkFont(22, design: .serif).foregroundStyle(VK.fg)
+                    Text("A kiegészítőknél szerkeszted").nkFont(13).foregroundStyle(VK.fg.opacity(0.55))
                 }
                 .padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
             } else {
-                TextField("", text: $draft.title, prompt: Text("pl. Esti magnézium").foregroundStyle(.white.opacity(0.35)))
-                    .nkFont(22, design: .serif).foregroundStyle(.white).tint(.white)
+                TextField("", text: $draft.title, prompt: Text("pl. Esti magnézium").foregroundStyle(VK.fg.opacity(0.35)))
+                    .nkFont(22, design: .serif).foregroundStyle(VK.fg).tint(VK.fg)
                     .focused($focus, equals: .title).submitLabel(.done).onSubmit { focus = nil }
                     .padding(.horizontal, 18).frame(minHeight: 58)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
                     .accessibilityLabel("Mire szóljak?")
             }
         }
@@ -104,9 +104,9 @@ struct ReminderEditSheet: View {
             if mode == .daily { draft.days = Set(1...7) }
         } label: {
             Text(title).nkFont(14, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(on ? NK.ground : .white)
+                .foregroundStyle(on ? NK.ground : VK.fg)
                 .padding(.horizontal, 14).frame(height: 44)
-                .background(Capsule().fill(on ? .white : .white.opacity(0.08)))
+                .background(Capsule().fill(on ? VK.fg : VK.fg.opacity(0.08)))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -119,9 +119,9 @@ struct ReminderEditSheet: View {
                 let on = draft.mode == .daily || draft.days.contains(d)
                 Button { draft.toggle(day: d) } label: {
                     Text(letters[d - 1]).nkFont(14, .semibold)
-                        .foregroundStyle(on ? NK.ground : .white.opacity(0.75))
+                        .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.75))
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(on ? .white : .white.opacity(0.08)))
+                        .background(Circle().fill(on ? VK.fg : VK.fg.opacity(0.08)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"][d - 1])
@@ -145,18 +145,18 @@ struct ReminderEditSheet: View {
         return Button { draft.strength = s } label: {
             HStack(alignment: .top, spacing: 14) {
                 ZStack {
-                    Circle().stroke(.white.opacity(on ? 0.8 : 0.45), lineWidth: 1.6).frame(width: 28, height: 28)
+                    Circle().stroke(VK.fg.opacity(on ? 0.8 : 0.45), lineWidth: 1.6).frame(width: 28, height: 28)
                     if on { Circle().fill(hue.glow).frame(width: 16, height: 16) }
                 }
                 .padding(.top, 1)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).nkFont(17, .semibold).foregroundStyle(.white)
-                    Text(sub).nkFont(14).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    Text(title).nkFont(17, .semibold).foregroundStyle(VK.fg)
+                    Text(sub).nkFont(14).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(on ? 0.1 : 0.06)))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(on ? 0.1 : 0.06)))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(hue.glow.opacity(on ? 0.7 : 0), lineWidth: 1.2))
         }
         .buttonStyle(.plain)
@@ -167,11 +167,11 @@ struct ReminderEditSheet: View {
     private var note: some View {
         VStack(alignment: .leading, spacing: 8) {
             label("MEGJEGYZÉS")
-            TextField("", text: $draft.note, prompt: Text("nem kötelező").foregroundStyle(.white.opacity(0.35)))
-                .nkFont(16).foregroundStyle(.white).tint(.white)
+            TextField("", text: $draft.note, prompt: Text("nem kötelező").foregroundStyle(VK.fg.opacity(0.35)))
+                .nkFont(16).foregroundStyle(VK.fg).tint(VK.fg)
                 .focused($focus, equals: .note).submitLabel(.done).onSubmit { focus = nil }
                 .padding(.horizontal, 18).frame(minHeight: 52)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
                 .accessibilityLabel("Megjegyzés")
         }
     }
@@ -182,7 +182,7 @@ struct ReminderEditSheet: View {
                 .disabled(!draft.canSave).opacity(draft.canSave ? 1 : 0.4)
             if !draft.isNew, !draft.isLinked {
                 Button { confirmDelete = true } label: {
-                    Text("Törlöm").nkFont(16, .medium).foregroundStyle(.white.opacity(0.75))
+                    Text("Törlöm").nkFont(16, .medium).foregroundStyle(VK.fg.opacity(0.75))
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .buttonStyle(.plain)

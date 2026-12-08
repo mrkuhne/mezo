@@ -21,7 +21,7 @@ struct LevelGlyph: View {
 /// A hairline between two rows (the kit's own, 52 pt in).
 struct LevelHairline: View {
     var inset: CGFloat = 52
-    var body: some View { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, inset) }
+    var body: some View { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, inset) }
 }
 
 /// "7/10": the server's score for a deal, in the hue.
@@ -29,8 +29,8 @@ struct LevelScoreChip: View {
     let n: Int
     var body: some View {
         HStack(spacing: 3) {
-            Text("\(n)").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium)).foregroundStyle(.white)
-            Text("/10").nkFont(11).foregroundStyle(.white.opacity(0.5)).padding(.top, 5)
+            Text("\(n)").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium)).foregroundStyle(VK.fg)
+            Text("/10").nkFont(11).foregroundStyle(VK.fg.opacity(0.5)).padding(.top, 5)
         }
         .padding(.horizontal, 10).frame(height: 34)
         .background(Capsule().fill(levelHue.glow.opacity(0.22)))
@@ -48,26 +48,26 @@ struct LevelMarkRowView: View {
     var body: some View {
         let content = HStack(spacing: 12) {
             ZStack {
-                Circle().fill(row.soon ? hue.opacity(0.22) : .white.opacity(0.08))
-                NKGlyph(row.glyph, row.soon ? hue : .white.opacity(0.9), size: 16)
+                Circle().fill(row.soon ? hue.opacity(0.22) : VK.fg.opacity(0.08))
+                NKGlyph(row.glyph, row.soon ? hue : VK.fg.opacity(0.9), size: 16)
             }
             .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 3) {
-                Text(row.title).nkFont(14.5, .medium).foregroundStyle(.white).lineLimit(1)
-                if !row.sub.isEmpty { Text(row.sub).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1) }
+                Text(row.title).nkFont(14.5, .medium).foregroundStyle(VK.fg).lineLimit(1)
+                if !row.sub.isEmpty { Text(row.sub).nkFont(12).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1) }
             }
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 4) {
                 if !row.mark.isEmpty {
                     Text(row.mark).nkFont(12, .semibold)
-                        .foregroundStyle(row.soon ? NK.ground : .white.opacity(0.85))
+                        .foregroundStyle(row.soon ? NK.ground : VK.fg.opacity(0.85))
                         .padding(.horizontal, 10).frame(height: 24)
                         .background(Capsule().fill(row.soon ? AnyShapeStyle(hue) : AnyShapeStyle(Color.clear)))
-                        .overlay(Capsule().stroke(row.soon ? .clear : .white.opacity(0.25)))
+                        .overlay(Capsule().stroke(row.soon ? .clear : VK.fg.opacity(0.25)))
                 }
                 if !row.markSub.isEmpty {
                     Text(row.markSub).font(.custom(Lagy.outfitFamily, size: 14).weight(.medium))
-                        .foregroundStyle(row.soon ? hue : .white.opacity(0.8)).monospacedDigit()
+                        .foregroundStyle(row.soon ? hue : VK.fg.opacity(0.8)).monospacedDigit()
                 }
             }
         }
@@ -95,7 +95,7 @@ struct LevelDealCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     NKMono(face.from)
-                    Text(face.title).nkFont(20, design: .serif).lineSpacing(3).foregroundStyle(.white)
+                    Text(face.title).nkFont(20, design: .serif).lineSpacing(3).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 10)
@@ -106,8 +106,8 @@ struct LevelDealCard: View {
                 } else if let s = face.score {
                     LevelScoreChip(n: s)
                 } else {
-                    Text("nincs pontszám").nkFont(11).foregroundStyle(.white.opacity(0.55))
-                        .padding(.horizontal, 10).frame(height: 30).overlay(Capsule().stroke(.white.opacity(0.2)))
+                    Text("nincs pontszám").nkFont(11).foregroundStyle(VK.fg.opacity(0.55))
+                        .padding(.horizontal, 10).frame(height: 30).overlay(Capsule().stroke(VK.fg.opacity(0.2)))
                 }
             }
             if !face.left.isEmpty {
@@ -117,7 +117,7 @@ struct LevelDealCard: View {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "exclamationmark.triangle").nkFont(14, .semibold).foregroundStyle(levelAmber)
                     Text(face.why.isEmpty ? "Gyanús levél. Nem pontoztam, és ne kattints rá." : face.why)
-                        .nkFont(13.5).lineSpacing(3).foregroundStyle(.white.opacity(0.88))
+                        .nkFont(13.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.88))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(12).padding(.trailing, 2)
@@ -127,7 +127,7 @@ struct LevelDealCard: View {
             } else if !face.why.isEmpty {
                 HStack(alignment: .top, spacing: 10) {
                     StillOrb(palette: Hue.forma.orb, size: 20, level: 0.85)
-                    Text(face.why).nkFont(13.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85))
+                    Text(face.why).nkFont(13.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 12)
@@ -145,7 +145,7 @@ struct LevelDealCard: View {
                     Text("Megnyitás a Gmailben").nkFont(13.5, .semibold)
                     Image(systemName: "arrow.up.right").nkFont(11, .bold)
                 }
-                .foregroundStyle(face.warning ? .white.opacity(0.55) : hue)
+                .foregroundStyle(face.warning ? VK.fg.opacity(0.55) : hue)
                 .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -157,10 +157,10 @@ struct LevelDealCard: View {
     private func button(_ title: String, on: Bool, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).nkFont(14.5, .semibold).lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(primary ? (on ? .white : NK.ground) : .white)
+                .foregroundStyle(primary ? (on ? VK.fg : NK.ground) : VK.fg)
                 .padding(.horizontal, 15).frame(height: 44)
-                .background(Capsule().fill(primary ? (on ? AnyShapeStyle(hue.opacity(0.4)) : AnyShapeStyle(Color.white))
-                                                   : AnyShapeStyle(Color.white.opacity(on ? 0.2 : 0.1))))
+                .background(Capsule().fill(primary ? (on ? AnyShapeStyle(hue.opacity(0.4)) : AnyShapeStyle(VK.fg))
+                                                   : AnyShapeStyle(VK.fg.opacity(on ? 0.2 : 0.1))))
                 .overlay(Capsule().stroke(primary && on ? hue : .clear))
                 .contentShape(Capsule())
         }
@@ -180,10 +180,10 @@ struct LevelRestRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onToggle) {
                 HStack(spacing: 12) {
-                    Text(category).nkFont(15, .medium).foregroundStyle(.white)
+                    Text(category).nkFont(15, .medium).foregroundStyle(VK.fg)
                     Spacer()
-                    Text("\(count)").font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white).monospacedDigit()
-                    Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(lines.isEmpty ? 0 : 0.5))
+                    Text("\(count)").font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(VK.fg).monospacedDigit()
+                    Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(lines.isEmpty ? 0 : 0.5))
                         .rotationEffect(.degrees(open ? 90 : 0))
                 }
                 .padding(.vertical, 14).contentShape(Rectangle())
@@ -197,10 +197,10 @@ struct LevelRestRow: View {
                         HStack(alignment: .top, spacing: 12) {
                             Capsule().fill(hue.opacity(0.7)).frame(width: 2.5, height: 28)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(levelPlain(l.title)).nkFont(14, .semibold).foregroundStyle(.white)
+                                Text(levelPlain(l.title)).nkFont(14, .semibold).foregroundStyle(VK.fg)
                                     .fixedSize(horizontal: false, vertical: true)
                                 if !l.summary.isEmpty {
-                                    Text(levelPlain(l.summary)).nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+                                    Text(levelPlain(l.summary)).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.6))
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }

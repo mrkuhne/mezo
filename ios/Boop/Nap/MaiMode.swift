@@ -121,11 +121,11 @@ struct KimeloBanner: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            NKGlyph("heart-cream", .white, size: 14)
+            NKGlyph("heart-cream", VK.fg, size: 14)
             Text(kimeloBanner(reason: recovery.reason, day: recovery.day))
-                .nkFont(13.5, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.75)
+                .nkFont(13.5, .semibold).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.75)
             Button(action: onLeave) {
-                Text("Kilépek").nkFont(13, .semibold).foregroundStyle(.white.opacity(0.6))
+                Text("Kilépek").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.6))
             }
             .buttonStyle(.plain)
         }

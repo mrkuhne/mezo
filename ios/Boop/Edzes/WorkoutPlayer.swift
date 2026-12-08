@@ -265,7 +265,7 @@ struct WorkoutPlayer: View {
                 if let note = e.note, !note.isEmpty {
                     Button { sheet = .note(e.id) } label: {
                         HStack(alignment: .top, spacing: 9) {
-                            VKWGlyph("book-sage", .white.opacity(0.7), size: 15)
+                            VKWGlyph("book-sage", VK.fg.opacity(0.7), size: 15)
                             Text(note).font(.footnote).foregroundStyle(VK.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -484,8 +484,8 @@ struct WorkoutPlayer: View {
             Text(label).font(.caption2).foregroundStyle(VK.ink3)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.06))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 1)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.06))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(VK.fg.opacity(0.10), lineWidth: 1)))
     }
 
     /// „az 1. szett", „a 2. szett" — Hungarian takes `az` before a vowel sound, and 1 and 5 are the two set
@@ -782,7 +782,7 @@ struct WorkoutPlayer: View {
                 if let line = partialsLine(e) {
                     HStack(spacing: 6) {
                         PlanMark(.flag, color: line.beaten ? vkGold : planWarn, size: 13)
-                        Text(line.text).font(.footnote.weight(.medium)).foregroundStyle(line.beaten ? vkGold : .white.opacity(0.75))
+                        Text(line.text).font(.footnote.weight(.medium)).foregroundStyle(line.beaten ? vkGold : VK.fg.opacity(0.75))
                     }
                     .padding(.top, 2)
                 }
@@ -804,9 +804,9 @@ struct WorkoutPlayer: View {
 
             Button { sheet = .note(e.id) } label: {
                 HStack(spacing: 9) {
-                    VKWGlyph("book-sage", .white.opacity(0.7), size: 15)
+                    VKWGlyph("book-sage", VK.fg.opacity(0.7), size: 15)
                     Text(e.note?.isEmpty == false ? e.note! : "Jegyzet a következő alkalomra")
-                        .font(.footnote).foregroundStyle(.white.opacity(e.note?.isEmpty == false ? 0.85 : 0.5))
+                        .font(.footnote).foregroundStyle(VK.fg.opacity(e.note?.isEmpty == false ? 0.85 : 0.5))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(13)
@@ -844,10 +844,10 @@ struct WorkoutPlayer: View {
                     Button { value.wrappedValue = i } label: {
                         Text(option)
                             .font(.footnote.weight(value.wrappedValue == i ? .semibold : .regular))
-                            .foregroundStyle(value.wrappedValue == i ? VK.ground : .white.opacity(0.75))
+                            .foregroundStyle(value.wrappedValue == i ? VK.ground : VK.fg.opacity(0.75))
                             .lineLimit(1).minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Capsule().fill(value.wrappedValue == i ? VK.terheles : .white.opacity(0.08)))
+                            .background(Capsule().fill(value.wrappedValue == i ? VK.terheles : VK.fg.opacity(0.08)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -1124,7 +1124,7 @@ struct WorkoutPlayer: View {
                     say("Kihagyva — az összegzés nem büntet érte")
                     if step == .finish { onFinish() }
                 }
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5).padding(.vertical, 4)
+                Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5).padding(.vertical, 4)
                 menuRow("star-sun", left > 0 ? "Befejezem az edzést · \(left) szett hátra"
                                              : "Lezárom az edzést") {
                     // A technique set half done is still a set he did.
@@ -1171,7 +1171,7 @@ struct WorkoutPlayer: View {
                             }
                             .padding(.horizontal, 11).padding(.vertical, 9)
                             .frame(maxWidth: .infinity)
-                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.06)))
+                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.06)))
                             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         .buttonStyle(.plain)

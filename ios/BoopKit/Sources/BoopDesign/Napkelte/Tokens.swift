@@ -127,6 +127,9 @@ public enum Hue: Int, CaseIterable, Sendable {
          Color(hex: 0xF2674F)][rawValue]
     }
 
+    /// The glow as small text (light mode, §13): the glow itself in dark, a deeper shade that reads on the light ground.
+    public var glowText: Color { Color.vk(glow, light: glow.mix(with: .black, by: 0.38)) }
+
     /// The sky of the hue's own room pages: the Étel room is lighter and less saturated than the Fuel orb's world
     /// (owner, „világos 2”, decision #122); every other room paints with `sky`.
     public var roomSky: [Color] {

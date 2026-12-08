@@ -186,7 +186,7 @@ struct EvesTervBlokkSheet: View {
             }
             .foregroundStyle(enabled ? VK.ink : VK.ink3.opacity(0.6))
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Capsule().fill(.white.opacity(enabled ? 0.1 : 0.04)))
+            .background(Capsule().fill(VK.fg.opacity(enabled ? 0.1 : 0.04)))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

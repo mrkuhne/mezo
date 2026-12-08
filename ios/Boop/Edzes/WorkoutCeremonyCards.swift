@@ -45,7 +45,7 @@ struct WorkoutRecordRows: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(records.enumerated()), id: \.offset) { i, record in
-                if i > 0 { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
+                if i > 0 { Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5) }
                 row(record)
             }
         }
@@ -90,7 +90,7 @@ struct WorkoutNumbersCard: View {
         layout {
             ForEach(Array(totals.enumerated()), id: \.offset) { i, total in
                 if i > 0, !type.isAccessibilitySize {
-                    Rectangle().fill(.white.opacity(0.12)).frame(width: 0.5, height: 44)
+                    Rectangle().fill(VK.fg.opacity(0.12)).frame(width: 0.5, height: 44)
                 }
                 VStack(spacing: 3) {
                     TimelineView(.animation(paused: pass.paused)) { timeline in

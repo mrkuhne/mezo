@@ -43,7 +43,7 @@ struct EvadHet: View {
             EvadCard("Teher és pihenés", glyph: "bolt-ink", trailing: "\(s.weeks.count) hét", action: { open(.load) }) {
                 VStack(alignment: .leading, spacing: 12) {
                     if let h = s.headline {
-                        Text(h).nkFont(16, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                        Text(h).nkFont(16, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     }
                     NKSeasonLoadChart(weeks: evadLoadWeeks(s), nowIndex: s.weeks.firstIndex { $0.week == s.nowWeek }, hue: evadHue)
                 }
@@ -54,7 +54,7 @@ struct EvadHet: View {
         if let hint = kapacitas?.season?.deloadForward {
             EvadCard("Boop javaslata", glyph: "chat-ink") {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(hint.title).nkFont(19, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                    Text(hint.title).nkFont(19, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     EvadText(hint.body)
                     NKActions([NKAction(glyph: "chat-ink", title: "Megbeszélem Boop-pal") { openDestination(.chat) }], hue: evadHue)
                 }
@@ -92,17 +92,17 @@ struct EvadHet: View {
                 WeeklyReviewIllustration(page: 0).frame(width: 92, height: 92)
                 VStack(alignment: .leading, spacing: 4) {
                     NKMono("HETI ÁTNÉZÉS")
-                    Text(reviewTitle(state)).nkFont(20, design: .serif).foregroundStyle(.white)
+                    Text(reviewTitle(state)).nkFont(20, design: .serif).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(state == .available ? "Öt rövid lépés, kb. három perc." : "A következő: vasárnap 18:00-tól")
-                        .nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                 }
             }
             switch state {
             case .done(let t), .lastWeek(let t):
                 HStack(alignment: .top, spacing: 10) {
                     Capsule().fill(evadHue.glow).frame(width: 3)
-                    Text(t).nkFont(15, design: .serif).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+                    Text(t).nkFont(15, design: .serif).foregroundStyle(VK.fg.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
                 }
             default: EmptyView()
             }
@@ -143,10 +143,10 @@ struct EvadHet: View {
 
     private func chip(_ n: Int, _ word: String) -> some View {
         VStack(spacing: 2) {
-            Text("\(n)").font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).foregroundStyle(.white)
-            Text(word).nkFont(11.5).foregroundStyle(.white.opacity(0.6)).lineLimit(2).multilineTextAlignment(.center)
+            Text("\(n)").font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).foregroundStyle(VK.fg)
+            Text(word).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.6)).lineLimit(2).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.06)))
     }
 }

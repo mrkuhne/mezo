@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -181,6 +181,8 @@ Unit: `DemandCalculatorTest`, `CapacityCalculatorTest`, `RuleEventScoreTest`, `L
 - **Gotcha (2026-11-28, `mezo-r36n9.201` fix):** the boop day the capacity reads counts one Health workout against at most one planned gym or sport occurrence, and a slot near midnight reads its minutes across the day boundary (never negative) — see [`train.md`](train.md) dated note 2026-11-28.
 - Deferred: the one-tap lighter-week move (`mezo-r36n9.187`); other follow-ups under `mezo-r36n9`.
 - The *Mennyit bírsz ma* bar's two marks (szoros 0.9/1.2, határ 1.0/1.2) are unlabelled, as in the approved spike: their words collide 8 % apart.
+
+- **2026-12-08 — light mode (`mezo-r36n9.288.27`):** `DayCapacity.swift`'s inks and strokes use `VK.fg` so the day-capacity card reads in both looks; no behaviour change.
 
 ## 10. Key files
 

@@ -96,10 +96,10 @@ struct YearStrip: View {
     }
 
     private func fill(_ w: Int, _ week: EvesStripWeek) -> Color {
-        guard let current else { return .white.opacity(0.5) }
+        guard let current else { return VK.fg.opacity(0.5) }
         if w == current { return PlanInk.accent }
-        if w < current { return .white.opacity(0.32) }
+        if w < current { return VK.fg.opacity(0.32) }
         if week.running { return PlanInk.fill.opacity(0.45) }
-        return .white.opacity(0.16)
+        return VK.fg.opacity(0.16)
     }
 }

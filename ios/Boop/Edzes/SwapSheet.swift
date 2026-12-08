@@ -175,10 +175,10 @@ struct SwapSheet: View {
         let off = failed || swapping
         return Button(action: action) {
             Text(title).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(on ? VK.ground : .white)
+                .foregroundStyle(on ? VK.ground : VK.fg)
                 .padding(.horizontal, 14).frame(minHeight: 38)
-                .background(Capsule().fill(on ? .white : .white.opacity(0.1)))
-                .overlay(Capsule().strokeBorder(.white.opacity(on ? 0 : 0.18), lineWidth: 0.5))
+                .background(Capsule().fill(on ? VK.fg : VK.fg.opacity(0.1)))
+                .overlay(Capsule().strokeBorder(VK.fg.opacity(on ? 0 : 0.18), lineWidth: 0.5))
         }
         .buttonStyle(.plain)
         .disabled(off || busy)
@@ -202,7 +202,7 @@ struct SwapSheet: View {
                             .foregroundStyle(VK.ink3)
                     }
                     .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
                     .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -253,7 +253,7 @@ struct SwapSheet: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
     }
 
     // MARK: AJÁNLOM
@@ -326,7 +326,7 @@ struct SwapSheet: View {
                         .font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
                 }
                 .padding(.vertical, 12)
-                .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
+                .overlay(alignment: .top) { Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5) }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -341,7 +341,7 @@ struct SwapSheet: View {
                     .font(.system(size: 15)).foregroundStyle(VK.ink)
                     .autocorrectionDisabled()
                     .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
                 let all = swapList(catalog: catalog, muscle: outRow?.muscle ?? outgoing?.muscle ?? "",
                                    today: today, query: query)
                 // Without a search the same muscle comes whole and the rest is cut short; a search reaches
@@ -420,9 +420,9 @@ struct ExercisePickCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(first ? 0.11 : 0.06)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(first ? 0.11 : 0.06)))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(.white.opacity(first ? 0.22 : 0), lineWidth: 0.5))
+            .strokeBorder(VK.fg.opacity(first ? 0.22 : 0), lineWidth: 0.5))
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -439,7 +439,7 @@ struct ExercisePickRow: View {
         HStack(spacing: 12) {
             NKRemoteThumb(image, size: 44, corner: 12).opacity(quiet == nil ? 1 : 0.6)
             VStack(alignment: .leading, spacing: 3) {
-                Text(name).font(.subheadline).foregroundStyle(.white.opacity(quiet == nil ? 1 : 0.6)).lineLimit(1)
+                Text(name).font(.subheadline).foregroundStyle(VK.fg.opacity(quiet == nil ? 1 : 0.6)).lineLimit(1)
                 Text(role).font(.caption2.weight(.medium)).foregroundStyle(VK.ink3).lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -447,11 +447,11 @@ struct ExercisePickRow: View {
                 Text(quiet).font(.caption2.weight(.medium)).foregroundStyle(VK.ink2)
                     .lineLimit(1)
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(.white.opacity(0.08)))
+                    .background(Capsule().fill(VK.fg.opacity(0.08)))
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.05)))
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
     }

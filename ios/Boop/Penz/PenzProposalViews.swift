@@ -30,21 +30,21 @@ struct PenzAmountSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 NKMono("MENNYIT SZERETNÉL ELHELYEZNI")
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    TextField("", text: $amount, prompt: Text("0").foregroundStyle(.white.opacity(0.3)))
+                    TextField("", text: $amount, prompt: Text("0").foregroundStyle(VK.fg.opacity(0.3)))
                         .keyboardType(.numberPad).focused($focused)
-                        .font(.custom(Lagy.outfitFamily, size: 44).weight(.light)).foregroundStyle(.white).monospacedDigit()
+                        .font(.custom(Lagy.outfitFamily, size: 44).weight(.light)).foregroundStyle(VK.fg).monospacedDigit()
                         .onChange(of: amount) { _, new in
                             if let m = penzParseFt(new) { let f = penzOutfit(penzFt(m)); if f != new { amount = f } }
                         }
                         .accessibilityLabel("Összeg forintban")
-                    Text("Ft").nkFont(18).foregroundStyle(.white.opacity(0.6))
+                    Text("Ft").nkFont(18).foregroundStyle(VK.fg.opacity(0.6))
                 }
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             NKHueText("Megnézem, hogyan osztanám el a *három rekesz* között — biztonság (1–3 év), középtáv (5–10 év), hosszú táv (10+ év) —, és rekeszenként két-három lehetőséget mutatok a *jóváhagyott termékeid* közül, a költségükkel és azzal, hogy miért. Minden számot átírhatsz, mielőtt elfogadod.",
                       hue: penzHue, size: 14, opacity: 0.75)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(penzNeverBuysLine).nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+            Text(penzNeverBuysLine).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5))
                 .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
         }
         .safeAreaInset(edge: .bottom) {
@@ -136,7 +136,7 @@ struct PenzProposalPage: View {
                            onWhy: { why = true })
                 .opacity(busy ? 0.6 : 1).disabled(busy)
             if let error {
-                Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case "accepted":
@@ -177,7 +177,7 @@ struct PenzProposalPage: View {
                 stepper(s, amount: amount, index: i)
                 Text(amount == s.amountHufMinor ? "Ennyit javaslok: \(penzFtUnit(s.amountHufMinor)) (\(penzPct(s.sharePct, decimals: 0, signed: false))%)."
                                                 : "Én \(penzFtUnit(s.amountHufMinor))-ot javasoltam — te átírtad.")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                    .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55))
                 if !s.why.isEmpty { NKHueText(s.why, hue: hue, size: 14, opacity: 0.8).frame(maxWidth: .infinity, alignment: .leading) }
                 ForEach(s.options) { o in option(o, sleeve: s, amount: amount, index: i) }
                 if let note = s.optionsNote, !note.isEmpty {
@@ -187,7 +187,7 @@ struct PenzProposalPage: View {
                             NKHueText(note.prefix(1).uppercased() + note.dropFirst(), hue: hue, size: 13, opacity: 0.7)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").nkFont(11, .semibold).foregroundStyle(.white.opacity(0.4))
+                            Image(systemName: "chevron.right").nkFont(11, .semibold).foregroundStyle(VK.fg.opacity(0.4))
                         }
                         .contentShape(Rectangle())
                     }
@@ -207,23 +207,23 @@ struct PenzProposalPage: View {
                                             set(index, digits.isEmpty ? 0 : (Int64(digits.prefix(11)) ?? 0) * 100)
                                         }))
                 .keyboardType(.numberPad).multilineTextAlignment(.center)
-                .font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).foregroundStyle(.white).monospacedDigit()
+                .font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).foregroundStyle(VK.fg).monospacedDigit()
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel("\(penzSleeveTitle(s.sleeve)) összege forintban")
-            Text("Ft").nkFont(14).foregroundStyle(.white.opacity(0.55))
+            Text("Ft").nkFont(14).foregroundStyle(VK.fg.opacity(0.55))
             stepButton("plus", label: "10 000 Ft-tal több") { typed[s.sleeve] = nil; set(index, penzStepped(amount, by: penzSleeveStepHufMinor)) }
         }
         .padding(.horizontal, 6).frame(height: 54)
-        .background(Capsule().fill(.white.opacity(0.06)))
-        .overlay(Capsule().stroke(.white.opacity(0.12)))
+        .background(Capsule().fill(VK.fg.opacity(0.06)))
+        .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
         .disabled(proposal?.status != "proposed")
     }
 
     private func stepButton(_ symbol: String, label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(symbol == "minus" ? "\u{2212}" : "+").nkFont(22, .medium).foregroundStyle(.white)
+            Text(symbol == "minus" ? "\u{2212}" : "+").nkFont(22, .medium).foregroundStyle(VK.fg)
                 .frame(width: 42, height: 42)
-                .background(Circle().fill(.white.opacity(0.1)))
+                .background(Circle().fill(VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -243,36 +243,36 @@ struct PenzProposalPage: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top, spacing: 10) {
                     ZStack {
-                        Circle().stroke(.white.opacity(picked ? 0 : 0.35), lineWidth: 1.5)
+                        Circle().stroke(VK.fg.opacity(picked ? 0 : 0.35), lineWidth: 1.5)
                         if picked { Circle().fill(hue.glow); NKGlyph("check-ink", NK.ground, size: 14) }
                     }
                     .frame(width: 22, height: 22).padding(.top, 1)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(o.name).nkFont(16, .semibold).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                        Text(o.name).nkFont(16, .semibold).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                         Text(penzOptionSub(kind: o.kind, currency: o.currency, distribution: o.distribution))
-                            .nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                            .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55))
                     }
                     Spacer(minLength: 0)
                 }
                 if !o.whatItIs.isEmpty {
-                    Text(o.whatItIs).nkFont(13.5).foregroundStyle(.white.opacity(0.78)).fixedSize(horizontal: false, vertical: true)
+                    Text(o.whatItIs).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.78)).fixedSize(horizontal: false, vertical: true)
                 }
                 Text(penzOptionFeeLine(o, proposedHufMinor: s.amountHufMinor))
-                    .nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12.5, .medium).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
                 ForEach(o.differs, id: \.self) { d in
                     HStack(alignment: .top, spacing: 7) {
                         Circle().fill(hue.glow.opacity(0.6)).frame(width: 4, height: 4).padding(.top, 7)
-                        Text(d).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                        Text(d).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if let src = o.sourceName ?? store.catalog?.value.first(where: { $0.id == o.productId })?.sourceName {
-                    Text("Forrás: \(src)").nkFont(11.5, design: .monospaced).foregroundStyle(.white.opacity(0.4))
+                    Text("Forrás: \(src)").nkFont(11.5, design: .monospaced).foregroundStyle(VK.fg.opacity(0.4))
                 }
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(picked ? 0.1 : 0.04))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(picked ? 0.1 : 0.04))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(picked ? hue.glow.opacity(0.7) : .white.opacity(0.1), lineWidth: picked ? 1.2 : 1)))
+                    .stroke(picked ? hue.glow.opacity(0.7) : VK.fg.opacity(0.1), lineWidth: picked ? 1.2 : 1)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -292,19 +292,19 @@ struct PenzProposalPage: View {
                     Button { Task { await tick(p, step) } } label: {
                         HStack(spacing: 12) {
                             ZStack {
-                                Circle().stroke(.white.opacity(step.done ? 0 : 0.35), lineWidth: 1.5)
+                                Circle().stroke(VK.fg.opacity(step.done ? 0 : 0.35), lineWidth: 1.5)
                                 if step.done { Circle().fill(hue.glow); NKGlyph("check-ink", NK.ground, size: 15) }
                             }
                             .frame(width: 26, height: 26)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(penzPlanStepTitle(step)).nkFont(15, .medium).foregroundStyle(.white.opacity(step.done ? 0.6 : 1))
-                                    .strikethrough(step.done, color: .white.opacity(0.4))
-                                if let at = step.doneAt { Text("Kipipálva: \(penzShortDate(String(at.prefix(10))))").nkFont(12).foregroundStyle(.white.opacity(0.45)) }
+                                Text(penzPlanStepTitle(step)).nkFont(15, .medium).foregroundStyle(VK.fg.opacity(step.done ? 0.6 : 1))
+                                    .strikethrough(step.done, color: VK.fg.opacity(0.4))
+                                if let at = step.doneAt { Text("Kipipálva: \(penzShortDate(String(at.prefix(10))))").nkFont(12).foregroundStyle(VK.fg.opacity(0.45)) }
                             }
                             Spacer(minLength: 6)
-                            Text(penzOutfit(penzFt(step.amountHufMinor))).font(.custom(Lagy.outfitFamily, size: 18)).foregroundStyle(.white)
+                            Text(penzOutfit(penzFt(step.amountHufMinor))).font(.custom(Lagy.outfitFamily, size: 18)).foregroundStyle(VK.fg)
                                 .monospacedDigit()
-                            Text("Ft").nkFont(12).foregroundStyle(.white.opacity(0.55))
+                            Text("Ft").nkFont(12).foregroundStyle(VK.fg.opacity(0.55))
                         }
                         .padding(.vertical, 6).contentShape(Rectangle())
                     }
@@ -313,7 +313,7 @@ struct PenzProposalPage: View {
                     .accessibilityAddTraits(step.done ? .isSelected : [])
                 }
                 if let error {
-                    Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                    Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 }
                 PenzMoreLink(title: "Befektetést rögzítek") { record() }
             }
@@ -373,7 +373,7 @@ struct PenzProposalWhySheet: View {
                         }
                     } else {
                         Text(proposal.status == "accepted" ? "Ezt már elfogadtad." : proposal.status == "proposed" ? "" : "Ezt most félretetted.")
-                            .nkFont(14).foregroundStyle(.white.opacity(0.55))
+                            .nkFont(14).foregroundStyle(VK.fg.opacity(0.55))
                     }
                 }
                 .padding(.horizontal, 20).padding(.bottom, 40)
@@ -409,9 +409,9 @@ struct PenzStrategyPage: View {
                     NKMono("ENNYIT TUDSZ HAVONTA BEFEKTETNI")
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(penzOutfit(penzFt(max(0, s.availableHufMinor)))).font(.custom(Lagy.outfitFamily, size: 42).weight(.light))
-                            .foregroundStyle(s.availableHufMinor > 0 ? hue.glow : .white).monospacedDigit()
+                            .foregroundStyle(s.availableHufMinor > 0 ? hue.glowText : VK.fg).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.6)
-                        Text("Ft / hó").nkFont(15).foregroundStyle(.white.opacity(0.6))
+                        Text("Ft / hó").nkFont(15).foregroundStyle(VK.fg.opacity(0.6))
                     }
                     .padding(.top, 10)
                     if !s.note.isEmpty {
@@ -439,10 +439,10 @@ struct PenzStrategyPage: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if let error {
-                    Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Text("Csak akkor számolom újra, ha te kéred — nem küldök értesítést, és nem sürgetek. \(penzNeverBuysLine)")
-                    .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
+                    .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 PenzL7Section(label: "HONNAN JÖN EZ A SZÁM", state: store.strategyProblem.map { e in
@@ -507,7 +507,7 @@ struct PenzCatalogPage: View {
                         ForEach(penzCatalogSuggestedBySleeve(g.suggested), id: \.sleeve) { group in
                             if !group.title.isEmpty {
                                 Text(group.title.uppercased()).nkFont(11.5, .semibold, design: .monospaced)
-                                    .foregroundStyle(.white.opacity(0.5)).padding(.top, 4)
+                                    .foregroundStyle(VK.fg.opacity(0.5)).padding(.top, 4)
                                     .accessibilityAddTraits(.isHeader)
                             }
                             ForEach(group.products) { p in card(p) }
@@ -547,27 +547,27 @@ struct PenzCatalogPage: View {
             HStack(alignment: .top, spacing: 10) {
                 NKGlyph(penzProductGlyph(p.kind), hue.glow, size: 18).padding(.top, 2)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(p.name).nkFont(16, .semibold).foregroundStyle(.white.opacity(p.status == "declined" ? 0.6 : 1))
+                    Text(p.name).nkFont(16, .semibold).foregroundStyle(VK.fg.opacity(p.status == "declined" ? 0.6 : 1))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(penzProductSub(p)).nkFont(12.5).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                    Text(penzProductSub(p)).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
             if !p.whatItIs.isEmpty {
-                Text(p.whatItIs).nkFont(13.5).foregroundStyle(.white.opacity(0.78)).fixedSize(horizontal: false, vertical: true)
+                Text(p.whatItIs).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.78)).fixedSize(horizontal: false, vertical: true)
             }
-            Text(penzProductFeeLine(p)).nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.7))
+            Text(penzProductFeeLine(p)).nkFont(12.5, .medium).foregroundStyle(VK.fg.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
             if let url = p.sourceUrl.flatMap(URL.init(string:)), url.scheme == "https" {
                 Button { openURL(url) } label: {
                     HStack(spacing: 5) {
-                        Text("A forrás megnyitása").nkFont(12.5, .semibold).foregroundStyle(hue.glow)
-                        Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(hue.glow)
+                        Text("A forrás megnyitása").nkFont(12.5, .semibold).foregroundStyle(hue.glowText)
+                        Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(hue.glowText)
                     }
                 }
                 .buttonStyle(.plain)
             }
-            if let e = errors[p.id] { Text(e).nkFont(13).foregroundStyle(.white.opacity(0.8)) }
+            if let e = errors[p.id] { Text(e).nkFont(13).foregroundStyle(VK.fg.opacity(0.8)) }
             switch p.status {
             case "suggested":
                 HStack(spacing: 10) {
@@ -577,13 +577,13 @@ struct PenzCatalogPage: View {
                 .disabled(busy != nil).padding(.top, 4)
             case "declined":
                 Button { Task { await approve(p) } } label: {
-                    Text("Mégis jóváhagyom").nkFont(13.5, .semibold).foregroundStyle(.white.opacity(0.7)).padding(.vertical, 6)
+                    Text("Mégis jóváhagyom").nkFont(13.5, .semibold).foregroundStyle(VK.fg.opacity(0.7)).padding(.vertical, 6)
                 }
                 .buttonStyle(.plain).disabled(busy != nil)
             default:
                 if let at = p.approvedAt {
                     Text("Jóváhagyva: \(penzLongDate(String(at.prefix(10))))\(p.suggestedBy == "owner" ? " · te adtad hozzá" : "")")
-                        .nkFont(11.5, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                        .nkFont(11.5, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
                 }
             }
         }

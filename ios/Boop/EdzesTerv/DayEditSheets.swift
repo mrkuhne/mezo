@@ -195,7 +195,7 @@ struct DayEditSettingsSheet: View {
                         Button { edit { $0.setAnchor(day: at.day, at: at.index, 20) } } label: {
                             Text("+ megadom").planFont(14, .medium).foregroundStyle(VK.ink)
                                 .padding(.horizontal, 16).frame(minHeight: 44)
-                                .background(Capsule().fill(.white.opacity(0.1)))
+                                .background(Capsule().fill(VK.fg.opacity(0.1)))
                         }
                         .buttonStyle(.plain)
                     }
@@ -212,7 +212,7 @@ struct DayEditSettingsSheet: View {
                         Button { edit { $0.resetToStyle(day: at.day, at: at.index) } } label: {
                             Text("Visszaállítom az edzésmódra").planFont(14, .semibold).foregroundStyle(VK.ink)
                                 .padding(.horizontal, 16).frame(minHeight: 44)
-                                .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
+                                .background(Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
                         }
                         .buttonStyle(.plain)
                     }
@@ -282,7 +282,7 @@ struct DayEditValueSheet: View {
             VKSheetFrame(tone: .terheles, eyebrow: reps ? "Ismétlés" : "Tartalék", title: row.name) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(reps ? "\(row.repMin)–\(row.repMax)" : "\(row.targetRIR)")
-                        .planFont(48, .medium).foregroundStyle(!reps && row.targetRIR == 0 ? PlanInk.warn : .white)
+                        .planFont(48, .medium).foregroundStyle(!reps && row.targetRIR == 0 ? PlanInk.warn : VK.fg)
                         .contentTransition(.numericText())
                     Text(reps ? "ismétlés" : (row.targetRIR == 0 ? "bukásig" : "tartalék"))
                         .planFont(15).foregroundStyle(VK.ink2)
@@ -294,7 +294,7 @@ struct DayEditValueSheet: View {
                         line("Legalább", "\(row.repMin)", label: "Legkevesebb ismétlés",
                              down: { if row.repMin > 1 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin - 1, max: row.repMax) } } },
                              up: { if row.repMin < 30 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin + 1, max: max(row.repMax, row.repMin + 1)) } } })
-                        Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                        Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5)
                         line("Legfeljebb", "\(row.repMax)", label: "Legtöbb ismétlés",
                              down: { if row.repMax > 1 { edit { $0.setRepRange(day: at.day, at: at.index, min: min(row.repMin, row.repMax - 1), max: row.repMax - 1) } } },
                              up: { if row.repMax < 30 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin, max: row.repMax + 1) } } })
@@ -366,7 +366,7 @@ struct DayEditStepper: View {
         Button(action: action) {
             Text(symbol).planFont(19, .medium).foregroundStyle(VK.ink2)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(.white.opacity(0.11)))
+                .background(Circle().fill(VK.fg.opacity(0.11)))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -409,7 +409,7 @@ private struct DayEditSuggestions: View {
         case .idle: EmptyView()
         case .loading:
             DayEditHeader(text: header)
-            ProgressView().tint(.white).frame(maxWidth: .infinity, minHeight: 90)
+            ProgressView().tint(VK.fg).frame(maxWidth: .infinity, minHeight: 90)
         case .failed:
             Text("Most nem érem el az ajánlásokat — a teljes listából választhatsz.")
                 .planFont(14).foregroundStyle(VK.ink2)
@@ -487,7 +487,7 @@ private struct DayEditFullList: View {
                     .font(.system(size: 15)).foregroundStyle(VK.ink)
                     .autocorrectionDisabled()
                     .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
                 let shown = query.isEmpty ? items : (items + others).filter { $0.name.localizedCaseInsensitiveContains(query) }
                 ForEach(shown, id: \.id) { item in
                     Button { onPick(item) } label: { plainRow(item) }.buttonStyle(.plain)
@@ -659,7 +659,7 @@ struct DayEditAddSheet: View {
             }
             .padding(.horizontal, 16).frame(minHeight: 50)
             .background { VKGlass(radius: 16) }
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(open ? 0.35 : 0), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(VK.fg.opacity(open ? 0.35 : 0), lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -688,7 +688,7 @@ struct DayEditCheckbox: View {
             RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
                 .fill(mark == .off ? Color.clear : PlanInk.accent)
             RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-                .strokeBorder(mark == .off ? .white.opacity(0.42) : .clear, lineWidth: 1.5)
+                .strokeBorder(mark == .off ? VK.fg.opacity(0.42) : .clear, lineWidth: 1.5)
             switch mark {
             case .on:
                 Path { p in
@@ -720,7 +720,7 @@ struct DayEditMusclePanel: View {
                 groupsList
                 ScrollView { groupsList }.scrollIndicators(.hidden)
             }
-            Rectangle().fill(.white.opacity(0.1)).frame(height: 0.5)
+            Rectangle().fill(VK.fg.opacity(0.1)).frame(height: 0.5)
             HStack {
                 Button { picked = [] } label: {
                     Text("Törlés").planFont(15, .medium).foregroundStyle(picked.isEmpty ? VK.ink3 : VK.ink)
@@ -731,22 +731,22 @@ struct DayEditMusclePanel: View {
                 Button(action: done) {
                     Text("Kész").planFont(15, .semibold).foregroundStyle(VK.ground)
                         .padding(.horizontal, 26).frame(minHeight: 44)
-                        .background(Capsule().fill(.white))
+                        .background(Capsule().fill(VK.fg))
                 }
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
         }
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(white: 0.17)))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.16), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(VK.fg.opacity(0.16), lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: .black.opacity(0.55), radius: 24, y: 12)
+        .shadow(color: VK.shade(0.55), radius: 24, y: 12)
     }
 
     private var groupsList: some View {
         VStack(spacing: 0) {
             ForEach(Array(SubMuscles.groups.enumerated()), id: \.element.id) { i, g in
-                if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 50) }
+                if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 50) }
                 groupBlock(g)
             }
         }
@@ -807,7 +807,7 @@ struct DayEditMusclePanel: View {
                 if low { lowMark }
             }
             .padding(.leading, 8).padding(.trailing, 11).frame(minHeight: 44)
-            .background(Capsule().fill(.white.opacity(on ? 0.13 : 0.06)))
+            .background(Capsule().fill(VK.fg.opacity(on ? 0.13 : 0.06)))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

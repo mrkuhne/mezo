@@ -51,7 +51,7 @@ struct PlanPill: View {
                 .lineLimit(1).fixedSize()
         }
         .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Capsule().fill(.white.opacity(0.09)))
+        .background(Capsule().fill(VK.fg.opacity(0.09)))
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
@@ -104,7 +104,7 @@ struct PlanSetStepper: View {
         Button { withAnimation(.snappy) { action() } } label: {
             Text(symbol).planFont(19, .medium).foregroundStyle(VK.ink2)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(.white.opacity(0.11)))
+                .background(Circle().fill(VK.fg.opacity(0.11)))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -125,7 +125,7 @@ struct PlanArcGauge: View {
             let center = CGPoint(x: geo.size.width / 2, y: geo.size.height - 4)
             ZStack {
                 PlanArc(from: 0, to: 1, radius: radius, center: center)
-                    .stroke(.white.opacity(0.09), style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .stroke(VK.fg.opacity(0.09), style: StrokeStyle(lineWidth: 12, lineCap: .round))
                 PlanArc(from: Double(band.low) / top, to: Double(band.high) / top, radius: radius, center: center)
                     .stroke(LinearGradient(colors: [PlanInk.accent.opacity(0.55), PlanInk.accent], startPoint: .leading, endPoint: .trailing),
                             style: StrokeStyle(lineWidth: 12, lineCap: .round))
@@ -134,10 +134,10 @@ struct PlanArcGauge: View {
                     .position(point(Double(band.low) / top, radius + 20, center))
                 Text("\(band.high)").planFont(10, .medium, design: .monospaced).foregroundStyle(VK.ink2)
                     .position(point(Double(band.high) / top, radius + 20, center))
-                Circle().fill(inside ? Color.white : PlanInk.warn)
+                Circle().fill(inside ? VK.fg : PlanInk.warn)
                     .frame(width: 20, height: 20)
                     .overlay(Circle().stroke(VK.ground.opacity(0.6), lineWidth: 3))
-                    .shadow(color: (inside ? Color.white : PlanInk.warn).opacity(0.6), radius: 7)
+                    .shadow(color: (inside ? VK.fg : PlanInk.warn).opacity(0.6), radius: 7)
                     .position(point(Double(value) / top, radius, center))
             }
         }
@@ -187,7 +187,7 @@ struct PlanStateView: View {
                 PlanCloseButton(action: onClose)
                 Spacer()
                 if loading {
-                    ProgressView().tint(.white).controlSize(.large).frame(maxWidth: .infinity)
+                    ProgressView().tint(VK.fg).controlSize(.large).frame(maxWidth: .infinity)
                 } else {
                     edzesIcon(PlanMark.symbol(mark), hue: PlanInk.accent, size: 28.8).frame(width: 48, height: 48)
                 }

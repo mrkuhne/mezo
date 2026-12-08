@@ -64,7 +64,7 @@ struct WeeklyReviewFlow: View {
                             .padding(.top, 8)
                         VStack(alignment: .leading, spacing: 8) {
                             NKMono("HETI ÁTNÉZÉS · \(page) / 5")
-                            Text(weeklyReviewTitles[page - 1]).nkFont(32, design: .serif).foregroundStyle(.white)
+                            Text(weeklyReviewTitles[page - 1]).nkFont(32, design: .serif).foregroundStyle(VK.fg)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityAddTraits(.isHeader)
                             NKHueText(weeklyReviewSentence(page: page, window: window), hue: evadHue, size: 15)
@@ -118,7 +118,7 @@ struct WeeklyReviewFlow: View {
     private var topBar: some View {
         HStack {
             Button("Később", action: close)
-                .buttonStyle(.plain).nkFont(15, .medium).foregroundStyle(.white)
+                .buttonStyle(.plain).nkFont(15, .medium).foregroundStyle(VK.fg)
                 .lineLimit(1).fixedSize().dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 16).frame(minHeight: 40)
                 .glassEffect(.clear.interactive(), in: .capsule)
@@ -126,7 +126,7 @@ struct WeeklyReviewFlow: View {
             Spacer()
             HStack(spacing: 7) {
                 ForEach(1...EvadReviewProgress.pageCount, id: \.self) { i in
-                    Capsule().fill(i <= page ? Color.white : .white.opacity(0.25))
+                    Capsule().fill(i <= page ? VK.fg : VK.fg.opacity(0.25))
                         .frame(width: i == page ? 22 : 8, height: 8)
                 }
             }
@@ -144,7 +144,7 @@ struct WeeklyReviewFlow: View {
                 Button {
                     change { progress.back() }
                 } label: {
-                    Text("Vissza").nkFont(16, .medium).foregroundStyle(.white)
+                    Text("Vissza").nkFont(16, .medium).foregroundStyle(VK.fg)
                         .padding(.horizontal, 20).frame(minHeight: 54)
                         .glassEffect(.clear.interactive(), in: .capsule)
                 }
@@ -192,7 +192,7 @@ struct WeeklyReviewClosed: View {
                     .frame(width: 170, height: 150)
                     .frame(maxWidth: .infinity)
                 NKMono("HETI ÁTNÉZÉS")
-                Text("A heti átnézés vasárnap 18:00-tól nyílik").nkFont(28, design: .serif).foregroundStyle(.white)
+                Text("A heti átnézés vasárnap 18:00-tól nyílik").nkFont(28, design: .serif).foregroundStyle(VK.fg)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 EvadText("Vasárnap estétől hétfő éjfélig nézheted át a hetedet: hogy ment, mit tanult Boop, és milyen lesz a jövő hét. "

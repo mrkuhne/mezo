@@ -57,14 +57,14 @@ struct EvadEffectTab: View {
         return NKBare("Folyamatban", hue: evadHue, glyph: "clock-ink", trailing: "egyszerre csak egy") {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(r.title).nkFont(19, design: .serif).foregroundStyle(.white)
+                    Text(r.title).nkFont(19, design: .serif).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Text(evadDayCount(r)).font(.nkNumber(16)).foregroundStyle(evadHue.glow).lineLimit(1)
                 }
                 NKLevelBar(level: evadRunningLevel(r), hue: evadHue)
                 Text(evadRunningLine(r))
-                    .nkFont(13).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                 ForEach(r.overlaps, id: \.self) { o in NKTag(o.text, warn: true) }
                 if !dates.isEmpty {
                     HStack(spacing: 6) {
@@ -82,7 +82,7 @@ struct EvadEffectTab: View {
                 HStack {
                     Spacer(minLength: 0)
                     Button { confirmStop = true } label: {
-                        Text("Leállítom").nkFont(13.5).foregroundStyle(.white.opacity(0.55))
+                        Text("Leállítom").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.55))
                             .padding(.vertical, 6).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -123,11 +123,11 @@ struct EvadDayChip: View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Text(letter).nkFont(11.5, today ? .semibold : .regular)
-                    .foregroundStyle(.white.opacity(today ? 0.95 : 0.6))
+                    .foregroundStyle(VK.fg.opacity(today ? 0.95 : 0.6))
                     .lineLimit(1).minimumScaleFactor(0.8)
                 ZStack {
-                    Circle().fill(done ? .white.opacity(0.92) : .white.opacity(0.1))
-                    if today { Circle().strokeBorder(.white.opacity(done ? 0 : 0.75), lineWidth: 1.5) }
+                    Circle().fill(done ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1))
+                    if today { Circle().strokeBorder(VK.fg.opacity(done ? 0 : 0.75), lineWidth: 1.5) }
                     if done { NKGlyph("check-ink", NK.ground, size: 15) }
                 }
                 .frame(width: 34, height: 34)
@@ -163,21 +163,21 @@ struct EvadNewExperimentPage: View {
             NKBare("A kísérlet", hue: evadHue, glyph: "pen-sun") {
                 VStack(alignment: .leading, spacing: 16) {
                     TextField("Például: esti séta vacsora után", text: $title)
-                        .nkFont(15).foregroundStyle(.white)
+                        .nkFont(15).foregroundStyle(VK.fg)
                         .padding(.horizontal, 14).padding(.vertical, 11)
-                        .background(Capsule().fill(.white.opacity(0.08)))
+                        .background(Capsule().fill(VK.fg.opacity(0.08)))
                         .submitLabel(.done)
                         .focused($focused)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Meddig tartson?").nkFont(15).foregroundStyle(.white.opacity(0.85))
+                        Text("Meddig tartson?").nkFont(15).foregroundStyle(VK.fg.opacity(0.85))
                         HStack(spacing: 8) {
                             ForEach([7, 14, 21, 28], id: \.self) { n in
                                 let on = length == n
                                 Button { length = n } label: {
                                     Text("\(n) nap").nkFont(13.5, on ? .semibold : .regular)
-                                        .foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+                                        .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
                                         .frame(maxWidth: .infinity).frame(height: 36)
-                                        .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.1)))
+                                        .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1)))
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityAddTraits(on ? .isSelected : [])

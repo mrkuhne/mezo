@@ -98,10 +98,10 @@ struct EvadNewSeason: View {
                 ForEach(evadGoals, id: \.trajectory) { g in
                     let on = d.trajectory == g.trajectory
                     Button { setGoal(g.trajectory) } label: {
-                        Text(g.name).nkFont(13.5, on ? .semibold : .regular).foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+                        Text(g.name).nkFont(13.5, on ? .semibold : .regular).foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
                             .lineLimit(1).minimumScaleFactor(0.85)
                             .padding(.horizontal, 12).padding(.vertical, 8)
-                            .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.1)))
+                            .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -109,21 +109,21 @@ struct EvadNewSeason: View {
             }
             let goalLine = goalParts(d, after).joined(separator: " · ")
             if !goalLine.isEmpty {
-                Text(goalLine).font(.nkNumber(15)).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                Text(goalLine).font(.nkNumber(15)).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             }
         }
         step(2, "Az edzés", done: true) {
             let sport = evadSportSummary(d.sport)
             Text([blockPhrase(d.block), "heti \(d.gymDays.count) edzés", sport.isEmpty ? nil : sport].compactMap { $0 }.joined(separator: " · "))
-                .nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(14).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             Text("Mezociklust csak évadhoz lehet indítani, így a hossza is az évadhoz igazodik.")
-                .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
             if !hints.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     NKMono("AMIT A MOZGATÁSOKBÓL TANULTAM")
                     ForEach(Array(kapacitasPatternRows(hints).enumerated()), id: \.offset) { _, h in
                         Text(h.body.isEmpty ? h.title : "\(h.title) \(h.body)")
-                            .nkFont(13).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                            .nkFont(13).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -132,15 +132,15 @@ struct EvadNewSeason: View {
         step(3, "Az étel", done: false) {
             Text(["A napi keret igazodik az edzésnapokhoz",
                   d.allowedRecipeIds.isEmpty ? nil : "\(d.allowedRecipeIds.count) kiválasztott recept"].compactMap { $0 }.joined(separator: " · "))
-                .nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(14).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
         }
         step(4, "Az alvás", done: false) {
             Text(after.map { "Az edzéshez \(evadHM($0.sleepNeedMin)) alvás kell · fekvés \($0.bedtime) körül" } ?? "Számolom…")
-                .nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(14).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
         }
         step(5, "Összesítve", done: false) {
             Text(after.map(summary) ?? "Számolom…")
-                .nkFont(14).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(14).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             if let warnings = preview?.warnings {
                 ForEach(warnings, id: \.key) { EvadWarningBox(text: $0.text) }
             }
@@ -175,11 +175,11 @@ struct EvadNewSeason: View {
     private func step(_ n: Int, _ title: String, done: Bool, @ViewBuilder _ body: () -> some View) -> some View {
         HStack(alignment: .top, spacing: 14) {
             ZStack {
-                Circle().fill(done ? evadHue.glow : .white.opacity(0.1)).frame(width: 30, height: 30)
-                Text("\(n)").font(.nkNumber(16)).foregroundStyle(done ? NK.ground : .white)
+                Circle().fill(done ? evadHue.glow : VK.fg.opacity(0.1)).frame(width: 30, height: 30)
+                Text("\(n)").font(.nkNumber(16)).foregroundStyle(done ? NK.ground : VK.fg)
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text(title).nkFont(18, design: .serif).foregroundStyle(.white)
+                Text(title).nkFont(18, design: .serif).foregroundStyle(VK.fg)
                 body()
             }
             Spacer(minLength: 0)

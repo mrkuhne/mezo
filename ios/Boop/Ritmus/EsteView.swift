@@ -126,8 +126,8 @@ struct EsteView: View {
                             Text(o.label).font(.subheadline.weight(.semibold)).foregroundStyle(on ? VK.ground : VK.ink)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                                 .frame(maxWidth: .infinity).frame(height: 42)
-                                .background(Capsule().fill(on ? .white : .white.opacity(0.08)))
-                                .overlay(Capsule().stroke(.white.opacity(on ? 0 : 0.14)))
+                                .background(Capsule().fill(on ? VK.fg : VK.fg.opacity(0.08)))
+                                .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.14)))
                                 .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
@@ -149,8 +149,8 @@ struct EsteView: View {
     private func boopGoal(_ g: PlanGoalPayload) -> some View {
         HStack(spacing: 12) {
             ZStack {
-                Circle().fill(g.met == true ? .white : .clear)
-                Circle().stroke(.white.opacity(g.met == true ? 0 : 0.35), lineWidth: 1.2)
+                Circle().fill(g.met == true ? VK.fg : .clear)
+                Circle().stroke(VK.fg.opacity(g.met == true ? 0 : 0.35), lineWidth: 1.2)
                 if g.met == true { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(VK.ground) }
             }
             .frame(width: 22, height: 22)
@@ -169,7 +169,7 @@ struct EsteView: View {
                 VStack(spacing: 6) {
                     Circle().fill(on ? AnyShapeStyle(Self.hue.opacity(0.4 + 0.6 * Double(k) / 5)) : AnyShapeStyle(VK.track))
                         .frame(width: 38, height: 38)
-                        .overlay(Circle().strokeBorder(.white.opacity(k == flow.rating ? 0.9 : 0), lineWidth: 1.5))
+                        .overlay(Circle().strokeBorder(VK.fg.opacity(k == flow.rating ? 0.9 : 0), lineWidth: 1.5))
                         .shadow(color: on ? Self.hue.opacity(0.5) : .clear, radius: k == flow.rating ? 10 : 5)
                         .scaleEffect(k == flow.rating ? 1.12 : 1)
                     Text(["Nehéz", "", "Rendben", "", "Remek"][k - 1]).font(.caption).foregroundStyle(VK.ink3)
@@ -190,8 +190,8 @@ struct EsteView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 ZStack {
-                    Circle().fill(done ? .white : .clear)
-                    Circle().stroke(.white.opacity(done ? 0 : 0.35), lineWidth: 1.2)
+                    Circle().fill(done ? VK.fg : .clear)
+                    Circle().stroke(VK.fg.opacity(done ? 0 : 0.35), lineWidth: 1.2)
                     if done { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(VK.ground) }
                     else { Text("\(n)").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink2) }
                 }

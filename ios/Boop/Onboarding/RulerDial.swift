@@ -22,9 +22,9 @@ struct RulerDial: View {
                 let len: CGFloat = isMajor ? 30 : (isHalf ? 20 : 12)
                 let fade = max(0.12, 1 - abs(Double(k)) / Double(ticks))
                 var p = Path(); p.move(to: CGPoint(x: x, y: 6)); p.addLine(to: CGPoint(x: x, y: 6 + len))
-                ctx.stroke(p, with: .color(.white.opacity(0.7 * fade)), lineWidth: isMajor ? 1.6 : 1)
+                ctx.stroke(p, with: .color(VK.fg.opacity(0.7 * fade)), lineWidth: isMajor ? 1.6 : 1)
                 if isMajor {
-                    ctx.draw(Text(label(n * step)).font(.caption2.monospacedDigit()).foregroundColor(Color.white.opacity(0.7 * fade)), at: CGPoint(x: x, y: 52))
+                    ctx.draw(Text(label(n * step)).font(.caption2.monospacedDigit()).foregroundColor(VK.fg.opacity(0.7 * fade)), at: CGPoint(x: x, y: 52))
                 }
             }
         }

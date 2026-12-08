@@ -44,7 +44,7 @@ struct MindenHatasaPage: View {
             NKBare("Miért javaslom", hue: kapacitasHue, glyph: "bolt-ink") {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(p.why.indices, id: \.self) { i in
-                        if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                        if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                         NKHueText(p.why[i], hue: kapacitasHue, size: 14, opacity: 0.75)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)

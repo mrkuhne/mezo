@@ -529,7 +529,7 @@ struct KVGoalBar: View {
                             .shadow(color: color.opacity(0.5), radius: 4)
                     }
                     if goal.kind == .limit {
-                        Rectangle().fill(.white.opacity(0.5)).frame(width: 1.5).offset(x: geo.size.width - 1.5)
+                        Rectangle().fill(VK.fg.opacity(0.5)).frame(width: 1.5).offset(x: geo.size.width - 1.5)
                     }
                 }
             }
@@ -557,7 +557,7 @@ private struct KVMacroCard: View {
                         seg("g", grams) { grams = true }
                         seg("%", !grams) { grams = false }
                     }
-                    .padding(3).background(Capsule().fill(.white.opacity(0.08)))
+                    .padding(3).background(Capsule().fill(VK.fg.opacity(0.08)))
                 }
                 HStack(alignment: .top, spacing: 14) {
                     col(model.fat, model.fatGoal, .fat, kcalPer: 9)
@@ -570,7 +570,7 @@ private struct KVMacroCard: View {
     private func seg(_ t: String, _ on: Bool, _ a: @escaping () -> Void) -> some View {
         Button(action: a) {
             Text(t).font(.subheadline.weight(.semibold)).foregroundStyle(on ? VK.ink : VK.ink3)
-                .frame(width: 40, height: 30).background(Capsule().fill(on ? .white.opacity(0.16) : .clear))
+                .frame(width: 40, height: 30).background(Capsule().fill(on ? VK.fg.opacity(0.16) : .clear))
         }.buttonStyle(.plain)
     }
     private func col(_ v: Double, _ goal: Double, _ macro: DayMacro, kcalPer: Double) -> some View {
@@ -746,7 +746,7 @@ struct KVGlucoseCurve: View {
                 }
                 // now line
                 let nx = ((min(now, to) - from) / (to - from)) * w
-                if now < to { Rectangle().fill(.white.opacity(0.35)).frame(width: 1, height: h).position(x: nx, y: h / 2) }
+                if now < to { Rectangle().fill(VK.fg.opacity(0.35)).frame(width: 1, height: h).position(x: nx, y: h / 2) }
                 // hour labels
                 ForEach(hourLabels ? [6, 10, 14, 18, 22] : [], id: \.self) { hr in
                     Text("\(hr):00").font(.caption2).monospacedDigit().foregroundStyle(VK.ink3)
@@ -819,7 +819,7 @@ struct KVFactorBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(VK.track).frame(height: 6)
                 if limit {
-                    Rectangle().fill(.white.opacity(0.45)).frame(width: 1.5, height: 12).offset(x: w * 0.35)
+                    Rectangle().fill(VK.fg.opacity(0.45)).frame(width: 1.5, height: 12).offset(x: w * 0.35)
                     if f > 0 { Capsule().fill(VK.worse).frame(width: w * 0.65 * f, height: 6).offset(x: w * 0.35) }
                     Circle().fill(.white).frame(width: 11, height: 11).offset(x: w * 0.35 + w * 0.65 * f - 5.5)
                 } else {
@@ -854,7 +854,7 @@ struct KVDayGrid: View {
                                 .foregroundStyle(VK.ink3).frame(width: 40, alignment: .leading)
                             Button { onAdd(h) } label: {
                                 Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(VK.ink3)
-                                    .frame(width: 24, height: 24).background(Circle().fill(.white.opacity(0.06)))
+                                    .frame(width: 24, height: 24).background(Circle().fill(VK.fg.opacity(0.06)))
                                     .frame(width: 34, height: 34).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)

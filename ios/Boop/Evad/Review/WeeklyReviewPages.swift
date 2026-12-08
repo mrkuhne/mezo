@@ -36,7 +36,7 @@ struct WeeklyReviewWeekPage: View {
             } else if failed {
                 EvadText("Most nem érem el a heted adatait. Lapozz tovább, vagy nézd meg később.")
             } else {
-                ProgressView().tint(.white).frame(maxWidth: .infinity, minHeight: 120)
+                ProgressView().tint(VK.fg).frame(maxWidth: .infinity, minHeight: 120)
                     .accessibilityLabel("Töltöm a hetedet")
             }
         }
@@ -115,7 +115,7 @@ struct WeeklyReviewNextWeekPage: View {
             } else if kapacitas?.weekProblem[window.nextMonday] != nil {
                 EvadText("Most nem érem el a jövő hetedet. A javaslatokat később az Évad › Hét lapon is megtalálod.")
             } else {
-                ProgressView().tint(.white).frame(maxWidth: .infinity, minHeight: 120)
+                ProgressView().tint(VK.fg).frame(maxWidth: .infinity, minHeight: 120)
                     .accessibilityLabel("Töltöm a jövő hetedet")
             }
         }
@@ -133,7 +133,7 @@ struct WeeklyReviewMenuPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     Circle().fill(Hue.fuel.glow).frame(width: 10, height: 10).accessibilityHidden(true)
-                    Text(weeklyReviewMenuLine(status)).nkFont(16, .medium).foregroundStyle(.white)
+                    Text(weeklyReviewMenuLine(status)).nkFont(16, .medium).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if status != nil {
@@ -153,7 +153,7 @@ struct WeeklyReviewDonePage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             NKMono("ERRE FIGYELJ A HÉTEN")
-            Text(takeaway).nkFont(22, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            Text(takeaway).nkFont(22, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             if counts.accepted + counts.declined > 0 {
                 EvadText("Boop javaslatai: \(counts.accepted) elfogadva, \(counts.declined) kihagyva.", size: 13.5)
             }

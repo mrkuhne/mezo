@@ -15,7 +15,7 @@ struct EvadKiserlet: View {
         } else if exp.data != nil {
             VStack(spacing: 14) {
                 EvadEmptyIllustration().frame(height: 130)
-                Text("Most nem fut kísérlet").nkFont(20, design: .serif).foregroundStyle(.white)
+                Text("Most nem fut kísérlet").nkFont(20, design: .serif).foregroundStyle(VK.fg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 EvadText("Két-három hétig kipróbálsz valamit, és Boop megmutatja, változott-e valami a korábbi napjaidhoz képest.")
             }
@@ -30,20 +30,20 @@ struct EvadKiserlet: View {
         let level = evadRunningLevel(r)
         return HStack(spacing: 16) {
             ZStack {
-                Circle().stroke(.white.opacity(0.12), lineWidth: 9)
+                Circle().stroke(VK.fg.opacity(0.12), lineWidth: 9)
                 Circle().trim(from: 0, to: level)
                     .stroke(LinearGradient(colors: [evadHue.orb[1], evadHue.glow], startPoint: .top, endPoint: .bottom),
                             style: StrokeStyle(lineWidth: 9, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: 0) {
-                    Text("\(r.dayIndex ?? 0)").font(.custom(Lagy.outfitFamily, size: 30).weight(.light)).foregroundStyle(.white)
-                    Text("/ \(r.lengthDays) nap").nkFont(11).foregroundStyle(.white.opacity(0.6))
+                    Text("\(r.dayIndex ?? 0)").font(.custom(Lagy.outfitFamily, size: 30).weight(.light)).foregroundStyle(VK.fg)
+                    Text("/ \(r.lengthDays) nap").nkFont(11).foregroundStyle(VK.fg.opacity(0.6))
                 }
             }
             .frame(width: 96, height: 96)
             VStack(alignment: .leading, spacing: 4) {
                 NKMono("FUT · \(evadDayCount(r).uppercased())")
-                Text(r.title).nkFont(18, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(r.title).nkFont(18, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(18)

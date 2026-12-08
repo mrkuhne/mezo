@@ -75,7 +75,7 @@ struct PenzDigestBlock: View {
                         HStack(alignment: .center, spacing: 10) {
                             NKHueText(penzDigestNoHoldingsText, hue: hue, size: 13.5, opacity: 0.65)
                             Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.4))
+                            Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(0.4))
                         }
                         .contentShape(Rectangle())
                     }
@@ -83,7 +83,7 @@ struct PenzDigestBlock: View {
                 case .loading, .failed: EmptyView()
                 }
                 if store?.digestRefresh == .limited {
-                    Text(penzDigestLimitedText).nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                    Text(penzDigestLimitedText).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -130,7 +130,7 @@ struct PenzNewsPage: View {
             NKNewsSection("Mit jelent neked", glyph: "e-penz", hue: hue) {
                 NKNewsEffect(effect: penzOutfit(item.effect), note: item.effectNote, negative: item.negative, hue: hue)
                 Text("Ezt a számot a rendszer számolta ki a te tételeidből — nem az AI írta.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.45)).padding(.top, 8)
+                    .nkFont(12).foregroundStyle(VK.fg.opacity(0.45)).padding(.top, 8)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // 2 — the reading
@@ -151,18 +151,18 @@ struct PenzNewsPage: View {
             // 4 — the sources, named, each openable
             NKNewsSection("Honnan van", glyph: "book-sage", hue: hue) {
                 if item.sources.isEmpty {
-                    Text("Ehhez a hírhez nem maradt megnyitható forrás.").nkFont(13.5).foregroundStyle(.white.opacity(0.6))
+                    Text("Ehhez a hírhez nem maradt megnyitható forrás.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.6))
                 }
                 ForEach(item.sources) { s in
                     Button { if let u = s.url { openURL(u) } } label: {
                         HStack(spacing: 10) {
                             Circle().fill(hue.glow.opacity(0.5)).frame(width: 5, height: 5)
-                            Text(s.text).nkFont(14).foregroundStyle(.white.opacity(0.85))
+                            Text(s.text).nkFont(14).foregroundStyle(VK.fg.opacity(0.85))
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 6)
                             if s.url != nil {
                                 Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(.white.opacity(0.4))
+                                    .foregroundStyle(VK.fg.opacity(0.4))
                             }
                         }
                         .frame(minHeight: 38).contentShape(Rectangle())
@@ -171,7 +171,7 @@ struct PenzNewsPage: View {
                     .disabled(s.url == nil)
                     .accessibilityHint(s.url == nil ? "" : "Megnyitja a cikket")
                     if s.id < item.sources.count - 1 {
-                        Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                        Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
                     }
                 }
             }
@@ -248,7 +248,7 @@ struct PenzPenzem: View {
             } else if p.unpricedCount > 0 {
                 Text(p.unpricedCount == 1 ? "Egy tételt a vételárán számolok, mert nincs hozzá ár."
                                           : "\(p.unpricedCount) tételt a vételárán számolok, mert nincs hozzájuk ár.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5)).padding(.horizontal, 10)
+                    .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).padding(.horizontal, 10)
             }
         }
         .nkStale(stale)
@@ -286,7 +286,7 @@ struct PenzPenzem: View {
                 let rows = penzEventRows(p.events, today: store.today)
                 if rows.isEmpty {
                     Text("Még nincs rögzített esemény. Ha egy állampapírod lejár, vagy osztalékot, kamatot vársz, írd be — itt látod majd időrendben.")
-                        .nkFont(13.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                 }
                 NKRowList(rows.map { r in
                     NKAreaRow(id: r.id, glyph: r.glyph, title: r.title, sub: r.sub, value: penzOutfit(r.value), valueSub: r.valueSub,
@@ -387,10 +387,10 @@ struct PenzWeeklyPage: View {
                 }
             }
             NKNewsSection("Honnan van", glyph: "book-sage", hue: hue) {
-                Text(row.counts).nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                Text(row.counts).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5))
                     .fixedSize(horizontal: false, vertical: true).padding(.bottom, row.stories.isEmpty ? 0 : 6)
                 ForEach(Array(row.stories.enumerated()), id: \.element.id) { i, story in
-                    if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                    if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                     storyView(story)
                 }
             }
@@ -400,24 +400,24 @@ struct PenzWeeklyPage: View {
 
     private func storyView(_ story: PenzWeeklyStoryLine) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(story.title).nkFont(14.5, .medium).foregroundStyle(.white.opacity(0.9))
+            Text(story.title).nkFont(14.5, .medium).foregroundStyle(VK.fg.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
             if !story.holding.isEmpty {
-                Text(story.holding).nkFont(12).foregroundStyle(.white.opacity(0.5))
+                Text(story.holding).nkFont(12).foregroundStyle(VK.fg.opacity(0.5))
             }
             if !story.sources.isEmpty {
                 NKFlowRow(spacing: 6, rowSpacing: 6) {
                     ForEach(story.sources) { s in
                         Button { if let u = s.url { openURL(u) } } label: {
                             HStack(spacing: 5) {
-                                Text(s.text).nkFont(12, .medium).foregroundStyle(.white.opacity(0.78))
+                                Text(s.text).nkFont(12, .medium).foregroundStyle(VK.fg.opacity(0.78))
                                 if s.url != nil {
                                     Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
-                                        .foregroundStyle(.white.opacity(0.45))
+                                        .foregroundStyle(VK.fg.opacity(0.45))
                                 }
                             }
                             .padding(.horizontal, 10).frame(minHeight: 28)
-                            .background(Capsule().fill(.white.opacity(0.08)))
+                            .background(Capsule().fill(VK.fg.opacity(0.08)))
                             .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
@@ -455,7 +455,7 @@ struct PenzSleevePage: View {
                 VStack(alignment: .leading, spacing: 0) {
                     let rows = penzPositionRows(s)
                     if rows.isEmpty {
-                        Text("Ebben a rekeszben még nincs semmi.").nkFont(13.5).foregroundStyle(.white.opacity(0.6))
+                        Text("Ebben a rekeszben még nincs semmi.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.6))
                     }
                     NKRowList(rows.map { r in
                         NKAreaRow(id: r.id, glyph: r.glyph, title: r.title, sub: r.sub, value: penzOutfit(r.value),

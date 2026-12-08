@@ -44,7 +44,7 @@ struct QuickFoot: View {
     var body: some View {
         VStack(spacing: 6) {
             if let error {
-                Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
             }
             NKPill(busy ? "Rögzítem…" : title, glyph: "plus-ink", action: action)
                 .disabled(busy || disabled)
@@ -374,7 +374,7 @@ struct SupplementsSheet: View {
                 }
                 .foregroundStyle(taken ? VK.ink : VK.ground)
                 .padding(.horizontal, 14).frame(minHeight: 40)
-                .background { if taken { Capsule().fill(.white.opacity(0.10)) } else { Capsule().fill(.white) } }
+                .background { if taken { Capsule().fill(VK.fg.opacity(0.10)) } else { Capsule().fill(VK.fg) } }
             }
             .buttonStyle(.plain)
             .disabled(store.isBusy(group))

@@ -69,7 +69,7 @@ struct UjBlokkFlow: View {
         ZStack {
             VK.ground.opacity(0.88).ignoresSafeArea()
             VStack(spacing: 14) {
-                ProgressView().tint(.white).controlSize(.large)
+                ProgressView().tint(VK.fg).controlSize(.large)
                 Text("Összerakom a mezociklust").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                     .multilineTextAlignment(.center)
                 Text("Kiválasztom a gyakorlatokat, és elindítom.").font(.subheadline).foregroundStyle(VK.ink2)
@@ -162,8 +162,8 @@ struct UjBlokkChoice: View {
             .frame(maxWidth: .infinity, minHeight: 50)
             .background {
                 if on { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white) }
-                else { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.085))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.12))) }
+                else { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.085))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(VK.fg.opacity(0.12))) }
             }
             .contentShape(Rectangle())
         }
@@ -194,7 +194,7 @@ struct UjBlokkNotice: View {
     var body: some View {
         VKGlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                if loading { ProgressView().tint(.white) } else { edzesIcon(PlanMark.symbol(.shield), hue: PlanInk.accent, size: 21.6).frame(width: 36, height: 36) }
+                if loading { ProgressView().tint(VK.fg) } else { edzesIcon(PlanMark.symbol(.shield), hue: PlanInk.accent, size: 21.6).frame(width: 36, height: 36) }
                 Text(title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
@@ -222,7 +222,7 @@ struct UjBlokkDayBars: View {
                             .lineLimit(1).fixedSize()
                     }
                     ZStack(alignment: .bottom) {
-                        RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.06)).frame(height: 44)
+                        RoundedRectangle(cornerRadius: 4).fill(VK.fg.opacity(0.06)).frame(height: 44)
                         if let m {
                             RoundedRectangle(cornerRadius: 4)
                                 .fill(m > limit ? PlanInk.warn.opacity(0.9) : PlanInk.fill.opacity(0.6))

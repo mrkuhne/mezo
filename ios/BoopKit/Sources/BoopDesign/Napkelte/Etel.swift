@@ -80,7 +80,7 @@ public struct NKThumb: View {
             if let image {
                 image.resizable().scaledToFill().nkPhotoTone()
             } else {
-                ZStack { Color.white.opacity(0.08); NKGlyph(glyph, .white, size: size * 0.42) }
+                ZStack { VK.fg.opacity(0.08); NKGlyph(glyph, VK.fg, size: size * 0.42) }
             }
         }
         .frame(width: size, height: size)
@@ -101,9 +101,9 @@ public struct NKCapsuleTabs: View {
                 let on = t == selected
                 Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { selected = t } } label: {
                     Text(t).nkFont(14, on ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+                        .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
                         .padding(.horizontal, 15).padding(.vertical, 9)
-                        .background(Capsule().fill(on ? .white.opacity(0.95) : .white.opacity(0.1)))
+                        .background(Capsule().fill(on ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

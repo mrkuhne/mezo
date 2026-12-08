@@ -108,24 +108,24 @@ struct GoalBlock: View {
             NKMono("MI MA A LEGFONTOSABB?")
             if let goal {
                 HStack(spacing: 12) {
-                    NKGlyph("star-sun", .white, size: 18)
-                    Text(goal).nkFont(19, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                    NKGlyph("star-sun", VK.fg, size: 18)
+                    Text(goal).nkFont(19, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Button(action: onCsere) {
-                        Text("csere").nkFont(13).foregroundStyle(.white.opacity(0.5)).padding(.vertical, 10).contentShape(Rectangle())
+                        Text("csere").nkFont(13).foregroundStyle(VK.fg.opacity(0.5)).padding(.vertical, 10).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("A nap célja: csere")
                 }
                 .padding(.horizontal, 16).frame(minHeight: 52)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.1)))
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.1)))
                 .transition(.opacity)
                 if let onRetry { RefusedRow(onRetry: onRetry).padding(.horizontal, 16) }
             } else {
                 if let onRetry { RefusedRow(text: "A cél törlése · nem sikerült elküldeni", onRetry: onRetry).padding(.horizontal, 16) }
                 HStack(spacing: 10) {
-                    TextField("", text: $draft, prompt: Text("Egy dolog, amin ma múlik…").foregroundStyle(.white.opacity(0.45)))
-                        .nkFont(15).foregroundStyle(.white)
+                    TextField("", text: $draft, prompt: Text("Egy dolog, amin ma múlik…").foregroundStyle(VK.fg.opacity(0.45)))
+                        .nkFont(15).foregroundStyle(VK.fg)
                         .submitLabel(.done)
                         .onSubmit { set(draft) }
                     Button(action: onMic) {
@@ -134,7 +134,7 @@ struct GoalBlock: View {
                                 Circle().fill(.white)
                                 RoundedRectangle(cornerRadius: 3).fill(NK.ground).frame(width: 11, height: 11)
                             } else {
-                                NKGlyph("mic", .white.opacity(micEnabled ? 0.8 : 0.3), size: 20)
+                                NKGlyph("mic", VK.fg.opacity(micEnabled ? 0.8 : 0.3), size: 20)
                             }
                         }
                         .frame(width: 32, height: 32)
@@ -144,10 +144,10 @@ struct GoalBlock: View {
                         .accessibilityLabel(recording ? "Felvétel leállítása" : "Mondd be")
                 }
                 .padding(.horizontal, 16).frame(height: 48)
-                .background(Capsule().fill(.white.opacity(0.08)))
-                .overlay(Capsule().stroke(.white.opacity(0.12)))
+                .background(Capsule().fill(VK.fg.opacity(0.08)))
+                .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
                 if let micHint {
-                    Text(micHint).nkFont(12).foregroundStyle(.white.opacity(0.5)).padding(.leading, 16)
+                    Text(micHint).nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).padding(.leading, 16)
                 }
                 if !suggestions.isEmpty {
                     ScrollView(.horizontal) {
@@ -171,11 +171,11 @@ struct GoalBlock: View {
     private func chip(_ s: GoalSuggestion) -> some View {
         Button { set(s.text) } label: {
             VStack(alignment: .leading, spacing: 1) {
-                Text(s.text).nkFont(14, .semibold).foregroundStyle(.white).lineLimit(1)
-                Text(s.why).nkFont(11.5).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+                Text(s.text).nkFont(14, .semibold).foregroundStyle(VK.fg).lineLimit(1)
+                Text(s.why).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -241,9 +241,9 @@ struct EsteDoorCard: View {
             NKMono(open ? "ZÁRD LE A NAPOT · 1 PERC" : "\(reminder)-KOR SZÓLOK · 1 PERC")
             ChipFlow(spacing: 10) {
                 ForEach(["Hogy vagy", "A nap célja", "Milyen volt", "Mesélj"], id: \.self) { t in
-                    Text(t).nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.75))
+                    Text(t).nkFont(12.5, .medium).foregroundStyle(VK.fg.opacity(0.75))
                         .padding(.horizontal, 10).frame(height: 28)
-                        .background(Capsule().fill(.white.opacity(0.08)))
+                        .background(Capsule().fill(VK.fg.opacity(0.08)))
                 }
             }
             .accessibilityElement(children: .combine)
@@ -279,9 +279,9 @@ struct EsteClosedCard: View {
                     LivingOrb(palette: hue.orb, size: 22, level: 0.85, glow: false, motion: motion).allowsHitTesting(false)
                     NKMono("LEZÁRVA · \(CheckinFlow.clock(close.capturedAt, calendar))")
                     Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.5))
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.5))
                 }
-                Text(text).nkFont(19, design: .serif).lineSpacing(4).foregroundStyle(.white)
+                Text(text).nkFont(19, design: .serif).lineSpacing(4).foregroundStyle(VK.fg)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)

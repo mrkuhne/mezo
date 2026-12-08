@@ -97,7 +97,7 @@ struct MezoButton: View {
             .background {
                 switch style {
                 case .primary: Capsule().fill(.white)
-                case .secondary: Capsule().fill(.white.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
+                case .secondary: Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
                 case .destructive: Capsule().fill(VK.worse)
                 }
             }

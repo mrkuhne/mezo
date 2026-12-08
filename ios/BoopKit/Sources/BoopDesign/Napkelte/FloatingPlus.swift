@@ -17,7 +17,7 @@ public struct NKFloatingPlus: View {
             HStack {
                 Spacer(minLength: 0)
                 Button(action: action) {
-                    NKGlyph("plus-ink", .white, size: 22).frame(width: 58, height: 58)
+                    NKGlyph("plus-ink", VK.fg, size: 22).frame(width: 58, height: 58)
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)

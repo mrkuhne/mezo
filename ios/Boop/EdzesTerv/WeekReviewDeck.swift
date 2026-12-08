@@ -59,7 +59,7 @@ struct WeekReviewDeck: View {
         VStack(spacing: 12) {
             HStack(spacing: 5) {
                 ForEach(0..<count, id: \.self) { i in
-                    Capsule().fill(i <= index ? Color.white : .white.opacity(0.25)).frame(height: 3)
+                    Capsule().fill(i <= index ? VK.fg : VK.fg.opacity(0.25)).frame(height: 3)
                 }
             }
             .animation(.smooth, value: index)
@@ -78,7 +78,7 @@ struct WeekReviewDeck: View {
                         withAnimation(reduceMotion ? nil : .smooth) { index = count - 1 }
                     } label: {
                         Text("Mind elfogadom").planFont(13, .semibold).foregroundStyle(VK.ink)
-                            .padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(.black.opacity(0.28)))
+                            .padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(VK.scrim(0.28)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -207,7 +207,7 @@ private struct ReviewChangeTile: View {
                 Spacer(minLength: 4)
                 if editable {
                     HStack(spacing: 8) {
-                        choice(.keep, on: decision == .kept, tint: Color.white, label: "Marad") { decide(decision == .kept ? nil : .kept) }
+                        choice(.keep, on: decision == .kept, tint: VK.fg, label: "Marad") { decide(decision == .kept ? nil : .kept) }
                         choice(.check, on: decision == .accepted, tint: PlanInk.good, label: "Elfogadom") { decide(decision == .accepted ? nil : .accepted) }
                     }
                 } else if let decision {
@@ -292,7 +292,7 @@ private struct ReviewChangeTile: View {
         Button(action: action) {
             PlanMark(mark, color: on ? VK.ground : VK.ink2, size: 20)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(on ? tint : .white.opacity(0.1)))
+                .background(Circle().fill(on ? tint : VK.fg.opacity(0.1)))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -317,7 +317,7 @@ private struct ReviewQuietCard: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array(quiet.enumerated()), id: \.element.muscle) { i, m in
-                        if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                        if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                         HStack {
                             Text(SubMuscles.groupName(m.muscle)).planFont(16, .medium).foregroundStyle(VK.ink2)
                             PlanTierPill(tier: m.tier)
@@ -390,7 +390,7 @@ private struct ReviewSummaryCard: View {
                             label("Izmonként")
                             VStack(spacing: 0) {
                                 ForEach(Array(review.reviewMuscles.enumerated()), id: \.element) { i, m in
-                                    if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                                    if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                                     muscleRow(review, m)
                                 }
                             }
@@ -406,7 +406,7 @@ private struct ReviewSummaryCard: View {
                                             Text(String(name.prefix(3)))
                                                 .font(.caption.weight(.semibold)).foregroundStyle(VK.ink2)
                                             ZStack {
-                                                Circle().fill(n > 0 ? PlanInk.accent.opacity(0.9) : .white.opacity(0.08)).frame(width: 34, height: 34)
+                                                Circle().fill(n > 0 ? PlanInk.accent.opacity(0.9) : VK.fg.opacity(0.08)).frame(width: 34, height: 34)
                                                 if n > 0 {
                                                     Text("\(n)").planFont(15, .semibold).foregroundStyle(VK.ground)
                                                 } else {
@@ -432,7 +432,7 @@ private struct ReviewSummaryCard: View {
 
                 Group {
                     if model.sending {
-                        ProgressView().tint(VK.ground).frame(maxWidth: .infinity, minHeight: 54).background(Capsule().fill(.white))
+                        ProgressView().tint(VK.ground).frame(maxWidth: .infinity, minHeight: 54).background(Capsule().fill(VK.fg))
                     } else {
                         VKButton(!review.isOpen ? "Rendben" : (open == 0 ? "Indulhat a hét" : "Így is indulhat, a többi marad")) {
                             if review.isOpen {

@@ -60,11 +60,11 @@ struct MealMomentSheet: View {
                 header
                 dial.padding(.top, 14)
                 Text("Boop értékelése".uppercased()).nkFont(10, .medium, design: .monospaced).tracking(1.5)
-                    .foregroundStyle(.white.opacity(0.72)).padding(.top, 12)
+                    .foregroundStyle(VK.fg.opacity(0.72)).padding(.top, 12)
                     .accessibilityHidden(true)
                 stars(t).padding(.top, 12)
                 Text(result.verdict)
-                    .nkFont(27, design: .serif).foregroundStyle(.white)
+                    .nkFont(27, design: .serif).foregroundStyle(VK.fg)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -72,8 +72,8 @@ struct MealMomentSheet: View {
                 values(p).padding(.top, 16)
                 ForEach(moment.quiet, id: \.self) { line in
                     HStack(spacing: 8) {
-                        NKGlyph("clock-ink", .white.opacity(0.75), size: 14)
-                        Text(line).nkFont(13).foregroundStyle(.white.opacity(0.78))
+                        NKGlyph("clock-ink", VK.fg.opacity(0.75), size: 14)
+                        Text(line).nkFont(13).foregroundStyle(VK.fg.opacity(0.78))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.top, 14)
@@ -101,14 +101,14 @@ struct MealMomentSheet: View {
     private var header: some View {
         VStack(spacing: 4) {
             Text("A NAPOD RÉSZE LETT").nkFont(10, .semibold, design: .monospaced).tracking(1.6)
-                .foregroundStyle(.white.opacity(0.85))
-            Text(mealTitle(moment.meal, slotLabel: etelSlotLabel(moment.meal.slot))).nkFont(26, design: .serif).foregroundStyle(.white)
+                .foregroundStyle(VK.fg.opacity(0.85))
+            Text(mealTitle(moment.meal, slotLabel: etelSlotLabel(moment.meal.slot))).nkFont(26, design: .serif).foregroundStyle(VK.fg)
                 // Above this a long Hungarian word breaks in its middle on the SE.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            Text(time).nkFont(14).foregroundStyle(.white.opacity(0.8))
+            Text(time).nkFont(14).foregroundStyle(VK.fg.opacity(0.8))
         }
-        .shadow(color: .black.opacity(0.4), radius: 5)
+        .shadow(color: VK.shade(0.4), radius: 5)
         .accessibilityElement(children: .combine)
     }
 
@@ -186,7 +186,7 @@ struct MealMomentSheet: View {
             .foregroundStyle(MealMomentGround.base)
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Capsule().fill(.white.opacity(0.95)))
+            .background(Capsule().fill(VK.fg.opacity(0.95)))
             .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
@@ -194,7 +194,7 @@ struct MealMomentSheet: View {
 
     private var quietButton: some View {
         Button { dismiss() } label: {
-            Text("Vissza a naphoz").nkFont(16, .medium).foregroundStyle(.white)
+            Text("Vissza a naphoz").nkFont(16, .medium).foregroundStyle(VK.fg)
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 56)
@@ -207,14 +207,13 @@ struct MealMomentSheet: View {
 
 /// The Kaja ground: the grey of the Kaja page with its lime-to-teal glow at the top, where the dial sits.
 private struct MealMomentGround: View {
-    static let base = Color(hex: 0x1E1F23)
+    static let base = Color.vk(Color(hex: 0x1E1F23), light: Color(red: 0.925, green: 0.925, blue: 0.948))
     var body: some View {
         ZStack(alignment: .top) {
-            LinearGradient(colors: [Color(hex: 0x232428), Self.base], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Color.vk(Color(hex: 0x232428), light: VK.ground), Self.base], startPoint: .top, endPoint: .bottom)
             MeshGradient(width: 3, height: 3, points: [
                 [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.45], [1, 0.55], [0, 1], [0.5, 1], [1, 1],
-            ], colors: [Color(red: 0.22, green: 0.30, blue: 0.08), Color(red: 0.16, green: 0.26, blue: 0.10), Color(red: 0.08, green: 0.22, blue: 0.22),
-                        Color(red: 0.20, green: 0.28, blue: 0.09), Color(red: 0.12, green: 0.19, blue: 0.11), Color(red: 0.08, green: 0.16, blue: 0.17),
+            ], colors: Array(VKHeroTone.kaja.colors.prefix(6)) + [
                         Self.base, Self.base, Self.base])
                 .frame(height: 380)
         }

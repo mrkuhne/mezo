@@ -117,7 +117,7 @@ struct EmlekeztetokPage: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var hairline: some View { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+    private var hairline: some View { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
 
     // MARK: Boop's own
 
@@ -147,8 +147,8 @@ struct EmlekeztetokPage: View {
                              _ change: @escaping (BoopReminderSettings.Slot) -> Void) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).nkFont(16, .medium).foregroundStyle(.white)
-                Text(sub).nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                Text(title).nkFont(16, .medium).foregroundStyle(VK.fg)
+                Text(sub).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5))
             }
             .opacity(slot.enabled ? 1 : 0.5)
             Spacer(minLength: 4)
@@ -173,8 +173,8 @@ struct EmlekeztetokPage: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).nkFont(16, .medium).foregroundStyle(.white)
-                    Text("\(before) \(minutes) \(unit)").nkFont(12.5).foregroundStyle(.white.opacity(0.5))
+                    Text(title).nkFont(16, .medium).foregroundStyle(VK.fg)
+                    Text("\(before) \(minutes) \(unit)").nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .opacity(on ? 1 : 0.5)
@@ -184,7 +184,7 @@ struct EmlekeztetokPage: View {
             }
             if on {
                 Stepper(value: Binding(get: { minutes }, set: setMinutes), in: range, step: step) {
-                    Text("\(minutes) perc").nkFont(14).foregroundStyle(.white.opacity(0.75))
+                    Text("\(minutes) perc").nkFont(14).foregroundStyle(VK.fg.opacity(0.75))
                 }
                 .accessibilityLabel("\(title): hány perccel korábban")
             }
@@ -202,7 +202,7 @@ struct EmlekeztetokPage: View {
                 Text(warning).nkFont(13).foregroundStyle(NK.gold.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(f.lines, id: \.self) { line in
-                Text(line).nkFont(13).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                Text(line).nkFont(13).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -138,7 +138,7 @@ struct SportTest: View {
                             ForEach(Array(sorted.dropFirst().enumerated()), id: \.offset) { i, b in
                                 let prev = sorted[i]
                                 if b.from > prev.to {
-                                    Rectangle().fill(.white.opacity(0.18)).frame(width: x(b.from) - x(prev.to), height: 2).offset(x: x(prev.to))
+                                    Rectangle().fill(VK.fg.opacity(0.18)).frame(width: x(b.from) - x(prev.to), height: 2).offset(x: x(prev.to))
                                 }
                             }
                             ForEach(Array(sorted.enumerated()), id: \.offset) { _, b in

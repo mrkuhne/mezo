@@ -152,7 +152,7 @@ struct WorkoutCeremonyDetails: View {
     private func noteRow(_ saved: String) -> some View {
         Button(action: onNote) {
             HStack(spacing: 12) {
-                VKWGlyph("book-sage", .white.opacity(0.85), size: 18)
+                VKWGlyph("book-sage", VK.fg.opacity(0.85), size: 18)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Hogy ment?").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                     Text(saved.isEmpty ? "Írd ide, ha van mit." : saved)

@@ -38,7 +38,7 @@ struct SupplementEditSheet: View {
         let n = store.protocolRows.count
         return Text(n == 0 ? "A listád üres. Vegyél fel, amit szedsz."
                            : "A listád \(n) tételt tartalmaz. Vedd ki, ami már nem aktuális, és írd át az adagot, ha változott.")
-            .nkFont(13.5).lineSpacing(2).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+            .nkFont(13.5).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 4).frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -54,9 +54,9 @@ struct SupplementEditSheet: View {
                         let rows = store.protocolRows.filter { $0.slotKey == group.key }
                         ForEach(Array(rows.enumerated()), id: \.element.id) { k, row in
                             rowView(row)
-                            if k < rows.count - 1 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                            if k < rows.count - 1 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                         }
-                        Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                        Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
                         if !HiddenAreas.isHidden(.emlekeztetok) { GroupReminderRow(group: group) }
                     }
                 }
@@ -67,14 +67,14 @@ struct SupplementEditSheet: View {
     private func rowView(_ row: SupplementRow) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.name).nkFont(15.5, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(row.name).nkFont(15.5, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 Text(row.dose ?? "adag nélkül").nkFont(12.5).foregroundStyle(.etelSoft)
             }
             if editing == row.id {
                 HStack(spacing: 8) {
-                    TextField("", text: $dose, prompt: Text("pl. 2 g").foregroundStyle(.white.opacity(0.7)))
-                        .nkFont(15).foregroundStyle(.white).tint(.white).submitLabel(.done)
-                        .padding(.horizontal, 12).frame(minHeight: 40).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.07)))
+                    TextField("", text: $dose, prompt: Text("pl. 2 g").foregroundStyle(VK.fg.opacity(0.7)))
+                        .nkFont(15).foregroundStyle(VK.fg).tint(VK.fg).submitLabel(.done)
+                        .padding(.horizontal, 12).frame(minHeight: 40).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(VK.fg.opacity(0.07)))
                         .accessibilityLabel("\(row.name) adagja")
                         .onSubmit { Task { await saveDose(row) } }
                     chip("Mentem", primary: true) { Task { await saveDose(row) } }
@@ -93,8 +93,8 @@ struct SupplementEditSheet: View {
 
     private func chip(_ title: String, primary: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(13.5, primary ? .semibold : .regular).foregroundStyle(primary ? NK.ground : .white.opacity(0.8))
-                .padding(.horizontal, 14).frame(minHeight: 34).background(Capsule().fill(primary ? .white.opacity(0.95) : .white.opacity(0.1)))
+            Text(title).nkFont(13.5, primary ? .semibold : .regular).foregroundStyle(primary ? NK.ground : VK.fg.opacity(0.8))
+                .padding(.horizontal, 14).frame(minHeight: 34).background(Capsule().fill(primary ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain).disabled(busy)
     }
@@ -118,9 +118,9 @@ struct SupplementEditSheet: View {
     private func field(_ label: String, _ text: Binding<String>, prompt: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             NKMono(label.uppercased())
-            TextField("", text: text, prompt: Text(prompt).foregroundStyle(.white.opacity(0.7)))
-                .nkFont(16).foregroundStyle(.white).tint(.white)
-                .padding(.horizontal, 14).frame(minHeight: 46).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
+            TextField("", text: text, prompt: Text(prompt).foregroundStyle(VK.fg.opacity(0.7)))
+                .nkFont(16).foregroundStyle(VK.fg).tint(VK.fg)
+                .padding(.horizontal, 14).frame(minHeight: 46).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.07)))
                 .accessibilityLabel(label)
         }
     }
@@ -163,8 +163,8 @@ private struct GroupReminderRow: View {
             let existing = store.reminder(linkedTo: group.key)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    NKGlyph("bell-cream", .white.opacity(0.9), size: 16)
-                    Text("Emlékeztess").nkFont(16, .medium).foregroundStyle(.white)
+                    NKGlyph("bell-cream", VK.fg.opacity(0.9), size: 16)
+                    Text("Emlékeztess").nkFont(16, .medium).foregroundStyle(VK.fg)
                     Spacer(minLength: 6)
                     Toggle("", isOn: Binding(get: { existing != nil }, set: { on in
                         if on { create(store) } else if let existing { store.delete(existing.id) }

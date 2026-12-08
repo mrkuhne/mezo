@@ -134,7 +134,7 @@ struct ProposalWhySheet: View {
                         }
                     } else {
                         Text(s == .accepted(p.acceptedLine) ? "Ezt már elfogadtad." : "Ezt most félretetted.")
-                            .nkFont(14).foregroundStyle(.white.opacity(0.55))
+                            .nkFont(14).foregroundStyle(VK.fg.opacity(0.55))
                     }
                 }
                 .padding(.horizontal, 20).padding(.bottom, 40)

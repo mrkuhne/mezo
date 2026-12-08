@@ -150,7 +150,7 @@ struct MaiTiles: View {
         case .orb(let h, let level): StillOrb(palette: h.orb, size: 46, level: level)
         case .trail(let p): StepTrail(progress: p)
         case .bars(let v, let wide):
-            LevelBars(values: v, tints: wide ? [Hue.mozgas.glow] : [.white, .white.opacity(0.7), .white.opacity(0.45)], wide: wide)
+            LevelBars(values: v, tints: wide ? [Hue.mozgas.glow] : [.white, VK.fg.opacity(0.7), VK.fg.opacity(0.45)], wide: wide)
         case .line(let p): GlowLine(points: p)
         }
     }

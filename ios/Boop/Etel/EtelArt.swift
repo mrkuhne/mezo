@@ -51,7 +51,7 @@ struct EtelDish: View {
         }
         .frame(width: size, height: size)
         .clipShape(shape)
-        .overlay(shape.stroke(.white.opacity(0.22), lineWidth: 1))
+        .overlay(shape.stroke(VK.fg.opacity(0.22), lineWidth: 1))
         .opacity(quiet ? 0.8 : 1)
         .accessibilityHidden(true)
     }
@@ -85,7 +85,7 @@ struct EtelGroupTile: View {
         let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
         shape.fill(LinearGradient(colors: g.tile, startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay { Image("food-\(g.art)").resizable().scaledToFit().padding(size * 0.1) }
-            .overlay(shape.stroke(.white.opacity(0.22), lineWidth: 1))
+            .overlay(shape.stroke(VK.fg.opacity(0.22), lineWidth: 1))
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }

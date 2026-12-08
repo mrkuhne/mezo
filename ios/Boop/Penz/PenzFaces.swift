@@ -46,12 +46,12 @@ struct PenzActionRow: View {
                         NKGlyph(a.glyph, a.primary ? NK.ground : .white, size: 15)
                         Text(a.title).nkFont(14.5, .semibold)
                             .lineLimit(1).minimumScaleFactor(0.75)
-                            .foregroundStyle(a.primary ? NK.ground : .white)
+                            .foregroundStyle(a.primary ? NK.ground : VK.fg)
                     }
                     .padding(.horizontal, 10)
                     .frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(a.primary ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(Color.white.opacity(0.1))))
-                    .overlay(Capsule().stroke(.white.opacity(a.primary ? 0 : 0.14)))
+                    .background(Capsule().fill(a.primary ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.1))))
+                    .overlay(Capsule().stroke(VK.fg.opacity(a.primary ? 0 : 0.14)))
                     .opacity(a.enabled ? 1 : 0.5)
                     .contentShape(Capsule())
                 }
@@ -79,11 +79,11 @@ struct PenzLevelCard: View {
                 Spacer(minLength: 0)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(big).font(.custom(Lagy.outfitFamily, size: 38).weight(.light)).foregroundStyle(.white)
+                Text(big).font(.custom(Lagy.outfitFamily, size: 38).weight(.light)).foregroundStyle(VK.fg)
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-                Text("Ft").nkFont(15).foregroundStyle(.white.opacity(0.6))
+                Text("Ft").nkFont(15).foregroundStyle(VK.fg.opacity(0.6))
                 Spacer(minLength: 6)
-                Text(right).nkFont(13).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(right).nkFont(13).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.top, 10)
             PenzLevelBar(level: value, marker: marker).padding(.top, 10)
@@ -105,12 +105,12 @@ struct PenzLevelBar: View {
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.1))
+                Capsule().fill(VK.fg.opacity(0.1))
                 Capsule()
                     .fill(LinearGradient(colors: [penzHue.glow.opacity(0.65), penzHue.glow], startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(8, g.size.width * min(1, max(0, level))))
                 if let marker {
-                    Rectangle().fill(.white.opacity(0.85)).frame(width: 2)
+                    Rectangle().fill(VK.fg.opacity(0.85)).frame(width: 2)
                         .offset(x: g.size.width * min(1, max(0, marker)) - 1)
                 }
             }
@@ -168,12 +168,12 @@ struct PenzCategoryChips: View {
                 let on = selected == c.id
                 Button { selected = on ? nil : c.id } label: {
                     HStack(spacing: 6) {
-                        NKGlyph(penzCategoryGlyph(c.name), on ? NK.ground : .white.opacity(0.85), size: 13)
-                        Text(c.name).nkFont(13.5, .medium).foregroundStyle(on ? NK.ground : .white)
+                        NKGlyph(penzCategoryGlyph(c.name), on ? NK.ground : VK.fg.opacity(0.85), size: 13)
+                        Text(c.name).nkFont(13.5, .medium).foregroundStyle(on ? NK.ground : VK.fg)
                     }
                     .padding(.horizontal, 12).frame(height: 36)
-                    .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(Color.white.opacity(0.08))))
-                    .overlay(Capsule().stroke(.white.opacity(on ? 0 : 0.14)))
+                    .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
+                    .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.14)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

@@ -89,7 +89,7 @@ public struct NKScale: View {
                 .multilineTextAlignment(.center)
                 .focused($editing)
                 .nkFont(numberSize, .medium)
-                .foregroundStyle(editing ? hue.glow : (tag == nil ? hue.glow : .white.opacity(0.62)))
+                .foregroundStyle(editing ? hue.glowText : (tag == nil ? hue.glowText : VK.fg.opacity(0.62)))
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(height: numberSize * 1.18)
                 .accessibilityLabel("\(label), beírható")
@@ -109,7 +109,7 @@ public struct NKScale: View {
         } else {
             Text(format(value))
                 .nkFont(numberSize, .medium)
-                .foregroundStyle(tag == nil ? hue.glow : .white.opacity(0.62))
+                .foregroundStyle(tag == nil ? hue.glowText : VK.fg.opacity(0.62))
                 .contentTransition(.numericText())
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(height: numberSize * 1.18)

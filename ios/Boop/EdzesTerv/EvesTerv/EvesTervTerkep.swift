@@ -111,7 +111,7 @@ struct EvesTervTerkep: View {
                     if let age {
                         Text(age).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
                             .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(Capsule().fill(.white.opacity(0.08)))
+                            .background(Capsule().fill(VK.fg.opacity(0.08)))
                             .accessibilityLabel("Régebbi adat: \(age)")
                     }
                     if let e = model.actionError {
@@ -195,7 +195,7 @@ struct EvesTervTerkep: View {
         let loading = row.block.map { !$0.isConsolidation } ?? false
         return HStack(spacing: 12) {
             ZStack {
-                Circle().fill(isRunning ? PlanInk.accent : .white.opacity(done ? 0.14 : 0.07))
+                Circle().fill(isRunning ? PlanInk.accent : VK.fg.opacity(done ? 0.14 : 0.07))
                 if done {
                     PlanMark(.check, color: VK.ink2, size: 13)
                 } else if loading, let o = row.block?.ordinal {
@@ -219,7 +219,7 @@ struct EvesTervTerkep: View {
                     .foregroundStyle(isRunning ? VK.ground : (status == .next ? PlanInk.accent : (done || skipped ? VK.ink3 : VK.ink2)))
                     .lineLimit(1).fixedSize()
                     .padding(.horizontal, 9).padding(.vertical, 4)
-                    .background(Capsule().fill(isRunning ? PlanInk.accent : .white.opacity(status == .next ? 0.1 : 0.05)))
+                    .background(Capsule().fill(isRunning ? PlanInk.accent : VK.fg.opacity(status == .next ? 0.1 : 0.05)))
             } else {
                 Text("\(row.weeks) hét").font(.caption.weight(.medium)).foregroundStyle(VK.ink3).fixedSize()
             }

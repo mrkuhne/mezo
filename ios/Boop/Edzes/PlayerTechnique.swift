@@ -140,7 +140,7 @@ struct TechniqueSkippedRow: View {
     let challenge: Bool
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
-            PlanMark(challenge ? .flag : .keep, color: .white.opacity(0.5), size: 12)
+            PlanMark(challenge ? .flag : .keep, color: VK.fg.opacity(0.5), size: 12)
             Text(text).font(.footnote).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -173,17 +173,17 @@ struct TechniqueStepCard: View {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle().fill(i < current ? AnyShapeStyle(VK.better)
-                                      : (i == current ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(.white.opacity(0.1))))
+                                      : (i == current ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(VK.fg.opacity(0.1))))
                             .frame(width: 26, height: 26)
                         if i < current {
                             PlanMark(.check, color: VK.ground, size: 13)
                         } else {
                             Text("\(i + 1)").font(.footnote.weight(.bold))
-                                .foregroundStyle(i == current ? VK.ground : .white.opacity(0.6))
+                                .foregroundStyle(i == current ? VK.ground : VK.fg.opacity(0.6))
                         }
                     }
                     Text(text).font(.subheadline.weight(i == current ? .semibold : .regular))
-                        .foregroundStyle(.white.opacity(i == current ? 1 : (i < current ? 0.5 : 0.6)))
+                        .foregroundStyle(VK.fg.opacity(i == current ? 1 : (i < current ? 0.5 : 0.6)))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if i == current, let remaining {
@@ -247,7 +247,7 @@ struct PartialsCounter: View {
                     @unknown default: break
                     }
                 }
-            Text(caption).font(.footnote.weight(.semibold)).foregroundStyle(beaten ? vkGold : .white.opacity(0.55))
+            Text(caption).font(.footnote.weight(.semibold)).foregroundStyle(beaten ? vkGold : VK.fg.opacity(0.55))
             Text("görgesd felfelé minden ismétlésnél").font(.caption).foregroundStyle(VK.ink3)
         }
         .padding(.top, 4)
@@ -292,7 +292,7 @@ struct PartialsWheel: View {
         .background {
             ZStack {
                 VKGlass(radius: 28)
-                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.06))
+                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.06))
                     .frame(height: 92).padding(.horizontal, 40)
             }
         }
@@ -309,7 +309,7 @@ struct PartialsWheel: View {
     @ViewBuilder private func faint(_ v: Int, far: Bool) -> some View {
         Button { if v >= 0 { count = v } } label: {
             Text(v >= 0 ? "\(v)" : " ").font(.system(size: far ? 22 : 30, weight: .semibold, design: .rounded)).monospacedDigit()
-                .foregroundStyle(.white.opacity(far ? 0.14 : 0.30))
+                .foregroundStyle(VK.fg.opacity(far ? 0.14 : 0.30))
                 .frame(maxWidth: .infinity).frame(height: rowHeight).contentShape(Rectangle())
         }
         .buttonStyle(.plain)

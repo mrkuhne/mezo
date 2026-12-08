@@ -20,13 +20,13 @@ struct EtelScoreRing: View {
         let width = max(2.5, size * 0.085)
         let number = Font.custom(Lagy.outfitFamily, fixedSize: size * 0.4).weight(.medium)
         ZStack {
-            Circle().stroke(.white.opacity(0.2), lineWidth: width)
+            Circle().stroke(VK.fg.opacity(0.2), lineWidth: width)
             if let points {
                 Circle().trim(from: 0, to: min(1, max(0.02, Double(points) / 100)))
                     .stroke(Color(hex: 0x8CE6A6), style: StrokeStyle(lineWidth: width, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("\(points)").font(number)
-                    .foregroundStyle(.white).monospacedDigit()
+                    .foregroundStyle(VK.fg).monospacedDigit()
             } else {
                 Text("–").font(number).foregroundStyle(.etelSoft)
             }
@@ -57,11 +57,11 @@ struct EtelPill: View {
 
     private var ink: Color {
         switch tone {
-        case .plain: .white.opacity(0.95)
+        case .plain: VK.fg.opacity(0.95)
         case .hue: Color(hex: 0xC6F5B8)
         case .warn, .outline: amber
         case .stop: NK.ground
-        case .muted: .white.opacity(EtelLook.soft)
+        case .muted: VK.fg.opacity(EtelLook.soft)
         }
     }
 
@@ -74,12 +74,12 @@ struct EtelPill: View {
         .padding(.horizontal, 9).frame(minHeight: 24)
         .background {
             switch tone {
-            case .plain: Capsule().fill(.black.opacity(0.24))
-            case .hue: Capsule().fill(.black.opacity(0.24))
-            case .warn: Capsule().fill(.black.opacity(0.3))
-            case .stop: Capsule().fill(.white.opacity(0.92))
+            case .plain: Capsule().fill(VK.scrim(0.24))
+            case .hue: Capsule().fill(VK.scrim(0.24))
+            case .warn: Capsule().fill(VK.scrim(0.3))
+            case .stop: Capsule().fill(VK.fg.opacity(0.92))
             case .outline: Capsule().stroke(amber.opacity(0.55), lineWidth: 1)
-            case .muted: Capsule().stroke(.white.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+            case .muted: Capsule().stroke(VK.fg.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
             }
         }
         .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
@@ -132,13 +132,13 @@ struct EtelNovaScale: View {
                 ForEach(1...4, id: \.self) { level in
                     VStack(spacing: 5) {
                         Capsule().fill(color(level)).frame(height: 6)
-                        Text("\(level)").nkFont(10.5, design: .monospaced).fontWeight(level == nova ? .bold : .regular).foregroundStyle(.white.opacity(level == nova ? 1 : 0.85))
+                        Text("\(level)").nkFont(10.5, design: .monospaced).fontWeight(level == nova ? .bold : .regular).foregroundStyle(VK.fg.opacity(level == nova ? 1 : 0.85))
                     }
                 }
             }
             HStack(spacing: 8) {
                 Text(nova.flatMap { Self.words[$0] } ?? "Nincs besorolás").nkFont(15, .medium)
-                    .foregroundStyle(.white.opacity(0.95))
+                    .foregroundStyle(VK.fg.opacity(0.95))
                 if let nova, let limit, nova > limit { EtelPill(text: "a határod fölött", tone: .warn) }
             }
         }
@@ -147,7 +147,7 @@ struct EtelNovaScale: View {
     }
 
     private func color(_ level: Int) -> Color {
-        guard let nova, level <= nova else { return .white.opacity(0.16) }
+        guard let nova, level <= nova else { return VK.fg.opacity(0.16) }
         return etelNovaTone(nova)
     }
 }
@@ -183,10 +183,10 @@ struct EtelAllergenRows: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(facts.enumerated()), id: \.element.id) { k, f in
-                if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                 HStack(spacing: 10) {
-                    NKGlyph("leaf-sage", .white.opacity(f.state == .noData ? 0.4 : 0.85), size: 15)
-                    Text(f.name).nkFont(14.5).foregroundStyle(.white.opacity(0.9))
+                    NKGlyph("leaf-sage", VK.fg.opacity(f.state == .noData ? 0.4 : 0.85), size: 15)
+                    Text(f.name).nkFont(14.5).foregroundStyle(VK.fg.opacity(0.9))
                     Spacer(minLength: 8)
                     switch f.state {
                     case .contains: EtelPill(text: "tartalmazza", tone: .stop)
@@ -259,8 +259,8 @@ struct EtelMedallion: View {
 
     private var disc: some View {
         ZStack {
-            Circle().fill(lit ? Hue.fuel.glow.opacity(0.18) : .white.opacity(0.08))
-            NKGlyph(glyph, lit ? Hue.fuel.glow : .white.opacity(0.9), size: size * 0.4)
+            Circle().fill(lit ? Hue.fuel.glow.opacity(0.18) : VK.fg.opacity(0.08))
+            NKGlyph(glyph, lit ? Hue.fuel.glow : VK.fg.opacity(0.9), size: size * 0.4)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -302,9 +302,9 @@ struct EtelSearchField: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            NKGlyph("search-ink", .white.opacity(0.6), size: 16)
+            NKGlyph("search-ink", VK.fg.opacity(0.6), size: 16)
             TextField("", text: $query, prompt: Text(prompt).foregroundStyle(.etelSoft))
-                .nkFont(15).foregroundStyle(.white).submitLabel(.search).accessibilityLabel(prompt)
+                .nkFont(15).foregroundStyle(VK.fg).submitLabel(.search).accessibilityLabel(prompt)
             if !query.isEmpty {
                 Button { query = "" } label: {
                     Text("Törlés").nkFont(12.5, .medium).foregroundStyle(.etelSoft).frame(minHeight: 34)
@@ -313,8 +313,8 @@ struct EtelSearchField: View {
             }
         }
         .padding(.horizontal, 16).frame(minHeight: 46)
-        .background(Capsule().fill(.white.opacity(0.08)))
-        .overlay(Capsule().stroke(.white.opacity(0.12)))
+        .background(Capsule().fill(VK.fg.opacity(0.08)))
+        .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
     }
 }
 
@@ -333,10 +333,10 @@ struct EtelFilterChips: View {
                     Button { selected = on ? nil : c.key } label: {
                         HStack(spacing: 7) {
                             if pictures, let key = c.key { EtelGroupTile(category: key, size: 26) }
-                            Text(c.label).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : .white.opacity(0.95))
+                            Text(c.label).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : VK.fg.opacity(0.95))
                         }
                         .padding(.leading, pictures && c.key != nil ? 5 : 12).padding(.trailing, 12).frame(minHeight: 34)
-                        .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.08)))
+                        .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.08)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])

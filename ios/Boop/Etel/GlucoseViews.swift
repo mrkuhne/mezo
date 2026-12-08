@@ -37,7 +37,7 @@ struct GlucoseCurve: View {
                         p.move(to: point(0, Self.baseline, in: g.size))
                         p.addLine(to: point(Self.size.width, Self.baseline, in: g.size))
                     }
-                    .stroke(.white.opacity(0.28), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                    .stroke(VK.fg.opacity(0.28), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
                     line(g.size, closed: false).stroke(level.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     Circle().fill(.white).frame(width: 9, height: 9).position(point(peak.x, peak.y, in: g.size))
                 }
@@ -94,7 +94,7 @@ struct GlucoseCard: View {
                 HStack {
                     Text(response.level.word).nkFont(22, design: .serif).foregroundStyle(response.level.color)
                     Spacer()
-                    Image(systemName: "chevron.right").nkFont(13, .semibold).foregroundStyle(.white.opacity(0.4))
+                    Image(systemName: "chevron.right").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.4))
                 }
                 GlucoseCurve(level: response.level).frame(height: 104)
             }
@@ -179,7 +179,7 @@ struct GlucoseDetail: View {
                 VStack(alignment: .leading, spacing: 4) {
                     NKMono(text.eyebrow, wraps: true)
                     Text(text.title).nkFont(32, design: .serif).foregroundStyle(level.color)
-                    Text(text.headline).nkFont(16, .medium).foregroundStyle(.white.opacity(0.9))
+                    Text(text.headline).nkFont(16, .medium).foregroundStyle(VK.fg.opacity(0.9))
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
@@ -203,7 +203,7 @@ struct GlucoseDetail: View {
                 small(text.disclaimer)
                 Button(action: close) {
                     Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(.white.opacity(0.95)))
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
                 .buttonStyle(.plain)
             }
@@ -238,8 +238,8 @@ struct GlucoseDetail: View {
             }
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).nkFont(14.5, .medium).foregroundStyle(.white.opacity(0.95))
-                Text(body).nkFont(14).lineSpacing(2).foregroundStyle(.white.opacity(0.75))
+                Text(title).nkFont(14.5, .medium).foregroundStyle(VK.fg.opacity(0.95))
+                Text(body).nkFont(14).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.75))
             }
             .fixedSize(horizontal: false, vertical: true)
         }

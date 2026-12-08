@@ -126,22 +126,22 @@ struct EvadWhatIf: View {
         NKBare("Beállítások", hue: evadHue, glyph: "pen-sun") {
             VStack(spacing: 18) {
                 HStack {
-                    Text("Edzések hetente").nkFont(15).foregroundStyle(.white.opacity(0.85))
+                    Text("Edzések hetente").nkFont(15).foregroundStyle(VK.fg.opacity(0.85))
                     Spacer()
                     EvadStepButton(plus: false, label: "Kevesebb edzés") { setSessions(d.gymDays.count - 1) }
-                    Text("\(d.gymDays.count)").font(.nkNumber(24)).foregroundStyle(.white).frame(width: 40)
+                    Text("\(d.gymDays.count)").font(.nkNumber(24)).foregroundStyle(VK.fg).frame(width: 40)
                     EvadStepButton(plus: true, label: "Több edzés") { setSessions(d.gymDays.count + 1) }
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Sportnapok").nkFont(15).foregroundStyle(.white.opacity(0.85))
+                    Text("Sportnapok").nkFont(15).foregroundStyle(VK.fg.opacity(0.85))
                     HStack(spacing: 6) {
                         ForEach(0..<7, id: \.self) { i in
                             let on = d.sport.contains { $0.dayOfWeek == i }
                             Button { toggleSport(i) } label: {
                                 Text(weekdays[i]).nkFont(13.5, on ? .semibold : .regular)
-                                    .foregroundStyle(on ? NK.ground : .white.opacity(0.8))
+                                    .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.8))
                                     .frame(maxWidth: .infinity).frame(height: 36)
-                                    .background(Capsule().fill(on ? Hue.mozgas.glow : .white.opacity(0.08)))
+                                    .background(Capsule().fill(on ? Hue.mozgas.glow : VK.fg.opacity(0.08)))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(evadDayOn(i))
@@ -152,9 +152,9 @@ struct EvadWhatIf: View {
                 if d.trajectory != "maintain", let pace = d.kgPerWeek ?? store?.overview?.weight.kgPerWeek.map(abs) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text(d.trajectory == "bulk" ? "Heti hízás" : "Heti fogyás").nkFont(15).foregroundStyle(.white.opacity(0.85))
+                            Text(d.trajectory == "bulk" ? "Heti hízás" : "Heti fogyás").nkFont(15).foregroundStyle(VK.fg.opacity(0.85))
                             Spacer()
-                            Text(evadPaceText(pace)).font(.nkNumber(18)).foregroundStyle(.white)
+                            Text(evadPaceText(pace)).font(.nkNumber(18)).foregroundStyle(VK.fg)
                         }
                         Slider(value: Binding(get: { pace }, set: { v in
                             draft?.kgPerWeek = (v * 20).rounded() / 20; draft?.ratePctPerWeek = nil

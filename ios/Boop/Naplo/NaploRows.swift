@@ -84,9 +84,9 @@ struct NaploWeekStrip: View {
                     .padding(.vertical, 10)
                     .background {
                         if day.isSelected {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.12))
+                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.12))
                                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .strokeBorder(.white.opacity(0.18), lineWidth: 1))
+                                    .strokeBorder(VK.fg.opacity(0.18), lineWidth: 1))
                         }
                     }
                     .overlay(alignment: .bottom) {
@@ -124,7 +124,7 @@ struct NaploWeekStrip: View {
                     .shadow(color: gold.strong.opacity(0.6), radius: 7)
                 Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.black.opacity(0.75))
             } else {
-                Circle().strokeBorder(Color.white.opacity(day.isFuture ? 0.08 : 0.18), lineWidth: 2)
+                Circle().strokeBorder(VK.fg.opacity(day.isFuture ? 0.08 : 0.18), lineWidth: 2)
             }
         }
         .frame(width: 30, height: 30)
@@ -211,13 +211,13 @@ struct NaploRow: View {
                 Rectangle().fill(VK.hairline).frame(width: 1, height: 22)
                 smallButton("plus", enabled: true, action: plus)
             }
-            .background(Color.white.opacity(0.07), in: .capsule)
+            .background(VK.fg.opacity(0.07), in: .capsule)
             .accessibilityHidden(true)
         case .add(let label, _, let action):
             Button(action: action) {
                 Text(label).font(.footnote.weight(.bold)).foregroundStyle(VK.ink)
                     .padding(.horizontal, 12).frame(minHeight: 36)
-                    .background(Color.white.opacity(0.10), in: .capsule)
+                    .background(VK.fg.opacity(0.10), in: .capsule)
             }
             .buttonStyle(PressStyle())
             .accessibilityHidden(true)

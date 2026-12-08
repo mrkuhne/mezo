@@ -21,7 +21,7 @@ public struct CeremonyCard: ViewModifier {
                         }
                     }
                     .overlay(shape.stroke(LinearGradient(colors: gold ? [NK.gold.opacity(0.85), NK.gold.opacity(0.2)]
-                                                                      : [.white.opacity(0.18), .white.opacity(0.04)],
+                                                                      : [VK.fg.opacity(0.18), VK.fg.opacity(0.04)],
                                                          startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
             }
     }

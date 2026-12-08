@@ -216,7 +216,7 @@ struct EvadNoSeason: View {
             VStack(spacing: 18) {
                 EvadEmptyIllustration().frame(height: 170)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Öt lépés, kb. két perc").nkFont(20, design: .serif).foregroundStyle(.white)
+                    Text("Öt lépés, kb. két perc").nkFont(20, design: .serif).foregroundStyle(VK.fg)
                     EvadText("A mostani súlycélodból és mezociklusodból már összeállítottam egy javaslatot. Megadod a célt és a heteket; Boop kiszámolja a kereteket. Csak akkor indul el, ha jóváhagyod.")
                     NKActions([NKAction(glyph: "plus-ink", title: "Megnézem", primary: true, action: start)], hue: evadHue)
                 }

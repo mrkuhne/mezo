@@ -334,7 +334,7 @@ public struct VKVoiceRecorderRow: View {
                     onMic()
                 } label: {
                     ZStack {
-                        Circle().fill(recording ? .white : .white.opacity(0.1))
+                        Circle().fill(recording ? VK.fg : VK.fg.opacity(0.1))
                         Circle().stroke(VK.fg.opacity(0.25))
                         if recording { RoundedRectangle(cornerRadius: 4).fill(VK.ground).frame(width: 18, height: 18) }
                         else { Image(systemName: vkSymbol("mic")).font(.system(size: (26) * 0.85, weight: .semibold)).foregroundStyle(VK.fg).frame(width: 26, height: 26) }

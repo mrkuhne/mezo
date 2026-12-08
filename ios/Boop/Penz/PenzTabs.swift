@@ -201,7 +201,7 @@ struct PenzKoltes: View {
         PenzSection(label: "MIRE MEGY EL", state: store.transactionsFailed && slices.isEmpty
                     ? .failed("A hónap tételeit most nem érem el.") { Task { await store.load(force: true) } } : .ready) {
             if slices.isEmpty {
-                Text("Ebben a hónapban még nincs napi költésed.").nkFont(13.5).foregroundStyle(.white.opacity(0.6))
+                Text("Ebben a hónapban még nincs napi költésed.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.6))
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     NKComposition(slices.enumerated().map { i, s in
@@ -261,7 +261,7 @@ struct PenzKoltes: View {
                     }, hue: hue)
                 } else {
                     Text("Még nincs célod. Ha gyűjtesz valamire — tartalékra, egy útra, egy nagyobb vásárlásra —, itt látod, hol tartasz.")
-                        .nkFont(13.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                 }
                 PenzMoreLink(title: "Cél vagy vásárlás hozzáadása") { open(.addGoal) }
             }

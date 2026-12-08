@@ -71,7 +71,7 @@ public struct VKTagRow: View {
                             Text(t.text).font(.caption.weight(.semibold))
                                 .foregroundStyle(t.warn ? VK.worse : VK.ink2)
                                 .padding(.horizontal, 9).padding(.vertical, 4)
-                                .background(Capsule().fill(t.warn ? VK.worse.opacity(0.14) : .white.opacity(0.08)))
+                                .background(Capsule().fill(t.warn ? VK.worse.opacity(0.14) : VK.fg.opacity(0.08)))
                                 .lineLimit(1).minimumScaleFactor(0.8)
                         }
                     }
@@ -109,7 +109,7 @@ public struct VKField: View {
             .padding(.horizontal, 16).frame(minHeight: 52)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(problem == nil ? .white.opacity(0.12) : VK.worse.opacity(0.9), lineWidth: 1))
+                .strokeBorder(problem == nil ? VK.fg.opacity(0.12) : VK.worse.opacity(0.9), lineWidth: 1))
             .accessibilityLabel(label)
             if let problem {
                 Text(problem).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)

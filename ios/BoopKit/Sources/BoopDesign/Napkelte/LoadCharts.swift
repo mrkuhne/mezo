@@ -63,9 +63,9 @@ public struct NKSeasonLoadChart: View {
 
     private func barFill(_ i: Int) -> Color {
         let w = weeks[i]
-        if w.faint { return .white.opacity(0.14) }
+        if w.faint { return VK.fg.opacity(0.14) }
         if w.over { return NK.under.opacity(0.8) }
-        return .white.opacity(i == nowIndex ? 0.7 : 0.4)
+        return VK.fg.opacity(i == nowIndex ? 0.7 : 0.4)
     }
 
     public var body: some View {
@@ -161,14 +161,14 @@ public struct NKWeekLoadStrip: View {
                     let d = days[i]
                     VStack(spacing: 7) {
                         Text(d.word).nkFont(10.5, .medium)
-                            .foregroundStyle(d.over ? NK.under : .white.opacity(0.55))
+                            .foregroundStyle(d.over ? NK.under : VK.fg.opacity(0.55))
                             .lineLimit(1).minimumScaleFactor(0.7)
                         GeometryReader { g in
                             let h = g.size.height
                             ZStack(alignment: .bottom) {
                                 RoundedRectangle(cornerRadius: 7).fill(VK.fg.opacity(0.06))
                                 RoundedRectangle(cornerRadius: 7)
-                                    .fill(d.over ? NK.under.opacity(0.85) : .white.opacity(i == lit ? 0.75 : 0.42))
+                                    .fill(d.over ? NK.under.opacity(0.85) : VK.fg.opacity(i == lit ? 0.75 : 0.42))
                                     .frame(height: min(h, h * CGFloat(d.demand / 1.2)))
                                 Rectangle().fill(hue.glow).frame(height: 2)
                                     .offset(y: -h * CGFloat(d.capacity / 1.2) + 1)

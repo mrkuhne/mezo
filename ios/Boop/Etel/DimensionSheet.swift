@@ -23,10 +23,10 @@ struct DimensionSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         NKMono("EGY SZEMPONT")
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(selection.entry.name).nkFont(28, design: .serif).foregroundStyle(.white).minimumScaleFactor(0.7)
+                            Text(selection.entry.name).nkFont(28, design: .serif).foregroundStyle(VK.fg).minimumScaleFactor(0.7)
                             Text(selection.entry.points.map(String.init) ?? "nincs adat")
                                 .font(.custom(Lagy.outfitFamily, size: selection.entry.points == nil ? 15 : 26).weight(.light))
-                                .foregroundStyle(.white.opacity(selection.entry.points == nil ? 0.6 : 1))
+                                .foregroundStyle(VK.fg.opacity(selection.entry.points == nil ? 0.6 : 1))
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -43,7 +43,7 @@ struct DimensionSheet: View {
                     }
                     Button { dismiss() } label: {
                         Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(.white.opacity(0.95)))
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(VK.fg.opacity(0.95)))
                     }
                     .buttonStyle(.plain).padding(.top, 6)
                 }
@@ -64,7 +64,7 @@ struct DimensionSheet: View {
     private func block(_ label: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             NKMono(label)
-            Text(text).nkFont(15).lineSpacing(3).foregroundStyle(.white.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(15).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

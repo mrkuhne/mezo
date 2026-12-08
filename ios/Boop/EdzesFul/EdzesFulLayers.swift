@@ -541,7 +541,7 @@ struct EdzesFulToast: View {
         if let text {
             Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 .padding(.horizontal, 18).padding(.vertical, 12)
-                .background(Capsule().fill(.black.opacity(0.75)))
+                .background(Capsule().fill(VK.scrim(0.75)))
                 .padding(.bottom, 40)
                 .transition(.opacity)
                 .task(id: text) {

@@ -63,7 +63,7 @@ struct TechniquePicker: View {
                 HStack(spacing: 12) {
                     PlanMark(mark(t), color: on ? VK.ground : (reason == nil ? PlanInk.accent : VK.ink3), size: 20)
                         .frame(width: 36, height: 36)
-                        .background(Circle().fill(on ? Color.white : PlanInk.fill.opacity(reason == nil ? 0.20 : 0.05)))
+                        .background(Circle().fill(on ? VK.fg : PlanInk.fill.opacity(reason == nil ? 0.20 : 0.05)))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t.name).planFont(16, .semibold).foregroundStyle(reason == nil ? VK.ink : VK.ink3)
                         if let reason {
@@ -115,7 +115,7 @@ struct TechniquePicker: View {
             if let r = recommendation, r.technique != exercise.technique, exercise.unavailableReason(r.technique) == nil {
                 Button { choose(r.technique); onClose() } label: {
                     Text("Ezt választom").planFont(14, .semibold).foregroundStyle(VK.ground)
-                        .padding(.horizontal, 18).frame(minHeight: 44).background(Capsule().fill(.white))
+                        .padding(.horizontal, 18).frame(minHeight: 44).background(Capsule().fill(VK.fg))
                 }
                 .buttonStyle(.plain)
             }

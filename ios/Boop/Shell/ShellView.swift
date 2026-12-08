@@ -344,7 +344,7 @@ struct ShellView: View {
         ZStack(alignment: .topLeading) {
             NKGround(hue: hue)
             Button { router.close() } label: {
-                Image(systemName: "chevron.down").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                Image(systemName: "chevron.down").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
                     .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
             }
             .buttonStyle(.plain).accessibilityLabel("Bezárom")

@@ -384,7 +384,7 @@ struct SportLoading: View {
     var body: some View {
         VStack(spacing: 14) {
             ForEach(0..<3, id: \.self) { i in
-                RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).fill(.white.opacity(0.06))
+                RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).fill(VK.fg.opacity(0.06))
                     .frame(height: i == 0 ? 220 : 110)
             }
         }

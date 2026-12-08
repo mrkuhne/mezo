@@ -91,7 +91,7 @@ struct PlanBudgetCard: View {
                     Spacer(minLength: 0)
                 }
                 .frame(width: geo.size.width, alignment: .leading)
-                .background(Capsule().fill(.white.opacity(0.08)))
+                .background(Capsule().fill(VK.fg.opacity(0.08)))
                 .clipShape(Capsule())
             }
             .frame(height: compact ? 6 : 10)
@@ -119,7 +119,7 @@ struct PlanBudgetCard: View {
             Text("\(n) / \(max)").planFont(compact ? 11 : 12, .semibold, design: .monospaced)
                 .foregroundStyle(n >= max ? VK.ground : VK.ink)
                 .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(Capsule().fill(n >= max ? planTierColor(.emphasize) : .white.opacity(0.14)))
+                .background(Capsule().fill(n >= max ? planTierColor(.emphasize) : VK.fg.opacity(0.14)))
         }
         .lineLimit(1).fixedSize()
     }

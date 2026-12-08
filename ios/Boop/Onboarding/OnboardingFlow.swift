@@ -30,7 +30,7 @@ struct OnboardingFlow: View {
         Group {
             if let model {
                 switch model.step {
-                case .loading: ZStack { VK.ground.ignoresSafeArea(); ProgressView().tint(.white) }.vkScheme()
+                case .loading: ZStack { VK.ground.ignoresSafeArea(); ProgressView().tint(VK.fg) }.vkScheme()
                 case .failed:
                     VKScreen(tone: .nodata, onBack: nil) {
                         VStack(spacing: 14) {
@@ -85,7 +85,7 @@ private struct HelloStep: View {
                 Text("Innentől én viszem a reggeleidet.").font(.body).foregroundStyle(VK.ink2).padding(.top, 6)
                 Text("Holnap reggeltől én kezdem a napod: az alvásodból, a naptáradból és a tervedből mondom meg, mire figyelj. Ez a kis fény vagyok én — itt találsz, ha kérdeznél.")
                     .font(.title3).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.85)).multilineTextAlignment(.center).padding(.top, 20)
-                ProgressView().tint(.white).padding(.top, 28)
+                ProgressView().tint(VK.fg).padding(.top, 28)
             }
             .frame(maxWidth: .infinity)
         }
