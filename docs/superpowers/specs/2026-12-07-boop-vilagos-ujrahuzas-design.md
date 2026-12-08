@@ -290,3 +290,122 @@ glyphs and a selected-tab pill (white 14 %), a soft green → amber glow under t
 
 **Kept from the light round, not built**: the light theme exists in the spike (`-vilagosTheme light`, raised
 „bevel” discs) only as reference; S1 builds dark only.
+
+## 12. Kaja-minta look canon, app-wide (owner 2026-12-08, `mezo-r36n9.298`)
+
+The owner tried the Kaja page (built in `mezo-r36n9.298`) in the simulator and made it the canon for **every** page:
+„színek, timeline stílus, ikonok, shadow, border, gloss … mostantól mindenhova ezek kellenek” (decision
+`d-2026-12-08-kaja-minta-kanon`). Where §11 and this section differ (ground colour, card treatment, shadow), **§12
+wins**. Executable reference: the iPhone app on branch `feat/boop-kaja-csillogas` (until merged), files
+`ios/Boop/Kaja/KajaGloss.swift`, `KajaPage.swift`, `KajaSubpages.swift`, `ios/Boop/Etel/MealMomentSheet.swift`;
+simulator launch `-preview shell -previewRoom etel` (Kaja page), `-previewMealMoment ot|ketto|foto` (reward sheet).
+
+### 12.1 Colours
+
+| Token | Value | Lives in |
+|---|---|---|
+| ground (page) | `#202125`; Kaja paints it as a vertical gradient `#202125 → #1C1D21 → #202125` | `VK.ground` (kit) · `EtelLook.kaja.ground` (app) |
+| card fill (room look) | `#2C2D31 → #26272B` top-to-bottom, edge white 10 % → 4 %, `shine: true` | `EtelLook.kaja.card` (app) |
+| head shade | `#15161A` at 70 % | `EtelLook.kaja` |
+| ink / ink2 / ink3 | white / white 64 % / white 36 % | `VK.ink*` (kit) |
+| track, hairline | white 8 % | `VK.track`, `VK.hairline` (kit) |
+| reward sheet ground | `#232428 → #1E1F23` linear + the page's mesh, 380 pt | `MealMomentGround` (app) |
+
+**Accent per area** (`VKHue`, kit — strong / light; a page uses its own hue exactly as Kaja uses `.kaja`):
+
+| Area | strong | light |
+|---|---|---|
+| Kaja | rgb(0.55, 0.80, 0.22) | rgb(0.84, 0.95, 0.48) |
+| Terhelés | `#FA8521` | `#FFC74D` |
+| Regeneráció | `#21B880` | `#8CE6A8` |
+| Alvás | `#6E5CF2` | `#B39EFF` |
+
+Semantic and data colours (kit, `VK`): better `#21A86B`, worse `#ED5C45`; macros fehérje `#F26185`, szénhidrát
+`#FAB833`, zsír `#669EFA`; curve base `#9EBDC7` 85 %; water / "now" line rgb(0.36, 0.70, 0.98) (`KajaHue.water`, app).
+
+### 12.2 Glass: border, gloss, shadow (the card)
+
+Every card, row and tile sits on **glass** — `KajaGlass(radius:)` (app today):
+
+| Layer | Value |
+|---|---|
+| fill | linear white 11 % → 4 %, top → bottom |
+| sheen | linear white 10 % at 0 → 0 at 0.45, topLeading → bottomTrailing |
+| rim (border) | `strokeBorder` 1.2 pt, gradient white 55 % @0 · 10 % @0.35 · 6 % @0.7 · 28 % @1, topLeading → bottomTrailing |
+| halo | shadow `Color(white: 0.85)` 16 %, radius 14 |
+| drop shadow | black 45 %, radius 10, y 6 |
+
+- `KajaCard(padding: 18)` = content on `KajaGlass(radius: VK.cardRadius)`.
+- **Tint** `.kajaTint(color, at: corner, strength)`: a radial gradient of the colour at `strength` → 0, end radius
+  340, clipped to the card shape. Default 22 % from topLeading; list rows 12–14 % from `.leading`, in the row's own
+  hue (the factor's or the area's).
+- **Radii**: cards 24 (`VK.cardRadius`), factor / list rows 18, timeline items 16, inner tiles 16–20, sheets 34,
+  buttons capsules. Gap between cards 14 (`VK.gap`).
+
+### 12.3 Buttons
+
+- Primary: white capsule (white 95 %), label in the ground colour, semibold 15, min height 50–56, SF Symbol leading.
+- Secondary: glass capsule (`KajaGlass(radius: 28)`) or white 8 % fill with a white 16 % 1 pt stroke.
+- A page's bottom action bar floats over content with a gradient clear → ground 90 % under it.
+
+### 12.4 Timeline style (the day grid)
+
+`KVDayGrid` (app, `KajaPage.swift`):
+- Hours 6–23, 58 pt per hour, inside a `KajaCard(padding: 12)`.
+- Hour label: `.caption` monospaced, ink3, 40 pt column. Each hour row: a "+" in a 24 pt circle (white 6 %), 34 pt
+  tap target; hairline divider between rows.
+- "Now" line: water colour, 1.5 pt.
+- Items: start 74 pt from the leading edge; each a `KajaGlass(radius: 16)` + `.kajaTint(hue.strong, at: .leading,
+  0.14)`. Inside: 3D icon size 17 in a 32 frame; name `.subheadline` semibold; a `.caption2` line (value in ink2, then
+  the short macro letters coloured — "Zs" zsír, "Sz" szénhidrát, "F" fehérje); a mini score ring on the trailing edge.
+- Mini score `KVMiniScore`: 34 pt, track `VK.track` 3.5 pt, arc in the area's strong hue, rounded number at 0.34 × size.
+
+### 12.5 Other settled pieces
+
+- **Score dial** `VKDialRing(value:word:hue:size:)` (kit): 168 pt on a page hero, 156 on the reward sheet; it
+  sweeps itself over 1 s on appear. The word under the number: kiváló / erős / rendben / elmegy / rögzítve.
+- **Equalizer** `KVTickColumn` (app, `KajaSubpages.swift`): 20 ticks, inset 14 % of the width; lit ticks width
+  min(step × 0.5, 4), colour mixed with white by 0.08 + 0.4·t, glow shadow 55 % / radius 4 (picked: 90 % / 6); unlit
+  white 12 %, width min(step × 0.42, 3); round caps.
+- **Factor row** `KVFactorRow`: `KajaGlass(radius: 18)`, tint factor hue 12 % from leading, icon 19 in a 34 frame,
+  bar 70 × 12, padding 14 / 12.
+- **Hero panel** `KVHeroPanel`: bottom corners 40, 3 × 3 MeshGradient, points `[0,0] [.5,0] [1,0] [0,.5] [.6,.45]
+  [1,.55] [0,1] [.5,1] [1,1]`; Kaja colours rgb (0.22,0.30,0.08) (0.16,0.26,0.10) (0.08,0.22,0.22) (0.26,0.34,0.10)
+  (0.12,0.19,0.11) (0.08,0.16,0.17) (0.10,0.12,0.07) (0.08,0.09,0.08) (0.07,0.09,0.10); stroke clear → white 12 %.
+  Another area keeps the geometry and swaps in deep tones of its own hue.
+
+### 12.6 The 3D icon set
+
+- **Look**: one glossy 3D object lit from the top-left; contact-shadow ellipse (radial black 50 % → 0, no blur);
+  white gloss 90 % → 0 on the upper-left plus one specular dot; must read at 34 × 34; object spans ~80–96 units of a
+  120 viewBox, shadow at y ≈ 104–112; natural colours, or the area/factor colour for abstract ideas.
+- **File rules**: root `<svg xmlns viewBox="0 0 120 120" width="120" height="120">`. Allowed: g, path, circle,
+  ellipse, rect, polygon, line, linear/radialGradient, stop, transform, opacity, stroke*. Forbidden: filter, mask,
+  clipPath, symbol, use, text, image, style/CSS, href, mix-blend-mode, currentColor. Gradient ids prefixed with the
+  icon name (asset catalogs share no id space).
+- **Where**: sources + brief `docs/design_2.0/prototypes/boop-ios-spike/kaja/ikonok/` (`BRIEF.md`), gallery
+  `kaja/ikoncsomag.html`; shipped (31 today) in `ios/Boop/Assets.xcassets/Kaja/kaja-<name>.imageset/<name>.svg`.
+- **Adding one**: draw it to the brief → check it in the gallery at 34 pt → create `kaja-<name>.imageset/` with the
+  SVG and a `Contents.json` of `{"images":[{"filename":"<name>.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}`
+  → use it as `KajaGlossIcon(symbol:hue:size:art: "<name>")` (drawn at size × 1.8). Without an asset the same view
+  draws a gloss over the SF Symbol (darker offset copy, light → hue → deep gradient, white top gloss plusLighter
+  70 %, hue 32 % shadow r 0.2·size y 0.1·size) — acceptable as a stand-in, never the target.
+- **Food-group drawings** (food rows, pantry, recipe parts): `ios/Boop/Etel/EtelArt.xcassets/food-<art>.imageset`,
+  picked by `EtelGroup.of(category).art`; shown at 36 in a 38 frame.
+
+### 12.7 Where it lives, and how other pages get it
+
+| Piece | Today | Target in the kit (`BoopKit/Sources/BoopDesign/Vilagos/`) |
+|---|---|---|
+| colours, radii, gap, area hues | **in the kit** (`VKTokens.swift`: `VK`, `VKHue`) | — |
+| score dial | **in the kit** (`VKDialRing.swift`) | — |
+| glass / glass card / tint | app, `KajaGlass`, `KajaCard`, `.kajaTint` | `VKGlass`, `VKGlassCard`, `.vkTint` |
+| 3D icon view | app, `KajaGlossIcon` (assets stay in the app catalog) | `VKGlossIcon` (asset name passed in) |
+| equalizer, mini score | app, `KVTickColumn`, `KVMiniScore` | `VKTickColumn`, `VKMiniScore` |
+| hero panel, day grid | app, `KVHeroPanel`, `KVDayGrid` | `VKHeroPanel` (mesh colours as a parameter); the day grid stays per page |
+| room look | app, `EtelLook.kaja` | a shared dark room look for every NK sub-page |
+
+**Order**: the Kaja code lands on main with `feat/boop-kaja-csillogas` (`mezo-r36n9.298`). Until then, other pages
+build to the values above. After it lands, any app-target file may use the `Kaja*`/`KV*` types directly; the move
+into the kit under the `VK*` names is its own issue, done by one session, so no two sessions copy them into the kit
+in parallel. Spikes may copy the values; production code must not duplicate the views.
