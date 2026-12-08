@@ -72,11 +72,16 @@ public struct VKTimelineItem: View {
         self.planned = planned; self.macros = macros; self.score = score; self.scoreHue = scoreHue
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
-        HStack(alignment: .center, spacing: 10) {
+        // the time sits above the item at the accessibility text sizes, where the 40 pt column would cut it
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        layout {
             Text(time).font(.caption).monospacedDigit().foregroundStyle(VK.ink3)
                 .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 40, alignment: .leading)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 40, alignment: .leading)
             item
         }
         .accessibilityElement(children: .ignore)
@@ -89,7 +94,7 @@ public struct VKTimelineItem: View {
                 .saturation(planned ? 0.3 : 1).opacity(planned ? 0.7 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(planned ? VK.ink2 : VK.ink)
-                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
                 if !macros.isEmpty {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 7) { chips }

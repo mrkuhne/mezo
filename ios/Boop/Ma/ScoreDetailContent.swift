@@ -7,7 +7,17 @@ struct ScoreDetailContent {
     struct Value {
         let icon, title: String; let value: String?; let unit: String; let delta: String?; let deltaColor: Color; let note: String
         /// The drawn 3D icon (`kaja-<art>`) once it exists; the gloss over `icon` stands in until then.
-        var art: String? { icon == burnedEnergySymbol ? String(burnedEnergyArt.dropFirst("kaja-".count)) : nil }
+        var art: String? {
+            switch icon {
+            case burnedEnergySymbol: String(burnedEnergyArt.dropFirst("kaja-".count))
+            case "figure.walk": "ikon-steps"
+            case "waveform.path.ecg": "ikon-hrv"
+            case "heart.fill": "ikon-heart-rate"
+            case "bed.double.fill": "ikon-sleep"
+            case "moon.zzz.fill": "ikon-deep-sleep"
+            default: nil
+            }
+        }
     }
     struct Reading { let title: String; let text: String }
     struct Trend {

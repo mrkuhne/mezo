@@ -85,6 +85,7 @@ struct MaSportCard: View {
     let brief: Brief
     let today: Bool
     let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let icon: String }
 
@@ -112,13 +113,16 @@ struct MaSportCard: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VKGlossCardHead(symbol: "figure.run", art: "edzes-run", hue: VK.terheles2, title: "Sport", trailing: item?.time)
                     if let item {
-                        HStack(spacing: 14) {
+                        // at the accessibility text sizes the button goes under the title (it broke into syllables)
+                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                                                                  : AnyLayout(HStackLayout(spacing: 14))
+                        layout {
                             VKGlossIcon(symbol: item.icon, hue: VK.terheles2, size: 24, art: item.icon == "dumbbell.fill" ? "edzes-dumbbell" : "edzes-run").frame(width: 52, height: 52)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                                 if !item.detail.isEmpty { Text(item.detail).font(.subheadline).foregroundStyle(VK.ink2) }
                             }
-                            Spacer(minLength: 8)
+                            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                             if item.done {
                                 Label("Kész", systemImage: "checkmark").font(.subheadline.weight(.semibold))
                                     .foregroundStyle(VK.better)
@@ -182,7 +186,7 @@ struct MaHealthCard: View {
         Button(action: onOpen) {
             VKCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    VKGlossCardHead(symbol: "waveform.path.ecg", hue: VK.regen2, title: "Egészségfigyelő")
+                    VKGlossCardHead(symbol: "waveform.path.ecg", art: "ikon-heart-rate", hue: VK.regen2, title: "Egészségfigyelő")
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
@@ -316,8 +320,8 @@ extension TimelineEntry.Kind {
         case .meal: "meal-main"
         case .workout: "edzes-dumbbell"
         case .sport: "edzes-run"
-        case .checkin: "edzes-check"
-        default: nil
+        case .checkin: "ikon-checkin"
+        case .sleep, .bedtime: "ikon-sleep"
         }
     }
     var color: Color {
