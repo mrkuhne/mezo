@@ -13,7 +13,7 @@ struct DraftSwapSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 NKMono("MELYIK VOLT?").padding(.top, 22)
                 Text(item.saidName.map { "„\($0)”" } ?? item.name)
-                    .nkFont(22, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(22, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 10) {
                     current
                     ForEach(item.alternatives ?? [], id: \.name) { alt in
@@ -32,23 +32,23 @@ struct DraftSwapSheet: View {
 
     private var current: some View {
         HStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.white.opacity(0.9)).accessibilityHidden(true)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(VK.fg.opacity(0.9)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.name).nkFont(16, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                Text(item.name).nkFont(16, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.leading)
                 Text("Boop tippje").nkFont(12).foregroundStyle(.etelSoft)
             }
             Spacer(minLength: 6)
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.10)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.10)))
         .accessibilityElement(children: .combine)
     }
 
     private func row(_ alt: DraftAlternative) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "circle").foregroundStyle(.white.opacity(0.5)).accessibilityHidden(true)
+            Image(systemName: "circle").foregroundStyle(VK.fg.opacity(0.5)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(alt.name).nkFont(16, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                Text(alt.name).nkFont(16, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.leading)
                 Text(timesLine(alt.timesLogged)).nkFont(12).foregroundStyle(.etelSoft)
             }
             Spacer(minLength: 6)
@@ -56,7 +56,7 @@ struct DraftSwapSheet: View {
         }
         .padding(14)
         .contentShape(Rectangle())
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.05)))
     }
 
     private func timesLine(_ n: Int) -> String {

@@ -121,8 +121,8 @@ struct KajaJobProgress: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.08))
-                Capsule().fill(LinearGradient(colors: [.white.opacity(0), .white.opacity(0.55), .white.opacity(0)],
+                Capsule().fill(VK.fg.opacity(0.08))
+                Capsule().fill(LinearGradient(colors: [VK.fg.opacity(0), VK.fg.opacity(0.55), VK.fg.opacity(0)],
                                               startPoint: .leading, endPoint: .trailing))
                     .frame(width: geo.size.width * 0.4)
                     .offset(x: reduceMotion ? geo.size.width * 0.3 : geo.size.width * phase)
