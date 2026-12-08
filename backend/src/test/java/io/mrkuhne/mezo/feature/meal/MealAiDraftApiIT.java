@@ -40,7 +40,7 @@ class MealAiDraftApiIT extends ApiIntegrationTest {
         var parts = new LinkedMultiValueMap<String, Object>();
         parts.add("date", "2026-07-18");
         parts.add("text", "latte [fake-meal:{\"slot\":\"snack\",\"title\":null,\"note\":null,"
-                + "\"items\":[{\"pantryItemId\":null,\"recipeId\":null,\"name\":\"Latte\","
+                + "\"items\":[{\"name\":\"Latte\","
                 + "\"amount\":1,\"unit\":\"db\",\"kcal\":120,\"proteinG\":6,\"carbsG\":10,\"fatG\":6}]}]");
 
         ResponseEntity<MealAiDraftResponse> res = postMultipartForResponse(PATH, parts, MealAiDraftResponse.class);

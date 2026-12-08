@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.meal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.mrkuhne.mezo.api.dto.MealAiDraftAlternative;
 import io.mrkuhne.mezo.api.dto.MealAiDraftItem;
 import io.mrkuhne.mezo.api.dto.MealAiDraftResponse;
 import io.mrkuhne.mezo.feature.meal.service.MealAiDraftService;
@@ -67,7 +68,7 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         String json = """
             {"slot":"snack","title":null,"note":null,"items":[
-              {"pantryItemId":null,"recipeId":null,"name":"kölesgolyó","amount":40,"unit":"g",
+              {"name":"kölesgolyó","amount":40,"unit":"g",
                "kcal":999,"proteinG":1,"carbsG":1,"fatG":1}
             ]}""";
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
@@ -75,7 +76,6 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
         MealAiDraftItem line = res.getItems().getFirst();
         assertThat(line.getSource()).isEqualTo("pantry");
         assertThat(line.getKcal()).isEqualByComparingTo("110");          // the catalog's numbers, not 999
-        assertThat(line.getNeedsReview()).isTrue();
         var mine = pantryItemRepository.findByCreatedByAndDeletedFalseOrderByNameAsc(owner);
         assertThat(mine).hasSize(1);                                       // auto-added from the catalog
         assertThat(mine.getFirst().getCatalog().getId()).isEqualTo(def.getId());
@@ -89,11 +89,11 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         String json = """
             {"slot":"breakfast","title":"Reggeli","note":null,"items":[
-              {"pantryItemId":"%s","recipeId":null,"name":"Zabpehely","amount":60,"unit":"g",
+              {"name":"Zabpehely","amount":60,"unit":"g","amountSource":"stated",
                "kcal":220,"proteinG":8,"carbsG":38,"fatG":4},
-              {"pantryItemId":null,"recipeId":null,"name":"Latte","amount":1,"unit":"db",
+              {"name":"Latte","amount":1,"unit":"db",
                "kcal":120,"proteinG":6,"carbsG":10,"fatG":6}
-            ]}""".formatted(pantry.getId());
+            ]}""";
 
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "zabpehely és latte [fake-meal:" + json + "]", null);
@@ -130,9 +130,9 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         String json = """
             {"slot":"lunch","title":"Ebéd","note":null,"items":[
-              {"pantryItemId":null,"recipeId":"%s","name":"Túrós tál KAMU","amount":1,"unit":"tál",
+              {"name":"Túrós tál","amount":1,"unit":"adag","amountSource":"stated",
                "kcal":999,"proteinG":1,"carbsG":1,"fatG":1}
-            ]}""".formatted(recipe.getId());
+            ]}""";
 
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "túrós tál [fake-meal:" + json + "]", null);
@@ -142,7 +142,8 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
         assertThat(line.getSource()).isEqualTo("recipe");
         assertThat(line.getRecipeId()).isEqualTo(recipe.getId());
         assertThat(line.getPantryItemId()).isNull();
-        assertThat(line.getName()).isEqualTo(recipe.getName()); // from the DB row, not the sentinel's "KAMU"
+        assertThat(line.getName()).isEqualTo(recipe.getName());
+        assertThat(line.getAmountBasis()).isEqualTo("stated");
         assertThat(line.getPer()).isEqualByComparingTo("1");
         assertThat(line.getBasisUnit()).isEqualTo("adag");
         assertThat(line.getUnit()).isEqualTo("adag");
@@ -154,13 +155,13 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testDraft_shouldDemoteToEstimate_whenPantryIdHallucinated() {
+    void testDraft_shouldStayEstimate_whenNothingOnTheShelfMatches() {
         UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
         String json = """
             {"slot":"lunch","title":null,"note":null,"items":[
-              {"pantryItemId":"%s","recipeId":null,"name":"Kamu wrap","amount":1,"unit":"db",
+              {"name":"Zzyzx pite","amount":1,"unit":"db",
                "kcal":450,"proteinG":28,"carbsG":40,"fatG":18}
-            ]}""".formatted(UUID.randomUUID());
+            ]}""";
 
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "[fake-meal:" + json + "]", null);
@@ -168,11 +169,13 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
         MealAiDraftItem line = res.getItems().getFirst();
         assertThat(line.getSource()).isEqualTo("estimate");
         assertThat(line.getPantryItemId()).isNull();
-        assertThat(line.getNeedsReview()).isTrue(); // demotion always forces review
+        assertThat(line.getNeedsReview()).isFalse(); // consistent macros, nothing demoted
+        assertThat(line.getSaidName()).isEqualTo("Zzyzx pite");
+        assertThat(line.getAlternatives()).isEmpty();
     }
 
     @Test
-    void testDraft_shouldReturnEmptyItems_whenNothingRecognized() {
+    void draft_nothingRecognized_givesEmptyItems() {
         UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "[fake-meal:{\"slot\":\"snack\",\"title\":null,\"note\":null,\"items\":[]}]", null);
@@ -194,7 +197,7 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
         UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
         String json = """
             {"slot":"dinner","title":null,"note":null,"items":[
-              {"pantryItemId":null,"recipeId":null,"name":"Gyanús kaja","amount":1,"unit":"db",
+              {"name":"Gyanús kaja","amount":1,"unit":"db",
                "kcal":900,"proteinG":28,"carbsG":40,"fatG":18}
             ]}""";
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
@@ -210,7 +213,7 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
         // The LLM recognized the food but did NOT link it — the deterministic index must.
         String json = """
             {"slot":"breakfast","title":"Reggeli","note":null,"items":[
-              {"pantryItemId":null,"recipeId":null,"name":"zabpehely","amount":60,"unit":"g",
+              {"name":"zabpehely","amount":60,"unit":"g",
                "kcal":220,"proteinG":8,"carbsG":38,"fatG":4}
             ]}""";
 
@@ -224,7 +227,9 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
         assertThat(line.getKcal()).isEqualByComparingTo(pantry.getCatalog().getKcal()); // DB macros, not the LLM's 220
         assertThat(line.getAmount()).isEqualByComparingTo("60");           // the draft's own portion
         assertThat(line.getBasisUnit()).isEqualTo("g");
-        assertThat(line.getNeedsReview()).isTrue();                        // identity is the uncertain part
+        assertThat(line.getNeedsReview()).isFalse();                       // a clear match is not flagged
+        assertThat(line.getAmountBasis()).isEqualTo("estimated");
+        assertThat(line.getSaidName()).isEqualTo("zabpehely");
     }
 
     @Test
@@ -234,7 +239,7 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         String json = """
             {"slot":"breakfast","title":null,"note":null,"items":[
-              {"pantryItemId":null,"recipeId":null,"name":"Zabpehely","amount":1,"unit":"db",
+              {"name":"Zabpehely","amount":1,"unit":"db",
                "kcal":220,"proteinG":8,"carbsG":38,"fatG":4}
             ]}""";
 
@@ -259,11 +264,11 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         String json = """
             {"slot":"breakfast","title":null,"note":null,"items":[
-              {"pantryItemId":"%s","recipeId":null,"name":"Zabpehely","amount":1.5,"unit":"100 g",
+              {"name":"Zabpehely","amount":1.5,"unit":"100 g",
                "kcal":78,"proteinG":0.4,"carbsG":20.7,"fatG":0.3},
-              {"pantryItemId":"%s","recipeId":null,"name":"Zabpehely","amount":0.75,"unit":"100g",
+              {"name":"Zabpehely","amount":0.75,"unit":"100g",
                "kcal":46,"proteinG":0.8,"carbsG":11,"fatG":0.4}
-            ]}""".formatted(pantry.getId(), pantry.getId());
+            ]}""";
 
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "[fake-meal:" + json + "]", null);
@@ -290,9 +295,9 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         String json = """
             {"slot":"snack","title":null,"note":null,"items":[
-              {"pantryItemId":"%s","recipeId":null,"name":"Alma","amount":1,"unit":"db",
+              {"name":"Alma","amount":1,"unit":"db",
                "kcal":78,"proteinG":0.4,"carbsG":20.7,"fatG":0.3}
-            ]}""".formatted(pantry.getId());
+            ]}""";
 
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "[fake-meal:" + json + "]", null);
@@ -313,11 +318,11 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
 
         String json = """
             {"slot":"breakfast","title":null,"note":null,"items":[
-              {"pantryItemId":"%s","recipeId":null,"name":"Zabpehely","amount":60,"unit":"gramm",
+              {"name":"Zabpehely","amount":60,"unit":"gramm",
                "kcal":220,"proteinG":8,"carbsG":38,"fatG":4},
-              {"pantryItemId":"%s","recipeId":null,"name":"Zabpehely","amount":40,"unit":"",
+              {"name":"Zabpehely","amount":40,"unit":"",
                "kcal":150,"proteinG":5,"carbsG":25,"fatG":3}
-            ]}""".formatted(pantry.getId(), pantry.getId());
+            ]}""";
 
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "[fake-meal:" + json + "]", null);
@@ -331,23 +336,76 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testDraft_shouldMatchByName_whenTheLlmIdWasHallucinated() {
+    void testDraft_shouldIgnoreModelIds_andMatchByName() {
         UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
         PantryItemEntity pantry = pantryItemPopulator.createFood(owner, "Zabpehely", LocalDate.now().plusDays(30));
 
         String json = """
             {"slot":"breakfast","title":null,"note":null,"items":[
-              {"pantryItemId":"%s","recipeId":null,"name":"Zabpehely","amount":60,"unit":"g",
+              {"pantryItemId":"00000000-0000-0000-0000-00000000dead","name":"Zabpehely","amount":60,"unit":"g",
                "kcal":220,"proteinG":8,"carbsG":38,"fatG":4}
-            ]}""".formatted(UUID.randomUUID());
+            ]}""";
 
         MealAiDraftResponse res = service.draft(owner, LocalDate.now(),
                 "[fake-meal:" + json + "]", null);
 
         MealAiDraftItem line = res.getItems().getFirst();
-        assertThat(line.getSource()).isEqualTo("pantry"); // demoted, then rescued by the name index
+        assertThat(line.getSource()).isEqualTo("pantry"); // the stray id is not even read
         assertThat(line.getPantryItemId()).isEqualTo(pantry.getId());
         assertThat(line.getKcal()).isEqualByComparingTo(pantry.getCatalog().getKcal());
+        assertThat(line.getNeedsReview()).isFalse();
+    }
+
+    @Test
+    void draft_emptyPantry_givesEstimates() {
+        UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
+        String json = """
+            {"slot":"lunch","title":"Ebéd","note":null,"items":[
+              {"name":"Gulyásleves","searchTerms":["leves"],"amount":350,"unit":"ml","amountSource":"estimated",
+               "kcal":280,"proteinG":16,"carbsG":22,"fatG":13},
+              {"name":"Kenyér","searchTerms":[],"amount":2,"unit":"szelet","amountSource":"stated",
+               "kcal":160,"proteinG":5,"carbsG":30,"fatG":2}
+            ]}""";
+
+        MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
+
+        assertThat(res.getItems()).hasSize(2);
+        assertThat(res.getItems()).allSatisfy(i -> {
+            assertThat(i.getSource()).isEqualTo("estimate");
+            assertThat(i.getPantryItemId()).isNull();
+            assertThat(i.getAlternatives()).isEmpty();
+        });
+        assertThat(res.getItems().getFirst().getAmountBasis()).isEqualTo("estimated");
+        assertThat(res.getItems().get(1).getAmountBasis()).isEqualTo("stated");
+        assertThat(res.getItems().get(1).getSaidName()).isEqualTo("Kenyér");
+    }
+
+    @Test
+    void draft_uncertainLine_carriesAlternatives() {
+        UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
+        PantryItemEntity rye = pantryItemPopulator.createFood(owner, "Kenyér rozs", LocalDate.now().plusDays(5));
+        PantryItemEntity white = pantryItemPopulator.createFood(owner, "Kenyér fehér", LocalDate.now().plusDays(5));
+
+        String json = """
+            {"slot":"breakfast","title":null,"note":null,"items":[
+              {"name":"kenyér","searchTerms":[],"amount":60,"unit":"g","amountSource":"stated",
+               "kcal":150,"proteinG":5,"carbsG":28,"fatG":2}
+            ]}""";
+
+        MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
+
+        MealAiDraftItem line = res.getItems().getFirst();
+        assertThat(line.getSource()).isEqualTo("pantry");
         assertThat(line.getNeedsReview()).isTrue();
+        assertThat(line.getConfidence()).isLessThanOrEqualTo(new BigDecimal("0.5"));
+        assertThat(line.getAmount()).isEqualByComparingTo("60");
+        assertThat(line.getAlternatives()).hasSize(2);
+        MealAiDraftAlternative other = line.getAlternatives().getFirst();
+        assertThat(other.getPantryItemId()).isIn(rye.getId(), white.getId()).isNotEqualTo(line.getPantryItemId());
+        assertThat(other.getKcal()).isEqualByComparingTo("110");
+        MealAiDraftAlternative estimate = line.getAlternatives().getLast(); // "none of these" — the model's own estimate
+        assertThat(estimate.getPantryItemId()).isNull();
+        assertThat(estimate.getRecipeId()).isNull();
+        assertThat(estimate.getKcal()).isEqualByComparingTo("150");
     }
 }

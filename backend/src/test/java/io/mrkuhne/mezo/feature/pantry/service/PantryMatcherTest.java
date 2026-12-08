@@ -47,6 +47,31 @@ class PantryMatcherTest {
     }
 
     @Test
+    void compound_kenyer_matchesRozskenyer() {
+        var m = PantryMatcher.of(List.of(food("Rozskenyér"), food("Kenyér, fehér"), food("Olívaolaj")), Set.of());
+
+        List<PantryMatcher.Candidate> hits = m.shortlist("kenyér", 8);
+
+        assertThat(hits).extracting(c -> c.food().getName()).containsExactly("Kenyér, fehér", "Rozskenyér");
+        assertThat(hits.get(1).score()).isEqualTo(PantryMatcher.COMPOUND_WEIGHT);
+    }
+
+    @Test
+    void compound_sonka_matchesPulykamellsonka() {
+        var m = PantryMatcher.of(List.of(food("Pulykamellsonka"), food("Csirkemell")), Set.of());
+
+        assertThat(m.shortlist("sonka", 8)).extracting(c -> c.food().getName()).containsExactly("Pulykamellsonka");
+    }
+
+    @Test
+    void compound_shortSaidWord_doesNotMatchInside() {
+        var m = PantryMatcher.of(List.of(food("Pulykamellsonka")), Set.of());
+
+        assertThat(m.shortlist("mell", 8)).hasSize(1); // 4 letters: allowed
+        assertThat(m.shortlist("kam", 8)).isEmpty();   // 3 letters: never
+    }
+
+    @Test
     void testShortlist_shouldPreferShelfRowOnEqualOverlap() {
         PantryCatalogEntity onShelf = food("Olívaolaj extra szűz");
         PantryCatalogEntity shorter = food("Olívaolaj");

@@ -19,6 +19,7 @@ import java.util.UUID;
  * <p>Score = matched said words ÷ said words. A said word matches a food word when they are equal, or
  * when one is the beginning of the other and the shorter one has at least {@value #PREFIX_MIN} letters
  * (Hungarian compounds and suffixes: "csirkemell" ~ "csirkemellfilé", "olívaolajat" ~ "olívaolaj").
+ * A said word of at least {@value #PREFIX_MIN} letters found inside a longer food word counts {@value #COMPOUND_WEIGHT}.
  * Brand words count as food words; a row on the owner's shelf gets {@value #SHELF_BONUS} on top; ties
  * go to the shorter food name.
  */
@@ -26,6 +27,8 @@ public final class PantryMatcher {
 
     static final int PREFIX_MIN = 4;
     static final double SHELF_BONUS = 0.2;
+    /** A said word found inside a longer food word counts this much of a prefix hit. */
+    static final double COMPOUND_WEIGHT = 0.6;
 
     /** One candidate: {@code score} already carries the shelf bonus. */
     public record Candidate(PantryCatalogEntity food, double score, boolean onShelf) {}
@@ -62,11 +65,11 @@ public final class PantryMatcher {
         }
         List<Candidate> hits = new ArrayList<>();
         for (Indexed row : rows) {
-            long matched = said.stream().filter(word -> matches(word, row.words())).count();
+            double matched = said.stream().mapToDouble(word -> weight(word, row.words())).sum();
             if (matched == 0) {
                 continue;
             }
-            double score = (double) matched / said.size() + (row.onShelf() ? SHELF_BONUS : 0);
+            double score = matched / said.size() + (row.onShelf() ? SHELF_BONUS : 0);
             hits.add(new Candidate(row.food(), score, row.onShelf()));
         }
         hits.sort(Comparator.comparingDouble(Candidate::score).reversed()
@@ -85,23 +88,32 @@ public final class PantryMatcher {
             return 0;
         }
         Set<String> words = new LinkedHashSet<>(tokens(foodName));
-        long matched = said.stream().filter(word -> matches(word, words)).count();
-        return (double) matched / said.size();
+        double matched = said.stream().mapToDouble(word -> weight(word, words)).sum();
+        return matched / said.size();
     }
 
-    private static boolean matches(String said, Set<String> foodWords) {
+    /**
+     * 1.0 for an equal word or a prefix match, {@value #COMPOUND_WEIGHT} when a said word of at least
+     * {@value #PREFIX_MIN} letters sits INSIDE a longer food word (Hungarian compounds: "kenyér" ~ "rozskenyér",
+     * "sonka" ~ "pulykamellsonka"), else 0.
+     */
+    private static double weight(String said, Set<String> foodWords) {
+        double best = 0;
         for (String word : foodWords) {
             if (word.equals(said)) {
-                return true;
+                return 1.0;
             }
             boolean saidIsShorter = said.length() <= word.length();
             String shorter = saidIsShorter ? said : word;
             String longer = saidIsShorter ? word : said;
             if (shorter.length() >= PREFIX_MIN && longer.startsWith(shorter)) {
-                return true;
+                return 1.0;
+            }
+            if (said.length() >= PREFIX_MIN && word.length() > said.length() && word.contains(said)) {
+                best = COMPOUND_WEIGHT;
             }
         }
-        return false;
+        return best;
     }
 
     /** Diacritics/punctuation folded, lower-cased, split on non-alphanumerics; words under 2 letters and bare numbers dropped. */

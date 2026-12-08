@@ -29801,6 +29801,68 @@ components:
           maximum: 1
         needsReview:
           type: boolean
+        saidName:
+          type: string
+          description: >-
+            What the owner said / the model recognized for this line
+            (mezo-r36n9.303) - the word a saved line teaches as a learned alias.
+        amountBasis:
+          type: string
+          pattern: ^(stated|usual|estimated)$
+          description: >-
+            Where the amount started: his words, his usual (median of past logs)
+            or the model's estimate.
+        alternatives:
+          type: array
+          maxItems: 3
+          description: >-
+            On an uncertain (LOW) line: the other things it may have been, the
+            estimate option last. Empty on a sure line.
+          items:
+            $ref: '#/components/schemas/MealAiDraftAlternative'
+    MealAiDraftAlternative:
+      type: object
+      required:
+        - name
+        - amount
+        - unit
+        - per
+        - basisUnit
+        - kcal
+        - proteinG
+        - carbsG
+        - fatG
+        - timesLogged
+      properties:
+        pantryItemId:
+          type: string
+          format: uuid
+          nullable: true
+        recipeId:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        amount:
+          type: number
+        unit:
+          type: string
+        per:
+          type: number
+        basisUnit:
+          type: string
+        kcal:
+          type: number
+        proteinG:
+          type: number
+        carbsG:
+          type: number
+        fatG:
+          type: number
+        timesLogged:
+          type: integer
+          description: How often he logged it in the last 90 days.
     MealProvenance:
       type: object
       required:

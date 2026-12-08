@@ -894,6 +894,10 @@ mezo:
         reasoning-effort:
           chat: high
           smart: high
+          # Per-feature level (mezo-r36n9.303): the meal draft only RECOGNIZES now (matching is deterministic),
+          # so it needs far less thinking than the tier default; the level is the replay-measured one.
+          features:
+            "[meal_draft]": low
         # How long ONE attempt may take, per feature (mezo-r36n9.231); others keep the client's 60 s.
         # The recipe prose took 20-91 s in our tests; the client drops and restarts an attempt
         # at 60 s, which fits the 104-243 s seen in production (single attempts are not logged).
@@ -902,6 +906,7 @@ mezo:
         # provider holds one background thread for ~10 min.
         request-timeouts:
           "[recipe_breakdown]": 150s
+          "[meal_draft]": 45s   # recognition only (mezo-r36n9.303); the phone waits via a background job
       # Per-CallKind exceptions to `provider`. Honoured only while provider is openai.
       # Audio stays on Gemini because GPT-5.6 has no audio endpoint; vision uses the active
       # OpenAI provider since ADR 0059. An absent key = the active provider.
