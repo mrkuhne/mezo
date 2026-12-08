@@ -3583,5 +3583,16 @@
     "mit_kapsz": "A láng mostantól csak az evett kalóriát jelenti. Az égetett energia mindenhol villám ikont kap: a Kaja oldal Nettó energia kártyáján, az edzés utáni összegzőn és a Ma oldal „Aktív energia” sorában.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.301": {
+    "cim": "Hiányzik a Kaja oldal evett–égetett csíkja az élesben",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "November 27. óta a telefon nem küld aktív energiát, ezért a Kaja oldal nem tudja kirajzolni az evett és égetett kalória mérlegét. Először az Egészség appban nézzük meg, van-e mért aktív energia és Boop olvashatja-e; ha igen, az app olvasását javítjuk.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }
