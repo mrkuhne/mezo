@@ -1932,5 +1932,20 @@
       "mezo-r36n9.300"
     ],
     "mi_valtozott": "Az elégetett energia mindenhol a rajzolt villámot kapta (Kaja oldal mérlege, edzés vége, napi pontszám részletei); a láng ezentúl csak az evett kalóriát jelenti, így a kettő nem keveredik."
+  },
+  "1cfdca8bc": {
+    "cim": "Kaja-minta A: fényes üveg minden oldalon",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.19",
+      "mezo-r36n9.288.22"
+    ],
+    "mi_valtozott": "A Kaja-oldal fényes üvegkártyája (fénylő perem, csillogás, halvány fényudvar, árnyék) most minden oldalon ott van: Ma, Napló, Test, Alvás, Súly, Sport, a három pontszám-oldal, a check-in, az esti zárás, a rögzítő lapok és a beszélgetés. A rajzolt ikonok és a színes derengés a következő szeletekben jönnek."
   }
 }
