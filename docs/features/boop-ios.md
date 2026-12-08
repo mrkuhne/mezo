@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [ios, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-08 — The folding bottom bar (`mezo-r36n9.288.18`, plan [`2026-12-08-boop-osszecsukodo-sav.md`](../superpowers/plans/2026-12-08-boop-osszecsukodo-sav.md)).** `VilagosShell` now hosts a **native `TabView`** instead of the custom `VKBottomChrome` (removed from the kit): four `Tab`s (Ma · Napló · Edzés · Test) + a „Rögzítés" tab with role **`.prominent`** (iOS 27; `.search` on iOS 26) that is never selected — the selection binding (`ShellTab`) turns it into `openCapture()`. `.tabBarMinimizeBehavior(.onScrollDown)` folds the bar on scroll into one row: the selected tab's icon · the **`.tabViewBottomAccessory`** (`AskBoopAccessory`, „Kérdezd Boopot", mic hidden when `tabViewBottomAccessoryPlacement == .inline`) · the „+" circle; scrolling up or tapping the icon expands it (no scroll-to-top). The system detects every tab's scroll view, so **no page needed a hook**; Reduce Motion, VoiceOver labels and Dynamic Type of the bar are the system's (accessory clamped at `.xxLarge`). `BarFloor` (overlay inside each tab, under the bar) keeps the old fade into `VK.ground` + the green → amber glow. TabView keeps opened tabs alive (the `visited` set is gone); the Edzés tab lost its 150 pt bottom inset. Rooms, score pages and the chat still lie over the whole TabView as ZStack layers, covering the bar. The bar glass is the system's Liquid Glass — §12's rim/halo values apply to cards, not to it.
 
 > **2026-12-07 — Világos S7 follow-up: the dial in the rooms (`mezo-r36n9.288.16`).** `VKDialRing` replaces `VKRing` + `VKRingCenter` in the Alvás room head (190, hue `.alvas`), the Súly room head (170, the Ütem score, hue terheles/`sulyGold`), the Sport room head (170, `max: 1`, value = `sportRing().level`, `valueText` = „done/planned", no end labels) and the Sport Ma card (88, same; the centre now shows the count instead of the court glyph), and inside `MezoRing` (Mezociklus list 60 / detail 76 / report 120; share × 100, end labels from 100 pt). Each keeps its own VoiceOver sentence. `VKRing` stays for progress, not scores: the Health backfill and sync rings, the workout ceremony stage (the day's fill under the star arc) and the weekly review deck counter.
 

@@ -5,8 +5,8 @@ terulet: Alapok
 allapot: Élesben
 hol: [iPhone app]
 szulo: 00-attekintes
-szakasz: [B2, Kezdőlap, Világos S1]
-osszefoglalo: Az app alján négy fül van (Ma · Napló · Edzés · Test), mellette külön a „+”, fölöttük minden fülön a „Kérdezd Boopot” sor; a többi szoba ezekből nyílik, visszagombbal.
+szakasz: [B2, Kezdőlap, Világos S1, Újratervezés]
+osszefoglalo: Az app alján négy fül van (Ma · Napló · Edzés · Test), mellette külön a „+”, fölöttük minden fülön a „Kérdezd Boopot” sor; lefelé görgetve mindez egyetlen keskeny sorrá húzódik össze. A többi szoba ezekből nyílik, visszagombbal.
 ---
 
 ## Mit csinál
@@ -23,16 +23,25 @@ A sáv mellett, külön gombon a **„+”** a gyors rögzítést nyitja. A sáv
 sor: a beszélgetést nyitja, az új, sötét kinézetben. Egy szoba (Alvás, Súly, Étel, Sport) a fül fölé nyílik,
 visszagombbal zárul; ilyenkor a lebegő „+” följebb ül.
 
+**Összecsukódó sáv** (2026-12-08). Ha bármelyik fülön lefelé görgetsz, az alsó sáv és a „Kérdezd Boopot” sor
+egyetlen keskeny sorrá húzódik össze: **balra annak a fülnek az ikonja, ahol vagy**, **középen a „Kérdezd
+Boopot”**, **jobbra a „+”**. Felfelé görgetve, vagy ha a bal oldali ikonra koppintasz, a sáv újra kinyílik (az oldal
+nem ugrik a tetejére). Mindhárom elem összecsukva is működik: a „Kérdezd Boopot” a beszélgetést, a „+” a gyors
+rögzítést nyitja. Csökkentett mozgásnál a sáv nyújtás helyett egyszerűen átúszik; a felolvasó mindkét állapotban
+ugyanazokat a neveket mondja.
+
 ## Hogyan működik
 Minden „menj oda” kérés egy helyen dől el: a Ma fal kártyái, a „+” lap, egy értesítés koppintása és a korábban
-megjegyzett hely is ezen megy át. Az Edzés szoba kérése az Edzés fület hozza elő, az Alvás és a Súly a Test fül fölé
+megjegyzett hely is ezen megy át. A sáv az iPhone saját fülsávja: az összecsukódást, a görgetés figyelését és a
+mozgást a telefon intézi, ezért minden fülön és minden görgethető oldalon egyformán működik. Az Edzés szoba kérése az Edzés fület hozza elő, az Alvás és a Súly a Test fül fölé
 nyílik, a Napok a Napló fület. Ami **[el van rejtve](elrejtett-teruletek)**, arra a kérés nem nyit semmit. A már
 meglátogatott fülek életben maradnak, így visszaváltáskor ott folytatod, ahol abbahagytad; az app a legutóbbi fület
 megjegyzi.
 
 ## Miért így
 A tulajdonos a Bevel-irányú újrahúzást választotta (2026-12-07): kevesebb, de mélyebb lap, mindig ugyanott a
-navigáció. A gömbök köre (2026-11-16 – 12-07) és előtte a Ma · Évad · Napló · Boop sáv ezzel lecserélődött.
+navigáció. Az összecsukódó sávot is a Bevelből kérte (2026-12-08): görgetés közben több hely jut a tartalomnak, a
+fontos gombok mégis kéznél maradnak. A gömbök köre (2026-11-16 – 12-07) és előtte a Ma · Évad · Napló · Boop sáv ezzel lecserélődött.
 
 ## Beállítások
 Nincs.

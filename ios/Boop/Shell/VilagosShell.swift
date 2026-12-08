@@ -3,7 +3,8 @@ import BoopCore
 import BoopDesign
 
 /// **The new shell** (spec §5.1, §11, `mezo-r36n9.288.3`): four tabs — Ma · Napló · Edzés · Test — a separate „+",
-/// and the „Kérdezd Boopot" bar on every tab. Rooms, score pages and the chat lie over the tabs as layers (never as
+/// and the „Kérdezd Boopot" bar on every tab. It is the native tab bar (`mezo-r36n9.288.18`): scrolling down on any
+/// tab folds it into one row — the tab's icon · Kérdezd Boopot · „+" — and scrolling up or a tap on the icon opens it. Rooms, score pages and the chat lie over the tabs as layers (never as
 /// presentations: the shell's own sheets and covers must stay free to present — boop-ios.md §9). Every destination
 /// goes through `shellPlace(for:)`, which answers nil for a hidden area.
 ///
@@ -14,8 +15,6 @@ struct VilagosShell: View {
     @State private var room: RoomEntry?
     @State private var score: ScoreKind?
     @State private var chat = false
-    /// Tabs opened at least once stay alive (the Edzés room keeps its place); the others are not built at launch.
-    @State private var visited: Set<VKTab> = []
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -23,24 +22,34 @@ struct VilagosShell: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tab: VKTab { VKTab(rawValue: tabRaw) ?? .ma }
-    private var tabBinding: Binding<VKTab> { Binding(get: { tab }, set: { select($0) }) }
+    private var shellSelection: Binding<ShellTab> {
+        Binding(get: { .tab(tab) }, set: { v in
+            switch v {
+            case .tab(let t): select(t)
+            case .plus: openCapture()
+            }
+        })
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
             VK.ground.ignoresSafeArea()
-            ForEach(VKTab.allCases) { t in
-                if t == tab || visited.contains(t) {
-                    tabPage(t)
-                        .opacity(t == tab ? 1 : 0)
-                        .allowsHitTesting(t == tab)
-                        .accessibilityHidden(t != tab || overlayUp)
+            TabView(selection: shellSelection) {
+                ForEach(VKTab.allCases) { t in
+                    Tab(t.title, systemImage: t.symbol, value: ShellTab.tab(t)) {
+                        tabPage(t)
+                            .overlay(alignment: .bottom) { BarFloor() }
+                            .accessibilityHidden(overlayUp)
+                    }
                 }
+                // the „+" is a separate circle on the right of the bar and stays there when the bar folds (iOS 27's
+                // prominent tab; iOS 26 falls back to the search role); selecting it never switches, it opens capture
+                Tab("Rögzítés", systemImage: "plus", value: ShellTab.plus, role: plusRole) { Color.clear }
             }
-            VKBottomChrome(tab: tabBinding, onAsk: { open(.chat) }, onPlus: openCapture)
-                .ignoresSafeArea(.keyboard, edges: .bottom)   // stays under the keyboard (Napló's journal field, S3)
-                .opacity(overlayUp ? 0 : 1)
-                .allowsHitTesting(!overlayUp)
-                .accessibilityHidden(overlayUp)
+            .tabBarMinimizeBehavior(.onScrollDown)
+            .tabViewBottomAccessory { AskBoopAccessory { open(.chat) } }
+            .tint(VK.ink)
+            .accessibilityHidden(overlayUp)
 
             if let room {
                 roomPage(room)
@@ -62,16 +71,19 @@ struct VilagosShell: View {
                     .zIndex(5)
             }
         }
-        .onAppear { visited.insert(tab) }
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
         // „back to the workout" (rest-over notification, Lock Screen card): the player lives on the Edzés tab, which
-        // stays mounted once visited — bring it up so the player opens there, not over another tab
+        // stays mounted once opened (TabView keeps it) — bring it up so the player opens there, not over another tab
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
         #endif
+    }
+
+    private var plusRole: TabRole {
+        if #available(iOS 27.0, *) { .prominent } else { .search }
     }
 
     private var overlayUp: Bool { room != nil || score != nil || chat }
@@ -100,7 +112,6 @@ struct VilagosShell: View {
         NapView(initialRoom: .mozgas, onHome: { select(.ma) })
             .environment(\.roomEntry, RoomEntry(.mozgas))
             .environment(\.edzesVilagos, true)
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 150) }
     }
 
     @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {
@@ -116,7 +127,6 @@ struct VilagosShell: View {
     }
 
     private func select(_ t: VKTab) {
-        visited.insert(t)
         tabRaw = t.rawValue
     }
 
@@ -160,4 +170,53 @@ struct VilagosShell: View {
         }
     }
     #endif
+}
+
+/// The shell's tab values: the four tabs and the „+" (never really selected).
+enum ShellTab: Hashable { case tab(VKTab), plus }
+
+/// „Kérdezd Boopot" as the tab bar's bottom accessory: a full-width row above the bar, and the middle of the one
+/// folded row once the page scrolls down (iOS moves it inline).
+private struct AskBoopAccessory: View {
+    let onAsk: () -> Void
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+    var body: some View {
+        Button(action: onAsk) {
+            HStack(spacing: 10) {
+                VKBoopDot(size: placement == .inline ? 22 : 26)
+                Text("Kérdezd Boopot").font(.body).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                if placement != .inline {
+                    Image(systemName: "mic").font(.body.weight(.medium)).foregroundStyle(VK.ink3)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(maxHeight: .infinity)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Kérdezd Boopot")
+        .accessibilityHint("Megnyitja a beszélgetést Booppal")
+        .accessibilityAddTraits(.isButton)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
+
+/// Under the bar, over the page: the page fades into the ground and a soft green → amber glow lights the bar from
+/// below (the look of the old bar), so busy content never reads through the glass.
+private struct BarFloor: View {
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.85), VK.ground.opacity(0.97)],
+                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
+                .frame(height: 150)
+            Ellipse().fill(LinearGradient(colors: [VK.regen2.opacity(0.22), VK.terheles2.opacity(0.18)],
+                                          startPoint: .leading, endPoint: .trailing))
+                .frame(height: 90).blur(radius: 40).offset(y: 50)
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }

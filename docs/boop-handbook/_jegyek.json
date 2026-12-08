@@ -3524,5 +3524,18 @@
     "mit_kapsz": "Az Alvás, a Súly és a Sport szoba fejlécében, a Sport kártyáján és a Mezociklus-lapokon is ugyanaz a számlap van, mint a Ma oldalon, a Kajánál és az Edzésnél. Gyűrű csak ott maradt, ahol betöltést vagy haladást mutat.",
     "session": "Boop — egységes fülek",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.18": {
+    "cim": "Görgetésre összecsukódó alsó sáv",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Napló",
+      "Edzés"
+    ],
+    "mit_kapsz": "Ha bármelyik fülön lefelé görgetsz, az alsó sáv és a „Kérdezd Boopot” sor egyetlen keskeny sorrá húzódik össze: balra az a fül, ahol vagy, középen a „Kérdezd Boopot”, jobbra a plusz. Felfelé görgetve vagy a fül ikonjára koppintva újra kinyílik. Így több hely jut a tartalomnak.",
+    "session": "Boop — összecsukódó sáv",
+    "szulo": "mezo-r36n9.288"
   }
 }
