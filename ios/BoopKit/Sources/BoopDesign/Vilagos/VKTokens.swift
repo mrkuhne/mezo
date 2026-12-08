@@ -45,14 +45,20 @@ public enum VK {
 public struct VKHue: Sendable, Equatable {
     public let strong: Color
     public let light: Color
-    public init(strong: Color, light: Color) { self.strong = strong; self.light = light }
+    /// The hue as small text (§13): the light end in dark, a deep shade that reaches WCAG AA on white in light.
+    public let text: Color
+    public init(strong: Color, light: Color, textOnLight: Color? = nil) {
+        self.strong = strong; self.light = light
+        self.text = Color.vk(light, light: textOnLight ?? strong)
+    }
 
-    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2)
-    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2)
-    public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2)
+    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: Color(red: 0.72, green: 0.33, blue: 0.02))   // #B85405
+    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: Color(red: 0.05, green: 0.50, blue: 0.33))   // #0D8054
+    public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2, textOnLight: Color(red: 0.33, green: 0.25, blue: 0.84))   // #5440D6
     /// Kaja (mezo-r36n9.288.8): spring leaf into lime.
     public static let kaja = VKHue(strong: Color.vk(Color(red: 0.55, green: 0.80, blue: 0.22), light: Color(red: 0.42, green: 0.70, blue: 0.12)),
-                                   light: Color.vk(Color(red: 0.84, green: 0.95, blue: 0.48), light: Color(red: 0.66, green: 0.86, blue: 0.30)))
+                                   light: Color.vk(Color(red: 0.84, green: 0.95, blue: 0.48), light: Color(red: 0.66, green: 0.86, blue: 0.30)),
+                                   textOnLight: Color(red: 0.27, green: 0.48, blue: 0.04))   // #457A0A
     public static let neutral = VKHue(strong: Color.vk(.white.opacity(0.55), light: .black.opacity(0.45)),
-                                      light: Color.vk(.white.opacity(0.8), light: .black.opacity(0.25)))
+                                      light: Color.vk(.white.opacity(0.8), light: .black.opacity(0.25)), textOnLight: VK.ink2)
 }

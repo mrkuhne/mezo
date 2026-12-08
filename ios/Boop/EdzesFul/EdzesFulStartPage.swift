@@ -99,7 +99,7 @@ struct EdzesFulStartPage: View {
                 }
                 Spacer(minLength: 0)
                 Button { onStart(o) } label: {
-                    Text("Indítás").font(.subheadline.weight(.semibold)).foregroundStyle(EdzesFulHue.gym.light)
+                    Text("Indítás").font(.subheadline.weight(.semibold)).foregroundStyle(EdzesFulHue.gym.text)
                         .padding(.horizontal, 16).frame(minHeight: 40)
                         .background(Capsule().fill(EdzesFulHue.gym.strong.opacity(0.22)))
                         .overlay(Capsule().strokeBorder(EdzesFulHue.gym.light.opacity(0.35), lineWidth: 1))

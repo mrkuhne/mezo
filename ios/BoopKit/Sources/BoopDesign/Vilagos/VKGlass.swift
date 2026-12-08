@@ -11,7 +11,9 @@ public struct VKGlass: View {
     @Environment(\.colorScheme) private var scheme
     public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
     public var body: some View {
-        if scheme == .light { VKPillow(radius: radius) } else { dark }
+        if scheme == .light { VKPillow(radius: radius) }
+        else if VKSpike.darkClassic { dark }
+        else { VKPillow(radius: radius, dark: true) }
     }
 
     private var dark: some View {
@@ -40,27 +42,51 @@ public struct VKGlass: View {
 /// under it with a tight contact shadow, so it lifts off the pale ground the way the dark glass glows.
 public struct VKPillow: View {
     var radius: CGFloat
-    public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
+    var dark: Bool
+    public init(radius: CGFloat = VK.cardRadius, dark: Bool = false) { self.radius = radius; self.dark = dark }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(LinearGradient(colors: [.white, Color(red: 0.962, green: 0.962, blue: 0.976)], startPoint: .top, endPoint: .bottom))
+        let p = dark ? VKPillowPaint.dark : VKPillowPaint.light
+        shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
             // glint across the upper-left
-            .overlay(shape.fill(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0), location: 0.4)],
+            .overlay(shape.fill(LinearGradient(stops: [.init(color: p.glint, location: 0), .init(color: p.glint.opacity(0), location: 0.4)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)))
             // the inner shade along the bottom edge — the pillow's underside
-            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.55),
-                                                               .init(color: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10), location: 1)],
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: p.underside.opacity(0), location: 0.55),
+                                                               .init(color: p.underside, location: 1)],
                                                        startPoint: .top, endPoint: .bottom), lineWidth: 8)
                 .blur(radius: 5).clipShape(shape))
             // the bright top rim, then a hairline all round
-            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0), location: 0.5)],
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: p.rim, location: 0), .init(color: p.rim.opacity(0), location: 0.5)],
                                                        startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
-            .overlay(shape.strokeBorder(Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.07), lineWidth: 0.6))
-            .background(shape.fill(Color.white)
-                .shadow(color: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.16), radius: 18, x: 0, y: 10)
-                .shadow(color: .black.opacity(0.06), radius: 1.5, x: 0, y: 1))
+            .overlay(shape.strokeBorder(p.hairline, lineWidth: 0.6))
+            .background(shape.fill(p.bottom)
+                .shadow(color: p.halo, radius: 14, x: 0, y: 0)
+                .shadow(color: p.shadow, radius: 18, x: 0, y: 10)
+                .shadow(color: p.contact, radius: 1.5, x: 0, y: 1))
             .accessibilityHidden(true)
     }
+}
+
+/// The pillow's paint in each look (§13 light, §13.2 dark).
+public struct VKPillowPaint: Sendable {
+    let top, bottom, glint, underside, rim, hairline, halo, shadow, contact: Color
+    static let light = VKPillowPaint(
+        top: .white, bottom: Color(red: 0.962, green: 0.962, blue: 0.976), glint: .white,
+        underside: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10), rim: .white,
+        hairline: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.07), halo: .clear,
+        shadow: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.16), contact: .black.opacity(0.06))
+    static let dark = VKPillowPaint(
+        top: Color(red: 0.205, green: 0.21, blue: 0.232), bottom: Color(red: 0.160, green: 0.165, blue: 0.182),
+        glint: .white.opacity(0.07), underside: .black.opacity(0.35), rim: .white.opacity(0.24),
+        hairline: .white.opacity(0.06), halo: Color(white: 0.85).opacity(0.06),
+        shadow: .black.opacity(0.55), contact: .black.opacity(0.45))
+}
+
+/// Spike switches (simulator review only).
+public enum VKSpike {
+    /// `-vkDarkClassic YES`: the dark look's old see-through glass and flat dial, to compare with the pillow.
+    public static var darkClassic: Bool { UserDefaults.standard.bool(forKey: "vkDarkClassic") }
 }
 
 /// The glass's layer colours in both looks (§12.2 dark; §13 light).

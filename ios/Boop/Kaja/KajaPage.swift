@@ -453,7 +453,7 @@ private struct KVSearchButton: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass").font(.headline).foregroundStyle(VKHue.kaja.light)
+                Image(systemName: "magnifyingglass").font(.headline).foregroundStyle(VKHue.kaja.text)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Receptek, ételek, kamra").font(.headline).foregroundStyle(VK.ink)
                     Text("Keress, és egy érintéssel rögzítsd").font(.footnote).foregroundStyle(VK.ink3)
@@ -512,7 +512,7 @@ struct KVGoalBar: View {
             HStack(alignment: .center) {
                 Image(goal.art).resizable().scaledToFit().frame(width: compact ? 18 : 22, height: compact ? 18 : 22).accessibilityHidden(true)
                 Text(goal.name).font(compact ? .footnote.weight(.medium) : .subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(VKHue.kaja.light) }
+                if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(VKHue.kaja.text) }
                 Spacer()
                 if let v = goal.value {
                     Text("\(fmt(v)) / \(fmt(goal.goal)) \(goal.unit)").font(.footnote).monospacedDigit()
