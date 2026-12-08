@@ -321,6 +321,8 @@ struct EdzesRoom: View {
         }
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
+            // the Ma wall's long-pause card (mezo-r36n9.288.28) lands on the Mezociklus home
+            if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "mezo" { tookEntry = true; mezoFlow.cover = .list }
             if store == nil {
                 store = EdzesStore(client: train, cache: cache, folder: workoutFolder, saveVideo: plan?.techniqueVideos.save)
             }

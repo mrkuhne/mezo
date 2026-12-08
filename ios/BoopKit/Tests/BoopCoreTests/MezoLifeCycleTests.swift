@@ -37,6 +37,21 @@ struct MezoLifeCycleTests {
         #expect(mezoHomeState(.empty, today: Self.now) == .empty)
     }
 
+    @Test func longPauseWallCardOnlyAfterFourteenDays() {
+        // paused 2026-11-08, now 2026-11-26: 18 days → one card that opens the Mezociklus home
+        let paused = mezoCards(blocks: blocks(pausedJSON), templates: [])
+        let cards = mezoLongPauseWallCandidates(paused, now: Self.now)
+        #expect(cards.count == 1)
+        #expect(cards.first?.id == MezoWallID.longPause && cards.first?.area == WallSources.edzes)
+        #expect(cards.first?.role == .improves && cards.first?.text.contains("18") == true)
+        // 13 days: nothing yet
+        let short = mezoCards(blocks: blocks(pausedJSON.replacingOccurrences(of: "2026-11-08", with: "2026-11-13")), templates: [])
+        #expect(mezoLongPauseWallCandidates(short, now: Self.now).isEmpty)
+        // a running run, or nothing cached: nothing
+        #expect(mezoLongPauseWallCandidates(mezoCards(blocks: blocks(), templates: []), now: Self.now).isEmpty)
+        #expect(mezoLongPauseWallCandidates(nil, now: Self.now).isEmpty)
+    }
+
     @Test func longPauseStartsAtFourteenDays() {
         #expect(mezoDaysSince("2026-11-12", today: Self.now) == 14)
         #expect(mezoDaysSince("2026-11-13", today: Self.now) == 13)

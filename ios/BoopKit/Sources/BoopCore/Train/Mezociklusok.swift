@@ -486,3 +486,32 @@ public final class MezoReportModel {
         poll = nil
     }
 }
+
+// MARK: - the long-pause wall card (spec 2026-12-08 §7.6)
+
+public enum MezoWallID {
+    public static let longPause = "edzes-hosszu-szunet"
+}
+
+/// One Ma wall card once the current run has been paused for `MezoHomeState.longPauseDays` or more; no push (spec §12).
+/// `groups` comes from the Mezociklus list's saved copy (`MezociklusokModel.cachedGroups`), so the wall makes no
+/// call of its own; nil (never opened) says nothing.
+public func mezoLongPauseWallCandidates(_ groups: MezoGroups?, now: Date) -> [WallCandidate] {
+    guard let groups, case .paused(let card, let days) = mezoHomeState(groups, today: now),
+          days >= MezoHomeState.longPauseDays else { return [] }
+    return [WallCandidate(
+        id: MezoWallID.longPause, role: .improves, kind: .keszulj, area: WallSources.edzes, rank: 0.4,
+        text: "A *\(card.title)* \(days) napja szünetel",
+        sub: "Ha készen állsz, a megállt hét elejéről folytatod.",
+        primary: "Megnézem", settled: "Szünetelő mezociklus megnézve",
+        why: "Két hete áll a mezociklusod. Nem sürgetlek, csak szólok, hogy egy koppintással folytathatod, és a vége annyival kitolódik.")]
+}
+
+extension MezociklusokModel {
+    /// The list's saved copy only, no network — for readers outside the room (the Ma wall).
+    public static func cachedGroups(_ cache: ServerCache?) async -> MezoGroups? {
+        guard let hit = await cache?.get(Snapshot.self, endpoint: cacheEndpoint, date: cacheKey, maxAge: cacheMaxAge)
+        else { return nil }
+        return mezoCards(blocks: hit.value.blocks, templates: hit.value.templates)
+    }
+}
