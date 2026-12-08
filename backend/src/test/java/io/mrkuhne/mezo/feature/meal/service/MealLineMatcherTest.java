@@ -116,4 +116,18 @@ class MealLineMatcherTest {
         assertThat(r.confidence()).isEqualTo(Confidence.NONE);
         assertThat(r.pick()).isNull();
     }
+
+    @Test
+    void tieBreak_isDeterministic() {
+        // Same score, same logs, same name length: only the final id tie-break can decide — in any catalog order.
+        UUID a = food("Kenyér A", null, 3);
+        UUID b = food("Kenyér B", null, 3);
+        UUID first = run(said("kenyér"), List.of()).pick().pantryItemId();
+        for (int i = 0; i < 6; i++) {
+            java.util.Collections.shuffle(catalog, new java.util.Random(i));
+            java.util.Collections.shuffle(shelf, new java.util.Random(i + 100));
+            assertThat(run(said("kenyér"), List.of()).pick().pantryItemId()).isEqualTo(first);
+        }
+        assertThat(first).isIn(a, b);
+    }
 }

@@ -35,6 +35,7 @@ import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -79,6 +80,8 @@ public class MealAiDraftService {
     /** Confidence of a LOW-matched line: it is flagged for review, the number only has to read "not sure". */
     private static final BigDecimal LOW_CONFIDENCE = new BigDecimal("0.5");
     private static final int PAST_AMOUNTS_LIMIT = 20;
+    /** A personal-list code outweighs any learned alias (the matcher needs 2x the runner-up). */
+    private static final int CODE_ALIAS_USES = 1_000_000;
     private static final Set<String> SERVING_UNITS = Set.of("adag", "db", "tál", "serving", "portion");
     private static final int MAX_ALTERNATIVES = 3;
 
@@ -119,8 +122,11 @@ public class MealAiDraftService {
         MealDraftLlm port = requireAvailable();
         validateInput(text, photo);
 
-        String systemPrompt = "hu".equals(messages.language())
-            ? MealRecognition.systemPrompt() : MealRecognition.systemPromptNeutral();
+        Ctx base = loadContext(userId);
+        List<MealPersonalList.Entry> personal = MealPersonalList.top(
+                mealHabits.forOwner(userId, null), base.foods(), MealPersonalList.LIMIT);
+        String systemPrompt = MealRecognition.systemPrompt(
+                MealPersonalList.promptSection(personal), "hu".equals(messages.language()));
         String userMessage = text == null ? "" : text;
 
         String answer;
@@ -137,7 +143,7 @@ public class MealAiDraftService {
                     () -> port.complete(systemPrompt, userMessage));
         }
 
-        return toResponse(userId, MealRecognition.parse(answer));
+        return toResponse(base, personal, MealRecognition.parse(answer));
     }
 
     private void validateInput(String text, MultipartFile photo) {
@@ -172,12 +178,11 @@ public class MealAiDraftService {
     /** Everything the per-line mapping needs, loaded once per draft. */
     private record Ctx(UUID userId, PantryMatcher matcher, Map<UUID, PantryItemEntity> shelfById,
             List<ShelfRef> shelf, Map<UUID, RecipeEntity> recipeById, List<RecipeRef> recipeRefs,
-            Map<UUID, HabitStat> habits) {
+            Map<UUID, MealPersonalList.Food> foods, Map<UUID, HabitStat> habits,
+            Map<Integer, MealPersonalList.Entry> codes) {
     }
 
-    private MealAiDraftResponse toResponse(UUID userId, Recognition recognition) {
-        String slot = recognition.slot() != null && SLOTS.contains(recognition.slot()) ? recognition.slot() : "snack";
-
+    private Ctx loadContext(UUID userId) {
         List<PantryItemEntity> shelfRows = pantryItemRepository.findByCreatedByAndDeletedFalseOrderByNameAsc(userId);
         Map<UUID, PantryItemEntity> shelfById = new LinkedHashMap<>();
         List<ShelfRef> shelf = new ArrayList<>();
@@ -203,8 +208,23 @@ public class MealAiDraftService {
             recipeById.put(r.getId(), r);
             recipeRefs.add(new RecipeRef(r.getId(), r.getName()));
         }
-        Ctx ctx = new Ctx(userId, PantryMatcher.of(List.copyOf(pool.values()), shelfCatalogIds), shelfById,
-                shelf, recipeById, recipeRefs, mealHabits.forOwner(userId, slot));
+        Map<UUID, MealPersonalList.Food> foods = new LinkedHashMap<>();
+        for (PantryItemEntity row : shelfRows) {
+            var c = row.getCatalog();
+            String serving = (c.getServingAmount() == null ? "100" : c.getServingAmount().stripTrailingZeros().toPlainString())
+                    + " " + (c.getServingUnit() == null ? "g" : c.getServingUnit());
+            foods.put(row.getId(), new MealPersonalList.Food(row.getId(), null, c.getName(), serving));
+        }
+        recipeById.values().forEach(r -> foods.put(r.getId(), new MealPersonalList.Food(null, r.getId(), r.getName(), "1 adag")));
+        return new Ctx(userId, PantryMatcher.of(List.copyOf(pool.values()), shelfCatalogIds), shelfById,
+                shelf, recipeById, recipeRefs, foods, Map.of(), Map.of());
+    }
+
+    private MealAiDraftResponse toResponse(Ctx base, List<MealPersonalList.Entry> personal, Recognition recognition) {
+        UUID userId = base.userId();
+        String slot = recognition.slot() != null && SLOTS.contains(recognition.slot()) ? recognition.slot() : "snack";
+        Ctx ctx = new Ctx(userId, base.matcher(), base.shelfById(), base.shelf(), base.recipeById(), base.recipeRefs(),
+                base.foods(), mealHabits.forOwner(userId, slot), MealPersonalList.byCode(personal));
 
         MealAiDraftResponse res = new MealAiDraftResponse();
         // Stateless mint (mezo-76f6): no content hash, no persistence — the FE echoes this back
@@ -234,7 +254,13 @@ public class MealAiDraftService {
         if (item.name() == null || item.name().isBlank()) {
             return null;
         }
-        List<AliasHit> aliases = foodAliasService.lookup(ctx.userId(), item.name());
+        List<AliasHit> aliases = new ArrayList<>(foodAliasService.lookup(ctx.userId(), item.name()));
+        MealPersonalList.Entry coded = item.code() == null ? null : ctx.codes().get(item.code());
+        if (coded != null) { // the model said "this is item N of his list": as sure as a well-used alias
+            aliases.add(0, new AliasHit(coded.food().pantryItemId(), coded.food().recipeId(), CODE_ALIAS_USES, Instant.now()));
+        } else if (item.code() != null) {
+            log.warn("Meal AI draft: unknown personal-list code {} for '{}' — matcher decides", item.code(), item.name());
+        }
         MatchResult result = MealLineMatcher.match(item, aliases, MealLineMatcher.shortlist(ctx.matcher(), item),
                 ctx.habits(), ctx.recipeRefs(), ctx.shelf());
 
@@ -330,7 +356,7 @@ public class MealAiDraftService {
 
     private static RecognizedItem withAmount(RecognizedItem i, BigDecimal amount, String unit, AmountSource source) {
         return new RecognizedItem(i.name(), i.searchTerms(), amount, unit, source, i.kcal(), i.proteinG(),
-                i.carbsG(), i.fatG(), i.fiberG(), i.sugarG(), i.saltG(), i.saturatedFatG());
+                i.carbsG(), i.fatG(), i.fiberG(), i.sugarG(), i.saltG(), i.saturatedFatG(), i.code());
     }
 
     /** Matched pantry line: snapshot numbers from the DB row, never the LLM; amount from his words, his usual, else the estimate. */

@@ -6,7 +6,9 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.mrkuhne.mezo.feature.meal.service.MealHabits.HabitStat;
 import io.mrkuhne.mezo.feature.meal.service.MealImageDownscaler;
+import io.mrkuhne.mezo.feature.meal.service.FoodAliasService.AliasHit;
 import io.mrkuhne.mezo.feature.meal.service.MealLineMatcher;
+import io.mrkuhne.mezo.feature.meal.service.MealPersonalList;
 import io.mrkuhne.mezo.feature.meal.service.MealLineMatcher.MatchOption;
 import io.mrkuhne.mezo.feature.meal.service.MealLineMatcher.MatchResult;
 import io.mrkuhne.mezo.feature.meal.service.MealLineMatcher.RecipeRef;
@@ -37,6 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -68,7 +71,6 @@ class MealDraftReplayRunner {
     private static final double USD_INPUT = 0.20;
     private static final double USD_CACHED = 0.02;
     private static final double USD_OUTPUT = 1.20;
-    private static final List<String> NEW_EFFORTS = List.of("none", "low", "medium");
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
 
@@ -99,6 +101,7 @@ class MealDraftReplayRunner {
     private List<RecipeRef> recipes;
     private Map<String, String> shelfIdByCatalogId;
     private List<SavedItem> saved;
+    private Map<UUID, MealPersonalList.Food> foods;
 
     @Test
     void replay() throws Exception {
@@ -117,8 +120,7 @@ class MealDraftReplayRunner {
                 photoCases.size() / PHOTO_RERUNS, PHOTO_RERUNS, textCases.size());
 
         List<Call> calls = new ArrayList<>();
-        List<String> variants = new ArrayList<>(List.of("OLD"));
-        NEW_EFFORTS.forEach(e -> variants.add("NEW-" + e));
+        List<String> variants = new ArrayList<>(List.of(System.getProperty("mezo.replay.variants", "OLD,NEW-none,NEW-low,NEW-medium").split(",")));
         for (String variant : variants) {
             for (Case c : concat(photoCases, textCases)) {
                 Call call = run(variant, c);
@@ -144,6 +146,7 @@ class MealDraftReplayRunner {
         Set<UUID> shelfCatalogIds = new HashSet<>();
         shelf = new ArrayList<>();
         shelfIdByCatalogId = new HashMap<>();
+        foods = new HashMap<>();
         for (JsonNode n : JSON.readTree(dir.resolve("catalog.json").toFile())) {
             PantryCatalogEntity e = new PantryCatalogEntity();
             e.setId(UUID.fromString(n.get("id").asText()));
@@ -155,12 +158,17 @@ class MealDraftReplayRunner {
                 shelfCatalogIds.add(e.getId());
                 shelf.add(new ShelfRef(UUID.fromString(n.get("pantry_item_id").asText()), e.getId(), e.getName()));
                 shelfIdByCatalogId.put(e.getId().toString(), n.get("pantry_item_id").asText());
+                UUID shelfId = UUID.fromString(n.get("pantry_item_id").asText());
+                foods.put(shelfId, new MealPersonalList.Food(shelfId, null, e.getName(),
+                        n.path("serving_amount").asText("100") + " " + n.path("serving_unit").asText("g")));
             }
         }
         matcher = PantryMatcher.of(rows, shelfCatalogIds);
         recipes = new ArrayList<>();
         for (JsonNode n : JSON.readTree(dir.resolve("recipes.json").toFile())) {
-            recipes.add(new RecipeRef(UUID.fromString(n.get("id").asText()), n.get("name").asText()));
+            UUID rid = UUID.fromString(n.get("id").asText());
+            recipes.add(new RecipeRef(rid, n.get("name").asText()));
+            foods.put(rid, new MealPersonalList.Food(null, rid, n.get("name").asText(), "1 adag"));
         }
         saved = new ArrayList<>();
         for (JsonNode n : JSON.readTree(dir.resolve("meal_items.json").toFile())) {
@@ -244,12 +252,15 @@ class MealDraftReplayRunner {
     private Call run(String variant, Case c) {
         try {
             boolean old = variant.equals("OLD");
-            String effort = old ? "high" : variant.substring("NEW-".length());
+            boolean personalList = variant.startsWith("NEWP-");
+            List<MealPersonalList.Entry> personal = personalList
+                    ? MealPersonalList.top(habits(c.excludedMeals(), null), foods, MealPersonalList.LIMIT) : List.of();
+            String effort = old ? "high" : variant.substring(variant.indexOf('-') + 1);
             ObjectNode body = JSON.createObjectNode();
             body.put("model", MODEL);
             body.put("reasoning_effort", effort);
             ArrayNode messages = body.putArray("messages");
-            messages.addObject().put("role", "system").put("content", old ? oldPrompt : MealRecognition.systemPrompt());
+            messages.addObject().put("role", "system").put("content", old ? oldPrompt : MealRecognition.systemPrompt(MealPersonalList.promptSection(personal), true));
             ObjectNode user = messages.addObject().put("role", "user");
             if (c.photo() != null) {
                 byte[] bytes = old ? c.photo() : MealImageDownscaler.downscale(c.photo());
@@ -297,8 +308,7 @@ class MealDraftReplayRunner {
                 slot = rec.slot() != null ? rec.slot() : "snack";
                 Map<UUID, HabitStat> habits = habits(c.excludedMeals(), slot);
                 for (RecognizedItem item : rec.items()) {
-                    MatchResult m = MealLineMatcher.match(item, List.of(), MealLineMatcher.shortlist(matcher, item), habits,
-                            recipes, shelf);
+                    MatchResult m = matchItem(item, habits, MealPersonalList.byCode(personal));
                     if (m.pick() != null) {
                         picked.add(idOf(m.pick()));
                         pickedOrAlt.add(idOf(m.pick()));
@@ -312,6 +322,17 @@ class MealDraftReplayRunner {
             return new Call(variant, c, 0, 0, 0, 0, Set.of(), Set.of(), "", e.getClass().getSimpleName() + ": "
                     + msg.substring(0, Math.min(120, msg.length())));
         }
+    }
+
+    /** The production matching, incl. the personal-list code as a dominant alias (as MealAiDraftService does). */
+    private MatchResult matchItem(RecognizedItem item, Map<UUID, HabitStat> habits,
+            Map<Integer, MealPersonalList.Entry> codes) {
+        List<AliasHit> aliases = new ArrayList<>();
+        MealPersonalList.Entry coded = item.code() == null ? null : codes.get(item.code());
+        if (coded != null) {
+            aliases.add(new AliasHit(coded.food().pantryItemId(), coded.food().recipeId(), 1_000_000, Instant.now()));
+        }
+        return MealLineMatcher.match(item, aliases, MealLineMatcher.shortlist(matcher, item), habits, recipes, shelf);
     }
 
     private static void addIf(Set<String> into, JsonNode id) {
@@ -346,7 +367,7 @@ class MealDraftReplayRunner {
             if (id == null) {
                 continue;
             }
-            boolean inSlot = slot.equals(i.slot());
+            boolean inSlot = slot != null && slot.equals(i.slot());
             out.merge(UUID.fromString(id), new HabitStat(1, i.createdAt(), inSlot ? 1 : 0),
                     (a, b) -> new HabitStat(a.logs() + 1, a.lastLoggedAt().isAfter(b.lastLoggedAt())
                             ? a.lastLoggedAt() : b.lastLoggedAt(), a.logsInSlot() + b.logsInSlot()));
@@ -416,12 +437,12 @@ class MealDraftReplayRunner {
                     "" + hitsWithAlternatives(c), "" + c.picked().size(), "\"" + String.join(" ", c.picked()) + "\"",
                     c.error() == null ? "" : c.error())).append('\n');
         }
-        Files.writeString(out.resolve("cases.csv"), csv);
+        Files.writeString(out.resolve("cases" + System.getProperty("mezo.replay.tag", "") + ".csv"), csv);
 
         StringBuilder md = new StringBuilder("# Meal draft replay\n\n");
         md.append("Ship criteria: p95 <= 12000 ms, same-photo consistency >= 90 %, agreement >= OLD.\n\n");
-        md.append("| variant | calls (ok/err) | p50 ms | p95 ms | photo p95 ms | consistency | agreement | agreement incl. alternatives | cost / call USD | total USD |\n");
-        md.append("|---|---|---|---|---|---|---|---|---|---|\n");
+        md.append("| variant | calls (ok/err) | p50 ms | p95 ms | photo p95 ms | consistency | per-line consistency | agreement | agreement incl. alternatives | cost / call USD | total USD |\n");
+        md.append("|---|---|---|---|---|---|---|---|---|---|---|\n");
         Map<String, List<Call>> byVariant = new LinkedHashMap<>();
         calls.forEach(c -> byVariant.computeIfAbsent(c.variant(), k -> new ArrayList<>()).add(c));
         for (var e : byVariant.entrySet()) {
@@ -432,16 +453,16 @@ class MealDraftReplayRunner {
             int hit = ok.stream().mapToInt(MealDraftReplayRunner::hits).sum();
             int hitAlt = ok.stream().mapToInt(MealDraftReplayRunner::hitsWithAlternatives).sum();
             double cost = ok.stream().mapToDouble(Call::cost).sum();
-            md.append(String.format(Locale.ROOT, "| %s | %d/%d | %d | %d | %d | %s | %s | %s | %.4f | %.3f |%n", e.getKey(),
+            md.append(String.format(Locale.ROOT, "| %s | %d/%d | %d | %d | %d | %s | %s | %s | %s | %.4f | %.3f |%n", e.getKey(),
                     ok.size(), e.getValue().size() - ok.size(), percentile(lat, 0.5), percentile(lat, 0.95),
-                    percentile(photoLat, 0.95), pct(consistency(ok), 1), pct(hit, gold), pct(hitAlt, gold),
+                    percentile(photoLat, 0.95), pct(consistency(ok), 1), pct(lineConsistency(ok), 1), pct(hit, gold), pct(hitAlt, gold),
                     ok.isEmpty() ? 0 : cost / ok.size(), cost));
         }
         md.append("\nConsistency = share of photo reruns whose picked pantry/recipe id set equals the majority set of "
                 + "its photo. Agreement = saved pantry/recipe lines (both counted per meal, estimates excluded) whose id "
                 + "the draft picked; text cases and photos pooled. NEW matcher runs without learned aliases; habits "
                 + "come from all other saved meals.\n");
-        Files.writeString(out.resolve("summary.md"), md.toString());
+        Files.writeString(out.resolve("summary" + System.getProperty("mezo.replay.tag", "") + ".md"), md.toString());
     }
 
     /** Photo reruns only: returns the share (0..1) packed as a fraction string input for {@link #pct}. */
@@ -466,5 +487,88 @@ class MealDraftReplayRunner {
 
     private static String pct(int num, int den) {
         return den == 0 ? "n/a" : String.format(Locale.ROOT, "%.0f %%", 100.0 * num / den);
+    }
+
+    // ---- offline re-scoring of saved answers (no API spend) ----------------------------------------------
+
+    /** Re-scores {@code out/answers/} with the CURRENT matcher: {@code -Dmezo.replay.dir=<dir> -Dmezo.replay.rescore=true}. */
+    @Test
+    @EnabledIfSystemProperty(named = "mezo.replay.rescore", matches = "true")
+    void rescore() throws Exception {
+        dir = Path.of(System.getProperty("mezo.replay.dir"));
+        load();
+        List<Case> cases = concat(photoCases(), textCases());
+        Set<String> reachable = new HashSet<>(shelfIdByCatalogId.values());
+        recipes.forEach(r -> reachable.add(r.id().toString()));
+        StringBuilder md = new StringBuilder("| variant | whole-set consistency | per-line consistency | agreement | incl. alternatives |\n|---|---|---|---|---|\n");
+        StringBuilder miss = new StringBuilder();
+        for (String variant : System.getProperty("mezo.replay.variants", "NEW-none,NEW-low,NEW-medium").split(",")) {
+            List<Call> calls = new ArrayList<>();
+            Map<String, Integer> kinds = new LinkedHashMap<>();
+            for (Case c : cases) {
+                Path f = dir.resolve("out/answers").resolve(variant + "_" + c.caseId() + "_" + c.rerun() + ".json");
+                if (!Files.exists(f)) {
+                    continue;
+                }
+                Recognition rec = MealRecognition.parse(Files.readString(f));
+                String slot = rec.slot() != null ? rec.slot() : "snack";
+                Map<UUID, HabitStat> habits = habits(c.excludedMeals(), slot);
+                Set<String> picked = new TreeSet<>();
+                Set<String> pickedOrAlt = new TreeSet<>();
+                Set<String> inShortlist = new HashSet<>();
+                for (RecognizedItem item : rec.items()) {
+                    var shortlist = MealLineMatcher.shortlist(matcher, item);
+                    shortlist.forEach(sc -> inShortlist.add(shelfIdByCatalogId.getOrDefault(sc.food().getId().toString(), sc.food().getId().toString())));
+                    MatchResult m = matchItem(item, habits, MealPersonalList.byCode(
+                            variant.startsWith("NEWP-") ? MealPersonalList.top(habits(c.excludedMeals(), null), foods,
+                                    MealPersonalList.LIMIT) : List.of()));
+                    for (RecipeRef r : recipes) {
+                        if (item.searchTerms() != null && PantryMatcher.score(item.name(), r.name()) > 0) {
+                            inShortlist.add(r.id().toString());
+                        }
+                    }
+                    if (m.pick() != null) {
+                        picked.add(idOf(m.pick()));
+                        pickedOrAlt.add(idOf(m.pick()));
+                        m.alternatives().stream().filter(a -> !a.isEstimate()).forEach(a -> pickedOrAlt.add(idOf(a)));
+                    }
+                }
+                calls.add(new Call(variant, c, 0, 0, 0, 0, picked, pickedOrAlt, slot, null));
+                for (String g : c.gold()) {
+                    String kind = !reachable.contains(g) ? "A not on shelf/recipes"
+                            : picked.contains(g) ? "B hit"
+                            : pickedOrAlt.contains(g) ? "C in alternatives"
+                            : inShortlist.contains(g) ? "D shortlisted, lost the ranking" : "E never shortlisted (naming)";
+                    kinds.merge(kind, 1, Integer::sum);
+                }
+            }
+            int gold = calls.stream().mapToInt(c -> c.c().gold().size()).sum();
+            double[] cons = consistency(calls);
+            md.append(String.format(Locale.ROOT, "| %s | %s | %s | %s | %s |%n", variant, pct(cons, 1),
+                    pct(lineConsistency(calls), 1), pct(calls.stream().mapToInt(MealDraftReplayRunner::hits).sum(), gold),
+                    pct(calls.stream().mapToInt(MealDraftReplayRunner::hitsWithAlternatives).sum(), gold)));
+            miss.append(variant).append(" gold lines by outcome: ").append(new TreeMap<>(kinds)).append('\n');
+        }
+        Files.createDirectories(dir.resolve("out"));
+        Files.writeString(dir.resolve("out/rescore.md"), md + "\n" + miss);
+        System.out.println(md + "\n" + miss);
+    }
+
+    /** Per-line: over every (rerun, picked id) of a photo, the share of that photo's reruns that also picked the id. */
+    private static double[] lineConsistency(List<Call> calls) {
+        Map<String, List<Set<String>>> byPhoto = new LinkedHashMap<>();
+        calls.stream().filter(c -> c.c().kind().equals("photo"))
+                .forEach(c -> byPhoto.computeIfAbsent(c.c().caseId(), k -> new ArrayList<>()).add(c.picked()));
+        double sum = 0;
+        double n = 0;
+        for (List<Set<String>> sets : byPhoto.values()) {
+            for (Set<String> set : sets) {
+                for (String id : set) {
+                    sum += sets.stream().filter(x -> x.contains(id)).count() / (double) sets.size();
+                    n++;
+                }
+            }
+        }
+        return new double[] {sum, n};
     }
 }

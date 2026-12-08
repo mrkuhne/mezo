@@ -408,4 +408,44 @@ class MealAiDraftServiceIT extends AbstractIntegrationTest {
         assertThat(estimate.getRecipeId()).isNull();
         assertThat(estimate.getKcal()).isEqualByComparingTo("150");
     }
+
+    @Autowired
+    private io.mrkuhne.mezo.support.populator.MealPopulator mealPopulator;
+
+    @Test
+    void personalCode_mapsToShelfItem() {
+        UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
+        PantryItemEntity usual = pantryItemPopulator.createFood(owner, "Teljes kiőrlésű pehely", LocalDate.now().plusDays(30));
+        mealPopulator.createPantryMeal(owner, usual, LocalDate.now().minusDays(1)); // he logs it, so it is on his list: code 1
+
+        // The said word shares nothing with the shelf name; only the code can resolve it.
+        String json = """
+            {"slot":"breakfast","title":null,"note":null,"items":[
+              {"name":"zabkása","searchTerms":[],"amount":50,"unit":"g","amountSource":"stated","code":1,
+               "kcal":190,"proteinG":7,"carbsG":32,"fatG":3}
+            ]}""";
+        MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
+
+        MealAiDraftItem line = res.getItems().getFirst();
+        assertThat(line.getSource()).isEqualTo("pantry");
+        assertThat(line.getPantryItemId()).isEqualTo(usual.getId());
+        assertThat(line.getNeedsReview()).isFalse();
+        assertThat(line.getAlternatives()).isEmpty();
+        assertThat(line.getAmount()).isEqualByComparingTo("50");
+    }
+
+    @Test
+    void unknownCode_fallsBackToMatcher() {
+        UUID owner = databasePopulator.populateUser(OWNER_EMAIL);
+        PantryItemEntity pantry = pantryItemPopulator.createFood(owner, "Zabpehely", LocalDate.now().plusDays(30));
+
+        String json = """
+            {"slot":"breakfast","title":null,"note":null,"items":[
+              {"name":"zabpehely","searchTerms":[],"amount":60,"unit":"g","amountSource":"stated","code":99,
+               "kcal":220,"proteinG":8,"carbsG":38,"fatG":4}
+            ]}""";
+        MealAiDraftResponse res = service.draft(owner, LocalDate.now(), "[fake-meal:" + json + "]", null);
+
+        assertThat(res.getItems().getFirst().getPantryItemId()).isEqualTo(pantry.getId()); // by name, the code was ignored
+    }
 }

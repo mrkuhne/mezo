@@ -84,6 +84,12 @@
               "number",
               "null"
             ]
+          },
+          "code": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -100,7 +106,8 @@
           "fiberG",
           "sugarG",
           "saltG",
-          "saturatedFatG"
+          "saturatedFatG",
+          "code"
         ]
       }
     }

@@ -21,7 +21,16 @@ public final class MealRecognition {
     /** One recognized food. Macros are the model's estimate for {@code amount} — a fallback, never used for a matched line. */
     public record RecognizedItem(String name, List<String> searchTerms, BigDecimal amount, String unit,
             AmountSource amountSource, BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG,
-            BigDecimal fatG, BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG) {
+            BigDecimal fatG, BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG,
+            Integer code) {
+
+        /** Without a personal-list code. */
+        public RecognizedItem(String name, List<String> searchTerms, BigDecimal amount, String unit,
+                AmountSource amountSource, BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG,
+                BigDecimal fatG, BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG) {
+            this(name, searchTerms, amount, unit, amountSource, kcal, proteinG, carbsG, fatG, fiberG, sugarG, saltG,
+                saturatedFatG, null);
+        }
     }
 
     public record Recognition(String slot, String title, String note, List<RecognizedItem> items) {
@@ -38,7 +47,7 @@ public final class MealRecognition {
                    "amountSource":"stated"|"estimated",
                    "kcal":number,"proteinG":number,"carbsG":number,"fatG":number,
                    "fiberG":number|null,"sugarG":number|null,"saltG":number|null,
-                   "saturatedFatG":number|null}]}
+                   "saturatedFatG":number|null,"code":integer|null}]}
         Rules:
         - name: the food in plain Hungarian, as the user would say it ("alma", "rozskenyér", "protein müzli").
         - searchTerms: 0-4 short Hungarian synonyms, generic names and brand words read from the packaging
@@ -54,6 +63,10 @@ public final class MealRecognition {
           cheese, butter, coconut and fatty meat it is a large share of fatG, and omitting it
           made those meals score as if they had none. Use null ONLY when you genuinely cannot
           estimate the value; never write 0 to mean "unknown".
+        - code: the number of the matching line of the PERSONAL LIST (the user's own foods, given below the rules)
+          when the food is plausibly that item (the same food in the user's usual brand or form); otherwise null.
+          A whole plate that looks like a listed recipe is ONE item carrying that recipe's code. Always null when
+          no personal list is given. Never invent a number.
         - Nothing edible recognized: "items":[].
         - title: short Hungarian meal title; note: only genuinely useful remarks, else null.
         """;
@@ -80,10 +93,16 @@ public final class MealRecognition {
         return SYSTEM_PROMPT_NEUTRAL;
     }
 
+    /** The prompt followed by the owner's personal list ({@link MealPersonalList#promptSection}); blank list = plain prompt. */
+    public static String systemPrompt(String personalSection, boolean hungarian) {
+        String base = hungarian ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
+        return personalSection == null || personalSection.isBlank() ? base : base + "\n" + personalSection;
+    }
+
     /** Raw answer shape: the enum and the search-term list are normalised after reading. */
     private record RawItem(String name, List<String> searchTerms, BigDecimal amount, String unit,
             String amountSource, BigDecimal kcal, BigDecimal proteinG, BigDecimal carbsG, BigDecimal fatG,
-            BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG) {
+            BigDecimal fiberG, BigDecimal sugarG, BigDecimal saltG, BigDecimal saturatedFatG, Integer code) {
     }
 
     private record Raw(String slot, String title, String note, List<RawItem> items) {
@@ -108,6 +127,6 @@ public final class MealRecognition {
             .filter(t -> t != null && !t.isBlank()).map(String::strip).limit(MAX_SEARCH_TERMS).toList();
         AmountSource source = "stated".equalsIgnoreCase(r.amountSource()) ? AmountSource.STATED : AmountSource.ESTIMATED;
         return new RecognizedItem(r.name(), terms, r.amount(), r.unit(), source, r.kcal(), r.proteinG(),
-            r.carbsG(), r.fatG(), r.fiberG(), r.sugarG(), r.saltG(), r.saturatedFatG());
+            r.carbsG(), r.fatG(), r.fiberG(), r.sugarG(), r.saltG(), r.saturatedFatG(), r.code());
     }
 }

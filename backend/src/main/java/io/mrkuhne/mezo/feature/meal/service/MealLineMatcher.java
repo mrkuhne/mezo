@@ -25,7 +25,7 @@ public final class MealLineMatcher {
     static final int ALIAS_DOMINANCE = 2;
     /** Habit weight: logs/{@value} (capped at 1) × {@link #HABIT_LOG_WEIGHT}. */
     static final int HABIT_LOGS_CAP = 10;
-    static final double HABIT_LOG_WEIGHT = 0.25;
+    static final double HABIT_LOG_WEIGHT = 0.5;
     static final double HABIT_SLOT_BONUS = 0.10;
     /** HIGH needs the top score at least this high... */
     static final double HIGH_MIN_SCORE = 0.6;
@@ -113,7 +113,11 @@ public final class MealLineMatcher {
         }
         options.sort(Comparator.comparingDouble(MatchOption::score).reversed()
             .thenComparing(Comparator.comparingInt((MatchOption o) -> o.habit().logs()).reversed())
-            .thenComparing(MatchOption::name));
+            .thenComparing((MatchOption o) -> o.pantryItemId() == null && o.recipeId() == null ? 1 : 0) // on the shelf / a recipe first
+            .thenComparingInt(o -> o.name().length())
+            .thenComparing(MatchOption::name)
+            .thenComparing(o -> String.valueOf(o.pantryItemId() != null ? o.pantryItemId()
+                : o.recipeId() != null ? o.recipeId() : o.catalogId())));
 
         if (options.isEmpty() || options.get(0).score() < LOW_MIN_SCORE) {
             return new MatchResult(null, Confidence.NONE, List.of());

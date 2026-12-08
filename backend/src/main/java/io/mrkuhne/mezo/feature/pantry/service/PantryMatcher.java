@@ -65,7 +65,7 @@ public final class PantryMatcher {
         }
         List<Candidate> hits = new ArrayList<>();
         for (Indexed row : rows) {
-            double matched = said.stream().mapToDouble(word -> weight(word, row.words())).sum();
+            double matched = matchedWeight(said, row.words());
             if (matched == 0) {
                 continue;
             }
@@ -88,8 +88,24 @@ public final class PantryMatcher {
             return 0;
         }
         Set<String> words = new LinkedHashSet<>(tokens(foodName));
-        double matched = said.stream().mapToDouble(word -> weight(word, words)).sum();
-        return matched / said.size();
+        return matchedWeight(said, words) / said.size();
+    }
+
+    /**
+     * Sum of the word weights; two ADJACENT said words that together spell one food word count as both matched
+     * ("chia mag" ~ "Chiamag") — Hungarian compounds are written together on the shelf and apart in speech.
+     */
+    private static double matchedWeight(List<String> said, Set<String> foodWords) {
+        double sum = 0;
+        for (int i = 0; i < said.size(); i++) {
+            if (i + 1 < said.size() && foodWords.contains(said.get(i) + said.get(i + 1))) {
+                sum += 2;
+                i++;
+                continue;
+            }
+            sum += weight(said.get(i), foodWords);
+        }
+        return sum;
     }
 
     /**
