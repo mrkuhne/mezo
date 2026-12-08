@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="wholegrain-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wholegrain-kernel" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#fff2c2"/><stop offset="0.35" stop-color="#f0c45a"/>
+      <stop offset="0.8" stop-color="#c48a26"/><stop offset="1" stop-color="#8a5a14"/>
+    </radialGradient>
+    <linearGradient id="wholegrain-stem" x1="0" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e2b04a"/><stop offset="1" stop-color="#9a6a1c"/>
+    </linearGradient>
+    <linearGradient id="wholegrain-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="109" rx="24" ry="4.5" fill="url(#wholegrain-shadow)"/>
+  <g transform="rotate(18 60 86)">
+    <path d="M60 58 L60 110" stroke="url(#wholegrain-stem)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="52.5" cy="66" rx="7" ry="11" transform="rotate(-26 52.5 66)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="66" rx="7" ry="11" transform="rotate(26 67.5 66)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="52.5" cy="52" rx="7" ry="11" transform="rotate(-26 52.5 52)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="52" rx="7" ry="11" transform="rotate(26 67.5 52)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="52.5" cy="38" rx="7" ry="11" transform="rotate(-26 52.5 38)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="38" rx="7" ry="11" transform="rotate(26 67.5 38)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="52.5" cy="24" rx="7" ry="11" transform="rotate(-26 52.5 24)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="24" rx="7" ry="11" transform="rotate(26 67.5 24)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="60" cy="12" rx="7" ry="11" transform="rotate(0 60 12)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="50.5" cy="62" rx="2.2" ry="4.2" transform="rotate(-26 52.5 66)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="50.5" cy="48" rx="2.2" ry="4.2" transform="rotate(-26 52.5 52)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="50.5" cy="34" rx="2.2" ry="4.2" transform="rotate(-26 52.5 38)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="50.5" cy="20" rx="2.2" ry="4.2" transform="rotate(-26 52.5 24)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="58" cy="8" rx="2.2" ry="4.2" transform="rotate(0 60 12)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+  </g>
+  <g transform="rotate(-18 60 86)">
+    <path d="M60 58 L60 110" stroke="url(#wholegrain-stem)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="52.5" cy="66" rx="7" ry="11" transform="rotate(-26 52.5 66)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="66" rx="7" ry="11" transform="rotate(26 67.5 66)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="52.5" cy="52" rx="7" ry="11" transform="rotate(-26 52.5 52)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="52" rx="7" ry="11" transform="rotate(26 67.5 52)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="52.5" cy="38" rx="7" ry="11" transform="rotate(-26 52.5 38)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="38" rx="7" ry="11" transform="rotate(26 67.5 38)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="52.5" cy="24" rx="7" ry="11" transform="rotate(-26 52.5 24)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="67.5" cy="24" rx="7" ry="11" transform="rotate(26 67.5 24)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="60" cy="12" rx="7" ry="11" transform="rotate(0 60 12)" fill="url(#wholegrain-kernel)"/>
+    <ellipse cx="50.5" cy="62" rx="2.2" ry="4.2" transform="rotate(-26 52.5 66)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="50.5" cy="48" rx="2.2" ry="4.2" transform="rotate(-26 52.5 52)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="50.5" cy="34" rx="2.2" ry="4.2" transform="rotate(-26 52.5 38)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="50.5" cy="20" rx="2.2" ry="4.2" transform="rotate(-26 52.5 24)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <ellipse cx="58" cy="8" rx="2.2" ry="4.2" transform="rotate(0 60 12)" fill="url(#wholegrain-gloss)" opacity="0.9"/>
+    <circle cx="51" cy="35" r="2.2" fill="#fff" opacity="0.9"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="macro-kcal-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="macro-kcal-outer" cx="40%" cy="70%" r="80%">
+      <stop offset="0" stop-color="#ffd25a"/><stop offset="0.45" stop-color="#ff8a2a"/>
+      <stop offset="0.8" stop-color="#e2461c"/><stop offset="1" stop-color="#a42812"/>
+    </radialGradient>
+    <radialGradient id="macro-kcal-inner" cx="45%" cy="75%" r="75%">
+      <stop offset="0" stop-color="#fffbe0"/><stop offset="0.45" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffb23a"/>
+    </radialGradient>
+    <linearGradient id="macro-kcal-gloss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="30" ry="5.5" fill="url(#macro-kcal-shadow)"/>
+  <path d="M60 10 C64 26 82 36 86 58 C90 80 78 104 60 104 C42 104 30 88 32 70 C33 58 40 50 46 44 C46 54 50 60 55 62 C52 46 54 26 60 10 Z" fill="url(#macro-kcal-outer)"/>
+  <path d="M61 52 C64 62 74 68 74 82 C74 94 68 101 60 101 C51 101 45 94 46 84 C47 76 52 72 55 68 C55 74 57 78 60 79 C58 70 58 60 61 52 Z" fill="url(#macro-kcal-inner)"/>
+  <path d="M40 62 C36 72 37 84 43 92 C41 82 42 72 46 64 C48 58 52 52 54 46 C48 50 43 56 40 62 Z" fill="url(#macro-kcal-gloss)" opacity="0.8"/>
+  <circle cx="43" cy="78" r="2.8" fill="#fff" opacity="0.9"/>
+</svg>

@@ -4,22 +4,19 @@ import BoopDesign
 /// Kinézet (light mode, mezo-r36n9.288.27): three tiles, each a tiny drawn page in its look — Sötét, Világos,
 /// Rendszer szerint (half and half). The choice is stored at once and the whole app follows it.
 struct AppearanceCard: View {
-    static var visible: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "appearanceCard")
-        #else
-        false
-        #endif
-    }
-
     @AppStorage(VKAppearance.storageKey) private var raw = VKAppearance.fallback.rawValue
 
     var body: some View {
         VKGlassCard(padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
-                    Image(systemName: "circle.lefthalf.filled").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
-                        .accessibilityHidden(true)
+                    // a drawn half-moon (no SF Symbols in Boop besides chevrons)
+                    ZStack {
+                        Circle().strokeBorder(VK.ink3, lineWidth: 1.5)
+                        Circle().fill(VK.ink3).mask(HStack(spacing: 0) { Rectangle(); Color.clear })
+                    }
+                    .frame(width: 14, height: 14)
+                    .accessibilityHidden(true)
                     Text("Kinézet").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 }
                 HStack(spacing: 10) {

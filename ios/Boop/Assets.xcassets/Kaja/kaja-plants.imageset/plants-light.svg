@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="plants-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="plants-stem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9ef0b4"/><stop offset=".5" stop-color="#4dc773"/><stop offset="1" stop-color="#23824a"/>
+    </linearGradient>
+    <radialGradient id="plants-sprout" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#c8ffd6"/><stop offset=".4" stop-color="#4dc773"/><stop offset="1" stop-color="#1d6e3c"/>
+    </radialGradient>
+    <radialGradient id="plants-leaf" cx="30%" cy="30%" r="85%">
+      <stop offset="0" stop-color="#e6ffa6"/><stop offset=".4" stop-color="#8ccc38"/><stop offset="1" stop-color="#3f7a12"/>
+    </radialGradient>
+    <radialGradient id="plants-berry" cx="35%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#ffb4bc"/><stop offset=".35" stop-color="#ec3a4e"/>
+      <stop offset=".85" stop-color="#a3142a"/><stop offset="1" stop-color="#6e0a1c"/>
+    </radialGradient>
+    <radialGradient id="plants-berry-rim" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff9aa8" stop-opacity=".6"/><stop offset="1" stop-color="#ff9aa8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plants-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="106" rx="42" ry="8" fill="url(#plants-shadow)"/>
+  <!-- sprout -->
+  <path d="M60 102 C60 82 61 62 60 46" fill="none" stroke="url(#plants-stem)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 46 C50 28 30 28 26 40 C32 54 50 56 60 46 Z" fill="url(#plants-sprout)"/>
+  <path d="M60 44 C66 24 88 20 94 32 C90 48 72 54 60 44 Z" fill="url(#plants-sprout)"/>
+  <path d="M33 38 C38 32 46 32 52 36 C44 35 38 37 35 42 Z" fill="url(#plants-gloss)" opacity=".85"/>
+  <path d="M68 33 C74 27 82 25 88 28 C80 28 74 31 70 36 Z" fill="url(#plants-gloss)" opacity=".85"/>
+  <!-- leaf -->
+  <path d="M52 100 C32 98 16 82 16 56 C38 60 52 76 52 100 Z" fill="url(#plants-leaf)"/>
+  <path d="M50 96 Q40 78 21 61" fill="none" stroke="#e4f9b0" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+  <path d="M21 62 C22 72 26 80 32 86 C26 78 24 70 24 63 Z" fill="url(#plants-gloss)" opacity=".7"/>
+  <!-- berry -->
+  <path d="M80 66 Q82 56 90 51" fill="none" stroke="#3b7a2a" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M86 54 C90 46 100 46 104 50 C100 56 92 58 86 54 Z" fill="url(#plants-sprout)"/>
+  <circle cx="80" cy="84" r="18" fill="url(#plants-berry)"/>
+  <ellipse cx="85" cy="96" rx="9" ry="4" fill="url(#plants-berry-rim)"/>
+  <ellipse cx="73" cy="75" rx="7" ry="4.5" fill="url(#plants-gloss)" transform="rotate(-35 73 75)"/>
+  <circle cx="71" cy="83" r="2.4" fill="#fff" opacity=".85"/>
+</svg>

@@ -11,6 +11,10 @@ struct BoopApp: App {
         ReminderPresenter.install()     // the bedtime reminder also shows while Boop is open
         KeyboardDismiss.install()       // a tap outside the text closes the keyboard, on every screen
         #if DEBUG
+        // `-appearance light|dark|system` (review): stores the Kinézet choice as if picked on the Fiók sheet.
+        if let look = UserDefaults.standard.string(forKey: "appearance").flatMap(VKAppearance.init(rawValue:)) {
+            UserDefaults.standard.set(look.rawValue, forKey: VKAppearance.storageKey)
+        }
         // Simulator review of a notification tap from a cold launch: the cover is asked for before any view exists.
         if let cold = UserDefaults.standard.string(forKey: "previewColdTap").flatMap({ RitmusCover(route: "boop://" + $0) }) {
             RitmusRouter.shared.open(cold)

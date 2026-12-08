@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "food-palacsinta.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"food-palacsinta.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"food-palacsinta-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

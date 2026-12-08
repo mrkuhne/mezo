@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="legumes-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="legumes-pod" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8ee7c"/><stop offset=".5" stop-color="#5aae2c"/><stop offset="1" stop-color="#2c6a17"/>
+    </linearGradient>
+    <linearGradient id="legumes-inside" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a5e18"/><stop offset="1" stop-color="#4f9a2a"/>
+    </linearGradient>
+    <radialGradient id="legumes-pea" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#eaffb0"/><stop offset=".4" stop-color="#7cd03a"/><stop offset="1" stop-color="#2f7212"/>
+    </radialGradient>
+    <radialGradient id="legumes-nut" cx="35%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#f8d8a6"/><stop offset=".4" stop-color="#d99e59"/>
+      <stop offset=".85" stop-color="#9a5e28"/><stop offset="1" stop-color="#6e3f18"/>
+    </radialGradient>
+    <linearGradient id="legumes-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="58" cy="106" rx="44" ry="8" fill="url(#legumes-shadow)"/>
+  <g transform="rotate(-20 56 60)">
+    <path d="M8 62 C20 38 82 32 100 50 C92 70 40 84 8 62 Z" fill="url(#legumes-inside)"/>
+    <path d="M8 62 C20 38 82 32 100 50 C96 46 84 42 70 42 C46 42 24 50 8 62 Z" fill="url(#legumes-pod)"/>
+    <circle cx="28" cy="58" r="8" fill="url(#legumes-pea)"/>
+    <circle cx="46" cy="55" r="9.5" fill="url(#legumes-pea)"/>
+    <circle cx="65" cy="53" r="9.5" fill="url(#legumes-pea)"/>
+    <circle cx="83" cy="52" r="8" fill="url(#legumes-pea)"/>
+    <g fill="#fff" opacity=".85"><circle cx="25" cy="55" r="2"/><circle cx="43" cy="51" r="2.3"/><circle cx="62" cy="49" r="2.3"/><circle cx="80" cy="49" r="2"/></g>
+    <path d="M8 62 C30 70 76 66 100 50 C92 78 36 90 8 62 Z" fill="url(#legumes-pod)"/>
+    <path d="M18 70 C36 76 68 72 88 62 C70 76 40 80 18 70 Z" fill="url(#legumes-gloss)" opacity=".75"/>
+    <path d="M100 50 Q106 44 108 36" fill="none" stroke="#3f8a1f" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(88 84) rotate(28)">
+    <path d="M0 -21 C11 -13 14 4 9 14 C5 21 -5 21 -9 14 C-14 4 -11 -13 0 -21 Z" fill="url(#legumes-nut)"/>
+    <g fill="none" stroke="#7a461c" stroke-width="1.8" stroke-linecap="round" opacity=".5">
+      <path d="M-4 -6 l1 3"/><path d="M3 -2 l1 3"/><path d="M-5 6 l1 3"/><path d="M4 9 l1 3"/><path d="M0 -13 l1 3"/>
+    </g>
+    <path d="M-3 -16 C-9 -9 -10 2 -7 10 C-6 2 -5 -8 -1 -15 Z" fill="url(#legumes-gloss)" opacity=".85"/>
+    <circle cx="-5" cy="12" r="1.8" fill="#fff" opacity=".8"/>
+  </g>
+</svg>

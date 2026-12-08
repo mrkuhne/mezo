@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-flame-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-flame-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="edzes-flame-body" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd06a"/><stop offset="0.4" stop-color="#fa8521"/><stop offset="0.85" stop-color="#d9420c"/><stop offset="1" stop-color="#9c2706"/></radialGradient>
+    <radialGradient id="edzes-flame-core" cx="45%" cy="65%" r="65%"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.45" stop-color="#ffe066"/><stop offset="1" stop-color="#ffb02e"/></radialGradient>
+    <linearGradient id="edzes-flame-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb36b" stop-opacity="0.8"/><stop offset="0.3" stop-color="#ffb36b" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="34" ry="6" fill="url(#edzes-flame-shadow)"/>
+  <path d="M60 8 C66 28 90 40 90 70 C90 92 76 104 60 104 C44 104 30 92 30 70 C30 56 38 46 44 38 C46 48 50 54 55 57 C52 40 54 22 60 8 Z" fill="url(#edzes-flame-body)"/>
+  <path d="M60 8 C66 28 90 40 90 70 C90 92 76 104 60 104 C44 104 30 92 30 70 C30 56 38 46 44 38 C46 48 50 54 55 57 C52 40 54 22 60 8 Z" fill="url(#edzes-flame-rim)"/>
+  <path d="M60 50 C65 61 76 70 76 83 C76 95 69 102 60 102 C51 102 44 95 44 85 C44 74 54 66 60 50 Z" fill="url(#edzes-flame-core)"/>
+  <path d="M38 66 C38 56 43 49 46 45 C46 52 44 60 44 68 C44 76 46 82 48 86 C42 82 38 74 38 66 Z" fill="url(#edzes-flame-gloss)" opacity=".85"/>
+  <circle cx="42" cy="78" r="2.6" fill="#fff" opacity=".9"/>
+</svg>

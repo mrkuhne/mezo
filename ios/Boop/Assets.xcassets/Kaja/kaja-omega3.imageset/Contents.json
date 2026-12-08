@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "omega3.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"omega3.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"omega3-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

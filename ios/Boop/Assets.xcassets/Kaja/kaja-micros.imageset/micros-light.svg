@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="micros-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="micros-violet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6dbff"/><stop offset="0.3" stop-color="#b88ff2"/>
+      <stop offset="0.8" stop-color="#7a4fd0"/><stop offset="1" stop-color="#4f2f99"/>
+    </linearGradient>
+    <linearGradient id="micros-white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#f1eefa"/>
+      <stop offset="0.85" stop-color="#bdb5d4"/><stop offset="1" stop-color="#8c83a8"/>
+    </linearGradient>
+    <linearGradient id="micros-rim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#e2d4ff" stop-opacity="0.7"/><stop offset="0.35" stop-color="#e2d4ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="micros-tab-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e7dcff"/><stop offset="1" stop-color="#b9a4ec"/>
+    </linearGradient>
+    <linearGradient id="micros-tab-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9a4ec"/><stop offset="1" stop-color="#6c4cb8"/>
+    </linearGradient>
+    <linearGradient id="micros-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="62" cy="106" rx="42" ry="5.5" fill="url(#micros-shadow)"/>
+  <!-- tablet -->
+  <g>
+    <path d="M73 82 L73 88 A15 8 0 0 0 103 88 L103 82 Z" fill="url(#micros-tab-side)"/>
+    <ellipse cx="88" cy="82" rx="15" ry="8" fill="url(#micros-tab-top)"/>
+    <path d="M79 79 L97 85" stroke="#8f74d6" stroke-opacity="0.6" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="82" cy="78.5" rx="5" ry="1.8" fill="#fff" opacity="0.9"/>
+  </g>
+  <!-- capsule -->
+  <g transform="rotate(-35 60 55)">
+    <path d="M60 44 L37 44 A16 16 0 0 0 37 76 L60 76 Z" fill="url(#micros-violet)"/>
+    <path d="M60 44 L83 44 A16 16 0 0 1 83 76 L60 76 Z" fill="url(#micros-white)"/>
+    <path d="M37 44 L83 44 A16 16 0 0 1 83 76 L37 76 A16 16 0 0 1 37 44 Z" fill="url(#micros-rim)"/>
+    <rect x="58.6" y="44" width="2.8" height="32" fill="#5a3aa8" opacity="0.45"/>
+    <path d="M37 44 L83 44 A16 16 0 0 1 83 76 L37 76 A16 16 0 0 1 37 44 Z" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.2"/>
+    <rect x="30" y="48" width="58" height="7" rx="3.5" fill="url(#micros-gloss)" opacity="0.85"/>
+    <circle cx="33" cy="58" r="2.8" fill="#fff" opacity="0.9"/>
+  </g>
+</svg>

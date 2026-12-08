@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="macro-fat-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="macro-fat-skin" cx="30%" cy="30%" r="85%">
+      <stop offset="0" stop-color="#6f9a3a"/><stop offset="0.6" stop-color="#2f5a1c"/><stop offset="1" stop-color="#16300c"/>
+    </radialGradient>
+    <radialGradient id="macro-fat-flesh" cx="45%" cy="55%" r="65%">
+      <stop offset="0" stop-color="#fbf7b8"/><stop offset="0.55" stop-color="#d8e77a"/><stop offset="1" stop-color="#93bf3e"/>
+    </radialGradient>
+    <radialGradient id="macro-fat-pit" cx="35%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#e7a774"/><stop offset="0.45" stop-color="#a55a2c"/><stop offset="1" stop-color="#5a2a12"/>
+    </radialGradient>
+    <linearGradient id="macro-fat-gloss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="30" ry="5.5" fill="url(#macro-fat-shadow)"/>
+  <path d="M60 10 C74 10 80 24 84 40 C88 56 98 66 98 80 C98 96 82 106 60 106 C38 106 22 96 22 80 C22 66 32 56 36 40 C40 24 46 10 60 10 Z" fill="url(#macro-fat-skin)"/>
+  <path d="M60 16 C71 16 76 28 79 42 C82 56 91 66 91 80 C91 93 78 100 60 100 C42 100 29 93 29 80 C29 66 38 56 41 42 C44 28 49 16 60 16 Z" fill="url(#macro-fat-flesh)"/>
+  <circle cx="60" cy="74" r="15" fill="url(#macro-fat-pit)"/>
+  <ellipse cx="54" cy="68" rx="4.5" ry="3.2" fill="#fff" opacity="0.75"/>
+  <path d="M36 56 C33 64 33 74 36 82 C36 72 38 64 42 56 C45 48 47 38 50 30 C44 36 39 46 36 56 Z" fill="url(#macro-fat-gloss)" opacity="0.8"/>
+  <circle cx="37" cy="72" r="2.6" fill="#fff" opacity="0.9"/>
+</svg>

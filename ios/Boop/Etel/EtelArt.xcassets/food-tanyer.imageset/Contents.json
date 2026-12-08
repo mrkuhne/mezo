@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "food-tanyer.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"food-tanyer.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"food-tanyer-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

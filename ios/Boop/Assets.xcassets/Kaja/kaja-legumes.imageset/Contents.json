@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "legumes.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"legumes.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"legumes-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

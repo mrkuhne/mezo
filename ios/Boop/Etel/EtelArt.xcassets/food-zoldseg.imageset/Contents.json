@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "food-zoldseg.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"food-zoldseg.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"food-zoldseg-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

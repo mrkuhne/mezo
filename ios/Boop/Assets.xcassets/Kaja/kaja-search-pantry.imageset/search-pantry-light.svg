@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="search-pantry-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="search-pantry-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="search-pantry-lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7cf98"/><stop offset=".45" stop-color="#d99e59"/><stop offset="1" stop-color="#93602a"/>
+    </linearGradient>
+    <linearGradient id="search-pantry-glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/>
+    </linearGradient>
+    <radialGradient id="search-pantry-fill" cx="40%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#f6c98a"/><stop offset=".6" stop-color="#c47f3a"/><stop offset="1" stop-color="#7e4a1c"/>
+    </radialGradient>
+    <radialGradient id="search-pantry-bean" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#f2a07a"/><stop offset=".6" stop-color="#b5502c"/><stop offset="1" stop-color="#6e2a12"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="60" cy="107" rx="40" ry="6" fill="url(#search-pantry-shadow)"/>
+  <rect x="32" y="48" width="56" height="52" rx="12" fill="url(#search-pantry-fill)"/>
+  <g fill="url(#search-pantry-bean)">
+    <ellipse cx="44" cy="58" rx="6" ry="4" transform="rotate(-20 44 58)"/>
+    <ellipse cx="62" cy="55" rx="6" ry="4" transform="rotate(15 62 55)"/>
+    <ellipse cx="78" cy="60" rx="6" ry="4" transform="rotate(-35 78 60)"/>
+    <ellipse cx="52" cy="70" rx="6" ry="4" transform="rotate(30 52 70)"/>
+    <ellipse cx="70" cy="72" rx="6" ry="4" transform="rotate(-10 70 72)"/>
+    <ellipse cx="42" cy="82" rx="6" ry="4" transform="rotate(-40 42 82)"/>
+    <ellipse cx="60" cy="86" rx="6" ry="4" transform="rotate(20 60 86)"/>
+    <ellipse cx="78" cy="86" rx="6" ry="4" transform="rotate(-25 78 86)"/>
+  </g>
+  <rect x="34" y="31" width="52" height="8" rx="3" fill="url(#search-pantry-glass)" stroke="#fff" stroke-opacity=".4" stroke-width="1.4"/>
+  <rect x="27" y="36" width="66" height="68" rx="16" fill="url(#search-pantry-glass)"/>
+  <rect x="27" y="36" width="66" height="68" rx="16" fill="none" stroke="#f2f8ff" stroke-opacity=".55" stroke-width="1.8"/>
+  <path d="M33 50 C33 44 36 41 40 40 L40 92 C36 90 33 86 33 80 Z" fill="url(#search-pantry-gloss)" opacity=".9"/>
+  <circle cx="37" cy="88" r="2.4" fill="#fff" opacity=".9"/>
+  <ellipse cx="66" cy="100" rx="16" ry="2.2" fill="#ffe2b8" opacity=".45"/>
+  <rect x="28" y="14" width="64" height="20" rx="6" fill="url(#search-pantry-lid)"/>
+  <g fill="none" stroke="#9a652e" stroke-width="1.5" stroke-linecap="round" opacity=".6">
+    <path d="M34 21 C46 19 58 23 74 20 C80 19 84 20 86 21"/><path d="M34 28 C44 27 56 30 70 27 C78 26 83 27 86 28"/>
+  </g>
+  <rect x="32" y="16" width="40" height="4" rx="2" fill="url(#search-pantry-gloss)" opacity=".8"/>
+  <circle cx="35" cy="18" r="1.8" fill="#fff" opacity=".9"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-medal-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-medal-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="edzes-medal-ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc74d"/><stop offset="0.4" stop-color="#fa8521"/><stop offset="1" stop-color="#a84a08"/></linearGradient>
+    <linearGradient id="edzes-medal-ribbon2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e06b12"/><stop offset="1" stop-color="#7a3606"/></linearGradient>
+    <radialGradient id="edzes-medal-disc" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff3b8"/><stop offset="0.35" stop-color="#ffcf4a"/><stop offset="0.75" stop-color="#d9930f"/><stop offset="1" stop-color="#8a5a06"/></radialGradient>
+    <radialGradient id="edzes-medal-inner" cx="60%" cy="65%" r="75%"><stop offset="0" stop-color="#ffe58a"/><stop offset="0.6" stop-color="#e7a91f"/><stop offset="1" stop-color="#a86f08"/></radialGradient>
+    <linearGradient id="edzes-medal-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff1a8" stop-opacity="0.8"/><stop offset="0.4" stop-color="#fff1a8" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="32" ry="6" fill="url(#edzes-medal-shadow)"/>
+  <path d="M30 8 L50 8 L70 50 L54 56 Z" fill="url(#edzes-medal-ribbon2)"/>
+  <path d="M90 8 L70 8 L50 50 L66 56 Z" fill="url(#edzes-medal-ribbon)"/>
+  <path d="M73 10 L86 10 L68 46 Z" fill="url(#edzes-medal-gloss)" opacity=".5"/>
+  <circle cx="60" cy="74" r="28" fill="#7a4e05"/>
+  <circle cx="60" cy="71" r="28" fill="url(#edzes-medal-disc)"/>
+  <circle cx="60" cy="71" r="28" fill="url(#edzes-medal-rim)"/>
+  <circle cx="60" cy="71" r="18" fill="url(#edzes-medal-inner)"/>
+  <path d="M59.5 61.1 Q60.0 60.0 60.5 61.1 L62.7 66.5 Q63.2 67.6 64.4 67.7 L70.2 68.2 Q71.4 68.3 70.5 69.1 L66.0 72.9 Q65.1 73.7 65.4 74.8 L66.8 80.5 Q67.1 81.7 66.0 81.1 L61.0 78.0 Q60.0 77.4 59.0 78.0 L54.0 81.1 Q52.9 81.7 53.2 80.5 L54.6 74.8 Q54.9 73.7 54.0 72.9 L49.5 69.1 Q48.6 68.3 49.8 68.2 L55.6 67.7 Q56.8 67.6 57.3 66.5 Z" fill="#fff3b8" opacity=".9"/>
+  <path d="M38 64 C40 54 48 46 58 45 C50 50 44 56 42 66 Z" fill="url(#edzes-medal-gloss)" opacity=".9"/>
+  <circle cx="43" cy="76" r="2.6" fill="#fff" opacity=".9"/>
+</svg>

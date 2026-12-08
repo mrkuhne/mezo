@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><radialGradient id="ikon-hike-shadow"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="ikon-hike-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="ikon-hike-rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#d3dde8"/><stop offset="0.50" stop-color="#7488a0"/><stop offset="1.00" stop-color="#38475c"/></linearGradient></defs>
+  <ellipse cx="60" cy="106" rx="52" ry="6" fill="url(#ikon-hike-shadow)"/>
+  <polygon points="8,100 50,24 76,62 88,46 112,100" fill="url(#ikon-hike-rock)"/><polygon points="50,24 62,100 112,100 88,46 76,62" fill="#000" opacity=".18"/><polygon points="50,24 37,48 45,45 52,53 59,44 64,46" fill="#fff"/><polygon points="88,46 81,58 87,55 92,60 96,56" fill="#fff"/><polygon points="50,24 22,76 30,70 46,40" fill="url(#ikon-hike-gloss)" opacity=".55"/><circle cx="44" cy="40" r="2.4" fill="#fff" opacity=".9"/>
+</svg>

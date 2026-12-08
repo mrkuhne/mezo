@@ -1,15 +1,1 @@
-{
-  "images": [
-    {
-      "filename": "post-workout.svg",
-      "idiom": "universal"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
-  }
-}
+{"images":[{"filename":"post-workout.svg","idiom":"universal"},{"appearances":[{"appearance":"luminosity","value":"light"}],"filename":"post-workout-light.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true}}

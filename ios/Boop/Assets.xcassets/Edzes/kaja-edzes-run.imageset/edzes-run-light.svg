@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="edzes-run-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edzes-run-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="edzes-run-upper" cx="30%" cy="25%" r="85%"><stop offset="0" stop-color="#c6e6ff"/><stop offset="0.3" stop-color="#5cb3fa"/><stop offset="0.8" stop-color="#1f6fd1"/><stop offset="1" stop-color="#16489a"/></radialGradient>
+    <linearGradient id="edzes-run-sole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#dfe3ea"/><stop offset="1" stop-color="#9ba2ae"/></linearGradient>
+    <linearGradient id="edzes-run-rim" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9fe0ff" stop-opacity="0.8"/><stop offset="0.4" stop-color="#9fe0ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="106" rx="48" ry="6" fill="url(#edzes-run-shadow)"/>
+  <path d="M20 82 L20 46 C20 38 28 36 34 40 L46 48 C52 52 58 54 64 56 L86 62 C100 66 106 72 106 82 Z" fill="url(#edzes-run-upper)"/>
+  <path d="M20 82 L20 46 C20 38 28 36 34 40 L46 48 C52 52 58 54 64 56 L86 62 C100 66 106 72 106 82 Z" fill="url(#edzes-run-rim)"/>
+  <path d="M24 44 C26 40 31 40 34 42 L40 46 C36 48 30 48 24 44 Z" fill="#0f2c5c" opacity=".8"/>
+  <path d="M34 76 C50 66 68 64 92 70" fill="none" stroke="#e8f5ff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <g fill="#e8f5ff" opacity=".85"><circle cx="50" cy="55" r="2.4"/><circle cx="58" cy="58.5" r="2.4"/><circle cx="66" cy="61.5" r="2.4"/></g>
+  <path d="M14 80 L108 80 C111 80 110 92 102 94 L22 94 C14 94 12 86 14 80 Z" fill="url(#edzes-run-sole)"/>
+  <path d="M16 88 L106 88" stroke="#7d8593" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+  <path d="M24 50 C24 44 27 43 30 45 C28 52 28 62 30 72 C26 70 24 60 24 50 Z" fill="url(#edzes-run-gloss)" opacity=".85"/>
+  <circle cx="27" cy="76" r="2.6" fill="#fff" opacity=".85"/>
+</svg>

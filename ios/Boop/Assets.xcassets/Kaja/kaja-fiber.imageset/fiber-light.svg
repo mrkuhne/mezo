@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="fiber-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fiber-body" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#e2ff9e"/><stop offset=".35" stop-color="#8ccc38"/>
+      <stop offset=".8" stop-color="#4f8f17"/><stop offset="1" stop-color="#2f6410"/>
+    </radialGradient>
+    <linearGradient id="fiber-stem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a6dc5a"/><stop offset="1" stop-color="#3f7a12"/>
+    </linearGradient>
+    <linearGradient id="fiber-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="54" cy="108" rx="36" ry="8" fill="url(#fiber-shadow)"/>
+  <g transform="rotate(35 60 58)">
+    <path d="M60 97 Q61 106 58 114" fill="none" stroke="url(#fiber-stem)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M60 12 C84 30 92 56 80 80 C74 92 66 98 60 100 C54 98 46 92 40 80 C28 56 36 30 60 12 Z" fill="url(#fiber-body)"/>
+    <path d="M60 12 C84 30 92 56 80 80 C74 92 66 98 60 100 C54 98 46 92 40 80 C28 56 36 30 60 12 Z" fill="none" stroke="#e8ffb0" stroke-opacity=".4" stroke-width="1.2"/>
+    <g fill="none" stroke="#2f6410" stroke-linecap="round" opacity=".55" transform="translate(1.6 1.6)">
+      <path d="M60 20 Q62 58 60 96" stroke-width="4"/>
+      <path d="M61 40 Q52 38 46 31" stroke-width="3"/><path d="M61 40 Q70 37 75 30" stroke-width="3"/>
+      <path d="M61 58 Q49 56 41 47" stroke-width="3"/><path d="M61 58 Q73 55 81 46" stroke-width="3"/>
+      <path d="M61 76 Q51 75 43 67" stroke-width="3"/><path d="M61 76 Q71 74 79 66" stroke-width="3"/>
+    </g>
+    <g fill="none" stroke="#dcf7a0" stroke-linecap="round">
+      <path d="M60 20 Q62 58 60 96" stroke-width="3.2"/>
+      <path d="M61 40 Q52 38 46 31" stroke-width="2.4"/><path d="M61 40 Q70 37 75 30" stroke-width="2.4"/>
+      <path d="M61 58 Q49 56 41 47" stroke-width="2.4"/><path d="M61 58 Q73 55 81 46" stroke-width="2.4"/>
+      <path d="M61 76 Q51 75 43 67" stroke-width="2.4"/><path d="M61 76 Q71 74 79 66" stroke-width="2.4"/>
+    </g>
+    <path d="M55 22 C44 34 38 52 42 72 C44 60 48 42 57 28 Z" fill="url(#fiber-gloss)" opacity=".8"/>
+    <circle cx="47" cy="78" r="2.8" fill="#fff" opacity=".85"/>
+  </g>
+</svg>
