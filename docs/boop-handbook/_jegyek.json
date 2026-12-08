@@ -3759,5 +3759,18 @@
     "mit_kapsz": "Egy helyen minden, ami egy mezociklussal történhet: üresen ajánlatot kapsz, egy futót egy koppintással szüneteltethetsz és később folytathatsz (a vége kitolódik), régi vagy elrontott blokkot törölhetsz úgy, hogy egy elvégzett edzés sem vész el, és a futó blokk hosszát, napneveit, gyakorlatait a teljes szerkesztőben átírhatod. Minden komoly lépés előtt megnézed, mi lesz belőle.",
     "session": "Boop — mezociklus életút",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.29": {
+    "cim": "Testadatok és célok: vezetett beállítás, Tanult alap, hétfői tanulás",
+    "tipus": "Új funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Test",
+      "Ma",
+      "Kaja"
+    ],
+    "mit_kapsz": "Egy helyen, a Test fülön beállíthatod a testadataidat, a súlycélodat (három tempóval) és az alvásigényedet, egy rövid vezetett beállítással. Látod, honnan jön a napi kalóriád és mit tanult az app, és hétfőnként egy kártya megmutatja a heti tanulást, ahol a hiányosan felírt napokat megjelölheted.",
+    "session": "Test — testadatok és célok",
+    "szulo": "mezo-r36n9.288"
   }
 }
