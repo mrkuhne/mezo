@@ -92,7 +92,7 @@ struct AlvasRoom: View {
         let s = brief.day.sleep
         VKTintCard(hue: Self.hue) {
             VStack(alignment: .leading, spacing: 10) {
-                VKGlossHead(icon: "moon.stars.fill", hue: Self.hue, title: "Az éjszaka", arrow: false)
+                VKGlossCardHead(symbol: "moon.stars.fill", art: "ikon-sleep", hue: Self.hue, title: "Az éjszaka", arrow: false)
                 Text(maiCopy(brief, .alvas).headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                 Text(nightSub).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 VKButton(DrillText.sleepDetail, primary: false) { onLink(.sleep) }.padding(.top, 4)

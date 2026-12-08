@@ -62,7 +62,7 @@ struct SulyMa: View {
         }
         return VKTintCard(hue: sulyGold) {
             VStack(alignment: .leading, spacing: 10) {
-                VKGlossHead(icon: "scalemass.fill", hue: sulyGold, title: "Ami ma számít", trailing: store.ageText.map { "\($0) frissítve" }, arrow: false)
+                VKGlossCardHead(symbol: "scalemass.fill", art: "ikon-weight", hue: sulyGold, title: "Ami ma számít", trailing: store.ageText.map { "\($0) frissítve" }, arrow: false)
                 Text(text).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                 Text(sub).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 if store.offline, let age = store.ageText {

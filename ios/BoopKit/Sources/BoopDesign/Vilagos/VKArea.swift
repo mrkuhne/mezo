@@ -180,32 +180,6 @@ public struct VKTintCard<Content: View>: View {
     }
 }
 
-/// A card head in the Kaja-minta look (§12.6): the glossy 3D icon of the card's thing, a quiet title, an optional
-/// trailing note, and the arrow when it opens something. `VKCardHead` with a drawn icon in place of the flat glyph.
-public struct VKGlossHead: View {
-    let icon: String
-    let hue: Color
-    let title: String
-    var art: String?
-    var trailing: String?
-    var arrow: Bool
-    public init(icon: String, hue: Color, title: String, art: String? = nil, trailing: String? = nil, arrow: Bool = true) {
-        self.icon = icon; self.hue = hue; self.title = title; self.art = art; self.trailing = trailing; self.arrow = arrow
-    }
-    public var body: some View {
-        HStack(spacing: 8) {
-            VKGlyphDisc(icon: icon, hue: hue, size: 30, art: art)
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-            Spacer(minLength: 8)
-            if let trailing { Text(trailing).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3) }
-            if arrow {
-                Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-}
-
 /// Up to three numbers side by side in one card, thin rules between them.
 public struct VKStatRow: View {
     let stats: [VKStat]

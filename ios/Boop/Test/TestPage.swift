@@ -232,7 +232,7 @@ struct TestSleepCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
-                        VKGlossHead(icon: "moon.fill", hue: VK.alvas, title: "Alvás", trailing: trailing)
+                        VKGlossCardHead(symbol: "moon.fill", art: "ikon-sleep", hue: VK.alvas, title: "Alvás", trailing: trailing)
                         TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let n = sleep.lastNight {
@@ -286,7 +286,7 @@ struct TestWeightCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
-                        VKGlossHead(icon: "scalemass.fill", hue: VK.terheles2, title: "Súly", trailing: trailing)
+                        VKGlossCardHead(symbol: "scalemass.fill", art: "ikon-weight", hue: VK.terheles2, title: "Súly", trailing: trailing)
                         TestFiguresAndChart {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let kg = weight.kg { VKNumber(kg, unit: "kg") }

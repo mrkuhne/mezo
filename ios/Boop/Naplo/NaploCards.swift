@@ -41,7 +41,7 @@ struct NaploCheckinCard: View {
     var body: some View {
         VKTintCard(hue: VK.regen) {
             VStack(alignment: .leading, spacing: 14) {
-                VKGlossHead(icon: "checkmark.bubble.fill", hue: VK.regen, title: "Bejelentkezés",
+                VKGlossCardHead(symbol: "checkmark.bubble.fill", art: "ikon-checkin", hue: VK.regen, title: "Bejelentkezés",
                            trailing: checkIn.map { "\(naploTime($0.time, calendar: calendar))" }, arrow: false)
                 if let checkIn {
                     VStack(spacing: 10) {
