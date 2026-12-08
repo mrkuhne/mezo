@@ -33,6 +33,9 @@ struct KajaRoot: View {
     @State private var kamraSheet: KamraSheet?
     @State private var calendarOpen = false
     @State private var toast: String?
+    /// Background meal analyses (mezo-r36n9.303): the cards on the page and the „Kész a naplózás" drawer.
+    @State private var watcher = MealJobWatcher()
+    @Environment(\.scenePhase) private var scenePhase
 
     enum Sub: String, Identifiable { case score, search, goals; var id: String { rawValue } }
 
@@ -146,6 +149,24 @@ struct KajaRoot: View {
             .presentationDetents([.medium, .large])
         }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
+        .sheet(item: $watcher.offer) { card in
+            KajaReadyDrawer(card: card, onOpen: {
+                watcher.offer = nil
+                Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .pick, card: card) }
+            }, onLater: { watcher.offer = nil })
+            .presentationDetents([.height(330)])
+            .presentationBackground(VK.ground)
+            .presentationCornerRadius(34)
+        }
+        .task { await watchJobs() }
+        .onChange(of: scenePhase) { _, phase in
+            guard let box = ritmus?.food else { return }
+            switch phase {
+            case .background: watcher.finishInBackground(box: box)
+            case .active: Task { await box.flush(); await refreshJobs() }
+            default: break
+            }
+        }
         .task {
             guard store == nil, let food else { return }
             undo.onToast = { toast = $0 }
@@ -174,7 +195,8 @@ struct KajaRoot: View {
                          withAnimation(anim) { factor = f }
                          Task { await loadFactorWeek() }
                      },
-                     onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) })
+                     onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                     pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction)
                 .refreshable { await reload() }
         } else {
             KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose) {
@@ -217,6 +239,37 @@ struct KajaRoot: View {
         }
         factorWeek = out
         factorMeals = meals
+    }
+
+    /// Keeps the job cards fresh while the page is open: every 2 s while Boop is still analysing, else every 15 s.
+    private func watchJobs() async {
+        while !Task.isCancelled {
+            await refreshJobs()
+            try? await Task.sleep(for: MealJobWatcher.anyWaiting(etel.pending) ? .seconds(2) : .seconds(15))
+        }
+    }
+
+    private func refreshJobs() async {
+        await etel.refreshPending(ritmus?.food)
+        watcher.observe(etel.pending)
+    }
+
+    /// A tap on a job card (same routes as the Étel room's confirmation cards).
+    private func cardAction(_ action: PendingCardAction, _ card: PendingDraft) {
+        guard let box = ritmus?.food else { return }
+        switch action {
+        case .edit: composer = MealStart(entrance: .pick, card: card)
+        case .retry: Task { await box.retry(card.id); await refreshJobs(); await box.flush(); await refreshJobs() }
+        case .discard: Task { await box.discard(card.id); await refreshJobs() }
+        case .save: Task {
+            if case .saved(let saved) = await etel.saveCard(card, box: box) { moment.composerDone(saved, current: true) }
+            await refreshJobs(); await reload()
+        }
+        case .retryPhoto: Task {
+            if let food { toast = await box.retryPhoto(card.id, attacher: food) ? "A fotó felment" : "A fotót most nem tudom feltölteni" }
+            await refreshJobs()
+        }
+        }
     }
 
     private func reload() async {
@@ -295,6 +348,9 @@ struct KajaPage: View {
     let onMeal: (UUID) -> Void
     let onFactor: (KVFactor) -> Void
     let onAdd: (Int) -> Void
+    var pending: [PendingDraft] = []
+    var online = true
+    var onCard: (PendingCardAction, PendingDraft) -> Void = { _, _ in }
     @State private var grams = true
 
     var body: some View {
@@ -303,6 +359,7 @@ struct KajaPage: View {
                 KVHero(model: model, stale: stale, onClose: onClose, onPick: onPick, onCalendar: onCalendar,
                        onScore: { onOpen(.score) })
                 VStack(spacing: VK.gap) {
+                    if !pending.isEmpty { KajaJobCards(cards: pending, online: online, onAction: onCard) }
                     KVSmallCards(model: model)
                     KVSearchButton(onOpen: { onOpen(.search) })
                     KVGoalsCard(model: model, onOpen: { onOpen(.goals) }).vkTint(VKHue.kaja.strong, at: .topTrailing, strength: 0.16)

@@ -58,6 +58,10 @@ final class MealComposerModel {
     private(set) var problem: String?
     /// What the offline chip says once the capture waits on the phone.
     private(set) var chip: String?
+    /// Set when a capture went to Boop as a background job: the sheet closes with this toast (mezo-r36n9.303).
+    private(set) var sent: String?
+    /// On in the app's sheet: text and photo captures go through the outbox as server jobs instead of one long request.
+    var backgroundJobs = false
     private(set) var capturedAt: Date
     /// The save's idempotency key: a retry after a lost answer is the same meal, never two.
     private(set) var clientRef = UUID()
@@ -276,6 +280,11 @@ final class MealComposerModel {
         capturedAt = stamp(); problem = nil
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard online() else { return await keep(words: words, why: .offline) }
+        // Text or a photo goes to Boop as a background job (mezo-r36n9.303): the sheet closes at once and the Kaja page
+        // shows the card until the draft is ready. A barcode alone stays instant (a lookup, no model).
+        if backgroundJobs, editingId == nil, barcode == nil, !words.isEmpty || photo != nil {
+            return await keep(words: words, why: .sent)
+        }
         stage = .working
         let started = ContinuousClock.now
         do {
@@ -301,7 +310,7 @@ final class MealComposerModel {
         }
     }
 
-    private enum Why { case offline, slow, modelDown }
+    private enum Why { case offline, slow, modelDown, sent }
 
     private func keep(words: String, why: Why) async {
         guard let outbox else { stage = .pick; problem = "Most nem tudom eltenni a telefonra."; return }
@@ -316,8 +325,13 @@ final class MealComposerModel {
             case .offline: "Nincs net — a telefonon van, elküldöm, amint lesz."
             case .slow: "A szerver most lassú — elküldtem, szólok, ha kész."
             case .modelDown: "Most nem tudok számolni · a telefonon van, később újra próbálom"
+            case .sent: nil
             }
             stage = .queued
+            if why == .sent {
+                sent = "Köszi, elküldtem — szólok, ha kész."
+                Task { await outbox.flush() }
+            }
         } catch {
             // The capture was rolled back as a whole: the photo file goes with it, nothing half-kept.
             if let ref { outbox.deletePhoto(ref) }
@@ -587,6 +601,7 @@ private struct MealComposerHost: View {
                                   kind: start.kind)
         m.text = start.text
         m.minWorking = .milliseconds(2600)
+        m.backgroundJobs = true
         m.changed = { [weak ritmus] in ritmus?.mealDraftsChanged() }
         if let meal = start.editing { m.beginEdit(meal) } else if let at = start.at { m.setTime(at) }
         if let card = start.card {
@@ -622,6 +637,10 @@ private struct MealComposerHost: View {
     }
 
     var body: some View {
+        sheetBody.onChange(of: model.sent) { _, message in if let message { onDone(.toast(message)) } }
+    }
+
+    @ViewBuilder private var sheetBody: some View {
         NKSheetFrame(hue: .fuel, eyebrow: model.kind == .drink ? "Ital · \(time)" : "Rögzítés · \(etelSlotLabel(model.slot(at: model.capturedAt))) · \(time)", title: title,
                      closable: !(model.stage == .working || model.saving)) {
             switch model.stage {
