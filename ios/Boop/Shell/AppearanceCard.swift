@@ -5,6 +5,8 @@ import BoopDesign
 /// Rendszer szerint (half and half). The choice is stored at once and the whole app follows it.
 struct AppearanceCard: View {
     @AppStorage(VKAppearance.storageKey) private var raw = VKAppearance.fallback.rawValue
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VKGlassCard(padding: 18) {
@@ -19,7 +21,9 @@ struct AppearanceCard: View {
                     .accessibilityHidden(true)
                     Text("Kinézet").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 }
-                HStack(spacing: 10) {
+                // the largest text sizes stack the tiles, so the names never break mid-word
+                let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
                     ForEach(VKAppearance.allCases) { option in
                         tile(option)
                     }
@@ -50,9 +54,7 @@ struct AppearanceCard: View {
                         .strokeBorder(picked ? VK.alvas : VK.hairline, lineWidth: picked ? 2.5 : 1))
                     .overlay(alignment: .bottomTrailing) {
                         if picked {
-                            Image(systemName: "checkmark.circle.fill").font(.system(size: 20, weight: .semibold))
-                                .symbolRenderingMode(.palette).foregroundStyle(.white, VK.alvas)
-                                .padding(6).transition(.scale.combined(with: .opacity))
+                            PickedMark().padding(6).transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                         }
                     }
                 Text(option.label).font(.footnote.weight(picked ? .semibold : .regular))
@@ -70,6 +72,21 @@ struct AppearanceCard: View {
 }
 
 private typealias AppearanceOption = VKAppearance
+
+/// The picked tile's mark: a drawn check in an Alvás-violet disc (no SF Symbols in Boop besides chevrons).
+private struct PickedMark: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(VK.alvas)
+            Path { p in
+                p.move(to: CGPoint(x: 5.5, y: 10.5)); p.addLine(to: CGPoint(x: 8.6, y: 13.5)); p.addLine(to: CGPoint(x: 14.5, y: 7))
+            }
+            .stroke(Color.white, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))   // keep-white: on the violet disc
+        }
+        .frame(width: 20, height: 20)
+        .accessibilityHidden(true)
+    }
+}
 
 /// A thumbnail page: ground, a hero band in the brand's warm tones, two cards and a ring — drawn in its own look.
 private struct MiniPage: View {
@@ -93,8 +110,9 @@ private struct MiniPage: View {
 
     private func page(dark: Bool) -> some View {
         let ground = dark ? Color(red: 0.125, green: 0.13, blue: 0.145) : Color(red: 0.937, green: 0.937, blue: 0.953)
-        let card = dark ? VK.fg.opacity(0.09) : VK.fg
-        let line = dark ? VK.fg.opacity(0.30) : Color.black.opacity(0.16)
+        // fixed colours: each tile draws its own look whatever the app's current one is (keep-white)
+        let card = dark ? Color.white.opacity(0.09) : Color.white
+        let line = dark ? Color.white.opacity(0.30) : Color.black.opacity(0.16)
         let hero = dark ? [Color(red: 0.36, green: 0.20, blue: 0.16), Color(red: 0.20, green: 0.17, blue: 0.30)]
                         : [Color(red: 1.0, green: 0.86, blue: 0.80), Color(red: 0.88, green: 0.86, blue: 1.0)]
         return VStack(spacing: 5) {
