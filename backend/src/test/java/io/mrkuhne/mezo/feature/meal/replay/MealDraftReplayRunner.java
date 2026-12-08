@@ -14,6 +14,7 @@ import io.mrkuhne.mezo.feature.meal.service.MealLineMatcher.MatchResult;
 import io.mrkuhne.mezo.feature.meal.service.MealLineMatcher.RecipeRef;
 import io.mrkuhne.mezo.feature.meal.service.MealLineMatcher.ShelfRef;
 import io.mrkuhne.mezo.feature.meal.service.MealRecognition;
+import io.mrkuhne.mezo.feature.meal.service.MealRecognition.AmountSource;
 import io.mrkuhne.mezo.feature.meal.service.MealRecognition.Recognition;
 import io.mrkuhne.mezo.feature.meal.service.MealRecognition.RecognizedItem;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryCatalogEntity;
@@ -251,11 +252,12 @@ class MealDraftReplayRunner {
 
     private Call run(String variant, Case c) {
         try {
-            boolean old = variant.equals("OLD");
+            boolean old = variant.startsWith("OLD");
             boolean personalList = variant.startsWith("NEWP-");
             List<MealPersonalList.Entry> personal = personalList
                     ? MealPersonalList.top(habits(c.excludedMeals(), null), foods, MealPersonalList.LIMIT) : List.of();
-            String effort = old ? "high" : variant.substring(variant.indexOf('-') + 1);
+            String effort = variant.equals("OLD") ? "high"
+                    : old ? variant.split("-")[1] : variant.substring(variant.indexOf('-') + 1);
             ObjectNode body = JSON.createObjectNode();
             body.put("model", MODEL);
             body.put("reasoning_effort", effort);
@@ -263,7 +265,7 @@ class MealDraftReplayRunner {
             messages.addObject().put("role", "system").put("content", old ? oldPrompt : MealRecognition.systemPrompt(MealPersonalList.promptSection(personal), true));
             ObjectNode user = messages.addObject().put("role", "user");
             if (c.photo() != null) {
-                byte[] bytes = old ? c.photo() : MealImageDownscaler.downscale(c.photo());
+                byte[] bytes = old && !variant.endsWith("-1024") ? c.photo() : MealImageDownscaler.downscale(c.photo());
                 ArrayNode parts = user.putArray("content");
                 if (!c.userMessage().isBlank()) {
                     parts.addObject().put("type", "text").put("text", c.userMessage());
@@ -510,6 +512,16 @@ class MealDraftReplayRunner {
                 if (!Files.exists(f)) {
                     continue;
                 }
+                if (variant.startsWith("OLD")) {
+                    // Hybrid sketch: the old catalog-prompt answer, every id validated against his shelf / recipes; an
+                    // invalid or missing id falls back to the deterministic matcher on the said name.
+                    try {
+                        calls.add(hybrid(variant, c, JSON.readTree(extractJson(Files.readString(f)))));
+                    } catch (Exception e) {
+                        // an unparseable answer is a failed call, as in the live table: not scored
+                    }
+                    continue;
+                }
                 Recognition rec = MealRecognition.parse(Files.readString(f));
                 String slot = rec.slot() != null ? rec.slot() : "snack";
                 Map<UUID, HabitStat> habits = habits(c.excludedMeals(), slot);
@@ -552,6 +564,40 @@ class MealDraftReplayRunner {
         Files.createDirectories(dir.resolve("out"));
         Files.writeString(dir.resolve("out/rescore.md"), md + "\n" + miss);
         System.out.println(md + "\n" + miss);
+    }
+
+    private static String extractJson(String answer) {
+        return answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
+    }
+
+    private Call hybrid(String variant, Case c, JsonNode root) {
+        Set<String> valid = new HashSet<>(shelfIdByCatalogId.values());
+        recipes.forEach(r -> valid.add(r.id().toString()));
+        String slot = root.path("slot").asText("snack");
+        Map<UUID, HabitStat> habits = habits(c.excludedMeals(), slot);
+        Set<String> picked = new TreeSet<>();
+        Set<String> pickedOrAlt = new TreeSet<>();
+        for (JsonNode item : root.path("items")) {
+            String id = item.path("pantryItemId").isTextual() ? item.path("pantryItemId").asText()
+                    : item.path("recipeId").isTextual() ? item.path("recipeId").asText() : null;
+            if (id != null && valid.contains(id)) {
+                picked.add(id);
+                pickedOrAlt.add(id);
+                continue;
+            }
+            RecognizedItem said = new RecognizedItem(item.path("name").asText(""), List.of(), null, null,
+                    AmountSource.ESTIMATED, null, null, null, null, null, null, null, null);
+            if (said.name().isBlank()) {
+                continue;
+            }
+            MatchResult m = matchItem(said, habits, Map.of());
+            if (m.pick() != null) {
+                picked.add(idOf(m.pick()));
+                pickedOrAlt.add(idOf(m.pick()));
+                m.alternatives().stream().filter(a -> !a.isEstimate()).forEach(a -> pickedOrAlt.add(idOf(a)));
+            }
+        }
+        return new Call(variant, c, 0, 0, 0, 0, picked, pickedOrAlt, slot, null);
     }
 
     /** Per-line: over every (rerun, picked id) of a photo, the share of that photo's reruns that also picked the id. */
