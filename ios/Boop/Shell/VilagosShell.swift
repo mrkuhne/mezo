@@ -15,6 +15,8 @@ struct VilagosShell: View {
     @State private var room: RoomEntry?
     @State private var score: ScoreKind?
     @State private var chat = false
+    /// The Testadatok és célok layer (`mezo-r36n9.288.29`): the page, or the Heti tanulás page from Ma's Monday card.
+    @State private var testadatok: TDLayerStart?
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -59,6 +61,12 @@ struct VilagosShell: View {
                     .zIndex(2)
                 VKFloatingPlus(raised: true) { openCapture() }.accessibilityHidden(score != nil || chat).zIndex(3)
             }
+            if let testadatok {
+                TestadatokRoot(start: testadatok, onClose: { close { self.testadatok = nil } })
+                    .accessibilityHidden(score != nil || chat)
+                    .transition(layerTransition)
+                    .zIndex(3.5)
+            }
             if let score {
                 ScoreDetailPage(kind: score, onBack: { close { self.score = nil } }, onChat: { open(.chat) })
                     .accessibilityHidden(chat)
@@ -86,14 +94,14 @@ struct VilagosShell: View {
         if #available(iOS 27.0, *) { .prominent } else { .search }
     }
 
-    private var overlayUp: Bool { room != nil || score != nil || chat }
+    private var overlayUp: Bool { room != nil || score != nil || chat || testadatok != nil }
     private var layerTransition: AnyTransition { reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity) }
 
     @ViewBuilder private func tabPage(_ t: VKTab) -> some View {
         switch t {
         case .ma:
             MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
-                   onChat: { open(.chat) })
+                   onChat: { open(.chat) }, onHeti: { openTestadatok(.het) })
         case .naplo:
             NaploPage(onTab: select)   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
@@ -104,7 +112,8 @@ struct VilagosShell: View {
             #endif
         case .test:
             TestTab(onSleep: { open(.room(RoomEntry(.alvas), over: .test)) },
-                    onWeight: { open(.room(RoomEntry(.suly), over: .test)) })
+                    onWeight: { open(.room(RoomEntry(.suly), over: .test)) },
+                    onTestadatok: { openTestadatok(.page) })
         }
     }
 
@@ -141,7 +150,7 @@ struct VilagosShell: View {
         withAnimation(anim) {
             switch place {
             case .tab(let t):
-                room = nil; score = nil; chat = false
+                room = nil; score = nil; chat = false; testadatok = nil
                 select(t)
             case .room(let e, let over):
                 if let over { select(over) }
@@ -151,6 +160,10 @@ struct VilagosShell: View {
             case .chat: chat = true
             }
         }
+    }
+
+    private func openTestadatok(_ start: TDLayerStart) {
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.35)) { testadatok = start }
     }
 
     private func close(_ change: () -> Void) {
@@ -164,6 +177,15 @@ struct VilagosShell: View {
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { score = k }
         if d.string(forKey: "previewLayer") == "chat" { chat = true }
+        // `-previewTestadatok page|wizard|het` opens the Testadatok layer over Test; `macard` / `empty` show Ma / Test
+        switch d.string(forKey: "previewTestadatok") {
+        case "page": select(.test); testadatok = .page
+        case "wizard": select(.test); testadatok = .wizard
+        case "het": select(.test); testadatok = .het
+        case "macard": select(.ma)
+        case "empty", "nudge": select(.test); if d.string(forKey: "tdOpen") == "page" { testadatok = .page }
+        default: break
+        }
         if let h = d.string(forKey: "previewRoom") {
             let hue: Hue? = switch h { case "alvas": .alvas; case "suly": .suly; case "etel": .fuel; case "sport": .sport; default: nil }
             if let hue { room = RoomEntry(hue) }
