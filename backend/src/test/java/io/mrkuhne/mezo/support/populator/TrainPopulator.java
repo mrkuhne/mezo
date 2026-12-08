@@ -130,7 +130,7 @@ public class TrainPopulator {
     }
 
     /**
-     * One current (active or paused) run per user — {@code ux_mesocycle_one_current}, mezo-r36n9.288.28. A fixture
+     * One current (active or paused) run per user — {@code uq_mesocycle_one_current}, mezo-r36n9.288.28. A fixture
      * that makes a second current run closes the earlier one first, as activating a run does in the product.
      */
     private MesocycleEntity saveRun(MesocycleEntity m) {

@@ -773,7 +773,7 @@ public class TrainService {
      * Closes the owner's current run (active or paused, mezo-r36n9.288.28) except {@code keep} the way
      * {@link #closeMesocycle} does — closedAt, frozen report, {@link MesocycleClosed} — so a run ended by starting the
      * next one has a report too. Flushed at once: Hibernate writes inserts before updates, and the new run's insert
-     * must not meet the old row still active under {@code ux_mesocycle_one_current}.
+     * must not meet the old row still active under {@code uq_mesocycle_one_current}.
      */
     private void archiveActiveMesos(UUID createdBy, UUID keep) {
         mesocycleRepository.findCurrent(createdBy)
