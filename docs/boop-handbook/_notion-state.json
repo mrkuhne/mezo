@@ -4508,7 +4508,7 @@
     },
     "kezikonyv:01-alapok/vilagos-kinezet": {
       "page_id": "42f8968e-752b-813a-9290-f764e8aca364",
-      "hash": "0693f6b68fdc"
+      "hash": "ab2612d191f0"
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
@@ -4789,6 +4789,14 @@
     "kiadasok:6fc582f10": {
       "page_id": "4308968e-752b-817b-acfb-e125e1d20050",
       "hash": "af6a9fe8bfec"
+    },
+    "jegyek:mezo-r36n9.288.26": {
+      "page_id": "4308968e-752b-8171-86ee-c5d980b41ea1",
+      "hash": "af3aa46b50e7"
+    },
+    "kiadasok:d7028b54b": {
+      "page_id": "4308968e-752b-81dd-9c2a-c0b033db7b4b",
+      "hash": "5ad208ef70e3"
     }
   }
 }
