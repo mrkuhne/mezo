@@ -53,7 +53,7 @@ public struct NKBlockTimeline: View {
             if let caption {
                 Text(caption)
                     .nkFont(12, design: .monospaced)
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(VK.fg.opacity(0.5))
             }
         }
         .accessibilityElement(children: .ignore)
@@ -78,7 +78,7 @@ public struct NKBlockTimeline: View {
             }
             Text("\(week.week)")
                 .nkFont(11, week.state == .current ? .semibold : .regular, design: .monospaced)
-                .foregroundStyle(.white.opacity(week.state == .current ? 0.95 : 0.4))
+                .foregroundStyle(VK.fg.opacity(week.state == .current ? 0.95 : 0.4))
         }
         .frame(maxWidth: .infinity)
         .overlay(alignment: .top) {
@@ -148,9 +148,9 @@ public struct NKMuscleLoadRow: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(title).nkFont(14, .medium).foregroundStyle(.white.opacity(0.9))
+                Text(title).nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.9))
                 Spacer()
-                Text(summary).nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                Text(summary).nkFont(12, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5))
             }
             HStack(alignment: .bottom, spacing: 4) {
                 ForEach(Array(load.planned.enumerated()), id: \.offset) { i, planned in
@@ -168,7 +168,7 @@ public struct NKMuscleLoadRow: View {
         let actual = i < load.weeks.count ? load.weeks[i] : nil
         return ZStack(alignment: .bottom) {
             RoundedRectangle(cornerRadius: 3)
-                .fill(.white.opacity(0.09))
+                .fill(VK.fg.opacity(0.09))
                 .frame(height: max(3, 50 * Double(planned) / Double(max(1, top))))
             if let actual {
                 RoundedRectangle(cornerRadius: 3)
@@ -224,10 +224,10 @@ public struct NKStepper: View {
                 Text(label.uppercased()).nkFont(10, .medium, design: .monospaced).tracking(1.2)
                 if planned {
                     Text("· TERV").nkFont(10, design: .monospaced).tracking(1.2)
-                        .foregroundStyle(.white.opacity(0.35))
+                        .foregroundStyle(VK.fg.opacity(0.35))
                 }
             }
-            .foregroundStyle(.white.opacity(0.5))
+            .foregroundStyle(VK.fg.opacity(0.5))
 
             number
 
@@ -288,9 +288,9 @@ public struct NKStepper: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(VK.fg.opacity(0.9))
                 .frame(width: 50, height: 37)
-                .background(Capsule().fill(.white.opacity(0.1)))
+                .background(Capsule().fill(VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(symbol == "plus" ? "Több" : "Kevesebb")
@@ -317,14 +317,14 @@ public struct NKRestBar: View {
     public var body: some View {
         VStack(spacing: 10) {
             Text("PIHENŐ").nkFont(10, .medium, design: .monospaced).tracking(1.4)
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(VK.fg.opacity(0.5))
             Text(clock)
                 .nkFont(54, .medium, design: .monospaced)
                 .foregroundStyle(soon ? Color(hex: 0xF0A868) : .white)
                 .contentTransition(.numericText(countsDown: true))
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.12))
+                    Capsule().fill(VK.fg.opacity(0.12))
                     Capsule().fill(soon ? Color(hex: 0xF0A868) : hue.glow)
                         .frame(width: max(2, g.size.width * level))
                 }
@@ -433,7 +433,7 @@ public struct NKSetTable<Row: View>: View {
                       align: Alignment = .leading) -> some View {
         Text(text)
             .nkFont(9, .medium, design: .monospaced).tracking(1.1)
-            .foregroundStyle(.white.opacity(0.35))
+            .foregroundStyle(VK.fg.opacity(0.35))
             .frame(width: width, alignment: align)
             .frame(maxWidth: width == nil ? .infinity : nil, alignment: align)
             .accessibilityHidden(true)
@@ -545,7 +545,7 @@ public struct NKSetRow: View {
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(.white.opacity(live ? 0.13 : waiting ? 0.035 : 0.075))
+                .fill(VK.fg.opacity(live ? 0.13 : waiting ? 0.035 : 0.075))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(live ? hue.glow.opacity(0.55) : .white.opacity(0.07), lineWidth: 1)
@@ -567,14 +567,14 @@ public struct NKSetRow: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(.white.opacity(0.07)).frame(width: 1, height: 20).padding(.horizontal, 2)
+        Rectangle().fill(VK.fg.opacity(0.07)).frame(width: 1, height: 20).padding(.horizontal, 2)
     }
 
     private func cell(_ text: String, size: CGFloat, weight: Font.Weight = .regular,
                       dim: Bool = false) -> some View {
         Text(text)
             .nkFont(size, weight)
-            .foregroundStyle(.white.opacity(waiting ? 0.4 : dim ? 0.55 : 0.95))
+            .foregroundStyle(VK.fg.opacity(waiting ? 0.4 : dim ? 0.55 : 0.95))
             .lineLimit(1).minimumScaleFactor(0.7)
     }
 
@@ -616,7 +616,7 @@ public struct NKInlineStepper: View {
         HStack(spacing: 10) {
             Text(label.uppercased())
                 .nkFont(10, .medium, design: .monospaced).tracking(1.2)
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(VK.fg.opacity(0.5))
             Spacer(minLength: 8)
             button("minus", action: onDown)
             Text(value)
@@ -642,9 +642,9 @@ public struct NKInlineStepper: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(VK.fg.opacity(0.9))
                 .frame(width: 44, height: 34)
-                .background(Capsule().fill(.white.opacity(0.1)))
+                .background(Capsule().fill(VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain)
         .accessibilityHidden(true)
@@ -673,12 +673,12 @@ public struct NKTimeRange: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text("\(low)–\(high)").nkFont(38, .medium).foregroundStyle(.white)
-                    Text("perc").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                    Text("\(low)–\(high)").nkFont(38, .medium).foregroundStyle(VK.fg)
+                    Text("perc").nkFont(14).foregroundStyle(VK.fg.opacity(0.6))
                 }
                 Spacer(minLength: 8)
                 Text(caption)
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5))
+                    .nkFont(12).foregroundStyle(VK.fg.opacity(0.5))
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 110)
             }
@@ -686,7 +686,7 @@ public struct NKTimeRange: View {
                 let w = geo.size.width
                 let a = min(1, Double(low) / axis), b = min(1, Double(high) / axis)
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.1))
+                    Capsule().fill(VK.fg.opacity(0.1))
                     Capsule().fill(hue.glow)
                         .frame(width: max(6, w * (b - a)))
                         .offset(x: w * a)
@@ -695,10 +695,10 @@ public struct NKTimeRange: View {
             .frame(height: 8)
             HStack {
                 ForEach([0, 30, 60], id: \.self) { m in
-                    Text("\(m)").nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.35))
+                    Text("\(m)").nkFont(10, design: .monospaced).foregroundStyle(VK.fg.opacity(0.35))
                     Spacer(minLength: 0)
                 }
-                Text("90 perc").nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.35))
+                Text("90 perc").nkFont(10, design: .monospaced).foregroundStyle(VK.fg.opacity(0.35))
             }
         }
         .padding(16)
@@ -744,21 +744,21 @@ public struct NKMissionCard<Photo: View>: View {
                     HStack(spacing: 6) {
                         NKGlyph(glyph, glyph.hasSuffix("-sun") ? NK.gold : .white, size: 13)
                         Text(kicker.uppercased()).nkFont(10, .semibold, design: .monospaced).tracking(1.1)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(VK.fg)
                     }
                     .padding(.horizontal, 9).padding(.vertical, 5)
-                    .background(Capsule().fill(.black.opacity(0.42)))
+                    .background(Capsule().fill(VK.scrim(0.42)))
                     Spacer(minLength: 0)
                     state
                 }
                 .padding(11)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(exercise).nkFont(13).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                Text(exercise).nkFont(13).foregroundStyle(VK.fg.opacity(0.7)).lineLimit(1)
                 Text(target).nkFont(24, .medium).foregroundStyle(taken ? hue.glow : .white.opacity(0.45))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 if let from {
-                    Text(from).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45)).lineLimit(1)
+                    Text(from).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45)).lineLimit(1)
                 }
             }
             .padding(.horizontal, 14).padding(.top, 10)
@@ -766,9 +766,9 @@ public struct NKMissionCard<Photo: View>: View {
             Spacer(minLength: 8)
             HStack(spacing: 8) {
                 Button(action: onWhy) {
-                    Text("Miért ez?").nkFont(13).foregroundStyle(.white.opacity(0.85))
+                    Text("Miért ez?").nkFont(13).foregroundStyle(VK.fg.opacity(0.85))
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(Capsule().fill(.white.opacity(0.1)))
+                        .background(Capsule().fill(VK.fg.opacity(0.1)))
                 }
                 .buttonStyle(.plain)
                 Button(action: onToggle) {
@@ -779,7 +779,7 @@ public struct NKMissionCard<Photo: View>: View {
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background {
                             Capsule().fill(taken ? Color.white.opacity(0.1) : hue.glow)
-                                .overlay { if taken { Capsule().strokeBorder(.white.opacity(0.22), lineWidth: 1) } }
+                                .overlay { if taken { Capsule().strokeBorder(VK.fg.opacity(0.22), lineWidth: 1) } }
                         }
                 }
                 .buttonStyle(.plain)

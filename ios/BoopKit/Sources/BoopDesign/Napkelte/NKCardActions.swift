@@ -75,7 +75,7 @@ public struct NKCardActions: View {
             case .hue(let h): Capsule().fill(h.glow)
             }
         } else {
-            Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16)))
+            Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().stroke(VK.fg.opacity(0.16)))
         }
     }
 }

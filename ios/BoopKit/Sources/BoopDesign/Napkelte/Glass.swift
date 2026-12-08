@@ -249,7 +249,7 @@ public struct NKToast: ViewModifier {
                 if let t = text {
                     HStack(spacing: 8) {
                         NKGlyph("check-ink", .white, size: 15)
-                        Text(t).nkFont(14, .semibold).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(t).nkFont(14, .semibold).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.8)
                         if let action {
                             Button {
                                 onAction()
@@ -299,8 +299,8 @@ public struct NKBoopCard: View {
                 StillOrb(palette: Hue.forma.orb, size: 22, level: 0.85)
                 NKMono("BOOP")
             }
-            (Text(pre) + Text(em).bold().foregroundColor(.white) + Text(post))
-                .nkFont(18, design: .serif).lineSpacing(4).foregroundStyle(.white.opacity(0.8))
+            (Text(pre) + Text(em).bold().foregroundColor(VK.fg) + Text(post))
+                .nkFont(18, design: .serif).lineSpacing(4).foregroundStyle(VK.fg.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             if let action { NKPill(action, primary: false, wide: false, action: onAction) }
         }
@@ -321,17 +321,17 @@ public struct NKField: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label.uppercased()).nkFont(11, .medium, design: .monospaced).tracking(1.2).foregroundStyle(.white.opacity(0.6))
+            Text(label.uppercased()).nkFont(11, .medium, design: .monospaced).tracking(1.2).foregroundStyle(VK.fg.opacity(0.6))
             Group {
                 if kind == .password { SecureField("", text: $text) } else { TextField("", text: $text) }
             }
-            .nkFont(17).foregroundStyle(.white).tint(.white)
+            .nkFont(17).foregroundStyle(VK.fg).tint(VK.fg)
             .keyboardType(kind == .email ? .emailAddress : (kind == .code ? .asciiCapable : .default))
             .textContentType(content)
             .textInputAutocapitalization(kind.capitalizesWords ? .words : .never)
             .autocorrectionDisabled(kind.autocorrectionDisabled)
             .padding(.horizontal, 16).frame(minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(problem == nil ? .white.opacity(0.12) : Color(hex: 0xF06A9A).opacity(0.9), lineWidth: 1))
             .accessibilityLabel(label)
@@ -358,7 +358,7 @@ public struct NKSkyScreen<Content: View>: View {
                 .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
             if let onBack {
                 Button(action: onBack) {
-                    Image(systemName: "chevron.left").nkFont(16, .semibold).foregroundStyle(.white)
+                    Image(systemName: "chevron.left").nkFont(16, .semibold).foregroundStyle(VK.fg)
                         .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
                 }
                 .buttonStyle(.plain).accessibilityLabel("Vissza").padding(.leading, 16).padding(.top, 4)
@@ -388,13 +388,13 @@ public struct NKRow: View {
     }
     public var body: some View {
         HStack(spacing: 14) {
-            NKGlyph(glyph, .white, size: 18).frame(width: 44, height: 44).background(Circle().fill(.white.opacity(0.1)))
+            NKGlyph(glyph, .white, size: 18).frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.1)))
             VStack(alignment: .leading, spacing: 6) {
-                Text(title).nkFont(16.5, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(title).nkFont(16.5, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 if !tags.isEmpty { HStack(spacing: 6) { ForEach(tags.indices, id: \.self) { tags[$0] } } }
             }
             Spacer(minLength: 0)
-            if chevron { Image(systemName: "chevron.right").nkFont(13, .semibold).foregroundStyle(.white.opacity(0.4)) }
+            if chevron { Image(systemName: "chevron.right").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.4)) }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
         .accessibilityElement(children: .combine)

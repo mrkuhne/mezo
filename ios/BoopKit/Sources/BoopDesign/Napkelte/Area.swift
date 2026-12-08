@@ -140,9 +140,9 @@ public struct NKBare<Content: View>: View {
                     Button("Újra", action: retry)
                         .buttonStyle(.plain)
                         .nkFont(13, .semibold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(VK.fg)
                         .padding(.horizontal, 14).frame(height: 34)
-                        .background(Capsule().stroke(.white.opacity(0.4)))
+                        .background(Capsule().stroke(VK.fg.opacity(0.4)))
                 }
                 .padding(.vertical, 6)
             }
@@ -347,8 +347,8 @@ public struct NKAreaPage<Content: View>: View {
                         }
                         if let display {
                             Text(display)
-                                .font(.custom(Lagy.outfitFamily, size: 27).weight(.light)).foregroundStyle(.white)
-                                .monospacedDigit().shadow(color: .black.opacity(0.45), radius: 5)
+                                .font(.custom(Lagy.outfitFamily, size: 27).weight(.light)).foregroundStyle(VK.fg)
+                                .monospacedDigit().shadow(color: VK.shade(0.45), radius: 5)
                                 .minimumScaleFactor(0.5).lineLimit(1).frame(width: 60)
                         }
                     } else {
@@ -370,7 +370,7 @@ public struct NKAreaPage<Content: View>: View {
                     }
                     // capped: at the largest accessibility sizes a 34 pt serif word („Nagyjából") is wider than an SE
                     // and broke mid-word; two steps below the top it still grows ~1.9× and words stay whole
-                    Text(headline).nkFont(34, design: .serif).foregroundStyle(.white)
+                    Text(headline).nkFont(34, design: .serif).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     NKHueText(sentence, hue: hue, size: 15.5)
@@ -446,7 +446,7 @@ public struct NKAreaBar: View {
         }
         .padding(.horizontal, 6).padding(.vertical, 7)
         .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().stroke(.white.opacity(0.14)))
+        .overlay(Capsule().stroke(VK.fg.opacity(0.14)))
         .padding(.horizontal, 14).padding(.bottom, 6)
     }
 
@@ -553,7 +553,7 @@ public struct NKAreaSubPage<Content: View>: View {
                         .padding(.top, 58)
                         VStack(alignment: .leading, spacing: 8) {
                             NKMono(eyebrow.uppercased())
-                            Text(title).nkFont(34, design: .serif).foregroundStyle(.white)
+                            Text(title).nkFont(34, design: .serif).foregroundStyle(VK.fg)
                                 // Past accessibility1 a long Hungarian word („mezociklus,”) breaks mid-word.
                                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                                 .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)

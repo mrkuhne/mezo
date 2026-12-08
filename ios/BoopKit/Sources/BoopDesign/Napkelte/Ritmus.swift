@@ -99,7 +99,7 @@ public struct EnergyCurveCard: View {
                     if !title.isEmpty { NKMono(title) }
                     Spacer(minLength: 8)
                     if let trailing {
-                        Text(trailing).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                        Text(trailing).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5))
                     }
                 }
             }
@@ -109,7 +109,7 @@ public struct EnergyCurveCard: View {
                 if let e = openPin {
                     HStack(spacing: 9) {
                         NKGlyph(e.glyph, hue.glow, size: 15)
-                        Text(e.detail.isEmpty ? e.label : e.detail).nkFont(13).foregroundStyle(.white.opacity(0.82))
+                        Text(e.detail.isEmpty ? e.label : e.detail).nkFont(13).foregroundStyle(VK.fg.opacity(0.82))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
@@ -142,7 +142,7 @@ public struct EnergyCurveCard: View {
                 }
                 Path { p in p.addPath(line); p.addLine(to: CGPoint(x: w, y: h)); p.addLine(to: CGPoint(x: 0, y: h)); p.closeSubpath() }
                     .fill(LinearGradient(colors: [hue.glow.opacity(0.28), hue.glow.opacity(0.02)], startPoint: .top, endPoint: .bottom))
-                line.stroke(.white.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                line.stroke(VK.fg.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
             }
             let pts = dots.map { CGPoint(x: x($0.hour), y: y(Double($0.energy) / 10)) }
             if pts.count > 1 {
@@ -151,8 +151,8 @@ public struct EnergyCurveCard: View {
                     .shadow(color: hue.glow.opacity(0.9), radius: 6)
             }
             if let now, (EnergyCurveGeometry.startHour...EnergyCurveGeometry.endHour).contains(now) {
-                Rectangle().fill(.white.opacity(0.35)).frame(width: 1, height: h).offset(x: x(now))
-                Text("most").nkFont(10, .semibold, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                Rectangle().fill(VK.fg.opacity(0.35)).frame(width: 1, height: h).offset(x: x(now))
+                Text("most").nkFont(10, .semibold, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
                     .offset(x: x(now) + 4, y: 0)
             }
             ForEach(dots) { d in
@@ -163,7 +163,7 @@ public struct EnergyCurveCard: View {
                 }
                 .overlay {
                     if d.pending {
-                        Circle().stroke(.white.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])).frame(width: (on ? 30 : 24) + 12, height: (on ? 30 : 24) + 12)
+                        Circle().stroke(VK.fg.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])).frame(width: (on ? 30 : 24) + 12, height: (on ? 30 : 24) + 12)
                     }
                 }
                 .shadow(color: hue.glow.opacity(0.8), radius: on ? 10 : 6)
@@ -198,8 +198,8 @@ public struct EnergyCurveCard: View {
                     .frame(width: open ? 32 : 26, height: open ? 32 : 26)
                     .shadow(color: open ? hue.glow.opacity(0.7) : .black.opacity(0.35), radius: open ? 9 : 4)
                     if room {
-                        Text(e.label).nkFont(9.5, design: .monospaced).foregroundStyle(.white.opacity(0.7))
-                            .fixedSize().shadow(color: .black.opacity(0.5), radius: 3)
+                        Text(e.label).nkFont(9.5, design: .monospaced).foregroundStyle(VK.fg.opacity(0.7))
+                            .fixedSize().shadow(color: VK.shade(0.5), radius: 3)
                     }
                 }
                 .position(x: min(w - 24, max(24, x(e.hour))), y: max(20, y(level) - 26 - lift))
@@ -211,7 +211,7 @@ public struct EnergyCurveCard: View {
                 .accessibilityAddTraits(.isButton)
             }
             ForEach([6, 9, 12, 15, 18, 21, 24], id: \.self) { hr in
-                Text(String(format: "%02d", hr % 24)).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.4))
+                Text(String(format: "%02d", hr % 24)).nkFont(10, design: .monospaced).foregroundStyle(VK.fg.opacity(0.4))
                     .position(x: min(w - 8, max(8, x(Double(hr)))), y: h + 12)
                     .accessibilityHidden(true)
             }
@@ -221,9 +221,9 @@ public struct EnergyCurveCard: View {
     private func legend(dashed: Bool, _ text: String) -> some View {
         HStack(spacing: 6) {
             Path { p in p.move(to: CGPoint(x: 0, y: 4)); p.addLine(to: CGPoint(x: 18, y: 4)) }
-                .stroke(.white.opacity(dashed ? 0.5 : 1), style: StrokeStyle(lineWidth: dashed ? 1.5 : 2, dash: dashed ? [3, 3] : []))
+                .stroke(VK.fg.opacity(dashed ? 0.5 : 1), style: StrokeStyle(lineWidth: dashed ? 1.5 : 2, dash: dashed ? [3, 3] : []))
                 .frame(width: 18, height: 8)
-            Text(text).nkFont(12).foregroundStyle(.white.opacity(0.6))
+            Text(text).nkFont(12).foregroundStyle(VK.fg.opacity(0.6))
         }
     }
 }
@@ -276,26 +276,26 @@ public struct CheckInDetail: View {
                 Spacer(minLength: 0)
                 if pending {
                     NKGlyph("offline", .white.opacity(0.6), size: 14)
-                    Text("még a telefonon").nkFont(12).foregroundStyle(.white.opacity(0.6))
+                    Text("még a telefonon").nkFont(12).foregroundStyle(VK.fg.opacity(0.6))
                 }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), alignment: .leading, spacing: 10) {
                 ForEach(answers.indices, id: \.self) { i in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(answers[i].value ?? "—").font(.nkNumber(24)).foregroundStyle(.white)
-                        Text(answers[i].label).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(answers[i].value ?? "—").font(.nkNumber(24)).foregroundStyle(VK.fg)
+                        Text(answers[i].label).nkFont(12).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
                         if let detail = answers[i].detail {
-                            Text(detail).nkFont(12).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                            Text(detail).nkFont(12).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .accessibilityElement(children: .combine)
                 }
             }
             if let note, !note.isEmpty {
-                Text("„\(note)”").nkFont(16, design: .serif).foregroundStyle(.white.opacity(0.85))
+                Text("„\(note)”").nkFont(16, design: .serif).foregroundStyle(VK.fg.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+            Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5)
             NKMono("AZ ÓRÁD EKKOR")
             HStack(spacing: 0) {
                 cell("heart-cream", snapshot.hr.map(String.init) ?? "—", "pulzus")
@@ -314,9 +314,9 @@ public struct CheckInDetail: View {
         VStack(spacing: 3) {
             HStack(spacing: 5) {
                 NKGlyph(glyph, .white.opacity(0.8), size: 13)
-                Text(value).nkFont(17, .medium).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                Text(value).nkFont(17, .medium).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.7)
             }
-            Text(label).nkFont(11).foregroundStyle(.white.opacity(0.5)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).nkFont(11).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -343,7 +343,7 @@ public struct LevelRow: View {
                         .saturation(on ? 1 : 0.15).opacity(on ? 1 : 0.5)
                         .scaleEffect(value == k ? 1.18 : 1)
                     Text("\(k)").font(.custom(Lagy.outfitFamily, size: 13).weight(value == k ? .semibold : .regular))
-                        .foregroundStyle(.white.opacity(value == k ? 1 : 0.55))
+                        .foregroundStyle(VK.fg.opacity(value == k ? 1 : 0.55))
                 }
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
@@ -366,11 +366,11 @@ public struct OfflineChip: View {
     public var body: some View {
         HStack(spacing: 8) {
             NKGlyph("offline", .white.opacity(0.8), size: 16)
-            Text(text).nkFont(13, .medium).foregroundStyle(.white.opacity(0.8)).lineLimit(2).multilineTextAlignment(.leading)
+            Text(text).nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.8)).lineLimit(2).multilineTextAlignment(.leading)
         }
         .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 34)
-        .background(Capsule().fill(.white.opacity(0.08)))
-        .overlay(Capsule().stroke(.white.opacity(0.12)))
+        .background(Capsule().fill(VK.fg.opacity(0.08)))
+        .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
         .accessibilityElement(children: .combine)
     }
 }
@@ -410,7 +410,7 @@ public struct VoiceRecorderRow: View {
                 } label: {
                     ZStack {
                         Circle().fill(recording ? .white : .white.opacity(0.1))
-                        Circle().stroke(.white.opacity(0.25))
+                        Circle().stroke(VK.fg.opacity(0.25))
                         if recording { RoundedRectangle(cornerRadius: 4).fill(NK.ground).frame(width: 18, height: 18) }
                         else { NKGlyph("mic", .white, size: 26) }
                     }
@@ -425,8 +425,8 @@ public struct VoiceRecorderRow: View {
             }
             if phase == .idle {
                 HStack(spacing: 10) {
-                    TextField("", text: $draft, prompt: Text("Vagy írd be…").foregroundStyle(.white.opacity(0.45)), axis: .vertical)
-                        .lineLimit(1...5).nkFont(15).foregroundStyle(.white).tint(.white)
+                    TextField("", text: $draft, prompt: Text("Vagy írd be…").foregroundStyle(VK.fg.opacity(0.45)), axis: .vertical)
+                        .lineLimit(1...5).nkFont(15).foregroundStyle(VK.fg).tint(VK.fg)
                         .focused($typing).submitLabel(.done)
                         .onSubmit(commitTyped)
                     if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -440,11 +440,11 @@ public struct VoiceRecorderRow: View {
                 }
                 .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 8)
                 .frame(minHeight: 46)
-                .background(RoundedRectangle(cornerRadius: 23, style: .continuous).fill(.white.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 23, style: .continuous).fill(VK.fg.opacity(0.08)))
                 .transition(.opacity)
             }
             if case .saved(let text?, _) = phase {
-                Text("„\(text)”").nkFont(17, design: .serif).lineSpacing(3).foregroundStyle(.white.opacity(0.9))
+                Text("„\(text)”").nkFont(17, design: .serif).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
                     .transition(.opacity)
             }
@@ -457,15 +457,15 @@ public struct VoiceRecorderRow: View {
         case .recording(let seconds):
             VoiceWave().frame(height: 26)
             Text(String(format: "%d:%02d · koppints, ha kész", seconds / 60, seconds % 60))
-                .nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                .nkFont(12, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
         case .transcribing:
-            Text("Leírom…").nkFont(15, .medium).foregroundStyle(.white)
+            Text("Leírom…").nkFont(15, .medium).foregroundStyle(VK.fg)
         case .saved(let text, let typed):
-            Text(typed ? "Elmentve" : (text == nil ? "Felvétel elmentve" : "Leírtam")).nkFont(15, .medium).foregroundStyle(.white)
-            Text(text == nil ? "szöveggé alakítom, amint lesz net" : "a nap mellé kerül").nkFont(13).foregroundStyle(.white.opacity(0.55))
+            Text(typed ? "Elmentve" : (text == nil ? "Felvétel elmentve" : "Leírtam")).nkFont(15, .medium).foregroundStyle(VK.fg)
+            Text(text == nil ? "szöveggé alakítom, amint lesz net" : "a nap mellé kerül").nkFont(13).foregroundStyle(VK.fg.opacity(0.55))
         case .idle:
-            Text(prompt).nkFont(16, .medium).foregroundStyle(.white)
-            Text("ha van kedved · mondd be vagy írd le").nkFont(13).foregroundStyle(.white.opacity(0.55))
+            Text(prompt).nkFont(16, .medium).foregroundStyle(VK.fg)
+            Text("ha van kedved · mondd be vagy írd le").nkFont(13).foregroundStyle(VK.fg.opacity(0.55))
         }
     }
 
@@ -487,7 +487,7 @@ struct VoiceWave: View {
             HStack(spacing: 3) {
                 ForEach(0..<26, id: \.self) { i in
                     let v = 0.25 + 0.75 * abs(sin(t * 5 + Double(i) * 0.7) * cos(t * 2.3 + Double(i) * 0.31))
-                    Capsule().fill(.white.opacity(0.85)).frame(width: 3, height: 26 * v)
+                    Capsule().fill(VK.fg.opacity(0.85)).frame(width: 3, height: 26 * v)
                 }
             }
         }

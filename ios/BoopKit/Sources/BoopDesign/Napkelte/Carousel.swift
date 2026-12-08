@@ -61,7 +61,7 @@ public struct NKCarousel<Item: Identifiable, Card: View>: View {
         HStack(spacing: 6) {
             ForEach(items) { item in
                 Circle()
-                    .fill(.white.opacity(item.id == current ? 0 : 0.22))
+                    .fill(VK.fg.opacity(item.id == current ? 0 : 0.22))
                     .overlay { if item.id == current { Circle().fill(hue.glow) } }
                     .frame(width: 6, height: 6)
             }

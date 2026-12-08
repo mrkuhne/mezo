@@ -51,10 +51,10 @@ public struct NKScale: View {
                 Text(label.uppercased()).nkFont(10, .medium, design: .monospaced).tracking(1.2)
                 if let tag {
                     Text("· \(tag)").nkFont(10, design: .monospaced).tracking(1.2)
-                        .foregroundStyle(.white.opacity(0.35))
+                        .foregroundStyle(VK.fg.opacity(0.35))
                 }
             }
-            .foregroundStyle(.white.opacity(0.5))
+            .foregroundStyle(VK.fg.opacity(0.5))
 
             number
 
@@ -141,10 +141,10 @@ public struct NKScale: View {
                 var line = Path()
                 line.move(to: CGPoint(x: x, y: base))
                 line.addLine(to: CGPoint(x: x, y: base - h))
-                ctx.stroke(line, with: .color(.white.opacity(alpha)), lineWidth: 1)
+                ctx.stroke(line, with: .color(VK.fg.opacity(alpha)), lineWidth: 1)
                 if major {
                     let text = Text(Self.tickLabel(v)).font(.system(size: 9, weight: .medium, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.5 * fade))
+                        .foregroundStyle(VK.fg.opacity(0.5 * fade))
                     ctx.draw(text, at: CGPoint(x: x, y: base - h - 7), anchor: .center)
                 }
             }

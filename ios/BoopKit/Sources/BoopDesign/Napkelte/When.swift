@@ -51,7 +51,7 @@ public struct NKWhenRow: View {
                            displayedComponents: withTime ? [.date, .hourAndMinute] : [.date])
                     .datePickerStyle(.compact).labelsHidden().tint(hue.glow)
                     .environment(\.locale, Locale(identifier: "hu_HU"))
-                Text("Egy hétre visszamenőleg tudsz rögzíteni.").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                Text("Egy hétre visszamenőleg tudsz rögzíteni.").nkFont(12).foregroundStyle(VK.fg.opacity(0.5))
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(16)

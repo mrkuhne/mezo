@@ -13,7 +13,7 @@ public enum NK {
     public static let good = Color(hex: 0x7FC08A)
     public static let under = Color(hex: 0xE2695C)
 
-    public static let ground = Color(hex: 0x0D1218)
+    public static let ground = Color.vk(Color(hex: 0x0D1218), light: VK.ground)
 
     /// The page never goes black: the deepest shade of the hue, as a soft vertical gradient (top, middle, bottom).
     public static func deepGround(_ h: Hue) -> [Color] {
@@ -22,7 +22,11 @@ public enum NK {
 
     /// The deep ground under a sky (a metric's hue, or a mood sky such as kímélő's calm).
     public static func deepGround(_ s: NKSky) -> [Color] {
-        [s.top.mix(with: ground, by: 0.55), s.top.mix(with: ground, by: 0.78), s.top.mix(with: ground, by: 0.7)]
+        let dark = Color(hex: 0x0D1218), light = Color(red: 0.941, green: 0.941, blue: 0.961)
+        // light mode (§13): the sky's hue only as a faint wash over the light ground, never a muddy mid-tone
+        return [Color.vk(s.top.mix(with: dark, by: 0.55), light: s.top.mix(with: light, by: 0.86)),
+                Color.vk(s.top.mix(with: dark, by: 0.78), light: s.top.mix(with: light, by: 0.94)),
+                Color.vk(s.top.mix(with: dark, by: 0.7), light: s.top.mix(with: light, by: 0.92))]
     }
 }
 

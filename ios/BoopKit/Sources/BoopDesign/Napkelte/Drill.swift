@@ -33,12 +33,12 @@ public struct NKDrillPage<Content: View>: View {
                     VStack(spacing: 0) {
                         HStack(spacing: 10) {
                             Button(action: onBack) {
-                                Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(.white).frame(width: 44, height: 44)
+                                Image(systemName: "chevron.left").nkFont(17, .semibold).foregroundStyle(VK.fg).frame(width: 44, height: 44)
                             }
                             .buttonStyle(.plain)
                             .glassEffect(.clear.interactive(), in: .circle)
                             .accessibilityLabel("Vissza")
-                            Text(crumb).nkFont(15, .medium).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                            Text(crumb).nkFont(15, .medium).foregroundStyle(VK.fg.opacity(0.85)).lineLimit(1)
                             Spacer()
                         }
                         .padding(.horizontal, 16).padding(.top, 58)
@@ -48,9 +48,9 @@ public struct NKDrillPage<Content: View>: View {
                                     .background { if headPhoto != nil { NKOrbScrim(hue: hue) } }
                             }
                             NKMono(eyebrow.uppercased()).padding(.top, 6)
-                            Text(headline).nkFont(38, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center).minimumScaleFactor(0.6)
+                            Text(headline).nkFont(38, design: .serif).foregroundStyle(VK.fg).multilineTextAlignment(.center).minimumScaleFactor(0.6)
                             Text(sentence).nkFont(16).lineSpacing(3).multilineTextAlignment(.center)
-                                .foregroundStyle(.white.opacity(0.85)).padding(.horizontal, 28)
+                                .foregroundStyle(VK.fg.opacity(0.85)).padding(.horizontal, 28)
                         }
                         .padding(.top, level == nil ? 70 : 34)
                         if drillPageShowsTabs(tabs, selected: selectedTab), let selectedTab {
@@ -82,7 +82,7 @@ public struct NKDrillSection<C: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Text("\(number)").font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white.opacity(0.6))
+                Text("\(number)").font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(VK.fg.opacity(0.6))
                 NKMono(label)
             }
             content

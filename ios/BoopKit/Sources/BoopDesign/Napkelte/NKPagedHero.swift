@@ -39,7 +39,7 @@ public struct NKPagedHero: View {
                     if Self.showsDots(pageCount: pages.count) {
                         HStack(spacing: 6) {
                             ForEach(pages.indices, id: \.self) { i in
-                                Capsule().fill(.white.opacity(page == i ? 0.85 : 0.25))
+                                Capsule().fill(VK.fg.opacity(page == i ? 0.85 : 0.25))
                                     .frame(width: page == i ? 16 : 6, height: 6)
                             }
                         }

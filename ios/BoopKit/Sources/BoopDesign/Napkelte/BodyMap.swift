@@ -219,7 +219,7 @@ private struct NKBodySide: View {
                 // The body's own outline is barely there; the worked muscles are the picture.
                 let lit = opacity[slug]
                 let path = parsed.applying(transform)
-                context.fill(path, with: .color(.white.opacity(lit == nil ? 0.08 : 0)))
+                context.fill(path, with: .color(VK.fg.opacity(lit == nil ? 0.08 : 0)))
                 if let lit {
                     context.fill(path, with: .color(hue.glow.opacity(lit)))
                 }

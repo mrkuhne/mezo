@@ -84,8 +84,8 @@ public struct NKHighlight: View {
                                 .foregroundStyle(a.weight == .primary ? NK.ground : .white)
                                 .padding(.horizontal, 20).padding(.vertical, 4).frame(minHeight: 44)
                                 .background {
-                                    if a.weight == .primary { Capsule().fill(.white.opacity(0.95)) }
-                                    else { Capsule().stroke(.white.opacity(0.45)) }
+                                    if a.weight == .primary { Capsule().fill(VK.fg.opacity(0.95)) }
+                                    else { Capsule().stroke(VK.fg.opacity(0.45)) }
                                 }
                                 .contentShape(Capsule())
                         }
@@ -95,7 +95,7 @@ public struct NKHighlight: View {
             }
             ForEach(links) { a in
                 Button(action: a.action) {
-                    Text(a.title).nkFont(14, .medium).foregroundStyle(.white.opacity(0.7))
+                    Text(a.title).nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.7))
                         .underline(true, pattern: .dot)
                         .frame(minHeight: 34)
                 }
@@ -139,7 +139,7 @@ public struct NKStatRow: View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(Array(stats.enumerated()), id: \.element.id) { i, s in
                 if i > 0 {
-                    Rectangle().fill(.white.opacity(0.1)).frame(width: 1, height: 38).padding(.horizontal, 2)
+                    Rectangle().fill(VK.fg.opacity(0.1)).frame(width: 1, height: 38).padding(.horizontal, 2)
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -149,7 +149,7 @@ public struct NKStatRow: View {
                             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                         if let t = s.target, s.value != nil {
                             Text("/ \(t)").font(.custom(Lagy.outfitFamily, size: s.hot ? 19 : 17).weight(.light))
-                                .foregroundStyle(.white.opacity(0.45)).monospacedDigit()
+                                .foregroundStyle(VK.fg.opacity(0.45)).monospacedDigit()
                         }
                         if !s.unit.isEmpty { Text(s.unit).nkFont(11).foregroundStyle(look.soft(0.6, contrast)) }
                         // green up / pink down is the shipped vocabulary for better-or-worse: a direction arrow in the
@@ -231,12 +231,12 @@ public struct NKCurve: View {
                 if let t = target {
                     let ty = y(t)
                     var d = Path(); d.move(to: CGPoint(x: 0, y: ty)); d.addLine(to: CGPoint(x: w, y: ty))
-                    ctx.stroke(d, with: .color(.white.opacity(0.55)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    ctx.stroke(d, with: .color(VK.fg.opacity(0.55)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 }
                 if let n = nowIndex, n >= 0, n < values.count {
                     let p = pt(n)
                     var v = Path(); v.move(to: CGPoint(x: p.x, y: 0)); v.addLine(to: CGPoint(x: p.x, y: h))
-                    ctx.stroke(v, with: .color(.white.opacity(0.22)), style: StrokeStyle(lineWidth: 1))
+                    ctx.stroke(v, with: .color(VK.fg.opacity(0.22)), style: StrokeStyle(lineWidth: 1))
                     ctx.fill(Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)), with: .color(hue.glow))
                     ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(.white))
                 }
@@ -248,7 +248,7 @@ public struct NKCurve: View {
                         // A label keeps its own width even when the curve has more points than the row has room for
                         // (a daily trend): the first sits on the left edge, the last on the right, never wrapped
                         // letter by letter into a narrow cell (`mezo-r36n9.158`).
-                        Text(labels[i]).nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                        Text(labels[i]).nkFont(10, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
                             .lineLimit(1).fixedSize()
                             .frame(maxWidth: .infinity, alignment: i == 0 ? .leading : (i == labels.count - 1 ? .trailing : .center))
                     }
@@ -291,9 +291,9 @@ public struct NKComposition: View {
                 ForEach(parts) { p in
                     HStack(spacing: 6) {
                         Circle().fill(p.color).frame(width: 7, height: 7)
-                        Text(p.name).nkFont(12).foregroundStyle(.white.opacity(0.75))
+                        Text(p.name).nkFont(12).foregroundStyle(VK.fg.opacity(0.75))
                         Text("\(Int(round(p.value / total * 100)))%")
-                            .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                            .nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5))
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -412,7 +412,7 @@ public struct NKRowList: View {
     public var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
-                if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 52) }
+                if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 52) }
                 row(r)
             }
         }
@@ -423,7 +423,7 @@ public struct NKRowList: View {
     @ViewBuilder private func medallion(_ r: NKAreaRow) -> some View {
         ZStack {
             if let photo = r.photo {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.08))
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(VK.fg.opacity(0.08))
                     .overlay {
                         photo.resizable().scaledToFill().nkPhotoTone()
                             .saturation(r.state.drained ? 0 : 1)
@@ -431,13 +431,13 @@ public struct NKRowList: View {
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(.white.opacity(r.state.outlined ? 0.3 : 0.12),
+                        .stroke(VK.fg.opacity(r.state.outlined ? 0.3 : 0.12),
                                 style: StrokeStyle(lineWidth: 1, dash: r.state.outlined ? [3, 2] : [])))
             } else if r.state.outlined {
-                Circle().stroke(.white.opacity(0.28), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                Circle().stroke(VK.fg.opacity(0.28), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
                 NKGlyph(r.glyph, .white.opacity(0.75), size: 16)
             } else if r.state.drained {
-                Circle().fill(.white.opacity(0.06))
+                Circle().fill(VK.fg.opacity(0.06))
                 NKGlyph(r.glyph, .white.opacity(0.5), size: 16)
             } else {
                 Circle().fill(r.hot ? hue.glow.opacity(0.22) : .white.opacity(0.08))
@@ -457,19 +457,19 @@ public struct NKRowList: View {
                 }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 7) {
-                    Text(r.title).nkFont(14.5, .medium).foregroundStyle(.white).lineLimit(1)
+                    Text(r.title).nkFont(14.5, .medium).foregroundStyle(VK.fg).lineLimit(1)
                     if r.dot { NKBadge(dot: true, hue: hue) } else { NKBadge(r.badge, hue: hue) }
                 }
                 if !r.sub.isEmpty {
-                    Text(r.sub).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(r.subLines)
+                    Text(r.sub).nkFont(12).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(r.subLines)
                         .fixedSize(horizontal: false, vertical: r.subLines > 1)
                 }
                 if !r.chips.isEmpty {
                     NKFlowRow(spacing: 6, rowSpacing: 5) {
                         ForEach(r.chips, id: \.self) { c in
-                            Text(c).nkFont(10.5, .medium).foregroundStyle(.white.opacity(0.7))
+                            Text(c).nkFont(10.5, .medium).foregroundStyle(VK.fg.opacity(0.7))
                                 .padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(Capsule().fill(.white.opacity(0.1)))
+                                .background(Capsule().fill(VK.fg.opacity(0.1)))
                         }
                     }
                     .padding(.top, 2)
@@ -485,11 +485,11 @@ public struct NKRowList: View {
                         .foregroundStyle(r.hot ? hue.glow : .white).monospacedDigit()
                 }
                 if !r.valueSub.isEmpty {
-                    Text(r.valueSub).nkFont(11).foregroundStyle(.white.opacity(0.5))
+                    Text(r.valueSub).nkFont(11).foregroundStyle(VK.fg.opacity(0.5))
                 }
             }
             if r.action != nil {
-                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.35))
+                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(0.35))
             }
         }
         .padding(.vertical, 11)
@@ -545,11 +545,11 @@ public struct NKLevelBar: View {
         VStack(alignment: .leading, spacing: 5) {
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.12))
+                    Capsule().fill(VK.fg.opacity(0.12))
                     Capsule().fill(hue.glow.opacity(0.85))
                         .frame(width: max(3, g.size.width * clamped(level)))
                     ForEach(ticks) { t in
-                        Rectangle().fill(.white.opacity(0.75)).frame(width: 1.5)
+                        Rectangle().fill(VK.fg.opacity(0.75)).frame(width: 1.5)
                             .offset(x: g.size.width * clamped(t.at))
                     }
                 }
@@ -558,7 +558,7 @@ public struct NKLevelBar: View {
             if labelTicks, !ticks.isEmpty {
                 GeometryReader { g in
                     ForEach(ticks) { t in
-                        Text(t.label).nkFont(9.5, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                        Text(t.label).nkFont(9.5, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5))
                             .fixedSize()
                             .offset(x: max(0, g.size.width * clamped(t.at) - 10))
                     }
@@ -610,7 +610,7 @@ struct NKStaleBadge: ViewModifier {
                 }
                 content
                 if !stale.loud {
-                    Text(stale.age).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                    Text(stale.age).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
                 }
             }
             .accessibilityElement(children: .contain)
@@ -628,8 +628,8 @@ public struct NKNoFreshData: View {
     public init(_ line: String = "Nincs friss adat") { self.line = line }
     public var body: some View {
         HStack(spacing: 10) {
-            Text("–").font(.custom(Lagy.outfitFamily, size: 27).weight(.medium)).foregroundStyle(.white.opacity(0.5))
-            Text(line).nkFont(13).foregroundStyle(.white.opacity(0.55))
+            Text("–").font(.custom(Lagy.outfitFamily, size: 27).weight(.medium)).foregroundStyle(VK.fg.opacity(0.5))
+            Text(line).nkFont(13).foregroundStyle(VK.fg.opacity(0.55))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 6)
@@ -675,7 +675,7 @@ public struct NKSteppedBars: View {
                                 }
                             }
                         Text(b.label).nkFont(10.5, on ? .semibold : .regular, design: .monospaced)
-                            .foregroundStyle(.white.opacity(on ? 0.9 : 0.45))
+                            .foregroundStyle(VK.fg.opacity(on ? 0.9 : 0.45))
                             .lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .frame(maxWidth: .infinity)
@@ -683,7 +683,7 @@ public struct NKSteppedBars: View {
             }
             .frame(height: height + 20, alignment: .bottom)
             ForEach(bars.filter { $0.note != nil }) { b in
-                Text("\(b.label) · \(b.note ?? "")").nkFont(11.5).foregroundStyle(.white.opacity(0.55))
+                Text("\(b.label) · \(b.note ?? "")").nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55))
             }
         }
         .accessibilityElement(children: .ignore)
@@ -714,16 +714,16 @@ public struct NKCompareColumns: View {
         VStack(spacing: 0) {
             HStack(alignment: .bottom, spacing: 10) {
                 Color.clear.frame(width: 86, height: 1)
-                Text(leftTitle).nkFont(12.5, .semibold).foregroundStyle(.white.opacity(0.8))
+                Text(leftTitle).nkFont(12.5, .semibold).foregroundStyle(VK.fg.opacity(0.8))
                     .frame(maxWidth: .infinity).lineLimit(2).multilineTextAlignment(.center)
-                Text(rightTitle).nkFont(12.5, .semibold).foregroundStyle(.white.opacity(0.8))
+                Text(rightTitle).nkFont(12.5, .semibold).foregroundStyle(VK.fg.opacity(0.8))
                     .frame(maxWidth: .infinity).lineLimit(2).multilineTextAlignment(.center)
             }
             .padding(.bottom, 10)
             ForEach(Array(lines.enumerated()), id: \.element.id) { i, l in
-                if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                 HStack(spacing: 10) {
-                    Text(l.label).nkFont(11.5).foregroundStyle(.white.opacity(0.55))
+                    Text(l.label).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55))
                         .frame(width: 86, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                     value(l.left, lit: l.favours < 0)
                     value(l.right, lit: l.favours > 0)
@@ -778,29 +778,29 @@ public struct NKSearchableRowList: View {
             HStack(spacing: 10) {
                 NKGlyph("search-ink", .white.opacity(0.6), size: 15)
                 TextField(placeholder, text: query)
-                    .nkFont(14.5).foregroundStyle(.white).tint(.white)
+                    .nkFont(14.5).foregroundStyle(VK.fg).tint(VK.fg)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .focused($focused)
                     .submitLabel(.search)
                 if !query.wrappedValue.isEmpty {
                     Button { query.wrappedValue = ""; focused = false } label: {
-                        Image(systemName: "xmark.circle.fill").nkFont(15).foregroundStyle(.white.opacity(0.45))
+                        Image(systemName: "xmark.circle.fill").nkFont(15).foregroundStyle(VK.fg.opacity(0.45))
                     }
                     .buttonStyle(.plain).accessibilityLabel("Keresés törlése")
                 }
             }
             .padding(.horizontal, 14).frame(height: 42)
-            .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.12))))
+            .background(Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().stroke(VK.fg.opacity(0.12))))
             .padding(.bottom, 6)
 
             if shown.isEmpty {
                 Text(noHit ?? "Nincs találat erre: „\(query.wrappedValue)”")
-                    .nkFont(13).foregroundStyle(.white.opacity(0.55))
+                    .nkFont(13).foregroundStyle(VK.fg.opacity(0.55))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 18)
             } else {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(shown.enumerated()), id: \.element.id) { i, r in
-                        if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 52) }
+                        if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 52) }
                         NKRowList([r], hue: hue)
                     }
                 }
@@ -827,8 +827,8 @@ public struct NKHeatStrip: View {
                             .fill(c.1 <= 0 ? AnyShapeStyle(Color.white.opacity(0.06))
                                            : AnyShapeStyle(hue.glow.opacity(0.22 + 0.78 * min(1, c.1))))
                             .frame(height: 38)
-                            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white.opacity(0.08)))
-                        Text(c.0).nkFont(10.5).foregroundStyle(.white.opacity(0.5))
+                            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(VK.fg.opacity(0.08)))
+                        Text(c.0).nkFont(10.5).foregroundStyle(VK.fg.opacity(0.5))
                             .lineLimit(1).minimumScaleFactor(0.6)
                     }
                 }
@@ -866,19 +866,19 @@ public struct NKMenuGrid: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             NKGlyph(it.glyph, .white, size: 19).frame(width: 36, height: 36)
-                                .background(Circle().fill(.white.opacity(0.1)))
+                                .background(Circle().fill(VK.fg.opacity(0.1)))
                             Spacer()
                             NKBadge(it.badge, hue: hue)
                         }
-                        Text(it.name).nkFont(14.5, .semibold).foregroundStyle(.white)
-                        Text(it.sub).nkFont(11.5).foregroundStyle(.white.opacity(0.52))
+                        Text(it.name).nkFont(14.5, .semibold).foregroundStyle(VK.fg)
+                        Text(it.sub).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.52))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
                     .padding(13)
                     .background(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.06))
-                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(.white.opacity(0.1)))
+                        RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.06))
+                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(VK.fg.opacity(0.1)))
                     )
                 }
                 .buttonStyle(.plain)
@@ -902,10 +902,10 @@ public struct NKAskRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 StillOrb(palette: hue.orb, size: 26, level: 0.8)
-                Text(text).nkFont(14.5).foregroundStyle(.white.opacity(0.9))
+                Text(text).nkFont(14.5).foregroundStyle(VK.fg.opacity(0.9))
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 6)
-                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(0.4))
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -931,7 +931,7 @@ public struct NKList: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { i, it in
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(it.title).nkFont(15.5, .medium).foregroundStyle(.white)
+                    Text(it.title).nkFont(15.5, .medium).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                     NKHueText(it.body, hue: hue, size: 13.5, opacity: 0.68)
                         .fixedSize(horizontal: false, vertical: true)
@@ -940,7 +940,7 @@ public struct NKList: View {
                 .padding(.vertical, 11)
                 .accessibilityElement(children: .combine)
                 if i < items.count - 1 {
-                    Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                    Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
                 }
             }
         }
@@ -987,7 +987,7 @@ public struct NKActions: View {
                     .padding(.horizontal, 16).frame(height: 42)
                     .background {
                         if a.primary { Capsule().fill(.white) }
-                        else { Capsule().fill(.white.opacity(0.10)).overlay(Capsule().stroke(.white.opacity(0.18))) }
+                        else { Capsule().fill(VK.fg.opacity(0.10)).overlay(Capsule().stroke(VK.fg.opacity(0.18))) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -1009,15 +1009,15 @@ public struct NKInfoRow: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 NKGlyph("spark-cream", hue.glow, size: 15)
-                Text(label).nkFont(14).foregroundStyle(.white.opacity(0.85))
+                Text(label).nkFont(14).foregroundStyle(VK.fg.opacity(0.85))
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 6)
-                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(0.4))
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.05))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.white.opacity(0.10))))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.05))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VK.fg.opacity(0.10))))
         }
         .buttonStyle(.plain)
     }
@@ -1038,9 +1038,9 @@ public struct NKNotLiveYet: View {
                 NKMono(eyebrow)
                 Spacer(minLength: 0)
             }
-            Text(title).nkFont(19, design: .serif).foregroundStyle(.white)
+            Text(title).nkFont(19, design: .serif).foregroundStyle(VK.fg)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(line).nkFont(14).foregroundStyle(.white.opacity(0.7))
+            Text(line).nkFont(14).foregroundStyle(VK.fg.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(glass ? 18 : 0)

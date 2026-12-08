@@ -53,7 +53,7 @@ public struct DayPath<Card: View>: View {
     private func row(_ st: PathStation, first: Bool, last: Bool, litBelow: Bool, litAbove: Bool) -> some View {
         let top: CGFloat = st.isNow ? 8 : 14
         return HStack(alignment: .top, spacing: 12) {
-            Text(st.time).nkFont(11.5, .medium, design: .monospaced).foregroundStyle(.white.opacity(st.isNow ? 1 : (st.done ? 0.45 : 0.7)))
+            Text(st.time).nkFont(11.5, .medium, design: .monospaced).foregroundStyle(VK.fg.opacity(st.isNow ? 1 : (st.done ? 0.45 : 0.7)))
                 .frame(width: 42, alignment: .trailing).padding(.top, st.isNow ? 4 : 12)
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
@@ -70,14 +70,14 @@ public struct DayPath<Card: View>: View {
             HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 10) {
                 if st.isNow {
-                    Text("MOST").nkFont(11, .bold, design: .monospaced).tracking(1.4).foregroundStyle(.white).padding(.top, 4)
+                    Text("MOST").nkFont(11, .bold, design: .monospaced).tracking(1.4).foregroundStyle(VK.fg).padding(.top, 4)
                     Color.clear.frame(height: 6)
                     if st.opens { card(st) }
                 } else {
                     Text(st.title).nkFont(st.opens ? 17 : 15.5, st.opens && !st.done ? .semibold : .regular)
-                        .foregroundStyle(.white.opacity(st.done ? 0.6 : (st.opens ? 1 : 0.8))).padding(.top, 10)
+                        .foregroundStyle(VK.fg.opacity(st.done ? 0.6 : (st.opens ? 1 : 0.8))).padding(.top, 10)
                     if !st.sub.isEmpty {
-                        Text(st.sub).nkFont(13).foregroundStyle(.white.opacity(st.done ? 0.4 : 0.6)).padding(.top, -6)
+                        Text(st.sub).nkFont(13).foregroundStyle(VK.fg.opacity(st.done ? 0.4 : 0.6)).padding(.top, -6)
                     }
                     if st.opens { card(st).padding(.top, 2) }
                 }
@@ -107,7 +107,7 @@ public struct DayPath<Card: View>: View {
                 Rectangle().fill(hue.glow).frame(width: 6).blur(radius: 5).opacity(0.8)
                 Rectangle().fill(.white).frame(width: 2)
             } else {
-                Rectangle().fill(.white.opacity(0.16)).frame(width: 2)
+                Rectangle().fill(VK.fg.opacity(0.16)).frame(width: 2)
             }
         }
         .frame(maxWidth: .infinity)
@@ -119,7 +119,7 @@ public struct DayPath<Card: View>: View {
         } else {
             ZStack {
                 Circle().fill(st.done ? Color.white : (st.opens ? Color.white.opacity(0.14) : NK.ground))
-                Circle().stroke(.white.opacity(st.done ? 0 : (st.opens ? 0.9 : 0.35)), lineWidth: 1.2)
+                Circle().stroke(VK.fg.opacity(st.done ? 0 : (st.opens ? 0.9 : 0.35)), lineWidth: 1.2)
                 NKGlyph(st.done ? "check-ink" : st.glyph, st.done ? NK.ground : .white.opacity(st.opens ? 1 : 0.7), size: 11)
             }
             .frame(width: 22, height: 22)

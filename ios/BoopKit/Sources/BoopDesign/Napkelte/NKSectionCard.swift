@@ -56,7 +56,7 @@ public struct NKSectionCard<Content: View>: View {
         case .chevron:
             NKBare(label, hue: hue, glyph: glyph,
                    trailingView: AnyView(Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
-                                            .foregroundStyle(.white.opacity(0.5)).accessibilityHidden(true)),
+                                            .foregroundStyle(VK.fg.opacity(0.5)).accessibilityHidden(true)),
                    state: state) { content }
         }
     }
@@ -69,9 +69,9 @@ public struct NKMoreMenu<Items: View>: View {
     public init(@ViewBuilder items: () -> Items) { self.items = items() }
     public var body: some View {
         Menu { items } label: {
-            Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+            Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(.white.opacity(0.10)).overlay(Circle().stroke(.white.opacity(0.18))))
+                .background(Circle().fill(VK.fg.opacity(0.10)).overlay(Circle().stroke(VK.fg.opacity(0.18))))
                 .contentShape(Circle())
         }
         .accessibilityLabel("Továbbiak")
@@ -83,7 +83,7 @@ public extension View {
     /// (no glass on glass).
     func nkInnerCard(radius: CGFloat = 20) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return background(shape.fill(.white.opacity(0.06)).overlay(shape.stroke(.white.opacity(0.08))))
+        return background(shape.fill(VK.fg.opacity(0.06)).overlay(shape.stroke(VK.fg.opacity(0.08))))
             .clipShape(shape)
     }
 }

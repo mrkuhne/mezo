@@ -34,8 +34,8 @@ public struct GoldStar: View, Equatable {
             let shape = Self.outline(in: s)
             // The unlit star is a faint glass outline.
             if fill != .full {
-                ctx.fill(shape, with: .color(.white.opacity(0.07)))
-                ctx.stroke(shape, with: .color(.white.opacity(0.42)), lineWidth: max(1, s.width * 0.022))
+                ctx.fill(shape, with: .color(VK.fg.opacity(0.07)))
+                ctx.stroke(shape, with: .color(VK.fg.opacity(0.42)), lineWidth: max(1, s.width * 0.022))
             }
             guard fill != .outline else { return }
             var gold = ctx

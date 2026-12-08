@@ -19,7 +19,7 @@ public struct NKTitleRow: View {
         HStack(spacing: 4) {
             if let onBack {
                 Button(action: onBack) {
-                    Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                    Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
                         .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
                 }
                 .buttonStyle(.plain).accessibilityLabel("Vissza a kezdőlapra")
@@ -37,7 +37,7 @@ public struct NKTitleRow: View {
             // Without a back button the left side needs a second slot, so the wordmark stays centred.
             if onBack == nil { Color.clear.frame(width: 44, height: 44) }
             Spacer()
-            Text("boop").font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).tracking(3).foregroundStyle(.white)
+            Text("boop").font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).tracking(3).foregroundStyle(VK.fg)
             Spacer()
             if let onPlus {
                 Button(action: onPlus) { NKGlyph("plus-ink", .white, size: 18).frame(width: 44, height: 44) }
@@ -66,7 +66,7 @@ public struct NKTabStrip: View {
                         Text(t).nkFont(15, on ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.6)
                         if t == dot && !on { Circle().fill(.white).frame(width: 5, height: 5) }
                     }
-                    .foregroundStyle(.white.opacity(on ? 1 : 0.62))
+                    .foregroundStyle(VK.fg.opacity(on ? 1 : 0.62))
                     Capsule().fill(.white).frame(height: 1).opacity(on ? 1 : 0).padding(.horizontal, 6)
                 }
                 .frame(maxWidth: .infinity)
@@ -190,9 +190,9 @@ public struct NKTabPage<Hero: View, Content: View>: View {
                 if showCompact, let c = compact {
                     HStack(spacing: 10) {
                         StillOrb(palette: c.palette, size: 26, level: 0.8)
-                        Text(c.title).nkFont(15, .semibold).foregroundStyle(.white)
-                        Text(c.value).font(.nkNumber(17)).foregroundStyle(.white.opacity(0.8))
-                        Text("· \(c.line)").nkFont(14).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                        Text(c.title).nkFont(15, .semibold).foregroundStyle(VK.fg)
+                        Text(c.value).font(.nkNumber(17)).foregroundStyle(VK.fg.opacity(0.8))
+                        Text("· \(c.line)").nkFont(14).foregroundStyle(VK.fg.opacity(0.6)).lineLimit(1)
                     }
                     .padding(.leading, 8).padding(.trailing, 16).frame(height: 44)
                     .glassEffect(.regular, in: .capsule)
@@ -339,21 +339,21 @@ public struct NKFlowFrame<Content: View>: View {
                         HStack {
                             if let onBack {
                                 Button(action: onBack) {
-                                    Image(systemName: "chevron.left").nkFont(16, .semibold).foregroundStyle(.white)
+                                    Image(systemName: "chevron.left").nkFont(16, .semibold).foregroundStyle(VK.fg)
                                         .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
                                 }
                                 .buttonStyle(.plain).accessibilityLabel("Vissza")
                             } else { Color.clear.frame(width: 44, height: 44) }
                             Spacer()
-                            Text(crumb).nkFont(14, .medium).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                            Text(crumb).nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.8)).lineLimit(1)
                             Spacer()
                             Color.clear.frame(width: 44, height: 44)
                         }
                         .padding(.horizontal, 16).padding(.top, 58)
                         VStack(spacing: 8) {
-                            Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.75))
-                            Text(title).nkFont(40, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center).minimumScaleFactor(0.6)
-                            Text(sub).nkFont(16).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+                            Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(VK.fg.opacity(0.75))
+                            Text(title).nkFont(40, design: .serif).foregroundStyle(VK.fg).multilineTextAlignment(.center).minimumScaleFactor(0.6)
+                            Text(sub).nkFont(16).foregroundStyle(VK.fg.opacity(0.85)).multilineTextAlignment(.center)
                         }
                         .padding(.horizontal, 24).padding(.top, 62)
                     }
@@ -413,9 +413,9 @@ public struct NKSheetFrame<Content: View>: View {
                             }
                         }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(.white.opacity(0.75))
+                        Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(VK.fg.opacity(0.75))
                         // Past accessibility1 a long word („Beállítások") breaks mid-word.
-                        Text(title).nkFont(34, design: .serif).foregroundStyle(.white)
+                        Text(title).nkFont(34, design: .serif).foregroundStyle(VK.fg)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     }
                     .padding(.horizontal, 22).padding(.bottom, 8)
