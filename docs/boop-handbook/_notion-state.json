@@ -488,7 +488,7 @@
     },
     "kezikonyv:01-alapok/navigacio": {
       "page_id": "4168968e-752b-81f1-a428-f1eff627e50a",
-      "hash": "0f402acc2afe"
+      "hash": "bbf2b148ac98"
     },
     "kezikonyv:01-alapok/net-nelkul": {
       "page_id": "4168968e-752b-815c-bee7-c4032ca1468f",
@@ -4681,6 +4681,18 @@
     "kiadasok:ee8450fe0": {
       "page_id": "42f8968e-752b-817c-8d09-e7e6f94862a3",
       "hash": "bd39fe40d347"
+    },
+    "jegyek:mezo-r36n9.288.18": {
+      "page_id": "4308968e-752b-81b5-b900-dba432cfd18f",
+      "hash": "4240daad6ece"
+    },
+    "dontesek:d-2026-12-08-kaja-minta-kanon": {
+      "page_id": "4308968e-752b-811d-8682-d29168bff2a6",
+      "hash": "daf0993776b2"
+    },
+    "kiadasok:bbb30d65e": {
+      "page_id": "4308968e-752b-8138-b2ea-da416960e8a2",
+      "hash": "f18f38909e75"
     }
   }
 }
