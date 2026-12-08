@@ -217,10 +217,8 @@ struct KajaPage: View {
                     if !model.meals.isEmpty {
                         KVGlucoseCard(model: model, onMeal: onMeal).kajaTint(VK.terheles2, at: .top, strength: 0.14)
                     }
-                    if !model.factors.isEmpty {
-                        VKSectionTitle("Minőségi tényezők")
-                        KVFactorList(factors: model.factors.sorted { abs($0.points) > abs($1.points) }, onTap: onFactor)
-                    }
+                    VKSectionTitle("Minőségi tényezők")
+                    KVFactorList(factors: KVFactor.all(model.factors), onTap: onFactor)
                     VKSectionTitle("Idővonal")
                     if model.meals.isEmpty {
                         Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod." : "Erre a napra nincs rögzített étkezés.")
@@ -360,7 +358,7 @@ private struct KVSmallCards: View {
         }
     }
     private func small(icon: String, title: String, value: String?, sub: String, fraction: Double) -> some View {
-        VKCard(padding: 14) {
+        KajaCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 VKCardHead(icon: icon, title: title, arrow: false)
                 if let value {
@@ -394,7 +392,7 @@ private struct KVSearchButton: View {
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
             }
             .padding(16)
-            .background { VKCardBackground(radius: 22) }
+            .background { KajaGlass(radius: 22) }
             .kajaTint(VKHue.kaja.strong, at: .leading, strength: 0.18)
         }
         .buttonStyle(.plain)
@@ -410,7 +408,7 @@ private struct KVGoalsCard: View {
     var body: some View {
         let (met, of) = model.goalsMet
         Button(action: onOpen) {
-            VKCard {
+            KajaCard {
                 VStack(alignment: .leading, spacing: 14) {
                     VKCardHead(icon: "target", title: "Kaja-célok", trailing: "\(met) / \(of) teljesült")
                     group("Energia és makrók", model.goalsEnergy)
@@ -479,7 +477,7 @@ private struct KVMacroCard: View {
     let model: KVModel
     @Binding var grams: Bool
     var body: some View {
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Text("Makrók").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
@@ -523,7 +521,7 @@ private struct KVNetEnergyCard: View {
     let model: KVModel
     var body: some View {
         let net = model.net ?? model.eaten
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -587,7 +585,7 @@ private struct KVGlucoseCard: View {
     let model: KVModel
     let onMeal: (UUID) -> Void
     var body: some View {
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     VKCardHead(icon: "waveform.path.ecg", title: "Vércukorhatás ma", arrow: false)
@@ -701,20 +699,19 @@ struct KVFactorRow: View {
     let factor: KVFactor
     var body: some View {
         HStack(spacing: 12) {
-            ZStack {
-                Circle().fill(factor.hue.opacity(0.22))
-                Image(systemName: factor.icon).font(.system(size: 14, weight: .bold)).foregroundStyle(factor.hue)
-            }.frame(width: 34, height: 34)
+            KajaGlossIcon(symbol: factor.icon, hue: factor.hue, size: 19).frame(width: 34, height: 34)
+                .opacity(factor.hasData ? 1 : 0.5)
             Text(factor.name).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 6)
             KVFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(width: 70, height: 12)
-            Text(rounded).font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                .opacity(factor.hasData ? 1 : 0.35)
+            Text(factor.hasData ? rounded : "–").accessibilityLabel(factor.hasData ? rounded : "nincs adat").font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
                 .foregroundStyle(factor.points > 0 ? VK.better : (factor.points < 0 ? VK.worse : VK.ink3))
                 .frame(minWidth: 36, alignment: .trailing)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
-        .background { VKCardBackground(radius: 18) }
+        .background { KajaGlass(radius: 18) }
         .kajaTint(factor.hue, at: .leading, strength: 0.12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -740,7 +737,7 @@ struct KVFactorBar: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
-            let f = Swift.min(abs(points) / max, 1)
+            let f = max > 0 ? Swift.min(abs(points) / max, 1) : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(VK.track).frame(height: 6)
                 if limit {
@@ -770,7 +767,7 @@ struct KVDayGrid: View {
     private let from = 6, to = 23
 
     var body: some View {
-        VKCard(padding: 12) {
+        KajaCard(padding: 12) {
             ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
                     ForEach(from..<to, id: \.self) { h in
@@ -806,10 +803,7 @@ struct KVDayGrid: View {
 
     private func mealCard(_ m: KVMeal) -> some View {
         HStack(spacing: 10) {
-            ZStack {
-                Circle().fill(VKHue.kaja.strong.opacity(0.22))
-                Image(systemName: m.icon).font(.system(size: 13, weight: .bold)).foregroundStyle(VKHue.kaja.light)
-            }.frame(width: 32, height: 32)
+            KajaGlossIcon(symbol: m.icon, hue: VKHue.kaja.light, size: 17).frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
                 HStack(spacing: 7) {
@@ -823,7 +817,7 @@ struct KVDayGrid: View {
             KVMiniScore(score: m.score)
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background { VKCardBackground(radius: 16) }
+        .background { KajaGlass(radius: 16) }
         .kajaTint(VKHue.kaja.strong, at: .leading, strength: 0.14)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))
