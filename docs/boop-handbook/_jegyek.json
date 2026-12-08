@@ -3559,5 +3559,16 @@
     "mit_kapsz": "Egy automatikus ellenőrzés, ami azt nézi, hogy a net nélkül rögzített sport a net visszatértekor egyszer felmegy-e, most mindig bukik. Ha kijavítjuk, újra megbízhatóan jelez, ha ez a funkció elromlik.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.288.17": {
+    "cim": "Edzés a Kaja-minta kinézetében",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az Edzés fül és minden mögötte lévő oldal a Kaja-oldal fényes üvegkártyáit és 17 kézzel rajzolt ikonját kapta. A súly és ismétlés görgetésénél mellette halványan látszanak a szomszédos értékek, alatta egy kis equalizer csík, és minden lépés egy pici rezgés; a pihenő visszaszámlálója ugyanez a csík; a félismétlést függőleges görgővel számolod; a terv feje kiemelt kártya, a különleges szett lila.",
+    "session": "Edzés — Kaja-minta kinézet",
+    "szulo": "mezo-r36n9.288"
   }
 }
