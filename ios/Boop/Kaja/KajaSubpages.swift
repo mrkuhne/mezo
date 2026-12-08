@@ -149,14 +149,33 @@ struct KajaFactorPage: View {
     let model: KVModel
     var days: [String] = []
     var week: [String: [KVFactor]] = [:]
+    var dayMeals: [String: [KVMeal]] = [:]
     var onSwitch: (KVFactor) -> Void = { _ in }
     var onMore: () -> Void = {}
     let onClose: () -> Void
     let onMeal: (UUID) -> Void
 
+    /// The tapped day on the strip (nil = the day the Kaja page shows); the detail below follows it.
+    @State private var picked: String?
+    private var day: String { picked ?? model.date }
+    private var isShownDay: Bool { day == model.date }
+    /// This factor on the picked day: the page's own on the shown day, otherwise the loaded day's (missing = no data).
+    private var cur: KVFactor {
+        if isShownDay { return factor }
+        return week[day]?.first { $0.key == factor.key } ?? KVFactor(missing: factor.key)
+    }
+    private var dayLabel: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        let o = DateFormatter(); o.locale = Locale(identifier: "hu_HU"); o.dateFormat = "MMM d., EEEE"
+        return f.date(from: day).map { o.string(from: $0) } ?? day
+    }
+
     private var copy: KVFactorCopy { KVFactorCopy.of(factor.key, isLimit: factor.isLimit) }
-    private var meals: [KVMeal] { factor.mealIds.compactMap { id in model.meals.first { $0.id == id } } }
-    private var fraction: Double { factor.max > 0 ? min(abs(factor.points) / factor.max, 1) : 0 }
+    private var meals: [KVMeal] {
+        let pool = isShownDay ? model.meals : (dayMeals[day] ?? [])
+        return cur.mealIds.compactMap { id in pool.first { $0.id == id } }
+    }
+    private var fraction: Double { cur.max > 0 ? min(abs(cur.points) / cur.max, 1) : 0 }
 
     var body: some View {
         ScrollView {
@@ -164,11 +183,21 @@ struct KajaFactorPage: View {
                 KVSubHead(title: factor.name, onClose: onClose)
                 KVFactorPills(factors: KVFactor.all(model.factors), selected: factor.key, onPick: onSwitch)
                     .padding(.horizontal, -16)
-                KVFactorWeekChart(factor: factor, days: days, week: week, shown: model.date, onMore: onMore)
+                KVFactorWeekChart(factor: factor, days: days, week: week, shown: model.date, selected: day, onMore: onMore,
+                                  onPick: { d in withAnimation(.smooth(duration: 0.25)) { picked = d == model.date ? nil : d } })
                     .padding(.horizontal, -16)
+                if !isShownDay {
+                    HStack {
+                        Text(dayLabel).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        Spacer()
+                        Button("Vissza a naphoz") { withAnimation(.smooth(duration: 0.25)) { picked = nil } }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(factor.hue)
+                    }
+                    .padding(.horizontal, 4)
+                }
                 heroCard
                 if !meals.isEmpty {
-                    VKSectionTitle(factor.isLimit ? "Ami ma lehúzta" : "Ami ma adta")
+                    VKSectionTitle(factor.isLimit ? (isShownDay ? "Ami ma lehúzta" : "Ami aznap lehúzta") : (isShownDay ? "Ami ma adta" : "Ami aznap adta"))
                     KajaCard(padding: 14) {
                         VStack(spacing: 12) {
                             ForEach(meals) { m in
@@ -235,14 +264,14 @@ struct KajaFactorPage: View {
                 .frame(width: 92, height: 92)
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(factor.hasData ? KVFactorRow(factor: factor).signed + " pont" : "Nincs adat")
+                    Text(cur.hasData ? KVFactorRow(factor: cur).signed + " pont" : "Nincs adat")
                         .font(.system(size: 36, weight: .light)).monospacedDigit()
-                        .foregroundStyle(factor.points > 0 ? VK.better : (factor.points < 0 ? VK.worse : VK.ink))
-                    Text(factor.note).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                        .foregroundStyle(cur.points > 0 ? VK.better : (cur.points < 0 ? VK.worse : VK.ink))
+                    Text(cur.note).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(!factor.hasData ? "Ha rögzítesz hozzá ételt vagy adatot, beleszámít a napba."
-                         : factor.isLimit ? "Legfeljebb \(Int(factor.max.rounded())) pontot vonhat le."
-                                          : "Legfeljebb \(Int(factor.max.rounded())) pontot adhat.")
+                    Text(!cur.hasData ? "Ha rögzítesz hozzá ételt vagy adatot, beleszámít a napba."
+                         : factor.isLimit ? "Legfeljebb \(Int(cur.max.rounded())) pontot vonhat le."
+                                          : "Legfeljebb \(Int(cur.max.rounded())) pontot adhat.")
                         .font(.footnote).foregroundStyle(VK.ink3)
                 }
             }
@@ -619,8 +648,13 @@ struct KVFactorWeekChart: View {
     let days: [String]
     let week: [String: [KVFactor]]
     let shown: String
+    var selected: String? = nil
     var onMore: () -> Void = {}
+    var onPick: (String) -> Void = { _ in }
     @State private var lead: String?
+    /// Spike (mezo-r36n9.298): which bar look to show — „ticks" (the dial's ticks stood up) or „dials" (a small dial
+    /// per day). Launch argument `-kajaChart dials`.
+    private var style: String { UserDefaults.standard.string(forKey: "kajaChart") ?? "ticks" }
     @State private var keep: String?
 
     private struct Day: Identifiable {
@@ -673,7 +707,11 @@ struct KVFactorWeekChart: View {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .bottom, spacing: 0) {
                         ForEach(rows) { d in
-                            column(d, isShown: d.id == shown).padding(.horizontal, 5).frame(width: w)
+                            Button { onPick(d.id) } label: {
+                                column(d, isShown: d.id == shown, isPicked: d.id == (selected ?? shown), w: w)
+                                    .padding(.horizontal, 5).frame(width: w).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
                                 .id(d.id)
                                 .onAppear {
                                     guard d.id == rows.first?.id, days.count < 63, keep == nil else { return }
@@ -701,7 +739,7 @@ struct KVFactorWeekChart: View {
                                      startPoint: .leading, endPoint: .trailing))
                 .overlay { if !loaded { ProgressView().tint(VK.ink3) } }
             }
-            .frame(height: 250)
+            .frame(height: style == "dials" ? 120 : 250)
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .ignore)
@@ -719,32 +757,63 @@ struct KVFactorWeekChart: View {
         return "\(m.string(from: a)) – \(m.string(from: b))"
     }
 
-    private func column(_ d: Day, isShown: Bool) -> some View {
+    private func column(_ d: Day, isShown: Bool, isPicked: Bool, w: CGFloat) -> some View {
         let v = d.value
         let frac = v.map { $0.max > 0 ? min(abs($0.points) / $0.max, 1) : 0 } ?? 0
         let bad = factor.isLimit && (v?.points ?? 0) < 0
         let color = bad ? VK.worse : factor.hue
         return VStack(spacing: 6) {
-            Text(text(v)).font(.caption.weight(.bold)).monospacedDigit()
-                .foregroundStyle(v == nil ? VK.ink3 : (bad ? VK.worse : ((v?.points ?? 0) > 0 ? VK.better : VK.ink2)))
-                .lineLimit(1).minimumScaleFactor(0.7)
-            GeometryReader { geo in
-                ZStack(alignment: .bottom) {
-                    Capsule().fill(.white.opacity(0.06))
-                    if v != nil {
-                        Capsule()
-                            .fill(LinearGradient(colors: [color, color.opacity(0.45)], startPoint: .top, endPoint: .bottom))
-                            .frame(height: max(geo.size.height * frac, 8))
-                            .shadow(color: color.opacity(isShown ? 0.6 : 0.25), radius: isShown ? 8 : 4)
-                    }
-                }
+            if style == "dials" {
+                VKDialRing(value: v.map { abs($0.points) }, max: max(v?.max ?? factor.max, 1), word: nil,
+                           hue: VKHue(strong: color, light: color.mix(with: .white, by: 0.45)),
+                           state: v == nil ? .nodata : .normal, size: w - 4, endLabels: false, valueText: text(v),
+                           accessibilityName: "\(d.label) \(d.number)")
+                    .scaleEffect(isPicked ? 1.06 : 1)
+                    .padding(.horizontal, -3)
+            } else {
+                Text(text(v)).font(.caption.weight(.bold)).monospacedDigit()
+                    .foregroundStyle(v == nil ? VK.ink3 : (bad ? VK.worse : ((v?.points ?? 0) > 0 ? VK.better : VK.ink2)))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                KVTickColumn(fraction: v == nil ? nil : frac, color: color, picked: isPicked)
             }
-            Text(d.label).font(.caption2.weight(.semibold)).foregroundStyle(isShown ? VK.ink : VK.ink3)
-            Text(d.number).font(.footnote.weight(isShown ? .bold : .regular)).monospacedDigit()
-                .foregroundStyle(isShown ? VK.ink : VK.ink2)
+            Text(d.label).font(.caption2.weight(.semibold)).foregroundStyle(isPicked || isShown ? VK.ink : VK.ink3)
+            Text(d.number).font(.footnote.weight(isPicked ? .bold : .regular)).monospacedDigit()
+                .foregroundStyle(isPicked ? VK.ink : VK.ink2)
                 .frame(width: 28, height: 22)
-                .background(Capsule().fill(isShown ? factor.hue.opacity(0.35) : .clear))
+                .background(Capsule().fill(isPicked ? factor.hue.opacity(0.35) : .clear))
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// One day as the dial's ticks stood up: short rounded dashes from the bottom, the lit ones running from the hue's
+/// deep end to its light end with a soft glow, the rest the dial's dim grey (mezo-r36n9.298 spike).
+struct KVTickColumn: View {
+    let fraction: Double?
+    let color: Color
+    var picked = false
+    private let count = 20
+
+    var body: some View {
+        Canvas { ctx, sz in
+            let step = sz.height / CGFloat(count)
+            let lit = fraction.map { f in f > 0 ? max(1, Int((f * Double(count)).rounded())) : 0 } ?? 0
+            var glow = ctx
+            glow.addFilter(.shadow(color: color.opacity(picked ? 0.9 : 0.55), radius: picked ? 6 : 4))
+            let inset = sz.width * 0.14
+            for i in 0..<count {
+                let y = sz.height - step * (CGFloat(i) + 0.5)
+                var p = Path()
+                p.move(to: CGPoint(x: inset, y: y)); p.addLine(to: CGPoint(x: sz.width - inset, y: y))
+                if i < lit {
+                    let t = Double(i) / Double(max(count - 1, 1))
+                    glow.stroke(p, with: .color(color.mix(with: .white, by: 0.08 + 0.4 * t)),
+                                style: StrokeStyle(lineWidth: min(step * 0.5, 4), lineCap: .round))
+                } else {
+                    ctx.stroke(p, with: .color(.white.opacity(0.12)), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

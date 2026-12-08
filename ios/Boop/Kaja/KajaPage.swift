@@ -21,6 +21,8 @@ struct KajaRoot: View {
     /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
     @State private var factorDays: [String] = []
     @State private var factorWeek: [String: [KVFactor]] = [:]
+    /// Each loaded day's meals, so a tapped day on the factor page can list what gave its points.
+    @State private var factorMeals: [String: [KVMeal]] = [:]
     @State private var detailMeal: BoopCore.Meal?
     @State private var composer: MealStart?
     @State private var calendarOpen = false
@@ -61,7 +63,7 @@ struct KajaRoot: View {
                 .transition(.move(edge: .trailing)).zIndex(2)
             }
             if let factor, let model {
-                KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek,
+                KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
                                onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
                                onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
                                onClose: { withAnimation(anim) { self.factor = nil } },
@@ -141,19 +143,22 @@ struct KajaRoot: View {
         let end = date(d)
         let n = min(count, 63)
         let days = (0..<n).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: end) }.map(ymd)
-        if factorDays.last != d { factorWeek = [:] }
+        if factorDays.last != d { factorWeek = [:]; factorMeals = [:] }
         if factorDays == days || (factorDays.count >= n && factorDays.last == d) { return }
         factorDays = days
         var out = factorWeek
-        if let today = model { out[d] = today.factors }
+        var meals = factorMeals
+        if let shown = model { out[d] = shown.factors; meals[d] = shown.meals }
         let missing = days.filter { out[$0] == nil }
-        await withTaskGroup(of: (String, [KVFactor]?).self) { g in
+        let (t, c) = (today, cal)
+        await withTaskGroup(of: (String, KVModel?).self) { g in
             for s in missing {
-                g.addTask { (s, try? await food.kajaDay(s, week: false).contributors.map(KVFactor.init)) }
+                g.addTask { (s, (try? await food.kajaDay(s, week: false)).map { KVModel($0, today: t, now: Date(), calendar: c) }) }
             }
-            for await (s, f) in g { out[s] = f ?? [] }
+            for await (s, m) in g { out[s] = m?.factors ?? []; meals[s] = m?.meals ?? [] }
         }
         factorWeek = out
+        factorMeals = meals
     }
 
     private func reload() async {
