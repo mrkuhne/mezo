@@ -197,3 +197,12 @@ public func tdSuspiciousLine(_ card: TDWeeklyCard) -> String? {
           let i = TDDate.weekdayIndex(d.date) else { return nil }
     return "\(tdOnWeekdays[i]) szokatlanul keveset írtál fel. Hiányos volt?"
 }
+
+// MARK: - Date arithmetic
+
+/// `date` moved by `n` days (`YYYY-MM-DD`), nil for an unreadable date.
+public func tdAddDays(_ date: String, _ n: Int) -> String? {
+    guard let d = TDDate.parse(date), let m = TDDate.calendar.date(byAdding: .day, value: n, to: d) else { return nil }
+    let c = TDDate.calendar.dateComponents([.year, .month, .day], from: m)
+    return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+}
