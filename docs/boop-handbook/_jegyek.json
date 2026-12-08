@@ -3597,10 +3597,10 @@
   },
   "mezo-r36n9.288.19": {
     "cim": "Kaja-minta: mi hiányzik még, és milyen sorrendben",
-    "tipus": "Felmérés",
+    "tipus": "Kutatás",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Megjelenés"
+      "Alapok"
     ],
     "mit_kapsz": "Minden oldalt átnéztünk a Kaja-minta szabályai szerint; négy szeletre bontottuk, ami hiányzik, és kiegészítettük a szabálygyűjteményt (ételrajzok, célsorok, tételoldal, lapok).",
     "session": "Kaja-minta átvezetése mindenhova",
@@ -3611,7 +3611,7 @@
     "tipus": "Kinézet",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Megjelenés"
+      "Alapok"
     ],
     "mit_kapsz": "A Kaja-oldal fényes üvegkártyája (perem, csillogás, árnyék, derengés), az ikonja, kis gyűrűje és makróikonjai a közös készletbe kerülnek; minden oldal lapos kártyája egyszerre fényes üvegre vált.",
     "session": "Kaja-minta átvezetése mindenhova",
@@ -3622,7 +3622,7 @@
     "tipus": "Kinézet",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Megjelenés"
+      "Alapok"
     ],
     "mit_kapsz": "Kézzel rajzolt, térbeli ikonok az alváshoz, pulzushoz, lépéshez, súlyhoz, vízhez, koffeinhez, a check-inhez, a „+” panelhez és a többi oldalhoz.",
     "session": "Kaja-minta átvezetése mindenhova",
@@ -3633,7 +3633,7 @@
     "tipus": "Kinézet",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Megjelenés"
+      "Alapok"
     ],
     "mit_kapsz": "A Ma oldal kártyái és idővonala Kaja-stílusban, a Kaja-kártyán a négy közös makróikon, a pontszám-oldalak kártyái és idővonala ugyanígy.",
     "session": "Kaja-minta átvezetése mindenhova",
@@ -3644,7 +3644,7 @@
     "tipus": "Kinézet",
     "szakasz": "Újratervezés",
     "terulet": [
-      "Megjelenés"
+      "Alapok"
     ],
     "mit_kapsz": "Napló, Test, Alvás, Súly, Sport, a check-in, az esti zárás, a rögzítő lapok, a „+” panel és a beszélgetés a Kaja-mintában: színes derengés, rajzolt ikonok, fehér fő gombok.",
     "session": "Kaja-minta átvezetése mindenhova",
