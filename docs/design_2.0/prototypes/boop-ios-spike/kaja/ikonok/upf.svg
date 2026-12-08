@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="upf-shadow"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="upf-body" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffa08c"/><stop offset=".4" stop-color="#ed5c45"/><stop offset=".85" stop-color="#b8321f"/><stop offset="1" stop-color="#8e2416"/></radialGradient>
+    <linearGradient id="upf-crimp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e86a55"/><stop offset=".3" stop-color="#ffb3a3"/><stop offset=".7" stop-color="#c94431"/><stop offset="1" stop-color="#9c2b1b"/></linearGradient>
+    <linearGradient id="upf-stripe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff9e6"/><stop offset=".7" stop-color="#ffe7a8"/><stop offset="1" stop-color="#e9b85a"/></linearGradient>
+    <radialGradient id="upf-chip" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e3a53a"/></radialGradient>
+    <linearGradient id="upf-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="109" rx="32" ry="5" fill="url(#upf-shadow)"/>
+  <path d="M30 24 C24 46 24 74 30 96 L90 96 C96 74 96 46 90 24 Z" fill="url(#upf-body)"/>
+  <path d="M27 52 Q60 62 93 52 L94 70 Q60 80 26 70 Z" fill="url(#upf-stripe)"/>
+  <ellipse cx="60" cy="65" rx="10" ry="6.5" fill="url(#upf-chip)" transform="rotate(-12 60 65)"/>
+  <path d="M54 63 Q58 60 64 61" stroke="#fff" stroke-opacity=".7" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <g fill="none" stroke="#7d1d12" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round">
+    <path d="M70 30 L76 46"/><path d="M80 78 L74 90"/><path d="M44 80 L50 92"/><path d="M52 30 L48 40"/>
+  </g>
+  <polygon points="28,26 28,18 32,13 36,18 40,13 44,18 48,13 52,18 56,13 60,18 64,13 68,18 72,13 76,18 80,13 84,18 88,13 92,18 92,26" fill="url(#upf-crimp)" stroke="#c94431" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="28,94 92,94 92,100 88,104 84,100 80,104 76,100 72,104 68,100 64,104 60,100 56,104 52,100 48,104 44,100 40,104 36,100 32,104 28,100" fill="url(#upf-crimp)" stroke="#a82d1d" stroke-width="1" stroke-linejoin="round"/>
+  <g stroke="#7d1d12" stroke-opacity=".3" stroke-width="1.2"><path d="M40 18 L40 25"/><path d="M60 18 L60 25"/><path d="M80 18 L80 25"/><path d="M40 95 L40 100"/><path d="M60 95 L60 100"/><path d="M80 95 L80 100"/></g>
+  <path d="M34 30 C31 44 31 60 33 72 C36 60 37 44 39 30 Z" fill="url(#upf-gloss)" opacity=".85"/>
+  <path d="M34 78 C35 84 36 88 37 92" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <circle cx="38" cy="36" r="2.6" fill="#fff"/>
+</svg>

@@ -699,7 +699,7 @@ struct KVFactorRow: View {
     let factor: KVFactor
     var body: some View {
         HStack(spacing: 12) {
-            KajaGlossIcon(symbol: factor.icon, hue: factor.hue, size: 19).frame(width: 34, height: 34)
+            KajaGlossIcon(symbol: factor.icon, hue: factor.hue, size: 19, art: factor.key).frame(width: 34, height: 34)
                 .opacity(factor.hasData ? 1 : 0.5)
             Text(factor.name).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 6)

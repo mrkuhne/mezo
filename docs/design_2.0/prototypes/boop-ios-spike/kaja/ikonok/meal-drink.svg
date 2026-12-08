@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="meal-drink-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="meal-drink-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="meal-drink-liquid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#eefbbf"/><stop offset=".4" stop-color="#d6f27a"/><stop offset=".85" stop-color="#9fcf3e"/><stop offset="1" stop-color="#7aa82a"/>
+    </linearGradient>
+    <linearGradient id="meal-drink-glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/>
+    </linearGradient>
+    <radialGradient id="meal-drink-lemon" cx="40%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#fff8c2"/><stop offset=".6" stop-color="#ffe14a"/><stop offset="1" stop-color="#f0b90c"/>
+    </radialGradient>
+    <linearGradient id="meal-drink-straw" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5d9a1a"/><stop offset=".4" stop-color="#b9e86a"/><stop offset="1" stop-color="#5d9a1a"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="32" ry="5.5" fill="url(#meal-drink-shadow)"/>
+  <path d="M71 92 L84 8" fill="none" stroke="#3e6a10" stroke-width="7" stroke-linecap="round"/>
+  <path d="M71 92 L84 8" fill="none" stroke="#a6dc52" stroke-width="5" stroke-linecap="round"/>
+  <path d="M37 38 L83 38 L78 98 Q77.5 101 74 101 L46 101 Q42.5 101 42 98 Z" fill="url(#meal-drink-liquid)" fill-opacity=".92"/>
+  <ellipse cx="60" cy="38" rx="23" ry="4.5" fill="#f2ffd0"/>
+  <path d="M74 40 L82 10" fill="none" stroke="#c9ef8a" stroke-width="4.5" stroke-linecap="round" opacity=".7"/>
+  <path d="M34 22 L86 22 L80 100 Q79 105 74 105 L46 105 Q41 105 40 100 Z" fill="url(#meal-drink-glass)"/>
+  <path d="M34 22 L86 22 L80 100 Q79 105 74 105 L46 105 Q41 105 40 100 Z" fill="none" stroke="#f4ffe0" stroke-opacity=".55" stroke-width="1.6"/>
+  <ellipse cx="60" cy="22" rx="26" ry="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+  <g fill="#fff" opacity=".7"><circle cx="52" cy="72" r="2"/><circle cx="66" cy="84" r="1.6"/><circle cx="58" cy="56" r="1.4"/></g>
+  <path d="M40 28 L44 28 L46 96 L44 96 Z" fill="url(#meal-drink-gloss)" opacity=".9"/>
+  <circle cx="44" cy="92" r="2.2" fill="#fff" opacity=".9"/>
+  <ellipse cx="60" cy="102" rx="14" ry="2" fill="#efffc0" opacity=".5"/>
+  <circle cx="34" cy="26" r="16" fill="#e0a70a"/>
+  <circle cx="34" cy="26" r="13.5" fill="url(#meal-drink-lemon)"/>
+  <g stroke="#f7cf2a" stroke-width="2.2" stroke-linecap="round" opacity=".9">
+    <line x1="34" y1="16" x2="34" y2="36"/><line x1="24" y1="26" x2="44" y2="26"/><line x1="27" y1="19" x2="41" y2="33"/><line x1="41" y1="19" x2="27" y2="33"/>
+  </g>
+  <circle cx="34" cy="26" r="2.4" fill="#fffbe0"/>
+  <ellipse cx="28" cy="18" rx="4" ry="2" fill="#fff" opacity=".85" transform="rotate(-30 28 18)"/>
+</svg>

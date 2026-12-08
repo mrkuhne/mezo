@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="salt-shadow"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="salt-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6eef6" stop-opacity=".55"/><stop offset=".4" stop-color="#b3c7db" stop-opacity=".22"/><stop offset=".85" stop-color="#7a90a8" stop-opacity=".5"/><stop offset="1" stop-color="#55697f" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="salt-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e3eaf2"/><stop offset="1" stop-color="#a9b8c8"/></linearGradient>
+    <linearGradient id="salt-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".2" stop-color="#ffffff"/><stop offset=".5" stop-color="#aab5c1"/><stop offset=".8" stop-color="#6b7886"/><stop offset="1" stop-color="#9aa6b2"/></linearGradient>
+    <linearGradient id="salt-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c98a6"/><stop offset="1" stop-color="#4f5b68"/></linearGradient>
+    <linearGradient id="salt-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="30" ry="5" fill="url(#salt-shadow)"/>
+  <path d="M38 66 L83 66 L82 96 Q82 103 75 103 L45 103 Q38 103 38 96 Z" fill="url(#salt-fill)"/>
+  <ellipse cx="60.5" cy="66" rx="22.5" ry="3.5" fill="#ffffff"/>
+  <path d="M37 50 L83 50 Q85 50 85 53 L83 96 Q83 104 75 104 L45 104 Q37 104 37 96 L35 53 Q35 50 37 50 Z" fill="url(#salt-glass)" stroke="#e6eef6" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M42 56 L46 56 L47 94 Q47 98 44 98 Q42 98 42 94 Z" fill="url(#salt-gloss)" opacity=".85"/>
+  <path d="M46 100 L74 100" stroke="#e6f0fa" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M38 48 L38 36 Q38 16 60 16 Q82 16 82 36 L82 48 Z" fill="url(#salt-cap)"/>
+  <rect x="36" y="44" width="48" height="9" rx="3" fill="url(#salt-band)"/>
+  <rect x="36" y="44" width="48" height="2.5" rx="1.2" fill="#d8e0e8" opacity=".7"/>
+  <g fill="#3e4a57"><circle cx="52" cy="24" r="2.2"/><circle cx="60" cy="21" r="2.2"/><circle cx="68" cy="24" r="2.2"/></g>
+  <path d="M44 38 Q44 24 56 20 Q49 27 48 40 Z" fill="url(#salt-gloss)"/>
+  <circle cx="46" cy="30" r="2.4" fill="#fff"/>
+  <g fill="#ffffff">
+    <rect x="90" y="100" width="4" height="4" rx="1" transform="rotate(20 92 102)"/>
+    <rect x="97" y="96" width="3.4" height="3.4" rx="1" transform="rotate(-15 98.7 97.7)"/>
+    <rect x="22" y="101" width="3.6" height="3.6" rx="1" transform="rotate(35 23.8 102.8)"/>
+    <rect x="94" y="88" width="3" height="3" rx="1" opacity=".7"/>
+  </g>
+</svg>

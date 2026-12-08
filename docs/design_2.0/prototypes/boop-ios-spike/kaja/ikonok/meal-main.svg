@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="meal-main-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="meal-main-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="meal-main-plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e3ded4"/><stop offset="1" stop-color="#a9a091"/>
+    </linearGradient>
+    <linearGradient id="meal-main-plateside" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a59b8a"/><stop offset="1" stop-color="#6c6457"/>
+    </linearGradient>
+    <radialGradient id="meal-main-well" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#f4f0e8"/><stop offset="1" stop-color="#cfc7b8"/>
+    </radialGradient>
+    <radialGradient id="meal-main-food" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#e2f78e"/><stop offset=".4" stop-color="#8ccc38"/><stop offset=".85" stop-color="#4f8a17"/><stop offset="1" stop-color="#3a6a0f"/>
+    </radialGradient>
+    <radialGradient id="meal-main-tomato" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ffb0a0"/><stop offset=".5" stop-color="#f0462f"/><stop offset="1" stop-color="#a5200f"/>
+    </radialGradient>
+    <linearGradient id="meal-main-silver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9ced6"/><stop offset="1" stop-color="#7b828d"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="58" cy="104" rx="50" ry="6" fill="url(#meal-main-shadow)"/>
+  <ellipse cx="46" cy="77" rx="38" ry="23" fill="url(#meal-main-plateside)"/>
+  <ellipse cx="46" cy="73" rx="38" ry="22" fill="url(#meal-main-plate)"/>
+  <ellipse cx="46" cy="74" rx="26" ry="14" fill="url(#meal-main-well)"/>
+  <ellipse cx="46" cy="73" rx="35" ry="20" fill="none" stroke="#8ccc38" stroke-opacity=".7" stroke-width="2"/>
+  <path d="M27 76 C26 64 32 52 44 50 C50 44 62 48 64 56 C70 60 68 72 66 76 Z" fill="url(#meal-main-food)"/>
+  <circle cx="61" cy="72" r="7" fill="url(#meal-main-tomato)"/>
+  <circle cx="58.5" cy="69.5" r="1.8" fill="#fff" opacity=".9"/>
+  <path d="M33 66 C34 58 39 53 46 52 C41 56 38 61 37 68 Z" fill="url(#meal-main-gloss)" opacity=".85"/>
+  <circle cx="38" cy="60" r="2.2" fill="#fff" opacity=".9"/>
+  <path d="M14 66 C20 56 34 51 48 51 C36 53 24 58 18 68 Z" fill="url(#meal-main-gloss)" opacity=".7"/>
+  <rect x="91" y="28" width="3" height="16" rx="1.5" fill="url(#meal-main-silver)"/>
+  <rect x="95.5" y="28" width="3" height="16" rx="1.5" fill="url(#meal-main-silver)"/>
+  <rect x="100" y="28" width="3" height="16" rx="1.5" fill="url(#meal-main-silver)"/>
+  <rect x="91" y="38" width="12" height="9" rx="4.5" fill="url(#meal-main-silver)"/>
+  <rect x="94" y="45" width="6" height="51" rx="3" fill="url(#meal-main-silver)"/>
+  <path d="M107 24 C116 27 118 42 115 58 L107 58 Z" fill="url(#meal-main-silver)"/>
+  <rect x="106.5" y="56" width="8" height="40" rx="4" fill="url(#meal-main-silver)"/>
+  <rect x="95" y="50" width="1.8" height="36" rx=".9" fill="#fff" opacity=".8"/>
+  <rect x="107.8" y="60" width="2" height="30" rx="1" fill="#fff" opacity=".8"/>
+</svg>

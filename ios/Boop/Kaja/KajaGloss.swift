@@ -34,10 +34,28 @@ struct KajaGlossIcon: View {
     let symbol: String
     let hue: Color
     var size: CGFloat = 20
+    /// The hand-drawn 3D picture (asset `kaja-<name>`, owner 2026-12-08: „a saját mérföldekkel jobb"); when nil, the
+    /// symbol's own picture if there is one, else the code-drawn gloss on the system glyph.
+    var art: String? = nil
+
+    /// Meal and search glyphs that have a drawn picture.
+    static let bySymbol: [String: String] = [
+        "cup.and.saucer.fill": "meal-breakfast", "fork.knife": "meal-main", "mug.fill": "meal-drink",
+        "takeoutbag.and.cup.and.straw.fill": "meal-snack", "book.closed.fill": "search-recipe",
+        "arrow.counterclockwise": "search-usual", "cabinet.fill": "search-pantry",
+    ]
 
     var body: some View {
+        if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
+            Image(name).resizable().scaledToFit().frame(width: size * 1.8, height: size * 1.8).accessibilityHidden(true)
+        } else {
+            gloss
+        }
+    }
+
+    private var gloss: some View {
         let glyph = Image(systemName: symbol).font(.system(size: size, weight: .heavy))
-        ZStack {
+        return ZStack {
             glyph.foregroundStyle(hue.mix(with: .black, by: 0.55)).offset(x: size * 0.03, y: size * 0.07)
             glyph.foregroundStyle(LinearGradient(colors: [hue.mix(with: .white, by: 0.6), hue, hue.mix(with: .black, by: 0.25)],
                                                  startPoint: .top, endPoint: .bottom))

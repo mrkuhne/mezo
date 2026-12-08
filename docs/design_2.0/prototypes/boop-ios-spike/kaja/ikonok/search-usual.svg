@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="search-usual-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="search-usual-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="search-usual-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2f78e"/><stop offset=".4" stop-color="#8ccc38"/><stop offset=".85" stop-color="#5a9a1c"/><stop offset="1" stop-color="#457a12"/>
+    </linearGradient>
+    <linearGradient id="search-usual-head" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b2e65a"/><stop offset=".6" stop-color="#6fae26"/><stop offset="1" stop-color="#457a12"/>
+    </linearGradient>
+    <linearGradient id="search-usual-shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="40" ry="6" fill="url(#search-usual-shadow)"/>
+  <g transform="translate(0 5)">
+    <path d="M54.4 87.5 A32 32 0 1 1 90.1 66.9" fill="none" stroke="#2f5409" stroke-width="18"/>
+    <polygon points="75.5,61.6 104.7,72.2 84,85.5" fill="#2f5409" stroke="#2f5409" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <path d="M54.4 87.5 A32 32 0 1 1 90.1 66.9" fill="none" stroke="url(#search-usual-ring)" stroke-width="18"/>
+  <polygon points="75.5,61.6 104.7,72.2 84,85.5" fill="url(#search-usual-head)" stroke="#6fae26" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M25.6 61 A36 36 0 0 1 60 20" fill="none" stroke="url(#search-usual-gloss)" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>
+  <path d="M60 18.5 A37.5 37.5 0 0 1 88 31" fill="none" stroke="url(#search-usual-shine)" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M30 76 A30 30 0 0 0 50 87" fill="none" stroke="#c6ef7a" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="36" cy="33" r="3" fill="#fff" opacity=".9"/>
+</svg>

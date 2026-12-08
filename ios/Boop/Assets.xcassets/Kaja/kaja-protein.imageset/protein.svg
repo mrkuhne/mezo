@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="protein-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="protein-meat" cx="28%" cy="45%" r="78%">
+      <stop offset="0" stop-color="#ffd0b0"/><stop offset="0.3" stop-color="#e98d68"/>
+      <stop offset="0.75" stop-color="#b65438"/><stop offset="1" stop-color="#7e2f22"/>
+    </radialGradient>
+    <linearGradient id="protein-bone" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#efe7da"/><stop offset="1" stop-color="#b9ab98"/>
+    </linearGradient>
+    <radialGradient id="protein-knob" cx="35%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#ece3d4"/><stop offset="1" stop-color="#a8998a"/>
+    </radialGradient>
+    <linearGradient id="protein-gloss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="protein-rim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff9fb6" stop-opacity="0.75"/><stop offset="0.4" stop-color="#ff9fb6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="54" cy="108" rx="34" ry="5.5" fill="url(#protein-shadow)"/>
+  <g transform="rotate(38 60 58)">
+    <!-- bone -->
+    <rect x="55" y="18" width="10" height="30" rx="4" fill="url(#protein-bone)"/>
+    <circle cx="54" cy="17" r="7.5" fill="url(#protein-knob)"/>
+    <circle cx="66" cy="17" r="7.5" fill="url(#protein-knob)"/>
+    <ellipse cx="51.5" cy="14.5" rx="2.6" ry="2" fill="#fff" opacity="0.9"/>
+    <!-- meat -->
+    <path d="M53 40 C45 50 34 60 34 78 C34 95 46 104 60 104 C74 104 86 95 86 78 C86 60 75 50 67 40 C63 37 57 37 53 40 Z" fill="url(#protein-meat)"/>
+    <path d="M53 40 C45 50 34 60 34 78 C34 95 46 104 60 104 C74 104 86 95 86 78 C86 60 75 50 67 40 C63 37 57 37 53 40 Z" fill="url(#protein-rim)"/>
+    <ellipse cx="60" cy="40.5" rx="8" ry="2.6" fill="#ffd6bd" opacity="0.6"/>
+    <g fill="none" stroke="#8a3a26" stroke-width="2.2" stroke-linecap="round" opacity="0.45">
+      <path d="M66 62 Q71 66 74 72"/><path d="M62 84 Q67 88 72 88"/>
+    </g>
+    <path d="M41 68 C39 76 40 86 45 93 C42 85 42 76 45 68 C47 62 51 55 55 50 C49 54 43 60 41 68 Z" fill="url(#protein-gloss)" opacity="0.85"/>
+    <circle cx="44" cy="82" r="3" fill="#fff" opacity="0.9"/>
+  </g>
+</svg>

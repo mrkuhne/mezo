@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="unprocessed-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="unprocessed-body" cx="35%" cy="32%" r="78%">
+      <stop offset="0" stop-color="#ffa08c"/><stop offset=".35" stop-color="#e8322a"/>
+      <stop offset=".8" stop-color="#b0141a"/><stop offset="1" stop-color="#6e0a10"/>
+    </radialGradient>
+    <radialGradient id="unprocessed-dimple" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#5a0a0e" stop-opacity=".7"/><stop offset="1" stop-color="#5a0a0e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="unprocessed-rim" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff8f8a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8f8a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="unprocessed-sheen" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="unprocessed-leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1f7a35"/><stop offset=".6" stop-color="#3fbf5a"/><stop offset="1" stop-color="#9be86a"/>
+    </linearGradient>
+    <linearGradient id="unprocessed-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="107" rx="40" ry="8" fill="url(#unprocessed-shadow)"/>
+  <path d="M60 32 C46 22 20 24 20 54 C20 80 36 104 52 102 C56 101 58 99 60 99 C62 99 64 101 68 102 C84 104 100 80 100 54 C100 24 74 22 60 32 Z" fill="url(#unprocessed-body)"/>
+  <ellipse cx="60" cy="34" rx="13" ry="6" fill="url(#unprocessed-dimple)"/>
+  <ellipse cx="72" cy="94" rx="14" ry="6" fill="url(#unprocessed-rim)"/>
+  <ellipse cx="42" cy="52" rx="18" ry="14" fill="url(#unprocessed-sheen)"/>
+  <path d="M30 50 C32 38 42 31 52 33 C43 37 37 45 35 58 C34 64 29 62 30 50 Z" fill="url(#unprocessed-gloss)"/>
+  <circle cx="38" cy="68" r="3" fill="#fff" opacity=".9"/>
+  <path d="M60 36 Q58 24 63 13" fill="none" stroke="#5a3418" stroke-width="4" stroke-linecap="round"/>
+  <path d="M63 22 C70 9 88 6 95 12 C89 25 72 29 63 22 Z" fill="url(#unprocessed-leaf)"/>
+  <path d="M65 21 Q78 16 91 12" fill="none" stroke="#c8f59a" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+  <path d="M70 15 C76 10 84 9 88 10 C82 12 76 14 72 18 Z" fill="url(#unprocessed-gloss)" opacity=".7"/>
+</svg>

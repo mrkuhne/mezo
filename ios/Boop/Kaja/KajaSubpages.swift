@@ -222,7 +222,7 @@ struct KajaFactorPage: View {
                         .stroke(AngularGradient(colors: [factor.hue.opacity(0.4), factor.hue], center: .center),
                                 style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
                         .shadow(color: factor.hue.opacity(0.7), radius: 8)
-                    KajaGlossIcon(symbol: factor.icon, hue: factor.hue, size: 28)
+                    KajaGlossIcon(symbol: factor.icon, hue: factor.hue, size: 28, art: factor.key)
                 }
                 .frame(width: 92, height: 92)
                 .accessibilityHidden(true)
