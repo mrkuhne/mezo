@@ -11,7 +11,7 @@ osszefoglalo: A Ma oldal jobb felső sarkában lévő képre koppintva látod a 
 
 ## Mit csinál
 A Ma oldal címsorában lévő avatarra koppintva lap nyílik: a fiók kártyája (név, e-mail) és a **Kilépés** gomb,
-ami előbb megerősítést kér.
+ami előbb megerősítést kér. A lap tetején a **Kinézet** kártya: itt váltasz sötét, világos vagy a telefon szerinti kinézetre.
 
 ## Hogyan működik
 Kilépéskor a telefon törli a belépőjegyet, és visszaáll a belépő képernyőre. Az adatok a szerveren maradnak.
@@ -20,7 +20,7 @@ Kilépéskor a telefon törli a belépőjegyet, és visszaáll a belépő képer
 A régi „Én” terület megszűnt az új navigációban; a fiók egy lapra költözött, hogy ne foglaljon helyet az alsó sávban.
 
 ## Beállítások
-Nincs.
+**Kinézet** (2026-12-08): Sötét · Világos · Rendszer szerint — lásd a Kinézet oldalt.
 
 ## Adattáblák
 Nincs.
