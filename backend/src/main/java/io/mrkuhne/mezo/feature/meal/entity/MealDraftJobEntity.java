@@ -28,6 +28,7 @@ import org.hibernate.type.SqlTypes;
 public class MealDraftJobEntity extends OwnedEntity {
 
     public static final String PENDING = "pending";
+    public static final String RUNNING = "running";
     public static final String READY = "ready";
     public static final String FAILED = "failed";
     public static final String CONSUMED = "consumed";
@@ -63,6 +64,9 @@ public class MealDraftJobEntity extends OwnedEntity {
 
     @Column(name = "error_code")
     private String errorCode;
+
+    @Column(name = "started_at")
+    private Instant startedAt;
 
     @Column(name = "finished_at")
     private Instant finishedAt;

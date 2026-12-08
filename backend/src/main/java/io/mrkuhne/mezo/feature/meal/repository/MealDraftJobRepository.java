@@ -21,6 +21,13 @@ public interface MealDraftJobRepository extends JpaRepository<MealDraftJobEntity
     /** Pending jobs a crash or redeploy left behind (worker never finished) — re-queued at startup. */
     List<MealDraftJobEntity> findByStatusAndDeletedFalse(String status);
 
+    /** Atomic claim: 1 when this worker won the job, 0 when another pod already runs (or ran) it. */
+    @Modifying
+    @Query("update MealDraftJobEntity j set j.status = 'running', j.startedAt = :now where j.id = :id and j.status = 'pending'")
+    int claim(@Param("id") UUID id, @Param("now") Instant now);
+
+    List<MealDraftJobEntity> findByStatusInAndDeletedFalse(List<String> statuses);
+
     @Modifying
     @Query("delete from MealDraftJobEntity j where j.createdAt < :before")
     int deleteCreatedBefore(@Param("before") Instant before);

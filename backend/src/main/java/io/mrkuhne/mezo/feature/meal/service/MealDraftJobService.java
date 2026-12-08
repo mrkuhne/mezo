@@ -43,6 +43,8 @@ import tools.jackson.databind.ObjectMapper;
 public class MealDraftJobService {
 
     static final String FAILED_CODE = "MEAL_AI_DRAFT_FAILED";
+    /** A job pending or running longer than this lost its worker (a redeploy cut it off): it may be started again. */
+    static final java.time.Duration STALE_AFTER = java.time.Duration.ofMinutes(2);
 
     private final MealDraftJobRepository repository;
     private final MealAiDraftService draftService;
@@ -69,16 +71,23 @@ public class MealDraftJobService {
     public MealDraftJobEntity submit(UUID owner, UUID clientRef, LocalDate date, String text, byte[] photo,
             String mime) {
         var existing = repository.findByCreatedByAndClientRef(owner, clientRef);
-        if (existing.isPresent()) {
+        if (existing.isPresent() && !restartable(existing.get(), Instant.now())) {
             return existing.get();
         }
         draftService.requireAvailable();
         boolean hasPhoto = photo != null && photo.length > 0;
         draftService.validate(text, hasPhoto ? photo.length : 0, hasPhoto ? mime : null);
 
-        MealDraftJobEntity job = new MealDraftJobEntity();
+        // „Újra" on a failed capture, or a retry of one whose worker died, runs the same job again with what the
+        // phone sent now — never a dead end, never a second job for one capture.
+        MealDraftJobEntity job = existing.orElseGet(MealDraftJobEntity::new);
         job.setCreatedBy(owner);
         job.setClientRef(clientRef);
+        job.setStatus(MealDraftJobEntity.PENDING);
+        job.setDraft(null);
+        job.setErrorCode(null);
+        job.setStartedAt(null);
+        job.setFinishedAt(null);
         job.setMealDate(date);
         job.setInputText(text == null || text.isBlank() ? null : text);
         job.setPhotoBytes(hasPhoto ? photo : null);
@@ -113,11 +122,47 @@ public class MealDraftJobService {
         return job.getDraft() == null ? null : objectMapper.readValue(job.getDraft(), MealAiDraftResponse.class);
     }
 
-    /** Jobs a redeploy cut off mid-flight are started again, so a capture is never silently lost. */
+    /** The job for this capture id, if any — the answer to a submit that lost a unique-key race. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<MealDraftJobEntity> byClientRef(UUID owner, UUID clientRef) {
+        return repository.findByCreatedByAndClientRef(owner, clientRef);
+    }
+
+    /** Failed, or pending / running so long that its worker is gone. */
+    static boolean restartable(MealDraftJobEntity job, Instant now) {
+        return switch (job.getStatus()) {
+            case MealDraftJobEntity.FAILED -> true;
+            case MealDraftJobEntity.PENDING -> job.getCreatedAt() != null
+                    && job.getCreatedAt().isBefore(now.minus(STALE_AFTER));
+            case MealDraftJobEntity.RUNNING -> job.getStartedAt() == null
+                    || job.getStartedAt().isBefore(now.minus(STALE_AFTER));
+            default -> false;
+        };
+    }
+
+    /**
+     * Jobs a redeploy cut off are started again, so a capture is never silently lost. Fresh pending jobs are left to
+     * the pod that took them (old and new pods overlap during a rollout); the atomic claim keeps any overlap single.
+     */
     @EventListener(ApplicationReadyEvent.class)
     public void resumePending() {
-        for (MealDraftJobEntity job : repository.findByStatusAndDeletedFalse(MealDraftJobEntity.PENDING)) {
+        Instant now = Instant.now();
+        for (MealDraftJobEntity job : repository.findByStatusInAndDeletedFalse(
+                List.of(MealDraftJobEntity.PENDING, MealDraftJobEntity.RUNNING))) {
+            boolean freshPending = MealDraftJobEntity.PENDING.equals(job.getStatus()) && !restartable(job, now);
+            if (MealDraftJobEntity.RUNNING.equals(job.getStatus()) && !restartable(job, now)) {
+                continue; // another pod is on it
+            }
+            if (MealDraftJobEntity.RUNNING.equals(job.getStatus())) {
+                writeTx.executeWithoutResult(status -> repository.findById(job.getId()).ifPresent(j -> {
+                    j.setStatus(MealDraftJobEntity.PENDING);
+                    j.setStartedAt(null);
+                }));
+            }
             start(job.getCreatedBy(), job.getId());
+            if (freshPending) {
+                log.info("Meal draft job {}: resumed at startup", job.getId());
+            }
         }
     }
 
@@ -145,8 +190,12 @@ public class MealDraftJobService {
     /** The worker: read inputs → model + matching (its own tx) → store ready / failed → announce. */
     void run(UUID owner, UUID id) {
         LlmActorContext.runAsCaptured(owner, () -> {
+            Integer claimed = writeTx.execute(status -> repository.claim(id, Instant.now()));
+            if (claimed == null || claimed == 0) {
+                return; // another worker has it, or it is no longer pending
+            }
             MealDraftJobEntity job = repository.findByIdAndCreatedByAndDeletedFalse(id, owner).orElse(null);
-            if (job == null || !MealDraftJobEntity.PENDING.equals(job.getStatus())) {
+            if (job == null) {
                 return;
             }
             MealAiDraftResponse response;
@@ -158,20 +207,27 @@ public class MealDraftJobService {
                 finish(id, null, errorCode(e));
                 return;
             }
-            finish(id, objectMapper.writeValueAsString(response), null);
+            if (!finish(id, objectMapper.writeValueAsString(response), null)) {
+                return; // a restart superseded this run: its answer is not the one he waits for
+            }
             events.publishEvent(new MealDraftReady(owner, id, response.getSlot(), response.getItems().size(),
                     totalKcal(response)));
         });
     }
 
-    private void finish(UUID id, String draftJson, String errorCode) {
-        writeTx.executeWithoutResult(status -> repository.findById(id).ifPresent(job -> {
-            job.setStatus(draftJson != null ? MealDraftJobEntity.READY : MealDraftJobEntity.FAILED);
-            job.setDraft(draftJson);
-            job.setErrorCode(errorCode);
-            job.setFinishedAt(Instant.now());
-            job.setPhotoBytes(null);
-        }));
+    /** Stores the answer only while this run still owns the job (status running); true when it did. */
+    private boolean finish(UUID id, String draftJson, String errorCode) {
+        Boolean done = writeTx.execute(status -> repository.findById(id)
+                .filter(job -> MealDraftJobEntity.RUNNING.equals(job.getStatus()))
+                .map(job -> {
+                    job.setStatus(draftJson != null ? MealDraftJobEntity.READY : MealDraftJobEntity.FAILED);
+                    job.setDraft(draftJson);
+                    job.setErrorCode(errorCode);
+                    job.setFinishedAt(Instant.now());
+                    job.setPhotoBytes(null);
+                    return true;
+                }).orElse(false));
+        return Boolean.TRUE.equals(done);
     }
 
     private static String errorCode(RuntimeException e) {

@@ -50,8 +50,14 @@ public class MealAiDraftController implements MealAiLogApi {
     @Override
     public MealDraftJob submitMealDraftJob(LocalDate date, UUID clientRef, String text, MultipartFile photo) {
         boolean hasPhoto = photo != null && !photo.isEmpty();
-        return toDto(jobs.submit(currentUserId.get(), clientRef, date, text, hasPhoto ? bytes(photo) : null,
-                hasPhoto ? photo.getContentType() : null));
+        UUID owner = currentUserId.get();
+        try {
+            return toDto(jobs.submit(owner, clientRef, date, text, hasPhoto ? bytes(photo) : null,
+                    hasPhoto ? photo.getContentType() : null));
+        } catch (org.springframework.dao.DataIntegrityViolationException raced) {
+            // Two submits of one capture at once: the other one created the job — answer with it.
+            return toDto(jobs.byClientRef(owner, clientRef).orElseThrow(() -> raced));
+        }
     }
 
     @Override
@@ -74,7 +80,8 @@ public class MealAiDraftController implements MealAiLogApi {
                 .id(job.getId())
                 .clientRef(job.getClientRef())
                 .date(job.getMealDate())
-                .status(MealDraftJob.StatusEnum.fromValue(job.getStatus()))
+                .status(MealDraftJob.StatusEnum.fromValue(
+                        MealDraftJobEntity.RUNNING.equals(job.getStatus()) ? MealDraftJobEntity.PENDING : job.getStatus()))
                 .createdAt(job.getCreatedAt().atOffset(ZoneOffset.UTC))
                 .draft(MealDraftJobEntity.READY.equals(job.getStatus()) ? jobs.draftOf(job) : null)
                 .errorCode(job.getErrorCode());

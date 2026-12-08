@@ -21,6 +21,9 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class MealDraftReadyPushAdapter {
 
+    /** Only the Boop app shows meal drafts; other apps on the same account (the RPG app) never get this push. */
+    static final String BOOP_BUNDLE = "io.mrkuhne.boop";
+
     static final Map<String, String> SLOT_HU = Map.of(
             "breakfast", "reggeli", "lunch", "ebéd", "dinner", "vacsora", "snack", "nasi");
 
@@ -38,6 +41,9 @@ public class MealDraftReadyPushAdapter {
                 "aps", Map.of("alert", Map.of("title", title(ready.slot()), "body", body(ready)), "sound", "default"),
                 "jobId", ready.jobId().toString()));
         for (ApnsDeviceEntity device : devices.findByCreatedByAndInvalidatedAtIsNull(ready.owner())) {
+            if (!BOOP_BUNDLE.equals(device.getBundleId())) {
+                continue;
+            }
             try {
                 ApnsSender.Result result = sender.send(device.getToken(), device.getEnvironment(),
                         device.getBundleId(), payload);

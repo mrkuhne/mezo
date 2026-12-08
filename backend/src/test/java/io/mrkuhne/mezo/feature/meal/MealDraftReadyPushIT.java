@@ -5,6 +5,7 @@ import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -43,10 +44,16 @@ class MealDraftReadyPushIT extends AbstractIntegrationTest {
     @Autowired
     private ApnsDevicePopulator devicePopulator;
 
+    @Autowired
+    private io.mrkuhne.mezo.feature.notification.repository.ApnsDeviceRepository deviceRepository;
+
     @Test
     void ready_pushesToDevice_andAThrowingSenderLeavesTheJobReady() throws Exception {
         UUID owner = databasePopulator.populateUser("push-owner@test.local");
         devicePopulator.createDevice(owner, UUID.randomUUID(), "tok-1", "sandbox");
+        var rpg = devicePopulator.createDevice(owner, UUID.randomUUID(), "tok-rpg", "sandbox");
+        rpg.setBundleId("io.mrkuhne.rpg");
+        deviceRepository.save(rpg);
         when(sender.enabled()).thenReturn(true);
         when(sender.send(anyString(), anyString(), anyString(), anyString()))
                 .thenThrow(new IllegalStateException("APNs down"));
@@ -56,7 +63,8 @@ class MealDraftReadyPushIT extends AbstractIntegrationTest {
         verify(sender, timeout(20_000)).send(eq("tok-1"), eq("sandbox"), anyString(),
                 contains("Kész az ebéd naplózása"));
         MealDraftJobEntity done = await().atMost(Duration.ofSeconds(20)).until(() -> jobs.get(owner, job.getId()),
-                j -> !MealDraftJobEntity.PENDING.equals(j.getStatus()));
+                j -> MealDraftJobEntity.READY.equals(j.getStatus()) || MealDraftJobEntity.FAILED.equals(j.getStatus()));
         assertThat(done.getStatus()).isEqualTo(MealDraftJobEntity.READY);
+        verify(sender, never()).send(eq("tok-rpg"), anyString(), anyString(), anyString());
     }
 }

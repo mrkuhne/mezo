@@ -42,7 +42,7 @@ class MealDraftJobServiceIT extends AbstractIntegrationTest {
 
     private MealDraftJobEntity awaitFinished(UUID owner, UUID id) {
         return await().atMost(Duration.ofSeconds(20)).until(() -> service.get(owner, id),
-                job -> !MealDraftJobEntity.PENDING.equals(job.getStatus()));
+                job -> MealDraftJobEntity.READY.equals(job.getStatus()) || MealDraftJobEntity.FAILED.equals(job.getStatus()));
     }
 
     @Test
@@ -113,4 +113,38 @@ class MealDraftJobServiceIT extends AbstractIntegrationTest {
         assertThat(repository.findById(old.getId())).isEmpty();
         assertThat(repository.findById(fresh.getId())).isPresent();
     }
+
+    @Test
+    void submit_failedJob_runsAgainOnRetry_sameJob() {
+        UUID owner = databasePopulator.populateUser("job-owner@test.local");
+        UUID ref = UUID.randomUUID();
+        MealDraftJobEntity failed = service.submit(owner, ref, LocalDate.now(), "latte [fake-fail]", null, null);
+        assertThat(awaitFinished(owner, failed.getId()).getStatus()).isEqualTo(MealDraftJobEntity.FAILED);
+
+        MealDraftJobEntity again = service.submit(owner, ref, LocalDate.now(), "latte " + MEAL, null, null);
+
+        assertThat(again.getId()).isEqualTo(failed.getId());
+        MealDraftJobEntity done = awaitFinished(owner, again.getId());
+        assertThat(done.getStatus()).isEqualTo(MealDraftJobEntity.READY);
+        assertThat(done.getErrorCode()).isNull();
+    }
+
+    @Test
+    void claim_isAtomic_secondWorkerSkips() {
+        UUID owner = databasePopulator.populateUser("job-owner@test.local");
+        MealDraftJobEntity job = service.submit(owner, UUID.randomUUID(), LocalDate.now(), "latte " + MEAL, null, null);
+        awaitFinished(owner, job.getId());
+        jdbc.update("update meal_draft_job set status = 'pending' where id = ?", job.getId());
+
+        int first = new org.springframework.transaction.support.TransactionTemplate(txManager)
+                .execute(s -> repository.claim(job.getId(), java.time.Instant.now()));
+        int second = new org.springframework.transaction.support.TransactionTemplate(txManager)
+                .execute(s -> repository.claim(job.getId(), java.time.Instant.now()));
+
+        assertThat(first).isEqualTo(1);
+        assertThat(second).isZero();
+    }
+
+    @Autowired
+    private org.springframework.transaction.PlatformTransactionManager txManager;
 }
