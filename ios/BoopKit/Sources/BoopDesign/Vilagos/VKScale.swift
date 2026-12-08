@@ -1,12 +1,14 @@
 import SwiftUI
+import UIKit
 
 // MARK: - The scale in the new look (S6, `mezo-r36n9.288.10`): `NKScale`'s behaviour, §11 dress.
 
 /// **A number he sets by dragging a scale** — the owner's ask of 2026-11-23 („súly és ismétlés legyen görgetős /
-/// tekerős"), the weight in **0,5 kg** steps. The number stays big, as on the stepper it replaces; under it a ruler
-/// slides under a fixed pointer: drag left for more, right for less, every step a tick and a click. A tap on the
-/// number still opens the keyboard, because 62,5 kg on a strange machine is faster typed. The plan's own value sits
-/// on the ruler as a small mark in the hue, so he sees how far from it he is.
+/// tekerős"), the weight in **0,5 kg** steps. The number stays big; beside it the steps below and above sit faint (two
+/// a side when they fit) and a tap takes one; under it a small equalizer strip in the step counter's style slides
+/// under the lit tick (owner, 2026-12-08, `mezo-r36n9.288.17`): drag left for more, right for less, every step a
+/// haptic tick. A tap on the number still opens the keyboard, because 62,5 kg on a strange machine is faster typed.
+/// The ticks between the plan and the value are half-lit, so he sees how far from the plan he is.
 public struct VKScale: View {
     let label: String
     let value: Double
@@ -28,6 +30,7 @@ public struct VKScale: View {
     @State private var draft = ""
     @FocusState private var editing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(label: String, value: Double, step: Double, range: ClosedRange<Double>, hue: Color,
                 tag: String? = nil, plan: Double? = nil,
@@ -40,7 +43,7 @@ public struct VKScale: View {
 
     /// Points per step. Half-kilo steps at 9 pt put a 2,5 kg plate 45 pt apart — one short pull of a thumb; whole
     /// steps (reps) get more room.
-    private var pxPerStep: CGFloat { step < 1 ? 9 : 14 }
+    private var pxPerStep: CGFloat { step < 1 ? 9 : 12 }
     /// A taller tick every so many steps, with its number: 5 kg on the weight scale, 5 reps on the rep scale.
     private var majorEvery: Int { step < 1 ? 10 : 5 }
     private var numberSize: CGFloat { 40 }
@@ -53,10 +56,30 @@ public struct VKScale: View {
             }
             .foregroundStyle(VK.ink2)
 
-            number
+            // Drag sideways anywhere on the row or the strip, or tap a neighbour. At the largest text sizes the
+            // neighbours step aside so the number keeps its room.
+            GeometryReader { g in
+                let count = typeSize.isAccessibilitySize ? 0 : (g.size.width >= 190 ? 2 : 1)
+                let around = Self.neighbours(of: value, step: step, range: range, count: count)
+                HStack(spacing: 0) {
+                    ForEach(0..<count, id: \.self) { i in
+                        neighbour(around[i], far: count - i > 1, plan: i == count - 1 && (plan.map { $0 < value } ?? false))
+                    }
+                    number.frame(minWidth: 0, maxWidth: .infinity)
+                    ForEach(0..<count, id: \.self) { i in
+                        neighbour(around[count + i], far: i > 0, plan: i == 0 && (plan.map { $0 > value } ?? false))
+                    }
+                }
+                .padding(.horizontal, 8)
+                .frame(width: g.size.width, height: g.size.height)
+            }
+            .frame(height: numberSize * 1.18 + 4)
+            .contentShape(Rectangle())
+            .highPriorityGesture(drag)
 
             ruler
-                .frame(height: 44)
+                .frame(height: 22)
+                .padding(.horizontal, 10)
                 .contentShape(Rectangle())
                 .highPriorityGesture(drag)
                 .accessibilityHidden(true)
@@ -73,8 +96,6 @@ public struct VKScale: View {
             default: break
             }
         }
-        // A click per step, only under his finger — not when the page prefills the number.
-        .sensoryFeedback(.selection, trigger: value) { _, _ in dragStart != nil }
     }
 
     // MARK: the number
@@ -113,54 +134,62 @@ public struct VKScale: View {
         }
     }
 
+    /// A step down or up, faint (the far one fainter and smaller); a tap takes it. A dot under the near one when the
+    /// plan lies that way.
+    @ViewBuilder private func neighbour(_ v: Double?, far: Bool, plan towardPlan: Bool) -> some View {
+        let inRange = v != nil
+        Button { if let v { commit(v) } } label: {
+            VStack(spacing: 3) {
+                Text(v.map(format) ?? " ")
+                    .font(.system(size: numberSize * (far ? 0.32 : 0.42), weight: .semibold, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(.white.opacity(far ? 0.16 : 0.30))
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                Circle().fill(hue).frame(width: 4, height: 4).opacity(towardPlan && inRange ? 0.9 : 0)
+            }
+            .frame(width: far ? 26 : 36).frame(maxHeight: .infinity).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!inRange)
+        .accessibilityHidden(true)
+    }
+
     // MARK: the ruler
 
     /// Ticks slide under a fixed pointer. Drawn, not laid out: a weight scale is six hundred ticks, and a drawing
     /// costs nothing to move.
     private var ruler: some View {
+        // The step counter's equalizer (`VKTickBar`): round-capped ticks, the one under the value lit in the hue
+        // with a glow, the ticks between the plan and the value half-lit, the rest white 12 %.
         Canvas { ctx, size in
             let mid = size.width / 2
-            let base = size.height - 6
             let half = Int(mid / pxPerStep) + 1
             let at = Int((value / step).rounded())
-            // Ticks that fit, with the pointer's own at `at`.
+            let planK = plan.map { Int(($0 / step).rounded()) }
             for k in (at - half)...(at + half) {
                 let v = Double(k) * step
                 guard range.contains(v) || abs(v - range.lowerBound) < step / 2 || abs(v - range.upperBound) < step / 2
                 else { continue }
                 let x = mid + CGFloat((v - value) / step) * pxPerStep
                 let major = k % majorEvery == 0
-                let medium = !major && k % (majorEvery / 2) == 0
-                let h: CGFloat = major ? 16 : (medium ? 11 : 7)
-                let far = Double(min(1, abs(x - mid) / mid))
-                let fade = 1 - 0.6 * far
-                let alpha = (major ? 0.75 : 0.45) * fade
-                var line = Path()
-                line.move(to: CGPoint(x: x, y: base))
-                line.addLine(to: CGPoint(x: x, y: base - h))
-                ctx.stroke(line, with: .color(.white.opacity(alpha)), lineWidth: 1)
-                if major {
-                    let text = Text(Self.tickLabel(v)).font(.system(size: 10, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.5 * fade))
-                    ctx.draw(text, at: CGPoint(x: x, y: base - h - 7), anchor: .center)
+                let current = k == at
+                let between = planK.map { k != at && (min($0, at)...max($0, at)).contains(k) } ?? false
+                let h: CGFloat = current ? size.height : (major ? size.height * 0.78 : size.height * 0.55)
+                let w: CGFloat = current ? 3.4 : 2.6
+                let rect = CGRect(x: x - w / 2, y: (size.height - h) / 2, width: w, height: h)
+                let tick = Path(roundedRect: rect, cornerRadius: w / 2)
+                if current || between {
+                    ctx.drawLayer { l in
+                        l.addFilter(.shadow(color: hue.opacity(current ? 0.9 : 0.5), radius: current ? 5 : 3))
+                        l.fill(tick, with: .color(current ? hue : hue.opacity(0.55)))
+                    }
+                } else {
+                    ctx.fill(tick, with: .color(.white.opacity(major ? 0.22 : 0.12)))
                 }
             }
-            // The plan's mark: a dot under the baseline, in the hue, when it is in view.
-            if let plan, plan != value {
-                let x = mid + CGFloat((plan - value) / step) * pxPerStep
-                if x >= 2, x <= size.width - 2 {
-                    let dot = Path(ellipseIn: CGRect(x: x - 3, y: base + 1, width: 6, height: 6))
-                    ctx.fill(dot, with: .color(hue))
-                }
-            }
-            // The pointer.
-            let pointer = Path(roundedRect: CGRect(x: mid - 1.25, y: base - 22, width: 2.5, height: 24), cornerRadius: 1.25)
-            ctx.fill(pointer, with: .color(hue))
         }
         .mask {
-            // The ends fade so the ruler reads as a strip that goes on, not a box.
-            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
-                                   .init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18),
+                                   .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
                            startPoint: .leading, endPoint: .trailing)
         }
     }
@@ -183,12 +212,29 @@ public struct VKScale: View {
             .onEnded { _ in dragStart = nil }
     }
 
-    /// Snaps to the step and the range, and tells the page only when the number actually moved.
-    private func commit(_ raw: Double) {
+    /// The faint steps beside the number: `count` below (farthest first), then `count` above (nearest first); a step
+    /// outside the range is `nil`.
+    nonisolated static func neighbours(of value: Double, step: Double, range: ClosedRange<Double>, count: Int) -> [Double?] {
+        func at(_ k: Int) -> Double? {
+            let v = ((value + Double(k) * step) * 1000).rounded() / 1000
+            return v >= range.lowerBound - step / 2 && v <= range.upperBound + step / 2 ? v : nil
+        }
+        return (0..<count).map { at($0 - count) } + (1...max(1, count)).prefix(count).map { at($0) }
+    }
+
+    /// Snaps to the step and the range, in thousandths so 0,1 + 0,2 lands on a clean number.
+    nonisolated static func snap(_ raw: Double, step: Double, range: ClosedRange<Double>) -> Double {
         let snapped = (raw / step).rounded() * step
         let clamped = min(range.upperBound, max(range.lowerBound, snapped))
-        let clean = (clamped * 1000).rounded() / 1000
+        return (clamped * 1000).rounded() / 1000
+    }
+
+    /// Tells the page only when the number actually moved — and only then a haptic tick (his own drag or tap; the
+    /// page prefilling a value never reaches here).
+    private func commit(_ raw: Double) {
+        let clean = Self.snap(raw, step: step, range: range)
         guard clean != value else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
         onChange(clean)
     }
 }
