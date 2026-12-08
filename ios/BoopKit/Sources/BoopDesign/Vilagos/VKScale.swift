@@ -59,8 +59,8 @@ public struct VKScale: View {
             // Drag sideways anywhere on the row or the strip, or tap a neighbour. At the largest text sizes the
             // neighbours step aside so the number keeps its room.
             GeometryReader { g in
-                let count = typeSize.isAccessibilitySize ? 0 : (g.size.width >= 190 ? 2 : 1)
-                let around = Self.neighbours(of: value, step: step, range: range, count: count)
+                let count = Self.neighbourCount(width: g.size.width, accessibility: typeSize.isAccessibilitySize)
+                let around = Self.neighbours(of: Self.snap(value, step: step, range: range), step: step, range: range, count: count)
                 HStack(spacing: 0) {
                     ForEach(0..<count, id: \.self) { i in
                         neighbour(around[i], far: count - i > 1, plan: i == count - 1 && (plan.map { $0 < value } ?? false))
@@ -210,6 +210,13 @@ public struct VKScale: View {
                 commit(start - Double(g.translation.width / pxPerStep) * step)
             }
             .onEnded { _ in dragStart = nil }
+    }
+
+    /// How many faint steps fit a side: two from 190 pt, one from 160 pt, none below (two scales side by side on a
+    /// 320-pt phone leave ~135 pt each, and the number he logs must never be cut) or at accessibility text sizes.
+    nonisolated static func neighbourCount(width: CGFloat, accessibility: Bool) -> Int {
+        if accessibility { return 0 }
+        return width >= 190 ? 2 : (width >= 160 ? 1 : 0)
     }
 
     /// The faint steps beside the number: `count` below (farthest first), then `count` above (nearest first); a step

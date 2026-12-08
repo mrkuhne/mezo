@@ -274,8 +274,16 @@ struct PartialsWheel: View {
         VStack(spacing: 0) {
             faint(count - 2, far: true)
             faint(count - 1, far: false)
+            // Only the middle band drags (it keeps tracking once started), so a scroll that starts on the faint rows
+            // still moves the page on a small phone.
             Text("\(count)").font(.system(size: 72, weight: .semibold, design: .rounded)).monospacedDigit()
                 .foregroundStyle(accent).contentTransition(.numericText()).frame(height: 88)
+                .frame(maxWidth: .infinity).contentShape(Rectangle())
+                .highPriorityGesture(DragGesture(minimumDistance: 3).onChanged { g in
+                    let start = dragStart ?? count
+                    if dragStart == nil { dragStart = start }
+                    count = Self.count(start: start, dragHeight: g.translation.height, rowHeight: rowHeight)
+                }.onEnded { _ in dragStart = nil })
             faint(count + 1, far: false)
             faint(count + 2, far: true)
         }
@@ -291,12 +299,6 @@ struct PartialsWheel: View {
         .mask(LinearGradient(stops: [.init(color: .black.opacity(0.35), location: 0), .init(color: .black, location: 0.3),
                                      .init(color: .black, location: 0.7), .init(color: .black.opacity(0.35), location: 1)],
                              startPoint: .top, endPoint: .bottom))
-        .contentShape(Rectangle())
-        .highPriorityGesture(DragGesture(minimumDistance: 3).onChanged { g in
-            let start = dragStart ?? count
-            if dragStart == nil { dragStart = start }
-            count = Self.count(start: start, dragHeight: g.translation.height, rowHeight: rowHeight)
-        }.onEnded { _ in dragStart = nil })
     }
 
     /// Drag up (negative height) for more, one step per row, never below 0.

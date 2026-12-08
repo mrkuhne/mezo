@@ -437,7 +437,7 @@ struct WorkoutPlayer: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(special ? "Különleges szett jön" : "A terv erre a szettre")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    Text("\(e.logged.count + 1). szett / \(e.setCount)").font(.caption).foregroundStyle(VK.ink3)
+                    Text(e.logged.count < e.setCount ? "\(e.logged.count + 1). szett / \(e.setCount)" : "\(e.logged.count + 1). szett").font(.caption).foregroundStyle(VK.ink3)
                 }
                 Spacer(minLength: 6)
                 if let best {
@@ -449,12 +449,11 @@ struct WorkoutPlayer: View {
             }
             if known == nil {
                 Text("Ehhez még nincs ajánlott súly, az első alkalom után lesz.").font(.footnote).foregroundStyle(VK.ink2)
-            } else {
-                HStack(spacing: 8) {
-                    planChip(known ?? "–", "súly", tint: VK.terheles2)
-                    planChip(plan?.targetReps.map { "\($0)" } ?? "–", "ismétlés", tint: VK.ink)
-                    planChip(plan?.targetRIR.map { "\($0)" } ?? "–", "tartalék", tint: VK.ink)
-                }
+            }
+            HStack(spacing: 8) {
+                planChip(known ?? "–", "súly", tint: VK.terheles2)
+                planChip(plan?.targetReps.map { "\($0)" } ?? "–", "ismétlés", tint: VK.ink)
+                planChip(plan?.targetRIR.map { "\($0)" } ?? "–", "tartalék", tint: VK.ink)
             }
             HStack(spacing: 5) {
                 ForEach(0..<max(e.setCount, 1), id: \.self) { i in
@@ -467,10 +466,14 @@ struct WorkoutPlayer: View {
             .accessibilityHidden(true)
         }
         .padding(14)
-        .background { KajaGlass(radius: 20) }
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .fill(RadialGradient(colors: [(special ? vkSpecial : VK.terheles).opacity(0.22), .clear],
-                                 center: .topLeading, startRadius: 0, endRadius: 300)))
+        .background {
+            ZStack {
+                KajaGlass(radius: 20)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(RadialGradient(colors: [(special ? vkSpecial : VK.terheles).opacity(0.22), .clear],
+                                         center: .topLeading, startRadius: 0, endRadius: 300))
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 

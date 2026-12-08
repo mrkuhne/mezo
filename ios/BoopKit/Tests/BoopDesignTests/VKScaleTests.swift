@@ -17,4 +17,11 @@ struct VKScaleTests {
         #expect(VKScale.snap(-3, step: 1, range: 1...60) == 1)
         #expect(VKScale.snap(0.1 + 0.2, step: 0.5, range: 0...300) == 0.5)
     }
+
+    @Test func neighbourCountLeavesTheNumberRoom() {
+        #expect(VKScale.neighbourCount(width: 200, accessibility: false) == 2)
+        #expect(VKScale.neighbourCount(width: 170, accessibility: false) == 1)
+        #expect(VKScale.neighbourCount(width: 135, accessibility: false) == 0)
+        #expect(VKScale.neighbourCount(width: 400, accessibility: true) == 0)
+    }
 }
