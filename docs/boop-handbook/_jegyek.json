@@ -3772,5 +3772,28 @@
     "mit_kapsz": "Egy helyen, a Test fülön beállíthatod a testadataidat, a súlycélodat (három tempóval) és az alvásigényedet, egy rövid vezetett beállítással. Látod, honnan jön a napi kalóriád és mit tanult az app, és hétfőnként egy kártya megmutatja a heti tanulást, ahol a hiányosan felírt napokat megjelölheted.",
     "session": "Test — testadatok és célok",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.309": {
+    "cim": "Hétfői kártya: visszajelzés net nélkül, utazáskor jó nap",
+    "tipus": "Javítás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Test",
+      "Ma"
+    ],
+    "mit_kapsz": "Ha net nélkül nyomod meg a „Rendben”-t a hétfői kártyán, az app szól, hogy később eltünteti; utazáskor a „tegnap” a fiókod időzónája szerint számít.",
+    "session": "Test — testadatok és célok",
+    "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.310": {
+    "cim": "Mezociklus szüneteltetés: két apró szerverjavítás",
+    "tipus": "Javítás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Ha egyszerre két helyről indítanád vagy folytatnád ugyanazt a mezociklust, érthető üzenetet kapsz hiba helyett; a szüneteltetés tesztjei megbízhatóbbak lesznek.",
+    "session": "Edzés — mezociklus életút",
+    "szulo": "mezo-r36n9.288"
   }
 }
