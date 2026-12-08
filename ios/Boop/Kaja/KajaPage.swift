@@ -16,10 +16,21 @@ struct KajaRoot: View {
     @State private var store: KajaStore?
     @State private var etel = EtelStore()
     @State private var undo = MealUndo()
+    /// The meal moment after a save from here (mezo-r36n9.298): the reward sheet, as from the shell's „+".
+    @State private var moment = MealMomentModel()
     @State private var sub: Sub?
     @State private var factor: KVFactor?
+    /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
+    @State private var factorDays: [String] = []
+    @State private var factorWeek: [String: [KVFactor]] = [:]
+    /// Each loaded day's meals, so a tapped day on the factor page can list what gave its points.
+    @State private var factorMeals: [String: [KVMeal]] = [:]
     @State private var detailMeal: BoopCore.Meal?
     @State private var composer: MealStart?
+    /// From the search page (mezo-r36n9.298): a recipe's own page and a pantry item's sheet, to read or edit them.
+    @State private var recipePage: KajaRecipeRef?
+    @State private var pantryPage: KajaPantryRef?
+    @State private var kamraSheet: KamraSheet?
     @State private var calendarOpen = false
     @State private var toast: String?
 
@@ -48,7 +59,12 @@ struct KajaRoot: View {
                 Group {
                     switch sub {
                     case .search: KajaSearchPage(onClose: { withAnimation(anim) { self.sub = nil } },
-                                                 onLog: { start in composer = start })
+                                                 onLog: { start in composer = start },
+                                                 onOpenRecipe: { id in Task {
+                                                     if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
+                                                     recipePage = KajaRecipeRef(id: id)
+                                                 } },
+                                                 onOpenPantry: { row in pantryPage = KajaPantryRef(row: row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
                                                onSet: setGoal)
                     case .score: KajaScorePage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
@@ -58,7 +74,10 @@ struct KajaRoot: View {
                 .transition(.move(edge: .trailing)).zIndex(2)
             }
             if let factor, let model {
-                KajaFactorPage(factor: factor, model: model, onClose: { withAnimation(anim) { self.factor = nil } },
+                KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
+                               onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
+                               onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
+                               onClose: { withAnimation(anim) { self.factor = nil } },
                                onMeal: openMeal)
                     .transition(.move(edge: .trailing)).zIndex(3)
             }
@@ -70,13 +89,55 @@ struct KajaRoot: View {
                            onClose: { detailMeal = nil })
                 .environment(\.nkRoomLook, EtelLook.kaja)
         }
-        .sheet(item: $composer, onDismiss: { Task { await reload() } }) { start in
-            MealComposerSheet(start: start) { _ in
-                composer = nil
-                Task { await reload() }
-            }
+        .fullScreenCover(item: $recipePage) { ref in
+            RecipeDetailPage(recipeId: ref.id, store: etel, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
+                .environment(\.nkRoomLook, EtelLook.kaja)
+        }
+        .fullScreenCover(item: $pantryPage) { ref in
+            PantryItemDetailSheet(row: ref.row, store: etel, onEat: { facts in
+                pantryPage = nil
+                Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .serving, serving: facts) }
+            }, onToast: { toast = $0 }, onRefine: { route in
+                pantryPage = nil
+                Task { try? await Task.sleep(for: .milliseconds(450)); kamraSheet = .refine(ref.row, route) }
+            })
             .environment(\.nkRoomLook, EtelLook.kaja)
         }
+        .sheet(item: $kamraSheet) { sheet in
+            Group {
+                switch sheet {
+                case .item:
+                    EmptyView()   // a pantry food opens as a full page (`pantryPage`)
+                case .refine(let row, let route):
+                    PantryAddSheet(route: route, profile: etel.profile, replacing: row) { saved in
+                        etel.shelfReplaced(saved)
+                        kamraSheet = nil
+                        toast = "\(saved.name): a pontos adatok a kamrádban"
+                    }
+                case .add(let route):
+                    PantryAddSheet(route: route, profile: etel.profile) { added in
+                        etel.shelfAdded(added)
+                        kamraSheet = nil
+                    }
+                }
+            }
+            .environment(\.nkRoomLook, EtelLook.kaja)
+            .presentationDetents([.large])
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.kaja) }
+            .presentationCornerRadius(34)
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $composer, onDismiss: { moment.surfaceClosed(); Task { await reload() } }) { start in
+            MealComposerSheet(start: start, look: EtelLook.kaja) { saved in
+                let current = composer?.id == start.id
+                moment.composerDone(saved, current: current)
+                if current { composer = nil }
+                Task { await reload() }
+            }
+            .onAppear { moment.opened() }
+            .environment(\.nkRoomLook, EtelLook.kaja)
+        }
+        .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
                 calendarOpen = false
@@ -90,10 +151,15 @@ struct KajaRoot: View {
             undo.onToast = { toast = $0 }
             undo.onClear = { if toast == $0 { toast = nil } }
             undo.onCommitted = { await reload() }
+            moment.hostStore = etel
+            moment.onToast = { toast = $0 }
+            moment.onClear = { if toast == $0 { toast = nil } }
+            moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
             await s.load(date: today)
             await etel.loadDay(food: food, now: Date())
+            await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
 
@@ -104,7 +170,10 @@ struct KajaRoot: View {
                      onCalendar: { calendarOpen = true },
                      onOpen: { s in withAnimation(anim) { sub = s } },
                      onMeal: openMeal,
-                     onFactor: { f in withAnimation(anim) { factor = f } },
+                     onFactor: { f in
+                         withAnimation(anim) { factor = f }
+                         Task { await loadFactorWeek() }
+                     },
                      onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) })
                 .refreshable { await reload() }
         } else {
@@ -122,12 +191,37 @@ struct KajaRoot: View {
 
     private func select(_ d: String) async {
         await store?.select(date: d)
-        if let food { await etel.loadDay(food: food, now: date(d)) }
+        if let food { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
+    }
+
+    /// The days up to the shown day (two weeks first, more as the strip scrolls back, at most 9 weeks), each read
+    /// without its own week strip, in parallel; the shown day comes from the store so it is never stale.
+    private func loadFactorWeek(count: Int = 14) async {
+        guard let food, let d = store?.date else { return }
+        let end = date(d)
+        let n = min(count, 63)
+        let days = (0..<n).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: end) }.map(ymd)
+        if factorDays.last != d { factorWeek = [:]; factorMeals = [:] }
+        if factorDays == days || (factorDays.count >= n && factorDays.last == d) { return }
+        factorDays = days
+        var out = factorWeek
+        var meals = factorMeals
+        if let shown = model { out[d] = shown.factors; meals[d] = shown.meals }
+        let missing = days.filter { out[$0] == nil }
+        let (t, c) = (today, cal)
+        await withTaskGroup(of: (String, KVModel?).self) { g in
+            for s in missing {
+                g.addTask { (s, (try? await food.kajaDay(s, week: false)).map { KVModel($0, today: t, now: Date(), calendar: c) }) }
+            }
+            for await (s, m) in g { out[s] = m?.factors ?? []; meals[s] = m?.meals ?? [] }
+        }
+        factorWeek = out
+        factorMeals = meals
     }
 
     private func reload() async {
         await store?.refresh()
-        if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)) }
+        if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
     }
 
     private func openMeal(_ id: UUID) {
@@ -217,10 +311,8 @@ struct KajaPage: View {
                     if !model.meals.isEmpty {
                         KVGlucoseCard(model: model, onMeal: onMeal).kajaTint(VK.terheles2, at: .top, strength: 0.14)
                     }
-                    if !model.factors.isEmpty {
-                        VKSectionTitle("Minőségi tényezők")
-                        KVFactorList(factors: model.factors.sorted { abs($0.points) > abs($1.points) }, onTap: onFactor)
-                    }
+                    VKSectionTitle("Minőségi tényezők")
+                    KVFactorList(factors: KVFactor.all(model.factors), onTap: onFactor)
                     VKSectionTitle("Idővonal")
                     if model.meals.isEmpty {
                         Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod." : "Erre a napra nincs rögzített étkezés.")
@@ -360,7 +452,7 @@ private struct KVSmallCards: View {
         }
     }
     private func small(icon: String, title: String, value: String?, sub: String, fraction: Double) -> some View {
-        VKCard(padding: 14) {
+        KajaCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 VKCardHead(icon: icon, title: title, arrow: false)
                 if let value {
@@ -394,7 +486,7 @@ private struct KVSearchButton: View {
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
             }
             .padding(16)
-            .background { VKCardBackground(radius: 22) }
+            .background { KajaGlass(radius: 22) }
             .kajaTint(VKHue.kaja.strong, at: .leading, strength: 0.18)
         }
         .buttonStyle(.plain)
@@ -410,7 +502,7 @@ private struct KVGoalsCard: View {
     var body: some View {
         let (met, of) = model.goalsMet
         Button(action: onOpen) {
-            VKCard {
+            KajaCard {
                 VStack(alignment: .leading, spacing: 14) {
                     VKCardHead(icon: "target", title: "Kaja-célok", trailing: "\(met) / \(of) teljesült")
                     group("Energia és makrók", model.goalsEnergy)
@@ -441,7 +533,8 @@ struct KVGoalBar: View {
         let fraction = goal.goal > 0 ? min((goal.value ?? 0) / goal.goal, 1) : 0
         let color: Color = goal.kind == .limit ? (over ? VK.worse : VK.ink2) : VKHue.kaja.strong
         VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center) {
+                Image(goal.art).resizable().scaledToFit().frame(width: compact ? 18 : 22, height: compact ? 18 : 22).accessibilityHidden(true)
                 Text(goal.name).font(compact ? .footnote.weight(.medium) : .subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(VKHue.kaja.light) }
                 Spacer()
@@ -479,7 +572,7 @@ private struct KVMacroCard: View {
     let model: KVModel
     @Binding var grams: Bool
     var body: some View {
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Text("Makrók").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
@@ -491,9 +584,9 @@ private struct KVMacroCard: View {
                     .padding(3).background(Capsule().fill(.white.opacity(0.08)))
                 }
                 HStack(alignment: .top, spacing: 14) {
-                    col(model.fat, model.fatGoal, "Zsír", VK.fat, kcalPer: 9)
-                    col(model.carbs, model.carbsGoal, "Szénhidrát", VK.carbs, kcalPer: 4)
-                    col(model.protein, model.proteinGoal, "Fehérje", VK.protein, kcalPer: 4)
+                    col(model.fat, model.fatGoal, .fat, kcalPer: 9)
+                    col(model.carbs, model.carbsGoal, .carbs, kcalPer: 4)
+                    col(model.protein, model.proteinGoal, .protein, kcalPer: 4)
                 }
             }
         }
@@ -504,13 +597,17 @@ private struct KVMacroCard: View {
                 .frame(width: 40, height: 30).background(Capsule().fill(on ? .white.opacity(0.16) : .clear))
         }.buttonStyle(.plain)
     }
-    private func col(_ v: Double, _ goal: Double, _ name: String, _ hue: Color, kcalPer: Double) -> some View {
+    private func col(_ v: Double, _ goal: Double, _ macro: DayMacro, kcalPer: Double) -> some View {
+        let hue = macro.hue
         let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
         return VStack(alignment: .leading, spacing: 10) {
             VKDots(fraction: v / goal, hue: hue, cols: 8, rows: 6)
             Text(grams ? "\(Int(v)) g" : "\(Int((v * kcalPer / max(total, 1) * 100).rounded())) %")
                 .font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
-            Text(name).font(.subheadline.weight(.medium)).foregroundStyle(hue)
+            HStack(spacing: 5) {
+                KajaMacroIcon(macro: macro, size: 18)
+                Text(macro.word.prefix(1).uppercased() + macro.word.dropFirst()).font(.subheadline.weight(.medium)).foregroundStyle(hue)
+            }
             Text("cél \(Int(goal)) g").font(.caption).foregroundStyle(VK.ink3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -523,7 +620,7 @@ private struct KVNetEnergyCard: View {
     let model: KVModel
     var body: some View {
         let net = model.net ?? model.eaten
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -587,7 +684,7 @@ private struct KVGlucoseCard: View {
     let model: KVModel
     let onMeal: (UUID) -> Void
     var body: some View {
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     VKCardHead(icon: "waveform.path.ecg", title: "Vércukorhatás ma", arrow: false)
@@ -701,20 +798,19 @@ struct KVFactorRow: View {
     let factor: KVFactor
     var body: some View {
         HStack(spacing: 12) {
-            ZStack {
-                Circle().fill(factor.hue.opacity(0.22))
-                Image(systemName: factor.icon).font(.system(size: 14, weight: .bold)).foregroundStyle(factor.hue)
-            }.frame(width: 34, height: 34)
+            KajaGlossIcon(symbol: factor.icon, hue: factor.hue, size: 19, art: factor.key).frame(width: 34, height: 34)
+                .opacity(factor.hasData ? 1 : 0.5)
             Text(factor.name).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 6)
             KVFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(width: 70, height: 12)
-            Text(rounded).font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                .opacity(factor.hasData ? 1 : 0.35)
+            Text(factor.hasData ? rounded : "–").accessibilityLabel(factor.hasData ? rounded : "nincs adat").font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
                 .foregroundStyle(factor.points > 0 ? VK.better : (factor.points < 0 ? VK.worse : VK.ink3))
                 .frame(minWidth: 36, alignment: .trailing)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
-        .background { VKCardBackground(radius: 18) }
+        .background { KajaGlass(radius: 18) }
         .kajaTint(factor.hue, at: .leading, strength: 0.12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -740,7 +836,7 @@ struct KVFactorBar: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
-            let f = Swift.min(abs(points) / max, 1)
+            let f = max > 0 ? Swift.min(abs(points) / max, 1) : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(VK.track).frame(height: 6)
                 if limit {
@@ -770,7 +866,7 @@ struct KVDayGrid: View {
     private let from = 6, to = 23
 
     var body: some View {
-        VKCard(padding: 12) {
+        KajaCard(padding: 12) {
             ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
                     ForEach(from..<to, id: \.self) { h in
@@ -806,24 +902,21 @@ struct KVDayGrid: View {
 
     private func mealCard(_ m: KVMeal) -> some View {
         HStack(spacing: 10) {
-            ZStack {
-                Circle().fill(VKHue.kaja.strong.opacity(0.22))
-                Image(systemName: m.icon).font(.system(size: 13, weight: .bold)).foregroundStyle(VKHue.kaja.light)
-            }.frame(width: 32, height: 32)
+            KajaGlossIcon(symbol: m.icon, hue: VKHue.kaja.light, size: 17).frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
                 HStack(spacing: 7) {
-                    Text("\(m.kcal) kcal").foregroundStyle(VK.ink2)
-                    Text("Zs \(m.f)").foregroundStyle(VK.fat)
-                    Text("Sz \(m.c)").foregroundStyle(VK.carbs)
-                    Text("F \(m.p)").foregroundStyle(VK.protein)
-                }.font(.caption2.weight(.semibold)).monospacedDigit()
+                    KajaMacroChip(macro: .kcal, amount: Double(m.kcal), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                    KajaMacroChip(macro: .protein, amount: Double(m.p), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                    KajaMacroChip(macro: .carbs, amount: Double(m.c), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                    KajaMacroChip(macro: .fat, amount: Double(m.f), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
+                }
             }
             Spacer(minLength: 4)
             KVMiniScore(score: m.score)
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background { VKCardBackground(radius: 16) }
+        .background { KajaGlass(radius: 16) }
         .kajaTint(VKHue.kaja.strong, at: .leading, strength: 0.14)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))
@@ -844,3 +937,9 @@ struct KVMiniScore: View {
         .frame(width: size, height: size)
     }
 }
+
+/// A recipe opened from the Kaja search (its own page, full screen).
+struct KajaRecipeRef: Identifiable, Hashable { let id: UUID }
+
+/// A pantry food opened from Kaja's search as a full page.
+struct KajaPantryRef: Identifiable { let row: PantryRow; var id: String { row.rowKey } }

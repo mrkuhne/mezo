@@ -395,7 +395,15 @@ public struct NKSheetFrame<Content: View>: View {
         ScrollView {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottomLeading) {
-                    Color.clear.frame(height: 170).overlay { PaintedLandscape(hue: hue) }.clipped()
+                    Color.clear.frame(height: 170).overlay {
+                        // The Kaja shine (mezo-r36n9.298) has no painted sky: a soft glow of its accent over the grey.
+                        if look.card?.shine == true, let accent = look.accent {
+                            RadialGradient(colors: [accent.opacity(0.34), accent.opacity(0.08), .clear],
+                                           center: .init(x: 0.25, y: 0), startRadius: 4, endRadius: 320)
+                        } else {
+                            PaintedLandscape(hue: hue)
+                        }
+                    }.clipped()
                         .overlay(LinearGradient(colors: [.clear, look.ground?.first ?? NK.ground], startPoint: .center, endPoint: .bottom))
                         .overlay {
                             if let shade = look.headShade {

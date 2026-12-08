@@ -168,6 +168,14 @@ final class EtelStore {
         }
     }
 
+    /// What `loadDay` leaves out for a page that opens the day's meals (Kaja): Boop's written verdicts and the photos.
+    func loadWords(food: FoodClient) async {
+        async let words: Void = loadCoach(food)
+        async let pics: Void = loadPhotos(food)
+        async let recipePics: Void = loadMealRecipePictures(food: food)
+        _ = await (words, pics, recipePics)
+    }
+
     // MARK: - Deleting a logged meal (mezo-r36n9.184)
 
     /// A meal taken off the page while its Visszavonás runs, and where it sat (its place in the day, in each window).

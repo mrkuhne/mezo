@@ -16,6 +16,12 @@ enum ScoreDimensionLook {
         ["macro": "bowl-cream", "micro": "leaf-sage", "who": "drop-sky", "fat_quality": "honey-sun", "nova": "spark-sage",
          "plant_diversity": "leaf-sage", "energy_density": "bolt-sun", "portion": "plate-deep", "context": "clock-ink"][id] ?? "spark-sage"
     }
+    /// The Kaja hand-drawn 3D picture for a dimension (asset `kaja-<name>`), used where the room wears the Kaja glass.
+    static func art(_ id: String) -> String? {
+        ["macro": "kaja-macro-balance", "micro": "kaja-fiber", "who": "kaja-salt", "fat_quality": "kaja-satfat",
+         "nova": "kaja-unprocessed", "plant_diversity": "kaja-plants", "energy_density": "kaja-meal-snack",
+         "portion": "kaja-meal-main", "context": "kaja-regularity"][id]
+    }
 }
 
 /// What VoiceOver reads on a tile: the app's own name, then the points or „nincs adat".
@@ -69,6 +75,7 @@ struct ScoreTilesCard: View {
     let onOpen: (DimensionEntry) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.nkRoomLook) private var look
 
     var body: some View {
         let perRow = typeSize.isAccessibilitySize ? 2 : 4
@@ -91,9 +98,13 @@ struct ScoreTilesCard: View {
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return Button { onOpen(e) } label: {
             VStack(spacing: 6) {
-                ZStack {
-                    Circle().fill(c.opacity(0.18)).frame(width: 34, height: 34)
-                    NKGlyph(ScoreDimensionLook.glyph(e.id), c, size: 17)
+                if look.card?.shine == true, let art = ScoreDimensionLook.art(e.id), UIImage(named: art) != nil {
+                    Image(art).resizable().scaledToFit().frame(width: 38, height: 38).accessibilityHidden(true)
+                } else {
+                    ZStack {
+                        Circle().fill(c.opacity(0.18)).frame(width: 34, height: 34)
+                        NKGlyph(ScoreDimensionLook.glyph(e.id), c, size: 17)
+                    }
                 }
                 Text(e.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium)).foregroundStyle(.white)
                 ScoreBar(fraction: Double(e.points ?? 0) / 100, color: c, height: 4).padding(.horizontal, 6)

@@ -6,7 +6,10 @@ import SwiftUI
 /// An opaque card: a static gradient and a matching edge. No blur, no material.
 public struct NKCardPaint: Equatable, Sendable {
     public var fill: [Color], edge: [Color]
-    public init(fill: [Color], edge: [Color]) { self.fill = fill; self.edge = edge }
+    /// The Kaja glass (mezo-r36n9.298): a rim that catches light at the top-left, a soft sheen and a light halo
+    /// around the card. Off everywhere else.
+    public var shine: Bool
+    public init(fill: [Color], edge: [Color], shine: Bool = false) { self.fill = fill; self.edge = edge; self.shine = shine }
 }
 
 public struct NKRoomLook: Equatable, Sendable {
@@ -54,7 +57,24 @@ struct NKGlassModifier: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        if let p = look.card {
+        if let p = look.card, p.shine {
+            content.background(
+                shape.fill(LinearGradient(colors: p.fill, startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .overlay(shape.fill(LinearGradient(stops: [.init(color: .white.opacity(0.10), location: 0),
+                                                               .init(color: .white.opacity(0), location: 0.45)],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    .overlay(shape.strokeBorder(contrast == .increased
+                        ? AnyShapeStyle(Color.white.opacity(0.75))
+                        : AnyShapeStyle(LinearGradient(stops: [.init(color: .white.opacity(0.55), location: 0),
+                                                               .init(color: .white.opacity(0.10), location: 0.35),
+                                                               .init(color: .white.opacity(0.06), location: 0.7),
+                                                               .init(color: .white.opacity(0.28), location: 1)],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing)), lineWidth: 1.2))
+                    .background(shape.fill(Color.white.opacity(0.001))
+                        .shadow(color: Color(white: 0.85).opacity(0.16), radius: 14)
+                        .shadow(color: .black.opacity(0.45), radius: 10, y: 6))
+            )
+        } else if let p = look.card {
             content.background(
                 shape.fill(LinearGradient(colors: p.fill, startPoint: .topLeading, endPoint: .bottomTrailing))
                     .overlay(shape.stroke(LinearGradient(colors: contrast == .increased ? [.white.opacity(0.75)] : p.edge,

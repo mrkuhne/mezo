@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="search-recipe-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="search-recipe-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="search-recipe-cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe29a"/><stop offset=".4" stop-color="#fab833"/><stop offset=".85" stop-color="#d48712"/><stop offset="1" stop-color="#b06a0a"/>
+    </linearGradient>
+    <linearGradient id="search-recipe-spine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d48712"/><stop offset="1" stop-color="#7d4806"/>
+    </linearGradient>
+    <linearGradient id="search-recipe-pages" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#cfc3aa"/>
+    </linearGradient>
+    <linearGradient id="search-recipe-ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#b52a18"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="62" cy="106" rx="48" ry="6" fill="url(#search-recipe-shadow)"/>
+  <polygon points="16,68 46,100 106,78 106,74 46,96 16,64" fill="#8a5207" stroke="#8a5207" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="46,82 106,60 106,76 46,98" fill="url(#search-recipe-pages)" stroke="#e8dcc4" stroke-width="1.5" stroke-linejoin="round"/>
+  <g stroke="#bfb196" stroke-width="1" opacity=".7"><line x1="48" y1="87" x2="104" y2="66.5"/><line x1="48" y1="92" x2="104" y2="71.5"/></g>
+  <polygon points="16,50 46,82 46,98 16,66" fill="url(#search-recipe-spine)" stroke="#b06a0a" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="16,50 76,30 106,60 46,82" fill="url(#search-recipe-cover)" stroke="#f5a623" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="41.5,52 65.5,44 76,55.2 52,63.2" fill="#fff4d6" fill-opacity=".9" stroke="#fff4d6" stroke-width="2" stroke-linejoin="round"/>
+  <g stroke="#d48712" stroke-width="2.5" stroke-linecap="round"><line x1="49" y1="53" x2="65" y2="47.6"/><line x1="53" y1="58" x2="68" y2="53"/></g>
+  <path d="M79 69 L86.5 66.3 L88 104 L84 99 L80.5 105.5 Z" fill="url(#search-recipe-ribbon)"/>
+  <path d="M22 51 L72 34 L78 40 L28 57 Z" fill="url(#search-recipe-gloss)" opacity=".7"/>
+  <circle cx="28" cy="51" r="2.4" fill="#fff" opacity=".9"/>
+  <line x1="18" y1="52" x2="44" y2="80" stroke="#ffd677" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+</svg>

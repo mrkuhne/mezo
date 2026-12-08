@@ -29,7 +29,7 @@ enum EtelLook {
     /// numbers. Per-card food tints stay (decision #187: Étel is the one place with tinted cards).
     static var kaja: NKRoomLook {
         var l = room
-        l.card = NKCardPaint(fill: [Color(hex: 0x2C2D31), Color(hex: 0x26272B)], edge: [.white.opacity(0.10), .white.opacity(0.04)])
+        l.card = NKCardPaint(fill: [Color(hex: 0x2C2D31), Color(hex: 0x26272B)], edge: [.white.opacity(0.10), .white.opacity(0.04)], shine: true)
         l.ground = [Color(hex: 0x202125), Color(hex: 0x1C1D21), Color(hex: 0x202125)]
         l.hot = VKHue.kaja.light
         l.accent = VKHue.kaja.strong

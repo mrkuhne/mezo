@@ -38,7 +38,7 @@ struct MealDetailPage: View {
     }
 
     var body: some View {
-        NKAreaSubPage(hue: .fuel, crumb: "Étel", eyebrow: isDrink ? "Ital" : "Étkezés", title: title, photo: photo, onBack: onClose) {
+        NKAreaSubPage(hue: .fuel, crumb: look.card?.shine == true ? "Kaja" : "Étel", eyebrow: isDrink ? "Ital" : "Étkezés", title: title, photo: photo, onBack: onClose) {
             VStack(spacing: 12) {
                 facts
                     // Only a picture that exists is asked for in page size; it never reloads the day.
@@ -59,7 +59,7 @@ struct MealDetailPage: View {
         .blur(radius: drawer == nil ? 0 : 14)
         .animation(reduceMotion ? nil : .snappy, value: drawer == nil)
         .sheet(item: Binding(get: { [c = composer] in c }, set: { composer = $0 })) { start in
-            MealComposerSheet(start: start) { saved in
+            MealComposerSheet(start: start, look: look.card?.shine == true ? EtelLook.kaja : EtelLook.room) { saved in
                 composer = nil
                 // A correction is always a toast (spec §5.1): no meal sheet here.
                 if let line = saved?.toast { toast = line }

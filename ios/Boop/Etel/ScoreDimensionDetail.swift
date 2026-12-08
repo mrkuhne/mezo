@@ -8,20 +8,20 @@ import BoopDesign
 
 /// What was scored: it picks the drawer's wording.
 enum ScoreSubject {
-    case recipe, meal
+    case recipe, meal, food
 
-    private var name: String { self == .recipe ? "a recept" : "az étkezés" }
+    private var name: String { switch self { case .recipe: "a recept"; case .meal: "az étkezés"; case .food: "az étel" } }
     var weakest: String { "\(name) leggyengébb pontja" }
     var strongest: String { "\(name) legerősebb pontja" }
     /// How much of it the dimension could see, 0…1.
     func seen(_ coverage: Double) -> String {
-        "\(self == .recipe ? "az adag" : "a tányér") \(Int((coverage * 100).rounded()))%-át láttam"
+        "\(self == .recipe ? "az adag" : self == .food ? "az étel adatainak" : "a tányér") \(Int((coverage * 100).rounded()))%-át láttam"
     }
     /// Names, numbers and points go under each other at the accessibility text sizes; the recipe's drawer keeps its rows.
     func stacks(_ size: DynamicTypeSize) -> Bool { self == .meal && size.isAccessibilitySize }
     /// What VoiceOver says for the points; missing ones are said on a meal, as on its tile.
     func spokenPoints(_ points: Int?) -> String { points.map(String.init) ?? (self == .meal ? "nincs adat" : "—") }
-    func measures(_ id: String) -> String { self == .recipe ? recipeDimensionMeasures(id) : mealDimensionMeasures(id) }
+    func measures(_ id: String) -> String { self == .meal ? mealDimensionMeasures(id) : recipeDimensionMeasures(id) }
 }
 
 /// Why a dimension got its points: the server's sentence. A degraded one keeps the server's reason on a meal and the
@@ -33,6 +33,9 @@ func scoreDimensionWhy(_ e: DimensionEntry, subject: ScoreSubject) -> String {
     case (.meal, let d?): d.detail
     case (.recipe, let d?) where d.points != nil: d.detail
     case (.recipe, _): "Még tanulom: ennél a receptnél nincs elég adat hozzá, a pontszám nélküle számol."
+    case (.food, let d?) where d.points != nil:
+        d.detail.trimmingCharacters(in: .whitespaces).isEmpty ? "Az étel címkéjének számaiból számoltam." : d.detail
+    case (.food, _): "Még tanulom: ennél az ételnél nincs elég adat hozzá, a pontszám nélküle számol."
     }
 }
 

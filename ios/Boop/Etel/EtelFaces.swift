@@ -96,7 +96,7 @@ extension EtelPill {
 
 // MARK: - Macros
 
-/// Energy and the three macros as four tiles, with what they are measured for underneath.
+/// Energy and the three macros as four tiles, each with its drawn icon (`KajaMacroTile`, shared with the reward sheet).
 struct EtelMacroTiles: View {
     let kcal: Double?, p: Double?, c: Double?, f: Double?
 
@@ -105,32 +105,15 @@ struct EtelMacroTiles: View {
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
-            tile(kcal.map { huInt(Int($0.rounded())) }, "kcal", "energia", .kcal, lit: true)
-            tile(p.map(grams), "g", "fehérje", .protein)
-            tile(c.map(grams), "g", "szénhidrát", .carbs)
-            tile(f.map(grams), "g", "zsír", .fat)
+            KajaMacroTile(macro: .kcal, value: kcal.map { huInt(Int($0.rounded())) })
+            KajaMacroTile(macro: .protein, value: p.map(grams))
+            KajaMacroTile(macro: .carbs, value: c.map(grams))
+            KajaMacroTile(macro: .fat, value: f.map(grams))
         }
     }
 
     private func grams(_ v: Double) -> String {
         v >= 10 || v == v.rounded() ? "\(Int(v.rounded()))" : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
-    }
-
-    private func tile(_ value: String?, _ unit: String, _ label: String, _ macro: DayMacro, lit: Bool = false) -> some View {
-        VStack(spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value ?? "–").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium))
-                    .foregroundStyle(value == nil ? .white.opacity(0.7) : (lit ? EtelLook.lit : .white)).monospacedDigit()
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                if value != nil { Text(unit).nkFont(10.5).foregroundStyle(.etelSoft) }
-            }
-            Capsule().fill(EtelPalette.dayMacro(macro)).frame(width: 26, height: 4).padding(.vertical, 2).opacity(value == nil ? 0.35 : 1)
-            Text(label).nkFont(10.5).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.black.opacity(0.2)))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(value.map { "\($0) \(unit)" } ?? "nincs adat")")
     }
 }
 
@@ -240,8 +223,41 @@ struct EtelMedallion: View {
     let glyph: String
     var size: CGFloat = 44
     var lit: Bool = false
+    @Environment(\.nkRoomLook) private var look
+
+    /// Opened from Kaja (the look's shine, `mezo-r36n9.298`): the hand-drawn 3D icon, no disc.
+    static func kajaArt(_ glyph: String) -> String? {
+        switch glyph {
+        case "bowl-sage": return "kaja-search-pantry"
+        case "bowl-cream": return "kaja-wholegrain"
+        default: break
+        }
+        switch glyph.split(separator: "-").first.map(String.init) ?? "" {
+        case "book": return "kaja-search-recipe"
+        case "repeat": return "kaja-search-usual"
+        case "leaf": return "kaja-veg-fruit"
+        case "flame": return "kaja-protein"
+        case "fish": return "kaja-omega3"
+        case "sun": return "kaja-protein-spread"
+        case "drop": return "kaja-meal-drink"
+        case "honey": return "kaja-meal-snack"
+        case "spark", "plate": return "kaja-meal-main"
+        default: return nil
+        }
+    }
 
     var body: some View {
+        if look.card?.shine == true, let art = Self.kajaArt(glyph), UIImage(named: art) != nil {
+            Image(art).resizable().scaledToFit()
+                .frame(width: size * 1.05, height: size * 1.05)
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else {
+            disc
+        }
+    }
+
+    private var disc: some View {
         ZStack {
             Circle().fill(lit ? Hue.fuel.glow.opacity(0.18) : .white.opacity(0.08))
             NKGlyph(glyph, lit ? Hue.fuel.glow : .white.opacity(0.9), size: size * 0.4)

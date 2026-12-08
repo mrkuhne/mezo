@@ -24,8 +24,12 @@ struct PendingMealCards: View {
                     if let title = headline(card) { Text(title).nkFont(18, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true) }
                     if case .ready(let d) = card.state {
                         let t = d.total
-                        Text("\(huInt(Int(t.kcal.rounded()))) kcal · F \(Int(t.p.rounded())) g · Sz \(Int(t.c.rounded())) g · Zs \(Int(t.f.rounded())) g")
-                            .nkFont(12.5, design: .monospaced).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 10) {
+                            KajaMacroChip(macro: .kcal, amount: t.kcal, iconSize: 14, capsule: false)
+                            KajaMacroChip(macro: .protein, amount: t.p, iconSize: 14, capsule: false)
+                            KajaMacroChip(macro: .carbs, amount: t.c, iconSize: 14, capsule: false)
+                            KajaMacroChip(macro: .fat, amount: t.f, iconSize: 14, capsule: false)
+                        }
                         if let notice = draftNotice(d) { Text(notice).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true) }
                     }
                     if case .failed(let why) = card.state {

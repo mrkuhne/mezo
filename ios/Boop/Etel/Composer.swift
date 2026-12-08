@@ -536,6 +536,8 @@ final class MealComposerModel {
 /// Reads the signed-in user's food client and outbox from the environment and hosts the composer.
 struct MealComposerSheet: View {
     let start: MealStart
+    /// Étel's look by default; Kaja passes its own so the composer wears the Kaja glass and icons (`mezo-r36n9.298`).
+    var look: NKRoomLook = EtelLook.room
     let onDone: (MealSaved?) -> Void
     @Environment(\.foodClient) private var food
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -551,8 +553,8 @@ struct MealComposerSheet: View {
                 }
             }
         }
-        // Étel's look wherever it opens: from the room, from a meal's page and from the global „+".
-        .environment(\.nkRoomLook, EtelLook.room)
+        // Étel's look wherever it opens (room, a meal's page, the global „+"), unless the opener passes one.
+        .environment(\.nkRoomLook, look)
     }
 }
 
@@ -570,6 +572,9 @@ private struct MealComposerHost: View {
     @FocusState private var typing: Bool
     private let food: FoodClient
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.nkRoomLook) private var look
+    /// The lit colour: the Kaja lime when opened in the Kaja look, else Étel's teal.
+    private var tint: Color { look.card?.shine == true ? VKHue.kaja.light : Hue.fuel.glow }
 
     init(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?, onDone: @escaping (MealSaved?) -> Void) {
         self.start = start; self.food = food; self.onDone = onDone
@@ -706,7 +711,7 @@ private struct MealComposerHost: View {
                     Text(model.isOnline ? submitTitle : "Elteszem a telefonon").nkFont(16, .semibold).foregroundStyle(NK.ground)
                 }
                 .frame(maxWidth: .infinity).frame(height: 52)
-                .background(Capsule().fill(model.canSubmit ? AnyShapeStyle(LinearGradient(colors: [.white, Hue.fuel.glow.opacity(0.9)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(.white.opacity(0.25))))
+                .background(Capsule().fill(model.canSubmit ? AnyShapeStyle(LinearGradient(colors: [.white, tint.opacity(0.9)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(.white.opacity(0.25))))
             }
             .buttonStyle(.plain).disabled(!model.canSubmit)
             VStack(alignment: .leading, spacing: 10) {
@@ -772,12 +777,12 @@ private struct MealComposerHost: View {
             }
             .frame(height: 210)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Hue.fuel.glow.opacity(0.45)))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(tint.opacity(0.45)))
         } else {
             VStack(spacing: 14) {
                 ZStack {
-                    Circle().fill(Hue.fuel.glow.opacity(0.18)).frame(width: 64, height: 64)
-                    NKGlyph("camera-ink", Hue.fuel.glow, size: 26)
+                    Circle().fill(tint.opacity(0.18)).frame(width: 64, height: 64)
+                    NKGlyph("camera-ink", tint, size: 26)
                 }
                 VStack(spacing: 4) {
                     Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért").nkFont(17, design: .serif).foregroundStyle(.white)
@@ -802,8 +807,13 @@ private struct MealComposerHost: View {
             .frame(maxWidth: .infinity).padding(.vertical, 22)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-                shape.fill(LinearGradient(colors: [Hue.fuel.glow.opacity(0.16), Hue.fuel.glow.opacity(0.04)], startPoint: .top, endPoint: .bottom))
-                    .overlay(shape.stroke(Hue.fuel.glow.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [6, 5])))
+                if look.card?.shine == true {
+                    KajaGlass(radius: 24)
+                        .overlay(shape.inset(by: 6).stroke(tint.opacity(0.35), style: StrokeStyle(lineWidth: 1.2, dash: [6, 5])))
+                } else {
+                    shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+                        .overlay(shape.stroke(tint.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [6, 5])))
+                }
             }
         }
     }
@@ -830,7 +840,7 @@ private struct MealComposerHost: View {
                 .nkFont(15).foregroundStyle(.white).focused($typing)
                 .padding(.horizontal, 16).padding(.vertical, 14)
                 .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.07)))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(typing ? Hue.fuel.glow.opacity(0.6) : .white.opacity(0.12)))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(typing ? tint.opacity(0.6) : .white.opacity(0.12)))
         }
     }
 
@@ -972,7 +982,7 @@ private struct MealComposerHost: View {
                         Text(model.saving ? "Mentem…" : "Mentem").nkFont(16, .semibold).foregroundStyle(NK.ground)
                     }
                     .frame(maxWidth: .infinity).frame(height: 52)
-                    .background(Capsule().fill(model.canSave ? AnyShapeStyle(LinearGradient(colors: [.white, Hue.fuel.glow.opacity(0.9)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(.white.opacity(0.25))))
+                    .background(Capsule().fill(model.canSave ? AnyShapeStyle(LinearGradient(colors: [.white, tint.opacity(0.9)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(.white.opacity(0.25))))
                 }
                 .buttonStyle(.plain).disabled(!model.canSave)
                 Button { if model.isEditing { onDone(nil) } else { confirmDiscard = true } } label: {
@@ -1005,7 +1015,7 @@ private struct MealComposerHost: View {
     private func line(_ i: Int, _ item: DraftItem) -> some View {
         let badges = draftBadges(for: item, profile: model.profile)
         let glyph = switch item.source { case .recipe: "book-sage"; case .pantry: item.recipeId != nil ? "book-sage" : "bowl-sage"; case .estimate: "spark-cream" }
-        let doubt = sourceTag(item).contains("nézd át")
+        let doubt = draftSourceTag(item).contains("nézd át")
         let c = item.contribution
         // grams and millilitres move by ten, servings and pieces by a half
         let step: Double = ["g", "ml"].contains(item.unit.lowercased()) ? 10 : 0.5
@@ -1018,13 +1028,19 @@ private struct MealComposerHost: View {
                         .nkFont(16, .medium).foregroundStyle(.white)
                     EtelPill(text: sourceTag(item), tone: doubt ? .warn : (item.source == .estimate ? .plain : .hue))
                 }
+                // A long recipe name in the source pill must truncate, never widen the whole sheet (mezo-r36n9.298).
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 6)
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
-                        .foregroundStyle(.white).monospacedDigit()
+                    HStack(spacing: 4) {
+                        KajaMacroIcon(macro: .kcal, size: 20)
+                        Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
+                            .foregroundStyle(.white).monospacedDigit()
+                    }
                     Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(huInt(Int(c.kcal.rounded()))) kilokalória")
             }
             Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
             // 2 · how much
@@ -1047,9 +1063,9 @@ private struct MealComposerHost: View {
             }
             // 3 · its macros, and the way off the plate
             HStack(spacing: 6) {
-                macroChip("F", c.p, lit: true)
-                macroChip("Sz", c.c)
-                macroChip("Zs", c.f)
+                KajaMacroChip(macro: .protein, amount: c.p)
+                KajaMacroChip(macro: .carbs, amount: c.c)
+                KajaMacroChip(macro: .fat, amount: c.f)
                 Spacer(minLength: 6)
                 Button { model.remove(i) } label: {
                     Text("Leveszem").nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.7))
@@ -1063,8 +1079,12 @@ private struct MealComposerHost: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.05)))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(doubt ? Color(red: 0.96, green: 0.78, blue: 0.38).opacity(0.45) : .white.opacity(0.1)))
+        .background {
+            if look.card?.shine == true { KajaGlass(radius: 20) }
+            else { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.05)) }
+        }
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(doubt ? Color(red: 0.96, green: 0.78, blue: 0.38).opacity(0.45) : .white.opacity(look.card?.shine == true ? 0 : 0.1)))
     }
 
     private func stepButton(_ sign: String, _ label: String, _ action: @escaping () -> Void) -> some View {
@@ -1075,19 +1095,19 @@ private struct MealComposerHost: View {
         .buttonStyle(.plain).accessibilityLabel(label)
     }
 
-    /// One macro of a line: its letter, then the grams.
-    private func macroChip(_ letter: String, _ grams: Double, lit: Bool = false) -> some View {
-        HStack(spacing: 4) {
-            Text(letter).nkFont(11, .semibold).foregroundStyle(lit ? Hue.fuel.glow : .white.opacity(0.55))
-            Text("\(Int(grams.rounded())) g").nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.9)).monospacedDigit()
+    /// The source pill's words, a long recipe name shortened so the pill fits its tile (mezo-r36n9.298: the pill did
+    /// not truncate and pushed the whole sheet wider than the screen).
+    private func sourceTag(_ item: DraftItem) -> String {
+        let tag = draftSourceTag(item)
+        let limit = 30
+        guard tag.count > limit else { return tag }
+        let suffix = " része"
+        if tag.hasSuffix(suffix) {
+            let name = tag.dropLast(suffix.count)
+            return name.prefix(limit - suffix.count - 1).trimmingCharacters(in: .whitespaces) + "…" + suffix
         }
-        .padding(.horizontal, 9).frame(minHeight: 26)
-        .background(Capsule().fill(lit ? Hue.fuel.glow.opacity(0.14) : .white.opacity(0.08)))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(letter == "F" ? "fehérje" : letter == "Sz" ? "szénhidrát" : "zsír") \(Int(grams.rounded())) gramm")
+        return tag.prefix(limit - 1).trimmingCharacters(in: .whitespaces) + "…"
     }
-
-    private func sourceTag(_ item: DraftItem) -> String { draftSourceTag(item) }
 
     // MARK: Recipes and the shelf
 
@@ -1105,7 +1125,7 @@ private struct MealComposerHost: View {
                     if recipes.isEmpty { Text("Még nincs mentett recepted.").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
                     else { recipeFinder(recipes) }
                     ForEach(filterRecipes(recipes, query: listQuery).filter { listFilter == nil || $0.category == listFilter }) { r in
-                        row(r.name, "\(huInt(Int((r.macros.kcal / Double(max(r.servings, 1))).rounded()))) kcal · \(Int(r.perServing.p.rounded())) g fehérje adagonként",
+                        row(r.name, "adagonként", chips: [(.kcal, r.macros.kcal / Double(max(r.servings, 1))), (.protein, r.perServing.p)],
                             glyph: "book-sage", points: etelPoints(r.fit)) { Task { await model.useRecipe(r) } }
                     }
                 } else { loadingRow }
@@ -1122,7 +1142,7 @@ private struct MealComposerHost: View {
                     if rows.isEmpty { Text("A kamrád még üres, vagy nincs benne étel.").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
                     else { shelfFinder(rows) }
                     ForEach(Array(filterShelf(rows, query: listQuery, category: listFilter).enumerated()), id: \.offset) { _, p in
-                        row(p.name, "\(huInt(Int((p.kcal ?? 0).rounded()))) kcal / \(Int(p.per ?? 0)) \(p.unit ?? "")",
+                        row(p.name, "kcal / \(Int(p.per ?? 0)) \(p.unit ?? "")", chips: [(.kcal, p.kcal ?? 0)],
                             glyph: etelCategoryGlyph(p.category)) { model.use(DraftItem(pantry: p)) }
                     }
                 } else { loadingRow }
@@ -1165,17 +1185,22 @@ private struct MealComposerHost: View {
         Text("Betöltés folyamatban").nkFont(14).foregroundStyle(.etelSoft).redacted(reason: .placeholder)
     }
 
-    private func row(_ title: String, _ sub: String, glyph: String, points: Int? = nil, _ action: @escaping () -> Void) -> some View {
+    /// One pick row. `chips`: energy and macros drawn with their icons (the same as everywhere), `sub` after them.
+    private func row(_ title: String, _ sub: String, chips: [(DayMacro, Double)] = [], glyph: String, points: Int? = nil,
+                     _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 EtelMedallion(glyph: glyph, size: 42)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
-                    Text(sub).nkFont(12.5).foregroundStyle(.etelSoft)
+                    HStack(spacing: 8) {
+                        ForEach(chips, id: \.0) { KajaMacroChip(macro: $0.0, amount: $0.1, iconSize: 14, capsule: false) }
+                        Text(sub).nkFont(12.5).foregroundStyle(.etelSoft)
+                    }
                 }
                 Spacer(minLength: 0)
                 if let points { EtelScoreRing(points: points, size: 34) }
-                NKGlyph("plus-ink", Hue.fuel.glow, size: 16)
+                NKGlyph("plus-ink", tint, size: 16)
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(18)
         }
@@ -1188,6 +1213,8 @@ private struct MealComposerHost: View {
 /// When the meal was eaten: now by default, a quick step back, or any moment of the last week — a meal logged
 /// afterwards lands where it belongs in the day.
 struct MealTimeRow: View {
+    @Environment(\.nkRoomLook) private var look
+    private var tint: Color { look.card?.shine == true ? VKHue.kaja.light : Hue.fuel.glow }
     @Bindable var model: MealComposerModel
     @State private var picking = false
 
@@ -1204,7 +1231,7 @@ struct MealTimeRow: View {
                 NKMono(model.kind == .drink ? "MIKOR ITTAD" : "MIKOR ETTED")
                 Spacer(minLength: 8)
                 Text("\(etelSlotLabel(model.slot(at: model.capturedAt))) · \(label)")
-                    .nkFont(13, .medium).foregroundStyle(Hue.fuel.glow)
+                    .nkFont(13, .medium).foregroundStyle(tint)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -1223,7 +1250,7 @@ struct MealTimeRow: View {
             if picking {
                 DatePicker("Mikor etted", selection: Binding(get: { model.capturedAt }, set: { model.setTime($0) }),
                            in: model.earliestTime...BoopClock.now(), displayedComponents: [.date, .hourAndMinute])
-                    .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(Hue.fuel.glow)
+                    .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(tint)
                     .environment(\.locale, Locale(identifier: "hu_HU"))
             }
         }
@@ -1254,7 +1281,8 @@ struct MealScanView: View {
     @State private var sweep: CGFloat = 0
     @State private var step = 0
     @State private var pulse = false
-    private let hue = Hue.fuel
+    @Environment(\.nkRoomLook) private var look
+    private var glow: Color { look.card?.shine == true ? VKHue.kaja.light : Hue.fuel.glow }
 
     init(image: UIImage?, reduceMotion: Bool, phrases: [String]? = nil, footnote: String = "Semmi nem mentődik el, amíg át nem nézted.") {
         self.image = image; self.reduceMotion = reduceMotion; self.phrases = phrases; self.footnote = footnote
@@ -1276,9 +1304,9 @@ struct MealScanView: View {
                         Color.black.opacity(0.18)
                         if !reduceMotion {
                             // the band of light trailing the line, then the line itself
-                            LinearGradient(colors: [hue.glow.opacity(0), hue.glow.opacity(0.38)], startPoint: .top, endPoint: .bottom)
+                            LinearGradient(colors: [glow.opacity(0), glow.opacity(0.38)], startPoint: .top, endPoint: .bottom)
                                 .frame(height: 80).offset(y: sweep * (g.size.height - 2) - 80)
-                            Capsule().fill(.white).frame(height: 2.5).shadow(color: hue.glow, radius: 10).shadow(color: hue.glow, radius: 4)
+                            Capsule().fill(.white).frame(height: 2.5).shadow(color: glow, radius: 10).shadow(color: glow, radius: 4)
                                 .offset(y: sweep * (g.size.height - 2))
                         }
                         corners.padding(16)
@@ -1286,13 +1314,13 @@ struct MealScanView: View {
                 }
                 .frame(height: 330)
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(hue.glow.opacity(0.5)))
+                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(glow.opacity(0.5)))
                 .overlay(alignment: .bottom) { pill.padding(.bottom, 16) }
             } else {
                 VStack(spacing: 18) {
-                    StillOrb(palette: hue.orb, size: 110, level: 0.62)
+                    StillOrb(palette: Hue.fuel.orb, size: 110, level: 0.62)
                         .scaleEffect(pulse ? 1.06 : 0.96)
-                        .shadow(color: hue.glow.opacity(pulse ? 0.55 : 0.2), radius: pulse ? 30 : 14)
+                        .shadow(color: glow.opacity(pulse ? 0.55 : 0.2), radius: pulse ? 30 : 14)
                     pill
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 34)

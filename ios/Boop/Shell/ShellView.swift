@@ -172,12 +172,12 @@ struct ShellView: View {
         // page-level presentations (boop-ios.md §9)
         .environment(\.openPick, { handle($0, afterSheet: false) })
         .sheet(item: $meal, onDismiss: { moment.surfaceClosed() }) { start in
-            MealComposerSheet(start: start) { saved in
+            MealComposerSheet(start: start, look: EtelLook.kaja) { saved in
                 Self.mealDone(saved, current: meal?.id == start.id, meal: &meal, moment: moment, ritmus: ritmus)
             }
             .onAppear { moment.opened() }
             .presentationDetents([.large])
-            .presentationBackground(NK.ground)
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.kaja) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }

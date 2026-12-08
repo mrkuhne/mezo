@@ -19,6 +19,8 @@ struct KVFactor: Identifiable, Equatable {
     let note: String
     let mealIds: [UUID]
     let isLimit: Bool
+    /// false: the server sent nothing for it today — the row stays listed (owner 2026-12-08: „legyenek ott mindig").
+    var hasData = true
 
     init(_ c: KajaContributor) {
         key = c.key
@@ -30,6 +32,27 @@ struct KVFactor: Identifiable, Equatable {
         max = c.max
         note = c.valueText
         mealIds = c.mealIds
+    }
+
+    /// A factor the day has no data for yet: listed, zero points, no bar.
+    init(missing key: String) {
+        self.key = key
+        let t = KVFactor.table[key] ?? (key, "circle.fill", false)
+        name = t.0; icon = t.1; isLimit = t.2
+        points = 0; max = 0; note = "Ehhez a naphoz még nincs adat."; mealIds = []; hasData = false
+    }
+
+    /// Every factor in list order: what lifts first, then the limits. `sensitivity` only when the server sends it
+    /// (it exists only for someone with a recorded sensitivity).
+    static let order = ["fiber", "plants", "legumes", "unprocessed", "protein", "protein-spread", "post-workout",
+                        "macro-balance", "water", "regularity", "veg-fruit", "wholegrain", "omega3", "micros",
+                        "sugar", "salt", "satfat", "upf", "glucose-spike", "late-eating", "alcohol",
+                        "processed-meat", "fried"]
+
+    /// The server's factors by weight, then every listed factor it did not send.
+    static func all(_ sent: [KVFactor]) -> [KVFactor] {
+        let have = Set(sent.map(\.key))
+        return sent.sorted { abs($0.points) > abs($1.points) } + order.filter { !have.contains($0) }.map { KVFactor(missing: $0) }
     }
 
     /// key → (name, glyph, is a limit)

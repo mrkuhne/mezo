@@ -498,12 +498,23 @@ public struct NKAreaSubPage<Content: View>: View {
         self.photo = photo; self.actions = actions; self.onBack = onBack; self.content = content()
     }
 
+    private var shine: Bool { look.card?.shine == true }
+
     public var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 ZStack(alignment: .top) {
                     Color.clear.frame(height: 286)
-                        .overlay { NKPhotoSky(sky: .room(hue), photo: photo) }
+                        .overlay {
+                            // The Kaja shine (mezo-r36n9.298) has no painted sky: its accent glows over the grey; a
+                            // photo still fills the head.
+                            if shine && photo == nil, let accent = look.accent {
+                                RadialGradient(colors: [accent.opacity(0.34), accent.opacity(0.08), .clear],
+                                               center: .init(x: 0.25, y: 0), startRadius: 4, endRadius: 340)
+                            } else {
+                                NKPhotoSky(sky: .room(hue), photo: photo)
+                            }
+                        }
                         .overlay {
                             if let shade = look.headShade {
                                 LinearGradient(stops: [.init(color: shade.opacity(0), location: 0.28), .init(color: shade, location: 0.44)],
@@ -554,15 +565,21 @@ public struct NKAreaSubPage<Content: View>: View {
                 }
                 VStack(spacing: 22) { content }
                     .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 40)
-                    .background(FloatingLights(hue: hue).padding(.vertical, -100))
-                MirroredLand(sky: .room(hue)).padding(.top, -20)
+                    .background { if !shine { FloatingLights(hue: hue).padding(.vertical, -100) } }
+                if !shine { MirroredLand(sky: .room(hue)).padding(.top, -20) }
                 Color.clear.frame(height: 100)
             }
             .nkTopBounceLock()
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
-        .background(NKGround(sky: .room(hue)))
+        .background {
+            if shine, let ground = look.ground {
+                LinearGradient(colors: ground, startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            } else {
+                NKGround(sky: .room(hue))
+            }
+        }
         .preferredColorScheme(.dark)
     }
 }

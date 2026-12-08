@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="processed-meat-shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="processed-meat-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="processed-meat-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f29a78"/><stop offset=".35" stop-color="#cf5636"/><stop offset=".8" stop-color="#93301c"/><stop offset="1" stop-color="#6a2012"/>
+    </linearGradient>
+    <radialGradient id="processed-meat-face" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffb3a3"/><stop offset=".6" stop-color="#e2735f"/><stop offset="1" stop-color="#b54a36"/>
+    </radialGradient>
+    <linearGradient id="processed-meat-rind" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8442c"/><stop offset="1" stop-color="#5e1b0f"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="106" rx="42" ry="6" fill="url(#processed-meat-shadow)"/>
+  <g transform="rotate(-24 54 56)">
+    <circle cx="11" cy="56" r="4.5" fill="#7a2a18"/>
+    <circle cx="97" cy="56" r="4.5" fill="#7a2a18"/>
+    <rect x="13" y="38" width="82" height="36" rx="18" fill="url(#processed-meat-body)"/>
+    <path d="M24 46 C40 41 68 41 86 45 C70 44 42 45 26 50 C22 51 21 48 24 46 Z" fill="url(#processed-meat-gloss)" opacity=".85"/>
+    <rect x="22" y="43" width="56" height="7" rx="3.5" fill="url(#processed-meat-gloss)" opacity=".7"/>
+    <ellipse cx="54" cy="70" rx="30" ry="2.5" fill="#ff9c7e" opacity=".35"/>
+    <circle cx="28" cy="47" r="2.6" fill="#fff" opacity=".9"/>
+  </g>
+  <ellipse cx="86" cy="91" rx="20" ry="13" fill="url(#processed-meat-rind)"/>
+  <ellipse cx="86" cy="87" rx="20" ry="13" fill="#9e3a24"/>
+  <ellipse cx="86" cy="87" rx="17" ry="10.5" fill="url(#processed-meat-face)"/>
+  <g fill="#ffe1d6" opacity=".9">
+    <circle cx="79" cy="84" r="2.4"/><circle cx="90" cy="82" r="2"/><circle cx="93" cy="90" r="2.4"/><circle cx="83" cy="92" r="1.8"/>
+  </g>
+  <ellipse cx="80" cy="81" rx="6" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-14 80 81)"/>
+</svg>
