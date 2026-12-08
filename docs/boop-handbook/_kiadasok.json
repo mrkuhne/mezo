@@ -1961,5 +1961,19 @@
       "mezo-r36n9.302"
     ],
     "mi_valtozott": "A Kaja oldal evett–égetett csíkja akkor is megjelenik, ha csak az evett vagy csak az égetett kalória ismert, így reggel, mozgásadat nélkül is látod, hol tartasz."
+  },
+  "7e2bbda4e": {
+    "cim": "Kaja-minta C: a Ma oldal és a három pontszám-oldal",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.24"
+    ],
+    "mi_valtozott": "A Ma oldal kártyái a saját színükkel színezett fényes üvegen állnak, a fejükben rajzolt ikonnal. A Kaja kártyán láng, csirkecomb, kenyér és avokádó jelzi a kalóriát és a három fő tápanyagot, mindegyik alatt egy vékony fénylő csíkkal. Az idővonal elemei a Kaja oldal mintájára készültek (üveg, szín, rajzolt ikon, az étkezésnél kalória és fehérje, az alvásnál a pontszám), órarács nélkül. A Terhelés, Regeneráció és Alvás oldal értékkártyái és idővonala ugyanígy néz ki. Javítva: a színezett kártyák sarkán eddig egy szögletes folt látszott (a Kaja oldalon is), ez eltűnt. Nagy betűméretnél a Sport kártya gombja és az idővonal időpontja már nem törik szét."
   }
 }
