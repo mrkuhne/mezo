@@ -277,10 +277,7 @@ struct WorkoutPlayer: View {
                 }
 
                 // The technique set is next: the card shows every step before he starts, the first one lit.
-                if let plan = techniquePlan(e), let t = plan.technique, t != .partials {
-                    let card = TechniqueLines.lines(plan: plan, run: nil)
-                    TechniqueStepCard(technique: t, lines: card.lines, current: 0, remaining: nil, total: nil, hue: hue)
-                }
+                // No step list before the technique set starts (owner 2026-12-08): its steps show once it runs.
 
                 if let plan = e.plan(at: e.logged.count), plan.technique == .topPause, let seconds = plan.topHoldSec {
                     HStack(alignment: .top, spacing: 10) {
@@ -428,21 +425,64 @@ struct WorkoutPlayer: View {
     /// The pads start from it, but once he changed a number the plan was gone from the screen — now it is here,
     /// under them, whatever the pads say. With no weight from the server it says so instead of a dash.
     private func planLine(_ e: SessionExercise) -> some View {
+        // Owner 2026-12-08 („a terv … puritán, hiányzik belőle az extra"): the plan as a lit head — a drawn
+        // icon, the three numbers as glass chips, his best beside them and one dot per set.
         let plan = e.plan(at: e.logged.count)
-        let repsText = plan?.targetReps.map { "\($0) ismétlés" }
-        let rirText = plan?.targetRIR.map { "\($0) tartalék" }
         let known = plan?.targetKg.map { nkKg($0) }
-        let line = [known ?? "ehhez még nincs ajánlott súly, az első alkalom után lesz", repsText, rirText]
-            .compactMap { $0 }.joined(separator: " · ")
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("Terv").font(.caption.weight(.semibold)).foregroundStyle(VK.terheles)
-            Text(line).font(.footnote.weight(known == nil ? .regular : .medium))
-                .foregroundStyle(.white.opacity(known == nil ? 0.6 : 0.85))
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+        let special = plan?.technique != nil
+        let best: String? = e.bestKg.map { kg in [nkKg(kg), e.bestReps.map { "× \($0)" }].compactMap { $0 }.joined(separator: " ") }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                edzesIcon(special ? "sparkles" : "chart.bar.fill", hue: special ? vkSpecial : VK.terheles, size: 16).frame(width: 34, height: 34)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(special ? "Különleges szett jön" : "A terv erre a szettre")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text("\(e.logged.count + 1). szett / \(e.setCount)").font(.caption).foregroundStyle(VK.ink3)
+                }
+                Spacer(minLength: 6)
+                if let best {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text("csúcsod").font(.caption2).foregroundStyle(VK.ink3)
+                        Text(best).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(vkGold)
+                    }
+                }
+            }
+            if known == nil {
+                Text("Ehhez még nincs ajánlott súly, az első alkalom után lesz.").font(.footnote).foregroundStyle(VK.ink2)
+            } else {
+                HStack(spacing: 8) {
+                    planChip(known ?? "–", "súly", tint: VK.terheles2)
+                    planChip(plan?.targetReps.map { "\($0)" } ?? "–", "ismétlés", tint: VK.ink)
+                    planChip(plan?.targetRIR.map { "\($0)" } ?? "–", "tartalék", tint: VK.ink)
+                }
+            }
+            HStack(spacing: 5) {
+                ForEach(0..<max(e.setCount, 1), id: \.self) { i in
+                    Capsule().fill(i < e.logged.count ? AnyShapeStyle(LinearGradient(colors: [VK.terheles2, VK.terheles], startPoint: .top, endPoint: .bottom))
+                                   : i == e.logged.count ? AnyShapeStyle(VK.terheles.opacity(0.45)) : AnyShapeStyle(VK.track))
+                        .frame(height: 5)
+                        .shadow(color: i < e.logged.count ? VK.terheles.opacity(0.5) : .clear, radius: 4)
+                }
+            }
+            .accessibilityHidden(true)
         }
-        .padding(.horizontal, 4)
+        .padding(14)
+        .background { KajaGlass(radius: 20) }
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(RadialGradient(colors: [(special ? vkSpecial : VK.terheles).opacity(0.22), .clear],
+                                 center: .topLeading, startRadius: 0, endRadius: 300)))
         .accessibilityElement(children: .combine)
+    }
+
+    private func planChip(_ value: String, _ label: String, tint: Color) -> some View {
+        VStack(spacing: 1) {
+            Text(value).font(.system(.headline, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(tint)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.caption2).foregroundStyle(VK.ink3)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.06))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 1)))
     }
 
     /// „az 1. szett", „a 2. szett" — Hungarian takes `az` before a vowel sound, and 1 and 5 are the two set
@@ -463,7 +503,7 @@ struct WorkoutPlayer: View {
             ForEach(Array(e.logged.enumerated()), id: \.element.id) { i, set in
                 VKSetRow(index: i + 1, kg: set.kg.map(Self.plain) ?? "–", reps: "\(set.reps)",
                          reserve: set.rir.map { "\($0)" } ?? "–",
-                         mark: mark(set.verdict), hue: hue) { sheet = .editSet(set.id) }
+                         mark: mark(set.verdict), hue: hue, special: set.technique != nil) { sheet = .editSet(set.id) }
                 if let note = TechniqueLines.rowNote(plan: nil, logged: set) { techniqueNote(note, set.technique) }
             }
             ForEach(e.logged.count..<max(e.logged.count, e.setCount), id: \.self) { i in
@@ -471,7 +511,7 @@ struct WorkoutPlayer: View {
                 VKSetRow(index: i + 1, kg: plan?.targetKg.map(Self.plain) ?? "–",
                          reps: plan?.targetReps.map { "\($0)" } ?? "–",
                          reserve: plan?.targetRIR.map { "\($0)" } ?? "–",
-                         mark: i == e.logged.count ? .now : .planned, hue: hue)
+                         mark: i == e.logged.count ? .now : .planned, hue: hue, special: plan?.technique != nil)
                 // The technique set is marked in the list, so he sees it coming.
                 if let plan, let note = TechniqueLines.rowNote(plan: plan, logged: nil) {
                     techniqueNote(note, plan.technique)

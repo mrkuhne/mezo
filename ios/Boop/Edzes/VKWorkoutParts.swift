@@ -130,14 +130,8 @@ struct VKRestBar: View {
                 .foregroundStyle(soon ? VK.terheles2 : VK.ink)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .contentTransition(.numericText(countsDown: true))
-            GeometryReader { g in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(VK.track)
-                    Capsule().fill(LinearGradient(colors: [VK.terheles2, VK.terheles], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: max(2, g.size.width * level))
-                }
-            }
-            .frame(height: 6)
+            VKTickBar(fraction: level, hue: soon ? VK.terheles2 : VK.terheles).frame(height: 30)   // the step counter's equalizer (owner 2026-12-08)
+                .animation(.linear(duration: 1), value: level)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Pihenő, \(Int(max(0, remaining))) másodperc van hátra")
@@ -267,12 +261,26 @@ struct VKSetRow: View {
     let reserve: String
     let mark: VKSetMark
     let hue: Hue
+    /// A technique (special) set: violet wash and a spark (owner 2026-12-08).
+    var special: Bool = false
     let onTap: (@MainActor @Sendable () -> Void)?
 
-    init(index: Int, kg: String, reps: String, reserve: String = "–", mark: VKSetMark, hue: Hue,
+    init(index: Int, kg: String, reps: String, reserve: String = "–", mark: VKSetMark, hue: Hue, special: Bool = false,
          onTap: (@MainActor @Sendable () -> Void)? = nil) {
         self.index = index; self.kg = kg; self.reps = reps; self.reserve = reserve
-        self.mark = mark; self.hue = hue; self.onTap = onTap
+        self.mark = mark; self.hue = hue; self.special = special; self.onTap = onTap
+    }
+
+    /// The wash from the row's leading edge (§12.2 tint, 12–18 %).
+    private var wash: Color? {
+        if special && mark != .record { return vkSpecial }
+        switch mark {
+        case .now: return VK.terheles
+        case .record: return vkGold
+        case .above, .onTarget: return VK.better
+        case .below: return VK.worse
+        case .planned: return nil
+        }
     }
 
     private var waiting: Bool { mark == .planned }
@@ -297,10 +305,21 @@ struct VKSetRow: View {
         .padding(.horizontal, 12)
         .frame(minHeight: 48)
         .frame(maxWidth: .infinity)
-        .background(
-            shape.fill(.white.opacity(live ? 0.12 : waiting ? 0.035 : 0.07))
-                .overlay(shape.strokeBorder(live ? VK.terheles.opacity(0.6) : VK.hairline, lineWidth: 1))
-        )
+        .background {
+            ZStack {
+                if waiting {
+                    shape.fill(.white.opacity(0.035)).overlay(shape.strokeBorder(VK.hairline, lineWidth: 1))
+                } else {
+                    KajaGlass(radius: 16)
+                }
+                if let wash {
+                    shape.fill(RadialGradient(colors: [wash.opacity(live ? 0.30 : 0.16), wash.opacity(0)],
+                                              center: .leading, startRadius: 0, endRadius: 260))
+                }
+                if live { shape.strokeBorder(VK.terheles.opacity(0.7), lineWidth: 1.2) }
+                if special && waiting { shape.strokeBorder(vkSpecial.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
+            }
+        }
         .contentShape(shape)
 
         Group {
@@ -325,7 +344,11 @@ struct VKSetRow: View {
     @ViewBuilder private var verdict: some View {
         HStack(spacing: 5) {
             if mark == .record {
-                Image(systemName: "medal.fill").font(.subheadline).foregroundStyle(vkGold)
+                edzesIcon("medal.fill", hue: vkGold, size: 13)
+            } else if special && (mark == .now || mark == .planned) {
+                edzesIcon("sparkles", hue: vkSpecial, size: 12)
+            } else if mark == .above || mark == .onTarget {
+                edzesIcon("checkmark.circle.fill", hue: VK.better, size: 12)
             } else if let arrow = mark.arrow {
                 Image(systemName: arrow).font(.subheadline.weight(.bold)).foregroundStyle(mark.tint)
             }

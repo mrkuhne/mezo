@@ -196,13 +196,7 @@ struct TechniqueStepCard: View {
                 .accessibilityValue(i < current ? "kész" : (i == current ? "most" : "hátra"))
             }
             if let remaining, let total, total > 0 {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.1))
-                        Capsule().fill(VK.terheles).frame(width: max(2, geo.size.width * CGFloat(min(1, remaining / total))))
-                    }
-                }
-                .frame(height: 5)
+                VKTickBar(fraction: min(1, remaining / total), hue: VK.terheles).frame(height: 24)   // owner 2026-12-08:
             }
         }
         .padding(16)
@@ -241,41 +235,23 @@ struct PartialsCounter: View {
                 .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            ZStack {
-                Circle().stroke(.white.opacity(0.1), lineWidth: 12)
-                Circle().trim(from: 0, to: min(1, CGFloat(count) / CGFloat(max(1, (best ?? max(count, 9)) + 1))))
-                    .stroke(beaten ? vkGold : accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : .snappy, value: count)
-                VStack(spacing: 0) {
-                    Text("\(count)").font(.system(size: 64, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(beaten ? vkGold : VK.ink)
-                        .contentTransition(.numericText())
-                    Text(caption).font(.footnote.weight(.medium))
-                        .foregroundStyle(beaten ? vkGold : .white.opacity(0.55))
+            // A wheel, not a ring and ± (owner 2026-12-08) — drag up for more, faint numbers above and below,
+            // a tick on every step.
+            PartialsWheel(count: $count, accent: beaten ? vkGold : VK.ink)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Félismétlések: \(count). \(caption)")
+                .accessibilityAdjustableAction { dir in
+                    switch dir {
+                    case .increment: count += 1
+                    case .decrement: count = max(0, count - 1)
+                    @unknown default: break
+                    }
                 }
-            }
-            .frame(width: 200, height: 200)
-            .contentShape(Circle())
-            .onTapGesture { count += 1 }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Félismétlések: \(count). \(caption)")
-            .accessibilityAdjustableAction { dir in
-                switch dir {
-                case .increment: count += 1
-                case .decrement: count = max(0, count - 1)
-                @unknown default: break
-                }
-            }
-
-            HStack(spacing: 14) {
-                round("−") { count = max(0, count - 1) }
-                Text("koppints a körre minden ismétlésnél").font(.caption).foregroundStyle(VK.ink2)
-                    .multilineTextAlignment(.center)
-                round("+") { count += 1 }
-            }
+            Text(caption).font(.footnote.weight(.semibold)).foregroundStyle(beaten ? vkGold : .white.opacity(0.55))
+            Text("görgesd felfelé minden ismétlésnél").font(.caption).foregroundStyle(VK.ink3)
         }
         .padding(.top, 4)
-        .sensoryFeedback(.impact(weight: .medium), trigger: count)
+        .sensoryFeedback(.selection, trigger: count)
     }
 
     private var caption: String {
@@ -283,13 +259,58 @@ struct PartialsCounter: View {
         if let best { return "a csúcsod \(best)" }
         return "még nincs csúcsod"
     }
+}
 
-    private func round(_ symbol: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(symbol).font(.title2.weight(.medium)).foregroundStyle(VK.ink)
-                .frame(width: 56, height: 56).background(Circle().fill(.white.opacity(0.1)))
+
+/// A vertical wheel for the half reps (owner 2026-12-08) — the count big in the middle, two faint steps above (fewer) and below
+/// (more); dragging up brings the higher numbers in, a tap on a faint one takes it.
+struct PartialsWheel: View {
+    @Binding var count: Int
+    let accent: Color
+    @State private var dragStart: Int?
+    private let rowHeight: CGFloat = 46
+
+    var body: some View {
+        VStack(spacing: 0) {
+            faint(count - 2, far: true)
+            faint(count - 1, far: false)
+            Text("\(count)").font(.system(size: 72, weight: .semibold, design: .rounded)).monospacedDigit()
+                .foregroundStyle(accent).contentTransition(.numericText()).frame(height: 88)
+            faint(count + 1, far: false)
+            faint(count + 2, far: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .background {
+            ZStack {
+                KajaGlass(radius: 28)
+                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.06))
+                    .frame(height: 92).padding(.horizontal, 40)
+            }
+        }
+        .mask(LinearGradient(stops: [.init(color: .black.opacity(0.35), location: 0), .init(color: .black, location: 0.3),
+                                     .init(color: .black, location: 0.7), .init(color: .black.opacity(0.35), location: 1)],
+                             startPoint: .top, endPoint: .bottom))
+        .contentShape(Rectangle())
+        .highPriorityGesture(DragGesture(minimumDistance: 3).onChanged { g in
+            let start = dragStart ?? count
+            if dragStart == nil { dragStart = start }
+            count = Self.count(start: start, dragHeight: g.translation.height, rowHeight: rowHeight)
+        }.onEnded { _ in dragStart = nil })
+    }
+
+    /// Drag up (negative height) for more, one step per row, never below 0.
+    nonisolated static func count(start: Int, dragHeight: CGFloat, rowHeight: CGFloat) -> Int {
+        max(0, start - Int((dragHeight / rowHeight).rounded()))
+    }
+
+    @ViewBuilder private func faint(_ v: Int, far: Bool) -> some View {
+        Button { if v >= 0 { count = v } } label: {
+            Text(v >= 0 ? "\(v)" : " ").font(.system(size: far ? 22 : 30, weight: .semibold, design: .rounded)).monospacedDigit()
+                .foregroundStyle(.white.opacity(far ? 0.14 : 0.30))
+                .frame(maxWidth: .infinity).frame(height: rowHeight).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(symbol == "+" ? "Eggyel több" : "Eggyel kevesebb")
+        .disabled(v < 0)
     }
 }
