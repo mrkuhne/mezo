@@ -80,6 +80,7 @@ frontend/tests/parity/
 docs/design_2.0/prototypes/**/node_modules
 
 # Boop iOS (SwiftPM / Xcode local state)
+ios/.build/
 ios/BoopKit/.build/
 ios/**/.swiftpm/
 ios/**/xcuserdata/

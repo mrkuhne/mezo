@@ -30,12 +30,18 @@ public final class TestadatokStore {
     /// Why the first read gave nothing at all (nil while anything is on screen).
     public private(set) var problem: PlanFetchError?
     public private(set) var loading = false
+    /// The season read has succeeded live at least once (an answer, "none yet" included) — until then a missing
+    /// `season` may only mean the read failed, so "no goal" must not be claimed.
+    public private(set) var seasonKnown = false
     /// Why the last day-strip read gave nothing (the sheet / page says so).
     public private(set) var daysProblem: PlanFetchError?
     @ObservationIgnored private var age: TimeInterval?
     @ObservationIgnored private var primed = false
-    @ObservationIgnored private var planned: (id: String, draft: EvadDraft)?
+    @ObservationIgnored private var planned: String?
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
 
+    /// `saveProfile` refuses with `.rejected(profileIncomplete)` while the basics are missing — the UI opens the wizard.
+    nonisolated public static let profileIncomplete = "PROFILE_INCOMPLETE"
     public static let maxAge: TimeInterval = 14 * 86_400
     static let key = "-"
 
@@ -87,12 +93,20 @@ public final class TestadatokStore {
     }
 
     /// Shows the cached values at once, then replaces them with the fresh answers.
+    /// A second call while a load runs waits for that one (it returns only when the data is in).
     public func load() async {
+        if let running = loadTask { await running.value; return }
+        let t = Task { await self.performLoad() }
+        loadTask = t
+        await t.value
+        loadTask = nil
+    }
+
+    private func performLoad() async {
         guard let client else {
             if profile == nil { problem = .unauthorized }
             return
         }
-        guard !loading else { return }
         loading = true
         defer { loading = false }
         await primeFromCache()
@@ -118,7 +132,7 @@ public final class TestadatokStore {
         switch rc { case .success(let v): card = v; await putCache(v.map { [$0] } ?? [], "card"); case .failure(let f): note(f) }
         switch rx { case .success(let v): explanation = v; await putCache(v.map { [$0] } ?? [], "explanation"); case .failure(let f): note(f) }
         if evad != nil {
-            switch ro { case .success(let v): season = v; await putCache(v.map { [$0] } ?? [], "season"); case .failure(let f): note(f) }
+            switch ro { case .success(let v): season = v; seasonKnown = true; await putCache(v.map { [$0] } ?? [], "season"); case .failure(let f): note(f) }
         }
         offline = sawOffline
         if !sawOffline { age = nil }
@@ -160,7 +174,10 @@ public final class TestadatokStore {
     public func saveProfile(_ edit: TDProfileEdit) async throws(PlanFetchError) {
         guard let client else { throw .unauthorized }
         let current = try await client.profile()
-        let saved = try await client.saveProfile(current.merged(edit))
+        let merged = current.merged(edit)
+        // The server needs sex, height and birth date: without them route to the guided setup instead of a 400.
+        guard merged.sex != nil, merged.heightCm != nil, merged.birthDate != nil else { throw .rejected(Self.profileIncomplete) }
+        let saved = try await client.saveProfile(merged)
         profile = saved
         await putCache(saved, "profile")
         await refreshEnergy()
@@ -177,9 +194,11 @@ public final class TestadatokStore {
 
     // MARK: - The goal (through the season)
 
-    /// The season's draft the goal editor starts from: the active season's own, else the server's first draft.
+    /// The season's draft the goal editor starts from, read fresh from the server right now (never the snapshot of the
+    /// last load or the cache — a stale one would overwrite newer training settings): the active season's own, else
+    /// the server's first draft.
     public func baseDraft() async throws(PlanFetchError) -> EvadDraft {
-        if let d = season?.season.draft { return d }
+        if let d = try await refreshSeason()?.season.draft { return d }
         guard let evad else { throw .unauthorized }
         return try await evad.firstDraft()
     }
@@ -214,14 +233,24 @@ public final class TestadatokStore {
         do throws(PlanFetchError) { return try await evad.overview() } catch .notFound { return nil }
     }
 
-    /// Saves the goal: preview → apply on the active season's draft; with no season, create + activate. A stale
+    /// Reads the season from the server and keeps it as what is on screen.
+    private func refreshSeason() async throws(PlanFetchError) -> EvadOverview? {
+        let fresh = try await fetchSeason()
+        season = fresh
+        seasonKnown = true
+        return fresh
+    }
+
+    /// Saves the goal: the season is read fresh, `change` is laid over the server's CURRENT draft (so nothing else —
+    /// training days, sport, block — is touched), then preview → apply; with no season, create + activate. A stale
     /// preview is re-previewed once and thrown as `.stale(newPreview)`; any other refusal comes as `.failed`.
-    public func applyGoal(_ draft: EvadDraft) async throws(TDGoalError) {
+    public func applyGoal(_ change: (EvadDraft) -> EvadDraft) async throws(TDGoalError) {
         guard let evad else { throw .failed(.unauthorized) }
         var stale: EvadPreview?
         do throws(PlanFetchError) {
-            if season == nil { season = try await fetchSeason() }
-            if let id = season?.season.id {
+            if let current = try await refreshSeason() {
+                let id = current.season.id
+                let draft = change(current.season.draft)
                 let p = try await evad.preview(id: id, draft)
                 do throws(PlanFetchError) {
                     _ = try await evad.apply(id: id, draft, fingerprint: p.fingerprint)
@@ -229,15 +258,17 @@ public final class TestadatokStore {
                     stale = try await evad.preview(id: id, draft)
                 }
             } else {
+                // A season created by an earlier attempt whose activation failed is activated, never created twice.
                 let id: String
-                if let planned, planned.draft == draft { id = planned.id } else {
-                    id = try await evad.create(draft).id
-                    planned = (id, draft)
+                if let planned { id = planned } else {
+                    let first = try await evad.firstDraft()
+                    id = try await evad.create(change(first)).id
+                    planned = id
                 }
                 _ = try await evad.activate(id: id)
                 planned = nil
             }
-            if stale == nil { season = try await fetchSeason() }
+            if stale == nil { _ = try await refreshSeason() }
         } catch {
             throw .failed(error)
         }

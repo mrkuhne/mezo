@@ -143,6 +143,16 @@ struct TestadatokStoreTests {
         #expect(s.profile?.heightCm == 185 && s.energy?.baseKcal == 2200, "the kcal equation is re-read after a save")
     }
 
+    @Test func aProfileWithoutBasicsIsRoutedNotSent() async {
+        let stub = StubTransport()
+        stub.on("getBiometricProfile", .json(200, TDFixtures.emptyProfileJSON))
+        let s = Self.store(stub)
+        await #expect(throws: PlanFetchError.rejected(TestadatokStore.profileIncomplete)) {
+            try await s.saveProfile(TDProfileEdit(bodyFatPct: 18))
+        }
+        #expect(!stub.ops.contains("upsertBiometricProfile"))
+    }
+
     // MARK: goal (Review Focus 2)
 
     static func goalStore(_ stub: StubTransport) async -> (TestadatokStore, EvadDraft) {
@@ -159,10 +169,11 @@ struct TestadatokStoreTests {
         stub.on("previewSeason", .json(200, EvadFixtures.previewJSON))
         stub.on("applySeason", .json(200, EvadFixtures.seasonJSON))
         stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
         stub.on("getFuelDay", .json(200, TDFixtures.energyDayJSON))
-        try await s.applyGoal(d)
-        let tail = Array(stub.ops.suffix(4))
-        #expect(tail == ["previewSeason", "applySeason", "getSeasonOverview", "getFuelDay"])
+        try await s.applyGoal { _ in d }
+        let tail = Array(stub.ops.suffix(5))
+        #expect(tail == ["getSeasonOverview", "previewSeason", "applySeason", "getSeasonOverview", "getFuelDay"])
         let apply = try #require(stub.sent.first(where: { $0.op == "applySeason" }))
         #expect(apply.path == "/api/seasons/s1" && apply.body?.contains(#""fingerprint":"fp-1""#) == true)
         #expect(apply.body?.contains(#""ratePctPerWeek":0.5"#) == true && apply.body?.contains(#""gymDays":[0,2,4,5]"#) == true)
@@ -171,11 +182,12 @@ struct TestadatokStoreTests {
     @Test func stalePreviewIsRePreviewedOnceAndThrownWithTheNewNumbers() async {
         let stub = StubTransport()
         let (s, d) = await Self.goalStore(stub)
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))   // the fresh read before the draft is built
         stub.on("previewSeason", .json(200, EvadFixtures.previewJSON))
         stub.on("applySeason", .json(409, #"{"messages":[{"code":"SEASON_PREVIEW_STALE"}]}"#))
         stub.on("previewSeason", .json(200, EvadFixtures.previewJSON.replacingOccurrences(of: "fp-1", with: "fp-2")))
         do {
-            try await s.applyGoal(d)
+            try await s.applyGoal { _ in d }
             Issue.record("a stale apply must throw")
         } catch {
             guard case .stale(let p) = error else { Issue.record("expected stale, got \(error)"); return }
@@ -188,15 +200,16 @@ struct TestadatokStoreTests {
     @Test func otherConflictsSurfaceTheirCode() async {
         let stub = StubTransport()
         let (s, d) = await Self.goalStore(stub)
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))   // the fresh read before the draft is built
         stub.on("previewSeason", .json(200, EvadFixtures.previewJSON))
         stub.on("applySeason", .json(409, #"{"messages":[{"code":"SEASON_BLOCK_NEEDS_GYM_DAY"}]}"#))
         do {
-            try await s.applyGoal(d)
+            try await s.applyGoal { _ in d }
             Issue.record("a 409 must throw")
         } catch {
             #expect(error == .failed(.conflict("SEASON_BLOCK_NEEDS_GYM_DAY")))
         }
-        #expect(Array(stub.ops.suffix(2)) == ["previewSeason", "applySeason"], "nothing is re-read as if it had been applied")
+        #expect(Array(stub.ops.suffix(3)) == ["getSeasonOverview", "previewSeason", "applySeason"], "nothing is re-read as if it had been applied")
     }
 
     @Test func noSeasonCreatesAndActivates() async throws {
@@ -205,27 +218,108 @@ struct TestadatokStoreTests {
         let s = Self.store(stub)
         await s.load()
         stub.on("getSeasonOverview", .json(404, "{}"))   // applyGoal asks the server once more before creating
+        stub.on("getFirstSeasonDraft", .json(200, EvadFixtures.draftJSON))
         stub.on("createSeason", .json(201, EvadFixtures.seasonJSON))
         stub.on("activateSeason", .json(200, EvadFixtures.seasonJSON))
         stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
         stub.on("getFuelDay", .json(200, TDFixtures.energyDayJSON))
-        try await s.applyGoal(EvadClientTests.draft)
-        #expect(Array(stub.ops.suffix(5)) == ["getSeasonOverview", "createSeason", "activateSeason", "getSeasonOverview", "getFuelDay"])
+        try await s.applyGoal { $0 }
+        #expect(Array(stub.ops.suffix(6)) == ["getSeasonOverview", "getFirstSeasonDraft", "createSeason", "activateSeason", "getSeasonOverview", "getFuelDay"])
         #expect(s.hasGoal)
+    }
+
+    @Test func aRetryAfterAFailedActivationReusesThePlannedSeason() async throws {
+        let stub = StubTransport()
+        Self.scriptLoad(stub, season: .json(404, "{}"))
+        let s = Self.store(stub)
+        await s.load()
+        stub.on("getSeasonOverview", .json(404, "{}"))
+        stub.on("getFirstSeasonDraft", .json(200, EvadFixtures.draftJSON))
+        stub.on("createSeason", .json(201, EvadFixtures.seasonJSON))
+        stub.on("activateSeason", .fail(URLError(.notConnectedToInternet)))
+        do { try await s.applyGoal { $0 }; Issue.record("must throw") } catch { #expect(error == .failed(.offline)) }
+        // retry with a different draft: the already created season is activated, no second create
+        stub.on("getSeasonOverview", .json(404, "{}"))
+        stub.on("activateSeason", .json(200, EvadFixtures.seasonJSON))
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
+        stub.on("getFuelDay", .json(200, TDFixtures.energyDayJSON))
+        try await s.applyGoal { var d = $0; d.weeks += 1; return d }
+        #expect(stub.ops.filter { $0 == "createSeason" }.count == 1)
+        #expect(stub.ops.filter { $0 == "activateSeason" }.count == 2 && s.hasGoal)
+    }
+
+    @Test func theGoalIsLaidOverTheServersCurrentDraftNotTheCachedOne() async throws {
+        let stub = StubTransport()
+        let (s, _) = await Self.goalStore(stub)   // s.season holds gymDays [0,2,4,5]
+        let newer = EvadFixtures.overviewJSON().replacingOccurrences(of: #""gymDays":[0,2,4,5]"#, with: #""gymDays":[1,3]"#)
+        try #require(newer != EvadFixtures.overviewJSON())
+        stub.on("getSeasonOverview", .json(200, newer))
+        stub.on("previewSeason", .json(200, EvadFixtures.previewJSON))
+        stub.on("applySeason", .json(200, EvadFixtures.seasonJSON))
+        stub.on("getSeasonOverview", .json(200, newer))
+        stub.on("getFuelDay", .json(200, TDFixtures.energyDayJSON))
+        try await s.applyGoal { tdGoalDraft(base: $0, trajectory: "maintain", targetKg: nil, tempo: nil, anchor: nil) }
+        let apply = try #require(stub.sent.first(where: { $0.op == "applySeason" })?.body)
+        #expect(apply.contains(#""gymDays":[1,3]"#) && apply.contains(#""trajectory":"maintain""#))
+        #expect(!apply.contains(#""gymDays":[0,2,4,5]"#))
+    }
+
+    @Test func tempoPreviewsAlsoStartFromTheFreshDraft() async throws {
+        let stub = StubTransport()
+        let (s, _) = await Self.goalStore(stub)
+        let newer = EvadFixtures.overviewJSON().replacingOccurrences(of: #""gymDays":[0,2,4,5]"#, with: #""gymDays":[1,3]"#)
+        stub.on("getSeasonOverview", .json(200, newer))
+        stub.on("previewSeason", .json(200, EvadFixtures.previewJSON))
+        _ = await s.tempoPreviews(trajectory: "maintain", targetKg: nil)
+        let body = try #require(stub.sent.first(where: { $0.op == "previewSeason" })?.body)
+        #expect(body.contains(#""gymDays":[1,3]"#))
+    }
+
+    @Test func aSecondLoadWaitsForTheRunningOne() async {
+        let stub = StubTransport()
+        stub.on("getBiometricProfile", .slowJson(200, TDFixtures.profileJSON, ms: 150))
+        stub.on("getFuelDay", .json(200, TDFixtures.energyDayJSON))
+        stub.on("getSleepGoal", .json(200, TDFixtures.sleepJSON))
+        stub.on("getExpenditureHistory", .json(200, TDFixtures.historyJSON))
+        stub.on("getExpenditureWeeklyCard", .json(200, TDFixtures.cardJSON))
+        stub.on("getExpenditureExplanation", .status(204))
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
+        let s = Self.store(stub)
+        async let first: Void = s.load()
+        try? await Task.sleep(for: .milliseconds(30))
+        await s.load()
+        #expect(s.profile != nil, "the second call returns only once the data is in")
+        await first
+        #expect(stub.ops.filter { $0 == "getBiometricProfile" }.count == 1)
+    }
+
+    @Test func seasonKnownOnlyAfterALiveAnswer() async {
+        let bad = StubTransport()
+        Self.scriptLoad(bad, season: .json(500, "{}"))
+        let s1 = Self.store(bad)
+        await s1.load()
+        #expect(!s1.seasonKnown && !s1.hasGoal)
+        let none = StubTransport()
+        Self.scriptLoad(none, season: .json(404, "{}"))
+        let s2 = Self.store(none)
+        await s2.load()
+        #expect(s2.seasonKnown && !s2.hasGoal)
     }
 
     @Test func offlineApplyChangesNothing() async {
         let stub = StubTransport()
         let (s, d) = await Self.goalStore(stub)
         stub.on("previewSeason", .fail(URLError(.notConnectedToInternet)))
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
         let before = s.season
-        do { try await s.applyGoal(d); Issue.record("must throw") } catch { #expect(error == .failed(.offline)) }
+        do { try await s.applyGoal { _ in d }; Issue.record("must throw") } catch { #expect(error == .failed(.offline)) }
         #expect(s.season == before)
     }
 
     @Test func tempoPreviewsRunThreeInParallel() async {
         let stub = StubTransport()
         let (s, _) = await Self.goalStore(stub)
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
         for _ in 0..<3 { stub.on("previewSeason", .json(200, EvadFixtures.previewJSON)) }
         let r = await s.tempoPreviews(trajectory: "cut", targetKg: 80)
         #expect(Set(r.keys) == Set(TDTempo.allCases))
@@ -237,6 +331,7 @@ struct TestadatokStoreTests {
     @Test func aTempoTheServerRefusesIsItsOwnFailure() async {
         let stub = StubTransport()
         let (s, _) = await Self.goalStore(stub)
+        stub.on("getSeasonOverview", .json(200, EvadFixtures.overviewJSON()))
         stub.on("previewSeason", .json(200, EvadFixtures.previewJSON))
         stub.on("previewSeason", .json(200, EvadFixtures.previewJSON))
         stub.on("previewSeason", .json(400, #"{"messages":[{"code":"PACE_TOO_FAST"}]}"#))

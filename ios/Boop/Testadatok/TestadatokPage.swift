@@ -174,7 +174,9 @@ struct TestadatokPage: View {
     @ViewBuilder private func sheetView(_ s: TDSheet) -> some View {
         switch s {
         case .edit(let e):
-            TDEditSheet(editor: e, store: store, healthFat: healthFat) { toast = $0 }
+            TDEditSheet(editor: e, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
+                Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
+            })
                 .presentationDetents([.large])
                 .presentationBackground(VK.ground)
                 .presentationCornerRadius(34)
@@ -447,7 +449,9 @@ struct TestadatokPage: View {
                 do throws(PlanFetchError) {
                     try await store.saveProfile(TDProfileEdit(bodyFatPct: h.value))
                     toast = "Átvettem: \(tdKg(h.value)) % testzsír."
-                } catch { toast = tdErrorText(error) }
+                } catch {
+                    if error == .rejected(TestadatokStore.profileIncomplete) { onWizard() } else { toast = tdErrorText(error) }
+                }
             }
         }
         .font(.footnote.weight(.semibold)).foregroundStyle(VK.ground)

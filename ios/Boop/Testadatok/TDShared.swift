@@ -66,9 +66,11 @@ struct TDWizardPath: Equatable {
 /// The once-only nudge for an existing user without a goal or an activity level: shown until he answers it, per account.
 enum TDNudge {
     static func key(_ user: UUID) -> String { "testadatok.nudge.done.\(user.uuidString)" }
-    static func shouldShow(profile: TDProfile?, hasGoal: Bool, loaded: Bool, offline: Bool, done: Bool) -> Bool {
+    /// `seasonKnown`: the season read has answered live — a failed read must not read as "no goal".
+    static func shouldShow(profile: TDProfile?, hasGoal: Bool, seasonKnown: Bool = true, loaded: Bool, offline: Bool,
+                           done: Bool) -> Bool {
         guard loaded, !offline, !done, let profile else { return false }
-        return !hasGoal || profile.activityLevel == nil
+        return (!hasGoal && seasonKnown) || profile.activityLevel == nil
     }
 }
 
@@ -125,6 +127,7 @@ func tdErrorText(_ e: PlanFetchError) -> String {
     switch e {
     case .offline: "Ehhez internet kell. Próbáld újra, ha lesz net."
     case .unauthorized: "Lejárt a belépésed. Lépj be újra."
+    case .rejected(let code) where code == TestadatokStore.profileIncomplete: "Előbb add meg az alapadatokat: nemet, születési dátumot és magasságot."
     case .rejected: "A szerver ezt így nem fogadta el. Nézd át az adatokat."
     case .conflict: "Ezen a napon nincs felírt evés, ezért nem jelölhető."
     case .notFound: "Ezt most nem találom a szerveren."

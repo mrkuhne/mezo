@@ -17,8 +17,10 @@ struct TDWizard: View {
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var step = 1
+    @State private var step: Int
     @State private var filled = false
+    @State private var loadFailed = false
+    @State private var closing = false
     @State private var male = true
     @State private var birth = Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 1)) ?? Date()
     @State private var height = 175.0
@@ -37,6 +39,18 @@ struct TDWizard: View {
     @State private var busy = false
     @State private var error: String?
     @State private var saved = false
+
+    init(store: TestadatokStore, suly: SulyStore?, first: Int, onClose: @escaping () -> Void) {
+        self.store = store; self.suly = suly; self.first = first; self.onClose = onClose
+        _step = State(initialValue: first)
+    }
+
+    /// One close only (the cover must not be dismissed twice, e.g. the saved overlay's timer after the X).
+    private func close() {
+        guard !closing else { return }
+        closing = true
+        onClose()
+    }
 
     private var path: TDWizardPath { TDWizardPath(first: first, maintain: trajectory == .maintain) }
     private var profile: TDProfile { store.profile ?? TDProfile() }
@@ -66,7 +80,7 @@ struct TDWizard: View {
             if saved { savedOverlay.transition(.opacity).zIndex(3) }
         }
         .overlay(alignment: .topTrailing) {
-            if !saved { VKCloseButton(label: "Kilépek", action: onClose).padding(.top, 8).padding(.trailing, 16) }
+            if !saved && !busy && !closing { VKCloseButton(label: "Kilépek", action: close).padding(.top, 8).padding(.trailing, 16) }
         }
         .background(VK.ground.ignoresSafeArea())
         .vkScheme()
@@ -75,19 +89,18 @@ struct TDWizard: View {
 
     // MARK: Pre-fill
 
+    /// Fills from what the server knows BEFORE anything can be saved (the buttons stay off until `filled`), so a
+    /// placeholder default can never overwrite real body data. The weight trend may arrive a little later.
     private func prepare() async {
         guard !filled else { return }
-        step = first
+        loadFailed = false
         if store.profile == nil { await store.load() }
-        if suly?.snapshot == nil { await suly?.load() }
+        guard store.profile != nil else { loadFailed = true; return }   // no answer: never save defaults over unseen data
         let p = profile
         male = p.sex != "F"
         if let b = p.birthDate.flatMap(tdDate) { birth = b }
         if let h = p.heightCm { height = h.rounded() }
-        if let w = suly?.snapshot?.trend?.latestTrendKg ?? suly?.snapshot?.logs.last?.kg ?? store.season?.weight.trendKg {
-            weight = (w * 10).rounded() / 10
-            startWeight = weight
-        }
+        if let w = store.season?.weight.trendKg { weight = (w * 10).rounded() / 10; startWeight = weight }
         if let f = p.bodyFatPct { fat = f; fatOn = true } else if let h = healthFat { fat = h }
         if let a = p.activityLevel.flatMap(TDActivity.init(rawValue:)) { activity = a }
         if let d = store.season?.season.draft {
@@ -95,18 +108,37 @@ struct TDWizard: View {
             if let t = d.targetWeightKg { target = t }
             tempo = tdTempo(of: d) ?? .kozepes
         }
-        if trajectory == .cut && target >= weight { target = max(40, (weight - 3).rounded()) }
-        if trajectory == .bulk && target <= weight { target = (weight + 3).rounded() }
         let sa = store.season?.season.draft.sleepAnchor
         wake = (store.sleep?.anchor ?? sa?.anchor ?? "WAKE") != "BED"
         if let t = tdClock(store.sleep?.anchorTime ?? sa?.time) { anchor = t }
+        fitTarget()
+        filled = true
+        if suly?.snapshot == nil {
+            let before = weight
+            await suly?.load()
+            // the measured weight wins, unless he already moved the ruler meanwhile
+            if weight == before, let w = suly?.snapshot?.trend?.latestTrendKg ?? suly?.snapshot?.logs.last?.kg {
+                weight = (w * 10).rounded() / 10
+                startWeight = weight
+                fitTarget()
+            }
+            if !fatOn, let h = healthFat { fat = h }
+        } else if let w = suly?.snapshot?.trend?.latestTrendKg ?? suly?.snapshot?.logs.last?.kg {
+            weight = (w * 10).rounded() / 10
+            startWeight = weight
+            fitTarget()
+        }
         #if DEBUG
         let d = UserDefaults.standard
         if let t = d.string(forKey: "tdTarget").flatMap(Double.init) { target = t }
         if let s = d.string(forKey: "tdStep").flatMap(Int.init) { step = path.landing(min(max(s, first), 8)) }
         #endif
-        filled = true
         if step == 6 || step == 8 { await loadPreviews() }
+    }
+
+    private func fitTarget() {
+        if trajectory == .cut && target >= weight { target = max(40, (weight - 3).rounded()) }
+        if trajectory == .bulk && target <= weight { target = (weight + 3).rounded() }
     }
 
     // MARK: Navigation
@@ -138,8 +170,12 @@ struct TDWizard: View {
                            onBack: back.map { b in { go(b) } }) {
             TDProgressDots(index: pos.index, count: pos.count).padding(.bottom, 4)
             content()
+            if loadFailed {
+                TDErrorLine(text: "Most nem tudtam betölteni az adataidat. Próbáld újra, amint van net.").padding(.top, 4)
+                VKButton("Újra", primary: false, icon: "arrow.clockwise") { Task { await prepare() } }.padding(.top, 6)
+            }
             if let error { TDErrorLine(text: error).padding(.top, 4) }
-            VKButton(busy ? "Mentem…" : button, action: action ?? { next() }).disabled(!enabled || busy).padding(.top, 6)
+            VKButton(busy ? "Mentem…" : button, action: action ?? { next() }).disabled(!enabled || busy || !filled).padding(.top, 6)
         }
     }
 
@@ -311,7 +347,8 @@ struct TDWizard: View {
         error = nil
         Task {
             defer { busy = false }
-            if weightChanged, let ritmus {
+            if weightChanged {
+                guard let ritmus else { self.error = "A mérést most nem tudom rögzíteni. Próbáld újra egy kicsit később."; return }
                 do { try await ritmus.captureWeight(kg: weight, at: Date()); startWeight = weight }
                 catch { self.error = "A mérést most nem tudtam eltenni. Próbáld újra."; return }
             }
@@ -443,17 +480,13 @@ struct TDWizard: View {
         error = nil
         Task {
             defer { busy = false }
-            let base: EvadDraft
-            do throws(PlanFetchError) { base = try await store.baseDraft() } catch { self.error = evadErrorText(error); return }
-            let draft = tdGoalDraft(base: base, trajectory: trajectory.rawValue,
-                                    targetKg: trajectory == .maintain ? nil : target,
-                                    tempo: trajectory == .maintain ? nil : tempo,
-                                    anchor: EvadSleepAnchor(anchor: wake ? "WAKE" : "BED", time: tdClockString(anchor)))
+            let (tj, tk, tp) = (trajectory.rawValue, trajectory == .maintain ? nil : target, trajectory == .maintain ? nil : tempo)
+            let sleepAnchor = EvadSleepAnchor(anchor: wake ? "WAKE" : "BED", time: tdClockString(anchor))
             do throws(TDGoalError) {
-                try await store.applyGoal(draft)
+                try await store.applyGoal { tdGoalDraft(base: $0, trajectory: tj, targetKg: tk, tempo: tp, anchor: sleepAnchor) }
                 withAnimation(anim) { saved = true }
                 try? await Task.sleep(for: .seconds(2.2))
-                onClose()
+                close()
             } catch {
                 switch error {
                 case .stale(let p):

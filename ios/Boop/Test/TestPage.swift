@@ -29,7 +29,7 @@ struct TestTab: View {
 
     private var showNudge: Bool {
         guard let t = testadatok else { return false }
-        return TDNudge.shouldShow(profile: t.profile, hasGoal: t.hasGoal, loaded: !t.loading && t.profile != nil,
+        return TDNudge.shouldShow(profile: t.profile, hasGoal: t.hasGoal, seasonKnown: t.seasonKnown, loaded: !t.loading && t.profile != nil,
                                   offline: t.offline, done: nudgeDone)
     }
 

@@ -28,6 +28,8 @@ struct TDEditSheet: View {
     /// A recent Apple Health body-fat value, if any („Átveszem").
     let healthFat: (value: Double, date: Date)?
     let onSaved: (String) -> Void
+    /// Opens the guided setup (an account without its basics is sent there instead of a refusal).
+    var onWizard: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
     @State private var male = true
     @State private var birth = Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 1)) ?? Date()
@@ -138,6 +140,7 @@ struct TDEditSheet: View {
                 onSaved("Elmentettem. Újraszámoltam a napi keretedet.")
                 dismiss()
             } catch {
+                if error == .rejected(TestadatokStore.profileIncomplete) { dismiss(); onWizard(); return }
                 self.error = tdErrorText(error)
             }
         }
@@ -145,11 +148,9 @@ struct TDEditSheet: View {
 
     /// The anchor lives in the season's draft: only it changes, the goal and the training ride along untouched.
     private func saveAnchor() async {
-        guard let base = store.season?.season.draft else { return }
-        var d = base
-        d.sleepAnchor = EvadSleepAnchor(anchor: wake ? "WAKE" : "BED", time: tdClockString(anchor))
+        let new = EvadSleepAnchor(anchor: wake ? "WAKE" : "BED", time: tdClockString(anchor))
         do throws(TDGoalError) {
-            try await store.applyGoal(d)
+            try await store.applyGoal { var d = $0; d.sleepAnchor = new; return d }
             onSaved("Elmentettem az alvásod időpontját.")
             dismiss()
         } catch {
@@ -251,13 +252,9 @@ struct TDGoalSheet: View {
         saving = true
         Task {
             defer { saving = false }
-            let base: EvadDraft
-            do throws(PlanFetchError) { base = try await store.baseDraft() } catch { self.error = evadErrorText(error); return }
-            let draft = tdGoalDraft(base: base, trajectory: trajectory.rawValue,
-                                    targetKg: trajectory == .maintain ? nil : target,
-                                    tempo: trajectory == .maintain ? nil : tempo, anchor: nil)
+            let (tj, tk, tp) = (trajectory.rawValue, trajectory == .maintain ? nil : target, trajectory == .maintain ? nil : tempo)
             do throws(TDGoalError) {
-                try await store.applyGoal(draft)
+                try await store.applyGoal { tdGoalDraft(base: $0, trajectory: tj, targetKg: tk, tempo: tp, anchor: nil) }
                 onSaved("Elmentettem a célodat. Újraszámoltam a napi keretedet.")
                 dismiss()
             } catch {

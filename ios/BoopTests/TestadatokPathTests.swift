@@ -37,6 +37,9 @@ struct TestadatokPathTests {
         #expect(!TDNudge.shouldShow(profile: full, hasGoal: false, loaded: true, offline: false, done: true))
         #expect(!TDNudge.shouldShow(profile: full, hasGoal: false, loaded: false, offline: false, done: false))
         #expect(!TDNudge.shouldShow(profile: full, hasGoal: false, loaded: true, offline: true, done: false))
+        #expect(!TDNudge.shouldShow(profile: full, hasGoal: false, seasonKnown: false, loaded: true, offline: false, done: false),
+                "a failed season read is not 'no goal'")
+        #expect(TDNudge.shouldShow(profile: noActivity, hasGoal: false, seasonKnown: false, loaded: true, offline: false, done: false))
         #expect(!TDNudge.shouldShow(profile: nil, hasGoal: false, loaded: true, offline: false, done: false))
     }
 
