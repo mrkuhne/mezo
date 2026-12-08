@@ -273,7 +273,8 @@ public struct DraftDay: Identifiable, Equatable, Sendable {
     public let id: String
     /// `Hét` … `Vas` on the wire.
     public let weekday: String
-    public let title: String
+    /// The day's name („Felső A”); he can rename it (mezo-r36n9.288.28).
+    public var title: String
     public let wire: WireDay
     public var exercises: [DraftExercise]
 
@@ -302,9 +303,10 @@ public struct DraftDay: Identifiable, Equatable, Sendable {
 public struct BlockDraft: Equatable, Sendable {
     public let blockId: String
     public let title: String
-    public let weeks: Int
+    /// Weeks and the per-week phase curve (`Deload` = the light week); editable from the Mezo tab (mezo-r36n9.288.28).
+    public var weeks: Int
     public let currentWeek: Int
-    public let phaseCurve: [String]
+    public var phaseCurve: [String]
     public var days: [DraftDay]
     /// Coarse muscle → tier; absent = Építés.
     public var tiers: [String: MuscleTier]
@@ -636,7 +638,13 @@ public struct BlockDraft: Equatable, Sendable {
         public var style = false
         public var techniquesEnabled = false
         public var reviewMode = false
-        public var isEmpty: Bool { days.isEmpty && !tiers && !sportGroups && !style && !techniquesEnabled && !reviewMode }
+        /// Indexes of days he renamed (mezo-r36n9.288.28).
+        public var names: [Int] = []
+        /// Weeks or the light week changed.
+        public var weeks = false
+        public var isEmpty: Bool {
+            days.isEmpty && !tiers && !sportGroups && !style && !techniquesEnabled && !reviewMode && names.isEmpty && !weeks
+        }
         public var settings: Bool { style || techniquesEnabled || reviewMode }
     }
 
@@ -652,6 +660,8 @@ public struct BlockDraft: Equatable, Sendable {
         c.style = style != original.style
         c.techniquesEnabled = techniquesEnabled != original.techniquesEnabled
         c.reviewMode = reviewMode != original.reviewMode
+        c.names = days.indices.filter { original.days.indices.contains($0) && days[$0].title != original.days[$0].title }
+        c.weeks = weeks != original.weeks || phaseCurve != original.phaseCurve
         return c
     }
 
@@ -697,7 +707,67 @@ public struct BlockDraft: Equatable, Sendable {
             out.techniquesEnabled = techniquesEnabled
         }
         if reviewMode != original.reviewMode, fresh.reviewMode == original.reviewMode { out.reviewMode = reviewMode }
+        for d in out.days.indices {
+            if let mine = Self.day(matching: out.days[d], in: days), let orig = Self.day(matching: out.days[d], in: original.days),
+               mine.title != orig.title, out.days[d].title == orig.title { out.days[d].title = mine.title }
+        }
+        if weeks != original.weeks || phaseCurve != original.phaseCurve,
+           fresh.weeks == original.weeks, fresh.phaseCurve == original.phaseCurve {
+            out.weeks = weeks
+            out.phaseCurve = phaseCurve
+        }
         return out
+    }
+
+    // MARK: name and weeks (mezo-r36n9.288.28)
+
+    public static let dayNameMax = 40
+
+    /// Renames a day; false (and nothing changes) for an empty or over-40-character name after trimming.
+    @discardableResult
+    public mutating func renameDay(_ index: Int, to name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard days.indices.contains(index), !trimmed.isEmpty, trimmed.count <= Self.dayNameMax else { return false }
+        days[index].title = trimmed
+        return true
+    }
+
+    /// The 1-based light week, nil when there is none.
+    public var lightWeek: Int? { phaseCurve.firstIndex(of: "Deload").map { $0 + 1 } }
+
+    /// The weeks he may choose: never cutting a week already started (`started + 1` at least), within 4–8 (1–3 for a
+    /// consolidation block, every week MEV).
+    public func weekRange(started: Int) -> ClosedRange<Int> {
+        let consolidation = !phaseCurve.isEmpty && phaseCurve.allSatisfy { $0 == "MEV" }
+        let bounds = consolidation ? 1...3 : 4...8
+        return max(bounds.lowerBound, min(bounds.upperBound, started + 1))...bounds.upperBound
+    }
+
+    /// New weeks and light week, the server's rule (spec §6.3): started weeks keep their phase, the ramp stretches with
+    /// its last phase or is cut, `Deload` at `light`. A light week past the end moves to the last week; returns true
+    /// then, so the editor can say so before saving.
+    @discardableResult
+    public mutating func setWeeks(_ newWeeks: Int, lightWeek light: Int?, started: Int) -> Bool {
+        let moved = light.map { $0 > newWeeks } ?? false
+        let placed = light.map { min($0, newWeeks) }
+        let ramp = phaseCurve.filter { $0 != "Deload" }
+        let tail = ramp.last ?? "MEV"
+        var out: [String] = []
+        var r = 0
+        for w in 1...max(1, newWeeks) {
+            if w <= started, w <= phaseCurve.count {
+                out.append(phaseCurve[w - 1])
+                if phaseCurve[w - 1] != "Deload" { r += 1 }
+            } else if w == placed {
+                out.append("Deload")
+            } else {
+                out.append(r < ramp.count ? ramp[r] : tail)
+                r += 1
+            }
+        }
+        weeks = newWeeks
+        phaseCurve = out
+        return moved
     }
 
     /// The same template day in another read: by id, else by weekday.
