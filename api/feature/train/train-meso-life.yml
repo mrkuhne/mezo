@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info: { title: mezo train-meso-life fragment, version: 1.0.0 }
+tags:
+  - name: TrainMesoLife
+    description: >-
+      The mezociklus life cycle (mezo-r36n9.288.28, spec 2026-12-08 §6): pause and resume a running block,
+      delete any run while its logged workouts stay, change the weeks and the light week of a run, rename a
+      day of a run. A separate tag so the operations bind to their own thin controller.
+paths:
+  /api/train/mesocycles/{id}/pause:
+    post:
+      tags: [TrainMesoLife]
+      operationId: pauseMesocycle
+      summary: Pause the running block (status paused, pausedOn = today, pausedWeek = the meso-week today); idempotent on a paused run
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The paused run
+          content: { application/json: { schema: { $ref: '#/components/schemas/MesocycleResponse' } } }
+        '401':
+          description: Missing/invalid token
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '404':
+          description: The run is not the caller's (TRAIN_MESO_NOT_FOUND)
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '409':
+          description: TRAIN_MESO_NOT_ACTIVE when the run is planned or archived; TRAIN_DAY_WORKOUT_RUNNING while a workout is in progress
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+  /api/train/mesocycles/{id}/resume:
+    post:
+      tags: [TrainMesoLife]
+      operationId: resumeMesocycle
+      summary: Resume a paused block at the start of the week it stopped in — the dates move by whole weeks; the same day as the pause it is an undo (no shift); a planned run in the way moves later
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The running run with its new dates
+          content: { application/json: { schema: { $ref: '#/components/schemas/MesocycleResponse' } } }
+        '401':
+          description: Missing/invalid token
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '404':
+          description: The run is not the caller's (TRAIN_MESO_NOT_FOUND)
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '409':
+          description: TRAIN_MESO_NOT_PAUSED when the run is not paused
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+  /api/train/mesocycles/{id}:
+    delete:
+      tags: [TrainMesoLife]
+      operationId: deleteMesocycle
+      summary: Delete a run in any state — soft-deletes the run, its report, its unlogged sessions, volume rows and pending week proposals and releases its year block and season link; logged workouts, sets and records stay; the template stays
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          description: Missing/invalid token
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '404':
+          description: The run is not the caller's (TRAIN_MESO_NOT_FOUND)
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '409':
+          description: TRAIN_DAY_WORKOUT_RUNNING while a workout of the run is in progress
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+  /api/train/mesocycles/{id}/weeks:
+    put:
+      tags: [TrainMesoLife]
+      operationId: updateMesocycleWeeks
+      summary: Change the number of weeks and the light week of an active, paused or planned run; done weeks stay, the end date and the year block follow
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateMesocycleWeeksRequest' }
+      responses:
+        '200':
+          description: The run with its new weeks
+          content: { application/json: { schema: { $ref: '#/components/schemas/MesocycleResponse' } } }
+        '401':
+          description: Missing/invalid token
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '404':
+          description: The run is not the caller's (TRAIN_MESO_NOT_FOUND)
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '409':
+          description: TRAIN_MESO_WEEKS_OVERLAP (args carry the planned run's title) when the new end reaches a planned run; TRAIN_RUN_NOT_EDITABLE on an archived run
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '422':
+          description: TRAIN_MESO_WEEKS_INVALID — the weeks cut the current week, the light week is not ahead, or the weeks are out of range
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+  /api/train/mesocycles/{id}/days/{dayId}:
+    patch:
+      tags: [TrainMesoLife]
+      operationId: renameMesocycleDay
+      summary: Rename one day of an active, paused or planned run (1–40 characters after trimming); logged sessions keep their old name
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: dayId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RenameMesocycleDayRequest' }
+      responses:
+        '200':
+          description: The run with the renamed day
+          content: { application/json: { schema: { $ref: '#/components/schemas/MesocycleResponse' } } }
+        '401':
+          description: Missing/invalid token
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '404':
+          description: The run or the day is not the caller's (TRAIN_MESO_NOT_FOUND)
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '409':
+          description: TRAIN_RUN_NOT_EDITABLE on an archived run
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+        '422':
+          description: TRAIN_DAY_NAME_INVALID — empty or longer than 40 characters after trimming
+          content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } }
+components:
+  schemas:
+    UpdateMesocycleWeeksRequest:
+      type: object
+      required: [weeks]
+      properties:
+        weeks: { type: integer, description: 'New total weeks (4–8, or 1–3 for a consolidation block)' }
+        lightWeek: { type: integer, nullable: true, description: '1-based light (deload) week; null = no light week' }
+    RenameMesocycleDayRequest:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string, description: 'The new day name, 1–40 characters after trimming' }

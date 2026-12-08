@@ -3033,7 +3033,7 @@ components:
           type: string
         status:
           type: string
-          enum: [active, planned, archived]
+          enum: [active, planned, archived, paused]
         goal:
           type: string
         goalPreset:
@@ -3063,6 +3063,15 @@ components:
           format: date-time
           nullable: true
           description: When this run was closed (archived); null while active/planned
+        pausedOn:
+          type: string
+          format: date
+          nullable: true
+          description: The day the run was paused (mezo-r36n9.288.28); null unless status is paused
+        pausedWeek:
+          type: integer
+          nullable: true
+          description: The meso-week the run stopped in; resume restarts that week from its first day
         hasReport:
           type: boolean
           default: false
@@ -3336,7 +3345,7 @@ components:
           format: date
         status:
           type: string
-          enum: [active, planned, archived]
+          enum: [active, planned, archived, paused]
         phaseCurve:
           type: array
           items:
