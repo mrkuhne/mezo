@@ -30,7 +30,7 @@ struct OnboardingFlow: View {
         Group {
             if let model {
                 switch model.step {
-                case .loading: ZStack { VK.ground.ignoresSafeArea(); ProgressView().tint(.white) }.preferredColorScheme(.dark)
+                case .loading: ZStack { VK.ground.ignoresSafeArea(); ProgressView().tint(.white) }.vkScheme()
                 case .failed:
                     VKScreen(tone: .nodata, onBack: nil) {
                         VStack(spacing: 14) {

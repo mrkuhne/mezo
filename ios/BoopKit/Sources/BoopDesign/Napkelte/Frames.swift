@@ -201,7 +201,7 @@ public struct NKTabPage<Hero: View, Content: View>: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -366,7 +366,7 @@ public struct NKFlowFrame<Content: View>: View {
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
         .background(NKGround(hue: hue))
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -427,7 +427,7 @@ public struct NKSheetFrame<Content: View>: View {
         .task { if let y = initialScrollY { try? await Task.sleep(for: .seconds(2)); position.scrollTo(y: y) } }
         .scrollIndicators(.hidden)
         .background(look.ground.map { AnyShapeStyle(LinearGradient(colors: $0, startPoint: .top, endPoint: .bottom)) } ?? AnyShapeStyle(NK.ground))
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

@@ -70,7 +70,7 @@ struct SulyRoom: View {
             }
             .vkSheetStyle()
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     /// Back on the left; refresh and „Súly rögzítése" on the right (the old head's two actions).

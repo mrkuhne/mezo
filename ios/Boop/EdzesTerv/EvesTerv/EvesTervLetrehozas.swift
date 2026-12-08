@@ -50,7 +50,7 @@ struct EvesTervLetrehozas: View {
             }
         }
         .task { await model.refreshPreview() }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     // MARK: Kezdés

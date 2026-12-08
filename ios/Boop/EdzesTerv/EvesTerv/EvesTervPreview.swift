@@ -57,7 +57,7 @@ struct EvesTervPreviewRoot: View {
             if EvesTervPreview.screen == "letrehozas" { m.emphasis = ["shoulder", "calf"] }
             model = m
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

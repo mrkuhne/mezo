@@ -3671,5 +3671,16 @@
     "mit_kapsz": "Egy korábbi nap megnyitásakor a pótlások, a lezárt nap, az energiagörbe, a nap sorai és az ételfotók is a Kaja-mintás kinézetet kapják: világító fejléc, színes üvegkártyák, rajzolt ikonok.",
     "session": "Kaja-minta D: Napló, Test, szobák",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.288.27": {
+    "cim": "Világos mód kapcsoló",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Az egész app"
+    ],
+    "mit_kapsz": "Egy kapcsoló a beállításokban, amivel az egész app világos kinézetre vált (és vissza sötétre), a mostani üveges, színes stílus megtartásával.",
+    "session": "Boop — világos mód kapcsoló",
+    "szulo": "mezo-r36n9.288"
   }
 }

@@ -28,7 +28,7 @@ struct WeekReviewDeck: View {
             }
         }
         .task { if model.phase == .loading, model.review == nil { await model.load() } }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private func deck(_ review: WeekReview) -> some View {

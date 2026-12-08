@@ -135,7 +135,7 @@ struct MezoPreviewRoot: View {
             default: break
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -213,7 +213,7 @@ struct PlanPreviewRoot: View {
                 EmptyView()
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

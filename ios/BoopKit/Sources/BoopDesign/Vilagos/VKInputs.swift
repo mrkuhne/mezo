@@ -47,7 +47,7 @@ public struct VKWhenRow: View {
                 if picking {
                     DatePicker("Mikor", selection: $picked, in: range,
                                displayedComponents: withTime ? [.date, .hourAndMinute] : [.date])
-                        .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(hue)
+                        .datePickerStyle(.compact).labelsHidden().tint(hue)
                         .environment(\.locale, Locale(identifier: "hu_HU"))
                     Text("Egy hétre visszamenőleg tudsz rögzíteni.").font(.footnote).foregroundStyle(VK.ink3)
                 }

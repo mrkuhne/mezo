@@ -44,7 +44,7 @@ public struct VKSheetFrame<Content: View>: View {
         .overlay(alignment: .topTrailing) {
             if closable { VKCloseButton { dismiss() }.padding(.top, 12).padding(.trailing, 12) }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

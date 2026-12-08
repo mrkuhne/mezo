@@ -364,7 +364,7 @@ public struct NKSkyScreen<Content: View>: View {
                 .buttonStyle(.plain).accessibilityLabel("Vissza").padding(.leading, 16).padding(.top, 4)
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

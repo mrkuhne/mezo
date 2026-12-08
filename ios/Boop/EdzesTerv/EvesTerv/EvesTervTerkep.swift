@@ -45,7 +45,7 @@ struct EvesTervPage: View {
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: step)
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -98,7 +98,7 @@ struct EvesTervTerkep: View {
         } message: {
             Text("A mezociklusaid és az edzéseid megmaradnak, csak a térkép tűnik el. Később újat készíthetsz.")
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     // MARK: the map

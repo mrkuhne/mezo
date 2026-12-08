@@ -1250,7 +1250,7 @@ struct MealTimeRow: View {
             if picking {
                 DatePicker("Mikor etted", selection: Binding(get: { model.capturedAt }, set: { model.setTime($0) }),
                            in: model.earliestTime...BoopClock.now(), displayedComponents: [.date, .hourAndMinute])
-                    .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(tint)
+                    .datePickerStyle(.compact).labelsHidden().tint(tint)
                     .environment(\.locale, Locale(identifier: "hu_HU"))
             }
         }

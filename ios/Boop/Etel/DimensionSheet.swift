@@ -58,7 +58,7 @@ struct DimensionSheet: View {
         .environment(\.nkRoomLook, EtelLook.room)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private func block(_ label: String, _ text: String) -> some View {

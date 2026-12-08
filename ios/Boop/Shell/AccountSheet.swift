@@ -19,6 +19,7 @@ struct AccountSheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .ma, eyebrow: "Fiók", title: "A fiókod") {
+            AppearanceCard()
             EnAccountSection(me: me, asking: $askingSignOut)
         }
         .confirmationDialog("Kijelentkezel?", isPresented: $askingSignOut, titleVisibility: .visible) {

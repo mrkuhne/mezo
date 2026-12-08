@@ -11,23 +11,38 @@ public struct VKGlass: View {
     public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(LinearGradient(colors: [.white.opacity(0.11), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+        shape.fill(LinearGradient(colors: [VKGlassInk.fillTop, VKGlassInk.fillBottom], startPoint: .top, endPoint: .bottom))
             // sheen: a diagonal glint across the upper part
-            .overlay(shape.fill(LinearGradient(stops: [.init(color: .white.opacity(0.10), location: 0),
+            .overlay(shape.fill(LinearGradient(stops: [.init(color: VKGlassInk.sheen, location: 0),
                                                        .init(color: .white.opacity(0.0), location: 0.45)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)))
             // rim: bright at the top-left, a second highlight bottom-right, quiet in between
-            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.55), location: 0),
-                                                               .init(color: .white.opacity(0.10), location: 0.35),
-                                                               .init(color: .white.opacity(0.06), location: 0.7),
-                                                               .init(color: .white.opacity(0.28), location: 1)],
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: VKGlassInk.rim0, location: 0),
+                                                               .init(color: VKGlassInk.rim1, location: 0.35),
+                                                               .init(color: VKGlassInk.rim2, location: 0.7),
+                                                               .init(color: VKGlassInk.rim3, location: 1)],
                                                        startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.2))
-            // halo + drop shadow
+            // halo + drop shadow (light: no glow, a soft grey lift instead)
             .background(shape.fill(Color.white.opacity(0.001))
-                .shadow(color: Color(white: 0.85).opacity(0.16), radius: 14, x: 0, y: 0)
-                .shadow(color: .black.opacity(0.45), radius: 10, x: 0, y: 6))
+                .shadow(color: VKGlassInk.halo, radius: 14, x: 0, y: 0)
+                .shadow(color: VKGlassInk.drop, radius: 10, x: 0, y: 6))
             .accessibilityHidden(true)
     }
+}
+
+/// The glass's layer colours in both looks (§12.2 dark; §13 light).
+public enum VKGlassInk {
+    public static let fillTop = Color.vk(.white.opacity(0.11), light: .white.opacity(0.92))
+    public static let fillBottom = Color.vk(.white.opacity(0.04), light: .white.opacity(0.70))
+    public static let sheen = Color.vk(.white.opacity(0.10), light: .white.opacity(0.60))
+    public static let rim0 = Color.vk(.white.opacity(0.55), light: .white)
+    public static let rim1 = Color.vk(.white.opacity(0.10), light: .black.opacity(0.05))
+    public static let rim2 = Color.vk(.white.opacity(0.06), light: .black.opacity(0.06))
+    public static let rim3 = Color.vk(.white.opacity(0.28), light: .black.opacity(0.10))
+    public static let halo = Color.vk(Color(white: 0.85).opacity(0.16), light: .white.opacity(0.0))
+    public static let drop = Color.vk(.black.opacity(0.45), light: Color(red: 0.20, green: 0.22, blue: 0.30).opacity(0.13))
+    /// An unlit equalizer tick.
+    public static let tickOff = Color.vk(.white.opacity(0.12), light: .black.opacity(0.09))
 }
 
 /// Content on the glass, the kit's standard card (§12.2 `KajaCard`).
@@ -126,7 +141,7 @@ public struct VKTickColumn: View {
                     glow.stroke(p, with: .color(color.mix(with: .white, by: 0.08 + 0.4 * t)),
                                 style: StrokeStyle(lineWidth: min(step * 0.5, 4), lineCap: .round))
                 } else {
-                    ctx.stroke(p, with: .color(.white.opacity(0.12)), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
+                    ctx.stroke(p, with: .color(VKGlassInk.tickOff), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
                 }
             }
         }

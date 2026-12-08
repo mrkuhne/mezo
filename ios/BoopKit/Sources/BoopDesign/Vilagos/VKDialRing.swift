@@ -72,9 +72,9 @@ public struct VKDialRing: View {
 
     public var body: some View {
         ZStack {
-            Circle().fill(RadialGradient(colors: [.white.opacity(0.10), .white.opacity(0.03)],
+            Circle().fill(RadialGradient(colors: [Color.vk(.white.opacity(0.10), light: .white), Color.vk(.white.opacity(0.03), light: .white.opacity(0.75))],
                                          center: .init(x: 0.4, y: 0.3), startRadius: 4, endRadius: size * 0.7))
-            Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.04)],
+            Circle().strokeBorder(LinearGradient(colors: [Color.vk(.white.opacity(0.22), light: .white), Color.vk(.white.opacity(0.04), light: .black.opacity(0.08))],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
             VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
                         over: over && state == .normal && value != nil)
@@ -171,16 +171,16 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                 var p = Path()
                 p.move(to: CGPoint(x: c.x + cos(a) * (r - 2), y: c.y + sin(a) * (r - 2)))
                 p.addLine(to: CGPoint(x: c.x + cos(a) * (r - 8), y: c.y + sin(a) * (r - 8)))
-                ctx.stroke(p, with: .color(.white.opacity(0.09)), lineWidth: 1)
+                ctx.stroke(p, with: .color(VK.fg.opacity(0.09)), lineWidth: 1)
             }
             let face = Path(ellipseIn: CGRect(x: c.x - r * 0.84, y: c.y - r * 0.84, width: r * 1.68, height: r * 1.68))
-            ctx.fill(face, with: .color(Color(red: 0.13, green: 0.14, blue: 0.16)))
-            ctx.stroke(face, with: .color(.black.opacity(0.35)), lineWidth: 2)
+            ctx.fill(face, with: .color(Color.vk(Color(red: 0.13, green: 0.14, blue: 0.16), light: Color(red: 0.975, green: 0.975, blue: 0.985))))
+            ctx.stroke(face, with: .color(Color.vk(.black.opacity(0.35), light: .black.opacity(0.07))), lineWidth: 2)
 
             let ticks = VKDialRing.ticks
             let litCount = lit ? vkDialLitTicks(value: shown, max: max, ticks: ticks) : 0
             var glow = ctx
-            glow.addFilter(.shadow(color: hue.strong.opacity(0.9), radius: 5))
+            glow.addFilter(.shadow(color: Color.vk(hue.strong.opacity(0.9), light: hue.strong.opacity(0.45)), radius: 5))
             for i in 0..<ticks {
                 let t = Double(i) / Double(ticks - 1)
                 let a = (VKDialRing.start + VKDialRing.sweep * t) * .pi / 180
@@ -193,7 +193,7 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                     glow.stroke(p, with: .color(hue.light.mix(with: hue.strong, by: t)),
                                 style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
                 } else {
-                    ctx.stroke(p, with: .color(.white.opacity(0.14)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    ctx.stroke(p, with: .color(VK.fg.opacity(0.14)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 }
             }
             if let band {
@@ -209,7 +209,7 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                     var tick = Path()
                     tick.move(to: CGPoint(x: c.x + cos(av) * r * 0.77, y: c.y + sin(av) * r * 0.77))
                     tick.addLine(to: CGPoint(x: c.x + cos(av) * r * 0.86, y: c.y + sin(av) * r * 0.86))
-                    ctx.stroke(tick, with: .color(.white), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                    ctx.stroke(tick, with: .color(VK.fg), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
                 }
             }
             if over {

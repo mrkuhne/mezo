@@ -42,7 +42,7 @@ public struct VKFlowFrame<Content: View>: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 
@@ -139,6 +139,6 @@ public struct VKScreen<Content: View>: View {
                 VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onBack).padding(.leading, 16).padding(.top, 4)
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }

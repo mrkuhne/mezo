@@ -75,7 +75,7 @@ struct BlockBuilderPage: View {
         }
         .task { if model.phase == .loading, model.draft == nil { await model.load() } }
         .onChange(of: lockedDay, initial: true) { model.lockedDay = lockedDay }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private var ready: some View {

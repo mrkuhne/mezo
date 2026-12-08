@@ -68,7 +68,7 @@ public struct NKDrillPage<Content: View>: View {
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
         .background(NKGround(hue: hue))
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

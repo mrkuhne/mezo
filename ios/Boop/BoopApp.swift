@@ -43,6 +43,8 @@ struct BoopApp: App {
     private var root: some View {
             RootView()
                 .environment(session)
+                // light mode (mezo-r36n9.288.27): the user's look, handed to every sheet and cover
+                .vkAppearanceRoot()
                 // The Lock Screen card's tap: a widget URL reaches the app without a registered scheme.
                 .onOpenURL { RitmusRouter.shared.openWorkout(route: $0.absoluteString) }
                 .task {

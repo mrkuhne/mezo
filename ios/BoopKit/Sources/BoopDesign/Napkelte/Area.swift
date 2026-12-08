@@ -293,7 +293,7 @@ public struct NKAreaPage<Content: View>: View {
         }
         .ignoresSafeArea(edges: .top)
         .background(NKGround(sky: .room(hue)))
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private var head: some View {
@@ -580,6 +580,6 @@ public struct NKAreaSubPage<Content: View>: View {
                 NKGround(sky: .room(hue))
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }

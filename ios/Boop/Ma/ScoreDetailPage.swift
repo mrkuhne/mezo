@@ -172,7 +172,7 @@ struct ScoreInfoSheet: View {
             }
             .padding(24)
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private var text: String {

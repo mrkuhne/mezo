@@ -25,7 +25,7 @@ struct CheckinView: View {
             else { question }
         }
         .animation(.easeInOut(duration: 0.5), value: flow.saved != nil)
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .onDisappear { motion.stop() }
         .task {
             #if DEBUG

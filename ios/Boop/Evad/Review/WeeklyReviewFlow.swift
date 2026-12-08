@@ -80,7 +80,7 @@ struct WeeklyReviewFlow: View {
                 bottom
             }
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .fullScreenCover(isPresented: $menuOpen) {
             EtelMenuPage(crumb: "Heti átnézés", close: { menuOpen = false })
                 .environment(store)
@@ -207,7 +207,7 @@ struct WeeklyReviewClosed: View {
             }
             .padding(.horizontal, 18).padding(.bottom, 10)
         }
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 }
 

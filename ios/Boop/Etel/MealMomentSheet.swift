@@ -41,7 +41,7 @@ struct MealMomentSheet: View {
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(34)
         .presentationBackground { MealMomentGround() }
-        .preferredColorScheme(.dark)
+        .vkScheme()
         .sensoryFeedback(.impact(weight: .light), trigger: pass.hapticCount)
         .onChange(of: reduceMotion) { if reduceMotion { pass.skip() } }
         .task {

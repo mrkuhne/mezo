@@ -8,8 +8,27 @@ public enum VKHeroTone: Sendable {
     /// Kaja (`mezo-r36n9.298`, §12.5): deep olive → moss → teal.
     case kaja
 
+    /// Each deep tone with its light-mode answer: the same hue, lifted to a pastel that fades into the light ground
+    /// towards the bottom row (§13), never an inverted colour.
     var colors: [Color] {
-        func c(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
+        darkColors.enumerated().map { i, d in Color.vk(d.color, light: d.pastel(row: i / 3)) }
+    }
+
+    private struct Tone {
+        let r, g, b: Double
+        var color: Color { Color(red: r, green: g, blue: b) }
+        func pastel(row: Int) -> Color {
+            let m = max(r, g, b, 0.001)
+            let strength = [0.34, 0.24, 0.10][min(row, 2)]
+            let ground = (0.937, 0.937, 0.953)
+            func lift(_ v: Double, _ base: Double) -> Double { base + (v / m - 1) * strength * (row == 2 ? 0.6 : 1) + (row == 2 ? 0 : 0.03) }
+            return Color(red: min(1, lift(r, row == 2 ? ground.0 : 1)), green: min(1, lift(g, row == 2 ? ground.1 : 1)),
+                         blue: min(1, lift(b, row == 2 ? ground.2 : 1)))
+        }
+    }
+
+    private var darkColors: [Tone] {
+        func c(_ r: Double, _ g: Double, _ b: Double) -> Tone { Tone(r: r, g: g, b: b) }
         switch self {
         case .ma:
             return [c(0.36, 0.20, 0.16), c(0.30, 0.18, 0.20), c(0.20, 0.17, 0.30),
@@ -53,7 +72,7 @@ public struct VKHeroPanel: View {
         shape.fill(MeshGradient(width: 3, height: 3, points: [
             [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.45], [1, 0.55], [0, 1], [0.5, 1], [1, 1],
         ], colors: tone.colors))
-            .overlay(shape.strokeBorder(LinearGradient(colors: [.clear, .white.opacity(0.12)], startPoint: .top, endPoint: .bottom),
+            .overlay(shape.strokeBorder(LinearGradient(colors: [.clear, Color.vk(.white.opacity(0.12), light: .black.opacity(0.06))], startPoint: .top, endPoint: .bottom),
                                         lineWidth: 1))
             .padding(.top, -400)
             .allowsHitTesting(false)

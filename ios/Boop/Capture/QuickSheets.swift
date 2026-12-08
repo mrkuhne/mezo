@@ -244,7 +244,7 @@ struct SleepLogSheet: View {
             DatePicker(label, selection: selection, displayedComponents: .hourAndMinute)
                 .labelsHidden()
                 .datePickerStyle(.compact)
-                .colorScheme(.dark)
+                
                 .tint(VK.alvas2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

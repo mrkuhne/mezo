@@ -186,7 +186,7 @@ struct NapView: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .vkScheme()
     }
 
     private func act(_ s: NapEmptyState) {

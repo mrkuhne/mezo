@@ -49,7 +49,7 @@ public struct NKWhenRow: View {
             if picking {
                 DatePicker("Mikor", selection: $picked, in: range,
                            displayedComponents: withTime ? [.date, .hourAndMinute] : [.date])
-                    .datePickerStyle(.compact).labelsHidden().colorScheme(.dark).tint(hue.glow)
+                    .datePickerStyle(.compact).labelsHidden().tint(hue.glow)
                     .environment(\.locale, Locale(identifier: "hu_HU"))
                 Text("Egy hétre visszamenőleg tudsz rögzíteni.").nkFont(12).foregroundStyle(.white.opacity(0.5))
             }
