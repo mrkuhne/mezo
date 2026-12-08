@@ -205,6 +205,33 @@ icons["trend"] = (lg("bar", ["#c8f7da", "#2fcb8a", "#0f7a52"]) , sh(46, 6, 60, 1
  '<path d="M14 58 L40 40 L56 48 L94 18" fill="none" stroke="#ffc74d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
  '<polygon points="102,12 98,30 84,18" fill="#ffc74d" stroke="#ffc74d" stroke-width="3" stroke-linejoin="round"/>')
 
+icons["bed"] = (lg("frame", ["#e0b98a", "#a8723f", "#5e3c1c"]) + lg("blanket", ["#d7ccff", "#8c6cf2", "#4a3696"]) + lg("pillow", ["#ffffff", "#e3e7ec", "#a7b0bb"]), sh(50, 6, 60, 106),
+ '<rect x="10" y="30" width="14" height="72" rx="6" fill="url(#Pframe)"/><rect x="100" y="62" width="10" height="40" rx="5" fill="url(#Pframe)"/>'
+ '<rect x="20" y="66" width="86" height="22" rx="8" fill="#f1ede3"/>'
+ '<rect x="26" y="50" width="30" height="18" rx="9" fill="url(#Ppillow)"/>'
+ '<path d="M50 62 H98 A10 10 0 0 1 108 72 V86 A6 6 0 0 1 102 92 H50 Z" fill="url(#Pblanket)"/>'
+ f'<rect x="54" y="64" width="44" height="7" rx="3.5" {G} opacity=".7"/>'
+ f'<path d="M13 40 C13 34 16 32 20 32 V60 Z" {G} opacity=".6"/>' + dot(32, 55, 2.4))
+
+icons["ecg"] = (lg("case", ["#6b737e", "#30353d", "#15181c"]) + lg("screen", ["#14302a", "#081612"]), sh(46, 6, 60, 106),
+ '<rect x="12" y="24" width="96" height="74" rx="18" fill="url(#Pcase)" stroke="#a6afba" stroke-opacity=".6" stroke-width="1.5"/>'
+ '<rect x="22" y="34" width="76" height="54" rx="10" fill="url(#Pscreen)"/>'
+ '<path d="M26 64 H42 L48 52 L56 78 L64 44 L70 64 H94" fill="none" stroke="#ff4d5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+ '<path d="M26 64 H42 L48 52 L56 78 L64 44 L70 64 H94" fill="none" stroke="#ffb3ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+ f'<path d="M18 40 C18 32 22 29 30 28 H52 C34 31 24 36 21 48 Z" {G} opacity=".55"/>')
+
+icons["question"] = (rg("ball", ["#e6edf7", "#8fa4c4", "#4f6587", "#2d3c55"], "34%", "30%"), sh(36),
+ '<circle cx="60" cy="60" r="40" fill="url(#Pball)" stroke="#c9d6e8" stroke-opacity=".5" stroke-width="1.2"/>'
+ '<path d="M47 48 C47 33 73 33 73 48 C73 58 60 58 60 70" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'
+ '<circle cx="60" cy="86" r="6.5" fill="#fff"/>'
+ f'<path d="M30 48 C34 34 46 25 58 23 C48 30 40 40 37 54 C36 60 29 58 30 48 Z" {G} opacity=".6"/>')
+
+icons["sleep-time"] = (rg("face", ["#ffffff", "#eef1f4", "#c3cbd4", "#8f9aa8"], "35%", "30%") + rg("moon", GOLD, "30%", "30%"), sh(38),
+ '<circle cx="56" cy="64" r="38" fill="#6c53cc"/><circle cx="56" cy="64" r="32" fill="url(#Pface)"/>'
+ '<path d="M56 64 V42 M56 64 L70 72" stroke="#3a2b9e" stroke-width="5.5" stroke-linecap="round"/><circle cx="56" cy="64" r="4" fill="#3a2b9e"/>'
+ f'<path d="M30 54 C34 42 42 36 50 34 C44 42 40 50 38 62 Z" {G} opacity=".7"/>'
+ '<path d="M96 12 A18 18 0 1 0 110 40 A14 14 0 1 1 96 12 Z" fill="url(#Pmoon)" stroke="#ffe08a" stroke-width="1.5"/>')
+
 for name, (defs, shadow, body) in icons.items():
     p = f"ikon-{name}-"
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">\n  <defs>{COMMON}{defs}</defs>\n  '

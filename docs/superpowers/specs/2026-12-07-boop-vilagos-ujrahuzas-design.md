@@ -390,13 +390,14 @@ Every card, row and tile sits on **glass** — `VKGlass(radius:)` (kit):
   → use it as `VKGlossIcon(symbol:hue:size:art: "<name>")` (drawn at size × 1.8). Without an asset the same view
   draws a gloss over the SF Symbol (darker offset copy, light → hue → deep gradient, white top gloss plusLighter
   70 %, hue 32 % shadow r 0.2·size y 0.1·size) — acceptable as a stand-in, never the target.
-- **Non-Kaja icons — prefix `ikon-`** (`mezo-r36n9.288.23`, slice B): 29 more in
+- **Non-Kaja icons — prefix `ikon-`** (`mezo-r36n9.288.23`, slice B): 33 more in
   `ios/Boop/Assets.xcassets/Ikon/kaja-ikon-<name>.imageset/ikon-<name>.svg` (folder without namespace; the `kaja-`
   in front is only because `VKGlossIcon` prepends it — call `art: "ikon-<name>"`). Sources
   `kaja/ikonok/ikon-*.svg`, gallery `kaja/ikonok/nem-kaja-galeria.html`. Names: sleep, deep-sleep, hrv, heart-rate,
   steps (footprints — the sneaker is `edzes-run`), load (kettlebell), recovery (charging battery), weight, body-fat
   (tape measure), caffeine (bean), supplements (capsule), checkin, journal, morning, evening, photo, text (pencil),
-  chat, barcode, mic, cycling, swim, yoga, ball, hike, target, gear, bell, trend. **Reuse, never redraw:** active
+  chat, barcode, mic, cycling, swim, yoga, ball, hike, target, gear, bell, trend; for slice C also bed (bedtime),
+  sleep-time (clock + moon, sleep duration), ecg (health monitor screen), question (the „Miért nincs adat?” mark). **Reuse, never redraw:** active
   energy `edzes-bolt`, time `edzes-timer`, run `edzes-run`, strength `edzes-dumbbell`/`edzes-barbell`, calendar
   `edzes-calendar`, done `edzes-check`, alcohol `alcohol`, recipe `search-recipe`, pantry `search-pantry`, drink
   `meal-drink`, water `water`, night eating `late-eating`. Prefixes in use: `kaja-<factor>` (Kaja), `kaja-edzes-*`
