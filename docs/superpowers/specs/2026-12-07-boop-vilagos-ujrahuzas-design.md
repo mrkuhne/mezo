@@ -499,14 +499,14 @@ shows the old §12 dark glass for comparison (removed in the build).
 | Token | Dark | Light |
 |---|---|---|
 | ground `VK.ground` | `#202125` | `#F0F0F5` (0.941, 0.941, 0.961) |
-| ink / ink2 / ink3 | white / white 64 % / white 36 % | `#17181C` / `#4A4B52` / `#6E6F78` (ink3 ≥ 4.5 : 1 on white) |
+| ink / ink2 / ink3 | white / white 64 % / white 36 % | `#17181C` / `#4A4B52` / `#666770` (ink3 ≥ 4.5 : 1 on the light ground) |
 | contrast ink `VK.fg` (every old literal white on glass) | white | `#17181C` |
 | track · hairline | white 8 % · white 8 % | black 7 % · black 8 % |
 | curve base | `#9EBDC7` 85 % | rgb(0.42, 0.52, 0.57) 85 % |
-| Terhelés strong / light / text | `#FA8521` / `#FFC74D` / light | `#FA8521` / `#FFB03D` / `#B85405` |
-| Regeneráció | `#21B880` / `#8CE6A8` / light | `#21B880` / `#4FD399` / `#0D8054` |
+| Terhelés strong / light / text | `#FA8521` / `#FFC74D` / light | `#FA8521` / `#FFB03D` / `#A84A00` |
+| Regeneráció | `#21B880` / `#8CE6A8` / light | `#21B880` / `#4FD399` / `#08734A` |
 | Alvás | `#6E5CF2` / `#B39EFF` / light | `#6E5CF2` / `#9485FF` / `#5440D6` |
-| Kaja | rgb(0.55,0.80,0.22) / rgb(0.84,0.95,0.48) / light | rgb(0.42,0.70,0.12) / rgb(0.66,0.86,0.30) / `#457A0A` |
+| Kaja | rgb(0.55,0.80,0.22) / rgb(0.84,0.95,0.48) / light | rgb(0.42,0.70,0.12) / rgb(0.66,0.86,0.30) / `#3D7008` |
 | neutral | white 55 % / white 80 % | black 45 % / black 25 % / ink2 |
 
 - **Hue as text** = `VKHue.text` (dark: the light end; light: the deep shade above, WCAG AA on white). A hue's light end

@@ -142,7 +142,7 @@ public struct VKScale: View {
             VStack(spacing: 3) {
                 Text(v.map(format) ?? " ")
                     .font(.system(size: numberSize * (far ? 0.32 : 0.42), weight: .semibold, design: .rounded)).monospacedDigit()
-                    .foregroundStyle(.white.opacity(far ? 0.16 : 0.30))
+                    .foregroundStyle(VK.fg.opacity(far ? 0.16 : 0.30))
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Circle().fill(hue).frame(width: 4, height: 4).opacity(towardPlan && inRange ? 0.9 : 0)
             }
@@ -183,7 +183,7 @@ public struct VKScale: View {
                         l.fill(tick, with: .color(current ? hue : hue.opacity(0.55)))
                     }
                 } else {
-                    ctx.fill(tick, with: .color(.white.opacity(major ? 0.22 : 0.12)))
+                    ctx.fill(tick, with: .color(VK.fg.opacity(major ? 0.22 : 0.12)))
                 }
             }
         }

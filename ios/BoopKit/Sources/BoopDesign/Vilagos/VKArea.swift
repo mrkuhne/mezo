@@ -29,7 +29,7 @@ public struct VKSegments: View {
             }
         }
         .padding(4)
-        .background(Capsule().fill(.white.opacity(0.07)).overlay(Capsule().strokeBorder(.white.opacity(0.10))))
+        .background(Capsule().fill(VK.fg.opacity(0.07)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.10))))
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
@@ -110,7 +110,7 @@ public struct VKHypnogram: View {
                 let r = CGRect(x: x, y: CGFloat(st) * row + row * 0.2, width: w, height: row * 0.6)
                 if let pm = prevMid {
                     var l = Path(); l.move(to: CGPoint(x: x, y: pm)); l.addLine(to: CGPoint(x: x, y: r.midY))
-                    ctx.stroke(l, with: .color(.white.opacity(0.18)), lineWidth: 1)
+                    ctx.stroke(l, with: .color(VK.fg.opacity(0.18)), lineWidth: 1)
                 }
                 ctx.fill(Path(roundedRect: r, cornerRadius: 3), with: .color(vkStageColors[st]))
                 prevMid = r.midY

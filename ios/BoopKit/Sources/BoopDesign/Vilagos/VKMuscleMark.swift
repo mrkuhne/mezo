@@ -57,7 +57,7 @@ public struct VKMuscleMark: View {
             var litPath = Path()
             for (slug, parsed) in NKBodyPaths.shapes(view) {
                 let path = parsed.applying(transform)
-                if lit.contains(slug) { litPath.addPath(path) } else { context.fill(path, with: .color(.white.opacity(crop ? 0.16 : 0.10))) }
+                if lit.contains(slug) { litPath.addPath(path) } else { context.fill(path, with: .color(VK.fg.opacity(crop ? 0.16 : 0.10))) }
             }
             guard !litPath.isEmpty else { return }
             let r = litPath.boundingRect

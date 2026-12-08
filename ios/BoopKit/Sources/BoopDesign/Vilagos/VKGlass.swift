@@ -4,40 +4,15 @@ import SwiftUI
 // Kaja page into the kit in mezo-r36n9.288.22): the glass every card, row and tile sits on, its colour wash, the
 // glossy 3D icon, the equalizer column and the mini score ring.
 
-/// A card's glass (§12.2): a brighter rim catching light at the top-left, a soft white sheen, a light grey-white halo
-/// and a drop shadow so it lifts off the dark ground.
+/// A card's surface: the pillow of §13.3 in the current look (it replaced §12.2's see-through glass).
 public struct VKGlass: View {
     var radius: CGFloat
     @Environment(\.colorScheme) private var scheme
     public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
-    public var body: some View {
-        if scheme == .light { VKPillow(radius: radius) }
-        else if VKSpike.darkClassic { dark }
-        else { VKPillow(radius: radius, dark: true) }
-    }
-
-    private var dark: some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return         shape.fill(LinearGradient(colors: [VKGlassInk.fillTop, VKGlassInk.fillBottom], startPoint: .top, endPoint: .bottom))
-            // sheen: a diagonal glint across the upper part
-            .overlay(shape.fill(LinearGradient(stops: [.init(color: VKGlassInk.sheen, location: 0),
-                                                       .init(color: .white.opacity(0.0), location: 0.45)],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing)))
-            // rim: bright at the top-left, a second highlight bottom-right, quiet in between
-            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: VKGlassInk.rim0, location: 0),
-                                                               .init(color: VKGlassInk.rim1, location: 0.35),
-                                                               .init(color: VKGlassInk.rim2, location: 0.7),
-                                                               .init(color: VKGlassInk.rim3, location: 1)],
-                                                       startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.2))
-            // halo + drop shadow (light: no glow, a soft grey lift instead)
-            .background(shape.fill(Color.white.opacity(0.001))
-                .shadow(color: VKGlassInk.halo, radius: 14, x: 0, y: 0)
-                .shadow(color: VKGlassInk.drop, radius: 10, x: 0, y: 6))
-            .accessibilityHidden(true)
-    }
+    public var body: some View { VKPillow(radius: radius, dark: scheme == .dark) }
 }
 
-/// The light look's card (§13, owner 2026-12-08: the Bevel-like raised feel): an opaque white pillow — a bright top
+/// The card in both looks (§13.3, owner 2026-12-08: the Bevel-like raised feel): an opaque pillow — a bright top
 /// rim, a glint from the top-left, a soft shade gathering inside the bottom edge, and a wide lavender-grey shadow
 /// under it with a tight contact shadow, so it lifts off the pale ground the way the dark glass glows.
 public struct VKPillow: View {
@@ -83,23 +58,8 @@ public struct VKPillowPaint: Sendable {
         shadow: .black.opacity(0.55), contact: .black.opacity(0.45))
 }
 
-/// Spike switches (simulator review only).
-public enum VKSpike {
-    /// `-vkDarkClassic YES`: the dark look's old see-through glass and flat dial, to compare with the pillow.
-    public static var darkClassic: Bool { UserDefaults.standard.bool(forKey: "vkDarkClassic") }
-}
-
-/// The glass's layer colours in both looks (§12.2 dark; §13 light).
+/// Inks drawn on the glass in both looks.
 public enum VKGlassInk {
-    public static let fillTop = Color.vk(.white.opacity(0.11), light: .white.opacity(0.92))
-    public static let fillBottom = Color.vk(.white.opacity(0.04), light: .white.opacity(0.70))
-    public static let sheen = Color.vk(.white.opacity(0.10), light: .white.opacity(0.60))
-    public static let rim0 = Color.vk(.white.opacity(0.55), light: .white)
-    public static let rim1 = Color.vk(.white.opacity(0.10), light: .black.opacity(0.05))
-    public static let rim2 = Color.vk(.white.opacity(0.06), light: .black.opacity(0.06))
-    public static let rim3 = Color.vk(.white.opacity(0.28), light: .black.opacity(0.10))
-    public static let halo = Color.vk(Color(white: 0.85).opacity(0.16), light: .white.opacity(0.0))
-    public static let drop = Color.vk(.black.opacity(0.45), light: Color(red: 0.20, green: 0.22, blue: 0.30).opacity(0.13))
     /// An unlit equalizer tick.
     public static let tickOff = Color.vk(.white.opacity(0.12), light: .black.opacity(0.09))
 }

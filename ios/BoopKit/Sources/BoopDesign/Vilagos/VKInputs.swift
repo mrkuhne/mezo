@@ -92,7 +92,7 @@ public struct VKStepper: View {
     private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
-                .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(0.10)))
+                .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.10)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

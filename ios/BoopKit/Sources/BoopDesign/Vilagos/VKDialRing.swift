@@ -31,7 +31,7 @@ public func vkDialTickRange(band: ClosedRange<Double>, max: Double, ticks: Int) 
     return index(band.lowerBound)...index(band.upperBound)
 }
 
-/// The light look's raised plate under the dial (§13): a white disc lifted by a wide lavender shadow and a
+/// The raised plate under the dial (§13.4, both looks): a white disc lifted by a wide lavender shadow and a
 /// bright top-left edge, the face set into it — the Bevel-like embossed gauge.
 struct VKDialPlate: View {
     let size: CGFloat
@@ -110,14 +110,14 @@ public struct VKDialRing: View {
 
     public var body: some View {
         ZStack {
-            if !VKSpike.darkClassic || scheme == .light { VKDialPlate(size: size, dark: scheme == .dark) }
+            VKDialPlate(size: size, dark: scheme == .dark)
             Circle().fill(RadialGradient(colors: [Color.vk(.white.opacity(0.10), light: .white), Color.vk(.white.opacity(0.03), light: .white.opacity(0.75))],
                                          center: .init(x: 0.4, y: 0.3), startRadius: 4, endRadius: size * 0.7))
             Circle().strokeBorder(LinearGradient(colors: [Color.vk(.white.opacity(0.22), light: .white), Color.vk(.white.opacity(0.04), light: .black.opacity(0.08))],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
             VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
                         over: over && state == .normal && value != nil)
-            if !VKSpike.darkClassic || scheme == .light { VKDialGloss(size: size, dark: scheme == .dark) }
+            VKDialGloss(size: size, dark: scheme == .dark)
             centre
             if endLabels {
                 Text("0").font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)

@@ -65,9 +65,9 @@ public struct VKWeekStrip: View {
                     .padding(.vertical, 10)
                     .background {
                         if day.isSelected {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.12))
+                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.12))
                                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .strokeBorder(.white.opacity(0.18), lineWidth: 1))
+                                    .strokeBorder(VK.fg.opacity(0.18), lineWidth: 1))
                         }
                     }
                     .overlay(alignment: .bottom) {

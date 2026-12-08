@@ -67,7 +67,7 @@ public struct VKMacroTile: View {
         .padding(.vertical, 11).padding(.horizontal, 3)
         .background {
             if look.card?.shine == true { VKGlass(radius: 18) }
-            else { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.black.opacity(0.2)) }
+            else { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.scrim(0.2)) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(macro.word): \(value.map { "\($0) \(macro.spokenUnit)" } ?? "nincs adat")")

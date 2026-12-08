@@ -89,7 +89,7 @@ public struct VKButton: View {
                 .frame(maxWidth: .infinity, minHeight: 54)
                 .background {
                     if primary { Capsule().fill(VK.fg) }
-                    else { Capsule().fill(.white.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
+                    else { Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
                 }
                 .opacity(enabled ? 1 : 0.45)
         }
@@ -112,7 +112,7 @@ public struct VKChip: View {
                 .padding(.horizontal, 14).frame(minHeight: 38)
                 .background {
                     if on { Capsule().fill(VK.fg) }
-                    else { Capsule().fill(.white.opacity(0.085)).overlay(Capsule().strokeBorder(.white.opacity(0.12))) }
+                    else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
                 }
         }
         .buttonStyle(.plain)
@@ -221,7 +221,7 @@ public struct VKToast: ViewModifier {
                             } label: {
                                 Text(action).font(.subheadline.weight(.bold)).foregroundStyle(VK.ground)
                                     .padding(.horizontal, 12).frame(minHeight: 32)
-                                    .background(Capsule().fill(.white))
+                                    .background(Capsule().fill(VK.fg))
                             }
                             .buttonStyle(.plain)
                         }
@@ -266,7 +266,7 @@ public struct VKFloatingPlus: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)
-                .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+                .shadow(color: VK.shade(0.35), radius: 12, y: 4)
                 .accessibilityLabel("Rögzítés")
             }
             .padding(.trailing, 20)

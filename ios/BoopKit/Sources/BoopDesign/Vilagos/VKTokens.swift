@@ -9,7 +9,7 @@ public enum VK {
                                          light: Color(red: 0.941, green: 0.941, blue: 0.961))  // #F0F0F5
     public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
     public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
-    public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.43, green: 0.435, blue: 0.47))  // #6E6F78, AA on white
+    public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
     public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
@@ -37,6 +37,15 @@ public enum VK {
     public static let curveBase = Color.vk(Color(red: 0.62, green: 0.74, blue: 0.78).opacity(0.85),   // #9EBDC7 85 %
                                             light: Color(red: 0.42, green: 0.52, blue: 0.57).opacity(0.85))
 
+    /// A drop shadow that is black on the dark ground and a soft lavender-grey on the light one (§13.3).
+    public static func shade(_ opacity: Double) -> Color {
+        Color.vk(.black.opacity(opacity), light: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(opacity * 0.4))
+    }
+    /// A dark veil (under a sheet, behind a photo label): black in dark, a light ink veil in light.
+    public static func scrim(_ opacity: Double) -> Color {
+        Color.vk(.black.opacity(opacity), light: Color(red: 0.09, green: 0.094, blue: 0.11).opacity(opacity * 0.35))
+    }
+
     public static let gap: CGFloat = 14
     public static let cardRadius: CGFloat = 24
 }
@@ -52,13 +61,13 @@ public struct VKHue: Sendable, Equatable {
         self.text = Color.vk(light, light: textOnLight ?? strong)
     }
 
-    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: Color(red: 0.72, green: 0.33, blue: 0.02))   // #B85405
-    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: Color(red: 0.05, green: 0.50, blue: 0.33))   // #0D8054
+    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: Color(red: 0.66, green: 0.29, blue: 0.0))   // #A84A00
+    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: Color(red: 0.03, green: 0.45, blue: 0.29))   // #08734A
     public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2, textOnLight: Color(red: 0.33, green: 0.25, blue: 0.84))   // #5440D6
     /// Kaja (mezo-r36n9.288.8): spring leaf into lime.
     public static let kaja = VKHue(strong: Color.vk(Color(red: 0.55, green: 0.80, blue: 0.22), light: Color(red: 0.42, green: 0.70, blue: 0.12)),
                                    light: Color.vk(Color(red: 0.84, green: 0.95, blue: 0.48), light: Color(red: 0.66, green: 0.86, blue: 0.30)),
-                                   textOnLight: Color(red: 0.27, green: 0.48, blue: 0.04))   // #457A0A
+                                   textOnLight: Color(red: 0.24, green: 0.44, blue: 0.03))   // #3D7008
     public static let neutral = VKHue(strong: Color.vk(.white.opacity(0.55), light: .black.opacity(0.45)),
                                       light: Color.vk(.white.opacity(0.8), light: .black.opacity(0.25)), textOnLight: VK.ink2)
 }
