@@ -11,6 +11,18 @@ osszefoglalo: Edzés közben a telefon sorozatról sorozatra vezet — előírt 
 
 ## Mit csinál
 
+**Új kinézet és három új kezelő (2026-12-08):** a lejátszó a Kaja-oldal kinézetét kapta — fényes üvegkártyák és
+kézzel rajzolt, térbeli ikonok (súlyzó, stopper, csere, kihagyás, érem, csillag és a többi).
+- **Súly és ismétlés görgetése:** a nagy szám mellett mindkét oldalon halványan ott a szomszédos egy-két lépés
+  (koppintva átveheted), alatta egy kis „equalizer” csík, olyan, mint a Ma oldal lépésszámlálója: a mostani érték
+  rovátkája világít, a terv és a mostani érték közötti rovátkák félig. Minden lépésnél egy pici rezgés jelez.
+- **A terv feje** kiemelt kártya: „A terv erre a szettre” (vagy „Különleges szett jön”), hányadik szett a sok közül,
+  a csúcsod aranyban, három kis mező (súly · ismétlés · tartalék) és szettenként egy-egy kis sáv. A különleges
+  szett (például myo vagy drop) sora lila, egy csillanással; a lépései csak akkor jelennek meg, amikor elindítod.
+- **A pihenő visszaszámlálója** ugyanaz az equalizer csík, ami fogy, ahogy telik az idő.
+- **A félismétlés-számláló** nem plusz-mínusz gomb, hanem egy függőleges görgő: felfelé húzva nő a szám, fent és
+  lent halványan a szomszédos számok, minden lépésnél rezgés.
+
 **Technikavideó (2026-12-02):** egy gyakorlathoz egy YouTube- vagy Instagram-videót tehetsz. Ha van videója,
 emelés közben a gyakorlat **fotója gombbá válik** egy kis fehér lejátszás-jellel a sarkában — semmi más nem mozdul el.
 A fotóra koppintva nyílik a **Technika** lap: előbb csak a saját kártyánk látszik („YouTube-videó · Némítva indul"),

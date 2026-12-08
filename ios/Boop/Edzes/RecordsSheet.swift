@@ -21,7 +21,7 @@ struct RecordsSheet: View {
 
     @ViewBuilder private var content: some View {
         if model.isEmpty {
-            VKCard {
+            KajaCard {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Ezzel még nincs előzményed").font(.headline).foregroundStyle(VK.ink)
                     Text("Amint néhány szettet rögzítesz ebből a gyakorlatból, itt fognak állni a rekordjaid.")

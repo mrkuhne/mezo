@@ -11,6 +11,10 @@ osszefoglalo: Az alsó sáv Edzés füle egy oldalon mutatja a hetet, a mai edz�
 
 ## Mit csinál
 
+**Kaja-minta kinézet (2026-12-08):** az Edzés fül és minden mögötte lévő oldal (eligazítás, lejátszó, ünneplés,
+eredmény, heti terv, mezociklus- és blokképítő) a Kaja-oldal üvegkártyáit és 17 kézzel rajzolt, térbeli ikonját
+kapta. A működés nem változott.
+
 **Az Edzés fül** (2026-12-07, a Világos újrahúzás S4 lépése). Felülről lefelé:
 
 - **A hét napjai fent** — hétfőtől vasárnapig, mindegyiken a jele: kipipált kör = megvolt az edzés, üres narancs kör =

@@ -172,7 +172,7 @@ struct UjBlokkCandidateCard: View {
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { VKCardBackground() }
+            .background { KajaGlass() }
             .overlay(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).strokeBorder(.white.opacity(selected ? 0.85 : 0), lineWidth: 1.5))
             .contentShape(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous))
         }

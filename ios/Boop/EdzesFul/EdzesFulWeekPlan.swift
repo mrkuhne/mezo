@@ -116,9 +116,9 @@ struct EdzesFulWeekPlanPage: View {
     }
 
     private var gymCard: some View {
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 14) {
-                VKCardHead(icon: "dumbbell.fill", title: "Edzőterem", arrow: false)
+                EdzesCardHead(icon: "dumbbell.fill", title: "Edzőterem", arrow: false)
                 if let m = model.mezo {
                     Button(action: onMezo) {
                         HStack(spacing: 14) {
@@ -173,7 +173,7 @@ struct EdzesFulWeekPlanPage: View {
                 }
             }
             .frame(width: 14)
-            VKCard(padding: 14) {
+            KajaCard(padding: 14) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text(day.title).font(.headline).foregroundStyle(day.isPast ? VK.ink2 : VK.ink)
@@ -261,9 +261,9 @@ struct EdzesFulCustomPage: View {
                 .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 24)
                 .background { VKHeroPanel(tone: .terheles) }
                 VStack(alignment: .leading, spacing: VK.gap) {
-                    VKCard {
+                    KajaCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            VKCardHead(icon: "plus.circle.fill", title: "Új saját edzés", arrow: false)
+                            EdzesCardHead(icon: "plus.circle.fill", title: "Új saját edzés", arrow: false)
                             Text("Adj neki nevet, válaszd ki a gyakorlatokat, és már indíthatod is.")
                                 .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                             EdzesFulBigButton(title: "Összeállítom", icon: "plus", action: onNew)
@@ -271,7 +271,7 @@ struct EdzesFulCustomPage: View {
                     }
                     if !workouts.isEmpty { VKSectionTitle("Saját edzéseim") }
                     ForEach(workouts) { w in
-                        VKCard {
+                        KajaCard {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack(alignment: .top, spacing: 14) {
                                     EdzesFulGlyphOrb(icon: "dumbbell.fill", hue: EdzesFulHue.gym, size: 44)

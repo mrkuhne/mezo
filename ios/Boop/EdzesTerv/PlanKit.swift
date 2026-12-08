@@ -189,7 +189,7 @@ struct PlanStateView: View {
                 if loading {
                     ProgressView().tint(.white).controlSize(.large).frame(maxWidth: .infinity)
                 } else {
-                    VKGlyphDisc(icon: PlanMark.symbol(mark), hue: PlanInk.accent, size: 48)
+                    edzesIcon(PlanMark.symbol(mark), hue: PlanInk.accent, size: 28.8).frame(width: 48, height: 48)
                 }
                 // Past accessibility1 a long Hungarian word („mezociklust") breaks mid-word (spec 2026-11-27 §6.1).
                 Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)

@@ -2799,5 +2799,66 @@
     "valasztas": "A tulajdonos szavaival: „színek, timeline stílus, ikonok, shadow, border, gloss … mostantól mindenhova ezek kellenek”. A Kaja-oldal színei, üvegkártyái (keret, csillogás, árnyék), napi idővonala, gombjai és a kézzel rajzolt térbeli ikonok minden oldalon kötelezők.",
     "miert": "A tulajdonos a szimulátorban végignyomkodta az új Kaja-oldalt, és ez tetszett neki a legjobban; egységes, prémium kinézetet akar az egész appban.",
     "kovetkezmeny": "A pontos értékeket a világos-újrahúzás terv 12. fejezete rögzíti; ahol a korábbi sötét alap eltér, a 12. fejezet érvényes. A többi oldal ezekre épül; a közös darabok a Kaja-munka beolvasztása után kerülnek át a közös készletbe, egy külön feladatban."
+  },
+  "d-2026-12-08-edzes-gorgeto": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Súly- és ismétlésgörgető: halvány szomszédok, equalizer csík, rezgés",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A nagy szám mellett mindkét oldalon halványan a szomszédos egy-két érték (koppintva átvehető), alatta egy kis equalizer csík a Ma oldal lépésszámlálójának stílusában; minden lépés egy pici rezgés.",
+    "miert": "A tulajdonos a szimulátorban kipróbálta: a vonalzó nélküli változat nem tetszett, a csík és a halvány számok együtt igen; a rezgést kifejezetten kérte.",
+    "kovetkezmeny": "A görgető a közös készletben van, minden oldalon így néz ki, ahol súlyt vagy ismétlést görgetsz."
+  },
+  "d-2026-12-08-edzes-equalizer-piheno": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A pihenő visszaszámlálója is equalizer csík",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A pihenő és a technika rövid szünetének visszaszámlálója ugyanaz a fogyó equalizer csík, mint a lépésszámláló.",
+    "miert": "A tulajdonos szavaival: így koherens lesz az app.",
+    "kovetkezmeny": "—"
+  },
+  "d-2026-12-08-felismetles-gorgo": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "Félismétlés: görgő a plusz-mínusz helyett",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A félismétléseket függőleges görgővel számolod: felfelé húzva nő, fent és lent halványan a szomszédos számok, minden lépésnél rezgés.",
+    "miert": "A tulajdonos kérése a szimulátoros körben.",
+    "kovetkezmeny": "Felolvasóval (VoiceOver) továbbra is fel-le lapozással állítható."
+  },
+  "d-2026-12-08-kulonleges-szett-lepesek": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Edzés"
+    ],
+    "cim": "A különleges szett lépései csak indításkor látszanak",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "Az utolsó szett után fent nem írjuk ki előre a különleges szett lépéseit; a sor lila, „Különleges szett jön”, a lépések az indításkor jelennek meg.",
+    "miert": "A tulajdonos szavaival: amikor elindítod, úgyis ki lesz írva a lépések sora.",
+    "kovetkezmeny": "—"
+  },
+  "d-2026-12-08-edzes-kaja-minta": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Edzés",
+      "Megjelenés"
+    ],
+    "cim": "Edzés: Kaja-üveg és 17 rajzolt ikon",
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "Az Edzés minden oldala a Kaja-oldal üvegkártyáit és saját, kézzel rajzolt térbeli ikonokat kap (súlyzó, rúd, naptár, futás, stopper, csere, kihagyás, érem, kupa, láng, villám, csillag, csillanás, jegyzet, oszlopok, pipa, lejátszás).",
+    "miert": "A 2026-12-08-i döntés szerint a Kaja-oldal kinézete az egész app mintája; a tulajdonos kérte a rajzolt ikonokat.",
+    "kovetkezmeny": "A Kaja-darabok közös készletbe költöztetése külön feladat; addig az Edzés az app saját Kaja-darabjait használja."
   }
 }

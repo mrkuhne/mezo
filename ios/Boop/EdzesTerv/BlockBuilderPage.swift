@@ -394,7 +394,7 @@ struct BlockBuilderPage: View {
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.ground.opacity(0.96)))
-            .background { VKCardBackground(radius: 20) }
+            .background { KajaGlass(radius: 20) }
             .padding(.horizontal, 16).padding(.top, 60)
             .transition(.opacity)
         }
@@ -431,7 +431,7 @@ private struct BuilderMusclesView: View {
                 .accessibilityHidden(true)
                 if glance { glanceLine(hinted, current) }
             }
-            .background { VKCardBackground(radius: 30).padding(.horizontal, 16) }
+            .background { KajaGlass(radius: 30).padding(.horizontal, 16) }
             .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: current)
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: glance)
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: hinted.count)
@@ -611,7 +611,7 @@ private struct BuilderMuscleCard: View {
             #endif
             }
             .frame(maxHeight: .infinity, alignment: .top)
-            .background { VKCardBackground(radius: 30) }
+            .background { KajaGlass(radius: 30) }
             .padding(.vertical, 8)
             .sensoryFeedback(.impact(weight: .light), trigger: m.weeklySets)
             .sensoryFeedback(.selection, trigger: tier)
@@ -702,7 +702,7 @@ private struct BuilderMuscleCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background { VKCardBackground(radius: 18) }
+            .background { KajaGlass(radius: 18) }
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -841,7 +841,7 @@ private struct CoverageHintBox: View {
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKCardBackground(radius: 18) }
+        .background { KajaGlass(radius: 18) }
     }
 
     /// „Hiányzik a lábhajlítás — a combhajlítót most csak …": the head white, the rest quieter.
@@ -987,7 +987,7 @@ private struct BuilderDayCard: View {
                     rows(draft, day, evaluation, locked: locked)
                 }
                 .padding(.horizontal, Self.inset).padding(.vertical, 22)
-                .background { VKCardBackground(radius: 30) }
+                .background { KajaGlass(radius: 30) }
                 .padding(.horizontal, Self.margin).padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)

@@ -63,7 +63,7 @@ struct WorkoutBriefing: View {
         .preferredColorScheme(.dark)
         .sheet(item: $why) { mission in
             VKSheetFrame(tone: .terheles, eyebrow: mission.exerciseName, title: mission.kind.hungarian) {
-                VKCard {
+                KajaCard {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(mission.why).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
                         Text("Ezt a mondatot az edzésmotor írta, nem Boop fogalmazta újra.")
@@ -161,7 +161,7 @@ struct WorkoutBriefing: View {
     }
 
     private func warningCard(_ w: (title: String, line: String)) -> some View {
-        VKCard(padding: 14) {
+        KajaCard(padding: 14) {
             HStack(alignment: .top, spacing: 11) {
                 VKWGlyph("bolt-peach", VK.terheles2, size: 19)
                 VStack(alignment: .leading, spacing: 3) {
@@ -226,7 +226,7 @@ struct WorkoutBriefing: View {
                 }
             }
             .padding(.horizontal, 4)
-            VKCard(padding: 6) {
+            KajaCard(padding: 6) {
                 VStack(spacing: 0) {
                     ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { i, e in
                         if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 52) }
@@ -266,7 +266,7 @@ struct WorkoutBriefing: View {
     }
 
     private func boopCard(_ text: String) -> some View {
-        VKCard(padding: 14) {
+        KajaCard(padding: 14) {
             HStack(alignment: .top, spacing: 11) {
                 VKBoopDot(size: 26)
                 VStack(alignment: .leading, spacing: 3) {

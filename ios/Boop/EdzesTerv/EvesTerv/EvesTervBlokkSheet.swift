@@ -56,9 +56,9 @@ struct EvesTervBlokkSheet: View {
                 Text(linked).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 skip(block, status: status)
             } else {
-                VKCard { focus(block) }
-                VKCard { timing(block, plan: plan) }
-                VKCard { order(block, plan: plan) }
+                KajaCard { focus(block) }
+                KajaCard { timing(block, plan: plan) }
+                KajaCard { order(block, plan: plan) }
                 skip(block, status: status)
             }
         }

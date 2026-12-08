@@ -38,7 +38,7 @@ struct MezoHero: View {
     var onOpenPlanned: (MezoCard) -> Void = { _ in }
 
     var body: some View {
-        VKCard {
+        KajaCard {
             VStack(alignment: .leading, spacing: 16) {
                 head
                 switch state {
@@ -118,7 +118,7 @@ struct MezoHero: View {
                 MezoMiniCurve(loads: planned.loads).frame(width: 64).accessibilityHidden(true)
             }
             .padding(14)
-            .background { VKCardBackground(radius: 18) }
+            .background { KajaGlass(radius: 18) }
             .accessibilityElement(children: .combine)
         }
         if canCreate {
@@ -149,7 +149,7 @@ struct MezoTiles: View {
     let onYear: () -> Void
 
     var body: some View {
-        VKCard(padding: 6) {
+        KajaCard(padding: 6) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) { allTile; Rectangle().fill(VK.hairline).frame(width: 1).padding(.vertical, 12); yearTile }
                 VStack(spacing: 0) { allTile; Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12); yearTile }
@@ -173,7 +173,7 @@ struct MezoTiles: View {
                     MezoMiniCurve(loads: loads, lit: i == shown.count - 1, height: 40)
                         .padding(6)
                         .frame(maxWidth: .infinity)
-                        .background { VKCardBackground(radius: 10) }
+                        .background { KajaGlass(radius: 10) }
                 }
             }
         }
