@@ -2003,5 +2003,19 @@
       "mezo-r36n9.288.26"
     ],
     "mi_valtozott": "Ha megnyitsz egy korábbi napot, az is a Kaja-mintás kinézetben jelenik meg: világító fejléc a nap nevével, a pótlások zölden derengő kártyán rajzolt ikonokkal, az energiagörbe, a nap sorai és az ételfotók fényes üvegkártyákon. Ugyanazok a részek, ugyanabban a sorrendben."
+  },
+  "3693ed526": {
+    "cim": "Világos mód: Kinézet kapcsoló a Fiók lapon",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.27"
+    ],
+    "mi_valtozott": "A Fiók lapon a Kinézet kártyán választhatsz: Sötét, Világos vagy Rendszer szerint. Világosban az egész app halványszürke alapra és fehér, párnás kártyákra vált, a gyűrűk dombornyomott korongon ülnek, a rajzolt ikonok árnyéka halványabb. Rendszer szerint a telefonnal együtt vált, akkor is, ha az app nyitva van. A párnás kártyák és a dombornyomott korong a sötét kinézetben is megjelentek."
   }
 }
