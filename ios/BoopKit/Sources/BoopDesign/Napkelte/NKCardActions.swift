@@ -56,7 +56,7 @@ public struct NKCardActions: View {
                     Text(item.title).nkFont(15, .semibold).lineLimit(1).fixedSize()
                 }
             }
-            .foregroundStyle(primary ? NK.ground : .white)
+            .foregroundStyle(primary ? NK.ground : VK.fg)
             .padding(.horizontal, 16)
             .padding(.vertical, column ? 10 : 0)
             .frame(maxWidth: .infinity, minHeight: 48)

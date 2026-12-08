@@ -17,7 +17,7 @@ struct MaReminders: View {
                 NKBare("Emlékeztetők", hue: .forma, glyph: "bell-cream", trailing: "\(sections.doneCount) / \(sections.today.count) kész") {
                     VStack(spacing: 0) {
                         ForEach(Array(sections.today.enumerated()), id: \.element.id) { i, row in
-                            if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                            if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                             ReminderTodayRow(row: row, today: today, arm: reminderArmState(row.reminder), onTick: {
                                 ReminderActions.toggleTick(row, store: store)
                             }, onOpen: { router?.openReminders() })
@@ -28,7 +28,7 @@ struct MaReminders: View {
                                 Text("Mind").nkFont(16, .medium)
                                 Image(systemName: "chevron.right").nkFont(13, .semibold)
                             }
-                            .foregroundStyle(.white).frame(minHeight: 44).contentShape(Rectangle())
+                            .foregroundStyle(VK.fg).frame(minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Mind az emlékeztető")

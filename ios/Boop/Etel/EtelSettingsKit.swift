@@ -32,9 +32,9 @@ struct EtelChoiceChips<ID: Hashable>: View {
                 let on = selected == o.id
                 Button { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { onPick(o.id) } } label: {
                     Text(o.label).nkFont(13.5, on ? .semibold : .regular).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
-                        .foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+                        .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
                         .padding(.horizontal, 10).padding(.vertical, 9).frame(maxWidth: .infinity, minHeight: 40)
-                        .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.08)))
+                        .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.08)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -50,12 +50,12 @@ struct EtelProblem: View {
     var retry: (() -> Void)?
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(text).nkFont(14).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(14).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             if let detail { Text(etelProblemLine(detail)).nkFont(13).foregroundStyle(.etelSoft) }
             if let retry {
                 Button(action: retry) {
                     Text("Újra").nkFont(14, .semibold).foregroundStyle(NK.ground)
-                        .padding(.horizontal, 18).frame(minHeight: 38).background(Capsule().fill(.white.opacity(0.95)))
+                        .padding(.horizontal, 18).frame(minHeight: 38).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
                 .buttonStyle(.plain)
             }
@@ -67,7 +67,7 @@ struct EtelProblem: View {
 struct EtelNote: View {
     let text: String
     var body: some View {
-        Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+        Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading).nkGlass(18)
             .accessibilityAddTraits(.updatesFrequently)
     }
@@ -101,14 +101,14 @@ struct EtelSettingsList: View {
         }
     }
 
-    private var divider: some View { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+    private var divider: some View { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
 
     private func row(_ title: String, _ sub: String, glyph: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 NKThumb(image: nil, glyph: glyph, size: 42)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).nkFont(15.5, .medium).foregroundStyle(.white)
+                    Text(title).nkFont(15.5, .medium).foregroundStyle(VK.fg)
                     Text(sub).nkFont(12.5).foregroundStyle(.etelSoft).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)

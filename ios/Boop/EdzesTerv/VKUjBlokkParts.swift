@@ -31,7 +31,7 @@ struct UjBlokkTintCard<Content: View>: View {
     var body: some View {
         content
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(warn ? PlanInk.warn.opacity(0.12) : .white.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(warn ? PlanInk.warn.opacity(0.12) : VK.fg.opacity(0.06)))
     }
 }
 
@@ -45,7 +45,7 @@ struct UjBlokkPillButton: View {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(warn ? PlanInk.warn : VK.ink)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 18).padding(.vertical, 10).frame(minHeight: 44)
-                .background { Capsule().fill(warn ? PlanInk.warn.opacity(0.14) : .white.opacity(0.1)) }
+                .background { Capsule().fill(warn ? PlanInk.warn.opacity(0.14) : VK.fg.opacity(0.1)) }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

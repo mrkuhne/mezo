@@ -100,7 +100,7 @@ struct OrbPathCards: View {
     private func checkinCard(_ text: String) -> some View {
         HStack(spacing: 12) {
             StillOrb(palette: Hue.mozgas.orb, size: 40, level: 0.5)
-            Text(text).nkFont(14).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(14).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             pill("Kitöltöm") { router?.open(.checkin) }
         }
@@ -112,12 +112,12 @@ struct OrbPathCards: View {
             if i.creed != nil {
                 // the creed itself is the station's line above the card; the card carries the foci
                 if i.foci.isEmpty {
-                    Text("Még nincs mai fókuszod.").nkFont(13.5).foregroundStyle(.white.opacity(0.65))
+                    Text("Még nincs mai fókuszod.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.65))
                 }
                 ForEach(Array(i.foci.prefix(3).enumerated()), id: \.offset) { k, f in
                     HStack(spacing: 10) {
-                        Text("\(k + 1)").font(.nkNumber(16)).foregroundStyle(.white.opacity(0.6))
-                        Text(f).nkFont(14).foregroundStyle(.white.opacity(0.9))
+                        Text("\(k + 1)").font(.nkNumber(16)).foregroundStyle(VK.fg.opacity(0.6))
+                        Text(f).nkFont(14).foregroundStyle(VK.fg.opacity(0.9))
                     }
                 }
                 HStack {
@@ -125,9 +125,9 @@ struct OrbPathCards: View {
                     pill("Szerkesztem", primary: false) { ctx.toast(soonToast("Mai szándék")) }
                 }
             } else {
-                Text("Mi legyen ma a fókuszod?").nkFont(18, design: .serif).foregroundStyle(.white)
+                Text("Mi legyen ma a fókuszod?").nkFont(18, design: .serif).foregroundStyle(VK.fg)
                 HStack {
-                    Text("Még nincs mai szándékod.").nkFont(13.5).foregroundStyle(.white.opacity(0.65))
+                    Text("Még nincs mai szándékod.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.65))
                     Spacer()
                     pill("Megírom") { ctx.toast(soonToast("Mai szándék")) }
                 }
@@ -140,7 +140,7 @@ struct OrbPathCards: View {
     /// when that chart has nothing to draw.
     @ViewBuilder private func nightCard(_ s: Brief.Sleep?) -> some View {
         if let s, !roomShowsHypnogram(s) {
-            Text("Az alvásszakaszaidat erről az éjszakáról nem látom.").nkFont(13.5).foregroundStyle(.white.opacity(0.7))
+            Text("Az alvásszakaszaidat erről az éjszakáról nem látom.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7))
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(20)
         }
     }
@@ -149,8 +149,8 @@ struct OrbPathCards: View {
     private var bedtimeCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                NKGlyph("moon-cream", .white, size: 18).frame(width: 40, height: 40).background(Circle().fill(.white.opacity(0.1)))
-                Text(brief.tonightTip).nkFont(14, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                NKGlyph("moon-cream", VK.fg, size: 18).frame(width: 40, height: 40).background(Circle().fill(VK.fg.opacity(0.1)))
+                Text(brief.tonightTip).nkFont(14, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             }
             if reminderTarget(brief) != nil {
                 HStack {
@@ -171,7 +171,7 @@ struct OrbPathCards: View {
             GlowLine(points: brief.energy.hourly).frame(width: 90, height: 40)
             Text(easy ? "Lassan, a saját tempódban. Ha nem esik jól, hagyd ki nyugodtan."
                       : "Egy tízperces séta frissebb délutánt ad, mint egy újabb kávé.")
-                .nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(20)
     }
@@ -180,20 +180,20 @@ struct OrbPathCards: View {
         VStack(alignment: .leading, spacing: 8) {
             BusyRibbon(slots: d.calendar.busySlots.map { $0 ? 1 : 0 }, trainingSlot: trainingSlot(d.session)).frame(height: 12)
             Text("Ma \(d.calendar.count) esemény a naptáradban." + (past ? "" : " A sáv közben két perc nyújtás is sokat segít."))
-                .nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(20)
     }
 
     private func mealCard(_ m: Brief.Meal) -> some View {
         HStack(spacing: 12) {
-            NKGlyph("bowl-cream", .white, size: 22).frame(width: 52, height: 52)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(m.logged ? 0.14 : 0.08)))
+            NKGlyph("bowl-cream", VK.fg, size: 22).frame(width: 52, height: 52)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(m.logged ? 0.14 : 0.08)))
             VStack(alignment: .leading, spacing: 6) {
                 if !m.logged, let tip = brief.nextMealTip {
-                    Text(tip).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                    Text(tip).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("\(m.proteinG) g fehérje · \(grouped(m.kcal)) kcal").nkFont(13.5).foregroundStyle(.white.opacity(0.85))
+                    Text("\(m.proteinG) g fehérje · \(grouped(m.kcal)) kcal").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85))
                 }
             }
             Spacer(minLength: 0)
@@ -214,7 +214,7 @@ struct OrbPathCards: View {
                           : "Ma \(s.time)-kor \(kind.inSentence). Indítsd el az órádon, utána két koppintás a rögzítés."
         return HStack(spacing: 12) {
             StillOrb(palette: Hue.sport.orb, size: 40, level: s.done ? 1 : 0.5)
-            Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             pill("Megnyitom") { openDestination(.room(RoomEntry(.sport))) }
                 .accessibilityLabel("\(kind.name) megnyitása")
@@ -225,16 +225,16 @@ struct OrbPathCards: View {
     private func textCard(orb: Hue, _ text: String) -> some View {
         HStack(spacing: 12) {
             StillOrb(palette: orb.orb, size: 40, level: 0.6)
-            Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(20)
     }
 
     private func pill(_ t: String, primary: Bool = true, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            Text(t).nkFont(13.5, .semibold).foregroundStyle(primary ? NK.ground : .white).lineLimit(1)
+            Text(t).nkFont(13.5, .semibold).foregroundStyle(primary ? NK.ground : VK.fg).lineLimit(1)
                 .padding(.horizontal, 13).padding(.vertical, 8)
-                .background(Capsule().fill(primary ? .white : .white.opacity(0.14)))
+                .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.14)))
         }
         .buttonStyle(.plain)
     }
@@ -269,8 +269,8 @@ struct BoopSaysCard: View {
                 Spacer()
             }
             Text(boopSaysText(lines, revealed: nil))
-                .nkFont(19, design: .serif).lineSpacing(5).foregroundStyle(.white.opacity(0.75))
-                .tint(.white)
+                .nkFont(19, design: .serif).lineSpacing(5).foregroundStyle(VK.fg.opacity(0.75))
+                .tint(VK.fg)
                 .fixedSize(horizontal: false, vertical: true)
                 .environment(\.openURL, OpenURLAction { url in
                     if let link = url.host().flatMap(Brief.Link.init(rawValue:)) { onLink(link) }
@@ -304,7 +304,7 @@ func boopSaysText(_ lines: [Brief.Line], revealed: Int?) -> AttributedString {
             a.link = URL(string: "boop://\(link.rawValue)")
             a.foregroundColor = .white
             a.inlinePresentationIntent = .stronglyEmphasized
-            a.underlineStyle = Text.LineStyle(pattern: .dot, color: .white.opacity(0.5))
+            a.underlineStyle = Text.LineStyle(pattern: .dot, color: VK.fg.opacity(0.5))
         }
         out += a
     }

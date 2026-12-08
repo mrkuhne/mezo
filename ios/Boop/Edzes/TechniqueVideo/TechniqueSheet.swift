@@ -73,7 +73,7 @@ struct TechniqueSheet: View {
             quiet("Ehhez a gyakorlathoz nem menthető videó.")
         case .loading:
             HStack(spacing: 12) {
-                ProgressView().tint(.white)
+                ProgressView().tint(VK.fg)
                 Text("Keresem a videót").font(.subheadline).foregroundStyle(VK.ink)
             }
             .frame(maxWidth: .infinity, minHeight: 90).vkInner()
@@ -165,7 +165,7 @@ struct TechniqueSheet: View {
                         .id(attempt)
                         .clipShape(RoundedRectangle(cornerRadius: link.provider == .youtube ? 0 : 20, style: .continuous))
                     // Until the player is ready there is nothing of it to cover; afterwards nothing is ever over it.
-                    if !ready { ProgressView().tint(.white).accessibilityLabel("Tölt a videó") }
+                    if !ready { ProgressView().tint(VK.fg).accessibilityLabel("Tölt a videó") }
                 }
                 .frame(height: stageHeight(link))
                 if case .loading(true) = state.playback.state {
@@ -199,7 +199,7 @@ struct TechniqueSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Spacer(minLength: 0)
                     TechniquePlayTriangle().fill(VK.ground).frame(width: 20, height: 22).padding(.leading, 3)
-                        .frame(width: 64, height: 64).background(Circle().fill(.white))
+                        .frame(width: 64, height: 64).background(Circle().fill(VK.fg))
                         .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 2) {
@@ -224,7 +224,7 @@ struct TechniqueSheet: View {
 
     private func message(_ text: String, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            TechniqueVideoGlyph(color: .white.opacity(0.6), size: 30)
+            TechniqueVideoGlyph(color: VK.fg.opacity(0.6), size: 30)
             Text(text).font(.body.weight(.medium)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
             if retry { pill("Újra") { state.play() } }
         }
@@ -264,7 +264,7 @@ struct TechniqueSheet: View {
             PasteButton(payloadType: String.self) { values in
                 if let text = values.first { Task { @MainActor in state.paste(text) } }
             }
-            .buttonBorderShape(.capsule).tint(.white.opacity(0.16))
+            .buttonBorderShape(.capsule).tint(VK.fg.opacity(0.16))
             if let problem = state.problem { problemText(problem) }
             VKWButton(title: state.saving ? "Mentem" : "Mentés", height: 54) { Task { await state.save() } }
                 .disabled(state.saving || state.draft.isEmpty)
@@ -336,7 +336,7 @@ struct TechniqueSheet: View {
             Text(title).font(.callout.weight(.semibold)).foregroundStyle(VK.ground)
                 .multilineTextAlignment(.center).padding(.horizontal, 16).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Capsule().fill(.white))
+                .background(Capsule().fill(VK.fg))
         }
         .buttonStyle(.plain)
     }
@@ -351,7 +351,7 @@ struct TechniqueSheet: View {
             }
             .foregroundStyle(VK.ink)
             .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(Capsule().fill(.white.opacity(0.10)).overlay(Capsule().stroke(.white.opacity(0.16))))
+            .background(Capsule().fill(VK.fg.opacity(0.10)).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

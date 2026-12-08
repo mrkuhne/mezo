@@ -173,23 +173,23 @@ struct SensitivitySheet: View {
         if items.isEmpty {
             EtelCard("MIT KERÜLSZ") {
                 Text("Még nincs megadva semmi. Alább koppints egy allergénre, vagy írd be a sajátodat.").nkFont(14)
-                    .foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             }
         } else {
             ForEach(items, id: \.key) { item in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(sensitivityName(item.key)).nkFont(16, .medium).foregroundStyle(.white)
+                        Text(sensitivityName(item.key)).nkFont(16, .medium).foregroundStyle(VK.fg)
                         Spacer(minLength: 8)
                         Text(sensitivityLevelName(item.level)).nkFont(12.5, .semibold).foregroundStyle(NK.ground)
-                            .padding(.horizontal, 11).padding(.vertical, 5).background(Capsule().fill(.white.opacity(0.9)))
+                            .padding(.horizontal, 11).padding(.vertical, 5).background(Capsule().fill(VK.fg.opacity(0.9)))
                     }
                     Text(sensitivityLevelSentence(item.level, key: item.key)).nkFont(13.5).lineSpacing(2)
-                        .foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
                     if !eu14Keys.contains(item.key) {
                         Button { confirming = item.key } label: {
-                            Text("Kiveszem").nkFont(13).foregroundStyle(.white.opacity(0.75))
-                                .padding(.horizontal, 14).frame(minHeight: 34).background(Capsule().fill(.white.opacity(0.1)))
+                            Text("Kiveszem").nkFont(13).foregroundStyle(VK.fg.opacity(0.75))
+                                .padding(.horizontal, 14).frame(minHeight: 34).background(Capsule().fill(VK.fg.opacity(0.1)))
                         }
                         .buttonStyle(.plain)
                     }
@@ -206,15 +206,15 @@ struct SensitivitySheet: View {
         let rule = e.draft?.novaRule ?? NovaRule(enabled: false, maxLevel: 4)
         return EtelCard {
             Toggle(isOn: Binding(get: { rule.enabled }, set: { e.setNova(enabled: $0, maxLevel: rule.maxLevel) })) {
-                Text("Feldolgozottsági szabály").nkFont(15, .medium).foregroundStyle(.white)
+                Text("Feldolgozottsági szabály").nkFont(15, .medium).foregroundStyle(VK.fg)
             }
-            .tint(.white.opacity(0.4))
+            .tint(VK.fg.opacity(0.4))
             Text(rule.enabled ? "Csak \(rule.maxLevel)-es szintig ajánlok ételt. Efölött egy halk sort írok, ha az viszi a tányért."
                               : "Kikapcsolva: a feldolgozottság miatt nem jelzek.")
-                .nkFont(13.5).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             Slider(value: Binding(get: { Double(rule.maxLevel) }, set: { e.setNova(enabled: rule.enabled, maxLevel: Int($0.rounded())) }),
                    in: 1...4, step: 1)
-                .tint(.white.opacity(0.8)).disabled(!rule.enabled)
+                .tint(VK.fg.opacity(0.8)).disabled(!rule.enabled)
                 .accessibilityLabel("Legfeljebb ekkora feldolgozottsági szint").accessibilityValue("\(rule.maxLevel)")
             HStack {
                 ForEach(1...4, id: \.self) { n in
@@ -240,10 +240,10 @@ struct SensitivitySheet: View {
                             Text(sensitivityChip(key)).nkFont(13, level == nil ? .regular : .semibold).lineLimit(1).minimumScaleFactor(0.7)
                             if let level { Text(sensitivityLevelName(level).lowercased()).nkFont(10.5).lineLimit(1).minimumScaleFactor(0.7) }
                         }
-                        .foregroundStyle(level == nil ? .white.opacity(0.85) : NK.ground)
+                        .foregroundStyle(level == nil ? VK.fg.opacity(0.85) : NK.ground)
                         .padding(.horizontal, 8).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 42)
-                        .background(Capsule().fill(level == nil ? .white.opacity(0.08) : .white.opacity(0.92)))
-                        .overlay(Capsule().stroke(picked == key ? .white.opacity(0.9) : .clear, lineWidth: 1.5))
+                        .background(Capsule().fill(level == nil ? VK.fg.opacity(0.08) : VK.fg.opacity(0.92)))
+                        .overlay(Capsule().stroke(picked == key ? VK.fg.opacity(0.9) : .clear, lineWidth: 1.5))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(sensitivityChip(key))
@@ -257,8 +257,8 @@ struct SensitivitySheet: View {
     private func levelPicker(_ e: SensitivityEditor, _ key: String) -> some View {
         let current = e.level(for: key)
         return VStack(alignment: .leading, spacing: 10) {
-            Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
-            Text(sensitivityChip(key)).nkFont(15, .medium).foregroundStyle(.white)
+            Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
+            Text(sensitivityChip(key)).nkFont(15, .medium).foregroundStyle(VK.fg)
             EtelChoiceChips(options: [(id: "none", label: "Nincs")] + SensitivityLevel.allCases.map { (id: $0.rawValue, label: sensitivityLevelName($0)) },
                             selected: current?.rawValue ?? "none", minimum: 96) { id in
                 e.setLevel(SensitivityLevel(rawValue: id), for: key)
@@ -276,16 +276,16 @@ struct SensitivitySheet: View {
             Text("Írhatsz olyat is, ami nincs a 14 között (pl. FODMAP). Ezeket név szerint keresem az összetevők között, ezért kevésbé pontos.")
                 .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                TextField("", text: $typed, prompt: Text("pl. FODMAP").foregroundStyle(.white.opacity(0.7)))
-                    .nkFont(16).foregroundStyle(.white).tint(.white).submitLabel(.done)
+                TextField("", text: $typed, prompt: Text("pl. FODMAP").foregroundStyle(VK.fg.opacity(0.7)))
+                    .nkFont(16).foregroundStyle(VK.fg).tint(VK.fg).submitLabel(.done)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .padding(.horizontal, 14).frame(minHeight: 46)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.07)))
                     .accessibilityLabel("Saját érzékenység")
                     .onSubmit { add(e) }
                 Button { add(e) } label: {
                     Text("Felveszem").nkFont(14, .semibold).foregroundStyle(NK.ground)
-                        .padding(.horizontal, 16).frame(minHeight: 46).background(Capsule().fill(.white.opacity(0.95)))
+                        .padding(.horizontal, 16).frame(minHeight: 46).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
                 .buttonStyle(.plain)
             }

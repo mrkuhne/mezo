@@ -69,13 +69,13 @@ struct NKGlassModifier: ViewModifier {
                                                                .init(color: .white.opacity(0), location: 0.45)],
                                                        startPoint: .topLeading, endPoint: .bottomTrailing)))
                     .overlay(shape.strokeBorder(contrast == .increased
-                        ? AnyShapeStyle(Color.white.opacity(0.75))
+                        ? AnyShapeStyle(VK.fg.opacity(0.75))
                         : AnyShapeStyle(LinearGradient(stops: [.init(color: .white.opacity(0.55), location: 0),
                                                                .init(color: .white.opacity(0.10), location: 0.35),
                                                                .init(color: .white.opacity(0.06), location: 0.7),
                                                                .init(color: .white.opacity(0.28), location: 1)],
                                                        startPoint: .topLeading, endPoint: .bottomTrailing)), lineWidth: 1.2))
-                    .background(shape.fill(Color.white.opacity(0.001))
+                    .background(shape.fill(VK.fg.opacity(0.001))
                         .shadow(color: Color(white: 0.85).opacity(0.16), radius: 14)
                         .shadow(color: .black.opacity(0.45), radius: 10, y: 6))
             )
@@ -87,7 +87,7 @@ struct NKGlassModifier: ViewModifier {
             )
         } else {
             content.background(
-                shape.fill(.white.opacity(0.07))
+                shape.fill(VK.fg.opacity(0.07))
                     .overlay(shape.stroke(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
             )
         }

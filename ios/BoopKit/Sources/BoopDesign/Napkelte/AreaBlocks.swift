@@ -81,7 +81,7 @@ public struct NKHighlight: View {
                         Button(action: a.action) {
                             Text(a.title).nkFont(15, .semibold).multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .foregroundStyle(a.weight == .primary ? NK.ground : .white)
+                                .foregroundStyle(a.weight == .primary ? NK.ground : VK.fg)
                                 .padding(.horizontal, 20).padding(.vertical, 4).frame(minHeight: 44)
                                 .background {
                                     if a.weight == .primary { Capsule().fill(VK.fg.opacity(0.95)) }
@@ -145,7 +145,7 @@ public struct NKStatRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(s.value ?? "–")
                             .font(.custom(Lagy.outfitFamily, size: s.hot ? 27 : 23).weight(s.hot ? .medium : .light))
-                            .foregroundStyle(s.value == nil ? .white.opacity(0.45) : (s.hot ? look.hot ?? hue.glow : .white))
+                            .foregroundStyle(s.value == nil ? VK.fg.opacity(0.45) : (s.hot ? look.hot ?? hue.glowText : VK.fg))
                             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                         if let t = s.target, s.value != nil {
                             Text("/ \(t)").font(.custom(Lagy.outfitFamily, size: s.hot ? 19 : 17).weight(.light))
@@ -435,13 +435,13 @@ public struct NKRowList: View {
                                 style: StrokeStyle(lineWidth: 1, dash: r.state.outlined ? [3, 2] : [])))
             } else if r.state.outlined {
                 Circle().stroke(VK.fg.opacity(0.28), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                NKGlyph(r.glyph, .white.opacity(0.75), size: 16)
+                NKGlyph(r.glyph, VK.fg.opacity(0.75), size: 16)
             } else if r.state.drained {
                 Circle().fill(VK.fg.opacity(0.06))
-                NKGlyph(r.glyph, .white.opacity(0.5), size: 16)
+                NKGlyph(r.glyph, VK.fg.opacity(0.5), size: 16)
             } else {
-                Circle().fill(r.hot ? hue.glow.opacity(0.22) : .white.opacity(0.08))
-                NKGlyph(r.glyph, r.hot ? hue.glow : .white.opacity(0.9), size: 16)
+                Circle().fill(r.hot ? hue.glow.opacity(0.22) : VK.fg.opacity(0.08))
+                NKGlyph(r.glyph, r.hot ? hue.glow : VK.fg.opacity(0.9), size: 16)
             }
         }
     }
@@ -482,7 +482,7 @@ public struct NKRowList: View {
             VStack(alignment: .trailing, spacing: 2) {
                 if !r.value.isEmpty {
                     Text(r.value).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium))
-                        .foregroundStyle(r.hot ? hue.glow : .white).monospacedDigit()
+                        .foregroundStyle(r.hot ? hue.glowText : VK.fg).monospacedDigit()
                 }
                 if !r.valueSub.isEmpty {
                     Text(r.valueSub).nkFont(11).foregroundStyle(VK.fg.opacity(0.5))
@@ -735,7 +735,7 @@ public struct NKCompareColumns: View {
     }
     private func value(_ text: String, lit: Bool) -> some View {
         Text(text).font(.custom(Lagy.outfitFamily, size: 16).weight(lit ? .medium : .light))
-            .foregroundStyle(lit ? hue.glow : .white.opacity(0.9))
+            .foregroundStyle(lit ? hue.glowText : VK.fg.opacity(0.9))
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
     }
@@ -776,7 +776,7 @@ public struct NKSearchableRowList: View {
         let shown = filters ? rows.filter { $0.matches(query.wrappedValue) } : rows
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                NKGlyph("search-ink", .white.opacity(0.6), size: 15)
+                NKGlyph("search-ink", VK.fg.opacity(0.6), size: 15)
                 TextField(placeholder, text: query)
                     .nkFont(14.5).foregroundStyle(VK.fg).tint(VK.fg)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -824,7 +824,7 @@ public struct NKHeatStrip: View {
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, c in
                     VStack(spacing: 6) {
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(c.1 <= 0 ? AnyShapeStyle(Color.white.opacity(0.06))
+                            .fill(c.1 <= 0 ? AnyShapeStyle(VK.fg.opacity(0.06))
                                            : AnyShapeStyle(hue.glow.opacity(0.22 + 0.78 * min(1, c.1))))
                             .frame(height: 38)
                             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(VK.fg.opacity(0.08)))
@@ -865,7 +865,7 @@ public struct NKMenuGrid: View {
                 Button(action: it.action) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            NKGlyph(it.glyph, .white, size: 19).frame(width: 36, height: 36)
+                            NKGlyph(it.glyph, VK.fg, size: 19).frame(width: 36, height: 36)
                                 .background(Circle().fill(VK.fg.opacity(0.1)))
                             Spacer()
                             NKBadge(it.badge, hue: hue)
@@ -911,7 +911,7 @@ public struct NKAskRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 Capsule().fill(LinearGradient(colors: look.card?.fill ?? [.white.opacity(0.07)], startPoint: .leading, endPoint: .trailing))
-                    .overlay(Capsule().stroke(look.card?.edge.first ?? .white.opacity(0.12)))
+                    .overlay(Capsule().stroke(look.card?.edge.first ?? VK.fg.opacity(0.12)))
             )
             .contentShape(Capsule())
         }
@@ -982,7 +982,7 @@ public struct NKActions: View {
                     HStack(spacing: 7) {
                         if let g = a.glyph { NKGlyph(g, a.primary ? NK.ground : .white, size: 15) }
                         Text(a.title).nkFont(14.5, .semibold)
-                            .foregroundStyle(a.primary ? NK.ground : .white)
+                            .foregroundStyle(a.primary ? NK.ground : VK.fg)
                     }
                     .padding(.horizontal, 16).frame(height: 42)
                     .background {

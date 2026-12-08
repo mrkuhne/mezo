@@ -82,7 +82,7 @@ struct RhythmSheet: View {
         } else {
             EtelCard("ÉTKEZÉS NAPONTA") {
                 Stepper(value: Binding(get: { m.meals }, set: { m.meals = $0 }), in: 3...6) {
-                    Text(rhythmSummary(m.meals)).nkFont(16, .medium).foregroundStyle(.white)
+                    Text(rhythmSummary(m.meals)).nkFont(16, .medium).foregroundStyle(VK.fg)
                 }
                 .accessibilityValue("\(m.meals) alkalom naponta")
                 Text("Ennyi ablakra osztom a napot. A ritmus vezet, nem korlátoz: bármelyik ablak utólag is logolható.")
@@ -91,7 +91,7 @@ struct RhythmSheet: View {
             EtelCard("KOFFEIN-STOP") {
                 DatePicker("Utolsó koffein", selection: Binding(get: { dateFor(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes(of: $0)) }),
                            displayedComponents: .hourAndMinute)
-                    .nkFont(16).foregroundStyle(.white).tint(.white)
+                    .nkFont(16).foregroundStyle(VK.fg).tint(VK.fg)
                 Text("Ezután már nem javaslok koffeint. A Mai sor, a napi terv és a koffein-szokás is ezt az időt nézi.")
                     .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }

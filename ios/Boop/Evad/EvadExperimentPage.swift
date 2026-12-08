@@ -54,7 +54,7 @@ struct EvadExperimentPage: View {
             if e.kept {
                 HStack(spacing: 10) {
                     NKGlyph("check-ink", evadHue.glow, size: 18)
-                    Text("Bekerült az évad szabályai közé").nkFont(15).foregroundStyle(.white.opacity(0.85))
+                    Text("Bekerült az évad szabályai közé").nkFont(15).foregroundStyle(VK.fg.opacity(0.85))
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)

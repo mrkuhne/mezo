@@ -108,7 +108,7 @@ struct BoopTabView: View {
         .overlay(alignment: .topLeading) {
             if let onBack {
                 Button { onBack() } label: {
-                    Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                    Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
                         .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
                 }
                 .buttonStyle(.plain).accessibilityLabel("Vissza")
@@ -148,9 +148,9 @@ struct BoopTabView: View {
         HStack(spacing: 8) {
             VKGlyphDisc(icon: face.symbol, hue: face.hue, size: 26)
             VStack(alignment: .leading, spacing: 1) {
-                Text(face.title).nkFont(13.5, .semibold).foregroundStyle(.white).lineLimit(1)
+                Text(face.title).nkFont(13.5, .semibold).foregroundStyle(VK.fg).lineLimit(1)
                 if !face.sub.isEmpty {
-                    Text(face.sub).nkFont(11.5).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+                    Text(face.sub).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1)
                 }
             }
         }
@@ -168,7 +168,7 @@ struct BoopTabView: View {
                     HStack {
                         Text(q).font(.body.weight(.medium)).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
                         Spacer()
-                        Image(systemName: "arrow.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+                        Image(systemName: "arrow.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.6))
                     }
                     .padding(.horizontal, 16).frame(minHeight: 50)
                     .background { VKCardBackground(radius: 18) }
@@ -198,11 +198,11 @@ struct BoopTabView: View {
                     Spacer(minLength: 50)
                     Text(line.text).font(.body).lineSpacing(2).foregroundStyle(VK.ink)
                         .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.12)))
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
                 }
                 if line.state == .failed {
                     Button { retry(line) } label: {
-                        Text("Nem sikerült elküldeni · Újra").nkFont(13, .medium).foregroundStyle(.white.opacity(0.75))
+                        Text("Nem sikerült elküldeni · Újra").nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.75))
                     }
                     .buttonStyle(.plain)
                 }
@@ -229,7 +229,7 @@ struct BoopTabView: View {
         VStack(spacing: 8) {
             if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
             HStack(spacing: 10) {
-                TextField("", text: $input, prompt: Text(prompt).foregroundStyle(.white.opacity(0.45)))
+                TextField("", text: $input, prompt: Text(prompt).foregroundStyle(VK.fg.opacity(0.45)))
                     .font(.body).foregroundStyle(VK.ink)
                     .focused($typing)
                     .submitLabel(.send)
@@ -238,7 +238,7 @@ struct BoopTabView: View {
                     Button(action: mic) {
                         Image(systemName: recording ? "stop.fill" : "mic.fill").font(.system(size: 18, weight: .semibold)).foregroundStyle(recording ? VK.ground : VK.ink2)
                             .frame(width: 36, height: 36)
-                            .background { if recording { Circle().fill(.white) } }
+                            .background { if recording { Circle().fill(VK.fg) } }
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -248,7 +248,7 @@ struct BoopTabView: View {
                 } else {
                     Button(action: send) {
                         Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ground)
-                            .frame(width: 34, height: 34).background(Circle().fill(.white))
+                            .frame(width: 34, height: 34).background(Circle().fill(VK.fg))
                     }
                     .buttonStyle(.plain)
                     .disabled(chat?.busy == true)

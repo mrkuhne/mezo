@@ -23,9 +23,9 @@ struct EvadCard<Content: View>: View {
                 if let glyph { NKGlyph(glyph, evadHue.glow.opacity(0.95), size: 15) }
                 NKMono(label.uppercased()).lineLimit(2)
                 Spacer(minLength: 8)
-                if let trailing { Text(trailing).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1) }
+                if let trailing { Text(trailing).nkFont(12).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1) }
                 if chevron || action != nil {
-                    Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.45))
+                    Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(0.45))
                 }
             }
             content
@@ -47,7 +47,7 @@ struct EvadText: View {
     var opacity: Double = 0.72
     init(_ text: String, size: CGFloat = 14, opacity: Double = 0.72) { self.text = text; self.size = size; self.opacity = opacity }
     var body: some View {
-        Text(text).nkFont(size).foregroundStyle(.white.opacity(opacity))
+        Text(text).nkFont(size).foregroundStyle(VK.fg.opacity(opacity))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -62,17 +62,17 @@ struct EvadRow: View {
         let row = HStack(spacing: 12) {
             NKGlyph(glyph, evadHue.glow, size: 18)
                 .frame(width: 38, height: 38)
-                .background(Circle().fill(.white.opacity(0.07)))
+                .background(Circle().fill(VK.fg.opacity(0.07)))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).nkFont(15, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(title).nkFont(15, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 if !sub.isEmpty {
-                    Text(sub).nkFont(12.5).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    Text(sub).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 6)
-            if let value, !value.isEmpty { Text(value).nkFont(13, .medium).foregroundStyle(.white.opacity(0.8)) }
+            if let value, !value.isEmpty { Text(value).nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.8)) }
             if action != nil {
-                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(.white.opacity(0.35))
+                Image(systemName: "chevron.right").nkFont(12, .semibold).foregroundStyle(VK.fg.opacity(0.35))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,7 +98,7 @@ struct EvadBarRow: View {
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.10))
+                    Capsule().fill(VK.fg.opacity(0.10))
                     Capsule().fill(LinearGradient(colors: [evadHue.orb[1], evadHue.glow], startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(8, g.size.width * Double(bar.done) / Double(max(1, bar.of))))
                 }
@@ -110,14 +110,14 @@ struct EvadBarRow: View {
     }
     private var title: some View {
         HStack(spacing: 8) {
-            NKGlyph(glyph, .white.opacity(0.85), size: 15)
-            Text(bar.name).nkFont(15, .medium).foregroundStyle(.white).fixedSize()
+            NKGlyph(glyph, VK.fg.opacity(0.85), size: 15)
+            Text(bar.name).nkFont(15, .medium).foregroundStyle(VK.fg).fixedSize()
         }
     }
     private var count: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text("\(bar.done) / \(bar.of)").font(.custom(Lagy.outfitFamily, size: 18).weight(.light)).foregroundStyle(.white).fixedSize()
-            Text(bar.label).nkFont(12).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+            Text("\(bar.done) / \(bar.of)").font(.custom(Lagy.outfitFamily, size: 18).weight(.light)).foregroundStyle(VK.fg).fixedSize()
+            Text(bar.label).nkFont(12).foregroundStyle(VK.fg.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -133,7 +133,7 @@ struct EvadDayDotsView: View {
                     VStack(spacing: 8) {
                         dot(d.state)
                         Text(d.letter).nkFont(11, .medium, design: .monospaced)
-                            .foregroundStyle(.white.opacity(d.state == .future ? 0.4 : 0.75))
+                            .foregroundStyle(VK.fg.opacity(d.state == .future ? 0.4 : 0.75))
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -161,21 +161,21 @@ struct EvadDayDotsView: View {
             Circle().stroke(NK.under.opacity(0.85), lineWidth: 2.5).frame(width: size - 3, height: size - 3)
         case .kimelo:
             Circle().fill(Color(hex: 0x6E8FA0).opacity(0.55)).frame(width: size, height: size)
-                .overlay(Capsule().fill(.white.opacity(0.7)).frame(width: size * 0.45, height: 2.5))
+                .overlay(Capsule().fill(VK.fg.opacity(0.7)).frame(width: size * 0.45, height: 2.5))
         case .unjudged:
-            Circle().fill(.white.opacity(0.08)).frame(width: size - 3, height: size - 3)
+            Circle().fill(VK.fg.opacity(0.08)).frame(width: size - 3, height: size - 3)
         case .today:
             Circle().stroke(.white, lineWidth: 2.5).frame(width: size - 3, height: size - 3)
                 .overlay(Circle().fill(.white).frame(width: 7, height: 7))
         case .future:
-            Circle().stroke(.white.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])).frame(width: size - 4, height: size - 4)
+            Circle().stroke(VK.fg.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])).frame(width: size - 4, height: size - 4)
         }
     }
 
     private func legend(_ s: EvadDayState, _ word: String) -> some View {
         HStack(spacing: 6) {
             dot(s, size: 11)
-            Text(word).nkFont(11.5).foregroundStyle(.white.opacity(0.6))
+            Text(word).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.6))
         }
     }
 }
@@ -197,7 +197,7 @@ struct EvadEmptyIllustration: View {
                 let t = CGFloat(i) / 7
                 let x = w * (0.12 + t * 0.5), y = h * (0.9 - t * 0.28)
                 ctx.stroke(Path(roundedRect: CGRect(x: x - 7, y: y - 7, width: 14, height: 14), cornerRadius: 4),
-                           with: .color(.white.opacity(0.35 + 0.05 * Double(i))), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
+                           with: .color(VK.fg.opacity(0.35 + 0.05 * Double(i))), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
             }
         }
         .accessibilityHidden(true)
@@ -222,7 +222,7 @@ struct EvadMapMark: View {
                 ctx.stroke(Path { p in
                     p.move(to: n.0)
                     p.addQuadCurve(to: nodes[3].0, control: CGPoint(x: (n.0.x + nodes[3].0.x) / 2, y: max(n.0.y, nodes[3].0.y) + r * 0.35))
-                }, with: .color(.white.opacity(0.22)), style: StrokeStyle(lineWidth: 1, lineCap: .round))
+                }, with: .color(VK.fg.opacity(0.22)), style: StrokeStyle(lineWidth: 1, lineCap: .round))
             }
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - 13, y: c.y - 13, width: 26, height: 26)),
                      with: .radialGradient(Gradient(colors: [hue.orb[2], hue.orb[1], hue.orb[0]]), center: c, startRadius: 0, endRadius: 13))

@@ -22,7 +22,7 @@ struct ReminderTick: View {
                     }
                     .stroke(NK.ground, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
                 } else {
-                    Circle().stroke(.white.opacity(0.5), lineWidth: 1.6)
+                    Circle().stroke(VK.fg.opacity(0.5), lineWidth: 1.6)
                 }
             }
             .frame(width: 40, height: 40)
@@ -42,11 +42,11 @@ struct StrengthMark: View {
         let alarm = strength == .alarm
         Text(alarm ? "ÉBRESZTŐ" : "ÉRTESÍTÉS")
             .nkFont(10.5, .medium, design: .monospaced).tracking(1.1)
-            .foregroundStyle(.white.opacity(alarm ? 0.92 : 0.6))
+            .foregroundStyle(VK.fg.opacity(alarm ? 0.92 : 0.6))
             .lineLimit(1).fixedSize()
             .padding(.horizontal, 10).frame(height: 26)
             .background(Capsule().fill(alarm ? hue.glow.opacity(0.32) : .clear))
-            .overlay(Capsule().stroke(.white.opacity(alarm ? 0 : 0.22), lineWidth: 1))
+            .overlay(Capsule().stroke(VK.fg.opacity(alarm ? 0 : 0.22), lineWidth: 1))
             .accessibilityLabel(alarm ? "ébresztő" : "értesítés")
     }
 }
@@ -113,17 +113,17 @@ struct ReminderLine: View {
         Text(clockLabel(hour: reminder.hour, minute: reminder.minute))
             .font(.nkNumber(23)).monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.8)
-            .foregroundStyle(.white.opacity(done ? 0.4 : 0.92))
+            .foregroundStyle(VK.fg.opacity(done ? 0.4 : 0.92))
             .frame(width: 62, alignment: .leading)
     }
 
     private func title(_ ink: Double) -> some View {
-        Text(reminder.title).nkFont(17, .medium).foregroundStyle(.white.opacity(ink))
-            .strikethrough(done, color: .white.opacity(0.5))
+        Text(reminder.title).nkFont(17, .medium).foregroundStyle(VK.fg.opacity(ink))
+            .strikethrough(done, color: VK.fg.opacity(0.5))
     }
 
     private var subLine: some View {
-        Text(sub).nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+        Text(sub).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -139,9 +139,9 @@ struct ReminderArmLine: View {
                 Text(text).nkFont(12.5).foregroundStyle(NK.gold.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
                 if opensSettings(state) {
                     Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: {
-                        Text("Beállítások").nkFont(12.5, .semibold).foregroundStyle(.white)
+                        Text("Beállítások").nkFont(12.5, .semibold).foregroundStyle(VK.fg)
                             .padding(.horizontal, 12).frame(minHeight: 30)
-                            .background(Capsule().stroke(.white.opacity(0.4)))
+                            .background(Capsule().stroke(VK.fg.opacity(0.4)))
                     }
                     .buttonStyle(.plain)
                 }

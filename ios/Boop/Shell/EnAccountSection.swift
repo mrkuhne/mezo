@@ -15,7 +15,7 @@ struct EnAccountSection: View {
                     Text(String(me.name.prefix(1))).font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
                         .frame(width: 54, height: 54)
                         .background(Circle().fill(VK.alvas.opacity(0.35)))
-                        .overlay(Circle().strokeBorder(.white.opacity(0.14)))
+                        .overlay(Circle().strokeBorder(VK.fg.opacity(0.14)))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(me.name).font(.headline).foregroundStyle(VK.ink)

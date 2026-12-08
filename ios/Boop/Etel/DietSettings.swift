@@ -142,7 +142,7 @@ struct DietSettingsSheet: View {
                 let kcalMacro = Double(p.proteinG * 4 + p.carbsG * 4 + p.fatG * 9)
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(huInt(p.kcal)).font(.nkNumber(46)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(huInt(p.kcal)).font(.nkNumber(46)).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.6)
                         Text("kcal").nkFont(14, design: .monospaced).foregroundStyle(.etelSoft)
                     }
                     HStack(spacing: 8) {
@@ -160,7 +160,7 @@ struct DietSettingsSheet: View {
                 .opacity(m.previewIsCurrent ? 1 : 0.55)
                 .accessibilityElement(children: .combine)
             } else if m.splitProblem != nil {
-                Text("Amíg az arányok nem adnak ki 100%-ot, nem tudom kiszámolni.").nkFont(14).foregroundStyle(.white.opacity(0.7))
+                Text("Amíg az arányok nem adnak ki 100%-ot, nem tudom kiszámolni.").nkFont(14).foregroundStyle(VK.fg.opacity(0.7))
             } else if m.previewProblem != nil {
                 EtelProblem(text: "Az előnézetet most nem tudom kiszámolni. Menteni ettől még lehet.", detail: m.previewProblem, retry: { Task { await m.refreshPreview() } })
             } else {
@@ -172,10 +172,10 @@ struct DietSettingsSheet: View {
     private func macroTile(_ name: String, _ grams: Int, share: Double) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(name).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.7)
-            Text("\(grams) g").nkFont(17, .semibold, design: .monospaced).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            Text("\(grams) g").nkFont(17, .semibold, design: .monospaced).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.7)
             Text("\(Int((share * 100).rounded()))%").nkFont(11.5, design: .monospaced).foregroundStyle(.etelSoft)
         }
-        .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.06)))
+        .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.06)))
     }
 
     // MARK: the split
@@ -199,9 +199,9 @@ struct DietSettingsSheet: View {
     private func pctStepper(_ name: String, get: @escaping () -> Int, set: @escaping (Int) -> Void) -> some View {
         Stepper(value: Binding(get: get, set: set), in: 0...1000, step: 5) {
             HStack {
-                Text(name).nkFont(15).foregroundStyle(.white.opacity(0.9))
+                Text(name).nkFont(15).foregroundStyle(VK.fg.opacity(0.9))
                 Spacer(minLength: 6)
-                Text(huPct(get())).nkFont(14.5, design: .monospaced).foregroundStyle(.white)
+                Text(huPct(get())).nkFont(14.5, design: .monospaced).foregroundStyle(VK.fg)
             }
         }
         .accessibilityValue(huPct(get()))
@@ -221,16 +221,16 @@ struct DietSettingsSheet: View {
         EtelCard("VÍZ ÉS ROST") {
             Stepper(value: Binding(get: { m.draft?.waterMl ?? 2500 }, set: { m.draft?.waterMl = $0 }), in: 500...8000, step: 100) {
                 HStack {
-                    Text("Víz-cél").nkFont(15).foregroundStyle(.white.opacity(0.9))
+                    Text("Víz-cél").nkFont(15).foregroundStyle(VK.fg.opacity(0.9))
                     Spacer(minLength: 6)
-                    Text("\(huInt(m.draft?.waterMl ?? 0)) ml").nkFont(14.5, design: .monospaced).foregroundStyle(.white)
+                    Text("\(huInt(m.draft?.waterMl ?? 0)) ml").nkFont(14.5, design: .monospaced).foregroundStyle(VK.fg)
                 }
             }
             Stepper(value: Binding(get: { m.draft?.fiberG ?? 30 }, set: { m.draft?.fiberG = $0 }), in: 10...80, step: 1) {
                 HStack {
-                    Text("Rost-cél").nkFont(15).foregroundStyle(.white.opacity(0.9))
+                    Text("Rost-cél").nkFont(15).foregroundStyle(VK.fg.opacity(0.9))
                     Spacer(minLength: 6)
-                    Text("\(m.draft?.fiberG ?? 0) g").nkFont(14.5, design: .monospaced).foregroundStyle(.white)
+                    Text("\(m.draft?.fiberG ?? 0) g").nkFont(14.5, design: .monospaced).foregroundStyle(VK.fg)
                 }
             }
         }

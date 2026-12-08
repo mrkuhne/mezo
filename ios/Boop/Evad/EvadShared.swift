@@ -16,10 +16,10 @@ struct EvadStepButton: View {
     var body: some View {
         Button(action: action) {
             Group {
-                if plus { NKGlyph("plus-ink", .white, size: 18) } else { Capsule().fill(.white).frame(width: 15, height: 2.4) }
+                if plus { NKGlyph("plus-ink", VK.fg, size: 18) } else { Capsule().fill(.white).frame(width: 15, height: 2.4) }
             }
             .frame(width: 38, height: 38)
-            .background(Circle().fill(.white.opacity(0.1)))
+            .background(Circle().fill(VK.fg.opacity(0.1)))
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -33,7 +33,7 @@ struct EvadWarningBox: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             NKGlyph("bolt-ink", NK.under, size: 16)
-            Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16).fill(NK.under.opacity(0.12)))
@@ -44,7 +44,7 @@ struct EvadWarningBox: View {
 struct EvadLine: View {
     let text: String
     var body: some View {
-        Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+        Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -43,7 +43,7 @@ struct EvadTerv: View {
             HStack(spacing: 14) {
                 EvadMapMark().frame(width: 96, height: 96)
                 Text("Az Évad mondja meg, mennyit és miért; a szobák azt, mit csinálsz ma; a Súly, mi lett belőle.")
-                    .nkFont(14.5, design: .serif).foregroundStyle(.white.opacity(0.88))
+                    .nkFont(14.5, design: .serif).foregroundStyle(VK.fg.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -70,8 +70,8 @@ struct EvadTerv: View {
                 HStack {
                     NKMono(plan == nil ? "AZ ÉVAD" : "AZ ÉVED")
                     Spacer()
-                    Text("Edzés › Éves terv").nkFont(12).foregroundStyle(.white.opacity(0.55))
-                    Image(systemName: "chevron.right").nkFont(11, .semibold).foregroundStyle(.white.opacity(0.4))
+                    Text("Edzés › Éves terv").nkFont(12).foregroundStyle(VK.fg.opacity(0.55))
+                    Image(systemName: "chevron.right").nkFont(11, .semibold).foregroundStyle(VK.fg.opacity(0.4))
                 }
                 EvadYearStrip(o: o, plan: plan, today: evadYMD(BoopClock.now()))
                 EvadText(yearSentence, size: 13.5)
@@ -203,7 +203,7 @@ struct EvadSeasonWeeksView: View {
                 ForEach(cells, id: \.week) { c in
                     VStack(spacing: 6) {
                         cell(c, current: current)
-                        Text("\(c.week)").nkFont(10, design: .monospaced).foregroundStyle(.white.opacity(c.current ? 1 : 0.5))
+                        Text("\(c.week)").nkFont(10, design: .monospaced).foregroundStyle(VK.fg.opacity(c.current ? 1 : 0.5))
                             .lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .frame(maxWidth: .infinity)
@@ -212,13 +212,13 @@ struct EvadSeasonWeeksView: View {
             ForEach(cells.filter(\.lighter), id: \.week) { c in
                 HStack(spacing: 8) {
                     Circle().fill(light).frame(width: 8, height: 8)
-                    Text("\(c.week). hét könnyebb\(c.reason.map { " — \($0)" } ?? "")").nkFont(12.5).foregroundStyle(.white.opacity(0.7))
+                    Text("\(c.week). hét könnyebb\(c.reason.map { " — \($0)" } ?? "")").nkFont(12.5).foregroundStyle(VK.fg.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             HStack(spacing: 8) {
-                NKGlyph("terv-ink", .white.opacity(0.7), size: 12)
-                Text("Az évad vége: \(evadShortDate(endDate))").nkFont(12.5).foregroundStyle(.white.opacity(0.7))
+                NKGlyph("terv-ink", VK.fg.opacity(0.7), size: 12)
+                Text("Az évad vége: \(evadShortDate(endDate))").nkFont(12.5).foregroundStyle(VK.fg.opacity(0.7))
             }
         }
         .accessibilityElement(children: .ignore)
@@ -240,10 +240,10 @@ struct EvadSeasonWeeksView: View {
         } else if c.lighter {
             shape.fill(light.opacity(0.35)).frame(height: 22).overlay(shape.stroke(light, lineWidth: 1)).frame(height: 34, alignment: .bottom)
         } else if c.last {
-            shape.stroke(.white.opacity(0.35), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])).frame(height: 34)
-                .overlay(NKGlyph("terv-ink", .white.opacity(0.75), size: 13))
+            shape.stroke(VK.fg.opacity(0.35), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])).frame(height: 34)
+                .overlay(NKGlyph("terv-ink", VK.fg.opacity(0.75), size: 13))
         } else {
-            shape.stroke(.white.opacity(0.25), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])).frame(height: 34)
+            shape.stroke(VK.fg.opacity(0.25), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])).frame(height: 34)
         }
     }
 }
@@ -261,7 +261,7 @@ struct EvadMapPage: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 NKMono("EGY MONDATBAN")
-                Text(evadOneSentenceModel).nkFont(19, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(evadOneSentenceModel).nkFont(19, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             EvadCard("A rétegek", glyph: "terv-ink") {

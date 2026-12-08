@@ -95,7 +95,7 @@ struct NaploCheckinCard: View {
     private func color(_ item: NaploCheckinSummary.Item, _ v: Int) -> Color {
         let good = item.higherIsWorse ? v <= 4 : v >= 7
         let bad = item.higherIsWorse ? v >= 7 : v <= 3
-        return good ? VK.regen : (bad ? VK.worse : Color.white.opacity(0.55))
+        return good ? VK.regen : (bad ? VK.worse : VK.fg.opacity(0.55))
     }
 }
 
@@ -112,8 +112,8 @@ struct NaploPillButton: View {
                 .padding(.horizontal, 18).frame(minHeight: 50)
                 // §12.3: primary = white capsule, ground-colour label; secondary = white 8 % with a white 16 % rim
                 .background {
-                    if prominent { Capsule().fill(.white.opacity(0.95)) }
-                    else { Capsule().fill(.white.opacity(0.08)).overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 1)) }
+                    if prominent { Capsule().fill(VK.fg.opacity(0.95)) }
+                    else { Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.16), lineWidth: 1)) }
                 }
         }
         .buttonStyle(PressStyle())
@@ -148,7 +148,7 @@ struct NaploJournalCard: View {
                     .font(.body).foregroundStyle(VK.ink)
                     .focused(typing)
                     .padding(14)
-                    .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 16, style: .continuous))
+                    .background(VK.fg.opacity(0.06), in: .rect(cornerRadius: 16, style: .continuous))
                     .accessibilityLabel("Napló sor")
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) { actions }

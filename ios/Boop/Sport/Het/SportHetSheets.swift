@@ -178,7 +178,7 @@ private struct SportDayTile: View {
                 .foregroundStyle(on ? VK.ground : VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? Color.white : .white.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? VK.fg : VK.fg.opacity(0.08)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

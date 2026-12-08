@@ -58,7 +58,7 @@ struct RecipeScoreCard: View {
                 }
             }
             if let summary = b.summary, !summary.isEmpty {
-                Text(summary).nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(summary).nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             } else if proseWriting {
                 Text("Boop most írja a részletes magyarázatot…").nkFont(13).foregroundStyle(.etelSoft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -67,9 +67,9 @@ struct RecipeScoreCard: View {
                     Text("A magyarázat a szokásosnál lassabban készül.").nkFont(13).foregroundStyle(.etelSoft)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(action: onCheckProse) {
-                        Text(proseChecking ? "Megnézem…" : "Megnézem újra").nkFont(13, .semibold).foregroundStyle(.white)
+                        Text(proseChecking ? "Megnézem…" : "Megnézem újra").nkFont(13, .semibold).foregroundStyle(VK.fg)
                             .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 44)
-                            .background(Capsule().stroke(.white.opacity(0.4)))
+                            .background(Capsule().stroke(VK.fg.opacity(0.4)))
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain).disabled(proseChecking)
@@ -96,7 +96,7 @@ struct RecipeScoreCard: View {
                 Spacer()
             }
             .accessibilityHidden(true)
-            Text(impact.sentence).nkFont(14).lineSpacing(2).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            Text(impact.sentence).nkFont(14).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -119,11 +119,11 @@ struct RecipeScoreCard: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         return VStack(alignment: .leading, spacing: 5) {
             layout {
-                Text(name).nkFont(13, .medium).foregroundStyle(.white.opacity(0.8))
+                Text(name).nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.8))
                 if !typeSize.isAccessibilitySize { Spacer() }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(huInt(eaten)) →").nkFont(12.5).foregroundStyle(.etelSoft)
-                    Text(huInt(after)).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white)
+                    Text(huInt(after)).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(VK.fg)
                     if let t = row.target {
                         Text(over ? "· \(huInt(after - Int(t.rounded()))) \(unit.isEmpty ? name : unit) felett"
                                   : "/ \(huInt(Int(t.rounded())))\(unit.isEmpty ? "" : " \(unit)")")
@@ -136,7 +136,7 @@ struct RecipeScoreCard: View {
             GeometryReader { g in
                 let w = g.size.width
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.08))
+                    Capsule().fill(VK.fg.opacity(0.08))
                     Capsule().fill(EtelPalette.dayMacro(row.key)).frame(width: w * min(1, row.after / scale))
                     Capsule().fill(EtelPalette.eatenGrey).frame(width: w * min(1, row.eaten / scale))
                 }
@@ -173,7 +173,7 @@ struct RecipeScoreCard: View {
 
     private func fact(_ big: String, _ small: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(big).font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).foregroundStyle(.white)
+            Text(big).font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).foregroundStyle(VK.fg)
             Text(small).nkFont(11.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -192,7 +192,7 @@ struct RecipeScoreCard: View {
 
     private var feedback: some View {
         HStack(spacing: 10) {
-            Text("Hasznos volt ez az értékelés?").nkFont(13.5).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+            Text("Hasznos volt ez az értékelés?").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             voteButton("Igen", value: true)
             voteButton("Nem", value: false)
@@ -203,9 +203,9 @@ struct RecipeScoreCard: View {
     private func voteButton(_ title: String, value: Bool) -> some View {
         let on = vote == value
         return Button { onVote(on ? nil : value) } label: {
-            Text(title).nkFont(13, .semibold).foregroundStyle(on ? NK.ground : .white).padding(.horizontal, 16).frame(minHeight: 36)
-                .background(Capsule().fill(on ? Color.white.opacity(0.92) : .clear))
-                .overlay(Capsule().stroke(.white.opacity(on ? 0 : 0.35)))
+            Text(title).nkFont(13, .semibold).foregroundStyle(on ? NK.ground : VK.fg).padding(.horizontal, 16).frame(minHeight: 36)
+                .background(Capsule().fill(on ? VK.fg.opacity(0.92) : .clear))
+                .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.35)))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -221,7 +221,7 @@ struct RecipeTipRow: View {
             ZStack { Circle().fill(EtelPalette.honey.opacity(0.16)).frame(width: 30, height: 30); NKGlyph("spark-cream", EtelPalette.honey, size: 15) }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
-                Text(tip.text).nkFont(14.5).lineSpacing(2).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+                Text(tip.text).nkFont(14.5).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
                 if liftsLabel != nil || !tip.impact.isEmpty {
                     NKFlowRow(spacing: 6, rowSpacing: 6) {
                         if let liftsLabel { EtelPill(text: liftsLabel, tone: .hue) }
@@ -250,9 +250,9 @@ private struct RankStrip: View {
             .frame(height: wordRow)
             GeometryReader { g in
                 ZStack(alignment: .topLeading) {
-                    Capsule().fill(.white.opacity(0.08)).frame(height: 2).offset(y: 7)
+                    Capsule().fill(VK.fg.opacity(0.08)).frame(height: 2).offset(y: 7)
                     ForEach(0..<count, id: \.self) { i in
-                        Circle().fill(i == mine ? EtelPalette.main : Color.white.opacity(0.28))
+                        Circle().fill(i == mine ? EtelPalette.main : VK.fg.opacity(0.28))
                             .frame(width: i == mine ? 16 : 6, height: i == mine ? 16 : 6)
                             .position(x: x(i, g.size.width), y: 8)
                     }

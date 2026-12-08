@@ -91,17 +91,17 @@ struct PantryItemDetailSheet: View {
                     Button { dismiss(); onEat(facts) } label: {
                         Label("Megeszem belőle", systemImage: "fork.knife").nkFont(15, .semibold).foregroundStyle(NK.ground)
                             .lineLimit(1).minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(.white.opacity(0.95)))
+                            .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(VK.fg.opacity(0.95)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Megnyitja a mennyiség megadását, és rögzíti")
                 }
                 if !row.onShelf {
                     Button { Task { await addToShelf() } } label: {
-                        Label(adding ? "Felveszem…" : "A kamrámba", systemImage: "plus").nkFont(15, .medium).foregroundStyle(.white)
+                        Label(adding ? "Felveszem…" : "A kamrámba", systemImage: "plus").nkFont(15, .medium).foregroundStyle(VK.fg)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Capsule().fill(NK.ground).overlay(Capsule().fill(.white.opacity(0.08))).overlay(Capsule().stroke(.white.opacity(0.16))))
+                            .background(Capsule().fill(NK.ground).overlay(Capsule().fill(VK.fg.opacity(0.08))).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
                     }
                     .buttonStyle(.plain).disabled(adding)
                     .accessibilityLabel("Felveszem a kamrámba")
@@ -135,12 +135,12 @@ struct PantryItemDetailSheet: View {
         Button(action: action) {
             VStack(spacing: 7) {
                 NKGlyph(glyph, primary ? Color(hex: 0x14694B) : tint.bright, size: 19)
-                Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : .white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : VK.fg.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity).frame(height: 64)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-                if primary { shape.fill(.white.opacity(0.95)) } else {
+                if primary { shape.fill(VK.fg.opacity(0.95)) } else {
                     shape.fill(LinearGradient(colors: tint.paint().fill, startPoint: .topLeading, endPoint: .bottomTrailing))
                         .overlay(shape.stroke(tint.bright.opacity(0.55)))
                 }
@@ -161,7 +161,7 @@ struct PantryItemDetailSheet: View {
             let shown = points ?? Int((b.value * 100).rounded())
             ScoreHeroCard(entries: entries, score: shown, verdict: foodVerdict(b, points: shown), confidence: b.confidence,
                           trailing: "önmagában", rosetteLabel: "Az étel pontszáma \(shown)") {
-                Text(firstNonBlank(b.summary) ?? foodScoreBasis).nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85))
+                Text(firstNonBlank(b.summary) ?? foodScoreBasis).nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
             ScoreTilesCard(entries: entries, weakest: ex.weakest, strongest: ex.strongest) { openDim = $0 }
@@ -187,14 +187,14 @@ struct PantryItemDetailSheet: View {
             VStack(spacing: 0) {
                 // the four macros stand in the tiles above; here is what the label says beyond them
                 ForEach(Array(factRows(row).dropFirst(4).enumerated()), id: \.element.name) { k, f in
-                    if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                    if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                     HStack {
-                        Text(f.name).nkFont(14.5).foregroundStyle(.white.opacity(0.85))
+                        Text(f.name).nkFont(14.5).foregroundStyle(VK.fg.opacity(0.85))
                         Spacer(minLength: 6)
                         if f.value == "nincs adat" {
                             EtelPill(text: "nincs adat", tone: .muted)
                         } else {
-                            Text(f.value).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white.opacity(0.95)).monospacedDigit()
+                            Text(f.value).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(VK.fg.opacity(0.95)).monospacedDigit()
                         }
                     }
                     .padding(.vertical, 8)

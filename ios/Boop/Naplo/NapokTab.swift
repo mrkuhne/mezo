@@ -40,7 +40,7 @@ struct NapokTab: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 10) {
             NKMono("A NAPOK")
-            Text("A napjaid és Boop következtetései hamarosan itt gyűlnek.").nkFont(19, design: .serif).lineSpacing(3).foregroundStyle(.white)
+            Text("A napjaid és Boop következtetései hamarosan itt gyűlnek.").nkFont(19, design: .serif).lineSpacing(3).foregroundStyle(VK.fg)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
     }
@@ -73,22 +73,22 @@ private struct NaploDayRowView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text(NaploDate.label(row.date, today: today, calendar: calendar).uppercased())
-                    .nkFont(12, .medium, design: .monospaced).tracking(1.2).foregroundStyle(.white.opacity(0.65))
+                    .nkFont(12, .medium, design: .monospaced).tracking(1.2).foregroundStyle(VK.fg.opacity(0.65))
                 Spacer(minLength: 8)
                 if row.pending {
-                    NKGlyph("offline", .white.opacity(0.6), size: 14)
+                    NKGlyph("offline", VK.fg.opacity(0.6), size: 14)
                 }
                 if let word = row.ratingWord {
-                    Text(word).nkFont(15, .medium).foregroundStyle(.white)
+                    Text(word).nkFont(15, .medium).foregroundStyle(VK.fg)
                 }
-                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.4))
             }
             if let goal = row.goalText {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(goal).nkFont(17, design: .serif).foregroundStyle(.white).lineLimit(2)
+                    Text(goal).nkFont(17, design: .serif).foregroundStyle(VK.fg).lineLimit(2)
                     Spacer(minLength: 8)
                     if let outcome = row.goalOutcomeLabel {
-                        Text(outcome).nkFont(13).foregroundStyle(.white.opacity(0.6))
+                        Text(outcome).nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                     }
                 }
             }
@@ -96,7 +96,7 @@ private struct NaploDayRowView: View {
                 MiniEnergyLine(points: row.points, calendar: calendar).frame(height: 34)
             }
             if let line = row.journalLine {
-                Text("„\(line)”").nkFont(14, design: .serif).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                Text("„\(line)”").nkFont(14, design: .serif).foregroundStyle(VK.fg.opacity(0.7)).lineLimit(1)
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
@@ -120,11 +120,11 @@ private struct MiniEnergyLine: View {
             ZStack {
                 if pts.count > 1 {
                     Path { path in path.move(to: pts[0]); for q in pts.dropFirst() { path.addLine(to: q) } }
-                        .stroke(.white.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        .stroke(VK.fg.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 }
                 ForEach(pts.indices, id: \.self) { i in
-                    Circle().fill(points[i].pending ? Color.clear : Color.white)
-                        .overlay { if points[i].pending { Circle().stroke(.white.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])) } }
+                    Circle().fill(points[i].pending ? Color.clear : VK.fg)
+                        .overlay { if points[i].pending { Circle().stroke(VK.fg.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])) } }
                         .frame(width: 7, height: 7).position(pts[i])
                 }
             }
@@ -302,7 +302,7 @@ private struct NaploMealPhotos: View {
                                 Image(uiImage: image).resizable().scaledToFill().nkPhotoTone()
                             } else {
                                 ZStack {
-                                    Color.white.opacity(0.06)
+                                    VK.fg.opacity(0.06)
                                     VKGlossIcon(symbol: "camera.fill", hue: VK.ink2, size: 22, art: "ikon-photo")
                                 }
                             }

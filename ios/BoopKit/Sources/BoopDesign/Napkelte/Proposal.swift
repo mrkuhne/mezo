@@ -57,9 +57,9 @@ public struct NKProposalCard: View {
     private func pill(_ title: String, primary: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).nkFont(15, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(primary ? NK.ground : .white)
+                .foregroundStyle(primary ? NK.ground : VK.fg)
                 .padding(.horizontal, 18).frame(minHeight: 44)
-                .background(Capsule().fill(primary ? .white : .white.opacity(0.1)))
+                .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.1)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -68,8 +68,8 @@ public struct NKProposalCard: View {
     private func settled(ok: Bool, line: String) -> some View {
         HStack(spacing: 12) {
             ZStack {
-                Circle().fill(ok ? .white : .white.opacity(0.1))
-                NKGlyph(ok ? "check-ink" : "clock-ink", ok ? NK.ground : .white.opacity(0.7), size: 15)
+                Circle().fill(ok ? VK.fg : VK.fg.opacity(0.1))
+                NKGlyph(ok ? "check-ink" : "clock-ink", ok ? NK.ground : VK.fg.opacity(0.7), size: 15)
             }
             .frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 1) {

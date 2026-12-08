@@ -26,14 +26,14 @@ struct PenzPriceField: View {
     let currency: String
     var body: some View {
         HStack(spacing: 8) {
-            TextField("", text: $text, prompt: Text(prompt).foregroundStyle(.white.opacity(0.4)))
+            TextField("", text: $text, prompt: Text(prompt).foregroundStyle(VK.fg.opacity(0.4)))
                 .keyboardType(.decimalPad).autocorrectionDisabled()
-                .nkFont(15).foregroundStyle(.white).monospacedDigit()
-            Text(currency == "HUF" ? "Ft" : currency).nkFont(14).foregroundStyle(.white.opacity(0.55))
+                .nkFont(15).foregroundStyle(VK.fg).monospacedDigit()
+            Text(currency == "HUF" ? "Ft" : currency).nkFont(14).foregroundStyle(VK.fg.opacity(0.55))
         }
         .padding(.horizontal, 16).frame(height: 48)
-        .background(Capsule().fill(.white.opacity(0.08)))
-        .overlay(Capsule().stroke(.white.opacity(0.12)))
+        .background(Capsule().fill(VK.fg.opacity(0.08)))
+        .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
     }
 }
 
@@ -47,7 +47,7 @@ struct PenzSheetBar: View {
     var body: some View {
         VStack(spacing: 6) {
             if let error {
-                Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             NKPill(title, glyph: glyph) { action() }
@@ -97,12 +97,12 @@ struct PenzTradePlanSheet: View {
             PenzCard(label: "MIT ÉS MIÉRT") {
                 PenzField(prompt: "Mivel (pl. OTP, Nasdaq-ETF)", text: $instrument)
                 PenzChoiceChips(options: [("long", "Hosszú · emelkedésre"), ("short", "Rövid · esésre")], selected: $direction)
-                TextField("", text: $why, prompt: Text("Miért lépnél be? (egy mondat)").foregroundStyle(.white.opacity(0.4)),
+                TextField("", text: $why, prompt: Text("Miért lépnél be? (egy mondat)").foregroundStyle(VK.fg.opacity(0.4)),
                           axis: .vertical)
-                    .lineLimit(2...4).nkFont(15).foregroundStyle(.white)
+                    .lineLimit(2...4).nkFont(15).foregroundStyle(VK.fg)
                     .padding(.horizontal, 16).padding(.vertical, 13)
-                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white.opacity(0.08)))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.12)))
+                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VK.fg.opacity(0.08)))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(VK.fg.opacity(0.12)))
             }
             PenzCard(label: "A SZINTEK") {
                 NKMono("PÉNZNEME")
@@ -112,21 +112,21 @@ struct PenzTradePlanSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     PenzPriceField(prompt: "Kilépési szint (stop) — kötelező", text: $stop, currency: cur)
                     Text("Ha idáig megy ellened, kiszállsz. Nem én őrzöm: élő árfolyamot nem figyelek.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
                 }
                 PenzPriceField(prompt: "Cél, ha van (nem kötelező)", text: $target, currency: cur)
             }
             PenzCard(label: "MOST LÉPEK BE") {
                 Toggle(isOn: $enterNow) {
-                    Text("Már be is léptem").nkFont(15).foregroundStyle(.white)
+                    Text("Már be is léptem").nkFont(15).foregroundStyle(VK.fg)
                 }
                 .tint(penzHue.glow)
                 if enterNow {
                     PenzPriceField(prompt: "A belépő ára", text: $entry, currency: cur)
                     DatePicker("Mikor", selection: $entryDate, in: ...Date(), displayedComponents: .date)
-                        .nkFont(15).foregroundStyle(.white).tint(penzHue.glow)
+                        .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                     Text("A belépő a havi keretből fogy; ha nem fér bele, szólok, mennyi fér még.")
-                        .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -185,7 +185,7 @@ struct PenzTradeSheet: View {
                 case .open: openActions(t)
                 case .closed: result(t)
                 case .cancelled:
-                    Text("Ezt a tervet elvetetted — nem lett belőle kereskedés.").nkFont(13.5).foregroundStyle(.white.opacity(0.6))
+                    Text("Ezt a tervet elvetetted — nem lett belőle kereskedés.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.6))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
@@ -225,9 +225,9 @@ struct PenzTradeSheet: View {
 
     private func fact(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).nkFont(13.5).foregroundStyle(.white.opacity(0.6))
+            Text(label).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.6))
             Spacer(minLength: 8)
-            Text(value).nkFont(14.5, .medium).foregroundStyle(.white).multilineTextAlignment(.trailing)
+            Text(value).nkFont(14.5, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.trailing)
         }
         .padding(.vertical, 7)
     }
@@ -239,12 +239,12 @@ struct PenzTradeSheet: View {
             PenzPriceField(prompt: "A belépő ára", text: $price, currency: t.currency)
                 .onAppear { if price.isEmpty, let e = t.plannedEntry { price = penzPriceInput(e) } }
             DatePicker("Mikor", selection: $date, in: ...Date(), displayedComponents: .date)
-                .nkFont(15).foregroundStyle(.white).tint(penzHue.glow)
+                .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
             Text("A belépő a havi keretből fogy; ha nem fér bele, szólok, mennyi fér még.")
-                .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
         }
         Button { confirmCancel = true } label: {
-            Text("Elvetem a tervet").nkFont(14, .semibold).foregroundStyle(.white.opacity(0.7))
+            Text("Elvetem a tervet").nkFont(14, .semibold).foregroundStyle(VK.fg.opacity(0.7))
                 .frame(maxWidth: .infinity).frame(height: 44)
         }
         .buttonStyle(.plain)
@@ -261,24 +261,24 @@ struct PenzTradeSheet: View {
             PenzCard(label: "ZÁRÓÁR") {
                 PenzPriceField(prompt: "A mai záróár", text: $price, currency: t.currency)
                 DatePicker("Melyik napé", selection: $date, in: ...Date(), displayedComponents: .date)
-                    .nkFont(15).foregroundStyle(.white).tint(penzHue.glow)
+                    .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                 Text("Ebből számolom, hol tart papíron. Élő árfolyamot nem figyelek.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
             }
         } else {
             PenzCard(label: "LEZÁROM") {
                 PenzPriceField(prompt: "A kilépő ára", text: $price, currency: t.currency)
                 DatePicker("Mikor", selection: $date, in: ...Date(), displayedComponents: .date)
-                    .nkFont(15).foregroundStyle(.white).tint(penzHue.glow)
+                    .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                 NKMono("MI VOLT EZ? (LEGALÁBB EGY)")
                 NKFlowRow(spacing: 8, rowSpacing: 8) {
                     ForEach(allTags) { tag in
                         let on = tags.contains(tag.key)
                         Button { if on { tags.remove(tag.key) } else { tags.insert(tag.key) } } label: {
-                            Text(tag.label).nkFont(13.5, .medium).foregroundStyle(on ? NK.ground : .white)
+                            Text(tag.label).nkFont(13.5, .medium).foregroundStyle(on ? NK.ground : VK.fg)
                                 .padding(.horizontal, 12).frame(height: 36)
-                                .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(Color.white.opacity(0.08))))
-                                .overlay(Capsule().stroke(.white.opacity(on ? 0 : 0.14)))
+                                .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
+                                .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.14)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -286,15 +286,15 @@ struct PenzTradeSheet: View {
                 }
                 Toggle(isOn: $mistake) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Hibának tartom").nkFont(15).foregroundStyle(.white)
-                        Text("A heti visszanézés ezekből keresi a leggyakoribb hibát.").nkFont(12).foregroundStyle(.white.opacity(0.5))
+                        Text("Hibának tartom").nkFont(15).foregroundStyle(VK.fg)
+                        Text("A heti visszanézés ezekből keresi a leggyakoribb hibát.").nkFont(12).foregroundStyle(VK.fg.opacity(0.5))
                     }
                 }
                 .tint(penzHue.glow)
                 VStack(alignment: .trailing, spacing: 4) {
                     PenzField(prompt: "Egy sor róla (pl. terv szerint zártam)", text: Binding(
                         get: { line }, set: { line = penzJournalLineTrimmed($0) }))
-                    Text("\(line.count) / \(penzJournalLineLimit)").nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.4))
+                    Text("\(line.count) / \(penzJournalLineLimit)").nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.4))
                 }
             }
         }
@@ -306,20 +306,20 @@ struct PenzTradeSheet: View {
         let row = penzTradeRow(t, tags: allTags)
         PenzCard(label: "AZ EREDMÉNY") {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(penzOutfit(row.value)).font(.custom(Lagy.outfitFamily, size: 38).weight(.light)).foregroundStyle(.white)
+                Text(penzOutfit(row.value)).font(.custom(Lagy.outfitFamily, size: 38).weight(.light)).foregroundStyle(VK.fg)
                     .monospacedDigit()
-                Text(row.valueSub).nkFont(15).foregroundStyle(.white.opacity(0.6))
+                Text(row.valueSub).nkFont(15).foregroundStyle(VK.fg.opacity(0.6))
                 Spacer(minLength: 6)
                 if let p = t.pnl {
-                    Text(penzOutfit(penzSignedFt(p.hufMinor)) + "\u{00A0}Ft").nkFont(14).foregroundStyle(.white.opacity(0.6))
+                    Text(penzOutfit(penzSignedFt(p.hufMinor)) + "\u{00A0}Ft").nkFont(14).foregroundStyle(VK.fg.opacity(0.6))
                 }
             }
-            Text(row.sub).nkFont(13.5).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+            Text(row.sub).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             if !t.tags.isEmpty {
-                Text(t.tags.map { penzTagLabel($0, tags: allTags) }.joined(separator: " · ")).nkFont(13).foregroundStyle(.white.opacity(0.55))
+                Text(t.tags.map { penzTagLabel($0, tags: allTags) }.joined(separator: " · ")).nkFont(13).foregroundStyle(VK.fg.opacity(0.55))
             }
             if let l = t.line, !l.isEmpty {
-                Text("„\(l)”").nkFont(15, design: .serif).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+                Text("„\(l)”").nkFont(15, design: .serif).foregroundStyle(VK.fg.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

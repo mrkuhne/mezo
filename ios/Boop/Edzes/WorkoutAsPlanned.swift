@@ -165,7 +165,7 @@ struct WorkoutAsPlannedSheet: View {
                             Button("Kész") { model.editing = nil }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                                 .buttonStyle(.plain).frame(minWidth: 44, minHeight: 44)
                         }
-                        .padding(.horizontal, 12).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.07)))
+                        .padding(.horizontal, 12).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(VK.fg.opacity(0.07)))
                         .padding(.bottom, 8)
                     }
                 }

@@ -548,7 +548,7 @@ struct MealComposerSheet: View {
                 MealComposerHost(start: start, food: food, ritmus: ritmus, onDone: onDone)
             } else {
                 NKSheetFrame(hue: .fuel, eyebrow: "Rögzítés", title: "Most nem érem el") {
-                    Text("Jelentkezz be újra, és utána rögzíthetsz.").nkFont(15).foregroundStyle(.white.opacity(0.8))
+                    Text("Jelentkezz be újra, és utána rögzíthetsz.").nkFont(15).foregroundStyle(VK.fg.opacity(0.8))
                         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
                 }
             }
@@ -686,7 +686,7 @@ private struct MealComposerHost: View {
     private var pick: some View {
         VStack(alignment: .leading, spacing: 16) {
             if !model.isOnline { OfflineChip() }
-            if model.redated { Text("Ez a rögzítés több mint egy hete készült, a szerver már nem fogadja el a régi napra — a mai napra kerül.").nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true) }
+            if model.redated { Text("Ez a rögzítés több mint egy hete készült, a szerver már nem fogadja el a régi napra — a mai napra kerül.").nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true) }
             MealTimeRow(model: model)
             if model.kind == .drink { usualDrinks }
             photoZone
@@ -737,8 +737,8 @@ private struct MealComposerHost: View {
                 NKFlowRow(spacing: 8, rowSpacing: 8) {
                     ForEach(usuals, id: \.key) { u in
                         Button { Task { await model.chooseUsual(u) } } label: {
-                            Text(u.kcal.map { "\(u.title) · \($0) kcal" } ?? u.title).nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.85))
-                                .padding(.horizontal, 12).frame(minHeight: 34).background(Capsule().fill(.white.opacity(0.08)))
+                            Text(u.kcal.map { "\(u.title) · \($0) kcal" } ?? u.title).nkFont(12.5, .medium).foregroundStyle(VK.fg.opacity(0.85))
+                                .padding(.horizontal, 12).frame(minHeight: 34).background(Capsule().fill(VK.fg.opacity(0.08)))
                         }
                         .buttonStyle(.plain)
                     }
@@ -785,20 +785,20 @@ private struct MealComposerHost: View {
                     NKGlyph("camera-ink", tint, size: 26)
                 }
                 VStack(spacing: 4) {
-                    Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért").nkFont(17, design: .serif).foregroundStyle(.white)
+                    Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért").nkFont(17, design: .serif).foregroundStyle(VK.fg)
                     Text(model.kind == .drink ? "Boop felismeri, mi van benne és mennyi" : "Boop felismeri, mi van rajta és mennyi").nkFont(13).foregroundStyle(.etelSoft)
                 }
                 HStack(spacing: 8) {
                     Button { choosePhoto() } label: {
                         Text(PhotoCapture.cameraAvailable ? "Fotózok" : "Képet választok").nkFont(14.5, .semibold).foregroundStyle(NK.ground)
-                            .padding(.horizontal, 20).frame(height: 42).background(Capsule().fill(.white.opacity(0.95)))
+                            .padding(.horizontal, 20).frame(height: 42).background(Capsule().fill(VK.fg.opacity(0.95)))
                     }
                     .buttonStyle(.plain)
                     if PhotoCapture.cameraAvailable {
                         Button { showLibrary = true } label: {
-                            Text("Képtárból").nkFont(14.5, .medium).foregroundStyle(.white)
+                            Text("Képtárból").nkFont(14.5, .medium).foregroundStyle(VK.fg)
                                 .padding(.horizontal, 18).frame(height: 42)
-                                .background(Capsule().fill(.white.opacity(0.1)).overlay(Capsule().stroke(.white.opacity(0.18))))
+                                .background(Capsule().fill(VK.fg.opacity(0.1)).overlay(Capsule().stroke(VK.fg.opacity(0.18))))
                         }
                         .buttonStyle(.plain)
                     }
@@ -820,8 +820,8 @@ private struct MealComposerHost: View {
 
     private func photoButton(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(12.5, .semibold).foregroundStyle(.white)
-                .padding(.horizontal, 12).frame(minHeight: 32).background(Capsule().fill(.black.opacity(0.5)))
+            Text(title).nkFont(12.5, .semibold).foregroundStyle(VK.fg)
+                .padding(.horizontal, 12).frame(minHeight: 32).background(Capsule().fill(VK.scrim(0.5)))
         }
         .buttonStyle(.plain)
     }
@@ -830,30 +830,30 @@ private struct MealComposerHost: View {
     private var words: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                NKGlyph("pen-sun", .white.opacity(0.7), size: 13)
+                NKGlyph("pen-sun", VK.fg.opacity(0.7), size: 13)
                 NKMono(model.hasPhoto ? "SEGÍTS BOOPNAK A FOTÓHOZ" : "VAGY ÍRD LE")
             }
             TextField("", text: $model.text,
-                      prompt: Text(model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes" : model.kind == .drink ? "pl. gombakávé zabtejjel mézzel" : "pl. vacsora: csirke rizzsel és salátával").foregroundStyle(.white.opacity(0.7)),
+                      prompt: Text(model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes" : model.kind == .drink ? "pl. gombakávé zabtejjel mézzel" : "pl. vacsora: csirke rizzsel és salátával").foregroundStyle(VK.fg.opacity(0.7)),
                       axis: .vertical)
                 .lineLimit(2...5)
-                .nkFont(15).foregroundStyle(.white).focused($typing)
+                .nkFont(15).foregroundStyle(VK.fg).focused($typing)
                 .padding(.horizontal, 16).padding(.vertical, 14)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.07)))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(typing ? tint.opacity(0.6) : .white.opacity(0.12)))
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.07)))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(typing ? tint.opacity(0.6) : VK.fg.opacity(0.12)))
         }
     }
 
     private func entrance(_ glyph: String, _ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 7) {
-                NKGlyph(glyph, .white, size: 19)
-                Text(title).nkFont(12.5, .semibold).foregroundStyle(.white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
+                NKGlyph(glyph, VK.fg, size: 19)
+                Text(title).nkFont(12.5, .semibold).foregroundStyle(VK.fg.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity).frame(height: 66)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-                shape.fill(.white.opacity(0.08)).overlay(shape.stroke(.white.opacity(0.14)))
+                shape.fill(VK.fg.opacity(0.08)).overlay(shape.stroke(VK.fg.opacity(0.14)))
             }
             .contentShape(Rectangle())
         }
@@ -861,7 +861,7 @@ private struct MealComposerHost: View {
     }
 
     private func problemLine(_ text: String) -> some View {
-        Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+        Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("Gond: \(text)")
     }
 
@@ -896,12 +896,12 @@ private struct MealComposerHost: View {
                 NKCardPhoto(Image(uiImage: image), hue: .fuel, height: 150).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             Text("\(model.hasPhoto ? "A fotó" : "A leírás") a telefonodon van. Amint lesz net, kiszámolom, és egy koppintással jóváhagyod — addig semmi nem mentődik el.")
-                .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-            if let note = model.usualNote { Text(note).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true) }
+                .nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            if let note = model.usualNote { Text(note).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true) }
             if let chip = model.chip { OfflineChip(chip) }
             Button { onDone(.toast("Eltettem a telefonra")) } label: {
                 Text("Rendben").nkFont(16, .semibold).foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 50)
-                    .background(Capsule().fill(.white.opacity(0.95)))
+                    .background(Capsule().fill(VK.fg.opacity(0.95)))
             }
             .buttonStyle(.plain)
         }
@@ -938,7 +938,7 @@ private struct MealComposerHost: View {
             EtelSheetCard(label: "A TÁNYÉRON", trailing: "\(draft.items.count) tétel") {
                 if draft.items.isEmpty {
                     Text("Nem ismertem fel semmit. Tegyél hozzá lent egy receptet, egy kamra-tételt, vagy írd le másképp.")
-                        .nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(spacing: 10) {
                     ForEach(Array(draft.items.enumerated()), id: \.offset) { i, item in line(i, item) }
@@ -959,14 +959,14 @@ private struct MealComposerHost: View {
                     entrance("search-ink", "Vonalkód") { scan.reset(); model.addMore(.barcode) }
                 }
                 HStack(spacing: 8) {
-                    TextField("", text: $model.moreText, prompt: Text("…vagy írd le, mi volt még").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
-                        .lineLimit(1...3).nkFont(15).foregroundStyle(.white).focused($typing)
+                    TextField("", text: $model.moreText, prompt: Text("…vagy írd le, mi volt még").foregroundStyle(VK.fg.opacity(0.7)), axis: .vertical)
+                        .lineLimit(1...3).nkFont(15).foregroundStyle(VK.fg).focused($typing)
                         .padding(.horizontal, 16).padding(.vertical, 12)
-                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.07)))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(.white.opacity(0.12)))
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.07)))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(VK.fg.opacity(0.12)))
                     Button { typing = false; Task { await model.addFromBoop(photo: nil) } } label: {
                         NKGlyph("plus-ink", NK.ground, size: 18).frame(width: 46, height: 46)
-                            .background(Circle().fill(.white.opacity(model.moreText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.25 : 0.95)))
+                            .background(Circle().fill(VK.fg.opacity(model.moreText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.25 : 0.95)))
                     }
                     .buttonStyle(.plain).disabled(model.moreText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityLabel("Hozzáadom a leírtakat")
@@ -986,9 +986,9 @@ private struct MealComposerHost: View {
                 }
                 .buttonStyle(.plain).disabled(!model.canSave)
                 Button { if model.isEditing { onDone(nil) } else { confirmDiscard = true } } label: {
-                    Text(model.adopted && !model.isEditing ? "Elvetem" : "Mégsem").nkFont(15).foregroundStyle(.white.opacity(0.85))
+                    Text(model.adopted && !model.isEditing ? "Elvetem" : "Mégsem").nkFont(15).foregroundStyle(VK.fg.opacity(0.85))
                         .padding(.horizontal, 20).frame(height: 52)
-                        .background(Capsule().fill(.white.opacity(0.1)).overlay(Capsule().stroke(.white.opacity(0.18))))
+                        .background(Capsule().fill(VK.fg.opacity(0.1)).overlay(Capsule().stroke(VK.fg.opacity(0.18))))
                 }
                 .buttonStyle(.plain)
             }
@@ -996,7 +996,7 @@ private struct MealComposerHost: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+        Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
     }
 
     @State private var savingProblem: String?
@@ -1025,7 +1025,7 @@ private struct MealComposerHost: View {
                 EtelMedallion(glyph: glyph, size: 40, lit: item.source != .estimate)
                 VStack(alignment: .leading, spacing: 4) {
                     TextField("", text: Binding(get: { item.name }, set: { model.rename(i, $0) }))
-                        .nkFont(16, .medium).foregroundStyle(.white)
+                        .nkFont(16, .medium).foregroundStyle(VK.fg)
                     EtelPill(text: sourceTag(item), tone: doubt ? .warn : (item.source == .estimate ? .plain : .hue))
                 }
                 // A long recipe name in the source pill must truncate, never widen the whole sheet (mezo-r36n9.298).
@@ -1035,14 +1035,14 @@ private struct MealComposerHost: View {
                     HStack(spacing: 4) {
                         VKMacroIcon(macro: .kcal, size: 20)
                         Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
-                            .foregroundStyle(.white).monospacedDigit()
+                            .foregroundStyle(VK.fg).monospacedDigit()
                     }
                     Text("kcal").nkFont(11).foregroundStyle(.etelSoft)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(huInt(Int(c.kcal.rounded()))) kilokalória")
             }
-            Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+            Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
             // 2 · how much
             HStack(spacing: 10) {
                 Text("Mennyiség").nkFont(13).foregroundStyle(.etelSoft)
@@ -1052,14 +1052,14 @@ private struct MealComposerHost: View {
                     HStack(spacing: 4) {
                         TextField("", value: Binding(get: { item.amount }, set: { model.setAmount(i, $0) }), format: .number)
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                            .font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
+                            .font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(VK.fg)
                             .frame(width: 58).accessibilityLabel("\(item.name) mennyisége")
                         Text(item.unit).nkFont(13).foregroundStyle(.etelSoft).frame(minWidth: 28, alignment: .leading)
                     }
                     .padding(.horizontal, 6)
                     stepButton("+", "\(item.name) több") { model.setAmount(i, item.amount + step) }
                 }
-                .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
+                .background(Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
             }
             // 3 · its macros, and the way off the plate
             HStack(spacing: 6) {
@@ -1068,9 +1068,9 @@ private struct MealComposerHost: View {
                 VKMacroChip(macro: .fat, amount: c.f)
                 Spacer(minLength: 6)
                 Button { model.remove(i) } label: {
-                    Text("Leveszem").nkFont(12.5, .medium).foregroundStyle(.white.opacity(0.7))
+                    Text("Leveszem").nkFont(12.5, .medium).foregroundStyle(VK.fg.opacity(0.7))
                         .padding(.horizontal, 12).frame(minHeight: 30)
-                        .background(Capsule().stroke(.white.opacity(0.22)))
+                        .background(Capsule().stroke(VK.fg.opacity(0.22)))
                 }
                 .buttonStyle(.plain).accessibilityLabel("\(item.name) levétele a tányérról")
             }
@@ -1081,15 +1081,15 @@ private struct MealComposerHost: View {
         .padding(14)
         .background {
             if look.card?.shine == true { VKGlass(radius: 20) }
-            else { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.05)) }
+            else { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.05)) }
         }
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .stroke(doubt ? Color(red: 0.96, green: 0.78, blue: 0.38).opacity(0.45) : .white.opacity(look.card?.shine == true ? 0 : 0.1)))
+            .stroke(doubt ? Color(red: 0.96, green: 0.78, blue: 0.38).opacity(0.45) : VK.fg.opacity(look.card?.shine == true ? 0 : 0.1)))
     }
 
     private func stepButton(_ sign: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(sign).font(.custom(Lagy.outfitFamily, size: 20).weight(.medium)).foregroundStyle(.white)
+            Text(sign).font(.custom(Lagy.outfitFamily, size: 20).weight(.medium)).foregroundStyle(VK.fg)
                 .frame(width: 40, height: 40).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel(label)
@@ -1114,15 +1114,15 @@ private struct MealComposerHost: View {
     @ViewBuilder private var list: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let problem = model.listProblem {
-                Text(problem).nkFont(14).foregroundStyle(.white.opacity(0.75))
+                Text(problem).nkFont(14).foregroundStyle(VK.fg.opacity(0.75))
                 Button { Task { await model.loadLists() } } label: {
                     Text("Újra").nkFont(14, .semibold).foregroundStyle(NK.ground).padding(.horizontal, 18).frame(minHeight: 38)
-                        .background(Capsule().fill(.white.opacity(0.95)))
+                        .background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
                 .buttonStyle(.plain)
             } else if model.stage == .recipes {
                 if let recipes = model.recipes {
-                    if recipes.isEmpty { Text("Még nincs mentett recepted.").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
+                    if recipes.isEmpty { Text("Még nincs mentett recepted.").nkFont(14).foregroundStyle(VK.fg.opacity(0.7)) }
                     else { recipeFinder(recipes) }
                     ForEach(filterRecipes(recipes, query: listQuery).filter { listFilter == nil || $0.category == listFilter }) { r in
                         row(r.name, "adagonként", chips: [(.kcal, r.macros.kcal / Double(max(r.servings, 1))), (.protein, r.perServing.p)],
@@ -1131,7 +1131,7 @@ private struct MealComposerHost: View {
                 } else { loadingRow }
             } else if model.stage == .usuals {
                 if let usuals = model.usuals {
-                    if usuals.isEmpty { Text("Még nincs elég rögzített étkezésed ahhoz, hogy szokásosat mondjak — pár nap után itt lesznek.").nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true) }
+                    if usuals.isEmpty { Text("Még nincs elég rögzített étkezésed ahhoz, hogy szokásosat mondjak — pár nap után itt lesznek.").nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true) }
                     ForEach(usuals) { u in
                         row(u.title, usualMealLine(u), glyph: "repeat-peach") { Task { await model.chooseUsual(u) } }
                     }
@@ -1139,7 +1139,7 @@ private struct MealComposerHost: View {
             } else {
                 if let shelf = model.shelf {
                     let rows = shelf.filter { $0.kind == "food" && DraftItem(pantry: $0) != nil }
-                    if rows.isEmpty { Text("A kamrád még üres, vagy nincs benne étel.").nkFont(14).foregroundStyle(.white.opacity(0.7)) }
+                    if rows.isEmpty { Text("A kamrád még üres, vagy nincs benne étel.").nkFont(14).foregroundStyle(VK.fg.opacity(0.7)) }
                     else { shelfFinder(rows) }
                     ForEach(Array(filterShelf(rows, query: listQuery, category: listFilter).enumerated()), id: \.offset) { _, p in
                         row(p.name, "kcal / \(Int(p.per ?? 0)) \(p.unit ?? "")", chips: [(.kcal, p.kcal ?? 0)],
@@ -1148,8 +1148,8 @@ private struct MealComposerHost: View {
                 } else { loadingRow }
             }
             Button { model.adding ? model.cancelAdding() : model.show(.pick) } label: {
-                Text("Vissza").nkFont(15).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(.white.opacity(0.1)))
+                Text("Vissza").nkFont(15).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(VK.fg.opacity(0.1)))
             }
             .buttonStyle(.plain)
         }
@@ -1192,7 +1192,7 @@ private struct MealComposerHost: View {
             HStack(spacing: 12) {
                 EtelMedallion(glyph: glyph, size: 42)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(title).nkFont(15.5, .medium).foregroundStyle(VK.fg).lineLimit(2).multilineTextAlignment(.leading)
                     HStack(spacing: 8) {
                         ForEach(chips, id: \.0) { VKMacroChip(macro: $0.0, amount: $0.1, iconSize: 14, capsule: false) }
                         Text(sub).nkFont(12.5).foregroundStyle(.etelSoft)
@@ -1227,7 +1227,7 @@ struct MealTimeRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                NKGlyph("clock-ink", .white.opacity(0.7), size: 14)
+                NKGlyph("clock-ink", VK.fg.opacity(0.7), size: 14)
                 NKMono(model.kind == .drink ? "MIKOR ITTAD" : "MIKOR ETTED")
                 Spacer(minLength: 8)
                 Text("\(etelSlotLabel(model.slot(at: model.capturedAt))) · \(label)")
@@ -1258,9 +1258,9 @@ struct MealTimeRow: View {
 
     private func chip(_ text: String, on: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+            Text(text).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
                 .padding(.horizontal, 12).frame(minHeight: 34)
-                .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.08)))
+                .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.08)))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -1350,7 +1350,7 @@ struct MealScanView: View {
                 .contentTransition(.opacity)
         }
         .padding(.horizontal, 16).frame(height: 40)
-        .background(Capsule().fill(.white.opacity(0.95)))
+        .background(Capsule().fill(VK.fg.opacity(0.95)))
     }
 
     /// Four corner marks, the way a viewfinder frames what it is looking at.
@@ -1363,7 +1363,7 @@ struct MealScanView: View {
                 p.move(to: CGPoint(x: w, y: h - l)); p.addLine(to: CGPoint(x: w, y: h)); p.addLine(to: CGPoint(x: w - l, y: h))
                 p.move(to: CGPoint(x: l, y: h)); p.addLine(to: CGPoint(x: 0, y: h)); p.addLine(to: CGPoint(x: 0, y: h - l))
             }
-            .stroke(.white.opacity(0.9), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            .stroke(VK.fg.opacity(0.9), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         }
     }
 }

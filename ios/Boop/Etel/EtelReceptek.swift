@@ -263,7 +263,7 @@ struct EtelReceptek: View {
                         .padding(5).background(Circle().fill(NK.ground.opacity(0.78))).padding(10)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(r.name).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                    Text(r.name).nkFont(15.5, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.leading)
                         .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                     Text("\(etelSlotLabel(r.category)) · \(huInt(Int(s.kcal.rounded())))\u{a0}kcal · \(Int(s.p.rounded()))\u{a0}g\u{a0}fehérje")
                         .nkFont(12.5).foregroundStyle(.etelSoft).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
@@ -322,7 +322,7 @@ struct EtelReceptek: View {
                 }
                 .frame(width: 40, height: 40).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).nkFont(15, .semibold).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    Text(title).nkFont(15, .semibold).foregroundStyle(VK.fg).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                         .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.75)
                         .fixedSize(horizontal: false, vertical: true).layoutPriority(1)
                     Text(sub).nkFont(12).foregroundStyle(.etelSoft).multilineTextAlignment(.leading)
@@ -362,7 +362,7 @@ struct EtelReceptek: View {
                         Text("Menübe jöhet · \(menuAllowed.count)").nkFont(13.5, menuOnly ? .semibold : .regular)
                             .foregroundStyle(menuOnly ? AnyShapeStyle(NK.ground) : AnyShapeStyle(.etelSoft))
                             .padding(.horizontal, 13).padding(.vertical, 8)
-                            .background(Capsule().fill(menuOnly ? .white.opacity(0.92) : .white.opacity(0.1)))
+                            .background(Capsule().fill(menuOnly ? VK.fg.opacity(0.92) : VK.fg.opacity(0.1)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(menuOnly ? [.isSelected] : [])
@@ -381,7 +381,7 @@ struct EtelReceptek: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.id) { k, r in
-                    if k > 0 { Rectangle().fill(.white.opacity(0.16)).frame(height: 0.5).padding(.leading, typeSize.isAccessibilitySize ? 0 : 96) }
+                    if k > 0 { Rectangle().fill(VK.fg.opacity(0.16)).frame(height: 0.5).padding(.leading, typeSize.isAccessibilitySize ? 0 : 96) }
                     recipeRow(r)
                     EtelMenuToggleRow(recipe: r, leading: typeSize.isAccessibilitySize ? 0 : 96)
                 }
@@ -434,7 +434,7 @@ struct EtelReceptek: View {
     private func recipeName(_ r: Recipe, probe: Bool) -> some View {
         let longest = String(r.name.split { $0 == " " || $0 == "-" }.max { $0.count < $1.count } ?? "")
         return VStack(alignment: .leading, spacing: 0) {
-            Text(r.name).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+            Text(r.name).nkFont(15.5, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             if probe { Text(longest + "-").nkFont(15.5, .medium).fixedSize().frame(height: 0).hidden() }
@@ -465,10 +465,10 @@ struct RecipeBadgeView: View {
     let badge: DraftBadge
     var body: some View {
         Text(badge.text).nkFont(10.5, .semibold)
-            .foregroundStyle(badge.tone == .stop ? NK.ground : .white.opacity(0.9))
+            .foregroundStyle(badge.tone == .stop ? NK.ground : VK.fg.opacity(0.9))
             .padding(.horizontal, 8).padding(.vertical, 3).fixedSize(horizontal: false, vertical: true)
-            .background(Capsule().fill(badge.tone == .stop ? .white.opacity(0.92) : .white.opacity(badge.tone == .warn ? 0.22 : 0.1)))
-            .overlay(Capsule().stroke(.white.opacity(badge.tone == .processed ? 0.35 : 0), lineWidth: 1))
+            .background(Capsule().fill(badge.tone == .stop ? VK.fg.opacity(0.92) : VK.fg.opacity(badge.tone == .warn ? 0.22 : 0.1)))
+            .overlay(Capsule().stroke(VK.fg.opacity(badge.tone == .processed ? 0.35 : 0), lineWidth: 1))
     }
 }
 
@@ -484,7 +484,7 @@ struct EtelMixBar: View {
     /// A lit part glows in the hue; a part with strength 0 („nincs adat") is a quiet white.
     private func tint(_ p: EtelMixPart) -> Color {
         if let color, p.strength > 0 { return color(p) }
-        return p.strength > 0 ? hue.glow.opacity(0.25 + 0.75 * p.strength) : .white.opacity(0.22)
+        return p.strength > 0 ? hue.glow.opacity(0.25 + 0.75 * p.strength) : VK.fg.opacity(0.22)
     }
 
     var body: some View {
@@ -530,7 +530,7 @@ struct EtelHeroStats: View {
                 ForEach(stats) { s in
                     VStack(alignment: .leading, spacing: 2) {
                         Text([s.value ?? "–", s.unit].filter { !$0.isEmpty }.joined(separator: " "))
-                            .nkFont(26, s.hot ? .semibold : .regular).foregroundStyle(s.hot ? look.hot ?? hue.glow : .white).monospacedDigit()
+                            .nkFont(26, s.hot ? .semibold : .regular).foregroundStyle(s.hot ? look.hot ?? hue.glowText : VK.fg).monospacedDigit()
                         Text(s.label).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)

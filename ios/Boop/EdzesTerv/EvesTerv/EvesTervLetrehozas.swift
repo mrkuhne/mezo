@@ -73,14 +73,14 @@ struct EvesTervLetrehozas: View {
                 stepButton("chevron.right", "Egy héttel később", enabled: true) { model.stepStart(by: 1) }
             }
             .padding(6)
-            .background(Capsule().fill(.white.opacity(0.07)).overlay(Capsule().strokeBorder(.white.opacity(0.10))))
+            .background(Capsule().fill(VK.fg.opacity(0.07)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.10))))
         }
     }
 
     private func stepButton(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(enabled ? VK.ink : VK.ink3.opacity(0.6))
-                .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(enabled ? 0.1 : 0.04)))
+                .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(enabled ? 0.1 : 0.04)))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -221,7 +221,7 @@ struct EvesChip: View {
             .padding(.horizontal, 14).frame(minHeight: 44)
             .background {
                 if on { Capsule().fill(.white) }
-                else { Capsule().fill(.white.opacity(0.085)).overlay(Capsule().strokeBorder(.white.opacity(0.12))) }
+                else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
             }
             .opacity(enabled ? 1 : 0.4)
             .contentShape(Capsule())

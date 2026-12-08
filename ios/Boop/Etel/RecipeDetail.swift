@@ -107,7 +107,7 @@ struct RecipeDetailPage: View {
             .task(id: proseWriting) { if proseWriting { await pollProse(recipe) } }
         } else {
             page(title: "Nincs meg ez a recept") {
-                Text("Úgy tűnik, már nincs a könyvtáradban.").nkFont(14).foregroundStyle(.white.opacity(0.7))
+                Text("Úgy tűnik, már nincs a könyvtáradban.").nkFont(14).foregroundStyle(VK.fg.opacity(0.7))
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             }
         }
@@ -155,7 +155,7 @@ struct RecipeDetailPage: View {
     private func actionBar(_ r: Recipe) -> some View {
         Button { Task { await log(r) } } label: {
             Label(logging ? "Rögzítem…" : "Megeszem 1 adagot", systemImage: "fork.knife").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(.white.opacity(0.95)))
+                .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(VK.fg.opacity(0.95)))
         }
         .buttonStyle(.plain)
         .disabled(logging)
@@ -171,8 +171,8 @@ struct RecipeDetailPage: View {
                 Button("Kiválasztok egyet", systemImage: "photo") { showLibrary = true }
             } label: {
                 HStack(spacing: 6) {
-                    NKGlyph("camera-ink", .white.opacity(0.7), size: 14)
-                    Text(busyPhoto ? "Feltöltöm…" : (r.hasImage ? "Fotó cseréje" : "Fotó hozzáadása")).nkFont(13.5, .medium).foregroundStyle(.white.opacity(0.75))
+                    NKGlyph("camera-ink", VK.fg.opacity(0.7), size: 14)
+                    Text(busyPhoto ? "Feltöltöm…" : (r.hasImage ? "Fotó cseréje" : "Fotó hozzáadása")).nkFont(13.5, .medium).foregroundStyle(VK.fg.opacity(0.75))
                 }
                 .frame(minHeight: 40).contentShape(Rectangle())
             }
@@ -206,8 +206,8 @@ struct RecipeDetailPage: View {
                         Text("A pontszám részleteit most nem érem el.").nkFont(13.5).foregroundStyle(.etelSoft)
                             .fixedSize(horizontal: false, vertical: true)
                         Button { breakdownState = .loading; Task { await loadExtras(r) } } label: {
-                            Text("Újra").nkFont(13, .semibold).foregroundStyle(.white).padding(.horizontal, 14).frame(height: 34)
-                                .background(Capsule().stroke(.white.opacity(0.4)))
+                            Text("Újra").nkFont(13, .semibold).foregroundStyle(VK.fg).padding(.horizontal, 14).frame(height: 34)
+                                .background(Capsule().stroke(VK.fg.opacity(0.4)))
                         }
                         .buttonStyle(.plain)
                     }
@@ -284,7 +284,7 @@ struct RecipeDetailPage: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(r.ingredients.enumerated()), id: \.offset) { k, i in
-                        if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                        if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                         EtelIngredientRow(name: i.name, amount: amountText(i))
                     }
                 }
@@ -301,13 +301,13 @@ struct RecipeDetailPage: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(k + 1)").font(.custom(Lagy.outfitFamily, size: 13).weight(.semibold)).foregroundStyle(Hue.fuel.glow)
                         .frame(width: 26, height: 26).background(Circle().fill(Hue.fuel.glow.opacity(0.15)))
-                    Text(step).nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
+                    Text(step).nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 3)
                 }
             }
             if let url = r.sourceUrl {
                 HStack(spacing: 8) {
-                    NKGlyph("link-deep", .white.opacity(0.55), size: 14)
+                    NKGlyph("link-deep", VK.fg.opacity(0.55), size: 14)
                     Text(url).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1).truncationMode(.middle)
                 }
                 .padding(.top, 4)
@@ -323,9 +323,9 @@ struct RecipeDetailPage: View {
                 if logs.isEmpty { Text("Még nem ettél belőle.").nkFont(14).foregroundStyle(.etelSoft) }
                 VStack(spacing: 0) {
                     ForEach(Array(logs.prefix(6).enumerated()), id: \.element.id) { k, l in
-                        if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                        if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                         HStack(spacing: 10) {
-                            Text(recipeLogLine(l)).nkFont(14).foregroundStyle(.white.opacity(0.85))
+                            Text(recipeLogLine(l)).nkFont(14).foregroundStyle(VK.fg.opacity(0.85))
                             Spacer(minLength: 6)
                             if let score = l.score { EtelScoreRing(points: Int((score * 100).rounded()), size: 30) }
                         }

@@ -33,10 +33,10 @@ public struct NKWhenRow: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                NKGlyph("clock-ink", .white.opacity(0.7), size: 14)
+                NKGlyph("clock-ink", VK.fg.opacity(0.7), size: 14)
                 NKMono(eyebrow)
                 Spacer(minLength: 8)
-                Text(label).nkFont(13, .medium).foregroundStyle(hue.glow)
+                Text(label).nkFont(13, .medium).foregroundStyle(hue.glowText)
             }
             HStack(spacing: 8) {
                 chip(withTime ? "Most" : "Ma", on: pick == .now && !picking) { picking = false; onNow() }
@@ -61,9 +61,9 @@ public struct NKWhenRow: View {
 
     private func chip(_ text: String, on: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+            Text(text).nkFont(12.5, .medium).foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
                 .padding(.horizontal, 12).frame(minHeight: 34)
-                .background(Capsule().fill(on ? .white.opacity(0.92) : .white.opacity(0.08)))
+                .background(Capsule().fill(on ? VK.fg.opacity(0.92) : VK.fg.opacity(0.08)))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

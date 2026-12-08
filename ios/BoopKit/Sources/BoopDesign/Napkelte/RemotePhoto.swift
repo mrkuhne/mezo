@@ -38,7 +38,7 @@ public struct NKRemoteThumb: View {
     }
 
     private var fallback: some View {
-        ZStack { Color.white.opacity(0.08); NKGlyph(glyph, .white.opacity(0.65), size: size * 0.4) }
+        ZStack { VK.fg.opacity(0.08); NKGlyph(glyph, VK.fg.opacity(0.65), size: size * 0.4) }
     }
 }
 
@@ -79,7 +79,7 @@ public struct NKRemoteBanner: View {
     private var fallback: some View {
         ZStack {
             LinearGradient(colors: NK.deepGround(hue), startPoint: .top, endPoint: .bottom)
-            NKGlyph(glyph, .white.opacity(0.2), size: 44)
+            NKGlyph(glyph, VK.fg.opacity(0.2), size: 44)
         }
     }
 }

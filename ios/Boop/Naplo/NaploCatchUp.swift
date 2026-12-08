@@ -147,8 +147,8 @@ struct NaploCatchUpBlock: View {
             }
         }
         .padding(.horizontal, 10).frame(minHeight: 32)
-        .background(Capsule().fill(.white.opacity(done ? 0.10 : 0.05)))
-        .overlay(Capsule().strokeBorder(.white.opacity(0.10), lineWidth: 1))
+        .background(Capsule().fill(VK.fg.opacity(done ? 0.10 : 0.05)))
+        .overlay(Capsule().strokeBorder(VK.fg.opacity(0.10), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(CheckinFlow.momentName(m)): \(done ? "megvolt" : "kimaradt")")
     }
@@ -201,11 +201,11 @@ struct NaploEmptyDayRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(NaploDate.label(date, today: today, calendar: calendar).uppercased())
-                    .nkFont(12, .medium, design: .monospaced).tracking(1.2).foregroundStyle(.white.opacity(0.65))
+                    .nkFont(12, .medium, design: .monospaced).tracking(1.2).foregroundStyle(VK.fg.opacity(0.65))
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.4))
             }
-            Text("Erről a napról még nincs semmi.").nkFont(14).foregroundStyle(.white.opacity(0.55))
+            Text("Erről a napról még nincs semmi.").nkFont(14).foregroundStyle(VK.fg.opacity(0.55))
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
         .contentShape(Rectangle())

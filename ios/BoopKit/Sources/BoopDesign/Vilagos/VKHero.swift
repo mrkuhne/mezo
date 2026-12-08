@@ -10,7 +10,7 @@ public enum VKHeroTone: Sendable {
 
     /// Each deep tone with its light-mode answer: the same hue, lifted to a pastel that fades into the light ground
     /// towards the bottom row (§13), never an inverted colour.
-    var colors: [Color] {
+    public var colors: [Color] {
         darkColors.enumerated().map { i, d in Color.vk(d.color, light: d.pastel(row: i / 3)) }
     }
 

@@ -253,14 +253,14 @@ struct MaBelow: View {
     /// `range` nil = the phase's clock range; Napközben passes its timeline's real span ("" hides it).
     private func phaseHead(_ p: DayPhase, range: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(p.name).nkFont(28, design: .serif).foregroundStyle(.white)
+            Text(p.name).nkFont(28, design: .serif).foregroundStyle(VK.fg)
             let r = range ?? phaseRange(p)
-            if !r.isEmpty { Text(r).nkFont(12, design: .monospaced).foregroundStyle(.white.opacity(0.5)) }
+            if !r.isEmpty { Text(r).nkFont(12, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5)) }
             Spacer()
             if p == phase {
                 HStack(spacing: 6) {
                     NowPulse(hue: ctx.hue).frame(width: 18)
-                    Text("MOST").nkFont(11, .bold, design: .monospaced).foregroundStyle(.white)
+                    Text("MOST").nkFont(11, .bold, design: .monospaced).foregroundStyle(VK.fg)
                 }
             }
         }
@@ -279,20 +279,20 @@ struct MaBelow: View {
                 Button { withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { planOpen = true } } label: {
                     HStack(spacing: 14) {
                         ZStack {
-                            Circle().fill(planAccepted ? .white.opacity(0.9) : .white.opacity(0.1))
-                            NKGlyph(planAccepted ? "check-ink" : "clock-ink", planAccepted ? NK.ground : .white.opacity(0.8), size: 16)
+                            Circle().fill(planAccepted ? VK.fg.opacity(0.9) : VK.fg.opacity(0.1))
+                            NKGlyph(planAccepted ? "check-ink" : "clock-ink", planAccepted ? NK.ground : VK.fg.opacity(0.8), size: 16)
                         }
                         .frame(width: 38, height: 38)
                         let summary = planSummary(accepted: planAccepted, acceptedAt: planAcceptedAt > 0 ? Date(timeIntervalSince1970: planAcceptedAt) : nil,
                                                   rows: rows.count, goal: ritmus?.goal(on: today)?.text, calendar: ritmus?.calendar ?? .current)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(summary.title).nkFont(16, .medium).foregroundStyle(.white)
+                            Text(summary.title).nkFont(16, .medium).foregroundStyle(VK.fg)
                             if let sub = collapsedSub(summary.sub) {
-                                Text(sub).nkFont(13.5).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+                                Text(sub).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1)
                             }
                         }
                         Spacer()
-                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.5))
+                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.5))
                     }
                     .padding(16).contentShape(Rectangle()).nkGlass()
                 }
@@ -321,7 +321,7 @@ struct MaBelow: View {
                 Spacer()
                 if planAccepted || phase != .reggel {
                     Button { withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { planOpen = false } } label: {
-                        Image(systemName: "chevron.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.5))
+                        Image(systemName: "chevron.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.5))
                             .frame(width: 32, height: 32)
                     }
                     .buttonStyle(.plain)
@@ -332,24 +332,24 @@ struct MaBelow: View {
             // B7: the morning verdict leads the plan (spike screen 01); without a capacity block nothing changes
             if let capacity = brief.capacity {
                 MaVerdictRow(capacity: capacity) { onLink(.day) }
-                Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
             }
             if rows.isEmpty {
-                Text("Ma nincs tervezett pont.").nkFont(14).foregroundStyle(.white.opacity(0.6)).padding(.vertical, 9)
+                Text("Ma nincs tervezett pont.").nkFont(14).foregroundStyle(VK.fg.opacity(0.6)).padding(.vertical, 9)
             }
             ForEach(Array(rows.enumerated()), id: \.element.id) { k, r in
                 HStack(spacing: 14) {
-                    Text(r.time).nkFont(13, design: .monospaced).foregroundStyle(.white.opacity(0.7)).frame(width: 46, alignment: .leading)
-                    NKGlyph(r.glyph, .white, size: 17).frame(width: 22)
+                    Text(r.time).nkFont(13, design: .monospaced).foregroundStyle(VK.fg.opacity(0.7)).frame(width: 46, alignment: .leading)
+                    NKGlyph(r.glyph, VK.fg, size: 17).frame(width: 22)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(r.title).nkFont(15.5, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                        if !r.sub.isEmpty { Text(r.sub).nkFont(13).foregroundStyle(.white.opacity(0.55)) }
+                        Text(r.title).nkFont(15.5, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
+                        if !r.sub.isEmpty { Text(r.sub).nkFont(13).foregroundStyle(VK.fg.opacity(0.55)) }
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, 9)
                 .accessibilityElement(children: .combine)
-                if k < rows.count - 1 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 60) }
+                if k < rows.count - 1 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 60) }
             }
             if let ritmus {
                 GoalBlock(goal: ritmus.goal(on: today)?.text, suggestions: ritmus.goalSuggestions(brief: brief, date: today),
@@ -392,14 +392,14 @@ struct MaBelow: View {
     private var dayCurveCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Mai nap").nkFont(28, design: .serif).foregroundStyle(.white)
+                Text("Mai nap").nkFont(28, design: .serif).foregroundStyle(VK.fg)
                 Spacer()
                 Button { withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { napodOpen = true } } label: {
                     HStack(spacing: 5) {
                         Text("A napod").nkFont(13.5, .semibold)
                         Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold))
                     }
-                    .foregroundStyle(ctx.hue.glow)
+                    .foregroundStyle(ctx.hue.glowText)
                 }
                 .buttonStyle(.plain)
             }
@@ -426,11 +426,11 @@ struct MaBelow: View {
         if !brief.day.observations.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("Amit ma észrevettem").nkFont(26, design: .serif).foregroundStyle(.white)
+                    Text("Amit ma észrevettem").nkFont(26, design: .serif).foregroundStyle(VK.fg)
                     Text("\(brief.day.observations.count)").nkFont(13, .semibold)
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundStyle(VK.fg.opacity(0.75))
                         .frame(minWidth: 22, minHeight: 22)
-                        .background(Circle().fill(.white.opacity(0.12)))
+                        .background(Circle().fill(VK.fg.opacity(0.12)))
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
@@ -471,7 +471,7 @@ struct MaBelow: View {
         return VStack(alignment: .leading, spacing: 14) {
             if isEmptyDay(stations) {
                 Text(MaText.emptyDay)
-                    .nkFont(15).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(15).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
                     .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
                 if !proposalsInPlan && !shown.isEmpty { proposalCards(compact: false) }
             } else {

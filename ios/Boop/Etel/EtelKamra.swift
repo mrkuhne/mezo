@@ -311,12 +311,12 @@ struct EtelKamra: View {
         Button(action: action) {
             VStack(spacing: 7) {
                 NKGlyph(glyph, primary ? Color(hex: 0x14694B) : tint.bright, size: 20)
-                Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : .white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 6)
+                Text(title).nkFont(12.5, .semibold).foregroundStyle(primary ? NK.ground : VK.fg.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 6)
             }
             .frame(maxWidth: .infinity).frame(height: 66)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-                if primary { shape.fill(.white.opacity(0.95)) }
+                if primary { shape.fill(VK.fg.opacity(0.95)) }
                 else {
                     shape.fill(LinearGradient(colors: tint.paint().fill, startPoint: .topLeading, endPoint: .bottomTrailing))
                         .overlay(shape.stroke(tint.bright.opacity(0.55)))
@@ -346,13 +346,13 @@ struct EtelKamra: View {
                     Text("Ilyet nem találok a kamrádban.").nkFont(14).foregroundStyle(.etelSoft).padding(.vertical, 12)
                 }
                 ForEach(Array(shown.prefix(visible).enumerated()), id: \.element.rowKey) { k, r in
-                    if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 72) }
+                    if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 72) }
                     row(r)
                 }
                 if shown.count > visible {
                     Button { visible += 40 } label: {
-                        Text("Még \(min(40, shown.count - visible)) tétel · összesen \(shown.count)").nkFont(14, .medium).foregroundStyle(.white.opacity(0.85))
-                            .frame(maxWidth: .infinity).frame(minHeight: 44).background(Capsule().fill(.white.opacity(0.08)))
+                        Text("Még \(min(40, shown.count - visible)) tétel · összesen \(shown.count)").nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.85))
+                            .frame(maxWidth: .infinity).frame(minHeight: 44).background(Capsule().fill(VK.fg.opacity(0.08)))
                     }
                     .buttonStyle(.plain).padding(.top, 10)
                 }
@@ -377,7 +377,7 @@ struct EtelKamra: View {
                 Text("A katalógusban sincs ilyen. Vegyél fel egyet fent.").nkFont(14).foregroundStyle(.etelSoft)
             }
             ForEach(Array(more.enumerated()), id: \.element.rowKey) { k, r in
-                if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 72) }
+                if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 72) }
                 row(r)
             }
         }
@@ -412,7 +412,7 @@ struct EtelKamra: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(r.name).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                        Text(r.name).nkFont(15.5, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         if !kind.isEmpty { Text(kind).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1) }
                     }

@@ -26,8 +26,8 @@ struct DimensionGrid: View {
                 Button { onTap(e) } label: {
                     VStack(spacing: 5) {
                         Text(e.points.map(String.init) ?? "–").font(.custom(Lagy.outfitFamily, size: 17).weight(.medium))
-                            .foregroundStyle(e.points == nil ? .white.opacity(0.45) : .white)
-                        Capsule().fill(.white.opacity(0.1)).frame(height: 3)
+                            .foregroundStyle(e.points == nil ? VK.fg.opacity(0.45) : VK.fg)
+                        Capsule().fill(VK.fg.opacity(0.1)).frame(height: 3)
                             .overlay(alignment: .leading) {
                                 GeometryReader { g in
                                     Capsule().fill(Hue.fuel.glow.opacity(0.9)).frame(width: g.size.width * Double(e.points ?? 0) / 100)
@@ -37,7 +37,7 @@ struct DimensionGrid: View {
                             .multilineTextAlignment(.center)
                     }
                     .padding(.vertical, 9).padding(.horizontal, 6).frame(maxWidth: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.06)))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(VK.fg.opacity(0.06)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

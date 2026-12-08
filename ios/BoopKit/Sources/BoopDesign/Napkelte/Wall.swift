@@ -112,7 +112,7 @@ public struct NKWallHero: View {
                 if let big = item.big {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(big).font(.custom(Lagy.outfitFamily, size: 34).weight(.light))
-                            .foregroundStyle(item.hue.glow).monospacedDigit()
+                            .foregroundStyle(item.hue.glowText).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.6)
                         if !item.bigUnit.isEmpty {
                             Text(item.bigUnit).nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
@@ -223,7 +223,7 @@ public struct NKWallRows: View {
                 HStack(spacing: 14) {
                     if let p = item.primary {
                         Button { onAct(item.id, p) } label: {
-                            Text(p).nkFont(13.5, .semibold).foregroundStyle(item.hue.glow)
+                            Text(p).nkFont(13.5, .semibold).foregroundStyle(item.hue.glowText)
                         }
                         .buttonStyle(.plain)
                     }

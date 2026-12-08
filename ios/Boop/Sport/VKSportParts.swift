@@ -46,7 +46,7 @@ struct SportChipView: View {
             .padding(.horizontal, 12).frame(minHeight: 30)
             .background {
                 if on { Capsule().fill(sportBlueLight) }
-                else { Capsule().fill(.white.opacity(0.085)).overlay(Capsule().strokeBorder(.white.opacity(0.12))) }
+                else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
             }
             .fixedSize()
             .accessibilityAddTraits(on ? .isSelected : [])
@@ -111,7 +111,7 @@ struct SportQuiet: View {
 struct SportSkeleton: View {
     var height: CGFloat = 54
     var body: some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.06)).frame(height: height)
+        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.06)).frame(height: height)
             .accessibilityLabel("Töltöm")
     }
 }
@@ -194,7 +194,7 @@ struct SportStepperCard: View {
     private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
-                .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(0.10)))
+                .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.10)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -211,7 +211,7 @@ struct SportTextCard: View {
         SportFormCard(title) {
             TextField("", text: $text, prompt: Text(prompt).foregroundStyle(VK.ink3), axis: multiline ? .vertical : .horizontal)
                 .font(.body).foregroundStyle(VK.ink).padding(12)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.07)))
                 .accessibilityLabel(title)
         }
     }
@@ -291,7 +291,7 @@ struct SportCarousel<Item: Identifiable, Card: View>: View {
             if items.count > 1 {
                 HStack(spacing: 6) {
                     ForEach(items) { item in
-                        Circle().fill(item.id == current ? sportBlueLight : .white.opacity(0.22)).frame(width: 6, height: 6)
+                        Circle().fill(item.id == current ? sportBlueLight : VK.fg.opacity(0.22)).frame(width: 6, height: 6)
                     }
                 }
                 .accessibilityHidden(true)

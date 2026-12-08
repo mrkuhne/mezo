@@ -166,7 +166,7 @@ struct PantryAddSheet: View {
                           profile: profile, onSaved: onSaved)
         } else {
             NKSheetFrame(hue: .fuel, eyebrow: "KAMRA", title: "Most nem érem el") {
-                Text("Jelentkezz be újra, és utána felvehetsz.").nkFont(15).foregroundStyle(.white.opacity(0.8))
+                Text("Jelentkezz be újra, és utána felvehetsz.").nkFont(15).foregroundStyle(VK.fg.opacity(0.8))
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             }
         }
@@ -234,12 +234,12 @@ private struct PantryAddHost: View {
         case .link:
             VStack(alignment: .leading, spacing: 14) {
                 Text("Illeszd be egy termékoldal címét — kiolvasom belőle a tápértéket. A számokat te hagyod jóvá, mielőtt bármi a kamrádba kerülne.")
-                    .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-                TextField("", text: $url, prompt: Text("https://…").foregroundStyle(.white.opacity(0.9)), axis: .vertical)
+                    .nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                TextField("", text: $url, prompt: Text("https://…").foregroundStyle(VK.fg.opacity(0.9)), axis: .vertical)
                     .lineLimit(1...3).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .nkFont(15).foregroundStyle(.white).focused($typing).accessibilityLabel("A termékoldal címe")
-                    .padding(.horizontal, 18).padding(.vertical, 14).background(Capsule().fill(.white.opacity(0.08)))
-                    .overlay(Capsule().stroke(.white.opacity(0.12)))
+                    .nkFont(15).foregroundStyle(VK.fg).focused($typing).accessibilityLabel("A termékoldal címe")
+                    .padding(.horizontal, 18).padding(.vertical, 14).background(Capsule().fill(VK.fg.opacity(0.08)))
+                    .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
                 if let p = model.problem { problem(p) }
                 primary("Kiolvasom", enabled: !url.trimmingCharacters(in: .whitespaces).isEmpty) { typing = false; Task { await model.readLink(url) } }
                 secondary("Mégsem") { dismiss() }
@@ -247,7 +247,7 @@ private struct PantryAddHost: View {
         case .label:
             VStack(alignment: .leading, spacing: 14) {
                 Text("Fotózd le a termék tápérték-táblázatát — kiolvasom a számokat. Ha bizonytalan, szólok, és a döntés a tiéd.")
-                    .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 if let p = model.problem { problem(p) }
                 primary(PhotoCapture.cameraAvailable ? "Lefotózom a címkét" : "Kiválasztom a képet", enabled: true) {
                     if PhotoCapture.cameraAvailable { showCamera = true } else { showLibrary = true }
@@ -262,28 +262,28 @@ private struct PantryAddHost: View {
 
     private var reading: some View {
         HStack(spacing: 14) {
-            ProgressView().tint(.white)
-            Text(model.activeRoute == .link ? "Elolvasom az oldalt." : "Elolvasom a címkét.").nkFont(15).foregroundStyle(.white.opacity(0.85))
+            ProgressView().tint(VK.fg)
+            Text(model.activeRoute == .link ? "Elolvasom az oldalt." : "Elolvasom a címkét.").nkFont(15).foregroundStyle(VK.fg.opacity(0.85))
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
     }
 
     private func problem(_ text: String) -> some View {
-        Text(text).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true).accessibilityLabel("Gond: \(text)")
+        Text(text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true).accessibilityLabel("Gond: \(text)")
     }
 
     private func primary(_ title: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).nkFont(16, .semibold).foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 50)
-                .background(Capsule().fill(.white.opacity(enabled ? 0.95 : 0.3)))
+                .background(Capsule().fill(VK.fg.opacity(enabled ? 0.95 : 0.3)))
         }
         .buttonStyle(.plain).disabled(!enabled)
     }
 
     private func secondary(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(15).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
-                .background(Capsule().fill(.white.opacity(0.1)))
+            Text(title).nkFont(15).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
+                .background(Capsule().fill(VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain)
     }
@@ -306,12 +306,12 @@ struct PantryConfirm: View {
                 field("Név", text: $m.food.name)
                 field("Márka (nem kötelező)", text: Binding(get: { m.food.brand ?? "" }, set: { m.food.brand = $0.isEmpty ? nil : $0 }))
                 HStack {
-                    Text("Kategória").nkFont(14).foregroundStyle(.white.opacity(0.8))
+                    Text("Kategória").nkFont(14).foregroundStyle(VK.fg.opacity(0.8))
                     Spacer(minLength: 6)
                     Picker("Kategória", selection: Binding(get: { m.food.category ?? "other" }, set: { m.food.category = $0 })) {
                         ForEach(NewPantryFood.categories, id: \.key) { Text($0.label).tag($0.key) }
                     }
-                    .pickerStyle(.menu).tint(.white)
+                    .pickerStyle(.menu).tint(VK.fg)
                 }
                 NKMono("A SZÁMOK 100 G-RA")
                 number("Energia (kcal)", $m.food.kcal, required: true)
@@ -323,40 +323,40 @@ struct PantryConfirm: View {
                 number("Só (g)", $m.food.saltG)
                 number("Telített zsír (g)", $m.food.saturatedFatG)
                 HStack {
-                    Text("NOVA").nkFont(14).foregroundStyle(.white.opacity(0.8))
+                    Text("NOVA").nkFont(14).foregroundStyle(VK.fg.opacity(0.8))
                     Spacer(minLength: 6)
                     Picker("NOVA", selection: Binding(get: { m.food.nova ?? 0 }, set: { m.food.nova = $0 == 0 ? nil : $0 })) {
                         Text("nincs adat").tag(0)
                         ForEach(1...4, id: \.self) { Text("\($0)").tag($0) }
                     }
-                    .pickerStyle(.menu).tint(.white)
+                    .pickerStyle(.menu).tint(VK.fg)
                 }
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
 
             notes
-            if let p = m.problem { Text(p).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true).accessibilityLabel("Gond: \(p)") }
+            if let p = m.problem { Text(p).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true).accessibilityLabel("Gond: \(p)") }
             if m.needsLook {
                 Button { m.looked.toggle() } label: {
                     HStack(spacing: 10) {
                         Image(systemName: m.looked ? "checkmark.circle.fill" : "circle").nkFont(18)
                         Text("Átnéztem a számokat — jó így").nkFont(14.5, .medium)
                     }
-                    .foregroundStyle(.white).padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                    .background(Capsule().fill(.white.opacity(m.looked ? 0.2 : 0.1)))
+                    .foregroundStyle(VK.fg).padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .background(Capsule().fill(VK.fg.opacity(m.looked ? 0.2 : 0.1)))
                 }
                 .buttonStyle(.plain).accessibilityAddTraits(m.looked ? .isSelected : [])
             }
             Button { Task { if let row = await m.save() { onSaved(row) } } } label: {
                 Text(m.isReplacing ? (m.saving ? "Mentem…" : "Átírom a kamrában") : (m.saving ? "Felveszem…" : "Felveszem a kamrába")).nkFont(16, .semibold).foregroundStyle(NK.ground)
-                    .frame(maxWidth: .infinity).frame(height: 50).background(Capsule().fill(.white.opacity(m.canSave ? 0.95 : 0.3)))
+                    .frame(maxWidth: .infinity).frame(height: 50).background(Capsule().fill(VK.fg.opacity(m.canSave ? 0.95 : 0.3)))
             }
             .buttonStyle(.plain).disabled(!m.canSave)
             if !m.canSave && !m.saving { Text(why(m)).nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true) }
             if m.route != .manual {
                 Button { m.back() } label: {
-                    Text("Vissza").nkFont(15).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
-                        .background(Capsule().fill(.white.opacity(0.1)))
+                    Text("Vissza").nkFont(15).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
+                        .background(Capsule().fill(VK.fg.opacity(0.1)))
                 }
                 .buttonStyle(.plain)
             }
@@ -377,7 +377,7 @@ struct PantryConfirm: View {
         VStack(alignment: .leading, spacing: 8) {
             if model.needsLook {
                 Text("Ezt gép olvasta ki" + (f.confidence.map { " (\(Int(($0 * 100).rounded()))%-os biztonsággal)" } ?? "") + ", és bizonytalan. Nézd át a számokat a csomagoláson.")
-                    .nkFont(13.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             }
             let missing = model.missingMacros
             if !missing.isEmpty && f.kcal != nil {
@@ -386,7 +386,7 @@ struct PantryConfirm: View {
             }
             let asRow = PantryRow(name: f.name, allergens: f.allergens)
             let lines = sensitivityLines(asRow, profile: profile)
-            ForEach(lines, id: \.self) { Text($0).nkFont(13).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true) }
+            ForEach(lines, id: \.self) { Text($0).nkFont(13).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true) }
             if f.allergens.isEmpty && f.origin != .manual {
                 Text("Ehhez nincs allergén-adat, ezért nem jelzek semmit — ez nem azt jelenti, hogy nincs benne.")
                     .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
@@ -398,18 +398,18 @@ struct PantryConfirm: View {
     private func field(_ label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).nkFont(12.5).foregroundStyle(.etelSoft)
-            TextField("", text: text).nkFont(16).foregroundStyle(.white).accessibilityLabel(label)
-                .padding(.horizontal, 14).frame(minHeight: 44).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.08)))
+            TextField("", text: text).nkFont(16).foregroundStyle(VK.fg).accessibilityLabel(label)
+                .padding(.horizontal, 14).frame(minHeight: 44).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(VK.fg.opacity(0.08)))
         }
     }
 
     private func number(_ label: String, _ value: Binding<Double?>, required: Bool = false) -> some View {
         HStack(spacing: 10) {
-            Text(label).nkFont(14).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            Text(label).nkFont(14).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
-            TextField("", value: value, format: .number, prompt: Text(required ? "kell" : "nincs adat").foregroundStyle(.white.opacity(0.9)))
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).nkFont(15, design: .monospaced).foregroundStyle(.white)
-                .frame(width: 96).padding(.vertical, 6).padding(.horizontal, 10).background(Capsule().fill(.white.opacity(0.1)))
+            TextField("", value: value, format: .number, prompt: Text(required ? "kell" : "nincs adat").foregroundStyle(VK.fg.opacity(0.9)))
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).nkFont(15, design: .monospaced).foregroundStyle(VK.fg)
+                .frame(width: 96).padding(.vertical, 6).padding(.horizontal, 10).background(Capsule().fill(VK.fg.opacity(0.1)))
                 .accessibilityLabel(label)
         }
     }

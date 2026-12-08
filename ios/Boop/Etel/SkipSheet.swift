@@ -87,12 +87,12 @@ struct SkipSheet: View {
     private func skipCard(_ w: PlanWindow) -> some View {
         EtelCard {
             Text("Mondd meg, miért — így nem számolom hibának, és a kerete sem marad ott lógva.")
-                .nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             EtelChoiceChips(options: skipChips.map { (id: $0.reason, label: $0.label) }, selected: picked) { picked = picked == $0 ? nil : $0 }
             if picked == .other {
-                TextField("", text: $text, prompt: Text("Mi történt? (nem kötelező)").foregroundStyle(.white.opacity(0.7)), axis: .vertical)
-                    .nkFont(15).foregroundStyle(.white).tint(.white).lineLimit(1...3)
-                    .padding(.horizontal, 14).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
+                TextField("", text: $text, prompt: Text("Mi történt? (nem kötelező)").foregroundStyle(VK.fg.opacity(0.7)), axis: .vertical)
+                    .nkFont(15).foregroundStyle(VK.fg).tint(VK.fg).lineLimit(1...3)
+                    .padding(.horizontal, 14).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.07)))
                     .accessibilityLabel("A kihagyás oka")
             }
             if let kcal = w.budget?.kcal, kcal > 0 {
@@ -128,12 +128,12 @@ struct SkipSheet: View {
     private var off: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Ha beteg vagy, vagy úton, kapcsold be: nem értékelem a napot, és a keretet a helyzetedhez igazítom. Egy koppintással kikapcsolod.")
-                .nkFont(13.5).lineSpacing(2).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13.5).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             EtelChoiceChips(options: kimeloChoices.map { (id: $0.reason, label: $0.label) },
                             selected: kind) { kind = $0 }
             Button { Task { await turnOn() } } label: {
-                Text(busy ? "Bekapcsolom…" : "Bekapcsolom mára").nkFont(14.5, .medium).foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(.white.opacity(0.12)))
+                Text(busy ? "Bekapcsolom…" : "Bekapcsolom mára").nkFont(14.5, .medium).foregroundStyle(VK.fg)
+                    .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg.opacity(0.12)))
             }
             .buttonStyle(.plain).disabled(busy)
         }
@@ -141,13 +141,13 @@ struct SkipSheet: View {
 
     private func on(_ k: KimeloPeriod) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Be van kapcsolva: \(kimeloWord(k.category)) · \(k.dayIndex). nap.").nkFont(15, .medium).foregroundStyle(.white)
+            Text("Be van kapcsolva: \(kimeloWord(k.category)) · \(k.dayIndex). nap.").nkFont(15, .medium).foregroundStyle(VK.fg)
                 .fixedSize(horizontal: false, vertical: true)
             Text(kimeloSentence(k.category))
-                .nkFont(13.5).lineSpacing(2).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(13.5).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             Button { Task { await turnOff() } } label: {
                 Text(busy ? "Kikapcsolom…" : "Kikapcsolom").nkFont(14.5, .semibold).foregroundStyle(NK.ground)
-                    .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(.white.opacity(0.95)))
+                    .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg.opacity(0.95)))
             }
             .buttonStyle(.plain).disabled(busy)
         }

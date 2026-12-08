@@ -126,10 +126,10 @@ struct SheetTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             NKMono(label)
-            Text(value).font(.nkNumber(28)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+            Text(value).font(.nkNumber(28)).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.6)
             HStack(spacing: 5) {
                 if let up { Trend(up: up, size: 8) }
-                Text(note).nkFont(12.5).foregroundStyle(.white.opacity(0.75)).lineLimit(2).minimumScaleFactor(0.8)
+                Text(note).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.75)).lineLimit(2).minimumScaleFactor(0.8)
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
@@ -154,7 +154,7 @@ struct SheetCard<Content: View>: View {
 struct SheetEmptyLine: View {
     let text: String
     var body: some View {
-        Text(text).nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+        Text(text).nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
     }
 }
 

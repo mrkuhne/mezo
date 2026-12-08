@@ -51,7 +51,7 @@ struct ProfileStep: View {
         return Button { sex = value; missingSex = false } label: {
             Text(title).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(minHeight: 46)
                 .foregroundStyle(on ? VK.ground : VK.ink)
-                .background(Capsule().fill(on ? .white : .white.opacity(0.1)))
+                .background(Capsule().fill(on ? VK.fg : VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

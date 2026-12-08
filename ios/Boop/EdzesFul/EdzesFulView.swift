@@ -126,9 +126,9 @@ private struct EdzesFulWeekStrip: View {
                     .padding(.vertical, 10)
                     .background {
                         if day.isSelected {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.12))
+                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.12))
                                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .strokeBorder(.white.opacity(0.18), lineWidth: 1))
+                                    .strokeBorder(VK.fg.opacity(0.18), lineWidth: 1))
                         }
                     }
                     .overlay(alignment: .bottom) {
@@ -207,7 +207,7 @@ private struct EdzesFulTodayCard: View {
                     if let badge = today.badge {
                         Text(badge).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2).lineLimit(1)
                             .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(Capsule().fill(.white.opacity(0.07)))
+                            .background(Capsule().fill(VK.fg.opacity(0.07)))
                     } else if let ageText {
                         Text(ageText).font(.footnote).foregroundStyle(VK.ink3)
                     }
@@ -248,7 +248,7 @@ private struct EdzesFulTodayCard: View {
             }
         }
         .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.05)))
     }
 
     @ViewBuilder private var actionsRow: some View {
@@ -445,7 +445,7 @@ private struct EdzesFulWeekBars: View {
             shape.fill(LinearGradient(colors: [hue.light, hue.strong], startPoint: .top, endPoint: .bottom))
                 .shadow(color: hue.strong.opacity(0.7), radius: 8)
         } else if isDeload {
-            shape.strokeBorder(.white.opacity(0.28), style: StrokeStyle(lineWidth: 1.4, dash: [3, 3]))
+            shape.strokeBorder(VK.fg.opacity(0.28), style: StrokeStyle(lineWidth: 1.4, dash: [3, 3]))
         } else if n < mezo.week {
             shape.fill(hue.strong.opacity(0.42))
         } else {
@@ -551,7 +551,7 @@ private struct EdzesFulSegmentBar: View {
         HStack(spacing: 3) {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
-                    .fill(i < gym ? EdzesFulHue.gym.strong : i < lit ? EdzesFulHue.sport.strong : Color.white.opacity(0.12))
+                    .fill(i < gym ? EdzesFulHue.gym.strong : i < lit ? EdzesFulHue.sport.strong : VK.fg.opacity(0.12))
                     .frame(height: 8)
             }
         }

@@ -26,7 +26,7 @@ public struct NKConfidenceDots: View {
     public var body: some View {
         HStack(spacing: 3) {
             ForEach(0..<3, id: \.self) { i in
-                Circle().fill(i <= level ? color : Color.white.opacity(0.18)).frame(width: 5, height: 5)
+                Circle().fill(i <= level ? color : VK.fg.opacity(0.18)).frame(width: 5, height: 5)
             }
         }
         .accessibilityHidden(true)
@@ -59,7 +59,7 @@ public struct NKNewsCard: View {
                 // which of his holdings this is about — the first thing, because that is why it is here
                 HStack(spacing: 7) {
                     NKGlyph(holdingGlyph, hue.glow, size: 13)
-                    Text(holding).nkFont(12, .semibold).foregroundStyle(hue.glow).lineLimit(1)
+                    Text(holding).nkFont(12, .semibold).foregroundStyle(hue.glowText).lineLimit(1)
                     if !sleeve.isEmpty {
                         Text("·").nkFont(12).foregroundStyle(VK.fg.opacity(0.3))
                         Text(sleeve).nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1)
@@ -92,8 +92,8 @@ public struct NKNewsCard: View {
                         Text("\(sourceCount) forrás").nkFont(11.5).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1)
                     }
                     Spacer(minLength: 4)
-                    Text("Elemzés").nkFont(12.5, .semibold).foregroundStyle(hue.glow)
-                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(hue.glow)
+                    Text("Elemzés").nkFont(12.5, .semibold).foregroundStyle(hue.glowText)
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(hue.glowText)
                 }
                 .padding(.top, 11)
             }
@@ -126,7 +126,7 @@ public struct NKNewsEffect: View {
     }
     private var figure: some View {
         Text(effect).font(.custom(Lagy.outfitFamily, size: size).weight(weight))
-            .foregroundStyle(negative ? NKNews.warm : hue.glow).monospacedDigit().lineLimit(1).fixedSize()
+            .foregroundStyle(negative ? NKNews.warm : hue.glowText).monospacedDigit().lineLimit(1).fixedSize()
     }
     private var caption: some View {
         Text(note).nkFont(size > 28 ? 13.5 : 12.5).foregroundStyle(VK.fg.opacity(size > 28 ? 0.6 : 0.55))

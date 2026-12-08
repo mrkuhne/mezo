@@ -21,7 +21,7 @@ struct PendingMealCards: View {
                 if let image = store.pendingPhotos[card.id] { NKCardPhoto(Image(uiImage: image), hue: .fuel, height: 120) }
                 VStack(alignment: .leading, spacing: 12) {
                     header(card)
-                    if let title = headline(card) { Text(title).nkFont(18, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true) }
+                    if let title = headline(card) { Text(title).nkFont(18, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true) }
                     if case .ready(let d) = card.state {
                         let t = d.total
                         HStack(spacing: 10) {
@@ -35,7 +35,7 @@ struct PendingMealCards: View {
                     if case .failed(let why) = card.state {
                         Text(why).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(pendingCardLine(card)).nkFont(14).lineSpacing(2).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                    Text(pendingCardLine(card)).nkFont(14).lineSpacing(2).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                     if case .waiting = card.state { OfflineChip() }
                     actions(card)
                 }
@@ -104,9 +104,9 @@ struct PendingMealCards: View {
     private func pill(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).nkFont(14, primary ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(primary ? NK.ground : .white.opacity(0.85))
+                .foregroundStyle(primary ? NK.ground : VK.fg.opacity(0.85))
                 .padding(.horizontal, 16).frame(minHeight: 38)
-                .background(Capsule().fill(primary ? .white.opacity(0.95) : .white.opacity(0.1)))
+                .background(Capsule().fill(primary ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain)
     }

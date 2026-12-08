@@ -80,7 +80,7 @@ struct CaptureSheet: View {
             shape.fill(VK.ground.opacity(0.55)).glassEffect(.regular, in: shape)
                 .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.04)],
                                                            startPoint: .top, endPoint: .bottom), lineWidth: 1))
-                .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
+                .shadow(color: VK.shade(0.45), radius: 30, y: 12)
         }
     }
 

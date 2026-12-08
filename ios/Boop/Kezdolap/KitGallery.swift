@@ -104,8 +104,8 @@ struct KitGallery: View {
                 NKComposition([NKPart(name: "Nyomás", value: 34, color: hue.glow),
                                NKPart(name: "Húzás", value: 28, color: hue.glow.opacity(0.7)),
                                NKPart(name: "Láb", value: 22, color: hue.glow.opacity(0.45)),
-                               NKPart(name: "Core", value: 10, color: .white.opacity(0.45)),
-                               NKPart(name: "Bemelegítés", value: 6, color: .white.opacity(0.25))])
+                               NKPart(name: "Core", value: 10, color: VK.fg.opacity(0.45)),
+                               NKPart(name: "Bemelegítés", value: 6, color: VK.fg.opacity(0.25))])
             }
 
             NKBare("A mai gyakorlatok", hue: hue) {
@@ -185,8 +185,8 @@ struct KitGallery: View {
                       }))) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Szerda · Láb").nkFont(17, .semibold).foregroundStyle(.white)
-                    Text("Hat gyakorlat, körülbelül 55 perc").nkFont(14).foregroundStyle(.white.opacity(0.65))
+                    Text("Szerda · Láb").nkFont(17, .semibold).foregroundStyle(VK.fg)
+                    Text("Hat gyakorlat, körülbelül 55 perc").nkFont(14).foregroundStyle(VK.fg.opacity(0.65))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
@@ -204,7 +204,7 @@ struct KitGallery: View {
         }
 
         NKSectionCard("A mezociklus napjai", hue: hue, trailing: .chevron, onOpen: { note = "Napok" }) {
-            Text("Öt edzésnap egy héten").nkFont(14).foregroundStyle(.white.opacity(0.75))
+            Text("Öt edzésnap egy héten").nkFont(14).foregroundStyle(VK.fg.opacity(0.75))
         }
 
         NKSectionCard("Izmok a héten", hue: hue, state: .loading) { EmptyView() }
@@ -218,9 +218,9 @@ struct KitGallery: View {
 
     private func heroPage(_ label: String, _ big: String, _ sub: String) -> some View {
         VStack(spacing: 6) {
-            Text(label.uppercased()).nkFont(12, .semibold).tracking(1.4).foregroundStyle(.white.opacity(0.6))
-            Text(big).nkFont(30, .semibold).foregroundStyle(.white).multilineTextAlignment(.center)
-            Text(sub).nkFont(14).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
+            Text(label.uppercased()).nkFont(12, .semibold).tracking(1.4).foregroundStyle(VK.fg.opacity(0.6))
+            Text(big).nkFont(30, .semibold).foregroundStyle(VK.fg).multilineTextAlignment(.center)
+            Text(sub).nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).multilineTextAlignment(.center)
         }
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)

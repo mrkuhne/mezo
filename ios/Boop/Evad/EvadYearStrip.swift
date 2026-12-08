@@ -40,12 +40,12 @@ struct EvadYearStrip: View {
                 let inSeason = bracket?.contains(i + 1) ?? false
                 let path = Path(roundedRect: r, cornerRadius: min(2, cell / 3))
                 if wk.kind == .empty {
-                    ctx.fill(path, with: .color(.white.opacity(0.14)))
+                    ctx.fill(path, with: .color(VK.fg.opacity(0.14)))
                 } else if inSeason {
                     ctx.fill(path, with: .linearGradient(Gradient(colors: [hue.glow, hue.orb[1]]),
                                                           startPoint: CGPoint(x: 0, y: r.minY), endPoint: CGPoint(x: 0, y: r.maxY)))
                 } else {
-                    ctx.fill(path, with: .color(.white.opacity(wk.kind == .consolidation ? 0.22 : 0.38)))
+                    ctx.fill(path, with: .color(VK.fg.opacity(wk.kind == .consolidation ? 0.22 : 0.38)))
                 }
             }
             if let b = bracket {
@@ -54,15 +54,15 @@ struct EvadYearStrip: View {
                     p.move(to: CGPoint(x: sx, y: barY - 4)); p.addLine(to: CGPoint(x: sx, y: barY - 12))
                     p.addLine(to: CGPoint(x: ex, y: barY - 12)); p.addLine(to: CGPoint(x: ex, y: barY - 4))
                 }, with: .color(hue.glow), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                ctx.draw(Text("ÉVAD").font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundStyle(hue.glow),
+                ctx.draw(Text("ÉVAD").font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundStyle(hue.glowText),
                          at: CGPoint(x: min(max((sx + ex) / 2, 18), w - 18), y: barY - 22))
             }
             if let now, now >= 1, now <= weeks.count {
                 let nx = (CGFloat(now) - 0.5) * cell
                 ctx.stroke(Path { p in p.move(to: CGPoint(x: nx, y: barY - 2)); p.addLine(to: CGPoint(x: nx, y: barY + barH + 12)) },
-                           with: .color(.white), lineWidth: 2)
-                ctx.fill(Path(ellipseIn: CGRect(x: nx - 4, y: barY + barH + 10, width: 8, height: 8)), with: .color(.white))
-                ctx.draw(Text("itt tartasz").font(.system(size: 11, weight: .medium)).foregroundStyle(.white),
+                           with: .color(VK.fg), lineWidth: 2)
+                ctx.fill(Path(ellipseIn: CGRect(x: nx - 4, y: barY + barH + 10, width: 8, height: 8)), with: .color(VK.fg))
+                ctx.draw(Text("itt tartasz").font(.system(size: 11, weight: .medium)).foregroundStyle(VK.fg),
                          at: CGPoint(x: min(max(nx, 32), w - 32), y: barY + barH + 28))
             }
         }

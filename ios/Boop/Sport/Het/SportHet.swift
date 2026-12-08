@@ -202,7 +202,7 @@ struct SportHet: View {
                 Text(tile.day).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
                     .foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.6)
             }
-            .frame(width: 54, height: 58).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+            .frame(width: 54, height: 58).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(sportEventTitle(e)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 Text(sportEventLine(e)).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)

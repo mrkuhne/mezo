@@ -306,12 +306,12 @@ struct KezdolapView: View {
         VStack(spacing: 6) {
             Text(kezdolapLine(brief))
                 .nkFont(23, design: .serif)
-                .foregroundStyle(.white)
+                .foregroundStyle(VK.fg)
                 .multilineTextAlignment(.center)
                 .lineLimit(2).minimumScaleFactor(0.7)
-                .shadow(color: .black.opacity(0.55), radius: 10)
+                .shadow(color: VK.shade(0.55), radius: 10)
             Text("KÉRDEZD BOOPOT").nkFont(11, .medium, design: .monospaced).tracking(2.2)
-                .foregroundStyle(.white.opacity(0.62))
+                .foregroundStyle(VK.fg.opacity(0.62))
         }
         .padding(.horizontal, 28)
         .contentShape(Rectangle())

@@ -48,11 +48,11 @@ struct ReviewOtherPicker: View {
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.06)))
         .task(id: typed) { await run() }
     }
 
-    private var divider: some View { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+    private var divider: some View { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
 
     private func note(_ text: String) -> some View {
         Text(text).nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
@@ -68,7 +68,7 @@ struct ReviewOtherPicker: View {
         Button(action: action) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(name).nkFont(14.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                    Text(name).nkFont(14.5, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     if let sub, !sub.isEmpty { Text(sub).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1) }
                     if !pills.isEmpty {
@@ -76,7 +76,7 @@ struct ReviewOtherPicker: View {
                     }
                 }
                 Spacer(minLength: 6)
-                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.35))
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.35))
             }
             .padding(.vertical, 9).frame(minHeight: 44).contentShape(Rectangle())
         }

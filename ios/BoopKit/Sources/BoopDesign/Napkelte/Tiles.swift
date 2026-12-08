@@ -77,8 +77,8 @@ public struct StepTrail: View {
             ctx.stroke(p, with: .color(VK.fg.opacity(0.18)), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [1, 5]))
             let lit = p.trimmedPath(from: 0, to: min(1, max(0, progress)))
             var g = ctx; g.addFilter(.blur(radius: 4)); g.stroke(lit, with: .color(Hue.mozgas.glow), lineWidth: 4)
-            ctx.stroke(lit, with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-            if let end = lit.currentPoint { ctx.fill(Path(ellipseIn: CGRect(x: end.x - 4.5, y: end.y - 4.5, width: 9, height: 9)), with: .color(.white)) }
+            ctx.stroke(lit, with: .color(VK.fg), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            if let end = lit.currentPoint { ctx.fill(Path(ellipseIn: CGRect(x: end.x - 4.5, y: end.y - 4.5, width: 9, height: 9)), with: .color(VK.fg)) }
             ctx.fill(Path(ellipseIn: CGRect(x: s.width - 8, y: 2, width: 8, height: 8)), with: .color(VK.fg.opacity(0.35)))
         }
         .accessibilityHidden(true)
@@ -94,10 +94,10 @@ public struct NightArc: View {
             let r = min(s.width / 2 - 6, s.height - 8)
             var arc = Path(); arc.addArc(center: c, radius: r, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
             var g = ctx; g.addFilter(.blur(radius: 4)); g.stroke(arc, with: .color(Hue.alvas.glow), lineWidth: 4)
-            ctx.stroke(arc, with: .color(.white), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            ctx.stroke(arc, with: .color(VK.fg), style: StrokeStyle(lineWidth: 2, lineCap: .round))
             for a in [180.0, 360.0] {
                 let p = CGPoint(x: c.x + r * cos(a * .pi / 180), y: c.y + r * sin(a * .pi / 180))
-                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7)), with: .color(.white))
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7)), with: .color(VK.fg))
             }
             let top = CGPoint(x: c.x, y: c.y - r)
             ctx.fill(Path(ellipseIn: CGRect(x: top.x - 7, y: top.y - 7, width: 14, height: 14)), with: .color(Color(hex: 0xF4E9E2)))
@@ -115,7 +115,7 @@ public struct SleepLatency: View {
             var p = Path()
             p.move(to: CGPoint(x: 4, y: 8)); p.addLine(to: CGPoint(x: s.width * 0.3, y: 8))
             p.addCurve(to: CGPoint(x: s.width - 4, y: s.height - 6), control1: CGPoint(x: s.width * 0.5, y: 8), control2: CGPoint(x: s.width * 0.55, y: s.height - 6))
-            ctx.stroke(p, with: .color(.white), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            ctx.stroke(p, with: .color(VK.fg), style: StrokeStyle(lineWidth: 2, lineCap: .round))
             ctx.fill(Path(ellipseIn: CGRect(x: 0, y: 4, width: 8, height: 8)), with: .color(Color(hex: 0xF4E9E2)))
             ctx.fill(Path(ellipseIn: CGRect(x: s.width - 8, y: s.height - 10, width: 8, height: 8)), with: .color(Hue.alvas.glow))
         }
@@ -132,7 +132,7 @@ public struct LevelBars: View {
             ForEach(values.indices, id: \.self) { i in
                 ZStack(alignment: .bottom) {
                     Capsule().fill(VK.fg.opacity(0.1))
-                    Capsule().fill(i < tints.count ? tints[i] : .white).frame(height: 52 * min(1, max(0, values[i])))
+                    Capsule().fill(i < tints.count ? tints[i] : VK.fg).frame(height: 52 * min(1, max(0, values[i])))
                 }
                 .frame(width: wide ? 22 : 12, height: 52)
             }

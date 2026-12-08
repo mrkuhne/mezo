@@ -755,7 +755,7 @@ struct EdzesRoom: View {
             HStack(spacing: 8) {
                 Text(maLabel(kind).uppercased())
                     .nkFont(10, .medium, design: .monospaced).tracking(1.4)
-                    .foregroundStyle(hue.glow)
+                    .foregroundStyle(hue.glowText)
                 if runningProgress != nil {
                     Text("FUT").nkFont(9, .semibold, design: .monospaced).tracking(1.2)
                         .foregroundStyle(NK.ground)
@@ -776,7 +776,7 @@ struct EdzesRoom: View {
                 VStack(alignment: .leading, spacing: 5) {
                     NKLevelBar(level: progress, hue: hue)
                     Text("\(Int((progress * 100).rounded()))% megvan")
-                        .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.5))
+                        .nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5))
                 }
             }
             switch primary {
@@ -861,12 +861,12 @@ struct EdzesRoom: View {
     }
 
     private func maTitle(_ text: String) -> some View {
-        Text(text).nkFont(27, design: .serif).foregroundStyle(.white)
+        Text(text).nkFont(27, design: .serif).foregroundStyle(VK.fg)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func maLine(_ text: String) -> some View {
-        Text(text).nkFont(13, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+        Text(text).nkFont(13, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -878,8 +878,8 @@ struct EdzesRoom: View {
                                          (s.workingSets.map { "\($0)" } ?? "–", "éles sorozat")]
         let stat = { (item: (String, String)) in
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(item.0).font(.nkNumber(26)).foregroundStyle(.white).monospacedDigit()
-                Text(item.1).nkFont(12).foregroundStyle(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                Text(item.0).font(.nkNumber(26)).foregroundStyle(VK.fg).monospacedDigit()
+                Text(item.1).nkFont(12).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
         }
@@ -897,10 +897,10 @@ struct EdzesRoom: View {
     private func maLink(_ text: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Text(text).nkFont(14, .medium).foregroundStyle(.white.opacity(0.75))
+                Text(text).nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.75))
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(VK.fg.opacity(0.4))
             }
             .frame(maxWidth: .infinity, minHeight: 40)
             .contentShape(Rectangle())
@@ -952,10 +952,10 @@ struct EdzesRoom: View {
         guard !heat.isEmpty else { return nil }
         return AnyView(VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("A MAI TERHELÉS").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glow)
+                Text("A MAI TERHELÉS").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glowText)
                 Spacer(minLength: 0)
                 if let age = store?.ageText {
-                    Text(age).nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                    Text(age).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
                 }
             }
             // At the accessibility sizes the rows go under the body, full width, so a name never breaks mid-word.
@@ -967,12 +967,12 @@ struct EdzesRoom: View {
                     ForEach(muscleLoadRows, id: \.muscle) { row in
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(row.muscle.capitalizedFirst).nkFont(13).foregroundStyle(.white.opacity(0.85))
+                                Text(row.muscle.capitalizedFirst).nkFont(13).foregroundStyle(VK.fg.opacity(0.85))
                                     .lineLimit(1).minimumScaleFactor(0.6)
                                 NKLevelBar(level: row.level, hue: hue)
                             }
                             Text("\(row.sets)").nkFont(15, .medium, design: .monospaced)
-                                .foregroundStyle(.white.opacity(0.7)).fixedSize()
+                                .foregroundStyle(VK.fg.opacity(0.7)).fixedSize()
                         }
                     }
                     Spacer(minLength: 0)
@@ -1008,7 +1008,7 @@ struct EdzesRoom: View {
             NKSectionCard("Hol tartasz", hue: hue, trailing: .chevron, onOpen: { selected = EdzesTab.blokk.rawValue }) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("\(b.shortTitle) · \(b.currentWeek). hét \(mezoOf(b.weeks))")
-                        .nkFont(15, .semibold).foregroundStyle(.white)
+                        .nkFont(15, .semibold).foregroundStyle(VK.fg)
                         .fixedSize(horizontal: false, vertical: true)
                     EdzesWeeksArc(weeks: weeks, hue: hue, compact: true)
                 }
@@ -1326,10 +1326,10 @@ struct EdzesRoom: View {
         let trailing: NKCardTrailing = b.muscles.isEmpty || big ? .chevron : .text(total)
         return NKSectionCard("Izmok ezen a héten", hue: hue, trailing: trailing, onOpen: { page = .blockLoad }) {
             if big, !b.muscles.isEmpty {
-                Text("\(total) ezen a héten").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                Text("\(total) ezen a héten").nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
             }
             if b.muscles.isEmpty {
-                Text("Az izomcsoportok bontása még nem érkezett meg.").nkFont(13).foregroundStyle(.white.opacity(0.6))
+                Text("Az izomcsoportok bontása még nem érkezett meg.").nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 EdzesMuscleBars(bands: bands, hue: hue)
@@ -1417,16 +1417,16 @@ private struct ExerciseCard: View {
                 if done {
                     NKDoneTick(hue: hue)
                         .padding(9)
-                        .background(Circle().fill(.black.opacity(0.35)))
+                        .background(Circle().fill(VK.scrim(0.35)))
                         .padding(8)
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(SubMuscles.name(exercise.muscle).uppercased())
                     .nkFont(10, .medium, design: .monospaced).tracking(1.2)
-                    .foregroundStyle(hue.glow)
+                    .foregroundStyle(hue.glowText)
                 Text(exercise.name)
-                    .nkFont(19, design: .serif).foregroundStyle(.white)
+                    .nkFont(19, design: .serif).foregroundStyle(VK.fg)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 14)
@@ -1451,7 +1451,7 @@ private struct DayCard: View {
             HStack(spacing: 8) {
                 Text(day.day.uppercased())
                     .nkFont(11, .medium, design: .monospaced).tracking(1.4)
-                    .foregroundStyle(today ? hue.glow : .white.opacity(0.5))
+                    .foregroundStyle(today ? hue.glowText : VK.fg.opacity(0.5))
                 if today {
                     Text("MA").nkFont(9, .semibold, design: .monospaced).tracking(1.2)
                         .foregroundStyle(NK.ground)
@@ -1463,15 +1463,15 @@ private struct DayCard: View {
             }
             Text(day.type)
                 .nkFont(19, design: .serif)
-                .foregroundStyle(.white)
+                .foregroundStyle(VK.fg)
                 .lineLimit(2)
-            Text(day.muscle).nkFont(13).foregroundStyle(.white.opacity(0.62)).lineLimit(2)
+            Text(day.muscle).nkFont(13).foregroundStyle(VK.fg.opacity(0.62)).lineLimit(2)
             Spacer(minLength: 0)
             Text("\(day.exerciseCount) gyakorlat")
                 .nkFont(12, design: .monospaced)
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(VK.fg.opacity(0.5))
             if let note = day.note, !note.isEmpty {
-                Text(note).nkFont(12).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
+                Text(note).nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1)
             }
         }
         .padding(16)

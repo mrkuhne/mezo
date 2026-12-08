@@ -49,7 +49,7 @@ struct ScoreHeroCard<Extra: View>: View {
             layout {
                 Rosette(entries: entries, score: score, label: rosetteLabel).frame(width: 128, height: 128)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(verdict).nkFont(19, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                    Text(verdict).nkFont(19, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     if let confidence { reliability(confidence) }
                 }
             }
@@ -59,7 +59,7 @@ struct ScoreHeroCard<Extra: View>: View {
 
     private func reliability(_ confidence: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            ScoreBar(fraction: confidence, color: .white.opacity(0.55), height: 5)
+            ScoreBar(fraction: confidence, color: VK.fg.opacity(0.55), height: 5)
             Text("Megbízhatóság \(Int((confidence * 100).rounded()))% · \(entries.filter { $0.points != nil }.count) / \(entries.count) szempont")
                 .nkFont(11.5).foregroundStyle(.etelSoft)
         }
@@ -106,13 +106,13 @@ struct ScoreTilesCard: View {
                         NKGlyph(ScoreDimensionLook.glyph(e.id), c, size: 17)
                     }
                 }
-                Text(e.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium)).foregroundStyle(.white)
+                Text(e.points.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 19).weight(.medium)).foregroundStyle(VK.fg)
                 ScoreBar(fraction: Double(e.points ?? 0) / 100, color: c, height: 4).padding(.horizontal, 6)
                 Text(ScoreDimensionLook.short(e)).nkFont(10).foregroundStyle(.etelSoft).lineLimit(2)
                     .multilineTextAlignment(.center).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, 10).frame(maxWidth: .infinity)
-            .background(shape.fill(.white.opacity(0.04)))
+            .background(shape.fill(VK.fg.opacity(0.04)))
             .overlay(alignment: .topTrailing) {
                 if isWeak { Circle().fill(EtelPalette.amber).frame(width: 8, height: 8).padding(7) }
             }
@@ -138,10 +138,10 @@ struct EtelIngredientRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Circle().fill(Hue.fuel.glow.opacity(0.7)).frame(width: 5, height: 5).offset(y: -3)
             layout {
-                Text(name).nkFont(15).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(name).nkFont(15).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 if !stacked { Spacer(minLength: 6) }
                 VStack(alignment: stacked ? .leading : .trailing, spacing: 1) {
-                    Text(amount).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white.opacity(0.85))
+                    Text(amount).font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(VK.fg.opacity(0.85))
                         .monospacedDigit()
                     if let detail { Text(detail).nkFont(11.5).foregroundStyle(.etelSoft) }
                 }
@@ -159,7 +159,7 @@ struct ScoreBar: View {
     let color: Color
     var height: CGFloat = 6
     var body: some View {
-        Capsule().fill(.white.opacity(0.1)).frame(height: height)
+        Capsule().fill(VK.fg.opacity(0.1)).frame(height: height)
             .overlay(alignment: .leading) {
                 GeometryReader { g in Capsule().fill(color).frame(width: g.size.width * min(1, max(0, fraction))) }
             }
@@ -177,13 +177,13 @@ struct Rosette: View {
             let c = CGPoint(x: g.size.width / 2, y: g.size.height / 2)
             let r = min(g.size.width, g.size.height) / 2
             ZStack {
-                Circle().stroke(.white.opacity(0.08), lineWidth: 1).frame(width: r * 2, height: r * 2)
+                Circle().stroke(VK.fg.opacity(0.08), lineWidth: 1).frame(width: r * 2, height: r * 2)
                 ForEach(Array(entries.enumerated()), id: \.offset) { i, d in
                     let angle = Angle.degrees(Double(i) / Double(max(entries.count, 1)) * 360 - 90)
                     let len = r * (0.3 + 0.7 * Double(d.points ?? 0) / 100)
                     let col = EtelPalette.dimension(d.id)
                     Petal()
-                        .fill(d.points == nil ? AnyShapeStyle(Color.white.opacity(0.08))
+                        .fill(d.points == nil ? AnyShapeStyle(VK.fg.opacity(0.08))
                               : AnyShapeStyle(LinearGradient(colors: [col.opacity(0.35), col], startPoint: .bottom, endPoint: .top)))
                         .frame(width: r * 0.42, height: len)
                         .offset(y: -len / 2)
@@ -192,7 +192,7 @@ struct Rosette: View {
                 }
                 Circle().fill(NK.ground).frame(width: r * 0.7, height: r * 0.7)
                 // the disc is a fixed 128 pt drawing: the number stays inside it (VoiceOver reads it from the label)
-                Text(score.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 30, relativeTo: .title).weight(.light)).foregroundStyle(.white)
+                Text(score.map(String.init) ?? "—").font(.custom(Lagy.outfitFamily, size: 30, relativeTo: .title).weight(.light)).foregroundStyle(VK.fg)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
         }

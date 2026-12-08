@@ -58,9 +58,9 @@ struct LevelMa: View {
     private var disconnected: some View {
         Group {
             VStack(alignment: .leading, spacing: 12) {
-                Text("A Boop még nem lát postát").nkFont(23, design: .serif).foregroundStyle(.white)
+                Text("A Boop még nem lát postát").nkFont(23, design: .serif).foregroundStyle(VK.fg)
                 Text("Lépj be a Google-fiókoddal: a Boop csak olvas, soha nem küld, nem töröl, és a jelszavadat nem kapja meg.")
-                    .nkFont(14.5).lineSpacing(4).foregroundStyle(.white.opacity(0.8))
+                    .nkFont(14.5).lineSpacing(4).foregroundStyle(VK.fg.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: onFiokok) {
                     HStack(spacing: 8) {
@@ -112,7 +112,7 @@ struct LevelMa: View {
         HStack(spacing: 14) {
             StillOrb(palette: hue.orb, size: 34, level: 0.9)
             Text("Reggel óta nem jött levél, ami rád várna. Jó nap, nincs mit nézned.")
-                .nkFont(19, design: .serif).lineSpacing(3).foregroundStyle(.white)
+                .nkFont(19, design: .serif).lineSpacing(3).foregroundStyle(VK.fg)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
@@ -133,19 +133,19 @@ struct LevelMa: View {
                         Button { levelOpen(levelGmailURLs(messageId: r.item.gmailMessageId)) } label: {
                             HStack(spacing: 12) {
                                 ZStack {
-                                    Circle().fill(r.hot ? hue.glow.opacity(0.22) : .white.opacity(0.08))
-                                    NKGlyph(r.glyph, r.hot ? hue.glow : .white.opacity(0.9), size: 16)
+                                    Circle().fill(r.hot ? hue.glow.opacity(0.22) : VK.fg.opacity(0.08))
+                                    NKGlyph(r.glyph, r.hot ? hue.glow : VK.fg.opacity(0.9), size: 16)
                                 }
                                 .frame(width: 40, height: 40)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(r.title).nkFont(14.5, .medium).foregroundStyle(.white).lineLimit(1)
-                                    Text(r.sub).nkFont(12).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+                                    Text(r.title).nkFont(14.5, .medium).foregroundStyle(VK.fg).lineLimit(1)
+                                    Text(r.sub).nkFont(12).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1)
                                 }
                                 Spacer(minLength: 6)
                                 if !r.right.isEmpty {
-                                    Text(r.right).nkFont(12, .medium).foregroundStyle(.white.opacity(0.5))
+                                    Text(r.right).nkFont(12, .medium).foregroundStyle(VK.fg.opacity(0.5))
                                 }
-                                Image(systemName: "arrow.up.right").nkFont(11, .semibold).foregroundStyle(.white.opacity(0.4))
+                                Image(systemName: "arrow.up.right").nkFont(11, .semibold).foregroundStyle(VK.fg.opacity(0.4))
                             }
                             .padding(.vertical, 10).contentShape(Rectangle())
                         }
@@ -160,7 +160,7 @@ struct LevelMa: View {
         let rows = levelDueMarkRows(d.deadlines, now: now)
         return NKBare("Határidős", hue: hue, glyph: "clock-ink") {
             if rows.isEmpty {
-                Text("Nincs közelgő határidő.").nkFont(14.5).foregroundStyle(.white.opacity(0.65))
+                Text("Nincs közelgő határidő.").nkFont(14.5).foregroundStyle(VK.fg.opacity(0.65))
             } else {
                 markRows(rows)
             }
@@ -209,7 +209,7 @@ struct LevelMa: View {
                         }
                     }
                     Text("Elolvastam és elrendeztem őket — egyik sem kötődik a céljaidhoz.")
-                        .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).padding(.top, 6)
+                        .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).padding(.top, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

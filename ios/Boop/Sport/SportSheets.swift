@@ -129,7 +129,7 @@ struct SportLogSheet: View {
                                 .foregroundStyle(n == rpe ? VK.ground : VK.ink)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(n == rpe ? Color.white : .white.opacity(0.08)))
+                                    .fill(n == rpe ? VK.fg : VK.fg.opacity(0.08)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Megterhelés \(n)")

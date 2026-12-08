@@ -40,10 +40,10 @@ struct EtelLevelBar: View {
         GeometryReader { g in
             let w = max(height, g.size.width * min(1, max(0, level)))
             ZStack(alignment: .leading) {
-                Capsule().fill(.black.opacity(0.28))
+                Capsule().fill(VK.scrim(0.28))
                 if level > 0 {
                     if hollow {
-                        Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1.5).frame(width: w)
+                        Capsule().strokeBorder(VK.fg.opacity(0.85), lineWidth: 1.5).frame(width: w)
                     } else if let shares {
                         HStack(spacing: 2) {
                             ForEach(shares, id: \.macro) { s in
@@ -84,8 +84,8 @@ struct EtelMacroLine: View {
     private func part(_ label: String, _ g: Double, _ macro: DayMacro, _ width: CGFloat) -> some View {
         HStack(spacing: 5) {
             Circle().fill(EtelPalette.dayMacro(macro)).frame(width: 8, height: 8)
-                .background(Circle().fill(.black.opacity(0.3)).padding(-1.5))
-            Text("\(label) \(Int(g.rounded()))").nkFont(12, .medium).foregroundStyle(.white.opacity(0.95)).monospacedDigit().fixedSize()
+                .background(Circle().fill(VK.scrim(0.3)).padding(-1.5))
+            Text("\(label) \(Int(g.rounded()))").nkFont(12, .medium).foregroundStyle(VK.fg.opacity(0.95)).monospacedDigit().fixedSize()
         }
         .padding(.leading, 2)
         .frame(minWidth: width, alignment: .leading)
@@ -113,7 +113,7 @@ struct EtelPoints: View {
     var body: some View {
         HStack(spacing: 6) {
             EtelScoreIcon(level: Double(points) / 100).frame(width: side, height: side)
-            Text("\(points)").font(.custom(Lagy.outfitFamily, size: 23, relativeTo: .title3).weight(.medium)).foregroundStyle(.white).monospacedDigit()
+            Text("\(points)").font(.custom(Lagy.outfitFamily, size: 23, relativeTo: .title3).weight(.medium)).foregroundStyle(VK.fg).monospacedDigit()
         }
         .fixedSize()
     }

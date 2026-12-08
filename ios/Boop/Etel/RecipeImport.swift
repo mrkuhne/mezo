@@ -700,20 +700,20 @@ struct RecipeImportSheet: View {
             switch model.mode {
             case .link:
                 HStack(spacing: 10) {
-                    NKGlyph("link-deep", .white.opacity(0.6), size: 16)
-                    TextField("", text: $model.link, prompt: Text("https://…").foregroundStyle(.white.opacity(0.7)))
-                        .nkFont(14).foregroundStyle(.white).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    NKGlyph("link-deep", VK.fg.opacity(0.6), size: 16)
+                    TextField("", text: $model.link, prompt: Text("https://…").foregroundStyle(VK.fg.opacity(0.7)))
+                        .nkFont(14).foregroundStyle(VK.fg).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .focused($typing).submitLabel(.go).onSubmit { Task { await model.read() } }
                         .accessibilityLabel("A receptoldal címe")
                 }
-                .padding(.horizontal, 16).frame(minHeight: 48).background(Capsule().fill(.white.opacity(0.08)))
+                .padding(.horizontal, 16).frame(minHeight: 48).background(Capsule().fill(VK.fg.opacity(0.08)))
                 Text("Ha az oldal gépileg olvasható receptet ad, azt veszem át; ha nem, Boop elolvassa az oldalt. Semmi nem mentődik, amíg nem mented.")
                     .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 NKPill("Kiolvasom") { typing = false; Task { await model.read() } }.disabled(!model.canRead).opacity(model.canRead ? 1 : 0.4)
             case .text:
                 TextEditor(text: $model.pasted).scrollContentBackground(.hidden).focused($typing)
-                    .nkFont(14).foregroundStyle(.white).frame(minHeight: 150).padding(10)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.08)))
+                    .nkFont(14).foregroundStyle(VK.fg).frame(minHeight: 150).padding(10)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.08)))
                     .accessibilityLabel("A recept szövege")
                 NKPill("Kiolvasom") { typing = false; Task { await model.read() } }.disabled(!model.canRead).opacity(model.canRead ? 1 : 0.4)
             case .photo:
@@ -729,16 +729,16 @@ struct RecipeImportSheet: View {
     private func modeChip(_ label: String, _ mode: RecipeImportModel.Mode) -> some View {
         let on = model.mode == mode
         return Button { model.mode = mode } label: {
-            Text(label).nkFont(14, on ? .semibold : .regular).foregroundStyle(on ? NK.ground : .white.opacity(0.85))
-                .padding(.horizontal, 15).padding(.vertical, 8).background(Capsule().fill(on ? .white.opacity(0.95) : .white.opacity(0.1)))
+            Text(label).nkFont(14, on ? .semibold : .regular).foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
+                .padding(.horizontal, 15).padding(.vertical, 8).background(Capsule().fill(on ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
         }
         .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var working: some View {
         HStack(spacing: 12) {
-            ProgressView().tint(.white)
-            Text("Olvasom a receptet…").nkFont(15).foregroundStyle(.white.opacity(0.8))
+            ProgressView().tint(VK.fg)
+            Text("Olvasom a receptet…").nkFont(15).foregroundStyle(VK.fg.opacity(0.8))
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
         .accessibilityElement(children: .combine)
@@ -746,8 +746,8 @@ struct RecipeImportSheet: View {
 
     private func notice(_ head: String, _ body: String, action: String, onTap: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(head).nkFont(17, .medium).foregroundStyle(.white)
-            Text(body).nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+            Text(head).nkFont(17, .medium).foregroundStyle(VK.fg)
+            Text(body).nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             NKPill(action, primary: false, wide: false, action: onTap)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()

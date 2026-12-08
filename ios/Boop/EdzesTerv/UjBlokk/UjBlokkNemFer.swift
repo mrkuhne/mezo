@@ -73,7 +73,7 @@ struct UjBlokkNemFer: View {
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
             }
             .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.08)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

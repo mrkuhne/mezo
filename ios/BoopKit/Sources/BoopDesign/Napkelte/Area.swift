@@ -62,7 +62,7 @@ public func nkHueAttributed(_ text: String, hue: Hue, size: CGFloat, serif: Bool
     for part in text.components(separatedBy: "*") {
         if part.isEmpty { lit.toggle(); continue }
         var a = AttributedString(part)
-        a.foregroundColor = lit ? hue.glow : .white.opacity(opacity)
+        a.foregroundColor = lit ? hue.glow : VK.fg.opacity(opacity)
         a.font = serif ? .nkSerif(size, lit ? .semibold : .regular)
                        : .system(size: size, weight: lit ? .semibold : .regular)
         out.append(a)
@@ -128,7 +128,7 @@ public struct NKBare<Content: View>: View {
                 content
             case .loading:
                 HStack(spacing: 10) {
-                    ProgressView().tint(.white.opacity(0.6)).controlSize(.small)
+                    ProgressView().tint(VK.fg.opacity(0.6)).controlSize(.small)
                     Text("Töltöm…").nkFont(13).foregroundStyle(look.soft(0.55, contrast))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
@@ -184,11 +184,11 @@ public struct NKAreaTabs: View {
                     Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { selected = tab.name } } label: {
                         HStack(spacing: 6) {
                             Text(tab.name).nkFont(14, on ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
-                                .foregroundStyle(on ? NK.ground : .white.opacity(0.85))
+                                .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
                             if tab.dot { NKBadge(dot: true, hue: hue) } else { NKBadge(tab.badge, hue: hue) }
                         }
                         .padding(.horizontal, 15).padding(.vertical, 9)
-                        .background(Capsule().fill(on ? .white.opacity(0.95) : .white.opacity(0.1)))
+                        .background(Capsule().fill(on ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -320,7 +320,7 @@ public struct NKAreaPage<Content: View>: View {
                         .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                         .accessibilityLabel("Vissza")
                     }
-                    Text(name).nkFont(15, .medium).foregroundStyle(look.headInk ?? .white.opacity(0.85)).lineLimit(1)
+                    Text(name).nkFont(15, .medium).foregroundStyle(look.headInk ?? VK.fg.opacity(0.85)).lineLimit(1)
                     Spacer(minLength: 8)
                     ForEach(actions) { a in
                         Button(action: a.action) {
@@ -364,7 +364,7 @@ public struct NKAreaPage<Content: View>: View {
                     .padding(.horizontal, 30).padding(.top, 16)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
-                        if let glyph { NKGlyph(glyph, .white.opacity(0.85), size: 18) }
+                        if let glyph { NKGlyph(glyph, VK.fg.opacity(0.85), size: 18) }
                         NKMono(eyebrow.uppercased())
                         Spacer(minLength: 0)
                     }
@@ -453,7 +453,7 @@ public struct NKAreaBar: View {
     private func item(glyph: String, label: String, badge: Int, on: Bool) -> some View {
         VStack(spacing: 4) {
             ZStack(alignment: .topTrailing) {
-                NKGlyph(glyph, on ? hue.glow : .white.opacity(0.65), size: 19)
+                NKGlyph(glyph, on ? hue.glow : VK.fg.opacity(0.65), size: 19)
                 if badge > 0 {
                     Text("\(badge)").font(.custom(Lagy.outfitFamily, size: 10).weight(.semibold))
                         .foregroundStyle(NK.ground)
@@ -464,7 +464,7 @@ public struct NKAreaBar: View {
             }
             .frame(height: 20)
             Text(label).nkFont(10.5, on ? .semibold : .regular)
-                .foregroundStyle(on ? .white : .white.opacity(0.6))
+                .foregroundStyle(on ? VK.fg : VK.fg.opacity(0.6))
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity).frame(height: 46)
@@ -540,7 +540,7 @@ public struct NKAreaSubPage<Content: View>: View {
                                 .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle)
                                 .accessibilityLabel("Vissza")
                             }
-                            Text(crumb).nkFont(15, .medium).foregroundStyle(look.headInk ?? .white.opacity(0.85)).lineLimit(1)
+                            Text(crumb).nkFont(15, .medium).foregroundStyle(look.headInk ?? VK.fg.opacity(0.85)).lineLimit(1)
                             Spacer(minLength: 8)
                             ForEach(actions) { a in
                                 Button(action: a.action) {

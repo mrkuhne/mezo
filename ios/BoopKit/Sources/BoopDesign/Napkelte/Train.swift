@@ -87,7 +87,7 @@ public struct NKBlockTimeline: View {
                 Text(week.phase.uppercased())
                     .nkFont(9, .medium, design: .monospaced)
                     .tracking(1.2)
-                    .foregroundStyle(hue.glow)
+                    .foregroundStyle(hue.glowText)
                     .fixedSize()
             }
         }
@@ -97,9 +97,9 @@ public struct NKBlockTimeline: View {
     private func fill(_ week: NKBlockWeek) -> Color {
         if week.isDeload { return .clear }
         switch week.state {
-        case .past: return .white.opacity(0.2)
+        case .past: return VK.fg.opacity(0.2)
         case .current: return hue.glow
-        case .future: return .white.opacity(0.1)
+        case .future: return VK.fg.opacity(0.1)
         }
     }
 
@@ -257,7 +257,7 @@ public struct NKStepper: View {
                 .multilineTextAlignment(.center)
                 .focused($editing)
                 .nkFont(numberSize, .medium)
-                .foregroundStyle(editing ? hue.glow : (planned ? .white.opacity(0.62) : hue.glow))
+                .foregroundStyle(editing ? hue.glowText : (planned ? VK.fg.opacity(0.62) : hue.glowText))
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(height: numberSize * 1.18)
                 .accessibilityLabel("\(label), beírható")
@@ -277,7 +277,7 @@ public struct NKStepper: View {
         } else {
             Text(value)
                 .nkFont(numberSize, .medium)
-                .foregroundStyle(planned ? .white.opacity(0.62) : hue.glow)
+                .foregroundStyle(planned ? VK.fg.opacity(0.62) : hue.glowText)
                 .contentTransition(.numericText())
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(height: numberSize * 1.18)
@@ -320,7 +320,7 @@ public struct NKRestBar: View {
                 .foregroundStyle(VK.fg.opacity(0.5))
             Text(clock)
                 .nkFont(54, .medium, design: .monospaced)
-                .foregroundStyle(soon ? Color(hex: 0xF0A868) : .white)
+                .foregroundStyle(soon ? Color(hex: 0xF0A868) : VK.fg)
                 .contentTransition(.numericText(countsDown: true))
             GeometryReader { g in
                 ZStack(alignment: .leading) {
@@ -389,11 +389,11 @@ public struct NKSetStrip: View {
     }
 
     private func colour(_ group: Group, _ i: Int) -> Color {
-        if group.skipped { return .white.opacity(0.07) }
+        if group.skipped { return VK.fg.opacity(0.07) }
         if group.records.contains(i) { return NK.gold }   // gold, and only for a record
         if i < group.done { return hue.glow }
-        if group.current == i { return .white.opacity(0.55) }
-        return .white.opacity(0.14)
+        if group.current == i { return VK.fg.opacity(0.55) }
+        return VK.fg.opacity(0.14)
     }
 
     private var label: String {
@@ -458,7 +458,7 @@ public enum NKSetMark: Equatable, Sendable {
         case .record: NK.gold
         case .above, .onTarget: NK.good
         case .below: NK.under
-        case .planned, .now: .white.opacity(0.3)
+        case .planned, .now: VK.fg.opacity(0.3)
         }
     }
 
@@ -526,9 +526,9 @@ public struct NKSetRow: View {
         let row = HStack(spacing: 0) {
             Text("\(index)")
                 .nkFont(12, .medium, design: .monospaced)
-                .foregroundStyle(live ? NK.ground : .white.opacity(waiting ? 0.35 : 0.55))
+                .foregroundStyle(live ? NK.ground : VK.fg.opacity(waiting ? 0.35 : 0.55))
                 .frame(width: Self.indexWidth - 8, height: 24)
-                .background(Capsule().fill(live ? hue.glow : .white.opacity(0.08)))
+                .background(Capsule().fill(live ? hue.glow : VK.fg.opacity(0.08)))
                 .frame(width: Self.indexWidth)
             // The weight reads centred in its column, so the numbers line up under one another even when one
             // is „77,5" and the next „10" (owner, 2026-11-17).
@@ -548,7 +548,7 @@ public struct NKSetRow: View {
                 .fill(VK.fg.opacity(live ? 0.13 : waiting ? 0.035 : 0.075))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(live ? hue.glow.opacity(0.55) : .white.opacity(0.07), lineWidth: 1)
+                        .strokeBorder(live ? hue.glow.opacity(0.55) : VK.fg.opacity(0.07), lineWidth: 1)
                 }
         )
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -589,7 +589,7 @@ public struct NKSetRow: View {
             }
             Text(mark.word)
                 .nkFont(10, .medium, design: .monospaced)
-                .foregroundStyle(mark == .planned ? .white.opacity(0.28)
+                .foregroundStyle(mark == .planned ? VK.fg.opacity(0.28)
                                  : mark == .now ? hue.glow : mark.tint.opacity(0.95))
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
@@ -620,7 +620,7 @@ public struct NKInlineStepper: View {
             Spacer(minLength: 8)
             button("minus", action: onDown)
             Text(value)
-                .nkFont(22, .medium).foregroundStyle(hue.glow)
+                .nkFont(22, .medium).foregroundStyle(hue.glowText)
                 .contentTransition(.numericText())
                 .frame(minWidth: 42)
             button("plus", action: onUp)
@@ -755,7 +755,7 @@ public struct NKMissionCard<Photo: View>: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(exercise).nkFont(13).foregroundStyle(VK.fg.opacity(0.7)).lineLimit(1)
-                Text(target).nkFont(24, .medium).foregroundStyle(taken ? hue.glow : .white.opacity(0.45))
+                Text(target).nkFont(24, .medium).foregroundStyle(taken ? hue.glowText : VK.fg.opacity(0.45))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 if let from {
                     Text(from).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45)).lineLimit(1)
@@ -774,11 +774,11 @@ public struct NKMissionCard<Photo: View>: View {
                 Button(action: onToggle) {
                     Text(taken ? "Elengedem" : "Vállalom")
                         .nkFont(13, .semibold)
-                        .foregroundStyle(taken ? .white.opacity(0.85) : NK.ground)
+                        .foregroundStyle(taken ? VK.fg.opacity(0.85) : NK.ground)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background {
-                            Capsule().fill(taken ? Color.white.opacity(0.1) : hue.glow)
+                            Capsule().fill(taken ? VK.fg.opacity(0.1) : hue.glow)
                                 .overlay { if taken { Capsule().strokeBorder(VK.fg.opacity(0.22), lineWidth: 1) } }
                         }
                 }
@@ -807,7 +807,7 @@ public struct NKMissionCard<Photo: View>: View {
             Text(taken ? "VÁLLALVA" : "ELENGEDVE")
                 .nkFont(10, .semibold, design: .monospaced).tracking(0.8)
         }
-        .foregroundStyle(taken ? NK.ground : .white.opacity(0.8))
+        .foregroundStyle(taken ? NK.ground : VK.fg.opacity(0.8))
         .padding(.horizontal, 9).padding(.vertical, 5)
         .background(Capsule().fill(taken ? hue.glow : .black.opacity(0.5)))
     }

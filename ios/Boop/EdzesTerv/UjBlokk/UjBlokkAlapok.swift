@@ -121,7 +121,7 @@ struct UjBlokkAlapok: View {
         } else {
             VKGlassCard {
                 HStack(spacing: 10) {
-                    ProgressView().tint(.white)
+                    ProgressView().tint(VK.fg)
                     Text("Számolom a heti keretet").font(.footnote).foregroundStyle(VK.ink2)
                 }
                 .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
@@ -166,7 +166,7 @@ struct PlanTierSwitch: View {
                         .foregroundStyle(item == tier ? VK.ground : (off ? VK.ink3.opacity(0.6) : VK.ink2))
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background { if item == tier { Capsule().fill(item == .maintain ? Color.white : planTierColor(item)) } }
+                        .background { if item == tier { Capsule().fill(item == .maintain ? VK.fg : planTierColor(item)) } }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -175,7 +175,7 @@ struct PlanTierSwitch: View {
             }
         }
         .padding(compact ? 3 : 4)
-        .background(Capsule().fill(.white.opacity(0.07)).overlay(Capsule().strokeBorder(.white.opacity(0.10))))
+        .background(Capsule().fill(VK.fg.opacity(0.07)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.10))))
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }

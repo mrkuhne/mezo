@@ -116,7 +116,7 @@ struct PenzGyakorlas: View {
     @ViewBuilder private func noise(_ o: PenzPracticeOverview) -> some View {
         if let line = penzNoiseLine(o) {
             HStack(alignment: .top, spacing: 8) {
-                NKGlyph("scale-ink", .white.opacity(0.5), size: 13).padding(.top, 2)
+                NKGlyph("scale-ink", VK.fg.opacity(0.5), size: 13).padding(.top, 2)
                 NKHueText(line, hue: hue, size: 12.5, opacity: 0.6)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -264,16 +264,16 @@ struct PenzPracticeCapSheet: View {
                     NKMono("EBBEN A HÓNAPBAN MÉG FÉR BELE")
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(penzOutfit(penzFt(max(0, cap.leftHufMinor)))).font(.custom(Lagy.outfitFamily, size: 38).weight(.light))
-                            .foregroundStyle(.white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-                        Text("Ft").nkFont(15).foregroundStyle(.white.opacity(0.6))
+                            .foregroundStyle(VK.fg).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                        Text("Ft").nkFont(15).foregroundStyle(VK.fg.opacity(0.6))
                         Spacer(minLength: 6)
                         Text("a \(penzOutfit(penzFt(cap.capHufMinor)))-\(penzFromSuffix(cap.capHufMinor))").nkFont(13)
-                            .foregroundStyle(.white.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+                            .foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .padding(.top, 10)
                     PenzLevelBar(level: penzCapLevel(cap)).padding(.top, 10)
                     Text("Elkelt: \(penzFtUnit(cap.usedHufMinor)) — a nyitott kereskedések és a hónap vesztesége.")
-                        .nkFont(12.5).foregroundStyle(.white.opacity(0.6)).padding(.top, 8)
+                        .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.6)).padding(.top, 8)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass(28)

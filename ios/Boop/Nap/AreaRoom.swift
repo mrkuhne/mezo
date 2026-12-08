@@ -154,7 +154,7 @@ struct AreaRoom: View {
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
         .sheet(item: $info) { i in
             NKSheetFrame(hue: hue, eyebrow: areaName(hue), title: i.title) {
-                Text(i.body).nkFont(15).lineSpacing(5).foregroundStyle(.white.opacity(0.85))
+                Text(i.body).nkFont(15).lineSpacing(5).foregroundStyle(VK.fg.opacity(0.85))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(20).nkGlass()
             }
             .presentationDetents([.medium])
@@ -203,9 +203,9 @@ struct AreaRoom: View {
                     Hypnogram(segments: s.hypnogram.map { (stage: $0.stage, minutes: Double($0.minutes)) })
                         .frame(height: 110)
                     HStack { Text(s.bedtime ?? "–"); Spacer(); Text(s.wakeup ?? "–") }
-                        .nkFont(11, design: .monospaced).foregroundStyle(.white.opacity(0.45))
+                        .nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
                     Text("A magasabb szakaszok a mély alvás.")
-                        .nkFont(13).foregroundStyle(.white.opacity(0.6))
+                        .nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 2)
                 }
             }
@@ -272,7 +272,7 @@ struct AreaRoom: View {
         if !calendarCells.isEmpty {
             NKBare("A NAPTÁRAD SŰRŰSÉGE", hue: hue) {
                 NKHeatStrip(cells: calendarCells, hue: hue)
-                Text(calendarNote).nkFont(13).foregroundStyle(.white.opacity(0.6))
+                Text(calendarNote).nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -398,7 +398,7 @@ struct AreaRoom: View {
         NKBare("A NAP ENERGIÁJA", hue: hue) {
             NKCurve(values: brief.energy.hourly, labels: ["06", "09", "12", "15", "18", "21", "24"], hue: hue, height: 120)
             Text("Ahogy Boop a mai napodat előre látja.")
-                .nkFont(13).foregroundStyle(.white.opacity(0.6))
+                .nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         if !brief.day.observations.isEmpty {
@@ -484,7 +484,7 @@ struct AreaRoom: View {
         } else {
             NKSteppedBars(bars, hue: hue, current: bars.count - 1, height: 120)
             Text("Balról jobbra a hét napjai; az utolsó oszlop a mai.")
-                .nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55))
                 .frame(maxWidth: .infinity, alignment: .leading)
             weekNumbers(values, unit: unit)
         }

@@ -15,11 +15,11 @@ struct PenzChoiceChips: View {
             ForEach(options, id: \.id) { o in
                 let on = selected == o.id
                 Button { selected = o.id } label: {
-                    Text(o.name).nkFont(13.5, .medium).foregroundStyle(on ? NK.ground : .white)
+                    Text(o.name).nkFont(13.5, .medium).foregroundStyle(on ? NK.ground : VK.fg)
                         .lineLimit(1)
                         .padding(.horizontal, 12).frame(height: 36)
-                        .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(Color.white.opacity(0.08))))
-                        .overlay(Capsule().stroke(.white.opacity(on ? 0 : 0.14)))
+                        .background(Capsule().fill(on ? AnyShapeStyle(penzHue.glow) : AnyShapeStyle(VK.fg.opacity(0.08))))
+                        .overlay(Capsule().stroke(VK.fg.opacity(on ? 0 : 0.14)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -34,13 +34,13 @@ struct PenzField: View {
     @Binding var text: String
     var keyboard: UIKeyboardType = .default
     var body: some View {
-        TextField("", text: $text, prompt: Text(prompt).foregroundStyle(.white.opacity(0.4)))
+        TextField("", text: $text, prompt: Text(prompt).foregroundStyle(VK.fg.opacity(0.4)))
             .keyboardType(keyboard)
             .autocorrectionDisabled()
-            .nkFont(15).foregroundStyle(.white)
+            .nkFont(15).foregroundStyle(VK.fg)
             .padding(.horizontal, 16).frame(height: 48)
-            .background(Capsule().fill(.white.opacity(0.08)))
-            .overlay(Capsule().stroke(.white.opacity(0.12)))
+            .background(Capsule().fill(VK.fg.opacity(0.08)))
+            .overlay(Capsule().stroke(VK.fg.opacity(0.12)))
     }
 }
 
@@ -107,7 +107,7 @@ struct PenzRecordSheet: View {
     var body: some View {
         NKSheetFrame(hue: penzHue, eyebrow: "Pénz · Pénzem", title: "Befektetést rögzítek") {
             Text("Amit a saját platformodon már megvettél vagy eladtál. Boop csak feljegyzi — soha nem vesz és nem mozgat pénzt.")
-                .nkFont(13).foregroundStyle(.white.opacity(0.6)).frame(maxWidth: .infinity, alignment: .leading)
+                .nkFont(13).foregroundStyle(VK.fg.opacity(0.6)).frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
             card("MIBEN") {
                 if !choices.isEmpty {
@@ -123,20 +123,20 @@ struct PenzRecordSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     NKMono(side == "sell" ? "MENNYIT KAPTÁL ÉRTE" : "MENNYIBE KERÜLT ÖSSZESEN")
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        TextField("", text: $amount, prompt: Text("0").foregroundStyle(.white.opacity(0.3)))
+                        TextField("", text: $amount, prompt: Text("0").foregroundStyle(VK.fg.opacity(0.3)))
                             .keyboardType(.decimalPad)
-                            .font(.custom(Lagy.outfitFamily, size: 34).weight(.light)).foregroundStyle(.white).monospacedDigit()
+                            .font(.custom(Lagy.outfitFamily, size: 34).weight(.light)).foregroundStyle(VK.fg).monospacedDigit()
                             .accessibilityLabel("Összeg")
-                        Text(unit == "HUF" ? "Ft" : unit).nkFont(16).foregroundStyle(.white.opacity(0.6))
+                        Text(unit == "HUF" ? "Ft" : unit).nkFont(16).foregroundStyle(VK.fg.opacity(0.6))
                     }
                     if unit != "HUF" {
                         Text("A forintértéket a szerver az aznapi hivatalos árfolyamon számolja ki.")
-                            .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                            .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 PenzField(prompt: "Darabszám, ha van (pl. 12 vagy 3,5)", text: $quantity, keyboard: .decimalPad)
                 DatePicker("Mikor", selection: $date, in: ...Date(), displayedComponents: .date)
-                    .nkFont(15).foregroundStyle(.white).tint(penzHue.glow)
+                    .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                 if !payable.isEmpty { accountBlock }
             }
         }
@@ -144,7 +144,7 @@ struct PenzRecordSheet: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 6) {
                 if let error {
-                    Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 NKPill(saving ? "Rögzítem…" : "Rögzítem", glyph: "plus-ink") { Task { await save() } }
@@ -163,7 +163,7 @@ struct PenzRecordSheet: View {
         PenzField(prompt: "Tőzsdei jel, ha van (pl. OTP.BD, VWCE.DE)", text: $symbol)
             .textInputAutocapitalization(.characters)
         Text("A jelből napi záróárat kérek. Ha üresen hagyod, a vételárán számolom (állampapírnál a kamatából).")
-            .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+            .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
         NKMono("HOL VAN")
         PenzChoiceChips(options: penzPlatforms.map { ($0.platform, $0.name) }, selected: $platform)
         if platform == "other" { PenzField(prompt: "A platform neve", text: $platformName) }
@@ -181,7 +181,7 @@ struct PenzRecordSheet: View {
                             selected: $accountChoice)
             if let account, account.currency != unit {
                 Text("A számládon a szerver az aznapi hivatalos árfolyamon számolja át.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
             }
         }
         if side == "buy", account != nil, !candidates.isEmpty {
@@ -190,7 +190,7 @@ struct PenzRecordSheet: View {
                 PenzChoiceChips(options: candidates.map { ($0.id, penzSmsCandidateLabel($0)) } + [("none", "Egyik sem")],
                                 selected: $linkChoice)
                 Text("Ha kiválasztod, a banki tétel lesz a vásárlás — nem kerül be kétszer.")
-                    .nkFont(12).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -270,13 +270,13 @@ struct PenzEventSheet: View {
                     NKMono("MI LESZ")
                     PenzChoiceChips(options: penzEventKinds.map { ($0.kind, $0.name) }, selected: $kind)
                     DatePicker("Mikor", selection: $date, displayedComponents: .date)
-                        .nkFont(15).foregroundStyle(.white).tint(penzHue.glow)
+                        .nkFont(15).foregroundStyle(VK.fg).tint(penzHue.glow)
                     PenzField(prompt: "Várható összeg, ha tudod (\(chosen?.currency == nil || chosen?.currency == "HUF" ? "Ft" : chosen!.currency))",
                               text: $amount, keyboard: .decimalPad)
                 }
                 .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
                 if let error {
-                    Text(error).nkFont(13.5).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 NKPill(saving ? "Mentem…" : "Hozzáadom", glyph: "plus-ink") { Task { await save() } }
                     .disabled(!ready || saving).opacity(ready ? 1 : 0.5)

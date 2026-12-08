@@ -127,12 +127,12 @@ struct CookedCaptureSheet: View {
         VStack(spacing: 12) {
             EtelSheetCard(label: "MONDD EL VAGY ÍRD LE") {
                 TextField("", text: $capture.text,
-                          prompt: Text("Például: fél kiló csirkemell, 30 deka rizs, két evőkanál olaj, egy fej hagyma…").foregroundStyle(.white.opacity(0.7)),
+                          prompt: Text("Például: fél kiló csirkemell, 30 deka rizs, két evőkanál olaj, egy fej hagyma…").foregroundStyle(VK.fg.opacity(0.7)),
                           axis: .vertical)
-                    .lineLimit(4...10).nkFont(15).foregroundStyle(.white).focused($typing)
+                    .lineLimit(4...10).nkFont(15).foregroundStyle(VK.fg).focused($typing)
                     .padding(.horizontal, 16).padding(.vertical, 14)
-                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.07)))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(typing ? Hue.fuel.glow.opacity(0.6) : .white.opacity(0.12)))
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.07)))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(typing ? Hue.fuel.glow.opacity(0.6) : VK.fg.opacity(0.12)))
                     .accessibilityLabel("Miből főztél, és mennyit használtál")
                 micRow
             }
@@ -159,14 +159,14 @@ struct CookedCaptureSheet: View {
         return Button { typing = false; Task { await capture.toggleMic() } } label: {
             HStack(spacing: 12) {
                 ZStack {
-                    Circle().fill(listening ? Hue.fuel.glow.opacity(0.9) : .white.opacity(blocked ? 0.05 : 0.1))
-                    if working { ProgressView().tint(.white) } else { NKGlyph("mic", listening ? NK.ground : .white.opacity(blocked ? 0.4 : 1), size: 17) }
+                    Circle().fill(listening ? Hue.fuel.glow.opacity(0.9) : VK.fg.opacity(blocked ? 0.05 : 0.1))
+                    if working { ProgressView().tint(VK.fg) } else { NKGlyph("mic", listening ? NK.ground : VK.fg.opacity(blocked ? 0.4 : 1), size: 17) }
                 }
                 .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(listening ? "Hallgatlak… koppints, ha kész" : working ? "Leírom, amit mondtál…" : "Diktálok")
-                        .nkFont(15, .medium).foregroundStyle(.white)
-                    Text(micNote).nkFont(12.5).foregroundStyle(.white.opacity(blocked ? 0.75 : 0.55)).fixedSize(horizontal: false, vertical: true)
+                        .nkFont(15, .medium).foregroundStyle(VK.fg)
+                    Text(micNote).nkFont(12.5).foregroundStyle(VK.fg.opacity(blocked ? 0.75 : 0.55)).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
@@ -194,10 +194,10 @@ struct CookedCaptureSheet: View {
                         Color.clear.frame(width: 88, height: 88)
                             .overlay { if let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill().nkPhotoTone() } }
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.white.opacity(0.14)))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VK.fg.opacity(0.14)))
                         Button { capture.removePhoto(at: i) } label: {
-                            Text("Törlöm").nkFont(10.5, .semibold).foregroundStyle(.white)
-                                .padding(.horizontal, 8).frame(minHeight: 24).background(Capsule().fill(.black.opacity(0.55)))
+                            Text("Törlöm").nkFont(10.5, .semibold).foregroundStyle(VK.fg)
+                                .padding(.horizontal, 8).frame(minHeight: 24).background(Capsule().fill(VK.scrim(0.55)))
                                 .padding(5).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).accessibilityLabel("A(z) \(i + 1). fotó törlése")
@@ -210,7 +210,7 @@ struct CookedCaptureSheet: View {
                     } label: {
                         VStack(spacing: 6) {
                             NKGlyph("camera-ink", Hue.fuel.glow, size: 20)
-                            Text("Hozzáadok").nkFont(11.5, .medium).foregroundStyle(.white.opacity(0.75))
+                            Text("Hozzáadok").nkFont(11.5, .medium).foregroundStyle(VK.fg.opacity(0.75))
                         }
                         .frame(width: 88, height: 88)
                         .background {
@@ -228,15 +228,15 @@ struct CookedCaptureSheet: View {
     private var backLink: some View {
         Button { capture.back(); review = nil } label: {
             HStack(spacing: 6) { Image(systemName: "chevron.left"); Text("Vissza a leíráshoz") }
-                .nkFont(14).foregroundStyle(.white.opacity(0.8)).frame(minHeight: 40)
+                .nkFont(14).foregroundStyle(VK.fg.opacity(0.8)).frame(minHeight: 40)
         }
         .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func notice(_ head: String, _ body: String, action: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(head).nkFont(19, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Text(body).nkFont(14).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+            Text(head).nkFont(19, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
+            Text(body).nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             NKFlowRow(spacing: 6, rowSpacing: 6) {
                 if !capture.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { EtelPill(text: "a szöveged megmaradt", tone: .plain) }
                 if !capture.photos.isEmpty { EtelPill(text: "\(capture.photos.count) fotó megmaradt", tone: .plain) }

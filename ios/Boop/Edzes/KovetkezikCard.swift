@@ -133,16 +133,16 @@ struct KovetkezikCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Text("KÖVETKEZIK").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glow)
-                Text("· AZ ÉVES TERVBŐL").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(.white.opacity(0.5))
+                Text("KÖVETKEZIK").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glowText)
+                Text("· AZ ÉVES TERVBŐL").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(VK.fg.opacity(0.5))
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             .accessibilityElement(children: .combine)
-            Text(content.title).nkFont(27, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Text(content.meta).nkFont(13, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+            Text(content.title).nkFont(27, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
+            Text(content.meta).nkFont(13, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
             if let s = content.sentence {
-                Text(s).nkFont(14).foregroundStyle(.white.opacity(0.78)).fixedSize(horizontal: false, vertical: true)
+                Text(s).nkFont(14).foregroundStyle(VK.fg.opacity(0.78)).fixedSize(horizontal: false, vertical: true)
             }
             if !content.loads.isEmpty {
                 NKBlockTimeline(content.loads.enumerated().map { i, load in
@@ -152,12 +152,12 @@ struct KovetkezikCard: View {
             }
             NKFlowRow(spacing: 6, rowSpacing: 6) {
                 if let e = content.emphasized {
-                    HStack(spacing: 6) { PlanTierPill(tier: .emphasize); Text(e).nkFont(12).foregroundStyle(.white.opacity(0.8)) }
+                    HStack(spacing: 6) { PlanTierPill(tier: .emphasize); Text(e).nkFont(12).foregroundStyle(VK.fg.opacity(0.8)) }
                         .fixedSize()
                 }
                 HStack(spacing: 6) {
                     PlanTierPill(tier: .maintain)
-                    Text(content.consolidation ? "minden izom" : "a többi").nkFont(12).foregroundStyle(.white.opacity(0.8))
+                    Text(content.consolidation ? "minden izom" : "a többi").nkFont(12).foregroundStyle(VK.fg.opacity(0.8))
                 }
                 // Each pill and its words stay whole; the row wraps instead of squeezing them (smallest iPhone).
                 .fixedSize()
@@ -177,7 +177,7 @@ struct KovetkezikCard: View {
                     Text("Éves terv").nkFont(14, .medium)
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                 }
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(VK.fg.opacity(0.75))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
             }

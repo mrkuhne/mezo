@@ -81,7 +81,7 @@ public struct GlowLine: View {
             var fill = line; fill.addLine(to: CGPoint(x: s.width, y: s.height)); fill.addLine(to: CGPoint(x: 0, y: s.height)); fill.closeSubpath()
             ctx.fill(fill, with: .linearGradient(Gradient(colors: [glow.opacity(0.35), glow.opacity(0)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: s.height)))
             var g = ctx; g.addFilter(.blur(radius: 6)); g.stroke(line, with: .color(glow), lineWidth: 5)
-            ctx.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            ctx.stroke(line, with: .color(VK.fg), style: StrokeStyle(lineWidth: 2, lineCap: .round))
             if let n = nowAt {
                 let nx = s.width * n
                 var now = Path(); now.move(to: CGPoint(x: nx, y: 0)); now.addLine(to: CGPoint(x: nx, y: s.height))

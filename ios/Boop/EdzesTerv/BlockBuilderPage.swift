@@ -191,12 +191,12 @@ struct BlockBuilderPage: View {
         VStack(alignment: .leading, spacing: 6) {
             Button { confirmDiscard = true } label: {
                 Group {
-                    if discarding { ProgressView().tint(.white) } else {
+                    if discarding { ProgressView().tint(VK.fg) } else {
                         Text("Mégsem, eldobom").planFont(14, .medium).foregroundStyle(VK.ink2)
                     }
                 }
                 .padding(.horizontal, 18).frame(minHeight: 44)
-                .background(Capsule().stroke(.white.opacity(0.28), lineWidth: 1))
+                .background(Capsule().stroke(VK.fg.opacity(0.28), lineWidth: 1))
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -276,7 +276,7 @@ struct BlockBuilderPage: View {
         VStack(spacing: 14) {
             Spacer()
             if model.evaluationError == nil {
-                ProgressView().tint(.white)
+                ProgressView().tint(VK.fg)
             } else {
                 Text(planErrorText(model.evaluationError ?? .server)).planFont(15).foregroundStyle(VK.ink2)
                     .multilineTextAlignment(.center).padding(.horizontal, 32)
@@ -305,7 +305,7 @@ struct BlockBuilderPage: View {
                     .contentTransition(.numericText())
             }
             .padding(.horizontal, 11).padding(.vertical, 7)
-            .background(Capsule().fill(.black.opacity(0.28)))
+            .background(Capsule().fill(VK.scrim(0.28)))
             .opacity(model.evaluation == nil ? 0 : 1)
         }
         .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 18)
@@ -348,7 +348,7 @@ struct BlockBuilderPage: View {
             if p == .saving {
                 ProgressView().tint(VK.ground)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(Capsule().fill(.white))
+                    .background(Capsule().fill(VK.fg))
             } else {
                 VKButton(label(p), primary: p != .align) {
                     switch p {
@@ -474,7 +474,7 @@ private struct BuilderMusclesView: View {
                 if reduceMotion { selected = next } else { withAnimation(.smooth) { selected = next } }
             } label: {
                 HStack(spacing: 7) {
-                    Circle().strokeBorder(.white.opacity(0.55), lineWidth: 1.3).frame(width: 8, height: 8)
+                    Circle().strokeBorder(VK.fg.opacity(0.55), lineWidth: 1.3).frame(width: 8, height: 8)
                     Text("\(hinted.count) hiányzó kiegészítő mozgás")
                         .planFont(12, .medium).foregroundStyle(VK.ink2)
                         .contentTransition(.numericText())
@@ -498,10 +498,10 @@ private struct BuilderMusclesView: View {
                 Button { withAnimation(.smooth) { selected = m.muscle } } label: {
                     Group {
                         if m.muscle != current && hint {
-                            Circle().strokeBorder(out ? PlanInk.warn.opacity(0.9) : .white.opacity(0.7), lineWidth: 1.4).frame(width: 9, height: 9)
+                            Circle().strokeBorder(out ? PlanInk.warn.opacity(0.9) : VK.fg.opacity(0.7), lineWidth: 1.4).frame(width: 9, height: 9)
                         } else {
                             Capsule()
-                                .fill(m.muscle == current ? Color.white : (out ? PlanInk.warn.opacity(0.85) : .white.opacity(0.22)))
+                                .fill(m.muscle == current ? VK.fg : (out ? PlanInk.warn.opacity(0.85) : VK.fg.opacity(0.22)))
                                 .frame(width: m.muscle == current ? 26 : 9, height: 9)
                         }
                     }
@@ -578,7 +578,7 @@ private struct BuilderMuscleCard: View {
                                 if !model.applicableEdits(muscle).isEmpty {
                                     Button { withAnimation(.snappy) { model.applyProposal(muscle) } } label: {
                                         Text("Elfogadom").planFont(14, .semibold).foregroundStyle(VK.ground)
-                                            .padding(.horizontal, 18).frame(minHeight: 44).background(Capsule().fill(.white))
+                                            .padding(.horizontal, 18).frame(minHeight: 44).background(Capsule().fill(VK.fg))
                                     }
                                     .buttonStyle(.plain)
                                     .disabled(!model.canApplyProposals)
@@ -807,7 +807,7 @@ private struct CoverageHintBox: View {
                 Text(finding.whyText).planFont(13).foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 12)
-                    .overlay(alignment: .leading) { Capsule().fill(.white.opacity(0.18)).frame(width: 2) }
+                    .overlay(alignment: .leading) { Capsule().fill(VK.fg.opacity(0.18)).frame(width: 2) }
                     .transition(.opacity)
             }
             if let p = finding.proposal, let dayName {
@@ -827,7 +827,7 @@ private struct CoverageHintBox: View {
                     Button(action: add) {
                         Text("Hozzáadom").planFont(14, .semibold).foregroundStyle(VK.ink)
                             .padding(.horizontal, 18).frame(minHeight: 44)
-                            .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
+                            .background(Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Hozzáadom: \(finding.proposal?.exercise.name ?? ""), \(coverageSublative(dayName ?? ""))")
@@ -899,7 +899,7 @@ private struct BuilderDaysView: View {
                                 .frame(width: CGFloat(min(wide ? 34 : 40, 8 + minutes / 2)), height: 3)
                         }
                         .frame(maxWidth: .infinity, minHeight: 62)
-                        .background(RoundedRectangle(cornerRadius: wide ? 16 : 18, style: .continuous).fill(on ? Color.white : .white.opacity(0.1)))
+                        .background(RoundedRectangle(cornerRadius: wide ? 16 : 18, style: .continuous).fill(on ? VK.fg : VK.fg.opacity(0.1)))
                         .overlay(alignment: .top) {
                             if item.weekdayIndex == todayIndex {
                                 Circle().fill(on ? VK.ground : PlanInk.accent).frame(width: 4, height: 4).padding(.top, 4)
@@ -997,7 +997,7 @@ private struct BuilderDayCard: View {
         }
     }
 
-    private var separator: some View { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+    private var separator: some View { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
 
     private func rows(_ draft: BlockDraft, _ day: DraftDay, _ evaluation: WireDayEvaluation?, locked: Bool) -> some View {
         let deleted = ui.deleted.flatMap { $0.day == index ? $0 : nil }
@@ -1032,7 +1032,7 @@ private struct BuilderDayCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.08)))
     }
 
     private func muscleChips(_ evaluation: WireDayEvaluation?) -> some View {
@@ -1046,7 +1046,7 @@ private struct BuilderDayCard: View {
                         .contentTransition(.numericText())
                 }
                 .padding(.horizontal, 11).padding(.vertical, 6)
-                .background(Capsule().fill(over ? PlanInk.warn.opacity(0.16) : .white.opacity(0.08)))
+                .background(Capsule().fill(over ? PlanInk.warn.opacity(0.16) : VK.fg.opacity(0.08)))
             }
         }
     }
@@ -1083,8 +1083,8 @@ private struct BuilderDayCard: View {
         .background {
             if lifted {
                 RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(white: 0.19))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.18), lineWidth: 0.5))
-                    .shadow(color: .black.opacity(0.5), radius: 18, y: 10)
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(VK.fg.opacity(0.18), lineWidth: 0.5))
+                    .shadow(color: VK.shade(0.5), radius: 18, y: 10)
             }
         }
         .padding(.horizontal, lifted ? -10 : 0)
@@ -1139,7 +1139,7 @@ private struct BuilderDayCard: View {
 
     private func handle(_ exercise: DraftExercise) -> some View {
         VStack(spacing: 4) {
-            ForEach(0..<3, id: \.self) { _ in Capsule().fill(.white.opacity(0.45)).frame(width: 16, height: 2) }
+            ForEach(0..<3, id: \.self) { _ in Capsule().fill(VK.fg.opacity(0.45)).frame(width: 16, height: 2) }
         }
         .frame(width: 20, height: 44)
         .contentShape(Rectangle())
@@ -1191,10 +1191,10 @@ private struct BuilderDayCard: View {
             withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { ui.menuRow = ui.menuRow == exercise.id ? nil : exercise.id }
         } label: {
             HStack(spacing: 3) {
-                ForEach(0..<3, id: \.self) { _ in Circle().fill(.white.opacity(0.75)).frame(width: 4, height: 4) }
+                ForEach(0..<3, id: \.self) { _ in Circle().fill(VK.fg.opacity(0.75)).frame(width: 4, height: 4) }
             }
             .frame(width: 30, height: 44)
-            .background { if ui.menuRow == exercise.id { Circle().fill(.white.opacity(0.14)).frame(width: 32, height: 32) } }
+            .background { if ui.menuRow == exercise.id { Circle().fill(VK.fg.opacity(0.14)).frame(width: 32, height: 32) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1206,11 +1206,11 @@ private struct BuilderDayCard: View {
             // Swap and delete wait while the day's workout runs (the server refuses them); settings do not.
             if !locked {
                 menuItem("Csere") { ui.menuRow = nil; ui.sheet = .swap(exercise.id) }
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5)
             }
             menuItem("Beállítások") { ui.menuRow = nil; ui.sheet = .settings(exercise.id) }
             if !locked {
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5)
+                Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5)
                 menuItem("Törlés", color: VK.worse) {
                     withAnimation(reduceMotion ? nil : .snappy) { delete(exercise) }
                 }
@@ -1218,8 +1218,8 @@ private struct BuilderDayCard: View {
         }
         .frame(width: 200)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(white: 0.16).opacity(0.97)))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.45), radius: 20, y: 10)
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(VK.fg.opacity(0.14), lineWidth: 0.5))
+        .shadow(color: VK.shade(0.45), radius: 20, y: 10)
     }
 
     private func delete(_ exercise: DraftExercise) {
@@ -1298,7 +1298,7 @@ private struct BuilderTechniqueChip: View {
                 }
             }
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(.white.opacity(0.09)))
+            .background(Capsule().fill(VK.fg.opacity(0.09)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(exercise.techniqueLockLabel ?? label)\(exercise.pickedByBoop ? ", Boop javaslata" : ""). Koppints a részletekhez.")
@@ -1315,8 +1315,8 @@ private struct BuilderTechniqueChip: View {
 
     private var color: Color {
         if exercise.technique != .none { return PlanInk.accent }
-        if exercise.techniqueLockLabel != nil { return .white.opacity(0.4) }
-        return exercise.challenge ? PlanInk.warn : .white.opacity(0.55)
+        if exercise.techniqueLockLabel != nil { return VK.fg.opacity(0.4) }
+        return exercise.challenge ? PlanInk.warn : VK.fg.opacity(0.55)
     }
 
     static func mark(_ technique: SetTechnique) -> PlanMark.Kind {
@@ -1337,8 +1337,8 @@ private struct BuilderCellFace: ViewModifier {
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, minHeight: 58)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.07)))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.09), lineWidth: 0.5))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.07)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(VK.fg.opacity(0.09), lineWidth: 0.5))
             .overlay(alignment: .topTrailing) {
                 if own { Circle().fill(PlanInk.accent).frame(width: 6, height: 6).padding(7).accessibilityHidden(true) }
             }
@@ -1385,7 +1385,7 @@ private struct BuilderSetCell: View {
         Button { withAnimation(reduceMotion ? nil : .snappy) { action() } } label: {
             Text(mark).planFont(narrow ? 15 : 17, .medium).foregroundStyle(VK.ink2)
                 .frame(width: narrow ? 20 : 24, height: narrow ? 20 : 24)
-                .background(Circle().fill(.white.opacity(0.10)))
+                .background(Circle().fill(VK.fg.opacity(0.10)))
                 .padding(.horizontal, narrow ? 5 : 7)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: edge)
                 .contentShape(Rectangle())
@@ -1493,7 +1493,7 @@ private struct BuilderBlockView: View {
                             Text("\(w.week). hét").planFont(11, .medium).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.7)
                             Text(phaseName(w.phase)).planFont(9, design: .monospaced).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.7)
                             let on = techniqueWeek(w, draft)
-                            PlanMark(on ? .drop : .keep, color: on ? PlanInk.accent : .white.opacity(0.25), size: 14)
+                            PlanMark(on ? .drop : .keep, color: on ? PlanInk.accent : VK.fg.opacity(0.25), size: 14)
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
@@ -1516,7 +1516,7 @@ private struct BuilderBlockView: View {
                 PlanCard("Izmonként") {
                 VStack(spacing: 0) {
                     ForEach(Array(model.bandedMuscles.enumerated()), id: \.element.muscle) { i, m in
-                        if i > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                        if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                         let values = path.map { $0.muscles[m.muscle] ?? 0 }
                         let top = Double(max(1, values.max() ?? 1))
                         Button { openWhy(m.muscle) } label: {
@@ -1531,8 +1531,8 @@ private struct BuilderBlockView: View {
                                     let rest = path[w].phase == "Deload"
                                     VStack(spacing: 3) {
                                         Text("\(v)").planFont(11, .medium, design: .monospaced)
-                                            .foregroundStyle(w > 0 && !rest && v > values[w - 1] ? PlanInk.accent : .white.opacity(0.6))
-                                        RoundedRectangle(cornerRadius: 3).fill(rest ? .white.opacity(0.22) : PlanInk.accent.opacity(0.75))
+                                            .foregroundStyle(w > 0 && !rest && v > values[w - 1] ? PlanInk.accent : VK.fg.opacity(0.6))
+                                        RoundedRectangle(cornerRadius: 3).fill(rest ? VK.fg.opacity(0.22) : PlanInk.accent.opacity(0.75))
                                             .frame(height: CGFloat(4 + 26 * Double(v) / top))
                                     }
                                     .frame(maxWidth: .infinity)
@@ -1578,13 +1578,13 @@ private struct BuilderBlockView: View {
                             }
                             Text(item.name).planFont(15, .semibold).foregroundStyle(on ? VK.ground : VK.ink)
                                 .lineLimit(1).minimumScaleFactor(0.75)
-                            Text(item.line).planFont(11).foregroundStyle(on ? VK.ground.opacity(0.75) : .white.opacity(0.55))
+                            Text(item.line).planFont(11).foregroundStyle(on ? VK.ground.opacity(0.75) : VK.fg.opacity(0.55))
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
                         // Inside a section card: the faint inner fill, the chosen one in the hue (no glass on glass).
-                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.06)))
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.06)))
                         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(on ? AnyShapeStyle(PlanInk.accent) : AnyShapeStyle(.clear)))
                     }
                     .buttonStyle(.plain)
@@ -1626,10 +1626,10 @@ private struct BuilderBlockView: View {
         Button(action: action) {
             VStack(spacing: 1) {
                 Text(text).planFont(16, .medium).foregroundStyle(on ? VK.ground : VK.ink).lineLimit(1).minimumScaleFactor(0.7)
-                if let sub { Text(sub).planFont(10, design: .monospaced).foregroundStyle(on ? VK.ground.opacity(0.7) : .white.opacity(0.5)) }
+                if let sub { Text(sub).planFont(10, design: .monospaced).foregroundStyle(on ? VK.ground.opacity(0.7) : VK.fg.opacity(0.5)) }
             }
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? Color.white : .white.opacity(0.09)))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? VK.fg : VK.fg.opacity(0.09)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1644,7 +1644,7 @@ private struct BuilderBlockView: View {
                       isOn: Binding(get: { model.draft?.techniquesEnabled ?? false }, set: { model.draft?.techniquesEnabled = $0 }))
             // The weekly review belongs to a running mezociklus; a template does not carry it (mezo-r36n9.177).
             if !model.isTemplate {
-                Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
                 toggleRow(title: "A heti javaslatot én hagyom jóvá",
                           text: "Bekapcsolva hétfőn átnézed, mi változna. Kikapcsolva magától életbe lép.",
                           isOn: Binding(get: { model.draft?.reviewMode == .manual }, set: { model.draft?.reviewMode = $0 ? .manual : .auto }))

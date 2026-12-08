@@ -414,7 +414,7 @@ struct KajaSearchPage: View {
                         Button { mode = m } label: {
                             Text(m.rawValue).font(.subheadline.weight(.semibold)).foregroundStyle(mode == m ? Color.black : VK.ink2)
                                 .padding(.horizontal, 14).padding(.vertical, 8)
-                                .background(Capsule().fill(mode == m ? AnyShapeStyle(VKHue.kaja.light) : AnyShapeStyle(.white.opacity(0.07))))
+                                .background(Capsule().fill(mode == m ? AnyShapeStyle(VKHue.kaja.light) : AnyShapeStyle(VK.fg.opacity(0.07))))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(mode == m ? .isSelected : [])
@@ -487,7 +487,7 @@ struct KajaSearchPage: View {
                             if let s = r.start {
                                 Button { onLog(s) } label: {
                                     Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                                        .frame(width: 36, height: 36).background(Circle().fill(.white.opacity(0.1)))
+                                        .frame(width: 36, height: 36).background(Circle().fill(VK.fg.opacity(0.1)))
                                         .frame(width: 44, height: 44).contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -656,8 +656,8 @@ struct KVFactorPills: View {
                                 if on { Text(f.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1) }
                             }
                             .padding(.leading, 6).padding(.trailing, on ? 14 : 6).frame(height: 42)
-                            .background(Capsule().fill(on ? f.hue.opacity(0.28) : .white.opacity(0.06)))
-                            .overlay(Capsule().strokeBorder(on ? f.hue.opacity(0.7) : .white.opacity(0.10), lineWidth: 1))
+                            .background(Capsule().fill(on ? f.hue.opacity(0.28) : VK.fg.opacity(0.06)))
+                            .overlay(Capsule().strokeBorder(on ? f.hue.opacity(0.7) : VK.fg.opacity(0.10), lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                         .id(f.key)

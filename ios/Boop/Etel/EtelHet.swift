@@ -317,7 +317,7 @@ struct EtelHet: View {
         return HStack(spacing: 8) {
             stepButton("chevron.left", label: "Előző hét", enabled: offset > -52) { onStep(-1) }
             VStack(spacing: 2) {
-                Text(w?.rangeLabel ?? "").nkFont(16, .semibold).foregroundStyle(.white).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                Text(w?.rangeLabel ?? "").nkFont(16, .semibold).foregroundStyle(VK.fg).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     .minimumScaleFactor(0.7).multilineTextAlignment(.center)
                 Text(hetWeekAgo(offset)).nkFont(11.5, design: .monospaced).foregroundStyle(.etelSoft)
             }
@@ -330,9 +330,9 @@ struct EtelHet: View {
     private func stepButton(_ symbol: String, label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white.opacity(enabled ? 0.9 : 0.25))
+                .foregroundStyle(VK.fg.opacity(enabled ? 0.9 : 0.25))
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(.white.opacity(enabled ? 0.10 : 0.04)))
+                .background(Circle().fill(VK.fg.opacity(enabled ? 0.10 : 0.04)))
         }
         .buttonStyle(.plain).disabled(!enabled)
         .accessibilityLabel(label)
@@ -355,7 +355,7 @@ struct EtelHet: View {
                     .frame(height: 226)
                     HStack(spacing: 6) {
                         ForEach(0..<2) { i in
-                            Capsule().fill(.white.opacity(heroPage == i ? 0.85 : 0.25)).frame(width: heroPage == i ? 16 : 6, height: 6)
+                            Capsule().fill(VK.fg.opacity(heroPage == i ? 0.85 : 0.25)).frame(width: heroPage == i ? 16 : 6, height: 6)
                         }
                     }
                     .accessibilityHidden(true)
@@ -406,7 +406,7 @@ struct EtelHet: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(d.name).nkFont(16, .semibold).foregroundStyle(d.isToday ? EtelLook.lit : .white).lineLimit(1)
+                        Text(d.name).nkFont(16, .semibold).foregroundStyle(d.isToday ? EtelLook.lit : VK.fg).lineLimit(1)
                         Text(hetDateLabel(d.date)).nkFont(11.5, design: .monospaced).foregroundStyle(.etelSoft)
                     }
                     Spacer(minLength: 4)
@@ -425,7 +425,7 @@ struct EtelHet: View {
                         let hit = proteinTarget.map { g >= Int(Double($0) * 0.9) } ?? false
                         HStack(spacing: 6) {
                             Circle().fill(EtelPalette.dayMacro(.protein)).frame(width: 8, height: 8)
-                            Text("\(g) g fehérje").nkFont(12.5, hit ? .semibold : .regular).foregroundStyle(hit ? EtelLook.lit : .white.opacity(EtelLook.soft))
+                            Text("\(g) g fehérje").nkFont(12.5, hit ? .semibold : .regular).foregroundStyle(hit ? EtelLook.lit : VK.fg.opacity(EtelLook.soft))
                         }
                     }
                 } else {
@@ -456,7 +456,7 @@ struct EtelHet: View {
     }
 
     private func dayKcal(_ kcal: Int) -> some View {
-        Text(huInt(kcal)).font(.nkNumber(26)).foregroundStyle(.white).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+        Text(huInt(kcal)).font(.nkNumber(26)).foregroundStyle(VK.fg).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
     }
 
     private func dayTarget(_ d: HetDay) -> some View {
@@ -470,20 +470,20 @@ struct EtelHet: View {
             // the week's days as dots: logged, kímélő (hollow), not logged, still ahead (faint)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Rögzített napok").nkFont(14.5, .medium).foregroundStyle(.white)
+                    Text("Rögzített napok").nkFont(14.5, .medium).foregroundStyle(VK.fg)
                     Spacer(minLength: 8)
-                    Text("\(w.loggedDays) / \(w.elapsedDays)").font(.nkNumber(17)).foregroundStyle(.white).monospacedDigit()
+                    Text("\(w.loggedDays) / \(w.elapsedDays)").font(.nkNumber(17)).foregroundStyle(VK.fg).monospacedDigit()
                 }
                 HStack(spacing: 0) {
                     ForEach(w.days) { d in
                         VStack(spacing: 5) {
                             ZStack {
-                                if d.kimelo { Circle().stroke(.white.opacity(0.6), lineWidth: 1.5) }
+                                if d.kimelo { Circle().stroke(VK.fg.opacity(0.6), lineWidth: 1.5) }
                                 else if d.kcal != nil { Circle().fill(EtelTone.base.bright).overlay { if d.isToday { Circle().stroke(.white, lineWidth: 1.5) } } }
-                                else { Circle().fill(.white.opacity(d.future ? 0.05 : 0.14)) }
+                                else { Circle().fill(VK.fg.opacity(d.future ? 0.05 : 0.14)) }
                             }
                             .frame(width: 16, height: 16)
-                            Text(d.label).nkFont(10.5, design: .monospaced).foregroundStyle(.white.opacity(EtelLook.soft))
+                            Text(d.label).nkFont(10.5, design: .monospaced).foregroundStyle(VK.fg.opacity(EtelLook.soft))
                                 .lineLimit(1).minimumScaleFactor(0.5)
                         }
                         .frame(maxWidth: .infinity)
@@ -516,25 +516,25 @@ struct EtelHet: View {
         }
     }
 
-    private var divider: some View { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
+    private var divider: some View { Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5) }
 
     /// One macro's weekly mean against its mean target (never red — over is just a full bar).
     private func macro(_ name: String, _ avg: Int?, _ target: Int?, _ key: DayMacro) -> some View {
         let value = HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(avg.map { "\($0)" } ?? "–").font(.nkNumber(17)).foregroundStyle(.white).monospacedDigit()
+            Text(avg.map { "\($0)" } ?? "–").font(.nkNumber(17)).foregroundStyle(VK.fg).monospacedDigit()
             if let target { Text("/ \(target) g").nkFont(12, design: .monospaced).foregroundStyle(.etelSoft) }
         }
         return VStack(spacing: 7) {
             // name and value side by side; stacked at the largest text sizes
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(name).nkFont(14.5, .medium).foregroundStyle(.white)
+                    Text(name).nkFont(14.5, .medium).foregroundStyle(VK.fg)
                     Text("napi átlag").nkFont(11.5).foregroundStyle(.etelSoft)
                     Spacer(minLength: 8)
                     value
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(name).nkFont(14.5, .medium).foregroundStyle(.white)
+                    Text(name).nkFont(14.5, .medium).foregroundStyle(VK.fg)
                     value
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -545,7 +545,7 @@ struct EtelHet: View {
     }
 
     private func fact(_ label: String, _ value: String, warn: Bool = false) -> some View {
-        let tone = warn ? Color(red: 0.96, green: 0.78, blue: 0.38) : Color.white
+        let tone = warn ? Color(red: 0.96, green: 0.78, blue: 0.38) : VK.fg
         return ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(label).nkFont(14).foregroundStyle(.etelSoft).lineLimit(1)
@@ -596,7 +596,7 @@ struct EtelWeekBars: View {
                         VStack(spacing: 6) {
                             Spacer(minLength: 0)
                             if d.isToday, let v {
-                                Text(huInt(Int(v.rounded()))).nkFont(11, .bold, design: .monospaced).foregroundStyle(.white)
+                                Text(huInt(Int(v.rounded()))).nkFont(11, .bold, design: .monospaced).foregroundStyle(VK.fg)
                                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge).fixedSize()
                             }
                             bar(d, v, v.map { max(6, height($0)) } ?? 10)
@@ -612,7 +612,7 @@ struct EtelWeekBars: View {
                 if let target {
                     let y = base - height(Double(target))
                     Path { p in p.move(to: CGPoint(x: 0, y: y)); p.addLine(to: CGPoint(x: g.size.width, y: y)) }
-                        .stroke(.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
+                        .stroke(VK.fg.opacity(0.9), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
                         .accessibilityHidden(true)
                 }
             }
@@ -624,9 +624,9 @@ struct EtelWeekBars: View {
         // The protein chart has no split: its bar is plain coral unless the day is empty or gentle.
         let style: HetBarStyle = v == nil ? .empty : kcal ? hetBarStyle(d) : (d.kimelo ? .gentle : .plain)
         if style == .empty {
-            shape.stroke(.white.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 3])).frame(width: 26, height: h)
+            shape.stroke(VK.fg.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 3])).frame(width: 26, height: h)
         } else if style == .gentle {
-            shape.strokeBorder(.white.opacity(0.8), lineWidth: 1.5).frame(width: 26, height: h)
+            shape.strokeBorder(VK.fg.opacity(0.8), lineWidth: 1.5).frame(width: 26, height: h)
         } else {
             Group {
                 if style == .split, let shares = etelMacroShares(d.proteinG, d.carbsG, d.fatG) {
@@ -676,7 +676,7 @@ struct HetDaySheet: View {
             } else {
                 EtelSheetCard(label: "A NAP") {
                     HStack(spacing: 10) {
-                        ProgressView().tint(.white.opacity(0.6)).controlSize(.small)
+                        ProgressView().tint(VK.fg.opacity(0.6)).controlSize(.small)
                         Text("Betöltöm a napot…").nkFont(13).foregroundStyle(.etelSoft)
                     }
                 }
@@ -718,11 +718,11 @@ struct HetDaySheet: View {
                 if d.meals.isEmpty { Text("Erre a napra nincs rögzített étkezés.").nkFont(14).foregroundStyle(.etelSoft) }
                 VStack(spacing: 0) {
                     ForEach(Array(d.meals.enumerated()), id: \.element.id) { k, m in
-                        if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.leading, 56) }
+                        if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 56) }
                         HStack(alignment: .top, spacing: 12) {
                             EtelMedallion(glyph: "bowl-cream", size: 44)
                             VStack(alignment: .leading, spacing: 6) {
-                                Text(draftMealTitle(m)).nkFont(15, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                                Text(draftMealTitle(m)).nkFont(15, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                                 NKFlowRow(spacing: 6, rowSpacing: 6) {
                                     EtelPill(text: etelSlotLabel(m.slot), tone: .hue)
                                     EtelPill(text: "\(huInt(Int(m.macros.kcal.rounded()))) kcal")
@@ -744,10 +744,10 @@ struct HetDaySheet: View {
     private func bar(_ name: String, _ eaten: Double, _ target: Double, _ unit: String, lit: Bool = false) -> some View {
         VStack(spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(name).nkFont(14.5, .medium).foregroundStyle(.white)
+                Text(name).nkFont(14.5, .medium).foregroundStyle(VK.fg)
                 Spacer(minLength: 8)
                 Text(huInt(Int(eaten.rounded()))).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium))
-                    .foregroundStyle(lit ? EtelLook.lit : .white).monospacedDigit()
+                    .foregroundStyle(lit ? EtelLook.lit : VK.fg).monospacedDigit()
                 Text("/ \(huInt(Int(target.rounded()))) \(unit)").nkFont(12, design: .monospaced).foregroundStyle(.etelSoft)
             }
             NKLevelBar(level: target > 0 ? eaten / target : 0, hue: .fuel)

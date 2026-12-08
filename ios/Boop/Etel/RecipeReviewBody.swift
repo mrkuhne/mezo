@@ -23,19 +23,19 @@ struct EtelStepper: View {
             HStack(spacing: 4) {
                 TextField("", value: Binding(get: { value }, set: { onChange($0) }), format: .number)
                     .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                    .font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
+                    .font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(VK.fg)
                     .frame(width: 56).accessibilityLabel(label)
                 Text(unit).nkFont(13).foregroundStyle(.etelSoft).fixedSize().frame(minWidth: 26, alignment: .leading)
             }
             .padding(.horizontal, 4)
             button("+", "\(label): több") { onChange(value + step) }
         }
-        .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
+        .background(Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
     }
 
     private func button(_ sign: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(sign).font(.custom(Lagy.outfitFamily, size: 20).weight(.medium)).foregroundStyle(.white)
+            Text(sign).font(.custom(Lagy.outfitFamily, size: 20).weight(.medium)).foregroundStyle(VK.fg)
                 .frame(width: 40, height: 40).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel(label)
@@ -58,7 +58,7 @@ struct EtelPrimaryButton: View {
             .padding(.horizontal, 14).frame(maxWidth: .infinity).frame(height: 52)
             .background(Capsule().fill(enabled
                 ? AnyShapeStyle(LinearGradient(colors: [.white, Hue.fuel.glow.opacity(0.9)], startPoint: .leading, endPoint: .trailing))
-                : AnyShapeStyle(.white.opacity(0.25))))
+                : AnyShapeStyle(VK.fg.opacity(0.25))))
         }
         .buttonStyle(.plain).disabled(!enabled)
     }
@@ -72,9 +72,9 @@ struct EtelSecondaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).nkFont(15, .medium).foregroundStyle(.white.opacity(enabled ? 0.95 : 0.4)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).nkFont(15, .medium).foregroundStyle(VK.fg.opacity(enabled ? 0.95 : 0.4)).lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, 14).frame(maxWidth: .infinity).frame(height: 50)
-                .background(Capsule().fill(.white.opacity(enabled ? 0.1 : 0.05)).overlay(Capsule().stroke(.white.opacity(enabled ? 0.18 : 0.08))))
+                .background(Capsule().fill(VK.fg.opacity(enabled ? 0.1 : 0.05)).overlay(Capsule().stroke(VK.fg.opacity(enabled ? 0.18 : 0.08))))
         }
         .buttonStyle(.plain).disabled(!enabled)
     }
@@ -140,7 +140,7 @@ struct ReviewBody: View {
                 weightCard(review)
                 leftOutCard(review)
                 if let blocker = review.saveBlocker {
-                    Text(blocker).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                    Text(blocker).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 }
                 if let problem = model.saveProblem {
@@ -185,10 +185,10 @@ struct ReviewBody: View {
 
     private func headCard(_ review: RecipeReview) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            TextField("", text: Binding(get: { review.name }, set: { model.review?.name = $0 }), prompt: Text("A recept neve").foregroundStyle(.white.opacity(0.7)),
+            TextField("", text: Binding(get: { review.name }, set: { model.review?.name = $0 }), prompt: Text("A recept neve").foregroundStyle(VK.fg.opacity(0.7)),
                       axis: .vertical)
-                .lineLimit(1...3).nkFont(22, design: .serif).foregroundStyle(.white).focused($typing).accessibilityLabel("A recept neve")
-            Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                .lineLimit(1...3).nkFont(22, design: .serif).foregroundStyle(VK.fg).focused($typing).accessibilityLabel("A recept neve")
+            Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
             HStack(spacing: 10) {
                 Text("Adag").nkFont(13).foregroundStyle(.etelSoft)
                 Spacer(minLength: 6)
@@ -203,17 +203,17 @@ struct ReviewBody: View {
                     ForEach(categories, id: \.key) { c in Button(c.label) { model.review?.category = c.key } }
                 } label: {
                     HStack(spacing: 6) {
-                        Text(categories.first { $0.key == review.category }?.label ?? "Ebéd").nkFont(14, .medium).foregroundStyle(.white.opacity(0.9))
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(.white.opacity(0.5))
+                        Text(categories.first { $0.key == review.category }?.label ?? "Ebéd").nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.9))
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.5))
                     }
                     .padding(.horizontal, 14).frame(minHeight: 40)
-                    .background(Capsule().fill(.white.opacity(0.08)).overlay(Capsule().stroke(.white.opacity(0.16))))
+                    .background(Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
                 }
                 .accessibilityLabel("Étkezés típusa")
             }
             if let url = review.sourceUrl {
                 HStack(spacing: 8) {
-                    NKGlyph("link-deep", .white.opacity(0.55), size: 14)
+                    NKGlyph("link-deep", VK.fg.opacity(0.55), size: 14)
                     Text(url).nkFont(12).foregroundStyle(.etelSoft).lineLimit(1).truncationMode(.middle)
                 }
             }
@@ -234,7 +234,7 @@ struct ReviewBody: View {
                         NKGlyph("check-ink", NK.ground, size: 13)
                         Text("Mind rendben").nkFont(13.5, .semibold).foregroundStyle(NK.ground)
                     }
-                    .padding(.horizontal, 16).frame(minHeight: 38).background(Capsule().fill(.white.opacity(0.95)))
+                    .padding(.horizontal, 16).frame(minHeight: 38).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
                 .buttonStyle(.plain).accessibilityHint("Minden megerősítésre váró hozzávalót jóváhagy")
             }
@@ -242,7 +242,7 @@ struct ReviewBody: View {
                 ForEach(review.lines) { tile($0) }
             }
             if let note = review.leftOutNote {
-                Text(note).nkFont(13).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                Text(note).nkFont(13).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -256,7 +256,7 @@ struct ReviewBody: View {
             HStack(alignment: .top, spacing: 12) {
                 dot(face.dot)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(l.line.name).nkFont(16, .medium).foregroundStyle(.white.opacity(l.removed ? 0.45 : 1)).strikethrough(l.removed)
+                    Text(l.line.name).nkFont(16, .medium).foregroundStyle(VK.fg.opacity(l.removed ? 0.45 : 1)).strikethrough(l.removed)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     if let said = face.said {
                         Text("„\(said)”").nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
@@ -271,7 +271,7 @@ struct ReviewBody: View {
                 }
             }
             if !l.removed {
-                Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5)
+                Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5)
                 HStack(spacing: 10) {
                     Text("Mennyiség").nkFont(13).foregroundStyle(.etelSoft)
                     Spacer(minLength: 6)
@@ -281,12 +281,12 @@ struct ReviewBody: View {
             }
             actions(l, face)
             if let problem = model.addProblems[l.id] {
-                Text(problem).nkFont(13).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                Text(problem).nkFont(13).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
             }
             if let link = face.factsLink {
                 if editing == l.id { factsBlock(l) } else {
                     Button { openFacts(l.id) } label: {
-                        Text(link).nkFont(13, .medium).foregroundStyle(.white.opacity(0.8)).underline(true, color: .white.opacity(0.3))
+                        Text(link).nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.8)).underline(true, color: VK.fg.opacity(0.3))
                             .frame(minHeight: 32).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -300,8 +300,8 @@ struct ReviewBody: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(l.removed ? 0.025 : 0.05)))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(face.needsLook ? amber.opacity(0.5) : .white.opacity(0.1)))
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(l.removed ? 0.025 : 0.05)))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(face.needsLook ? amber.opacity(0.5) : VK.fg.opacity(0.1)))
     }
 
     private func close(_ id: UUID) {
@@ -314,16 +314,16 @@ struct ReviewBody: View {
         ZStack {
             switch d {
             case .done:
-                Circle().fill(.white.opacity(0.92))
+                Circle().fill(VK.fg.opacity(0.92))
                 NKGlyph("check-ink", NK.ground, size: 15)
             case .ask:
                 Circle().fill(amber.opacity(0.18))
                 Text("?").font(.custom(Lagy.outfitFamily, size: 18).weight(.semibold)).foregroundStyle(amber)
             case .add:
-                Circle().stroke(.white.opacity(0.28), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                NKGlyph("plus-ink", .white.opacity(0.8), size: 14)
+                Circle().stroke(VK.fg.opacity(0.28), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                NKGlyph("plus-ink", VK.fg.opacity(0.8), size: 14)
             case .off:
-                Circle().fill(.white.opacity(0.05))
+                Circle().fill(VK.fg.opacity(0.05))
             }
         }
         .frame(width: 36, height: 36)
@@ -344,7 +344,7 @@ struct ReviewBody: View {
                             if busy { ProgressView().controlSize(.small).tint(NK.ground) } else { NKGlyph("plus-ink", NK.ground, size: 13) }
                             Text(busy ? "Felveszem…" : failed ? "Újra" : "Kamrába").nkFont(13.5, .semibold).foregroundStyle(NK.ground)
                         }
-                        .padding(.horizontal, 14).frame(minHeight: 38).background(Capsule().fill(.white.opacity(0.95)))
+                        .padding(.horizontal, 14).frame(minHeight: 38).background(Capsule().fill(VK.fg.opacity(0.95)))
                     }
                     .buttonStyle(.plain).disabled(busy).accessibilityLabel("\(l.line.name) felvétele a kamrába")
                 case .other:
@@ -366,16 +366,16 @@ struct ReviewBody: View {
                 if let glyph { NKGlyph(glyph, NK.ground, size: 13) }
                 Text(title).nkFont(13.5, .semibold).foregroundStyle(NK.ground)
             }
-            .padding(.horizontal, 14).frame(minHeight: 38).background(Capsule().fill(.white.opacity(0.95)))
+            .padding(.horizontal, 14).frame(minHeight: 38).background(Capsule().fill(VK.fg.opacity(0.95)))
         }
         .buttonStyle(.plain).accessibilityLabel(label)
     }
 
     private func outline(_ title: String, quiet: Bool = false, label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(13.5, .medium).foregroundStyle(.white.opacity(quiet ? 0.75 : 0.9))
+            Text(title).nkFont(13.5, .medium).foregroundStyle(VK.fg.opacity(quiet ? 0.75 : 0.9))
                 .padding(.horizontal, 14).frame(minHeight: 38)
-                .background(Capsule().fill(.white.opacity(quiet ? 0 : 0.08)).overlay(Capsule().stroke(.white.opacity(quiet ? 0.2 : 0.16))))
+                .background(Capsule().fill(VK.fg.opacity(quiet ? 0 : 0.08)).overlay(Capsule().stroke(VK.fg.opacity(quiet ? 0.2 : 0.16))))
         }
         .buttonStyle(.plain).accessibilityLabel(label)
     }
@@ -401,7 +401,7 @@ struct ReviewBody: View {
             Text(l.ownFacts ? "A saját adatod áll a kamrában." : "Ezt Boop becsülte. Írd át, ha a csomagoláson más áll.")
                 .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             if let problem = model.factsProblems[l.id] {
-                Text(problem).nkFont(12.5).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(problem).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             }
             NKFlowRow(spacing: 8, rowSpacing: 8) {
                 solid(busy ? "Mentem…" : "Kész", label: "A tápérték kész") {
@@ -415,16 +415,16 @@ struct ReviewBody: View {
             .disabled(busy)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.06)))
     }
 
     private func fact(_ label: String, _ value: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).nkFont(11).foregroundStyle(.etelSoft).lineLimit(1).minimumScaleFactor(0.8)
             TextField("", value: value, format: .number).keyboardType(.decimalPad).focused($typing)
-                .font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(.white)
+                .font(.custom(Lagy.outfitFamily, size: 15).weight(.medium)).foregroundStyle(VK.fg)
                 .padding(.vertical, 9).padding(.horizontal, 8).frame(maxWidth: .infinity)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.1)))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(VK.fg.opacity(0.1)))
                 .accessibilityLabel(label)
         }
     }
@@ -440,12 +440,12 @@ struct ReviewBody: View {
                 ForEach(warnings) { w in
                     VStack(alignment: .leading, spacing: 6) {
                         EtelPill(text: w.text, glyph: "leaf-sage", tone: w.severity == .block ? .stop : (w.severity == .warn ? .warn : .plain))
-                        Text(w.lineNames.joined(separator: ", ")).nkFont(13.5).foregroundStyle(.white.opacity(0.8))
+                        Text(w.lineNames.joined(separator: ", ")).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if !warnings.isEmpty {
-                    Text("Tedd bele, cseréld, vagy hagyd ki — a recept így is elmentődik.").nkFont(13).foregroundStyle(.white.opacity(0.7))
+                    Text("Tedd bele, cseréld, vagy hagyd ki — a recept így is elmentődik.").nkFont(13).foregroundStyle(VK.fg.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !silent.isEmpty {
@@ -463,20 +463,20 @@ struct ReviewBody: View {
     @ViewBuilder private func leftOutCard(_ review: RecipeReview) -> some View {
         if let warning = review.leftOutWarning {
             VStack(alignment: .leading, spacing: 10) {
-                Text(warning).nkFont(14, .medium).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                Text(warning).nkFont(14, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 Button { model.acknowledgeLeftOut(!review.leftOutAcknowledged) } label: {
                     HStack(spacing: 10) {
                         ZStack {
-                            Circle().stroke(.white.opacity(0.5), lineWidth: 1.5)
+                            Circle().stroke(VK.fg.opacity(0.5), lineWidth: 1.5)
                             if review.leftOutAcknowledged {
-                                Circle().fill(.white.opacity(0.92))
+                                Circle().fill(VK.fg.opacity(0.92))
                                 NKGlyph("check-ink", NK.ground, size: 11)
                             }
                         }
                         .frame(width: 22, height: 22)
                         Text("Tudom, így is mentem").nkFont(14, .medium)
                     }
-                    .foregroundStyle(.white.opacity(review.leftOutAcknowledged ? 1 : 0.8)).frame(minHeight: 44)
+                    .foregroundStyle(VK.fg.opacity(review.leftOutAcknowledged ? 1 : 0.8)).frame(minHeight: 44)
                 }
                 .buttonStyle(.plain).accessibilityAddTraits(review.leftOutAcknowledged ? .isSelected : [])
             }

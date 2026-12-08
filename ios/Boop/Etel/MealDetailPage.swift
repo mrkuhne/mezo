@@ -114,7 +114,7 @@ struct MealDetailPage: View {
                       confidence: meal.breakdown?.confidence, trailing: "erre az étkezésre",
                       rosetteLabel: mealRosetteLabel(points)) {
             if let summary = mealSummary(meal, coach: coach) {
-                Text(summary).nkFont(14.5).lineSpacing(3).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(summary).nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             }
         }
         ScoreTilesCard(entries: entries, weakest: extremes.weakest, strongest: extremes.strongest) { drawer = .dimension($0) }
@@ -145,8 +145,8 @@ struct MealDetailPage: View {
             ForEach(groups, id: \.recipeId) { group in
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 6) {
-                        NKGlyph("book-sage", .white.opacity(0.7), size: 13)
-                        Text("\(group.name) receptből").nkFont(13.5, .medium).foregroundStyle(.white.opacity(0.85))
+                        NKGlyph("book-sage", VK.fg.opacity(0.7), size: 13)
+                        Text("\(group.name) receptből").nkFont(13.5, .medium).foregroundStyle(VK.fg.opacity(0.85))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)
@@ -160,7 +160,7 @@ struct MealDetailPage: View {
     private func rows(_ items: [MealItem]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { k, item in
-                if k > 0 { Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5) }
+                if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
                 EtelIngredientRow(name: item.name, amount: huQuantity(item.amount, item.unit),
                                   detail: "\(huInt(Int(item.contribution.kcal.rounded()))) kcal", stacked: typeSize.isAccessibilitySize)
             }
@@ -170,13 +170,13 @@ struct MealDetailPage: View {
     private var actionBar: some View {
         VStack(spacing: 8) {
             if !online {
-                Text(etelEditOfflineLine).nkFont(13).foregroundStyle(.white.opacity(0.75))
+                Text(etelEditOfflineLine).nkFont(13).foregroundStyle(VK.fg.opacity(0.75))
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
                 Button { composer = MealStart(entrance: .edit, editing: meal) } label: {
                     Label("Javítás", systemImage: "pencil").nkFont(15, .semibold).foregroundStyle(NK.ground)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(.white.opacity(0.95)))
+                        .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Megnyitja a rögzítőt kitöltve, és erre az étkezésre ment")
@@ -187,7 +187,7 @@ struct MealDetailPage: View {
                 } label: {
                     Label("Törlés", systemImage: "trash").nkFont(15, .medium).foregroundStyle(Color(red: 1, green: 0.62, blue: 0.58))
                         .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(Capsule().fill(NK.ground).overlay(Capsule().fill(.white.opacity(0.08))).overlay(Capsule().stroke(.white.opacity(0.16))))
+                        .background(Capsule().fill(NK.ground).overlay(Capsule().fill(VK.fg.opacity(0.08))).overlay(Capsule().stroke(VK.fg.opacity(0.16))))
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Törli az étkezést; néhány másodpercig visszavonható")

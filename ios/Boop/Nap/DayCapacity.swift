@@ -34,15 +34,15 @@ struct MaVerdictRow: View {
             HStack(spacing: 12) {
                 StillOrb(palette: kapacitasHue.orb, size: 34, level: max(0.15, min(1, capacity.ratio)))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(line.word).nkFont(17, .semibold).foregroundStyle(.white)
+                    Text(line.word).nkFont(17, .semibold).foregroundStyle(VK.fg)
                     if !line.reason.isEmpty {
-                        Text(line.reason).nkFont(13).foregroundStyle(.white.opacity(0.6))
+                        Text(line.reason).nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
                             .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 6)
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(VK.fg.opacity(0.5))
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -81,7 +81,7 @@ struct DayCapacityBlocks: View {
                            // unlabelled, as the approved spike: the two marks sit 8 % apart and their words collide
                            ticks: capacityTicks.map { NKLevelTick(at: $0.at, label: $0.label) })
                 Text(capacitySentence(capacity.verdict))
-                    .nkFont(13.5).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             }
             demandBlock
             let factors = factorRows(capacity)
@@ -128,7 +128,7 @@ struct DayCapacityBlocks: View {
             if rows.isEmpty {
                 Text(capacity.calendarKnown ? "Ma nincs olyan programod, ami sokat kérne tőled."
                      : "A naptáradat nem látom, ezért most csak a tested jelei számítanak.")
-                    .nkFont(13.5).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             } else {
                 NKRowList(rows.enumerated().map { i, r in
                     // this session's tap first (instant), else the label the server stored (survives a relaunch)
@@ -141,7 +141,7 @@ struct DayCapacityBlocks: View {
                                      action: action(for: r))
                 }, hue: kapacitasHue)
                 if let failure {
-                    Text(failure).nkFont(12.5).foregroundStyle(.white.opacity(0.6))
+                    Text(failure).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.6))
                 }
             }
         }
@@ -192,9 +192,9 @@ private struct KapFeedbackSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             NKMono("HOGY HAT RÁD?")
             VStack(alignment: .leading, spacing: 4) {
-                Text(pick.title).nkFont(24, design: .serif).foregroundStyle(.white)
+                Text(pick.title).nkFont(24, design: .serif).foregroundStyle(VK.fg)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                Text(pick.sub).nkFont(13).foregroundStyle(.white.opacity(0.55))
+                Text(pick.sub).nkFont(13).foregroundStyle(VK.fg.opacity(0.55))
             }
             HStack(spacing: 8) {
                 ForEach(KapacitasEffect.allCases) { e in
@@ -204,7 +204,7 @@ private struct KapFeedbackSheet: View {
             .disabled(sending)
             .opacity(sending ? 0.6 : 1)
             Text("Megjegyzem, és ennél az eseménynél legközelebb is így számolok.")
-                .nkFont(12.5).foregroundStyle(.white.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
+                .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 24).padding(.top, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

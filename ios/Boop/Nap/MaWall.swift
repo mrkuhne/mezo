@@ -129,7 +129,7 @@ struct MaWall: View {
         VStack(spacing: 16) {
             if heading {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("Most").nkFont(28, design: .serif).foregroundStyle(.white)
+                    Text("Most").nkFont(28, design: .serif).foregroundStyle(VK.fg)
                     let n = wall.cards.count + (wall.checkIn.isDue ? 1 : 0)
                     if n > 0 {
                         Text("\(n)").nkFont(13, .semibold).foregroundStyle(NK.ground)
@@ -214,7 +214,7 @@ struct MaWall: View {
 
     private func whySheet(_ c: WallCandidate) -> some View {
         NKSheetFrame(hue: hue(c.area), eyebrow: c.kind.label, title: "Miért ezt mondom?") {
-            Text(c.why).nkFont(16).lineSpacing(4).foregroundStyle(.white.opacity(0.88))
+            Text(c.why).nkFont(16).lineSpacing(4).foregroundStyle(VK.fg.opacity(0.88))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(20).nkGlass()
             NKBoopCard(pre: "A falon ", em: "három hely", post: " van: ami lejár, ami a legtöbbet javít, és ami történt. Ez a kártya a \(roleName(c.role)) helyén áll.")
         }

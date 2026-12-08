@@ -20,10 +20,10 @@ public struct NKPill: View {
                 if let glyph { NKGlyph(glyph, primary ? NK.ground : .white, size: 16) }
                 Text(title).nkFont(16, .semibold).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(primary ? NK.ground : .white)
+            .foregroundStyle(primary ? NK.ground : VK.fg)
             .padding(.horizontal, 22)
             .frame(maxWidth: wide ? .infinity : nil, minHeight: 52)
-            .background(Capsule().fill(primary ? .white : .white.opacity(0.1)))
+            .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.1)))
             .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
@@ -248,7 +248,7 @@ public struct NKToast: ViewModifier {
             .overlay(alignment: .top) {
                 if let t = text {
                     HStack(spacing: 8) {
-                        NKGlyph("check-ink", .white, size: 15)
+                        NKGlyph("check-ink", VK.fg, size: 15)
                         Text(t).nkFont(14, .semibold).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.8)
                         if let action {
                             Button {
@@ -333,7 +333,7 @@ public struct NKField: View {
             .padding(.horizontal, 16).frame(minHeight: 52)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(problem == nil ? .white.opacity(0.12) : Color(hex: 0xF06A9A).opacity(0.9), lineWidth: 1))
+                .stroke(problem == nil ? VK.fg.opacity(0.12) : Color(hex: 0xF06A9A).opacity(0.9), lineWidth: 1))
             .accessibilityLabel(label)
             if let problem {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -374,9 +374,9 @@ public struct NKTag: View {
     public init(_ text: String, warn: Bool = false) { self.text = text; self.warn = warn }
     public var body: some View {
         Text(text).nkFont(12.5, .semibold).lineLimit(1)
-            .foregroundStyle(warn ? Color(hex: 0xF7A8C4) : .white.opacity(0.85))
+            .foregroundStyle(warn ? Color(hex: 0xF7A8C4) : VK.fg.opacity(0.85))
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(warn ? Color(hex: 0xF06A9A).opacity(0.16) : .white.opacity(0.1)))
+            .background(Capsule().fill(warn ? Color(hex: 0xF06A9A).opacity(0.16) : VK.fg.opacity(0.1)))
     }
 }
 
@@ -388,7 +388,7 @@ public struct NKRow: View {
     }
     public var body: some View {
         HStack(spacing: 14) {
-            NKGlyph(glyph, .white, size: 18).frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.1)))
+            NKGlyph(glyph, VK.fg, size: 18).frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.1)))
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).nkFont(16.5, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                 if !tags.isEmpty { HStack(spacing: 6) { ForEach(tags.indices, id: \.self) { tags[$0] } } }

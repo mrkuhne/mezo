@@ -69,14 +69,14 @@ struct ProposalCard: View {
         let kind = kapacitasKind(p)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                NKGlyph(kind.glyph, .white.opacity(0.85), size: 16)
+                NKGlyph(kind.glyph, VK.fg.opacity(0.85), size: 16)
                 NKMono(kind.label)
                 Spacer()
                 Button(action: more) {
-                    Text("minden hatása").nkFont(13.5, .semibold).foregroundStyle(.white).underline(pattern: .dot)
+                    Text("minden hatása").nkFont(13.5, .semibold).foregroundStyle(VK.fg).underline(pattern: .dot)
                 }.buttonStyle(.plain)
             }
-            Text(p.title).nkFont(20, design: .serif).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            Text(p.title).nkFont(20, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             if !p.move.isEmpty {
                 Text(p.move).font(.nkNumber(13.5)).foregroundStyle(kapacitasHue.glow).fixedSize(horizontal: false, vertical: true)
             }
@@ -84,8 +84,8 @@ struct ProposalCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(p.effectLines.indices, id: \.self) { i in
                         HStack(alignment: .top, spacing: 10) {
-                            NKGlyph(kapacitasLineTopic(p.effectLines[i]).glyph, .white.opacity(0.6), size: 14).padding(.top, 2)
-                            Text(p.effectLines[i]).nkFont(13.5).foregroundStyle(.white.opacity(0.75))
+                            NKGlyph(kapacitasLineTopic(p.effectLines[i]).glyph, VK.fg.opacity(0.6), size: 14).padding(.top, 2)
+                            Text(p.effectLines[i]).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -111,19 +111,19 @@ struct ProposalCard: View {
         if case .accepted(let done, _) = state { warm = p.isCalendarTodo && !done }
         return HStack(spacing: 12) {
             ZStack {
-                Circle().fill(ok ? .white : .white.opacity(0.1))
-                NKGlyph(ok ? "check-ink" : "clock-ink", ok ? NK.ground : .white.opacity(0.7), size: 15)
+                Circle().fill(ok ? VK.fg : VK.fg.opacity(0.1))
+                NKGlyph(ok ? "check-ink" : "clock-ink", ok ? NK.ground : VK.fg.opacity(0.7), size: 15)
             }.frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 2) {
-                Text(p.title).nkFont(14.5, .medium).foregroundStyle(.white.opacity(ok ? 1 : 0.6)).lineLimit(2)
+                Text(p.title).nkFont(14.5, .medium).foregroundStyle(VK.fg.opacity(ok ? 1 : 0.6)).lineLimit(2)
                 Text(Self.settledSub(p, state)).nkFont(12.5)
-                    .foregroundStyle(warm ? NK.under.opacity(0.9) : .white.opacity(0.45))
+                    .foregroundStyle(warm ? NK.under.opacity(0.9) : VK.fg.opacity(0.45))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             if Self.canUndo(state) {
                 Button(action: undo) {
-                    Text("vissza").nkFont(13, .medium).foregroundStyle(.white.opacity(0.6))
+                    Text("vissza").nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.6))
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .buttonStyle(.plain).disabled(busy)
@@ -136,9 +136,9 @@ struct ProposalCard: View {
     private func pill(_ t: String, primary: Bool, _ a: @escaping () -> Void) -> some View {
         Button(action: a) {
             Text(t).nkFont(15, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(primary ? NK.ground : .white)
+                .foregroundStyle(primary ? NK.ground : VK.fg)
                 .padding(.horizontal, 18).frame(minHeight: 44)
-                .background(Capsule().fill(primary ? .white : .white.opacity(0.1)))
+                .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.1)))
         }.buttonStyle(.plain)
     }
 }

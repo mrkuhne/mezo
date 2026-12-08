@@ -68,18 +68,18 @@ struct SessionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(session.exercises.enumerated()), id: \.offset) { _, e in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            NKGlyph("dumbbell-ink", .white.opacity(0.7), size: 14).accessibilityHidden(true)
-                            Text(e.name).nkFont(14, .medium).foregroundStyle(.white)
+                            NKGlyph("dumbbell-ink", VK.fg.opacity(0.7), size: 14).accessibilityHidden(true)
+                            Text(e.name).nkFont(14, .medium).foregroundStyle(VK.fg)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 8)
-                            Text("\(e.sets) sorozat").nkFont(11, .medium, design: .monospaced).foregroundStyle(.white.opacity(0.6))
+                            Text("\(e.sets) sorozat").nkFont(11, .medium, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
                         }
                         .accessibilityElement(children: .combine)
                     }
                 }
             }
             if let conflict, !moved, !store.conflictKept {
-                Text(conflict.text).nkFont(13.5).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
+                Text(conflict.text).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
                 // the station line above already says how long and how many exercises
@@ -119,9 +119,9 @@ struct SessionCard: View {
 
     private func smallPill(_ title: String, primary: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).nkFont(13.5, .semibold).foregroundStyle(primary ? NK.ground : .white).lineLimit(1).fixedSize()
+            Text(title).nkFont(13.5, .semibold).foregroundStyle(primary ? NK.ground : VK.fg).lineLimit(1).fixedSize()
                 .padding(.horizontal, 13).padding(.vertical, 8)
-                .background(Capsule().fill(primary ? .white : .white.opacity(0.14)))
+                .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.14)))
                 .opacity(busy || store.moving ? 0.6 : 1)
         }
         .buttonStyle(.plain)

@@ -258,7 +258,7 @@ private struct VKDialTicks: View, @preconcurrency Animatable {
                 var bar = Path()
                 bar.move(to: CGPoint(x: c.x + cos(a) * r * 0.58, y: c.y + sin(a) * r * 0.58))
                 bar.addLine(to: CGPoint(x: c.x + cos(a) * r * 0.88, y: c.y + sin(a) * r * 0.88))
-                glow.stroke(bar, with: .color(.white), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
+                glow.stroke(bar, with: .color(VK.fg), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
             }
         }
     }

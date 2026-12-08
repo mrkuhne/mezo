@@ -27,7 +27,7 @@ struct MezoCloseSheet: View {
                     TextField("Hogy sikerült? (nem kötelező)", text: $note, axis: .vertical)
                         .lineLimit(3...6).font(.body).foregroundStyle(VK.ink)
                         .focused($noteFocused)
-                        .padding(14).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+                        .padding(14).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
                         .accessibilityLabel("Saját értékelés, nem kötelező")
                 }
             }

@@ -48,7 +48,7 @@ struct EvadSystemMap: View {
                         let mid = CGPoint(x: (p.x + q.x) / 2 + (q.y - p.y) / 260 * bend, y: (p.y + q.y) / 2 - (q.x - p.x) / 260 * bend)
                         var path = Path(); path.move(to: p); path.addQuadCurve(to: q, control: mid)
                         let on = lit == nil || lit == l.a || lit == l.b
-                        ctx.stroke(path, with: .color(.white.opacity(on ? 0.28 : 0.07)), style: StrokeStyle(lineWidth: 1.2, dash: [3, 4]))
+                        ctx.stroke(path, with: .color(VK.fg.opacity(on ? 0.28 : 0.07)), style: StrokeStyle(lineWidth: 1.2, dash: [3, 4]))
                         guard on else { continue }
                         // a light running from cause to effect (still under reduced motion)
                         let u = CGFloat((t * 0.35 + Double(k) * 0.37).truncatingRemainder(dividingBy: 1))
@@ -67,9 +67,9 @@ struct EvadSystemMap: View {
                             VStack(spacing: 5) {
                                 StillOrb(palette: hues[i].orb, size: lit == i ? 62 : 52, level: 0.75)
                                     .shadow(color: hues[i].glow.opacity(lit == i ? 0.9 : 0.45), radius: lit == i ? 22 : 12)
-                                Text(evadPillarName(evadPillarKeys[i])).nkFont(13, .semibold).foregroundStyle(.white)
+                                Text(evadPillarName(evadPillarKeys[i])).nkFont(13, .semibold).foregroundStyle(VK.fg)
                                 if let v = value(i) {
-                                    Text(v).font(.nkNumber(14)).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                                    Text(v).font(.nkNumber(14)).foregroundStyle(VK.fg.opacity(0.7)).lineLimit(1)
                                         .minimumScaleFactor(0.8)
                                 }
                             }
@@ -93,9 +93,9 @@ struct EvadSystemMap: View {
                         let from = evadPillarKeys.firstIndex { evadPillarName($0) == l.from } ?? 0
                         HStack(spacing: 10) {
                             Circle().fill(hues[from].glow).frame(width: 8, height: 8)
-                            Text("\(l.from) → \(l.to)").nkFont(13, .medium).foregroundStyle(.white.opacity(0.6))
+                            Text("\(l.from) → \(l.to)").nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.6))
                                 .frame(width: 118, alignment: .leading)
-                            Text(l.text).nkFont(14).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+                            Text(l.text).nkFont(14).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }
                         .padding(.vertical, 8)

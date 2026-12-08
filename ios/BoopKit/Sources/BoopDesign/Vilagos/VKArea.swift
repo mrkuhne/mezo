@@ -122,7 +122,7 @@ public struct VKHypnogram: View {
 }
 
 /// Stage 0 awake · 1 REM · 2 light · 3 deep, from the night's lightest to its deepest violet.
-public let vkStageColors: [Color] = [Color.white.opacity(0.75), VK.alvas2, Color(red: 0.55, green: 0.47, blue: 0.98), VK.alvas]
+public let vkStageColors: [Color] = [VK.fg.opacity(0.75), VK.alvas2, Color(red: 0.55, green: 0.47, blue: 0.98), VK.alvas]
 
 /// The stages' legend: a bar as long as the share, the name, the time, the percent.
 public struct VKHypnogramLegend: View {

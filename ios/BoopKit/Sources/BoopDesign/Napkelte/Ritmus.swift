@@ -193,7 +193,7 @@ public struct EnergyCurveCard: View {
                     ZStack {
                         Circle().fill(NK.ground.opacity(0.92))
                         Circle().stroke(hue.glow.opacity(open ? 1 : 0.85), lineWidth: open ? 2.2 : 1.4)
-                        NKGlyph(e.glyph, .white, size: open ? 14 : 12)
+                        NKGlyph(e.glyph, VK.fg, size: open ? 14 : 12)
                     }
                     .frame(width: open ? 32 : 26, height: open ? 32 : 26)
                     .shadow(color: open ? hue.glow.opacity(0.7) : .black.opacity(0.35), radius: open ? 9 : 4)
@@ -275,7 +275,7 @@ public struct CheckInDetail: View {
                 NKMono(heading)
                 Spacer(minLength: 0)
                 if pending {
-                    NKGlyph("offline", .white.opacity(0.6), size: 14)
+                    NKGlyph("offline", VK.fg.opacity(0.6), size: 14)
                     Text("még a telefonon").nkFont(12).foregroundStyle(VK.fg.opacity(0.6))
                 }
             }
@@ -313,7 +313,7 @@ public struct CheckInDetail: View {
     private func cell(_ glyph: String, _ value: String, _ label: String) -> some View {
         VStack(spacing: 3) {
             HStack(spacing: 5) {
-                NKGlyph(glyph, .white.opacity(0.8), size: 13)
+                NKGlyph(glyph, VK.fg.opacity(0.8), size: 13)
                 Text(value).nkFont(17, .medium).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.7)
             }
             Text(label).nkFont(11).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1).minimumScaleFactor(0.8)
@@ -365,7 +365,7 @@ public struct OfflineChip: View {
     public init(_ text: String = "Nincs net · a telefonon van, elküldöm, amint lesz") { self.text = text }
     public var body: some View {
         HStack(spacing: 8) {
-            NKGlyph("offline", .white.opacity(0.8), size: 16)
+            NKGlyph("offline", VK.fg.opacity(0.8), size: 16)
             Text(text).nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.8)).lineLimit(2).multilineTextAlignment(.leading)
         }
         .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 34)
@@ -409,10 +409,10 @@ public struct VoiceRecorderRow: View {
                     onMic()
                 } label: {
                     ZStack {
-                        Circle().fill(recording ? .white : .white.opacity(0.1))
+                        Circle().fill(recording ? VK.fg : VK.fg.opacity(0.1))
                         Circle().stroke(VK.fg.opacity(0.25))
                         if recording { RoundedRectangle(cornerRadius: 4).fill(NK.ground).frame(width: 18, height: 18) }
-                        else { NKGlyph("mic", .white, size: 26) }
+                        else { NKGlyph("mic", VK.fg, size: 26) }
                     }
                     .frame(width: 62, height: 62)
                 }

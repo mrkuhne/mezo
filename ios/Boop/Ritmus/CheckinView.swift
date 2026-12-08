@@ -114,7 +114,7 @@ struct CheckinView: View {
             if flow.index == 0, let notice = flow.overwriteNotice {
                 Text(notice).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                     .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Capsule().fill(.white.opacity(0.08)))
+                    .background(Capsule().fill(VK.fg.opacity(0.08)))
             }
         }
         .padding(.horizontal, 28).padding(.top, 26)

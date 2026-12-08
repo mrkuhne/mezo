@@ -96,8 +96,8 @@ private struct MiniPage: View {
 
     private func page(dark: Bool) -> some View {
         let ground = dark ? Color(red: 0.125, green: 0.13, blue: 0.145) : Color(red: 0.937, green: 0.937, blue: 0.953)
-        let card = dark ? Color.white.opacity(0.09) : Color.white
-        let line = dark ? Color.white.opacity(0.30) : Color.black.opacity(0.16)
+        let card = dark ? VK.fg.opacity(0.09) : VK.fg
+        let line = dark ? VK.fg.opacity(0.30) : Color.black.opacity(0.16)
         let hero = dark ? [Color(red: 0.36, green: 0.20, blue: 0.16), Color(red: 0.20, green: 0.17, blue: 0.30)]
                         : [Color(red: 1.0, green: 0.86, blue: 0.80), Color(red: 0.88, green: 0.86, blue: 1.0)]
         return VStack(spacing: 5) {

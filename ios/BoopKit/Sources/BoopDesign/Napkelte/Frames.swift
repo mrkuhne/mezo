@@ -25,7 +25,7 @@ public struct NKTitleRow: View {
                 .buttonStyle(.plain).accessibilityLabel("Vissza a kezdőlapra")
             }
             Button(action: onBell) {
-                NKGlyph("bell-cream", .white, size: 21).frame(width: 44, height: 44)
+                NKGlyph("bell-cream", VK.fg, size: 21).frame(width: 44, height: 44)
                     .overlay(alignment: .topTrailing) {
                         if bellCount > 0 {
                             Text("\(bellCount)").nkFont(10, .bold).foregroundStyle(NK.ground)
@@ -40,12 +40,12 @@ public struct NKTitleRow: View {
             Text("boop").font(.custom(Lagy.outfitFamily, size: 26).weight(.light)).tracking(3).foregroundStyle(VK.fg)
             Spacer()
             if let onPlus {
-                Button(action: onPlus) { NKGlyph("plus-ink", .white, size: 18).frame(width: 44, height: 44) }
+                Button(action: onPlus) { NKGlyph("plus-ink", VK.fg, size: 18).frame(width: 44, height: 44) }
                     .buttonStyle(.plain).accessibilityLabel("Gyors hozzáadás")
             } else {
                 Color.clear.frame(width: 44, height: 44)
             }
-            Button(action: onAvatar) { NKGlyph("person-sage", .white, size: 20).frame(width: 44, height: 44).glassEffect(.clear, in: .circle) }
+            Button(action: onAvatar) { NKGlyph("person-sage", VK.fg, size: 20).frame(width: 44, height: 44).glassEffect(.clear, in: .circle) }
                 .buttonStyle(.plain).accessibilityLabel("Fiók")
         }
         .padding(.horizontal, 16)
@@ -442,7 +442,7 @@ public struct NKCloseButton: View {
                 var p = Path()
                 p.move(to: CGPoint(x: 0, y: 0)); p.addLine(to: CGPoint(x: s.width, y: s.height))
                 p.move(to: CGPoint(x: s.width, y: 0)); p.addLine(to: CGPoint(x: 0, y: s.height))
-                ctx.stroke(p, with: .color(.white), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                ctx.stroke(p, with: .color(VK.fg), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
             }
             .frame(width: 11, height: 11)
             .frame(width: 36, height: 36)

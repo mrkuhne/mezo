@@ -118,9 +118,9 @@ public struct DayPath<Card: View>: View {
             NowPulse(hue: hue)
         } else {
             ZStack {
-                Circle().fill(st.done ? Color.white : (st.opens ? Color.white.opacity(0.14) : NK.ground))
+                Circle().fill(st.done ? VK.fg : (st.opens ? VK.fg.opacity(0.14) : NK.ground))
                 Circle().stroke(VK.fg.opacity(st.done ? 0 : (st.opens ? 0.9 : 0.35)), lineWidth: 1.2)
-                NKGlyph(st.done ? "check-ink" : st.glyph, st.done ? NK.ground : .white.opacity(st.opens ? 1 : 0.7), size: 11)
+                NKGlyph(st.done ? "check-ink" : st.glyph, st.done ? NK.ground : VK.fg.opacity(st.opens ? 1 : 0.7), size: 11)
             }
             .frame(width: 22, height: 22)
             .shadow(color: st.opens && !st.done ? hue.glow.opacity(0.8) : .clear, radius: 8)

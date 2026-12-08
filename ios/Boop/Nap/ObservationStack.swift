@@ -50,7 +50,7 @@ struct ObservationStack: View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack {
                 if list.isEmpty {
-                    Text(ObservationText.thanks).nkFont(18, design: .serif).foregroundStyle(.white.opacity(0.7))
+                    Text(ObservationText.thanks).nkFont(18, design: .serif).foregroundStyle(VK.fg.opacity(0.7))
                         .frame(maxWidth: .infinity, minHeight: 120).nkGlass()
                 }
                 ForEach(Array(list.prefix(3).enumerated().reversed()), id: \.element.id) { idx, o in
@@ -68,14 +68,14 @@ struct ObservationStack: View {
             .padding(.bottom, CGFloat(min(2, max(0, list.count - 1))) * 10)
             .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: decided)
             HStack {
-                Text(ObservationText.hint).nkFont(12).foregroundStyle(.white.opacity(0.45))
+                Text(ObservationText.hint).nkFont(12).foregroundStyle(VK.fg.opacity(0.45))
                 Spacer()
                 Button { toast(soonToast("Az összes megfigyelés")) } label: {
                     HStack(spacing: 3) {
                         Text(ObservationText.all)
                         Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
                     }
-                    .nkFont(13, .semibold).foregroundStyle(.white.opacity(0.8))
+                    .nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.8))
                 }
                 .buttonStyle(.plain)
             }
@@ -116,27 +116,27 @@ struct ObservationStack: View {
                 LivingOrb(palette: hue.orb, size: 20, level: 0.85, glow: false, motion: motion).allowsHitTesting(false)
                 HStack(spacing: 4) {
                     ForEach(0..<5, id: \.self) { k in
-                        Circle().fill(.white.opacity(k < o.strength ? 0.85 : 0.2)).frame(width: 6, height: 6)
+                        Circle().fill(VK.fg.opacity(k < o.strength ? 0.85 : 0.2)).frame(width: 6, height: 6)
                     }
                 }
                 Spacer()
                 if top, let label = swipeLabel(drag) {
                     Text(label).nkFont(11, .bold, design: .monospaced)
-                        .foregroundStyle(drag > 0 ? NK.ground : .white)
+                        .foregroundStyle(drag > 0 ? NK.ground : VK.fg)
                         .padding(.horizontal, 9).padding(.vertical, 5)
-                        .background(Capsule().fill(drag > 0 ? .white : .white.opacity(0.18)))
+                        .background(Capsule().fill(drag > 0 ? VK.fg : VK.fg.opacity(0.18)))
                         .opacity(min(1, Double(abs(drag) - 30) / 60))
                 }
             }
             let parts = observationParts(o)
-            Text("\(parts.lead)\(Text(o.bold).bold().foregroundColor(.white))\(parts.tail)")
-                .nkFont(18, design: .serif).lineSpacing(4).foregroundStyle(.white.opacity(0.78))
+            Text("\(parts.lead)\(Text(o.bold).bold().foregroundColor(VK.fg))\(parts.tail)")
+                .nkFont(18, design: .serif).lineSpacing(4).foregroundStyle(VK.fg.opacity(0.78))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(cardFill))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(.white.opacity(0.12), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(VK.fg.opacity(0.12), lineWidth: 1))
         .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityHint(ObservationText.hint)
