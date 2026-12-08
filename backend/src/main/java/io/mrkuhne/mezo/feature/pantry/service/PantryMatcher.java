@@ -75,6 +75,20 @@ public final class PantryMatcher {
         return hits.size() <= limit ? List.copyOf(hits) : List.copyOf(hits.subList(0, limit));
     }
 
+    /**
+     * The lexical score of one {@code saidName} against one food name (matched said words ÷ said words, no shelf
+     * bonus) — the same rule {@link #shortlist} applies, for callers that score non-catalog names such as recipes.
+     */
+    public static double score(String saidName, String foodName) {
+        List<String> said = tokens(saidName);
+        if (said.isEmpty()) {
+            return 0;
+        }
+        Set<String> words = new LinkedHashSet<>(tokens(foodName));
+        long matched = said.stream().filter(word -> matches(word, words)).count();
+        return (double) matched / said.size();
+    }
+
     private static boolean matches(String said, Set<String> foodWords) {
         for (String word : foodWords) {
             if (word.equals(said)) {
