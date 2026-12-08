@@ -120,8 +120,10 @@ correctable** (D3).
 ### 6.2 Testadatok oldal — sections, top to bottom
 
 1. **Hero** (`VKHeroPanel` in the Test hue): the daily kcal **base** as the big number with its confidence word, and
-   a small three-part bar showing how today's target is built: Alap + Mozgás ± Cél (the same arithmetic the Kaja
-   page serves; read, never recomputed on the phone).
+   a small three-part bar showing how today's target is built: Alap + Mozgás ± Cél — read from
+   `GET /api/fuel/day/{date}` `energy` (`FuelDayEnergy`: `baseKcal`, `plannedMovementKcal` + `extraMovementKcal`,
+   `balanceKcal`, `targetKcal`, `baseSource`, `formulaBaseKcal`, `baseSdKcal`, `baseConfidence`), never recomputed on
+   the phone. `energy` null (no goal / no profile) → the hero says what is missing and offers the wizard.
 2. **Cél card**: trajectory chip (Fogyás · Tartás · Tömegnövelés), target weight, tempo name, kg/hét, expected
    date, a mini course graphic (start → now → target on a line). Tap → goal editor (the wizard's goal + tempo steps
    as a sheet).
@@ -142,8 +144,10 @@ editing needs the net (the sheet says so and stays open).
 
 ### 6.3 Vezetett beállítás — steps
 
-One step per screen, progress dots, back always possible, every step pre-filled; nothing is saved until the step's
-„Tovább” (each step saves its own part, so quitting halfway keeps what was confirmed).
+One step per screen, progress dots, back always possible, every step pre-filled. **Saving (session call):** steps
+2–4 (body data, weight, activity) save at their own „Tovább” — quitting halfway keeps them; steps 5–7 (goal, tempo,
+sleep anchor) are one season change and are saved together by step 8's „Mentés”; quitting before it keeps the old
+goal.
 
 1. **Üdv** — what this sets up and why (one paragraph, no jargon), „Kezdjük”.
 2. **Alapadatok** — sex, birth date, height. Pre-fill: server profile → Apple Health characteristics (sex, date of
@@ -161,6 +165,13 @@ One step per screen, progress dots, back always possible, every step pre-filled;
 8. **Összegzés** — everything on one screen, the new daily kcal target and the date; „Mentés” applies the season
    change (one `applySeason` with the preview fingerprint) and closes with a short Boop line.
 
+**Goal length vs the season (session call, checked in `SeasonDraftMath`):** with both a target and a pace the
+server sets the goal's target date from the pace (`weeks = ⌈|start − target| ÷ kg/hét⌉`), independent of the
+season's own 4–24-week length. The wizard sends the season's existing `weeks` (or the first draft's default) and
+never changes it; each tempo card shows the server's target date. If a preview is refused or graded unrealistic, the
+card shows the server's text instead of numbers and cannot be picked; at least one card always comes back (Közepes
+is the engine's usual pace).
+
 Tempo values (builder may tune, must stay in healthy ranges): cut 0.25 / 0.5 / 0.75 % body weight per week; bulk
 0.1 / 0.25 / 0.4 %. These map to the season draft's `ratePctPerWeek`.
 
@@ -168,7 +179,13 @@ Tempo values (builder may tune, must stay in healthy ranges): cut 0.25 / 0.5 / 0
 the wizard runs from step 4 (steps 2–3 were just answered) — or the builder may replace onboarding's profile and
 weight steps with wizard steps 2–3 if that is simpler; the user must not answer anything twice.
 
-**No season yet** (fresh user, or his season closed): the goal steps build a draft from `getFirstSeasonDraft`, apply
+**Draft source (session call):** an active season → its own `SeasonResponse.draft` (from `getSeasonOverview`), with
+only goal and sleep-anchor fields changed. 409s other than `SEASON_PREVIEW_STALE` (e.g. `SEASON_BLOCK_NEEDS_GYM_DAY`,
+`TRAIN_DAY_WORKOUT_RUNNING`) show the server's Hungarian text and keep the sheet open; stale → re-preview and show
+the new numbers. The builder verifies that `getFirstSeasonDraft` works for a user with a profile but no goal (add a
+focused test or fall back to a phone-built draft if it does not).
+
+**No season yet** (fresh user, or his season closed and none active): the goal steps build a draft from `getFirstSeasonDraft`, apply
 the wizard's choices and `createSeason` + activate it. The training parts of the draft keep the server's defaults;
 this flow never edits training.
 
@@ -180,7 +197,8 @@ slots and recipes in the draft are passed through untouched.
 
 ### 6.5 Hétfői kártya + Heti tanulás oldal (D3)
 
-**The card** (Ma, Mondays — shown while `GET /api/goals/expenditure/weekly-card` returns a card that is not
+**The card** (Ma — appears with the Monday review and stays until he dismisses it or the next week's review
+replaces it; shown while `GET /api/goals/expenditure/weekly-card` returns a card that is not
 dismissed; the server already decides "worth saying": the base moved, a day was excluded, or the week held):
 - headline by status, e.g. „Múlt héten 3 jó nap volt — az alap kitart” / „Az alapod 60 kcal-lal nőtt”;
 - one line about a suspicious day if there is one: „Kedden szokatlanul keveset írtál fel. Hiányos volt?”;
@@ -190,16 +208,24 @@ dismissed; the server already decides "worth saying": the base moved, a day was 
 1. **Hero**: the week (dates), the applied base before → after, the status word, confidence ± kcal.
 2. **A hét napjai**: seven day tiles in a strip — each with the logged kcal, the status as icon + word
    (Jó nap · Kihagyva: nem írtál fel · Kihagyva: szokatlanul kevés · Hiányosnak jelölted · Teljesnek jelölted),
-   weigh-in dot. Tap a logged day → a sheet: why it was judged so (its kcal vs the usual, e.g. „a szokásos 60 %-a
-   alatt”), and the two buttons „Teljes volt” / „Hiányos volt” (+ „Jelölés törlése” when marked). After a mark the
+   weigh-in dot (from the Súly store — the day status carries no weigh-in). Tap a logged day → a sheet: why it was
+   judged so in generic words („szokatlanul kevés a szokásos napjaidhoz képest”, with its kcal; the server does not
+   expose the reference median, and the phone does not re-implement the rule), and the two buttons „Teljes volt” / „Hiányos volt” (+ „Jelölés törlése” when marked). After a mark the
    page shows the base before → after from the mark result (`IntakeDayMarkResult`).
 3. **Miért** card: plain-language explanation from the server's explanation (`getExpenditureExplanation`): good days
    vs needed (e.g. „4 jó nap kell, 3 volt”), weigh-ins vs needed, water events.
 4. **Mennyi kell a tanuláshoz**: a small 7-dot gauge „heti 4 jól felírt nap és 2 mérés”.
-5. **Korábbi hetek**: weeks history chart (applied base line + status per week), each week tappable to its own page.
+5. **Korábbi hetek**: weeks history chart (`getExpenditureHistory`, last 12 weeks; applied base line + status per
+   week), each week tappable. **Session call:** only the latest week has the full explanation
+   (`getExpenditureExplanation` takes no week); an older week's page shows what the history row carries (base
+   before → after, status, confidence, jó napok / mérések vs needed) plus its day strip, without the Miért details.
 6. **Hogyan számolok?**: a collapsed explainer — formula vs learned, why days are left out, what confidence means.
 
-Marking a day is possible for any logged past day of the last 56 days from this page.
+Marking a day is possible for any logged past day (not today, not the future) within the last 56 days — the day
+strip calls `getIntakeDays` in ranges of at most 56 days ending yesterday.
+
+**New learners:** before the first learning a user needs 10 usable days in 28 (`min-usable-days`); until then the
+gauge and the „Hogyan számolok?” explainer say „még gyűjtöm a napokat: X / 10”, not the weekly 4-of-7.
 
 ## 7. Look
 
