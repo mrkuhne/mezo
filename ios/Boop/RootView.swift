@@ -164,7 +164,10 @@ struct RootView: View {
                 evad = EvadStore(client: EvadPreviewFixtures.client, cache: cache)
                 Task { await EvadPreviewFixtures.primeCache(previewCache) }
                 suly = SulyPreview.store(cache: cache)
-                testadatok = TestadatokStore(client: nil, evad: EvadPreviewFixtures.client, cache: cache)
+                // `-previewTestadatok empty` (+ `-evadState empty`): a new user with no profile, goal or learned week
+                let tdRaw = RawJSONClient(transport: PreviewTransport(), baseURL: URL(string: "https://preview.invalid")!,
+                                          token: { "preview" })
+                testadatok = TestadatokStore(client: TestadatokClient(raw: tdRaw), evad: EvadPreviewFixtures.client, cache: cache)
                 Task { await SulyPreview.primeCache(previewCache) }
                 sport = SportPreview.store(cache: cache)
                 vitals = VitalsStore(reader: PreviewVitalsReader())

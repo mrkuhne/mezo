@@ -59,9 +59,14 @@ struct PreviewTransport: ClientTransport {
             return (HTTPResponse(status: .badRequest), nil)
         }
         var sent = ""
-        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo"] + Self.foodWriteOps).contains(operationID), let body {
+        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo"] + Self.foodWriteOps + Self.testadatokWriteOps).contains(operationID), let body {
             sent = String(decoding: try await Data(collecting: body, upTo: 1 << 16), as: UTF8.self)
         }
+        // `-previewOffline YES` cuts the Testadatok reads and writes too (the page shows its cache and its age)
+        if UserDefaults.standard.bool(forKey: "previewOffline"), Self.testadatokOps.contains(operationID) {
+            throw URLError(.notConnectedToInternet)
+        }
+        if let reply = Self.testadatokReply(operationID, request, sent: sent) { return reply }
         if let reply = Self.morningReply(operationID, request, sent: sent) { return reply }
         if let reply = Self.chatReply(operationID, sent: sent) { return reply }
         if let reply = Self.foodReply(operationID, request, sent: sent) { return reply }
@@ -442,7 +447,7 @@ struct PreviewTransport: ClientTransport {
             // `-etelDay empty`: nothing logged yet; `-etelDay over`: a big lunch puts the day over its budget.
             let etelDay = UserDefaults.standard.string(forKey: "etelDay")
             if etelDay == "empty" {
-                return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":{"kcal":0,"p":0,"c":0,"f":0,"water":0},"meals":[],"skippedKcal":0}"#)
+                return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":{"kcal":0,"p":0,"c":0,"f":0,"water":0},"meals":[],"skippedKcal":0,"energy":\#(testadatokEnergy)}"#)
             }
             let over = etelDay == "over" ? [#"{"id":"0e0e0e0e-0000-4000-8000-000000000001","slot":"lunch","loggedAt":"\#(date)T12:30:00+01:00","mealDate":"\#(date)","title":"Rántott hús hasábburgonyával","macros":\#(macros(2100, 78, 210, 98)),"score":{"value":0.41,"breakdown":null},"items":[],"hasPhoto":false}"#] : []
             // `-etelDay photo`: a photographed meal of estimates only, claimed by no window (mezo-r36n9.227).
@@ -453,7 +458,7 @@ struct PreviewTransport: ClientTransport {
             }
             let meals = all.joined(separator: ",")
             let mode = foodKimelo.map { "\"fuelMode\":\"GUIDANCE\",\"recoveryCategory\":\"\($0.category)\",\"recoveryDay\":1," } ?? ""
-            return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":\#(etelDay == "over" ? #"{"kcal":2520,"p":100,"c":272,"f":107"# : #"{"kcal":420,"p":22,"c":62,"f":9"#),"water":\#(foodWater)},"meals":[\#(meals)],\#(mode)"skippedKcal":\#(foodSkips.count * 200)}"#)
+            return json(#"{"date":"\#(date)","targets":{"kcal":2400,"p":150,"c":260,"f":70,"water":2500},"consumed":\#(etelDay == "over" ? #"{"kcal":2520,"p":100,"c":272,"f":107"# : #"{"kcal":420,"p":22,"c":62,"f":9"#),"water":\#(foodWater)},"meals":[\#(meals)],\#(mode)"skippedKcal":\#(foodSkips.count * 200),"energy":\#(testadatokEnergy)}"#)
         case "getFuelPlan": return json(foodPlan(date: date))
         case "getMealCoachForDay":
             if mealCase == "nocoach" { return (HTTPResponse(status: .internalServerError), nil) }
@@ -1556,6 +1561,143 @@ extension PreviewTransport {
         default:
             return learning ? #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning"},"#
                 : #""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in"},"#
+        }
+    }
+}
+
+// MARK: - Testadatok és célok (`mezo-r36n9.288.29`): invented body data, a learned base, a reviewed week
+
+/// `-previewTestadatok page|wizard|het|macard|nudge` answers a set-up user (178 cm, 18 %, Vegyes, a learned base of
+/// 2183 kcal after 12 weeks, last week's Monday card with a suspicious Tuesday); `-previewTestadatok empty` a new user
+/// (no profile, no learned week, 6 usable days of 10 — pair it with `-evadState empty` for no season). The writes are
+/// kept for the run, so a save or a mark shows its effect. Invented figures only — never the owner's.
+extension PreviewTransport {
+    nonisolated(unsafe) private static var tdProfile: String? = nil
+    nonisolated(unsafe) private static var tdMarks: [String: String] = [:]
+    nonisolated(unsafe) private static var tdDismissed = false
+    private static var tdEmpty: Bool { UserDefaults.standard.string(forKey: "previewTestadatok") == "empty" }
+    static let testadatokWriteOps = ["upsertBiometricProfile", "setIntakeDayMark"]
+    static let testadatokOps: Set<String> = ["getBiometricProfile", "upsertBiometricProfile", "getSleepGoal", "getExpenditureHistory",
+                                             "getExpenditureWeeklyCard", "dismissExpenditureWeeklyCard", "getExpenditureExplanation",
+                                             "getIntakeDays", "setIntakeDayMark", "clearIntakeDayMark"]
+
+    static var testadatokEnergy: String {
+        tdEmpty ? "null"
+            : #"{"baseKcal":2183,"plannedMovementKcal":320,"extraMovementKcal":0,"balanceKcal":-454,"targetKcal":2049,"pendingMovementKcal":null,"baseSource":"learned","formulaBaseKcal":2371,"baseSdKcal":90,"baseConfidence":"high"}"#
+    }
+
+    private static func tdJSON(_ text: String) -> (HTTPResponse, HTTPBody?) {
+        var h = HTTPFields(); h[.contentType] = "application/json"
+        return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(text))
+    }
+
+    private static func tdDay(_ offset: Int, from: String? = nil) -> String {
+        var greg = Calendar(identifier: .gregorian); greg.timeZone = .current
+        var base = Date()
+        if let from {
+            let p = from.split(separator: "-").compactMap { Int($0) }
+            if p.count == 3, let d = greg.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12)) { base = d }
+        }
+        let d = greg.date(byAdding: .day, value: offset, to: base) ?? base
+        let c = greg.dateComponents([.year, .month, .day], from: d)
+        return String(format: "%04d-%02d-%02d", c.year ?? 2026, c.month ?? 1, c.day ?? 1)
+    }
+
+    /// The Monday of last week — the latest reviewed week.
+    private static var tdLastWeek: String {
+        var greg = Calendar(identifier: .gregorian); greg.timeZone = .current
+        let wd = (greg.component(.weekday, from: Date()) + 5) % 7      // 0 = Monday
+        return tdDay(-wd - 7)
+    }
+
+    private static func tdDaysBetween(_ a: String, _ b: String) -> Int {
+        var greg = Calendar(identifier: .gregorian); greg.timeZone = .current
+        func d(_ s: String) -> Date? {
+            let p = s.split(separator: "-").compactMap { Int($0) }
+            return p.count == 3 ? greg.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12)) : nil
+        }
+        guard let x = d(a), let y = d(b) else { return 0 }
+        return greg.dateComponents([.day], from: x, to: y).day ?? 0
+    }
+
+    /// One day's invented intake: the latest week follows the spike's story, older days a calm pattern.
+    private static func tdIntake(_ date: String) -> String {
+        let fromLatest = tdDaysBetween(tdLastWeek, date)
+        var kcal: Int?
+        var status: String
+        if tdEmpty {
+            let back = tdDaysBetween(date, tdDay(0))
+            (kcal, status) = back % 4 == 0 ? (2050 + back * 7, "usable") : (nil, "unlogged")
+        } else if (0...6).contains(fromLatest) {
+            let story: [(Int?, String)] = [(2140, "usable"), (980, "suspicious"), (2260, "usable"), (nil, "unlogged"),
+                                           (2050, "usable"), (2410, "usable"), (1300, "marked_incomplete")]
+            (kcal, status) = story[fromLatest]
+        } else {
+            let n = abs(fromLatest)
+            (kcal, status) = n % 5 == 3 ? (nil, "unlogged") : (n % 7 == 2 ? (1020, "suspicious") : (2080 + (n % 4) * 45, "usable"))
+        }
+        var mark: String? = status == "marked_incomplete" ? "incomplete" : nil
+        if let m = tdMarks[date] {
+            if m == "clear" { mark = nil; if status == "marked_incomplete" || status == "confirmed_complete" { status = "suspicious" } }
+            else { mark = m; status = m == "complete" ? "confirmed_complete" : "marked_incomplete" }
+        }
+        return #"{"date":"\#(date)","kcal":\#(kcal.map(String.init) ?? "null"),"status":"\#(status)","mark":\#(mark.map { "\"\($0)\"" } ?? "null")}"#
+    }
+
+    private static func tdQuery(_ request: HTTPRequest, _ key: String) -> String? {
+        let q = request.path?.split(separator: "?").last.map(String.init) ?? ""
+        return q.split(separator: "&").first { $0.hasPrefix("\(key)=") }.map { String($0.dropFirst(key.count + 1)) }
+    }
+
+    static func testadatokReply(_ op: String, _ request: HTTPRequest, sent: String) -> (HTTPResponse, HTTPBody?)? {
+        guard UserDefaults.standard.string(forKey: "preview") == "shell" || op != "getBiometricProfile" else { return nil }
+        let latest = tdLastWeek
+        switch op {
+        case "getBiometricProfile":
+            if let p = tdProfile { return tdJSON(p) }
+            return tdJSON(tdEmpty ? #"{"sex":null,"heightCm":null,"birthDate":null,"bodyFatPct":null,"activityLevel":null}"#
+                          : #"{"sex":"M","heightCm":178,"birthDate":"1990-03-14","bodyFatPct":18.0,"activityLevel":"MIXED"}"#)
+        case "upsertBiometricProfile":
+            tdProfile = sent
+            return tdJSON(sent)
+        case "getSleepGoal":
+            return tdJSON(tdEmpty ? #"{"targetMinutes":480,"anchor":null,"anchorTime":null,"isSet":false}"#
+                          : #"{"targetMinutes":490,"anchor":"WAKE","anchorTime":"06:30","isSet":true}"#)
+        case "getExpenditureHistory":
+            if tdEmpty { return tdJSON(#"{"learningEnabled":true,"weeks":[]}"#) }
+            let bases = [2371, 2371, 2340, 2318, 2318, 2290, 2262, 2262, 2240, 2213, 2213, 2183]
+            let stat = ["learning", "learning", "updated", "updated", "holding", "updated", "updated", "stable", "updated", "updated", "holding", "updated"]
+            let good = [3, 2, 5, 4, 2, 5, 6, 5, 4, 5, 3, 4], weigh = [1, 2, 3, 2, 1, 3, 3, 4, 2, 3, 2, 3]
+            let sds = [220, 210, 180, 160, 160, 140, 130, 120, 110, 100, 100, 90]
+            let markedFull = tdMarks.contains { $0.value == "complete" && (0...6).contains(tdDaysBetween(latest, $0.key)) }
+            let weeks = (0..<12).map { i -> String in
+                let start = tdDay((i - 11) * 7, from: latest)
+                var applied = bases[i]
+                if i == 11 && markedFull { applied -= 12 }
+                let step = applied - (i == 0 ? 2371 : bases[i - 1])
+                return #"{"weekStart":"\#(start)","status":"\#(stat[i])","confidence":"\#(i > 8 ? "high" : i > 4 ? "medium" : "low")","formulaBaseKcal":2371,"posteriorBaseKcal":\#(applied),"posteriorSdKcal":\#(sds[i]),"appliedBaseKcal":\#(applied),"stepKcal":\#(step),"usableDays":\#(good[i] + (i == 11 && markedFull ? 1 : 0)),"weighInDays":\#(weigh[i])}"#
+            }
+            return tdJSON(#"{"learningEnabled":true,"weeks":[\#(weeks.joined(separator: ","))]}"#)
+        case "getExpenditureWeeklyCard":
+            if tdEmpty || tdDismissed { return (HTTPResponse(status: .noContent), nil) }
+            return tdJSON(#"{"weekStart":"\#(latest)","weekEnd":"\#(tdDay(6, from: latest))","status":"updated","confidence":"high","appliedBaseKcal":2183,"posteriorSdKcal":90,"stepKcal":-30,"usableDays":4,"weighInDays":3,"minUsableDays":4,"minWeighInDays":2,"excludedDays":[{"date":"\#(tdDay(1, from: latest))","kcal":980,"reason":"suspicious"}]}"#)
+        case "dismissExpenditureWeeklyCard":
+            tdDismissed = true
+            return (HTTPResponse(status: .noContent), nil)
+        case "getExpenditureExplanation":
+            if tdEmpty { return (HTTPResponse(status: .noContent), nil) }
+            return tdJSON(#"{"weekStart":"\#(latest)","status":"updated","confidence":"high","formulaBaseKcal":2371,"posteriorBaseKcal":2183,"posteriorSdKcal":90,"appliedBaseKcal":2183,"stepKcal":-30,"startBaseKcal":2371,"usableDays":4,"weighInDays":3,"unloggedDays":1,"historyWeeks":12,"excludedDays":[{"date":"\#(tdDay(1, from: latest))","kcal":980,"reason":"suspicious"},{"date":"\#(tdDay(6, from: latest))","kcal":1300,"reason":"marked_incomplete"}],"waterEvents":[{"date":"\#(tdDay(2, from: latest))","kg":0.8}]}"#)
+        case "getIntakeDays":
+            guard let from = tdQuery(request, "from"), let to = tdQuery(request, "to") else { return tdJSON("[]") }
+            let n = max(0, tdDaysBetween(from, to))
+            return tdJSON("[" + (0...n).map { tdIntake(tdDay($0, from: from)) }.joined(separator: ",") + "]")
+        case "setIntakeDayMark", "clearIntakeDayMark":
+            let date = (request.path ?? "").split(separator: "/").dropLast().last.map(String.init) ?? tdDay(-1)
+            let complete = sent.contains("\"complete\"")
+            tdMarks[date] = op == "clearIntakeDayMark" ? "clear" : (complete ? "complete" : "incomplete")
+            let after = complete && op == "setIntakeDayMark" ? 2171 : 2183
+            return tdJSON(#"{"day":\#(tdIntake(date)),"appliedBaseBeforeKcal":2183,"appliedBaseAfterKcal":\#(after),"recomputed":true}"#)
+        default: return nil
         }
     }
 }
