@@ -2,7 +2,7 @@
 title: Pantry (Kamra)
 type: feature-domain
 status: done
-updated: 2026-11-19
+updated: 2026-12-08
 tags: [fuel, pantry, frontend, data-layer, backend, multi-user, allergens, barcode, sensitivities, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/pantry
@@ -12,6 +12,8 @@ related: [fuel, recipe, boop-ios, _platform-data-layer, _platform-auth-security]
 ---
 
 # Pantry (Kamra) — Feature Documentation
+
+> **2026-12-08 — matching helpers made public for meal drafts (`mezo-r36n9.303`).** `PantryMatcher.score` (with a compound infix match: a said word of ≥ 4 letters inside a food word scores 0.6, adjacent said words spelling one food word match) and `PantryNameIndex.normalizeWithoutPackSize` are used by the meal draft's deterministic matcher (`MealLineMatcher`, see [`fuel.md`](fuel.md)).
 
 > One-line: the shelf at route `/fuel/kamra` (Fuel → tab **Konyha** → the „Kamra" row of the Konyha hub `/fuel/konyha`; the Konyha tab owns `/fuel/kamra*`): a SHARED definition catalog (`pantry_catalog`) + PER-USER state rows (`pantry_item`). **Status: ✅ backend + FE dual-mode done; split into catalog/state by S4 (`mezo-qw37.4`).**
 >
