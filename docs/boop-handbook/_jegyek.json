@@ -3704,5 +3704,16 @@
     "mit_kapsz": "Elmondod vagy lefényképezed, mit ettél, és Boop a háttérben elemzi; kész állapotban értesít. A tételeket a saját kamrádból és szokásaidból párosítja, a bizonytalant egy koppintással cserélheted, az adag a szokásodból jön.",
     "session": "Étel — AI naplózás",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.306": {
+    "cim": "A régi, várakozós ételfelismerés kivezetése",
+    "tipus": "Takarítás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Semmi látható: a szerverről eltűnik a régi, várakozós ételfelismerési út, amit az app már nem használ.",
+    "session": "Étel — AI naplózás",
+    "szulo": "mezo-r36n9"
   }
 }

@@ -2017,5 +2017,20 @@
       "mezo-r36n9.288.27"
     ],
     "mi_valtozott": "A Fiók lapon a Kinézet kártyán választhatsz: Sötét, Világos vagy Rendszer szerint. Világosban az egész app halványszürke alapra és fehér, párnás kártyákra vált, a gyűrűk dombornyomott korongon ülnek, a rajzolt ikonok árnyéka halványabb. Rendszer szerint a telefonnal együtt vált, akkor is, ha az app nyitva van. A párnás kártyák és a dombornyomott korong a sötét kinézetben is megjelentek."
+  },
+  "8456eaa02": {
+    "cim": "Étel naplózás a háttérben, okosabb párosítás a kamrából",
+    "datum": "2026-12-08",
+    "verzio": "",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Szerver"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.303"
+    ],
+    "mi_valtozott": "Ha leírod vagy lefotózod, mit ettél, az app nem vár többé a válaszra: megköszöni, bezárja a lapot, és a Kaja oldalon egy kártya mutatja, hogy Boop dolgozik rajta. Ha kész, felugrik egy kis lap, hogy megnézed-e, és egy koppintással jóváhagyod. Ha közben kiléptél az appból, értesítést kapsz. Lassú szerver esetén nem írja többé, hogy nincs net. A felismerés nagyjából feleannyi idő alatt végez, és a kamrádból párosít: ahol nem biztos, a sorban jelzi, és koppintásra választhatsz a hasonló tételek közül; amit választasz, megjegyzi. A mennyiségnél a szokásos adagodból indul, hacsak nem mondtál mást."
   }
 }
