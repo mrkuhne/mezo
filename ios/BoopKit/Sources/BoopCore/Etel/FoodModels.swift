@@ -897,6 +897,8 @@ public enum SkipReason: String, Equatable, Sendable, CaseIterable {
 /// Why a food call did not come back.
 public enum FoodFetchError: Error, Equatable, Sendable {
     case offline, unauthorized
+    /// The server was reached but did not answer in time (mezo-r36n9.303) — not „no net".
+    case slow
     /// The model (draft / recipe reading) or an upstream service is not available.
     case unavailable
     case notFound

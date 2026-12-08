@@ -50,7 +50,7 @@ public struct MealDraftSender: OutboxSender {
         } catch let e as FoodFetchError {
             switch e {
             case .offline: return .offline
-            case .unauthorized, .unavailable, .server: return .retryLater
+            case .unauthorized, .unavailable, .server, .slow: return .retryLater
             case .rejected, .notFound, .conflict: return .failed("A szerver nem fogadta el a rögzítést.")
             }
         } catch {

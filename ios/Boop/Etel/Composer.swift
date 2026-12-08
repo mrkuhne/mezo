@@ -290,6 +290,8 @@ final class MealComposerModel {
             await discardReplaced()
         } catch FoodFetchError.offline {
             await keep(words: words, why: .offline)
+        } catch FoodFetchError.slow {
+            await keep(words: words, why: .slow)
         } catch FoodFetchError.unavailable {
             await keep(words: words, why: .modelDown)
         } catch FoodFetchError.unauthorized {
@@ -299,7 +301,7 @@ final class MealComposerModel {
         }
     }
 
-    private enum Why { case offline, modelDown }
+    private enum Why { case offline, slow, modelDown }
 
     private func keep(words: String, why: Why) async {
         guard let outbox else { stage = .pick; problem = "Most nem tudom eltenni a telefonra."; return }
@@ -310,8 +312,11 @@ final class MealComposerModel {
             try await outbox.enqueueMeal(draft: MealCapture(text: words.isEmpty ? nil : words, barcode: barcode, kind: kind), photoRef: ref, capturedAt: capturedAt)
             await discardReplaced()
             changed()
-            chip = why == .offline ? "Nincs net · a telefonon van, elküldöm, amint lesz"
-                : "Most nem tudok számolni · a telefonon van, később újra próbálom"
+            chip = switch why {
+            case .offline: "Nincs net — a telefonon van, elküldöm, amint lesz."
+            case .slow: "A szerver most lassú — elküldtem, szólok, ha kész."
+            case .modelDown: "Most nem tudok számolni · a telefonon van, később újra próbálom"
+            }
             stage = .queued
         } catch {
             // The capture was rolled back as a whole: the photo file goes with it, nothing half-kept.

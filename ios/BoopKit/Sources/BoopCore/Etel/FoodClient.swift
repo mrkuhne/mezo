@@ -1145,7 +1145,11 @@ public struct FoodClient: Sendable {
                 if mapsRefusals, status == 409 { throw FoodFetchError.conflict }
                 if mapsRefusals, status == 502 || status == 503 { throw FoodFetchError.unavailable }
             }
-            throw isNetworkFailure(error) ? FoodFetchError.offline : FoodFetchError.server
+            switch networkFailure(error) {
+            case .offline: throw FoodFetchError.offline
+            case .slow: throw FoodFetchError.slow
+            case nil: throw FoodFetchError.server
+            }
         }
     }
 
