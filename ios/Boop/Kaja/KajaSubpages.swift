@@ -322,6 +322,9 @@ struct KVFactorCopy {
 struct KajaSearchPage: View {
     let onClose: () -> Void
     let onLog: (MealStart) -> Void
+    /// The card opens the thing itself (recipe page, pantry item sheet) to read or edit it; the „+" logs it.
+    var onOpenRecipe: (UUID) -> Void = { _ in }
+    var onOpenPantry: (PantryRow) -> Void = { _ in }
     @Environment(\.foodClient) private var food
     @State private var mode = Mode.all
     @State private var query = ""
@@ -337,6 +340,7 @@ struct KajaSearchPage: View {
 
     private struct Row: Identifiable {
         let id: String, title: String, sub: String, glyph: String, color: Color, start: MealStart?
+        var open: (() -> Void)? = nil
     }
 
     private var rows: [Row] {
@@ -356,7 +360,8 @@ struct KajaSearchPage: View {
                 parts.append("\(Int(kcal.rounded())) kcal · F \(Int(p.rounded())) g / adag")
                 var start = MealStart(entrance: .recipe); start.recipe = r
                 out.append(Row(id: "r" + r.id.uuidString, title: r.name, sub: parts.joined(separator: " · "),
-                               glyph: "book.closed.fill", color: VK.carbs, start: start))
+                               glyph: "book.closed.fill", color: VK.carbs, start: start,
+                               open: { [onOpenRecipe] in onOpenRecipe(r.id) }))
             }
         }
         if mode == .all || mode == .usuals, !filters.contains(.quick), !filters.contains(.home), !filters.contains(.starred) {
@@ -378,7 +383,8 @@ struct KajaSearchPage: View {
                     .joined(separator: " · ")
                 let start = p.servingFacts.map { MealStart(entrance: .serving, serving: $0) }
                 out.append(Row(id: "p" + ((p.id ?? p.catalogId)?.uuidString ?? p.name), title: p.name, sub: sub,
-                               glyph: "cabinet.fill", color: Color(red: 0.85, green: 0.62, blue: 0.35), start: start))
+                               glyph: "cabinet.fill", color: Color(red: 0.85, green: 0.62, blue: 0.35), start: start,
+                               open: { [onOpenPantry] in onOpenPantry(p) }))
             }
         }
         return out
@@ -443,26 +449,36 @@ struct KajaSearchPage: View {
                             .frame(maxWidth: .infinity).padding(.top, 40)
                     }
                     ForEach(list) { r in
-                        Button { if let s = r.start { onLog(s) } } label: {
-                            HStack(spacing: 12) {
-                                KajaGlossIcon(symbol: r.glyph, hue: r.color, size: 19).frame(width: 38, height: 38)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(r.title).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
-                                    Text(r.sub).font(.caption).foregroundStyle(VK.ink3).lineLimit(2)
+                        HStack(spacing: 8) {
+                            Button { if let o = r.open { o() } else if let s = r.start { onLog(s) } } label: {
+                                HStack(spacing: 12) {
+                                    KajaGlossIcon(symbol: r.glyph, hue: r.color, size: 19).frame(width: 38, height: 38)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(r.title).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
+                                            .multilineTextAlignment(.leading)
+                                        Text(r.sub).font(.caption).foregroundStyle(VK.ink3).lineLimit(2)
+                                            .multilineTextAlignment(.leading)
+                                    }
+                                    Spacer(minLength: 0)
                                 }
-                                Spacer()
-                                if r.start != nil {
-                                    Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                                        .frame(width: 32, height: 32).background(Circle().fill(.white.opacity(0.1)))
-                                }
+                                .contentShape(Rectangle())
                             }
-                            .padding(12).background { KajaGlass(radius: 18) }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            .disabled(r.open == nil && r.start == nil)
+                            .accessibilityLabel("\(r.title), \(r.sub)")
+                            .accessibilityHint(r.open != nil ? "Megnyitja: megnézheted és szerkesztheted" : (r.start != nil ? "Rögzítem" : ""))
+                            if let s = r.start {
+                                Button { onLog(s) } label: {
+                                    Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
+                                        .frame(width: 36, height: 36).background(Circle().fill(.white.opacity(0.1)))
+                                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("\(r.title) rögzítése")
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .disabled(r.start == nil)
-                        .accessibilityLabel("\(r.title), \(r.sub)")
-                        .accessibilityHint(r.start != nil ? "Rögzítem" : "Ehhez nincs mennyiségi adat")
+                        .padding(.vertical, 8).padding(.leading, 12).padding(.trailing, 4)
+                        .background { KajaGlass(radius: 18) }
                     }
                 }
                 .padding(.bottom, 100)

@@ -25,6 +25,9 @@ struct KajaRoot: View {
     @State private var factorMeals: [String: [KVMeal]] = [:]
     @State private var detailMeal: BoopCore.Meal?
     @State private var composer: MealStart?
+    /// From the search page (mezo-r36n9.298): a recipe's own page and a pantry item's sheet, to read or edit them.
+    @State private var recipePage: KajaRecipeRef?
+    @State private var kamraSheet: KamraSheet?
     @State private var calendarOpen = false
     @State private var toast: String?
 
@@ -53,7 +56,12 @@ struct KajaRoot: View {
                 Group {
                     switch sub {
                     case .search: KajaSearchPage(onClose: { withAnimation(anim) { self.sub = nil } },
-                                                 onLog: { start in composer = start })
+                                                 onLog: { start in composer = start },
+                                                 onOpenRecipe: { id in Task {
+                                                     if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
+                                                     recipePage = KajaRecipeRef(id: id)
+                                                 } },
+                                                 onOpenPantry: { row in kamraSheet = .item(row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
                                                onSet: setGoal)
                     case .score: KajaScorePage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
@@ -77,6 +85,40 @@ struct KajaRoot: View {
                            onDelete: { meal, title in undo.delete(meal, title: title, in: etel) },
                            onClose: { detailMeal = nil })
                 .environment(\.nkRoomLook, EtelLook.kaja)
+        }
+        .fullScreenCover(item: $recipePage) { ref in
+            RecipeDetailPage(recipeId: ref.id, store: etel, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
+                .environment(\.nkRoomLook, EtelLook.kaja)
+        }
+        .sheet(item: $kamraSheet) { sheet in
+            Group {
+                switch sheet {
+                case .item(let row):
+                    PantryItemDetailSheet(row: row, store: etel, onEat: { facts in
+                        kamraSheet = nil
+                        Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .serving, serving: facts) }
+                    }, onToast: { toast = $0 }, onRefine: { route in
+                        kamraSheet = nil
+                        Task { try? await Task.sleep(for: .milliseconds(450)); kamraSheet = .refine(row, route) }
+                    })
+                case .refine(let row, let route):
+                    PantryAddSheet(route: route, profile: etel.profile, replacing: row) { saved in
+                        etel.shelfReplaced(saved)
+                        kamraSheet = nil
+                        toast = "\(saved.name): a pontos adatok a kamrádban"
+                    }
+                case .add(let route):
+                    PantryAddSheet(route: route, profile: etel.profile) { added in
+                        etel.shelfAdded(added)
+                        kamraSheet = nil
+                    }
+                }
+            }
+            .environment(\.nkRoomLook, EtelLook.kaja)
+            .presentationDetents([.large])
+            .presentationBackground { EtelGround().environment(\.nkRoomLook, EtelLook.kaja) }
+            .presentationCornerRadius(34)
+            .presentationDragIndicator(.visible)
         }
         .sheet(item: $composer, onDismiss: { Task { await reload() } }) { start in
             MealComposerSheet(start: start, look: EtelLook.kaja) { _ in
@@ -874,3 +916,6 @@ struct KVMiniScore: View {
         .frame(width: size, height: size)
     }
 }
+
+/// A recipe opened from the Kaja search (its own page, full screen).
+struct KajaRecipeRef: Identifiable, Hashable { let id: UUID }

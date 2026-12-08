@@ -1008,7 +1008,7 @@ private struct MealComposerHost: View {
     private func line(_ i: Int, _ item: DraftItem) -> some View {
         let badges = draftBadges(for: item, profile: model.profile)
         let glyph = switch item.source { case .recipe: "book-sage"; case .pantry: item.recipeId != nil ? "book-sage" : "bowl-sage"; case .estimate: "spark-cream" }
-        let doubt = sourceTag(item).contains("nézd át")
+        let doubt = draftSourceTag(item).contains("nézd át")
         let c = item.contribution
         // grams and millilitres move by ten, servings and pieces by a half
         let step: Double = ["g", "ml"].contains(item.unit.lowercased()) ? 10 : 0.5
@@ -1021,6 +1021,8 @@ private struct MealComposerHost: View {
                         .nkFont(16, .medium).foregroundStyle(.white)
                     EtelPill(text: sourceTag(item), tone: doubt ? .warn : (item.source == .estimate ? .plain : .hue))
                 }
+                // A long recipe name in the source pill must truncate, never widen the whole sheet (mezo-r36n9.298).
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 6)
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(huInt(Int(c.kcal.rounded()))).font(.custom(Lagy.outfitFamily, size: 22).weight(.medium))
@@ -1094,7 +1096,19 @@ private struct MealComposerHost: View {
         .accessibilityLabel("\(letter == "F" ? "fehérje" : letter == "Sz" ? "szénhidrát" : "zsír") \(Int(grams.rounded())) gramm")
     }
 
-    private func sourceTag(_ item: DraftItem) -> String { draftSourceTag(item) }
+    /// The source pill's words, a long recipe name shortened so the pill fits its tile (mezo-r36n9.298: the pill did
+    /// not truncate and pushed the whole sheet wider than the screen).
+    private func sourceTag(_ item: DraftItem) -> String {
+        let tag = draftSourceTag(item)
+        let limit = 30
+        guard tag.count > limit else { return tag }
+        let suffix = " része"
+        if tag.hasSuffix(suffix) {
+            let name = tag.dropLast(suffix.count)
+            return name.prefix(limit - suffix.count - 1).trimmingCharacters(in: .whitespaces) + "…" + suffix
+        }
+        return tag.prefix(limit - 1).trimmingCharacters(in: .whitespaces) + "…"
+    }
 
     // MARK: Recipes and the shelf
 
