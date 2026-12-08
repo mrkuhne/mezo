@@ -2,8 +2,8 @@ import BoopCore
 import BoopDesign
 import SwiftUI
 
-// The meal moment's sheet (mezo-r36n9.240, spec §5.2–5.3, look approved in #157, pictures 3 and 4): Boop's score as a
-// green ring, five drawn stars, the verdict and the four values, over the page he was on. One pass of 1 s after the
+// The meal moment's sheet (mezo-r36n9.240, spec §5.2–5.3; Kaja look since mezo-r36n9.298): Boop's score on the Kaja
+// dial between the fork and the knife, five drawn stars, the verdict and the four values on glass, over the page he was on. One pass of 1 s after the
 // sheet lands; a tap settles it; Reduce Motion shows the end at once. One light haptic.
 
 struct MealMomentSheet: View {
@@ -18,7 +18,6 @@ struct MealMomentSheet: View {
     @State private var footerHeight: CGFloat = 90
     @AccessibilityFocusState private var starsFocused: Bool
 
-    private let hue = Hue.fuel
     private let result: MealResult
 
     init(moment: MealMoment, onDetails: @escaping () -> Void) {
@@ -41,7 +40,7 @@ struct MealMomentSheet: View {
         .presentationDetents(type.isAccessibilitySize ? [.large] : [.height(contentHeight + footerHeight)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(34)
-        .presentationBackground { MealMomentGround(hue: hue) }
+        .presentationBackground { MealMomentGround() }
         .preferredColorScheme(.dark)
         .sensoryFeedback(.impact(weight: .light), trigger: pass.hapticCount)
         .onChange(of: reduceMotion) { if reduceMotion { pass.skip() } }
@@ -59,7 +58,7 @@ struct MealMomentSheet: View {
         return ScrollView {
             VStack(spacing: 0) {
                 header
-                ring(p).padding(.top, 14)
+                dial.padding(.top, 14)
                 Text("Boop értékelése".uppercased()).nkFont(10, .medium, design: .monospaced).tracking(1.5)
                     .foregroundStyle(.white.opacity(0.72)).padding(.top, 12)
                     .accessibilityHidden(true)
@@ -113,30 +112,20 @@ struct MealMomentSheet: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func ring(_ p: Double) -> some View {
-        let size: CGFloat = 148, value = Double(result.points) / 100
-        return ZStack {
-            Circle().fill(RadialGradient(colors: [hue.glow.opacity(0.5), .clear], center: .center,
-                                         startRadius: size * 0.3, endRadius: size * 0.8))
-                .frame(width: size * 1.6, height: size * 1.6).opacity(p)
-            Circle().fill(Color(hex: 0x0E1A1C).opacity(0.75)).frame(width: size, height: size)
-            Circle().stroke(.white.opacity(0.14), lineWidth: 8).frame(width: size - 8, height: size - 8)
-            Circle().trim(from: 0, to: max(0.001, value * p))
-                .stroke(AngularGradient(colors: [Color(hex: 0x2E9C74), Color(hex: 0x7FE3B8), Color(hex: 0xDDF6C0)],
-                                        center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(0.02, value))),
-                        style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                .frame(width: size - 8, height: size - 8)
-                .rotationEffect(.degrees(-90))
-                .shadow(color: hue.glow.opacity(0.8), radius: 7)
-            StillOrb(palette: hue.orb, size: size - 32, level: value * p)
-            Text("\(Int((Double(result.points) * p).rounded()))")
-                .font(.nkNumber(54)).monospacedDigit().foregroundStyle(.white)
-                .dynamicTypeSize(...DynamicTypeSize.large)          // it lives inside the ring
-                .shadow(color: .black.opacity(0.65), radius: 9)
+    /// The Kaja page's dial between its fork and knife; it fills itself once on appear (Reduce Motion: at once).
+    private var dial: some View {
+        HStack(spacing: 22) {
+            KVFork()
+            VKDialRing(value: Double(result.points), word: dialWord, hue: .kaja, size: 156,
+                       accessibilityName: "Boop értékelése")
+            KVKnife()
         }
-        .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(result.points) pont a százból, Boop értékelése")
+    }
+
+    private var dialWord: String {
+        switch result.stars { case 5: "kiváló"; case 4: "erős"; case 3: "rendben"; case 2: "elmegy"; default: "rögzítve" }
     }
 
     private func stars(_ t: Double) -> some View {
@@ -169,7 +158,7 @@ struct MealMomentSheet: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12).padding(.horizontal, 3)
-                .nkInnerCard(radius: 16)
+                .background { KajaGlass(radius: 18) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(huInt(final)) \(item.2)")
             }
@@ -177,22 +166,40 @@ struct MealMomentSheet: View {
     }
 
     private var footer: some View {
-        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
-        return CeremonyFooter {
-            layout {
-                if type.isAccessibilitySize {
-                    details
-                    quietButton
-                } else {
-                    quietButton
-                    details
-                }
+        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            if type.isAccessibilitySize {
+                details
+                quietButton
+            } else {
+                quietButton
+                details
             }
+        }
+        .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 8)
+        .background {
+            LinearGradient(stops: [.init(color: MealMomentGround.base.opacity(0), location: 0),
+                                   .init(color: MealMomentGround.base.opacity(0.96), location: 0.28),
+                                   .init(color: MealMomentGround.base, location: 0.5)],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 
+    /// White, as the pages' main buttons (Javítás, Megeszem).
     private var details: some View {
-        CeremonyButton(title: "Részletek", hue: hue) { pass.skip(); onDetails() }
+        Button { pass.skip(); onDetails() } label: {
+            HStack(spacing: 6) {
+                Text("Részletek").nkFont(16, .semibold).lineLimit(1).minimumScaleFactor(0.5)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(MealMomentGround.base)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Capsule().fill(.white.opacity(0.95)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
     }
 
     private var quietButton: some View {
@@ -201,25 +208,27 @@ struct MealMomentSheet: View {
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Capsule().fill(.white.opacity(0.1)))
+                .background { KajaGlass(radius: 28) }
                 .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
     }
 }
 
-/// Fuel's painted sky under the sheet's head, closing into the dark ground.
+/// The Kaja ground: the grey of the Kaja page with its lime-to-teal glow at the top, where the dial sits.
 private struct MealMomentGround: View {
-    let hue: Hue
+    static let base = Color(hex: 0x1E1F23)
     var body: some View {
         ZStack(alignment: .top) {
-            NK.ground
-            PaintedLandscape(hue: hue).frame(height: 330)
-                .overlay(LinearGradient(stops: [.init(color: Color(hex: 0x08232B).opacity(0.72), location: 0),
-                                                .init(color: Color(hex: 0x0A2A2E).opacity(0.5), location: 0.5),
-                                                .init(color: NK.ground, location: 1)],
-                                        startPoint: .top, endPoint: .bottom))
+            LinearGradient(colors: [Color(hex: 0x232428), Self.base], startPoint: .top, endPoint: .bottom)
+            MeshGradient(width: 3, height: 3, points: [
+                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.45], [1, 0.55], [0, 1], [0.5, 1], [1, 1],
+            ], colors: [Color(red: 0.22, green: 0.30, blue: 0.08), Color(red: 0.16, green: 0.26, blue: 0.10), Color(red: 0.08, green: 0.22, blue: 0.22),
+                        Color(red: 0.20, green: 0.28, blue: 0.09), Color(red: 0.12, green: 0.19, blue: 0.11), Color(red: 0.08, green: 0.16, blue: 0.17),
+                        Self.base, Self.base, Self.base])
+                .frame(height: 380)
         }
+        .ignoresSafeArea()
         .accessibilityHidden(true)
     }
 }

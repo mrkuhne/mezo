@@ -192,7 +192,7 @@ private struct MealMomentPresenter: ViewModifier {
             .fullScreenCover(item: Binding(get: { [d = model.details] in d }, set: { if $0 == nil { model.details = nil } }),
                              onDismiss: { model.detailsGone() }) { meal in
                 MealMomentDetail(meal: meal, undo: model.undo, hostStore: mealDetailStore(host: model.hostStore, meal: meal), onSaved: { model.onRefresh() }, onClose: { model.details = nil })
-                    .environment(\.nkRoomLook, EtelLook.room)
+                    .environment(\.nkRoomLook, EtelLook.kaja)
             }
     }
 }

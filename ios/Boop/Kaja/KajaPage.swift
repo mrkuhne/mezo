@@ -16,6 +16,8 @@ struct KajaRoot: View {
     @State private var store: KajaStore?
     @State private var etel = EtelStore()
     @State private var undo = MealUndo()
+    /// The meal moment after a save from here (mezo-r36n9.298): the reward sheet, as from the shell's „+".
+    @State private var moment = MealMomentModel()
     @State private var sub: Sub?
     @State private var factor: KVFactor?
     /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
@@ -125,13 +127,17 @@ struct KajaRoot: View {
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
-        .sheet(item: $composer, onDismiss: { Task { await reload() } }) { start in
-            MealComposerSheet(start: start, look: EtelLook.kaja) { _ in
-                composer = nil
+        .sheet(item: $composer, onDismiss: { moment.surfaceClosed(); Task { await reload() } }) { start in
+            MealComposerSheet(start: start, look: EtelLook.kaja) { saved in
+                let current = composer?.id == start.id
+                moment.composerDone(saved, current: current)
+                if current { composer = nil }
                 Task { await reload() }
             }
+            .onAppear { moment.opened() }
             .environment(\.nkRoomLook, EtelLook.kaja)
         }
+        .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
                 calendarOpen = false
@@ -145,6 +151,10 @@ struct KajaRoot: View {
             undo.onToast = { toast = $0 }
             undo.onClear = { if toast == $0 { toast = nil } }
             undo.onCommitted = { await reload() }
+            moment.hostStore = etel
+            moment.onToast = { toast = $0 }
+            moment.onClear = { if toast == $0 { toast = nil } }
+            moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
             await s.load(date: today)
