@@ -652,9 +652,6 @@ struct KVFactorWeekChart: View {
     var onMore: () -> Void = {}
     var onPick: (String) -> Void = { _ in }
     @State private var lead: String?
-    /// Spike (mezo-r36n9.298): which bar look to show — „ticks" (the dial's ticks stood up) or „dials" (a small dial
-    /// per day). Launch argument `-kajaChart dials`.
-    private var style: String { UserDefaults.standard.string(forKey: "kajaChart") ?? "ticks" }
     @State private var keep: String?
 
     private struct Day: Identifiable {
@@ -739,7 +736,7 @@ struct KVFactorWeekChart: View {
                                      startPoint: .leading, endPoint: .trailing))
                 .overlay { if !loaded { ProgressView().tint(VK.ink3) } }
             }
-            .frame(height: style == "dials" ? 120 : 250)
+            .frame(height: 250)
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .ignore)
@@ -763,19 +760,10 @@ struct KVFactorWeekChart: View {
         let bad = factor.isLimit && (v?.points ?? 0) < 0
         let color = bad ? VK.worse : factor.hue
         return VStack(spacing: 6) {
-            if style == "dials" {
-                VKDialRing(value: v.map { abs($0.points) }, max: max(v?.max ?? factor.max, 1), word: nil,
-                           hue: VKHue(strong: color, light: color.mix(with: .white, by: 0.45)),
-                           state: v == nil ? .nodata : .normal, size: w - 4, endLabels: false, valueText: text(v),
-                           accessibilityName: "\(d.label) \(d.number)")
-                    .scaleEffect(isPicked ? 1.06 : 1)
-                    .padding(.horizontal, -3)
-            } else {
-                Text(text(v)).font(.caption.weight(.bold)).monospacedDigit()
-                    .foregroundStyle(v == nil ? VK.ink3 : (bad ? VK.worse : ((v?.points ?? 0) > 0 ? VK.better : VK.ink2)))
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                KVTickColumn(fraction: v == nil ? nil : frac, color: color, picked: isPicked)
-            }
+            Text(text(v)).font(.caption.weight(.bold)).monospacedDigit()
+                .foregroundStyle(v == nil ? VK.ink3 : (bad ? VK.worse : ((v?.points ?? 0) > 0 ? VK.better : VK.ink2)))
+                .lineLimit(1).minimumScaleFactor(0.7)
+            KVTickColumn(fraction: v == nil ? nil : frac, color: color, picked: isPicked)
             Text(d.label).font(.caption2.weight(.semibold)).foregroundStyle(isPicked || isShown ? VK.ink : VK.ink3)
             Text(d.number).font(.footnote.weight(isPicked ? .bold : .regular)).monospacedDigit()
                 .foregroundStyle(isPicked ? VK.ink : VK.ink2)
@@ -787,7 +775,7 @@ struct KVFactorWeekChart: View {
 }
 
 /// One day as the dial's ticks stood up: short rounded dashes from the bottom, the lit ones running from the hue's
-/// deep end to its light end with a soft glow, the rest the dial's dim grey (mezo-r36n9.298 spike).
+/// deep end to its light end with a soft glow, the rest the dial's dim grey (mezo-r36n9.298; the owner picked it as „an equalizer").
 struct KVTickColumn: View {
     let fraction: Double?
     let color: Color

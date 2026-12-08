@@ -3524,5 +3524,16 @@
     "mit_kapsz": "Az Alvás, a Súly és a Sport szoba fejlécében, a Sport kártyáján és a Mezociklus-lapokon is ugyanaz a számlap van, mint a Ma oldalon, a Kajánál és az Edzésnél. Gyűrű csak ott maradt, ahol betöltést vagy haladást mutat.",
     "session": "Boop — egységes fülek",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.298": {
+    "cim": "Kaja: fényes üvegkártyák, saját 3D ikonok, tényezők napjai",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A Kaja oldalon mindig ott van minden minőségi tényező, a kártyák fényesebb üvegből vannak, az ikonok saját rajzolt 3D ikonok kör nélkül; ugyanez az étkezés, recept és kamra oldalán. Egy tényezőre koppintva ikonsor a váltáshoz, a napok equalizer-szerű, görgethető sora, és egy napra koppintva annak a napnak a részletei.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9.288"
   }
 }

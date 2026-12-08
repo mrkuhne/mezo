@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [ios, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-08 — Kaja shine, 3D icons and the factor history (`mezo-r36n9.298`).** **Always listed:** every quality factor is on the Kaja page even without data (`KVFactor.all(_:)` = the sent ones by |points|, then the missing in `KVFactor.order`; `KVFactor(missing:)` = `hasData == false`, shown dimmed with „–”). **Glass:** `Kaja/KajaGloss.swift` — `KajaGlass` (white fill, diagonal sheen, bright rim, light halo + dark drop shadow), `KajaCard`, `KajaGlossIcon` (no circle; a `kaja-<name>` asset when one exists, else a code-drawn gloss). The kit's `NKCardPaint.shine` (default false) gives `nkGlass` the same rim/sheen/halo; only `EtelLook.kaja` turns it on, so the meal detail, composer, recipe and pantry pages opened from Kaja wear it and `ScoreTilesCard` shows the 3D art (`ScoreDimensionLook.art`). **Icons:** 31 hand-drawn SVG vector imagesets in `Assets.xcassets/Kaja/` (factors, meal kinds, search kinds; sources and brief in `docs/design_2.0/prototypes/boop-ios-spike/kaja/ikonok/`, gallery `ikoncsomag.html`); the renderer forbids filters/masks/clipPaths. **Factor page:** a pill row of every factor (`KVFactorPills`, switch in place) and `KVFactorWeekChart` — no card, the day columns run edge to edge, seven clear and the neighbour on each side faded by a mask; each column is `KVTickColumn` (20 glowing ticks, „the equalizer”, owner's pick over mini dials); scroll back loads 14 more days at a time up to 63 (`KajaRoot.loadFactorWeek(count:)`, parallel `kajaDay(_:week: false)`, the strip is held on its day while the front grows); the title and average follow the seven clear days. Tapping a day switches the detail below (hero, „Ami aznap adta” from `factorMeals`, a „Vissza a naphoz” link). Preview: `PreviewTransport.getKajaDay` scales the points per weekday so the history varies.
 
 > **2026-12-07 — Világos S7 follow-up: the dial in the rooms (`mezo-r36n9.288.16`).** `VKDialRing` replaces `VKRing` + `VKRingCenter` in the Alvás room head (190, hue `.alvas`), the Súly room head (170, the Ütem score, hue terheles/`sulyGold`), the Sport room head (170, `max: 1`, value = `sportRing().level`, `valueText` = „done/planned", no end labels) and the Sport Ma card (88, same; the centre now shows the count instead of the court glyph), and inside `MezoRing` (Mezociklus list 60 / detail 76 / report 120; share × 100, end labels from 100 pt). Each keeps its own VoiceOver sentence. `VKRing` stays for progress, not scores: the Health backfill and sync rings, the workout ceremony stage (the day's fill under the star arc) and the weekly review deck counter.
 

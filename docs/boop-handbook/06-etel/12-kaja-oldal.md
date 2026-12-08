@@ -25,13 +25,22 @@ egy szóval (gyenge · közepes · jó · kiváló nap), kés és villa között
 - **Makrók** pöttyökben, **Nettó energia** (evett mínusz égetett, ha az órád adja az égetettet).
 - **Vércukorhatás ma** — becsült görbe a nap idővonalán; minden étkezés egy pötty a várható hatás színével
   (szépen simít · szelídebb domb · megdobja); a pöttyre koppintva megnyílik az étkezés.
-- **Minőségi tényezők** — mind a lapon, mindegyik a saját színével és pontjával; koppintásra saját oldal: mennyit
-  adott vagy vont le, melyik étkezés adta, mit mér és miért, és ötletek, hogyan javíts rajta.
+- **Minőségi tényezők** — mindig mind a lapon, akkor is, ha még nincs hozzá adat (halványan, „–” jellel), mindegyik
+  a saját színével, saját rajzolt, fényes 3D ikonjával és pontjával. Koppintásra saját oldal:
+  - felül egy ikonsor az összes tényezővel, egy érintéssel át lehet váltani másikra;
+  - alatta a **napok sora**, mint egy hangszínszabályzó (equalizer): minden nap egy világító vonalkás oszlop, hét nap
+    tisztán, a szélein egy-egy halványan; jobbra-balra görgetve akár kilenc hétre vissza; fölötte a látható hét
+    átlaga; egy napra koppintva alul annak a napnak az adatai jelennek meg;
+  - lejjebb a választott nap részletei: mennyit adott vagy vont le, melyik étkezés adta, mit mér és miért, és ötletek,
+    hogyan javíts rajta.
 - **Idővonal** — a nap órái, minden órán egy „+”, az étkezések kis kártyákként a saját pontszámukkal; koppintásra
   az étkezés oldala nyílik (javítás, törlés, visszavonás ugyanúgy, mint eddig).
 
 A számlapra koppintva a **Kaja-pontszám oldal** nyílik: „Így jön ki” (ami felvitte, ami lehúzta, színes
 szeletekben), étkezésenkénti pontok, a hét napjai és hogy hogyan számolunk.
+
+A kártyák fényes üvegből vannak (világos perem, halvány fény körülöttük); ugyanez a kinézet az étkezés, a recept és
+a kamrás termék oldalán, ha a Kaja oldalról nyílik.
 
 ## Hogyan működik
 - A pontszám **csak akkor nyílik meg**, ha a napi kalóriacélod legalább 40 %-át rögzítetted; addig a számlap
@@ -45,6 +54,8 @@ szeletekben), étkezésenkénti pontok, a hét napjai és hogy hogyan számolunk
 - A telefon az utolsó választ megjegyzi: az oldal azonnal megjelenik, a friss adat mögötte töltődik; net nélkül
   a megjegyzett napot mutatja, és jelzi, hogy nem friss.
 - A Ma kártya és a Napló „Mai számok” sora is ezt a Kaja-pontszámot mutatja.
+- A tényező napjainak sora a már meglévő napi számításból jön: a telefon egyszerre kéri le az előző két hetet,
+  és görgetéskor további két hetet (legfeljebb kilencet).
 - **Vitaminok és ásványi anyagok** (kálium, magnézium, kalcium, vas, cink, C-, D-, B12-vitamin, folsav): minden
   tételt a neve alapján egy beépített, nyilvános élelmiszer-adatbázissal párosítunk (az amerikai mezőgazdasági
   minisztérium szabadon felhasználható adatai, kb. 170 gyakori étel magyar nevekkel), és a grammjával szorozzuk.
