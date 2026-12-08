@@ -103,6 +103,7 @@ class MealDraftReplayRunner {
     private Map<String, String> shelfIdByCatalogId;
     private List<SavedItem> saved;
     private Map<UUID, MealPersonalList.Food> foods;
+    private String catalogSection;
 
     @Test
     void replay() throws Exception {
@@ -165,6 +166,22 @@ class MealDraftReplayRunner {
             }
         }
         matcher = PantryMatcher.of(rows, shelfCatalogIds);
+        List<String> catalogLines = new ArrayList<>();
+        for (JsonNode n : JSON.readTree(dir.resolve("catalog.json").toFile())) {
+            if (n.path("on_shelf").asBoolean(false) && n.hasNonNull("pantry_item_id")) {
+                catalogLines.add(n.get("name").asText() + "\u0000" + n.get("pantry_item_id").asText() + " | " + n.get("name").asText()
+                        + " | " + (n.hasNonNull("brand") ? n.get("brand").asText() : "-") + " | "
+                        + n.path("serving_amount").asText("100") + " " + n.path("serving_unit").asText("g") + "\n");
+            }
+        }
+        catalogLines.sort(String::compareTo);
+        StringBuilder cs = new StringBuilder("PANTRY CATALOG (id | name | brand | serving):\n");
+        catalogLines.forEach(l -> cs.append(l.substring(l.indexOf('\u0000') + 1)));
+        cs.append("\nRECIPES (id | name):\n");
+        for (JsonNode n : JSON.readTree(dir.resolve("recipes.json").toFile())) {
+            cs.append(n.get("id").asText()).append(" | ").append(n.get("name").asText()).append('\n');
+        }
+        catalogSection = cs.toString();
         recipes = new ArrayList<>();
         for (JsonNode n : JSON.readTree(dir.resolve("recipes.json").toFile())) {
             UUID rid = UUID.fromString(n.get("id").asText());
@@ -253,7 +270,8 @@ class MealDraftReplayRunner {
     private Call run(String variant, Case c) {
         try {
             boolean old = variant.startsWith("OLD");
-            boolean personalList = variant.startsWith("NEWP-");
+            boolean hybrid = variant.startsWith("HYB-");
+            boolean personalList = variant.startsWith("NEWP-") || hybrid;
             List<MealPersonalList.Entry> personal = personalList
                     ? MealPersonalList.top(habits(c.excludedMeals(), null), foods, MealPersonalList.LIMIT) : List.of();
             String effort = variant.equals("OLD") ? "high"
@@ -262,7 +280,9 @@ class MealDraftReplayRunner {
             body.put("model", MODEL);
             body.put("reasoning_effort", effort);
             ArrayNode messages = body.putArray("messages");
-            messages.addObject().put("role", "system").put("content", old ? oldPrompt : MealRecognition.systemPrompt(MealPersonalList.promptSection(personal), true));
+            messages.addObject().put("role", "system").put("content", old ? oldPrompt : hybrid
+                    ? MealRecognition.hybridPrompt(catalogSection, MealPersonalList.promptSection(personal), true)
+                    : MealRecognition.systemPrompt(MealPersonalList.promptSection(personal), true));
             ObjectNode user = messages.addObject().put("role", "user");
             if (c.photo() != null) {
                 byte[] bytes = old && !variant.endsWith("-1024") ? c.photo() : MealImageDownscaler.downscale(c.photo());
@@ -326,15 +346,12 @@ class MealDraftReplayRunner {
         }
     }
 
-    /** The production matching, incl. the personal-list code as a dominant alias (as MealAiDraftService does). */
+    /** The production matching: validated claim (code / id) after learned aliases (none in the replay), then the matcher. */
     private MatchResult matchItem(RecognizedItem item, Map<UUID, HabitStat> habits,
             Map<Integer, MealPersonalList.Entry> codes) {
-        List<AliasHit> aliases = new ArrayList<>();
-        MealPersonalList.Entry coded = item.code() == null ? null : codes.get(item.code());
-        if (coded != null) {
-            aliases.add(new AliasHit(coded.food().pantryItemId(), coded.food().recipeId(), 1_000_000, Instant.now()));
-        }
-        return MealLineMatcher.match(item, aliases, MealLineMatcher.shortlist(matcher, item), habits, recipes, shelf);
+        MealLineMatcher.Claim claim = MealLineMatcher.validClaim(item, codes, shelf, recipes);
+        return MealLineMatcher.matchClaimed(item, List.of(), claim, MealLineMatcher.shortlist(matcher, item), habits,
+                recipes, shelf);
     }
 
     private static void addIf(Set<String> into, JsonNode id) {
@@ -532,7 +549,7 @@ class MealDraftReplayRunner {
                     var shortlist = MealLineMatcher.shortlist(matcher, item);
                     shortlist.forEach(sc -> inShortlist.add(shelfIdByCatalogId.getOrDefault(sc.food().getId().toString(), sc.food().getId().toString())));
                     MatchResult m = matchItem(item, habits, MealPersonalList.byCode(
-                            variant.startsWith("NEWP-") ? MealPersonalList.top(habits(c.excludedMeals(), null), foods,
+                            variant.startsWith("NEWP-") || variant.startsWith("HYB-") ? MealPersonalList.top(habits(c.excludedMeals(), null), foods,
                                     MealPersonalList.LIMIT) : List.of()));
                     for (RecipeRef r : recipes) {
                         if (item.searchTerms() != null && PantryMatcher.score(item.name(), r.name()) > 0) {
