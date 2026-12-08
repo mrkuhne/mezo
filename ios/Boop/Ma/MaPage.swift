@@ -11,6 +11,8 @@ struct MaPage: View {
     let onTab: (VKTab) -> Void
     let onRoom: (RoomEntry) -> Void
     let onChat: () -> Void
+    /// Opens the Heti tanulás page from the Monday card (`mezo-r36n9.288.29`).
+    var onHeti: () -> Void = {}
 
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
@@ -19,6 +21,8 @@ struct MaPage: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(HealthLink.self) private var link: HealthLink?
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var connecting = false
     @State private var etel = EtelStore()
     /// Today's Kaja score (mezo-r36n9.288.8).
@@ -37,6 +41,12 @@ struct MaPage: View {
             VStack(spacing: VK.gap) {
                 hero.id("top")
                 VStack(spacing: VK.gap) {
+                    if pastDay == nil, let card = testadatok?.card {
+                        MaTanulasCard(card: card, onOpen: onHeti, onDismiss: {
+                            Task { await testadatok?.dismissCard() }
+                        })
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+                    }
                     if let note = problemNote { problemCard(note) }
                     if let brief {
                         boopCard(brief)
@@ -69,7 +79,9 @@ struct MaPage: View {
         .background(VK.ground.ignoresSafeArea())
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
-        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood() } } }
+        .task(id: testadatok != nil) { await testadatok?.loadCard() }
+        .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
+        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard() } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
         .sheet(isPresented: $calendarOpen) {

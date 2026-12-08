@@ -23,6 +23,8 @@ struct RootView: View {
     @State private var evad: EvadStore?
     /// The Súly area's data (`mezo-r36n9.158`): the season's weight course, the trend, the weigh-ins, the body samples.
     @State private var suly: SulyStore?
+    /// The Testadatok és célok page's data (`mezo-r36n9.288.29`): body data, the weight goal, the learned kcal base.
+    @State private var testadatok: TestadatokStore?
     /// The Sport area's data (`mezo-r36n9.203`): the week of gym + sport, tonight's sport, the hints.
     @State private var sport: SportStore?
     /// The vital readings of the new Ma page and score pages (`mezo-r36n9.288.3`).
@@ -84,6 +86,7 @@ struct RootView: View {
         .environment(level)
         .environment(evad)
         .environment(suly)
+        .environment(testadatok)
         .environment(sport)
         .environment(\.kapacitasClient, kapacitas)
         .environment(kapacitasStore)
@@ -131,7 +134,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -161,6 +164,10 @@ struct RootView: View {
                 evad = EvadStore(client: EvadPreviewFixtures.client, cache: cache)
                 Task { await EvadPreviewFixtures.primeCache(previewCache) }
                 suly = SulyPreview.store(cache: cache)
+                // `-previewTestadatok empty` (+ `-evadState empty`): a new user with no profile, goal or learned week
+                let tdRaw = RawJSONClient(transport: PreviewTransport(), baseURL: URL(string: "https://preview.invalid")!,
+                                          token: { "preview" })
+                testadatok = TestadatokStore(client: TestadatokClient(raw: tdRaw), evad: EvadPreviewFixtures.client, cache: cache)
                 Task { await SulyPreview.primeCache(previewCache) }
                 sport = SportPreview.store(cache: cache)
                 vitals = VitalsStore(reader: PreviewVitalsReader())
@@ -193,6 +200,7 @@ struct RootView: View {
             level = LevelStore(client: LevelClient(raw: session.raw), cache: cache)
             evad = EvadStore(client: EvadClient(raw: session.raw), cache: cache)
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)
+            testadatok = TestadatokStore(client: TestadatokClient(raw: session.raw), evad: EvadClient(raw: session.raw), cache: cache)
             sport = SportStore(client: SportClient(raw: session.raw), cache: cache)
             vitals = VitalsStore(reader: HealthKitReader())
             kapacitas = KapacitasClient(raw: session.raw)

@@ -1581,12 +1581,14 @@
     "terulet": "Alvás és egészség",
     "app": "Kész",
     "mit_tud": "Egy helyen tárolja az alap testadataidat, amelyekből az energiaigény és a célok számolódnak.",
-    "app_megjegyzes": "Az első lépések és az étel-beállítások használják.",
+    "app_megjegyzes": "A Test fül Testadatok oldalán és a vezetett beállításban minden testadat (nem, születési dátum, magasság, testzsír, életmód) megadható és javítható.",
     "jegyek": [
-      "mezo-r36n9.11"
+      "mezo-r36n9.11",
+      "mezo-r36n9.288.29"
     ],
     "kezikonyv": [
-      "01-alapok/elso-lepesek"
+      "01-alapok/elso-lepesek",
+      "08-adatok/13-testadatok-celok"
     ],
     "csomag": "biometrics"
   },
@@ -2155,15 +2157,17 @@
   "goal-sulycel": {
     "cim": "Súlycél beállítása",
     "terulet": "Célok és évad",
-    "app": "Részben kész",
+    "app": "Kész",
     "mit_tud": "Megadod, hogy fogyni, hízni vagy szinten maradni szeretnél, a kezdő- és célsúlyt, a tempót és az időablakot; egyszerre egy aktív cél él.",
-    "app_megjegyzes": "A célt az appban csak az Évadon keresztül állítod (új évad, módosítás); külön céllista, archiválás vagy törlés nincs.",
+    "app_megjegyzes": "A Test fül Testadatok oldalán és a vezetett beállításban: fogyás, tartás vagy tömegnövelés, célsúly és három tempó; a háttérben az évadhoz tartozik.",
     "jegyek": [
-      "mezo-r36n9.16"
+      "mezo-r36n9.16",
+      "mezo-r36n9.288.29"
     ],
     "kezikonyv": [
       "04-terv/02-sulycel-celmotor",
-      "04-terv/06-terv-csomag"
+      "04-terv/06-terv-csomag",
+      "08-adatok/13-testadatok-celok"
     ],
     "csomag": "goal"
   },
@@ -2282,51 +2286,62 @@
   "goal-megtanult-energiaigeny": {
     "cim": "Megtanult energiaigény",
     "terulet": "Célok és évad",
-    "app": "Részben kész",
+    "app": "Kész",
     "mit_tud": "Az étkezéseidből és a mérlegelésből hétfőnként megtanulja a valódi napi energiaigényedet, és óvatos lépésekben ezt használja a képlet helyett.",
-    "app_megjegyzes": "A tanult érték már benne van az app számaiban, és az Évad szabályainál ki-be kapcsolható; a heti egy mondat még nincs meg.",
+    "app_megjegyzes": "A Testadatok oldal Tanult alap kártyája mutatja a képlet és a tanult érték különbségét, a bizonytalanságot és az utolsó 12 hetet.",
     "jegyek": [
-      "mezo-r36n9.16"
+      "mezo-r36n9.16",
+      "mezo-r36n9.288.29"
     ],
     "kezikonyv": [
-      "04-terv/05-megtanult-energiaigeny"
+      "04-terv/05-megtanult-energiaigeny",
+      "08-adatok/13-testadatok-celok"
     ],
     "csomag": "goal"
   },
   "goal-tanulas-heti-kartya": {
     "cim": "Heti mondat a tanulásról",
     "terulet": "Célok és évad",
-    "app": "Tervben",
+    "app": "Kész",
     "mit_tud": "Ha a héten érdemben változott a tanult energiaigény, egy heti kártyán elmondja, mi változott; a kártya eltüntethető.",
-    "app_megjegyzes": "A kézikönyv szerint a Boop legfeljebb egy heti mondatot mutat majd belőle; még nincs az appban.",
+    "app_megjegyzes": "Hétfőnként kártya a Ma oldalon, ami a Heti tanulás oldalra visz.",
     "jegyek": [
-      "mezo-r36n9.16"
+      "mezo-r36n9.16",
+      "mezo-r36n9.288.29"
     ],
     "kezikonyv": [
-      "04-terv/05-megtanult-energiaigeny"
+      "04-terv/05-megtanult-energiaigeny",
+      "08-adatok/13-testadatok-celok"
     ],
     "csomag": "goal"
   },
   "goal-hogy-tanultam": {
     "cim": "„Hogy tanultam?” részletes magyarázat",
     "terulet": "Célok és évad",
-    "app": "Nem kell",
+    "app": "Kész",
     "mit_tud": "Hétről hétre megmutatja, milyen napokból és hogyan tanulta meg a rendszer az energiaigényedet.",
-    "app_megjegyzes": "A webes részletes oldal szándékosan kimarad a Boopból, a felület egy mondatra zsugorodik.",
-    "jegyek": [],
+    "app_megjegyzes": "A Heti tanulás oldal: a hét napjai, miért, mennyi kell a tanuláshoz, korábbi hetek (a webes oldal helyett, 2026-12-08).",
+    "jegyek": [
+      "mezo-r36n9.288.29"
+    ],
     "kezikonyv": [
-      "04-terv/05-megtanult-energiaigeny"
+      "04-terv/05-megtanult-energiaigeny",
+      "08-adatok/13-testadatok-celok"
     ],
     "csomag": "goal"
   },
   "goal-nap-jelolese": {
     "cim": "Nap megjelölése teljesnek vagy hiányosnak",
     "terulet": "Célok és évad",
-    "app": "Nincs még",
+    "app": "Kész",
     "mit_tud": "Egy napot megjelölhetsz úgy, hogy minden ételt beírtál vagy hiányos maradt, és a tanulás ehhez igazodva azonnal újraszámol.",
-    "app_megjegyzes": "Az appban nincs ilyen jelölés.",
-    "jegyek": [],
-    "kezikonyv": [],
+    "app_megjegyzes": "A Heti tanulás oldalon bármelyik felírt nap jelölhető az utolsó 56 napból.",
+    "jegyek": [
+      "mezo-r36n9.288.29"
+    ],
+    "kezikonyv": [
+      "08-adatok/13-testadatok-celok"
+    ],
     "csomag": "goal"
   },
   "lifegoal-celok": {

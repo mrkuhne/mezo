@@ -7,7 +7,10 @@ import BoopDesign
 struct TestTab: View {
     let onSleep: () -> Void
     let onWeight: () -> Void
+    /// Opens the Testadatok és célok page (a shell layer, `mezo-r36n9.288.29`).
+    var onTestadatok: () -> Void = {}
 
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
     @Environment(SulyStore.self) private var suly: SulyStore?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -19,12 +22,40 @@ struct TestTab: View {
     @State private var pastDay: String?
     @State private var pastBrief: Brief?
     @State private var calendarOpen = false
+    /// The guided setup from the card or the nudge (a page-level cover).
+    @State private var wizard = false
+    /// The once-only nudge was answered on this phone for this account.
+    @State private var nudgeDone = true
+
+    private var showNudge: Bool {
+        guard let t = testadatok else { return false }
+        return TDNudge.shouldShow(profile: t.profile, hasGoal: t.hasGoal, seasonKnown: t.seasonKnown, loaded: !t.loading && t.profile != nil,
+                                  offline: t.offline, done: nudgeDone)
+    }
+
+    private func answerNudge() {
+        if let id = link?.userId { UserDefaults.standard.set(true, forKey: TDNudge.key(id)) }
+        withAnimation(.smooth) { nudgeDone = true }
+    }
 
     var body: some View {
         TestPage(state: state, pastDay: pastDay.flatMap(testNoon), onCalendar: { calendarOpen = true },
                  onToday: { pick(nil) }, onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
-                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true })
+                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                 testadatok: testadatok, showNudge: showNudge,
+                 onTestadatok: onTestadatok, onWizard: { wizard = true },
+                 onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
             .task(id: vitals != nil) { await vitals?.load() }
+            .task(id: testadatok != nil) {
+                if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }
+                #if DEBUG
+                if UserDefaults.standard.string(forKey: "previewTestadatok") == "nudge" { nudgeDone = false }
+                #endif
+                await testadatok?.load()
+            }
+            .fullScreenCover(isPresented: $wizard) {
+                if let testadatok { TDWizard(store: testadatok, suly: suly, first: 1, onClose: { wizard = false }) }
+            }
             .task(id: suly != nil) { await suly?.load() }
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
@@ -88,6 +119,12 @@ struct TestPage: View {
     let onWeight: () -> Void
     let onWeightLog: () -> Void
     let onConnect: () -> Void
+    var testadatok: TestadatokStore? = nil
+    var showNudge = false
+    var onTestadatok: () -> Void = {}
+    var onWizard: () -> Void = {}
+    var onNudgeStart: () -> Void = {}
+    var onNudgeLater: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -98,6 +135,11 @@ struct TestPage: View {
                 VStack(spacing: VK.gap) {
                     TestSleepCard(sleep: state.sleep, onOpen: onSleep, onLog: onSleepLog).id("sleep")
                     TestWeightCard(weight: state.weight, onOpen: onWeight, onLog: onWeightLog).id("weight")
+                    if showNudge {
+                        TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
+                            .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                    }
+                    TestTestadatokCard(store: testadatok, onOpen: onTestadatok, onWizard: onWizard).id("testadatok")
                     ForEach(state.groups) { g in
                         VKSectionTitle(g.title).id(g.id)
                         if g.metrics.contains(where: \.measured) {

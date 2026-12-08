@@ -2932,5 +2932,31 @@
     "valasztas": "A futó blokk egy koppintással szünetel (visszavonható), folytatáskor a megállt hét elejéről indul és a vége annyival kitolódik; szünet alatt a tervezett blokk nem indul el magától, 14 nap után egy emlékeztető kártya jön. Törléskor a sablon és minden elvégzett edzés megmarad, csak a terv, az értékelés és a javaslatok mennek. A futó blokk hossza (4–8 hét) és napnevei a szerkesztőben átírhatók; könnyű hét nélkül nem lehet. Az Edzés fül külön indítóoldala megszűnt, minden indítás előtt átnézés van.",
     "miert": "A tulajdonos kérte („hogy tudsz újakat létrehozni, törölni, deaktiválni, újraindítani, szerkeszteni”), a próbaváltozatot több körben alakította, majd jóváhagyta: „Jó, mehet a terv”, és a tervet: „Igen, mehet”.",
     "kovetkezmeny": "Egy embernek egyszerre csak egy futó vagy szünetelő blokkja lehet; egy kiesett hét miatt nem kell újrakezdeni."
+  },
+  "d-2026-12-08-testadatok": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Test",
+      "Célok és évad"
+    ],
+    "cim": "Testadatok és célok egy helyen a Test fülön, vezetett beállítással",
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "A Test fülön külön Testadatok oldal és egy nyolclépéses vezetett beállítás (testadatok, súlycél, alvás), új és meglévő felhasználónak ugyanaz. A tempót három kártyából választod (Kíméletes · Közepes · Gyors) a heti kg-mal, a napi kalóriával és a céldátummal. Csak az app változik; a súlycél a háttérben az évadhoz tartozik.",
+    "miert": "A tulajdonos válaszai: „Test + cél + alvás”, „Három tempó”, „A) Csak az app”; a tervet és a próbát jóváhagyta („Rendben, mehet a próba”, „Jó, mehet a terv”, „Igen, mehet”).",
+    "kovetkezmeny": "A súlycél újra beállítható a Boopban; az étkezési ritmus és a makrók a Kaja beállításaiban maradnak."
+  },
+  "d-2026-12-08-heti-tanulas": {
+    "datum": "2026-12-08",
+    "terulet": [
+      "Test",
+      "Ma"
+    ],
+    "cim": "Hétfői tanulás-kártya és részletes heti oldal, a kiszűrési szabály marad",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Hétfőnként kártya a Ma oldalon arról, mit tanult az app vagy miért tart ki az alap; a kártyáról kidolgozott heti oldal nyílik a napokkal, a „Teljes volt” / „Hiányos volt” jelöléssel és a korábbi hetekkel. A rosszul felírt napok kiszűrése (a szokásos 60 %-a alatt) változatlan.",
+    "miert": "A tulajdonos: „igen, hétfőnként de akkor ennek lehetne egy kártyája amire ha rányomsz elvisz egy oldalra, ahol ezeket beállítod és végig tudod nézni részletesen szépen”. A tanult alap hetekig csendben állt.",
+    "kovetkezmeny": "A hiányos napok megjelölhetők, és látszik, mennyi jó nap kell a tanuláshoz."
   }
 }
