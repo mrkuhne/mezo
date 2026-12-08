@@ -3584,7 +3584,6 @@
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
   },
-<<<<<<< HEAD
   "mezo-r36n9.301": {
     "cim": "Hiányzik a Kaja oldal evett–égetett csíkja az élesben",
     "tipus": "Hiba",
@@ -3595,7 +3594,7 @@
     "mit_kapsz": "November 27. óta a telefon nem küld aktív energiát, ezért a Kaja oldal nem tudja kirajzolni az evett és égetett kalória mérlegét. Először az Egészség appban nézzük meg, van-e mért aktív energia és Boop olvashatja-e; ha igen, az app olvasását javítjuk.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
-=======
+  },
   "mezo-r36n9.288.19": {
     "cim": "Kaja-minta: mi hiányzik még, és milyen sorrendben",
     "tipus": "Felmérés",
@@ -3650,6 +3649,5 @@
     "mit_kapsz": "Napló, Test, Alvás, Súly, Sport, a check-in, az esti zárás, a rögzítő lapok, a „+” panel és a beszélgetés a Kaja-mintában: színes derengés, rajzolt ikonok, fehér fő gombok.",
     "session": "Kaja-minta átvezetése mindenhova",
     "szulo": "mezo-r36n9.288"
->>>>>>> daafb5705 (feat(ios): Kaja glass + shared Kaja pieces move into the Vilagos kit; VKCard draws the §12 glass (mezo-r36n9.288.22))
   }
 }
