@@ -3660,5 +3660,16 @@
     "mit_kapsz": "A Kaja oldal evett–égetett csíkja akkor is megjelenik, ha még nincs mozgásadat (például reggel), vagy csak égetés van evés nélkül.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.288.26": {
+    "cim": "A korábbi napok részletlapja az új kinézetben",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Napló"
+    ],
+    "mit_kapsz": "Egy korábbi nap megnyitásakor a pótlások, a lezárt nap, az energiagörbe, a nap sorai és az ételfotók is a Kaja-mintás kinézetet kapják: világító fejléc, színes üvegkártyák, rajzolt ikonok.",
+    "session": "Kaja-minta D: Napló, Test, szobák",
+    "szulo": "mezo-r36n9.288"
   }
 }

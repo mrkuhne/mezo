@@ -111,48 +111,62 @@ struct NaploCatchUpBlock: View {
 
     var body: some View {
         if !model.catchUps.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                NKMono("PÓTLÁS")
-                HStack(spacing: 8) {
-                    ForEach(CheckInMoment.allCases, id: \.self) { m in
-                        moment(m, done: model.doneSlots.contains(m.slotId))
+            // Kaja-minta (spec §12, `mezo-r36n9.288.26`): a regen-tinted glass card, drawn icons, the moments as chips
+            VKTintCard(hue: VK.regen, strength: 0.18) {
+                VStack(alignment: .leading, spacing: 12) {
+                    VKGlossCardHead(symbol: "checklist", art: "ikon-checkin", hue: VK.regen, title: "Pótlás", arrow: false)
+                    HStack(spacing: 8) {
+                        ForEach(CheckInMoment.allCases, id: \.self) { m in
+                            moment(m, done: model.doneSlots.contains(m.slotId))
+                        }
+                    }
+                    ForEach(model.catchUps.missingMoments, id: \.self) { m in
+                        row("checkmark.bubble.fill", "ikon-checkin", VK.regen,
+                            "Check-in pótlása: \(m.catchUpName.lowercased(with: Locale(identifier: "hu_HU")))") { onCheckIn(m) }
+                    }
+                    if let title = model.gymTitle, model.gymTemplateId != nil {
+                        row("dumbbell.fill", "edzes-dumbbell", VK.terheles, "Edzés pótlása: \(title)") { onGym() }
+                    }
+                    if model.catchUps.canClose {
+                        Text("A nap még nincs lezárva.").font(.footnote).foregroundStyle(VK.ink3)
+                        row("sunset.fill", "ikon-evening", VK.alvas2, "Lezárom a napot") { onClose() }
                     }
                 }
-                ForEach(model.catchUps.missingMoments, id: \.self) { m in
-                    row("check-ink", "Check-in pótlása: \(m.catchUpName.lowercased(with: Locale(identifier: "hu_HU")))") { onCheckIn(m) }
-                }
-                if let title = model.gymTitle, model.gymTemplateId != nil {
-                    row("bolt-sun", "Edzés pótlása: \(title)") { onGym() }
-                }
-                if model.catchUps.canClose {
-                    Text("A nap még nincs lezárva.").nkFont(13).foregroundStyle(.white.opacity(0.55))
-                    row("spark-cream", "Lezárom a napot") { onClose() }
-                }
             }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
         }
     }
 
     private func moment(_ m: CheckInMoment, done: Bool) -> some View {
         HStack(spacing: 5) {
-            Text(m.catchUpName.lowercased(with: Locale(identifier: "hu_HU"))).nkFont(12.5, .medium).foregroundStyle(done ? .white : .white.opacity(0.55))
-            if done { NKGlyph("check-ink", Hue.forma.glow, size: 12) } else { Text("–").nkFont(12.5).foregroundStyle(.white.opacity(0.4)) }
+            Text(m.catchUpName.lowercased(with: Locale(identifier: "hu_HU"))).font(.footnote.weight(.semibold))
+                .foregroundStyle(done ? VK.ink : VK.ink3)
+            if done {
+                Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(VK.better).accessibilityHidden(true)
+            } else {
+                Text("–").font(.footnote).foregroundStyle(VK.ink3)
+            }
         }
-        .padding(.horizontal, 10).frame(height: 32).background(Capsule().fill(.white.opacity(done ? 0.1 : 0.05)))
+        .padding(.horizontal, 10).frame(minHeight: 32)
+        .background(Capsule().fill(.white.opacity(done ? 0.10 : 0.05)))
+        .overlay(Capsule().strokeBorder(.white.opacity(0.10), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(CheckinFlow.momentName(m)): \(done ? "megvolt" : "kimaradt")")
     }
 
-    private func row(_ glyph: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+    /// One door: the drawn icon, the words, the chevron — a glass row tinted in its own hue (§12.2).
+    private func row(_ symbol: String, _ art: String, _ hue: Color, _ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                NKGlyph(glyph, .white, size: 18).frame(width: 36, height: 36).background(Circle().fill(.white.opacity(0.1)))
-                Text(title).nkFont(15.5, .medium).foregroundStyle(.white).multilineTextAlignment(.leading)
+                VKGlyphDisc(icon: symbol, hue: hue, size: 34, art: art)
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(VK.ink3).accessibilityHidden(true)
             }
-            .padding(.vertical, 4)
-            .contentShape(Rectangle())
+            .padding(.leading, 12).padding(.trailing, 14).frame(minHeight: 54)
+            .background { VKCardBackground(radius: 18) }
+            .vkTint(hue, at: .leading, strength: 0.13, radius: 18)
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -164,14 +178,15 @@ struct NaploJournalLines: View {
 
     var body: some View {
         if !lines.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                NKMono("A NAP SORAI")
-                ForEach(lines) { line in
-                    Text("„\(line.text)”").nkFont(15, design: .serif).foregroundStyle(.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
+            VKTintCard(hue: VK.alvas2, strength: 0.18) {
+                VStack(alignment: .leading, spacing: 12) {
+                    VKGlossCardHead(symbol: "book.fill", art: "ikon-journal", hue: VK.alvas2, title: "A nap sorai", arrow: false)
+                    ForEach(lines) { line in
+                        Text("„\(line.text)”").font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
         }
     }
 }

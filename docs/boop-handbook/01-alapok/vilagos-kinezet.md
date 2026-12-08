@@ -62,8 +62,9 @@ is) — most a kártya formáját követi.
 Nincs.
 
 ## Mi jön még
-A Ma és a pontszám-oldalak Kaja-stílusú idővonala és makróikonjai (C). A régi, festett égboltos napi
-részletlap (a Napló egy korábbi napja az Alvás/Nap szobából) még a Napkelte kinézetben van.
+A Ma és a pontszám-oldalak Kaja-stílusú idővonala és makróikonjai (C). A korábbi napok részletlapja (a pótlások,
+a lezárt nap, az energiagörbe, a nap sorai és az ételfotók) is az új kinézetben van: világító fejléc, saját színben
+derengő üvegkártyák, rajzolt ikonok.
 
 ## Mi marad ki
 Fehér kártyás világos téma.

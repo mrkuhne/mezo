@@ -157,30 +157,23 @@ struct NaploDayDetail: View {
 
     var body: some View {
         let day = env.ledger.ledger(for: date)
-        ScrollView {
-            VStack(spacing: 12) {
-                Text(NaploDate.label(date, today: env.today, calendar: env.calendar))
-                    .nkFont(30, design: .serif).foregroundStyle(.white).multilineTextAlignment(.center).padding(.vertical, 14)
-                if let catchUp {
-                    NaploCatchUpBlock(model: catchUp, onCheckIn: { cover = .checkin($0) },
-                                      onGym: { if let id = catchUp.gymTemplateId { gym = NaploGymDoor(id: id, title: catchUp.gymTitle ?? "edzés") } },
-                                      onClose: { cover = .este })
-                }
-                if let close = day.close {
-                    ClosedDayCard(rows: EsteFlow.summaryRows(for: close), quote: EsteFlow.quote(for: close, in: day, voiceFailed: false))
-                }
-                if !day.curvePoints.isEmpty {
-                    MaEnergyCard(day: day, predicted: [], now: nil,
-                                 calendar: env.calendar, selected: $selected, title: "AZ ENERGIÁD")
-                }
-                if let catchUp { NaploJournalLines(lines: catchUp.journalLines) }
-                NaploMealPhotos(model: meals)
+        // The new look (Kaja-minta, spec §12; `mezo-r36n9.288.26`): a sheet frame with the Napló's lit head, glass cards
+        // tinted in their own hue, drawn icons. Same blocks and order as before.
+        VKSheetFrame(tone: .naplo, eyebrow: "Napló", title: NaploDate.label(date, today: env.today, calendar: env.calendar)) {
+            if let catchUp {
+                NaploCatchUpBlock(model: catchUp, onCheckIn: { cover = .checkin($0) },
+                                  onGym: { if let id = catchUp.gymTemplateId { gym = NaploGymDoor(id: id, title: catchUp.gymTitle ?? "edzés") } },
+                                  onClose: { cover = .este })
             }
-            .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 40)
+            if let close = day.close {
+                ClosedDayCard(rows: EsteFlow.summaryRows(for: close), quote: EsteFlow.quote(for: close, in: day, voiceFailed: false))
+            }
+            if !day.curvePoints.isEmpty {
+                NaploDayEnergy(day: day, calendar: env.calendar, selected: $selected)
+            }
+            if let catchUp { NaploJournalLines(lines: catchUp.journalLines) }
+            NaploMealPhotos(model: meals)
         }
-        .scrollIndicators(.hidden)
-        .background(NKGround(hue: .alvas))
-        .preferredColorScheme(.dark)
         .task { if let food { await meals.load(food: food, date: date, calendar: env.calendar) } }
         .task {
             let model = NaploCatchUpModel(env: env, date: date, train: train, morning: morning,
@@ -201,8 +194,34 @@ struct NaploDayDetail: View {
         }
         .sheet(item: $gym) { door in
             NaploGymCover(templateSessionId: door.id, date: date, title: door.title) { _ in gym = nil; Task { await catchUp?.load() } }
-                .presentationDetents([.large]).presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
         }
+    }
+}
+
+/// A past day's energy in the new look: the owner's check-in dots on `VKEnergyCurveCard` (no prediction, no "most"
+/// line), a tapped dot opening its answers under the card — `MaEnergyCard`'s behaviour, the Kaja-minta dress.
+private struct NaploDayEnergy: View {
+    let day: DayLedger
+    let calendar: Calendar
+    @Binding var selected: UUID?
+
+    private func hour(_ d: Date) -> Double { EnergyCurveGeometry.hour(of: d, calendar: calendar) }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            VKEnergyCurveCard(title: "AZ ENERGIÁD", trailing: filledLabel(day), predicted: [],
+                              dots: day.checkIns.compactMap { c in
+                                  c.values["energy"].map { EnergyCurveDot(id: c.id, hour: hour(c.capturedAt), energy: $0, pending: c.pending) }
+                              },
+                              now: nil, hue: VK.terheles, selected: $selected, height: 130)
+            if let c = day.checkIns.first(where: { $0.id == selected }) {
+                VKCheckInDetail(heading: "\(CheckinDone.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, calendar))",
+                                pending: c.pending, answers: CheckinDone.answers(c), note: c.note, snapshot: CheckinDone.figures(c))
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: selected)
     }
 }
 
@@ -269,36 +288,41 @@ private struct NaploMealPhotos: View {
     var body: some View {
         if model.failed || model.meals.isEmpty {
             if let note {
-                Text(note).nkFont(14).foregroundStyle(.white.opacity(0.6))
-                    .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
+                // a state line, not a thing: the plain card (empty / loading states keep their look)
+                VKCard { Text(note).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
             }
         } else if !model.meals.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                NKMono("A NAP ÉTELEI").padding(.leading, 4)
+                VKGlossCardHead(symbol: "fork.knife", art: "meal-main", hue: VKHue.kaja.strong, title: "A nap ételei", arrow: false)
+                    .padding(.horizontal, 4)
                 ForEach(model.meals) { meal in
                     VStack(alignment: .leading, spacing: 0) {
                         Group {
                             if let image = model.photos[meal.id] {
                                 Image(uiImage: image).resizable().scaledToFill().nkPhotoTone()
                             } else {
-                                ZStack { Color.white.opacity(0.08); NKGlyph("camera-ink", .white.opacity(0.5), size: 26) }
+                                ZStack {
+                                    Color.white.opacity(0.06)
+                                    VKGlossIcon(symbol: "camera.fill", hue: VK.ink2, size: 22, art: "ikon-photo")
+                                }
                             }
                         }
                         .frame(height: 190).frame(maxWidth: .infinity).clipped()
                         HStack(spacing: 8) {
                             Text(meal.title.flatMap { $0.isEmpty ? nil : $0 } ?? etelSlotLabel(meal.slot))
-                                .nkFont(15.5, .medium).foregroundStyle(.white).lineLimit(2)
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2)
                             Spacer(minLength: 8)
-                            Text(etelSlotLabel(meal.slot)).nkFont(12.5).foregroundStyle(.white.opacity(0.55))
+                            Text(etelSlotLabel(meal.slot)).font(.footnote).foregroundStyle(VK.ink3)
                         }
                         .padding(14)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .nkGlass(22)
+                    .clipShape(RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous))
+                    .background { VKCardBackground() }
+                    .vkTint(VKHue.kaja.strong, at: .bottomLeading, strength: 0.16)
                     .accessibilityElement(children: .combine)
                 }
                 if let note {
-                    Text(note).nkFont(13).foregroundStyle(.white.opacity(0.55)).padding(.leading, 4)
+                    Text(note).font(.footnote).foregroundStyle(VK.ink3).padding(.leading, 4)
                 }
             }
         }
