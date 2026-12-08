@@ -8,6 +8,22 @@
     ],
     "mi_valtozott": "A kezdőlap körébe bekerült a nap is, mindjárt a kör tetejére. A gömbjében nincs pontszám — egy napra nincs ilyen —, hanem azt mutatja, mennyire van tele a napod a naptárad szerint, és a nap saját oldalát nyitja. A Ma lapon az „A napod” összecsukott sor megmaradt: a gömb csak még egy út ugyanoda. A nyolc gömb szimmetrikusabban áll a körben, mint a hét; az ára annyi, hogy a gömbök egy hajszállal kisebbek, hogy a nevek a kis telefonon se érjenek össze."
   },
+  "588863549": {
+    "cim": "Egy sorozat vagy sportalkalom nem mentődik kétszer",
+    "datum": "2026-12-02",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app"
+    ],
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.248",
+      "mezo-r36n9.216"
+    ],
+    "mi_valtozott": "Ha a szerver elmentett egy sorozatot vagy sportalkalmat, de a válasza elveszett, a telefon újraküldte, és a szerver kétszer mentette el. A szerver most felismeri az újraküldést, és csak az első példányt tartja meg. Két valódi, egyforma sorozat továbbra is megmarad, és amit közben töröltél vagy javítottál, azt az újraküldés nem állítja vissza. A védelem csak akkor teljes, ha a telefonon is az új verzió fut. Amit a régi verzió már elküldött, azt nem lehet utólag felismerni. A telefonra még nincs telepítve.",
+    "verzio": "3.55.1"
+  },
   "_leiras": "Mi került élesbe és mikor (forrás: docs/milestones/roadmap.md + git merge-ek a main ágra). Új kiadás = új sor; a kulcs a merge commit rövid azonosítója.",
   "d0d823d39": {
     "cim": "S1 Alap — elindult a natív iPhone-app",
@@ -1515,22 +1531,6 @@
     ],
     "mi_valtozott": "Az edzés lezárásakor kel a nap, a gömb felemelkedik és megtelik, a csillagok kigyúlnak aszerint, mennyit teljesítettél a tervből, a rekordjaid aranykártyán állnak. A Részletek oldalon a kalória, a megdolgoztatott izmok és egy jegyzet az edzésről, net nélkül is. A telefonodra még nem került fel: előtte javítunk egy ritka esetet, amikor az app a lezárás közben leáll."
   },
-  "588863549": {
-    "cim": "Egy sorozat vagy sportalkalom nem mentődik kétszer",
-    "datum": "2026-12-02",
-    "tipus": "Javítás",
-    "hova": [
-      "Háttérrendszer",
-      "iPhone app"
-    ],
-    "szakasz": "B5 Edzés + Watch",
-    "jegyek": [
-      "mezo-r36n9.248",
-      "mezo-r36n9.216"
-    ],
-    "mi_valtozott": "Ha a szerver elmentett egy sorozatot vagy sportalkalmat, de a válasza elveszett, a telefon újraküldte, és a szerver kétszer mentette el. A szerver most felismeri az újraküldést, és csak az első példányt tartja meg. Két valódi, egyforma sorozat továbbra is megmarad, és amit közben töröltél vagy javítottál, azt az újraküldés nem állítja vissza. A védelem csak akkor teljes, ha a telefonon is az új verzió fut. Amit a régi verzió már elküldött, azt nem lehet utólag felismerni. A telefonra még nincs telepítve.",
-    "verzio": "3.55.1"
-  },
   "5f2d35c16": {
     "cim": "Az edzés lezárása akkor is megmarad, ha az app leáll",
     "datum": "2026-12-02",
@@ -2032,5 +2032,20 @@
       "mezo-r36n9.303"
     ],
     "mi_valtozott": "Ha leírod vagy lefotózod, mit ettél, az app nem vár többé a válaszra: megköszöni, bezárja a lapot, és a Kaja oldalon egy kártya mutatja, hogy Boop dolgozik rajta. Ha kész, felugrik egy kis lap, hogy megnézed-e, és egy koppintással jóváhagyod. Ha közben kiléptél az appból, értesítést kapsz. Lassú szerver esetén nem írja többé, hogy nincs net. A felismerés nagyjából feleannyi idő alatt végez, és a kamrádból párosít: ahol nem biztos, a sorban jelzi, és koppintásra választhatsz a hasonló tételek közül; amit választasz, megjegyzi. A mennyiségnél a szokásos adagodból indul, hacsak nem mondtál mást."
+  },
+  "f1a1d5801": {
+    "cim": "Mezociklus életút: szünet, folytatás, törlés, teljes szerkesztő",
+    "datum": "2026-12-08",
+    "verzio": "v3.65.0",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.28"
+    ],
+    "mi_valtozott": "Az Edzés Mezociklus része egyetlen kezdőlapra került, amely mindig a helyzethez igazodik: fut, szünetel, csak tervezett van, vagy még semmi. Egy koppintással szüneteltetheted a futó mezociklust (aznap visszavonható), és később ott folytatod, ahol abbahagytad — a vége annyival kitolódik, és ezt előre megmutatja. Régi vagy elrontott mezociklust törölhetsz úgy, hogy a sablon és minden elvégzett edzésed megmarad. A szerkesztő új kinézetet kapott: a napokat átnevezheted, minden gyakorlat saját kártyán mutatja a sorozatot, az ismétlést és a tartalékot, figyelmeztet, ha túl sok a sorozat, és a mezociklus hosszát és könnyű hetét is itt állítod. Két hét szünet után a Ma oldalon egy kártya emlékeztet. Az Edzés fül külön, egy koppintással indító oldala megszűnt: minden indítás előtt átnézed, mi lesz."
   }
 }

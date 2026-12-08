@@ -460,13 +460,27 @@
     "terulet": "Edzés",
     "app": "Kész",
     "mit_tud": "A terveket sablonként menti, egy sablonból új blokkot indít, egy régi blokkot újrafuttat vagy aktivál.",
-    "app_megjegyzes": "Az appban: a Mezociklusaim oldal (sablonok, indítás, újrafuttatás, újraindítás, mentés sablonba, sablon szerkesztése).",
+    "app_megjegyzes": "Az appban: a Mezociklusaim kezdőlap és a részletoldal (sablonok, indítás, újrafuttatás, újraindítás, mentés sablonba, sablon szerkesztése és törlése).",
     "jegyek": [
       "mezo-r36n9.177"
     ],
     "kezikonyv": [
       "07-edzes/20-mezociklusaim",
       "07-edzes/02-mezociklus-terv"
+    ],
+    "csomag": "train"
+  },
+  "train-mezociklus-eletut": {
+    "cim": "Mezociklus szüneteltetése, folytatása, törlése, hossza és napnevei",
+    "terulet": "Edzés",
+    "app": "Kész",
+    "mit_tud": "A futó mezociklust szünetelteti és folytatja (a vége egész hetekkel kitolódik, az útban lévő tervezett blokk később indul), törli úgy, hogy a sablon és minden elvégzett edzés megmarad, átírja a hosszát (4–8 hét, könnyű héttel) és a napok nevét. Egyszerre csak egy futó vagy szünetelő mezociklus lehet.",
+    "app_megjegyzes": "Az appban: a Mezociklusaim kezdőlap (Szünet visszavonással, Folytatás, Törlés) és a szerkesztő Mezociklus füle (hetek, könnyű hét) és Napok füle (napnév). Két hét szünet után kártya a Ma oldalon.",
+    "jegyek": [
+      "mezo-r36n9.288.28"
+    ],
+    "kezikonyv": [
+      "07-edzes/20-mezociklusaim"
     ],
     "csomag": "train"
   },
