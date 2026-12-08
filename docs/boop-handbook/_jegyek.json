@@ -3649,5 +3649,16 @@
     "mit_kapsz": "Napló, Test, Alvás, Súly, Sport, a check-in, az esti zárás, a rögzítő lapok, a „+” panel és a beszélgetés a Kaja-mintában: színes derengés, rajzolt ikonok, fehér fő gombok.",
     "session": "Kaja-minta átvezetése mindenhova",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.302": {
+    "cim": "Az energiacsík akkor is látszik, ha csak az egyik adat van",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "A Kaja oldal evett–égetett csíkja akkor is megjelenik, ha még nincs mozgásadat (például reggel), vagy csak égetés van evés nélkül.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }

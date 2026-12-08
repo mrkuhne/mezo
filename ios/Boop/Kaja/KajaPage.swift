@@ -595,7 +595,7 @@ private struct KVMacroCard: View {
 private struct KVNetEnergyCard: View {
     let model: KVModel
     var body: some View {
-        let net = model.net ?? model.eaten
+        let net = model.net ?? model.eaten - (model.burned ?? 0)
         VKGlassCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top) {
@@ -609,7 +609,9 @@ private struct KVNetEnergyCard: View {
                         label(DayMacro.kcal.art, "\(model.eaten)", "evett")
                     }
                 }
-                if model.burned != nil { KVNetScale(net: Double(net)) }
+                // The scale shows as soon as either side has a number: a morning with no movement yet still
+                // places what was eaten on it, and a day with only movement places the burn (owner 2026-12-08).
+                if model.burned != nil || model.eaten > 0 { KVNetScale(net: Double(net)) }
             }
         }
     }
