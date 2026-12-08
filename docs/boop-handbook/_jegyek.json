@@ -3762,7 +3762,7 @@
   },
   "mezo-r36n9.288.29": {
     "cim": "Testadatok és célok: vezetett beállítás, Tanult alap, hétfői tanulás",
-    "tipus": "Új funkció",
+    "tipus": "Funkció",
     "szakasz": "Újratervezés",
     "terulet": [
       "Test",
@@ -3775,7 +3775,7 @@
   },
   "mezo-r36n9.309": {
     "cim": "Hétfői kártya: visszajelzés net nélkül, utazáskor jó nap",
-    "tipus": "Javítás",
+    "tipus": "Hiba",
     "szakasz": "Újratervezés",
     "terulet": [
       "Test",
@@ -3787,7 +3787,7 @@
   },
   "mezo-r36n9.310": {
     "cim": "Mezociklus szüneteltetés: két apró szerverjavítás",
-    "tipus": "Javítás",
+    "tipus": "Hiba",
     "szakasz": "Újratervezés",
     "terulet": [
       "Edzés"
