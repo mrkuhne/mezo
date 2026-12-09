@@ -3091,5 +3091,18 @@
     "valasztas": "A szerver reggel kész értékelése az előző napról (3–5 mondat) a Ma oldal meglévő Boop-kártyáján egy csendes „Boop a tegnapodról” sorból nyílik, és a Naplóban minden elmúlt napnál látszik. Az esti zárás végén marad az egy mondat. Pontszám továbbra sincs.",
     "miert": "Az esti zárást eddig egyszer használta (2026-11-12), az értékelés viszont az elmúlt 30 napból 26-ra reggel magától elkészült. A tulajdonos: „A: reggel és Napló”.",
     "kovetkezmeny": "Nem kell új esti AI-szöveg; a napi tanulság akkor is megjelenik, ha nem zárja le a napot."
+  },
+  "d-2026-12-09-tegnap-sor-a-kartyan": {
+    "cim": "„Boop a tegnapodról” a Boop-kártyán belül, egy csendes sorban",
+    "datum": "2026-12-09",
+    "terulet": [
+      "Ma",
+      "AI és memória"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A Ma oldal reggeli Boop-kártyájának alján, egy vékony vonal alatt áll a sor (kis gömb, cím, az első szavak, nyíl); koppintásra lap nyílik a nap kulcsaival, „Ami jól ment”, „Ma erre figyelj” részekkel és alul a „Kérdezem Boopot róla” gombbal. A Napló elmúlt napjain ugyanez kártyaként áll legfelül.",
+    "miert": "A tulajdonos a szimulátoros minta két változatából: „A: a kártyán belül”. Így nem lesz egy elemmel több a Ma oldalon.",
+    "kovetkezmeny": "A Boop-kártya kap egy opcionális alsó sort; szöveg nélküli napon semmi nem jelenik meg."
   }
 }
