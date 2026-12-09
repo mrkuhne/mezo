@@ -95,15 +95,17 @@ class DayMovementHealthAdapterIT extends AbstractIntegrationTest {
     void testHeartRate_shouldReturnBucketsInWindow() {
         UUID owner = databasePopulator.populateUser("movement-hr@test.local");
         samples.createSample(owner, "hr-before", "heart_rate", at("17:55"), 90);
+        samples.createSample(owner, "hr-straddle", "heart_rate", at("17:57"), 110);
         samples.createSample(owner, "hr-1", "heart_rate", at("18:00"), 140);
         samples.createSample(owner, "hr-2", "heart_rate", at("18:05"), 160);
         samples.createSample(owner, "hr-after", "heart_rate", at("19:00"), 100);
 
         List<DayMovementHealthPort.HeartPoint> points = port.heartRate(owner, at("18:00"), at("18:59"));
 
-        assertThat(points).extracting(DayMovementHealthPort.HeartPoint::bpm).containsExactly(140, 160);
+        // The 17:55 bucket ends at the start (no overlap); the 17:57 one straddles it and stays.
+        assertThat(points).extracting(DayMovementHealthPort.HeartPoint::bpm).containsExactly(110, 140, 160);
         // A sample without its own end counts as a five-minute bucket.
-        assertThat(points.getFirst().until()).isEqualTo(at("18:05"));
+        assertThat(points.get(1).until()).isEqualTo(at("18:05"));
     }
 
     @Test

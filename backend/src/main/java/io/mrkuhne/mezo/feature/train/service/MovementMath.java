@@ -54,18 +54,16 @@ public final class MovementMath {
     }
 
     /**
-     * Seconds per zone (index 0 = zone 1): each bucket starting inside the window counts its overlap with the window
-     * in its bpm's zone; below zone 1 is not counted.
+     * Seconds per zone (index 0 = zone 1): each bucket counts its overlap with the window (clipped at both ends) in
+     * its bpm's zone; below zone 1 is not counted.
      */
     public static int[] zoneSeconds(List<DayMovementHealthPort.HeartPoint> points, Instant from, Instant to, int maxHr) {
         int[] out = new int[ZONE_FLOORS.length];
         for (DayMovementHealthPort.HeartPoint p : points) {
-            if (p.at().isBefore(from) || p.at().isAfter(to)) {
-                continue;
-            }
-            int zone = zone(p.bpm(), maxHr);
+            Instant start = p.at().isBefore(from) ? from : p.at();
             Instant end = p.until().isAfter(to) ? to : p.until();
-            long seconds = Math.max(0, java.time.Duration.between(p.at(), end).getSeconds());
+            long seconds = Math.max(0, java.time.Duration.between(start, end).getSeconds());
+            int zone = zone(p.bpm(), maxHr);
             if (zone > 0) {
                 out[zone - 1] += (int) seconds;
             }

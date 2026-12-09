@@ -20,7 +20,7 @@ public interface DayMovementHealthPort {
     /** The dates in the range that hold any live Health workout. */
     Set<LocalDate> workoutDates(UUID userId, LocalDate from, LocalDate to);
 
-    /** Heart-rate buckets starting inside {@code [from, to]}, oldest first (S3, the heart section). */
+    /** Heart-rate buckets overlapping {@code [from, to)}, oldest first (S3, the heart section). */
     List<HeartPoint> heartRate(UUID userId, Instant from, Instant to);
 
     /** The first one-minute heart-rate recovery the watch recorded from 5 minutes before to 60 after the end. */

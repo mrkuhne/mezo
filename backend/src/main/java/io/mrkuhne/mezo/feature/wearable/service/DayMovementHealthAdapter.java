@@ -75,14 +75,17 @@ public class DayMovementHealthAdapter implements DayMovementHealthPort {
     @Override
     public List<HeartPoint> heartRate(UUID userId, Instant from, Instant to) {
         List<HeartPoint> out = new ArrayList<>();
-        for (HealthSampleEntity e : samples.findWindow(userId, "heart_rate", from, to)) {
+        // A bucket that began up to one bucket before the start still overlaps the window.
+        for (HealthSampleEntity e : samples.findWindow(userId, "heart_rate", from.minusSeconds(BUCKET_SECONDS), to)) {
             if (e.getValue() == null || e.getValue() <= 0) {
                 continue;
             }
             // A sample without its own span is a five-minute bucket (the sync's bucket size).
             Instant until = e.getEndAt() != null && e.getEndAt().isAfter(e.getStartAt())
                 ? e.getEndAt() : e.getStartAt().plusSeconds(BUCKET_SECONDS);
-            out.add(new HeartPoint(e.getStartAt(), until, (int) Math.round(e.getValue())));
+            if (until.isAfter(from) && e.getStartAt().isBefore(to)) {
+                out.add(new HeartPoint(e.getStartAt(), until, (int) Math.round(e.getValue())));
+            }
         }
         return out;
     }

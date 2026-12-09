@@ -88,4 +88,12 @@ class MovementMathTest {
         int[] zones = MovementMath.zoneSeconds(points, T0, T0.plusSeconds(420), 196);
         assertThat(zones).containsExactly(0, 0, 0, 420, 0);
     }
+
+    @Test
+    void testZoneSeconds_shouldCountTheBucketStraddlingTheStart() {
+        // A bucket from three minutes before the start counts its two minutes inside the window.
+        List<DayMovementHealthPort.HeartPoint> points = List.of(bucket(-3, 180), bucket(2, 160));
+        int[] zones = MovementMath.zoneSeconds(points, T0, T0.plusSeconds(240), 196);
+        assertThat(zones).containsExactly(0, 0, 0, 120, 120);
+    }
 }
