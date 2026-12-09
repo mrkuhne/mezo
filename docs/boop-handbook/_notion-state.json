@@ -228,7 +228,7 @@
     },
     "jegyek:mezo-r36n9.18": {
       "page_id": "4168968e-752b-81a2-adff-e71b81a0e3d3",
-      "hash": "6bd4faf9ead2"
+      "hash": "cee43221cbab"
     },
     "jegyek:mezo-r36n9.19": {
       "page_id": "4168968e-752b-81c6-ab21-f9b8ff8a42fa",
@@ -816,15 +816,15 @@
     },
     "kezikonyv:09-boop/00-attekintes": {
       "page_id": "4168968e-752b-8137-9e58-ecbc630b50e8",
-      "hash": "83247ab792b2"
+      "hash": "9fb43bc4b6b7"
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "b48cccd5a630"
+      "hash": "4dc416ff2b8c"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
-      "hash": "7a9e9b408b10"
+      "hash": "20ec3cf8411f"
     },
     "kezikonyv:09-boop/boop-mindent-lat": {
       "page_id": "4168968e-752b-8188-b37f-ed235475ede7",
@@ -2244,11 +2244,11 @@
     },
     "funkciok:companion-beszelgetes": {
       "page_id": "41e8968e-752b-81ce-8f0b-caa8e6a5ccfc",
-      "hash": "7b76e3001f7b"
+      "hash": "2ea9810dd49d"
     },
     "funkciok:companion-beszelgetesek-kezelese": {
       "page_id": "41e8968e-752b-810a-99df-fa8f4a0a3061",
-      "hash": "0d72b78a0a69"
+      "hash": "e7f5de6d84b3"
     },
     "funkciok:companion-elo-valasz": {
       "page_id": "41e8968e-752b-8133-9451-eba0d9e75e27",
@@ -2280,7 +2280,7 @@
     },
     "funkciok:companion-emlekezet": {
       "page_id": "41e8968e-752b-8157-a36b-f6211a04eee1",
-      "hash": "4640b279f9ef"
+      "hash": "81e8db383c8d"
     },
     "funkciok:companion-beagyazas": {
       "page_id": "41e8968e-752b-81e2-aef8-e91a7fb52d9a",
@@ -4941,6 +4941,10 @@
     "kiadasok:ddfe21ac6": {
       "page_id": "4318968e-752b-818b-8940-d19636100a67",
       "hash": "40ad773ce8ce"
+    },
+    "kiadasok:fc91e6c96": {
+      "page_id": "4318968e-752b-8140-bacd-d434aca793a6",
+      "hash": "40cf3531fa32"
     }
   }
 }
