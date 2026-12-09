@@ -160,13 +160,16 @@ public struct DayClosePayload: Codable, Equatable, Sendable {
 }
 
 /// `chatQuestion`: a question for Boop. Without a `conversationId` the sender first creates a conversation
-/// (channel `boop`); `title` is not sent (the server titles a Boop conversation with the owner's date).
+/// (channel `boop`); with a `title` it is a separate thread, without one the day's own conversation.
 public struct ChatQuestionPayload: Codable, Equatable, Sendable {
     public var conversationId: UUID?
     public var text: String
+    /// mezo-r36n9.18: a title makes the conversation the sender creates a separate thread (nil = the day's own one).
     public var title: String?
-    public init(conversationId: UUID? = nil, text: String, title: String? = nil) {
-        self.conversationId = conversationId; self.text = text; self.title = title
+    /// mezo-r36n9.18: the answer mode (`adaptive | thinking | fast`); nil = adaptive.
+    public var mode: String?
+    public init(conversationId: UUID? = nil, text: String, title: String? = nil, mode: String? = nil) {
+        self.conversationId = conversationId; self.text = text; self.title = title; self.mode = mode
     }
 }
 

@@ -1,0 +1,208 @@
+import Foundation
+import HTTPTypes
+
+/// Every chat call the app makes besides the streamed answer, as replaceable closures (tests and previews script them).
+/// The real ones (`ChatAPI.live`) decode by hand over `RawJSONClient`, leniently.
+public struct ChatAPI: Sendable {
+    public var threads: @Sendable () async throws -> [ChatThread]
+    /// A Boop conversation: `title == nil` is the day's own one, a title makes a separate thread.
+    public var create: @Sendable (_ title: String?) async throws -> ChatThread
+    public var messages: @Sendable (_ threadId: String) async throws -> [ChatMessage]
+    /// Sync answer (the fallback when the stream cannot start).
+    public var send: @Sendable (_ threadId: String, _ text: String, _ mode: ChatMode) async throws -> ChatMessage
+    public var rename: @Sendable (_ threadId: String, _ title: String) async throws -> Void
+    /// Throws `PlanFetchError.conflict` for the day's own conversation.
+    public var delete: @Sendable (_ threadId: String) async throws -> Void
+    public var forgetLearned: @Sendable (_ threadId: String) async throws -> Void
+    public var reactions: @Sendable (_ messageIds: [String]) async throws -> [String: ChatReaction]
+    /// `nil` clears the reaction.
+    public var react: @Sendable (_ messageId: String, _ reaction: ChatReaction?) async throws -> Void
+    /// „Nem ide illik” (`irrelevant`) or its undo (`useful`).
+    public var memoryFeedback: @Sendable (_ runId: String, _ resultId: String, _ irrelevant: Bool) async throws -> Void
+    public var turnMemory: @Sendable (_ threadId: String, _ userMessageId: String) async throws -> TurnMemory
+    public var decideCandidate: @Sendable (_ candidateId: String, _ accept: Bool) async throws -> Void
+    public var preferences: @Sendable () async throws -> ChatPreferences
+    /// Up to three ready questions for an empty conversation (the server builds them from the day).
+    public var readyQuestions: @Sendable () async throws -> [String] = { [] }
+    public var savePreferences: @Sendable (_ preferences: ChatPreferences) async throws -> Void
+
+    public init(threads: @escaping @Sendable () async throws -> [ChatThread],
+                create: @escaping @Sendable (String?) async throws -> ChatThread,
+                messages: @escaping @Sendable (String) async throws -> [ChatMessage],
+                send: @escaping @Sendable (String, String, ChatMode) async throws -> ChatMessage,
+                rename: @escaping @Sendable (String, String) async throws -> Void = { _, _ in },
+                delete: @escaping @Sendable (String) async throws -> Void = { _ in },
+                forgetLearned: @escaping @Sendable (String) async throws -> Void = { _ in },
+                reactions: @escaping @Sendable ([String]) async throws -> [String: ChatReaction] = { _ in [:] },
+                react: @escaping @Sendable (String, ChatReaction?) async throws -> Void = { _, _ in },
+                memoryFeedback: @escaping @Sendable (String, String, Bool) async throws -> Void = { _, _, _ in },
+                turnMemory: @escaping @Sendable (String, String) async throws -> TurnMemory = { _, _ in TurnMemory() },
+                decideCandidate: @escaping @Sendable (String, Bool) async throws -> Void = { _, _ in },
+                preferences: @escaping @Sendable () async throws -> ChatPreferences = { ChatPreferences() },
+                savePreferences: @escaping @Sendable (ChatPreferences) async throws -> Void = { _ in }) {
+        self.threads = threads; self.create = create; self.messages = messages; self.send = send
+        self.rename = rename; self.delete = delete; self.forgetLearned = forgetLearned; self.reactions = reactions
+        self.react = react; self.memoryFeedback = memoryFeedback; self.turnMemory = turnMemory
+        self.decideCandidate = decideCandidate; self.preferences = preferences; self.savePreferences = savePreferences
+    }
+}
+
+extension ChatAPI {
+    /// The same API with the ready questions read from the server's day context.
+    func withReadyQuestions(_ raw: RawJSONClient) -> ChatAPI {
+        var api = self
+        api.readyQuestions = {
+            struct Wire: Decodable { let questions: [String]? }
+            let data = try await raw.sendRaw(.get, "/api/companion/day-context", operationID: "getDayContext")
+            return Array(((try? ChatJSON.decoder.decode(Wire.self, from: data))?.questions ?? []).prefix(3))
+        }
+        return api
+    }
+}
+
+/// What one question taught Boop (the chips under an answer).
+public struct TurnMemory: Equatable, Sendable {
+    public struct Item: Equatable, Sendable, Identifiable {
+        public let id: String
+        public let text: String
+        public init(id: String, text: String) { self.id = id; self.text = text }
+    }
+    /// „Megjegyeztem”.
+    public var learned: [Item] = []
+    /// „Megjegyezném” — Igen / Ne.
+    public var proposed: [Item] = []
+    /// „Elfelejtettem”.
+    public var forgotten: [Item] = []
+    public init(learned: [Item] = [], proposed: [Item] = [], forgotten: [Item] = []) {
+        self.learned = learned; self.proposed = proposed; self.forgotten = forgotten
+    }
+    public var isEmpty: Bool { learned.isEmpty && proposed.isEmpty && forgotten.isEmpty }
+}
+
+/// Boop's settings that shape the chat.
+public struct ChatPreferences: Equatable, Sendable {
+    public enum Personality: String, CaseIterable, Sendable { case `default`, supportive, factual, data, strict }
+    public var personality: Personality = .default
+    public var stepsOpen = false
+    public var followUps = true
+    // carried through unchanged (the PUT replaces the whole row)
+    public var aboutMe = ""
+    public var customInstructions = ""
+    public var useLearnedProfile = true
+    public init(personality: Personality = .default, stepsOpen: Bool = false, followUps: Bool = true) {
+        self.personality = personality; self.stepsOpen = stepsOpen; self.followUps = followUps
+    }
+}
+
+extension ChatAPI {
+    /// The real server, over the app's raw JSON caller.
+    public static func live(_ raw: RawJSONClient) -> ChatAPI { liveCalls(raw).withReadyQuestions(raw) }
+
+    private static func liveCalls(_ raw: RawJSONClient) -> ChatAPI {
+        let base = "/api/companion"
+        return ChatAPI(
+            threads: {
+                let list: [ChatWireConversation] = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation", operationID: "listConversations"))
+                return list.map(ChatMapping.thread)
+            },
+            create: { title in
+                struct Create: Encodable { let channel = "boop"; let title: String? }
+                let made: ChatWireConversation = try ChatWireIO.decode(try await raw.sendRaw(.post, "\(base)/conversation",
+                    operationID: "createConversation", body: try ChatWireIO.body(Create(title: title))))
+                return ChatMapping.thread(made)
+            },
+            messages: { id in
+                let list: [ChatWireMessage] = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation/\(id)/messages", operationID: "listMessages"))
+                return list.map(ChatMapping.message)
+            },
+            send: { id, text, mode in
+                struct Send: Encodable { let content: String; let mode: String }
+                let wire: ChatWireMessage = try ChatWireIO.decode(try await raw.sendRaw(.post, "\(base)/conversation/\(id)/message",
+                    operationID: "sendMessage", body: try ChatWireIO.body(Send(content: text, mode: mode.rawValue))))
+                return ChatMapping.message(wire)
+            },
+            rename: { id, title in
+                struct Rename: Encodable { let title: String }
+                _ = try await raw.sendRaw(.patch, "\(base)/conversation/\(id)", operationID: "renameConversation", body: try ChatWireIO.body(Rename(title: title)))
+            },
+            delete: { id in
+                _ = try await raw.sendRaw(.delete, "\(base)/conversation/\(id)", operationID: "deleteConversation")
+            },
+            forgetLearned: { id in
+                _ = try await raw.sendRaw(.post, "\(base)/conversation/\(id)/forget-learned", operationID: "forgetLearned")
+            },
+            reactions: { ids in
+                guard !ids.isEmpty else { return [:] }
+                struct Verdict: Decodable { let artifactId: String?; let verdict: String? }
+                let list: [Verdict] = try ChatWireIO.decode(try await raw.sendRaw(.get,
+                    "\(base)/feedback?kind=chat_message&ids=\(ids.joined(separator: ","))", operationID: "listFeedback"))
+                var out: [String: ChatReaction] = [:]
+                for v in list { if let id = v.artifactId, let r = v.verdict.flatMap(ChatReaction.init(rawValue:)) { out[id] = r } }
+                return out
+            },
+            react: { id, reaction in
+                if let reaction {
+                    struct Put: Encodable { let artifactKind = "chat_message"; let artifactId: String; let verdict: String }
+                    _ = try await raw.sendRaw(.put, "\(base)/feedback", operationID: "putFeedback",
+                                              body: try ChatWireIO.body(Put(artifactId: id, verdict: reaction.rawValue)))
+                } else {
+                    _ = try await raw.sendRaw(.delete, "\(base)/feedback/chat_message/\(id)", operationID: "deleteFeedback")
+                }
+            },
+            memoryFeedback: { runId, resultId, irrelevant in
+                struct Put: Encodable { let action: String }
+                _ = try await raw.sendRaw(.put, "\(base)/memory/retrieval/\(runId)/result/\(resultId)/feedback",
+                    operationID: "putMemoryRetrievalFeedback", body: try ChatWireIO.body(Put(action: irrelevant ? "irrelevant" : "useful")))
+            },
+            turnMemory: { id, messageId in
+                struct Fact: Decodable { let id: String?; let text: String? }
+                struct Candidate: Decodable { let id: String?; let candidateText: String? }
+                struct Item: Decodable { let refId: String?; let text: String? }
+                struct Wire: Decodable { let learned: [Fact]?; let proposed: [Candidate]?; let forgotten: [Item]? }
+                let w: Wire = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation/\(id)/turn-memory?messageId=\(messageId)",
+                                                              operationID: "getTurnMemory"))
+                return TurnMemory(
+                    learned: (w.learned ?? []).compactMap { f in f.text.map { TurnMemory.Item(id: f.id ?? $0, text: $0) } },
+                    proposed: (w.proposed ?? []).compactMap { c in
+                        guard let id = c.id, let t = c.candidateText else { return nil }
+                        return TurnMemory.Item(id: id, text: t) },
+                    forgotten: (w.forgotten ?? []).compactMap { i in i.text.map { TurnMemory.Item(id: i.refId ?? $0, text: $0) } })
+            },
+            decideCandidate: { id, accept in
+                struct Decide: Encodable { let decision: String }
+                _ = try await raw.sendRaw(.post, "\(base)/fact/candidate/\(id)/decision", operationID: "decideFactCandidate",
+                                          body: try ChatWireIO.body(Decide(decision: accept ? "accept" : "reject")))
+            },
+            preferences: {
+                struct Wire: Decodable {
+                    let aboutMe: String?; let customInstructions: String?; let useLearnedProfile: Bool?
+                    let personality: String?; let stepsOpen: Bool?; let followUps: Bool?
+                }
+                let w: Wire = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/preferences", operationID: "getCompanionPreferences"))
+                var p = ChatPreferences(personality: w.personality.flatMap(ChatPreferences.Personality.init(rawValue:)) ?? .default,
+                                        stepsOpen: w.stepsOpen ?? false, followUps: w.followUps ?? true)
+                p.aboutMe = w.aboutMe ?? ""; p.customInstructions = w.customInstructions ?? ""
+                p.useLearnedProfile = w.useLearnedProfile ?? true
+                return p
+            },
+            savePreferences: { p in
+                struct Put: Encodable {
+                    let aboutMe: String; let customInstructions: String; let useLearnedProfile: Bool
+                    let personality: String; let stepsOpen: Bool; let followUps: Bool
+                }
+                _ = try await raw.sendRaw(.put, "\(base)/preferences", operationID: "updateCompanionPreferences",
+                    body: try ChatWireIO.body(Put(aboutMe: p.aboutMe, customInstructions: p.customInstructions,
+                                       useLearnedProfile: p.useLearnedProfile, personality: p.personality.rawValue,
+                                       stepsOpen: p.stepsOpen, followUps: p.followUps)))
+            })
+    }
+}
+
+private enum ChatWireIO {
+    static func decode<T: Decodable>(_ data: Data, _: T.Type = T.self) throws -> T {
+        do { return try ChatJSON.decoder.decode(T.self, from: data) } catch { throw PlanFetchError.server }
+    }
+    static func body(_ value: some Encodable) throws -> Data {
+        do { return try JSONEncoder().encode(value) } catch { throw PlanFetchError.server }
+    }
+}

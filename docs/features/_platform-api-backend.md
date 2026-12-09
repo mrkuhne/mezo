@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -54,6 +54,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 > **2026-11-20 — reviewed after the Boop block day editor (`mezo-r36n9.116`, no platform change).** Two new train error keys in both `messages_hu` and `messages_en` (parity kept, bundles now 313 keys each): `TRAIN_SUGGESTIONS_REQUEST_INVALID` (400, the day-suggestions request) and `TRAIN_DAY_WORKOUT_RUNNING` (409, a day with a running workout cannot be edited). Mechanics unchanged. See [`train.md`](train.md).
 
 # Platform · API Contract & Backend Architecture — Feature Documentation
+
+> **2026-12-09 — reviewed after Boop „Az egy AI” slice 1 (`mezo-r36n9.18`, additive contract, no platform change).** `companion.yml` and `companion-feedback.yml` gained optional fields (send mode, follow-ups, preferences, thread title, conversation channel/daily, neutral verdict); `openapi.yml` regenerated; one new error key in both `messages_hu` and `messages_en` (parity kept): `COMPANION_DAILY_CONVERSATION` (409). See [`companion.md`](companion.md).
 
 > **2026-12-08 — new error codes (`mezo-r36n9.303`).** `MEAL_DRAFT_JOB_NOT_FOUND` (404 on a background meal-draft job of another owner or a purged one) and `MEAL_AI_DRAFT_FAILED` (the stored `errorCode` of a job whose model call failed) — both in `messages_hu/en.properties`; the jobs contract lives in [`fuel.md`](fuel.md).
 

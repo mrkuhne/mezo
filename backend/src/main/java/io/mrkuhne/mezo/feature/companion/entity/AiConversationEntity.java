@@ -60,6 +60,15 @@ public class AiConversationEntity extends OwnedEntity {
     @Column(name = "channel", length = 8, nullable = false)
     private String channel = CHANNEL_WEB;
 
+    /** mezo-r36n9.18: a Boop daily conversation (one per day, not deletable); false for threads and web. */
+    @Column(name = "daily", nullable = false)
+    private boolean daily;
+
+    /** mezo-r36n9.18: a Boop conversation the user started with a title — keeps its whole history. */
+    public boolean isBoopThread() {
+        return isBoop() && !daily;
+    }
+
     public boolean isBoop() {
         return CHANNEL_BOOP.equals(channel);
     }

@@ -149,7 +149,7 @@ public class ChatStreamService {
         // boundedElastic worker) lets the HTTP response open immediately; the lap then runs live,
         // and its phase/tool frames reach the client as they happen.
         Flux<ServerSentEvent<Object>> work = Flux.defer(() -> LlmActorContext.runAsCaptured(actor,
-                () -> llmCallContextHolder.runWith(streamContext, () -> {
+                () -> llmCallContextHolder.runWith(streamContext, () -> turn.mode().bind(() -> {
                     // Task 6 — PIPELINE (LOOKUP/ANALYSIS): plan+execute run HERE. The unicast
                     // toolSink and the audit.onCall listener are already registered above (on the
                     // request thread), so any tool call this lap makes is buffered in the sink and
@@ -303,12 +303,12 @@ public class ChatStreamService {
                         return ServerSentEvent.<Object>builder(
                                         chatService.completeTurn(userId, conversationId, turn.userMessageId(),
                                                 turn.userContent(), finalAnswer, audit, provenance.ask(),
-                                                provenance.result(), degraded, turn.recalled()))
+                                                provenance.result(), degraded, turn.recalled(), turn.mode()))
                                 .event(EVENT_DONE).build();
                     }));
 
                     return deltasMapped.concatWith(trailingDoneMono);
-                })))
+                }))))
                 .subscribeOn(Schedulers.boundedElastic());
 
         return Flux.merge(toolSink.asFlux(), work)

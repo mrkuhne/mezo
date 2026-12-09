@@ -14,12 +14,16 @@ public interface CompanionPreferencesRepository extends JpaRepository<CompanionP
     // Atomic singleton upsert: concurrent first saves cannot violate the live-owner uniqueness.
     @Modifying
     @Query(value = """
-        insert into companion_preferences(created_by, about_me, custom_instructions, use_learned_profile)
-        values (:owner, :about, :instructions, :learned)
+        insert into companion_preferences(created_by, about_me, custom_instructions, use_learned_profile,
+                                          personality, steps_open, follow_ups)
+        values (:owner, :about, :instructions, :learned, :personality, :stepsOpen, :followUps)
         on conflict (created_by) where is_deleted = false
         do update set about_me = excluded.about_me, custom_instructions = excluded.custom_instructions,
-                      use_learned_profile = excluded.use_learned_profile
+                      use_learned_profile = excluded.use_learned_profile, personality = excluded.personality,
+                      steps_open = excluded.steps_open, follow_ups = excluded.follow_ups
         """, nativeQuery = true)
     void upsert(@Param("owner") UUID owner, @Param("about") String about,
-                @Param("instructions") String instructions, @Param("learned") boolean learned);
+                @Param("instructions") String instructions, @Param("learned") boolean learned,
+                @Param("personality") String personality, @Param("stepsOpen") boolean stepsOpen,
+                @Param("followUps") boolean followUps);
 }

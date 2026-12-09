@@ -50,6 +50,8 @@ public class MessageFeedbackEntity extends OwnedEntity {
 
     public static final String VERDICT_UP = "up";
     public static final String VERDICT_DOWN = "down";
+    /** mezo-r36n9.18: the chat's middle reaction — counted as neither up nor down by every roll-up. */
+    public static final String VERDICT_NEUTRAL = "neutral";
 
     public static final String REASON_INACCURATE = "inaccurate";
     public static final String REASON_TOO_MUCH = "too_much";
@@ -80,9 +82,9 @@ public class MessageFeedbackEntity extends OwnedEntity {
 
     /** Mirrors ck_message_feedback_verdict. */
     @NotNull
-    @Size(max = 4)
-    @Pattern(regexp = "up|down")
-    @Column(nullable = false, length = 4)
+    @Size(max = 8)
+    @Pattern(regexp = "up|neutral|down")
+    @Column(nullable = false, length = 8)
     private String verdict;
 
     /** Mirrors ck_message_feedback_reason_value; ck_message_feedback_reason (reason only with

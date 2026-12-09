@@ -46,6 +46,9 @@ public interface CompanionMapper {
                 .startedAt(toOffset(entity.getCreatedAt()))
                 .lastMessageAt(toOffset(entity.getLastMessageAt()))
                 .seedPatternId(entity.getSeedPatternId())
+                // mezo-r36n9.18: where it was started and whether it is a Boop daily conversation
+                .channel(ConversationResponse.ChannelEnum.fromValue(entity.getChannel()))
+                .daily(entity.isDaily())
                 .build();
     }
 
@@ -63,6 +66,11 @@ public interface CompanionMapper {
                 .tools(toTools(entity.getToolCalls(), entity.getToolOutcomes()))
                 .refs(toRefs(entity.getRefs()))
                 .recalled(toRecalled(entity.getRecalledMemories()))
+                // mezo-r36n9.18: the answer mode and the suggested next questions
+                .mode(entity.getAnswerMode() == null ? null
+                        : MessageResponse.ModeEnum.fromValue(entity.getAnswerMode()))
+                .followUps(entity.getFollowUps() == null ? new java.util.ArrayList<>()
+                        : new java.util.ArrayList<>(entity.getFollowUps()))
                 .degraded(entity.isDegraded())
                 .turnUserMessageId(turnUserMessageId)
                 .build();

@@ -387,7 +387,7 @@ public struct RitmusClient: OutboxSender {
             return .sent(RitmusPayload.encode(ChatReply(conversationId: id, content: answer)))
         }
         if conversation == nil {
-            switch try await client.createConversation(body: .json(.init(channel: .boop))) {
+            switch try await client.createConversation(body: .json(.init(channel: .boop, title: p.title))) {
             case .created(let ok):
                 guard let made = UUID(uuidString: try ok.body.json.id) else { return .failed("conversation id is not a UUID") }
                 conversation = made
@@ -398,7 +398,8 @@ public struct RitmusClient: OutboxSender {
         }
         guard let id = conversation else { return .retryLater }
         switch try await client.sendMessage(path: .init(conversationId: id.uuidString.lowercased()),
-                                            body: .json(.init(content: p.text))) {
+                                            body: .json(.init(content: p.text,
+                                                              mode: p.mode.flatMap(Components.Schemas.SendMessageRequest.modePayload.init(rawValue:))))) {
         case .ok(let ok):
             await memo.forget(item.id)
             return .sent(RitmusPayload.encode(ChatReply(conversationId: id, content: try ok.body.json.content)))

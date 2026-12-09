@@ -25,4 +25,13 @@ public class CompanionPreferencesEntity extends OwnedEntity {
     private String customInstructions = "";
     @NotNull @Column(name = "use_learned_profile", nullable = false)
     private Boolean useLearnedProfile = true;
+    /** mezo-r36n9.18: Boop's tone — default | supportive | factual | data | strict. */
+    @NotNull @Size(max = 16) @Column(nullable = false, length = 16)
+    private String personality = "default";
+    /** mezo-r36n9.18: open the look-ups under the newest answer by itself. */
+    @NotNull @Column(name = "steps_open", nullable = false)
+    private Boolean stepsOpen = false;
+    /** mezo-r36n9.18: suggest follow-up questions after an answer. */
+    @NotNull @Column(name = "follow_ups", nullable = false)
+    private Boolean followUps = true;
 }

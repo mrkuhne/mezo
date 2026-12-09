@@ -68,6 +68,10 @@ public class LlmModelRouter {
             return StringUtils.hasText(config.degradeModel())
                 ? config.degradeModel().trim() : config.chatModel();
         }
+        // mezo-r36n9.18: the chat's fast mode answers on the cheap tier whatever the call site asked for
+        if (AnswerMode.current() == AnswerMode.FAST) {
+            return config.chatModel();
+        }
         String byFeature = config.featureModels().get(llmCallContextHolder.get().feature());
         if (StringUtils.hasText(byFeature)) {
             return byFeature.trim();
@@ -78,6 +82,14 @@ public class LlmModelRouter {
     /** {@code null} = send no reasoning effort at all, leaving the provider's own default in place. */
     public String reasoningEffortFor(LlmProvider provider, ModelTier tier) {
         CompanionProperties.Llm.Tier.ReasoningEffort effort = configOf(provider).reasoningEffort();
+        // mezo-r36n9.18: the chat's answer mode states the level outright (thinking only lifts the smart tier)
+        AnswerMode mode = AnswerMode.current();
+        if (mode == AnswerMode.FAST) {
+            return "low";
+        }
+        if (mode == AnswerMode.THINKING && tier == ModelTier.SMART) {
+            return "xhigh";
+        }
         // A feature may state its own level (mezo-r36n9.225); blank or unmatched = the tier's.
         String byFeature = effort.features().get(llmCallContextHolder.get().feature());
         if (StringUtils.hasText(byFeature)) {

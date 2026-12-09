@@ -67,9 +67,13 @@ public class ConversationService {
         // Boop B3 (mezo-r36n9.13): absent channel = web, the unchanged behaviour
         if (request != null && request.getChannel() != null) {
             conversation.setChannel(request.getChannel().getValue());
-            if (conversation.isBoop()) {
+            if (conversation.isBoop() && request.getTitle() != null && !request.getTitle().isBlank()) {
+                // mezo-r36n9.18: a titled Boop conversation is a separate thread — whole history, deletable
+                conversation.setTitle(truncateTitle(request.getTitle().strip()));
+            } else if (conversation.isBoop()) {
                 // one conversation per day: named after the day, never after its first question
                 conversation.setTitle(BOOP_TITLE.format(ownerToday.today()));
+                conversation.setDaily(true);
             }
         }
         if (context != null) {
@@ -114,7 +118,13 @@ public class ConversationService {
      */
     @Transactional
     public void delete(UUID userId, UUID conversationId) {
-        conversationRepository.delete(getOwned(userId, conversationId));
+        AiConversationEntity conversation = getOwned(userId, conversationId);
+        if (conversation.isDaily()) {
+            // mezo-r36n9.18: the Boop daily conversation is the day's record — it cannot be deleted
+            throw new SystemRuntimeErrorException(
+                    SystemMessage.error("COMPANION_DAILY_CONVERSATION").build(), HttpStatus.CONFLICT);
+        }
+        conversationRepository.delete(conversation);
     }
 
     public List<MessageResponse> listMessages(UUID userId, UUID conversationId) {
