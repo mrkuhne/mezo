@@ -76,17 +76,23 @@ The owner handed over the how; A is the builder's call.
 
 ### 5.1 What he sees (spike = the executable reference)
 
-- **Top bar:** list button · the conversation's name („Ma” + date, or its title) · new-conversation button.
+- **Top bar:** list button · **Napszem next to the conversation's name** („Ma” + date, or its title) ·
+  new-conversation button. No face beside the answers: his messages and Boop's answers use the full width
+  (owner, spike round 2).
 - **Empty conversation:** Napszem large, a greeting line, up to three ready questions.
-- **His message:** bubble on the right. **Boop's answer:** small Napszem, text, then
-  - *Utánanézett · n forrás* — rows: source name, why it was asked, what came back (short). Calendar and day load
-    appear here like any other source. A failed lookup is marked.
-  - *Emlékek · n* — cards: kind, date, gist, match %, „Nem ide illik”.
-  - *Tudom rólad · n* — the facts relevant to this question (at most six).
-  - a disclosure is hidden when it has nothing; with „Lépések kinyitva” on, *Utánanézett* opens by default.
+- **His message:** bubble on the right. **Boop's answer:** text across the full width, then **one row**:
+  - left, three icon pills with a count — magnifier (*Utánanézett*), memory (*Emlékek*), person card (*Tudom
+    rólad*). A tap opens a **small bubble** over the row with that list: sources (name, why, what came back; a
+    failed lookup marked; calendar and day load like any other source), memory cards (kind, date, gist, match %,
+    „Nem ide illik”), or the facts that bear on the question (at most six). A pill with nothing is not drawn.
+  - right, three **reactions — good · neutral · bad — as hand-drawn faces, no text** (owner, round 2). One can be
+    picked; picking it again clears it.
+  - with „Lépések kinyitva” on, the *Utánanézett* bubble opens by itself under the newest answer.
   - *Megjegyezném / Megjegyeztem / Elfelejtettem* chip when the turn produced one.
-  - suggested follow-ups (when switched on) under the newest answer only.
-- **While answering:** Napszem looks aside, a line „Utánanéz: …” names the sources as they are called, text streams.
+- **While answering:** Napszem in the title looks aside, a line „Utánanéz: …” names the sources as they are called,
+  text streams.
+- **Suggested follow-ups** (when switched on): **stacked one above the other right above the composer**, for the
+  newest answer only (owner, round 2) — not a sideways scroller.
 - **Composer:** text field; „+” (Étel rögzítése now; photo and file later); mode pill; mic; send.
 - **List (drawer):** search · Napok (Ma, Tegnap, dates; first words of the day) · Külön beszélgetések (title, date;
   rename, delete) · Boop beállításai.
@@ -113,7 +119,9 @@ The owner handed over the how; A is the builder's call.
    response); how they are produced (trailing structured block or a cheap follow-up call) is the builder's call,
    but they must not delay the first word. Omitted when the preference is off.
 6. **Boop wording.** Base identity and memoir prompts say Boop for Boop conversations / this account's surfaces.
-7. **Separate conversations.** Created with a title; the daily one stays keyed by date as today. Both are Boop
+7. **Reactions.** The existing answer feedback (`putFeedback`, kind `chat_message`, `up | down`) gains a third
+   verdict `neutral`; the app's three faces map to it. No reason picker in this slice.
+8. **Separate conversations.** Created with a title; the daily one stays keyed by date as today. Both are Boop
    conversations. Rename and delete use the existing endpoints; the daily conversation cannot be deleted from the app.
 
 ### 5.3 App

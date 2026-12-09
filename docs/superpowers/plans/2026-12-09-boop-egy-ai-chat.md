@@ -152,6 +152,10 @@ conversations; tests `ConversationThreadIT.java`.
 - [ ] Failing tests: `testCreate_shouldMarkDaily_whenBoopWithoutTitle`, `…_shouldCreateThread_whenTitleGiven`,
   `testDelete_shouldRefuse_whenDaily`, `testSendMessage_shouldKeepFullHistory_whenThread`,
   `testList_shouldExposeChannelAndDaily`. Implement, run → PASS. Commit.
+- [ ] **Reactions:** `api/feature/companion-feedback/companion-feedback.yml` `PutFeedbackRequest.verdict` pattern
+  becomes `^(up|neutral|down)$`; same migration widens the verdict check constraint on `message_feedback`
+  (`reason` stays legal only with `down`); failing test `testPutFeedback_shouldStoreNeutral_whenChatMessage` in the
+  existing feedback IT → implement → PASS. Commit.
 - [ ] Full companion package + `ArchitectureTest`; `ResetDatabase` knows any new table (none expected);
   `node scripts/gen-codemap.mjs`; update `docs/features/companion.md` (live path now recalls; modes; preferences;
   threads) and fix the stale comments at `ChatService.java:~480` and `companion.md:24`.
@@ -167,7 +171,7 @@ conversations; tests `ConversationThreadIT.java`.
 
 **Files:** `ios/BoopKit/Sources/BoopAPI/openapi-generator-config.yaml` (add `renameConversation`,
 `deleteConversation`, `getTurnMemory`, `previewForgetLearned`, `forgetLearned`, `decideFactCandidate`,
-`forgetFact`, `putMemoryRetrievalFeedback`, `getCompanionPreferences`, `updateCompanionPreferences`), synced
+`forgetFact`, `putMemoryRetrievalFeedback`, `getCompanionPreferences`, `updateCompanionPreferences`, `listFeedback`, `putFeedback`, `deleteFeedback`), synced
 `openapi.yaml`, create `ios/BoopKit/Sources/BoopCore/Chat/ChatStream.swift`; tests
 `ios/BoopKit/Tests/BoopCoreTests/ChatStreamTests.swift`.
 
@@ -201,12 +205,13 @@ deleted at the end of the step, `RitmusEnvironment.attachChat` rewired); extend 
 **Produces:**
 ```swift
 public enum ChatMode: String, Codable, CaseIterable, Sendable { case adaptive, thinking, fast }
+public enum ChatReaction: String, Codable, Sendable { case up, neutral, down }
 public struct ChatSource: Equatable, Sendable { public let title, why, got: String; public let domain: String; public let failed: Bool }
 public struct ChatMemory: Equatable, Identifiable, Sendable { public let id, kind, label, gist: String; public let occurredOn: String?; public let match: Int; public let runId, resultId: String?; public var hidden: Bool }
 public struct ChatMessage: Equatable, Identifiable, Sendable {
     public let id: String; public let mine: Bool; public var text: String
     public var sources: [ChatSource]; public var memories: [ChatMemory]; public var facts: [String]
-    public var followUps: [String]; public var degraded: Bool; public var turnUserMessageId: String?
+    public var followUps: [String]; public var reaction: ChatReaction?; public var degraded: Bool; public var turnUserMessageId: String?
     public var state: State   // shown, streaming, queued, failed
 }
 public struct ChatThread: Equatable, Identifiable, Sendable { public let id, title: String; public let daily: Bool; public let lastAt: Date; public let preview: String }
@@ -218,6 +223,7 @@ public struct ChatThread: Equatable, Identifiable, Sendable { public let id, tit
     public func ask(_ text: String, online: Bool) async -> Bool; public func retry(_ id: String, online: Bool) async
     public func rename(_ id: String, to: String) async; public func delete(_ id: String, forgetLearned: Bool) async
     public func hide(_ memory: ChatMemory, in messageId: String) async   // „Nem ide illik” + undo
+    public func react(_ reaction: ChatReaction, to messageId: String) async   // same again = clear; optimistic, rolls back on failure
 }
 ```
 Mapping rules: `sources` from `tools[]` (`title` = Hungarian label per tool name, table in `ChatModels.swift`;
@@ -230,7 +236,8 @@ Cache: last open thread + its messages + the thread list in the per-user storage
   `testAsk_keepsPartialTextAndMarksFailed_whenStreamBreaks`, `testAsk_queuesOffline_andDeliversOnce`,
   `testOpen_mapsLegacyMessageWithNullArrays`, `testDelete_openThread_returnsToDaily`,
   `testDelete_daily_isRefusedAndKeepsThread`, `testHide_sendsFeedback_andUndoRestores`,
-  `testThreads_listDailyThenFreeThenWebEra`, `testCache_showsLastThreadBeforeNetwork`. Implement → PASS. Commit.
+  `testThreads_listDailyThenFreeThenWebEra`, `testCache_showsLastThreadBeforeNetwork`, `testReact_setsThenClearsOnSecondTap`,
+  `testReact_rollsBackOnFailure`. Implement → PASS. Commit.
 
 ### Task 9: Napszem and the chat screen
 
@@ -240,9 +247,17 @@ Cache: last open thread + its messages + the thread list in the per-user storage
 `ChatSpike.swift`; `PreviewTransport.swift` chat fixtures gain tools / recalled / facts / followUps and a scripted
 stream (`-previewOpen chatAnswer|chatAsk|chatStream|chatBroken|chatEmpty`).
 
-Rules beyond the spike: a disclosure with no rows is not drawn; *Utánanézett* opens by default when `stepsOpen`;
-follow-ups only under the newest answer; top bar capped at `.xxLarge` Dynamic Type; „+” opens the existing meal
-capture only; light appearance checked. `VKBoopDot` stays everywhere outside the chat.
+Layout = spike **round 2** (`b8-chat-spike/21…24`): Napszem in the top bar next to the name, answers full width;
+under an answer one row — three icon pills with counts (magnifier, memory, person card), each opening a popover
+bubble (`.presentationCompactAdaptation(.popover)`, width ≤ 320, scrolls when taller than half the screen), and on
+the right three hand-drawn reaction faces (`VKReactionFace(kind:on:)` in `BoopDesign/Vilagos/`, from the spike's
+`ReactionFace`; no text, VoiceOver labels „Jó válasz” / „Semleges” / „Rossz válasz”); follow-ups stacked right-aligned
+directly above the composer, newest answer only.
+
+Rules beyond the spike: a pill with no rows is not drawn; the *Utánanézett* bubble opens by itself under the newest
+answer when `stepsOpen`; top bar capped at `.xxLarge` Dynamic Type; at accessibility text sizes the row wraps
+(pills first line, reactions second); „+” opens the existing meal capture only; light appearance checked.
+`VKBoopDot` stays everywhere outside the chat.
 
 - [ ] Build, launch each preview state on this session's simulator, compare with the spike screenshots by eye;
   VoiceOver labels on list / new / mode / send / each disclosure („Utánanézett, 4 forrás, összecsukva”). Commit.
@@ -286,7 +301,7 @@ tests `TurnMemoryTests.swift`, `ChatPreferencesTests.swift`.
 ## Kész, ha…
 
 **What he sees**
-- [ ] Each state of the spike on the phone: empty, answer with three disclosures, open disclosures, answering,
+- [ ] Each state of the spike (round 2) on the phone: empty, answer with the icon row, each bubble open, a reaction picked, answering,
   list, mode menu, settings; plus loading, failed with „Újra”, offline queued, broken stream, a legacy conversation.
 - [ ] Napszem in the chat; no emoji; no „Mezo”; dark and light; smallest iPhone width; reduced motion.
 - [ ] A real question about yesterday shows real sources, at least one real memory, and facts.
