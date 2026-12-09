@@ -64,6 +64,7 @@ enum ChatPreview {
             },
             preferences: { ChatPreferences(personality: .supportive, stepsOpen: false, followUps: true) })
             .withQuestions(["Hogyan aludtam a héten?", "Mennyire lesz nehéz a mai napom?", "Mit egyek edzés előtt?"])
+            .withPreviewPhotos()
     }
 
     /// The answer arriving word by word; `chatBroken` stops halfway.
@@ -91,3 +92,12 @@ enum ChatPreview {
     }
 }
 #endif
+
+extension ChatAPI {
+    /// Previews: an upload answers with a new id at once (the bytes already sit in the chat's photo cache).
+    func withPreviewPhotos() -> ChatAPI {
+        var api = self
+        api.uploadPhoto = { _, _ in UUID().uuidString.lowercased() }
+        return api
+    }
+}

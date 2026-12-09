@@ -2,12 +2,30 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// SPIKE (mezo-r36n9.313, throwaway until the owner's OK): photo sending in the chat — the „+” sheet, the strip of
-/// picked photos above the field, the photos in his bubble, and the full-screen view.
+/// Photo sending in the chat (mezo-r36n9.313, spike approved 2026-12-09): the „+” sheet, the strip of picked photos
+/// above the field, the photos in his bubble (from the server, through the chat's photo cache), and the full screen.
+
+/// A photo picked for the next question: the prepared JPEG that goes to Boop and its picture for the strip.
+struct ChatPickedPhoto: Identifiable {
+    let id = UUID()
+    let image: UIImage
+    let jpeg: Data
+
+    /// Prepares a picked or shot picture off the main actor (upright, 2048 px, JPEG, no metadata); nil if unreadable.
+    static func prepare(_ data: Data) async -> ChatPickedPhoto? {
+        let out = await Task.detached(priority: .userInitiated) { () -> (Data, UIImage)? in
+            guard let jpeg = ChatPhotoPrep.jpeg(data),
+                  let thumb = UIImage(data: jpeg)?.preparingThumbnail(of: CGSize(width: 256, height: 256)) else { return nil }
+            return (jpeg, thumb)
+        }.value
+        return out.map { ChatPickedPhoto(image: $0.1, jpeg: $0.0) }
+    }
+}
 
 /// „+” → what to send: Fotó (camera) · Galéria · Étel rögzítése. Drawn icons, no subtitles (owner, round 3).
 struct ChatAttachSheet: View {
-    let onCamera: () -> Void
+    /// nil where the phone has no camera (the row is not shown).
+    let onCamera: (() -> Void)?
     let onGallery: () -> Void
     let onMeal: () -> Void
 
@@ -15,7 +33,7 @@ struct ChatAttachSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Mit küldenél?").font(.headline).foregroundStyle(VK.ink).padding(.horizontal, 8).padding(.bottom, 6)
                 .accessibilityAddTraits(.isHeader)
-            row("kaja-ikon-photo", "Fotó", onCamera)
+            if let onCamera { row("kaja-ikon-photo", "Fotó", onCamera) }
             row("kaja-ikon-gallery", "Galéria", onGallery)
             row("kaja-meal-main", "Étel rögzítése", onMeal)
         }
@@ -70,8 +88,9 @@ struct ChatPhotoStrip: View {
 }
 
 /// His photos in the question bubble: one large, two side by side, three or four in a grid. Tap opens full screen.
+/// A photo still loading is a quiet tile.
 struct ChatPhotoGrid: View {
-    let photos: [UIImage]
+    let photos: [UIImage?]
     let onOpen: (Int) -> Void
 
     var body: some View {
@@ -80,13 +99,38 @@ struct ChatPhotoGrid: View {
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(side), spacing: 6), count: cols), spacing: 6) {
             ForEach(Array(photos.enumerated()), id: \.offset) { i, photo in
                 Button { onOpen(i) } label: {
-                    Image(uiImage: photo).resizable().scaledToFill()
-                        .frame(width: side, height: photos.count == 1 ? 260 : side)
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    Group {
+                        if let photo { Image(uiImage: photo).resizable().scaledToFill() } else { VK.track }
+                    }
+                    .frame(width: side, height: photos.count == 1 ? 260 : side)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
+                .disabled(photo == nil)
                 .buttonStyle(.plain)
                 .accessibilityLabel("Elküldött kép, \(i + 1). a \(photos.count)-ból")
                 .accessibilityHint("Teljes képernyőn megnyitja")
+            }
+        }
+    }
+}
+
+/// The photos of one sent question, read through the chat's cache (on the phone first, else from the server).
+struct ChatBubblePhotos: View {
+    let ids: [String]
+    let cache: ChatPhotoCache
+    let onOpen: ([UIImage], Int) -> Void
+    @State private var images: [String: UIImage] = [:]
+
+    var body: some View {
+        ChatPhotoGrid(photos: ids.map { images[$0] }) { i in
+            let shown = ids.compactMap { images[$0] }
+            if let at = shown.firstIndex(where: { $0 === images[ids[i]] }) { onOpen(shown, at) }
+        }
+        .task(id: ids) {
+            for id in ids where images[id] == nil {
+                guard let data = try? await cache.load(id) else { continue }
+                let image = await Task.detached(priority: .userInitiated) { UIImage(data: data) }.value
+                if let image { images[id] = image }
             }
         }
     }
