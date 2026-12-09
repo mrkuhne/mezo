@@ -28,6 +28,10 @@ public struct ChatAPI: Sendable {
     /// Up to three ready questions for an empty conversation (the server builds them from the day).
     public var readyQuestions: @Sendable () async throws -> [String] = { [] }
     public var savePreferences: @Sendable (_ preferences: ChatPreferences) async throws -> Void
+    /// Uploads one prepared photo (a downscaled JPEG) to a conversation; returns its server id.
+    public var uploadPhoto: @Sendable (_ threadId: String, _ jpeg: Data) async throws -> String = { _, _ in throw PlanFetchError.server }
+    /// The bytes of one chat photo (never changes under its id).
+    public var photo: @Sendable (_ photoId: String) async throws -> Data = { _ in throw PlanFetchError.notFound }
 
     public init(threads: @escaping @Sendable () async throws -> [ChatThread],
                 create: @escaping @Sendable (String?) async throws -> ChatThread,
@@ -117,7 +121,7 @@ extension ChatAPI {
 
     private static func liveCalls(_ raw: RawJSONClient) -> ChatAPI {
         let base = "/api/companion"
-        return ChatAPI(
+        var api = ChatAPI(
             threads: {
                 let list: [ChatWireConversation] = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation", operationID: "listConversations"))
                 return list.map(ChatMapping.thread)
@@ -224,6 +228,23 @@ extension ChatAPI {
                                        useLearnedProfile: p.useLearnedProfile, personality: p.personality.rawValue,
                                        stepsOpen: p.stepsOpen, followUps: p.followUps)))
             })
+        api.uploadPhoto = { id, jpeg in
+            let boundary = "boop-\(UUID().uuidString)"
+            var body = Data()
+            body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"photo.jpg\"\r\n".utf8))
+            body.append(Data("Content-Type: image/jpeg\r\n\r\n".utf8))
+            body.append(jpeg)
+            body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+            struct Made: Decodable { let photoId: String? }
+            let made: Made = try ChatWireIO.decode(try await raw.sendRaw(.post, "\(base)/conversation/\(id)/photo",
+                operationID: "uploadChatPhoto", body: body, contentType: "multipart/form-data; boundary=\(boundary)"))
+            guard let photoId = made.photoId else { throw PlanFetchError.server }
+            return photoId
+        }
+        api.photo = { photoId in
+            try await raw.sendRaw(.get, "\(base)/photo/\(photoId)", operationID: "getChatPhoto", accept: "image/*")
+        }
+        return api
     }
 }
 

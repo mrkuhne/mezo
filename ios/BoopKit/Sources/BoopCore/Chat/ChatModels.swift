@@ -72,13 +72,17 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     /// On an answer: the question it answers — what the turn memory ("Megjegyeztem") is asked about.
     public var turnUserMessageId: String?
     public var state: State
+    /// On a question: the server ids of the photos sent with it (optional so older saved conversations still load).
+    public var photoIds: [String]?
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
                 facts: [String] = [], followUps: [String] = [], reaction: ChatReaction? = nil, degraded: Bool = false,
-                turnUserMessageId: String? = nil, state: State = .shown) {
+                turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = []) {
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
         self.facts = facts; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
-        self.turnUserMessageId = turnUserMessageId; self.state = state
+        self.turnUserMessageId = turnUserMessageId; self.state = state; self.photoIds = photoIds.isEmpty ? nil : photoIds
     }
+    /// The photos sent with this question (empty when none).
+    public var photos: [String] { photoIds ?? [] }
     public var visibleMemories: [ChatMemory] { memories.filter { !$0.hidden } }
 }
 
@@ -113,6 +117,7 @@ struct ChatWireMessage: Decodable, Sendable {
     let followUps: [String]?
     let degraded: Bool?
     let turnUserMessageId: String?
+    let photoIds: [String]?
 }
 
 /// `ConversationResponse`, lenient.
@@ -166,7 +171,7 @@ enum ChatMapping {
         return ChatMessage(id: w.id, mine: w.role == "user", text: w.content ?? "",
                            sources: (w.tools ?? []).map(source), memories: memories, facts: facts,
                            followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
-                           turnUserMessageId: w.turnUserMessageId)
+                           turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)))
     }
 
     static func thread(_ c: ChatWireConversation) -> ChatThread {
