@@ -2995,5 +2995,87 @@
     "valasztas": "Boop arca a Napszem a beszélgetés neve mellett; a válasz alatt három ikon számmal (Utánanézett, Emlékek, Tudom rólad) buborékkal; jó / semleges / rossz arc szöveg nélkül; javasolt folytatások a beíró fölött; minden ikon a rajzolt 3D készletből; válaszmód és személyiség.",
     "miert": "A szimulátoros próba három körében ez illett az app kinézetéhez.",
     "kovetkezmeny": "Kép és fájl küldése későbbi szeletben jön (1b, 1c)."
+  },
+  "d-2026-12-09-ai-harom-csoport": {
+    "cim": "Boop tudása három csoportban jelenik meg, legfeljebb két új oldallal",
+    "datum": "2026-12-09",
+    "terulet": [
+      "AI és memória",
+      "Boop",
+      "Egész app"
+    ],
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "A szerveren futó AI-képességek három csoportban jelennek meg: (1) a válasz alatti csendes ikonsor a beszélgetésben, (2) egy „Mit tud rólam Boop” oldal, (3) egy ritmus: „Boop a napról” a lezárt napon és hétfőn „A heted”. Az alsó sáv nem változik, új értesítés nincs. A tudástérkép, a napi 0–100-as pontszám, a hasonló napok keresője, az emlékrétegek áttekintése és az előrejelzések nem kapnak felületet.",
+    "miert": "A tulajdonos kérése: „hogyan tudjuk nem overwhelming szinten megjeleníteni… melyik csak bloat”; a javaslatra: „Igen, jó keret”.",
+    "kovetkezmeny": "Összesen két új oldal épül; minden más a háttérben marad vagy meglévő helyre kerül."
+  },
+  "d-2026-12-09-tanulas-jovahagyasa": {
+    "cim": "Amit Boop megjegyezne: a beszélgetésben helyben, a többit hetente hagyod jóvá",
+    "datum": "2026-12-09",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "A beszélgetésben felmerülő jelöltre Boop ott kérdez rá; a maradékot a hétfői „A heted” hozza („Ezt tanultam rólad a héten”, legfeljebb 5). Külön postaláda, jelvény nincs; a „Mit tud rólam Boop” oldal megnézésre és javításra való.",
+    "miert": "A tulajdonos: „tetszik az A, mehet”. Egy külön jóváhagyó lista vagy nyaggat, vagy soha nem nyílik meg.",
+    "kovetkezmeny": "Ténynek továbbra is csak az számít, amit megerősítettél; egy jelölt legfeljebb egy hetet vár."
+  },
+  "d-2026-12-09-mintak-hetente": {
+    "cim": "A mintákról hetente döntesz, napközben csak Boop mondataiban jelennek meg",
+    "datum": "2026-12-09",
+    "terulet": [
+      "AI és memória",
+      "Boop",
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Új mintákról „A heted” oldalon döntesz (igaz · figyeljük tovább · nem rólam szól), egyszerre legfeljebb három, a bizonyíték egy koppintásra. A megtartottak polcra kerülnek ugyanott. A Ma oldalra nem jön vissza napi mintakártya és nem lesz külön Minták oldal; a megerősített minta a reggeli üzenetben és a válaszokban jelenik meg, amikor aznap érvényes.",
+    "miert": "A tulajdonos: „elfogadom” (az ajánlást). A napi mintakártya zajjá válik.",
+    "kovetkezmeny": "A Ma oldal nyugodt marad; a régi húzható „Boop észrevette” kártya nem tér vissza."
+  },
+  "d-2026-12-09-boop-a-naprol": {
+    "cim": "Esti zárás után rövid „Boop a napról”, napi pontszám nélkül",
+    "datum": "2026-12-09",
+    "terulet": [
+      "AI és memória",
+      "Boop",
+      "Napló"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Az esti zárás végén az egy mondat helyén 3–5 mondatos értékelés áll a nap kulcsával; ugyanez megmarad a lezárt nap lapján a Naplóban. A 0–100-as napi pontszám nem jelenik meg az appban.",
+    "miert": "A tulajdonos: „tetszik az A.” A Ma oldalon már három pontszám van, egy negyedik sok lenne.",
+    "kovetkezmeny": "A napot szöveg zárja; az értékelés csak lezárt napra készül."
+  },
+  "d-2026-12-09-a-heted": {
+    "cim": "Egy hétfői kártya: „A heted”, a Heti tanulás ennek része lesz",
+    "datum": "2026-12-09",
+    "terulet": [
+      "AI és memória",
+      "Boop",
+      "Ma"
+    ],
+    "levaltotta": "d-2026-12-08-heti-tanulas (csak a kártya helye; a tartalma marad)",
+    "suly": "Közepes",
+    "valasztas": "Hétfőn egy kártya a Ma oldalon, egy oldallal: a hét története · mi ment jól, mi a tanulság · új minták (legfeljebb 3) · „ezt tanultam rólad” (legfeljebb 5) · megtartott minták polca · a Heti tanulás szakasza (a részletes oldala megmarad mögötte). A hónap első hétfőjén „A hónapod” szakasz kerül a tetejére; a korábbi hetek visszalapozhatók.",
+    "miert": "A tulajdonos: „tetszik az A”. Két hétfői kártya két oldallal szétszórt lenne.",
+    "kovetkezmeny": "A 2026-12-08-i külön „Heti tanulás” kártya beolvad „A heted” kártyába."
+  },
+  "d-2026-12-09-mit-tud-rolam-boop": {
+    "cim": "„Mit tud rólam Boop”: kép rólad és témák, tudástérkép nélkül",
+    "datum": "2026-12-09",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Fent Boop rövid képe rólad („Így ismerlek”), alatta a tények témák szerint és az emberek, akikről meséltél. Egy tényen: javítom · honnan tudod · most ne használd · felejtsd el. Legalul a „Most ne tanulj” kapcsoló. A beszélgetés beállításaiból és a fiók lapról nyílik. A tudástérkép nem látszik; a régi tudástár megfigyelések és hatások része nem tér vissza.",
+    "miert": "A tulajdonos: „mehet az A”. Egy csupasz lista sivár, a teljes régi tudástár túl sok.",
+    "kovetkezmeny": "A félkész „Most ne tanulj” kapcsolót be kell fejezni."
   }
 }

@@ -33,7 +33,17 @@ Nincs még.
 Nincs még.
 
 ## Mi jön még
-Ez maga a tervezett bővítés.
+A beszélgetés kész (2026-12-09). A többi a tulajdonos 2026-12-09-i döntése szerint három lépésben jön, összesen két új
+oldallal, az alsó sáv változtatása és új értesítés nélkül:
+1. **Boop a napról** — az esti zárás végén néhány mondatos értékelés, ami a Naplóban a lezárt napnál visszanézhető.
+2. **Mit tud rólam Boop** — egy oldal Boop rövid képével rólad, a tényekkel témák szerint és az emberekkel; javítás,
+   „honnan tudod”, felejtés, és a „Most ne tanulj” kapcsoló.
+3. **A heted** — hétfői kártya a Ma oldalon: a hét története, tanulságok, legfeljebb három új minta döntésre,
+   legfeljebb öt dolog, amit Boop a héten rólad tanult, a megtartott minták polca és a Heti tanulás.
+
+Utána: mélyebb tudás a válaszokban (kapcsolati térkép, szakértői vélemények, pénz és levél).
 
 ## Mi marad ki
 Látható szakértői csapat és csapatfal — B8-ban sem jön vissza (Döntések naplója #5).
+A tudástérkép látható nézete, a napi 0–100-as pontszám, a napi mintakártya és külön Minták oldal, a hasonló napok
+keresője, az emlékrétegek áttekintése és az előrejelzések: ezek a háttérben maradnak vagy kimaradnak (2026-12-09).
