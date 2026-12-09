@@ -105,7 +105,11 @@ public class TurnPlanner {
         String message = userMessage;
         int attempts = properties.turn().planner().repairAttempts();
         for (int round = 0; round <= attempts; round++) {
-            String raw = companionLlm.completeSmart(system, turnContext, history, message);
+            // mezo-r36n9.313: the planner answers JSON about look-ups — the turn's photos (and their "answer from
+            // the photos" line) are for the answering call only, never for a planning round
+            final String asked = message;
+            String raw = io.mrkuhne.mezo.feature.companion.llm.TurnImages.NONE.bind(
+                    () -> companionLlm.completeSmart(system, turnContext, history, asked));
             Optional<TurnPlan> parsed = parser.parse(raw);
             if (parsed.isPresent()) {
                 TurnPlan turnPlan = parsed.get();

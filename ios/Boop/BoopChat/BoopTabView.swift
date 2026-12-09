@@ -381,7 +381,9 @@ struct BoopTabView: View {
     private func addPhotos(_ raw: [Data]) {
         Task {
             for data in raw where photos.count < ChatPhotoPrep.maxPerQuestion {
-                if let ready = await ChatPickedPhoto.prepare(data) { photos.append(ready) } else { toast = "Ezt a képet nem tudtam megnyitni" }
+                guard let ready = await ChatPickedPhoto.prepare(data) else { toast = "Ezt a képet nem tudtam megnyitni"; continue }
+                // two quick picks prepare at once: check the limit again after the wait
+                if photos.count < ChatPhotoPrep.maxPerQuestion { photos.append(ready) } else { toast = Self.photoLimitLine }
             }
         }
     }

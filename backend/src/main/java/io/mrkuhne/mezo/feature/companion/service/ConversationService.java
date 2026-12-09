@@ -135,9 +135,9 @@ public class ConversationService {
                     SystemMessage.error("COMPANION_DAILY_CONVERSATION").build(), HttpStatus.CONFLICT);
         }
         // mezo-r36n9.313: the photos sent in it go with it (the bytes are the only heavy, private part)
-        List<UUID> photos = messageRepository
-                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversationId, userId).stream()
-                .flatMap(m -> m.getPhotoIds().stream())
+        // (a projection: loaded message rows would point at the soft-deleted conversation at flush)
+        List<UUID> photos = messageRepository.findPhotoIdsOfConversation(conversationId, userId).stream()
+                .map(UUID::fromString)
                 .toList();
         imageStore.deleteAll(userId, photos);
         conversationRepository.delete(conversation);

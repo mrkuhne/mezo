@@ -29,9 +29,7 @@ public class FollowUpStore {
     /** mezo-r36n9.313: the background note about a question's photos, onto the question row. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void storePhotoNote(UUID messageId, String note) {
-        messageRepository.findById(messageId).ifPresent(row -> {
-            row.setPhotoNote(note);
-            messageRepository.save(row);
-        });
+        // a narrow update: the turn may still be writing the same row
+        messageRepository.updatePhotoNote(messageId, note);
     }
 }

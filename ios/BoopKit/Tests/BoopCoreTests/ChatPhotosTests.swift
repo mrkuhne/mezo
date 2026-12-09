@@ -114,3 +114,36 @@ struct ChatPhotosTests {
         #expect(s.messages.first?.photos == ["p9"])
     }
 }
+
+extension ChatPhotosTests {
+    /// After a relaunch the prepared bytes are gone from memory: *Újra* reads them back from the photo cache.
+    @Test func testRetry_afterRelaunch_restoresPhotosFromTheCache_orStaysFailed() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("chat-photos-\(UUID().uuidString)")
+        let photo = try #require(ChatPhotoPrep.jpeg(Self.png(40, 30)))
+        let bodies = Bodies()
+        let done = #"{"id":"a1","role":"assistant","content":"Ok","createdAt":"2026-12-09T10:00:00Z","tools":[],"refs":[],"recalled":[],"degraded":false,"turnUserMessageId":"u1"}"#
+        func make(upload: @escaping @Sendable (String, Data) async throws -> String) -> ChatStore2 {
+            var api = ChatAPI(threads: { [] },
+                              create: { _ in ChatThread(id: "t1", title: "x", daily: true, web: false, lastAt: .now) },
+                              messages: { _ in [] }, send: { _, _, _ in ChatMessage(id: "s", mine: false, text: "") })
+            api.uploadPhoto = upload
+            let source: ChatStreamClient.Source = { r in
+                bodies.list.append(r.httpBody ?? Data())
+                return AsyncThrowingStream { c in c.yield(Data("event: done\ndata: \(done)\n\n".utf8)); c.finish() }
+            }
+            let t = today
+            return ChatStore2(api: api, stream: ChatStreamClient(baseURL: URL(string: "https://x.invalid")!, token: { nil }, source: source),
+                              outbox: nil, directory: dir, clock: { t }, sleep: { _ in })
+        }
+        let first = make(upload: { _, _ in throw PlanFetchError.server })
+        #expect(await first.ask("Ez mi?", photos: [photo], online: true))
+        let failed = try #require(first.messages.first)
+        #expect(failed.state == .failed)
+
+        let relaunched = make(upload: { _, _ in "p5" })
+        await relaunched.retry(failed.id, online: true)
+        let sent = try JSONSerialization.jsonObject(with: try #require(bodies.list.first)) as? [String: Any]
+        #expect(sent?["photoIds"] as? [String] == ["p5"])
+        try? FileManager.default.removeItem(at: dir)
+    }
+}

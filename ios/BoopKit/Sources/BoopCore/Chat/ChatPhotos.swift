@@ -55,9 +55,16 @@ public final class ChatPhotoCache: @unchecked Sendable {
         if let file = file(id) { try? data.write(to: file, options: .atomic) }
     }
 
+    public func remove(_ id: String) {
+        memory.removeObject(forKey: id as NSString)
+        if let file = file(id) { try? FileManager.default.removeItem(at: file) }
+    }
+
     /// From the phone, else from the server (and kept).
     public func load(_ id: String) async throws -> Data {
         if let hit = cached(id) { return hit }
+        // our own keys exist only on this phone
+        guard !id.hasPrefix("local-") else { throw CocoaError(.fileNoSuchFile) }
         let data = try await fetch(id)
         put(data, for: id)
         return data

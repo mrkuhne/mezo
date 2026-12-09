@@ -105,4 +105,15 @@ public interface AiMessageRepository extends JpaRepository<AiMessageEntity, UUID
     /** S8: FOR SHARE waits for an uncommitted forget's row lock — see MessageExtractionGate. */
     @Query(value = "select extraction_blocked from ai_message where id = :id for share", nativeQuery = true)
     Optional<Boolean> lockExtractionBlocked(@Param("id") UUID id);
+
+    /** mezo-r36n9.313: the background photo note, written without touching the rest of the row. */
+    @Modifying
+    @Query("update AiMessageEntity m set m.photoNote = :note where m.id = :id")
+    int updatePhotoNote(@Param("id") UUID id, @Param("note") String note);
+
+    /** mezo-r36n9.313: the photo ids of a conversation, read without loading the rows into the session. */
+    @Query(value = "select jsonb_array_elements_text(photo_ids) from ai_message "
+            + "where conversation_id = :conversationId and created_by = :userId and photo_ids is not null",
+            nativeQuery = true)
+    List<String> findPhotoIdsOfConversation(@Param("conversationId") UUID conversationId, @Param("userId") UUID userId);
 }

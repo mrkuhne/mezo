@@ -283,7 +283,9 @@ public class ChatService {
         LocalDate today = today(conversation);
         List<Turn> history = historyFor(userId, conversation);
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
-        RoutedContext routed = routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten);
+        // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
+        RoutedContext routed = TurnImages.NONE.bind(
+                () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));
         AiMessageEntity userRow = markForgetRow(persistMessage(conversation, userId, AiMessageEntity.ROLE_USER,
                 request.getContent(), null, null, null, false, null), forgotten);
         attachPhotos(userId, conversationId, userRow, photoIds, request.getContent());
@@ -367,7 +369,9 @@ public class ChatService {
         // Window BEFORE persisting the new message — the current content travels as the user param.
         List<Turn> history = historyFor(userId, conversation);
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
-        RoutedContext routed = routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten);
+        // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
+        RoutedContext routed = TurnImages.NONE.bind(
+                () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));
         TurnGear gear = routed.gear();
         ChatMemoryPayload memory = routed.memory();
         String systemPrompt = routed.systemPrompt();

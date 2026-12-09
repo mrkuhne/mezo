@@ -304,8 +304,18 @@ public final class ChatStore2 {
     /// the new ids) and returns the ids; nil when an upload failed — *Újra* uploads them again.
     private func uploadPhotos(of questionId: String, to threadId: String) async -> [String]? {
         guard let i = messages.firstIndex(where: { $0.id == questionId }) else { return [] }
-        guard let pending = pendingPhotos[questionId] else {
-            return messages[i].photos.filter { !$0.hasPrefix("local-") }
+        let local = messages[i].photos.filter { $0.hasPrefix("local-") }
+        // after a relaunch the prepared bytes are gone from memory: read them back from the photo cache, and never
+        // send a photo question without its photos
+        let pending: [Data]
+        if let kept = pendingPhotos[questionId] {
+            pending = kept
+        } else if local.isEmpty {
+            return messages[i].photos
+        } else {
+            let restored = local.compactMap { photos.cached($0) }
+            guard restored.count == local.count else { return nil }
+            pending = restored
         }
         var ids: [String] = []
         do {
@@ -319,6 +329,7 @@ public final class ChatStore2 {
             return nil
         }
         pendingPhotos[questionId] = nil
+        local.forEach { photos.remove($0) }
         if let j = messages.firstIndex(where: { $0.id == questionId }) { messages[j].photoIds = ids }
         return ids
     }
