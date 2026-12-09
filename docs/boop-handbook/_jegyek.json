@@ -3986,5 +3986,15 @@
     "mit_kapsz": "Az Edzés oldal napválasztójával bármelyik napra visszalépve megnyílik az „Aznapi mozgás” oldal: napi összesítő, kereszthatások és edzésenként egy blokk (szettek, csúcsok, kalória az órádtól, pulzus ha van). Ugyanez a blokk lesz a lezáró képernyő második oldala.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.329": {
+    "cim": "Képküldés a chatben: apró javítások",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Kisebb hibák rendbetétele a képküldés körül (például ha egy kép félúton elakad, ne töltse fel kétszer).",
+    "munkamenet": ""
   }
 }
