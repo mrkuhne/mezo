@@ -985,7 +985,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **repositories:** `DietSettingsRepository`, `SensitivityProfileRepository`
   - **services:** `AllergenKeys`, `AllergenState`, `DailyTargets`, `DayContext`, `DayTargetProjector`,
     `DietPreferencesResolver`, `DietSettingsService`, `EnergyBase`, `MealRole`, `MealScoringService`, `MealWindow`,
-    `NovaRule`, `Sensitivity`, `SensitivityLevel`, `SensitivityProfile`, `SensitivityService`, `SensitivityVerdict`
+    `NovaRule`, `PersonalNutritionFallback`, `Sensitivity`, `SensitivityLevel`, `SensitivityProfile`,
+    `SensitivityService`, `SensitivityVerdict`
   - **controllers→contract:** `DietSettingsController`→`DietSettingsApi`, `SensitivityController`→`SensitivityApi`
   - **mappers:** `BreakdownDtoMapper`
   - **config:** `DietSettingsProperties`, `MealScoringProperties`, `NutritionTargetsProperties`
@@ -996,7 +997,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **endpoints:** GET /api/diet/settings · PUT /api/diet/settings · POST /api/diet/settings/preview
 - **Contract** `api/feature/sensitivity/sensitivity.yml` — 2 operations
   - **endpoints:** GET /api/sensitivity · PUT /api/sensitivity
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/nutrition` — 6 IT + 10 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/nutrition` — 6 IT + 11 unit
   - **ITs:** `DietPreferencesResolverIT`, `DietSettingsApiIT`, `DietSettingsDayTypeShiftIT`, `FuelPlanIT`,
     `SensitivityProfileIT`, `UsualMealsIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `GoalSuggestionPopulator`,
