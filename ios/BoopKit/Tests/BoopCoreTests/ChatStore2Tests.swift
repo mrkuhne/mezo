@@ -73,6 +73,29 @@ struct ChatStore2Tests {
         #expect(!s.answering && s.lookingUp.isEmpty)
     }
 
+    @Test func testRefresh_duringAnswer_keepsTheConversation() async {
+        let gate = AsyncStream<Void>.makeStream()
+        let source: ChatStreamClient.Source = { _ in
+            AsyncThrowingStream { c in
+                Task {
+                    c.yield(Data("event: delta\ndata: {\"text\":\"Teg\"}\n\n".utf8))
+                    for await _ in gate.stream { break }
+                    c.yield(Data("event: done\ndata: \(doneJSON)\n\n".utf8))
+                    c.finish()
+                }
+            }
+        }
+        let s = store(api(calls: ChatCalls()), source: source)
+        await s.openDaily()
+        let asking = Task { await s.ask("Miért?", online: true) }
+        while s.messages.count < 2 { await Task.yield() }
+        await s.refresh()
+        #expect(s.messages.count == 2)
+        gate.continuation.yield()
+        await asking.value
+        #expect(s.messages.map(\.id) == ["u1", "a1"])
+    }
+
     @Test func testAsk_keepsPartialTextAndMarksFailed_whenStreamBreaks() async {
         let s = store(api(calls: ChatCalls()), source: chunks([("delta", #"{"text":"Tegnap "}"#), ("done", doneJSON)], cutAfter: 1))
         await s.openDaily()

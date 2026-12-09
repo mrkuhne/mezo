@@ -68,6 +68,8 @@ final class RitmusEnvironment {
     @ObservationIgnored private let chatRef: ChatRef
     /// The Boop tab's chat (B3 Task 12); nil until `attachChat` (tests without a server leave it out).
     private(set) var chat: ChatStore?
+    /// The chat of "Az egy AI" slice 1 (mezo-r36n9.18): streamed answers, threads, disclosures. nil until `attachChat2`.
+    private(set) var chatStore: ChatStore2?
 
     /// The goals typed on the last 30 days (server days fetched once, plus the phone's own), for the overdue chips.
     private(set) var pastGoals: [PastGoal] = []
@@ -131,7 +133,10 @@ final class RitmusEnvironment {
             // A recording's transcript lands on the day (its journal line or its check-in's note).
             await ledger.applyDelivered(item, body: body)
             // A question asked without the net: the chat keeps the conversation and fetches Boop's answer.
-            if item.kind == .chatQuestion { await chatRef.store?.delivered(item, body: body) }
+            if item.kind == .chatQuestion {
+                await chatRef.store?.delivered(item, body: body)
+                await chatRef.store2?.delivered(item, body: body)
+            }
             // A captured meal's draft is computed: the room shows its confirmation card (nothing is saved here).
             if item.kind == .mealDraft { await me.env?.mealDraftsChanged() }
             // A cash expense reached the server: the Pénz area re-reads (its row stops waiting).
@@ -160,7 +165,7 @@ final class RitmusEnvironment {
 
     /// Lets the outbox's delivery listener ask the outbox itself (set once, right after creation).
     private final class OutboxRef: @unchecked Sendable { var outbox: Outbox? }
-    private final class ChatRef: @unchecked Sendable { weak var store: ChatStore? }
+    private final class ChatRef: @unchecked Sendable { weak var store: ChatStore?; weak var store2: ChatStore2? }
     private final class EnvRef: @unchecked Sendable { weak var env: RitmusEnvironment? }
 
     /// Set once when the user signs out (or another signs in): from then on nothing more goes out with this user's
@@ -387,6 +392,15 @@ final class RitmusEnvironment {
         chatRef.store = store
     }
 
+    /// Gives the Boop chat its store (mezo-r36n9.18): reads and the streamed answer go to the server directly; a question
+    /// asked without the net waits in this environment's outbox (sent by its own sender, title and mode included).
+    func attachChat2(api: ChatAPI, stream: ChatStreamClient?) {
+        let store = ChatStore2(api: api, stream: stream, outbox: outbox, directory: userDirectory, clock: clock,
+                               calendar: calendar)
+        chatStore = store
+        chatRef.store2 = store
+    }
+
     /// The user's own folder, the parent of `ledger`, `outbox`, `cache` (and the reminders file).
     static func userRoot(for userId: UUID, base: URL = .applicationSupportDirectory) -> URL {
         base.appendingPathComponent("boop-ritmus", isDirectory: true)
@@ -433,6 +447,7 @@ final class RitmusEnvironment {
         env.dayMarkersSource = { from, to in try await ritmus.fetchDayMarkers(from: from, to: to) }
         SupplementTickHub.bind(env)
         env.attachChat(client: client)
+        if let raw { env.attachChat2(api: .live(raw), stream: ChatStreamClient(raw: raw)) }
         env.watchNetwork()
         // Records into the outbox folder, where the `voice` sender looks for the files.
         env.recorder = VoiceJournal(directory: dirs.outbox)

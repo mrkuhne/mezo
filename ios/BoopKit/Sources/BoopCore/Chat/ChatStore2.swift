@@ -52,6 +52,7 @@ public final class ChatStore2 {
 
     /// Opens today's own conversation (or the empty start of it), then refreshes the list and the ready questions.
     public func openDaily() async {
+        guard !busy else { return }   // never under an answer that is arriving
         await refreshThreads()
         let today = Self.title(of: clock(), calendar)
         if let daily = threads.first(where: { $0.daily && $0.title == today }) {
@@ -70,6 +71,7 @@ public final class ChatStore2 {
     }
 
     public func open(_ id: String) async {
+        guard !busy else { return }
         if thread?.id != id {
             thread = threads.first { $0.id == id } ?? ChatThread(id: id, title: "", daily: false, web: false, lastAt: clock())
             messages = []
@@ -85,6 +87,11 @@ public final class ChatStore2 {
                 .filter { m in !loaded.contains { $0.id == m.id } }
             await addWaiting(threadId: id)
             saveCache()
+            // what the newest answer taught Boop, read once (a fresh answer polls in `append`)
+            if let last = loaded.last(where: { !$0.mine }), let q = last.turnUserMessageId, turnMemory[last.id] == nil,
+               let memory = try? await api.turnMemory(id, q), !memory.isEmpty {
+                turnMemory[last.id] = memory
+            }
         } catch {
             log.info("chat messages not fetched: \(error.localizedDescription, privacy: .public)")
         }

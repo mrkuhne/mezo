@@ -52,6 +52,13 @@ public struct ChatAPI: Sendable {
 }
 
 extension ChatAPI {
+    /// The same API with fixed ready questions (previews, tests).
+    public func withQuestions(_ questions: [String]) -> ChatAPI {
+        var api = self
+        api.readyQuestions = { questions }
+        return api
+    }
+
     /// The same API with the ready questions read from the server's day context.
     func withReadyQuestions(_ raw: RawJSONClient) -> ChatAPI {
         var api = self
