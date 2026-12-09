@@ -3944,14 +3944,15 @@
     "munkamenet": "Boop AI — mi látszik belőle"
   },
   "mezo-r36n9.327": {
-    "cim": "Boop a napról — rövid esti értékelés",
+    "cim": "Boop a napról — a tegnapi nap értékelése reggel és a Naplóban",
     "tipus": "Feladat",
     "szakasz": "B8 Az egy AI",
     "terulet": [
       "AI és memória",
+      "Ma",
       "Napló"
     ],
-    "mit_kapsz": "Az esti zárás végén Boop néhány mondatban értékeli a napodat, és ez a Naplóban a lezárt napnál visszanézhető. Pontszám nélkül.",
-    "munkamenet": ""
+    "mit_kapsz": "Reggel a Ma oldal Boop-kártyájának alján egy sor viszi Boop rövid értékeléséhez a tegnapodról (mi ment jól, mire figyelj ma); a Naplóban minden elmúlt nap ezzel kezdődik. Pontszám nélkül.",
+    "munkamenet": "Boop AI — mi látszik belőle"
   }
 }

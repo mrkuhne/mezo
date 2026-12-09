@@ -141,6 +141,7 @@ struct NaploDayDetail: View {
     /// The day's catch-ups (`mezo-r36n9.159`): built once the sheet is up, re-read after each cover closes.
     @Environment(\.trainClient) private var train
     @Environment(MorningStore.self) private var morning: MorningStore?
+    @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
     @Environment(\.workoutFolder) private var workoutFolder
     @State private var catchUp: NaploCatchUpModel?
     @State private var cover: NaploCover?
@@ -165,6 +166,7 @@ struct NaploDayDetail: View {
                                   onGym: { if let id = catchUp.gymTemplateId { gym = NaploGymDoor(id: id, title: catchUp.gymTitle ?? "edzés") } },
                                   onClose: { cover = .este })
             }
+            if let review = dayReviews?.review(for: date) { NapErtekelesCard(review: review) }
             if let close = day.close {
                 ClosedDayCard(rows: EsteFlow.summaryRows(for: close), quote: EsteFlow.quote(for: close, in: day, voiceFailed: false))
             }
@@ -175,6 +177,7 @@ struct NaploDayDetail: View {
             NaploMealPhotos(model: meals)
         }
         .task { if let food { await meals.load(food: food, date: date, calendar: env.calendar) } }
+        .task { if date < env.today { await dayReviews?.load(date) } }
         .task {
             let model = NaploCatchUpModel(env: env, date: date, train: train, morning: morning,
                                           liveWorkoutFile: workoutFolder.map(EdzesStore.sessionFile))

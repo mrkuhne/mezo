@@ -67,6 +67,7 @@ struct PreviewTransport: ClientTransport {
             throw URLError(.notConnectedToInternet)
         }
         if let reply = Self.testadatokReply(operationID, request, sent: sent) { return reply }
+        if let reply = Self.dayReviewReply(operationID, request) { return reply }
         if let reply = Self.morningReply(operationID, request, sent: sent) { return reply }
         if let reply = Self.chatReply(operationID, sent: sent) { return reply }
         if let reply = Self.foodReply(operationID, request, sent: sent) { return reply }
