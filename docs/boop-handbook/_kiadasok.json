@@ -2175,5 +2175,20 @@
       "mezo-r36n9.313"
     ],
     "mi_valtozott": "A beszélgetés + gombjával fotót készíthetsz vagy galériaképet választhatsz (legfeljebb négyet egy kérdéshez), és Boop a képek alapján válaszol: ételről, gépről, képernyőképről. Magától semmit nem rögzít. A képek a beszélgetésben maradnak, egy koppintással teljes képernyőn nyílnak, és Boop később is emlékszik, mi volt rajtuk. Net nélkül képes kérdés nem megy el, a képek a beíróban maradnak."
+  },
+  "8c13e5b4b": {
+    "cim": "Pulzusgörbe, pulzuszónák és fehérje az Aznapi mozgás oldalon",
+    "datum": "2026-12-09",
+    "verzio": "3.74.0",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app",
+      "Szerver"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.326"
+    ],
+    "mi_valtozott": "Ha az órád pulzusmintákat küldött, az Aznapi mozgás oldalon minden edzés blokkjában ott a pulzusgörbe, hogy hány percet töltöttél az egyes pulzuszónákban, és hogy mennyit esett a pulzusod az edzés utáni első percben; a szívterhelés is ezekből a mintákból számol. Edzőtermi napon a kereszthatások között egy sor megmondja, elég fehérje jött-e össze a regenerációhoz. A Huawei edzőtermi edzéseinél, ahol nincs pulzusminta, marad a csendes sor."
   }
 }
