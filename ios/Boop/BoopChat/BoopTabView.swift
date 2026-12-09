@@ -178,6 +178,7 @@ struct BoopTabView: View {
             .accessibilityAddTraits(.isHeader)
             Spacer()
             round("square.and.pencil", "Új beszélgetés") { chat?.newThread() }
+                .disabled(chat?.answering == true).opacity(chat?.answering == true ? 0.4 : 1)
             if onBack != nil { Color.clear.frame(width: 44, height: 44) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)

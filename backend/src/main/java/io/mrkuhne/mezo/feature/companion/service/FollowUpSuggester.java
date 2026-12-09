@@ -10,7 +10,9 @@ import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +46,13 @@ public class FollowUpSuggester {
     private final LlmCallContextHolder callContext;
     private final CompanionPreferencesService preferences;
 
+    /** Its own small pool (not the common ForkJoinPool): at most four suggestion calls at once, daemon threads. */
+    private static final ExecutorService POOL = Executors.newFixedThreadPool(4, r -> {
+        Thread t = new Thread(r, "follow-ups");
+        t.setDaemon(true);
+        return t;
+    });
+
     public List<String> suggest(UUID userId, UUID conversationId, AnswerMode mode, String question, String answer) {
         if (mode == AnswerMode.FAST || answer == null || answer.isBlank()
                 || !Boolean.TRUE.equals(safePreference(userId))) {
@@ -51,16 +60,18 @@ public class FollowUpSuggester {
         }
         UUID actor = LlmActorContext.capture();
         String userMessage = "Kérdés: " + question + "\n\nVálasz: " + answer;
+        Future<String> call = POOL.submit(() -> LlmActorContext.runAsCaptured(actor,
+                () -> callContext.runWith(new LlmCallContext("companion_chat", "follow_ups",
+                        "conversation", conversationId), () -> companionLlm.complete(PROMPT, userMessage))));
         try {
-            String raw = CompletableFuture.supplyAsync(() -> LlmActorContext.runAsCaptured(actor,
-                            () -> callContext.runWith(new LlmCallContext("companion_chat", "follow_ups",
-                                    "conversation", conversationId), () -> companionLlm.complete(PROMPT, userMessage))))
-                    .get(TIME_BOX_MS, TimeUnit.MILLISECONDS);
-            return parse(raw, question);
+            return parse(call.get(TIME_BOX_MS, TimeUnit.MILLISECONDS), question);
         } catch (InterruptedException e) {
+            call.cancel(true);
             Thread.currentThread().interrupt();
             return List.of();
         } catch (Exception e) {
+            // a slow call is stopped, not left running (and costing) after the answer went out
+            call.cancel(true);
             log.info("Follow-up suggestions skipped for conversation {}: {}", conversationId, e.toString());
             return List.of();
         }

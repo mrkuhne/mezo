@@ -72,7 +72,15 @@ public class ConversationService {
                 conversation.setTitle(truncateTitle(request.getTitle().strip()));
             } else if (conversation.isBoop()) {
                 // one conversation per day: named after the day, never after its first question
-                conversation.setTitle(BOOP_TITLE.format(ownerToday.today()));
+                String today = BOOP_TITLE.format(ownerToday.today());
+                // find-or-create (mezo-r36n9.18 review): two questions queued offline both ask for "today's" one
+                var existing = conversationRepository
+                        .findFirstByCreatedByAndChannelAndDailyTrueAndTitleAndDeletedFalseOrderByCreatedAtAsc(
+                                userId, conversation.getChannel(), today);
+                if (existing.isPresent()) {
+                    return mapper.toConversationResponse(existing.get());
+                }
+                conversation.setTitle(today);
                 conversation.setDaily(true);
             }
         }

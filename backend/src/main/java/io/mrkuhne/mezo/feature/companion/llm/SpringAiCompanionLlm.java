@@ -327,8 +327,11 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
                                         List<ToolCallback> tools, Map<String, Object> toolContext) {
         LlmCallContext context = llmCallContextHolder.get();
         var actor = LlmActorContext.capture();
+        // mezo-r36n9.18: the defer body runs on subscribe, after the caller's AnswerMode.bind has unwound - capture
+        // the mode now and re-bind it there, or thinking/fast lose their reasoning level on the streamed path.
+        AnswerMode mode = AnswerMode.current();
 
-        return Flux.defer(() -> LlmActorContext.runAsCaptured(actor, () -> {
+        return Flux.defer(() -> mode.bind(() -> LlmActorContext.runAsCaptured(actor, () -> {
             long startedAt = System.nanoTime();
             AtomicReference<ChatResponse> lastChunk = new AtomicReference<>();
             AtomicBoolean recordedOnce = new AtomicBoolean(false);
@@ -362,7 +365,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
                             cancelRecord(spec, lastChunk.get(), answer.toString(), startedAt, context, tally)));
                     }
                 });
-        })).handle((response, sink) -> {
+        }))).handle((response, sink) -> {
             // Same emission shape as ChatClient's own stream().content(): null AND empty chunks are
             // dropped (the final usage-only chunk carries no text) — the SSE contract is unchanged.
             String text = textOf(response);

@@ -145,12 +145,21 @@ public struct ChatStreamClient: Sendable {
                 } catch let error as ChatStreamError {
                     continuation.finish(throwing: error)
                 } catch {
-                    continuation.finish(throwing: (error as? URLError).map { _ in ChatStreamError.offline } ?? error)
+                    // only a request that never left the phone is "offline" (queued for later); a timeout or a
+                    // dropped connection after sending is a broken answer — the server may already have the question
+                    if let url = error as? URLError, ChatStreamClient.neverSent.contains(url.code) {
+                        continuation.finish(throwing: ChatStreamError.offline)
+                    } else {
+                        continuation.finish(throwing: error)
+                    }
                 }
             }
             continuation.onTermination = { _ in task.cancel() }
         }
     }
+
+    static let neverSent: Set<URLError.Code> = [.notConnectedToInternet, .cannotConnectToHost, .cannotFindHost,
+                                                .dataNotAllowed, .internationalRoamingOff, .dnsLookupFailed]
 
     private static let streamSession: URLSession = {
         let config = URLSessionConfiguration.default

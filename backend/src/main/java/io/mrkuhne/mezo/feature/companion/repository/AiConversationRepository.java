@@ -20,4 +20,8 @@ public interface AiConversationRepository extends OwnedRepository<AiConversation
     List<AiConversationEntity> findAllOwned(UUID createdBy);
 
     Optional<AiConversationEntity> findByIdAndCreatedByAndDeletedFalse(UUID id, UUID createdBy);
+
+    /** mezo-r36n9.18: the day's own Boop conversation, if it exists (find-or-create, so two offline questions share it). */
+    Optional<AiConversationEntity> findFirstByCreatedByAndChannelAndDailyTrueAndTitleAndDeletedFalseOrderByCreatedAtAsc(
+            UUID createdBy, String channel, String title);
 }

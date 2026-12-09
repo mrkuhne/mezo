@@ -96,6 +96,55 @@ struct ChatStore2Tests {
         #expect(s.messages.map(\.id) == ["u1", "a1"])
     }
 
+    @Test func testAsk_marksFailedNotQueued_whenConnectionDropsAfterAFrame() async {
+        let dir = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let outbox = Outbox(directory: dir, sender: OfflineSender(), clock: { Date() }, calendar: budapest) { _, _ in }
+        let s = store(api(calls: ChatCalls()), source: chunks([("tool", #"{"name":"get_calendar"}"#)], error: ChatStreamError.offline),
+                      outbox: outbox)
+        await s.openDaily()
+        await s.ask("Miért?", online: true)
+        #expect(s.messages.first?.state == .failed)
+        #expect(await outbox.pending.isEmpty)
+    }
+
+    @Test func testRetry_ofAFailedOutboxQuestion_goesThroughTheOutboxOnly() async throws {
+        let dir = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let calls = ChatCalls()
+        let outbox = Outbox(directory: dir, sender: OfflineSender(), clock: { Date() }, calendar: budapest) { _, _ in }
+        let s = store(api(calls: calls), source: chunks([("done", doneJSON)]), outbox: outbox)
+        await s.openDaily()
+        await s.ask("Mennyit aludtam?", online: false)
+        let id = try #require(s.messages.first?.id)
+        s.markFailedForTest(id)
+        await s.retry(id, online: true)
+        #expect(await calls.log.isEmpty)          // no conversation created, nothing streamed
+        #expect(s.messages.count == 1 && s.messages[0].state == .queued)
+    }
+
+    @Test func testNewThread_isIgnored_whileAnAnswerArrives() async {
+        let gate = AsyncStream<Void>.makeStream()
+        let source: ChatStreamClient.Source = { _ in
+            AsyncThrowingStream { c in
+                Task {
+                    c.yield(Data("event: delta\ndata: {\"text\":\"Teg\"}\n\n".utf8))
+                    for await _ in gate.stream { break }
+                    c.yield(Data("event: done\ndata: \(doneJSON)\n\n".utf8))
+                    c.finish()
+                }
+            }
+        }
+        let s = store(api(calls: ChatCalls()), source: source)
+        await s.openDaily()
+        let asking = Task { await s.ask("Miért?", online: true) }
+        while s.messages.count < 2 { await Task.yield() }
+        s.newThread()
+        #expect(!s.draftingThread && s.messages.count == 2)
+        gate.continuation.yield()
+        await asking.value
+    }
+
     @Test func testAsk_keepsPartialTextAndMarksFailed_whenStreamBreaks() async {
         let s = store(api(calls: ChatCalls()), source: chunks([("delta", #"{"text":"Tegnap "}"#), ("done", doneJSON)], cutAfter: 1))
         await s.openDaily()

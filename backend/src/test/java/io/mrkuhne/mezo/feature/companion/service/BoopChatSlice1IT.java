@@ -128,6 +128,8 @@ class BoopChatSlice1IT extends AbstractIntegrationTest {
         UUID user = databasePopulator.populateUser("slice1-threads@test.local");
         UUID daily = boop(user, null);
         UUID thread = boop(user, "Edzésterv a nyárra");
+        // find-or-create: a second untitled Boop conversation the same day is the same daily one
+        assertThat(boop(user, null)).isEqualTo(daily);
 
         AiConversationEntity dailyRow = conversationRepository.findById(daily).orElseThrow();
         AiConversationEntity threadRow = conversationRepository.findById(thread).orElseThrow();

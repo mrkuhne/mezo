@@ -35,6 +35,8 @@ public final class ChatStore2 {
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let sleep: @Sendable (Double) async -> Void
     @ObservationIgnored private var busy = false
+    /// The outbox delivered a question while an answer was arriving: re-read the conversation once it has.
+    @ObservationIgnored private var reloadAfterAnswer = false
     @ObservationIgnored private let log = Logger(subsystem: "io.mrkuhne.boop", category: "chat")
 
     public init(api: ChatAPI, stream: ChatStreamClient?, outbox: Outbox?, directory: URL?,
@@ -99,6 +101,7 @@ public final class ChatStore2 {
 
     /// A new, separate conversation: empty until its first question, which becomes its title.
     public func newThread() {
+        guard !busy else { return }   // the arriving answer belongs to the open conversation
         thread = nil; draftingThread = true; messages = []; lookingUp = []
     }
 
@@ -128,16 +131,33 @@ public final class ChatStore2 {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !busy else { return false }
         busy = true
-        defer { busy = false }
         let mine = ChatMessage(id: "local-\(UUID().uuidString)", mine: true, text: text, state: online ? .shown : .queued)
         messages.append(mine)
         await deliver(mine, online: online)
+        await settle()
         return true
+    }
+
+    /// Ends an answer; a delivery that arrived meanwhile is read back now.
+    private func settle() async {
+        busy = false
+        if reloadAfterAnswer {
+            reloadAfterAnswer = false
+            await refreshThreads()
+            if let thread { await open(thread.id) }
+        }
     }
 
     /// *Újra* on a question that did not go out, or on an answer that broke off.
     public func retry(_ id: String, online: Bool) async {
         guard !busy, let i = messages.firstIndex(where: { $0.id == id && $0.state == .failed }) else { return }
+        // a question that failed in the outbox is retried there — sending it here too would ask it twice
+        if let outbox, id.hasPrefix("local-"), let uuid = UUID(uuidString: String(id.dropFirst("local-".count))),
+           await outbox.isQueued(uuid) {
+            messages[i].state = .queued
+            await outbox.retry(uuid)
+            return
+        }
         busy = true
         defer { busy = false }
         var question = messages[i]
@@ -175,8 +195,10 @@ public final class ChatStore2 {
         }
         let answerId = "local-answer-\(UUID().uuidString)"
         var started = false
+        var heard = false   // any frame arrived: the server has the question, so never queue it again
         do {
             for try await event in stream.stream(conversationId: threadId, text: question.text, mode: mode) {
+                heard = true
                 switch event {
                 case .phase: break
                 case .tool(let name):
@@ -196,7 +218,7 @@ public final class ChatStore2 {
                     return
                 }
             }
-        } catch ChatStreamError.offline where !started {
+        } catch ChatStreamError.offline where !started && !heard {
             await enqueue(question)
             return
         } catch {
@@ -266,6 +288,7 @@ public final class ChatStore2 {
         guard item.kind == .chatQuestion else { return }
         let reply = body.flatMap { RitmusPayload.decode(ChatReply.self, from: $0) }
         let target = reply?.conversationId.uuidString.lowercased()
+        guard !busy else { reloadAfterAnswer = true; return }
         await refreshThreads()
         if let target, thread == nil || thread?.id.lowercased() == target {
             messages.removeAll { $0.id == "local-\(item.id.uuidString)" }
@@ -366,7 +389,7 @@ public final class ChatStore2 {
     /// False when the server refused.
     @discardableResult
     public func delete(_ id: String, forgetLearned: Bool) async -> Bool {
-        guard let t = threads.first(where: { $0.id == id }), !t.daily else { return false }
+        guard !busy, let t = threads.first(where: { $0.id == id }), !t.daily else { return false }
         do {
             if forgetLearned { try await api.forgetLearned(id) }
             try await api.delete(id)
@@ -415,6 +438,10 @@ public final class ChatStore2 {
     }
 
     // MARK: - Helpers
+
+    #if DEBUG
+    func markFailedForTest(_ id: String) { mark(id, .failed) }
+    #endif
 
     private func mark(_ id: String, _ state: ChatMessage.State) {
         if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].state = state }
