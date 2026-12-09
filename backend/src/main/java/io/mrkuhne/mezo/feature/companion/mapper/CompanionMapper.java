@@ -71,6 +71,9 @@ public interface CompanionMapper {
                         : MessageResponse.ModeEnum.fromValue(entity.getAnswerMode()))
                 .followUps(entity.getFollowUps() == null ? new java.util.ArrayList<>()
                         : new java.util.ArrayList<>(entity.getFollowUps()))
+                // mezo-r36n9.313: the photos sent with a question
+                .photoIds(entity.getPhotoIds() == null ? new java.util.ArrayList<>()
+                        : new java.util.ArrayList<>(entity.getPhotoIds()))
                 .degraded(entity.isDegraded())
                 .turnUserMessageId(turnUserMessageId)
                 .build();

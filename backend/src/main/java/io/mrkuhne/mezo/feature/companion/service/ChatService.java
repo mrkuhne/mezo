@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
+import io.mrkuhne.mezo.feature.companion.llm.TurnImages;
 
 import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
@@ -229,6 +230,9 @@ public class ChatService {
     private final RelevantFacts relevantFacts;
     private final FollowUpSuggester followUpSuggester;
     private final FollowUpStore followUpStore;
+    /** mezo-r36n9.313 — the photos sent with a question. */
+    private final ChatPhotoService chatPhotoService;
+    private final PhotoNoteWriter photoNoteWriter;
     private final ConversationHistory conversationHistory;
     private final PersonalContextAssembler personalContextAssembler;
     /** S8 (mezo-d6ivw.12) — "ezt ne jegyezd meg": the forget pre-screen's writer. */
@@ -256,12 +260,12 @@ public class ChatService {
     public record PreparedTurn(UUID conversationId, UUID userMessageId, String systemPrompt,
                                String turnContext, List<Turn> history, String userContent,
                                List<RefsEnvelope.Ref> recalledRefs, RecalledMemoriesEnvelope recalled,
-                               TurnGear gear, LocalDate today, AnswerMode mode) {
+                               TurnGear gear, LocalDate today, AnswerMode mode, TurnImages photos) {
         public PreparedTurn(UUID conversationId, UUID userMessageId, String systemPrompt, String turnContext,
                             List<Turn> history, String userContent, List<RefsEnvelope.Ref> recalledRefs,
                             RecalledMemoriesEnvelope recalled, TurnGear gear, LocalDate today) {
             this(conversationId, userMessageId, systemPrompt, turnContext, history, userContent, recalledRefs,
-                    recalled, gear, today, AnswerMode.ADAPTIVE);
+                    recalled, gear, today, AnswerMode.ADAPTIVE, TurnImages.NONE);
         }
     }
 
@@ -275,19 +279,32 @@ public class ChatService {
     @Transactional
     public PreparedTurn prepareTurn(UUID userId, UUID conversationId, SendMessageRequest request) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
+        List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         LocalDate today = today(conversation);
         List<Turn> history = historyFor(userId, conversation);
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
         RoutedContext routed = routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten);
         AiMessageEntity userRow = markForgetRow(persistMessage(conversation, userId, AiMessageEntity.ROLE_USER,
                 request.getContent(), null, null, null, false, null), forgotten);
+        attachPhotos(userId, conversationId, userRow, photoIds, request.getContent());
         recordSeedReply(userId, conversation, request.getContent());
         touchConversation(conversation, request.getContent());
         return new PreparedTurn(conversationId, userRow.getId(), routed.systemPrompt(),
                 routed.turnContext(), history, request.getContent(),
                 routed.memory().refs(),
                 RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
-                routed.gear(), today, AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue()));
+                routed.gear(), today, AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue()),
+                new TurnImages(request.getContent(), chatPhotoService.load(userId, photoIds)));
+    }
+
+    /** mezo-r36n9.313: keeps the question's photo ids on its row (history, the bubble, the later note). */
+    private void attachPhotos(UUID userId, UUID conversationId, AiMessageEntity userRow, List<UUID> photoIds,
+            String question) {
+        if (!photoIds.isEmpty()) {
+            userRow.setPhotoIds(new java.util.ArrayList<>(photoIds));
+            messageRepository.save(userRow);
+            photoNoteWriter.writeLater(userId, conversationId, userRow.getId(), question, photoIds);
+        }
     }
 
     /**
@@ -334,11 +351,14 @@ public class ChatService {
     public MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request) {
         // mezo-r36n9.18: the answer mode is bound for the whole turn (router + planner read it)
         AnswerMode mode = AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue());
-        return mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode));
+        // mezo-r36n9.313: the question's photos are checked first (ownership, at most four) and bound for the turn
+        List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
+        TurnImages photos = new TurnImages(request.getContent(), chatPhotoService.load(userId, photoIds));
+        return photos.bind(() -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds)));
     }
 
     private MessageResponse sendMessageInMode(UUID userId, UUID conversationId, SendMessageRequest request,
-            AnswerMode mode) {
+            AnswerMode mode, List<UUID> photoIds) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
 
         // Prompt order: see assembleSystemPrompt. The history travels as real prior messages
@@ -355,6 +375,7 @@ public class ChatService {
 
         AiMessageEntity userRow = markForgetRow(persistMessage(conversation, userId, AiMessageEntity.ROLE_USER,
                 request.getContent(), null, null, null, false, null), forgotten);
+        attachPhotos(userId, conversationId, userRow, photoIds, request.getContent());
         recordSeedReply(userId, conversation, request.getContent());
         // V0.5: tools registered on the turn; the audit lands in the assistant row's envelopes
         ToolCallAudit audit = toolRegistry.newTurnAudit();
@@ -1043,7 +1064,7 @@ public class ChatService {
                 .filter(message -> message.getContent() != null && !message.getContent().isBlank())
                 .map(message -> new Turn(
                         AiMessageEntity.ROLE_USER.equals(message.getRole()) ? Role.USER : Role.ASSISTANT,
-                        message.getContent()))
+                        ChatPhotoService.withPhotoNote(message, message.getContent())))
                 .toList();
     }
 

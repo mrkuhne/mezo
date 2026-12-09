@@ -304,6 +304,74 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/conversation/{conversationId}/photo:
+    post:
+      tags: [Companion]
+      operationId: uploadChatPhoto
+      summary: 'mezo-r36n9.313 — upload one photo for a chat question; send its id in SendMessageRequest.photoIds'
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary, description: 'JPEG or PNG, at most 4 MB (the app sends a 2048 px JPEG).' }
+      responses:
+        '201':
+          description: The stored photo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatPhotoResponse' }
+        '400':
+          description: Empty, too large or not an image
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Conversation not found (or owned by someone else)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/photo/{photoId}:
+    get:
+      tags: [Companion]
+      operationId: getChatPhoto
+      summary: 'mezo-r36n9.313 — the bytes of one chat photo (owner only), with an ETag'
+      parameters:
+        - name: photoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The photo bytes
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '304':
+          description: Not modified (If-None-Match matched)
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Photo not found (or owned by someone else)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
   /api/companion/conversation/{conversationId}/turn-memory:
     get:
       tags: [Companion]
@@ -1346,6 +1414,11 @@ components:
         content: { type: string }
         createdAt: { type: string, format: date-time }
         mode: { type: string, nullable: true, enum: [adaptive, thinking, fast], description: 'mezo-r36n9.18 — the answer mode this answer was made in; null on user rows and older answers.' }
+        photoIds:
+          type: array
+          maxItems: 4
+          description: 'mezo-r36n9.313 — photos sent with this question (user rows); load each from GET /api/companion/photo/{photoId}. Empty otherwise.'
+          items: { type: string, format: uuid }
         followUps:
           type: array
           maxItems: 3
@@ -1459,6 +1532,16 @@ components:
             mezo-r36n9.18 — answer mode. adaptive (absent) = today's smart model and reasoning; thinking = smart
             model at the highest reasoning level; fast = the cheap model, low reasoning, at most one look-up round.
             A budget-degraded account still gets the cheap model whatever the mode.
+        photoIds:
+          type: array
+          maxItems: 4
+          description: 'mezo-r36n9.313 — photos uploaded to this conversation with POST .../photo; Boop sees them on this turn.'
+          items: { type: string, format: uuid }
+    ChatPhotoResponse:
+      type: object
+      required: [photoId]
+      properties:
+        photoId: { type: string, format: uuid }
     KnowledgeFactResponse:
       type: object
       required: [id, factText, category, source, owner, reinforcementCount, includeInPrompt, createdAt, provenance]

@@ -50,7 +50,7 @@ public class ConversationHistory {
      * rows, a future writer). That must degrade, never throw — prompt assembly may not fail a turn.
      */
     public String render(AiMessageEntity row) {
-        StringBuilder text = new StringBuilder(row.getContent());
+        StringBuilder text = new StringBuilder(ChatPhotoService.withPhotoNote(row, row.getContent()));
         var outcomes = row.getToolOutcomes() == null ? null : row.getToolOutcomes().outcomes();
         if (outcomes == null) {
             return text.toString();

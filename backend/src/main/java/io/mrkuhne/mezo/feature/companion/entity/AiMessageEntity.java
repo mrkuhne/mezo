@@ -91,6 +91,16 @@ public class AiMessageEntity extends OwnedEntity {
     @Column(name = "follow_ups", columnDefinition = "jsonb")
     private java.util.List<String> followUps;
 
+    /** mezo-r36n9.313: stored_image ids sent with this user question (at most 4) — null when none. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "photo_ids", columnDefinition = "jsonb")
+    private java.util.List<java.util.UUID> photoIds;
+
+    /** mezo-r36n9.313: a short description of {@link #photoIds}, written after the answer — later turns'
+     *  history carries it instead of the bytes. */
+    @Column(name = "photo_note", columnDefinition = "text")
+    private String photoNote;
+
     /** V1.3: true when the advisor chain rejected the answer even after the corrective retry. */
     @Column(nullable = false)
     private boolean degraded;

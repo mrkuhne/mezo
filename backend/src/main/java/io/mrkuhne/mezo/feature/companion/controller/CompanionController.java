@@ -1,5 +1,14 @@
 package io.mrkuhne.mezo.feature.companion.controller;
 
+import io.mrkuhne.mezo.api.dto.ChatPhotoResponse;
+import io.mrkuhne.mezo.common.image.StoredImage;
+import io.mrkuhne.mezo.feature.companion.service.ChatPhotoService;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
 import io.mrkuhne.mezo.api.controller.CompanionApi;
 import io.mrkuhne.mezo.api.dto.AboutMeResponse;
 import io.mrkuhne.mezo.api.dto.ConversationRenameRequest;
@@ -66,6 +75,7 @@ public class CompanionController implements CompanionApi {
     private final AboutMeService aboutMeService;
     private final CompanionMapper mapper;
     private final CurrentUserId currentUserId;
+    private final ChatPhotoService chatPhotoService;
 
     @Override
     public List<ConversationResponse> listConversations() {
@@ -80,6 +90,24 @@ public class CompanionController implements CompanionApi {
     @Override
     public ConversationResponse renameConversation(UUID conversationId, ConversationRenameRequest request) {
         return conversationService.rename(currentUserId.get(), conversationId, request);
+    }
+
+    @Override
+    public ChatPhotoResponse uploadChatPhoto(UUID conversationId, MultipartFile photo) {
+        return new ChatPhotoResponse().photoId(chatPhotoService.upload(currentUserId.get(), conversationId, photo));
+    }
+
+    /** mezo-r36n9.313: a chat photo never changes under its id, so it may be cached for good. */
+    @Override
+    public Resource getChatPhoto(UUID photoId) {
+        StoredImage image = chatPhotoService.get(currentUserId.get(), photoId);
+        if (RequestContextHolder.currentRequestAttributes() instanceof ServletRequestAttributes attrs
+            && attrs.getResponse() instanceof HttpServletResponse response) {
+            response.setHeader("Cache-Control", "private, max-age=31536000, immutable");
+            response.setHeader("X-Content-Type-Options", "nosniff");
+            response.setContentType(image.contentType());
+        }
+        return new ByteArrayResource(image.bytes());
     }
 
     @Override

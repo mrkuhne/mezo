@@ -43,6 +43,8 @@ public class ConversationService {
     private final PatternRepository patternRepository;
     /** Boop B3 (mezo-r36n9.13) — a Boop conversation is titled with the owner's date. */
     private final OwnerToday ownerToday;
+    /** mezo-r36n9.313 — the photos sent in a conversation are deleted with it. */
+    private final io.mrkuhne.mezo.common.image.ImageStore imageStore;
 
     /** "2026. november 12." — the title of the day's Boop conversation (spec §7.6). */
     static final DateTimeFormatter BOOP_TITLE = DateTimeFormatter.ofPattern("yyyy. MMMM d.", Locale.of("hu"));
@@ -132,6 +134,13 @@ public class ConversationService {
             throw new SystemRuntimeErrorException(
                     SystemMessage.error("COMPANION_DAILY_CONVERSATION").build(), HttpStatus.CONFLICT);
         }
+        // mezo-r36n9.313: the photos sent in it go with it (the bytes are the only heavy, private part)
+        List<UUID> photos = messageRepository
+                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversationId, userId).stream()
+                .filter(m -> m.getPhotoIds() != null)
+                .flatMap(m -> m.getPhotoIds().stream())
+                .toList();
+        imageStore.deleteAll(userId, photos);
         conversationRepository.delete(conversation);
     }
 
