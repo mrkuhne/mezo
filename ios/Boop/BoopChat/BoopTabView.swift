@@ -73,6 +73,11 @@ struct BoopTabView: View {
     @State private var drawer = false
     @State private var modeOpen = false
     @State private var settings = false
+    // SPIKE mezo-r36n9.313: photos
+    @State private var attachOpen = false
+    @State private var photos: [UIImage] = []
+    @State private var sentPhotos: [String: [UIImage]] = [:]
+    @State private var viewer: PhotoViewing?
     @FocusState private var typing: Bool
 
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
@@ -107,7 +112,8 @@ struct BoopTabView: View {
                 ChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
                              busy: chat?.answering == true, recording: recording, transcribing: transcribing,
                              micAvailable: micAvailable, micUsable: ritmus?.recorder != nil, typing: $typing,
-                             onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: openCapture)
+                             onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: { attachOpen = true },
+                             photos: photos, onRemovePhoto: { photos.remove(at: $0) })
             }
             .keepsKeyboard()
             .padding(.bottom, typing ? 8 : 20)
@@ -127,6 +133,15 @@ struct BoopTabView: View {
                     .zIndex(3)
             }
         }
+        .sheet(isPresented: $attachOpen) {
+            ChatAttachSheet(
+                onCamera: { attachOpen = false; addSamples(1) },
+                onGallery: { attachOpen = false; addSamples(3) },
+                onMeal: { attachOpen = false; openCapture() })
+        }
+        .fullScreenCover(item: $viewer) { v in
+            ChatPhotoViewer(photos: v.photos, index: v.index) { viewer = nil }
+        }
         .sheet(isPresented: $settings) {
             if let chat { ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } } }
         }
@@ -137,6 +152,18 @@ struct BoopTabView: View {
             switch UserDefaults.standard.string(forKey: "previewOpen") {
             case "chatDrawer": drawer = true
             case "chatSettings": settings = true
+            default: break
+            }
+            switch UserDefaults.standard.string(forKey: "previewDetail") {
+            case "chatAttach": attachOpen = true
+            case "chatPhotoPick": addSamples(3); input = "Jó ez így edzés előtt?"
+            case "chatPhotoSent":
+                photos = Array(ChatPhotoSamples.all.prefix(2)); input = "Jó ez így edzés előtt?"; send()
+            case "chatPhotoView":
+                if let q = chat?.messages.first(where: \.mine) { sentPhotos[q.text] = ChatPhotoSamples.all }
+                if UserDefaults.standard.string(forKey: "previewDetail") == "chatPhotoView" {
+                    viewer = PhotoViewing(photos: ChatPhotoSamples.all, index: 0)
+                }
             default: break
             }
             #endif
@@ -272,11 +299,19 @@ struct BoopTabView: View {
 
     private func mine(_ m: ChatMessage, _ chat: ChatStore2) -> some View {
         VStack(alignment: .trailing, spacing: 6) {
-            HStack {
-                Spacer(minLength: 50)
-                Text(m.text).font(.body).foregroundStyle(VK.ink).padding(14)
-                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
-                    .textSelection(.enabled)
+            if let shots = sentPhotos[m.text], !shots.isEmpty {
+                HStack {
+                    Spacer(minLength: 50)
+                    ChatPhotoGrid(photos: shots) { i in viewer = PhotoViewing(photos: shots, index: i) }
+                }
+            }
+            if !m.text.isEmpty {
+                HStack {
+                    Spacer(minLength: 50)
+                    Text(m.text).font(.body).foregroundStyle(VK.ink).padding(14)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
+                        .textSelection(.enabled)
+                }
             }
             if m.state == .failed {
                 Button { retry(m.id) } label: {
@@ -313,8 +348,10 @@ struct BoopTabView: View {
 
     /// While Boop answers the text stays in the field (send is dimmed); it is cleared only once the question is taken.
     private func send() {
-        let text = input
+        var text = input
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !photos.isEmpty { text = "Mit látsz a képen?" }
         guard let chat, !chat.answering, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        if !photos.isEmpty { sentPhotos[text] = photos; photos = [] }
         input = ""
         Task { if !(await ask(text)), input.isEmpty { input = text } }
     }
@@ -365,5 +402,21 @@ enum ChatStore2Title {
         f.locale = Locale(identifier: "hu")
         f.dateFormat = pattern
         return f.string(from: Date())
+    }
+}
+
+
+/// SPIKE mezo-r36n9.313
+struct PhotoViewing: Identifiable {
+    let id = UUID()
+    let photos: [UIImage]
+    let index: Int
+}
+
+extension BoopTabView {
+    fileprivate func addSamples(_ n: Int) {
+        #if DEBUG
+        photos = Array((photos + ChatPhotoSamples.all).prefix(4)).prefix(max(photos.count + n, 1)).map { $0 }
+        #endif
     }
 }

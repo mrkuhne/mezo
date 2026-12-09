@@ -36,6 +36,8 @@ struct ChatComposer: View {
     let onAsk: (String) -> Void
     let onMic: () -> Void
     let onPlus: () -> Void
+    var photos: [UIImage] = []
+    var onRemovePhoto: (Int) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
@@ -59,6 +61,7 @@ struct ChatComposer: View {
 
     private var field: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if !photos.isEmpty { ChatPhotoStrip(photos: photos, onRemove: onRemovePhoto) }
             TextField("", text: $input, prompt: Text(prompt).foregroundStyle(VK.fg.opacity(0.45)), axis: .vertical)
                 .lineLimit(1...5)
                 .font(.body).foregroundStyle(VK.ink)
@@ -70,7 +73,7 @@ struct ChatComposer: View {
                     Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
                         .frame(width: 44, height: 44).background(Circle().fill(VK.track).padding(4))
                 }
-                .buttonStyle(.plain).accessibilityLabel("Étel rögzítése")
+                .buttonStyle(.plain).accessibilityLabel("Küldés: fotó, galéria vagy étel")
                 Button { withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) { modeOpen.toggle() } } label: {
                     HStack(spacing: 6) {
                         Image(systemName: mode.symbol).font(.footnote.weight(.semibold))
@@ -82,7 +85,7 @@ struct ChatComposer: View {
                 }
                 .buttonStyle(.plain).accessibilityLabel("Válaszmód: \(mode.title)")
                 Spacer()
-                if input.trimmingCharacters(in: .whitespaces).isEmpty || recording {
+                if (input.trimmingCharacters(in: .whitespaces).isEmpty && photos.isEmpty) || recording {
                     Button(action: onMic) {
                         Image(systemName: recording ? "stop.fill" : "mic.fill").font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(recording ? VK.ground : VK.ink2)
@@ -110,7 +113,9 @@ struct ChatComposer: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
     }
 
-    private var prompt: String { recording ? "Hallgatlak…" : transcribing ? "Leírom…" : "Kérdezd Boopot…" }
+    private var prompt: String {
+        recording ? "Hallgatlak…" : transcribing ? "Leírom…" : photos.isEmpty ? "Kérdezd Boopot…" : "Kérdezz a képről…"
+    }
 }
 
 /// The mode menu over the composer.
