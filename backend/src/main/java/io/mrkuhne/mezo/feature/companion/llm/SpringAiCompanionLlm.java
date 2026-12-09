@@ -330,8 +330,10 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
         // mezo-r36n9.18: the defer body runs on subscribe, after the caller's AnswerMode.bind has unwound - capture
         // the mode now and re-bind it there, or thinking/fast lose their reasoning level on the streamed path.
         AnswerMode mode = AnswerMode.current();
+        // mezo-r36n9.313: the same for the turn's photos — the request is built inside the defer.
+        TurnImages photos = TurnImages.current();
 
-        return Flux.defer(() -> mode.bind(() -> LlmActorContext.runAsCaptured(actor, () -> {
+        return Flux.defer(() -> mode.bind(() -> photos.bind(() -> LlmActorContext.runAsCaptured(actor, () -> {
             long startedAt = System.nanoTime();
             AtomicReference<ChatResponse> lastChunk = new AtomicReference<>();
             AtomicBoolean recordedOnce = new AtomicBoolean(false);
@@ -365,7 +367,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
                             cancelRecord(spec, lastChunk.get(), answer.toString(), startedAt, context, tally)));
                     }
                 });
-        }))).handle((response, sink) -> {
+        })))).handle((response, sink) -> {
             // Same emission shape as ChatClient's own stream().content(): null AND empty chunks are
             // dropped (the final usage-only chunk carries no text) — the SSE contract is unchanged.
             String text = textOf(response);
@@ -481,7 +483,17 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
             .options(optionsFor(model, tier, !tools.isEmpty()))
             .system(systemPrompt)
             .messages(messages)
-            .user(userMessage)
+            .user(u -> {
+                // mezo-r36n9.313: the photos sent with this turn's question ride its user message
+                List<InlineImage> turnPhotos = TurnImages.current().imagesFor(userMessage);
+                u.text(turnPhotos.isEmpty() ? userMessage : TurnImages.instruction(turnPhotos.size()) + userMessage);
+                for (InlineImage img : turnPhotos) {
+                    u.media(Media.builder()
+                        .mimeType(MimeTypeUtils.parseMimeType(img.mimeType()))
+                        .data(new ByteArrayResource(img.bytes()))
+                        .build());
+                }
+            })
             .advisors(a -> a.param(LlmRoundUsage.CONTEXT_KEY, tally));
         if (!tools.isEmpty()) {
             // tools(Object...) is the unified 2.0 registration API (toolCallbacks(..) is deprecated)

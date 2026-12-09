@@ -38,11 +38,17 @@ public final class ChatStore2 {
     /// The outbox delivered a question while an answer was arriving: re-read the conversation once it has.
     @ObservationIgnored private var reloadAfterAnswer = false
     @ObservationIgnored private let log = Logger(subsystem: "io.mrkuhne.boop", category: "chat")
+    /// The bytes of chat photos (mezo-r36n9.313) — the bubbles read them from here.
+    @ObservationIgnored public let photos: ChatPhotoCache
+    /// Prepared photos of a question not uploaded yet, by question id (dropped once they are on the server).
+    @ObservationIgnored private var pendingPhotos: [String: [Data]] = [:]
 
     public init(api: ChatAPI, stream: ChatStreamClient?, outbox: Outbox?, directory: URL?,
                 clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current,
                 sleep: @escaping @Sendable (Double) async -> Void = { try? await Task.sleep(for: .seconds($0)) }) {
         self.api = api; self.stream = stream; self.outbox = outbox; self.clock = clock; self.sleep = sleep
+        let fetch = api.photo
+        self.photos = ChatPhotoCache(directory: directory, fetch: { try await fetch($0) })
         var greg = Calendar(identifier: .gregorian)
         greg.timeZone = calendar.timeZone
         self.calendar = greg
@@ -125,13 +131,24 @@ public final class ChatStore2 {
 
     // MARK: - Asking
 
-    /// Asks Boop. False when not taken (empty, or an answer is still arriving) — the composer keeps the text.
+    /// Asks Boop. False when not taken (empty, an answer is still arriving, or photos without the net — a photo
+    /// question never waits in the outbox) — the composer keeps the text and the photos.
+    /// `photos` are prepared JPEGs (`ChatPhotoPrep`), at most four; with photos the text may be empty.
     @discardableResult
-    public func ask(_ raw: String, online: Bool) async -> Bool {
-        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !busy else { return false }
+    public func ask(_ raw: String, photos prepared: [Data] = [], online: Bool) async -> Bool {
+        let shots = Array(prepared.prefix(ChatPhotoPrep.maxPerQuestion))
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty, !shots.isEmpty { text = Self.photoOnlyQuestion }
+        guard !text.isEmpty, !busy, shots.isEmpty || online else { return false }
         busy = true
-        let mine = ChatMessage(id: "local-\(UUID().uuidString)", mine: true, text: text, state: online ? .shown : .queued)
+        let id = "local-\(UUID().uuidString)"
+        let keys = shots.map { data -> String in
+            let key = "local-photo-\(UUID().uuidString)"
+            photos.put(data, for: key)
+            return key
+        }
+        if !shots.isEmpty { pendingPhotos[id] = shots }
+        let mine = ChatMessage(id: id, mine: true, text: text, state: online ? .shown : .queued, photoIds: keys)
         messages.append(mine)
         await deliver(mine, online: online)
         await settle()
@@ -178,12 +195,19 @@ public final class ChatStore2 {
     }
 
     private func deliver(_ question: ChatMessage, online: Bool) async {
-        guard online else { await enqueue(question); return }
+        let withPhotos = !question.photos.isEmpty
+        guard online else {
+            if withPhotos { mark(question.id, .failed) } else { await enqueue(question) }
+            return
+        }
         answering = true
         lookingUp = []
         defer { answering = false; lookingUp = [] }
         guard let threadId = await ensureThread(firstQuestion: question.text) else {
             mark(question.id, .failed); return
+        }
+        guard let photoIds = await uploadPhotos(of: question.id, to: threadId) else {
+            mark(question.id, .failed); saveCache(); return
         }
         guard let stream else {
             do {
@@ -197,7 +221,7 @@ public final class ChatStore2 {
         var started = false
         var heard = false   // any frame arrived: the server has the question, so never queue it again
         do {
-            for try await event in stream.stream(conversationId: threadId, text: question.text, mode: mode) {
+            for try await event in stream.stream(conversationId: threadId, text: question.text, mode: mode, photoIds: photoIds) {
                 heard = true
                 switch event {
                 case .phase: break
@@ -218,7 +242,7 @@ public final class ChatStore2 {
                     return
                 }
             }
-        } catch ChatStreamError.offline where !started && !heard {
+        } catch ChatStreamError.offline where !started && !heard && !withPhotos {
             await enqueue(question)
             return
         } catch {
@@ -242,7 +266,7 @@ public final class ChatStore2 {
         answer.state = .shown
         if let real = answer.turnUserMessageId, let i = messages.firstIndex(where: { $0.id == questionId }) {
             let q = messages[i]
-            messages[i] = ChatMessage(id: real, mine: true, text: q.text)
+            messages[i] = ChatMessage(id: real, mine: true, text: q.text, photoIds: q.photos)
         } else {
             mark(questionId, .shown)
         }
@@ -276,6 +300,43 @@ public final class ChatStore2 {
     }
 
     /// The open conversation's id, creating the day's own one (or the new thread, titled by its first question).
+    /// The question's photos on the server: uploads what is still on the phone (keeping the bytes in the cache under
+    /// the new ids) and returns the ids; nil when an upload failed — *Újra* uploads them again.
+    private func uploadPhotos(of questionId: String, to threadId: String) async -> [String]? {
+        guard let i = messages.firstIndex(where: { $0.id == questionId }) else { return [] }
+        let local = messages[i].photos.filter { $0.hasPrefix("local-") }
+        // after a relaunch the prepared bytes are gone from memory: read them back from the photo cache, and never
+        // send a photo question without its photos
+        let pending: [Data]
+        if let kept = pendingPhotos[questionId] {
+            pending = kept
+        } else if local.isEmpty {
+            return messages[i].photos
+        } else {
+            let restored = local.compactMap { photos.cached($0) }
+            guard restored.count == local.count else { return nil }
+            pending = restored
+        }
+        var ids: [String] = []
+        do {
+            for data in pending {
+                let id = try await api.uploadPhoto(threadId, data)
+                photos.put(data, for: id)
+                ids.append(id)
+            }
+        } catch {
+            log.info("chat photo upload failed: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+        pendingPhotos[questionId] = nil
+        local.forEach { photos.remove($0) }
+        if let j = messages.firstIndex(where: { $0.id == questionId }) { messages[j].photoIds = ids }
+        return ids
+    }
+
+    /// What a photo sent without words asks.
+    public static let photoOnlyQuestion = "Mit látsz a képen?"
+
     private func ensureThread(firstQuestion: String) async -> String? {
         if let thread { return thread.id }
         do {

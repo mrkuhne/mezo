@@ -91,6 +91,28 @@ public class AiMessageEntity extends OwnedEntity {
     @Column(name = "follow_ups", columnDefinition = "jsonb")
     private java.util.List<String> followUps;
 
+    /** mezo-r36n9.313: stored_image ids sent with this user question (at most 4), as strings — null when none.
+     *  Strings on purpose: a JSON-typed {@code List<UUID>} would become Hibernate's resolution for every
+     *  {@code List<UUID>} and break {@code gym_profile.missing_exercise_ids} (a native uuid[]). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "photo_ids", columnDefinition = "jsonb")
+    private java.util.List<String> photoIdStrings;
+
+    /** The photo ids as UUIDs (empty when none). */
+    public java.util.List<java.util.UUID> getPhotoIds() {
+        return photoIdStrings == null ? java.util.List.of()
+                : photoIdStrings.stream().map(java.util.UUID::fromString).toList();
+    }
+
+    public void setPhotoIds(java.util.List<java.util.UUID> ids) {
+        photoIdStrings = ids == null || ids.isEmpty() ? null : ids.stream().map(java.util.UUID::toString).toList();
+    }
+
+    /** mezo-r36n9.313: a short description of {@link #photoIds}, written after the answer — later turns'
+     *  history carries it instead of the bytes. */
+    @Column(name = "photo_note", columnDefinition = "text")
+    private String photoNote;
+
     /** V1.3: true when the advisor chain rejected the answer even after the corrective retry. */
     @Column(nullable = false)
     private boolean degraded;

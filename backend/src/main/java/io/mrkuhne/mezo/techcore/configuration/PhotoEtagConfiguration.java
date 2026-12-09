@@ -21,10 +21,10 @@ public class PhotoEtagConfiguration {
             protected boolean shouldNotFilter(jakarta.servlet.http.HttpServletRequest request) {
                 // servlet url-patterns cannot wildcard a middle segment, so match the two image paths here
                 return !"GET".equals(request.getMethod())
-                    || !request.getRequestURI().matches("/api/(meal/[^/]+/photo|recipe/[^/]+/image)");
+                    || !request.getRequestURI().matches("/api/(meal/[^/]+/photo|recipe/[^/]+/image|companion/photo/[^/]+)");
             }
         });
-        bean.addUrlPatterns("/api/meal/*", "/api/recipe/*");
+        bean.addUrlPatterns("/api/meal/*", "/api/recipe/*", "/api/companion/photo/*");
         bean.setName("mealPhotoEtagFilter");
         return bean;
     }

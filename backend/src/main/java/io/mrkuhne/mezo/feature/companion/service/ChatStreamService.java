@@ -149,7 +149,7 @@ public class ChatStreamService {
         // boundedElastic worker) lets the HTTP response open immediately; the lap then runs live,
         // and its phase/tool frames reach the client as they happen.
         Flux<ServerSentEvent<Object>> work = Flux.defer(() -> LlmActorContext.runAsCaptured(actor,
-                () -> llmCallContextHolder.runWith(streamContext, () -> turn.mode().bind(() -> {
+                () -> llmCallContextHolder.runWith(streamContext, () -> turn.mode().bind(() -> turn.photos().bind(() -> {
                     // Task 6 — PIPELINE (LOOKUP/ANALYSIS): plan+execute run HERE. The unicast
                     // toolSink and the audit.onCall listener are already registered above (on the
                     // request thread), so any tool call this lap makes is buffered in the sink and
@@ -220,7 +220,7 @@ public class ChatStreamService {
                             // trailingDoneMono's callable below for the deterministic close.
                             .doFinally(signal -> toolSink.tryEmitComplete());
 
-                    Mono<ServerSentEvent<Object>> trailingDoneMono = Mono.fromCallable(() -> turn.mode().bind(() -> LlmActorContext.runAsCaptured(actor, () -> {
+                    Mono<ServerSentEvent<Object>> trailingDoneMono = Mono.fromCallable(() -> turn.mode().bind(() -> turn.photos().bind(() -> LlmActorContext.runAsCaptured(actor, () -> {
                         // final fix wave (mezo-rj214.7): the OUTER runAsCaptured (Flux.defer, above)
                         // only covers the SYNCHRONOUS assembly of this Flux graph — it unwinds via its
                         // own finally before Reactor ever actually subscribes to this Mono, so without
@@ -305,10 +305,10 @@ public class ChatStreamService {
                                                 turn.userContent(), finalAnswer, audit, provenance.ask(),
                                                 provenance.result(), degraded, turn.recalled(), turn.mode()))
                                 .event(EVENT_DONE).build();
-                    })));
+                    }))));
 
                     return deltasMapped.concatWith(trailingDoneMono);
-                }))))
+                })))))
                 .subscribeOn(Schedulers.boundedElastic());
 
         return Flux.merge(toolSink.asFlux(), work)

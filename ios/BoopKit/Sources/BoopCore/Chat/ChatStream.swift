@@ -77,13 +77,16 @@ public struct ChatStreamClient: Sendable {
         self.init(baseURL: raw.baseURL, token: raw.token, source: source)
     }
 
-    public func stream(conversationId: String, text: String, mode: ChatMode) -> AsyncThrowingStream<ChatStreamEvent, Error> {
+    public func stream(conversationId: String, text: String, mode: ChatMode,
+                       photoIds: [String] = []) -> AsyncThrowingStream<ChatStreamEvent, Error> {
         var request = URLRequest(url: baseURL.appendingPathComponent("api/companion/conversation/\(conversationId)/message/stream"))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         if let t = token() { request.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
-        request.httpBody = try? JSONEncoder().encode(["content": text, "mode": mode.rawValue])
+        struct Body: Encodable { let content: String; let mode: String; let photoIds: [String]? }
+        request.httpBody = try? JSONEncoder().encode(Body(content: text, mode: mode.rawValue,
+                                                          photoIds: photoIds.isEmpty ? nil : photoIds))
         let bytes = source(request)
         return AsyncThrowingStream { continuation in
             let task = Task {

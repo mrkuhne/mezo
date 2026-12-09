@@ -36,8 +36,10 @@ public struct RawJSONClient: Sendable {
     }
 
     /// `operationID` is the contract's own id: the DEBUG preview transport routes on it, and it names the call in logs.
-    func sendRaw(_ method: HTTPRequest.Method, _ path: String, operationID: String, body: Data? = nil) async throws(PlanFetchError) -> Data {
-        let (status, data) = try await sendStatus(method, path, operationID: operationID, body: body)
+    func sendRaw(_ method: HTTPRequest.Method, _ path: String, operationID: String, body: Data? = nil,
+                 contentType: String = "application/json", accept: String = "application/json") async throws(PlanFetchError) -> Data {
+        let (status, data) = try await sendStatus(method, path, operationID: operationID, body: body,
+                                                  contentType: contentType, accept: accept)
         switch status {
         case 200..<300: return data
         case 401: throw .unauthorized
@@ -59,10 +61,11 @@ public struct RawJSONClient: Sendable {
     /// The answer's status and body, whatever the status. Throws only when no answer came (`.offline`, or `.server` for
     /// any other transport failure or an unreadable body). Callers that map statuses their own way use this.
     func sendStatus(_ method: HTTPRequest.Method, _ path: String, operationID: String,
-                    body: Data?) async throws(PlanFetchError) -> (status: Int, body: Data) {
+                    body: Data?, contentType: String = "application/json",
+                    accept: String = "application/json") async throws(PlanFetchError) -> (status: Int, body: Data) {
         var request = HTTPRequest(method: method, scheme: nil, authority: nil, path: path)
-        request.headerFields[.accept] = "application/json"
-        if body != nil { request.headerFields[.contentType] = "application/json" }
+        request.headerFields[.accept] = accept
+        if body != nil { request.headerFields[.contentType] = contentType }
         if let t = token() { request.headerFields[.authorization] = "Bearer \(t)" }
         let response: HTTPResponse
         let responseBody: HTTPBody?

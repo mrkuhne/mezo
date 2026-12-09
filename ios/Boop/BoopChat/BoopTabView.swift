@@ -73,6 +73,12 @@ struct BoopTabView: View {
     @State private var drawer = false
     @State private var modeOpen = false
     @State private var settings = false
+    // mezo-r36n9.313: photos with a question
+    @State private var attachOpen = false
+    @State private var cameraOpen = false
+    @State private var galleryOpen = false
+    @State private var photos: [ChatPickedPhoto] = []
+    @State private var viewer: PhotoViewing?
     @FocusState private var typing: Bool
 
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
@@ -107,7 +113,8 @@ struct BoopTabView: View {
                 ChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
                              busy: chat?.answering == true, recording: recording, transcribing: transcribing,
                              micAvailable: micAvailable, micUsable: ritmus?.recorder != nil, typing: $typing,
-                             onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: openCapture)
+                             onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: { attachOpen = true },
+                             photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) })
             }
             .keepsKeyboard()
             .padding(.bottom, typing ? 8 : 20)
@@ -127,6 +134,21 @@ struct BoopTabView: View {
                     .zIndex(3)
             }
         }
+        .sheet(isPresented: $attachOpen) {
+            ChatAttachSheet(
+                onCamera: PhotoCapture.cameraAvailable && photos.count < ChatPhotoPrep.maxPerQuestion
+                    ? { attachOpen = false; cameraOpen = true } : nil,
+                onGallery: { attachOpen = false; if roomForPhotos > 0 { galleryOpen = true } else { toast = Self.photoLimitLine } },
+                onMeal: { attachOpen = false; openCapture() })
+        }
+        .fullScreenCover(isPresented: $cameraOpen) {
+            CameraPicker(onPick: { data in cameraOpen = false; addPhotos([data]) }, onCancel: { cameraOpen = false })
+                .ignoresSafeArea()
+        }
+        .photoLibrary(isPresented: $galleryOpen, limit: roomForPhotos) { picked in addPhotos(picked) }
+        .fullScreenCover(item: $viewer) { v in
+            ChatPhotoViewer(photos: v.photos, index: v.index) { viewer = nil }
+        }
         .sheet(isPresented: $settings) {
             if let chat { ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } } }
         }
@@ -137,6 +159,20 @@ struct BoopTabView: View {
             switch UserDefaults.standard.string(forKey: "previewOpen") {
             case "chatDrawer": drawer = true
             case "chatSettings": settings = true
+            default: break
+            }
+            switch UserDefaults.standard.string(forKey: "previewDetail") {
+            case "chatAttach": attachOpen = true
+            case "chatPhotoPick": addSamples(3); input = "Jó ez így edzés előtt?"
+            case "chatPhotoSent":
+                for data in ChatPhotoSamples.all.prefix(2).compactMap({ $0.jpegData(compressionQuality: 0.9) }) {
+                    if let ready = await ChatPickedPhoto.prepare(data) { photos.append(ready) }
+                }
+                input = "Jó ez így edzés előtt?"; send()
+            case "chatPhotoView":
+                if UserDefaults.standard.string(forKey: "previewDetail") == "chatPhotoView" {
+                    viewer = PhotoViewing(photos: ChatPhotoSamples.all, index: 0)
+                }
             default: break
             }
             #endif
@@ -272,11 +308,19 @@ struct BoopTabView: View {
 
     private func mine(_ m: ChatMessage, _ chat: ChatStore2) -> some View {
         VStack(alignment: .trailing, spacing: 6) {
-            HStack {
-                Spacer(minLength: 50)
-                Text(m.text).font(.body).foregroundStyle(VK.ink).padding(14)
-                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
-                    .textSelection(.enabled)
+            if !m.photos.isEmpty {
+                HStack {
+                    Spacer(minLength: 50)
+                    ChatBubblePhotos(ids: m.photos, cache: chat.photos) { shown, i in viewer = PhotoViewing(photos: shown, index: i) }
+                }
+            }
+            if !m.text.isEmpty {
+                HStack {
+                    Spacer(minLength: 50)
+                    Text(m.text).font(.body).foregroundStyle(VK.ink).padding(14)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
+                        .textSelection(.enabled)
+                }
             }
             if m.state == .failed {
                 Button { retry(m.id) } label: {
@@ -314,9 +358,34 @@ struct BoopTabView: View {
     /// While Boop answers the text stays in the field (send is dimmed); it is cleared only once the question is taken.
     private func send() {
         let text = input
-        guard let chat, !chat.answering, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let shots = photos
+        guard let chat, let ritmus, !chat.answering,
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !shots.isEmpty else { return }
+        // a photo question never waits for the net: the photos stay in the field
+        if !shots.isEmpty, !ritmus.online { toast = Self.photoOfflineLine; return }
         input = ""
-        Task { if !(await ask(text)), input.isEmpty { input = text } }
+        photos = []
+        Task {
+            if !(await chat.ask(text, photos: shots.map(\.jpeg), online: ritmus.online)) {
+                if input.isEmpty { input = text }
+                if photos.isEmpty { photos = shots }
+            }
+        }
+    }
+
+    static let photoOfflineLine = "Képet csak nettel tudok elküldeni"
+    static let photoLimitLine = "Egy kérdéshez legfeljebb négy kép mehet"
+    private var roomForPhotos: Int { max(0, ChatPhotoPrep.maxPerQuestion - photos.count) }
+
+    /// Prepares picked or shot pictures and adds them to the field (at most four in all).
+    private func addPhotos(_ raw: [Data]) {
+        Task {
+            for data in raw where photos.count < ChatPhotoPrep.maxPerQuestion {
+                guard let ready = await ChatPickedPhoto.prepare(data) else { toast = "Ezt a képet nem tudtam megnyitni"; continue }
+                // two quick picks prepare at once: check the limit again after the wait
+                if photos.count < ChatPhotoPrep.maxPerQuestion { photos.append(ready) } else { toast = Self.photoLimitLine }
+            }
+        }
     }
 
     @discardableResult
@@ -365,5 +434,22 @@ enum ChatStore2Title {
         f.locale = Locale(identifier: "hu")
         f.dateFormat = pattern
         return f.string(from: Date())
+    }
+}
+
+
+/// The photos open full screen, and which one.
+struct PhotoViewing: Identifiable {
+    let id = UUID()
+    let photos: [UIImage]
+    let index: Int
+}
+
+extension BoopTabView {
+    /// DEBUG previews: invented sample photos in the field.
+    fileprivate func addSamples(_ n: Int) {
+        #if DEBUG
+        addPhotos(ChatPhotoSamples.all.prefix(n).compactMap { $0.jpegData(compressionQuality: 0.9) })
+        #endif
     }
 }

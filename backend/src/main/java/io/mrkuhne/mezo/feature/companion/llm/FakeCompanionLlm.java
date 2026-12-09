@@ -954,6 +954,15 @@ public class FakeCompanionLlm implements CompanionLlm {
         return List.copyOf(lastMemoryRewriteHistory);
     }
 
+    /** mezo-r36n9.313: per chat-answer call, how many of the turn's photos rode its user message. */
+    private final List<Integer> turnPhotos = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Mirror of PhotoNoteWriter.MARKER — a LITERAL (BoopChatPhotosIT asserts equality). */
+    public static final String PHOTO_NOTE_MARKER_MIRROR = "BOOP_PHOTO_NOTE_V1";
+
+    public List<Integer> turnPhotos() {
+        return List.copyOf(turnPhotos);
+    }
+
     public String lastUserMessage() {
         return lastUserMessage;
     }
@@ -1064,6 +1073,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public String complete(String systemPrompt, List<Turn> history, String userMessage,
                            List<ToolCallback> tools, Map<String, Object> toolContext) {
+        turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         for (String kind : List.of("sleep", "weight")) {
             if (systemPrompt.startsWith("sleep".equals(kind) ? SLEEP_MARKER_MIRROR : WEIGHT_MARKER_MIRROR)) {
                 var actor = LlmActorContext.capture();
@@ -1656,6 +1666,9 @@ public class FakeCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String systemPrompt, String userMessage, List<InlineImage> images) {
+        if (systemPrompt.startsWith(PHOTO_NOTE_MARKER_MIRROR)) { // mezo-r36n9.313
+            return "Például: egy tál zabkása áfonyával és egy bögre kávé.";
+        }
         // Photo import (mezo-d8tr): a "photo" in ITs is the UTF-8 sentinel text — decode EVERY
         // image so the two-photo path is exercised; no sentinel -> prompt echo -> the caller's
         // parse fails -> 502, which is exactly the extraction-failure path ITs assert.
@@ -1930,6 +1943,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public Flux<String> stream(String systemPrompt, List<Turn> history, String userMessage,
                                List<ToolCallback> tools, Map<String, Object> toolContext) {
+        turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         if (userMessage.contains(FAIL_STREAM)) {
             return Flux.concat(
                 Flux.just(PREFIX),
@@ -1967,6 +1981,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public String completeSmart(String systemPrompt, String turnContext, List<Turn> history,
                                 String userMessage) {
+        turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         // mezo-renhu: the hypothesis critique/revision moved its shared weekly context into
         // turnContext (the cacheable head) and kept only the hypothesis in the user message.
         // Re-joined, they reach the one-shot dispatch exactly as before: the marker still leads the
@@ -2053,6 +2068,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public Flux<String> streamSmart(String systemPrompt, String turnContext, List<Turn> history,
                                     String userMessage) {
+        turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         if (userMessage.contains(FAIL_STREAM)) {
             return Flux.concat(
                 Flux.just(PREFIX),

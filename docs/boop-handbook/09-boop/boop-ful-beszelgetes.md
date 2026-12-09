@@ -36,7 +36,12 @@ indíthatsz; ennek az első kérdésed lesz a címe.
   amit belőle tanult.
 - **Boop beállításai** a lista alján: személyiség (Boop saját hangja, Támogató, Tárgyszerű, Adatmániás, Szigorú edző),
   *Lépések kinyitva*, *Javasolt folytatások*, és hogy mit lát Boop (naptár, Apple Health).
-- A **+** gomb az étel rögzítését nyitja. Kép és fájl küldése a következő szeletekben jön.
+- **Képet is küldhetsz** (2026-12-09): a **+** gomb egy kis lapot nyit — *Fotó* (kamera), *Galéria*, *Étel rögzítése*.
+  Egy kérdéshez legfeljebb négy kép mehet; a beíró fölött látszanak, egyenként kivehetők, és szöveg nélkül is
+  elküldhetők (akkor a kérdés: „Mit látsz a képen?”). Bármit megmutathatsz: egy ételt, egy gépet az edzőteremben, egy
+  képernyőképet máshonnan. Boop a kép alapján válaszol, de **magától semmit nem rögzít** — ételnél legfeljebb felajánlja.
+- **A képek megmaradnak** a buborékodban holnap is; egy koppintás teljes képernyőn nyitja (két ujjal nagyítható,
+  oldalra húzva lapozható). Boop később is emlékszik, mi volt rajta.
 - Net nélkül a kérdés a telefonon vár, és elmegy, amint van net (lásd *Kérdés net nélkül*).
 
 ## Hogyan működik
@@ -49,6 +54,10 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 4. A válasz után, már a mentett válaszon, a háttérben keres három rövid folytatást (legfeljebb 15 másodpercig; Gyors
    módban nem). A válasz nem vár rá; az app pár másodperc múlva behozza őket.
 5. Néhány másodperccel később a telefon megkérdezi, mit tanult Boop ebből a kérdésből.
+6. **Képes kérdésnél** a telefon a képet előbb kicsinyíti (a hosszabbik oldala legfeljebb 2048 képpont), és kiszedi
+   belőle a helyadatot, aztán feltölti, és csak utána küldi a kérdést. Boop ennél az egy kérdésnél látja a képeket; a
+   válasz után a háttérben ír róluk egy-két mondatos leírást, és a későbbi kérdéseknél ezt a leírást kapja, nem a képet.
+   Net nélkül képes kérdés nem megy el: a képek a beíróban maradnak, és szól, hogy csak nettel tudja elküldeni.
 
 Példa (kitalált): „Miért voltam tegnap fáradt edzés után?” → Boop utánanéz az alvásnak, az edzésnaplónak és a
 naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja: rövid éjszaka után gyengébb az esti edzésed.
@@ -58,6 +67,9 @@ naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja
   keresett; a telefonos chat ezt eddig kihagyta.
 - **Napi beszélgetés + külön beszélgetések** (tulajdonos, 2026-12-09): a napi beszélgetés marad az alap, de legyen mód
   külön témát indítani.
+- **Bármilyen kép, a beszélgetésben marad** (tulajdonos, 2026-12-09): „milyen ez a kaja? hogy kell használni ezt a
+  gépet? jó-e ez az edzésterv”; a kép maradjon meg, ne csak egy válaszig éljen. A kinézetet a szimulátoros próbán
+  hagyta jóvá.
 - **Napszem arc, ikonsor buborékokkal, rajzolt reakció-arcok, folytatások a beíró fölött** (tulajdonos, a szimulátoros
   próba 2. és 3. köre, 2026-12-09); minden ikon az app rajzolt 3D ikonkészletéből.
 
@@ -73,15 +85,17 @@ naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja
 | Tábla | Mit tárol |
 |---|---|
 | `ai_conversation` | A beszélgetések; `daily` = a nap saját beszélgetése |
-| `ai_message` | Kérdések és válaszok; `answer_mode` = a válaszmód, `follow_ups` = a javasolt folytatások, `recalled_memories` = az emlékek és tények |
+| `ai_message` | Kérdések és válaszok; `answer_mode` = a válaszmód, `follow_ups` = a javasolt folytatások, `recalled_memories` = az emlékek és tények, `photo_ids` = a kérdéssel küldött képek, `photo_note` = Boop rövid leírása róluk |
+| `stored_image` | A képek maguk (ugyanott, ahol az ételfotók); a beszélgetés törlésével törlődnek |
 | `companion_preferences` | Boop beállításai; új: `personality`, `steps_open`, `follow_ups` |
 | `message_feedback` | A reakciók (jó / semleges / rossz) |
 
 ## Mi jön még
-- Kép küldése Boopnak (1b) és fájl küldése (1c).
+- Fájl küldése (1c).
 - Keresés a beszélgetések szövegében is (most csak a címekben).
 - A napi terhelés pontszám a beszélgetésben (a napi terhelés munkájával együtt).
 
 ## Mi marad ki
 - A webes app csapat-szereplői és szakértő-oldalai: Boop az egyetlen hang.
+- Képszerkesztés (vágás, rajzolás) és képek keresése; étel rögzítése közvetlenül egy chatképből.
 - A reggeli „Boop látja” csíkok a chat tetejéről: a kész kérdések maradtak az üres beszélgetésben.
