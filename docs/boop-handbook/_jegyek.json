@@ -3815,8 +3815,8 @@
     "terulet": [
       "Boop"
     ],
-    "mit_kapsz": "A chatben fotót vagy galériaképet küldhetsz Boopnak, és ő a kép alapján válaszol.",
-    "munkamenet": ""
+    "mit_kapsz": "A chatben fotót vagy galériaképet küldhetsz Boopnak (legfeljebb négyet), ő a kép alapján válaszol, és a képek a beszélgetésben maradnak.",
+    "munkamenet": "AI élmény az appban — képküldés"
   },
   "mezo-r36n9.314": {
     "cim": "Fájl küldése Boopnak a chatben",

@@ -2640,6 +2640,20 @@
     ],
     "csomag": "companion"
   },
+  "companion-kepkuldes": {
+    "cim": "Kép küldése a beszélgetésben",
+    "terulet": "Boop és AI",
+    "app": "Kész",
+    "mit_tud": "Egy kérdéshez legfeljebb négy képet küldhetsz; Boop a kép alapján válaszol, a képek a beszélgetésben maradnak, és később is emlékszik rájuk egy rövid leírásból.",
+    "app_megjegyzes": "A + gomb: Fotó, Galéria, Étel rögzítése. Új szerverfunkció 2026-12-09.",
+    "jegyek": [
+      "mezo-r36n9.313"
+    ],
+    "kezikonyv": [
+      "09-boop/boop-ful-beszelgetes"
+    ],
+    "csomag": "companion"
+  },
   "companion-beszelgetesek-kezelese": {
     "cim": "Korábbi beszélgetések listája, átnevezése, törlése",
     "terulet": "Boop és AI",
