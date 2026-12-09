@@ -38,7 +38,10 @@ struct RootView: View {
         Group {
             #if DEBUG
             // Simulator review of the shared area-page kit: every block on one page, no sign-in needed.
-            if UserDefaults.standard.bool(forKey: "previewKit") {
+            if UserDefaults.standard.bool(forKey: "previewChatSpike") {
+                // THROWAWAY: the chat of "Az egy AI" on invented content (mezo-r36n9.18).
+                ChatSpikeRoot()
+            } else if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
             } else if UserDefaults.standard.bool(forKey: "previewEvesTerv") {
                 // The Éves terv on fixtures (mezo-r36n9.113).
