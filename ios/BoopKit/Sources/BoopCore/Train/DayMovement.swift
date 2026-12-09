@@ -18,6 +18,7 @@ public struct DayMovement: Codable, Equatable, Sendable {
         public enum Source: String, Codable, Sendable { case day, estimate }
         public var kcal: Int
         public var source: Source
+        public init(kcal: Int, source: Source) { self.kcal = kcal; self.source = source }
     }
 
     public struct Muscular: Codable, Equatable, Sendable {
@@ -27,12 +28,19 @@ public struct DayMovement: Codable, Equatable, Sendable {
         public var level: Double?
         public var basisDays: Int
         public var bodyweightKnown: Bool
+        public init(volumeKg: Int, loadKg: Int, ratio: Double?, level: Double?, basisDays: Int, bodyweightKnown: Bool) {
+            self.volumeKg = volumeKg; self.loadKg = loadKg; self.ratio = ratio; self.level = level
+            self.basisDays = basisDays; self.bodyweightKnown = bodyweightKnown
+        }
     }
 
     public struct Cardio: Codable, Equatable, Sendable {
         public var trimp: Int
         public var level: Double
         public var fromSamples: Bool
+        public init(trimp: Int, level: Double, fromSamples: Bool) {
+            self.trimp = trimp; self.level = level; self.fromSamples = fromSamples
+        }
     }
 
     public struct Muscle: Codable, Equatable, Sendable {
@@ -40,6 +48,9 @@ public struct DayMovement: Codable, Equatable, Sendable {
         public var sets: Int
         public var level: Double
         public var sportOnly: Bool
+        public init(muscle: String, sets: Int, level: Double, sportOnly: Bool) {
+            self.muscle = muscle; self.sets = sets; self.level = level; self.sportOnly = sportOnly
+        }
     }
 
     public struct CrossEffect: Codable, Equatable, Sendable {
@@ -49,6 +60,10 @@ public struct DayMovement: Codable, Equatable, Sendable {
         public var burnedKcal: Int?
         public var proteinG: Int?
         public var proteinTargetG: Int?
+        public init(kind: Kind, eatenKcal: Int?, burnedKcal: Int?, proteinG: Int?, proteinTargetG: Int?) {
+            self.kind = kind; self.eatenKcal = eatenKcal; self.burnedKcal = burnedKcal
+            self.proteinG = proteinG; self.proteinTargetG = proteinTargetG
+        }
     }
 
     public init(date: String, workoutCount: Int, movementMinutes: Int, burned: Burned?, muscular: Muscular,
@@ -76,6 +91,9 @@ public struct MovementBlock: Codable, Equatable, Sendable, Identifiable {
         public var type: String
         public var value: Double
         public var unit: String
+        public init(exerciseName: String, type: String, value: Double, unit: String) {
+            self.exerciseName = exerciseName; self.type = type; self.value = value; self.unit = unit
+        }
     }
 
     public struct Comparison: Codable, Equatable, Sendable {
@@ -83,23 +101,31 @@ public struct MovementBlock: Codable, Equatable, Sendable, Identifiable {
         public var volumePct: Int?
         public var repsDelta: Int
         public var minutesDelta: Int?
+        public init(date: String, volumePct: Int?, repsDelta: Int, minutesDelta: Int?) {
+            self.date = date; self.volumePct = volumePct; self.repsDelta = repsDelta; self.minutesDelta = minutesDelta
+        }
     }
 
     public struct Effort: Codable, Equatable, Sendable {
         public var score: Int
         public var meanRir: Double
         public var nudge: Int
+        public init(score: Int, meanRir: Double, nudge: Int) { self.score = score; self.meanRir = meanRir; self.nudge = nudge }
     }
 
     public struct Exercise: Codable, Equatable, Sendable {
         public struct Set: Codable, Equatable, Sendable {
             public var weightKg: Double?
             public var reps: Int
+            public init(weightKg: Double?, reps: Int) { self.weightKg = weightKg; self.reps = reps }
         }
         public var name: String
         public var muscle: String?
         public var record: Bool
         public var sets: [Set]
+        public init(name: String, muscle: String?, record: Bool, sets: [Set]) {
+            self.name = name; self.muscle = muscle; self.record = record; self.sets = sets
+        }
     }
 
     public var id: String
@@ -122,6 +148,18 @@ public struct MovementBlock: Codable, Equatable, Sendable, Identifiable {
     public var distanceM: Int?
     public var avgHr: Int?
     public var maxHr: Int?
+
+    public init(id: String, kind: Kind, title: String? = nil, activity: String? = nil, startAt: Date? = nil,
+                endAt: Date? = nil, activeSeconds: Int? = nil, minutes: Int, energy: Energy? = nil, device: Device? = nil,
+                stars: Double? = nil, verdict: String? = nil, volumeKg: Int? = nil, records: [Record] = [],
+                comparison: Comparison? = nil, effort: Effort? = nil, exercises: [Exercise] = [],
+                distanceM: Int? = nil, avgHr: Int? = nil, maxHr: Int? = nil) {
+        self.id = id; self.kind = kind; self.title = title; self.activity = activity; self.startAt = startAt
+        self.endAt = endAt; self.activeSeconds = activeSeconds; self.minutes = minutes; self.energy = energy
+        self.device = device; self.stars = stars; self.verdict = verdict; self.volumeKg = volumeKg
+        self.records = records; self.comparison = comparison; self.effort = effort; self.exercises = exercises
+        self.distanceM = distanceM; self.avgHr = avgHr; self.maxHr = maxHr
+    }
 }
 
 extension TrainClient {

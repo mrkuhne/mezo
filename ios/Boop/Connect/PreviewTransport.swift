@@ -863,7 +863,8 @@ struct PreviewTransport: ClientTransport {
                                                 "changeWorkoutExercise", "startWorkout", "logWorkoutSet",
                                                 "saveWorkoutFeedback", "skipWorkoutExercise", "finishWorkout",
                                                 "getGymProfile", "putGymProfile", "markExerciseDiscomfort",
-                                                "clearExerciseDiscomfort", "getExerciseSubstitutes", "setExerciseVideo"]
+                                                "clearExerciseDiscomfort", "getExerciseSubstitutes", "setExerciseVideo",
+                                                "getDayMovement", "listMovementDays"]
     /// Technique videos saved in the review, by catalog id (mezo-r36n9.234). `-previewTechniqueVideo yt|ig` gives the
     /// first exercise of the day an invented one to start with.
     nonisolated(unsafe) private static var previewVideos: [String: String?] = {
@@ -883,6 +884,14 @@ struct PreviewTransport: ClientTransport {
         }
         guard trainOps.contains(op) else { return nil }
         switch op {
+        case "getDayMovement":
+            // Aznapi mozgás (mezo-r36n9.326): yesterday and 2026-12-08 a gym + run day, three days ago a run.
+            let date = (request.path ?? "").split(separator: "/").last.map(String.init) ?? dayString(offset: -1)
+            if date == dayString(offset: -1) || date == "2026-12-08" { return json(NapiMozgasFixtures.gymAndRun(date: date)) }
+            if date == dayString(offset: -3) { return json(NapiMozgasFixtures.runOnly(date: date)) }
+            return json(NapiMozgasFixtures.empty(date: date))
+        case "listMovementDays":
+            return json(#"{"dates":["2026-12-08","\#(dayString(offset: -3))","\#(dayString(offset: -1))"]}"#)
         case "getTodayWorkout":
             let done = dayString(offset: -2)
             if UserDefaults.standard.bool(forKey: "previewEdzesRest") {

@@ -42,6 +42,9 @@ struct RootView: View {
             // Simulator review of the shared area-page kit: every block on one page, no sign-in needed.
             if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
+            } else if let date = UserDefaults.standard.string(forKey: "previewNapiMozgas") {
+                // The Aznapi mozgás page on fixtures (mezo-r36n9.326): `-previewNapiMozgas 2026-12-08`.
+                NapiMozgasPreviewRoot(date: date)
             } else if UserDefaults.standard.bool(forKey: "previewEvesTerv") {
                 // The Éves terv on fixtures (mezo-r36n9.113).
                 EvesTervPreviewRoot()
