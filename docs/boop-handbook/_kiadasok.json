@@ -2216,5 +2216,20 @@
       "mezo-r36n9.317"
     ],
     "mi_valtozott": "Elkészült a Ma tetején a Rutin kártya, a Rutin oldal (hét, súlygörbe, blokk-, étel- és alvás-csempék, módosítás, lezárás) és a 20 lépéses varázsló. A cél, az alvásigény, a blokk indítása és leállítása és az étkezések száma ezután csak a Rutinban módosítható. Az „Évad” szó mindenhol „Rutin” lett. Mindez egy kapcsoló mögött van, amit a kiadás külön kapcsol be."
+  },
+  "473f536ce": {
+    "cim": "Bekapcsolt a Rutin: egy helyen állítod be a célt, az edzést, az ételt és az alvást",
+    "datum": "2026-12-09",
+    "verzio": "3.75.0",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Rutin",
+    "jegyek": [
+      "mezo-r36n9.317"
+    ],
+    "mi_valtozott": "A Ma tetején ott a Rutin kártya: innen építed fel 20 lépésben az új Rutinodat (cél, energia, edzés, sport, hét, mezociklus, étkezések, ételszabályok, kiegészítők, heti menü, alvás), és egy jóváhagyással beáll az egész app. A futó Rutin oldalán módosíthatod vagy lezárhatod. A cél, az alvásigény, az étkezésszám és a blokk indítása/lezárása máshol már nem állítható, csak a Rutinban. A javítások: a jövő hétfőn induló Rutin nem állítja le a futó edzésblokkot a jóváhagyáskor, a már szedett étrend-kiegészítőket nem veszi fel újra, módosításkor megtartja az étkezésszámodat, és nem írja felül az érzékenységeidet, ha nem tudta betölteni őket."
   }
 }
