@@ -111,6 +111,15 @@ enum EdzesFulBuild {
     // MARK: - A picked day that is not today
 
     /// What the today card says about another day of the week (owner: past = what happened, future = what is planned).
+    static func otherDay(_ date: String, today: String, overview: SportOverview?, gymDone: Set<String>,
+                         movementDays: Set<String>) -> EdzesFulToday {
+        var card = otherDay(date, today: today, overview: overview, gymDone: gymDone)
+        guard date < today, movementDays.contains(date) else { return card }
+        card.movement = true
+        if card.line == "Ennek a napnak az edzéseit a Napló mutatja." { card.line = "Ezen a napon mozogtál." }
+        return card
+    }
+
     static func otherDay(_ date: String, today: String, overview: SportOverview?, gymDone: Set<String>) -> EdzesFulToday {
         let day = overview?.days.first { $0.date == date }
         let gym = (day?.gym ?? []).filter { $0.state != "SKIPPED" }

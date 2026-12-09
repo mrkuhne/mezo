@@ -120,6 +120,8 @@ struct EdzesRoom: View {
     @Environment(SportStore.self) private var sportStore: SportStore?
     @State private var fulDay: String?
     @State private var fulLayer: EdzesFulLayer?
+    /// Days with any done workout, logged or watch-only, for the last half year (Aznapi mozgás, mezo-r36n9.326).
+    @State private var movementDays: Set<String> = []
     @State private var fulCalendar = false
     @State private var fulSportLog = false
     /// „Izmok terhelése" from the server's fatigue now; nil (not deployed yet, offline) = the week's heat.
@@ -512,6 +514,7 @@ struct EdzesRoom: View {
         }
         .task {
             if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }
+            await loadMovementDays()
             guard let sportStore else { return }
             await sportStore.load()
             await sportStore.schedule.load()
@@ -530,8 +533,21 @@ struct EdzesRoom: View {
         withAnimation(.smooth(duration: 0.3)) { fulLayer = layer }
     }
 
+    /// The cached marks at once, the fresh read behind them; a failed read keeps what was there.
+    private func loadMovementDays() async {
+        let key = "train-movement-days"
+        if movementDays.isEmpty, let hit = await cache?.get([String].self, endpoint: key, date: "-", maxAge: .infinity) {
+            movementDays = Set(hit.value)
+        }
+        guard let train, let from = EdzesFulBuild.date(EdzesFulBuild.shifted(fulToday, days: -180)) else { return }
+        if let fresh = try? await train.movementDays(from: from, to: Date()) {
+            movementDays = fresh
+            try? await cache?.put(fresh.sorted(), endpoint: key, date: "-")
+        }
+    }
+
     private var fulCalendarMarks: Set<String> {
-        var marks = Set(workout?.weekDoneDates ?? [])
+        var marks = Set(workout?.weekDoneDates ?? []).union(movementDays)
         for d in sportStore?.week?.days ?? [] where d.gym.contains(where: \.done) || d.sport.contains(where: \.done) {
             marks.insert(d.date)
         }
@@ -543,8 +559,10 @@ struct EdzesRoom: View {
         let selected = fulDay ?? today
         let gymDone = Set(workout?.weekDoneDates ?? [])
         let week = sportStore?.week
-        let card = selected == today ? fulTodayCard
-            : EdzesFulBuild.otherDay(selected, today: today, overview: week, gymDone: gymDone)
+        var card = selected == today ? fulTodayCard
+            : EdzesFulBuild.otherDay(selected, today: today, overview: week, gymDone: gymDone, movementDays: movementDays)
+        // Today: once a workout is done (logged or from the watch) the page is there too, under the day's own action.
+        if selected == today, !running, movementDays.contains(today) || store?.finishedToday != nil { card.movement = true }
         return EdzesFulModel(
             dayTitle: EdzesFulBuild.dayTitle(selected, today: today), dateLine: EdzesFulBuild.dateLine(selected),
             week: EdzesFulBuild.week(selected: selected, today: today, overview: week, gymDone: gymDone),
@@ -653,11 +671,16 @@ struct EdzesRoom: View {
             calendar: { fulCalendar = true },
             pickDay: { fulPick($0) },
             openSettings: { showGym = true },
-            openScore: {})
+            openScore: {},
+            movement: { fulShow(.movement(fulDay ?? fulToday)) })
     }
 
     @ViewBuilder private func fulLayerView(_ layer: EdzesFulLayer) -> some View {
         switch layer {
+        case .movement(let date):
+            NapiMozgasPage(date: date, marks: movementDays, train: train, cache: cache,
+                           onBack: { fulShow(nil) }, onPick: { fulShow(.movement($0)) })
+                .id(date)
         case .plan:
             EdzesFulPlanLayer(onBack: { fulShow(nil) }, mezo: fulMezo,
                               onBuild: { mezoFlow.cover = .list }, onOpenMezo: fulActions.openMezo)
@@ -1112,8 +1135,12 @@ struct EdzesRoom: View {
     private func sendFinish() {
         guard let store, let session = store.session, finishSent != session.ref else { return }
         finishSent = session.ref
+        // The close result goes with the finish, so a later re-read of the day shows the same stars (mezo-r36n9.326).
+        let result = WorkoutResult(session)
+        let payload = WorkoutFinishPayload(workoutRef: session.ref, stars: result.stars.map { min(5, $0) },
+                                           verdict: result.stars == nil ? nil : String(result.verdict.prefix(40)))
         let item = OutboxItem.workoutWrite(.workoutFinish,
-                                           payload: TrainPayloadCodec.encode(WorkoutFinishPayload(workoutRef: session.ref)),
+                                           payload: TrainPayloadCodec.encode(payload),
                                            workoutRef: session.ref, date: brief?.date ?? "", capturedAt: Date())
         // Queue first, then flush, in one task: the two must not race. When the server has it, `edzesTick` re-reads
         // the day, and the kcal arrives on the open ceremony.

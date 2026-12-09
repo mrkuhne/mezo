@@ -55,6 +55,8 @@ struct EdzesFulToday: Equatable {
     var focus: String? = nil
     /// Start time, length, exercise count — each a value with its small label (owner round 5: tagolt, strukturált).
     var facts: [EdzesFulFact] = []
+    /// The day had a done workout (logged or watch-only): the card offers the „Aznapi mozgás” page (mezo-r36n9.326).
+    var movement: Bool = false
 }
 
 struct EdzesFulFact: Equatable, Identifiable {
@@ -132,4 +134,5 @@ struct EdzesFulActions {
     var pickDay: (String) -> Void = { _ in }
     var openSettings: () -> Void = {}
     var openScore: () -> Void = {}
+    var movement: () -> Void = {}
 }

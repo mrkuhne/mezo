@@ -45,6 +45,33 @@ import BoopCore
         #expect(w.allSatisfy { $0.gym == .rest && !$0.isToday })
     }
 
+    @Test func otherDayOffersMovement_whenDayHasMovement() {
+        let card = EdzesFulBuild.otherDay("2026-12-07", today: "2026-12-10", overview: overview, gymDone: [],
+                                          movementDays: ["2026-12-07"])
+        #expect(card.movement)
+        #expect(card.title == "Felsőtest A")
+    }
+
+    @Test func otherDayOutsideWeekSaysMoved_whenInMovementDays() {
+        let card = EdzesFulBuild.otherDay("2026-12-02", today: "2026-12-10", overview: overview, gymDone: [],
+                                          movementDays: ["2026-12-02"])
+        #expect(card.movement)
+        #expect(card.line == "Ezen a napon mozogtál.")
+    }
+
+    @Test func futureDayNeverOffersMovement() {
+        let card = EdzesFulBuild.otherDay("2026-12-12", today: "2026-12-10", overview: overview, gymDone: [],
+                                          movementDays: ["2026-12-12"])
+        #expect(!card.movement)
+    }
+
+    @Test func otherDayWithoutMovementUnchanged() {
+        let old = EdzesFulBuild.otherDay("2026-12-09", today: "2026-12-10", overview: overview, gymDone: [])
+        let new = EdzesFulBuild.otherDay("2026-12-09", today: "2026-12-10", overview: overview, gymDone: [], movementDays: [])
+        #expect(old == new)
+        #expect(!new.movement)
+    }
+
     @Test func otherDayPastDoneMissedAndFuture() {
         let done = EdzesFulBuild.otherDay("2026-12-07", today: "2026-12-10", overview: overview, gymDone: [])
         #expect(done.kind == .past && done.title == "Felsőtest A" && done.primary == .none)
