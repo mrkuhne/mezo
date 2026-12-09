@@ -69,4 +69,13 @@ struct MovementCopyTests {
         #expect(MovementCopy.activityName("yoga") == "Mozgás")
         #expect(MovementCopy.activityName(nil) == "Mozgás")
     }
+
+    @Test func recoveryLineGradesTheDrop() {
+        let fast = MovementCopy.recoveryLine(34)
+        #expect(fast.title == "Pulzus-visszaállás: −34 / perc")
+        #expect(fast.text == "Kiváló: a szíved gyorsan megnyugszik a terhelés után.")
+        #expect(MovementCopy.recoveryLine(30).text.hasPrefix("Kiváló"))
+        #expect(MovementCopy.recoveryLine(24).text == "Jó: rendben megnyugszik a szíved.")
+        #expect(MovementCopy.recoveryLine(19).text == "Lassabban nyugszik meg most a szíved, ez egy fáradtabb napon előfordul.")
+    }
 }

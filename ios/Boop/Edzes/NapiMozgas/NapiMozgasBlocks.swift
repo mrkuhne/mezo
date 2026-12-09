@@ -4,7 +4,7 @@ import SwiftUI
 
 private let gold = Color(red: 1, green: 0.75, blue: 0.3)
 
-private let clockFormat: DateFormatter = {
+let clockFormat: DateFormatter = {
     let f = DateFormatter()
     f.dateFormat = "HH:mm"
     f.timeZone = EdzesFulBuild.calendar.timeZone
@@ -108,7 +108,9 @@ struct NapiMozgasGymBlock: View {
                     if let c = block.comparison { comparison(c) }
                     if let e = block.effort { effort(e) }
                     if !block.exercises.isEmpty { exercises }
-                    if heartNote {
+                    if let heart = block.heart {
+                        NapiMozgasHeartSection(heart: heart, start: block.startAt, end: block.endAt)
+                    } else if heartNote {
                         Label(MovementCopy.heartMissing(block.device), systemImage: "heart.slash")
                             .font(.caption).foregroundStyle(VK.ink3)
                     }
@@ -246,7 +248,9 @@ struct NapiMozgasSportBlock: View {
                 .accessibilityElement(children: .combine)
                 grid(items)
                     .accessibilityElement(children: .combine)
-                if block.avgHr == nil, block.device != nil {
+                if let heart = block.heart {
+                    NapiMozgasHeartSection(heart: heart, start: block.startAt, end: block.endAt)
+                } else if block.avgHr == nil, block.device != nil {
                     Label(MovementCopy.heartMissing(block.device), systemImage: "heart.slash")
                         .font(.caption).foregroundStyle(VK.ink3)
                 }

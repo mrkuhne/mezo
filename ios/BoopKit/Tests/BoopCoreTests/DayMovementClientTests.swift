@@ -14,7 +14,10 @@ private func movementJSON() -> String {
        {"id":"health:a1b2c3d4-0009-4a2b-9c3d-111122223333","kind":"health","activity":"running",
         "startAt":"2026-11-10T06:00:00Z","endAt":"2026-11-10T06:50:00Z","minutes":50,
         "energy":{"kcal":640,"source":"watch"},"device":"apple_watch","records":[],"exercises":[],
-        "distanceM":8200,"avgHr":150,"maxHr":176},
+        "distanceM":8200,"avgHr":150,"maxHr":176,
+        "heart":{"maxHr":196,"points":[{"at":"2026-11-10T06:00:00Z","bpm":120},{"at":"2026-11-10T06:05:00Z","bpm":160}],
+                 "zones":[{"zone":1,"seconds":0},{"zone":2,"seconds":300},{"zone":3,"seconds":0},{"zone":4,"seconds":300},{"zone":5,"seconds":0}],
+                 "recovery1min":31}},
        {"id":"gym:a1b2c3d4-0008-4a2b-9c3d-111122223333","kind":"gym","title":"Felsőtest",
         "startAt":"2026-11-10T17:00:00Z","endAt":"2026-11-10T18:00:00Z","activeSeconds":3300,"minutes":55,
         "energy":{"kcal":360,"source":"watch"},"device":"huawei","stars":4.0,"verdict":"Erős nap.","volumeKg":2400,
@@ -48,6 +51,11 @@ struct DayMovementClientTests {
         #expect(run.kind == .health)
         #expect(run.device == .appleWatch)
         #expect(run.distanceM == 8200)
+        let heart = try #require(run.heart)
+        #expect(heart.maxHr == 196)
+        #expect(heart.points.map(\.bpm) == [120, 160])
+        #expect(heart.zones.map(\.seconds) == [0, 300, 0, 300, 0])
+        #expect(heart.recovery1min == 31)
         #expect(run.startAt == ISO8601DateFormatter().date(from: "2026-11-10T06:00:00Z"))
         let gym = try #require(day.blocks.last)
         #expect(gym.energy == MovementBlock.Energy(kcal: 360, source: .watch))
@@ -57,6 +65,7 @@ struct DayMovementClientTests {
         #expect(gym.comparison?.volumePct == 12)
         #expect(gym.effort?.score == 8)
         #expect(gym.exercises.first?.sets.first?.reps == 10)
+        #expect(gym.heart == nil)
     }
 
     @Test func movementDaysReturnsSet() async throws {
