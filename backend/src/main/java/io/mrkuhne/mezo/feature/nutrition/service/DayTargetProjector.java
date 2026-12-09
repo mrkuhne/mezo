@@ -88,7 +88,7 @@ public final class DayTargetProjector {
             return seg == null ? DailyTargets.fromConfig(fallback) : legacy(seg, fallback);
         }
         if (even) {
-            return even(seg, base, fallback);
+            return even(seg, base, fallback, dropDeficit);
         }
         WorkoutWindowQueryService.DayMovement m = movement.get();
         int segBalance = seg.dailyEnergyBalanceKcal() != null ? seg.dailyEnergyBalanceKcal() : 0;
@@ -112,9 +112,13 @@ public final class DayTargetProjector {
     }
 
     /** Every day the weekly planning number: the week's planned movement is already averaged into it. */
-    private static DailyTargets even(GoalPrescriptionJson.Segment seg, EnergyBase base, NutritionTargetsProperties fallback) {
-        int kcal = base == null ? seg.kcal()
-            : Math.max(seg.kcal(), base.bmr().setScale(0, RoundingMode.HALF_UP).intValueExact());
+    private static DailyTargets even(GoalPrescriptionJson.Segment seg, EnergyBase base, NutritionTargetsProperties fallback,
+        boolean dropDeficit) {
+        int balance = seg.dailyEnergyBalanceKcal() != null ? seg.dailyEnergyBalanceKcal() : 0;
+        // a kímélő MAINTENANCE day (Kihagyás S3) serves maintenance: the deficit is added back, a surplus stays
+        int weekly = dropDeficit && balance < 0 ? seg.kcal() - balance : seg.kcal();
+        int kcal = base == null ? weekly
+            : Math.max(weekly, base.bmr().setScale(0, RoundingMode.HALF_UP).intValueExact());
         int carbDeltaG = Math.round((kcal - seg.kcal()) / 4f);
         return new DailyTargets(kcal,
             seg.proteinG() != null ? seg.proteinG() : fallback.p(),

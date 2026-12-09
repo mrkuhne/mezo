@@ -224,6 +224,18 @@ class DayTargetProjectorTest {
 
     // --- Rutin nutrition modes (mezo-r36n9.317) ---
 
+    /** Final review I5: a kímélő MAINTENANCE day drops the deficit in even mode too. */
+    @Test
+    void testProject_shouldDropTheDeficit_whenModeIsEvenOnAMaintenanceDay() {
+        EnergyBase base = new EnergyBase(new BigDecimal("1900"), new BigDecimal("2480"));
+        GoalPrescriptionJson.Segment cut = segment(2100, 170, 161, 60, null, null, -400);
+
+        DailyTargets t = DayTargetProjector.project(cut, base, mv(190, 0, 0), FALLBACK, true, NutritionMode.EVEN);
+
+        assertThat(t.kcal()).isEqualTo(2100 + 400);
+        assertThat(t.c()).isEqualTo(161 + 100);
+    }
+
     @Test
     void testProject_shouldServeTheWeeklyNumberEveryDay_whenModeIsEven() {
         DailyTargets rest = DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(0, 0, 0), FALLBACK, false,
