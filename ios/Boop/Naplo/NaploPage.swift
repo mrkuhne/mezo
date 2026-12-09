@@ -62,7 +62,9 @@ struct NaploPage: View {
             #endif
             await refresh()
         }
-        .task(id: selected) { if let env, let d = selected, d != env.today { await dayReviews?.load(d) } }
+        .task(id: "\(selected ?? "")|\(env != nil)|\(dayReviews != nil)") {
+            if let env, let d = selected, d != env.today { await dayReviews?.load(d) }
+        }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
         .sheet(isPresented: $calendarOpen) {
