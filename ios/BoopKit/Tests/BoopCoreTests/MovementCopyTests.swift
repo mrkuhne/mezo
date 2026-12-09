@@ -78,4 +78,11 @@ struct MovementCopyTests {
         #expect(MovementCopy.recoveryLine(24).text == "Jó: rendben megnyugszik a szíved.")
         #expect(MovementCopy.recoveryLine(19).text == "Lassabban nyugszik meg most a szíved, ez egy fáradtabb napon előfordul.")
     }
+
+    @Test func proteinLineDependsOnTheTarget() {
+        #expect(MovementCopy.proteinLine(proteinG: 96, targetG: 150)
+                == "Ma 96 g fehérje jött össze a 150 g-ból: egy fehérjés vacsora segít a regenerációban.")
+        #expect(MovementCopy.proteinLine(proteinG: 150, targetG: 150) == "Ma 150 g fehérje: ez elég a regenerációhoz.")
+        #expect(MovementCopy.proteinLine(proteinG: 171, targetG: 150) == "Ma 171 g fehérje: ez elég a regenerációhoz.")
+    }
 }

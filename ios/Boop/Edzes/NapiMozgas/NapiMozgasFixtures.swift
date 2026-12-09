@@ -16,7 +16,8 @@ enum NapiMozgasFixtures {
                     {"muscle":"traps","sets":3,"level":0.5,"sportOnly":false},
                     {"muscle":"quads","sets":0,"level":0.45,"sportOnly":true},
                     {"muscle":"calves","sets":0,"level":0.4,"sportOnly":true}],
-         "crossEffects":[{"kind":"eaten_burned","eatenKcal":2420,"burnedKcal":1010}],
+         "crossEffects":[{"kind":"eaten_burned","eatenKcal":2420,"burnedKcal":1010},
+                         {"kind":"protein","proteinG":96,"proteinTargetG":150}],
          "blocks":[
            {"id":"health:e1e2e3e4-0001-4a2b-9c3d-111122223333","kind":"health","activity":"running",
             "startAt":"\#(date)T06:10:00Z","endAt":"\#(date)T07:02:00Z","minutes":52,

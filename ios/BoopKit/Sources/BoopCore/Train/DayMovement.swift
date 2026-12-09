@@ -267,6 +267,13 @@ extension TrainClient {
 /// Every visible string of the movement page, in one place so the tests pin them.
 public enum MovementCopy {
 
+    /// The protein note on a gym day: below the target a nudge toward a protein dinner, at or above it a plain OK.
+    public static func proteinLine(proteinG: Int, targetG: Int) -> String {
+        proteinG < targetG
+            ? "Ma \(proteinG) g fehérje jött össze a \(targetG) g-ból: egy fehérjés vacsora segít a regenerációban."
+            : "Ma \(proteinG) g fehérje: ez elég a regenerációhoz."
+    }
+
     /// The one-minute recovery as a title and a plain grade (≥ 30 excellent, 20–29 good, else slower).
     public static func recoveryLine(_ bpm: Int) -> (title: String, text: String) {
         let text = bpm >= 30 ? "Kiváló: a szíved gyorsan megnyugszik a terhelés után."

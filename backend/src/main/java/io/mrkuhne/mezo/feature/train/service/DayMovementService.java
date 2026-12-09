@@ -144,7 +144,7 @@ public class DayMovementService {
             .muscular(muscular(user, date, facts, weight))
             .cardio(cardio(user, date, blocks))
             .muscles(muscles(user, date, facts))
-            .crossEffects(crossEffects(dayFuel.orElse(null), burned))
+            .crossEffects(crossEffects(dayFuel.orElse(null), burned, !gyms.isEmpty()))
             .blocks(blocks);
     }
 
@@ -465,12 +465,25 @@ public class DayMovementService {
         return out;
     }
 
-    private static List<MovementCrossEffect> crossEffects(DayFuelPort.DayFuel dayFuel, MovementBurned burned) {
-        if (dayFuel == null || dayFuel.eatenKcal() <= 0 || burned == null) {
-            return new ArrayList<>();
+    /**
+     * Eaten vs burned when both are known; the protein note when a gym block trained muscle and the food side has a
+     * protein target. Bedtime / tomorrow effects wait for the load and recovery engines (not landed).
+     */
+    private static List<MovementCrossEffect> crossEffects(DayFuelPort.DayFuel dayFuel, MovementBurned burned,
+                                                          boolean trainedMuscle) {
+        List<MovementCrossEffect> out = new ArrayList<>();
+        if (dayFuel == null) {
+            return out;
         }
-        return new ArrayList<>(List.of(new MovementCrossEffect().kind(MovementCrossEffect.KindEnum.EATEN_BURNED)
-            .eatenKcal(dayFuel.eatenKcal()).burnedKcal(burned.getKcal())));
+        if (dayFuel.eatenKcal() > 0 && burned != null) {
+            out.add(new MovementCrossEffect().kind(MovementCrossEffect.KindEnum.EATEN_BURNED)
+                .eatenKcal(dayFuel.eatenKcal()).burnedKcal(burned.getKcal()));
+        }
+        if (trainedMuscle && dayFuel.proteinTargetG() > 0) {
+            out.add(new MovementCrossEffect().kind(MovementCrossEffect.KindEnum.PROTEIN)
+                .proteinG(dayFuel.proteinG()).proteinTargetG(dayFuel.proteinTargetG()));
+        }
+        return out;
     }
 
     private static OffsetDateTime odt(Instant instant) {
