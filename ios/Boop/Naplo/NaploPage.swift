@@ -19,6 +19,7 @@ struct NaploPage: View {
     /// The day's Kaja score (mezo-r36n9.288.8) — the same number the Kaja page shows.
     @State private var kaja: KajaDay?
     @State private var selected: String?
+    @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
     @State private var pastBrief: Brief?
     @State private var markNote: String?
     @State private var draft = ""
@@ -61,6 +62,7 @@ struct NaploPage: View {
             #endif
             await refresh()
         }
+        .task(id: selected) { if let env, let d = selected, d != env.today { await dayReviews?.load(d) } }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
         .sheet(isPresented: $calendarOpen) {
@@ -188,6 +190,10 @@ struct NaploPage: View {
         let isToday = d == env.today
         let ledger = env.ledger.ledger(for: d)
         let brief = isToday ? morning?.brief : pastBrief
+        // „Boop a napról” (`mezo-r36n9.327`): a past day starts with Boop's text about it, when there is one.
+        if !isToday, let review = dayReviews?.review(for: d) {
+            NapErtekelesCard(review: review)
+        }
         NaploCheckinCard(checkIn: NaploCheckinSummary(ledger.checkIns), calendar: env.calendar,
                          evening: isToday && BoopClock.now().hourOf(env.calendar) >= 18, isToday: isToday,
                          onCheckIn: { openPick(.cover(.checkin)) }, onClose: { openPick(.cover(.este)) })

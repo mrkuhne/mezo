@@ -22,6 +22,7 @@ struct MaPage: View {
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
+    @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var connecting = false
     @State private var etel = EtelStore()
@@ -32,6 +33,8 @@ struct MaPage: View {
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
     @State private var calendarOpen = false
+    /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
+    @State private var yesterdayOpen = false
 
     private var brief: Brief? { pastDay == nil ? morning?.brief : pastBrief }
 
@@ -84,6 +87,16 @@ struct MaPage: View {
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard() } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
+        .sheet(isPresented: $yesterdayOpen) {
+            if let review = yesterdayReview, let dayReviews {
+                NapErtekelesSheet(review: review,
+                                  eyebrow: NaploDate.label(dayReviews.yesterday, today: evadToday(BoopClock.now()),
+                                                           calendar: .current),
+                                  onAsk: { yesterdayOpen = false; onChat() })
+                    .presentationDragIndicator(.visible)
+            }
+        }
+        .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: pastDay ?? Date(), hue: .terheles, latest: Date()) { picked in
                 calendarOpen = false
@@ -183,9 +196,21 @@ struct MaPage: View {
     private func boopCard(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
+        // „Boop a tegnapodról” (`mezo-r36n9.327`): a quiet row at the card's bottom, only on today's view and only
+        // when yesterday's text exists — nothing is promised before it does.
+        let row = yesterdayReview.map {
+            VKBoopCardRow(title: "Boop a tegnapodról", subtitle: $0.preview,
+                          hint: "Megnyitja Boop rövid értékelését a tegnapi napról")
+        }
         return VKBoopMessageCard(title: head.isEmpty ? "Boop üzenete" : head,
                                  text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
-                                 time: maClock(brief.generatedAt), onOpen: onChat)
+                                 time: maClock(brief.generatedAt), row: row, onRow: { yesterdayOpen = true },
+                                 onOpen: onChat)
+    }
+
+    private var yesterdayReview: DayReview? {
+        guard pastDay == nil, let dayReviews else { return nil }
+        return dayReviews.review(for: dayReviews.yesterday)
     }
 
     private var problemNote: String? {
