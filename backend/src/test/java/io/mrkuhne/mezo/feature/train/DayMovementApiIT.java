@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.api.dto.DayMovementResponse;
 import io.mrkuhne.mezo.api.dto.MovementBlock;
 import io.mrkuhne.mezo.api.dto.MovementDaysResponse;
+import io.mrkuhne.mezo.api.dto.MovementCrossEffect;
 import io.mrkuhne.mezo.api.dto.MovementEnergy;
 import io.mrkuhne.mezo.feature.meal.service.kaja.KajaDayService;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
@@ -17,6 +18,9 @@ import io.mrkuhne.mezo.feature.wearable.entity.WearableWorkoutEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.WearableWorkoutRepository;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import io.mrkuhne.mezo.support.populator.BiometricProfilePopulator;
+import io.mrkuhne.mezo.support.populator.HealthSamplePopulator;
+import io.mrkuhne.mezo.support.populator.MealPopulator;
+import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.WearableWorkoutPopulator;
 import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
@@ -42,6 +46,9 @@ class DayMovementApiIT extends ApiIntegrationTest {
     @Autowired private BiometricProfilePopulator profiles;
     @Autowired private WeightLogPopulator weights;
     @Autowired private KajaDayService kajaDayService;
+    @Autowired private HealthSamplePopulator samples;
+    @Autowired private MealPopulator meals;
+    @Autowired private PantryItemPopulator pantry;
 
     private static Instant at(LocalDate day, String hhmm) {
         return Instant.parse(day + "T" + hhmm + ":00Z");
@@ -213,5 +220,69 @@ class DayMovementApiIT extends ApiIntegrationTest {
         RegisteredUser u = registerUser("movement-bad");
         getForBody("/api/train/movement?from=" + DAY + "&to=" + DAY.minusDays(1), u.headers(), HttpStatus.BAD_REQUEST,
             String.class);
+    }
+
+    @Test
+    void testGetDayMovement_shouldReturnHeart_whenSamplesExist() {
+        RegisteredUser u = registerUser("movement-heart");
+        profiles.create(u.id());
+        weights.createWeightLog(u.id(), DAY.minusDays(1), new BigDecimal("80.0"));
+        health(u.id(), "running", "06:00", "06:30", 400, 150, "Teszt Apple Watch");
+        int[] bpm = {120, 150, 160, 165, 170, 175};
+        for (int i = 0; i < bpm.length; i++) {
+            samples.createSample(u.id(), "hr-" + i, "heart_rate", at(DAY, "06:00").plusSeconds(i * 300L), bpm[i]);
+        }
+        samples.createSample(u.id(), "hrr", "hr_recovery_1min", at(DAY, "06:31"), 29);
+
+        DayMovementResponse day = read(u.headers(), DAY);
+
+        MovementBlock b = day.getBlocks().getFirst();
+        assertThat(b.getHeart()).isNotNull();
+        assertThat(b.getHeart().getPoints()).hasSize(6);
+        assertThat(b.getHeart().getZones().stream().mapToInt(z -> z.getSeconds()).sum()).isEqualTo(1800);
+        assertThat(b.getHeart().getRecovery1min()).isEqualTo(29);
+        assertThat(day.getCardio().getFromSamples()).isTrue();
+    }
+
+    @Test
+    void testGetDayMovement_shouldOmitHeart_whenHuaweiGymHasNoSamples() {
+        RegisteredUser u = registerUser("movement-heart-none");
+        profiles.create(u.id());
+        weights.createWeightLog(u.id(), DAY.minusDays(1), new BigDecimal("80.0"));
+        gym(u.id(), template(u.id()), DAY, 10);
+        health(u.id(), "strength", "17:01", "17:59", 300, null, "HUAWEI Health");
+
+        assertThat(read(u.headers(), DAY).getBlocks().getFirst().getHeart()).isNull();
+    }
+
+    @Test
+    void testGetDayMovement_shouldAddProteinNote_whenGymBlockAndMeals() {
+        RegisteredUser u = registerUser("movement-protein");
+        profiles.create(u.id());
+        weights.createWeightLog(u.id(), DAY.minusDays(1), new BigDecimal("80.0"));
+        gym(u.id(), template(u.id()), DAY, 10);
+        meals.createPantryMeal(u.id(), pantry.createFoodWithNutrients(u.id(), "Csirkemell"), DAY);
+
+        DayMovementResponse day = read(u.headers(), DAY);
+
+        var macros = kajaDayService.day(u.id(), DAY, false).getMacros();
+        assertThat(macros.getTargetP()).isPositive();
+        assertThat(day.getCrossEffects()).filteredOn(c -> c.getKind() == MovementCrossEffect.KindEnum.PROTEIN)
+            .singleElement().satisfies(c -> {
+                assertThat(c.getProteinG()).isEqualTo(macros.getP());
+                assertThat(c.getProteinTargetG()).isEqualTo(macros.getTargetP());
+            });
+    }
+
+    @Test
+    void testGetDayMovement_shouldOmitProteinNote_whenSportOnly() {
+        RegisteredUser u = registerUser("movement-protein-run");
+        profiles.create(u.id());
+        weights.createWeightLog(u.id(), DAY.minusDays(1), new BigDecimal("80.0"));
+        health(u.id(), "running", "06:00", "06:50", 640, 150, "Teszt Apple Watch");
+        meals.createPantryMeal(u.id(), pantry.createFoodWithNutrients(u.id(), "Csirkemell"), DAY);
+
+        assertThat(read(u.headers(), DAY).getCrossEffects())
+            .noneMatch(c -> c.getKind() == MovementCrossEffect.KindEnum.PROTEIN);
     }
 }

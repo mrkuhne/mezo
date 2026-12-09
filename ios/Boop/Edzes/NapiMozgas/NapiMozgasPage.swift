@@ -289,7 +289,7 @@ struct NapiMozgasCrossEffects: View {
                     case .protein:
                         if let g = c.proteinG, let target = c.proteinTargetG {
                             effect(icon: "kaja-protein", title: "Fehérje",
-                                   text: "Ma \(g) g fehérje a \(target) g célból. Edzésnapon ez segít a regenerációban.")
+                                   text: MovementCopy.proteinLine(proteinG: g, targetG: target))
                         }
                     }
                 }

@@ -128,6 +128,27 @@ public struct MovementBlock: Codable, Equatable, Sendable, Identifiable {
         }
     }
 
+    /// Heart-rate buckets, seconds per zone and the one-minute recovery (S3); only when Health holds samples.
+    public struct Heart: Codable, Equatable, Sendable {
+        public struct Point: Codable, Equatable, Sendable {
+            public var at: Date
+            public var bpm: Int
+            public init(at: Date, bpm: Int) { self.at = at; self.bpm = bpm }
+        }
+        public struct Zone: Codable, Equatable, Sendable {
+            public var zone: Int
+            public var seconds: Int
+            public init(zone: Int, seconds: Int) { self.zone = zone; self.seconds = seconds }
+        }
+        public var maxHr: Int
+        public var points: [Point]
+        public var zones: [Zone]
+        public var recovery1min: Int?
+        public init(maxHr: Int, points: [Point], zones: [Zone], recovery1min: Int?) {
+            self.maxHr = maxHr; self.points = points; self.zones = zones; self.recovery1min = recovery1min
+        }
+    }
+
     public var id: String
     public var kind: Kind
     public var title: String?
@@ -148,17 +169,18 @@ public struct MovementBlock: Codable, Equatable, Sendable, Identifiable {
     public var distanceM: Int?
     public var avgHr: Int?
     public var maxHr: Int?
+    public var heart: Heart?
 
     public init(id: String, kind: Kind, title: String? = nil, activity: String? = nil, startAt: Date? = nil,
                 endAt: Date? = nil, activeSeconds: Int? = nil, minutes: Int, energy: Energy? = nil, device: Device? = nil,
                 stars: Double? = nil, verdict: String? = nil, volumeKg: Int? = nil, records: [Record] = [],
                 comparison: Comparison? = nil, effort: Effort? = nil, exercises: [Exercise] = [],
-                distanceM: Int? = nil, avgHr: Int? = nil, maxHr: Int? = nil) {
+                distanceM: Int? = nil, avgHr: Int? = nil, maxHr: Int? = nil, heart: Heart? = nil) {
         self.id = id; self.kind = kind; self.title = title; self.activity = activity; self.startAt = startAt
         self.endAt = endAt; self.activeSeconds = activeSeconds; self.minutes = minutes; self.energy = energy
         self.device = device; self.stars = stars; self.verdict = verdict; self.volumeKg = volumeKg
         self.records = records; self.comparison = comparison; self.effort = effort; self.exercises = exercises
-        self.distanceM = distanceM; self.avgHr = avgHr; self.maxHr = maxHr
+        self.distanceM = distanceM; self.avgHr = avgHr; self.maxHr = maxHr; self.heart = heart
     }
 }
 
@@ -233,12 +255,32 @@ extension TrainClient {
                 MovementBlock.Exercise(name: e.name, muscle: e.muscle, record: e.record,
                                        sets: e.sets.map { MovementBlock.Exercise.Set(weightKg: $0.weightKg, reps: $0.reps) })
             },
-            distanceM: b.distanceM, avgHr: b.avgHr, maxHr: b.maxHr)
+            distanceM: b.distanceM, avgHr: b.avgHr, maxHr: b.maxHr,
+            heart: b.heart.map(\.value1).map { h in
+                MovementBlock.Heart(maxHr: h.maxHr, points: h.points.map { .init(at: $0.at, bpm: $0.bpm) },
+                                    zones: h.zones.map { .init(zone: $0.zone, seconds: $0.seconds) },
+                                    recovery1min: h.recovery1min)
+            })
     }
 }
 
 /// Every visible string of the movement page, in one place so the tests pin them.
 public enum MovementCopy {
+
+    /// The protein note on a gym day: below the target a nudge toward a protein dinner, at or above it a plain OK.
+    public static func proteinLine(proteinG: Int, targetG: Int) -> String {
+        proteinG < targetG
+            ? "Ma \(proteinG) g fehérje jött össze a \(targetG) g-ból: egy fehérjés vacsora segít a regenerációban."
+            : "Ma \(proteinG) g fehérje: ez elég a regenerációhoz."
+    }
+
+    /// The one-minute recovery as a title and a plain grade (≥ 30 excellent, 20–29 good, else slower).
+    public static func recoveryLine(_ bpm: Int) -> (title: String, text: String) {
+        let text = bpm >= 30 ? "Kiváló: a szíved gyorsan megnyugszik a terhelés után."
+            : bpm >= 20 ? "Jó: rendben megnyugszik a szíved."
+            : "Lassabban nyugszik meg most a szíved, ez egy fáradtabb napon előfordul."
+        return ("Pulzus-visszaállás: −\(bpm) / perc", text)
+    }
 
     public static func energyLabel(_ e: MovementBlock.Energy, device: MovementBlock.Device?) -> String {
         switch e.source {

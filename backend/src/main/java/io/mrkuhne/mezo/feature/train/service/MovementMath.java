@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.train.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -50,6 +51,34 @@ public final class MovementMath {
 
     public static int trimpFromAverage(int avgHr, int minutes, int maxHr) {
         return Math.max(0, minutes) * zone(avgHr, maxHr);
+    }
+
+    /**
+     * Seconds per zone (index 0 = zone 1): each bucket counts its overlap with the window (clipped at both ends) in
+     * its bpm's zone; below zone 1 is not counted.
+     */
+    public static int[] zoneSeconds(List<DayMovementHealthPort.HeartPoint> points, Instant from, Instant to, int maxHr) {
+        int[] out = new int[ZONE_FLOORS.length];
+        for (DayMovementHealthPort.HeartPoint p : points) {
+            Instant start = p.at().isBefore(from) ? from : p.at();
+            Instant end = p.until().isAfter(to) ? to : p.until();
+            long seconds = Math.max(0, java.time.Duration.between(start, end).getSeconds());
+            int zone = zone(p.bpm(), maxHr);
+            if (zone > 0) {
+                out[zone - 1] += (int) seconds;
+            }
+        }
+        return out;
+    }
+
+    /** Σ overlap minutes × zone over the window's buckets, the sample-based twin of {@link #trimpFromAverage}. */
+    public static int trimpFromSamples(List<DayMovementHealthPort.HeartPoint> points, Instant from, Instant to, int maxHr) {
+        int[] zones = zoneSeconds(points, from, to, maxHr);
+        double sum = 0;
+        for (int i = 0; i < zones.length; i++) {
+            sum += zones[i] / 60.0 * (i + 1);
+        }
+        return (int) Math.round(sum);
     }
 
     public static double cardioLevel(int trimp) {

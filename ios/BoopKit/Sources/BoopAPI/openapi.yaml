@@ -26834,6 +26834,59 @@ components:
         maxHr:
           type: integer
           nullable: true
+        heart:
+          description: >-
+            Heart-rate buckets, zone seconds and 1-minute recovery; only when
+            Health holds samples (mezo-r36n9.326 S3).
+          allOf:
+            - $ref: '#/components/schemas/MovementHeart'
+          nullable: true
+    MovementHeart:
+      type: object
+      required:
+        - maxHr
+        - points
+        - zones
+      properties:
+        maxHr:
+          type: integer
+          description: The estimated maximum (220 − age) the zones are cut from.
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementHeartPoint'
+        zones:
+          type: array
+          description: 'Seconds per zone 1..5, every zone listed.'
+          items:
+            $ref: '#/components/schemas/MovementHeartZone'
+        recovery1min:
+          type: integer
+          nullable: true
+          description: Heart-rate drop in the first minute after the end.
+    MovementHeartPoint:
+      type: object
+      required:
+        - at
+        - bpm
+      properties:
+        at:
+          type: string
+          format: date-time
+        bpm:
+          type: integer
+    MovementHeartZone:
+      type: object
+      required:
+        - zone
+        - seconds
+      properties:
+        zone:
+          type: integer
+          minimum: 1
+          maximum: 5
+        seconds:
+          type: integer
     MovementEnergy:
       type: object
       required:

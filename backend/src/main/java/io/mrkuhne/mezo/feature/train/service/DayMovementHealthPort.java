@@ -1,8 +1,10 @@
 package io.mrkuhne.mezo.feature.train.service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,6 +19,15 @@ public interface DayMovementHealthPort {
 
     /** The dates in the range that hold any live Health workout. */
     Set<LocalDate> workoutDates(UUID userId, LocalDate from, LocalDate to);
+
+    /** Heart-rate buckets overlapping {@code [from, to)}, oldest first (S3, the heart section). */
+    List<HeartPoint> heartRate(UUID userId, Instant from, Instant to);
+
+    /** The first one-minute heart-rate recovery the watch recorded from 5 minutes before to 60 after the end. */
+    Optional<Integer> recoveryOneMinute(UUID userId, Instant end);
+
+    /** One heart-rate bucket: its span and its bpm. */
+    record HeartPoint(Instant at, Instant until, int bpm) {}
 
     record DayHealth(Map<UUID, HealthWorkoutView> matched, List<HealthWorkoutView> standalone) {}
 }
