@@ -3954,5 +3954,16 @@
     ],
     "mit_kapsz": "Reggel a Ma oldal Boop-kártyájának alján egy sor viszi Boop rövid értékeléséhez a tegnapodról (mi ment jól, mire figyelj ma); a Naplóban minden elmúlt nap ezzel kezdődik. Pontszám nélkül.",
     "munkamenet": "Boop AI — mi látszik belőle"
+  },
+  "mezo-r36n9.326": {
+    "cim": "Aznapi mozgás: egy nap minden edzése egy oldalon",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az Edzés oldal napválasztójával bármelyik napra visszalépve megnyílik az „Aznapi mozgás” oldal: napi összesítő, kereszthatások és edzésenként egy blokk (szettek, csúcsok, kalória az órádtól, pulzus ha van). Ugyanez a blokk lesz a lezáró képernyő második oldala.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }
