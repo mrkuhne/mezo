@@ -105,6 +105,14 @@ public class WorkoutSessionEntity extends OwnedEntity {
     @Column(name = "active_seconds")
     private Integer activeSeconds;
 
+    /** The phone's close result, 0.5–5 in halves, stored at finish (mezo-r36n9.326). NULL = not known (older rows). */
+    @Column(name = "stars", precision = 2, scale = 1)
+    private java.math.BigDecimal stars;
+
+    /** The close verdict line next to the stars (mezo-r36n9.326). */
+    @Column(name = "verdict", length = 40)
+    private String verdict;
+
     @NotNull
     @Column(name = "order_index", nullable = false)
     private Integer orderIndex = 0;

@@ -138,6 +138,8 @@ filter:
     - finishWorkout
     - listWorkouts
     - getWorkoutDetail
+    - getDayMovement
+    - listMovementDays
     - getExerciseCatalog
     - getExerciseRecords
     - listMesocycles

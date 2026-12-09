@@ -68,6 +68,14 @@ tags:
       Read-only. Weeks are ISO weeks (Monday–Sunday) in the owner's zone; `week`
       takes any date of the week (default: this week). No invented numbers — an
       unknown effort, duration or sport kind is null or no heat.
+  - name: Movement
+    description: >-
+      Boop „Aznapi mozgás” (mezo-r36n9.326, spec 2026-12-09) — one day's
+      workouts on one page: the logged gym and sport sessions joined with the
+      day's Health workouts (kcal, distance, heart summary), a shared summary
+      (movement time, burned kcal equal to the Kaja page, muscular and cardio
+      load, per-muscle sets) and cross effects. The day is the start date in the
+      owner's zone. Unknown stays null — never an invented number.
   - name: Goal
     description: Goal domain — goal-rooted timeline (trajectory + quality guards + window)
   - name: BiometricProfile
@@ -3559,7 +3567,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/WorkoutNoteRequest'
+              $ref: '#/components/schemas/WorkoutFinishRequest'
       responses:
         '200':
           description: The completed instance with its logged sets
@@ -4952,6 +4960,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SportGapsResponse'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/train/movement/{date}':
+    get:
+      tags:
+        - Movement
+      operationId: getDayMovement
+      summary: 'One day''s workouts, summary and cross effects'
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The day (empty blocks when nothing was done)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayMovementResponse'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/train/movement:
+    get:
+      tags:
+        - Movement
+      operationId: listMovementDays
+      summary: The days in a range that have any done workout (logged or Health-only)
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: 'The marked days, oldest first'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovementDaysResponse'
+        '400':
+          description: 'TRAIN_INVALID_DATE_RANGE — from after to, or longer than 400 days'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
         '401':
           description: Missing/invalid token
           content:
@@ -24608,6 +24680,28 @@ components:
           type: string
           maxLength: 500
           nullable: true
+    WorkoutFinishRequest:
+      type: object
+      description: >
+        The finish body (mezo-r36n9.326): the closing note (fill-if-empty) plus
+        the result the phone computed at close — stars and verdict — stored so a
+        later re-read can show them. All optional; an old app sends only the
+        note.
+      properties:
+        note:
+          type: string
+          maxLength: 1000
+          nullable: true
+        stars:
+          type: number
+          minimum: 0.5
+          maximum: 5
+          multipleOf: 0.5
+          nullable: true
+        verdict:
+          type: string
+          maxLength: 40
+          nullable: true
     WorkoutNoteRequest:
       type: object
       description: >
@@ -26395,6 +26489,293 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SportHint'
+    MovementDaysResponse:
+      type: object
+      required:
+        - dates
+      properties:
+        dates:
+          type: array
+          items:
+            type: string
+            format: date
+    DayMovementResponse:
+      type: object
+      required:
+        - date
+        - workoutCount
+        - movementMinutes
+        - muscles
+        - crossEffects
+        - blocks
+        - muscular
+      properties:
+        date:
+          type: string
+          format: date
+        workoutCount:
+          type: integer
+        movementMinutes:
+          type: integer
+        burned:
+          $ref: '#/components/schemas/MovementBurned'
+        muscular:
+          $ref: '#/components/schemas/MovementMuscular'
+        cardio:
+          $ref: '#/components/schemas/MovementCardio'
+        muscles:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementMuscle'
+        crossEffects:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementCrossEffect'
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementBlock'
+    MovementBurned:
+      type: object
+      required:
+        - kcal
+        - source
+      description: >-
+        The day's burned kcal — `day` is the Kaja page's number; `estimate` the
+        sum of the blocks when Kaja has none.
+      properties:
+        kcal:
+          type: integer
+        source:
+          type: string
+          enum:
+            - day
+            - estimate
+    MovementMuscular:
+      type: object
+      required:
+        - volumeKg
+        - loadKg
+        - basisDays
+        - bodyweightKnown
+      properties:
+        volumeKg:
+          type: integer
+          description: Σ weight × reps of the working sets
+        loadKg:
+          type: integer
+          description: volume plus the body-weight share of bodyweight exercises
+        ratio:
+          type: number
+          nullable: true
+          description: loadKg ÷ the median of the last 28 days' training days
+        level:
+          type: number
+          nullable: true
+          description: 0…1 bar fill; null when basisDays < 4
+        basisDays:
+          type: integer
+        bodyweightKnown:
+          type: boolean
+    MovementCardio:
+      type: object
+      required:
+        - trimp
+        - level
+        - fromSamples
+      properties:
+        trimp:
+          type: integer
+        level:
+          type: number
+        fromSamples:
+          type: boolean
+    MovementMuscle:
+      type: object
+      required:
+        - muscle
+        - sets
+        - level
+        - sportOnly
+      properties:
+        muscle:
+          type: string
+        sets:
+          type: integer
+        level:
+          type: number
+        sportOnly:
+          type: boolean
+    MovementCrossEffect:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - eaten_burned
+            - protein
+        eatenKcal:
+          type: integer
+          nullable: true
+        burnedKcal:
+          type: integer
+          nullable: true
+        proteinG:
+          type: integer
+          nullable: true
+        proteinTargetG:
+          type: integer
+          nullable: true
+    MovementBlock:
+      type: object
+      required:
+        - id
+        - kind
+        - minutes
+        - records
+        - exercises
+      properties:
+        id:
+          type: string
+          description: 'gym:<uuid> | sport:<uuid> | health:<uuid>'
+        kind:
+          type: string
+          enum:
+            - gym
+            - sport
+            - health
+        title:
+          type: string
+          nullable: true
+        activity:
+          type: string
+          nullable: true
+        startAt:
+          type: string
+          format: date-time
+          nullable: true
+        endAt:
+          type: string
+          format: date-time
+          nullable: true
+        activeSeconds:
+          type: integer
+          nullable: true
+        minutes:
+          type: integer
+        energy:
+          $ref: '#/components/schemas/MovementEnergy'
+        device:
+          type: string
+          nullable: true
+          enum:
+            - huawei
+            - apple_watch
+            - other
+        stars:
+          type: number
+          nullable: true
+        verdict:
+          type: string
+          nullable: true
+        volumeKg:
+          type: integer
+          nullable: true
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/Medal'
+        comparison:
+          $ref: '#/components/schemas/MovementComparison'
+        effort:
+          $ref: '#/components/schemas/MovementEffort'
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementExercise'
+        distanceM:
+          type: integer
+          nullable: true
+        avgHr:
+          type: integer
+          nullable: true
+        maxHr:
+          type: integer
+          nullable: true
+    MovementEnergy:
+      type: object
+      required:
+        - kcal
+        - source
+      properties:
+        kcal:
+          type: integer
+        source:
+          type: string
+          enum:
+            - watch
+            - estimate
+            - logged
+    MovementComparison:
+      type: object
+      required:
+        - date
+        - repsDelta
+      properties:
+        date:
+          type: string
+          format: date
+        volumePct:
+          type: integer
+          nullable: true
+        repsDelta:
+          type: integer
+        minutesDelta:
+          type: integer
+          nullable: true
+    MovementEffort:
+      type: object
+      required:
+        - score
+        - meanRir
+        - nudge
+      properties:
+        score:
+          type: integer
+        meanRir:
+          type: number
+        nudge:
+          type: integer
+    MovementExercise:
+      type: object
+      required:
+        - name
+        - record
+        - sets
+      properties:
+        name:
+          type: string
+        muscle:
+          type: string
+          nullable: true
+        record:
+          type: boolean
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementSet'
+    MovementSet:
+      type: object
+      required:
+        - reps
+      properties:
+        weightKg:
+          type: number
+          nullable: true
+        reps:
+          type: integer
     ExpenditureExplanationResponse:
       type: object
       description: >-

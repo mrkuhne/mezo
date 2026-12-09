@@ -14,6 +14,7 @@ inputs:
   - inputFile: ../feature/train/train-week-proposal.yml
   - inputFile: ../feature/train/train-meso-life.yml
   - inputFile: ../feature/train/train-sport.yml
+  - inputFile: ../feature/train/train-movement.yml
   - inputFile: ../feature/goal/goal.yml
   - inputFile: ../feature/biometrics-profile/biometrics-profile.yml
   - inputFile: ../feature/pantry/pantry.yml
