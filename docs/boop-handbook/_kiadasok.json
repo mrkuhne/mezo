@@ -2145,5 +2145,19 @@
       "mezo-r36n9.326"
     ],
     "mi_valtozott": "Az Edzés fülön egy elmúlt napot választva az „Aznapi mozgás” gomb megnyitja a nap teljes oldalát: mozgás, égetés, izom- és szívterhelés, dolgozó izmok, evés és égetés, és minden edzésnek saját blokk (edzőteremnél csillagok, súly, új csúcsok, összevetés, gyakorlatok; futásnál táv, tempó, pulzus). Az órával mért edzések is megjelennek, a naptárban pöttyel. Az edzés végén kapott csillagokat a szerver is megjegyzi."
+  },
+  "e8d7738d6": {
+    "cim": "Az edzés lezárásának második oldala a nap blokkjával",
+    "datum": "2026-12-09",
+    "verzio": "3.73.0",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.326"
+    ],
+    "mi_valtozott": "Az edzés lezárásának második oldalán ugyanaz az edzésblokk látszik, mint az Aznapi mozgás oldalon: idő, kalória, megmozgatott súly, a gyakorlatok sorozatonként. Amint a szerver feldolgozta a lezárást, megjelenik az összevetés a legutóbbi azonos edzéssel, a „Mennyire volt kemény” és a nap rövid összesítője. Net nélkül a helyben összerakott blokk marad."
   }
 }
