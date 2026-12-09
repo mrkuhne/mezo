@@ -96,8 +96,55 @@ public struct RutinDraft: Codable, Equatable, Sendable {
 
     /// The inputs a block template depends on, as one comparable string.
     public var blockInputs: String { "\(gymDays.keys.sorted().map(String.init).joined(separator: ","))|\(sessionMinutes)|\(weeks)" }
-    /// The saved template still matches the days, minutes and weeks he chose.
-    public var blockFresh: Bool { blockTemplateId != nil && blockKey == blockInputs }
+    /// The saved template still matches the days, minutes and weeks he chose. When modifying a running Rutin without
+    /// picking a new programme, the running block is kept and counts as fresh.
+    public var blockFresh: Bool {
+        if seasonId != nil && blockTemplateId == nil { return true }
+        return blockTemplateId != nil && blockKey == blockInputs
+    }
+
+    static func minutes(_ clock: String?) -> Int? {
+        guard let parts = clock?.split(separator: ":"), parts.count >= 2, let h = Int(parts[0]), let m = Int(parts[1]) else { return nil }
+        return h * 60 + m
+    }
+
+    /// The running Rutin back in the wizard („Módosítás"): opens on the summary, the running block is kept unless he
+    /// picks a new programme.
+    public init(modifying d: EvadDraft, seasonId: String) {
+        self.init()
+        self.seasonId = seasonId
+        step = RutinStep.resume(index: .max)
+        let r = d.rutin
+        goal = r?.goalKind.flatMap(RutinGoal.init(rawValue:)) ?? (d.trajectory == "cut" ? .cut : d.trajectory == "bulk" ? .leanBulk : .maintain)
+        if let rate = d.ratePctPerWeek, let i = goal.paces.enumerated().min(by: { abs($0.element - rate) < abs($1.element - rate) })?.offset {
+            paceIndex = i
+        }
+        targetWeightKg = d.targetWeightKg
+        weeks = d.weeks
+        let times = Dictionary((r?.gymTimes ?? []).map { ($0.dayOfWeek, $0.time) }, uniquingKeysWith: { a, _ in a })
+        gymDays = Dictionary(uniqueKeysWithValues: d.gymDays.map { day in
+            let m = Self.minutes(times[day] ?? d.gymTime) ?? Self.slotMinute(1)
+            let slot = (0...2).min { abs(Self.slotMinute($0) - m) < abs(Self.slotMinute($1) - m) } ?? 1
+            return (day, slot)
+        })
+        gym = max(d.gymDays.count, 1)
+        if let m = r?.sessionMinutes { sessionMinutes = m }
+        sportOn = !d.sport.isEmpty
+        if let first = d.sport.first {
+            sport = first.sport; sportMinutes = first.durationMin; sportStart = Self.minutes(first.time) ?? sportStart
+            sportDays = d.sport.map(\.dayOfWeek).sorted(); sportSessions = d.sport.count
+        }
+        if let detail = r?.sportDetails.first {
+            sportIntensity = detail.intensity ?? sportIntensity; sportKind = detail.kind ?? sportKind
+        }
+        nutritionMode = r?.nutritionMode ?? nutritionMode
+        sleepMinutes = r?.sleepMinutes
+        if let a = d.sleepAnchor {
+            anchor = a.anchor
+            if a.anchor == "BED" { bed = Self.minutes(a.time) ?? bed } else { wake = Self.minutes(a.time) ?? wake }
+        }
+        allowedRecipeIds = d.allowedRecipeIds
+    }
 
     /// The gym slot's clock time.
     public static func slotMinute(_ slot: Int) -> Int { [7 * 60, 17 * 60, 19 * 60 + 30][min(max(slot, 0), 2)] }

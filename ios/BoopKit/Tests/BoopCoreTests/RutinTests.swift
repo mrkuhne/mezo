@@ -217,4 +217,27 @@ struct RutinTests {
         let back = try JSONDecoder().decode(RutinDraft.self, from: JSONSerialization.data(withJSONObject: json))
         #expect(back.excluded == nil && back.goal == d.goal)
     }
+
+    // MARK: Modify: the running Rutin back into the wizard
+
+    @Test func modifyRefillsTheWizardAndKeepsTheRunningBlock() throws {
+        var d = RutinDraft()
+        d.goal = .cut; d.paceIndex = 2; d.weeks = 6; d.gymDays = [0: 0, 2: 1, 4: 2]; d.sessionMinutes = 75
+        d.sportOn = true; d.sportDays = [5]; d.sportStart = 18 * 60; d.sportMinutes = 120; d.sport = "volleyball"
+        d.sportIntensity = "hard"; d.sportKind = "match"; d.nutritionMode = "strong_cycle"; d.sleepMinutes = 480
+        d.anchor = "BED"; d.bed = 23 * 60; d.allowedRecipeIds = ["r1"]; d.blockTemplateId = "t1"
+        let cal = Calendar(identifier: .gregorian)
+        let today = cal.date(from: DateComponents(year: 2026, month: 12, day: 9))!
+        let server = d.serverDraft(today: today, calendar: cal)
+        let back = RutinDraft(modifying: server, seasonId: "s1")
+        #expect(back.seasonId == "s1" && back.step == RutinStep.resume(index: 99))
+        #expect(back.goal == .cut && back.paceIndex == 2 && back.weeks == 6)
+        #expect(back.gymDays == [0: 0, 2: 1, 4: 2] && back.sessionMinutes == 75)
+        #expect(back.sportOn && back.sportDays == [5] && back.sportStart == 18 * 60 && back.sportMinutes == 120)
+        #expect(back.sportIntensity == "hard" && back.sportKind == "match" && back.nutritionMode == "strong_cycle")
+        #expect(back.sleepMinutes == 480 && back.anchor == "BED" && back.bed == 23 * 60 && back.allowedRecipeIds == ["r1"])
+        // the running block stays: no template, so the approve sends no block choice and nothing asks to re-pick
+        #expect(back.blockTemplateId == nil && back.serverDraft(today: today, calendar: cal).block == nil)
+        #expect(back.blockFresh)
+    }
 }
