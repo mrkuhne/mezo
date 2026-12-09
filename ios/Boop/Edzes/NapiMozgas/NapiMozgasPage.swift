@@ -75,10 +75,10 @@ struct NapiMozgasPage: View {
             }
             weekStrip
             if let day {
-                HStack(alignment: .bottom, spacing: 22) {
-                    stat(MovementCopy.duration(minutes: day.movementMinutes), "mozgás")
-                    if let b = day.burned { stat("\(b.kcal)", Self.burnedLabel(b), icon: burnedEnergyArt) }
-                    stat("\(day.workoutCount)", "edzés")
+                // The largest text sizes stack the three numbers instead of breaking them mid-word.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .bottom, spacing: 22) { stats(day) }
+                    VStack(alignment: .leading, spacing: 10) { stats(day) }
                 }
                 .padding(.top, 6)
                 .accessibilityElement(children: .combine)
@@ -87,6 +87,12 @@ struct NapiMozgasPage: View {
         .padding(.horizontal, 20).padding(.top, 60).padding(.bottom, 26)
         .background { VKHeroPanel(tone: .terheles) }
         .padding(.horizontal, -20)
+    }
+
+    @ViewBuilder private func stats(_ day: DayMovement) -> some View {
+        stat(MovementCopy.duration(minutes: day.movementMinutes), "mozgás")
+        if let b = day.burned { stat("\(b.kcal)", Self.burnedLabel(b), icon: burnedEnergyArt) }
+        stat("\(day.workoutCount)", "edzés")
     }
 
     private var weekStrip: some View {
@@ -109,6 +115,7 @@ struct NapiMozgasPage: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     private func stat(_ v: String, _ t: String, icon: String? = nil) -> some View {
@@ -116,8 +123,9 @@ struct NapiMozgasPage: View {
             HStack(spacing: 5) {
                 if let icon { Image(icon).resizable().scaledToFit().frame(width: 20, height: 20).accessibilityHidden(true) }
                 Text(v).font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+                    .lineLimit(1).fixedSize()
             }
-            Text(t).font(.footnote).foregroundStyle(VK.ink2)
+            Text(t).font(.footnote).foregroundStyle(VK.ink2).lineLimit(1).fixedSize()
         }
     }
 
@@ -304,6 +312,6 @@ struct NapiMozgasCrossEffects: View {
 func movementHead(_ symbol: String, _ title: String) -> some View {
     HStack(spacing: 8) {
         Image(systemName: symbol).font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
-        Text(title).font(.headline).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+        Text(title).font(.headline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
     }
 }

@@ -26,7 +26,7 @@ private func grid(_ items: [(String, String)]) -> some View {
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 14) {
         ForEach(items, id: \.1) { v, t in
             VStack(alignment: .leading, spacing: 2) {
-                Text(v).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+                Text(v).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.5)
                 Text(t).font(.caption).foregroundStyle(VK.ink3)
             }
         }
