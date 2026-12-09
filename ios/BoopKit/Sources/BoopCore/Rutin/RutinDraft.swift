@@ -76,6 +76,8 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public var blockKey: String?
     // Étel
     public var meals = 4
+    /// He changed meals per day in this wizard run: a modify sends it only then (final review I1).
+    public var mealsTouched = false
     public var mealTimes: [Int] = []
     /// `even` · `by_day` · `strong_cycle`.
     public var nutritionMode = "by_day"
@@ -198,7 +200,7 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public func approveBody(fingerprint: String?, sensitivity: RutinSensitivity? = nil, overrides: [RutinGoalOverride]? = nil,
                             today: Date = Date(), calendar: Calendar = .current) -> RutinApproveBody {
         RutinApproveBody(seasonId: seasonId, fingerprint: fingerprint, draft: serverDraft(today: today, calendar: calendar),
-                         mealsPerDay: meals, sensitivity: sensitivity,
+                         mealsPerDay: seasonId == nil || mealsTouched ? meals : nil, sensitivity: sensitivity,
                          goalOverrides: overrides ?? goalOverrides.keys.sorted().map { RutinGoalOverride(key: $0, value: goalOverrides[$0]) })
     }
 }

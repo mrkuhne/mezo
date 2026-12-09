@@ -254,4 +254,26 @@ struct RutinTests {
         var d = RutinDraft(); d.step = RutinStep.flow.firstIndex(of: .cel)!
         #expect(RutinCardState.of(season: season, week: 3, saved: d, today: "2026-12-30") == .halfDone(step: RutinStep.cel.number!))
     }
+
+    /// Final review C2: what he already takes is recognised by name, so approve never adds a second D-vitamin.
+    @Test func supplementsHeAlreadyTakesAreRecognised() {
+        let names = ["D3 & K2 Vitamin", "Esszenciális Omega-3", "Kreatin monohidrát", "Magnézium"]
+        #expect(RutinFood.alreadyTakes("vitd", names: names))
+        #expect(RutinFood.alreadyTakes("omega3", names: names))
+        #expect(RutinFood.alreadyTakes("creatine", names: names))
+        #expect(!RutinFood.alreadyTakes("caffeine", names: names))
+        #expect(RutinFood.alreadyTakes("caffeine", names: ["Koffein tabletta"]))
+        #expect(!RutinFood.alreadyTakes("vitd", names: ["B-vitamin komplex", "Kreatin"]))
+    }
+
+    /// Final review I1: modifying a Rutin without touching meals never resets his meals per day.
+    @Test func modifySendsMealsOnlyWhenHeChangedThem() throws {
+        let d = RutinDraft()
+        let server = d.serverDraft()
+        var modify = RutinDraft(modifying: server, seasonId: "s1")
+        #expect(modify.approveBody(fingerprint: "f").mealsPerDay == nil)
+        modify.meals = 5; modify.mealsTouched = true
+        #expect(modify.approveBody(fingerprint: "f").mealsPerDay == 5)
+        #expect(RutinDraft().approveBody(fingerprint: nil).mealsPerDay == 4)    // a new Rutin always sends its value
+    }
 }

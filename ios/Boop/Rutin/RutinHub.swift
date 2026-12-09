@@ -5,7 +5,7 @@ import BoopDesign
 /// The Rutin release switch (spec §8): everything new hides behind it until the release flips `defaultOn`.
 /// `-rutinEnabled YES|NO` overrides it on a test launch.
 enum RutinFeature {
-    static let defaultOn = false
+    static let defaultOn = true
     static var enabled: Bool {
         let d = UserDefaults.standard
         return d.object(forKey: "rutinEnabled") == nil ? defaultOn : d.bool(forKey: "rutinEnabled")

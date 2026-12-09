@@ -2,6 +2,29 @@ import Foundation
 
 /// The food settings the Rutin approve writes, as pure rules (`mezo-r36n9.317`).
 public enum RutinFood {
+    /// Words that name a supplement kind in his own pantry names (Hungarian and English, lower-cased).
+    static let aliases: [String: [String]] = [
+        "creatine": ["kreatin", "creatine"],
+        "vitd": ["d-vitamin", "d vitamin", "vitamin d", "d3", "d₃", "kolekalciferol", "cholecalciferol"],
+        "omega3": ["omega-3", "omega 3", "omega3", "halolaj", "fish oil", "epa", "dha"],
+        "caffeine": ["koffein", "caffeine"],
+    ]
+
+    /// He already takes this kind: one of his supplement names carries one of its words (final review C2).
+    public static func alreadyTakes(_ key: String, names: [String]) -> Bool {
+        guard let words = aliases[key] else { return false }
+        return names.contains { name in
+            let n = name.lowercased()
+            return words.contains { w in
+                // short tokens (d3, epa, dha) only as a whole word, so „Kreatin" never matches „epa"
+                if w.count <= 3 {
+                    return n.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "₃" }).contains { String($0) == w }
+                }
+                return n.contains(w)
+            }
+        }
+    }
+
     /// The sensitivities the wizard offers as chips (EU-14 keys), in the order shown.
     public static let offered = ["milk", "gluten", "nuts", "eggs", "fish", "soybeans", "peanuts", "sesame"]
 
