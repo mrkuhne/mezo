@@ -77,6 +77,12 @@ public record SeasonDraftJson(
             gymTime, sport, sleepAnchor, allowedRecipeIds, block, rutin);
     }
 
+    /** The same draft allowing these recipes (keeps the block and the Rutin's own choices). */
+    public SeasonDraftJson withAllowed(List<UUID> recipeIds) {
+        return new SeasonDraftJson(title, trajectory, targetWeightKg, ratePctPerWeek, kgPerWeek, startDate, weeks, gymDays,
+            gymTime, sport, sleepAnchor, recipeIds, block, rutin);
+    }
+
     /** {@code startDate + weeks*7 - 1} — the season's last day. */
     public LocalDate endDate() {
         return startDate.plusDays(weeks * 7L - 1);

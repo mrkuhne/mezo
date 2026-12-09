@@ -168,9 +168,7 @@ public class SeasonService {
         replaceAllowed(owner, s.getId(), kept);
         SeasonDraftJson d = s.getDraft();
         if (d != null) {
-            s.setDraft(new SeasonDraftJson(d.title(), d.trajectory(), d.targetWeightKg(), d.ratePctPerWeek(), d.kgPerWeek(),
-                d.startDate(), d.weeks(), d.gymDays(), d.gymTime(), d.sport(), d.sleepAnchor(), List.copyOf(kept),
-                d.block()));
+            s.setDraft(d.withAllowed(List.copyOf(kept)));
         }
         s.setUpdatedAt(Instant.now());
         SeasonEntity saved = seasonRepository.save(s);
