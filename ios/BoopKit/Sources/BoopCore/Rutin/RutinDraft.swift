@@ -79,6 +79,8 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public var nutritionMode = "by_day"
     /// His own value per Kaja goal key; a key that is absent keeps the reference value.
     public var goalOverrides: [String: Double] = [:]
+    /// The sensitivity keys ticked on the „Célok és korlátok" step; nil = he has not touched them (nothing is written).
+    public var excluded: [String]?
     public var supplements: [RutinSupplement] = []
     public var allowedRecipeIds: [String] = []
     public var pantryIds: [String] = []
@@ -138,11 +140,11 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     }
 
     /// The approve body: the season draft plus the food settings written in the same transaction.
-    public func approveBody(fingerprint: String?, sensitivity: RutinSensitivity? = nil, today: Date = Date(),
-                            calendar: Calendar = .current) -> RutinApproveBody {
+    public func approveBody(fingerprint: String?, sensitivity: RutinSensitivity? = nil, overrides: [RutinGoalOverride]? = nil,
+                            today: Date = Date(), calendar: Calendar = .current) -> RutinApproveBody {
         RutinApproveBody(seasonId: seasonId, fingerprint: fingerprint, draft: serverDraft(today: today, calendar: calendar),
                          mealsPerDay: meals, sensitivity: sensitivity,
-                         goalOverrides: goalOverrides.keys.sorted().map { RutinGoalOverride(key: $0, value: goalOverrides[$0]) })
+                         goalOverrides: overrides ?? goalOverrides.keys.sorted().map { RutinGoalOverride(key: $0, value: goalOverrides[$0]) })
     }
 }
 

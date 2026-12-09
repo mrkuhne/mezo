@@ -171,4 +171,50 @@ struct RutinTests {
         }
         #expect(stub.sent.count == 1, "no fingerprint to refresh: the failure goes to the caller, who keeps the draft")
     }
+
+    // MARK: Food settings the approve writes
+
+    @Test func sensitivityKeepsWhatTheWizardDoesNotOffer() {
+        let now = RutinSensitivity(items: [.init(key: "milk", level: "allergy", note: "erős"), .init(key: "eper", level: "avoid"),
+                                           .init(key: "fish", level: "avoid")],
+                                   novaRule: .init(enabled: true, maxLevel: 3))
+        let out = RutinFood.sensitivity(current: now, excluded: ["milk", "gluten"])
+        #expect(out.items == [.init(key: "milk", level: "allergy", note: "erős"), .init(key: "eper", level: "avoid"),
+                              .init(key: "gluten", level: "avoid")])
+        #expect(out.novaRule == .init(enabled: true, maxLevel: 3))
+        // a first profile: lactose is an intolerance, the rest are „kerülöm"
+        let first = RutinFood.sensitivity(current: nil, excluded: ["milk", "nuts"])
+        #expect(first.items == [.init(key: "milk", level: "intolerance"), .init(key: "nuts", level: "avoid")])
+        #expect(first.novaRule == .init(enabled: false, maxLevel: 4))
+    }
+
+    @Test func goalOverridesSendOnlyWhatDiffersAndResetWhatWentBack() {
+        let out = RutinFood.overrides(values: ["fiber": 30, "salt": 5, "sugar": 66, "iron": 11],
+                                      reference: ["fiber": 25, "salt": 5, "sugar": 66, "iron": 11], own: ["salt"])
+        #expect(out == [RutinGoalOverride(key: "fiber", value: 30), RutinGoalOverride(key: "salt", value: nil)])
+    }
+
+    @Test func supplementDosesNeverPassTheCap() {
+        for s in RutinSupplementKind.all {
+            var amount = s.min
+            while amount <= s.max {
+                let doses = SupplementDosing.doses(gramsPerDay: amount, cap: s.cap)
+                #expect(doses.allSatisfy { $0 <= s.cap + 0.0001 } && abs(doses.reduce(0, +) - amount) < 0.0001, "\(s.key) \(amount)")
+                amount += s.step
+            }
+        }
+        #expect(RutinSupplementKind.all.map(\.key) == ["creatine", "vitd", "omega3", "caffeine"])
+        let c = RutinSupplementKind.all[0], caf = RutinSupplementKind.all[3]
+        #expect(c.standard == 5 && c.cap == 5 && c.max == 20 && c.defaultOn)
+        #expect(caf.cap == 200 && caf.max == 400 && !caf.defaultOn)
+        #expect(RutinSupplementKind.doseText(2.5, unit: "g") == "2,5 g" && RutinSupplementKind.doseText(200, unit: "mg") == "200 mg")
+    }
+
+    @Test func olderDraftWithoutTheNewFieldsStillLoads() throws {
+        var d = RutinDraft(); d.excluded = ["milk"]
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(d)) as? [String: Any])
+        json.removeValue(forKey: "excluded"); json.removeValue(forKey: "blockKey")
+        let back = try JSONDecoder().decode(RutinDraft.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(back.excluded == nil && back.goal == d.goal)
+    }
 }

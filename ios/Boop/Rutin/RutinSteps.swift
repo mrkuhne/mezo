@@ -1407,47 +1407,52 @@ struct RTHatas: View {
 // MARK: - Célok és korlátok — only what the guidelines back
 
 struct RTCelok: View {
-    struct Goal { let name: String, unit: String, rec: Double, step: Double, max: Double, limit: Bool, source: String, why: String }
-    @State private var chips: Set<Int> = [0]
-    @State private var values: [Double] = []
-    let allergens = ["Laktóz", "Glutén", "Diófélék", "Tojás", "Hal", "Szója", "Vegetáriánus", "Sertés nélkül"]
-    let goals = [Goal(name: "Rost", unit: "g", rec: 25, step: 1, max: 50, limit: false, source: "EFSA", why: "legalább ennyi — emésztés, jóllakottság"),
-                 Goal(name: "Kalcium", unit: "mg", rec: 950, step: 50, max: 1500, limit: false, source: "EFSA", why: "csontok — felnőtt ajánlás"),
-                 Goal(name: "Vas", unit: "mg", rec: 11, step: 1, max: 30, limit: false, source: "EFSA", why: "férfiaknak; nőknek 16 mg lenne"),
-                 Goal(name: "Magnézium", unit: "mg", rec: 350, step: 25, max: 600, limit: false, source: "EFSA", why: "férfiaknak; nőknek 300 mg lenne"),
-                 Goal(name: "D-vitamin", unit: "µg", rec: 15, step: 5, max: 100, limit: false, source: "EFSA", why: "étellel ritkán jön össze — lásd a kiegészítőket"),
-                 Goal(name: "Hozzáadott cukor", unit: "g", rec: 66, step: 2, max: 120, limit: true, source: "WHO", why: "a kalóriád 10 %-a alatt"),
-                 Goal(name: "Só", unit: "g", rec: 5, step: 0.5, max: 10, limit: true, source: "WHO", why: "vérnyomás — napi egy teáskanálnyi"),
-                 Goal(name: "Telített zsír", unit: "g", rec: 29, step: 1, max: 60, limit: true, source: "WHO", why: "a kalóriád 10 %-a alatt")]
-    var changed: Int { values.isEmpty ? 0 : goals.indices.filter { values[$0] != goals[$0].rec }.count }
+    @Environment(RTModel.self) private var d
     var body: some View {
-        RTSection(title: "Mit nem ehetsz vagy nem eszel?", trailing: "\(chips.count) kizárva") {
-            RTFlow(items: allergens) { i in
-                let on = chips.contains(i)
-                Button { withAnimation(.spring(duration: 0.35, bounce: 0.5)) { if on { chips.remove(i) } else { chips.insert(i) } } } label: {
-                    Text(allergens[i]).font(.subheadline.weight(.semibold)).strikethrough(on && i < 6, color: VK.onHue)
+        let keys = RutinFood.offered, chosen = d.excluded
+        RTSection(title: "Mit nem ehetsz vagy nem eszel?", trailing: "\(chosen.count) kizárva") {
+            RTFlow(items: keys) { i in
+                let key = keys[i], on = chosen.contains(key)
+                Button {
+                    withAnimation(.spring(duration: 0.35, bounce: 0.5)) {
+                        var next = d.excluded
+                        if on { next.remove(key) } else { next.insert(key) }
+                        d.excluded = next
+                    }
+                } label: {
+                    Text(RTModel.sensitivityNames[key] ?? key).font(.subheadline.weight(.semibold)).strikethrough(on, color: VK.onHue)
                         .padding(.horizontal, 14).padding(.vertical, 9).foregroundStyle(on ? VK.onHue : VK.ink)
-                        .background(Capsule().fill(on ? (i < 6 ? VK.worse : VK.better) : VK.track)).scaleEffect(on ? 1.05 : 1)
+                        .background(Capsule().fill(on ? VK.worse : VK.track)).scaleEffect(on ? 1.05 : 1)
                 }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+            }
+            if !d.otherSensitivities.isEmpty {
+                Text("Ezeket is kerülöd: \(d.otherSensitivities.joined(separator: ", ")). Az Étel beállításaiban módosíthatod.")
+                    .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
             Text("A menü, a receptek és Boop javaslatai ezt kerülik.").font(.footnote).foregroundStyle(VK.ink2)
         }
-        if !values.isEmpty {
-            RTSection(title: "Napi célok", trailing: "férfi · 36 év") { rows(false) }
+        if !d.goalLines.isEmpty {
+            RTSection(title: "Napi célok", trailing: d.whoLine) { rows(false) }
             RTSection(title: "Felső korlátok", trailing: "legfeljebb ennyi") { rows(true) }
-            Button { withAnimation(.spring) { values = goals.map(\.rec) } } label: {
+            let changed = d.goalsChanged
+            Button { withAnimation(.spring) { d.resetGoals() } } label: {
                 Text(changed == 0 ? "Minden az ajánlott értéken" : "Vissza az ajánlottra (\(changed) módosítva)").font(.subheadline.weight(.semibold))
                     .foregroundStyle(changed == 0 ? VK.ink2 : VK.regen2).frame(maxWidth: .infinity, alignment: .leading)
             }.buttonStyle(.plain).disabled(changed == 0)
-            RTInfo(title: "Honnan vannak a számok?", line: "EFSA: az Európai Élelmiszerbiztonsági Hatóság ajánlása a nemedre és a korodra. WHO: az Egészségügyi Világszervezet felső korlátai. Ami mögött nincs ilyen ajánlás, azt nem tettem ide.", art: "ikon-question")
+            RTInfo(title: "Honnan vannak a számok?", line: "EFSA: az Európai Élelmiszerbiztonsági Hatóság ajánlása a nemedre és a korodra. WHO: az Egészségügyi Világszervezet felső korlátai. Ami mögött nincs ilyen ajánlás, azt nem állítom be helyetted.", art: "ikon-question")
+        } else if d.foodNet == .loading {
+            HStack(spacing: 10) { ProgressView(); Text("Töltöm a céljaidat").foregroundStyle(VK.ink2) }.frame(maxWidth: .infinity, minHeight: 80)
+        } else {
+            RTInfo(title: "A napi célokat most nem érem el", line: "Net nélkül ez a rész kimarad. A céljaid maradnak, ahogy vannak; később az Étel oldalon is átírhatod.")
+            Button("Újra") { Task { await d.loadFood() } }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
         }
-        Color.clear.frame(height: 1).onAppear { if values.isEmpty { values = goals.map(\.rec) } }
     }
-    func fmt(_ v: Double, _ g: Goal) -> String { (g.step < 1 ? rtDec(v) : rtNum(v)) + " " + g.unit }
+    func fmt(_ v: Double, _ g: RTGoalLine) -> String { (g.step < 1 ? rtDec(v) : rtNum(v)) + " " + g.unit }
     func rows(_ limit: Bool) -> some View {
         VStack(spacing: 0) {
-            ForEach(goals.indices.filter { goals[$0].limit == limit }, id: \.self) { i in
-                let g = goals[i], v = values[i]
+            ForEach(d.goalLines.filter { $0.limit == limit }) { g in
+                let v = d.goalValue(g.key), rec = d.goalReference(g.key), same = abs(v - rec) < 0.0001
+                let top = Swift.max(g.max, rec * 1.2, v)
                 VStack(spacing: 8) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -1455,21 +1460,22 @@ struct RTCelok: View {
                                 Text(g.name).font(.headline).foregroundStyle(VK.ink)
                                 Text(g.source).font(.caption2.weight(.bold)).foregroundStyle(VK.ink).padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(VK.track))
                             }
-                            Text(v == g.rec ? g.why : "ajánlott: \(fmt(g.rec, g))").font(.caption).foregroundStyle(v == g.rec ? VK.ink2 : VK.terheles2)
+                            Text(same ? g.why : "ajánlott: \(fmt(rec, g))").font(.caption).foregroundStyle(same ? VK.ink2 : VK.terheles2)
                                 .fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
                         }
                         Spacer()
-                        RTStep(value: (limit ? "≤ " : "") + fmt(v, g), width: 92, down: { values[i] = max(0, v - g.step) }, up: { values[i] = min(g.max, v + g.step) })
+                        RTStep(value: (limit ? "≤ " : "") + fmt(v, g), width: 92, down: { d.setGoal(g.key, Swift.max(0, v - g.step)) }, up: { d.setGoal(g.key, Swift.min(top, v + g.step)) })
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule().fill(VK.track)
-                            Capsule().fill(limit ? VK.worse : VK.better).frame(width: max(6, geo.size.width * v / g.max))
-                            Rectangle().fill(VK.ink).frame(width: 2, height: 12).offset(x: geo.size.width * g.rec / g.max)
+                            Capsule().fill(limit ? VK.worse : VK.better).frame(width: Swift.max(6, geo.size.width * v / top))
+                            Rectangle().fill(VK.ink).frame(width: 2, height: 12).offset(x: geo.size.width * rec / top)
                         }
                     }.frame(height: 6)
                 }
                 .padding(.vertical, 12)
+                .accessibilityElement(children: .contain)
                 Rectangle().fill(VK.hairline).frame(height: 1)
             }
         }
@@ -1479,49 +1485,46 @@ struct RTCelok: View {
 // MARK: - Kiegészítők — few, each with its evidence; a daily amount is split into doses
 
 struct RTKiegeszitok: View {
-    struct Supp { let name: String, unit: String, step: Double, min: Double, max: Double, perDose: Double, what: String, evidence: String, source: String }
     @Environment(RTModel.self) private var d
-    @State private var on: Set<Int> = [0, 1, 2]
-    @State private var daily: [Double] = [5, 25, 500, 200]
-    let supps = [
-        Supp(name: "Kreatin", unit: "g", step: 1, min: 3, max: 20, perDose: 5, what: "erő és izomtömeg",
-             evidence: "Napi 3–5 g elég: 3–4 hét alatt telíti az izmot. A napi 20 g-os feltöltés ugyanoda visz, csak 5–7 nap alatt — utána vissza 3–5 g-ra.", source: "ISSN állásfoglalás, 2017"),
-        Supp(name: "D-vitamin", unit: "µg", step: 5, min: 15, max: 100, perDose: 100, what: "csont, izom, immunrendszer",
-             evidence: "Ősztől tavaszig a nap itt nem elég hozzá, étellel pedig ritkán jön össze a napi 15 µg. 100 µg a biztonságos felső határ.", source: "EFSA"),
-        Supp(name: "Omega-3 (EPA + DHA)", unit: "mg", step: 250, min: 250, max: 2000, perDose: 2000, what: "szív és érrendszer",
-             evidence: "Napi 250 mg kell. Ha hetente kétszer eszel zsíros halat, étellel megvan — akkor kapcsold ki.", source: "EFSA"),
-        Supp(name: "Koffein", unit: "mg", step: 50, min: 100, max: 400, perDose: 200, what: "teljesítmény edzés előtt",
-             evidence: "Testsúlykilónként 3–6 mg, edzés előtt 45–60 perccel. Egyszerre legfeljebb 200 mg, naponta 400 mg; délután 3 után rontja az alvást.", source: "ISSN 2021 · EFSA")]
+    @State private var adding = false
+    @State private var ownName = ""
+    @State private var ownDose = ""
     var body: some View {
+        let kinds = RutinSupplementKind.all, count = d.activeSupplements.count + d.ownSupplements.filter(\.on).count
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("\(on.count)").font(.system(size: 54, weight: .bold, design: .rounded)).foregroundStyle(VK.ink).contentTransition(.numericText(value: Double(on.count)))
+            Text("\(count)").font(.system(size: 54, weight: .bold, design: .rounded)).foregroundStyle(VK.ink).contentTransition(.numericText(value: Double(count)))
             Text("kiegészítő · az étkezéseidhez osztva").foregroundStyle(VK.ink2)
             Spacer()
         }
         VStack(spacing: 0) {
-            ForEach(supps.indices, id: \.self) { i in
-                let s = supps[i], active = on.contains(i)
+            ForEach(kinds, id: \.key) { kind in
+                let s = d.supplement(kind.key), active = s.on, text = RTSuppText.all[kind.key]!
+                let amount = s.gramsPerDay ?? kind.standard
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
                         VKGlossIcon(symbol: "circle", hue: active ? VKHue.kaja.strong : VK.ink3, size: 15, art: "ikon-supplements").frame(width: 36, height: 36)
                             .scaleEffect(active ? 1.1 : 0.95)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(s.name).font(.headline).foregroundStyle(VK.ink)
-                            Text(s.what).font(.footnote).foregroundStyle(VK.ink2)
+                            Text(text.name).font(.headline).foregroundStyle(VK.ink)
+                            Text(text.what).font(.footnote).foregroundStyle(VK.ink2)
                         }
                         Spacer()
-                        RTSwitch(label: s.name, on: active) { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { if active { on.remove(i) } else { on.insert(i) } } }
+                        RTSwitch(label: text.name, on: active) {
+                            withAnimation(.spring(duration: 0.4, bounce: 0.3)) { var n = s; n.on.toggle(); n.gramsPerDay = amount; d.setSupplement(n) }
+                        }
                     }
                     if active {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
                                 Text("Naponta").font(.subheadline).foregroundStyle(VK.ink2)
                                 Spacer()
-                                RTStep(value: rtNum(daily[i]) + " " + s.unit, width: 88, down: { daily[i] = max(s.min, daily[i] - s.step) }, up: { daily[i] = min(s.max, daily[i] + s.step) })
+                                RTStep(value: rtNum(amount) + " " + kind.unit, width: 88,
+                                       down: { var n = s; n.gramsPerDay = Swift.max(kind.min, amount - kind.step); d.setSupplement(n) },
+                                       up: { var n = s; n.gramsPerDay = Swift.min(kind.max, amount + kind.step); d.setSupplement(n) })
                             }
-                            doses(i)
-                            Text(s.evidence).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                            Text("Forrás: \(s.source)").font(.caption2.weight(.bold)).foregroundStyle(VK.ink).padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(VK.track))
+                            doses(kind, amount)
+                            Text(text.evidence).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                            Text("Forrás: \(text.source)").font(.caption2.weight(.bold)).foregroundStyle(VK.ink).padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(VK.track))
                         }
                         .padding(.leading, 48)
                         .transition(.opacity.combined(with: .move(edge: .top)))
@@ -1530,25 +1533,60 @@ struct RTKiegeszitok: View {
                 .padding(.vertical, 14)
                 Rectangle().fill(VK.hairline).frame(height: 1)
             }
+            ForEach(d.ownSupplements, id: \.key) { own in
+                HStack(spacing: 12) {
+                    VKGlossIcon(symbol: "circle", hue: VK.ink3, size: 15, art: "ikon-supplements").frame(width: 36, height: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(own.key.dropFirst(4))).font(.headline).foregroundStyle(VK.ink)
+                        Text("A sajátod\(own.dose.map { " · \($0)" } ?? "")").font(.footnote).foregroundStyle(VK.ink2)
+                    }
+                    Spacer()
+                    Button("Törlöm") { withAnimation { d.draft.supplements.removeAll { $0.key == own.key } } }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).frame(minHeight: 44)
+                }
+                .padding(.vertical, 12)
+                Rectangle().fill(VK.hairline).frame(height: 1)
+            }
         }
-        VStack(alignment: .leading, spacing: 4) {
-            Text("+ Saját kiegészítő").font(.headline).foregroundStyle(VK.regen2)
-            Text("Amit ezeken felül szedsz. A sajátodként jelölöm, nem Boop ajánlásaként.").font(.footnote).foregroundStyle(VK.ink2)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+        if adding {
+            VStack(alignment: .leading, spacing: 10) {
+                TextField("Név (például magnézium)", text: $ownName).textFieldStyle(.plain).padding(12).background(RoundedRectangle(cornerRadius: 14).fill(VK.track)).foregroundStyle(VK.ink)
+                TextField("Adag (például 1 kapszula)", text: $ownDose).textFieldStyle(.plain).padding(12).background(RoundedRectangle(cornerRadius: 14).fill(VK.track)).foregroundStyle(VK.ink)
+                HStack {
+                    Button("Mégse") { withAnimation { adding = false } }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).frame(minHeight: 44)
+                    Spacer()
+                    Button("Hozzáadom") {
+                        let name = ownName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let dose = ownDose.trimmingCharacters(in: .whitespacesAndNewlines)
+                        withAnimation {
+                            d.setSupplement(RutinSupplement(key: "own:" + name, on: true, dose: dose.isEmpty ? nil : dose))
+                            ownName = ""; ownDose = ""; adding = false
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen2).frame(minHeight: 44)
+                    .disabled(ownName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        } else {
+            Button { withAnimation { adding = true } } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("+ Saját kiegészítő").font(.headline).foregroundStyle(VK.regen2)
+                    Text("Amit ezeken felül szedsz. A sajátodként jelölöm, nem Boop ajánlásaként.").font(.footnote).foregroundStyle(VK.ink2)
+                }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+        }
         RTInfo(title: "Miért csak ennyi?", line: "Csak az került ide, ami mögött erős kutatás vagy hatósági ajánlás áll. A legtöbb más kiegészítőnél egészséges, jól étkező embernél nincs meggyőző bizonyíték.", art: "ikon-question")
     }
 
     /// The day's amount, split so no dose is over the safe single amount, and pinned to his meals.
-    @ViewBuilder func doses(_ i: Int) -> some View {
-        let s = supps[i]
-        let n = max(1, Int((daily[i] / s.perDose).rounded(.up)))
-        let each = daily[i] / Double(n)
-        let meals = i == 3 ? ["edzés előtt"] : Array(d.mealPlan.map { $0.name.lowercased() }.prefix(n))
+    @ViewBuilder func doses(_ kind: RutinSupplementKind, _ amount: Double) -> some View {
+        let parts = SupplementDosing.doses(gramsPerDay: amount, cap: kind.cap), n = parts.count
+        let meals = kind.key == "caffeine" ? ["edzés előtt"] : Array(d.mealPlan.map { $0.name.lowercased() }.prefix(n))
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 ForEach(0..<n, id: \.self) { k in
                     VStack(spacing: 2) {
-                        Text((each == each.rounded() ? rtNum(each) : rtDec(each)) + " " + s.unit).font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
+                        Text(RutinSupplementKind.doseText(parts[k], unit: kind.unit)).font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
                         Text(k < meals.count ? meals[k] : "\(k + 1). adag").font(.system(size: 9, weight: .semibold)).foregroundStyle(VK.onHue.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -1557,7 +1595,7 @@ struct RTKiegeszitok: View {
                 }
             }
             if n > 1 {
-                Text("\(n) adagra osztottam: egyszerre legfeljebb \(rtNum(s.perDose)) \(s.unit) — így kíméli a gyomrod, és jobban hasznosul.")
+                Text("\(n) adagra osztottam: egyszerre legfeljebb \(rtNum(kind.cap)) \(kind.unit), így kíméli a gyomrod, és jobban hasznosul.")
                     .font(.footnote.weight(.semibold)).foregroundStyle(VK.terheles2).fixedSize(horizontal: false, vertical: true)
             }
         }
