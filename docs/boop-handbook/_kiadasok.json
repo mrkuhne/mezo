@@ -2085,5 +2085,20 @@
       "mezo-r36n9.18"
     ],
     "mi_valtozott": "A Boop fül új chatet kapott: Boop minden kérdés előtt keres az emlékei és a rólad tudott tények között; a válasz szavanként érkezik; alatta három rajzolt ikon mutatja, minek nézett utána, mire emlékezett és mit tud rólad; jó / semleges / rossz arccal reagálhatsz; a válasz után javasolt folytatások állnak a beíró fölött; választható válaszmód (Magától vált, Alapos, Gyors) és személyiség; a napi beszélgetés mellett külön beszélgetéseket is indíthatsz, átnevezheted és törölheted őket; Boop megmutatja, mit tanult a kérdésedből. Boop arca a chatben a Napszem."
+  },
+  "2cc974fd9": {
+    "cim": "Chat: tagolt válasz és nagy részletlap",
+    "datum": "2026-12-09",
+    "verzio": "3.69.0",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.318"
+    ],
+    "mi_valtozott": "A válaszokban a vastag betű, alcímek és felsorolások rendesen látszanak csillagok helyett. A válasz alatti ikonok (Utánanézett, Emlékek, Tudom rólad) most majdnem teljes képernyős, tagolt lapot nyitnak homályos háttér előtt: az edzésterv gyakorlatonként, a tények számozott listában. A javasolt következő kérdések a háttérben készülnek, így tényleg megérkeznek."
   }
 }
