@@ -228,7 +228,7 @@
     },
     "jegyek:mezo-r36n9.18": {
       "page_id": "4168968e-752b-81a2-adff-e71b81a0e3d3",
-      "hash": "cee43221cbab"
+      "hash": "707624117a14"
     },
     "jegyek:mezo-r36n9.19": {
       "page_id": "4168968e-752b-81c6-ab21-f9b8ff8a42fa",
@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "4dc416ff2b8c"
+      "hash": "9c6bf2752ec4"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -4944,7 +4944,15 @@
     },
     "kiadasok:fc91e6c96": {
       "page_id": "4318968e-752b-8140-bacd-d434aca793a6",
-      "hash": "40cf3531fa32"
+      "hash": "7f2a634ee440"
+    },
+    "jegyek:mezo-r36n9.318": {
+      "page_id": "4318968e-752b-81c3-8400-fc96f1d636f4",
+      "hash": "6cd8013c31a7"
+    },
+    "kiadasok:2cc974fd9": {
+      "page_id": "4318968e-752b-816c-9582-dbc1e60f376f",
+      "hash": "dd6a0bbec595"
     }
   }
 }
