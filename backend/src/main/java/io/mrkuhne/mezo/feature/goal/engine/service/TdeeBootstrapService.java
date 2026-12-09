@@ -77,7 +77,7 @@ public class TdeeBootstrapService {
         BigDecimal bmr = bmr(profile, currentWeightKg);
         String formula = profile.getBodyFatPct() != null ? FORMULA_KATCH : FORMULA_MSJ;
 
-        BigDecimal neat = BigDecimal.valueOf(props.neat().forLevel(profile.getActivityLevel()));
+        BigDecimal neat = BigDecimal.valueOf(props.neat().forProfile(profile.getActivityLevel(), profile.getStepsPerDay()));
         BigDecimal neatBaseline = bmr.multiply(neat);
         BigDecimal weeklyEat = weeklyEatKcalPerDay == null ? BigDecimal.ZERO : weeklyEatKcalPerDay;
         BigDecimal tdee = neatBaseline.add(weeklyEat);

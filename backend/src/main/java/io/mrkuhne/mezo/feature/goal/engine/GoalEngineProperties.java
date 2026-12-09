@@ -92,6 +92,36 @@ public record GoalEngineProperties(
                 default -> mixed; // MIXED + any legacy/unknown value
             };
         }
+
+        /** Step anchors of the three bands (Rutin, mezo-r36n9.317): ≤ 4 000 → desk, 8 000 → mixed, ≥ 12 000 → physical. */
+        public static final int STEPS_DESK = 4000;
+        public static final int STEPS_MIXED = 8000;
+        public static final int STEPS_PHYSICAL = 12000;
+
+        /**
+         * The NEAT multiplier refined by the daily step count: interpolated linearly between the band anchors and kept
+         * within one band of the chosen level (a desk worker's steps never claim a physical job). No steps (null or
+         * ≤ 0) → the level's own factor.
+         */
+        public Double forProfile(String activityLevel, Integer stepsPerDay) {
+            double level = forLevel(activityLevel);
+            if (stepsPerDay == null || stepsPerDay <= 0) {
+                return level;
+            }
+            double bySteps;
+            if (stepsPerDay <= STEPS_DESK) {
+                bySteps = desk;
+            } else if (stepsPerDay >= STEPS_PHYSICAL) {
+                bySteps = physical;
+            } else if (stepsPerDay <= STEPS_MIXED) {
+                bySteps = desk + (mixed - desk) * (stepsPerDay - STEPS_DESK) / (double) (STEPS_MIXED - STEPS_DESK);
+            } else {
+                bySteps = mixed + (physical - mixed) * (stepsPerDay - STEPS_MIXED) / (double) (STEPS_PHYSICAL - STEPS_MIXED);
+            }
+            double low = level == physical ? mixed : desk;
+            double high = level == desk ? mixed : physical;
+            return Math.min(Math.max(bySteps, low), high);
+        }
     }
 
     /** Protein-target tunables — body-weight (BW) and lean-body-mass (LBM) bases. */

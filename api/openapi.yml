@@ -27792,6 +27792,12 @@ components:
             - MIXED
             - PHYSICAL
           nullable: true
+        stepsPerDay:
+          type: integer
+          nullable: true
+          description: >-
+            Typical steps a day; refines the NEAT factor inside the activity
+            band (Rutin)
         tdeeBootstrap:
           allOf:
             - $ref: '#/components/schemas/TdeeBootstrap'
@@ -27825,6 +27831,12 @@ components:
             - MIXED
             - PHYSICAL
           nullable: true
+        stepsPerDay:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 60000
+          description: Absent/null keeps the stored value; 0 clears it
     PantryResponse:
       type: object
       required:
