@@ -3796,5 +3796,16 @@
     "mit_kapsz": "Ha egyszerre két helyről indítanád vagy folytatnád ugyanazt a mezociklust, érthető üzenetet kapsz hiba helyett; a szüneteltetés tesztjei megbízhatóbbak lesznek.",
     "session": "Edzés — mezociklus életút",
     "szulo": "mezo-r36n9.288"
+  },
+  "mezo-r36n9.312": {
+    "cim": "Cél nélkül ne a tulajdonos kalóriakeretét lássa más",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Egy új felhasználó cél nélkül is a saját testadataiból számolt napi keretet látja, nem a tiédet.",
+    "session": "Teszt-felhasználó beüzemelése",
+    "szulo": "mezo-r36n9"
   }
 }

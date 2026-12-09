@@ -2061,5 +2061,14 @@
       "mezo-r36n9.288.29"
     ],
     "mi_valtozott": "A Test fülön új Testadatok és célok kártya és oldal: itt adod meg és javítod a testadataidat (nem, születési dátum, magasság, testzsír, életmód), a súlycélodat három tempóval (Kíméletes, Közepes, Gyors — mindegyiken a heti kg, a napi kalória és a céldátum) és az alvásod időpontját. Egy nyolclépéses vezetett beállítás végigvisz mindenen, új és meglévő felhasználónak ugyanúgy. Látod, honnan jön a napi kalóriád (alap + mozgás ± cél), mennyit tanult az app a felírt evésedből és a súlyodból, és mennyire biztos. Hétfőnként egy kártya a Ma oldalon megmondja, mit tanult az app a múlt héten, és a heti oldalon a hiányosan felírt napokat egy koppintással megjelölheted."
+  },
+  "ddfe21ac6": {
+    "cim": "Cél nélkül is a saját kalóriakereted látod",
+    "datum": "2026-12-09",
+    "szakasz": "Étel",
+    "jegyek": [
+      "mezo-r36n9.312"
+    ],
+    "mi_valtozott": "Akinek még nincs célja vagy évada, eddig egy fix, a tulajdonosra szabott napi keretet látott (3100 kcal). Most a saját testadataiból (nem, magasság, életkor, legutóbbi testsúly) és a heti edzéseiből számolt fenntartó keretet kapja: fehérje testsúlykilónként 1,8 g, a zsír a keret kb. negyede, a többi szénhidrát. Ha van cél, minden marad a régiben."
   }
 }
