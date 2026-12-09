@@ -3857,5 +3857,65 @@
     ],
     "mit_kapsz": "A válaszban a vastag betű, alcím és felsorolás rendesen látszik; az ikonok részletei majdnem teljes képernyős, tagolt lapon nyílnak homályos háttér előtt; a javasolt kérdések tényleg megérkeznek.",
     "munkamenet": "Boop chat"
+  },
+  "mezo-r36n9.319": {
+    "cim": "Mit tud rólam Boop",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Egy oldal, ahol látod, mit tud rólad Boop (tények, emberek, emlékek), és javíthatod vagy elfelejtetheted.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.320": {
+    "cim": "Minták és a nap értékelése",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Boop megmutatja a rólad észrevett mintákat, és szövegesen értékeli a napodat.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.321": {
+    "cim": "Mélyebb tudás a chatben",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Boop a válaszaiban a kapcsolati térképet, a szakértői véleményeket, a pénzt és a leveleket is figyelembe veszi.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.322": {
+    "cim": "A kapcsolati térkép nem bővül",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Boop újra építi a rólad szóló kapcsolati térképet a beszélgetésekből.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.323": {
+    "cim": "Egy szakértő hívásai elbuknak",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A háttérben futó szakértői vélemények megint megbízhatóan elkészülnek.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.324": {
+    "cim": "Mezo név helyett Boop a háttérben",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A háttérben futó AI-utasításokban is Boop a neve, nem Mezo.",
+    "munkamenet": ""
   }
 }
