@@ -13,6 +13,8 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-09 — reviewed after Rutin (`mezo-r36n9.317`, wording only).** The season context block the chat reads is prefixed `[Rutin]` (was `[Évad]`) and `SeasonTools`' Hungarian tool texts say „Rutin”; tool names, arguments and behaviour are unchanged.
+>
 > **2026-12-08 — a paused mezociklus (`mezo-r36n9.288.28`).** `TrainTools` scope=meso and `hasActiveMeso` count a **paused** run as the current one and label it („SZÜNETEL … óta, a N. hétnél állt meg”), so Boop never reports „no plan” and never suggests starting a new block while one is paused (starting one would close it). Test: `CompanionToolsRenderIT.testGetTrainingPlan_shouldSayPaused_whenTheCurrentMesoIsPaused`.
 
 > **2026-11-21 — Boop Pénz weekly review (`mezo-r36n9.120`): the weekly adapter.** `companion/llm/PenzWeeklyReviewLlmAdapter` adapts the penz-owned `PenzWeeklyReviewLlm` port on the cheap tier (call tagged `penz_weekly/narrate`, payload-free in the audit log via `LlmCallContext.FEATURE_PENZ_WEEKLY`; a budget refusal, throttle or provider error is an empty answer). Since the `.119` review round an empty / unparseable answer stores the week `failed` (fallback sections shown) so the next run retries — see [`penz.md`](penz.md) §3.14. `FakeCompanionLlm` gained a scriptable weekly answer for ITs.

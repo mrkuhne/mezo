@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+> **2026-12-09 — reviewed after Rutin (`mezo-r36n9.317`, wording only).** The Hungarian texts of the `SEASON_*` / `EXPERIMENT_*` keys in `messages_hu.properties` say „Rutin” instead of „évad”; keys, parity with `messages_en` and the language layer are unchanged.
+>
 > **2026-12-08 — mezociklus life-cycle codes (`mezo-r36n9.288.28`).** Both bundles gain `TRAIN_MESO_NOT_PAUSED`, `TRAIN_MESO_WEEKS_OVERLAP` (`{0}` = the planned run's title), `TRAIN_MESO_WEEKS_INVALID`, `TRAIN_DAY_NAME_INVALID`; `TRAIN_MESO_NOT_ACTIVE` now covers pausing too. Key parity kept.
 
 > **2026-12-07 — reviewed after Világos S3 (`mezo-r36n9.288.5`).** One new message key pair in `messages_hu`/`messages_en`: `DAY_MARKER_DATE_OUT_OF_WINDOW` (see [`day-markers.md`](day-markers.md)); no mechanism change.
