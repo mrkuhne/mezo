@@ -53,6 +53,10 @@ extension RTModel {
             async let r = food.recipes()
             let (profile, kaja, list) = try await (s, day, r)
             sensitivity = profile; goals = kaja.goals; recipes = list; foodNet = .live
+            // his real meals per day, until he changes it here (final review I1)
+            if !draft.mealsTouched, let set = try? await food.fuelSettings(), set.mealsPerDay != draft.meals {
+                draft.meals = set.mealsPerDay; draft.mealTimes = bestMeals(set.mealsPerDay)
+            }
         } catch {
             foodNet = (error as? FoodFetchError) == .offline ? .offline : .failed
         }
@@ -75,7 +79,8 @@ extension RTModel {
         (sensitivity?.items ?? []).map(\.key).filter { !RutinFood.offered.contains($0.lowercased()) }
     }
     var sensitivityToWrite: RutinSensitivity? {
-        guard let chosen = draft.excluded else { return nil }
+        // only over a profile that loaded: a write replaces the whole profile (allergies, notes, the processed-food rule)
+        guard let chosen = draft.excluded, sensitivity != nil else { return nil }
         let now = sensitivity.map { p in
             RutinSensitivity(items: p.items.map { .init(key: $0.key, level: $0.level.rawValue, note: $0.note) },
                              novaRule: .init(enabled: p.novaRule.enabled, maxLevel: p.novaRule.maxLevel))
@@ -159,11 +164,16 @@ extension RTModel {
     /// What follows a successful approve, best effort (a failure here never undoes the Rutin): the supplements go on
     /// his daily list, and the first week's menu is asked for.
     func afterApprove(_ done: RutinDraft) async {
-        if let food {
+        // Only when he went through the supplements step (modify mode and a skipped step leave his list alone), and
+        // never a kind he already takes under his own name (final review C2).
+        if let food, !done.supplements.isEmpty {
             let stack = (try? await food.protocol())?.items ?? []
+            let onStack = Set(stack.map(\.pantryItemId))
+            let takes = ((try? await food.pantry()) ?? [])
+                .filter { $0.kind.lowercased() == "supplement" && $0.id.map(onStack.contains) == true }.map(\.name)
             for kind in RutinSupplementKind.all {
                 let s = done.supplements.first { $0.key == kind.key } ?? RutinSupplement(key: kind.key, on: kind.defaultOn, gramsPerDay: kind.standard)
-                guard s.on, let text = RTSuppText.all[kind.key] else { continue }
+                guard s.on, let text = RTSuppText.all[kind.key], !RutinFood.alreadyTakes(kind.key, names: takes) else { continue }
                 let doses = SupplementDosing.doses(gramsPerDay: s.gramsPerDay ?? kind.standard, cap: kind.cap)
                 guard let each = doses.first else { continue }
                 let dose = RutinSupplementKind.doseText(each, unit: kind.unit)
@@ -179,6 +189,7 @@ extension RTModel {
             }
             for own in done.supplements where own.key.hasPrefix("own:") && own.on {
                 let name = String(own.key.dropFirst(4))
+                if takes.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) { continue }
                 guard let id = try? await food.createSupplement(name: name, dose: own.dose) else { continue }
                 _ = try? await food.addProtocolItem(pantryItemId: id, dose: own.dose)
             }

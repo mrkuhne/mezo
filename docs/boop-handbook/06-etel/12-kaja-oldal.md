@@ -9,6 +9,8 @@ szakasz: [Újratervezés]
 osszefoglalo: Az Étel helyén egy oldal, ami egy számmal megmondja, milyen volt a napod evésben, és hogy mi vitte fel vagy húzta le; alatta a célok, a makrók, a nettó energia, a becsült vércukor-idővonal és minden étkezésed.
 ---
 
+> **Rutin (2026-12-09).** A Kaja-célok mellett az „Átírom” helyett „A Rutinban módosítod” áll: a célokat és a határokat a Rutin varázslóban állítod; az étkezések száma a ritmus lapon csak olvasható (a koffein-határ ott módosítható marad). Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 A Ma oldal Kaja kártyája (és a „+” Étel ajtaja) a **Kaja oldalra** visz. Felül a nap dátuma, a hét napjai
 (egy-egy kis gyűrű a napi pontszámmal) és egy naptár gomb, alatta a **számlap**: 0–100-as **Kaja-pontszám**

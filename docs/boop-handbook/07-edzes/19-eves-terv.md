@@ -9,6 +9,8 @@ szakasz: [B5]
 osszefoglalo: Boop egész évre előre kirakja az edzésblokkjaidat — melyik izom mikor van fókuszban, hol vannak a könnyű hetek —, és a valósághoz igazítja: ha csúszol vagy kihagysz egy blokkot, a többi odébb tolódik.
 ---
 
+> **Rutin (2026-12-09).** Az éves tervet elengedtük (egy Rutin = egy blokk, döntés R2): a menüpont, a csempe és a „Következik” kártya eltűnt az appból; az itt leírtak történeti áttekintés. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 Az **Edzés** szobából elérhető az **Éves terv**. Ha még nincs, azt látod: „Még nincs éves terved”, és egy gomb, amivel elkészítheted.
 

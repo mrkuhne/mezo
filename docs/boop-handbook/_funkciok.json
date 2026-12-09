@@ -2463,7 +2463,7 @@
     "terulet": "Célok és évad",
     "app": "Kész",
     "mit_tud": "Egy összefoglalóban adja az aktív évadot: hányadik hétnél tartasz, jó úton vagy-e, a súlygörbét, az évad tervét és a következő eseményeket.",
-    "app_megjegyzes": "Az Évad fül élesben van, internet nélkül az utolsó mentett állapotot mutatja.",
+    "app_megjegyzes": "A Rutin kártya a Ma tetején és a Rutin oldal (hét, súlygörbe, blokk-, étel- és alvás-csempék, módosítás, lezárás) mutatja; internet nélkül az utolsó mentett állapotot.",
     "jegyek": [
       "mezo-r36n9.16"
     ],
@@ -2478,7 +2478,7 @@
     "terulet": "Célok és évad",
     "app": "Kész",
     "mit_tud": "A meglévő célodból, edzésblokkodból és heti napjaidból javaslatot állít össze az első évadra, előnézetet ad, majd elmenti és elindítja; egy új évad lezárja az előzőt.",
-    "app_megjegyzes": "Az öt lépéses Új évad élesben van; a mostani súly a cél lépésénél még hiányzik.",
+    "app_megjegyzes": "A 20 lépéses Rutin-varázsló váltja (egy jóváhagyással ment mindent); félbehagyható, a Ma kártyáról folytatható.",
     "jegyek": [
       "mezo-r36n9.16",
       "mezo-r36n9.123"
@@ -2493,7 +2493,7 @@
     "terulet": "Célok és évad",
     "app": "Kész",
     "mit_tud": "Átállíthatod az edzések számát, a sportnapokat és a tempót; a szerver előtte–utána kiszámol mindent, és csak elfogadásra ment, elavult előnézetet visszautasít.",
-    "app_megjegyzes": "Élesben van; futó blokk alatt az edzésnapok zárolva, az átrendezés még tervben.",
+    "app_megjegyzes": "A „Rutin módosítása” ugyanazt a varázslót nyitja kitöltve az összegző lépésnél; a futó blokk és az indulás napja megmarad, hacsak nem választasz új programot.",
     "jegyek": [
       "mezo-r36n9.16",
       "mezo-r36n9.122"
@@ -2536,7 +2536,7 @@
     "terulet": "Célok és évad",
     "app": "Kész",
     "mit_tud": "Új edzésblokkot csak aktív (vagy egy héten belül induló) évad mellett lehet indítani; a futó blokk zavartalanul fut tovább.",
-    "app_megjegyzes": "Ha nincs évad, Boop az Évad oldalra küld.",
+    "app_megjegyzes": "Ha nincs Rutin, Boop a Rutin varázslóra küld; blokkot ezután csak a Rutinnal lehet indítani és lezárni.",
     "jegyek": [
       "mezo-r36n9.16"
     ],
@@ -2548,9 +2548,9 @@
   "season-korabbi-evadok": {
     "cim": "Évad lezárása és korábbi évadok",
     "terulet": "Célok és évad",
-    "app": "Tervben",
+    "app": "Részben kész",
     "mit_tud": "Egy évadot le lehet zárni, és a szerver visszaadja az összes korábbi évadot.",
-    "app_megjegyzes": "Kézi lezárás és a Korábbi évadok oldal még nincs az appban.",
+    "app_megjegyzes": "A „Rutin lezárása” megerősítéssel lezárja a Rutint (az edzésblokk fut tovább); a Korábbi Rutinok oldal még nincs az appban.",
     "jegyek": [
       "mezo-r36n9.123"
     ],

@@ -9,6 +9,8 @@ szakasz: [B4, B6]
 osszefoglalo: A Ma fül megmutatja, mennyi fér még bele a napba és mit egyél legközelebb; a Hét fül a hét napjait a célokhoz méri.
 ---
 
+> **Rutin (2026-12-09).** A cél, az étkezések száma és az étkezési mód ma a Rutinban dől el; ez az oldal azt írja le, hogyan számol belőle a napi keret. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 - **Napi keret:** a mai kalória-, fehérje-, szénhidrát- és zsírcél, mellette az eddig elfogyasztott, és hogy mennyi maradt.
 - **„Következő étkezés” tipp:** a maradék keretből Boop konkrét javaslatot ad (például: „vacsorára egy fehérjedús tál fér

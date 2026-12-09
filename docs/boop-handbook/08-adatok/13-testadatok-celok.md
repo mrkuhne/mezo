@@ -9,6 +9,8 @@ szakasz: [Test]
 osszefoglalo: A Test fülön egy helyen adod meg és javítod a testadataidat, a súlycélodat három tempóval és az alvásod időpontját, egy rövid vezetett beállítással; látod, honnan jön a napi kalóriád, és hétfőnként egy kártya megmutatja, mit tanult az app a múlt héten.
 ---
 
+> **Rutin (2026-12-09).** A súlycél és az alvásigény/időpont kártyái már nem szerkeszthetők itt: megnyitják a Rutint, szövegük „A Rutinban módosítod”. A régi vezetett beállítás (itt és a Test fülön) a Rutin varázslót nyitja. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 
 - **Testadatok és célok kártya a Test fülön**, a Súly kártya alatt: a célod egy sorban (például „80 kg felé · Közepes tempó”),

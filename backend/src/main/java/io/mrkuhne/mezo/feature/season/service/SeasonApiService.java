@@ -28,6 +28,7 @@ import io.mrkuhne.mezo.feature.season.entity.SeasonEntity;
 import io.mrkuhne.mezo.feature.season.mapper.SeasonMapper;
 import io.mrkuhne.mezo.feature.season.port.SeasonGoalPort;
 import io.mrkuhne.mezo.feature.season.port.SeasonTrainPort;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -57,6 +58,7 @@ public class SeasonApiService {
     private final SeasonRecipeService recipeService;
     private final ExperimentService experimentService;
     private final SeasonFoodPort foodPort;
+    private final io.mrkuhne.mezo.feature.season.repository.SeasonRepository seasonRepository;
 
     @Transactional(readOnly = true)
     public List<SeasonResponse> list(UUID owner) {
@@ -103,6 +105,12 @@ public class SeasonApiService {
             throw new SystemRuntimeErrorException(SystemMessage.field("VALIDATION_INVALID_VALUE", "weeks").build(),
                 HttpStatus.BAD_REQUEST);
         }
+        if (body.getSeasonId() == null) {
+            SeasonEntity retried = justApproved(owner, draft);
+            if (retried != null) {
+                return response(owner, retried);
+            }
+        }
         if (body.getMealsPerDay() != null) {
             foodPort.mealsPerDay(owner, body.getMealsPerDay());
         }
@@ -117,6 +125,24 @@ public class SeasonApiService {
             : seasonService.activate(owner, seasonService.create(owner, draft).getId());
         return response(owner, season);
     }
+
+    /**
+     * Final review I4: the phone retries a new-Rutin approve the server already committed (a timeout on the way back).
+     * An active season created in the last {@link #RETRY_WINDOW} with the same start, length, trajectory and Rutin
+     * choices is that approve — returned as it is, nothing written twice.
+     */
+    private SeasonEntity justApproved(UUID owner, SeasonDraftJson draft) {
+        return seasonRepository.findActive(owner)
+            .filter(s -> s.getCreatedAt() != null && s.getCreatedAt().isAfter(Instant.now().minus(RETRY_WINDOW)))
+            .filter(s -> s.getDraft() != null
+                && java.util.Objects.equals(s.getDraft().startDate(), draft.startDate())
+                && java.util.Objects.equals(s.getDraft().weeks(), draft.weeks())
+                && java.util.Objects.equals(s.getDraft().trajectory(), draft.trajectory())
+                && java.util.Objects.equals(s.getDraft().rutin(), draft.rutin()))
+            .orElse(null);
+    }
+
+    private static final java.time.Duration RETRY_WINDOW = java.time.Duration.ofMinutes(10);
 
     @Transactional
     public SeasonResponse close(UUID owner, UUID id) {

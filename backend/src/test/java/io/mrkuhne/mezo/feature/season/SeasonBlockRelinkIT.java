@@ -161,6 +161,29 @@ class SeasonBlockRelinkIT extends ApiIntegrationTest {
             .isEqualTo(new SeasonDraftJson.Block("adopt", run, null));
     }
 
+    /** Final review C1 (mezo-r36n9.317): a Rutin approved midweek that starts next Monday must not end the running block. */
+    @Test
+    void futureSeasonBlockIsPlannedAndTheRunningBlockKeepsRunning() {
+        RegisteredUser u = registerUser("RelinkFutureSeason");
+        UUID owner = fixture.owner(u.email());
+        MesocycleEntity a = trainPopulator.activeMesoStartedWeeksAgo(owner, 2, 5, List.of("MEV", "MAV", "MRV", "MRV", "Deload"));
+        UUID template = templatePopulator.template(owner).getId();
+        SeasonDraftJson d = SeasonFixture.draft();
+        LocalDate start = LocalDate.now().plusDays(5);
+        SeasonEntity created = seasonService.create(owner, new SeasonDraftJson(d.title(), d.trajectory(),
+            d.targetWeightKg(), null, null, start, d.weeks(), d.gymDays(), d.gymTime(), d.sport(), d.sleepAnchor(),
+            d.allowedRecipeIds(), null).withBlock(new SeasonDraftJson.Block("template", null, template)));
+
+        seasonService.activate(owner, created.getId());
+
+        assertThat(mesocycleRepository.findById(a.getId()).orElseThrow().getStatus()).isEqualTo("active");
+        List<MesocycleEntity> planned = mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(owner, "planned");
+        assertThat(planned).hasSize(1);
+        assertThat(planned.get(0).getStartDate()).isEqualTo(start);
+        assertThat(seasonRepository.findById(created.getId()).orElseThrow().getDraft().block())
+            .isEqualTo(new SeasonDraftJson.Block("adopt", planned.get(0).getId(), null));
+    }
+
     @Test
     void discardedNewestFallsBackToPrevious() {
         Setup s = activeSeasonWithBlockA("RelinkDiscard");

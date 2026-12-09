@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.season;
 
+import io.mrkuhne.mezo.feature.season.service.SeasonService;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -40,6 +42,7 @@ class RutinApproveIT extends AbstractIntegrationTest {
     @Autowired private NutritionModePort nutritionModes;
     @Autowired private FuelSettingsService fuelSettings;
     @Autowired private EntityManager em;
+    @Autowired private SeasonService seasonService;
 
     private static SeasonDraftJson rutin(int weeks, String mode, Integer sleepMinutes) {
         return new SeasonDraftJson("Téli Rutin", "cut", new BigDecimal("82.0"), null, null, LocalDate.now(), weeks,
@@ -69,6 +72,34 @@ class RutinApproveIT extends AbstractIntegrationTest {
         assertThat(nutritionModes.modeOf(owner)).isEqualTo(NutritionMode.STRONG_CYCLE);
         assertThat(sleepPort.get(owner).targetMinutes()).isEqualTo(465); // his own length, not the derived 486
         assertThat(fuelSettings.getSettings(owner).getMealsPerDay()).isEqualTo(4);
+    }
+
+    /** Final review I2: picking recipes in the Étel menu must keep the Rutin's own choices. */
+    @Test
+    void pickingRecipesKeepsTheRutin() {
+        UUID owner = fixture.owner("rutin-recipes@test.local");
+        SeasonResponse out = api.approveRutin(owner, body(rutin(8, "strong_cycle", 465)).mealsPerDay(4));
+        em.flush();
+
+        seasonService.putRecipes(owner, out.getId(), List.of(), java.util.Set.of());
+        em.flush();
+
+        assertThat(seasonRepository.findById(out.getId()).orElseThrow().getDraft().rutin()).isNotNull();
+        assertThat(nutritionModes.modeOf(owner)).isEqualTo(NutritionMode.STRONG_CYCLE);
+    }
+
+    /** Final review I4: the phone retries after a timeout the server already committed — one Rutin, not two. */
+    @Test
+    void retriedApproveReturnsTheSameRutin() {
+        UUID owner = fixture.owner("rutin-retry@test.local");
+        SeasonResponse first = api.approveRutin(owner, body(rutin(8, "even", 465)).mealsPerDay(4));
+        em.flush();
+
+        SeasonResponse again = api.approveRutin(owner, body(rutin(8, "even", 465)).mealsPerDay(4));
+        em.flush();
+
+        assertThat(again.getId()).isEqualTo(first.getId());
+        assertThat(seasonRepository.findById(first.getId()).orElseThrow().getStatus()).isEqualTo("active");
     }
 
     @Test

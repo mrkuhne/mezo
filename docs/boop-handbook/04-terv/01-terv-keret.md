@@ -9,6 +9,8 @@ szakasz: [B2, B6]
 osszefoglalo: Az alsó sáv második helye — egy pillantással látod, hol tartasz az évadban, mi mire hat, és innen módosítod a tervet.
 ---
 
+> **Rutin (2026-12-09).** Az itt leírt Évad oldal helyét a **Rutin oldal** vette át (a Ma tetején lévő Rutin kártyáról nyílik); a módosítás és a lezárás is ott van. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 Az **Évad** oldal váltotta a régi Terv keretet (a régi oldal a mai súlyt, a mai edzést és egy pénz-kártyát mutatott; ezek
 helyett most az évad látszik, a pénz pedig a saját Pénz oldalán van). Az oldal tetején négy fül: **Évad · Menü · Lista ·

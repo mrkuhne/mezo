@@ -13,6 +13,8 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+> **2026-12-09 — reviewed after Boop chat photos (`mezo-r36n9.313`, no mechanism change).** `PhotoEtagConfiguration` (techcore) also covers the chat photo route; two new `COMPANION_*` error keys follow the usual `SystemMessage` pattern.
+>
 > **2026-12-09 — Rutin (`mezo-r36n9.317`, additive contract).** `season.yml` gains **`approveRutin`** (POST `/api/seasons/rutin`, body `RutinApprove`: draft + meals per day + sensitivity + nutrient-goal overrides; one transaction that writes the food settings and creates-and-activates or applies the season), `SeasonDraft.rutin` (`SeasonRutin`) and `SeasonNumbers.days` (seven `SeasonDayNumbers`); `biometrics` profile gains `stepsPerDay`. The user-visible word for a season is now **Rutin** in `messages_hu.properties`; error codes keep their `SEASON_*` names.
 >
 > **2026-12-09 — `train-movement.yml` fragment (`mezo-r36n9.326`).** Appended to `api/generate/merge.yml` after `train-sport.yml` (tag Movement: `getDayMovement`, `listMovementDays`); the finish body is now `WorkoutFinishRequest`. Detail: [`train.md`](train.md) §4 *Day movement*.

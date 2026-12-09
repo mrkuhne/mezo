@@ -135,9 +135,10 @@ struct EdzesFulWeekPlanPage: View {
                     }
                     .buttonStyle(.plain)
                 } else {
-                    Text("Nincs futó mezociklus. Indíts vagy építs egyet, és a napjai bekerülnek a hétbe.")
+                    Text(RutinFeature.enabled ? "Nincs futó mezociklus. A Rutinnal indul, és a napjai bekerülnek a hétbe."
+                         : "Nincs futó mezociklus. Indíts vagy építs egyet, és a napjai bekerülnek a hétbe.")
                         .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                    EdzesFulBigButton(title: "Mezociklus építése / indítása", icon: "plus", action: onBuild)
+                    EdzesFulBigButton(title: RutinFeature.enabled ? "Rutin építése" : "Mezociklus építése / indítása", icon: "plus", action: onBuild)
                 }
                 Rectangle().fill(VK.hairline).frame(height: 1)
                 Button(action: onGymTimes) {

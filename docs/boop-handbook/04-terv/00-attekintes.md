@@ -9,6 +9,8 @@ szakasz: [B2, Test, B6, B7]
 osszefoglalo: Az Évad néhány hetes terv, amiből minden más következik — a célod, az edzésed, az étkezésed és az alvásod együtt mozog, és minden változtatásnál élőben látod, mire hat.
 ---
 
+> **Rutin (2026-12-09).** Az Évad új neve **Rutin**: a Ma tetején kártya, saját oldal és egy 20 lépéses, félbehagyható varázsló építi fel; a cél, az alvásigény, a blokk indítása és leállítása és az étkezések száma ezután csak itt módosítható. Az „Évad” szó az oldalakon Rutinként értendő. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 Az Évad a kezdőlap körének lila gömbje, saját szobával (2026-11-28 óta; régen Terv volt a neve, döntés 2026-11-20, és a
 régi alsó sáv is megszűnt). A gömb azt mutatja, hány százalékban tartod az e heti tervet. Egy évad

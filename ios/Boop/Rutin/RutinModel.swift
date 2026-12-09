@@ -140,7 +140,7 @@ import BoopDesign
     var sportStart: Int { get { draft.sportStart / 60 } set { draft.sportStart = newValue * 60 } }
     var meals: Int {
         get { draft.meals }
-        set { draft.meals = newValue; draft.mealTimes = bestMeals(newValue) }
+        set { draft.meals = newValue; draft.mealsTouched = true; draft.mealTimes = bestMeals(newValue) }
     }
     var cycle: Int { get { Self.modes.firstIndex(of: draft.nutritionMode) ?? 1 } set { draft.nutritionMode = Self.modes[newValue] } }
     var blockBuilt: Bool { draft.blockFresh }

@@ -168,9 +168,7 @@ public class SeasonService {
         replaceAllowed(owner, s.getId(), kept);
         SeasonDraftJson d = s.getDraft();
         if (d != null) {
-            s.setDraft(new SeasonDraftJson(d.title(), d.trajectory(), d.targetWeightKg(), d.ratePctPerWeek(), d.kgPerWeek(),
-                d.startDate(), d.weeks(), d.gymDays(), d.gymTime(), d.sport(), d.sleepAnchor(), List.copyOf(kept),
-                d.block()));
+            s.setDraft(d.withAllowed(List.copyOf(kept)));
         }
         s.setUpdatedAt(Instant.now());
         SeasonEntity saved = seasonRepository.save(s);
@@ -294,21 +292,26 @@ public class SeasonService {
         if (block == null || block.source() == null) {
             return;
         }
-        LocalDate start = s.getStartDate().isAfter(LocalDate.now()) ? s.getStartDate() : LocalDate.now();
+        boolean later = s.getStartDate().isAfter(LocalDate.now());
+        LocalDate start = later ? s.getStartDate() : LocalDate.now();
         UUID mesoId = switch (block.source()) {
             case "adopt" -> block.mesocycleId() != null ? block.mesocycleId()
                 : trainPort.activeMesocycle(owner).map(SeasonTrainPort.Block::id).orElse(null);
             case "rerun" -> block.mesocycleId() == null ? null
-                : trainPort.startFromTemplate(owner, trainPort.templateOf(owner, block.mesocycleId()), start);
+                : trainPort.startFromTemplate(owner, trainPort.templateOf(owner, block.mesocycleId()), start, later);
             case "template" -> block.templateId() == null ? null
-                : trainPort.startFromTemplate(owner, block.templateId(), start);
+                : trainPort.startFromTemplate(owner, block.templateId(), start, later);
             default -> null;
         };
         if (mesoId == null) {
             return;
         }
-        trainPort.mesocycle(owner, mesoId)
-            .ifPresent(m -> goalPort.link(owner, s.getGoalId(), m.id(), m.startDate()));
+        // A planned run links itself when it starts on its day (the block-started relink); linking now would cut the
+        // running block's link before it ends.
+        if (!later || "adopt".equals(block.source())) {
+            trainPort.mesocycle(owner, mesoId)
+                .ifPresent(m -> goalPort.link(owner, s.getGoalId(), m.id(), m.startDate()));
+        }
         // From now on the season holds that block: a later accept compares against "adopt <id>", never re-starts it.
         SeasonDraftJson d = s.getDraft();
         s.setDraft(d.withBlock(new SeasonDraftJson.Block("adopt", mesoId, null)));

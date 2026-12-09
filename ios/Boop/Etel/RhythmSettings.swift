@@ -81,10 +81,16 @@ struct RhythmSheet: View {
             EtelCard { EtelProblem(text: "A napirendedet most nem látom, ezért nem is írom át.", detail: m.problem, retry: { Task { await m.load() } }) }
         } else {
             EtelCard("ÉTKEZÉS NAPONTA") {
-                Stepper(value: Binding(get: { m.meals }, set: { m.meals = $0 }), in: 3...6) {
+                if RutinFeature.enabled {
+                    // meals per day is set in the Rutin (spec §7); here it only shows
                     Text(rhythmSummary(m.meals)).nkFont(16, .medium).foregroundStyle(VK.fg)
+                    Text("A Rutinban módosítod.").nkFont(13).foregroundStyle(.etelSoft)
+                } else {
+                    Stepper(value: Binding(get: { m.meals }, set: { m.meals = $0 }), in: 3...6) {
+                        Text(rhythmSummary(m.meals)).nkFont(16, .medium).foregroundStyle(VK.fg)
+                    }
+                    .accessibilityValue("\(m.meals) alkalom naponta")
                 }
-                .accessibilityValue("\(m.meals) alkalom naponta")
                 Text("Ennyi ablakra osztom a napot. A ritmus vezet, nem korlátoz: bármelyik ablak utólag is logolható.")
                     .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
