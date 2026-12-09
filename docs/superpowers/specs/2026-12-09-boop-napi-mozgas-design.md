@@ -100,6 +100,36 @@ Owner handed the how; A chosen as the session's call (2026-12-09), built in slic
 - **Comparison** = the previous done session of the same plan day (or same template), weight %, total reps, duration.
 - **Heart zones** use the profile's max heart rate (age formula when none) with the five zones shown in the spike.
 
+## Calls made after the builder check (session's calls, owner may override)
+
+1. **Stars stored on the server.** `workout_session` gains `stars numeric(2,1)` and `verdict varchar` (Liquibase);
+   the phone already computes `WorkoutResult` at close and sends it as optional fields on the finish call (contract
+   change in S1, old app versions send nothing). Older sessions: no stars shown. The ceremony and the day page read
+   the same stored value.
+2. **Cardio bar** shows only for a workout with heart data (samples, or at least an average heart rate) — so for
+   Huawei workouts it is hidden from S1 on, with the explaining line. Cardio from average heart rate × duration is
+   allowed (S1); from samples (time in zones) in S3. **Muscular load level** = the day's volume against the median of
+   the owner's training days in the last 28 days; with fewer than 4 such days the bar is replaced by the plain volume
+   number. When the load session's engine lands, the page switches to its numbers (S3) — one source, no drift.
+3. **The day** = the start time's date in the owner's profile time zone (Budapest), the same cut as
+   `wearable_workout.date` and the Kaja page; a workout crossing midnight belongs to its start day.
+4. **Health-only days are reachable.** The new read also answers a range (`from`/`to`) with the days that have any
+   done workout (logged or Health); the Edzés calendar marks use it, so a Health-only day can be picked. In S1.
+5. **One Health workout, one block.** Each Health workout is matched to at most one logged session (the largest
+   overlap wins; a second overlapping Health workout becomes its own block only if it does not overlap a logged
+   session, otherwise it is ignored as a duplicate, like the energy adapter). The source label comes from
+   `wearable_workout.source_name` (Huawei → „Huawei mérte”, Apple Watch → „Apple Watch mérte”, other → „az órád
+   mérte”), estimate → „becslés”. The day total stays `BurnedEnergy`, so it equals the Kaja page.
+6. **Freshness:** a past day is never treated as final — the cached answer shows first and every open refetches
+   behind it (late Health uploads and edits appear).
+7. **Offline:** a day seen before shows from cache with the usual offline note; a never-opened day shows the offline
+   state.
+8. **Cross effects not ready by S3** ship hidden; S3 is done with eaten vs burned plus the protein note (both from
+   Kaja data) and the rest appears when those engines exist.
+9. **Bodyweight exercises:** the latest body weight on or before that day × a per-exercise share (documented in
+   code); no weight known → only the added load counts and the formula line says so.
+10. **Effort nudge:** per-exercise workload feedback, majority „túl nehéz” +1, „túl könnyű” −1, clamped 1–10.
+
 ## Left to the builder
 
 Endpoint and DTO names; the exact body-weight share rule; caching key and invalidation of the day answer; how the
