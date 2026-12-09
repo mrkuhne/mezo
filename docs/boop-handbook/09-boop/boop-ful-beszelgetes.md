@@ -1,58 +1,82 @@
 ---
-cim: A Boop fül - beszélgetés a mai napról
+cim: A Boop fül - beszélgetés Booppal
 szint: Funkció
 terulet: Boop
-allapot: Ellenőrzés
+allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
-szakasz: [B2, B3]
-osszefoglalo: A Boop fülön bármit kérdezhetsz Booptól a mai napodról, és nem kell elmagyaráznod, mi történt — már tudja.
+szakasz: [B2, B3, B8]
+osszefoglalo: Boop minden kérdés előtt utánanéz az adataidnak és az emlékeinek, a válasz szavanként érkezik, és megmutatja, minek nézett utána, mire emlékezett és mit tud rólad.
 ---
 
 ## Mit csinál
-A Boop fül tetején a festett ég és a gömb, alatta: „Kérdezz bármit a mai napodról — tudom, mi történt.” Aztán:
-1. **„Boop látja · most”** — kis tény-csíkok arról, amit Boop most lát (alvás, HRV, mai edzés, kitöltések, evés, a nap célja,
-   hátralévő naptár).
-2. **„Ma kérdezheted”** — legfeljebb három kész kérdés a mai naphoz.
-3. **A beszélgetés** — a te kérdéseid jobbra, Boop válaszai balra, a gömbbel.
-4. **Írómező** üveg-kapszulában, mikrofonnal.
+A Boop fül egy beszélgetés Booppal (az „egy AI” első szelete, 2026-12-09). Alapból **a mai nap beszélgetése** nyílik
+meg — naponta egy, ez nem törölhető. Ha valamiről külön akarsz beszélni, a jobb felső gombbal **új beszélgetést**
+indíthatsz; ennek az első kérdésed lesz a címe.
 
-Például ilyen kérdésekre számít: „Miért vagyok fáradtabb, mint tegnap?”, „Mire figyeljek ma az edzésen?”, „Mennyit egyek
-edzés előtt?”. A válasz megnevezi, melyik adatból dolgozik (például: „a HRV-d ma 38, a szokásos 45 alatt”).
+- **Boop arca, a Napszem** a beszélgetés neve mellett látszik; amíg gondolkodik, a szeme felfelé-oldalra néz.
+- **A válasz szavanként érkezik.** Előtte egy sor mutatja, minek néz éppen utána (például „Utánanéz: alvás, naptár…”).
+- **A válasz alatt egy sor:** három rajzolt ikon számmal — *Utánanézett* (nagyító), *Emlékek* (óra), *Tudom rólad*
+  (névjegy). Egy koppintás egy kis buborékot nyit a részletekkel. Egy emléknél ott a *Nem ide illik* gomb: elrejti, és
+  Boop legközelebb ritkábban hozza elő.
+- **Reakció jobbra:** három rajzolt arc (jó, semleges, rossz), szöveg nélkül. A kiválasztott megnő, a többi elhalványul;
+  még egy koppintás visszavonja.
+- **Javasolt folytatások:** a legutóbbi válasz után legfeljebb három rövid kérdés áll a beíró mező fölött, jobbra
+  igazítva. Egy koppintással elküldhető.
+- **Válaszmód** a beíró mezőben: *Magától vált* (alap), *Alapos* (tovább gondolkodik, többnek néz utána), *Gyors*
+  (rövid, azonnali válasz).
+- **Mit tanult Boop:** ha a kérdésedből megjegyzett valamit, a válasz alatt látszik („Megjegyeztem” — *Visszavonom*),
+  ha meg szeretne jegyezni valamit, megkérdezi („Megjegyezném” — *Igen* / *Ne*).
+- **A beszélgetések listája** (bal felső gomb): keresés, *Napok*, *Külön beszélgetések*, *Korábban, a webes appban*.
+  Egy külön beszélgetés hosszú nyomásra átnevezhető vagy törölhető; törlésnél Boop megkérdezi, elfelejtse-e azt is,
+  amit belőle tanult.
+- **Boop beállításai** a lista alján: személyiség (Boop saját hangja, Támogató, Tárgyszerű, Adatmániás, Szigorú edző),
+  *Lépések kinyitva*, *Javasolt folytatások*, és hogy mit lát Boop (naptár, Apple Health).
+- A **+** gomb az étel rögzítését nyitja. Kép és fájl küldése a következő szeletekben jön.
+- Net nélkül a kérdés a telefonon vár, és elmegy, amint van net (lásd *Kérdés net nélkül*).
 
 ## Hogyan működik
-- **Egy beszélgetés naponta:** az első kérdésnél jön létre a mai Boop-beszélgetés, a dátummal elnevezve; másnap új indul.
-  A fül csak a mait mutatja.
-- A telefon a meglévő beszélgető-szolgáltatást hívja (egyelőre egyben kapja meg a választ, nem szavanként csorogva).
-- A háttérrendszer minden kérdéshez hozzáteszi a **mai nap tömör blokkját** (lásd: Mit tud a beszélgetés), és a korábbi
-  napok beszélgetéseit nem keveri bele, hogy régi tények ne zavarjanak.
-- Egy gondolkodó lépés eldönti, kell-e még adatot elővenni (edzésnapló, súly, étkezés, emlékek…), utána a válasz Boop
-  hangján, magyarul készül.
-- B2-ben a fül még csak becsületes „hamarosan” keret volt; a valódi chat a B3-mal jön.
+1. Minden kérdésnél a háttérrendszer először **keres Boop emlékei között** (napi összefoglalók, naplóbejegyzések,
+   korábbi beszélgetések), és kikeresi a rólad tudott tényeket, amelyek a kérdéshez tartoznak — ahogy a webes appban.
+2. Ezután a mesterséges intelligencia megnézi, milyen adatokra van szüksége (alvás, étkezés, edzés, naptár, napi
+   terhelés…), és ezek alapján válaszol, Boop hangján, a választott személyiséggel.
+3. A válasz darabonként jön át a telefonra; a végén a telefon megkapja a teljes választ a forrásokkal, emlékekkel és
+   tényekkel együtt.
+4. A válasz után a háttérrendszer legfeljebb 2 másodpercig keres három rövid folytatást (Gyors módban nem).
+5. Néhány másodperccel később a telefon megkérdezi, mit tanult Boop ebből a kérdésből.
+
+Példa (kitalált): „Miért voltam tegnap fáradt edzés után?” → Boop utánanéz az alvásnak, az edzésnaplónak és a
+naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja: rövid éjszaka után gyengébb az esti edzésed.
 
 ## Miért így
-- B3 tervezés, D8 döntés: a tulajdonos ne adjon kontextust újra meg újra.
-- **Napi egy beszélgetés** (tervezői döntés, a tulajdonos ellenőrzésére jelölve): a mai blokk mindig a mai, nem keveredik
-  tegnapi állapottal.
-- A szavanként csorgó válasz külön kockázat a telefonon, ezért B3 az egyben érkező választ használja.
+- **Mindig keres, mint régen** (tulajdonos, 2026-12-09): a webes appban Boop minden kérdés előtt az emlékeiben
+  keresett; a telefonos chat ezt eddig kihagyta.
+- **Napi beszélgetés + külön beszélgetések** (tulajdonos, 2026-12-09): a napi beszélgetés marad az alap, de legyen mód
+  külön témát indítani.
+- **Napszem arc, ikonsor buborékokkal, rajzolt reakció-arcok, folytatások a beíró fölött** (tulajdonos, a szimulátoros
+  próba 2. és 3. köre, 2026-12-09); minden ikon az app rajzolt 3D ikonkészletéből.
 
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |
 |---|---|---|
-| `mezo.companion.conversation.enabled` | Az „először gondolkodik, aztán válaszol” beszélgetési mód be/ki | be |
-| `mezo.companion.conversation.max-read-rounds` | Hány körben kérhet elő adatot egy válasz előtt | 5 |
-| `mezo.companion.tools.max-calls-per-turn` | Egy kérdésre legfeljebb hány adatlekérés fut | 15 |
-| `mezo.companion.conversation.history-messages` | Hány korábbi üzenetet lát (webes csatornán; Boop csatornán csak a mait) | 80 |
+| `mezo.companion.conversation.recall.enabled` | Be/ki kapcsolja az emlékkeresést minden kérdés előtt (vészkapcsoló) | be |
+| Boop beállításai → Személyiség | Milyen hangon válaszol Boop | Boop saját hangja |
+| Boop beállításai → Lépések kinyitva | A legutóbbi válasznál magától kinyílik, minek nézett utána | ki |
+| Boop beállításai → Javasolt folytatások | Kér-e rövid folytatásokat a válasz után | be |
 
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|
-| `ai_conversation` | Beszélgetések; B3-tól új jelölés: webes vagy Boop-csatorna |
-| `ai_message` | Kérdések és válaszok, a válaszhoz használt adatok nyomával |
+| `ai_conversation` | A beszélgetések; `daily` = a nap saját beszélgetése |
+| `ai_message` | Kérdések és válaszok; `answer_mode` = a válaszmód, `follow_ups` = a javasolt folytatások, `recalled_memories` = az emlékek és tények |
+| `companion_preferences` | Boop beállításai; új: `personality`, `steps_open`, `follow_ups` |
+| `message_feedback` | A reakciók (jó / semleges / rossz) |
 
 ## Mi jön még
-- Szavanként csorgó válasz (később).
-- **B8:** a chat a Tervet és a teljes emlékezetet is látja.
+- Kép küldése Boopnak (1b) és fájl küldése (1c).
+- Keresés a beszélgetések szövegében is (most csak a címekben).
+- A napi terhelés pontszám a beszélgetésben (a napi terhelés munkájával együtt).
 
 ## Mi marad ki
-Régebbi napok beszélgetéseinek listája a fülön (B3-ban nem), a webes chat beszélgetés-kezelő, átnevező, visszajelző gombjai.
+- A webes app csapat-szereplői és szakértő-oldalai: Boop az egyetlen hang.
+- A reggeli „Boop látja” csíkok a chat tetejéről: a kész kérdések maradtak az üres beszélgetésben.

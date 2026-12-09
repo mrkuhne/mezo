@@ -2,7 +2,7 @@
 cim: Boop látja és Ma kérdezheted
 szint: Kis funkció
 terulet: Boop
-allapot: Ellenőrzés
+allapot: Részben kész
 hol: [iPhone app, Háttérrendszer]
 szulo: 00-attekintes
 szakasz: [B3]
@@ -10,6 +10,8 @@ osszefoglalo: A Boop fül tetején tény-csíkok mutatják, mit lát most Boop, 
 ---
 
 ## Mit csinál
+> 2026-12-09: az új chatben a „Boop látja” tény-csíkok kikerültek; a kész kérdések az üres beszélgetésben maradtak (lásd *A Boop fül - beszélgetés Booppal*).
+
 - **„Boop látja · most”**: vízszintesen görgethető csíkok, például: alvás a tegnapihoz képest, HRV a szokásoshoz képest,
   mai sport és időpontja, hány kitöltés volt és mi az utolsó energia, megevett kalória a célból, a nap célja, hátralévő
   naptár.

@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -24,6 +24,8 @@ related: [boop-ios, ritual, intention, journal, companion, today]
 > **2026-11-25 — B7 K3 Task 19 (`mezo-r36n9.17`).** `RitmusClient` (the outbox sender this feature's close rides on) gained an optional `kapacitas: KapacitasOutboxSender?` for the new `OutboxKind.dayAdjustment` (an Átrendezés accept queued offline); the day-close path is unchanged. See [`capacity.md`](capacity.md).
 
 # Day close — the Boop evening close record — Feature Documentation
+
+> **2026-12-09 — reviewed after Boop chat slice 1 (`mezo-r36n9.18`, no dayclose change).** `RitmusClient`'s outbox sender for `chatQuestion` now creates a titled thread when the payload has a `title` and sends the answer `mode`; the day-close path is untouched.
 
 > **2026-12-08 — outbox send mapping (`mezo-r36n9.303`).** `RitmusClient` treats the new `FoodFetchError.slow` (a timeout, not „no net”) like a server hiccup: the queued item is retried later instead of being reported offline.
 

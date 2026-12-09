@@ -19,9 +19,9 @@ A szekció részei:
 - **Egy hang: Boop** — a szabály, hogy mindig csak Boop szól.
 - **A gömb mint Boop arca** — a felkelő gömb, ami Boop jelenléte minden oldalon.
 - (A reggeli összefoglaló felolvasása — „Boop elmondja” — a **Ma** szekcióban van leírva.)
-- **A Boop fül: beszélgetés a mai napról** — az alap chat (B3, ellenőrzés alatt).
+- **A Boop fül: beszélgetés Booppal** — napi és külön beszélgetések, emlékkeresés minden kérdés előtt, források, emlékek, tények, reakció, javasolt folytatások, válaszmód (B8 első szelet, élesben).
 - **Mit tud a beszélgetés** — honnan ismeri Boop a napodat, a céljaidat, a múltadat.
-- **„Boop látja” sáv** és **„Ma kérdezheted”** — mit lát most Boop, és három kész kérdés.
+- **Kész kérdések** — üres beszélgetésben három kész kérdés a mai naphoz (a „Boop látja” sáv 2026-12-09-én kikerült a chatből).
 - **Hangbevitel** — kérdezés és naplózás beszéddel.
 - **Kérdés net nélkül** — a kérdés megvárja a netet.
 - **Boop mindent lát (B8)** — a tervezett mély változat.
@@ -48,7 +48,8 @@ Nincs saját beállítása a szekciónak; a részoldalak sorolják a sajátjukat
 | `ai_message` | A beszélgetések üzenetei, kérdés és válasz |
 
 ## Mi jön még
-- **B3 (ellenőrzés alatt):** a Boop fül valódi chatként, a mai nappal a fejében, hanggal és net nélküli sorral.
+- **B3:** a Boop fül valódi chatként, a mai nappal a fejében, hanggal és net nélküli sorral.
+- **B8 első szelet (2026-12-09, élesben):** az új chat — emlékkeresés minden kérdés előtt, külön beszélgetések, Napszem arc, források/emlékek/tények buborékban, reakciók, folytatások, válaszmód, személyiség.
 - **B7:** javaslatkártyák élő újratervezésből, értesítéssel.
 - **B8:** Boop mindent lát — a Tervet, a teljes emlékezetet, a rövid/közép/hosszú távú következtetéseket.
 

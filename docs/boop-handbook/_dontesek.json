@@ -2958,5 +2958,42 @@
     "valasztas": "Hétfőnként kártya a Ma oldalon arról, mit tanult az app vagy miért tart ki az alap; a kártyáról kidolgozott heti oldal nyílik a napokkal, a „Teljes volt” / „Hiányos volt” jelöléssel és a korábbi hetekkel. A rosszul felírt napok kiszűrése (a szokásos 60 %-a alatt) változatlan.",
     "miert": "A tulajdonos: „igen, hétfőnként de akkor ennek lehetne egy kártyája amire ha rányomsz elvisz egy oldalra, ahol ezeket beállítod és végig tudod nézni részletesen szépen”. A tanult alap hetekig csendben állt.",
     "kovetkezmeny": "A hiányos napok megjelölhetők, és látszik, mennyi jó nap kell a tanuláshoz."
+  },
+  "d-2026-12-09-chat-mindig-keres": {
+    "datum": "2026-12-09",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "cim": "A chattel kezdjük, és Boop minden kérdés előtt keres az emlékei között",
+    "levaltotta": "—",
+    "suly": "Nagy",
+    "valasztas": "Az „egy AI” visszahozása a chattel indul; Boop minden kérdés előtt utánanéz az emlékeinek és a rólad tudott tényeknek, ahogy a webes appban.",
+    "miert": "A telefonos chat eddig kihagyta az emlékkeresést, ezért kevesebbet tudott, mint a webes Boop.",
+    "kovetkezmeny": "Egy vészkapcsolóval ki lehet kapcsolni; a válasz alatt látszik, mire emlékezett."
+  },
+  "d-2026-12-09-napi-es-kulon-beszelgetes": {
+    "datum": "2026-12-09",
+    "terulet": [
+      "Boop"
+    ],
+    "cim": "Napi beszélgetés marad az alap, mellette külön beszélgetések",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Naponta egy saját beszélgetés nyílik meg alapból (nem törölhető), és bármikor indítható külön beszélgetés, amelynek az első kérdés a címe.",
+    "miert": "A tulajdonos elfogadta a napi beszélgetést, de külön témákhoz külön beszélgetést is akar.",
+    "kovetkezmeny": "A beszélgetések listája napokra, külön beszélgetésekre és a webes korszakra oszlik."
+  },
+  "d-2026-12-09-chat-kinezet": {
+    "datum": "2026-12-09",
+    "terulet": [
+      "Boop"
+    ],
+    "cim": "A chat kinézete: Napszem arc, ikonsor buborékokkal, rajzolt reakció-arcok",
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Boop arca a Napszem a beszélgetés neve mellett; a válasz alatt három ikon számmal (Utánanézett, Emlékek, Tudom rólad) buborékkal; jó / semleges / rossz arc szöveg nélkül; javasolt folytatások a beíró fölött; minden ikon a rajzolt 3D készletből; válaszmód és személyiség.",
+    "miert": "A szimulátoros próba három körében ez illett az app kinézetéhez.",
+    "kovetkezmeny": "Kép és fájl küldése későbbi szeletben jön (1b, 1c)."
   }
 }
