@@ -1,0 +1,227 @@
+import Foundation
+import Testing
+@testable import BoopCore
+
+/// Records what the chat sent to the server, in order.
+actor ChatCalls {
+    var log: [String] = []
+    func add(_ s: String) { log.append(s) }
+}
+
+private struct OfflineSender: OutboxSender {
+    func send(_ item: OutboxItem) async -> OutboxSendResult { .offline }
+}
+
+private func chunks(_ events: [(String, String)], cutAfter: Int? = nil, error: Error? = nil) -> ChatStreamClient.Source {
+    { _ in
+        AsyncThrowingStream { c in
+            for (i, e) in events.enumerated() {
+                if let cutAfter, i >= cutAfter { break }
+                c.yield(Data("event: \(e.0)\ndata: \(e.1)\n\n".utf8))
+            }
+            c.finish(throwing: error)
+        }
+    }
+}
+
+private let doneJSON = #"{"id":"a1","role":"assistant","content":"Tegnap rövid volt az éjszakád.","createdAt":"2026-12-09T10:00:00Z","tools":[{"name":"get_wearable(days=7)","why":"Mennyit aludtál","outcome":"5 ó 40 p","failed":false}],"refs":[],"recalled":[{"occurredOn":"2026-12-01","kind":"daily_summary","label":"napi összefoglaló","gist":"Rövid éjszaka","similarity":0.86,"retrievalRunId":"r1","retrievalResultId":"x1"},{"kind":"knowledge_fact","label":"health","gist":"Este edz","similarity":0.5}],"followUps":["Mit egyek ma?","És holnap?"],"degraded":false,"turnUserMessageId":"u1"}"#
+
+@MainActor
+struct ChatStore2Tests {
+    let today = Date(timeIntervalSince1970: 1_796_810_400)   // 2026-12-09 10:00 UTC
+
+    func api(calls: ChatCalls, threads: [ChatThread] = [], messages: [ChatMessage] = [],
+             react: @escaping @Sendable (String, ChatReaction?) async throws -> Void = { _, _ in },
+             delete: @escaping @Sendable (String) async throws -> Void = { _ in }) -> ChatAPI {
+        ChatAPI(threads: { threads },
+                create: { title in
+                    await calls.add("create:\(title ?? "daily")")
+                    return ChatThread(id: "t-new", title: title ?? "2026. december 9.", daily: title == nil, web: false, lastAt: .now)
+                },
+                messages: { _ in messages },
+                send: { _, _, _ in ChatMessage(id: "s1", mine: false, text: "sync") },
+                delete: delete,
+                react: react,
+                turnMemory: { _, _ in TurnMemory(proposed: [.init(id: "c1", text: "Este edz")]) })
+    }
+
+    func store(_ api: ChatAPI, source: ChatStreamClient.Source?, outbox: Outbox? = nil) -> ChatStore2 {
+        let t = today
+        let stream = source.map { ChatStreamClient(baseURL: URL(string: "https://x.invalid")!, token: { "t" }, source: $0) }
+        return ChatStore2(api: api, stream: stream, outbox: outbox, directory: nil, clock: { t }, calendar: budapest,
+                          sleep: { _ in })
+    }
+
+    @Test func testAsk_streamsIntoOneMessage_andFinishesWithDisclosures() async {
+        let calls = ChatCalls()
+        let s = store(api(calls: calls), source: chunks([("tool", #"{"name":"get_wearable(days=7)"}"#),
+                                                        ("delta", #"{"text":"Tegnap "}"#), ("delta", #"{"text":"rövid"}"#),
+                                                        ("done", doneJSON)]))
+        await s.openDaily()
+        #expect(await s.ask("Miért voltam fáradt?", online: true))
+
+        #expect(await calls.log == ["create:daily"])
+        #expect(s.messages.count == 2)
+        #expect(s.messages[0].id == "u1" && s.messages[0].mine)
+        let answer = s.messages[1]
+        #expect(answer.text == "Tegnap rövid volt az éjszakád.")
+        #expect(answer.sources == [ChatSource(title: "Alvás és pulzus", why: "Mennyit aludtál", got: "5 ó 40 p", domain: "sleep", failed: false)])
+        #expect(answer.memories.map(\.gist) == ["Rövid éjszaka"])
+        #expect(answer.memories.first?.match == 86)
+        #expect(answer.facts == ["Este edz"])
+        #expect(answer.followUps == ["Mit egyek ma?", "És holnap?"])
+        #expect(!s.answering && s.lookingUp.isEmpty)
+    }
+
+    @Test func testAsk_keepsPartialTextAndMarksFailed_whenStreamBreaks() async {
+        let s = store(api(calls: ChatCalls()), source: chunks([("delta", #"{"text":"Tegnap "}"#), ("done", doneJSON)], cutAfter: 1))
+        await s.openDaily()
+        await s.ask("Miért?", online: true)
+
+        #expect(s.messages.count == 2)
+        #expect(s.messages[1].text == "Tegnap ")
+        #expect(s.messages[1].state == .failed)
+    }
+
+    @Test func testAsk_marksQuestionFailed_whenNothingArrives() async {
+        let s = store(api(calls: ChatCalls()), source: chunks([], error: ChatStreamError.http(500)))
+        await s.openDaily()
+        await s.ask("Miért?", online: true)
+
+        #expect(s.messages.count == 1)
+        #expect(s.messages[0].state == .failed)
+    }
+
+    @Test func testAsk_queuesOffline_andDeliversOnce() async throws {
+        let dir = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let outbox = Outbox(directory: dir, sender: OfflineSender(), clock: { Date() }, calendar: budapest) { _, _ in }
+        let s = store(api(calls: ChatCalls()), source: nil, outbox: outbox)
+        await s.openDaily()
+        s.mode = .fast
+        await s.ask("Mennyit aludtam?", online: false)
+
+        #expect(s.messages.count == 1 && s.messages[0].state == .queued)
+        let pending = await outbox.pending
+        #expect(pending.count == 1)
+        let payload = RitmusPayload.decode(ChatQuestionPayload.self, from: pending[0].payload)
+        #expect(payload?.text == "Mennyit aludtam?" && payload?.mode == "fast" && payload?.title == nil)
+    }
+
+    @Test func testOpen_mapsLegacyMessageWithNullArrays() throws {
+        let json = #"{"id":"m1","role":"assistant","content":"régi","tools":null,"refs":null,"recalled":null,"degraded":false}"#
+        let wire = try ChatJSON.decoder.decode(ChatWireMessage.self, from: Data(json.utf8))
+        let m = ChatMapping.message(wire)
+        #expect(m.text == "régi" && m.sources.isEmpty && m.memories.isEmpty && m.facts.isEmpty && m.followUps.isEmpty)
+    }
+
+    @Test func testDelete_openThread_returnsToDaily() async {
+        let calls = ChatCalls()
+        let thread = ChatThread(id: "t1", title: "Nyári terv", daily: false, web: false, lastAt: .now)
+        var a = api(calls: calls, threads: [thread], delete: { id in await calls.add("delete:\(id)") })
+        a.threads = { await calls.log.contains("delete:t1") ? [] : [thread] }
+        let s = store(a, source: nil)
+        await s.openDaily()
+        await s.open("t1")
+        #expect(s.thread?.id == "t1")
+
+        #expect(await s.delete("t1", forgetLearned: false))
+        #expect(await calls.log == ["delete:t1"])
+        #expect(s.thread == nil && !s.threads.contains { $0.id == "t1" })
+    }
+
+    @Test func testDelete_daily_isRefusedAndKeepsThread() async {
+        let daily = ChatThread(id: "d1", title: "2026. december 9.", daily: true, web: false, lastAt: .now)
+        let s = store(api(calls: ChatCalls(), threads: [daily]), source: nil)
+        await s.openDaily()
+
+        #expect(await s.delete("d1", forgetLearned: false) == false)
+        #expect(s.thread?.id == "d1" && s.threads.count == 1)
+    }
+
+    @Test func testThreads_listDailyThenFreeThenWebEra() {
+        let old = Date(timeIntervalSince1970: 0), new = Date(timeIntervalSince1970: 100)
+        let list = [ChatThread(id: "w", title: "web", daily: false, web: true, lastAt: new),
+                    ChatThread(id: "f", title: "szál", daily: false, web: false, lastAt: new),
+                    ChatThread(id: "d0", title: "tegnap", daily: true, web: false, lastAt: old),
+                    ChatThread(id: "d1", title: "ma", daily: true, web: false, lastAt: new)]
+        #expect(ChatStore2.ordered(list).map(\.id) == ["d1", "d0", "f", "w"])
+    }
+
+    @Test func testNewThread_createsWithFirstQuestionAsTitle() async {
+        let calls = ChatCalls()
+        let s = store(api(calls: calls), source: chunks([("done", doneJSON)]))
+        await s.openDaily()
+        s.newThread()
+        await s.ask("Hogyan építsem fel a nyári edzéstervemet lépésről lépésre?", online: true)
+
+        #expect(await calls.log == ["create:Hogyan építsem fel a nyári edzéstervemet…"])
+        #expect(s.thread?.daily == false)
+    }
+
+    @Test func testReact_setsThenClearsOnSecondTap() async {
+        let calls = ChatCalls()
+        let answer = ChatMessage(id: "a1", mine: false, text: "x")
+        let daily = ChatThread(id: "d1", title: "2026. december 9.", daily: true, web: false, lastAt: .now)
+        let s = store(api(calls: calls, threads: [daily], messages: [answer],
+                          react: { id, r in await calls.add("\(id):\(r?.rawValue ?? "clear")") }), source: nil)
+        await s.openDaily()
+        await s.react(.up, to: "a1")
+        #expect(s.messages[0].reaction == .up)
+        await s.react(.up, to: "a1")
+        #expect(s.messages[0].reaction == nil)
+        #expect(await calls.log == ["a1:up", "a1:clear"])
+    }
+
+    @Test func testReact_rollsBackOnFailure() async {
+        let answer = ChatMessage(id: "a1", mine: false, text: "x")
+        let daily = ChatThread(id: "d1", title: "2026. december 9.", daily: true, web: false, lastAt: .now)
+        let s = store(api(calls: ChatCalls(), threads: [daily], messages: [answer],
+                          react: { _, _ in throw PlanFetchError.server }), source: nil)
+        await s.openDaily()
+        await s.react(.down, to: "a1")
+        #expect(s.messages[0].reaction == nil)
+    }
+
+    @Test func testPoll_findsWhatTheQuestionTaught_andDecideRemovesIt() async {
+        let s = store(api(calls: ChatCalls()), source: nil)
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+        #expect(s.turnMemory["a"]?.proposed.map(\.text) == ["Este edz"])
+        await s.decide(.init(id: "c1", text: "Este edz"), accept: true, answerId: "a")
+        #expect(s.turnMemory["a"]?.proposed.isEmpty == true)
+        #expect(s.turnMemory["a"]?.learned.map(\.text) == ["Este edz"])
+    }
+}
+
+struct SSEParserTests {
+    @Test func testParser_splitsEventsAcrossChunkBoundaries() {
+        var p = SSEParser()
+        #expect(p.feed(Data("event: del".utf8)).isEmpty)
+        #expect(p.feed(Data("ta\ndata: {\"text\":\"a\"}\n".utf8)).isEmpty)
+        let out = p.feed(Data("\nevent: done\r\ndata: x\r\n\r\n".utf8))
+        #expect(out.map(\.event) == ["delta", "done"])
+        #expect(out.map(\.data) == [#"{"text":"a"}"#, "x"])
+    }
+
+    @Test func testParser_ignoresCommentsAndBlankKeepAlives() {
+        var p = SSEParser()
+        #expect(p.feed(Data(":ping\n\n\n".utf8)).isEmpty)
+        #expect(p.feed(Data("data: a\ndata: b\n\n".utf8)).map(\.data) == ["a\nb"])
+    }
+
+    @Test func testStream_endsWithFailed_onErrorEvent() async throws {
+        let client = ChatStreamClient(baseURL: URL(string: "https://x.invalid")!, token: { nil },
+                                      source: chunks([("delta", #"{"text":"a"}"#), ("error", #"{"code":"LLM_DOWN"}"#)]))
+        var seen: [ChatStreamEvent] = []
+        for try await e in client.stream(conversationId: "c", text: "q", mode: .adaptive) { seen.append(e) }
+        #expect(seen == [.delta("a"), .failed(code: "LLM_DOWN")])
+    }
+
+    @Test func testStream_throws_whenBytesEndWithoutDone() async {
+        let client = ChatStreamClient(baseURL: URL(string: "https://x.invalid")!, token: { nil },
+                                      source: chunks([("delta", #"{"text":"a"}"#)]))
+        await #expect(throws: ChatStreamError.cut) {
+            for try await _ in client.stream(conversationId: "c", text: "q", mode: .adaptive) {}
+        }
+    }
+}

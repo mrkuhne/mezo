@@ -1,0 +1,183 @@
+import Foundation
+
+// The chat of "Az egy AI" slice 1 (mezo-r36n9.18): what one conversation with Boop shows — the answer, what Boop looked
+// up, what it remembered, what it knows about him that bears on the question, suggested next questions, his reaction.
+// The wire types decode leniently (every field optional, enums as plain strings), so an answer from an older server, a
+// web-era conversation or a value the server adds later never breaks the chat.
+
+/// How Boop should answer: decide by itself, think it through, or answer fast.
+public enum ChatMode: String, Codable, CaseIterable, Sendable {
+    case adaptive, thinking, fast
+}
+
+/// His reaction to one answer.
+public enum ChatReaction: String, Codable, Sendable, CaseIterable {
+    case up, neutral, down
+}
+
+/// One look-up behind an answer ("Utánanézett").
+public struct ChatSource: Equatable, Sendable, Codable {
+    public let title: String
+    public let why: String
+    public let got: String
+    /// The area the look-up belongs to (`sleep`, `food`, `training`, `calendar`, `body`, `plan`, `data`) — picks its icon.
+    public let domain: String
+    public let failed: Bool
+    public init(title: String, why: String, got: String, domain: String, failed: Bool) {
+        self.title = title; self.why = why; self.got = got; self.domain = domain; self.failed = failed
+    }
+}
+
+/// One memory Boop worked from ("Emlékek").
+public struct ChatMemory: Equatable, Identifiable, Sendable, Codable {
+    public let id: String
+    public let kind: String
+    public let label: String
+    public let gist: String
+    public let occurredOn: String?
+    /// 0–100.
+    public let match: Int
+    public let runId: String?
+    public let resultId: String?
+    public var hidden: Bool
+    public init(id: String, kind: String, label: String, gist: String, occurredOn: String?, match: Int,
+                runId: String?, resultId: String?, hidden: Bool = false) {
+        self.id = id; self.kind = kind; self.label = label; self.gist = gist; self.occurredOn = occurredOn
+        self.match = match; self.runId = runId; self.resultId = resultId; self.hidden = hidden
+    }
+    /// „Nem ide illik” can be sent only for a memory the memory platform served (it has a run and a result).
+    public var canHide: Bool { runId != nil && resultId != nil }
+}
+
+/// One bubble of a conversation.
+public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
+    public enum State: String, Equatable, Sendable, Codable {
+        case shown
+        /// Boop's answer arriving word by word.
+        case streaming
+        /// His question waits on the phone for the net.
+        case queued
+        /// The question did not go out, or the answer broke off: *Újra*.
+        case failed
+    }
+    public let id: String
+    public let mine: Bool
+    public var text: String
+    public var sources: [ChatSource]
+    public var memories: [ChatMemory]
+    public var facts: [String]
+    public var followUps: [String]
+    public var reaction: ChatReaction?
+    public var degraded: Bool
+    /// On an answer: the question it answers — what the turn memory ("Megjegyeztem") is asked about.
+    public var turnUserMessageId: String?
+    public var state: State
+    public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
+                facts: [String] = [], followUps: [String] = [], reaction: ChatReaction? = nil, degraded: Bool = false,
+                turnUserMessageId: String? = nil, state: State = .shown) {
+        self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
+        self.facts = facts; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
+        self.turnUserMessageId = turnUserMessageId; self.state = state
+    }
+    public var visibleMemories: [ChatMemory] { memories.filter { !$0.hidden } }
+}
+
+/// One conversation in the list.
+public struct ChatThread: Equatable, Identifiable, Sendable, Codable {
+    public let id: String
+    public var title: String
+    /// The day's own conversation (one per day, not deletable).
+    public let daily: Bool
+    /// Started in the retired web app.
+    public let web: Bool
+    public var lastAt: Date
+    public init(id: String, title: String, daily: Bool, web: Bool, lastAt: Date) {
+        self.id = id; self.title = title; self.daily = daily; self.web = web; self.lastAt = lastAt
+    }
+}
+
+// MARK: - Wire
+
+/// `MessageResponse`, lenient.
+struct ChatWireMessage: Decodable, Sendable {
+    struct Tool: Decodable, Sendable { let name: String?; let why: String?; let outcome: String?; let failed: Bool? }
+    struct Recalled: Decodable, Sendable {
+        let occurredOn: String?; let kind: String?; let label: String?; let gist: String?; let similarity: Double?
+        let retrievalRunId: String?; let retrievalResultId: String?; let memoryItemId: String?
+    }
+    let id: String
+    let role: String?
+    let content: String?
+    let tools: [Tool]?
+    let recalled: [Recalled]?
+    let followUps: [String]?
+    let degraded: Bool?
+    let turnUserMessageId: String?
+}
+
+/// `ConversationResponse`, lenient.
+struct ChatWireConversation: Decodable, Sendable {
+    let id: String
+    let title: String?
+    let startedAt: Date?
+    let lastMessageAt: Date?
+    let channel: String?
+    let daily: Bool?
+}
+
+enum ChatMapping {
+    /// The Hungarian name and area of each look-up the server can make; anything else is „Adatok”.
+    static let tools: [String: (title: String, domain: String)] = [
+        "get_wearable": ("Alvás és pulzus", "sleep"), "get_recovery": ("Regeneráció", "sleep"),
+        "get_fuel_log": ("Étkezés", "food"), "get_recipes": ("Receptek", "food"), "get_pantry": ("Kamra", "food"),
+        "get_training_log": ("Edzésnapló", "training"), "get_training_plan": ("Edzésterv", "training"),
+        "get_exercise_records": ("Csúcsok", "training"), "get_calendar": ("Naptár", "calendar"),
+        "get_capacity": ("Napi terhelés", "calendar"), "get_weight_log": ("Testsúly", "body"),
+        "get_weight_trend": ("Testsúly trend", "body"), "get_goal": ("Cél", "plan"), "get_season": ("Évad", "plan"),
+        "get_protocol": ("Protokoll", "plan"), "get_daily_practice": ("Napi gyakorlat", "plan"),
+        "get_insights": ("Felismerések", "data"), "get_medication": ("Étrend-kiegészítők", "body"),
+        "get_conversation_history": ("Korábbi beszélgetés", "data"), "get_personal_context": ("Rólad", "data"),
+        "get_life_goals": ("Életcélok", "plan"),
+    ]
+
+    /// `get_wearable(days=7)` → `get_wearable`.
+    static func toolKey(_ label: String) -> String {
+        String(label.prefix { $0 != "(" }).trimmingCharacters(in: .whitespaces)
+    }
+
+    static func source(_ t: ChatWireMessage.Tool) -> ChatSource {
+        let key = toolKey(t.name ?? "")
+        let known = tools[key]
+        return ChatSource(title: known?.title ?? "Adatok", why: t.why ?? "", got: t.outcome ?? "",
+                          domain: known?.domain ?? "data", failed: t.failed ?? false)
+    }
+
+    static func message(_ w: ChatWireMessage) -> ChatMessage {
+        let recalled = w.recalled ?? []
+        let memories = recalled.enumerated().compactMap { i, r -> ChatMemory? in
+            let kind = r.kind ?? ""
+            guard kind != "knowledge_fact", kind != "person" else { return nil }
+            return ChatMemory(id: r.retrievalResultId ?? r.memoryItemId ?? "\(w.id)-\(i)", kind: kind,
+                              label: r.label ?? "Emlék", gist: r.gist ?? "", occurredOn: r.occurredOn,
+                              match: Int(((r.similarity ?? 0) * 100).rounded()),
+                              runId: r.retrievalRunId, resultId: r.retrievalResultId)
+        }
+        let facts = recalled.filter { $0.kind == "knowledge_fact" }.compactMap(\.gist)
+        return ChatMessage(id: w.id, mine: w.role == "user", text: w.content ?? "",
+                           sources: (w.tools ?? []).map(source), memories: memories, facts: facts,
+                           followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
+                           turnUserMessageId: w.turnUserMessageId)
+    }
+
+    static func thread(_ c: ChatWireConversation) -> ChatThread {
+        let daily = c.daily ?? false
+        return ChatThread(id: c.id, title: c.title ?? "Beszélgetés", daily: daily, web: c.channel != "boop",
+                          lastAt: c.lastMessageAt ?? c.startedAt ?? .distantPast)
+    }
+
+    /// A new thread's title: the first 40 characters of its first question.
+    static func threadTitle(_ question: String) -> String {
+        let t = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.count <= 40 ? t : String(t.prefix(40)).trimmingCharacters(in: .whitespaces) + "…"
+    }
+}

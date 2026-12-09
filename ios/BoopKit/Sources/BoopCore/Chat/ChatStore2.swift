@@ -1,0 +1,415 @@
+import Foundation
+import Observation
+import OSLog
+
+/// The chat of "Az egy AI" slice 1 (mezo-r36n9.18): the day's conversation by default, separate threads he starts,
+/// the answer streaming in word by word with what Boop looked up, remembered and knows about him, suggested next
+/// questions and his reaction. Online a question streams; without the net it waits in the outbox (`chatQuestion`) and
+/// the delivered answer is read back with the same disclosures. The last open conversation and the list are cached
+/// on the phone and shown at once, refreshed behind.
+@MainActor @Observable
+public final class ChatStore2 {
+    /// The open conversation; nil before the day's first question (or a new thread's), when it does not exist yet.
+    public private(set) var thread: ChatThread?
+    /// A new thread is open and waits for its first question (it is created with that question as its title).
+    public private(set) var draftingThread = false
+    public private(set) var messages: [ChatMessage] = []
+    public private(set) var threads: [ChatThread] = []
+    /// The look-ups of the answer arriving now, in order („Utánanéz: Alvás, Naptár…”).
+    public private(set) var lookingUp: [String] = []
+    /// An answer is on its way (from the question until `done`).
+    public private(set) var answering = false
+    public private(set) var readyQuestions: [String] = []
+    public private(set) var preferences = ChatPreferences()
+    /// What each answered question taught Boop, by answer id.
+    public private(set) var turnMemory: [String: TurnMemory] = [:]
+    public var mode: ChatMode = .adaptive
+    /// A question waits on the phone for the net.
+    public var hasQueued: Bool { messages.contains { $0.state == .queued } }
+
+    @ObservationIgnored private let api: ChatAPI
+    @ObservationIgnored private let stream: ChatStreamClient?
+    @ObservationIgnored private let outbox: Outbox?
+    @ObservationIgnored private let cacheFile: URL?
+    @ObservationIgnored private let clock: @Sendable () -> Date
+    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored private let sleep: @Sendable (Double) async -> Void
+    @ObservationIgnored private var busy = false
+    @ObservationIgnored private let log = Logger(subsystem: "io.mrkuhne.boop", category: "chat")
+
+    public init(api: ChatAPI, stream: ChatStreamClient?, outbox: Outbox?, directory: URL?,
+                clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current,
+                sleep: @escaping @Sendable (Double) async -> Void = { try? await Task.sleep(for: .seconds($0)) }) {
+        self.api = api; self.stream = stream; self.outbox = outbox; self.clock = clock; self.sleep = sleep
+        var greg = Calendar(identifier: .gregorian)
+        greg.timeZone = calendar.timeZone
+        self.calendar = greg
+        cacheFile = directory?.appendingPathComponent("chat-cache.json")
+        loadCache()
+    }
+
+    // MARK: - Opening
+
+    /// Opens today's own conversation (or the empty start of it), then refreshes the list and the ready questions.
+    public func openDaily() async {
+        await refreshThreads()
+        let today = Self.title(of: clock(), calendar)
+        if let daily = threads.first(where: { $0.daily && $0.title == today }) {
+            await open(daily.id)
+        } else {
+            thread = nil; draftingThread = false; messages = []
+            await addWaiting(threadId: nil)
+            saveCache()
+        }
+        await refreshAround()
+    }
+
+    /// Refreshes the open conversation (pull to refresh, returning to the tab).
+    public func refresh() async {
+        if let thread { await open(thread.id) } else { await openDaily() }
+    }
+
+    public func open(_ id: String) async {
+        if thread?.id != id {
+            thread = threads.first { $0.id == id } ?? ChatThread(id: id, title: "", daily: false, web: false, lastAt: clock())
+            messages = []
+        }
+        draftingThread = false
+        do {
+            var loaded = try await api.messages(id)
+            let answers = loaded.filter { !$0.mine }.map(\.id)
+            if let reactions = try? await api.reactions(answers) {
+                for i in loaded.indices { loaded[i].reaction = reactions[loaded[i].id] }
+            }
+            messages = loaded + messages.filter { $0.state == .queued || $0.state == .failed }
+                .filter { m in !loaded.contains { $0.id == m.id } }
+            await addWaiting(threadId: id)
+            saveCache()
+        } catch {
+            log.info("chat messages not fetched: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// A new, separate conversation: empty until its first question, which becomes its title.
+    public func newThread() {
+        thread = nil; draftingThread = true; messages = []; lookingUp = []
+    }
+
+    private func refreshThreads() async {
+        if let list = try? await api.threads() {
+            threads = Self.ordered(list)
+            if let t = thread, let fresh = threads.first(where: { $0.id == t.id }) { thread = fresh }
+        }
+    }
+
+    private func refreshAround() async {
+        if let q = try? await api.readyQuestions() { readyQuestions = q }
+        if let p = try? await api.preferences() { preferences = p }
+    }
+
+    /// The list: today's and earlier days' own conversations, then his threads, then the web era — newest first in each.
+    static func ordered(_ list: [ChatThread]) -> [ChatThread] {
+        func rank(_ t: ChatThread) -> Int { t.web ? 2 : (t.daily ? 0 : 1) }
+        return list.sorted { rank($0) != rank($1) ? rank($0) < rank($1) : $0.lastAt > $1.lastAt }
+    }
+
+    // MARK: - Asking
+
+    /// Asks Boop. False when not taken (empty, or an answer is still arriving) — the composer keeps the text.
+    @discardableResult
+    public func ask(_ raw: String, online: Bool) async -> Bool {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !busy else { return false }
+        busy = true
+        defer { busy = false }
+        let mine = ChatMessage(id: "local-\(UUID().uuidString)", mine: true, text: text, state: online ? .shown : .queued)
+        messages.append(mine)
+        await deliver(mine, online: online)
+        return true
+    }
+
+    /// *Újra* on a question that did not go out, or on an answer that broke off.
+    public func retry(_ id: String, online: Bool) async {
+        guard !busy, let i = messages.firstIndex(where: { $0.id == id && $0.state == .failed }) else { return }
+        busy = true
+        defer { busy = false }
+        var question = messages[i]
+        if !question.mine {
+            // a broken answer: re-read the conversation first — the answer may have been stored after all
+            messages.remove(at: i)
+            guard let q = messages[..<i].last(where: \.mine) else { return }
+            question = q
+            if let t = thread, let stored = try? await api.messages(t.id), let last = stored.last, !last.mine,
+               stored.contains(where: { $0.mine && $0.text == q.text }) {
+                messages = stored
+                saveCache()
+                return
+            }
+        }
+        if let j = messages.firstIndex(where: { $0.id == question.id }) { messages[j].state = online ? .shown : .queued }
+        await deliver(question, online: online)
+    }
+
+    private func deliver(_ question: ChatMessage, online: Bool) async {
+        guard online else { await enqueue(question); return }
+        answering = true
+        lookingUp = []
+        defer { answering = false; lookingUp = [] }
+        guard let threadId = await ensureThread(firstQuestion: question.text) else {
+            mark(question.id, .failed); return
+        }
+        guard let stream else {
+            do {
+                append(answer: try await api.send(threadId, question.text, mode), for: question.id)
+            } catch {
+                if case PlanFetchError.offline = error { await enqueue(question) } else { mark(question.id, .failed) }
+            }
+            return
+        }
+        let answerId = "local-answer-\(UUID().uuidString)"
+        var started = false
+        do {
+            for try await event in stream.stream(conversationId: threadId, text: question.text, mode: mode) {
+                switch event {
+                case .phase: break
+                case .tool(let name):
+                    if !lookingUp.contains(name) { lookingUp.append(name) }
+                case .delta(let piece):
+                    if !started {
+                        started = true
+                        messages.append(ChatMessage(id: answerId, mine: false, text: "", state: .streaming))
+                    }
+                    if let i = messages.firstIndex(where: { $0.id == answerId }) { messages[i].text += piece }
+                case .done(let message):
+                    messages.removeAll { $0.id == answerId }
+                    append(answer: message, for: question.id)
+                    return
+                case .failed:
+                    finishBroken(answerId: answerId, started: started, question: question.id)
+                    return
+                }
+            }
+        } catch ChatStreamError.offline where !started {
+            await enqueue(question)
+            return
+        } catch {
+            log.info("chat stream broke: \(String(describing: error), privacy: .public)")
+        }
+        finishBroken(answerId: answerId, started: started, question: question.id)
+    }
+
+    /// The arrived text stays and offers *Újra*; with nothing arrived the question itself offers it.
+    private func finishBroken(answerId: String, started: Bool, question: String) {
+        if started, let i = messages.firstIndex(where: { $0.id == answerId }) {
+            messages[i].state = .failed
+        } else {
+            mark(question, .failed)
+        }
+        saveCache()
+    }
+
+    private func append(answer: ChatMessage, for questionId: String) {
+        var answer = answer
+        answer.state = .shown
+        if let real = answer.turnUserMessageId, let i = messages.firstIndex(where: { $0.id == questionId }) {
+            let q = messages[i]
+            messages[i] = ChatMessage(id: real, mine: true, text: q.text)
+        } else {
+            mark(questionId, .shown)
+        }
+        messages.append(answer)
+        if let t = thread, let i = threads.firstIndex(where: { $0.id == t.id }) { threads[i].lastAt = clock() }
+        saveCache()
+        if let t = thread, let q = answer.turnUserMessageId {
+            let answerId = answer.id
+            Task { await self.pollTurnMemory(threadId: t.id, userMessageId: q, answerId: answerId) }
+        }
+    }
+
+    /// The open conversation's id, creating the day's own one (or the new thread, titled by its first question).
+    private func ensureThread(firstQuestion: String) async -> String? {
+        if let thread { return thread.id }
+        do {
+            let made = try await api.create(draftingThread ? ChatMapping.threadTitle(firstQuestion) : nil)
+            thread = made
+            draftingThread = false
+            threads = Self.ordered([made] + threads.filter { $0.id != made.id })
+            return made.id
+        } catch {
+            return nil
+        }
+    }
+
+    private func enqueue(_ question: ChatMessage) async {
+        mark(question.id, .queued)
+        guard let outbox else { mark(question.id, .failed); return }
+        let title = thread == nil && draftingThread ? ChatMapping.threadTitle(question.text) : nil
+        let payload = ChatQuestionPayload(conversationId: thread.flatMap { UUID(uuidString: $0.id) }, text: question.text,
+                                          title: title, mode: mode.rawValue)
+        let id = UUID(uuidString: String(question.id.dropFirst("local-".count))) ?? UUID()
+        let item = OutboxItem(id: id, kind: .chatQuestion, date: Self.dayString(clock(), calendar), capturedAt: clock(),
+                              payload: RitmusPayload.encode(payload), attempts: 0)
+        do { try await outbox.enqueue(item) } catch { mark(question.id, .failed) }
+        saveCache()
+    }
+
+    /// The outbox delivered a question: read its conversation back (the answer with its disclosures) when it is open,
+    /// or when it was the start of the day's conversation / a new thread.
+    public func delivered(_ item: OutboxItem, body: Data?) async {
+        guard item.kind == .chatQuestion else { return }
+        let reply = body.flatMap { RitmusPayload.decode(ChatReply.self, from: $0) }
+        let target = reply?.conversationId.uuidString.lowercased()
+        await refreshThreads()
+        if let target, thread == nil || thread?.id.lowercased() == target {
+            messages.removeAll { $0.id == "local-\(item.id.uuidString)" }
+            await open(target)
+        }
+    }
+
+    /// Questions still waiting in the outbox for this conversation (nil = the day's not yet created one).
+    private func addWaiting(threadId: String?) async {
+        guard let outbox else { return }
+        let failed = Set(await outbox.failed.map(\.id))
+        for item in (await outbox.pending + outbox.failed) where item.kind == .chatQuestion {
+            guard let p = RitmusPayload.decode(ChatQuestionPayload.self, from: item.payload),
+                  p.conversationId?.uuidString.lowercased() == threadId?.lowercased() else { continue }
+            let id = "local-\(item.id.uuidString)"
+            guard !messages.contains(where: { $0.id == id }) else { continue }
+            messages.append(ChatMessage(id: id, mine: true, text: p.text, state: failed.contains(item.id) ? .failed : .queued))
+        }
+    }
+
+    // MARK: - Reactions, memories, learning
+
+    /// Sets his reaction; the same again clears it. Shown at once, undone when the server refuses.
+    public func react(_ reaction: ChatReaction, to messageId: String) async {
+        guard let i = messages.firstIndex(where: { $0.id == messageId && !$0.mine }) else { return }
+        let before = messages[i].reaction
+        let after: ChatReaction? = before == reaction ? nil : reaction
+        messages[i].reaction = after
+        do { try await api.react(messageId, after) } catch {
+            if let j = messages.firstIndex(where: { $0.id == messageId }) { messages[j].reaction = before }
+        }
+    }
+
+    /// „Nem ide illik”: hidden at once and told to the memory engine; `undo` brings it back.
+    public func hide(_ memory: ChatMemory, in messageId: String, undo: Bool = false) async {
+        guard let i = messages.firstIndex(where: { $0.id == messageId }),
+              let m = messages[i].memories.firstIndex(where: { $0.id == memory.id }) else { return }
+        messages[i].memories[m].hidden = !undo
+        guard let run = memory.runId, let result = memory.resultId else { return }
+        do { try await api.memoryFeedback(run, result, !undo) } catch {
+            if let j = messages.firstIndex(where: { $0.id == messageId }),
+               let n = messages[j].memories.firstIndex(where: { $0.id == memory.id }) { messages[j].memories[n].hidden = undo }
+        }
+    }
+
+    /// Asks what the question taught Boop at 2, 3 and 5 seconds (learning runs after the answer), then stops.
+    func pollTurnMemory(threadId: String, userMessageId: String, answerId: String) async {
+        for delay in [2.0, 3.0, 5.0] {
+            await sleep(delay)
+            if let memory = try? await api.turnMemory(threadId, userMessageId), !memory.isEmpty {
+                turnMemory[answerId] = memory
+                return
+            }
+        }
+    }
+
+    /// „Megjegyezném” → Igen / Ne.
+    public func decide(_ candidate: TurnMemory.Item, accept: Bool, answerId: String) async {
+        guard var memory = turnMemory[answerId] else { return }
+        memory.proposed.removeAll { $0.id == candidate.id }
+        if accept { memory.learned.append(candidate) }
+        let before = turnMemory[answerId]
+        turnMemory[answerId] = memory
+        do { try await api.decideCandidate(candidate.id, accept) } catch { turnMemory[answerId] = before }
+    }
+
+    // MARK: - Threads
+
+    public func rename(_ id: String, to title: String) async {
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, let i = threads.firstIndex(where: { $0.id == id }) else { return }
+        let before = threads[i].title
+        threads[i].title = String(t.prefix(120))
+        if thread?.id == id { thread?.title = threads[i].title }
+        do { try await api.rename(id, threads[i].title) } catch {
+            if let j = threads.firstIndex(where: { $0.id == id }) { threads[j].title = before }
+            if thread?.id == id { thread?.title = before }
+        }
+        saveCache()
+    }
+
+    /// Deletes a thread (the day's own conversation cannot be). Deleting the open one returns to today's conversation.
+    /// False when the server refused.
+    @discardableResult
+    public func delete(_ id: String, forgetLearned: Bool) async -> Bool {
+        guard let t = threads.first(where: { $0.id == id }), !t.daily else { return false }
+        do {
+            if forgetLearned { try await api.forgetLearned(id) }
+            try await api.delete(id)
+        } catch {
+            return false
+        }
+        threads.removeAll { $0.id == id }
+        if thread?.id == id { await openDaily() }
+        saveCache()
+        return true
+    }
+
+    // MARK: - Settings
+
+    public func save(_ new: ChatPreferences) async {
+        let before = preferences
+        preferences = new
+        do { try await api.savePreferences(new) } catch { preferences = before }
+    }
+
+    // MARK: - Cache
+
+    private struct Cache: Codable { let thread: ChatThread?; let messages: [ChatMessage]; let threads: [ChatThread]; let day: String }
+
+    private func saveCache() {
+        guard let cacheFile else { return }
+        let keep = messages.filter { $0.state != .streaming }
+        let cache = Cache(thread: thread, messages: keep, threads: threads, day: Self.dayString(clock(), calendar))
+        do {
+            try FileManager.default.createDirectory(at: cacheFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try RitmusFiles.write(try JSONEncoder().encode(cache), to: cacheFile)
+        } catch {
+            log.error("chat cache not kept: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    private func loadCache() {
+        guard let cacheFile, let data = try? Data(contentsOf: cacheFile),
+              let cache = try? JSONDecoder().decode(Cache.self, from: data) else { return }
+        threads = cache.threads
+        // yesterday's own conversation is not "today": only a thread (or today's) reopens from the cache
+        if cache.day == Self.dayString(clock(), calendar) || cache.thread?.daily == false {
+            thread = cache.thread
+            messages = cache.messages.filter { $0.state != .queued }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func mark(_ id: String, _ state: ChatMessage.State) {
+        if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].state = state }
+    }
+
+    static func dayString(_ date: Date, _ calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// "2026. december 9." — the server's title of that day's own conversation.
+    static func title(of date: Date, _ calendar: Calendar) -> String {
+        let f = DateFormatter()
+        f.calendar = calendar
+        f.timeZone = calendar.timeZone
+        f.locale = Locale(identifier: "hu")
+        f.dateFormat = "y. MMMM d."
+        return f.string(from: date)
+    }
+}
