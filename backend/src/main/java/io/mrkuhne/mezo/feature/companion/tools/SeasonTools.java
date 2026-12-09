@@ -25,18 +25,18 @@ import org.springframework.stereotype.Component;
 public class SeasonTools {
 
     private static final List<String> SCOPES = List.of("overview", "rules", "menu");
-    static final String NO_SEASON = "Évad: nincs aktív évad";
+    static final String NO_SEASON = "Rutin: nincs aktív Rutin";
 
     private final SeasonContextPort seasonContext;
 
-    @Tool(name = "get_season", description = "Az aktív évad (egy több hetes terv, ami összeköti az edzést, az étkezést, "
+    @Tool(name = "get_season", description = "Az aktív Rutin (egy több hetes terv, ami összeköti az edzést, az étkezést, "
             + "az alvást és a súlycélt). scope=overview (alapértelmezés) — hányadik hétnél tart, hogyan halad a "
             + "súly a tervhez képest, az elmúlt 7 nap betartása (étel a kereten belül, megtartott edzések, elég "
-            + "alvás, a kímélő napok száma; egy indokolt kihagyás csak az edzést menti fel) és amit Boop észrevett. scope=rules — az évad "
+            + "alvás, a kímélő napok száma; egy indokolt kihagyás csak az edzést menti fel) és amit Boop észrevett. scope=rules — a Rutin "
             + "szabályai: cél és tempó vagy sáv, e heti edzés- és sportnapok, edzés- és pihenőnapi kcal és fehérje, "
             + "a kiválasztott receptek szabálya, a feldolgozottsági (NOVA) szabály, alvásigény és lefekvés. "
             + "scope=menu — az e heti és a jövő heti menü napokra bontva (ablak, étel, kcal), és hogy jóváhagyta-e. "
-            + "Használd, amikor a user az évadáról, a terve szabályairól, vagy arról kérdez, hogy hogyan halad.")
+            + "Használd, amikor a user a Rutinjáról, a terve szabályairól, vagy arról kérdez, hogy hogyan halad.")
     public String getSeason(
             @ToolParam(required = false, description = "overview|rules|menu (alapértelmezés: overview).") String scope,
             ToolContext toolContext) {

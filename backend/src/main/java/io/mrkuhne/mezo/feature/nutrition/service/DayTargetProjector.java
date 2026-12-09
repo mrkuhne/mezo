@@ -56,8 +56,39 @@ public final class DayTargetProjector {
     public static DailyTargets project(GoalPrescriptionJson.Segment seg, EnergyBase base,
         Supplier<WorkoutWindowQueryService.DayMovement> movement, NutritionTargetsProperties fallback,
         boolean dropDeficit) {
+        return project(seg, base, movement, fallback, dropDeficit, NutritionMode.BY_DAY);
+    }
+
+    /**
+     * As above, in the Rutin's nutrition mode (mezo-r36n9.317): {@link NutritionMode#BY_DAY} is the rule in the class
+     * comment; {@link NutritionMode#EVEN} serves the segment's weekly planning number every day (movement is not
+     * credited, the BMR floor holds); {@link NutritionMode#STRONG_CYCLE} is by-day plus, on a day with no logged and no
+     * pending movement, a share of the carb grams moved to fat at the same kcal. Protein never moves.
+     */
+    public static DailyTargets project(GoalPrescriptionJson.Segment seg, EnergyBase base,
+        Supplier<WorkoutWindowQueryService.DayMovement> movement, NutritionTargetsProperties fallback,
+        boolean dropDeficit, NutritionMode mode) {
+        DailyTargets served = byDay(seg, base, movement, fallback, dropDeficit, mode == NutritionMode.EVEN);
+        if (mode != NutritionMode.STRONG_CYCLE || seg == null || seg.kcal() == null) {
+            return served;
+        }
+        WorkoutWindowQueryService.DayMovement m = movement.get();
+        if (m.movementKcal() > 0 || m.pendingKcal() > 0) {
+            return served;
+        }
+        int shiftG = (int) Math.round(served.c() * NutritionMode.REST_DAY_CARB_SHIFT);
+        return new DailyTargets(served.kcal(), served.p(), served.c() - shiftG,
+            served.f() + Math.round(shiftG * 4 / 9f), served.source(), served.energy());
+    }
+
+    private static DailyTargets byDay(GoalPrescriptionJson.Segment seg, EnergyBase base,
+        Supplier<WorkoutWindowQueryService.DayMovement> movement, NutritionTargetsProperties fallback,
+        boolean dropDeficit, boolean even) {
         if (seg == null || seg.kcal() == null) {
             return seg == null ? DailyTargets.fromConfig(fallback) : legacy(seg, fallback);
+        }
+        if (even) {
+            return even(seg, base, fallback);
         }
         WorkoutWindowQueryService.DayMovement m = movement.get();
         int segBalance = seg.dailyEnergyBalanceKcal() != null ? seg.dailyEnergyBalanceKcal() : 0;
@@ -78,6 +109,18 @@ public final class DayTargetProjector {
             (seg.carbsG() != null ? seg.carbsG() : fallback.c()) + carbDeltaG,
             seg.fatG() != null ? seg.fatG() : fallback.f(),
             "goal", energy(base, m, kcal));
+    }
+
+    /** Every day the weekly planning number: the week's planned movement is already averaged into it. */
+    private static DailyTargets even(GoalPrescriptionJson.Segment seg, EnergyBase base, NutritionTargetsProperties fallback) {
+        int kcal = base == null ? seg.kcal()
+            : Math.max(seg.kcal(), base.bmr().setScale(0, RoundingMode.HALF_UP).intValueExact());
+        int carbDeltaG = Math.round((kcal - seg.kcal()) / 4f);
+        return new DailyTargets(kcal,
+            seg.proteinG() != null ? seg.proteinG() : fallback.p(),
+            (seg.carbsG() != null ? seg.carbsG() : fallback.c()) + carbDeltaG,
+            seg.fatG() != null ? seg.fatG() : fallback.f(),
+            "goal", energy(base, WorkoutWindowQueryService.DayMovement.NONE, kcal));
     }
 
     /** Alap + Mozgás (logged planned + extra) + Célod = target; the BMR floor lands in Célod. */

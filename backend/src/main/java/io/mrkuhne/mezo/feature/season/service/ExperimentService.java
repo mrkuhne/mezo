@@ -58,7 +58,7 @@ public class ExperimentService {
     static final String OVERLAP_MESOCYCLE = "Közben új edzésblokk indult";
     static final String OVERLAP_DELOAD = "Közben könnyebb edzéshét volt";
     static final String OVERLAP_KIMELO = "Közben kímélő napjaid voltak";
-    static final String OVERLAP_SEASON = "Közben módosítottad az évadot";
+    static final String OVERLAP_SEASON = "Közben módosítottad a Rutint";
     static final String OVERLAP_SUPPLEMENT = "Közben új étrend-kiegészítőt kezdtél: ";
     static final String OVERLAP_JOURNAL = "Közben ezt írtad a naplóba: „%s”";
     /** „Another change he logged”: at most one per day, at most this many per window. */

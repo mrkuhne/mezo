@@ -157,7 +157,7 @@ final class MealCoachPrompt {
         if (rules == null || rules.isBlank()) {
             return;
         }
-        sb.append("- AZ ÉVAD SZABÁLYAI (ezekhez igazítsd a javaslatot; ha egy étel megszegi, mondd ki kedvesen):\n");
+        sb.append("- A RUTIN SZABÁLYAI (ezekhez igazítsd a javaslatot; ha egy étel megszegi, mondd ki kedvesen):\n");
         rules.strip().lines().forEach(l -> sb.append("  ").append(l).append('\n'));
     }
 

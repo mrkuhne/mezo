@@ -272,7 +272,7 @@ class ExperimentServiceIT extends AbstractIntegrationTest {
         UUID owner = fixture.owner("exp-keep@test.local");
         season(owner);
         UUID id = experimentService.create(owner, "Esti magnézium", "supplement", null, 14, TODAY).experiment().getId();
-        assertThat(renderer.render(owner, TODAY)).contains("[Évad] Kísérlet fut: Esti magnézium (1. nap / 14)");
+        assertThat(renderer.render(owner, TODAY)).contains("[Rutin] Kísérlet fut: Esti magnézium (1. nap / 14)");
         assertThatThrownBy(() -> experimentService.keep(owner, id, TODAY))
             .isInstanceOfSatisfying(SystemRuntimeErrorException.class,
                 e -> assertThat(e.getMessage()).contains("EXPERIMENT_NOT_DONE"));
@@ -284,7 +284,7 @@ class ExperimentServiceIT extends AbstractIntegrationTest {
 
         assertThat(kept.experiment().isKept()).isTrue();
         String context = renderer.render(owner, TODAY);
-        assertThat(context).contains("[Évad] Szokás (kísérletből megtartva): Esti magnézium")
+        assertThat(context).contains("[Rutin] Szokás (kísérletből megtartva): Esti magnézium")
             .doesNotContain("Kísérlet fut");
     }
 

@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.nutrition.config.NutritionTargetsProperties;
 import io.mrkuhne.mezo.feature.nutrition.service.DailyTargets;
 import io.mrkuhne.mezo.feature.nutrition.service.DayTargetProjector;
 import io.mrkuhne.mezo.feature.nutrition.service.EnergyBase;
+import io.mrkuhne.mezo.feature.nutrition.service.NutritionMode;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import java.math.BigDecimal;
 import java.util.List;
@@ -219,5 +220,53 @@ class DayTargetProjectorTest {
         assertThat(DayTargetProjector.project(bulk, base, mv(190, 0, 0), FALLBACK, true).kcal())
             .isEqualTo(DayTargetProjector.project(bulk, base, mv(190, 0, 0), FALLBACK, false).kcal())
             .isEqualTo(2480 + 190 + 250);
+    }
+
+    // --- Rutin nutrition modes (mezo-r36n9.317) ---
+
+    @Test
+    void testProject_shouldServeTheWeeklyNumberEveryDay_whenModeIsEven() {
+        DailyTargets rest = DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(0, 0, 0), FALLBACK, false,
+            NutritionMode.EVEN);
+        DailyTargets train = DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(400, 0, 0), FALLBACK, false,
+            NutritionMode.EVEN);
+
+        // seg kcal 1816 is under the BMR 1961, so the floor holds and the 145 kcal lands in carbs (+36 g)
+        assertThat(rest.kcal()).isEqualTo(1961);
+        assertThat(train).isEqualTo(rest);
+        assertThat(rest.p()).isEqualTo(170);
+        assertThat(rest.c()).isEqualTo(161 + 36);
+        assertThat(rest.f()).isEqualTo(60);
+    }
+
+    @Test
+    void testProject_shouldMoveCarbsToFatOnARestDay_whenModeIsStrongCycle() {
+        DailyTargets byDay = DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(0, 0, 0), FALLBACK, false,
+            NutritionMode.BY_DAY);
+        DailyTargets strong = DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(0, 0, 0), FALLBACK, false,
+            NutritionMode.STRONG_CYCLE);
+
+        int shift = (int) Math.round(byDay.c() * 0.25);
+        assertThat(strong.kcal()).isEqualTo(byDay.kcal());
+        assertThat(strong.p()).isEqualTo(byDay.p());
+        assertThat(strong.c()).isEqualTo(byDay.c() - shift);
+        assertThat(strong.f()).isEqualTo(byDay.f() + Math.round(shift * 4 / 9f));
+    }
+
+    @Test
+    void testProject_shouldEqualByDay_whenStrongCycleDayHasLoggedOrPendingMovement() {
+        for (Supplier<WorkoutWindowQueryService.DayMovement> m : List.of(mv(400, 0, 0), mv(0, 0, 350))) {
+            assertThat(DayTargetProjector.project(ownerSeg(), BASE_OWNER, m, FALLBACK, false, NutritionMode.STRONG_CYCLE))
+                .isEqualTo(DayTargetProjector.project(ownerSeg(), BASE_OWNER, m, FALLBACK, false, NutritionMode.BY_DAY));
+        }
+    }
+
+    @Test
+    void testProject_shouldKeepTodaysRule_whenModeIsByDayOrUnknown() {
+        assertThat(NutritionMode.of(null)).isEqualTo(NutritionMode.BY_DAY);
+        assertThat(NutritionMode.of("mild_cycle")).isEqualTo(NutritionMode.BY_DAY);
+        assertThat(NutritionMode.of("strong_cycle")).isEqualTo(NutritionMode.STRONG_CYCLE);
+        assertThat(DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(400, 0, 0), FALLBACK, false, NutritionMode.BY_DAY))
+            .isEqualTo(DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(400, 0, 0), FALLBACK, false));
     }
 }

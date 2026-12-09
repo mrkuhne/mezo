@@ -71,7 +71,7 @@ public final class SeasonTodoRules {
         }
         if (before.weeksToTarget() != null && after.weeksToTarget() != null
             && !before.weeksToTarget().equals(after.weeksToTarget()) && after.targetDate() != null) {
-            out.add(new Todo("length", "Az évad hossza", "Az évad %s lesz, a célt %s körül éred el.".formatted(
+            out.add(new Todo("length", "A Rutin hossza", "A Rutin %s lesz, a célt %s körül éred el.".formatted(
                 after.weeksToTarget() > before.weeksToTarget() ? "hosszabb" : "rövidebb", DAY.format(after.targetDate()))));
         }
         if (!sportKeys(from).equals(sportKeys(to))) {

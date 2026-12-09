@@ -218,7 +218,7 @@ public class SeasonOverviewService {
                 }
             }
         });
-        out.add(SeasonUpcoming.builder().week(s.getWeeks()).kind(SeasonUpcoming.KindEnum.END).text("az évad vége").build());
+        out.add(SeasonUpcoming.builder().week(s.getWeeks()).kind(SeasonUpcoming.KindEnum.END).text("a Rutin vége").build());
         return out;
     }
 

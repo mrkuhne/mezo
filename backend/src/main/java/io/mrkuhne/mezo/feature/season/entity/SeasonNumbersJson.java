@@ -24,6 +24,19 @@ public record SeasonNumbersJson(
     int gymPerWeek,
     int sportPerWeek,
     Integer weekKcal,          // the seven weekdays' served targets, each with its own sessions (a gym + sport day both)
-    Integer trainSportDayKcal  // a gym + sport day's target; null when no weekday carries both (or an older snapshot)
+    Integer trainSportDayKcal, // a gym + sport day's target; null when no weekday carries both (or an older snapshot)
+    java.util.List<Day> days   // Monday..Sunday in the draft's nutrition mode (Rutin); null in an older snapshot
 ) {
+
+    /** One weekday as planned: its targets and the movement credited. */
+    public record Day(int kcal, int proteinG, int carbsG, int fatG, int movementKcal) {
+    }
+
+    public SeasonNumbersJson(int trainDayKcal, Integer restDayKcal, int proteinG, int carbsTrainG, int sleepNeedMin,
+                             String bedtime, LocalDate targetDate, Integer weeksToTarget, String paceVerdict,
+                             BigDecimal kgPerWeek, BigDecimal bandLowKg, BigDecimal bandHighKg, int gymPerWeek,
+                             int sportPerWeek, Integer weekKcal, Integer trainSportDayKcal) {
+        this(trainDayKcal, restDayKcal, proteinG, carbsTrainG, sleepNeedMin, bedtime, targetDate, weeksToTarget,
+            paceVerdict, kgPerWeek, bandLowKg, bandHighKg, gymPerWeek, sportPerWeek, weekKcal, trainSportDayKcal, null);
+    }
 }

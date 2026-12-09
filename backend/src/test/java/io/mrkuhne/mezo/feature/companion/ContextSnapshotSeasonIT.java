@@ -31,7 +31,7 @@ class ContextSnapshotSeasonIT extends AbstractIntegrationTest {
     void snapshotIncludesSeasonBlockOnce() {
         UUID owner = fixture.owner("snapshot-season@test.local");
         LocalDate today = LocalDate.now();
-        assertThat(assembler.render(owner, today)).doesNotContain("[Évad]");
+        assertThat(assembler.render(owner, today)).doesNotContain("[Rutin]");
 
         seasonService.activate(owner, seasonService.create(owner, SeasonFixture.draft()).getId());
         em.flush();
@@ -39,9 +39,9 @@ class ContextSnapshotSeasonIT extends AbstractIntegrationTest {
         for (String snapshot : List.of(assembler.render(owner, today), assembler.renderWithoutBiometrics(owner, today))) {
             List<String> lines = snapshot.lines().toList();
             int goal = indexOf(lines, "[Cél] ");
-            int first = indexOf(lines, "[Évad] ");
+            int first = indexOf(lines, "[Rutin] ");
             assertThat(first).isEqualTo(goal + 1);
-            assertThat(lines.stream().filter(l -> l.startsWith("[Évad] ") && l.contains("Őszi évad · ")).count())
+            assertThat(lines.stream().filter(l -> l.startsWith("[Rutin] ") && l.contains("Őszi évad · ")).count())
                 .isEqualTo(1);
             assertThat(lines.stream().filter(l -> l.contains("NOVA ≤")).count()).isEqualTo(1);
         }

@@ -37,7 +37,7 @@ class SeasonToolsRenderIT extends AbstractIntegrationTest {
     void noSeasonSaysSo() {
         UUID owner = fixture.owner("tool-season-none@test.local");
 
-        assertThat(seasonTools.getSeason(null, ctx(owner))).isEqualTo("Évad: nincs aktív évad");
+        assertThat(seasonTools.getSeason(null, ctx(owner))).isEqualTo("Rutin: nincs aktív Rutin");
         assertThat(audit.toRefsEnvelope()).isNull();
     }
 
@@ -48,7 +48,7 @@ class SeasonToolsRenderIT extends AbstractIntegrationTest {
         em.flush();
 
         String rules = seasonTools.getSeason("rules", ctx(owner));
-        assertThat(rules).contains("[Évad] Őszi évad · 1. hét / 12").contains("NOVA ≤ 2").contains("Alvásigény");
+        assertThat(rules).contains("[Rutin] Őszi évad · 1. hét / 12").contains("NOVA ≤ 2").contains("Alvásigény");
         assertThat(audit.toRefsEnvelope().refs()).isNotEmpty();
 
         String overview = seasonTools.getSeason("bogus", ctx(owner));

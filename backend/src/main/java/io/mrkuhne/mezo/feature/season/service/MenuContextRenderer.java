@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * {@code get_season scope=menu} (Évad S3): this and next week's menu as {@code "[Évad] "} lines. Never throws — a
+ * {@code get_season scope=menu} (Évad S3): this and next week's menu as {@code "[Rutin] "} lines. Never throws — a
  * context renderer must not break a chat turn; without a season or a menu it returns {@code ""}.
  */
 @Slf4j
@@ -45,7 +45,7 @@ public class MenuContextRenderer {
             for (LocalDate start : List.of(monday, monday.plusWeeks(1))) {
                 weeks.findByCreatedByAndWeekStart(owner, start).ifPresent(w -> lines.addAll(week(w, start.equals(monday))));
             }
-            return lines.isEmpty() ? "[Évad] Heti menü: még nincs." : String.join("\n", lines);
+            return lines.isEmpty() ? "[Rutin] Heti menü: még nincs." : String.join("\n", lines);
         } catch (RuntimeException e) {
             log.warn("Season menu context failed for {}", owner, e);
             return "";
@@ -54,7 +54,7 @@ public class MenuContextRenderer {
 
     private List<String> week(SeasonMenuWeekEntity w, boolean current) {
         List<String> out = new ArrayList<>();
-        out.add("[Évad] " + (current ? "E heti" : "Jövő heti") + " menü (" + w.getWeekStart() + "-tól, "
+        out.add("[Rutin] " + (current ? "E heti" : "Jövő heti") + " menü (" + w.getWeekStart() + "-tól, "
             + (w.approved() ? "jóváhagyva" : "jóváhagyásra vár") + (w.isRepeated() ? ", kevés recept miatt ismétlődik" : "")
             + "):");
         Map<LocalDate, List<SeasonMenuMealEntity>> byDay = new LinkedHashMap<>();
@@ -62,7 +62,7 @@ public class MenuContextRenderer {
             .sorted(Comparator.comparing(SeasonMenuMealEntity::getMealDate).thenComparing(SeasonMenuMealEntity::getAtMin))
             .forEach(m -> byDay.computeIfAbsent(m.getMealDate(), k -> new ArrayList<>()).add(m));
         byDay.forEach((date, ms) -> {
-            StringBuilder b = new StringBuilder("[Évad] ").append(DAYS[date.getDayOfWeek().getValue() - 1]).append(": ");
+            StringBuilder b = new StringBuilder("[Rutin] ").append(DAYS[date.getDayOfWeek().getValue() - 1]).append(": ");
             for (int i = 0; i < ms.size(); i++) {
                 SeasonMenuMealEntity m = ms.get(i);
                 if (i > 0) {

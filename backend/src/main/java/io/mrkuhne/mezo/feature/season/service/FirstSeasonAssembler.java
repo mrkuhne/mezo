@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class FirstSeasonAssembler {
 
-    static final String TITLE = "Első évad";
+    static final String TITLE = "Első Rutin";
     static final int MIN_WEEKS = 4;
     static final int MAX_WEEKS = 24;
     /** Only when neither a block nor a live goal gives the season an end. */

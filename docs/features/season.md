@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -16,6 +16,19 @@ related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 ---
 
 > **2026-12-08 — a paused block (`mezo-r36n9.288.28`).** `SeasonBlockPillar.paused` (optional boolean) is true when the season's current block is a paused mezociklus (`SeasonOverviewService.blockPillar`); `SeasonTrainAdapter.activeMesocycle` reads the current run (active or paused) through `MesocycleRepository.findCurrent`. Pause semantics: [`train.md`](train.md) §4 *Life cycle*.
+
+> **2026-12-09 — Rutin (`mezo-r36n9.317`).** The season is called **Rutin** in everything he reads: the AI context
+> prefix is `[Rutin] `, the tool text, `messages_hu` and the todo / overview strings say Rutin (code, tables and paths
+> keep `season`). New on the server: `SeasonDraft.rutin` (`SeasonRutin`: `goalKind` cut · maintain · lean_bulk · bulk,
+> `nutritionMode` even · by_day · strong_cycle, `sleepMinutes`, `sessionMinutes`, `gymTimes`, `sportDetails` — stored
+> in the draft jsonb, no new column); `SeasonNumbers.days` (Monday…Sunday as planned, in the draft's mode);
+> `sleepMinutes` replaces the derived sleep need in the preview and at activation; **`POST /api/seasons/rutin`**
+> (`approveRutin`, `SeasonApiService.approveRutin`) writes the meals per day, the sensitivity profile and his own Kaja
+> goal values (`SeasonFoodPort` / `SeasonFoodAdapter`) and then creates + activates the season (or applies a change
+> under its fingerprint) in **one transaction**; a Rutin is 4–8 weeks (else 400). The **nutrition mode** is served by
+> `NutritionModePort` (owned by `feature/nutrition`, implemented by `SeasonNutritionModeAdapter` over the active
+> season's draft) and applied in `DayTargetProjector` — see `fuel.md`. `gymTimes`, `sportDetails` and `sessionMinutes`
+> are stored and returned but do not yet change slot times or session energy. Tests: `RutinApproveIT`.
 
 # Évad — the season (Boop B6) — Feature Documentation
 

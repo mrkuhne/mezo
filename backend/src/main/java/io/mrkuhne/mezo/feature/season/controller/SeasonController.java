@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.season.controller;
 
+import io.mrkuhne.mezo.api.dto.RutinApprove;
 import io.mrkuhne.mezo.api.controller.SeasonApi;
 import io.mrkuhne.mezo.api.dto.SeasonAdherenceResponse;
 import io.mrkuhne.mezo.api.dto.SeasonExperiment;
@@ -58,6 +59,11 @@ public class SeasonController implements SeasonApi {
     @Override
     public SeasonResponse createSeason(SeasonDraft seasonDraft) {
         return service.create(currentUserId.get(), seasonDraft);
+    }
+
+    @Override
+    public SeasonResponse approveRutin(RutinApprove rutinApprove) {
+        return service.approveRutin(currentUserId.get(), rutinApprove);
     }
 
     @Override

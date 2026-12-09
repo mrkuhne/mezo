@@ -68,7 +68,7 @@ public class SeasonRecipeService {
             return "nincs kalóriaadata";
         }
         if (r.nova() != null && r.nova() > novaMax) {
-            return "feldolgozottabb, mint az évad szabálya engedi";
+            return "feldolgozottabb, mint a Rutin szabálya engedi";
         }
         if (SensitivityService.verdict(profile, r.allergens(), r.nova(), r.lactoseFree()).blocksSuggestion()) {
             return "ütközik az érzékenységeiddel";
