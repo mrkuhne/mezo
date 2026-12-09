@@ -144,7 +144,7 @@ struct RTWizard: View {
 
     @ViewBuilder var content: some View {
         switch page {
-        case .intro: RTIntro(next: next)
+        case .intro: RTIntro(next: next, close: close)
         case .ismerlek: RTInterstitial(kind: .ismerlek, next: next)
         case .etelKoz: RTInterstitial(kind: .etel, next: next)
         case .alvasKoz: RTInterstitial(kind: .alvas, next: next)

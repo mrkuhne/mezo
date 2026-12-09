@@ -23,6 +23,11 @@ struct MaPage: View {
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
+    @Environment(RutinHub.self) private var rutin: RutinHub?
+    @Environment(EvadStore.self) private var evadStore: EvadStore?
+    /// The Rutin wizard and page (mezo-r36n9.317), behind `RutinFeature.enabled`.
+    @State private var rutinLaunch: RutinLaunch?
+    @State private var rutinPage = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var connecting = false
     @State private var etel = EtelStore()
@@ -44,6 +49,16 @@ struct MaPage: View {
             VStack(spacing: VK.gap) {
                 hero.id("top")
                 VStack(spacing: VK.gap) {
+                    if pastDay == nil, RutinFeature.enabled, let rutin {
+                        let state = RutinCardState.of(season: evadStore?.overview?.season, week: evadStore?.overview?.head.week,
+                                                      saved: rutin.saved, today: RutinHub.today())
+                        RutinMaCard(state: state, overview: evadStore?.overview) {
+                            switch state {
+                            case .planned, .active: rutinPage = true
+                            default: rutinLaunch = rutin.startLaunch()
+                            }
+                        }
+                    }
                     if pastDay == nil, let card = testadatok?.card {
                         MaTanulasCard(card: card, onOpen: onHeti, onDismiss: {
                             Task { await testadatok?.dismissCard() }
@@ -83,6 +98,9 @@ struct MaPage: View {
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
+        .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
+        .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
+        .fullScreenCover(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin) } }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard()
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }

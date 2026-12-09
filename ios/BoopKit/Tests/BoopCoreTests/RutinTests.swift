@@ -240,4 +240,15 @@ struct RutinTests {
         #expect(back.blockTemplateId == nil && back.serverDraft(today: today, calendar: cal).block == nil)
         #expect(back.blockFresh)
     }
+
+    @Test func cardStateFollowsTheDraftAndTheDates() throws {
+        let json = #"{"id":"s1","title":"T","status":"active","startDate":"2026-12-14","endDate":"2027-02-07","weeks":8,"rules":{"processedFoodMaxNova":4,"deloadMaintain":true,"useLearnedExpenditure":true,"proposeExperiments":false,"menuTime":"18:00"},"draft":{"title":"T","trajectory":"bulk","startDate":"2026-12-14","weeks":8,"gymDays":[],"sport":[],"allowedRecipeIds":[]}}"#
+        let season = try JSONDecoder().decode(EvadSeason.self, from: Data(json.utf8))
+        #expect(RutinCardState.of(season: nil, week: nil, saved: nil, today: "2026-12-09") == .none)
+        #expect(RutinCardState.of(season: season, week: nil, saved: nil, today: "2026-12-09") == .planned(start: "2026-12-14"))
+        #expect(RutinCardState.of(season: season, week: 3, saved: nil, today: "2026-12-30") == .active(week: 3, weeks: 8))
+        #expect(RutinCardState.of(season: season, week: 8, saved: nil, today: "2027-02-08") == .ended)
+        var d = RutinDraft(); d.step = RutinStep.flow.firstIndex(of: .cel)!
+        #expect(RutinCardState.of(season: season, week: 3, saved: d, today: "2026-12-30") == .halfDone(step: RutinStep.cel.number!))
+    }
 }

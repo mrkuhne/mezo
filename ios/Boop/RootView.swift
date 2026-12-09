@@ -25,6 +25,7 @@ struct RootView: View {
     @State private var suly: SulyStore?
     /// The Testadatok és célok page's data (`mezo-r36n9.288.29`): body data, the weight goal, the learned kcal base.
     @State private var testadatok: TestadatokStore?
+    @State private var rutin: RutinHub?
     /// „Boop a napról” texts by day (`mezo-r36n9.327`).
     @State private var dayReviews: DayReviewStore?
     /// The Sport area's data (`mezo-r36n9.203`): the week of gym + sport, tonight's sport, the hints.
@@ -94,6 +95,7 @@ struct RootView: View {
         .environment(evad)
         .environment(suly)
         .environment(testadatok)
+        .environment(rutin)
         .environment(dayReviews)
         .environment(sport)
         .environment(\.kapacitasClient, kapacitas)
@@ -211,6 +213,12 @@ struct RootView: View {
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)
             testadatok = TestadatokStore(client: TestadatokClient(raw: session.raw), evad: EvadClient(raw: session.raw), cache: cache)
             dayReviews = DayReviewStore(client: DayReviewClient(raw: session.raw), cache: cache)
+            let rutinDrafts = RutinDraftStore(directory: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent())
+            let raw = session.raw, body = testadatok, liveFood = food
+            rutin = RutinHub(drafts: rutinDrafts, evad: EvadClient(raw: raw)) { draft in
+                RTModel(draft: draft, client: RutinClient(raw: raw), body: body, weights: SulyClient(raw: raw), store: rutinDrafts,
+                        food: liveFood, evad: EvadClient(raw: raw))
+            }
             sport = SportStore(client: SportClient(raw: session.raw), cache: cache)
             vitals = VitalsStore(reader: HealthKitReader())
             kapacitas = KapacitasClient(raw: session.raw)
