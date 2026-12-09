@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -18,6 +18,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > **2026-11-21 — Boop Pénz weekly review (`mezo-r36n9.120`): the weekly adapter.** `companion/llm/PenzWeeklyReviewLlmAdapter` adapts the penz-owned `PenzWeeklyReviewLlm` port on the cheap tier (call tagged `penz_weekly/narrate`, payload-free in the audit log via `LlmCallContext.FEATURE_PENZ_WEEKLY`; a budget refusal, throttle or provider error is an empty answer). Since the `.119` review round an empty / unparseable answer stores the week `failed` (fallback sections shown) so the next run retries — see [`penz.md`](penz.md) §3.14. `FakeCompanionLlm` gained a scriptable weekly answer for ITs.
 
 # Companion (AI chat brain) — Feature Documentation
+
+> **2026-12-09 — Boop „Az egy AI” slice 1, the chat (`mezo-r36n9.18`).** The conversation-first path searches memory before every question again: `ChatService.routeAndAssemble` calls `ChatMemoryContextAdapter.resolve(...)` and appends only its `[Emlékek]` block (facts stay rendered whole), so `MessageResponse.recalled[]` is filled on the live path; switch `mezo.companion.conversation.recall.enabled` (`ConversationRecallProperties`, default true) is the no-release rollback, and a recall failure answers without memories. `RelevantFacts.forTurn` reports up to six confirmed facts that bear on the question (lexical score ≥ 0.08) as `kind = knowledge_fact` disclosure items, kept through a tool recall by `RecalledMemoriesEnvelope.stickyItems`. **Answer mode** `SendMessageRequest.mode` (`adaptive` default · `thinking` = smart tier at `xhigh` · `fast` = cheap tier at `low`, at most one look-up round) is bound per turn by `llm/AnswerMode` (a thread-local read by `LlmModelRouter` and `ConversationTurnService`; the budget degrade still wins) and stored on `ai_message.answer_mode`. **Suggested follow-ups**: `FollowUpSuggester` (one cheap call `companion_chat/follow_ups`, time-boxed to 2 s, ≤ 3 questions ≤ 80 chars, none in fast mode or with the preference off) → `ai_message.follow_ups` / `MessageResponse.followUps`. **Preferences** gain `personality` (`default|supportive|factual|data|strict` → a `[Hangnem]` line in `PersonalContextAssembler`, section `personality`), `stepsOpen`, `followUps` (absent on a PUT = keep). **Boop threads**: `CreateConversationRequest.title` on a Boop conversation makes a separate thread (whole history, deletable); without it the conversation is the day's one, `ai_conversation.daily = true` (backfilled for every existing Boop conversation), which `DELETE` refuses with 409 `COMPANION_DAILY_CONVERSATION`; `ConversationResponse` exposes `channel` and `daily`. Feedback verdict gains `neutral` (`message_feedback.verdict` widened to varchar(8)). Migration `202612091100_mezo-r36n9.18_chat_slice1.sql`. Tests `ConversationAmbientRecallIT`, `RelevantFactsIT`, `BoopChatSlice1IT`, `FollowUpSuggesterTest`, `LlmModelRouterTest`.
 
 > **2026-12-08 — the meal-draft call (`mezo-r36n9.303`).** `MealDraftLlmAdapter` now answers the recognition prompt (catalog + the owner's personal list) under the strict `meal_draft` JSON schema (`LlmResponseSchemas`), feature `meal_draft` at reasoning effort `none` with a 45 s request timeout; picks are validated server-side (see [`fuel.md`](fuel.md)).
 
