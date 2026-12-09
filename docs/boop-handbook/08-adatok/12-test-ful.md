@@ -9,6 +9,8 @@ szakasz: [Világos S5]
 osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, az izomtömeg, a nyugalmi pulzus, a HRV, a légzés, a véroxigén, a csuklóhő és a VO₂max — mind a saját megszokott sávodhoz mérve, és a Ma oldal Egészségfigyelője ugyanezt összegzi.
 ---
 
+> **Rutin (2026-12-09).** A cél és az alvás beállítása a Rutinban történik; a Test fülről a Rutin varázslóra jutsz. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 - **Naptár gomb** a bal felső sarokban: egy korábbi napot választva a fül azt mutatja, ami akkor volt — az Egészség
   értékeit az akkori napig tartó 30 nap szokásos sávjához mérve, az alvást aznap reggelig, a súlytrendet és a heti

@@ -2189,6 +2189,31 @@
     "jegyek": [
       "mezo-r36n9.326"
     ],
-    "mi_valtozott": "Ha az órád pulzusmintákat küldött, az Aznapi mozgás oldalon minden edzés blokkjában ott a pulzusgörbe, hogy hány percet töltöttél az egyes pulzuszónákban, és hogy mennyit esett a pulzusod az edzés utáni első percben; a szívterhelés is ezekből a mintákból számol. Edzőtermi napon a kereszthatások között egy sor megmondja, elég fehérje jött-e össze a regenerációhoz. A Huawei edzőtermi edzéseinél, ahol nincs pulzusminta, marad a csendes sor."
+    "mi_valtozott": "Ha az órád pulzusmintákat küldött, az Aznapi mozgás oldalon minden edzés blokkjában ott a pulzusgörbe, hogy hány percet töltöttél az egyes pulzuszónákban, és hogy mennyit esett a pulzusod az edzés utáni első percben; a szívterhelés is ezekből a mintákból számol. Edzőtermi napon a kereszthatások között egy sor megmondja, elég fehérje jött-e össze a regenerációhoz. A Huawei edzőtermi edzéseinél, ahol nincs pulzusminta, marad a csendes sor.",
+  "c60489a7c": {
+    "cim": "A Rutin háttérrendszere elkészült — még nem látszik az appban",
+    "datum": "2026-12-09",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Rutin",
+    "jegyek": [
+      "mezo-r36n9.317"
+    ],
+    "mi_valtozott": "A szerver megtanulta a Rutin egyhívásos jóváhagyását: az étkezések számát, az érzékenységeket, a saját célértékeket és az évadot egyetlen tranzakcióban menti, így semmi nem íródik félig. Új az étkezési mód (egyenletes, napfüggő, erős ciklus), és a napi lépésszám pontosítja az alap-mozgásigényt. Az appban ez még nem látszik."
+  },
+  "eaddeaf1f": {
+    "cim": "A Rutin kártya, oldal és a régi beállítások kivezetése — kapcsoló mögött",
+    "datum": "2026-12-09",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Rutin",
+    "jegyek": [
+      "mezo-r36n9.317"
+    ],
+    "mi_valtozott": "Elkészült a Ma tetején a Rutin kártya, a Rutin oldal (hét, súlygörbe, blokk-, étel- és alvás-csempék, módosítás, lezárás) és a 20 lépéses varázsló. A cél, az alvásigény, a blokk indítása és leállítása és az étkezések száma ezután csak a Rutinban módosítható. Az „Évad” szó mindenhol „Rutin” lett. Mindez egy kapcsoló mögött van, amit a kiadás külön kapcsol be."
   }
 }

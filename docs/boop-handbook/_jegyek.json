@@ -3973,7 +3973,7 @@
       "Boop",
       "Alapok"
     ],
-    "mit_kapsz": "Egy 20 lépéses varázsló felépíti a Rutinodat (cél, kalória, hét, mezociklus, étkezések, kiegészítők, heti menü, alvás), és jóváhagyáskor az egész appot ehhez állítja. Ami a Rutiné, az máshol nem állítható.",
+    "mit_kapsz": "Egy 20 lépéses, félbehagyható varázsló felépíti a Rutinodat (cél, kalória, hét, edzésblokk, étkezések, kiegészítők, első heti menü, alvás), és egyetlen jóváhagyással az egész appot ehhez állítja. A Ma tetején Rutin kártya, külön Rutin oldal módosítással és lezárással. A cél, az alvásigény, a blokk indítása/leállítása és az étkezések száma máshol már nem állítható; az Éves terv kimarad.",
     "munkamenet": "quizzical-pasteur"
   },
   "mezo-r36n9.326": {

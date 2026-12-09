@@ -3104,5 +3104,109 @@
     "valasztas": "A Ma oldal reggeli Boop-kártyájának alján, egy vékony vonal alatt áll a sor (kis gömb, cím, az első szavak, nyíl); koppintásra lap nyílik a nap kulcsaival, „Ami jól ment”, „Ma erre figyelj” részekkel és alul a „Kérdezem Boopot róla” gombbal. A Napló elmúlt napjain ugyanez kártyaként áll legfelül.",
     "miert": "A tulajdonos a szimulátoros minta két változatából: „A: a kártyán belül”. Így nem lesz egy elemmel több a Ma oldalon.",
     "kovetkezmeny": "A Boop-kártya kap egy opcionális alsó sort; szöveg nélküli napon semmi nem jelenik meg."
+  },
+  "d-2026-12-09-rutin-r1-ma-kartya-es-oldal": {
+    "cim": "A Rutin a Ma tetején kártyaként él, és saját oldala van",
+    "datum": "2026-12-09",
+    "suly": "Közepes",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Rutin kártya a Ma tetején és külön Rutin oldal; a „Rutin módosítása” ugyanazt a varázslót nyitja meg kitöltve.",
+    "miert": "A tulajdonos: „Ma kártya + oldal”. Egy helyről látszik és módosítható minden.",
+    "kovetkezmeny": "A Ma oldal teteje új kártyát kap; a módosítás nem külön szerkesztő."
+  },
+  "d-2026-12-09-rutin-r2-egy-rutin-egy-blokk": {
+    "cim": "Egy Rutin egy edzésblokk, az éves terv kimarad",
+    "datum": "2026-12-09",
+    "suly": "Nagy",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Egy Rutin = egy mezociklus, ugyanolyan hosszú, együtt indul és együtt ér véget. Az éves tervet most elengedjük, később vesszük elő.",
+    "miert": "A tulajdonos: „az éves tervet most engedjük el”. A blokk hossza így nem térhet el a Rutin hosszától.",
+    "kovetkezmeny": "Az Edzésben az Éves terv és a Következik kártya eltűnik; blokkot csak Rutinnal lehet indítani és lezárni."
+  },
+  "d-2026-12-09-rutin-r3-regi-evad-torlese": {
+    "cim": "A régi évad törölhető, az új Rutin jövő hétfőn indul",
+    "datum": "2026-12-09",
+    "suly": "Közepes",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A mostani évad lezárul és törlődik, a futó edzésblokk nem módosul; az új Rutin a következő hétfőn indul.",
+    "miert": "A tulajdonos: „a mostani rutint pedig törölhetjük … jövő hét hétfőtől indítok majd újat”.",
+    "kovetkezmeny": "Az új Rutint a nulláról építi fel; a régi blokk addig fut, amíg az új el nem indul."
+  },
+  "d-2026-12-09-rutin-r4-teljes-heti-menu": {
+    "cim": "A Rutin teljes heti menüt tervez",
+    "datum": "2026-12-09",
+    "suly": "Közepes",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Kedvenc receptek minden nap minden étkezésére, a kamra alapján az AI írt receptek jóváhagyásra, és bevásárlólista.",
+    "miert": "A tulajdonos: „Teljes heti menü”.",
+    "kovetkezmeny": "A varázsló végén az első hét menüje is elkészül."
+  },
+  "d-2026-12-09-rutin-r5-negy-cel": {
+    "cim": "Négy cél: fogyás, tartás, lean bulk, izomépítés",
+    "datum": "2026-12-09",
+    "suly": "Közepes",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Fogyás · Tartás · Lean bulk · Izomépítés, mindegyiknél 2–3 heti tempóval.",
+    "miert": "A tulajdonos: „Igen, ez a négy”.",
+    "kovetkezmeny": "A tempók a varázsló célválasztó lépésében szerepelnek; a lean bulk tempója korlátozott."
+  },
+  "d-2026-12-09-rutin-r6-teljes-felbehagyhato-varazslo": {
+    "cim": "Új felhasználónak teljes, félbehagyható varázsló",
+    "datum": "2026-12-09",
+    "suly": "Közepes",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Regisztráció után a teljes varázsló indul, bármelyik lépésnél kiléphet, és a Ma kártyáról folytatható.",
+    "miert": "A tulajdonos: „Teljes, félbehagyható”.",
+    "kovetkezmeny": "Az első indítás a régi vezetett beállítás helyett a Rutint építi."
+  },
+  "d-2026-12-09-rutin-r7-egy-kiadas": {
+    "cim": "Az egész Rutin egyszerre jelenik meg",
+    "datum": "2026-12-09",
+    "suly": "Kicsi",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Minden egy kiadásban, célnap 2026-12-14, hétfő.",
+    "miert": "A tulajdonos: „mehet most egyben az egész”.",
+    "kovetkezmeny": "Előtte a szerver és a varázsló rejtve készül el, majd egy kapcsolóval kerül élesre."
+  },
+  "d-2026-12-09-rutin-r8-etkezesi-kiegeszitesek": {
+    "cim": "A varázsló az étkezési korlátozásokat, célokat és kiegészítőket is beállítja",
+    "datum": "2026-12-09",
+    "suly": "Közepes",
+    "terulet": [
+      "Terv",
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Étkezési korlátozások (laktóz, glutén), mikrotápanyag-célok és -határok, kiegészítők (halolaj, kreatin), nem szerint igazítva; kedvenc receptek és kamra-tételek.",
+    "miert": "A tulajdonos kérése: ezek is a Rutinban dőljenek el, csak megalapozott, hivatalos forrással bíró értékek szerepeljenek.",
+    "kovetkezmeny": "A Kaja célok és az étkezések száma már csak a Rutinban módosítható."
   }
 }

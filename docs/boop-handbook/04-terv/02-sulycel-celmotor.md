@@ -9,6 +9,8 @@ szakasz: [B6]
 osszefoglalo: Megadod, hová szeretnél eljutni és milyen tempóban, a motor kiszámolja, reális-e, és hétre bontva megmondja, mennyit egyél.
 ---
 
+> **Rutin (2026-12-09).** A súlycélt ma már **csak a Rutin varázslóban** adod meg és módosítod (fogyás, tartás, lean bulk, izomépítés, tempóval); a Test fül Testadatok oldalán csak megnyitja a Rutint. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 - **Súlycél:** fogyás, tömegnövelés vagy szinten tartás; kezdő- és célsúly, tempó (kg/hét), időablak. Egyszerre egy aktív cél.
 - **Megvalósíthatóság:** a motor megmondja, reális-e a tempó („Reális” / „figyelmeztetésekkel” / „Agresszív”), és ha túl gyors,

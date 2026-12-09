@@ -9,6 +9,8 @@ szakasz: [B5]
 osszefoglalo: Egy helyen minden, ami egy mezociklussal történhet — üresen ajánlatot kapsz, a futót szüneteltetheted és folytathatod, a régit törölheted úgy, hogy egy edzés sem vész el, és a teljes szerkesztőben átírhatod a hosszát, a napjait és a gyakorlatait.
 ---
 
+> **Rutin (2026-12-09).** A blokk **Indítás ma, Újraindítás, Lezárás és Törlés** műveletei eltűntek, és az üres állapotban sincs új blokk indítása: a blokk a Rutinnal indul, és új Rutin építése váltja le. Marad a Szünet, a Folytatás, a Szerkesztés és a Mentés sablonba; az Éves terv menüpont is megszűnt. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 
 **A Mezociklus fül** (új kinézet 2026-11-28, az Edzés újratervezés 2. lépése). Az Edzés szoba negyedik füle „Mezociklus”

@@ -9,6 +9,8 @@ szakasz: [B5]
 osszefoglalo: Új blokkot a telefonon indítasz: megadod, meddig tarthat egy edzés és melyik izom mennyire fontos, Boop pedig legfeljebb három hibátlan, kész tervet mutat — te választasz, és már indul is.
 ---
 
+> **Rutin (2026-12-09).** Új blokkot ma a Rutin varázsló épít (a program és a napok lépései ugyanezt a tervajánlót használják); külön „Új blokk” indítás az Edzésben nincs, és a „Következik” kártya megszűnt. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 Ha nincs futó blokkod, az Edzés → Mezociklus fülön megjelenik az **Új blokk** gomb. Két lépés van:
 

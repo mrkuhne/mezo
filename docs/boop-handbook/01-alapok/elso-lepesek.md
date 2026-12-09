@@ -9,6 +9,8 @@ szakasz: [S1, S2]
 osszefoglalo: Az első indításkor pár adatot kér rólad, egy mérést, majd összeköti az Apple Egészséget és a naptárat, és behúzza az elmúlt 60 napot.
 ---
 
+> **Rutin (2026-12-09).** A bemutatkozás után a régi vezetett beállítás helyett az első Rutinodat építi fel a varázsló (bármelyik lépésnél félbehagyható, a Ma kártyáról folytatható). Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 Három rövid lépés jön az első belépés után:
 

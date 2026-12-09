@@ -9,6 +9,8 @@ szakasz: [S3]
 osszefoglalo: Egy koppintással minden este szól a telefon fél órával a lefekvési célod előtt.
 ---
 
+> **Rutin (2026-12-09).** Az alváscélt (időpont és horgony) ma a Rutinban állítod be. Részletek: [Rutin](../04-terv/11-rutin.md).
+
 ## Mit csinál
 Az Alvás gömb gombjával (vagy a lefekvés-kártya „Emlékeztess” gombjával) bekapcsolod az esti emlékeztetőt.
 Ettől kezdve minden este, a lefekvési célod előtt 30 perccel jön egy értesítés (például ha a cél 23:00, akkor

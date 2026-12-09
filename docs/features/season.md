@@ -29,6 +29,8 @@ related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 > `NutritionModePort` (owned by `feature/nutrition`, implemented by `SeasonNutritionModeAdapter` over the active
 > season's draft) and applied in `DayTargetProjector` — see `fuel.md`. `gymTimes`, `sportDetails` and `sessionMinutes`
 > are stored and returned but do not yet change slot times or session energy. Tests: `RutinApproveIT`.
+>
+> **App side (the Rutin, [`boop-ios.md`](boop-ios.md) §2 *The Rutin*).** The Ma card and the Rutin page read the season overview; the 20-step wizard approves through `POST /api/seasons/rutin`, then the phone writes the supplements and the first weekly menu best-effort. **„Rutin módosítása”** reopens the wizard prefilled from the running season (`RutinDraft.init(modifying:seasonId:)`): the running block and the season's start day are kept unless he picks a new programme. **„Rutin lezárása”** uses the existing close call (`closeSeason`): the season ends today, its running block keeps running until a new Rutin replaces it (`closeSeason` never ends the block), data stays. Goal, sleep-goal and block start / stop / restart / delete are no longer editable anywhere else in the app (Testadatok, Kaja goals, Étel rhythm sheet meals-per-day, Edzés); the year plan (Éves terv, Következik) is dropped — one Rutin = one block.
 
 # Évad — the season (Boop B6) — Feature Documentation
 
