@@ -31676,6 +31676,25 @@ components:
           maxLength: 4000
         useLearnedProfile:
           type: boolean
+        personality:
+          type: string
+          enum:
+            - default
+            - supportive
+            - factual
+            - data
+            - strict
+          description: mezo-r36n9.18 — Boop's tone. Absent = keep the stored value.
+        stepsOpen:
+          type: boolean
+          description: >-
+            mezo-r36n9.18 — open the look-ups under the newest answer by itself.
+            Absent = keep.
+        followUps:
+          type: boolean
+          description: >-
+            mezo-r36n9.18 — suggest follow-up questions after an answer. Absent
+            = keep.
     CompanionPreferencesResponse:
       type: object
       required:
@@ -31690,6 +31709,21 @@ components:
           type: string
           maxLength: 4000
         useLearnedProfile:
+          type: boolean
+          default: true
+        personality:
+          type: string
+          enum:
+            - default
+            - supportive
+            - factual
+            - data
+            - strict
+          default: default
+        stepsOpen:
+          type: boolean
+          default: false
+        followUps:
           type: boolean
           default: true
     CompanionPersonalContextResponse:
@@ -31749,6 +31783,15 @@ components:
           description: >-
             Boop B3 — `boop` conversations get the pushed "Ma" day block; absent
             = web.
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          nullable: true
+          description: >-
+            mezo-r36n9.18 — a Boop conversation WITH a title is a separate
+            thread (keeps its whole history); without one it is the daily
+            conversation. Ignored for web.
         context:
           type: object
           nullable: true
@@ -31850,6 +31893,17 @@ components:
           description: >-
             Reflexió S3 (mezo-eq85.3) — the hypothesis this conversation is
             seeded with; null for a plain thread.
+        channel:
+          type: string
+          enum:
+            - web
+            - boop
+          description: mezo-r36n9.18 — where the conversation was started.
+        daily:
+          type: boolean
+          description: >-
+            mezo-r36n9.18 — a Boop daily conversation (one per day, not
+            deletable); false for threads and web.
     MessageResponse:
       type: object
       required:
@@ -31873,6 +31927,25 @@ components:
         createdAt:
           type: string
           format: date-time
+        mode:
+          type: string
+          nullable: true
+          enum:
+            - adaptive
+            - thinking
+            - fast
+          description: >-
+            mezo-r36n9.18 — the answer mode this answer was made in; null on
+            user rows and older answers.
+        followUps:
+          type: array
+          maxItems: 3
+          description: >-
+            mezo-r36n9.18 — up to three suggested next questions, in the user's
+            voice; empty when off, in fast mode or when none came in time.
+          items:
+            type: string
+            maxLength: 80
         degraded:
           type: boolean
           description: >-
@@ -32037,6 +32110,18 @@ components:
           type: string
           minLength: 1
           maxLength: 4000
+        mode:
+          type: string
+          enum:
+            - adaptive
+            - thinking
+            - fast
+          description: >-
+            mezo-r36n9.18 — answer mode. adaptive (absent) = today's smart model
+            and reasoning; thinking = smart model at the highest reasoning
+            level; fast = the cheap model, low reasoning, at most one look-up
+            round. A budget-degraded account still gets the cheap model whatever
+            the mode.
     KnowledgeFactResponse:
       type: object
       required:
@@ -36876,7 +36961,8 @@ components:
           format: uuid
         verdict:
           type: string
-          pattern: ^(up|down)$
+          pattern: ^(up|neutral|down)$
+          description: mezo-r36n9.18 adds neutral (the chat's middle reaction).
         reason:
           type: string
           nullable: true

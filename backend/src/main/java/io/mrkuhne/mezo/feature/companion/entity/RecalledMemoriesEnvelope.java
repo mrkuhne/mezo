@@ -46,6 +46,15 @@ public record RecalledMemoriesEnvelope(List<Item> items) {
                 : envelope.items().stream().filter(item -> KIND_PERSON.equals(item.kind())).toList();
     }
 
+    /** mezo-r36n9.18: the items a tool recall must not drop — people (S8) and the facts that bear on the
+     *  question (the „Tudom rólad” disclosure). Empty when none (or no envelope). */
+    public static List<Item> stickyItems(RecalledMemoriesEnvelope envelope) {
+        return envelope == null ? List.of()
+                : envelope.items().stream()
+                        .filter(item -> KIND_PERSON.equals(item.kind()) || "knowledge_fact".equals(item.kind()))
+                        .toList();
+    }
+
     /** Null (not an empty envelope) when nothing was recalled — a jsonb column is either a
      *  disclosure or absent, and every pre-W3.1b row is already null. */
     public static RecalledMemoriesEnvelope ofOrNull(List<Item> items) {

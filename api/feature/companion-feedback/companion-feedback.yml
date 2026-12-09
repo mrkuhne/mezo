@@ -108,7 +108,7 @@ components:
       properties:
         artifactKind: { type: string, pattern: '^(chat_message|feed_message|weekly_suggestion|weekly_review|memoir|prediction|day_review|meal_coach|recipe_breakdown|team_chat_line)$' }
         artifactId: { type: string, format: uuid }
-        verdict: { type: string, pattern: '^(up|down)$' }
+        verdict: { type: string, pattern: '^(up|neutral|down)$', description: 'mezo-r36n9.18 adds neutral (the chat''s middle reaction).' }
         reason:
           type: string
           nullable: true

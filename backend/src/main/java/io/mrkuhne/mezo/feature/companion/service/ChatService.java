@@ -223,6 +223,8 @@ public class ChatService {
     private final TurnAnswerer turnAnswerer;
     private final ConversationTurnService conversationTurnService;
     private final io.mrkuhne.mezo.feature.companion.config.ConversationProperties conversationProperties;
+    private final io.mrkuhne.mezo.feature.companion.config.ConversationRecallProperties conversationRecall;
+    private final RelevantFacts relevantFacts;
     private final ConversationHistory conversationHistory;
     private final PersonalContextAssembler personalContextAssembler;
     /** S8 (mezo-d6ivw.12) — "ezt ne jegyezd meg": the forget pre-screen's writer. */
@@ -273,7 +275,7 @@ public class ChatService {
         return new PreparedTurn(conversationId, userRow.getId(), routed.systemPrompt(),
                 routed.turnContext(), history, request.getContent(),
                 routed.memory().refs(),
-                RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.people().items()),
+                RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
                 routed.gear(), today);
     }
 
@@ -296,7 +298,7 @@ public class ChatService {
                 answer, toolCalls, toolOutcomes, audit.toRefsEnvelope(), degraded,
                 // S8: a tool recall no longer drops the people disclosure the prepared turn carried
                 RecalledMemoriesEnvelope.withExtra(audit.recalled() == null ? recalled : audit.recalled(),
-                        RecalledMemoriesEnvelope.personItems(recalled)));
+                        RecalledMemoriesEnvelope.stickyItems(recalled)));
         conversation.setLastMessageAt(Instant.now());
         conversationRepository.save(conversation);
         // S8 (mezo-d6ivw.12): a forget request is never learned from — the listeners skip it
@@ -420,7 +422,7 @@ public class ChatService {
         AiMessageEntity assistant = persistMessage(conversation, userId, AiMessageEntity.ROLE_ASSISTANT,
                 answer, provenance.ask(), provenance.result(), audit.toRefsEnvelope(), degraded,
                 RecalledMemoriesEnvelope.withExtra(audit.recalled() == null ? memory.recalled() : audit.recalled(),
-                        routed.people().items()));
+                        routed.extra()));
 
         touchConversation(conversation, request.getContent());
         // V1.2: post-turn extraction trigger — the async listener runs AFTER this turn commits
@@ -519,7 +521,20 @@ public class ChatService {
      * @param turnContext the VOLATILE half: lightened on CHAT, the full snapshot otherwise
      */
     private record RoutedContext(TurnGear gear, ChatMemoryPayload memory, String systemPrompt,
-                                 String turnContext, PeopleRecall.Result people) {}
+                                 String turnContext, PeopleRecall.Result people,
+                                 List<RecalledMemoriesEnvelope.Item> facts) {
+        RoutedContext(TurnGear gear, ChatMemoryPayload memory, String systemPrompt, String turnContext,
+                      PeopleRecall.Result people) {
+            this(gear, memory, systemPrompt, turnContext, people, List.of());
+        }
+
+        /** The disclosure items a tool recall must not drop: people (S8) + relevant facts (mezo-r36n9.18). */
+        List<RecalledMemoriesEnvelope.Item> extra() {
+            List<RecalledMemoriesEnvelope.Item> all = new java.util.ArrayList<>(people.items());
+            all.addAll(facts);
+            return List.copyOf(all);
+        }
+    }
 
     /**
      * Route the turn, then assemble exactly the context that gear earns (spec 2026-09-16 §6.5).
@@ -538,8 +553,13 @@ public class ChatService {
         PeopleRecall.Result people = recallPeople(userId, userContent, today);
         String blocks = memoryBlocks(userId, conversation, forgotten, people.block());
         if (conversationProperties.enabled()) {
-            return new RoutedContext(TurnGear.CHAT, ChatMemoryPayload.empty(), stableSystemPrompt(userId, conversation),
-                    conversationContext(userId, conversation, today, blocks), people);
+            // mezo-r36n9.18: Boop searches memory before every question again ("mindig keres, mint régen").
+            // Only the [Emlékek] block joins the context — facts are rendered whole by conversationContext.
+            ChatMemoryPayload memory = conversationRecall(userId, conversation, userContent, history, today);
+            List<RecalledMemoriesEnvelope.Item> facts = relevantFacts.forTurn(userId, userContent, today,
+                    memory.recalled() == null ? List.of() : memory.recalled().items());
+            return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation),
+                    conversationContext(userId, conversation, today, memory.memoriesBlock() + blocks), people, facts);
         }
         TurnGear gear = turnGearRouter.route(userContent);
         ChatMemoryPayload memory = gear == TurnGear.CHAT
@@ -551,6 +571,20 @@ public class ChatService {
                 : turnContext(userId, conversation, today, memory.factsBlock(),
                         memory.memoriesBlock(), memory.graphBlock(), blocks);
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people);
+    }
+
+    /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */
+    private ChatMemoryPayload conversationRecall(UUID userId, AiConversationEntity conversation, String userContent,
+            List<Turn> history, LocalDate today) {
+        if (!conversationRecall.enabled()) {
+            return ChatMemoryPayload.empty();
+        }
+        try {
+            return chatMemoryContextAdapter.resolve(userId, conversation.getId(), userContent, history, today);
+        } catch (RuntimeException e) {
+            log.warn("Ambient recall failed for conversation {}; answering without memories", conversation.getId(), e);
+            return ChatMemoryPayload.empty();
+        }
     }
 
     private String conversationContext(UUID userId, AiConversationEntity conversation, LocalDate today,
