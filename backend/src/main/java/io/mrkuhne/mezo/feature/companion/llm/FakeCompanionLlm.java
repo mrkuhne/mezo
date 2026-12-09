@@ -687,6 +687,8 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final String MAIL_CLASSIFY_MARKER_MIRROR = "BOOP_MAIL_CLASSIFY_V1";
     public static final String MAIL_SCORE_MARKER_MIRROR = "BOOP_MAIL_SCORE_V1";
     public static final String MAIL_SCREEN_MARKER_MIRROR = "BOOP_MAIL_SCREEN_V1";
+    /** Mirrors {@code FollowUpSuggester.MARKER} (the fake must not depend on the service). */
+    public static final String FOLLOW_UPS_MARKER_MIRROR = "BOOP_FOLLOW_UPS_V1";
     /** Scripts a mail answer: {@code [fake-mail:<base64 of the answer>]} anywhere in the user message. */
     private static final Pattern MAIL_SCRIPT = Pattern.compile("\\[fake-mail:([A-Za-z0-9+/=]+)]");
     /** Mirrors ScorePrompt's candidate fence header {@code <<<MAIL id=<uuid>}. */
@@ -1169,6 +1171,16 @@ public class FakeCompanionLlm implements CompanionLlm {
         }
         if (systemPrompt.startsWith(TEAM_CHAT_MARKER_MIRROR)) {
             return teamChatAnswer(userMessage);
+        }
+        // mezo-r36n9.18: suggested follow-ups — [fake-followups-fail] throws, [fake-followups-slow] outlasts the time box
+        if (systemPrompt.startsWith(FOLLOW_UPS_MARKER_MIRROR)) {
+            if (userMessage.contains("[fake-followups-fail]")) {
+                throw new IllegalStateException("fake follow-up failure");
+            }
+            if (userMessage.contains("[fake-followups-slow]")) {
+                try { Thread.sleep(3000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            }
+            return "1. Mit egyek ma edzés előtt?\n- Hogyan néz ki a holnapi napom?\n„Mutasd a múlt keddet”\nNegyedik kérdés?";
         }
         if (systemPrompt.startsWith(LlmMemoryQueryRewriter.REWRITE_MARKER)) {
             lastMemoryRewriteHistory = List.copyOf(history);

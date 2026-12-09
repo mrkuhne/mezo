@@ -32,7 +32,7 @@ class PersonalContextAssemblerIT extends AbstractIntegrationTest {
         graph.createSourcedNode(user, GraphNodeEntity.KIND_INSIGHT, ProfileAssembler.PROFILE_TITLE,
                 "Tanult kommunikációs minta.", ProfileAssembler.SOURCE_PROFILE, user);
         var preview = assembler.assemble(user, LocalDate.now());
-        assertThat(preview.getSections()).extracting(s -> s.getId()).containsExactly("core", "about", "instructions", "learned");
+        assertThat(preview.getSections()).extracting(s -> s.getId()).containsExactly("core", "about", "instructions", "learned", "personality");
         assertThat(preview.getRenderedText()).contains("Saját bemutatkozás {{NÉV}}", "Tanult kommunikációs minta.");
         // gear-audited: intentionally checks both cheap CHAT and normal prepared turns using the same assembler.
         for (String content : new String[]{"Szia!", "Mi a mai terv?"}) {
@@ -40,7 +40,7 @@ class PersonalContextAssemblerIT extends AbstractIntegrationTest {
             assertThat(turn.turnContext()).contains(preview.getRenderedText());
             assertThat(turn.turnContext().split("\\[Személyes alapadatok\\]", -1)).hasSize(2);
         }
-        preferences.update(user, new CompanionPreferencesRequest("Új bemutatkozás", "Másik instrukció", false));
+        preferences.update(user, CompanionPreferencesRequest.builder().aboutMe("Új bemutatkozás").customInstructions("Másik instrukció").useLearnedProfile(false).build());
         var changed = assembler.assemble(user, LocalDate.now());
         assertThat(changed.getRenderedText()).contains("Új bemutatkozás", "Másik instrukció").doesNotContain("Tanult kommunikációs minta.");
         assertThat(changed.getSections().get(3).getIncluded()).isFalse();

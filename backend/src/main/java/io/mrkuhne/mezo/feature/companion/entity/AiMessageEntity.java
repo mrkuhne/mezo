@@ -82,6 +82,15 @@ public class AiMessageEntity extends OwnedEntity {
     @Column(name = "tool_outcomes", columnDefinition = "jsonb")
     private ToolOutcomesEnvelope toolOutcomes;
 
+    /** mezo-r36n9.18: the answer mode (adaptive | thinking | fast) — null on user rows and older answers. */
+    @Column(name = "answer_mode", length = 16)
+    private String answerMode;
+
+    /** mezo-r36n9.18: up to three suggested next questions — null when none. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "follow_ups", columnDefinition = "jsonb")
+    private java.util.List<String> followUps;
+
     /** V1.3: true when the advisor chain rejected the answer even after the corrective retry. */
     @Column(nullable = false)
     private boolean degraded;

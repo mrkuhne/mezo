@@ -90,7 +90,10 @@ public class ConversationTurnService {
         Set<ReadKey> seen = new HashSet<>();
         String notice = "";
         phase.accept(TurnPhase.PLANNING);
-        for (int round = 0; round <= conversationProperties.maxReadRounds(); round++) {
+        // mezo-r36n9.18: fast mode looks things up at most once
+        int maxRounds = io.mrkuhne.mezo.feature.companion.llm.AnswerMode.current()
+                == io.mrkuhne.mezo.feature.companion.llm.AnswerMode.FAST ? 1 : conversationProperties.maxReadRounds();
+        for (int round = 0; round <= maxRounds; round++) {
             String current = context + "\n\n" + digest(outcomes);
             java.util.Optional<ValidatedPlan> plan;
             try {
@@ -110,7 +113,7 @@ public class ConversationTurnService {
                 break;
             }
             int remaining = properties.tools().maxCallsPerTurn() - audit.callCount();
-            if (remaining <= 0 || round == conversationProperties.maxReadRounds()) {
+            if (remaining <= 0 || round == maxRounds) {
                 notice = "A lekérdezési keret elfogyott; a fennmaradó adat nem ellenőrizhető ebben a körben.";
                 break;
             }

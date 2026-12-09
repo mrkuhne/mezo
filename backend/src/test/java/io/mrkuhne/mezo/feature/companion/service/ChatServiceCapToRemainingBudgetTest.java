@@ -59,6 +59,7 @@ class ChatServiceCapToRemainingBudgetTest {
         mock(io.mrkuhne.mezo.feature.companion.config.ConversationProperties.class),
         new io.mrkuhne.mezo.feature.companion.config.ConversationRecallProperties(true),
         mock(RelevantFacts.class),
+        mock(FollowUpSuggester.class),
         mock(ConversationHistory.class),
         mock(PersonalContextAssembler.class),
         mock(ChatForgetService.class),

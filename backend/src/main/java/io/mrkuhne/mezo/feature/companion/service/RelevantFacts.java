@@ -27,6 +27,8 @@ import org.springframework.stereotype.Service;
 public class RelevantFacts {
 
     public static final int MAX = 6;
+    /** The lexical search scores any trigram overlap above zero; below this a fact does not bear on the question. */
+    static final double MIN_SCORE = 0.08;
 
     private final KnowledgeFactRetrievalQuery factQuery;
 
@@ -44,7 +46,7 @@ public class RelevantFacts {
         }
         try {
             for (KnowledgeFactRetrievalQuery.Hit hit : factQuery.search(userId, question, today, MAX)) {
-                if (hit.score() > 0 && seen.add(hit.id()) && facts.size() < MAX) {
+                if (hit.score() >= MIN_SCORE && seen.add(hit.id()) && facts.size() < MAX) {
                     facts.add(new RecalledMemoriesEnvelope.Item(ChatMemoryItem.KIND_KNOWLEDGE_FACT, hit.id(),
                             hit.occurredOn(), hit.category(), hit.factText(), Math.clamp(hit.score(), 0.0, 1.0)));
                 }

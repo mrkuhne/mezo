@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
+
 import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -225,6 +227,7 @@ public class ChatService {
     private final io.mrkuhne.mezo.feature.companion.config.ConversationProperties conversationProperties;
     private final io.mrkuhne.mezo.feature.companion.config.ConversationRecallProperties conversationRecall;
     private final RelevantFacts relevantFacts;
+    private final FollowUpSuggester followUpSuggester;
     private final ConversationHistory conversationHistory;
     private final PersonalContextAssembler personalContextAssembler;
     /** S8 (mezo-d6ivw.12) — "ezt ne jegyezd meg": the forget pre-screen's writer. */
@@ -252,7 +255,14 @@ public class ChatService {
     public record PreparedTurn(UUID conversationId, UUID userMessageId, String systemPrompt,
                                String turnContext, List<Turn> history, String userContent,
                                List<RefsEnvelope.Ref> recalledRefs, RecalledMemoriesEnvelope recalled,
-                               TurnGear gear, LocalDate today) {}
+                               TurnGear gear, LocalDate today, AnswerMode mode) {
+        public PreparedTurn(UUID conversationId, UUID userMessageId, String systemPrompt, String turnContext,
+                            List<Turn> history, String userContent, List<RefsEnvelope.Ref> recalledRefs,
+                            RecalledMemoriesEnvelope recalled, TurnGear gear, LocalDate today) {
+            this(conversationId, userMessageId, systemPrompt, turnContext, history, userContent, recalledRefs,
+                    recalled, gear, today, AnswerMode.ADAPTIVE);
+        }
+    }
 
     /**
      * First half of a STREAMED turn (own transaction when called through the proxy):
@@ -276,7 +286,7 @@ public class ChatService {
                 routed.turnContext(), history, request.getContent(),
                 routed.memory().refs(),
                 RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
-                routed.gear(), today);
+                routed.gear(), today, AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue()));
     }
 
     /**
@@ -289,6 +299,16 @@ public class ChatService {
             UUID userId, UUID conversationId, UUID userMessageId, String userContent,
             String answer, ToolCallAudit audit, ToolCallsEnvelope toolCalls, ToolOutcomesEnvelope toolOutcomes,
             boolean degraded, RecalledMemoriesEnvelope recalled) {
+        return completeTurn(userId, conversationId, userMessageId, userContent, answer, audit, toolCalls,
+                toolOutcomes, degraded, recalled, AnswerMode.ADAPTIVE);
+    }
+
+    /** mezo-r36n9.18: the streamed turn's second half, carrying the turn's answer mode. */
+    @Transactional
+    public MessageResponse completeTurn(
+            UUID userId, UUID conversationId, UUID userMessageId, String userContent,
+            String answer, ToolCallAudit audit, ToolCallsEnvelope toolCalls, ToolOutcomesEnvelope toolOutcomes,
+            boolean degraded, RecalledMemoriesEnvelope recalled, AnswerMode mode) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
         // mezo-rj214.7 S9.7 Task 5: the two envelopes now arrive pre-built by the caller (via
         // TurnProvenance.build) — ChatStreamService's trailing done-Mono, mirroring sendMessage's
@@ -305,11 +325,19 @@ public class ChatService {
         boolean blocked = messageRepository.findById(userMessageId).map(AiMessageEntity::isExtractionBlocked).orElse(false);
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userMessageId, userContent,
                 assistant.getId(), answer, blocked));
+        finishAnswer(userId, conversationId, assistant, mode, userContent, answer);
         return mapper.toMessageResponse(assistant, userMessageId);
     }
 
     @Transactional
     public MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request) {
+        // mezo-r36n9.18: the answer mode is bound for the whole turn (router + planner read it)
+        AnswerMode mode = AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue());
+        return mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode));
+    }
+
+    private MessageResponse sendMessageInMode(UUID userId, UUID conversationId, SendMessageRequest request,
+            AnswerMode mode) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
 
         // Prompt order: see assembleSystemPrompt. The history travels as real prior messages
@@ -428,6 +456,7 @@ public class ChatService {
         // V1.2: post-turn extraction trigger — the async listener runs AFTER this turn commits
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userRow.getId(), request.getContent(),
                 assistant.getId(), answer, userRow.isExtractionBlocked()));
+        finishAnswer(userId, conversationId, assistant, mode, request.getContent(), answer);
         return mapper.toMessageResponse(assistant, userRow.getId());
     }
 
@@ -571,6 +600,15 @@ public class ChatService {
                 : turnContext(userId, conversation, today, memory.factsBlock(),
                         memory.memoriesBlock(), memory.graphBlock(), blocks);
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people);
+    }
+
+    /** mezo-r36n9.18: stamps the answer mode and the suggested follow-ups on the answer row (Boop chat). */
+    private void finishAnswer(UUID userId, UUID conversationId, AiMessageEntity assistant, AnswerMode mode,
+            String question, String answer) {
+        assistant.setAnswerMode(mode.wire());
+        List<String> followUps = followUpSuggester.suggest(userId, conversationId, mode, question, answer);
+        assistant.setFollowUps(followUps.isEmpty() ? null : followUps);
+        messageRepository.save(assistant);
     }
 
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */
@@ -978,7 +1016,8 @@ public class ChatService {
      */
     private List<Turn> historyFor(UUID userId, AiConversationEntity conversation) {
         var rows = loadWindow(userId, conversation.getId());
-        if (conversation.isBoop()) {
+        if (conversation.isBoop() && conversation.isDaily()) {
+            // mezo-r36n9.18: a Boop THREAD keeps its whole history; only the daily conversation is windowed.
             // Boop B3 (mezo-r36n9.13, spec §7.6): only today's turns — yesterday's facts never mix with
             // today's pushed "Ma" block. Today = the owner's calendar day.
             var startOfToday = ownerToday.startOfToday();

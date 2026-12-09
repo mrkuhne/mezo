@@ -189,4 +189,27 @@ class LlmModelRouterTest {
         assertThat(ok.runWith(new LlmCallContext("companion_chat", null, null, null),
             () -> router.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART))).isEqualTo("terra");
     }
+
+    // mezo-r36n9.18: the chat's answer mode
+    @Test
+    void testAnswerMode_shouldUseCheapModelAndLowEffort_whenFast() {
+        LlmModelRouter router = router(tier(Map.of(), Map.of()));
+
+        assertThat(AnswerMode.FAST.bind(() -> router.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART)))
+            .isEqualTo("luna");
+        assertThat(AnswerMode.FAST.bind(() -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.SMART)))
+            .isEqualTo("low");
+    }
+
+    @Test
+    void testAnswerMode_shouldLiftOnlySmartEffort_whenThinking() {
+        LlmModelRouter router = router(tier(Map.of(), Map.of()));
+
+        assertThat(AnswerMode.THINKING.bind(() -> router.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART)))
+            .isEqualTo("terra");
+        assertThat(AnswerMode.THINKING.bind(() -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.SMART)))
+            .isEqualTo("xhigh");
+        assertThat(router.modelFor(LlmProvider.OPENAI, ModelTier.SMART, CallKind.SMART)).isEqualTo("terra");
+        assertThat(AnswerMode.current()).isEqualTo(AnswerMode.ADAPTIVE);
+    }
 }

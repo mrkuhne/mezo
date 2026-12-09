@@ -32,7 +32,7 @@ class RelevantFactsIT extends AbstractIntegrationTest {
     void testForTurn_shouldReturnMatchingFacts_whenQuestionMentionsThem() {
         UUID user = databasePopulator.populateUser("relevant-facts@test.local");
         factPopulator.fact(user, "Laktózérzékeny", "health", 1);
-        KnowledgeFactEntity training = factPopulator.fact(user, "Hetente négyszer edz este", "train", 1);
+        KnowledgeFactEntity training = factPopulator.fact(user, "Este edzés után nehezen alszik el", "train", 1);
         factPopulator.fact(user, "Két macskája van", "life", 1);
 
         List<RecalledMemoriesEnvelope.Item> facts =
