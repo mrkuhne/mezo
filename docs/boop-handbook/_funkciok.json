@@ -211,12 +211,26 @@
     "terulet": "Edzés",
     "app": "Kész",
     "mit_tud": "Listázza a lezárt edzéseidet időszakra, és egy edzés minden sorozatát részletesen visszaadja.",
-    "app_megjegyzes": "Az előzmények és a lezáró kép ebből olvas.",
+    "app_megjegyzes": "Az előzmények, a lezáró kép és az Aznapi mozgás oldal edzőtermi blokkja ebből olvas.",
     "jegyek": [
       "mezo-r36n9.15"
     ],
     "kezikonyv": [
       "07-edzes/06-gyakorlatok-elozmenyek"
+    ],
+    "csomag": "train"
+  },
+  "train-aznapi-mozgas": {
+    "cim": "Aznapi mozgás",
+    "terulet": "Edzés",
+    "app": "Kész",
+    "mit_tud": "Egy nap minden edzését (rögzített és órával mért) egy olvasásban adja: blokkok, összesítő, izom- és szívterhelés, evés és égetés; és a naptárhoz az edzéses napok listáját.",
+    "app_megjegyzes": "Az Edzés fül napválasztójából nyíló Aznapi mozgás oldal olvassa.",
+    "jegyek": [
+      "mezo-r36n9.326"
+    ],
+    "kezikonyv": [
+      "07-edzes/22-aznapi-mozgas"
     ],
     "csomag": "train"
   },
