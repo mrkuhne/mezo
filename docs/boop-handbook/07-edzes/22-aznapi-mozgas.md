@@ -35,7 +35,7 @@ edzés, a kártyán megjelenik az **Aznapi mozgás** gomb. A mai napon akkor jel
   - **Pulzus** (bármelyik blokkban, ha az Egészségben vannak pulzusminták az edzés idejére): a pulzusgörbe az öt
     pulzuszóna szaggatott vonalával és három időponttal; a **pulzuszónák** 5-től 1-ig, mennyi percet töltöttél
     mindegyikben (a leghosszabb sáv teljes szélességű); és a **pulzus-visszaállás** — mennyit esett a pulzusod az edzés
-    utáni első percben, egy szóval („Kiváló” 30 felett, „Jó” 20–29, alatta „lassabban nyugszik meg”). Ha vannak minták,
+    utáni első percben, egy szóval („Kiváló” 30-tól, „Jó” 20–29, alatta „lassabban nyugszik meg”). Ha vannak minták,
     a szívterhelés is ezekből számol (percek × zóna), nem az átlagpulzusból.
 - **Állapotok:** betöltés közben vázlat; ha nincs net, a legutóbb látott oldal (egy csendes „régebbi adat” sorral),
   vagy ha még sosem nyílt meg, „Ez még nincs itt” lap; hibánál „Újra” gomb; edzés nélküli napon „Ezen a napon nem
@@ -59,7 +59,7 @@ amit a Huawei küld és amit az Apple Watch mér. A szimulátoros mintát „Meh
 - Az órával mért edzések az Apple Health-ből (Huawei vagy Apple Watch); ha egy órás edzés egy rögzített edzéssel
   egy időben van, nem jelenik meg kétszer — a rögzített edzés kapja meg az óra kalóriáját.
 - Az evés, az égetés és a fehérje a Kaja napi összesítőjéből jön; a szívterheléshez és a pulzuszónákhoz a születési
-  dátum kell (a becsült csúcspulzus 220 − életkor).
+  dátum és legalább egy mérlegelés kell (a becsült csúcspulzus 220 − életkor).
 - A pulzusminták ötperces csoportokban jönnek az Egészségből; a Huawei edzőtermi edzéshez általában nem küld ilyet.
 
 ## Mi jön még

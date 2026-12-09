@@ -9,6 +9,7 @@ struct NapiMozgasHeartSection: View {
     let start: Date?
     let end: Date?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var drawn: CGFloat = 0
 
     static let zoneFloors: [Double] = [0.5, 0.6, 0.7, 0.8, 0.9]
@@ -93,26 +94,44 @@ struct NapiMozgasHeartSection: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text("PULZUSZÓNÁK").font(.caption.weight(.bold)).foregroundStyle(VK.ink3)
             ForEach(rows, id: \.zone) { z in
-                HStack(spacing: 10) {
-                    Text("\(z.zone) · \(Self.zoneNames[max(0, min(4, z.zone - 1))])")
-                        .font(.caption).foregroundStyle(VK.ink2).frame(width: 104, alignment: .leading)
-                    GeometryReader { g in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(VK.track)
-                            if z.seconds > 0 {
-                                Capsule().fill(color(z.zone)).frame(width: max(6, g.size.width * Double(z.seconds) / top))
+                let name = "\(z.zone) · \(Self.zoneNames[max(0, min(4, z.zone - 1))])"
+                let time = MovementCopy.duration(minutes: Int((Double(z.seconds) / 60).rounded()))
+                Group {
+                    if typeSize.isAccessibilitySize {
+                        // Large text: name and time on one line, the bar full width under them.
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(name).font(.caption).foregroundStyle(VK.ink2)
+                                Spacer(minLength: 8)
+                                Text(time).font(.caption).monospacedDigit().foregroundStyle(VK.ink)
                             }
+                            bar(z, top: top)
+                        }
+                    } else {
+                        HStack(spacing: 10) {
+                            Text(name).font(.caption).foregroundStyle(VK.ink2).frame(width: 104, alignment: .leading)
+                            bar(z, top: top)
+                            Text(time).font(.caption).monospacedDigit().foregroundStyle(VK.ink).fixedSize()
                         }
                     }
-                    .frame(height: 8)
-                    Text(MovementCopy.duration(minutes: Int((Double(z.seconds) / 60).rounded())))
-                        .font(.caption).monospacedDigit().foregroundStyle(VK.ink).fixedSize()
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(Self.zoneOrdinal(z.zone)) zóna, \(Self.zoneNames[max(0, min(4, z.zone - 1))]): "
                                     + MovementCopy.duration(minutes: Int((Double(z.seconds) / 60).rounded())))
             }
         }
+    }
+
+    private func bar(_ z: MovementBlock.Heart.Zone, top: Double) -> some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(VK.track)
+                if z.seconds > 0 {
+                    Capsule().fill(color(z.zone)).frame(width: max(6, g.size.width * Double(z.seconds) / top))
+                }
+            }
+        }
+        .frame(height: 8)
     }
 
     private func color(_ zone: Int) -> Color {
