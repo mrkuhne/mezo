@@ -1,0 +1,161 @@
+import Foundation
+
+/// The four goals of a Rutin (owner decision R5) and their paces in % body weight a week.
+public enum RutinGoal: String, Codable, CaseIterable, Sendable {
+    case cut, maintain, leanBulk = "lean_bulk", bulk
+
+    public var title: String {
+        switch self { case .cut: "Fogyás"; case .maintain: "Tartás"; case .leanBulk: "Lean bulk"; case .bulk: "Izomépítés" }
+    }
+    /// The goal engine's trajectory.
+    public var trajectory: String {
+        switch self { case .cut: "cut"; case .maintain: "maintain"; case .leanBulk, .bulk: "bulk" }
+    }
+    public var paces: [Double] {
+        switch self { case .cut: [0.25, 0.5, 0.75]; case .maintain: []; case .leanBulk: [0.1, 0.15, 0.25]; case .bulk: [0.25, 0.4, 0.5] }
+    }
+}
+
+/// One supplement line of the wizard: on/off and, where it is dosed in grams, the day's amount.
+public struct RutinSupplement: Codable, Equatable, Hashable, Sendable {
+    public var key: String
+    public var on: Bool
+    public var gramsPerDay: Double?
+    /// Free dose text for the ones not dosed in grams ("2000 NE", "1 kapszula").
+    public var dose: String?
+    public init(key: String, on: Bool, gramsPerDay: Double? = nil, dose: String? = nil) {
+        self.key = key; self.on = on; self.gramsPerDay = gramsPerDay; self.dose = dose
+    }
+}
+
+/// Everything the wizard collects, saved after every step so he can leave and come back (owner decision R6).
+/// Nothing here is on the server until „Jóváhagyom", except the body profile and the supplement stack (ruling R3).
+public struct RutinDraft: Codable, Equatable, Sendable {
+    public static let currentVersion = 1
+    public var version = RutinDraft.currentVersion
+    /// Index into `RutinStep.flow` — where he left off.
+    public var step = 0
+    /// Modify mode: the running Rutin this draft changes; nil = a new one.
+    public var seasonId: String?
+
+    // Cél
+    public var goal: RutinGoal = .leanBulk
+    public var paceIndex = 1
+    public var weeks = 8
+    public var targetWeightKg: Double?
+    public var startToday = false
+    // Életmód
+    /// 0 ülő · 1 vegyes · 2 fizikai.
+    public var activity = 1
+    public var steps: Int?
+    // Edzés és sport
+    public var gym = 4
+    public var sessionMinutes = 60
+    /// `balanced` · `volume` · `heavy`.
+    public var style = "balanced"
+    public var sportOn = false
+    public var sport = "volleyball"
+    public var sportSessions = 2
+    /// `easy` · `moderate` · `hard` · `unknown`.
+    public var sportIntensity = "moderate"
+    public var sportMinutes = 90
+    /// `training` · `match`.
+    public var sportKind = "training"
+    // A hét
+    /// weekday (0 = hétfő) → 0 reggel · 1 délután · 2 este.
+    public var gymDays: [Int: Int] = [:]
+    public var sportDays: [Int] = []
+    /// Minutes after midnight.
+    public var sportStart = 19 * 60
+    // Mezociklus
+    public var blockTemplateId: String?
+    public var blockName: String?
+    // Étel
+    public var meals = 4
+    public var mealTimes: [Int] = []
+    /// `even` · `by_day` · `strong_cycle`.
+    public var nutritionMode = "by_day"
+    /// His own value per Kaja goal key; a key that is absent keeps the reference value.
+    public var goalOverrides: [String: Double] = [:]
+    public var supplements: [RutinSupplement] = []
+    public var allowedRecipeIds: [String] = []
+    public var pantryIds: [String] = []
+    // Alvás
+    public var wake = 6 * 60 + 30
+    /// His own sleep length; nil = the need Boop derives from the training load.
+    public var sleepMinutes: Int?
+    /// `WAKE` · `BED`.
+    public var anchor = "WAKE"
+    public var bed = 22 * 60 + 30
+
+    public init() {}
+
+    /// The gym slot's clock time.
+    public static func slotMinute(_ slot: Int) -> Int { [7 * 60, 17 * 60, 19 * 60 + 30][min(max(slot, 0), 2)] }
+
+    public static func clock(_ minutes: Int) -> String {
+        let m = ((minutes % 1440) + 1440) % 1440
+        return String(format: "%02d:%02d", m / 60, m % 60)
+    }
+
+    /// The first day of the Rutin: today, or the next Monday (a Monday today means the one a week later).
+    public func startDate(today: Date, calendar: Calendar) -> Date {
+        let day = calendar.startOfDay(for: today)
+        if startToday { return day }
+        let weekday = (calendar.component(.weekday, from: day) + 5) % 7      // 0 = hétfő
+        return calendar.date(byAdding: .day, value: 7 - weekday, to: day) ?? day
+    }
+
+    /// The season draft the server previews and approves.
+    public func serverDraft(today: Date = Date(), calendar: Calendar = .current) -> EvadDraft {
+        let f = DateFormatter()
+        f.calendar = calendar; f.timeZone = calendar.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        let days = gymDays.keys.sorted()
+        let used = Dictionary(grouping: gymDays.values, by: { $0 }).mapValues(\.count)
+        let common = used.max { ($0.value, -$0.key) < ($1.value, -$1.key) }?.key
+        let sportSlots = sportOn ? sportDays.sorted().map {
+            EvadSportSlot(dayOfWeek: $0, time: Self.clock(sportStart), durationMin: sportMinutes, sport: sport)
+        } : []
+        let pace = goal.paces.isEmpty ? nil : goal.paces[min(max(paceIndex, 0), goal.paces.count - 1)]
+        return EvadDraft(
+            title: "\(goal.title) Rutin", trajectory: goal.trajectory, targetWeightKg: targetWeightKg,
+            ratePctPerWeek: targetWeightKg == nil ? pace : nil, startDate: f.string(from: startDate(today: today, calendar: calendar)),
+            weeks: weeks, gymDays: days, gymTime: common.map { Self.clock(Self.slotMinute($0)) }, sport: sportSlots,
+            sleepAnchor: EvadSleepAnchor(anchor: anchor, time: Self.clock(anchor == "BED" ? bed : wake)),
+            allowedRecipeIds: allowedRecipeIds,
+            block: blockTemplateId.map { EvadBlockChoice(source: "template", templateId: $0) },
+            rutin: EvadRutin(
+                goalKind: goal.rawValue, nutritionMode: nutritionMode, sleepMinutes: sleepMinutes, sessionMinutes: sessionMinutes,
+                gymTimes: days.map { EvadRutinGymTime(dayOfWeek: $0, time: Self.clock(Self.slotMinute(gymDays[$0] ?? 1))) },
+                sportDetails: sportSlots.map { EvadRutinSportDetail(dayOfWeek: $0.dayOfWeek, intensity: sportIntensity, kind: sportKind) }))
+    }
+
+    /// The approve body: the season draft plus the food settings written in the same transaction.
+    public func approveBody(fingerprint: String?, sensitivity: RutinSensitivity? = nil, today: Date = Date(),
+                            calendar: Calendar = .current) -> RutinApproveBody {
+        RutinApproveBody(seasonId: seasonId, fingerprint: fingerprint, draft: serverDraft(today: today, calendar: calendar),
+                         mealsPerDay: meals, sensitivity: sensitivity,
+                         goalOverrides: goalOverrides.keys.sorted().map { RutinGoalOverride(key: $0, value: goalOverrides[$0]) })
+    }
+}
+
+/// The half-finished wizard on disk: one JSON file in the signed-in user's folder.
+public struct RutinDraftStore: Sendable {
+    let file: URL
+
+    public init(directory: URL) { file = directory.appendingPathComponent("rutin-draft.json") }
+
+    /// The saved draft; nil when there is none, it is unreadable, or it was written by an older shape.
+    public func load() -> RutinDraft? {
+        guard let data = try? Data(contentsOf: file), let d = try? JSONDecoder().decode(RutinDraft.self, from: data),
+              d.version == RutinDraft.currentVersion else { return nil }
+        return d
+    }
+
+    public func save(_ draft: RutinDraft) {
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(draft).write(to: file, options: .atomic)
+    }
+
+    public func clear() { try? FileManager.default.removeItem(at: file) }
+}

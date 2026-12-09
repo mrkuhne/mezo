@@ -1,0 +1,174 @@
+import Foundation
+import Testing
+@testable import BoopCore
+
+/// Rutin wizard model (`mezo-r36n9.317`). Every figure is invented ("például").
+@Suite("Rutin — draft, flow, warnings, verdict, client")
+struct RutinTests {
+    static let monday = ISO8601DateFormatter().date(from: "2026-12-07T10:00:00Z")!   // a Monday
+    static var utc: Calendar { var c = Calendar(identifier: .iso8601); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+
+    // MARK: draft
+
+    @Test func draftRoundTripsAndKeepsTheStep() throws {
+        var d = RutinDraft()
+        d.goal = .cut; d.paceIndex = 2; d.weeks = 6; d.step = 11; d.gymDays = [0: 1, 2: 2]; d.sportDays = [1]
+        d.goalOverrides = ["creatine": 5]; d.supplements = [RutinSupplement(key: "creatine", on: true, gramsPerDay: 5)]
+        let back = try JSONDecoder().decode(RutinDraft.self, from: JSONEncoder().encode(d))
+        #expect(back == d && back.step == 11)
+    }
+
+    @Test func storeDropsAnOlderVersionAndClears() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("rutin-\(UUID().uuidString)")
+        let store = RutinDraftStore(directory: dir)
+        #expect(store.load() == nil)
+        var d = RutinDraft(); d.step = 7
+        store.save(d)
+        #expect(store.load()?.step == 7)
+        try Data(#"{"version":0,"step":3}"#.utf8).write(to: dir.appendingPathComponent("rutin-draft.json"))
+        #expect(store.load() == nil, "a draft of an older shape is dropped, not half-read")
+        store.save(d); store.clear()
+        #expect(store.load() == nil)
+    }
+
+    @Test func serverDraftCarriesTheChoices() {
+        var d = RutinDraft()
+        d.goal = .leanBulk; d.paceIndex = 1; d.weeks = 8; d.gymDays = [0: 0, 2: 1, 4: 1, 5: 2]; d.sportOn = true
+        d.sportDays = [1, 3]; d.sportStart = 19 * 60; d.sportMinutes = 90; d.sportIntensity = "hard"; d.sportKind = "match"
+        d.nutritionMode = "strong_cycle"; d.wake = 390; d.sleepMinutes = 465; d.sessionMinutes = 75
+        d.blockTemplateId = "t1"; d.allowedRecipeIds = ["r1"]
+        let e = d.serverDraft(today: Self.monday, calendar: Self.utc)
+        #expect(e.trajectory == "bulk" && e.ratePctPerWeek == 0.15 && e.weeks == 8)
+        #expect(e.startDate == "2026-12-14", "next Monday by default")
+        #expect(e.gymDays == [0, 2, 4, 5] && e.gymTime == "17:00", "the most used slot is the season's gym time")
+        #expect(e.sport.map(\.dayOfWeek) == [1, 3] && e.sport[0].time == "19:00" && e.sport[0].durationMin == 90)
+        #expect(e.sleepAnchor == EvadSleepAnchor(anchor: "WAKE", time: "06:30"))
+        #expect(e.block == EvadBlockChoice(source: "template", mesocycleId: nil, templateId: "t1"))
+        #expect(e.rutin?.goalKind == "lean_bulk" && e.rutin?.nutritionMode == "strong_cycle" && e.rutin?.sleepMinutes == 465)
+        #expect(e.rutin?.gymTimes.first == EvadRutinGymTime(dayOfWeek: 0, time: "07:00"))
+        #expect(e.rutin?.sportDetails.first == EvadRutinSportDetail(dayOfWeek: 1, intensity: "hard", kind: "match"))
+        #expect(e.allowedRecipeIds == ["r1"])
+        d.goal = .maintain; d.startToday = true; d.sportOn = false
+        let m = d.serverDraft(today: Self.monday, calendar: Self.utc)
+        #expect(m.trajectory == "maintain" && m.ratePctPerWeek == nil && m.startDate == "2026-12-07" && m.sport.isEmpty)
+    }
+
+    @Test func goalsCarryTheApprovedPaces() {
+        #expect(RutinGoal.cut.paces == [0.25, 0.5, 0.75] && RutinGoal.maintain.paces.isEmpty)
+        #expect(RutinGoal.leanBulk.paces == [0.1, 0.15, 0.25] && RutinGoal.bulk.paces == [0.25, 0.4, 0.5])
+        #expect(RutinGoal.allCases.map(\.title) == ["Fogyás", "Tartás", "Lean bulk", "Izomépítés"])
+    }
+
+    // MARK: flow
+
+    @Test func flowHasTwentyNumberedStepsInTheApprovedOrder() {
+        let numbered = RutinStep.flow.compactMap { s in s.number.map { ($0, s) } }
+        #expect(numbered.map(\.0) == Array(1...20))
+        #expect(numbered.map(\.1) == [.rolad, .cel, .eletmod, .edzes, .sport, .het, .mezo, .hangsuly, .program, .napok,
+                                      .izmok, .hatas, .etkezes, .celok, .kiegeszitok, .receptek, .kamra, .menu, .alvas, .jovahagy])
+        #expect(RutinStep.flow.first == .intro && RutinStep.flow.last == .kesz)
+        #expect(RutinStep.intro.number == nil && RutinStep.etelKoz.number == nil)
+        #expect(RutinStep.resume(index: 99) == RutinStep.flow.firstIndex(of: .jovahagy), "never resumes past the approve step")
+        #expect(RutinStep.resume(index: -1) == 0)
+    }
+
+    // MARK: warnings
+
+    @Test func warningsNameEachWeekProblem() {
+        func keys(_ gym: [Int: Int], sport: [Int] = [], need: Int? = nil, sportEnd: Int = 20 * 60 + 30, bed: Int = 22 * 60 + 30,
+                  hard: Bool = true) -> [String] {
+            WeekWarnings.check(gymDays: gym, gymWanted: need ?? gym.count, sportDays: sport, sportWanted: sport.count,
+                               sportEndMinute: sportEnd, sportHard: hard, bedMinute: bed).map(\.key)
+        }
+        #expect(keys([0: 1, 2: 1, 4: 1]).isEmpty)
+        #expect(keys([0: 1, 1: 1, 2: 1]).contains("row0"), "three gym days in a row")
+        #expect(keys([0: 2, 1: 0, 4: 1]).contains("gap0"), "evening then next morning")
+        #expect(keys([0: 1, 3: 1], sport: [3]).contains("double3"))
+        #expect(keys([0: 1]).contains("idle"), "more than three days without training")
+        #expect(keys([0: 1, 3: 1], sport: [5], sportEnd: 21 * 60, bed: 22 * 60 + 30).contains("late"))
+        #expect(!keys([0: 1, 3: 1], sport: [5], sportEnd: 19 * 60, bed: 22 * 60 + 30).contains("late"))
+        #expect(keys([0: 1, 3: 1], need: 4).contains("few") && keys([0: 1, 2: 1, 4: 1], need: 2).contains("many"))
+        #expect(keys([0: 2], sport: [1], hard: true).contains("hard0") == false, "an evening gym and next-evening sport are 24 h apart")
+        #expect(keys([0: 2], sport: [0, 1]).contains("double0"))
+    }
+
+    // MARK: meal verdict
+
+    @Test func verdictRatesTheMealSplit() {
+        // wake 6:30, bed 22:30, gym 17:00–18:15
+        func rate(_ meals: [Int]) -> MealVerdict {
+            MealVerdict.rate(meals: meals, wake: 390, bed: 1350, sessions: [(1020, 1095)])
+        }
+        let good = rate([420, 720, 930, 1140])          // 7:00 · 12:00 · 15:30 (1,5 h before) · 19:00 (45 min after)
+        #expect(good.level == .optimal)
+        let late = rate([420, 720, 930, 1320])          // last meal 30 min before bed
+        #expect(late.level == .acceptable && late.reason.contains("lefekvés"))
+        let two = rate([720, 1260])
+        #expect(two.level == .poor && two.reason.contains("fehérjét"))
+        let crowded = rate([420, 480, 930, 1140])
+        #expect(crowded.level == .acceptable && crowded.reason.contains("3 óra"))
+        #expect(MealVerdict.best(count: 4, wake: 390, bed: 1350, sessions: [(1020, 1095)]).count == 4)
+        #expect(rate(MealVerdict.best(count: 4, wake: 390, bed: 1350, sessions: [(1020, 1095)])).level == .optimal)
+        #expect(MealVerdict.rate(meals: MealVerdict.best(count: 3, wake: 390, bed: 1350, sessions: []), wake: 390, bed: 1350,
+                                 sessions: []).level == .optimal)
+    }
+
+    // MARK: supplements
+
+    @Test func creatineSplitsIntoDosesOfAtMostFiveGrams() {
+        #expect(SupplementDosing.doses(gramsPerDay: 5, cap: 5) == [5])
+        #expect(SupplementDosing.doses(gramsPerDay: 20, cap: 5) == [5, 5, 5, 5])
+        #expect(SupplementDosing.doses(gramsPerDay: 12, cap: 5) == [4, 4, 4])
+        #expect(SupplementDosing.slots(count: 1, meals: 4) == ["breakfast"])
+        #expect(SupplementDosing.slots(count: 4, meals: 4) == ["breakfast", "lunch", "post_workout", "dinner"])
+        #expect(SupplementDosing.slots(count: 3, meals: 3) == ["breakfast", "lunch", "dinner"])
+    }
+
+    // MARK: client
+
+    static func raw(_ stub: StubTransport) -> RawJSONClient {
+        RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "tok" })
+    }
+
+    static let dayJSON = #"{"kcal":2600,"proteinG":165,"carbsG":320,"fatG":70,"movementKcal":320}"#
+    static var previewJSON: String {
+        let n = #"{"trainDayKcal":2600,"restDayKcal":2280,"proteinG":165,"carbsTrainG":320,"sleepNeedMin":480,"bedtime":"22:15","gymPerWeek":4,"sportPerWeek":2,"weekKcal":17400,"days":[\#(Array(repeating: dayJSON, count: 7).joined(separator: ","))]}"#
+        return #"{"before":\#(n),"after":\#(n),"todo":[],"warnings":[],"fingerprint":"fp-2"}"#
+    }
+
+    @Test func previewDecodesTheSevenDays() async throws {
+        let stub = StubTransport()
+        stub.on("previewSeasonDraft", .json(200, Self.previewJSON))
+        let draft = RutinDraft().serverDraft(today: Self.monday, calendar: Self.utc)
+        let p = try await RutinClient(raw: Self.raw(stub)).preview(draft)
+        #expect(p.after.days?.count == 7 && p.after.days?[0].carbsG == 320)
+        #expect(stub.sent[0].path == "/api/seasons/draft/preview")
+        #expect(stub.sent[0].body?.contains(#""nutritionMode":"by_day""#) == true)
+    }
+
+    @Test func approveSendsOneBodyAndRetriesOnceWhenStale() async throws {
+        let stub = StubTransport()
+        stub.on("approveRutin", .json(409, #"{"messages":[{"code":"SEASON_PREVIEW_STALE","text":"stale"}]}"#))
+        stub.on("previewSeason", .json(200, Self.previewJSON))
+        stub.on("approveRutin", .json(200, EvadFixtures.seasonJSON))
+        let draft = RutinDraft().serverDraft(today: Self.monday, calendar: Self.utc)
+        let body = RutinApproveBody(seasonId: "s1", fingerprint: "fp-old", draft: draft, mealsPerDay: 4,
+                                    goalOverrides: [RutinGoalOverride(key: "creatine", value: 5), RutinGoalOverride(key: "fiber", value: nil)])
+        let season = try await RutinClient(raw: Self.raw(stub)).approveFresh(body)
+        #expect(season.id == "s1" && stub.sent.count == 3)
+        #expect(stub.sent[0].path == "/api/seasons/rutin" && stub.sent[1].path == "/api/seasons/s1/preview")
+        let first = try #require(stub.sent[0].body), last = try #require(stub.sent[2].body)
+        #expect(first.contains(#""fingerprint":"fp-old""#) && last.contains(#""fingerprint":"fp-2""#))
+        #expect(first.contains(#""mealsPerDay":4"#) && first.contains(#""key":"fiber","value":null"#))
+    }
+
+    @Test func approveFailureIsThrownForANewRutin() async {
+        let stub = StubTransport()
+        stub.on("approveRutin", .json(409, #"{"messages":[{"code":"SEASON_PREVIEW_STALE"}]}"#))
+        let draft = RutinDraft().serverDraft(today: Self.monday, calendar: Self.utc)
+        await #expect(throws: PlanFetchError.conflict("SEASON_PREVIEW_STALE")) {
+            _ = try await RutinClient(raw: Self.raw(stub)).approveFresh(RutinApproveBody(draft: draft))
+        }
+        #expect(stub.sent.count == 1, "no fingerprint to refresh: the failure goes to the caller, who keeps the draft")
+    }
+}

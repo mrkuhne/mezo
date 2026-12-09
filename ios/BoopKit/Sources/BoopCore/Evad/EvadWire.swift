@@ -52,15 +52,17 @@ public struct EvadDraft: Codable, Equatable, Hashable, Sendable {
     public var sleepAnchor: EvadSleepAnchor?
     public var allowedRecipeIds: [String]
     public var block: EvadBlockChoice?
+    /// The Rutin wizard's own choices (`mezo-r36n9.317`); nil for a season made before it.
+    public var rutin: EvadRutin?
 
     public init(title: String, trajectory: String, targetWeightKg: Double? = nil, ratePctPerWeek: Double? = nil,
                 kgPerWeek: Double? = nil, startDate: String, weeks: Int, gymDays: [Int], gymTime: String? = nil,
                 sport: [EvadSportSlot] = [], sleepAnchor: EvadSleepAnchor? = nil, allowedRecipeIds: [String] = [],
-                block: EvadBlockChoice? = nil) {
+                block: EvadBlockChoice? = nil, rutin: EvadRutin? = nil) {
         self.title = title; self.trajectory = trajectory; self.targetWeightKg = targetWeightKg
         self.ratePctPerWeek = ratePctPerWeek; self.kgPerWeek = kgPerWeek; self.startDate = startDate; self.weeks = weeks
         self.gymDays = gymDays; self.gymTime = gymTime; self.sport = sport; self.sleepAnchor = sleepAnchor
-        self.allowedRecipeIds = allowedRecipeIds; self.block = block
+        self.allowedRecipeIds = allowedRecipeIds; self.block = block; self.rutin = rutin
     }
 
     public init(from decoder: Decoder) throws {
@@ -78,6 +80,7 @@ public struct EvadDraft: Codable, Equatable, Hashable, Sendable {
         sleepAnchor = try c.decodeIfPresent(EvadSleepAnchor.self, forKey: .sleepAnchor)
         allowedRecipeIds = try c.decodeIfPresent([String].self, forKey: .allowedRecipeIds) ?? []
         block = try c.decodeIfPresent(EvadBlockChoice.self, forKey: .block)
+        rutin = try c.decodeIfPresent(EvadRutin.self, forKey: .rutin)
     }
 }
 
@@ -163,6 +166,18 @@ public struct EvadNumbers: Codable, Equatable, Hashable, Sendable {
     public let sportPerWeek: Int?
     /// A gym + sport day's target (both sessions); nil when no weekday carries both, or an older server.
     public let trainSportDayKcal: Int?
+    /// Monday…Sunday as planned, in the draft's nutrition mode (Rutin); nil from an older server or snapshot.
+    public let days: [EvadDayNumbers]?
+}
+
+/// One weekday of a Rutin as planned (`SeasonDayNumbers`).
+public struct EvadDayNumbers: Codable, Equatable, Hashable, Sendable {
+    public let kcal: Int
+    public let proteinG: Int
+    public let carbsG: Int
+    public let fatG: Int
+    /// The planned movement credited that weekday; 0 = a rest day.
+    public let movementKcal: Int
 }
 
 public struct EvadTodo: Codable, Equatable, Hashable, Sendable {
