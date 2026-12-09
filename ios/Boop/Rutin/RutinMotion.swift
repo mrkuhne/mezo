@@ -420,9 +420,11 @@ struct RTCurveDraw: View {
     var body: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
-            let pts = (0...weeks).map { i -> CGPoint in
+            // the whole change fits the box: a slow pace stays shallow, a long or fast one reaches the edge, never past it
+            let span = max(abs(weekKg * Double(weeks)), 2.5)
+            let pts = (0...max(weeks, 1)).map { i -> CGPoint in
                 let v = weekKg * Double(i) + sin(Double(i) * 1.7) * 0.12
-                return CGPoint(x: w * Double(i) / Double(weeks), y: h / 2 - v * h / 4.5)
+                return CGPoint(x: w * Double(i) / Double(max(weeks, 1)), y: h / 2 - v / span * h * 0.42)
             }
             ZStack {
                 ForEach(0..<4, id: \.self) { i in

@@ -44,6 +44,8 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public var weeks = 8
     public var targetWeightKg: Double?
     public var startToday = false
+    /// A running Rutin's first day („yyyy-MM-dd") when modifying it: the start never moves.
+    public var fixedStart: String?
     // Életmód
     /// 0 ülő · 1 vegyes · 2 fizikai.
     public var activity = 1
@@ -113,6 +115,7 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public init(modifying d: EvadDraft, seasonId: String) {
         self.init()
         self.seasonId = seasonId
+        fixedStart = d.startDate
         step = RutinStep.resume(index: .max)
         let r = d.rutin
         goal = r?.goalKind.flatMap(RutinGoal.init(rawValue:)) ?? (d.trajectory == "cut" ? .cut : d.trajectory == "bulk" ? .leanBulk : .maintain)
@@ -157,6 +160,11 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     /// The first day of the Rutin: today, or the next Monday (a Monday today means the one a week later).
     public func startDate(today: Date, calendar: Calendar) -> Date {
         let day = calendar.startOfDay(for: today)
+        if let fixedStart {
+            let f = DateFormatter(); f.calendar = calendar; f.timeZone = calendar.timeZone
+            f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+            if let d = f.date(from: fixedStart) { return d }
+        }
         if startToday { return day }
         let weekday = (calendar.component(.weekday, from: day) + 5) % 7      // 0 = hétfő
         return calendar.date(byAdding: .day, value: 7 - weekday, to: day) ?? day

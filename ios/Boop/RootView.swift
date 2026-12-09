@@ -144,7 +144,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; dayReviews = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -172,6 +172,12 @@ struct RootView: View {
                 level = LevelStore(client: LevelPreview.client, cache: cache)
                 Task { await LevelPreview.primeCache(previewCache) }
                 evad = EvadStore(client: EvadPreviewFixtures.client, cache: cache)
+                // the Rutin on review launches (`-rutinEnabled YES`): demo wizard, fixture season, a scratch draft folder
+                let previewDrafts = RutinDraftStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("rutin-preview"))
+                if UserDefaults.standard.string(forKey: "rutinDraft") != "half" { previewDrafts.clear() }
+                rutin = RutinHub(drafts: previewDrafts, evad: EvadPreviewFixtures.client) { draft in
+                    RTModel(draft: draft, client: nil, body: nil, weights: nil, store: previewDrafts)
+                }
                 Task { await EvadPreviewFixtures.primeCache(previewCache) }
                 suly = SulyPreview.store(cache: cache)
                 // `-previewTestadatok empty` (+ `-evadState empty`): a new user with no profile, goal or learned week

@@ -6,7 +6,10 @@ import BoopDesign
 /// `-rutinEnabled YES|NO` overrides it on a test launch.
 enum RutinFeature {
     static let defaultOn = false
-    static var enabled: Bool { UserDefaults.standard.object(forKey: "rutinEnabled") as? Bool ?? defaultOn }
+    static var enabled: Bool {
+        let d = UserDefaults.standard
+        return d.object(forKey: "rutinEnabled") == nil ? defaultOn : d.bool(forKey: "rutinEnabled")
+    }
 }
 
 /// One wizard launch: a fresh, a half-done or a modify draft.
@@ -247,7 +250,7 @@ struct RutinPage: View {
                             Text("Súlyod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2); Spacer()
                             Text(w.trendKg.map { "\(rtDec($0)) kg" } ?? "nincs mérés").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
                         }
-                        RTCurveChart(weekKg: kg, weeks: o.head.weeks, hue: VK.regen).frame(height: 90)
+                        RTCurveChart(weekKg: kg, weeks: o.head.weeks, hue: VK.regen).frame(height: 110)
                     }
                 }
                 VKSectionTitle("A Rutinod")

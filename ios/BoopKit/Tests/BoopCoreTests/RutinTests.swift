@@ -239,6 +239,9 @@ struct RutinTests {
         // the running block stays: no template, so the approve sends no block choice and nothing asks to re-pick
         #expect(back.blockTemplateId == nil && back.serverDraft(today: today, calendar: cal).block == nil)
         #expect(back.blockFresh)
+        // a running Rutin keeps its first day: modifying it a week later must not move the start to next Monday
+        let later = cal.date(byAdding: .day, value: 9, to: today)!
+        #expect(back.serverDraft(today: later, calendar: cal).startDate == server.startDate)
     }
 
     @Test func cardStateFollowsTheDraftAndTheDates() throws {
