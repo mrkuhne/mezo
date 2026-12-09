@@ -62,6 +62,30 @@ struct SpikeFace: View {
     }
 }
 
+/// Hand-drawn reaction: a round face whose mouth says good / neutral / bad. No text.
+struct ReactionFace: View {
+    let kind: Int
+    var on = false
+    private var hue: Color { [VK.better, VK.terheles2, VK.worse][kind] }
+    var body: some View {
+        Canvas { ctx, size in
+            let d = min(size.width, size.height) - 10, o = CGPoint(x: (size.width - d) / 2, y: (size.height - d) / 2)
+            let ink = on ? VK.onHue : VK.ink2
+            let face = Path(ellipseIn: CGRect(origin: o, size: CGSize(width: d, height: d)))
+            if on { ctx.fill(face, with: .color(hue)) } else { ctx.stroke(face, with: .color(ink), lineWidth: 1.6) }
+            for x in [0.34, 0.66] {
+                ctx.fill(Path(ellipseIn: CGRect(x: o.x + d * x - 1.6, y: o.y + d * 0.36, width: 3.2, height: 4.2)), with: .color(ink))
+            }
+            var mouth = Path()
+            let l = CGPoint(x: o.x + d * 0.32, y: o.y + d * 0.66), r = CGPoint(x: o.x + d * 0.68, y: o.y + d * 0.66)
+            mouth.move(to: l)
+            let bend: CGFloat = kind == 0 ? 0.16 : kind == 2 ? -0.16 : 0
+            mouth.addQuadCurve(to: r, control: CGPoint(x: o.x + d * 0.5, y: o.y + d * (0.66 + bend * 1.6)))
+            ctx.stroke(mouth, with: .color(ink), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+        }
+    }
+}
+
 // MARK: - Invented content
 
 private struct SpikeSource: Identifiable { let id = UUID(); let icon: String; let hue: Color; let title: String; let why: String; let got: String }
@@ -102,6 +126,8 @@ struct ChatSpikeRoot: View {
     @State private var personality = 1
     @State private var showSteps = true
     @State private var followUps = true
+    @State private var bubble: String?
+    @State private var reaction: Int?
 
     private static let modes = [("Magától vált", "A kérdéshez igazodik", "wand.and.stars"), ("Alapos", "Tovább gondolkodik, többnek néz utána", "brain"), ("Gyors", "Rövid, azonnali válasz", "bolt.fill")]
     private static let personalities = [("Támogató", "Biztat, a jót is észreveszi"), ("Tárgyszerű", "Röviden, kertelés nélkül"), ("Adatmániás", "Számokkal és összefüggésekkel"), ("Szigorú edző", "Számon kér, nem enged el")]
@@ -111,7 +137,7 @@ struct ChatSpikeRoot: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if state == "empty" { empty } else { conversation }
-                    Color.clear.frame(height: 170)
+                    Color.clear.frame(height: 300)
                 }
                 .padding(.horizontal, 16).padding(.top, 76)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,7 +153,9 @@ struct ChatSpikeRoot: View {
         .sheet(isPresented: $settings) { settingsSheet.presentationBackground(VK.ground) }
         .onAppear {
             switch state {
-            case "open": open = ["src", "mem", "fact"]
+            case "open": bubble = "src"
+            case "memory": bubble = "mem"
+            case "facts": bubble = "fact"
             case "drawer": drawer = true
             case "plus": plus = true
             case "mode": modeOpen = true
@@ -143,10 +171,14 @@ struct ChatSpikeRoot: View {
         HStack {
             roundButton("line.3.horizontal", "Beszélgetések") { withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { drawer = true } }
             Spacer()
-            VStack(spacing: 1) {
-                Text(state == "empty" ? "Új beszélgetés" : "Ma").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                Text("dec. 9., szerda").font(.caption2).foregroundStyle(VK.ink3)
+            HStack(spacing: 9) {
+                if state != "empty" { SpikeFace(size: 28, thinking: state == "stream") }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(state == "empty" ? "Új beszélgetés" : "Ma").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text("dec. 9., szerda").font(.caption2).foregroundStyle(VK.ink3)
+                }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             Spacer()
             roundButton("square.and.pencil", "Új beszélgetés") {}
         }
@@ -194,12 +226,10 @@ struct ChatSpikeRoot: View {
                 Text(Sample.question).font(.body).foregroundStyle(VK.ink).padding(14)
                     .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
             }
-            HStack(alignment: .top, spacing: 10) {
-                SpikeFace(size: 30, thinking: state == "stream").padding(.top, 2)
-                VStack(alignment: .leading, spacing: 12) {
-                    if state == "stream" { streaming } else { answered }
-                }
+            VStack(alignment: .leading, spacing: 12) {
+                if state == "stream" { streaming } else { answered }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -217,88 +247,87 @@ struct ChatSpikeRoot: View {
     }
 
     private var answered: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             Text(Sample.answer).font(.body).lineSpacing(4).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 8) {
-                fold("src", icon: "magnifyingglass", hue: VK.terheles, title: "Utánanézett", count: "\(Sample.sources.count) forrás") {
-                    ForEach(Sample.sources) { s in
-                        HStack(alignment: .top, spacing: 10) {
-                            VKGlyphDisc(icon: s.icon, hue: s.hue, size: 28)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                                Text(s.why).font(.caption).foregroundStyle(VK.ink3)
-                                Text(s.got).font(.footnote).foregroundStyle(VK.ink2)
-                            }
-                        }
+            HStack(spacing: 8) {
+                infoIcon("src", icon: "magnifyingglass", hue: VK.terheles, count: Sample.sources.count, label: "Utánanézett") { sourcesBubble }
+                infoIcon("mem", icon: "clock.arrow.circlepath", hue: VK.alvas2, count: Sample.memories.count, label: "Emlékek") { memoriesBubble }
+                infoIcon("fact", icon: "person.text.rectangle", hue: VK.regen, count: Sample.facts.count, label: "Tudom rólad") { factsBubble }
+                Spacer()
+                ForEach(0..<3, id: \.self) { i in
+                    Button { reaction = reaction == i ? nil : i } label: {
+                        ReactionFace(kind: i, on: reaction == i).frame(width: 36, height: 36)
                     }
-                }
-                fold("mem", icon: "clock.arrow.circlepath", hue: VK.alvas2, title: "Emlékek", count: "\(Sample.memories.count)") {
-                    ForEach(Sample.memories) { m in
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 8) {
-                                Image(systemName: m.icon).font(.footnote).foregroundStyle(VK.alvas2)
-                                Text(m.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                                Spacer()
-                                Text(m.when).font(.caption).foregroundStyle(VK.ink3)
-                            }
-                            Text(m.gist).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                            HStack {
-                                Text("\(m.match)% egyezés").font(.caption2.weight(.medium)).foregroundStyle(VK.ink3)
-                                Spacer()
-                                Text("Nem ide illik").font(.caption.weight(.medium)).foregroundStyle(VK.ink2)
-                                    .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(VK.track))
-                            }
-                        }
-                        .padding(12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.track))
-                    }
-                }
-                fold("fact", icon: "person.text.rectangle", hue: VK.regen, title: "Tudom rólad", count: "\(Sample.facts.count)") {
-                    ForEach(Sample.facts, id: \.self) { f in
-                        HStack(alignment: .top, spacing: 8) {
-                            Circle().fill(VK.regen).frame(width: 5, height: 5).padding(.top, 7)
-                            Text(f).font(.footnote).foregroundStyle(VK.ink2)
-                        }
-                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(["Jó válasz", "Semleges", "Rossz válasz"][i])
                 }
             }
             learnChip
-            if followUps {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(Sample.followUps, id: \.self) { q in
-                            Text(q).font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
-                                .padding(.horizontal, 12).padding(.vertical, 9)
-                                .background(Capsule().strokeBorder(VK.hairline, lineWidth: 1).background(Capsule().fill(VK.track)))
-                        }
-                    }
+        }
+    }
+
+    private func infoIcon<Body: View>(_ key: String, icon: String, hue: Color, count: Int, label: String, @ViewBuilder content: @escaping () -> Body) -> some View {
+        Button { bubble = bubble == key ? nil : key } label: {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.footnote.weight(.semibold)).foregroundStyle(hue)
+                Text("\(count)").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+            }
+            .padding(.horizontal, 11).frame(height: 36)
+            .background(Capsule().fill(bubble == key ? hue.opacity(0.22) : VK.track))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(label), \(count)")
+        .popover(isPresented: Binding(get: { bubble == key }, set: { if !$0, bubble == key { bubble = nil } }), arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                content()
+            }
+            .padding(16).frame(width: 320, alignment: .leading)
+            .presentationCompactAdaptation(.popover)
+        }
+    }
+
+    @ViewBuilder private var sourcesBubble: some View {
+        ForEach(Sample.sources) { s in
+            HStack(alignment: .top, spacing: 10) {
+                VKGlyphDisc(icon: s.icon, hue: s.hue, size: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text(s.why).font(.caption).foregroundStyle(VK.ink3)
+                    Text(s.got).font(.footnote).foregroundStyle(VK.ink2)
                 }
-                .scrollIndicators(.hidden).scrollClipDisabled()
             }
         }
     }
 
-    private func fold<Rows: View>(_ key: String, icon: String, hue: Color, title: String, count: String, @ViewBuilder rows: () -> Rows) -> some View {
-        let isOpen = open.contains(key)
-        return VStack(alignment: .leading, spacing: 12) {
-            Button {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { if isOpen { open.remove(key) } else { open.insert(key) } }
-            } label: {
+    @ViewBuilder private var memoriesBubble: some View {
+        ForEach(Sample.memories) { m in
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Image(systemName: icon).font(.footnote.weight(.semibold)).foregroundStyle(hue).frame(width: 20)
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    Text("· \(count)").font(.subheadline).foregroundStyle(VK.ink2)
+                    Image(systemName: m.icon).font(.footnote).foregroundStyle(VK.alvas2)
+                    Text(m.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(VK.ink3).rotationEffect(.degrees(isOpen ? 90 : 0))
+                    Text(m.when).font(.caption).foregroundStyle(VK.ink3)
                 }
-                .contentShape(Rectangle())
+                Text(m.gist).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Text("\(m.match)% egyezés").font(.caption2.weight(.medium)).foregroundStyle(VK.ink3)
+                    Spacer()
+                    Text("Nem ide illik").font(.caption.weight(.medium)).foregroundStyle(VK.ink2)
+                        .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(VK.track))
+                }
             }
-            .buttonStyle(.plain)
-            if isOpen { rows() }
+            .padding(12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.track))
         }
-        .padding(.horizontal, 12).padding(.vertical, 11)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKCardBackground(radius: 16) }
-        .vkTint(hue, at: .leading, strength: 0.10, radius: 16)
+    }
+
+    @ViewBuilder private var factsBubble: some View {
+        ForEach(Sample.facts, id: \.self) { f in
+            HStack(alignment: .top, spacing: 8) {
+                Circle().fill(VK.regen).frame(width: 5, height: 5).padding(.top, 7)
+                Text(f).font(.footnote).foregroundStyle(VK.ink2)
+            }
+        }
     }
 
     private var learnChip: some View {
@@ -333,6 +362,23 @@ struct ChatSpikeRoot: View {
     // MARK: Composer
 
     private var composer: some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            if followUps && state != "empty" && state != "stream" {
+                ForEach(Sample.followUps, id: \.self) { q in
+                    HStack(spacing: 8) {
+                        Text(q).font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
+                        Image(systemName: "arrow.up").font(.caption2.weight(.bold)).foregroundStyle(VK.ink2)
+                    }
+                    .padding(.horizontal, 14).frame(minHeight: 36)
+                    .glassEffect(.regular, in: .capsule)
+                }
+            }
+            composerField
+        }
+        .padding(.horizontal, 12).padding(.bottom, 8)
+    }
+
+    private var composerField: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("", text: $input, prompt: Text("Kérdezd Boopot…").foregroundStyle(VK.fg.opacity(0.45)))
                 .font(.body).foregroundStyle(VK.ink)
@@ -359,7 +405,6 @@ struct ChatSpikeRoot: View {
         }
         .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
-        .padding(.horizontal, 12).padding(.bottom, 8)
     }
 
     private var modeMenu: some View {
