@@ -87,7 +87,11 @@ public interface SeasonTrainPort {
     Optional<Block> mesocycle(UUID owner, UUID mesocycleId);
 
     /** Starts an active block from a template on {@code startDate}; returns the new mesocycle id. */
-    UUID startFromTemplate(UUID owner, UUID templateId, LocalDate startDate);
+    /**
+     * Stamps a run from the template. {@code planned} = a start in the future: the run waits as {@code planned} and
+     * {@code PlannedBlockStarter} swaps it in on its day, so the running block is never ended early (mezo-r36n9.317 C1).
+     */
+    UUID startFromTemplate(UUID owner, UUID templateId, LocalDate startDate, boolean planned);
 
     /** The template a mesocycle can be re-run from (materialised for a legacy run). */
     UUID templateOf(UUID owner, UUID mesocycleId);

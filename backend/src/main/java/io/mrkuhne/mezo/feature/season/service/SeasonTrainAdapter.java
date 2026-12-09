@@ -210,9 +210,10 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
     }
 
     @Override
-    public UUID startFromTemplate(UUID owner, UUID templateId, LocalDate startDate) {
-        return mesoTemplateService.start(owner, templateId, MesoTemplateStartRequest.builder()
-            .startDate(startDate).status(MesoTemplateStartRequest.StatusEnum.ACTIVE).build()).getId();
+    public UUID startFromTemplate(UUID owner, UUID templateId, LocalDate startDate, boolean planned) {
+        return mesoTemplateService.start(owner, templateId, MesoTemplateStartRequest.builder().startDate(startDate)
+            .status(planned ? MesoTemplateStartRequest.StatusEnum.PLANNED : MesoTemplateStartRequest.StatusEnum.ACTIVE)
+            .build()).getId();
     }
 
     @Override
