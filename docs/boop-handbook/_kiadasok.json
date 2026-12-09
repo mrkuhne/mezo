@@ -2194,11 +2194,11 @@
   "c60489a7c": {
     "cim": "A Rutin háttérrendszere elkészült — még nem látszik az appban",
     "datum": "2026-12-09",
-    "tipus": "Fejlesztés",
+    "tipus": "Alapozás",
     "hova": [
       "Háttérrendszer"
     ],
-    "szakasz": "Rutin",
+    "szakasz": "Újratervezés",
     "jegyek": [
       "mezo-r36n9.317"
     ],
@@ -2207,11 +2207,11 @@
   "eaddeaf1f": {
     "cim": "A Rutin kártya, oldal és a régi beállítások kivezetése — kapcsoló mögött",
     "datum": "2026-12-09",
-    "tipus": "Fejlesztés",
+    "tipus": "Alapozás",
     "hova": [
       "iPhone app"
     ],
-    "szakasz": "Rutin",
+    "szakasz": "Újratervezés",
     "jegyek": [
       "mezo-r36n9.317"
     ],
@@ -2226,7 +2226,7 @@
       "iPhone app",
       "Háttérrendszer"
     ],
-    "szakasz": "Rutin",
+    "szakasz": "Újratervezés",
     "jegyek": [
       "mezo-r36n9.317"
     ],

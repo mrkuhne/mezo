@@ -5040,7 +5040,7 @@
     },
     "jegyek:mezo-r36n9.326": {
       "page_id": "4318968e-752b-816d-8c8c-dc8771e02766",
-      "hash": "2df3d8dfc931"
+      "hash": "51102844e020"
     },
     "jegyek:mezo-r36n9.329": {
       "page_id": "4318968e-752b-8175-ba85-e426634cc48a",
@@ -5064,7 +5064,7 @@
     },
     "jegyek:mezo-r36n9.317": {
       "page_id": "4318968e-752b-81c6-9c14-c2353c646809",
-      "hash": "de828189ec03"
+      "hash": "ea914fdde466"
     },
     "jegyek:mezo-r36n9.331": {
       "page_id": "4318968e-752b-818b-9b44-f287a6bb7c5a",
@@ -5072,7 +5072,7 @@
     },
     "jegyek:mezo-r36n9.330": {
       "page_id": "4318968e-752b-81eb-94cb-e45d30b150c9",
-      "hash": "45423ae09266"
+      "hash": "e18ec04f7051"
     },
     "jegyek:mezo-r36n9.332": {
       "page_id": "4318968e-752b-81da-a234-ec5d2594fa31",
@@ -5089,6 +5089,38 @@
     "kiadasok:8c13e5b4b": {
       "page_id": "4318968e-752b-816b-b81e-d788e230ffa5",
       "hash": "5ea2527d6969"
+    },
+    "dontesek:d-2026-12-09-rutin-r1-ma-kartya-es-oldal": {
+      "page_id": "4318968e-752b-819d-8f73-ebc1cc8efdb6",
+      "hash": "dc10dd8399e4"
+    },
+    "dontesek:d-2026-12-09-rutin-r2-egy-rutin-egy-blokk": {
+      "page_id": "4318968e-752b-8113-b670-ccfa99099e6d",
+      "hash": "69e30344682f"
+    },
+    "dontesek:d-2026-12-09-rutin-r3-regi-evad-torlese": {
+      "page_id": "4318968e-752b-818b-83ff-de303064e692",
+      "hash": "85ceaca1e1b8"
+    },
+    "dontesek:d-2026-12-09-rutin-r4-teljes-heti-menu": {
+      "page_id": "4318968e-752b-8126-977c-c6a544ac9f30",
+      "hash": "5fcd277a375e"
+    },
+    "dontesek:d-2026-12-09-rutin-r5-negy-cel": {
+      "page_id": "4318968e-752b-818f-8f13-efc3122f7b83",
+      "hash": "bfb5d9386cdb"
+    },
+    "dontesek:d-2026-12-09-rutin-r6-teljes-felbehagyhato-varazslo": {
+      "page_id": "4318968e-752b-81eb-a800-d011845d4664",
+      "hash": "4da1df562bbf"
+    },
+    "dontesek:d-2026-12-09-rutin-r7-egy-kiadas": {
+      "page_id": "4318968e-752b-81be-827e-e2cc26bde334",
+      "hash": "434d8065e4ec"
+    },
+    "dontesek:d-2026-12-09-rutin-r8-etkezesi-kiegeszitesek": {
+      "page_id": "4318968e-752b-8173-93b3-f14b18f4bb12",
+      "hash": "4c8d32d1a1bc"
     }
   }
 }

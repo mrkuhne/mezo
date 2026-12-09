@@ -5,7 +5,7 @@ terulet: Terv
 allapot: Élesben
 hol: [iPhone app, Háttérrendszer]
 szulo: 00-attekintes
-szakasz: [B6, Rutin]
+szakasz: [B6, Újratervezés]
 osszefoglalo: A Rutin néhány hétre szóló terved: egy 20 lépéses, félbehagyható varázsló felépíti, és egyetlen jóváhagyással az egész appot ehhez állítja — a célt, a kalóriát, a hetet, az edzésblokkot, az étkezéseket, a kiegészítőket és az alvást.
 ---
 
