@@ -3847,5 +3847,15 @@
     ],
     "mit_kapsz": "Ritka esetek rendbetétele a chatben (több net nélküli kérdés egy új beszélgetésben, gyenge net).",
     "munkamenet": ""
+  },
+  "mezo-r36n9.318": {
+    "cim": "Chat: tagolt válasz, nagy lap az ikonoknak, javaslatok a háttérben",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A válaszban a vastag betű, alcím és felsorolás rendesen látszik; az ikonok részletei majdnem teljes képernyős, tagolt lapon nyílnak homályos háttér előtt; a javasolt kérdések tényleg megérkeznek.",
+    "munkamenet": "Boop chat"
   }
 }

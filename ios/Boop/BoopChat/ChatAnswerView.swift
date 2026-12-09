@@ -41,6 +41,17 @@ struct ChatAnswerView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        #if DEBUG
+        .task {
+            guard newest else { return }
+            switch UserDefaults.standard.string(forKey: "previewDetail") {
+            case "chatSources": detail = .sources
+            case "chatFacts": detail = .facts
+            case "chatMemories": detail = .memories
+            default: break
+            }
+        }
+        #endif
         .fullScreenCover(item: $detail) { d in
             ChatDetailSheet(detail: d, message: message, onHide: onHide) { detail = nil }
                 .presentationBackground(.clear)
