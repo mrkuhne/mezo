@@ -35,6 +35,8 @@ public final class ChatStore2 {
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let sleep: @Sendable (Double) async -> Void
     @ObservationIgnored private var busy = false
+    /// The outbox delivered a question while an answer was arriving: re-read the conversation once it has.
+    @ObservationIgnored private var reloadAfterAnswer = false
     @ObservationIgnored private let log = Logger(subsystem: "io.mrkuhne.boop", category: "chat")
 
     public init(api: ChatAPI, stream: ChatStreamClient?, outbox: Outbox?, directory: URL?,
@@ -52,6 +54,7 @@ public final class ChatStore2 {
 
     /// Opens today's own conversation (or the empty start of it), then refreshes the list and the ready questions.
     public func openDaily() async {
+        guard !busy else { return }   // never under an answer that is arriving
         await refreshThreads()
         let today = Self.title(of: clock(), calendar)
         if let daily = threads.first(where: { $0.daily && $0.title == today }) {
@@ -70,6 +73,7 @@ public final class ChatStore2 {
     }
 
     public func open(_ id: String) async {
+        guard !busy else { return }
         if thread?.id != id {
             thread = threads.first { $0.id == id } ?? ChatThread(id: id, title: "", daily: false, web: false, lastAt: clock())
             messages = []
@@ -85,6 +89,11 @@ public final class ChatStore2 {
                 .filter { m in !loaded.contains { $0.id == m.id } }
             await addWaiting(threadId: id)
             saveCache()
+            // what the newest answer taught Boop, read once (a fresh answer polls in `append`)
+            if let last = loaded.last(where: { !$0.mine }), let q = last.turnUserMessageId, turnMemory[last.id] == nil,
+               let memory = try? await api.turnMemory(id, q), !memory.isEmpty {
+                turnMemory[last.id] = memory
+            }
         } catch {
             log.info("chat messages not fetched: \(error.localizedDescription, privacy: .public)")
         }
@@ -92,6 +101,7 @@ public final class ChatStore2 {
 
     /// A new, separate conversation: empty until its first question, which becomes its title.
     public func newThread() {
+        guard !busy else { return }   // the arriving answer belongs to the open conversation
         thread = nil; draftingThread = true; messages = []; lookingUp = []
     }
 
@@ -121,16 +131,33 @@ public final class ChatStore2 {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !busy else { return false }
         busy = true
-        defer { busy = false }
         let mine = ChatMessage(id: "local-\(UUID().uuidString)", mine: true, text: text, state: online ? .shown : .queued)
         messages.append(mine)
         await deliver(mine, online: online)
+        await settle()
         return true
+    }
+
+    /// Ends an answer; a delivery that arrived meanwhile is read back now.
+    private func settle() async {
+        busy = false
+        if reloadAfterAnswer {
+            reloadAfterAnswer = false
+            await refreshThreads()
+            if let thread { await open(thread.id) }
+        }
     }
 
     /// *Újra* on a question that did not go out, or on an answer that broke off.
     public func retry(_ id: String, online: Bool) async {
         guard !busy, let i = messages.firstIndex(where: { $0.id == id && $0.state == .failed }) else { return }
+        // a question that failed in the outbox is retried there — sending it here too would ask it twice
+        if let outbox, id.hasPrefix("local-"), let uuid = UUID(uuidString: String(id.dropFirst("local-".count))),
+           await outbox.isQueued(uuid) {
+            messages[i].state = .queued
+            await outbox.retry(uuid)
+            return
+        }
         busy = true
         defer { busy = false }
         var question = messages[i]
@@ -168,8 +195,10 @@ public final class ChatStore2 {
         }
         let answerId = "local-answer-\(UUID().uuidString)"
         var started = false
+        var heard = false   // any frame arrived: the server has the question, so never queue it again
         do {
             for try await event in stream.stream(conversationId: threadId, text: question.text, mode: mode) {
+                heard = true
                 switch event {
                 case .phase: break
                 case .tool(let name):
@@ -189,7 +218,7 @@ public final class ChatStore2 {
                     return
                 }
             }
-        } catch ChatStreamError.offline where !started {
+        } catch ChatStreamError.offline where !started && !heard {
             await enqueue(question)
             return
         } catch {
@@ -259,6 +288,7 @@ public final class ChatStore2 {
         guard item.kind == .chatQuestion else { return }
         let reply = body.flatMap { RitmusPayload.decode(ChatReply.self, from: $0) }
         let target = reply?.conversationId.uuidString.lowercased()
+        guard !busy else { reloadAfterAnswer = true; return }
         await refreshThreads()
         if let target, thread == nil || thread?.id.lowercased() == target {
             messages.removeAll { $0.id == "local-\(item.id.uuidString)" }
@@ -315,14 +345,29 @@ public final class ChatStore2 {
         }
     }
 
-    /// „Megjegyezném” → Igen / Ne.
+    /// „Megjegyezném” → Igen / Ne. An accepted one moves to „Megjegyeztem” (and can be undone there).
     public func decide(_ candidate: TurnMemory.Item, accept: Bool, answerId: String) async {
         guard var memory = turnMemory[answerId] else { return }
+        let before = memory
         memory.proposed.removeAll { $0.id == candidate.id }
         if accept { memory.learned.append(candidate) }
-        let before = turnMemory[answerId]
         turnMemory[answerId] = memory
-        do { try await api.decideCandidate(candidate.id, accept) } catch { turnMemory[answerId] = before }
+        do {
+            let fact = try await api.decideCandidate(candidate.id, accept)
+            if accept, let fact, let i = turnMemory[answerId]?.learned.firstIndex(where: { $0.id == candidate.id }) {
+                turnMemory[answerId]?.learned[i].factId = fact
+            }
+        } catch {
+            turnMemory[answerId] = before
+        }
+    }
+
+    /// *Visszavonom* on a „Megjegyeztem” chip: Boop forgets it.
+    public func undo(_ learned: TurnMemory.Item, answerId: String) async {
+        guard let before = turnMemory[answerId] else { return }
+        turnMemory[answerId]?.learned.removeAll { $0.id == learned.id }
+        turnMemory[answerId]?.forgotten.append(learned)
+        do { try await api.undoLearned(learned) } catch { turnMemory[answerId] = before }
     }
 
     // MARK: - Threads
@@ -344,7 +389,7 @@ public final class ChatStore2 {
     /// False when the server refused.
     @discardableResult
     public func delete(_ id: String, forgetLearned: Bool) async -> Bool {
-        guard let t = threads.first(where: { $0.id == id }), !t.daily else { return false }
+        guard !busy, let t = threads.first(where: { $0.id == id }), !t.daily else { return false }
         do {
             if forgetLearned { try await api.forgetLearned(id) }
             try await api.delete(id)
@@ -393,6 +438,10 @@ public final class ChatStore2 {
     }
 
     // MARK: - Helpers
+
+    #if DEBUG
+    func markFailedForTest(_ id: String) { mark(id, .failed) }
+    #endif
 
     private func mark(_ id: String, _ state: ChatMessage.State) {
         if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].state = state }

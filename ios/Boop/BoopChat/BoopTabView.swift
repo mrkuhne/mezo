@@ -55,225 +55,271 @@ struct ChipFace: Equatable {
     }
 }
 
-/// Boop's tab (B3, spec §5.5): a chat that already knows today. The painted head with the orb, the strip of what Boop
-/// sees right now (the server's chips), the ready questions for today, today's conversation (the owner's bubbles on the
-/// right, Boop's serif answers with the orb), and the composer — text, or the mic that fills the field. Without the net
-/// a question waits on the phone and goes when the net is back.
+/// Boop's chat (mezo-r36n9.18, "Az egy AI" slice 1, spike round 3): the day's own conversation by default, separate
+/// threads from the list, Napszem beside the conversation's name, answers streaming in word by word with what Boop
+/// looked up, remembered and knows about him, his reaction, suggested next questions above the composer, the answer
+/// mode, and what the question taught Boop. Without the net a question waits on the phone and goes when it is back.
 struct BoopTabView: View {
     /// The way back to the ring (`mezo-r36n9.196`): the chat is a room the ring's centre orb opens. nil = no back button.
     var onBack: (@MainActor @Sendable () -> Void)? = nil
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openCapture) private var openCapture
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var input = ""
     @State private var recording = false
     @State private var transcribing = false
     @State private var toast: String?
+    @State private var drawer = false
+    @State private var modeOpen = false
+    @State private var settings = false
     @FocusState private var typing: Bool
 
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
 
-    private var chat: ChatStore? { ritmus?.chat }
+    private var chat: ChatStore2? { ritmus?.chatStore }
 
     var body: some View {
         ZStack(alignment: .bottom) {
             ScrollViewReader { proxy in
-                // The Világos look (`mezo-r36n9.288.3`): the dark ground, a lit head panel, kit cards — no painted sky.
                 ScrollView {
-                    head
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 28)
-                        .background { VKHeroPanel(tone: .ma) }
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 18) {
                         if let chat {
-                            if !chat.chips.isEmpty { sees(chat.chips) }
-                            if chat.lines.isEmpty && !chat.questions.isEmpty { suggestions(chat.questions) }
-                            ForEach(chat.lines) { line in bubble(line) }
-                            if chat.answering { waiting }
+                            if chat.messages.isEmpty { empty(chat) } else { conversation(chat) }
                         }
-                        Color.clear.frame(height: 150).id("end")
+                        Color.clear.frame(height: composerRoom).id("end")
                     }
+                    .padding(.horizontal, 16).padding(.top, 76)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 18)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.85), value: chat?.lines)
-                    .animation(.easeOut(duration: 0.25), value: chat?.answering)
+                    .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85), value: chat?.messages.count)
                 }
+                .defaultScrollAnchor(.bottom)
                 .scrollIndicators(.hidden)
+                .scrollDismissesKeyboard(.interactively)
+                .refreshable { await chat?.refresh() }
                 .background(VK.ground.ignoresSafeArea())
-                .onChange(of: chat?.lines.count) { withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
-                .onChange(of: chat?.answering) { withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
+                .overlay(alignment: .top) { topBar }
+                .onChange(of: chat?.messages.last?.text) { proxy.scrollTo("end", anchor: .bottom) }
+                .onChange(of: chat?.messages.count) { withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
             }
-            composer.keepsKeyboard().padding(.bottom, typing ? 10 : 24)
+            VStack(spacing: 8) {
+                if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
+                ChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
+                             busy: chat?.answering == true, recording: recording, transcribing: transcribing,
+                             micAvailable: micAvailable, micUsable: ritmus?.recorder != nil, typing: $typing,
+                             onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: openCapture)
+            }
+            .keepsKeyboard()
+            .padding(.bottom, typing ? 8 : 20)
+            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9), value: followUps)
+            if modeOpen, let chat {
+                ChatModeMenu(mode: chat.mode, onPick: { chat.mode = $0; modeOpen = false }, onClose: { modeOpen = false })
+            }
+            if drawer, let chat {
+                ChatDrawer(threads: chat.threads, openId: chat.thread?.id,
+                           onOpen: { t in close { Task { await chat.open(t.id) } } },
+                           onNew: { close { chat.newThread() } },
+                           onRename: { t, title in Task { await chat.rename(t.id, to: title) } },
+                           onDelete: { t, forget in Task { if !(await chat.delete(t.id, forgetLearned: forget)) { toast = "Nem sikerült törölni" } } },
+                           onSettings: { close { settings = true } },
+                           onClose: { close {} })
+                    .transition(reduceMotion ? .opacity : .move(edge: .leading))
+                    .zIndex(3)
+            }
         }
-        .overlay(alignment: .topLeading) {
-            if let onBack {
-                Button { onBack() } label: {
-                    Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
-                        .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
-                }
-                .buttonStyle(.plain).accessibilityLabel("Vissza")
-                .padding(.leading, 16).padding(.top, 8)
-            }
+        .sheet(isPresented: $settings) {
+            if let chat { ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } } }
         }
         .nkToast($toast)
-        .task { await chat?.refresh() }
+        .task {
+            await chat?.openDaily()
+            #if DEBUG
+            switch UserDefaults.standard.string(forKey: "previewOpen") {
+            case "chatDrawer": drawer = true
+            case "chatSettings": settings = true
+            default: break
+            }
+            #endif
+        }
         .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await chat?.refresh() } } }
     }
 
-    private var head: some View {
-        VStack(spacing: 8) {
-            VKBoopDot(size: 48).padding(.top, 70)
-            Text("Boop").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
-            Text("Kérdezz bármit a mai napodról — tudom, mi történt.")
-                .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center).padding(.horizontal, 24)
-        }
-        // The head has a fixed height: past this size its words would run into the first block.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    private func close(_ then: @escaping () -> Void) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9)) { drawer = false }
+        then()
     }
 
-    // MARK: - What Boop sees, what you can ask
+    private var composerRoom: CGFloat { 190 + CGFloat(followUps.count) * 52 }
 
-    private func sees(_ chips: [DayChip]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Boop látja · most").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) { ForEach(chips) { chip(ChipFace($0)) } }
-            }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
-        }
+    /// The newest answer's suggestions, when he wants them and nothing is arriving.
+    private var followUps: [String] {
+        guard let chat, chat.preferences.followUps, !chat.answering, let last = chat.messages.last, !last.mine,
+              last.state == .shown else { return [] }
+        return last.followUps
     }
 
-    private func chip(_ face: ChipFace) -> some View {
+    // MARK: - Top bar
+
+    private var topBar: some View {
         HStack(spacing: 8) {
-            VKGlyphDisc(icon: face.symbol, hue: face.hue, size: 26)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(face.title).nkFont(13.5, .semibold).foregroundStyle(VK.fg).lineLimit(1)
-                if !face.sub.isEmpty {
-                    Text(face.sub).nkFont(11.5).foregroundStyle(VK.fg.opacity(0.55)).lineLimit(1)
+            if let onBack { round("chevron.left", "Vissza") { onBack() } }
+            round("line.3.horizontal", "Beszélgetések") {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9)) { drawer = true }
+            }
+            Spacer()
+            HStack(spacing: 9) {
+                VKBoopFace(size: 28, thinking: chat?.answering == true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
+                    Text(subtitle).font(.caption2).foregroundStyle(VK.ink3).lineLimit(1)
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            Spacer()
+            round("square.and.pencil", "Új beszélgetés") { chat?.newThread() }
+                .disabled(chat?.answering == true).opacity(chat?.answering == true ? 0.4 : 1)
+            if onBack != nil { Color.clear.frame(width: 44, height: 44) }
         }
-        .padding(.horizontal, 12).padding(.vertical, 9)
-        .background { VKCardBackground(radius: 16) }
-        .vkTint(face.hue, at: .leading, strength: 0.13, radius: 16)
-        .accessibilityElement(children: .combine)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 14)
+        // the conversation fades out under the bar instead of running into its buttons
+        .background {
+            LinearGradient(stops: [.init(color: VK.ground, location: 0), .init(color: VK.ground, location: 0.7),
+                                   .init(color: VK.ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+        }
     }
 
-    private func suggestions(_ questions: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Ma kérdezheted").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-            ForEach(questions, id: \.self) { q in
-                Button { Task { await ask(q) } } label: {
-                    HStack {
-                        Text(q).font(.body.weight(.medium)).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
-                        Spacer()
-                        Image(systemName: "arrow.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.6))
+    private var title: String {
+        guard let chat else { return "Boop" }
+        if chat.draftingThread { return "Új beszélgetés" }
+        guard let t = chat.thread else { return "Ma" }
+        return ChatStore2Title.shown(t)
+    }
+
+    private var subtitle: String { chat?.answering == true ? "Boop gondolkodik…" : ChatStore2Title.todayLong }
+
+    private func round(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
+                .frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
+        }
+        .buttonStyle(.plain).accessibilityLabel(label)
+    }
+
+    // MARK: - Empty
+
+    private func empty(_ chat: ChatStore2) -> some View {
+        VStack(spacing: 10) {
+            VKBoopFace(size: 96).padding(.top, 30).padding(.bottom, 8)
+            Text(Self.greeting(Date())).font(.title.weight(.bold)).foregroundStyle(VK.ink)
+            Text(chat.draftingThread ? "Új beszélgetés. Miről beszéljünk?" : "Ismerem a napjaidat. Miről beszéljünk?")
+                .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+            VStack(spacing: 10) {
+                ForEach(chat.readyQuestions, id: \.self) { q in
+                    Button { Task { await ask(q) } } label: {
+                        HStack {
+                            Text(q).font(.body.weight(.medium)).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
+                            Spacer()
+                            Image(systemName: "arrow.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.ink2)
+                        }
+                        .padding(.horizontal, 16).frame(minHeight: 52)
+                        .background { VKCardBackground(radius: 18) }
+                        .vkTint(VK.terheles, at: .leading, strength: 0.12, radius: 18)
+                        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
-                    .padding(.horizontal, 16).frame(minHeight: 50)
-                    .background { VKCardBackground(radius: 18) }
-                    .vkTint(VK.terheles, at: .leading, strength: 0.12, radius: 18)   // §12.2: Boop's own warm hue
-                    .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .buttonStyle(.plain)
+                    .disabled(chat.answering)
                 }
-                .buttonStyle(.plain)
-                .disabled(chat?.busy == true)
             }
+            .padding(.top, 22)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    static func greeting(_ now: Date) -> String {
+        switch Calendar.current.component(.hour, from: now) {
+        case 4..<10: "Jó reggelt!"
+        case 10..<18: "Szia!"
+        default: "Jó estét!"
         }
     }
 
     // MARK: - The conversation
 
-    @ViewBuilder private func bubble(_ line: ChatLine) -> some View {
-        if line.who == .boop {
-            HStack(alignment: .top, spacing: 10) {
-                VKBoopDot(size: 24).padding(.top, 2)
-                Text(line.text).font(.body).lineSpacing(4).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 10)
+    @ViewBuilder private func conversation(_ chat: ChatStore2) -> some View {
+        let newestAnswer = chat.messages.last(where: { !$0.mine })?.id
+        ForEach(chat.messages) { m in
+            if m.mine {
+                mine(m, chat)
+            } else if m.state == .streaming {
+                streaming(m.text)
+            } else {
+                ChatAnswerView(message: m, newest: m.id == newestAnswer, stepsOpen: chat.preferences.stepsOpen,
+                               learned: chat.turnMemory[m.id],
+                               onReact: { r in Task { await chat.react(r, to: m.id) } },
+                               onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
+                               onDecide: { item, yes in Task { await chat.decide(item, accept: yes, answerId: m.id) } },
+                               onUndo: { item in Task { await chat.undo(item, answerId: m.id) } },
+                               onRetry: { retry(m.id) })
+                    .transition(.opacity)
             }
-            .transition(.opacity.combined(with: .offset(y: 10)))
-        } else {
-            VStack(alignment: .trailing, spacing: 6) {
-                HStack {
-                    Spacer(minLength: 50)
-                    Text(line.text).font(.body).lineSpacing(2).foregroundStyle(VK.ink)
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
-                }
-                if line.state == .failed {
-                    Button { retry(line) } label: {
-                        Text("Nem sikerült elküldeni · Újra").nkFont(13, .medium).foregroundStyle(VK.fg.opacity(0.75))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .transition(.opacity.combined(with: .offset(y: 10)))
         }
+        if chat.answering, chat.messages.last?.state != .streaming { lookingUp(chat.lookingUp) }
     }
 
-    /// Boop is answering: a quiet ellipsis in his place.
-    private var waiting: some View {
-        HStack(alignment: .top, spacing: 10) {
-            VKBoopDot(size: 24).padding(.top, 2)
-            Text("…").font(.body).foregroundStyle(VK.ink2)
-            Spacer()
+    private func mine(_ m: ChatMessage, _ chat: ChatStore2) -> some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            HStack {
+                Spacer(minLength: 50)
+                Text(m.text).font(.body).foregroundStyle(VK.ink).padding(14)
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.fg.opacity(0.12)))
+                    .textSelection(.enabled)
+            }
+            if m.state == .failed {
+                Button { retry(m.id) } label: {
+                    Text("Nem sikerült elküldeni · Újra").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            } else if m.state == .queued {
+                Text("Vár a netre").font(.caption).foregroundStyle(VK.ink3)
+            }
         }
-        .accessibilityLabel("Boop válaszol")
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .transition(.opacity.combined(with: .offset(y: 10)))
     }
 
-    // MARK: - Composer
+    private func lookingUp(_ names: [String]) -> some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small).tint(VK.ink2)
+            Text(names.isEmpty ? "Boop gondolkodik…" : "Utánanéz: " + names.map { $0.lowercased() }.joined(separator: ", ") + "…")
+                .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 9)
+        .background { VKCardBackground(radius: 14) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func streaming(_ text: String) -> some View {
+        (Text(text).foregroundStyle(VK.ink) + Text(" ▍").foregroundStyle(VK.terheles))
+            .font(.body).lineSpacing(4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(text)
+    }
+
+    // MARK: - Asking
 
     private var micAvailable: Bool { ritmus.map { $0.voiceInputAvailable($0.recorder) } ?? false }
-
-    private var composer: some View {
-        VStack(spacing: 8) {
-            if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
-            HStack(spacing: 10) {
-                TextField("", text: $input, prompt: Text(prompt).foregroundStyle(VK.fg.opacity(0.45)))
-                    .font(.body).foregroundStyle(VK.ink)
-                    .focused($typing)
-                    .submitLabel(.send)
-                    .onSubmit { send() }
-                if input.trimmingCharacters(in: .whitespaces).isEmpty || recording {
-                    Button(action: mic) {
-                        Image(systemName: recording ? "stop.fill" : "mic.fill").font(.system(size: 18, weight: .semibold)).foregroundStyle(recording ? VK.ground : VK.ink2)
-                            .frame(width: 36, height: 36)
-                            .background { if recording { Circle().fill(VK.fg) } }
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .opacity(micAvailable || recording ? 1 : 0.35)
-                    .disabled(transcribing || ritmus?.recorder == nil)
-                    .accessibilityLabel(recording ? "Felvétel leállítása" : "Mondd el")
-                } else {
-                    Button(action: send) {
-                        Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ground)
-                            .frame(width: 34, height: 34).background(Circle().fill(VK.fg))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(chat?.busy == true)
-                    .opacity(chat?.busy == true ? 0.4 : 1)
-                    .accessibilityLabel("Küldés")
-                }
-            }
-            .padding(.leading, 18).padding(.trailing, 8).frame(height: 52)
-            .glassEffect(.regular, in: .capsule)
-        }
-        .padding(.horizontal, 16)
-    }
-
-    private var prompt: String {
-        recording ? "Hallgatlak…" : transcribing ? "Leírom…" : "Kérdezd Boopot…"
-    }
 
     /// While Boop answers the text stays in the field (send is dimmed); it is cleared only once the question is taken.
     private func send() {
         let text = input
-        guard let chat, !chat.busy, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard let chat, !chat.answering, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         input = ""
-        Task {
-            if !(await ask(text)), input.isEmpty { input = text }
-        }
+        Task { if !(await ask(text)), input.isEmpty { input = text } }
     }
 
     @discardableResult
@@ -282,13 +328,12 @@ struct BoopTabView: View {
         return await chat.ask(text, online: ritmus.online)
     }
 
-    private func retry(_ line: ChatLine) {
+    private func retry(_ id: String) {
         guard let chat, let ritmus else { return }
-        Task { await chat.retry(line.id, online: ritmus.online) }
+        Task { await chat.retry(id, online: ritmus.online) }
     }
 
-    /// One tap to talk, one to stop; what was heard fills the field (the owner sends it) — the phone's transcript, or,
-    /// online, the server's (nothing is queued). Offline without on-device recognition the mic is dimmed and says so.
+    /// One tap to talk, one to stop; what was heard fills the field (he sends it).
     private func mic() {
         guard let ritmus, let recorder = ritmus.recorder else { return }
         if !recording {
@@ -309,5 +354,19 @@ struct BoopTabView: View {
             case .problem(let line): toast = line
             }
         }
+    }
+}
+
+/// Today's date as the server titles the day's own conversation, and as the top bar shows it.
+enum ChatStore2Title {
+    static var today: String { format("y. MMMM d.") }
+    static var todayLong: String { format("MMM d., EEEE") }
+    /// The day's own conversation reads „Ma” today; every other title as it is.
+    static func shown(_ t: ChatThread) -> String { t.daily && t.title == today ? "Ma" : t.title }
+    private static func format(_ pattern: String) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "hu")
+        f.dateFormat = pattern
+        return f.string(from: Date())
     }
 }

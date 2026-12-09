@@ -47,9 +47,13 @@ extension RitmusEnvironment {
         // The Boop tab: `-previewOpen chatAnswer` has one answered question, `chatAsk` asks one at launch whose answer
         // takes 8 s (the waiting look), `chatQueued` (with `-previewOffline YES`) one question waiting for the net.
         env.attachChat(client: client)
+        env.attachChat2(api: ChatPreview.api(open), stream: ChatPreview.stream(open))
         env.online = !UserDefaults.standard.bool(forKey: "previewOffline")
-        if open == "chatQueued" || open == "chatAsk", let chat = env.chat {
-            Task { await chat.ask("Mennyit egyek a röpi előtt?", online: env.online) }
+        if ["chatQueued", "chatAsk", "chatStream", "chatBroken"].contains(open), let chat = env.chatStore {
+            Task {
+                await chat.openDaily()
+                await chat.ask(ChatPreview.question, online: env.online)
+            }
         }
         guard opening || closing || laterInTheDay else { return env }
         let today = env.today

@@ -220,7 +220,7 @@ public class ChatStreamService {
                             // trailingDoneMono's callable below for the deterministic close.
                             .doFinally(signal -> toolSink.tryEmitComplete());
 
-                    Mono<ServerSentEvent<Object>> trailingDoneMono = Mono.fromCallable(() -> LlmActorContext.runAsCaptured(actor, () -> {
+                    Mono<ServerSentEvent<Object>> trailingDoneMono = Mono.fromCallable(() -> turn.mode().bind(() -> LlmActorContext.runAsCaptured(actor, () -> {
                         // final fix wave (mezo-rj214.7): the OUTER runAsCaptured (Flux.defer, above)
                         // only covers the SYNCHRONOUS assembly of this Flux graph — it unwinds via its
                         // own finally before Reactor ever actually subscribes to this Mono, so without
@@ -305,7 +305,7 @@ public class ChatStreamService {
                                                 turn.userContent(), finalAnswer, audit, provenance.ask(),
                                                 provenance.result(), degraded, turn.recalled(), turn.mode()))
                                 .event(EVENT_DONE).build();
-                    }));
+                    })));
 
                     return deltasMapped.concatWith(trailingDoneMono);
                 }))))

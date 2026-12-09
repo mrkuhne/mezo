@@ -73,6 +73,78 @@ struct ChatStore2Tests {
         #expect(!s.answering && s.lookingUp.isEmpty)
     }
 
+    @Test func testRefresh_duringAnswer_keepsTheConversation() async {
+        let gate = AsyncStream<Void>.makeStream()
+        let source: ChatStreamClient.Source = { _ in
+            AsyncThrowingStream { c in
+                Task {
+                    c.yield(Data("event: delta\ndata: {\"text\":\"Teg\"}\n\n".utf8))
+                    for await _ in gate.stream { break }
+                    c.yield(Data("event: done\ndata: \(doneJSON)\n\n".utf8))
+                    c.finish()
+                }
+            }
+        }
+        let s = store(api(calls: ChatCalls()), source: source)
+        await s.openDaily()
+        let asking = Task { await s.ask("Miért?", online: true) }
+        while s.messages.count < 2 { await Task.yield() }
+        await s.refresh()
+        #expect(s.messages.count == 2)
+        gate.continuation.yield()
+        await asking.value
+        #expect(s.messages.map(\.id) == ["u1", "a1"])
+    }
+
+    @Test func testAsk_marksFailedNotQueued_whenConnectionDropsAfterAFrame() async {
+        let dir = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let outbox = Outbox(directory: dir, sender: OfflineSender(), clock: { Date() }, calendar: budapest) { _, _ in }
+        let s = store(api(calls: ChatCalls()), source: chunks([("tool", #"{"name":"get_calendar"}"#)], error: ChatStreamError.offline),
+                      outbox: outbox)
+        await s.openDaily()
+        await s.ask("Miért?", online: true)
+        #expect(s.messages.first?.state == .failed)
+        #expect(await outbox.pending.isEmpty)
+    }
+
+    @Test func testRetry_ofAFailedOutboxQuestion_goesThroughTheOutboxOnly() async throws {
+        let dir = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let calls = ChatCalls()
+        let outbox = Outbox(directory: dir, sender: OfflineSender(), clock: { Date() }, calendar: budapest) { _, _ in }
+        let s = store(api(calls: calls), source: chunks([("done", doneJSON)]), outbox: outbox)
+        await s.openDaily()
+        await s.ask("Mennyit aludtam?", online: false)
+        let id = try #require(s.messages.first?.id)
+        s.markFailedForTest(id)
+        await s.retry(id, online: true)
+        #expect(await calls.log.isEmpty)          // no conversation created, nothing streamed
+        #expect(s.messages.count == 1 && s.messages[0].state == .queued)
+    }
+
+    @Test func testNewThread_isIgnored_whileAnAnswerArrives() async {
+        let gate = AsyncStream<Void>.makeStream()
+        let source: ChatStreamClient.Source = { _ in
+            AsyncThrowingStream { c in
+                Task {
+                    c.yield(Data("event: delta\ndata: {\"text\":\"Teg\"}\n\n".utf8))
+                    for await _ in gate.stream { break }
+                    c.yield(Data("event: done\ndata: \(doneJSON)\n\n".utf8))
+                    c.finish()
+                }
+            }
+        }
+        let s = store(api(calls: ChatCalls()), source: source)
+        await s.openDaily()
+        let asking = Task { await s.ask("Miért?", online: true) }
+        while s.messages.count < 2 { await Task.yield() }
+        s.newThread()
+        #expect(!s.draftingThread && s.messages.count == 2)
+        gate.continuation.yield()
+        await asking.value
+    }
+
     @Test func testAsk_keepsPartialTextAndMarksFailed_whenStreamBreaks() async {
         let s = store(api(calls: ChatCalls()), source: chunks([("delta", #"{"text":"Tegnap "}"#), ("done", doneJSON)], cutAfter: 1))
         await s.openDaily()
@@ -190,6 +262,46 @@ struct ChatStore2Tests {
         await s.decide(.init(id: "c1", text: "Este edz"), accept: true, answerId: "a")
         #expect(s.turnMemory["a"]?.proposed.isEmpty == true)
         #expect(s.turnMemory["a"]?.learned.map(\.text) == ["Este edz"])
+    }
+}
+
+@MainActor
+struct ChatTurnMemoryTests {
+    @Test func testPoll_stopsAfterThreeTries() async {
+        let calls = ChatCalls()
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          turnMemory: { _, _ in await calls.add("poll"); return TurnMemory() })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+        #expect(await calls.log.count == 3)
+        #expect(s.turnMemory["a"] == nil)
+    }
+
+    @Test func testUndo_forgetsTheAcceptedFact() async {
+        let calls = ChatCalls()
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          turnMemory: { _, _ in TurnMemory(proposed: [.init(id: "c1", text: "Este edz")]) },
+                          decideCandidate: { _, _ in "f9" },
+                          undoLearned: { item in await calls.add("undo:\(item.factId ?? "-")") })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+        await s.decide(.init(id: "c1", text: "Este edz"), accept: true, answerId: "a")
+        let learned = try! #require(s.turnMemory["a"]?.learned.first)
+        await s.undo(learned, answerId: "a")
+        #expect(await calls.log == ["undo:f9"])
+        #expect(s.turnMemory["a"]?.learned.isEmpty == true)
+        #expect(s.turnMemory["a"]?.forgotten.map(\.text) == ["Este edz"])
+    }
+
+    @Test func testPreferences_rollBackOnFailure() async {
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          savePreferences: { _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.save(ChatPreferences(personality: .strict, stepsOpen: true, followUps: false))
+        #expect(s.preferences == ChatPreferences())
     }
 }
 

@@ -2610,9 +2610,10 @@
     "terulet": "Boop és AI",
     "app": "Kész",
     "mit_tud": "A szerver fogadja a kérdésedet, Boop hangján magyarul válaszol, és a kérdést meg a választ is elmenti, így a beszélgetés folytatható.",
-    "app_megjegyzes": "A Boop fülön a mai napról lehet kérdezni, net nélkül sorba állítva is; az oldal még ellenőrzés alatt áll.",
+    "app_megjegyzes": "A Boop fülön: napi beszélgetés és külön beszélgetések, szavanként érkező válasz, forrásokkal, emlékekkel, tényekkel, reakcióval, javasolt folytatásokkal és válaszmóddal (2026-12-09).",
     "jegyek": [
-      "mezo-r36n9.13"
+      "mezo-r36n9.13",
+      "mezo-r36n9.18"
     ],
     "kezikonyv": [
       "09-boop/00-attekintes",
@@ -2624,10 +2625,12 @@
   "companion-beszelgetesek-kezelese": {
     "cim": "Korábbi beszélgetések listája, átnevezése, törlése",
     "terulet": "Boop és AI",
-    "app": "Nincs még",
+    "app": "Kész",
     "mit_tud": "A szerver az összes eddigi beszélgetésedet listázza, és bármelyiket át lehet nevezni vagy törölni.",
-    "app_megjegyzes": "Az app csak a mai napi beszélgetést keresi meg és folytatja; korábbi beszélgetések böngészése, átnevezése vagy törlése nincs.",
-    "jegyek": [],
+    "app_megjegyzes": "A Boop fül beszélgetéslistája: keresés címre, átnevezés, törlés (a napi beszélgetés nem törölhető), törléskor felejtés is kérhető.",
+    "jegyek": [
+      "mezo-r36n9.18"
+    ],
     "kezikonyv": [],
     "csomag": "companion"
   },
@@ -2729,10 +2732,11 @@
     "terulet": "Boop és AI",
     "app": "Kész",
     "mit_tud": "A szerver megjegyzi a beszélgetéseket, naplót, kitöltés-jegyzeteket és összefoglalókat, és négyféle keresővel előveszi a kérdéshez legillőbb emlékeket.",
-    "app_megjegyzes": "A Boop chat és a reggeli szövegek a háttérben használják; a hosszabb előzményű fióknál a szöveges kereső néha lassú (nyitott hiba).",
+    "app_megjegyzes": "A Boop chat és a reggeli szövegek a háttérben használják; a hosszabb előzményű fióknál a szöveges kereső néha lassú (nyitott hiba). 2026-12-09: a Boop chat minden kérdés előtt keres, és a válasz alatt megmutatja az emlékeket.",
     "jegyek": [
       "mezo-r36n9.10",
-      "mezo-r36n9.85"
+      "mezo-r36n9.85",
+      "mezo-r36n9.18"
     ],
     "kezikonyv": [
       "10-ai/emlekezet"

@@ -3807,5 +3807,45 @@
     "mit_kapsz": "Egy új felhasználó cél nélkül is a saját testadataiból számolt napi keretet látja, nem a tiédet.",
     "session": "Teszt-felhasználó beüzemelése",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.313": {
+    "cim": "Kép küldése Boopnak a chatben",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A chatben fotót vagy galériaképet küldhetsz Boopnak, és ő a kép alapján válaszol.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.314": {
+    "cim": "Fájl küldése Boopnak a chatben",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A chatben fájlt (például PDF-et) csatolhatsz, és Boop a tartalma alapján válaszol.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.315": {
+    "cim": "Keresés a beszélgetések szövegében",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A beszélgetéslistában nemcsak a címekben, hanem a kérdések és válaszok szövegében is kereshetsz.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.316": {
+    "cim": "Chat: apró javítások a végső átnézésből",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Ritka esetek rendbetétele a chatben (több net nélküli kérdés egy új beszélgetésben, gyenge net).",
+    "munkamenet": ""
   }
 }

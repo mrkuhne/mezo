@@ -418,6 +418,11 @@ Every card, row and tile sits on **glass** — `VKGlass(radius:)` (kit):
   frame (search rows `ios/Boop/Kaja/KajaSubpages.swift`, `Row.picture`); the pantry page header shows it large with
   shine.
 
+- **Chat icons** (`mezo-r36n9.18`, 2026-12-09): `ikon-search` (Utánanézett), `ikon-memory` (Emlékek), `ikon-facts`
+  (Tudom rólad), `ikon-react-good|neutral|bad` (the three reaction faces, no text), `ikon-gallery`, `ikon-file`
+  (attach, slices 1b/1c) — same folder and rules, each with an `ikon-<name>-light.svg` (contact shadow .22) in its
+  `Contents.json`; used directly as `Image("kaja-ikon-<name>")` in `ios/Boop/BoopChat/`.
+
 ### 12.6a Goal rows (Kaja-célok)
 
 `KVGoalBar` (app, `KajaPage.swift`): icon 18 (`KVGoal.art`), name, value / goal + unit; a 5 pt bar — targets in the
