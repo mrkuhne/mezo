@@ -4,6 +4,8 @@ import io.mrkuhne.mezo.feature.train.service.DayMovementHealthPort;
 import io.mrkuhne.mezo.feature.train.service.HealthWorkoutView;
 import io.mrkuhne.mezo.feature.train.service.LoggedSession;
 import io.mrkuhne.mezo.feature.wearable.entity.WearableWorkoutEntity;
+import io.mrkuhne.mezo.feature.wearable.entity.HealthSampleEntity;
+import io.mrkuhne.mezo.feature.wearable.repository.HealthSampleRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.WearableWorkoutRepository;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -36,6 +38,7 @@ public class DayMovementHealthAdapter implements DayMovementHealthPort {
 
     private final WearableWorkoutRepository workouts;
     private final WorkoutReconciler reconciler;
+    private final HealthSampleRepository samples;
 
     @Override
     public DayHealth day(UUID userId, LocalDate date, List<LoggedSession> logged) {
@@ -68,6 +71,31 @@ public class DayMovementHealthAdapter implements DayMovementHealthPort {
             .forEach(w -> dates.add(w.getDate()));
         return dates;
     }
+
+    @Override
+    public List<HeartPoint> heartRate(UUID userId, Instant from, Instant to) {
+        List<HeartPoint> out = new ArrayList<>();
+        for (HealthSampleEntity e : samples.findWindow(userId, "heart_rate", from, to)) {
+            if (e.getValue() == null || e.getValue() <= 0) {
+                continue;
+            }
+            // A sample without its own span is a five-minute bucket (the sync's bucket size).
+            Instant until = e.getEndAt() != null && e.getEndAt().isAfter(e.getStartAt())
+                ? e.getEndAt() : e.getStartAt().plusSeconds(BUCKET_SECONDS);
+            out.add(new HeartPoint(e.getStartAt(), until, (int) Math.round(e.getValue())));
+        }
+        return out;
+    }
+
+    @Override
+    public Optional<Integer> recoveryOneMinute(UUID userId, Instant end) {
+        return samples.findWindow(userId, "hr_recovery_1min", end.minusSeconds(300), end.plusSeconds(3600)).stream()
+            .filter(e -> e.getValue() != null && e.getValue() > 0)
+            .findFirst()
+            .map(e -> (int) Math.round(e.getValue()));
+    }
+
+    private static final long BUCKET_SECONDS = 300;
 
     private static boolean overlaps(HealthWorkoutView v, Instant start, Instant end) {
         return v.start() != null && v.end() != null && start != null && end != null

@@ -5,6 +5,9 @@ import io.mrkuhne.mezo.api.dto.Medal;
 import io.mrkuhne.mezo.api.dto.MovementBlock;
 import io.mrkuhne.mezo.api.dto.MovementBurned;
 import io.mrkuhne.mezo.api.dto.MovementCardio;
+import io.mrkuhne.mezo.api.dto.MovementHeart;
+import io.mrkuhne.mezo.api.dto.MovementHeartPoint;
+import io.mrkuhne.mezo.api.dto.MovementHeartZone;
 import io.mrkuhne.mezo.api.dto.MovementComparison;
 import io.mrkuhne.mezo.api.dto.MovementCrossEffect;
 import io.mrkuhne.mezo.api.dto.MovementDaysResponse;
@@ -122,6 +125,12 @@ public class DayMovementService {
         }
         dayHealth.standalone().forEach(h -> blocks.add(healthBlock(h)));
         blocks.sort(Comparator.comparing(MovementBlock::getStartAt, Comparator.nullsLast(Comparator.naturalOrder())));
+        Optional<Integer> maxHr = athleteBody.bodyAt(user, date).map(b -> MovementMath.maxHr(b.age()));
+        if (port != null && maxHr.isPresent()) {
+            for (MovementBlock b : blocks) {
+                b.setHeart(heart(port, user, b, dayHealth, maxHr.get()));
+            }
+        }
 
         Optional<DayFuelPort.DayFuel> dayFuel = Optional.ofNullable(fuel.getIfAvailable())
             .flatMap(f -> f.fuel(user, date));
@@ -311,6 +320,52 @@ public class DayMovementService {
             .avgHr(h.avgHr()).maxHr(h.maxHr()).distanceM(h.distanceM());
     }
 
+    /**
+     * The block's heart section: buckets inside the matched Health workout's span (else the block's own), zone seconds
+     * and the first recovery after the end; null without any bucket.
+     */
+    private static MovementHeart heart(DayMovementHealthPort port, UUID user, MovementBlock b,
+                                       DayMovementHealthPort.DayHealth dayHealth, int maxHr) {
+        Instant from = b.getStartAt() == null ? null : b.getStartAt().toInstant();
+        Instant to = b.getEndAt() == null ? null : b.getEndAt().toInstant();
+        HealthWorkoutView match = matchOf(b, dayHealth);
+        if (match != null && match.start() != null && match.end() != null) {
+            from = match.start();
+            to = match.end();
+        }
+        if (from == null || to == null || !to.isAfter(from)) {
+            return null;
+        }
+        List<DayMovementHealthPort.HeartPoint> points = port.heartRate(user, from, to);
+        if (points.isEmpty()) {
+            return null;
+        }
+        int[] zones = MovementMath.zoneSeconds(points, from, to, maxHr);
+        List<MovementHeartZone> zoneList = new ArrayList<>();
+        for (int i = 0; i < zones.length; i++) {
+            zoneList.add(new MovementHeartZone().zone(i + 1).seconds(zones[i]));
+        }
+        return new MovementHeart()
+            .maxHr(maxHr)
+            .points(points.stream().map(p -> new MovementHeartPoint().at(odt(p.at())).bpm(p.bpm())).toList())
+            .zones(zoneList)
+            .recovery1min(port.recoveryOneMinute(user, to).orElse(null));
+    }
+
+    private static HealthWorkoutView matchOf(MovementBlock b, DayMovementHealthPort.DayHealth dayHealth) {
+        String id = b.getId();
+        int colon = id.indexOf(':');
+        try {
+            UUID key = UUID.fromString(id.substring(colon + 1));
+            if (id.startsWith("health:")) {
+                return dayHealth.standalone().stream().filter(h -> key.equals(h.id())).findFirst().orElse(null);
+            }
+            return dayHealth.matched().get(key);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     // ---- summary ----
 
     private static MovementBurned burned(Integer kajaBurned, List<MovementBlock> blocks) {
@@ -368,7 +423,8 @@ public class DayMovementService {
     }
 
     private MovementCardio cardio(UUID user, LocalDate date, List<MovementBlock> blocks) {
-        List<MovementBlock> withHeart = blocks.stream().filter(b -> b.getAvgHr() != null && b.getAvgHr() > 0).toList();
+        List<MovementBlock> withHeart = blocks.stream()
+            .filter(b -> b.getHeart() != null || (b.getAvgHr() != null && b.getAvgHr() > 0)).toList();
         if (withHeart.isEmpty()) {
             return null;
         }
@@ -377,11 +433,15 @@ public class DayMovementService {
             return null;
         }
         int maxHr = MovementMath.maxHr(body.get().age());
-        int trimp = withHeart.stream().mapToInt(b -> MovementMath.trimpFromAverage(b.getAvgHr(), b.getMinutes(), maxHr))
-            .sum();
+        // Samples win where a block has them (Σ zone minutes × zone); the average-HR rule covers the rest.
+        int trimp = withHeart.stream().mapToInt(b -> b.getHeart() != null
+            ? (int) Math.round(b.getHeart().getZones().stream()
+                .mapToDouble(z -> z.getSeconds() / 60.0 * z.getZone()).sum())
+            : MovementMath.trimpFromAverage(b.getAvgHr(), b.getMinutes(), maxHr)).sum();
+        boolean fromSamples = withHeart.stream().anyMatch(b -> b.getHeart() != null);
         return new MovementCardio().trimp(trimp)
             .level(BigDecimal.valueOf(MovementMath.cardioLevel(trimp)).setScale(2, RoundingMode.HALF_UP))
-            .fromSamples(false);
+            .fromSamples(fromSamples);
     }
 
     private List<MovementMuscle> muscles(UUID user, LocalDate date, GymFacts facts) {

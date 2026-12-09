@@ -1533,9 +1533,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `YearPlanContractIT`, `YearPlanFinalReviewIT`, `YearPlanLinkContractIT`, `YearPlanNextDueIT`,
     `YearPlanPropertiesBindingIT`
   - **populators:** `BiometricProfilePopulator`, `CheckInPopulator`, `DatabasePopulator`, `GoalPopulator`,
-    `MesoTemplatePopulator`, `PlannedSkipPopulator`, `ReadinessChoicePopulator`, `RecoveryPeriodPopulator`,
-    `RunningPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `TrainPopulator`, `TrainingYearPlanPopulator`,
-    `UserPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`, `WorkoutDayAdjustmentPopulator`
+    `HealthSamplePopulator`, `MesoTemplatePopulator`, `PlannedSkipPopulator`, `ReadinessChoicePopulator`,
+    `RecoveryPeriodPopulator`, `RunningPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `TrainPopulator`,
+    `TrainingYearPlanPopulator`, `UserPopulator`, `WearableWorkoutPopulator`, `WeightLogPopulator`,
+    `WorkoutDayAdjustmentPopulator`
 
 ### wearable
 

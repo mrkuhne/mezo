@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.train.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -60,5 +61,31 @@ class MovementMathTest {
     void testTrimp_shouldMultiplyMinutesByZone() {
         assertThat(MovementMath.trimpFromAverage(150, 50, 196)).isEqualTo(150); // 150/196 = 76 % → zone 3
         assertThat(MovementMath.cardioLevel(500)).isEqualTo(1.0);
+    }
+
+    private static final Instant T0 = Instant.parse("2026-06-01T07:00:00Z");
+
+    private static DayMovementHealthPort.HeartPoint bucket(int minuteOffset, int bpm) {
+        Instant at = T0.plusSeconds(minuteOffset * 60L);
+        return new DayMovementHealthPort.HeartPoint(at, at.plusSeconds(300), bpm);
+    }
+
+    @Test
+    void testZoneSeconds_shouldSplitBucketsByZone() {
+        List<DayMovementHealthPort.HeartPoint> points = List.of(bucket(0, 140), bucket(5, 160), bucket(10, 180));
+        int[] zones = MovementMath.zoneSeconds(points, T0, T0.plusSeconds(900), 196);
+        assertThat(zones).containsExactly(0, 0, 300, 300, 300);
+        // 5 min × zone 3 + 5 × 4 + 5 × 5
+        assertThat(MovementMath.trimpFromSamples(points, T0, T0.plusSeconds(900), 196)).isEqualTo(60);
+    }
+
+    @Test
+    void testZoneSeconds_shouldClipToWindow() {
+        // The window ends two minutes into the second bucket; a bucket starting before the window is not counted,
+        // nor is one below zone 1.
+        List<DayMovementHealthPort.HeartPoint> points =
+            List.of(bucket(-5, 180), bucket(0, 160), bucket(5, 160), bucket(10, 90));
+        int[] zones = MovementMath.zoneSeconds(points, T0, T0.plusSeconds(420), 196);
+        assertThat(zones).containsExactly(0, 0, 0, 420, 0);
     }
 }
