@@ -35,6 +35,9 @@ edzés, a kártyán megjelenik az **Aznapi mozgás** gomb. A mai napon akkor jel
   vagy ha még sosem nyílt meg, „Ez még nincs itt” lap; hibánál „Újra” gomb; edzés nélküli napon „Ezen a napon nem
   volt edzés.”
 
+**A lezárás második oldala** (2026-12-09-től) ugyanezt az edzőtermi blokkot mutatja, a nap rövid összesítőjével
+(lásd: Edzéslejátszó).
+
 **A lezárás csillagai:** az edzés végén kapott csillagok és mondat mostantól a szerverre is elmennek, így ugyanazt
 látod, bármikor visszanézed.
 
@@ -53,7 +56,6 @@ amit a Huawei küld és amit az Apple Watch mér. A szimulátoros mintát „Meh
 
 ## Mi jön még
 
-- Ugyanez a tartalom az edzés lezárásának második oldalán.
 - Egy napi „AI-mondat”, ami összeköti a napot (külön szelet).
 
 ## Ami kimarad

@@ -112,8 +112,12 @@ szintén kártyában ül.
   számít bele a csillagokba, de amit előtte megcsináltál belőle, benne van a számokban, a rekordokban és az izmokban. Az
   értékelő mondat **soha nem szid le**. Ha nincs számolható szetted, „Rögzítve.” áll ott, csillagok nélkül. Ha súlyt
   nem mozgattál, a „kg megmozgatva” kimarad; ha egyáltalán nem rögzítettél szettet, mindhárom szám 0.
-- **Második oldal — Részletek:** kis csillagokkal az értékelés, a kalória, a test a ma megdolgoztatott izmokkal, izmonként a
-  szettek száma, és a jegyzet. A „Vissza az értékeléshez” az első oldalra visz, újabb ünneplés nélkül.
+- **Második oldal — Részletek (2026-12-09-től az Aznapi mozgás blokkja):** fent az értékelés csillagokkal, alatta az
+  edzés blokkja, ugyanaz, mint az Aznapi mozgás oldalon: idő, kalória (becslés, vagy amit az órád mért), megmozgatott súly
+  és a gyakorlatok sorozatonként. Amint a szerver feldolgozta a lezárást, a blokk kiegészül az összevetéssel a legutóbbi
+  azonos edzéssel, a „Mennyire volt kemény” értékkel és az óra nevével; ekkor a test-kártya helyére a nap rövid
+  összesítője kerül (izom- és szívterhelés, dolgozó izmok). Net nélkül a helyben összerakott blokk és a test a ma
+  megdolgoztatott izmokkal marad. Alatta a jegyzet. A „Vissza az értékeléshez” az első oldalra visz, újabb ünneplés nélkül.
 - **„Hogy ment?”:** itt írhatsz jegyzetet az egész edzésről (legfeljebb 1000 karakter; egy emoji kettőnek vagy többnek
   számít), net nélkül is. Amíg a lezáró oldal nyitva van, átírhatod vagy törölheted. Ha mentés nélkül zárod be a lapot, a
   módosítás elvész, de a lezáró oldal nyitva marad. A jegyzetet később még sehol nem látod viszont.

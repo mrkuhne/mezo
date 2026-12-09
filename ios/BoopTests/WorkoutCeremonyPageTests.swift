@@ -308,9 +308,9 @@ struct WorkoutCeremonyPageTests {
         let screen = try await Screen(Room())
         defer { screen.close() }
         try await screen.see("hát, 1 szett")
-        #expect(!screen.label("Körülbelül 380 kilokalória, becslés"))
+        #expect(!screen.label { $0.contains("kilokalória") })
         screen.room.energy = WorkoutEnergy(kcal: 380, source: .estimate)
-        try await screen.see("Körülbelül 380 kilokalória, becslés")
+        try await screen.see("kb. 380 kilokalória, becslés")
         screen.room.energy = WorkoutEnergy(kcal: 412, source: .watch)
         try await screen.see("412 kilokalória, az órád mérte")
     }

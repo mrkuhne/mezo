@@ -6,6 +6,9 @@ import BoopDesign
 /// with nothing to say is left out.
 struct WorkoutCeremonyDetails: View {
     let facts: WorkoutCeremonyFacts
+    /// The frozen session and its close: the gym block is built from them at once (Aznapi mozgás S2).
+    let session: WorkoutSession
+    let closedAt: Date
     /// From the server, and it may come while the page is open; until then there is no kcal, never a guess.
     let energy: WorkoutEnergy?
     /// The note's moment is the close: none in review.
@@ -17,14 +20,34 @@ struct WorkoutCeremonyDetails: View {
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var recapFocused: Bool
+    @Environment(\.trainClient) private var train
+    @Environment(\.serverCache) private var cache
+    /// The day's movement read: once it holds this session's block, the block swaps in with comparison and effort.
+    @State private var movement: NapiMozgasStore?
+
+    private var day: DayMovement? {
+        if case .loaded(let d, _) = movement?.state { return d }
+        return nil
+    }
+
+    private var localID: String { "gym:\(session.ref.uuidString)" }
+
+    private var block: MovementBlock {
+        Self.pick(local: .gym(session: session, energy: energy, closedAt: closedAt), day: day,
+                  sessionStart: session.startedAt)
+    }
     private let hue = Hue.mozgas
 
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
                 recap
-                if let energy { kcalCard(energy).transition(.opacity) }
-                if !facts.muscleRows.isEmpty { muscleCard }
+                // The heart line waits for the server's block: the local one has no heart data to speak of yet.
+                NapiMozgasGymBlock(block: block, startsOpen: true, heartNote: day != nil && block.id != localID,
+                                   starsRow: false)
+                if let day, Self.showsSummary(day) {
+                    NapiMozgasSummaryCard(day: day, short: true).transition(.opacity)
+                } else if !facts.muscleRows.isEmpty { muscleCard }
                 if !review, let notes { noteRow(notes.saved) }
                 if type.isAccessibilitySize { backButton }
                 if facts.result.stars != nil {
@@ -35,6 +58,7 @@ struct WorkoutCeremonyDetails: View {
                 }
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: energy)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: day)
             .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 22)
             .frame(maxWidth: .infinity)
             .nkTopBounceLock()
@@ -50,12 +74,36 @@ struct WorkoutCeremonyDetails: View {
                 }
             }
         }
+        // The day read re-runs when the server's kcal arrives (the finish has landed), and once more a little later.
+        .task(id: energy) {
+            if movement == nil {
+                movement = NapiMozgasStore(date: EdzesFulBuild.ymd(closedAt), train: train, cache: cache)
+            }
+            await movement?.load()
+            try? await Task.sleep(for: .seconds(6))
+            if !Task.isCancelled { await movement?.load() }
+        }
         .task {
             // Once, after the step has changed: VoiceOver can't be pointed at a page that is still arriving.
             try? await Task.sleep(for: .seconds(0.6))
             if !Task.isCancelled { recapFocused = true }
         }
     }
+
+    /// This session's block from the day answer — a gym block starting within two minutes of the session — or the
+    /// local one. The close's own stars stay when the server has none yet.
+    static func pick(local: MovementBlock, day: DayMovement?, sessionStart: Date) -> MovementBlock {
+        guard let server = day?.blocks.first(where: {
+            $0.kind == .gym && abs(($0.startAt ?? .distantPast).timeIntervalSince(sessionStart)) <= 120
+        }) else { return local }
+        var out = server
+        if out.stars == nil { out.stars = local.stars; out.verdict = local.verdict }
+        if out.volumeKg == nil { out.volumeKg = local.volumeKg }
+        return out
+    }
+
+    /// The short day summary replaces the muscle card only once the day answer exists, so nothing is lost offline.
+    static func showsSummary(_ day: DayMovement?) -> Bool { !(day?.blocks.isEmpty ?? true) }
 
     private var backButton: some View {
         Button(action: onBack) {
@@ -83,36 +131,6 @@ struct WorkoutCeremonyDetails: View {
         .background { VKHeroPanel(tone: .terheles) }
         .padding(.horizontal, -20).padding(.top, -18)
         .padding(.bottom, 6)
-    }
-
-    /// It says plainly whose number it is: the estimate, or the watch's own once its workout has synced.
-    private func kcalCard(_ energy: WorkoutEnergy) -> some View {
-        let watch = energy.source == .watch
-        let number = ceremonyNumber(energy.kcal)
-        let unit = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-                                            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
-        return HStack(spacing: 18) {
-            if !type.isAccessibilitySize {
-                edzesIcon(burnedEnergySymbol, hue: VK.terheles, size: 38.4).frame(width: 64, height: 64)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                unit {
-                    Text(watch ? number : "kb. \(number)")
-                        .font(.system(.largeTitle, design: .rounded).weight(.semibold)).foregroundStyle(VK.terheles2).monospacedDigit()
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                    Text("kcal").font(.body).foregroundStyle(VK.ink).fixedSize()
-                }
-                Text(watch ? "az órád mérte" : "becslés · az órád pontosítja")
-                    .font(.footnote).foregroundStyle(VK.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(18)
-        .background { VKGlass() }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(watch ? "\(energy.kcal) kilokalória, az órád mérte"
-                                  : "Körülbelül \(energy.kcal) kilokalória, becslés")
     }
 
     private var muscleCard: some View {

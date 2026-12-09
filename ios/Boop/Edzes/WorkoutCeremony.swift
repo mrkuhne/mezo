@@ -73,7 +73,7 @@ struct WorkoutCeremony: View {
             ZStack {
                 VK.ground.ignoresSafeArea()
                 if details {
-                    WorkoutCeremonyDetails(facts: facts, energy: energy, notes: notes, review: review, safeTop: safeTop,
+                    WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
                                            onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
                         .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
                 } else {

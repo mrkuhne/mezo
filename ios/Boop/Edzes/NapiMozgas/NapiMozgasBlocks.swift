@@ -29,6 +29,9 @@ private func grid(_ items: [(String, String)]) -> some View {
                 Text(v).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.5)
                 Text(t).font(.caption).foregroundStyle(VK.ink3)
             }
+            // One element per cell, units spoken in full.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(v.replacingOccurrences(of: "kcal", with: "kilokalória") + ", " + t)
         }
     }
     .padding(14)
@@ -62,18 +65,25 @@ private func blockHeader(symbol: String, hue: Color, eyebrowHue: Color, eyebrow:
 }
 
 private func energyItem(_ b: MovementBlock) -> (String, String)? {
-    b.energy.map { ("\($0.kcal) kcal", MovementCopy.energyLabel($0, device: b.device)) }
+    b.energy.map { ("\($0.source == .estimate ? "kb. " : "")\($0.kcal) kcal", MovementCopy.energyLabel($0, device: b.device)) }
 }
 
 // MARK: - Edzőterem
 
 struct NapiMozgasGymBlock: View {
     let block: MovementBlock
+    /// Off on the ceremony's local block, which has no heart data yet either way.
+    var heartNote = true
     @State private var open: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(block: MovementBlock, startsOpen: Bool) {
+    /// Off on the ceremony, whose head already shows the stars and the sentence.
+    var starsRow = true
+
+    init(block: MovementBlock, startsOpen: Bool, heartNote: Bool = true, starsRow: Bool = true) {
         self.block = block
+        self.heartNote = heartNote
+        self.starsRow = starsRow
         _open = State(initialValue: startsOpen)
     }
 
@@ -83,7 +93,7 @@ struct NapiMozgasGymBlock: View {
                 blockHeader(symbol: "dumbbell.fill", hue: VK.terheles, eyebrowHue: VK.terheles2,
                             eyebrow: eyebrow("Edzőterem", block), title: block.title ?? "Edzés",
                             open: $open, reduceMotion: reduceMotion)
-                if let stars = block.stars {
+                if starsRow, let stars = block.stars {
                     HStack {
                         StarRow(stars: stars, size: 22)
                         Spacer()
@@ -98,8 +108,10 @@ struct NapiMozgasGymBlock: View {
                     if let c = block.comparison { comparison(c) }
                     if let e = block.effort { effort(e) }
                     if !block.exercises.isEmpty { exercises }
-                    Label(MovementCopy.heartMissing(block.device), systemImage: "heart.slash")
-                        .font(.caption).foregroundStyle(VK.ink3)
+                    if heartNote {
+                        Label(MovementCopy.heartMissing(block.device), systemImage: "heart.slash")
+                            .font(.caption).foregroundStyle(VK.ink3)
+                    }
                 }
             }
         }
