@@ -61,10 +61,10 @@ struct RutinTests {
 
     // MARK: flow
 
-    @Test func flowHasTwentyNumberedStepsInTheApprovedOrder() {
+    @Test func flowHasTwentyNumberedSteps() {
         let numbered = RutinStep.flow.compactMap { s in s.number.map { ($0, s) } }
         #expect(numbered.map(\.0) == Array(1...20))
-        #expect(numbered.map(\.1) == [.rolad, .cel, .eletmod, .edzes, .sport, .het, .mezo, .hangsuly, .program, .napok,
+        #expect(numbered.map(\.1) == [.rolad, .cel, .eletmod, .edzes, .sport, .het, .hangsuly, .program, .mezo, .napok,
                                       .izmok, .hatas, .etkezes, .celok, .kiegeszitok, .receptek, .kamra, .menu, .alvas, .jovahagy])
         #expect(RutinStep.flow.first == .intro && RutinStep.flow.last == .kesz)
         #expect(RutinStep.intro.number == nil && RutinStep.etelKoz.number == nil)

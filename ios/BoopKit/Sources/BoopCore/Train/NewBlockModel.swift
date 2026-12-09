@@ -355,6 +355,32 @@ public final class NewBlockModel {
         }
     }
 
+    /// The Rutin wizard's path (`mezo-r36n9.317`): generate the chosen split's plan and save it as a template —
+    /// **nothing is started**; the Rutin starts the block on its first day. Returns the template's id, nil on a failure
+    /// (`createError` says why; the choices stay). Choosing the same split again reuses the saved template.
+    public func createTemplate(_ candidate: WireCandidate) async -> String? {
+        guard !busy else { return nil }
+        pendingRefresh?.cancel()
+        let before = phase
+        createError = nil
+        phase = .creating
+        defer { phase = before }
+        let request = WireGenerateRequest(daysOfWeek: days, weeks: weeks, priorities: prioritiesWire, split: candidate.splitKey,
+                                          sessionMinutesTarget: minutes, consolidation: consolidationWire)
+        let key = SavedKey(request: request, minutes: minutes)
+        if let saved = savedTemplate, saved.key == key { return saved.id }
+        do {
+            let template: WireTemplate
+            do { template = try await client.generate(request).template } catch { template = candidate.template }
+            let id = try await client.createTemplate(template)
+            savedTemplate = (key, id)
+            return id
+        } catch {
+            createError = error
+            return nil
+        }
+    }
+
     /// Back from a failure to the choices (asks again).
     public func retry() async {
         if case .failed = phase { phase = .editing }

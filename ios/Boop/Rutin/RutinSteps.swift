@@ -30,6 +30,8 @@ struct RTWizard: View {
     @State private var approved = false
     @State private var built = false
     @State private var problem: String?
+    @State private var picked: WireCandidate?
+    @State private var working = false
     @State private var builder: BlockBuilderModel
     @State private var intake: NewBlockModel?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -39,7 +41,7 @@ struct RTWizard: View {
         _draft = State(initialValue: model)
         self.plan = plan; self.videos = videos; self.close = close; self.done = done
         _index = State(initialValue: startAt ?? RutinStep.resume(index: model.draft.step))
-        _builder = State(initialValue: BlockBuilderModel(client: plan))
+        _builder = State(initialValue: BlockBuilderModel(client: plan, source: model.draft.blockTemplateId.map { .template(id: $0) } ?? .running))
     }
 
     var page: RTPage { rtFlow[min(index, rtFlow.count - 1)] }
@@ -55,6 +57,11 @@ struct RTWizard: View {
         .onChange(of: index, initial: true) { old, new in
             draft.draft.step = RutinStep.resume(index: new)
             if rtFlow[min(old, rtFlow.count - 1)] == .eletmod, old != new { Task { await draft.saveLifestyle() } }
+            if [.mezo, .napok, .izmok].contains(page), !draft.draft.blockFresh {
+                // days, minutes or weeks changed since the programme was made: it no longer fits, choose again
+                problem = "Változott a heted vagy az edzésidő, ezért a programot újra kell választani."
+                index = rtFlow.firstIndex(of: .hangsuly) ?? new
+            }
             syncIntake()
         }
         .task { await draft.load() }
@@ -90,7 +97,27 @@ struct RTWizard: View {
 
     func next() {
         if page == .jovahagy { approve(); return }
+        if page == .program { makeTemplate(); return }
+        problem = nil
         if index < rtFlow.count - 1 { index += 1 }
+    }
+
+    /// Step 9 → 10: the picked programme becomes a template (nothing starts) and the builder opens on it.
+    func makeTemplate() {
+        guard let intake, let picked, !working else { return }
+        working = true; problem = nil
+        Task {
+            defer { working = false }
+            guard let id = await intake.createTemplate(picked) else {
+                problem = intake.createError.map(evadErrorText) ?? "Nem sikerült elkészíteni a programot. Próbáld újra."
+                return
+            }
+            if draft.draft.blockTemplateId != id { builder = BlockBuilderModel(client: plan, source: .template(id: id)) }
+            draft.draft.blockTemplateId = id
+            draft.draft.blockName = picked.template.title
+            draft.draft.blockKey = draft.draft.blockInputs
+            index += 1
+        }
     }
     func back() { if index > 0 { index -= 1 } }
 
@@ -127,7 +154,7 @@ struct RTWizard: View {
         case .napok: builderStep(.napok, "Mezociklus", "A napjaid", "Gyakorlatok, sorozatok, ismétlések — bármit átírhatsz.")
         case .izmok: builderStep(.izmok, "Mezociklus", "Az izmaid", "Így oszlik el a heti munka a választott hangsúlyok szerint.")
         default: RTStepFrame(page: page, next: next, back: back, leave: { leaving = true },
-                             problem: page == .jovahagy ? problem : nil) { hero } content: { stepBody }
+                             problem: [.jovahagy, .program, .hangsuly].contains(page) ? problem : nil) { hero } content: { stepBody }
         }
     }
 
@@ -157,7 +184,7 @@ struct RTWizard: View {
         case .hatas: RTHatas()
         case .etkezes: RTEtkezes()
         case .hangsuly: if let intake { RTHangsuly(model: intake) }
-        case .program: if let intake { RTProgram(model: intake) }
+        case .program: if let intake { RTProgram(model: intake, picked: $picked) }
         case .celok: RTCelok()
         case .kiegeszitok: RTKiegeszitok()
         case .receptek: RTReceptek()
@@ -1687,6 +1714,8 @@ struct RTHangsuly: View {
 
 struct RTProgram: View {
     let model: NewBlockModel
+    /// The split he picked; the wizard makes the template from it on „Tovább".
+    @Binding var picked: WireCandidate?
     @State private var shown: WireCandidates?
     @State private var chosen = 0
     var body: some View {
@@ -1701,6 +1730,7 @@ struct RTProgram: View {
                     ForEach(Array(c.candidates.enumerated()), id: \.element.splitKey) { i, candidate in
                         UjBlokkCandidateCard(candidate: candidate, limit: model.minutes, selected: chosen == i) {
                             withAnimation(.snappy) { chosen = i }
+                            picked = candidate
                         }
                     }
                 }
@@ -1716,6 +1746,7 @@ struct RTProgram: View {
             guard case .candidates(let c) = phase else { return }
             if shown?.candidates.map(\.splitKey) != c.candidates.map(\.splitKey) { chosen = c.candidates.firstIndex { $0.recommended } ?? 0 }
             shown = c
+            picked = c.candidates.indices.contains(chosen) ? c.candidates[chosen] : nil
         }
         .task { if model.phase == .editing { await model.refresh() } }
     }

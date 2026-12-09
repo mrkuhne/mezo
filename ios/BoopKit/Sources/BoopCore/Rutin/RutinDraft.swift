@@ -70,6 +70,8 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     // Mezociklus
     public var blockTemplateId: String?
     public var blockName: String?
+    /// What the template was made for (gym days · minutes · weeks); a later change of any of them makes it stale.
+    public var blockKey: String?
     // Étel
     public var meals = 4
     public var mealTimes: [Int] = []
@@ -89,6 +91,11 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public var bed = 22 * 60 + 30
 
     public init() {}
+
+    /// The inputs a block template depends on, as one comparable string.
+    public var blockInputs: String { "\(gymDays.keys.sorted().map(String.init).joined(separator: ","))|\(sessionMinutes)|\(weeks)" }
+    /// The saved template still matches the days, minutes and weeks he chose.
+    public var blockFresh: Bool { blockTemplateId != nil && blockKey == blockInputs }
 
     /// The gym slot's clock time.
     public static func slotMinute(_ slot: Int) -> Int { [7 * 60, 17 * 60, 19 * 60 + 30][min(max(slot, 0), 2)] }

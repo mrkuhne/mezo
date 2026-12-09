@@ -128,7 +128,7 @@ import BoopDesign
         set { draft.meals = newValue; draft.mealTimes = bestMeals(newValue) }
     }
     var cycle: Int { get { Self.modes.firstIndex(of: draft.nutritionMode) ?? 1 } set { draft.nutritionMode = Self.modes[newValue] } }
-    var blockBuilt: Bool { draft.blockTemplateId != nil }
+    var blockBuilt: Bool { draft.blockFresh }
     var wake: Int { get { draft.wake } set { draft.wake = newValue; draft.bed = bed } }
     var sleepSet: Int? { get { draft.sleepMinutes } set { draft.sleepMinutes = newValue; draft.bed = bed } }
     var anchor: Int { get { draft.anchor == "BED" ? 1 : 0 } set { draft.anchor = newValue == 1 ? "BED" : "WAKE" } }
