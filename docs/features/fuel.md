@@ -2,7 +2,7 @@
 title: Fuel (Nutrition)
 type: feature-domain
 status: done
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [fuel, kaja, kaja-score, frontend, data-layer, boop, b4-etel, day-plan, meal-photos, client-ref]
 key_files:
   - api/feature/fuel/fuel.yml
@@ -14,6 +14,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/train/service/ActivityEnergyModel.java
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
+
+> **2026-12-09 — `KajaDayFuelAdapter` (`mezo-r36n9.326`).** Meal-side adapter of train's `DayFuelPort`: the Aznapi mozgás page reads the Kaja day's eaten / burned kcal and protein through `KajaDayService.day(owner, date, false)`, so both pages show the same numbers. See [`train.md`](train.md) §4 *Day movement*.
 
 # Fuel (Nutrition) — Feature Documentation
 

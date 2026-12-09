@@ -2,7 +2,7 @@
 title: Me Area
 type: feature-domain
 status: mixed
-updated: 2026-11-25
+updated: 2026-12-09
 tags: [me, biometrics, progression, frontend, backend, data-layer, notification]
 key_files:
   - api/feature/goal/goal.yml
@@ -13,6 +13,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/people
 related: [dayclose, _platform-data-layer, _platform-design-system, _platform-notifications, today, insights, journal, companion, proactive, lifegoal, goal-engine]
 ---
+
+> **2026-12-09 — `AthleteBodyPort.weightOnOrBefore` (`mezo-r36n9.326`).** `TrainAthleteBodyAdapter` answers the latest weigh-in on or before a day (`WeightLogRepository.findFirstByCreatedByAndDeletedFalseAndDateLessThanEqualOrderByDateDescCreatedAtDesc`) — the body-weight share of the Aznapi mozgás muscular load. See [`train.md`](train.md) §4 *Day movement*.
 
 # Me Area — Feature Documentation
 

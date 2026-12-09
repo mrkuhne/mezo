@@ -93,7 +93,7 @@ public class LoggedSessionReadPort {
         return new LoggedSession(LoggedSession.Kind.GYM, w.getId(), null, start, end, minutes, null);
     }
 
-    private static LoggedSession sport(SportSessionEntity s, ZoneId zone) {
+    static LoggedSession sport(SportSessionEntity s, ZoneId zone) {
         Instant start = null;
         if (s.getTime() != null && !s.getTime().isBlank()) {
             try {
