@@ -73,10 +73,12 @@ class BoopChatSlice1IT extends AbstractIntegrationTest {
         MessageResponse answer = chatService.sendMessage(user, conversation, ask("Hogy aludtam?", SendMessageRequest.ModeEnum.THINKING));
 
         assertThat(answer.getMode()).isEqualTo(MessageResponse.ModeEnum.THINKING);
-        assertThat(answer.getFollowUps()).containsExactly(
-                "Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet");
+        // the answer never waits for them: they land on the row in the background after the commit
+        assertThat(answer.getFollowUps()).isEmpty();
         assertThat(lastRow(conversation, user).getAnswerMode()).isEqualTo("thinking");
-        assertThat(lastRow(conversation, user).getFollowUps()).hasSize(3);
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(10))
+                .untilAsserted(() -> assertThat(lastRow(conversation, user).getFollowUps()).containsExactly(
+                        "Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet"));
         // the stored answer reads back with the same fields (history / offline delivery)
         assertThat(conversationService.listMessages(user, conversation).getLast().getFollowUps()).hasSize(3);
     }
@@ -89,7 +91,8 @@ class BoopChatSlice1IT extends AbstractIntegrationTest {
         MessageResponse fast = chatService.sendMessage(user, conversation, ask("Gyorsan: mennyit aludtam?", SendMessageRequest.ModeEnum.FAST));
         assertThat(fast.getMode()).isEqualTo(MessageResponse.ModeEnum.FAST);
         assertThat(fast.getFollowUps()).isEmpty();
-        assertThat(lastRow(conversation, user).getFollowUps()).isNull();
+        org.awaitility.Awaitility.await().during(java.time.Duration.ofMillis(800)).atMost(java.time.Duration.ofSeconds(2))
+                .untilAsserted(() -> assertThat(lastRow(conversation, user).getFollowUps()).isNull());
 
         MessageResponse failing = chatService.sendMessage(user, conversation, ask("[fake-followups-fail] és ma?", null));
         assertThat(failing.getContent()).isNotBlank();

@@ -253,6 +253,26 @@ public final class ChatStore2 {
             let answerId = answer.id
             Task { await self.pollTurnMemory(threadId: t.id, userMessageId: q, answerId: answerId) }
         }
+        if let t = thread, answer.followUps.isEmpty, mode != .fast, preferences.followUps {
+            let answerId = answer.id
+            Task { await self.pollFollowUps(threadId: t.id, answerId: answerId) }
+        }
+    }
+
+    /// The suggested next questions are written in the background after the answer (mezo-r36n9.318): read the
+    /// conversation back a few times until they are on the answer.
+    func pollFollowUps(threadId: String, answerId: String) async {
+        for delay in [3.0, 4.0, 6.0] {
+            await sleep(delay)
+            guard thread?.id == threadId, messages.contains(where: { $0.id == answerId }) else { return }
+            if let loaded = try? await api.messages(threadId),
+               let fresh = loaded.first(where: { $0.id == answerId }), !fresh.followUps.isEmpty,
+               let i = messages.firstIndex(where: { $0.id == answerId }) {
+                messages[i].followUps = fresh.followUps
+                saveCache()
+                return
+            }
+        }
     }
 
     /// The open conversation's id, creating the day's own one (or the new thread, titled by its first question).

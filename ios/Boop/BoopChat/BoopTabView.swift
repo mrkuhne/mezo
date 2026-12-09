@@ -304,10 +304,7 @@ struct BoopTabView: View {
     }
 
     private func streaming(_ text: String) -> some View {
-        (Text(text).foregroundStyle(VK.ink) + Text(" ▍").foregroundStyle(VK.terheles))
-            .font(.body).lineSpacing(4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(text)
+        ChatRichText(text: text, cursor: true)
     }
 
     // MARK: - Asking

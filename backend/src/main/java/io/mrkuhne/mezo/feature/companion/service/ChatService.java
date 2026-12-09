@@ -228,6 +228,7 @@ public class ChatService {
     private final io.mrkuhne.mezo.feature.companion.config.ConversationRecallProperties conversationRecall;
     private final RelevantFacts relevantFacts;
     private final FollowUpSuggester followUpSuggester;
+    private final FollowUpStore followUpStore;
     private final ConversationHistory conversationHistory;
     private final PersonalContextAssembler personalContextAssembler;
     /** S8 (mezo-d6ivw.12) — "ezt ne jegyezd meg": the forget pre-screen's writer. */
@@ -602,13 +603,15 @@ public class ChatService {
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people);
     }
 
-    /** mezo-r36n9.18: stamps the answer mode and the suggested follow-ups on the answer row (Boop chat). */
+    /** mezo-r36n9.18: stamps the answer mode on the answer row; the follow-ups arrive later (mezo-r36n9.318). */
     private void finishAnswer(UUID userId, UUID conversationId, AiMessageEntity assistant, AnswerMode mode,
             String question, String answer) {
         assistant.setAnswerMode(mode.wire());
-        List<String> followUps = followUpSuggester.suggest(userId, conversationId, mode, question, answer);
-        assistant.setFollowUps(followUps.isEmpty() ? null : followUps);
         messageRepository.save(assistant);
+        // after commit, in the background — the app picks them up with its after-answer poll
+        UUID messageId = assistant.getId();
+        followUpSuggester.suggestLater(userId, conversationId, mode, question, answer,
+                found -> followUpStore.store(messageId, found));
     }
 
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */
