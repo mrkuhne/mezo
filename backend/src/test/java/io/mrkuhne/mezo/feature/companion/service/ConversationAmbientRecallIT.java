@@ -69,12 +69,12 @@ class ConversationAmbientRecallIT extends AbstractIntegrationTest {
         });
         assertThat(lastAssistantRow(conversation.getId(), userId).getRecalledMemories().items()).hasSize(1);
         // a confirmed fact that bears on the question joins the disclosure as kind=knowledge_fact
-        factPopulator.fact(userId, "Este fut, utána nehezen alszik el", "health", 1);
+        factPopulator.fact(userId, "Futás után rosszul alszik", "health", 1);
         MessageResponse withFact = chatService.sendMessage(userId, conversation.getId(),
                 request("[fake-embed:1] miért alszom rosszul futás után?"));
         assertThat(withFact.getRecalled()).anySatisfy(item -> {
             assertThat(item.getKind()).isEqualTo("knowledge_fact");
-            assertThat(item.getGist()).isEqualTo("Este fut, utána nehezen alszik el");
+            assertThat(item.getGist()).isEqualTo("Futás után rosszul alszik");
         });
         // the streamed path's prepare step carries the same recall
         var turn = chatService.prepareTurn(userId, conversation.getId(), request("[fake-embed:1] és tegnap?"));
