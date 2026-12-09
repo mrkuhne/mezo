@@ -3975,8 +3975,8 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
     the `weekly_score` shape — soft-delete-aware partial unique index on `(created_by, date)`) holds
     one live row per user+day, keyed by `inputsHash` — `sha256` over `"prompt|" + PROMPT_VERSION
     + "\n"` plus each dimension's `id|score|status` **and its `facts` (label/value pairs, in
-    emission order)** (fixed engine order) plus `base`. `PROMPT_VERSION` (currently `v2-warm`, A
-    napom S4) is bumped on any wording change to `SYSTEM_PROMPT`, so changing the prompt's voice
+    emission order)** (fixed engine order) plus `base`. `PROMPT_VERSION` (currently `v3-boop`, `mezo-r36n9.327`: the
+    prose and highlights never mention points, because the Boop app shows no score; was `v2-warm`, A napom S4) is bumped on any wording change to `SYSTEM_PROMPT`, so changing the prompt's voice
     invalidates every cached row at once and each regenerates in the new voice on its next read or
     warm-up pass — the same lever a schema change to the dimension/facts half of the key already
     used. The facts are in the key because they are shown to the model and the

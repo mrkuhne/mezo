@@ -22,6 +22,8 @@ A napi ritmus (B3, „Napi ritmus”) négy pillanatból áll:
 Minden kitöltés energiája egy **pötty** lesz a nap energiagörbéjén Boop jóslata mellett, azzal együtt, amit az
 órád abban a pillanatban mért. A **Napló** hely a napjaid listáját mutatja (az elmúlt 14 nap).
 
+- **Boop a napról** (2026-12-09): minden elmúlt nap Boop rövid értékelésével kezdődik — lásd [Boop a napról](../10-ai/boop-a-naprol.md).
+
 ## Hogyan működik
 Minden a telefonra mentődik először, és magától megy fel a szerverre, amikor van net. A háttérrendszer a meglévő
 check-in, cél- és naplórendszert használja, így a webes app is látja, amit a Boopban rögzítesz.

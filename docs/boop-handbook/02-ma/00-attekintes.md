@@ -31,6 +31,8 @@ Egy görgetésben, ebben a sorrendben:
 
 Egy területre a kör gömbjéről jutsz, nem innen.
 
+- **Boop a tegnapodról** (2026-12-09): a Boop-kártya alján egy sor a tegnapi nap rövid értékeléséhez — lásd [Boop a napról](../10-ai/boop-a-naprol.md).
+
 ## Hogyan működik
 A telefon a saját helyi dátumával lekéri a szervertől a napi összefoglalót. A szerver kiszámolja az öt pontszámot
 és az energiagörbét, egy olcsó AI-modell magyar mondatokat ír hozzá, és naponta egyszer eltárolja. A szakasz az

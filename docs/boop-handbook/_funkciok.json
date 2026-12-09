@@ -2114,11 +2114,15 @@
   "companion-napertekeles": {
     "cim": "Egy nap értékelése emberi szöveggel",
     "terulet": "Napló és napi ritmus",
-    "app": "Nincs még",
+    "app": "Kész",
     "mit_tud": "Egy lezárt napra a szerver pontozott értékelést ad, és AI-val rövid, tegeződő szöveget ír hozzá; éjjel előre elkészíti az utolsó pár napét.",
-    "app_megjegyzes": "A Napló napjai az appban értékelés és szöveg nélkül jelennek meg.",
-    "jegyek": [],
-    "kezikonyv": [],
+    "app_megjegyzes": "Az appban (2026-12-09): reggel a Ma oldal Boop-kártyájának alján a „Boop a tegnapodról” sor és lapja, a Naplóban minden elmúlt nap „Boop a napról” kártyája. Pontszám nélkül.",
+    "jegyek": [
+      "mezo-r36n9.327"
+    ],
+    "kezikonyv": [
+      "10-ai/boop-a-naprol"
+    ],
     "csomag": "companion"
   },
   "boop-nap-terve-es-idovonal": {
