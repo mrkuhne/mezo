@@ -180,7 +180,7 @@ class DayEvaluationApiIT extends ApiIntegrationTest {
      *  the key — a package-private constant this controller-package test can't reference directly,
      *  so the value is inlined and must move in lockstep with the service's own bump. */
     private static String inputsHash(DayEvaluationResponse response) throws NoSuchAlgorithmException {
-        StringBuilder sb = new StringBuilder("prompt|v2-warm\n");
+        StringBuilder sb = new StringBuilder("prompt|v3-boop\n");
         for (DayDimension d : response.getDimensions()) {
             sb.append(d.getId()).append('|')
                 .append(d.getScore() == null ? "" : d.getScore()).append('|')

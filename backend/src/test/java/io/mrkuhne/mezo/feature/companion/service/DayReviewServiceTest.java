@@ -753,6 +753,17 @@ class DayReviewServiceTest {
             .doesNotContain("2-3 bekezdés");       // the old length rule is gone
     }
 
+    @Test
+    void testSystemPrompt_shouldKeepPointsOutOfTheNarrative_whenTheAppShowsNoScore() {
+        // Boop a napról (mezo-r36n9.327, decision #213): the app shows the prose without the score,
+        // so the narrative and the highlights must never talk about points; the bump regenerates
+        // every cached review once in the new wording
+        assertThat(DayReviewService.PROMPT_VERSION).isEqualTo("v3-boop");
+        assertThat(DayReviewService.SYSTEM_PROMPT)
+            .contains("a narrative és a highlights SOHA nem említ pontot")
+            .contains("1-3 rövid mondat");
+    }
+
     // --- helpers ------------------------------------------------------------------------------
 
     /** The model is free to wrap its JSON in prose — the parser finds the object either way. */

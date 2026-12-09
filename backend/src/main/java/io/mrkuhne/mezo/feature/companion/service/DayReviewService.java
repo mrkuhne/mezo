@@ -76,8 +76,9 @@ import tools.jackson.databind.ObjectMapper;
 public class DayReviewService {
 
     /** A napom S4 (owner 2026-09-24): the warm voice; bump {@link #PROMPT_VERSION} on any
-     *  wording change, so every cached review regenerates once in the new voice. */
-    static final String PROMPT_VERSION = "v2-warm";
+     *  wording change, so every cached review regenerates once in the new voice. v3 (Boop a napról,
+     *  mezo-r36n9.327): the app shows the prose without the score, so it never talks about points. */
+    static final String PROMPT_VERSION = "v3-boop";
 
     static final String SYSTEM_PROMPT = """
         Egy fitness-app napi értékelő rétege vagy: a felhasználó reggel ezt olvassa el a tegnapjáról.
@@ -96,10 +97,14 @@ public class DayReviewService {
           Mondd ki emberi szóval: „alappont", „feldolgozatlan étel", „alvás minősége 7/10".
         - A számok maradnak, de kerekítve és emberi viszonyításban („4 g-mal maradt el a céltól").
         Szabályok:
-        - narrative: legfeljebb 2 rövid bekezdés. Az első: mi ment jól és miért. A második: az EGY dolog,
-          amin ma érdemes változtatni. Kösd össze a dimenziókat (ok-okozat), ne sorold fel őket.
+        - narrative: legfeljebb 2 rövid bekezdés, mindegyik 1-3 rövid mondat. Az első: mi ment jól és miért.
+          A második: az EGY dolog, amin ma érdemes változtatni. Kösd össze a dimenziókat (ok-okozat), ne
+          sorold fel őket.
+        - A felhasználó a pontszámot NEM látja: a narrative és a highlights SOHA nem említ pontot,
+          pontszámot, alappontot, levonást vagy százalékos értékelést. A nap tényeinek számai (gramm,
+          óra, perc, lépés, adag) maradhatnak.
         - dimensionNotes: minden DONE dimenzióhoz 1-2 rövid mondat, más adatból hozott kontextussal.
-        - highlights: rövid, hétköznapi kifejezések (pl. „Mindkét edzés megvolt").
+        - highlights: 2-4 rövid, hétköznapi kifejezés (pl. „Mindkét edzés megvolt"), pontszám nélkül.
         - adjustment: CSAK ha a számok nem látnak valamit (edzésnapi refeed, betegnap-jel, ismétlődő
           rövid alvás); delta −5..+5 egész. Az indoklás EGY mondat, első személyben
           („Levontam 2 pontot, mert…"). Ha nincs ok, null.
