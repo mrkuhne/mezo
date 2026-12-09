@@ -20,7 +20,10 @@ public struct ChatAPI: Sendable {
     /// „Nem ide illik” (`irrelevant`) or its undo (`useful`).
     public var memoryFeedback: @Sendable (_ runId: String, _ resultId: String, _ irrelevant: Bool) async throws -> Void
     public var turnMemory: @Sendable (_ threadId: String, _ userMessageId: String) async throws -> TurnMemory
-    public var decideCandidate: @Sendable (_ candidateId: String, _ accept: Bool) async throws -> Void
+    /// Returns the fact an accepted candidate became (what *Visszavonom* forgets).
+    public var decideCandidate: @Sendable (_ candidateId: String, _ accept: Bool) async throws -> String?
+    /// *Visszavonom* on a „Megjegyeztem” chip.
+    public var undoLearned: @Sendable (_ item: TurnMemory.Item) async throws -> Void
     public var preferences: @Sendable () async throws -> ChatPreferences
     /// Up to three ready questions for an empty conversation (the server builds them from the day).
     public var readyQuestions: @Sendable () async throws -> [String] = { [] }
@@ -37,13 +40,14 @@ public struct ChatAPI: Sendable {
                 react: @escaping @Sendable (String, ChatReaction?) async throws -> Void = { _, _ in },
                 memoryFeedback: @escaping @Sendable (String, String, Bool) async throws -> Void = { _, _, _ in },
                 turnMemory: @escaping @Sendable (String, String) async throws -> TurnMemory = { _, _ in TurnMemory() },
-                decideCandidate: @escaping @Sendable (String, Bool) async throws -> Void = { _, _ in },
+                decideCandidate: @escaping @Sendable (String, Bool) async throws -> String? = { _, _ in nil },
+                undoLearned: @escaping @Sendable (TurnMemory.Item) async throws -> Void = { _ in },
                 preferences: @escaping @Sendable () async throws -> ChatPreferences = { ChatPreferences() },
                 savePreferences: @escaping @Sendable (ChatPreferences) async throws -> Void = { _ in }) {
         self.threads = threads; self.create = create; self.messages = messages; self.send = send
         self.rename = rename; self.delete = delete; self.forgetLearned = forgetLearned; self.reactions = reactions
         self.react = react; self.memoryFeedback = memoryFeedback; self.turnMemory = turnMemory
-        self.decideCandidate = decideCandidate; self.preferences = preferences; self.savePreferences = savePreferences
+        self.decideCandidate = decideCandidate; self.undoLearned = undoLearned; self.preferences = preferences; self.savePreferences = savePreferences
     }
 }
 
@@ -65,7 +69,13 @@ public struct TurnMemory: Equatable, Sendable {
     public struct Item: Equatable, Sendable, Identifiable {
         public let id: String
         public let text: String
-        public init(id: String, text: String) { self.id = id; self.text = text }
+        /// A learned fact about a person (undone on the person's facts) …
+        public var personId: String?
+        /// … or the knowledge fact an accepted candidate became (undone by forgetting that fact).
+        public var factId: String?
+        public init(id: String, text: String, personId: String? = nil, factId: String? = nil) {
+            self.id = id; self.text = text; self.personId = personId; self.factId = factId
+        }
     }
     /// „Megjegyeztem”.
     public var learned: [Item] = []
@@ -155,14 +165,17 @@ extension ChatAPI {
                     operationID: "putMemoryRetrievalFeedback", body: try ChatWireIO.body(Put(action: irrelevant ? "irrelevant" : "useful")))
             },
             turnMemory: { id, messageId in
-                struct Fact: Decodable { let id: String?; let text: String? }
+                struct Fact: Decodable { let id: String?; let personId: String?; let personName: String?; let text: String? }
                 struct Candidate: Decodable { let id: String?; let candidateText: String? }
                 struct Item: Decodable { let refId: String?; let text: String? }
                 struct Wire: Decodable { let learned: [Fact]?; let proposed: [Candidate]?; let forgotten: [Item]? }
                 let w: Wire = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation/\(id)/turn-memory?messageId=\(messageId)",
                                                               operationID: "getTurnMemory"))
                 return TurnMemory(
-                    learned: (w.learned ?? []).compactMap { f in f.text.map { TurnMemory.Item(id: f.id ?? $0, text: $0) } },
+                    learned: (w.learned ?? []).compactMap { f in
+                        guard let id = f.id, let t = f.text else { return nil }
+                        let shown = f.personName.map { "\($0): \(t)" } ?? t
+                        return TurnMemory.Item(id: id, text: shown, personId: f.personId) },
                     proposed: (w.proposed ?? []).compactMap { c in
                         guard let id = c.id, let t = c.candidateText else { return nil }
                         return TurnMemory.Item(id: id, text: t) },
@@ -170,8 +183,17 @@ extension ChatAPI {
             },
             decideCandidate: { id, accept in
                 struct Decide: Encodable { let decision: String }
-                _ = try await raw.sendRaw(.post, "\(base)/fact/candidate/\(id)/decision", operationID: "decideFactCandidate",
-                                          body: try ChatWireIO.body(Decide(decision: accept ? "accept" : "reject")))
+                struct Decided: Decodable { let promotedFactId: String? }
+                let data = try await raw.sendRaw(.post, "\(base)/fact/candidate/\(id)/decision", operationID: "decideFactCandidate",
+                                                 body: try ChatWireIO.body(Decide(decision: accept ? "accept" : "reject")))
+                return (try? ChatJSON.decoder.decode(Decided.self, from: data))?.promotedFactId
+            },
+            undoLearned: { item in
+                if let person = item.personId {
+                    _ = try await raw.sendRaw(.delete, "/api/people/\(person)/facts/\(item.id)", operationID: "undoPersonFact")
+                } else if let fact = item.factId {
+                    _ = try await raw.sendRaw(.delete, "\(base)/fact/\(fact)", operationID: "forgetFact")
+                }
             },
             preferences: {
                 struct Wire: Decodable {

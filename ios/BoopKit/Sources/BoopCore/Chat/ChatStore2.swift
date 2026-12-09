@@ -315,14 +315,29 @@ public final class ChatStore2 {
         }
     }
 
-    /// „Megjegyezném” → Igen / Ne.
+    /// „Megjegyezném” → Igen / Ne. An accepted one moves to „Megjegyeztem” (and can be undone there).
     public func decide(_ candidate: TurnMemory.Item, accept: Bool, answerId: String) async {
         guard var memory = turnMemory[answerId] else { return }
+        let before = memory
         memory.proposed.removeAll { $0.id == candidate.id }
         if accept { memory.learned.append(candidate) }
-        let before = turnMemory[answerId]
         turnMemory[answerId] = memory
-        do { try await api.decideCandidate(candidate.id, accept) } catch { turnMemory[answerId] = before }
+        do {
+            let fact = try await api.decideCandidate(candidate.id, accept)
+            if accept, let fact, let i = turnMemory[answerId]?.learned.firstIndex(where: { $0.id == candidate.id }) {
+                turnMemory[answerId]?.learned[i].factId = fact
+            }
+        } catch {
+            turnMemory[answerId] = before
+        }
+    }
+
+    /// *Visszavonom* on a „Megjegyeztem” chip: Boop forgets it.
+    public func undo(_ learned: TurnMemory.Item, answerId: String) async {
+        guard let before = turnMemory[answerId] else { return }
+        turnMemory[answerId]?.learned.removeAll { $0.id == learned.id }
+        turnMemory[answerId]?.forgotten.append(learned)
+        do { try await api.undoLearned(learned) } catch { turnMemory[answerId] = before }
     }
 
     // MARK: - Threads

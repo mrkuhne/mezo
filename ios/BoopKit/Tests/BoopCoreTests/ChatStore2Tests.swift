@@ -193,6 +193,46 @@ struct ChatStore2Tests {
     }
 }
 
+@MainActor
+struct ChatTurnMemoryTests {
+    @Test func testPoll_stopsAfterThreeTries() async {
+        let calls = ChatCalls()
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          turnMemory: { _, _ in await calls.add("poll"); return TurnMemory() })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+        #expect(await calls.log.count == 3)
+        #expect(s.turnMemory["a"] == nil)
+    }
+
+    @Test func testUndo_forgetsTheAcceptedFact() async {
+        let calls = ChatCalls()
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          turnMemory: { _, _ in TurnMemory(proposed: [.init(id: "c1", text: "Este edz")]) },
+                          decideCandidate: { _, _ in "f9" },
+                          undoLearned: { item in await calls.add("undo:\(item.factId ?? "-")") })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+        await s.decide(.init(id: "c1", text: "Este edz"), accept: true, answerId: "a")
+        let learned = try! #require(s.turnMemory["a"]?.learned.first)
+        await s.undo(learned, answerId: "a")
+        #expect(await calls.log == ["undo:f9"])
+        #expect(s.turnMemory["a"]?.learned.isEmpty == true)
+        #expect(s.turnMemory["a"]?.forgotten.map(\.text) == ["Este edz"])
+    }
+
+    @Test func testPreferences_rollBackOnFailure() async {
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          savePreferences: { _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.save(ChatPreferences(personality: .strict, stepsOpen: true, followUps: false))
+        #expect(s.preferences == ChatPreferences())
+    }
+}
+
 struct SSEParserTests {
     @Test func testParser_splitsEventsAcrossChunkBoundaries() {
         var p = SSEParser()
