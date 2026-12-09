@@ -80,6 +80,9 @@ struct EdzesRoom: View {
     /// The Éves terv on screen (mezo-r36n9.113, `ios/Boop/EdzesTerv/EvesTerv/`): its own cover, the model riding on
     /// the item — a model kept in separate state was read as nil by a cover built in the same update.
     @State private var yearPlan: YearPlanCover?
+    /// With the Rutin on, a new block comes with a new Rutin (spec §7): the build card opens the Rutin wizard.
+    @Environment(RutinHub.self) private var rutinHub: RutinHub?
+    @State private var rutinLaunch: RutinLaunch?
     /// The year plan behind the Ma tab's Következik card; the card reads only a freshly loaded plan (`freshPlan`).
     @State private var year: YearPlanModel?
     /// The builder and the review zoom out of the button / card that opened them.
@@ -231,6 +234,9 @@ struct EdzesRoom: View {
                         .navigationTransition(.zoom(sourceID: PlanZoom.review, in: planZoom))
                 }
             }
+        }
+        .fullScreenCover(item: $rutinLaunch) { l in
+            if let rutinHub { RutinWizardCover(launch: l, hub: rutinHub) { Task { await refreshAfterMezo() } } }
         }
         .fullScreenCover(item: $yearPlan) { cover in
             EvesTervPage(model: cover.model) { yearPlan = nil }
@@ -454,6 +460,10 @@ struct EdzesRoom: View {
 
     /// Opens the Éves terv: the map, or the empty state that leads to creating one. A fresh model each time, so the map
     /// never opens on a stale plan from an earlier visit (the model falls back to the cached copy with its age).
+    private func openBuild() {
+        if RutinFeature.enabled, let rutinHub { rutinLaunch = rutinHub.startLaunch() } else { mezoFlow.cover = .list }
+    }
+
     private func openYearPlan() {
         guard let plan else { return }
         yearPlan = YearPlanCover(model: YearPlanModel(client: plan, cache: cache))
@@ -663,7 +673,7 @@ struct EdzesRoom: View {
             otherDay: { showOtherDays = true },
             takeToday: { released = []; Task { _ = await store?.pick(nil) } },
             openMezo: { mezoFlow.cover = .list },
-            buildOrStart: { mezoFlow.cover = .list },
+            buildOrStart: { openBuild() },
             openSport: { openDestination(.room(RoomEntry(.sport))) },
             logSport: { fulSportLog = true },
             customWorkout: { fulShow(.custom) },
@@ -684,7 +694,7 @@ struct EdzesRoom: View {
                 .id(date)
         case .plan:
             EdzesFulPlanLayer(onBack: { fulShow(nil) }, mezo: fulMezo,
-                              onBuild: { mezoFlow.cover = .list }, onOpenMezo: fulActions.openMezo)
+                              onBuild: { openBuild() }, onOpenMezo: fulActions.openMezo)
         case .custom:
             EdzesFulCustomLayer(onBack: { fulShow(nil) }, onStart: { id in
                 Task {
