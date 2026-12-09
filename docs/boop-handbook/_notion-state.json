@@ -452,7 +452,7 @@
     },
     "kezikonyv:01-alapok/elso-lepesek": {
       "page_id": "4168968e-752b-8122-9a3b-f35eb661b68c",
-      "hash": "a88966d9db9c"
+      "hash": "a89877034d19"
     },
     "kezikonyv:01-alapok/ertesitesek": {
       "page_id": "4168968e-752b-8165-9906-caa506eee81f",
@@ -600,15 +600,15 @@
     },
     "kezikonyv:04-terv/00-attekintes": {
       "page_id": "4168968e-752b-81c6-a15f-d115f1a8c6e1",
-      "hash": "12fb4aa98222"
+      "hash": "1eebb5869797"
     },
     "kezikonyv:04-terv/01-terv-keret": {
       "page_id": "4168968e-752b-8197-a22b-c72ced5647ab",
-      "hash": "8cfc2adc5526"
+      "hash": "c70b6ae09758"
     },
     "kezikonyv:04-terv/02-sulycel-celmotor": {
       "page_id": "4168968e-752b-817c-a592-ecb076252fc5",
-      "hash": "a08bfbc80b2f"
+      "hash": "7b417093e5dd"
     },
     "kezikonyv:04-terv/03-testsuly-trend": {
       "page_id": "4168968e-752b-819c-8bdf-c007ba2c2ce2",
@@ -660,7 +660,7 @@
     },
     "kezikonyv:05-alvas/06-lefekvesi-emlekezteto": {
       "page_id": "4168968e-752b-8173-b13a-c71c9de278d7",
-      "hash": "d48545d082f9"
+      "hash": "7f76c3dac7e2"
     },
     "kezikonyv:05-alvas/07-alvas-pontszam-es-forma": {
       "page_id": "4168968e-752b-8120-a533-fd811f2135b0",
@@ -684,7 +684,7 @@
     },
     "kezikonyv:06-etel/04-napi-keret": {
       "page_id": "4168968e-752b-8109-800f-e787a78acfe6",
-      "hash": "48758049c28f"
+      "hash": "4d28ec149f58"
     },
     "kezikonyv:06-etel/05-receptek": {
       "page_id": "4168968e-752b-816b-af92-d893e20f59e2",
@@ -2204,15 +2204,15 @@
     },
     "funkciok:season-oldal": {
       "page_id": "41e8968e-752b-8166-a1ba-c40db8998f5d",
-      "hash": "70743fed8822"
+      "hash": "345870c3750b"
     },
     "funkciok:season-uj-evad": {
       "page_id": "41e8968e-752b-8101-8c12-dc1e587ab600",
-      "hash": "06bea237cfdf"
+      "hash": "81abdeb45e48"
     },
     "funkciok:season-modositas": {
       "page_id": "41e8968e-752b-8175-a2c4-d66824bd8ed8",
-      "hash": "f58d8196f874"
+      "hash": "aefbd0c4ed37"
     },
     "funkciok:season-szabalyok": {
       "page_id": "41e8968e-752b-81fc-b6fa-f225dddf0d96",
@@ -2224,11 +2224,11 @@
     },
     "funkciok:season-blokk-kapu": {
       "page_id": "41e8968e-752b-81ac-9715-c13bf6170e9a",
-      "hash": "c20e370b6fb0"
+      "hash": "14c4cef9d8ba"
     },
     "funkciok:season-korabbi-evadok": {
       "page_id": "41e8968e-752b-81d5-9c79-cb6edadf37ac",
-      "hash": "6874fd0bc23b"
+      "hash": "bb39d06a2efe"
     },
     "funkciok:companion-negyedeves-attekintes": {
       "page_id": "41e8968e-752b-81af-9238-f19c8f0ed757",
@@ -2804,7 +2804,7 @@
     },
     "kezikonyv:07-edzes/18-uj-blokk-tervjeloltek": {
       "page_id": "41f8968e-752b-81d6-a72c-c6ba650c00ef",
-      "hash": "dfc4c4506854"
+      "hash": "bdd35bbe46d2"
     },
     "jegyek:mezo-r36n9.133": {
       "page_id": "41f8968e-752b-81dc-b519-d11a0e55afb6",
@@ -3184,7 +3184,7 @@
     },
     "kezikonyv:07-edzes/19-eves-terv": {
       "page_id": "4238968e-752b-813b-a01b-f5263571cc0c",
-      "hash": "093b0c217e28"
+      "hash": "99bcdb9826e7"
     },
     "funkciok:train-eves-terv": {
       "page_id": "4238968e-752b-819a-8797-d3a8583033cb",
@@ -3332,7 +3332,7 @@
     },
     "kezikonyv:07-edzes/20-mezociklusaim": {
       "page_id": "4248968e-752b-81d6-9999-cd970298e62b",
-      "hash": "6a2724c95d54"
+      "hash": "f85a4bc0fc27"
     },
     "jegyek:mezo-r36n9.184": {
       "page_id": "4258968e-752b-8120-9091-c0c8758e57be",
@@ -4568,7 +4568,7 @@
     },
     "kezikonyv:08-adatok/12-test-ful": {
       "page_id": "42f8968e-752b-8138-96fe-cfa0c50d39a4",
-      "hash": "2618c286a6e4"
+      "hash": "95bdffa296f6"
     },
     "jegyek:mezo-r36n9.288.9": {
       "page_id": "42f8968e-752b-81ec-8595-f781d22574eb",
@@ -4660,7 +4660,7 @@
     },
     "kezikonyv:06-etel/12-kaja-oldal": {
       "page_id": "42f8968e-752b-81a8-aa0f-dd85dd1457f3",
-      "hash": "68ee18986224"
+      "hash": "8be000b59ecf"
     },
     "funkciok:meal-kaja-nap": {
       "page_id": "42f8968e-752b-81b1-8e97-dc42bac666e0",
@@ -4876,7 +4876,7 @@
     },
     "kezikonyv:08-adatok/13-testadatok-celok": {
       "page_id": "4308968e-752b-8199-a48c-dab6c2db42c5",
-      "hash": "132dddd1f8df"
+      "hash": "ae1101d8247f"
     },
     "funkciok:train-mezociklus-eletut": {
       "page_id": "4308968e-752b-81fd-9904-fa911f4c61a1",
@@ -5121,6 +5121,22 @@
     "dontesek:d-2026-12-09-rutin-r8-etkezesi-kiegeszitesek": {
       "page_id": "4318968e-752b-8173-93b3-f14b18f4bb12",
       "hash": "4c8d32d1a1bc"
+    },
+    "kiadasok:c60489a7c": {
+      "page_id": "4318968e-752b-81dc-ba7f-f61a7d3bc64e",
+      "hash": "1b63af46ff6e"
+    },
+    "kiadasok:eaddeaf1f": {
+      "page_id": "4318968e-752b-81ea-8362-fece6b130956",
+      "hash": "ece9a049c23b"
+    },
+    "kiadasok:473f536ce": {
+      "page_id": "4318968e-752b-817b-9946-da921b9a05ba",
+      "hash": "f81357907746"
+    },
+    "kezikonyv:04-terv/11-rutin": {
+      "page_id": "4318968e-752b-815e-b532-ccf9637acb17",
+      "hash": "f8335b08cb0a"
     }
   }
 }
