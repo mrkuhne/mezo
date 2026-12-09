@@ -137,7 +137,6 @@ public class ConversationService {
         // mezo-r36n9.313: the photos sent in it go with it (the bytes are the only heavy, private part)
         List<UUID> photos = messageRepository
                 .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversationId, userId).stream()
-                .filter(m -> m.getPhotoIds() != null)
                 .flatMap(m -> m.getPhotoIds().stream())
                 .toList();
         imageStore.deleteAll(userId, photos);

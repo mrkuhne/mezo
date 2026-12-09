@@ -101,7 +101,7 @@ public class ChatPhotoService {
      * so a later turn can refer to "the photo from before" without the bytes being sent again.
      */
     public static String withPhotoNote(io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity row, String text) {
-        if (row.getPhotoIds() == null || row.getPhotoIds().isEmpty()) {
+        if (row.getPhotoIds().isEmpty()) {
             return text;
         }
         String note = row.getPhotoNote();

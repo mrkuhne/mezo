@@ -301,7 +301,7 @@ public class ChatService {
     private void attachPhotos(UUID userId, UUID conversationId, AiMessageEntity userRow, List<UUID> photoIds,
             String question) {
         if (!photoIds.isEmpty()) {
-            userRow.setPhotoIds(new java.util.ArrayList<>(photoIds));
+            userRow.setPhotoIds(photoIds);
             messageRepository.save(userRow);
             photoNoteWriter.writeLater(userId, conversationId, userRow.getId(), question, photoIds);
         }

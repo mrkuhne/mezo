@@ -21,6 +21,12 @@ public record TurnImages(String question, List<InlineImage> images) {
         images = images == null ? List.of() : List.copyOf(images);
     }
 
+    /** The line put before a question that carries photos: answer from them, never log anything on its own. */
+    public static String instruction(int count) {
+        return "[A felhasználó " + count + " képet csatolt ehhez a kérdéshez. A képek alapján válaszolj. Semmit ne "
+            + "rögzíts és ne állíts rögzítettnek magadtól; ha ételt látsz, legfeljebb ajánld fel, hogy rögzítheti.]\n";
+    }
+
     /** The binding of this thread — {@link #NONE} outside a chat turn with photos. */
     public static TurnImages current() {
         TurnImages bound = CURRENT.get();

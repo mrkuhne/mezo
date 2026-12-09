@@ -484,9 +484,10 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
             .system(systemPrompt)
             .messages(messages)
             .user(u -> {
-                u.text(userMessage);
                 // mezo-r36n9.313: the photos sent with this turn's question ride its user message
-                for (InlineImage img : TurnImages.current().imagesFor(userMessage)) {
+                List<InlineImage> turnPhotos = TurnImages.current().imagesFor(userMessage);
+                u.text(turnPhotos.isEmpty() ? userMessage : TurnImages.instruction(turnPhotos.size()) + userMessage);
+                for (InlineImage img : turnPhotos) {
                     u.media(Media.builder()
                         .mimeType(MimeTypeUtils.parseMimeType(img.mimeType()))
                         .data(new ByteArrayResource(img.bytes()))

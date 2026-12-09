@@ -72,8 +72,7 @@ public interface CompanionMapper {
                 .followUps(entity.getFollowUps() == null ? new java.util.ArrayList<>()
                         : new java.util.ArrayList<>(entity.getFollowUps()))
                 // mezo-r36n9.313: the photos sent with a question
-                .photoIds(entity.getPhotoIds() == null ? new java.util.ArrayList<>()
-                        : new java.util.ArrayList<>(entity.getPhotoIds()))
+                .photoIds(new java.util.ArrayList<>(entity.getPhotoIds()))
                 .degraded(entity.isDegraded())
                 .turnUserMessageId(turnUserMessageId)
                 .build();
