@@ -2159,5 +2159,21 @@
       "mezo-r36n9.326"
     ],
     "mi_valtozott": "Az edzés lezárásának második oldalán ugyanaz az edzésblokk látszik, mint az Aznapi mozgás oldalon: idő, kalória, megmozgatott súly, a gyakorlatok sorozatonként. Amint a szerver feldolgozta a lezárást, megjelenik az összevetés a legutóbbi azonos edzéssel, a „Mennyire volt kemény” és a nap rövid összesítője. Net nélkül a helyben összerakott blokk marad."
+  },
+  "02594ca53": {
+    "cim": "Képet is küldhetsz Boopnak a beszélgetésben",
+    "datum": "2026-12-09",
+    "verzio": "3.73.0",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer",
+      "AI"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.313"
+    ],
+    "mi_valtozott": "A beszélgetés + gombjával fotót készíthetsz vagy galériaképet választhatsz (legfeljebb négyet egy kérdéshez), és Boop a képek alapján válaszol: ételről, gépről, képernyőképről. Magától semmit nem rögzít. A képek a beszélgetésben maradnak, egy koppintással teljes képernyőn nyílnak, és Boop később is emlékszik, mi volt rajtuk. Net nélkül képes kérdés nem megy el, a képek a beíróban maradnak."
   }
 }
