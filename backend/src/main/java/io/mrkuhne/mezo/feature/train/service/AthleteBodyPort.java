@@ -22,6 +22,9 @@ public interface AthleteBodyPort {
      */
     Optional<AthleteBody> bodyAt(UUID userId, LocalDate date);
 
+    /** The latest weigh-in on or before {@code date} (mezo-r36n9.326), or empty when there is none. */
+    Optional<BigDecimal> weightOnOrBefore(UUID userId, LocalDate date);
+
     /**
      * @param weightKg the latest weigh-in
      * @param sex {@code M|F} as stored on the profile

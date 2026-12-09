@@ -45,4 +45,11 @@ public class TrainAthleteBodyAdapter implements AthleteBodyPort {
         return Optional.of(new AthleteBody(
             weight.getWeightKg(), profile.getSex(), age, profile.getBodyFatPct(), bmr));
     }
+
+    @Override
+    public Optional<BigDecimal> weightOnOrBefore(UUID userId, LocalDate date) {
+        return weightLogRepository
+            .findFirstByCreatedByAndDeletedFalseAndDateLessThanEqualOrderByDateDescCreatedAtDesc(userId, date)
+            .map(WeightLogEntity::getWeightKg);
+    }
 }
