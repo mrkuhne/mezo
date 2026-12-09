@@ -134,7 +134,7 @@ extension RTModel {
         if let i = draft.allowedRecipeIds.firstIndex(of: id) { draft.allowedRecipeIds.remove(at: i) } else { draft.allowedRecipeIds.append(id) }
     }
     /// 1 reggeli · 2 ebéd · 3 vacsora · 4 nasi; 0 = anything.
-    static func mealKind(_ r: Recipe) -> Int {
+    nonisolated static func mealKind(_ r: Recipe) -> Int {
         switch (r.slot ?? r.category).lowercased() {
         case "breakfast", "reggeli": 1
         case "lunch", "ebed", "ebéd", "main": 2

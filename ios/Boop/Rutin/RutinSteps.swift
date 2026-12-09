@@ -191,7 +191,7 @@ struct RTWizard: View {
         case .kamra: RTKamra()
         case .menu: RTMenu()
         case .alvas: RTAlvas()
-        case .jovahagy: RTJovahagy()
+        case .jovahagy: RTJovahagy(go: { step in if let i = rtFlow.firstIndex(of: step) { index = i } })
         default: EmptyView()
         }
     }
@@ -1029,149 +1029,155 @@ struct RTWrap: Layout {
 
 // MARK: - 13 Receptek
 
-struct RTRecipe: Identifiable { let id: Int, name: String, meal: Int, kcal: Int, protein: Int, art: String, tint: Color; var fresh = false }
-
-let rtRecipes: [RTRecipe] = [
-    RTRecipe(id: 0, name: "Csirkés rizstál", meal: 2, kcal: 620, protein: 48, art: "ikon-facts", tint: VK.terheles2),
-    RTRecipe(id: 1, name: "Zabkása áfonyával", meal: 1, kcal: 480, protein: 32, art: "ikon-morning", tint: VK.carbs),
-    RTRecipe(id: 2, name: "Lazac édesburgonyával", meal: 3, kcal: 690, protein: 44, art: "ikon-evening", tint: VK.protein),
-    RTRecipe(id: 3, name: "Túrós palacsinta", meal: 1, kcal: 520, protein: 36, art: "ikon-react-good", tint: VK.fat),
-    RTRecipe(id: 4, name: "Marhás tészta", meal: 2, kcal: 710, protein: 46, art: "ikon-facts", tint: VK.worse),
-    RTRecipe(id: 5, name: "Tojásrántotta pirítóssal", meal: 1, kcal: 450, protein: 30, art: "ikon-morning", tint: VK.terheles),
-    RTRecipe(id: 6, name: "Pulykás wrap", meal: 3, kcal: 560, protein: 42, art: "ikon-evening", tint: VK.regen),
-    RTRecipe(id: 7, name: "Görög joghurt mézzel", meal: 4, kcal: 280, protein: 22, art: "ikon-react-good", tint: VK.alvas)]
+/// The tint and art a recipe card wears, by the meal it is for.
+@MainActor func rtRecipeLook(_ r: Recipe) -> (Color, String) {
+    switch RTModel.mealKind(r) {
+    case 1: (VK.carbs, "ikon-morning")
+    case 2: (VK.terheles2, "ikon-facts")
+    case 3: (VK.protein, "ikon-evening")
+    case 4: (VK.alvas, "ikon-react-good")
+    default: (VK.regen, "ikon-facts")
+    }
+}
 
 struct RTRecipeCard: View {
-    let r: RTRecipe, on: Bool
+    let r: Recipe, on: Bool
     let tap: () -> Void
     var body: some View {
+        let look = rtRecipeLook(r), m = r.perServing
         Button(action: tap) {
             VStack(alignment: .leading, spacing: 8) {
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(LinearGradient(colors: [r.tint.opacity(0.85), r.tint.opacity(0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(LinearGradient(colors: [look.0.opacity(0.85), look.0.opacity(0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(height: 112)
-                    .overlay { VKGlossIcon(symbol: "circle", hue: .white, size: 26, art: r.art).frame(width: 60, height: 60) }
+                    .overlay { VKGlossIcon(symbol: "circle", hue: .white, size: 26, art: look.1).frame(width: 60, height: 60) }
                     .overlay(alignment: .topTrailing) { RTTick(color: on ? VK.regen : .white, size: 26, filled: on).padding(10).scaleEffect(on ? 1.15 : 1) }
-                    .overlay(alignment: .topLeading) {
-                        if r.fresh { Text("Boop írta").font(.caption2.weight(.bold)).foregroundStyle(VK.onHue).padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(VK.alvas)).padding(10) }
-                    }
                     .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(VK.regen, lineWidth: on ? 3 : 0) }
                 Text(r.name).font(.headline).foregroundStyle(VK.ink).lineLimit(2).multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
-                Text("\(r.kcal) kcal · \(r.protein) g fehérje").font(.caption).foregroundStyle(VK.ink2)
+                Text(m.kcal > 0 ? "\(rtNum(m.kcal)) kcal · \(rtNum(m.p)) g fehérje" : "még nincs kalóriája").font(.caption).foregroundStyle(VK.ink2)
             }
             .opacity(on ? 1 : 0.75)
         }
         .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityLabel("\(r.name), \(rtNum(m.kcal)) kalória")
         .animation(.spring(duration: 0.35, bounce: 0.5), value: on)
         .sensoryFeedback(.selection, trigger: on)
     }
 }
 
-struct RTReceptek: View {
-    @State private var picked: Set<Int> = [0, 1, 2]
-    @State private var filter = 0
-    @State private var extra: [RTRecipe] = []
-    @State private var writing = false
-    var all: [RTRecipe] { extra + rtRecipes }
+/// Opens Boop's recipe workshop; a saved recipe lands in his library and is picked for the menu at once.
+struct RTWorkshopButton: View {
+    @Environment(RTModel.self) private var d
+    let title: String, line: String, ask: String
+    var filled = false
+    @State private var open = false
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("\(picked.count)").font(.system(size: 54, weight: .bold, design: .rounded)).foregroundStyle(VK.ink).contentTransition(.numericText(value: Double(picked.count)))
-            Text("recept kiválasztva").foregroundStyle(VK.ink2)
-            Spacer()
-            Text(picked.count >= 8 ? "bőven elég" : "legalább 8 kell egy változatos héthez").font(.caption).foregroundStyle(picked.count >= 8 ? VK.better : VK.terheles2)
-                .multilineTextAlignment(.trailing).frame(maxWidth: 130, alignment: .trailing)
-        }
-        ScrollView(.horizontal, showsIndicators: false) {
-            RTPills(items: ["Mind", "Reggeli", "Ebéd", "Vacsora", "Snack"], on: $filter, hue: VKHue.kaja.strong)
-        }.scrollClipDisabled()
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible())], spacing: 18) {
-            ForEach(all.filter { filter == 0 || $0.meal == filter }) { r in
-                RTRecipeCard(r: r, on: picked.contains(r.id)) { if picked.contains(r.id) { picked.remove(r.id) } else { picked.insert(r.id) } }
-                    .transition(.scale(scale: 0.6).combined(with: .opacity))
-            }
-        }
-        Button {
-            writing = true
-            Task {
-                try? await Task.sleep(for: .milliseconds(1600))
-                withAnimation(.spring(duration: 0.6, bounce: 0.4)) {
-                    extra = [RTRecipe(id: 100 + extra.count, name: "Csirkés quesadilla", meal: 3, kcal: 610, protein: 45, art: "ikon-evening", tint: VK.alvas, fresh: true),
-                             RTRecipe(id: 101 + extra.count, name: "Proteines banánkenyér", meal: 4, kcal: 320, protein: 24, art: "ikon-react-good", tint: VK.alvas2, fresh: true)] + extra
-                    filter = 0; writing = false
-                }
-            }
-        } label: {
+        Button { open = true } label: {
             HStack(spacing: 12) {
-                RTOrb(size: 22, sparks: writing).frame(width: 40, height: 40)
+                RTOrb(size: 22, hue: filled ? .white : VK.terheles2).frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(writing ? "Boop recepteket ír…" : "Írj nekem új recepteket").font(.headline).foregroundStyle(VK.ink)
-                    Text("A célodhoz, a makróidhoz és a korlátozásaidhoz").font(.footnote).foregroundStyle(VK.ink2)
+                    Text(title).font(.headline).foregroundStyle(filled ? VK.onHue : VK.ink)
+                    if !line.isEmpty { Text(line).font(.footnote).foregroundStyle(filled ? VK.onHue.opacity(0.85) : VK.ink2) }
                 }
                 Spacer()
             }
-            .padding(16).background { VKGlass(radius: 24) }.vkTint(VK.alvas, strength: 0.2)
-        }.buttonStyle(.plain).disabled(writing)
+            .padding(16)
+            .background { if filled { RoundedRectangle(cornerRadius: 24).fill(VKHue.kaja.strong) } else { VKGlass(radius: 24) } }
+            .vkTint(VK.alvas, strength: filled ? 0 : 0.2)
+        }
+        .buttonStyle(.plain).disabled(d.food == nil)
+        .sheet(isPresented: $open) {
+            RecipeWorkshopSheet(food: d.food, profile: d.sensitivity, ask: ask) { saved in
+                Task {
+                    await d.reloadRecipes()
+                    if !d.isPicked(saved) { d.togglePick(saved) }
+                }
+                open = false
+            }
+        }
+    }
+}
+
+struct RTReceptek: View {
+    @Environment(RTModel.self) private var d
+    @State private var filter = 0
+    var body: some View {
+        let picked = d.pickedRecipes.count
+        let shown = d.recipes.filter { filter == 0 || RTModel.mealKind($0) == filter }
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("\(picked)").font(.system(size: 54, weight: .bold, design: .rounded)).foregroundStyle(VK.ink).contentTransition(.numericText(value: Double(picked)))
+            Text("recept kiválasztva").foregroundStyle(VK.ink2)
+            Spacer()
+            Text(picked >= 8 ? "bőven elég" : "legalább 8 kell egy változatos héthez").font(.caption).foregroundStyle(picked >= 8 ? VK.better : VK.terheles2)
+                .multilineTextAlignment(.trailing).frame(maxWidth: 130, alignment: .trailing)
+        }
+        if d.recipes.isEmpty {
+            if d.foodNet == .loading {
+                HStack(spacing: 10) { ProgressView(); Text("Töltöm a receptjeidet").foregroundStyle(VK.ink2) }.frame(maxWidth: .infinity, minHeight: 100)
+            } else if d.foodNet == .live {
+                RTInfo(title: "Még nincs recepted", line: "Írjak párat? A célodhoz, a makróidhoz és a korlátozásaidhoz igazítom őket.", art: "ikon-facts", hue: VKHue.kaja.strong)
+            } else {
+                RTInfo(title: "A receptjeidet most nem érem el", line: "Net nélkül ez a lépés kimarad; a menüt jóváhagyás után akkor is összeállítom.")
+                Button("Újra") { Task { await d.loadFood() } }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+            }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                RTPills(items: ["Mind", "Reggeli", "Ebéd", "Vacsora", "Nasi"], on: $filter, hue: VKHue.kaja.strong)
+            }.scrollClipDisabled()
+            if shown.isEmpty {
+                Text("Ebben a csoportban nincs recepted.").font(.footnote).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible())], spacing: 18) {
+                ForEach(shown) { r in
+                    RTRecipeCard(r: r, on: d.isPicked(r)) { withAnimation(.snappy) { d.togglePick(r) } }
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                }
+            }
+        }
+        RTWorkshopButton(title: "Írj nekem új recepteket", line: "A célodhoz, a makróidhoz és a korlátozásaidhoz",
+                         ask: "Írj egy receptet, ami illik a napi célomhoz: \(rtNum(d.base)) kcal és \(rtNum(d.protein)) g fehérje naponta, \(d.meals) étkezésre elosztva.")
     }
 }
 
 // MARK: - 14 Kamra
 
 struct RTKamra: View {
-    @State private var picked: Set<Int> = [0, 1, 2, 3]
-    @State private var phase = 0     // 0 idle · 1 writing · 2 done
-    @State private var typed = 0
-    @State private var saved: Set<Int> = []
-    let items = ["Csirkemell", "Bulgur", "Brokkoli", "Joghurt", "Tojás", "Rizs", "Paradicsom", "Tonhal", "Zabpehely", "Túró", "Édesburgonya", "Spenót"]
-    let results = [("Bulgurtál csirkével és joghurtos brokkolival", "640 kcal · 52 g fehérje · 25 perc"), ("Csirkés-brokkolis rizottó bulgurból", "590 kcal · 47 g fehérje · 30 perc")]
+    @Environment(RTModel.self) private var d
+    @State private var items: [String] = []
+    @State private var picked: Set<Int> = []
+    @State private var loaded = false
     var body: some View {
-        RTSection(title: "Mi van otthon?", trailing: "\(picked.count) kijelölve") {
-            RTFlow(items: items) { i in
-                let on = picked.contains(i)
-                Button { withAnimation(.spring(duration: 0.35, bounce: 0.5)) { if on { picked.remove(i) } else { picked.insert(i) } } } label: {
-                    RTHopChipLabel(text: items[i], on: on, hopping: phase == 1 && on, delay: Double(i) * 0.07)
-                }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
-            }
-            Text("A kamrádból töltöttem be. Ami elfogyott, vedd ki.").font(.footnote).foregroundStyle(VK.ink2)
-        }
-        Button {
-            phase = 1; typed = 0
-            Task {
-                try? await Task.sleep(for: .milliseconds(1800))
-                withAnimation(.spring(duration: 0.6, bounce: 0.3)) { phase = 2 }
-                for i in 1...results[0].0.count { try? await Task.sleep(for: .milliseconds(20)); typed = i }
-            }
-        } label: {
-            HStack(spacing: 12) {
-                RTOrb(size: 22, sparks: phase == 1, hue: .white).frame(width: 40, height: 40)
-                Text(phase == 1 ? "Boop főz valamit…" : phase == 2 ? "Kérek még kettőt" : "Írj recepteket ezekből").font(.headline).foregroundStyle(VK.onHue)
-                Spacer()
-            }
-            .padding(.horizontal, 16).padding(.vertical, 10).background(RoundedRectangle(cornerRadius: 24).fill(VKHue.kaja.strong))
-        }.buttonStyle(.plain).disabled(phase == 1 || picked.count < 2)
-        if phase == 2 {
-            RTSection(title: "Boop receptjei", trailing: "\(saved.count) elmentve") {
-                ForEach(results.indices, id: \.self) { i in
-                    let on = saved.contains(i)
-                    HStack(spacing: 14) {
-                        RoundedRectangle(cornerRadius: 18).fill(LinearGradient(colors: [VK.alvas.opacity(0.8), VKHue.kaja.strong.opacity(0.4)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                            .frame(width: 84, height: 84)
-                            .overlay { VKGlossIcon(symbol: "circle", hue: .white, size: 22, art: "ikon-facts").frame(width: 50, height: 50) }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(i == 0 ? String(results[0].0.prefix(typed)) : results[1].0).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                            Text(results[i].1).font(.footnote).foregroundStyle(VK.ink2)
-                            Button { withAnimation(.spring(duration: 0.35, bounce: 0.5)) { if on { saved.remove(i) } else { saved.insert(i) } } } label: {
-                                Text(on ? "Elmentve a receptjeidhez" : "Elmentem").font(.subheadline.weight(.semibold)).foregroundStyle(on ? VK.onHue : VK.ink)
-                                    .padding(.horizontal, 14).padding(.vertical, 7).background(Capsule().fill(on ? VK.regen : VK.track))
-                            }.buttonStyle(.plain)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .rtIn(i * 3)
+        if !loaded {
+            HStack(spacing: 10) { ProgressView(); Text("Benézek a kamrádba").foregroundStyle(VK.ink2) }.frame(maxWidth: .infinity, minHeight: 100)
+                .task { await load() }
+        } else if items.isEmpty {
+            RTInfo(title: "Üres a kamrád", line: "Az Étel › Kamra oldalon felveheted, mi van otthon, és utána abból is írok recepteket.", art: "ikon-gallery", hue: VKHue.kaja.strong)
+        } else {
+            RTSection(title: "Mi van otthon?", trailing: "\(picked.count) kijelölve") {
+                RTFlow(items: items) { i in
+                    let on = picked.contains(i)
+                    Button { withAnimation(.spring(duration: 0.35, bounce: 0.5)) { if on { picked.remove(i) } else { picked.insert(i) } } } label: {
+                        RTHopChipLabel(text: items[i], on: on, hopping: false, delay: Double(i) * 0.07)
+                    }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
                 }
+                Text("A kamrádból töltöttem be. Ami elfogyott, vedd ki.").font(.footnote).foregroundStyle(VK.ink2)
             }
-            .transition(.opacity.combined(with: .move(edge: .bottom)))
+            let chosen = picked.sorted().map { items[$0] }
+            RTWorkshopButton(title: "Írj recepteket ezekből", line: chosen.count < 2 ? "Jelölj ki legalább kettőt" : "Amit elmentesz, bekerül a menüdbe",
+                             ask: "Írj egy receptet főleg ezekből: \(chosen.joined(separator: ", ")).", filled: true)
+                .disabled(chosen.count < 2)
         }
         RTInfo(title: "Ez később is megy", line: "Az Étel oldalon bármikor kérhetsz receptet abból, ami épp otthon van.", art: "ikon-gallery", hue: VKHue.kaja.strong)
+    }
+
+    func load() async {
+        defer { loaded = true }
+        if let food = d.food, let rows = try? await food.pantry() {
+            items = Array(rows.filter { $0.onShelf && $0.kind.lowercased() != "supplement" }.map(\.name).prefix(24))
+        } else if d.food == nil {
+            items = ["Csirkemell", "Bulgur", "Brokkoli", "Joghurt", "Tojás", "Rizs", "Paradicsom", "Zabpehely"]
+        }
+        picked = Set(items.indices.prefix(4))
     }
 }
 
@@ -1310,45 +1316,68 @@ struct RTDayStrip: View {
 
 struct RTJovahagy: View {
     @Environment(RTModel.self) private var d
+    var go: (RutinStep) -> Void = { _ in }
+    static func date(_ day: Date) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "MMM d., EEEE"
+        return f.string(from: day)
+    }
     var body: some View {
+        let start = d.draft.startDate(today: d.clock(), calendar: .current)
+        let end = Calendar.current.date(byAdding: .day, value: d.draft.weeks * 7 - 1, to: start) ?? start
+        let kcals = (0..<7).map { d.dayKcal($0) }
+        let short = ["creatine": "kreatin", "vitd": "D-vitamin", "omega3": "omega-3", "caffeine": "koffein"]
+        let supps = d.activeSupplements.compactMap { short[$0.key] } + d.ownSupplements.filter(\.on).map { String($0.key.dropFirst(4)) }
+        let avoid = d.excluded.sorted().compactMap { RTModel.sensitivityNames[$0]?.lowercased() }
         HStack(spacing: 16) {
             RTOrb(size: 40, sparks: true).frame(width: 74, height: 74)
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(rtGoals[d.goal].0) · \(Int(d.weeks)) hét").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                Text("dec. 14., hétfő → \(Int(d.weeks) == 8 ? "febr. 7." : "\(Int(d.weeks)) hét múlva")").font(.subheadline).foregroundStyle(VK.ink2)
+                Text("\(d.draft.goal.title) · \(d.draft.weeks) hét").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                Text("\(Self.date(start)) → \(Self.date(end))").font(.subheadline).foregroundStyle(VK.ink2)
             }
             Spacer()
         }
+        .accessibilityElement(children: .combine)
         HStack(spacing: 6) {
             ForEach(0..<7, id: \.self) { i in
                 let kind = d.dayKind(i)
                 VStack(spacing: 5) {
                     Text(rtDays[i]).font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
                     Circle().fill(kind == "Edzés" ? VK.terheles : kind == "Sport" ? VK.regen : kind == "Dupla" ? VK.terheles2 : VK.track).frame(width: 30, height: 30)
-                    Text(rtNum(d.dayKcal(i))).font(.system(size: 9, weight: .semibold).monospacedDigit()).foregroundStyle(VK.ink2)
+                    Text(rtNum(kcals[i])).font(.system(size: 9, weight: .semibold).monospacedDigit()).foregroundStyle(VK.ink2)
                 }.frame(maxWidth: .infinity).rtIn(i)
+                .accessibilityElement(children: .combine)
             }
         }
         RTGroup {
-            sum("ikon-trend", VK.terheles, "\(rtNum(d.base)) – \(rtNum((0..<7).map { d.dayKcal($0) }.max() ?? d.base)) kcal", "\(rtNum(d.protein)) g fehérje · \(["minden nap ugyanannyi", "napokhoz igazítva", "erős ciklus"][d.cycle])")
+            sum("ikon-trend", VK.terheles, kcals.min() == kcals.max() ? "\(rtNum(kcals[0])) kcal naponta" : "\(rtNum(kcals.min() ?? 0)) – \(rtNum(kcals.max() ?? 0)) kcal",
+                "\(rtNum(d.protein)) g fehérje · \(["minden nap ugyanannyi", "napokhoz igazítva", "erősen napokhoz igazítva"][RTModel.modes.firstIndex(of: d.draft.nutritionMode) ?? 1])", .hatas)
             RTLine()
-            sum("ikon-load", VK.terheles, "Felső–alsó blokk, heti \(d.gym) nap", "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]) · \([45, 60, 75, 90][d.minutes]) perc · + \(d.volley) röplabda")
+            sum("ikon-load", VK.terheles, d.draft.gymDays.isEmpty ? "Még nincs edzésnap" : "\(d.draft.blockName ?? "Edzésblokk"), heti \(d.draft.gymDays.count) nap",
+                "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]) · \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? " · + \(d.volley) sport" : ""), .program)
             RTLine()
-            sum("ikon-facts", VKHue.kaja.strong, "\(d.meals) étkezés · heti menü", "8 recept · laktózérzékeny")
+            sum("ikon-facts", VKHue.kaja.strong, "\(d.meals) étkezés · heti menü",
+                ([d.pickedRecipes.isEmpty ? "Boop választ receptet" : "\(d.pickedRecipes.count) recept"] + (avoid.isEmpty ? [] : ["kerülöd: " + avoid.joined(separator: ", ")])).joined(separator: " · "), .receptek)
             RTLine()
-            sum("ikon-supplements", VKHue.kaja.strong, "3 kiegészítő", "kreatin, halolaj, D-vitamin")
+            sum("ikon-supplements", VKHue.kaja.strong, supps.isEmpty ? "Nincs kiegészítő" : "\(supps.count) kiegészítő", supps.joined(separator: ", "), .kiegeszitok)
             RTLine()
-            sum("ikon-sleep-time", VK.alvas, "\(d.sleepText) alvás", "\(d.bedtime) – \(rtTime(d.wake))")
+            sum("ikon-sleep-time", VK.alvas, "\(d.sleepText) alvás", "\(d.bedtime) – \(rtTime(d.wake))", .alvas)
         }
-        Text("Jóváhagyás után minden egyszerre áll be. Addig semmi nem változik az appban.").font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+        Text(d.draft.seasonId != nil ? "Jóváhagyás után a változás azonnal él." : "Jóváhagyás után minden egyszerre áll be. Addig semmi nem változik az appban.")
+            .font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
     }
-    func sum(_ art: String, _ hue: Color, _ t: String, _ l: String) -> some View {
-        HStack(spacing: 12) {
-            VKGlossIcon(symbol: "circle", hue: hue, size: 15, art: art).frame(width: 36, height: 36)
-            VStack(alignment: .leading, spacing: 2) { Text(t).font(.headline).foregroundStyle(VK.ink); Text(l).font(.footnote).foregroundStyle(VK.ink2) }
-            Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(VK.ink3)
+    func sum(_ art: String, _ hue: Color, _ t: String, _ l: String, _ step: RutinStep) -> some View {
+        Button { go(step) } label: {
+            HStack(spacing: 12) {
+                VKGlossIcon(symbol: "circle", hue: hue, size: 15, art: art).frame(width: 36, height: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t).font(.headline).foregroundStyle(VK.ink)
+                    if !l.isEmpty { Text(l).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
+                }
+                Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(VK.ink3)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14).contentShape(Rectangle())
         }
-        .padding(.horizontal, 16).padding(.vertical, 14)
+        .buttonStyle(.plain).accessibilityHint("Visszavisz ehhez a lépéshez")
     }
 }
 
@@ -1610,25 +1639,29 @@ struct RTMenu: View {
     @State private var day = 0
     @State private var filled = 0
     @State private var swaps: [Int: Int] = [:]
-    let names = ["Zabkása áfonyával", "Csirkés rizstál", "Görög joghurt mézzel", "Lazac édesburgonyával", "Tojásrántotta pirítóssal", "Marhás tészta",
-                 "Túrós palacsinta", "Pulykás wrap", "Csirkés quesadilla", "Bulgurtál csirkével"]
-    let gaps: Set<Int> = [11, 23, 27]
-    func recipe(_ k: Int) -> String { names[(k * 3 + (swaps[k] ?? 0) + k / 4) % names.count] }
+    func recipe(_ day: Int, _ meal: Int) -> Recipe? { d.menuDraft(day: day, meal: meal, shift: swaps[day * 10 + meal] ?? 0) }
     var body: some View {
-        let mealNames = d.mealPlan.map(\.name)
+        let mealNames = d.mealPlan.map(\.name), n = Swift.max(d.meals, 1)
         let target = d.dayKcal(day), m = d.dayMacros(day)
-        let open = (0..<4).filter { gaps.contains(day * 4 + $0) && swaps[day * 4 + $0] == nil }.count
-        let cover = 1 - Double(open) * 0.24 - 0.02
+        let slots = (0..<n).map { recipe(day, $0) }
+        let eaten = slots.compactMap { $0?.perServing }
+        let kcal = eaten.reduce(0) { $0 + $1.kcal }, p = eaten.reduce(0) { $0 + $1.p }
+        let c = eaten.reduce(0) { $0 + $1.c }, f = eaten.reduce(0) { $0 + $1.f }
+        let open = slots.filter { $0 == nil }.count
+        let total = 7 * n, placed = (0..<7).reduce(0) { acc, i in acc + (0..<n).filter { recipe(i, $0) != nil }.count }
+        if d.pickedRecipes.isEmpty {
+            RTInfo(title: "Nincs még kiválasztott recept", line: "Lépj vissza, és válassz párat, vagy kérj újakat. Ha kihagyod, jóváhagyás után Boop a receptjeidből állítja össze a hetet.", art: "ikon-facts", hue: VKHue.kaja.strong)
+        }
         VStack(spacing: 10) {
             HStack(spacing: 6) {
                 ForEach(0..<7, id: \.self) { i in
                     Button { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { day = i } } label: {
                         VStack(spacing: 5) {
                             Text(rtDays[i]).font(.caption.weight(.bold)).foregroundStyle(i == day ? VK.ink : VK.ink2)
-                            ForEach(0..<4, id: \.self) { mm in
-                                let k = i * 4 + mm, gap = gaps.contains(k) && swaps[k] == nil
+                            ForEach(0..<n, id: \.self) { mm in
+                                let k = i * n + mm, gap = recipe(i, mm) == nil
                                 RoundedRectangle(cornerRadius: 5)
-                                    .fill(gap ? VK.track : VKHue.kaja.strong.opacity(0.4 + Double(mm) * 0.15))
+                                    .fill(gap ? VK.track : VKHue.kaja.strong.opacity(0.4 + Double(mm) * 0.12))
                                     .overlay { if gap { RoundedRectangle(cornerRadius: 5).strokeBorder(VK.ink3, style: StrokeStyle(lineWidth: 1, dash: [3, 2])) } }
                                     .frame(height: 20).scaleEffect(k < filled ? 1 : 0.2).opacity(k < filled ? 1 : 0)
                             }
@@ -1640,49 +1673,51 @@ struct RTMenu: View {
                     }.buttonStyle(.plain).accessibilityLabel(rtDayNames[i])
                 }
             }
-            Text("\(28 - gaps.filter { swaps[$0] == nil }.count) / 28 étkezés beosztva · a szaggatott helyre Boop választ").font(.footnote).foregroundStyle(VK.ink2).contentTransition(.numericText())
+            Text("\(placed) / \(total) étkezés beosztva · a szaggatott helyre Boop választ").font(.footnote).foregroundStyle(VK.ink2).contentTransition(.numericText())
         }
-        .task { for i in 1...28 { try? await Task.sleep(for: .milliseconds(28)); withAnimation(.spring(duration: 0.3, bounce: 0.5)) { filled = i } } }
+        .task(id: n) { filled = 0; for i in 1...(7 * n) { try? await Task.sleep(for: .milliseconds(24)); withAnimation(.spring(duration: 0.3, bounce: 0.5)) { filled = i } } }
         RTSection(title: rtDayNames[day], trailing: d.dayKind(day)) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(rtNum(target * cover)).font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(VK.ink).contentTransition(.numericText(value: target * cover))
+                Text(rtNum(kcal)).font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(VK.ink).contentTransition(.numericText(value: kcal))
                 Text("/ \(rtNum(target)) kcal").font(.title3).foregroundStyle(VK.ink2).contentTransition(.numericText(value: target))
                 Spacer()
-                Text(open == 0 ? "kijön a nap" : "\(open) hely még üres").font(.subheadline.weight(.semibold)).foregroundStyle(open == 0 ? VK.better : VK.terheles2)
+                Text(open > 0 ? "\(open) hely még üres" : abs(kcal - target) <= target * 0.1 ? "kijön a nap" : kcal < target ? "kevesebb a célnál" : "több a célnál")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(open == 0 && abs(kcal - target) <= target * 0.1 ? VK.better : VK.terheles2)
             }
             HStack(spacing: 10) {
-                macro("Fehérje", m.0 * cover, m.0, VK.protein)
-                macro("Szénhidrát", m.1 * cover, m.1, VK.carbs)
-                macro("Zsír", m.2 * cover, m.2, VK.fat)
+                macro("Fehérje", p, m.0, VK.protein)
+                macro("Szénhidrát", c, m.1, VK.carbs)
+                macro("Zsír", f, m.2, VK.fat)
             }
             VStack(spacing: 0) {
-                ForEach(0..<4, id: \.self) { mm in
-                    let k = day * 4 + mm, gap = gaps.contains(k) && swaps[k] == nil
-                    let share = [0.24, 0.30, 0.16, 0.30][mm]
-                    Button { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { swaps[k, default: 0] += 1 } } label: {
+                ForEach(0..<n, id: \.self) { mm in
+                    let r = slots[mm], look = r.map(rtRecipeLook) ?? (VK.track, "ikon-facts"), s = r?.perServing
+                    Button { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { swaps[day * 10 + mm, default: 0] += 1 } } label: {
                         HStack(spacing: 14) {
-                            RoundedRectangle(cornerRadius: 14).fill(gap ? VK.track : VKHue.kaja.strong.opacity(0.4 + Double(mm) * 0.15)).frame(width: 52, height: 52)
-                                .overlay { if !gap { VKGlossIcon(symbol: "circle", hue: .white, size: 16, art: ["ikon-morning", "ikon-facts", "ikon-load", "ikon-evening"][mm]).frame(width: 34, height: 34) } }
+                            RoundedRectangle(cornerRadius: 14).fill(r == nil ? VK.track : look.0.opacity(0.75)).frame(width: 52, height: 52)
+                                .overlay { if r != nil { VKGlossIcon(symbol: "circle", hue: .white, size: 16, art: look.1).frame(width: 34, height: 34) } }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(mm < mealNames.count ? mealNames[mm] : "Étkezés").font(.caption.weight(.semibold)).foregroundStyle(VK.ink2)
-                                Text(gap ? "Boop választ ide" : recipe(k)).font(.headline).foregroundStyle(gap ? VK.terheles2 : VK.ink)
-                                    .id(recipe(k) + "\(gap)").transition(.push(from: .bottom).combined(with: .opacity))
-                                if !gap {
-                                    Text("\(rtNum(target * share)) kcal · \(rtNum(m.0 * share)) g fehérje · \(rtNum(m.1 * share)) g szénhidrát · \(rtNum(m.2 * share)) g zsír")
+                                Text(r?.name ?? "Ide nincs még recept").font(.headline).foregroundStyle(r == nil ? VK.terheles2 : VK.ink)
+                                    .id((r?.name ?? "") + "\(mm)").transition(.push(from: .bottom).combined(with: .opacity))
+                                if let s {
+                                    Text("\(rtNum(s.kcal)) kcal · \(rtNum(s.p)) g fehérje · \(rtNum(s.c)) g szénhidrát · \(rtNum(s.f)) g zsír")
                                         .font(.caption).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.7)
                                 }
                             }
                             Spacer()
-                            Text("Csere").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).padding(.horizontal, 12).padding(.vertical, 6).background(Capsule().fill(VK.track))
+                            if r != nil {
+                                Text("Csere").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).padding(.horizontal, 12).padding(.vertical, 6).background(Capsule().fill(VK.track))
+                            }
                         }
                         .padding(.vertical, 12).contentShape(Rectangle())
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.plain).disabled(r == nil)
+                    .accessibilityHint(r == nil ? "" : "Másik receptre cseréli")
                     Rectangle().fill(VK.hairline).frame(height: 1)
                 }
             }
         }
-        RTInfo(title: "Mire jó a heti menü?", line: "Minden nap tudod, mit eszel, és kijön a napi kalóriád és fehérjéd. Ebből készül a bevásárlólistád is. Hétről hétre újat kapsz, és bármit cserélhetsz.", art: "ikon-facts", hue: VKHue.kaja.strong)
-        RTInfo(title: "Bevásárlólista: 34 tétel", line: "Jóváhagyás után az Étel › Hét oldalon találod, polcok szerint.", art: "ikon-gallery", hue: VKHue.kaja.strong)
+        RTInfo(title: "Mire jó a heti menü?", line: "Minden nap tudod, mit eszel, és kijön a napi kalóriád és fehérjéd. Ez még előnézet: jóváhagyás után Boop állítja össze a hetet, és abból készül a bevásárlólistád is az Étel › Hét oldalon.", art: "ikon-facts", hue: VKHue.kaja.strong)
     }
     func macro(_ name: String, _ v: Double, _ target: Double, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -1694,7 +1729,7 @@ struct RTMenu: View {
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(VK.track)
-                    Capsule().fill(c).frame(width: max(4, g.size.width * min(1, v / max(target, 1))))
+                    Capsule().fill(c).frame(width: Swift.max(4, g.size.width * Swift.min(1, v / Swift.max(target, 1))))
                 }
             }.frame(height: 6)
         }
