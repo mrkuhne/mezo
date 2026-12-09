@@ -18,6 +18,8 @@ related: [boop-ios, companion, _platform-language, train]
 
 > **2026-12-09 — reviewed after Rutin (`mezo-r36n9.317`, wording only) and `mezo-r36n9.325`.** `ProposalWordingWriter` says „Rutin” where it said „évad”. `.325` (another change): the day's burned kcal falls back to the day's Health workouts when no day total arrives. No capacity rule changed.
 >
+> **2026-12-09 — `DayMovementHealthAdapter` heart reads (`mezo-r36n9.326` S3).** The adapter also answers `heartRate(user, from, to)` (the user's `heart_rate` samples whose start lies in the window, oldest first, as 5-minute buckets — a sample without its own end spans 300 s) and `recoveryOneMinute(user, end)` (the first `hr_recovery_1min` value from end − 5 min to end + 60 min), both over `HealthSampleRepository.findWindow`. Details: [`train.md`](train.md) §4 *Day movement*.
+
 > **2026-12-09 — wearable `DayMovementHealthAdapter` + `BurnedEnergy` (`mezo-r36n9.325`, `.326`).** The brief's `activeKcal` falls back to the day's Health workouts when no day total arrives (`BurnedEnergy.of`); the wearable slice also serves train's `DayMovementHealthPort` for the Aznapi mozgás page. No change to the capacity engine.
 
 > **2026-11-28 — reviewed after Boop Sport S2 (`mezo-r36n9.202`, no capacity change).** `BoopWorkoutKinds` moved to `train/service/sport/SportWorkoutKinds` (`BoopDayAssembler` imports it from there); behaviour unchanged.
