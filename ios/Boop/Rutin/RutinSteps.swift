@@ -504,12 +504,12 @@ struct RTCelHero: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("ma").font(.caption).foregroundStyle(VK.ink2)
-                    Text("81,4 kg").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text(d.weightKg.map { rtDec($0) + " kg" } ?? "nincs mérés").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
                     Text("\(Int(d.weeks)) hét múlva").font(.caption).foregroundStyle(VK.ink2).contentTransition(.numericText())
-                    RTCount(value: 81.4 + d.weekKg * d.weeks, format: { rtDec($0) + " kg" }, font: .system(size: 34, weight: .bold, design: .rounded))
+                    RTCount(value: d.weight + d.weekKg * d.weeks, format: { rtDec($0) + " kg" }, font: .system(size: 34, weight: .bold, design: .rounded))
                         .foregroundStyle(VK.ink)
                 }
             }.padding(.horizontal, 24)
@@ -538,7 +538,7 @@ struct RTCel: View {
         }
         RTSection(title: "Időtartam", trailing: "\(Int(d.weeks)) hét") {
             Slider(value: $d.weeks.animation(.spring), in: 4...8, step: 1).tint(VK.regen)
-            Text("Indul dec. 14-én, hétfőn. A blokkod is \(Int(d.weeks)) hetes lesz.").font(.footnote).foregroundStyle(VK.ink2)
+            Text("Indul: \(RTJovahagy.date(d.draft.startDate(today: d.clock(), calendar: .current))). A blokkod is \(Int(d.weeks)) hetes lesz.").font(.footnote).foregroundStyle(VK.ink2)
         }
     }
 }
@@ -607,10 +607,28 @@ struct RTHowSheet: View {
     @Environment(RTModel.self) private var d
     @Environment(\.dismiss) private var dismiss
     @State private var shown = 0
+    var fat: Double? { d.profile?.bodyFatPct }
+    var restLine: String {
+        if let w = d.weightKg, let f = fat { return "Ennyit éget a \(rtDec(w * (1 - f / 100))) kg sovány tömeged, ha egész nap fekszel." }
+        return "Ennyit éget a tested, ha egész nap fekszel: a súlyodból, a magasságodból és a korodból számolva."
+    }
+    var chips: [String] {
+        var c: [String] = []
+        if let w = d.weightKg { c.append("\(rtDec(w)) kg") }
+        if let f = fat { c.append("\(rtNum(f)) % testzsír") }
+        if !d.whoLine.isEmpty { c.append(d.whoLine) }
+        c.append("\(rtNum(d.steps)) lépés")
+        return c
+    }
+    var formulaLine: String {
+        fat != nil
+            ? "Az alapégetést a Katch–McArdle-képlettel számolom, mert ismerem a testzsírodat; ez pontosabb, mint a csak súlyból számoló képletek."
+            : "Az alapégetést a Mifflin–St Jeor-képlettel számolom a súlyodból, a magasságodból és a korodból. Ha megadod a testzsírodat, pontosabb lesz."
+    }
     var body: some View {
         let top = max(d.base + max(d.gymKcal, d.sportKcal), 1)
         let rows: [(String, String, Double, Double, Color, String)] = [
-            ("A tested nyugalomban", "Ennyit éget a 67,6 kg sovány tömeged, ha egész nap fekszel.", 0, d.bmr, VK.alvas2, "ikon-body-fat"),
+            ("A tested nyugalomban", restLine, 0, d.bmr, VK.alvas2, "ikon-body-fat"),
             ("A napod", "\(["Ülő", "Vegyes", "Fizikai"][d.activity]) munka és napi \(rtNum(d.steps)) lépés.", d.bmr, d.move, VK.regen2, "ikon-steps"),
             ("A célod", d.goal == 1 ? "Tartás: nincs többlet és nincs hiány." : "\(rtGoals[d.goal].0): heti \(String(format: "%+.2f", d.weekKg).replacingOccurrences(of: ".", with: ",")) kg.", d.bmr + d.move, d.balance, VK.terheles2, "ikon-target"),
         ]
@@ -641,18 +659,18 @@ struct RTHowSheet: View {
                     .padding(.vertical, 14).padding(.horizontal, 16).background { VKGlass(radius: 20) }
                     .opacity(shown >= 3 ? 1 : 0).scaleEffect(shown >= 3 ? 1 : 0.94)
                     fall("+", "Edzésnapon", "Egy \([45, 60, 75, 90][d.minutes]) perces edzés, szénhidrátként visszaadva.", start: d.base, amount: d.gymKcal, top: top, color: VK.terheles, art: "ikon-load", on: shown > 3)
-                    fall("+", "Sportnapon", "Röplabda — a nehézsége szerint.", start: d.base, amount: d.sportKcal, top: top, color: VK.regen, art: "ikon-ball", on: shown > 4)
+                    fall("+", "Sportnapon", "A sportod, a nehézsége szerint.", start: d.base, amount: d.sportKcal, top: top, color: VK.regen, art: "ikon-ball", on: shown > 4)
                 }
                 .padding(.horizontal, 20)
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Miből dolgoztam").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
                     HStack(spacing: 8) {
-                        ForEach(["81,4 kg", "17 % testzsír", "férfi · 36 év", "\(rtNum(d.steps)) lépés"], id: \.self) { t in
+                        ForEach(chips, id: \.self) { t in
                             Text(t).font(.caption.weight(.semibold)).foregroundStyle(VK.ink).padding(.horizontal, 10).padding(.vertical, 7).background(Capsule().fill(VK.track))
                         }
                     }
-                    Text("Az alapégetést a Katch–McArdle-képlettel számolom, mert ismerem a testzsírodat — ez pontosabb, mint a csak súlyból számoló képletek. A fehérjéd \(d.goal == 0 ? "2,2" : "2,0") g testsúlykilónként: \(rtNum(d.protein)) g.")
+                    Text(formulaLine + " A fehérjéd \(d.goal == 0 ? "2,2" : "2,0") g testsúlykilónként: \(rtNum(d.protein)) g.")
                         .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                     RTInfo(title: "Mennyire pontos?", line: "Kiinduló becslés, ±150 kcal. Két hét naplózás után a valódi súlyváltozásodból számolom újra.", art: "ikon-trend", hue: VK.terheles)
                 }
