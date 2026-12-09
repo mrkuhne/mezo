@@ -2,7 +2,7 @@
 title: Train
 type: feature-domain
 status: done
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [train, season, running, sport, frontend, backend, data-layer, progression, hypertrophy]
 key_files:
   - api/feature/train/train.yml
@@ -11,10 +11,12 @@ key_files:
   - api/feature/train/train-recovery.yml
   - api/feature/train/train-week-proposal.yml
   - api/feature/train/train-meso-life.yml
+  - api/feature/train/train-movement.yml
   - backend/src/main/java/io/mrkuhne/mezo/feature/train
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
 
+> **2026-12-09 — Aznapi mozgás read + stars at finish (`mezo-r36n9.326`, spec `2026-12-09-boop-napi-mozgas-design.md`).** New fragment `train-movement.yml` (tag Movement): `GET /api/train/movement/{date}` (`getDayMovement` → `DayMovementResponse`: blocks per logged gym / sport session and per standalone Health workout, summary — movement minutes, burned kcal equal to the Kaja page (`DayFuelPort`, source `day`, else the blocks' sum `estimate`), muscular volume/load with a ratio to the 28-day training-day median (≥ 4 days), cardio TRIMP from average heart rate (max HR 220 − age, zones 50/60/70/80/90 %), per-muscle sets + `SportReadService.dayBody` heat — and the `eaten_burned` cross effect) and `GET /api/train/movement?from&to` (`listMovementDays`, days with any done workout incl. Health-only; 400 `TRAIN_INVALID_DATE_RANGE` when from > to or > 400 days). Health side through the consumer-owned `DayMovementHealthPort` (`DayMovementHealthAdapter` in wearable: the energy adapter's reconciler, largest kcal wins per session, overlapping unmatched rows dropped; device from the source name). `finishWorkout` now takes `WorkoutFinishRequest {note, stars 0.5–5 in halves, verdict ≤ 40}` and stores `workout_session.stars numeric(2,1)` / `verdict varchar(40)` fill-if-empty (Liquibase `…_mezo-r36n9.326_workout_session_stars.sql`). Pure rules in `MovementMath`; `DayMovementService`, `MovementController`. Tests: `MovementMathTest`, `DayMovementApiIT`, `DayMovementHealthAdapterIT`, `KajaDayFuelAdapterIT`, `TrainAthleteBodyAdapterIT`, `WorkoutFinishStarsApiIT`.
 > **2026-12-07 — Muscle fatigue right now (`mezo-r36n9.288.6`, Boop S4 Edzés tab).** New read `GET /api/train/sport/recovery` (`getSportRecovery`, tag Sport, `train-sport.yml`) → `SportRecoveryResponse {asOf, muscles: [SportMuscleRecovery {muscle, fatigue, gymPart, sportPart}]}`, most tired first. Pure `SportMath.recovery(gym, sport, now)`: the last 7 days' done gym sets (the session's load split by share of done working sets, as in `body`) and sport sessions (`SportMuscleTable` weights × load), each decaying `0.5^(hours since noon of its day ÷ half-life)` — gym 48 h, sport 36 h —, divided by one hard session's load per layer (gym 250 for back/quad/ham/glute/chest tokens, 150 for the rest; sport 700; tuned read-only on the owner's last month), summed and capped at 1 with the parts shrunk in proportion (`sportPart` = rounded fatigue − `gymPart`, so the two always add up); < 0.005 left out; sessions after today ignored. `SportReadService.recovery`, `SportReadController.getSportRecovery`. No table, no migration. Tests: `SportRecoveryTest`, `SportReadContractIT.testGetSportRecovery_*`.
 
 > **2026-11-29 — A done move never hides a new block's session (`mezo-kpe9s`).** `effectiveTemplate` and `EffectivePlanService.plannedSession` use a moved-in session only when `EffectiveSession.movedInPlanned()`. Otherwise the session was already trained there and a newer block trains that day too, so the planned session is the new block's. `WorkoutSessionRepository.findMesocycleIdIncludingDeleted` finds a template's block even when the template is soft-deleted. `gymStartsOn` and `plannedGymDates` also consider that day's own gym slot. `replaceDayExercises` and `MesocycleDiscardService.discard` publish the synchronous `BlockDaysChanged`, so the ledger refreshes its saved days. The rule: [`capacity.md`](capacity.md) §4.
@@ -1206,6 +1208,13 @@ A custom (meso-less) workout template is an ordinary `workout_session` TEMPLATE 
     imports boop; `WorkoutReconciler`'s SPORT branch pairs a logged sport only with that sport's own Health type or
     `other` (before: the strength set for every kind). Contract IT `SportReadContractIT` (empty user on all five,
     the fixture week, pre-fill, skip). Plan: `docs/superpowers/plans/2026-11-28-boop-sport-s2.md`.
+
+### Day movement („Aznapi mozgás”, `mezo-r36n9.326`)
+- `api/feature/train/train-movement.yml` (tag `Movement`), `MovementController` → `DayMovementService`; rules in `MovementMath`.
+- `GET /api/train/movement/{date}` → `DayMovementResponse {date, workoutCount, movementMinutes, burned?, muscular, cardio?, muscles[], crossEffects[], blocks[]}`; `MovementBlock {id gym:|sport:|health:<uuid>, kind, title?, activity?, startAt?, endAt?, activeSeconds?, minutes, energy? {kcal, watch|estimate|logged}, device? huawei|apple_watch|other, stars?, verdict?, volumeKg?, records[Medal], comparison?, effort?, exercises[], distanceM?, avgHr?, maxHr?}`.
+- `GET /api/train/movement?from&to` → `MovementDaysResponse {dates[]}`.
+- Columns: `workout_session.stars numeric(2,1)` (CHECK 0.5–5), `workout_session.verdict varchar(40)` — written by `finishWorkout` from `WorkoutFinishRequest`, fill-if-empty.
+- Ports: `DayMovementHealthPort` (wearable adapter), `DayFuelPort` (`KajaDayFuelAdapter` in meal), `AthleteBodyPort.weightOnOrBefore`.
 
 ### Gym schedule (`GymScheduleSlot` — weekday → time)
 A **standalone** owner-scoped weekly schedule answering only *when* the user trains on each weekday; it **persists across mesocycles** (the active meso supplies *what*, this supplies *when*). Mirrors `sport_schedule_slot`, minus the volleyball-specific columns. This is the Option-Y choice (standalone schedule, not time-on-the-meso-day) — see the X-vs-Y decision in `docs/superpowers/specs/2026-06-15-gym-schedule-times-design.md`. **Edited from two places (both write the `PUT`): the mesocycle planner Step 2 (a per-day time picker, prefilled from the standing slots — the primary editor, set when you plan a block) and the Gym-page "Időpontok" chip (mid-cycle tweaks). Fuel only *reads* it. Y+ refinement: `docs/superpowers/specs/2026-07-25-gym-times-in-planner-design.md` (`mezo-4t43`).**

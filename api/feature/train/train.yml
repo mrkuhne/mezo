@@ -2347,7 +2347,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/WorkoutNoteRequest'
+              $ref: '#/components/schemas/WorkoutFinishRequest'
       responses:
         '200':
           description: The completed instance with its logged sets
@@ -6144,6 +6144,26 @@ components:
         note:
           type: string
           maxLength: 500
+          nullable: true
+    WorkoutFinishRequest:
+      type: object
+      description: >
+        The finish body (mezo-r36n9.326): the closing note (fill-if-empty) plus the result the phone computed at close —
+        stars and verdict — stored so a later re-read can show them. All optional; an old app sends only the note.
+      properties:
+        note:
+          type: string
+          maxLength: 1000
+          nullable: true
+        stars:
+          type: number
+          minimum: 0.5
+          maximum: 5
+          multipleOf: 0.5
+          nullable: true
+        verdict:
+          type: string
+          maxLength: 40
           nullable: true
     WorkoutNoteRequest:
       type: object

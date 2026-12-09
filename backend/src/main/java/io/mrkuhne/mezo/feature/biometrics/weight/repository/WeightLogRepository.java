@@ -26,6 +26,10 @@ public interface WeightLogRepository extends OwnedRepository<WeightLogEntity> {
 
     /** The single latest weigh-in (by date, tie-broken by created_at) — the companion snapshot's
      *  [Profil] "mérés:" fact, shown beside the EWMA trend (V2.2 follow-up, mezo-gst9). */
+    /** The latest weigh-in on or before a day (mezo-r36n9.326). */
+    Optional<WeightLogEntity> findFirstByCreatedByAndDeletedFalseAndDateLessThanEqualOrderByDateDescCreatedAtDesc(
+        UUID createdBy, LocalDate date);
+
     Optional<WeightLogEntity> findFirstByCreatedByAndDeletedFalseOrderByDateDescCreatedAtDesc(
             UUID createdBy);
 

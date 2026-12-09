@@ -21,6 +21,7 @@ kapta. A működés nem változott.
   tervezett, piros szaggatott kör = kimaradt, kis pötty = pihenőnap; alatta egy kék pötty, ha aznap sport is van.
   Egy napra koppintva a mai kártya azt a napot mutatja (múlt: mi volt / mi maradt ki; jövő: mi lesz). **Bal fent a
   naptár gomb** egy havi naptárt nyit, abból bármelyik nap kiválasztható (a mezociklus vége utáni napok zárva).
+  Edzéses napon a kártyán az **Aznapi mozgás** gomb a nap teljes oldalát nyitja (lásd: Aznapi mozgás).
 - **Mai edzés kártya** — fejében „3. hét · 2. nap” (például), a nap neve, a dolgoztatott izmok, három kis mező
   (kezdés · kb. hossz · gyakorlatok száma), alatta **Indítás** és **Másik nap**. Futó edzésnél „Folytatom”, kész
   edzésnél az eredmény. Az Indítástól minden ugyanúgy megy, mint eddig (eligazítás, lejátszó, ünneplés, eredmény).

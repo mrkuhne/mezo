@@ -14,6 +14,8 @@ key_files:
 related: [dayclose, _platform-data-layer, _platform-design-system, _platform-notifications, today, insights, journal, companion, proactive, lifegoal, goal-engine]
 ---
 
+> **2026-12-09 — `AthleteBodyPort.weightOnOrBefore` (`mezo-r36n9.326`).** `TrainAthleteBodyAdapter` answers the latest weigh-in on or before a day (`WeightLogRepository.findFirstByCreatedByAndDeletedFalseAndDateLessThanEqualOrderByDateDescCreatedAtDesc`) — the body-weight share of the Aznapi mozgás muscular load. See [`train.md`](train.md) §4 *Day movement*.
+
 # Me Area — Feature Documentation
 
 > **2026-11-24 — Check-in catch-up from the Napló (Boop, `mezo-r36n9.159`).** No server change: the phone posts a missed past slot as `{date, slotTime, capturedAt}` with `capturedAt` = the slot's own time on that day (06:30 · 10:00 · 14:00), inside the existing today−7 … today+1 window; `savedAt` therefore sits at the moment, and the energy dot and the Health snapshot belong to that day. Today's already-passed, missing moments can be caught up too.

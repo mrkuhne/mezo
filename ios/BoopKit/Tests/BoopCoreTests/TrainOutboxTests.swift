@@ -162,6 +162,29 @@ struct TrainOutboxTests {
         #expect(await box.failed.isEmpty)
     }
 
+    @Test func finishSendsStarsAndVerdict() async throws {
+        let stub = StubTransport()
+        stub.on("startWorkout", .json(201, instanceJSON()))
+        stub.on("finishWorkout", .json(200, instanceJSON(status: "completed")))
+        let box = outbox(TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), calendar: budapest))
+        let start = startItem()
+        try await box.enqueue(start)
+        try await box.enqueue(.workoutWrite(.workoutFinish,
+            payload: TrainPayloadCodec.encode(WorkoutFinishPayload(workoutRef: start.id, stars: 4, verdict: "Erős nap.")),
+            workoutRef: start.id, date: "2026-11-16", capturedAt: time.now))
+        await box.flush()
+        let finish = try #require(stub.sent.first { $0.op == "finishWorkout" })
+        #expect(finish.body?.replacingOccurrences(of: " ", with: "").contains(#""stars":4"#) == true)
+        #expect(finish.body?.contains("Erős nap.") == true)
+    }
+
+    @Test func finishPayloadWithoutStarsStillDecodes() throws {
+        let old = Data(#"{"workoutRef":"a1b2c3d4-0001-4a2b-9c3d-111122223333"}"#.utf8)
+        let p = try #require(TrainPayloadCodec.decode(WorkoutFinishPayload.self, from: old))
+        #expect(p.stars == nil)
+        #expect(p.verdict == nil)
+    }
+
     @Test func noteWaitsOffline() async throws {
         let sender = FakeSender()
         await sender.setOffline(true)

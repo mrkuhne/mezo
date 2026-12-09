@@ -1258,6 +1258,13 @@ public class WorkoutService {
 
     @Transactional
     public WorkoutInstanceResponse finishWorkout(UUID createdBy, UUID workoutId, String closingNote) {
+        return finishWorkout(createdBy, workoutId, closingNote, null, null);
+    }
+
+    /** The finish with the phone's close result (mezo-r36n9.326); stars and verdict are FILL-IF-EMPTY like the note. */
+    @Transactional
+    public WorkoutInstanceResponse finishWorkout(UUID createdBy, UUID workoutId, String closingNote,
+                                                 java.math.BigDecimal stars, String verdict) {
         WorkoutSessionEntity instance = ownedInstanceOrThrow(createdBy, workoutId);
         boolean isRealTransition = "active".equals(instance.getStatus());
         if (isRealTransition) {
@@ -1269,6 +1276,13 @@ public class WorkoutService {
         String incoming = blankToNull(closingNote);
         if (incoming != null && blankToNull(instance.getClosingNote()) == null) {
             instance.setClosingNote(incoming);
+        }
+        if (stars != null && instance.getStars() == null) {
+            instance.setStars(stars);
+        }
+        String verdictIn = blankToNull(verdict);
+        if (verdictIn != null && blankToNull(instance.getVerdict()) == null) {
+            instance.setVerdict(verdictIn);
         }
         // FILL-IF-EMPTY, exactly like the closing note above: finishing is contractually
         // idempotent, so a retry must not move the wall clock.

@@ -260,6 +260,10 @@ private struct EdzesFulTodayCard: View {
                         .frame(maxWidth: 150)
                 }
             }
+            if today.movement && today.primary == .none {
+                EdzesFulBigButton(title: "Aznapi mozgás", icon: "figure.mixed.cardio", filled: false, action: actions.movement)
+            }
+            if today.movement && today.primary != .none { link("Aznapi mozgás", action: actions.movement) }
             if today.canPickOtherDay && today.primary == .none { link("Másik napot csinálok ma", action: actions.otherDay) }
             if today.canTakeToday { link("Mégis a mai napot csinálom", action: actions.takeToday) }
         }

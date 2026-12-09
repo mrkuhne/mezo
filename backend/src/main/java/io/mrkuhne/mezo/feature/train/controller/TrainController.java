@@ -60,6 +60,7 @@ import io.mrkuhne.mezo.api.dto.TimingProfileSamples;
 import io.mrkuhne.mezo.api.dto.WorkoutDetailResponse;
 import io.mrkuhne.mezo.api.dto.WorkoutFeedbackInput;
 import io.mrkuhne.mezo.api.dto.WorkoutInstanceResponse;
+import io.mrkuhne.mezo.api.dto.WorkoutFinishRequest;
 import io.mrkuhne.mezo.api.dto.WorkoutNoteRequest;
 import io.mrkuhne.mezo.api.dto.WorkoutSkipRequest;
 import io.mrkuhne.mezo.api.dto.WorkoutAsPlannedRequest;
@@ -526,10 +527,13 @@ public class TrainController implements TrainApi {
     }
 
     @Override
-    public WorkoutInstanceResponse finishWorkout(UUID id, WorkoutNoteRequest workoutNoteRequest) {
+    public WorkoutInstanceResponse finishWorkout(UUID id, WorkoutFinishRequest workoutFinishRequest) {
         // The body is optional, so the generated signature hands us null when none was sent.
+        WorkoutFinishRequest body = workoutFinishRequest;
         return workoutService.finishWorkout(currentUserId.get(), id,
-            workoutNoteRequest != null ? workoutNoteRequest.getNote() : null);
+            body != null ? body.getNote() : null,
+            body != null ? body.getStars() : null,
+            body != null ? body.getVerdict() : null);
     }
 
     @Override

@@ -155,4 +155,12 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSessionEn
     @Query(value = "SELECT mesocycle_id FROM workout_session WHERE id = :id AND created_by = :owner",
         nativeQuery = true)
     Optional<UUID> findMesocycleIdIncludingDeleted(@Param("id") UUID id, @Param("owner") UUID owner);
+
+    /** The template day's newest completed instance before a day — the movement page's comparison (mezo-r36n9.326). */
+    Optional<WorkoutSessionEntity> findFirstByCreatedByAndTemplateSessionIdAndStatusAndDateBeforeOrderByDateDescCreatedAtDesc(
+        UUID createdBy, UUID templateSessionId, String status, LocalDate date);
+
+    /** The newest completed instance of the same workout type in a window — the comparison's fallback (mezo-r36n9.326). */
+    Optional<WorkoutSessionEntity> findFirstByCreatedByAndTypeAndStatusAndDateBetweenAndTemplateSessionIdIsNotNullOrderByDateDescCreatedAtDesc(
+        UUID createdBy, String type, String status, LocalDate from, LocalDate to);
 }

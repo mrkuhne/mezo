@@ -597,7 +597,7 @@ extension TrainClient: OutboxSender {
         guard let p = TrainPayloadCodec.decode(WorkoutFinishPayload.self, from: item.payload)
         else { return malformed("workout finish") }
         guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
-        switch try await client.finishWorkout(path: .init(id: workout.wire), body: .json(.init(note: p.note))) {
+        switch try await client.finishWorkout(path: .init(id: workout.wire), body: .json(.init(note: p.note, stars: p.stars, verdict: p.verdict))) {
         case .ok(let ok): return .sent(TrainPayloadCodec.encode(Self.map(try ok.body.json)))
         case .notFound: return .failed("TRAIN_WORKOUT_NOT_FOUND")
         case .badRequest: return Self.map(400)

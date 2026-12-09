@@ -172,6 +172,12 @@ public class SportReadService {
             .sportUnknown(SportMath.sportWithoutHeat(sport));
     }
 
+    /** One day's muscle heat, gym and sport on one scale — the „Aznapi mozgás” body map (mezo-r36n9.326). */
+    @Transactional(readOnly = true)
+    public List<SportMath.MuscleHeat> dayBody(UUID user, LocalDate date) {
+        return SportMath.body(gymSessions(user, date, date), sportFacts(sportSessions(user, date, date)));
+    }
+
     /** Fatigue per muscle right now from the last 7 days (decay makes older sessions negligible). */
     @Transactional(readOnly = true)
     public SportRecoveryResponse recovery(UUID user) {
