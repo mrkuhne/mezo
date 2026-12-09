@@ -74,7 +74,7 @@ hypertrophy training”; the weekly Sunday Rutin review is the **next** step (ou
 
 ## 5. The wizard
 
-Full screen (`fullScreenCover`), one decision per screen on `VKFlowFrame`: lit head (back, crumb „Rutin · n / 15”,
+Full screen (`fullScreenCover`), one decision per screen on `VKFlowFrame`: lit head (back, crumb „Rutin · n / 14”,
 eyebrow, title, line), progress dots, content, a pinned primary button. Between steps short **calculating beats**:
 the user's own numbers fill in with a counting animation and a small info card says what is being calculated
 („Számolom az alapanyagcserédet a súlyodból és a testzsírodból…”); under Reduce Motion they appear without motion.
@@ -144,8 +144,9 @@ within 2 h after training, last meal ≥ 2 h before bed) and **„A legjobb: …
   kerülöm) and the NOVA rule — the same profile the Étel room uses.
 - **Célok és korlátok:** fiber, water, sugar / salt / saturated-fat limits, the micronutrients — prefilled from the
   EFSA references by **sex and age** (as Kaja does today); he can set his own value per line.
-- **Kiegészítők:** creatine (default 5 g; the Kaja creatine goal follows it instead of today's fixed 20 g), fish oil,
-  vitamin D, magnesium, others from the supplement stack — on/off + dose + time of day.
+- **Kiegészítők:** creatine (default = today's 20 g, owner decision 2026-12-07; the Kaja creatine goal follows the
+  Rutin's dose instead of the fixed constant), fish oil (omega-3), vitamin D, magnesium, plus anything already in his
+  supplement stack — on/off + dose + time of day. That list is the scope (my call).
 - **Sex-adjusted:** protein g/kg stays the goal engine's; the sugar limit and micronutrients by sex/age (EFSA); iron and
   calcium references differ by sex — every line names whose reference it uses.
 
@@ -264,7 +265,7 @@ the AI context lines (`[Évad]` → `[Rutin]`), and the docs/handbook. Wire and 
 | Kaja goals | own value per goal on the Kaja page | Shown; editing opens the Rutin's Étrend step (my call: one place). |
 | Étel settings | sensitivity profile, meals per day | The sensitivity profile stays editable there too — it is a fact about him, like height (my call); meals per day moves to the Rutin. |
 | Onboarding | profile → weight → Health → old wizard (step 4) → hello | profile → Health → **Rutin wizard** (leavable) → hello. |
-| Ma | — | Rutin card at the top: none → „Építsük fel a Rutinod”; half-done → „Folytasd (n / 15)”; planned → „Hétfőn indul”; active → „3. hét / 8”, goal line, today's gym/sport/kcal; ended → „Jöhet a következő Rutin”. |
+| Ma | — | Rutin card at the top: none → „Építsük fel a Rutinod”; half-done → „Folytasd (n / 14)”; planned → „Hétfőn indul”; active → „3. hét / 8”, goal line, today's gym/sport/kcal; ended → „Jöhet a következő Rutin”. |
 | Rutin page (new) | (hidden Évad room) | Head with the week ring (week / N), goal and course, this week (sessions, day-type kcal), the block, food (menu link, rules), sleep, *Módosítás* (wizard, prefilled, opens on the summary), *Rutin lezárása*. |
 
 Ongoing behaviour reuses what exists: weekly kcal re-check = Heti tanulás (logging completeness already flagged);
@@ -338,7 +339,30 @@ one archived, its history kept).
   test profile; Testcontainers for the backend suite; `GoalInvariantValidator` (cut target < start, bulk > start,
   window ≥ 7 days).
 
-## 13. Left to the builder
+## 13. Builder-check answers (my calls)
+
+1. **Approve is one server call and one database transaction.** Ports are in-process, so one Spring transaction spans
+   the season-side adapters. A failure writes nothing; the phone shows „Nem sikerült elmenteni, semmi nem változott.
+   Próbáld újra.” and keeps the draft. Pantry recipes saved at 5.9 are ordinary recipes, saved on their own tap.
+2. **The old block until Monday:** deleting the season does not touch a running block (the gate only checks new
+   starts), so he trains with it through Sunday. The new Rutin's activation archives any current block (normal close
+   path, history kept) before it starts the Rutin's block (`uq_mesocycle_one_current`).
+3. **Modifying a running Rutin** uses the existing apply path (fingerprint, goal update from today, slots, sleep). The
+   start date and goal start stay; the length can change within 4–8 weeks but not below the weeks already done; a goal
+   change re-baselines from today's weight (target clamped by `GoalInvariantValidator`); gym-day changes re-arrange the
+   running block (existing `BlockDayArrangeService`); the block is edited, never restarted. Changing the goal *kind* is
+   allowed and applies from today.
+4. **Menu gaps are acceptable:** a slot without a fitting recipe stays empty in the menu with „Ide nincs még recept”,
+   and the Étel day plan fills it with its normal suggestions. The release does not wait on a full menu.
+5. **Numbers:** the carb-cycle percentages, floors and the background-knowledge figures in §11 are Boop's starting
+   rules, labelled as such in the fold-outs, tunable in config. Sex is M|F as the profile allows.
+6. **Draft file:** versioned; an unreadable or older-version draft is dropped and the wizard restarts prefilled from the
+   account. Profile edits in the draft are invisible elsewhere until approve.
+7. **Health:** no step history → the per-type step defaults; Health never answers for sex → manual choice.
+8. **Step count:** the crumb counts the 14 steps 5.1–5.14 („Rutin · n / 14”); the intro is not counted; the optional
+   5.11 counts and can be skipped.
+
+## 14. Left to the builder
 
 The exact orchestration of the one-call approve (§6.1), whether the week warnings live in Swift or reuse capacity
 hints, the NEAT anchor values, the drag interaction details of the week timeline, the wording of every info card
