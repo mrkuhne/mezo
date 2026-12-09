@@ -52,7 +52,7 @@ struct UjBlokkAlapok: View {
                         Text("az évadodból:").font(.subheadline).foregroundStyle(VK.ink2)
                         Text(daysLine).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    Text("Az Évad oldalon állíthatod át; amíg a mezociklus fut, ezek a napok maradnak.")
+                    Text("A Rutinban állíthatod át; amíg a mezociklus fut, ezek a napok maradnak.")
                         .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
                 }
 

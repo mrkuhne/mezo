@@ -17,6 +17,8 @@ struct MezoHomePage: View {
     let onStarted: (String) -> Void
     /// Something changed on the server (pause, resume, delete, edit …): the room re-reads.
     let onChanged: () -> Void
+    @Environment(RutinHub.self) private var rutin: RutinHub?
+    @State private var rutinLaunch: RutinLaunch?
     let onNewBlock: () -> Void
     let onYear: () -> Void
 
@@ -76,6 +78,7 @@ struct MezoHomePage: View {
         .vkScheme()
         .vkToast($toast, action: toastAction) { undo?() }
         .task { await model.load() }
+        .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) { Task { await model.load() } } } }
         .sheet(item: $stat) { k in
             if let c = current {
                 MezoStatSheet(kind: k, card: c, today: today, waiting: model.groups.upcoming.first)
@@ -399,31 +402,53 @@ struct MezoHomePage: View {
 
     // MARK: Teendők
 
+    /// Where the block's start and end went when the Rutin is on.
+    private var rutinNote: some View {
+        Text("A blokk a Rutinnal indul és ér véget. Indítani, lezárni vagy újat kezdeni a Ma oldal Rutin-kártyáján tudsz.")
+            .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @ViewBuilder private func actions(_ c: MezoCard) -> some View {
         let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
         VKSectionTitle("Teendők")
         switch state {
         case .running:
+            // With the Rutin on, the block starts and ends with it (spec §7): restart, close and delete live there.
             LazyVGrid(columns: cols, spacing: 12) {
                 actionTile("pause.fill", "Szünet", "a heted megáll") { pause(c) }
-                actionTile("arrow.counterclockwise", "Újraindítás", "ma, az 1. héttől") { sheet = .restart(c) }
+                if !RutinFeature.enabled {
+                    actionTile("arrow.counterclockwise", "Újraindítás", "ma, az 1. héttől") { sheet = .restart(c) }
+                }
                 actionTile("square.and.arrow.down", "Mentés sablonba", "a mostani állapot") { saveRunning = c }
-                actionTile("flag.checkered", "Lezárás", "zárójelentéssel") { sheet = .close(c) }
+                if !RutinFeature.enabled {
+                    actionTile("flag.checkered", "Lezárás", "zárójelentéssel") { sheet = .close(c) }
+                }
             }
-            deleteRow("A terv eltűnik, az edzéseid megmaradnak") { deleting = MezoDeleteRequest(card: c) }
+            if RutinFeature.enabled { rutinNote } else {
+                deleteRow("A terv eltűnik, az edzéseid megmaradnak") { deleting = MezoDeleteRequest(card: c) }
+            }
         case .paused:
             LazyVGrid(columns: cols, spacing: 12) {
                 actionTile("slider.horizontal.3", "Szerkesztés", "szünet alatt is") { openEditor(c) }
-                actionTile("arrow.counterclockwise", "Újraindítás", "ma, az 1. héttől") { sheet = .restart(c) }
-                actionTile("flag.checkered", "Lezárás", "zárójelentéssel") { sheet = .close(c) }
+                if !RutinFeature.enabled {
+                    actionTile("arrow.counterclockwise", "Újraindítás", "ma, az 1. héttől") { sheet = .restart(c) }
+                    actionTile("flag.checkered", "Lezárás", "zárójelentéssel") { sheet = .close(c) }
+                }
             }
-            deleteRow("A terv eltűnik, az edzéseid megmaradnak") { deleting = MezoDeleteRequest(card: c) }
+            if RutinFeature.enabled { rutinNote } else {
+                deleteRow("A terv eltűnik, az edzéseid megmaradnak") { deleting = MezoDeleteRequest(card: c) }
+            }
         case .plannedOnly:
             LazyVGrid(columns: cols, spacing: 12) {
-                actionTile("play.fill", "Indítás ma", "nem várja a kezdőnapot") { askStart(c) }
+                if !RutinFeature.enabled {
+                    actionTile("play.fill", "Indítás ma", "nem várja a kezdőnapot") { askStart(c) }
+                }
                 actionTile("slider.horizontal.3", "Szerkesztés", "indulás előtt") { openEditor(c) }
             }
-            deleteRow("A tervezett mezociklus eltűnik") { deleting = MezoDeleteRequest(card: c) }
+            if RutinFeature.enabled { rutinNote } else {
+                deleteRow("A tervezett mezociklus eltűnik") { deleting = MezoDeleteRequest(card: c) }
+            }
         case .empty:
             EmptyView()
         }
@@ -471,6 +496,17 @@ struct MezoHomePage: View {
 
     // The empty state's three ways: the recommended one wide, the other two side by side.
     @ViewBuilder private var startChoices: some View {
+        if RutinFeature.enabled, let rutin {
+            // With the Rutin on, a new block comes with a new Rutin (spec §7).
+            VKSectionTitle("Hogyan kezdjük?")
+            MezoDoorRow(icon: "sparkles", title: "Építsd fel a Rutinod", line: "Cél, edzésblokk, étel és alvás egyben; a blokk vele indul",
+                        recommended: true, tinted: true) { rutinLaunch = rutin.startLaunch() }
+        } else {
+            classicStartChoices
+        }
+    }
+
+    @ViewBuilder private var classicStartChoices: some View {
         VKSectionTitle("Hogyan kezdjük?")
         if canCreate {
             MezoDoorRow(icon: "sparkles", title: "Boop javasol", line: "2–3 kész terv a heteidre és az idődre",

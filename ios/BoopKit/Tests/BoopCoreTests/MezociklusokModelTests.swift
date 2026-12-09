@@ -184,7 +184,7 @@ struct MezociklusokModelTests {
         let m = model(stub)
         await m.load()
         #expect(await m.restart(running: m.groups.running!, updateTemplate: false) == nil)
-        #expect(m.lastError?.contains("évad") == true)
+        #expect(m.lastError?.contains("Rutin") == true)
         #expect(!m.busy)
     }
 

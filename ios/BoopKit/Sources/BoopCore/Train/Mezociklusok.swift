@@ -420,7 +420,7 @@ public final class MezociklusokModel {
         case .offline: "Most nem érem el a szervert — próbáld újra, ha van net."
         case .unauthorized: "Lejárt a bejelentkezésed. Lépj be újra."
         case .notFound: "Ezt a mezociklust már nem találom."
-        case .conflict("SEASON_REQUIRED"): "Mezociklust csak futó évadban indíthatsz. Az Évad oldalon indíthatsz egyet."
+        case .conflict("SEASON_REQUIRED"): "Mezociklust csak futó Rutinban indíthatsz. A Ma oldalon építhetsz egyet."
         case .conflict("TRAIN_MESO_NOT_ACTIVE"): "Ez a mezociklus közben már nem fut, ezért nem változott."
         case .conflict("TRAIN_MESO_NOT_PAUSED"): "Ez a mezociklus már fut, nincs mit folytatni."
         case .conflict("TRAIN_MESO_WEEKS_OVERLAP"): "Így belecsúszna a következő tervezett mezociklusodba."

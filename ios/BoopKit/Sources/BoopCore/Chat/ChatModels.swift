@@ -138,7 +138,7 @@ enum ChatMapping {
         "get_training_log": ("Edzésnapló", "training"), "get_training_plan": ("Edzésterv", "training"),
         "get_exercise_records": ("Csúcsok", "training"), "get_calendar": ("Naptár", "calendar"),
         "get_capacity": ("Napi terhelés", "calendar"), "get_weight_log": ("Testsúly", "body"),
-        "get_weight_trend": ("Testsúly trend", "body"), "get_goal": ("Cél", "plan"), "get_season": ("Évad", "plan"),
+        "get_weight_trend": ("Testsúly trend", "body"), "get_goal": ("Cél", "plan"), "get_season": ("Rutin", "plan"),
         "get_protocol": ("Protokoll", "plan"), "get_daily_practice": ("Napi gyakorlat", "plan"),
         "get_insights": ("Felismerések", "data"), "get_medication": ("Étrend-kiegészítők", "body"),
         "get_conversation_history": ("Korábbi beszélgetés", "data"), "get_personal_context": ("Rólad", "data"),

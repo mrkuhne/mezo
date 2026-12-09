@@ -93,8 +93,8 @@ struct SulyHeadTests {
     @Test func noDataAndNoSeason() {
         #expect(head("no_data").headline == "Még kevés a mérés")
         let none = head(nil, season: false)
-        #expect(none.headline == "Nincs évad")
-        #expect(none.sentence.contains("Évad"))
+        #expect(none.headline == "Nincs Rutin")
+        #expect(none.sentence.contains("Rutin"))
     }
     /// The direction is the trend's own, never the course's: a cut whose trend rises says so.
     @Test func wrongWayIsSaidPlainly() {

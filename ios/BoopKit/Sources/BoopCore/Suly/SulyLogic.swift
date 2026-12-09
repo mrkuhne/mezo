@@ -69,8 +69,8 @@ public struct SulyHead: Equatable, Sendable {
 public func sulyHead(status: String?, course: SulyCourse, trendKg: Double?, targetKg: Double?, targetDate: String?,
                      actualKgPerWeek: Double?, plannedKgPerWeek: Double?, hasSeason: Bool) -> SulyHead {
     guard hasSeason else {
-        return SulyHead(headline: "Nincs évad",
-                        sentence: "A súlycél az Évadban él: indíts egy évadot, és itt látod, mennyire tartod az ütemét. A méréseid addig is itt vannak.")
+        return SulyHead(headline: "Nincs Rutin",
+                        sentence: "A súlycél a Rutinban él: építs egy Rutint, és itt látod, mennyire tartod az ütemét. A méréseid addig is itt vannak.")
     }
     // The direction is the trend's own, never the course's: a cut whose trend rises must say "felfelé".
     let plannedWay = course == .bulk ? "felfelé" : "lefelé"

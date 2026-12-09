@@ -39,7 +39,7 @@ public func evadCandidates(_ o: EvadOverview?, experiments: EvadExperiments? = n
             text: "*\(i.title)*",
             sub: "Megmutatom, mi változna, mielőtt bármi változik.",
             primary: "Átnézem",
-            settled: "Évad-javaslat átnézve",
+            settled: "Rutin-javaslat átnézve",
             why: i.body))
     }
 
@@ -50,7 +50,7 @@ public func evadCandidates(_ o: EvadOverview?, experiments: EvadExperiments? = n
             text: left == 0 ? "*Ma* véget ér az évad" : "*\(left) nap múlva* véget ér az évad",
             sub: evadEyebrow(o.head),
             primary: "Megnézem",
-            settled: "Évad vége megnézve",
+            settled: "Rutin vége megnézve",
             // "dec. 27." already ends the sentence; the season-end line itself would only repeat the card
             why: "Az évad utolsó napja: \(evadShortDate(o.season.endDate))"))
     }

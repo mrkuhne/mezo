@@ -259,7 +259,7 @@ struct EtelMenuPage: View {
             if let store, let o = store.overview {
                 EtelMenuBody(o: o, menu: store.menu, openRecipes: openRecipes ?? {}, swap: { swapMeal = $0 }, picture: picture)
             } else if store?.empty == true {
-                EvadText("Heti menü egy évadhoz tartozik. Ha elindítod az évadot az Évad szobában, itt lesz a menüd.")
+                EvadText("A heti menü a Rutinodhoz tartozik. Ha felépíted a Rutinod a Ma oldalon, itt lesz a menüd.")
             } else {
                 NKBare("Heti menü", hue: etelMenuHue, glyph: "clock-ink", state: .loading) { EmptyView() }
                     .task { await store?.load() }

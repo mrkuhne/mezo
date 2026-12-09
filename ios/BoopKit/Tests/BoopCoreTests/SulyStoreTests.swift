@@ -61,7 +61,7 @@ struct SulyStoreTests {
         let s = store(stub)
         await s.load()
         #expect(s.snapshot?.season == nil && s.snapshot?.trend?.latestTrendKg == 84.6)
-        #expect(s.score == nil && s.head.headline == "Nincs évad" && s.problem == nil)
+        #expect(s.score == nil && s.head.headline == "Nincs Rutin" && s.problem == nil)
     }
 
     @Test func insufficientDataIsNil() async throws {

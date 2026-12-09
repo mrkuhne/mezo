@@ -51,7 +51,7 @@ struct UjBlokkNemFer: View {
         switch fix.code {
         case "more_minutes": "újra megnézem vele"
         case "fewer_emphasis": model.fewerEmphasisMuscle(fix).map { "\(SubMuscles.groupName($0)) Építésre megy" } ?? "az Alapoknál állíthatod"
-        default: "az Évad oldalon"
+        default: "a Rutinban"
         }
     }
 

@@ -166,7 +166,7 @@ private func testWeight(_ w: WeightReading, problem: Bool, age: String?) -> Test
     let color: Color = switch w.verdict { case .better: VK.better; case .worse: VK.worse; case .neutral: VK.ink2 }
     let goal: String? = w.hasSeason ? {
         let word = switch w.course { case .cut: "fogyás"; case .bulk: "izomépítés"; case .maintain: "súlytartás" }
-        return w.targetKg.map { "Cél: \(testKg($0)) kg · \(word)" } ?? "Évad: \(word)"
+        return w.targetKg.map { "Cél: \(testKg($0)) kg · \(word)" } ?? "Rutin: \(word)"
     }() : nil
     let note: String? = problem && w.trendKg == nil ? "A súlyodat most nem érem el." : age.map { "\($0) adat, nincs net" }
     return .init(kg: w.trendKg.map { testNum($0) }, pace: pace, paceColor: color, goal: goal, series: w.series,

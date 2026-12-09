@@ -145,14 +145,16 @@ struct MezoTiles: View {
     let groups: MezoGroups
     /// Nil while the year plan is unknown or absent.
     let year: WireYearPlan?
+    /// False with the Rutin on: the year plan is gone (owner R2).
+    var showYear = true
     let onAll: () -> Void
     let onYear: () -> Void
 
     var body: some View {
         VKGlassCard(padding: 6) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) { allTile; Rectangle().fill(VK.hairline).frame(width: 1).padding(.vertical, 12); yearTile }
-                VStack(spacing: 0) { allTile; Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12); yearTile }
+                HStack(spacing: 0) { allTile; if showYear { Rectangle().fill(VK.hairline).frame(width: 1).padding(.vertical, 12); yearTile } }
+                VStack(spacing: 0) { allTile; if showYear { Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12); yearTile } }
             }
         }
     }
