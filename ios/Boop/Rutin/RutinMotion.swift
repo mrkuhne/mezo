@@ -13,7 +13,7 @@ struct RutinPreviewRoot: View {
         case "ma": RTMaPreview()
         case "oldal": RTRutinPage()
         default:
-            RTWizard(model: RTModel(client: nil, profiles: nil, weights: nil, store: nil), plan: PlanPreview.client,
+            RTWizard(model: RTModel(client: nil, body: nil, weights: nil, store: nil), plan: PlanPreview.client,
                      videos: PlanPreview.videos, startAt: UserDefaults.standard.integer(forKey: "rutinStep"))
         }
     }

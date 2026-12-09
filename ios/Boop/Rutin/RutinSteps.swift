@@ -327,43 +327,72 @@ struct RTWarn: View {
 // MARK: - 1 Rólad
 
 struct RTRolad: View {
+    @Environment(RTModel.self) private var d
     @State private var synced = 0
-    let rows = [("Nem", "Férfi"), ("Születési dátum", "1990. 04. 12."), ("Magasság", "182 cm"), ("Súly (trend)", "81,4 kg"), ("Testzsír", "17 %")]
+    @State private var editor: TDEditor?
+
+    /// (label, value or nil when missing, the editor that changes it — nil = read from the Súly page's trend).
+    var rows: [(String, String?, TDEditor?)] {
+        let p = d.profile
+        let birth = p?.birthDate.map { $0.replacingOccurrences(of: "-", with: ". ") + "." }
+        return [("Nem", p?.sex.map { $0 == "F" ? "Nő" : "Férfi" }, .sex),
+                ("Születési dátum", birth, .birth),
+                ("Magasság", p?.heightCm.map { "\(rtNum($0)) cm" }, .height),
+                ("Súly (trend)", d.weightKg.map { "\(rtDec($0)) kg" }, nil),
+                ("Testzsír", p?.bodyFatPct.map { "\(rtNum($0)) %" } ?? "nincs megadva", .bodyFat)]
+    }
+    var filled: Int { rows.filter { $0.1 != nil }.count }
+
     var body: some View {
+        let rows = rows
         HStack(spacing: 14) {
             ZStack {
                 Circle().stroke(VK.track, lineWidth: 6)
-                Circle().trim(from: 0, to: Double(synced) / Double(rows.count)).stroke(VK.regen, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
-                if synced == rows.count { RTTick(size: 26).transition(.scale) }
+                Circle().trim(from: 0, to: Double(min(synced, filled)) / Double(rows.count)).stroke(VK.regen, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
+                if synced == rows.count, filled == rows.count { RTTick(size: 26).transition(.scale) }
                 else { VKGlossIcon(symbol: "circle", hue: VK.worse, size: 14, art: "ikon-heart-rate").frame(width: 28, height: 28) }
             }.frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
-                Text(synced < rows.count ? "Olvasom az Egészség appot…" : "Kitöltve az Egészség appból").font(.headline).foregroundStyle(VK.ink).contentTransition(.opacity)
-                Text("\(synced) / \(rows.count) adat · bármelyiket átírhatod").font(.footnote).foregroundStyle(VK.ink2).contentTransition(.numericText())
+                Text(synced < rows.count ? "Olvasom az adataidat…" : d.profileComplete ? "Ezt tudom rólad" : "Pár adat még hiányzik")
+                    .font(.headline).foregroundStyle(VK.ink).contentTransition(.opacity)
+                Text("\(min(synced, filled)) / \(rows.count) adat · bármelyiket átírhatod").font(.footnote).foregroundStyle(VK.ink2).contentTransition(.numericText())
             }
             Spacer()
         }
+        .accessibilityElement(children: .combine)
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
-                HStack {
-                    Text(r.0).font(.body).foregroundStyle(VK.ink2)
-                    Spacer()
-                    if i < synced {
-                        Text(r.1).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                            .transition(.asymmetric(insertion: .push(from: .trailing).combined(with: .opacity), removal: .opacity))
-                    } else {
-                        RoundedRectangle(cornerRadius: 5).fill(VK.track).frame(width: 80, height: 16)
+                Button { editor = r.2 } label: {
+                    HStack {
+                        Text(r.0).font(.body).foregroundStyle(VK.ink2)
+                        Spacer()
+                        if i < synced {
+                            Text(r.1 ?? "Add meg").font(.title3.weight(.semibold)).foregroundStyle(r.1 == nil ? VK.worse : VK.ink)
+                                .transition(.asymmetric(insertion: .push(from: .trailing).combined(with: .opacity), removal: .opacity))
+                        } else {
+                            RoundedRectangle(cornerRadius: 5).fill(VK.track).frame(width: 80, height: 16)
+                        }
+                        if r.2 != nil { Image(systemName: "chevron.right").font(.caption).foregroundStyle(VK.ink3) }
                     }
-                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(VK.ink3)
+                    .padding(.vertical, 16).contentShape(Rectangle())
                 }
-                .padding(.vertical, 16)
+                .buttonStyle(.plain).disabled(r.2 == nil)
+                .accessibilityLabel("\(r.0): \(r.1 ?? "nincs megadva")")
                 if i < rows.count - 1 { Rectangle().fill(VK.hairline).frame(height: 1) }
             }
         }
+        if d.weightKg == nil {
+            RTInfo(title: "Nincs még súlyod", line: "Mérj egyet a Súly oldalon; addig egy átlagos értékkel számolok, és az első mérés után pontosítok.")
+        }
         RTInfo(title: "Miért kell?", line: "Ebből számolom, mennyit éget a tested nyugalomban. A testzsírral pontosabb, de nélküle is megy.")
         Color.clear.frame(height: 1).task {
-            try? await Task.sleep(for: .milliseconds(700))
-            for i in 1...rows.count { try? await Task.sleep(for: .milliseconds(260)); withAnimation(.spring(duration: 0.45)) { synced = i } }
+            try? await Task.sleep(for: .milliseconds(500))
+            for i in 1...rows.count { try? await Task.sleep(for: .milliseconds(200)); withAnimation(.spring(duration: 0.45)) { synced = i } }
+        }
+        .sheet(item: $editor) { e in
+            if let store = d.body {
+                TDEditSheet(editor: e, store: store, healthFat: nil, onSaved: { _ in Task { await d.refresh() } }).vkScheme()
+            }
         }
     }
 }

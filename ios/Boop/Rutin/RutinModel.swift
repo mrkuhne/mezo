@@ -9,7 +9,6 @@ import BoopDesign
     enum Net: Equatable { case idle, loading, live, offline, failed }
 
     var draft: RutinDraft { didSet { if draft != oldValue { store?.save(draft); changed() } } }
-    private(set) var profile: TDProfile?
     private(set) var weightKg: Double?
     private(set) var preview: EvadPreview?
     private(set) var net: Net = .idle
@@ -17,25 +16,29 @@ import BoopDesign
     private(set) var recommendedSleep: Int?
 
     @ObservationIgnored let client: RutinClient?
-    @ObservationIgnored let profiles: TestadatokClient?
+    /// The app's own body-data store: the profile he sees here is the one Testadatok edits.
+    let body: TestadatokStore?
     @ObservationIgnored let weights: SulyClient?
     @ObservationIgnored let store: RutinDraftStore?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored let clock: () -> Date
 
-    init(draft: RutinDraft = RutinDraft(), client: RutinClient?, profiles: TestadatokClient?, weights: SulyClient?,
+    init(draft: RutinDraft = RutinDraft(), client: RutinClient?, body: TestadatokStore?, weights: SulyClient?,
          store: RutinDraftStore?, clock: @escaping () -> Date = { Date() }) {
-        self.draft = draft; self.client = client; self.profiles = profiles; self.weights = weights; self.store = store
+        self.draft = draft; self.client = client; self.body = body; self.weights = weights; self.store = store
         self.clock = clock
     }
 
     var numbersLive: Bool { net == .live && preview != nil }
+    var profile: TDProfile? { body?.profile }
+    /// Sex, birth date and height are all there: the server can count.
+    var profileComplete: Bool { profile?.sex != nil && profile?.birthDate != nil && profile?.heightCm != nil }
 
     // MARK: Loading
 
     func load() async {
-        if let p = try? await profiles?.profile() {
-            profile = p
+        if body?.profile == nil { await body?.load() }
+        if let p = body?.profile {
             if draft.steps == nil, let s = p.stepsPerDay { draft.steps = s }
             if let level = p.activityLevel, let i = Self.levels.firstIndex(of: level), draft.step == 0 { draft.activity = i }
         }
@@ -67,9 +70,9 @@ import BoopDesign
 
     /// Saves the body profile's activity level and steps (the server needs them to count). Ruling R3.
     func saveLifestyle() async {
-        guard let profiles, let p = profile else { return }
-        let merged = p.merged(TDProfileEdit(activityLevel: Self.levels[activity], stepsPerDay: Int(steps)))
-        if let saved = try? await profiles.saveProfile(merged) { profile = saved; await refresh() }
+        guard let body, profile != nil else { return }
+        try? await body.saveProfile(TDProfileEdit(activityLevel: Self.levels[activity], stepsPerDay: Int(steps)))
+        await refresh()
     }
 
     /// Approves the Rutin: one server call. On success the saved draft is gone; on failure it stays.
