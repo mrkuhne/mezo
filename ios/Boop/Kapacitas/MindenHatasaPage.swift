@@ -18,7 +18,7 @@ struct MindenHatasaPage: View {
         let kind = p.map(kapacitasKind)
         NKAreaSubPage(hue: kapacitasHue, crumb: "Átrendezés", eyebrow: "Javaslat · \(kind?.word ?? "")",
                       title: p?.title ?? "Javaslat",
-                      sentence: "Ennyi minden mozdul vele. Csak erre a hétre szól, az Évad terve marad.",
+                      sentence: "Ennyi minden mozdul vele. Csak erre a hétre szól, a Rutinod marad.",
                       onBack: close) {
             if let p, let store { content(p, store: store) }
         }

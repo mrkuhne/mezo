@@ -57,7 +57,7 @@ struct ProposalCardTests {
                     KapacitasWeekDay(date: "2026-11-26", verdict: "tulSok", label: "túl sok", ratio: 1.2, calendarKnown: true)]
         let w = KapacitasWeek(monday: "2026-11-23", days: days, proposals: [])
         #expect(kapacitasHead(w, open: 4) == ("A csütörtök túl sok lenne",
-            "Négy dolgot tennék át ezen a héten. Amíg jóvá nem hagyod, semmi sem mozdul, és az *Évad terve* sem változik."))
+            "Négy dolgot tennék át ezen a héten. Amíg jóvá nem hagyod, semmi sem mozdul, és a *Rutinod* sem változik."))
         #expect(kapacitasHead(w, open: 0).sentence == "Ezen a héten nincs mit átrendezni.")
         #expect(kapacitasKind(Self.proposal("CALENDAR_TODO")).label == "NAPTÁR · TEENDŐ")
 

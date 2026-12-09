@@ -127,7 +127,7 @@ public func sportWeekHead(_ o: SportOverview) -> SportHead {
     } else if sport.isEmpty {
         sentence = "Ezen a héten csak kondi van — a sportot lent, a heti rendben adod meg."
     } else if gym.isEmpty {
-        sentence = "Ezen a héten csak \(word) van; a kondi napjait az Évadban állítod."
+        sentence = "Ezen a héten csak \(word) van; a kondi napjait a Rutinban állítod."
     } else {
         let gp = mostCommon(gym.compactMap { sportDaypart($0.time) })
         let sp = mostCommon(sport.compactMap { sportDaypart($0.time) })

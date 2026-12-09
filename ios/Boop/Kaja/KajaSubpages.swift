@@ -567,9 +567,14 @@ struct KajaGoalsPage: View {
                                     Text(g.own ? "Automatikus: \(KVGoalEditor.fmt(g.auto)) \(g.unit)" : "Automatikusan számolva")
                                         .font(.caption).foregroundStyle(VK.ink3)
                                     Spacer()
-                                    Button("Átírom") { editing = g }
-                                        .font(.caption.weight(.semibold)).foregroundStyle(VKHue.kaja.text)
-                                        .accessibilityLabel("\(g.name) célját átírom")
+                                    if RutinFeature.enabled {
+                                        // goals and limits are set in the Rutin (spec §7)
+                                        Text("A Rutinban módosítod").font(.caption).foregroundStyle(VK.ink3)
+                                    } else {
+                                        Button("Átírom") { editing = g }
+                                            .font(.caption.weight(.semibold)).foregroundStyle(VKHue.kaja.text)
+                                            .accessibilityLabel("\(g.name) célját átírom")
+                                    }
                                 }
                             }
                         }

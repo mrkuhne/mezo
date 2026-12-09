@@ -299,7 +299,7 @@ public func kapacitasHead(_ w: KapacitasWeek, open: Int) -> (title: String, sent
     }
     guard open > 0 else { return (title, "Ezen a héten nincs mit átrendezni.") }
     let n = open < countWords.count ? countWords[open] : "\(open)"
-    return (title, "\(n) dolgot tennék át ezen a héten. Amíg jóvá nem hagyod, semmi sem mozdul, és az *Évad terve* sem változik.")
+    return (title, "\(n) dolgot tennék át ezen a héten. Amíg jóvá nem hagyod, semmi sem mozdul, és a *Rutinod* sem változik.")
 }
 
 private let sessionKinds: Set<String> = ["MOVE_SESSION_DAY", "SHIFT_SESSION_TIME", "SHORTEN_SESSION", "LIGHTEN_SESSION",
@@ -324,7 +324,7 @@ public func kapacitasLineTopic(_ line: String) -> (glyph: String, topic: String)
     if has(["naptár"]) { return ("link-deep", "Naptár") }
     if has(["kcal", "kalória", "ebéd", "vacsora", "uzsonna", "reggeli", "keret", "étel", "evés"]) { return ("bowl-sage", "Étel") }
     if has(["alv", "lefekv", "éjszak", "fekü"]) { return ("moon-ink", "Alvás") }
-    if has(["évad", "súlycél", "heti "]) { return ("check-ink", "Évad") }
+    if has(["évad", "rutin", "súlycél", "heti "]) { return ("check-ink", "Rutin") }
     if has(["röpi", "röplabda", "sport"]) { return ("ball-sun", "Sport") }
     if has(["edzés", "lábnap", "hátedzés", "pihenőnap", "blokk", "mezociklus"]) { return ("dumbbell-ink", "Edzés") }
     if has(["terh", "túl sok", "szoros", "laza", "rendben", "enyhül"]) { return ("bolt-ink", "Terhelés") }

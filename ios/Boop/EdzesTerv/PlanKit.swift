@@ -213,7 +213,7 @@ func planErrorText(_ error: PlanFetchError) -> String {
     case .unauthorized: "Lejárt a bejelentkezésed. Lépj be újra."
     case .notFound: "Ezt a mezociklust már nem találom."
     case .rejected: "A szerver ezt így nem fogadta el."
-    case .conflict("SEASON_REQUIRED"): "Mezociklust csak futó évadban indíthatsz. Az Évad oldalon indíthatsz egyet."
+    case .conflict("SEASON_REQUIRED"): "Mezociklust csak futó Rutinban indíthatsz. A Ma oldalon építhetsz egyet."
     case .conflict: "Ez közben lezárult, ezért nem változott."
     case .dayWorkoutRunning: "Ezen a napon most fut az edzésed — gyakorlatot hozzáadni, cserélni vagy törölni utána lehet. A sorrend és a beállítások most is mennek."
     case .server: "Valami elakadt a szerveren. Próbáld újra kicsit később."

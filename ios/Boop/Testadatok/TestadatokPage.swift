@@ -19,7 +19,15 @@ struct TestadatokRoot: View {
     @Environment(SulyStore.self) private var suly: SulyStore?
     @State private var heti = false
     @State private var wizard = false
+    @Environment(RutinHub.self) private var rutin: RutinHub?
+    @Environment(EvadStore.self) private var evad: EvadStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// With the Rutin on, goal and sleep live in the Rutin (spec §7): the running one opens for modifying.
+    private func rutinLaunch(_ hub: RutinHub) -> RutinLaunch {
+        if let season = evad?.overview?.season { return hub.modifyLaunch(season) }
+        return hub.startLaunch()
+    }
 
     var body: some View {
         ZStack {
@@ -45,11 +53,16 @@ struct TestadatokRoot: View {
         }
         .background(VK.ground.ignoresSafeArea())
         .fullScreenCover(isPresented: $wizard) {
-            if let store { TDWizard(store: store, suly: suly, first: 1, onClose: { wizard = false }) }
+            if RutinFeature.enabled, let rutin {
+                RutinWizardCover(launch: rutinLaunch(rutin), hub: rutin) { Task { await store?.load() } }
+            } else if let store {
+                TDWizard(store: store, suly: suly, first: 1, onClose: { wizard = false })
+            }
         }
         .task {
             await store?.load()
             await suly?.load()
+            if RutinFeature.enabled { await evad?.load() }
         }
         .onAppear { if start == .wizard { wizard = true } }
         .vkScheme()
@@ -121,9 +134,11 @@ struct TestadatokPage: View {
                         bodyCard.id("body")
                         sleepCard.id("sleep")
                         kajaCard.id("kaja")
-                        VKButton("Végigmegyek a beállításon", primary: false, icon: "arrow.triangle.2.circlepath", action: onWizard)
+                        VKButton(RutinFeature.enabled ? "A Rutinban módosítod" : "Végigmegyek a beállításon", primary: false,
+                                 icon: "arrow.triangle.2.circlepath", action: onWizard)
                             .padding(.top, 4)
-                        Text("Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
+                        Text(RutinFeature.enabled ? "A célod, az alvásod és a kalóriád a Rutinból jön. Itt csak a testadataidat írod át."
+                             : "Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
                             .font(.footnote).foregroundStyle(VK.ink3).multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -263,7 +278,7 @@ struct TestadatokPage: View {
     // MARK: Cél
 
     private var goalCard: some View {
-        Button { sheet = .goal } label: {
+        Button { if RutinFeature.enabled { onWizard() } else { sheet = .goal } } label: {
             VStack(alignment: .leading, spacing: 14) {
                 VKGlossCardHead(symbol: "target", art: "ikon-target", hue: VK.terheles2, title: "Cél")
                 if let g = goal {
@@ -489,7 +504,7 @@ struct TestadatokPage: View {
         let wake = (store.sleep?.anchor ?? sa?.anchor ?? "WAKE") != "BED"
         let anchor = tdClock(store.sleep?.anchorTime ?? sa?.time)
         let other = anchor.flatMap { a in need.flatMap { Calendar.current.date(byAdding: .minute, value: wake ? -$0 : $0, to: a) } }
-        return Button { sheet = .edit(.anchor) } label: {
+        return Button { if RutinFeature.enabled { onWizard() } else { sheet = .edit(.anchor) } } label: {
             VStack(alignment: .leading, spacing: 14) {
                 VKGlossCardHead(symbol: "moon.fill", art: "ikon-sleep-time", hue: VK.alvas, title: "Alvás")
                 ViewThatFits(in: .horizontal) {
@@ -507,14 +522,14 @@ struct TestadatokPage: View {
         .background { VKGlass() }
         .vkTint(VK.alvas, strength: 0.22)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Megnyitja az ébredési idő beállítását")
+        .accessibilityHint(RutinFeature.enabled ? "A Rutinban módosítod" : "Megnyitja az ébredési idő beállítását")
     }
 
     private func sleepNeed(_ need: Int?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Alvásigény").font(.caption).foregroundStyle(VK.ink3)
             Text(need.map(tdNeedText) ?? "–").font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
-            Text("az edzésedből számolva").font(.caption).foregroundStyle(VK.ink3)
+            Text(RutinFeature.enabled ? "a Rutinodból" : "az edzésedből számolva").font(.caption).foregroundStyle(VK.ink3)
         }
     }
 

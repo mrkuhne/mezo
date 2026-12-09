@@ -44,7 +44,7 @@ struct UjBlokkFlow: View {
                               action: seasonAction, onClose: onClose)
             } else if case .seasonDaysOutOfRange(let n) = model.phase {
                 PlanStateView(title: "Ennyi napra nem tudok tervet adni",
-                              text: "Az évadodban \(n) edzésnap van — a tervajánló 2–6 napra tud tervet adni. Állítsd át az Évad oldalon.",
+                              text: "A Rutinodban \(n) edzésnap van — a tervajánló 2–6 napra tud tervet adni. Állítsd át a Rutinban.",
                               mark: .calendar, action: seasonAction, onClose: onClose)
             } else {
                 switch step {

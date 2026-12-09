@@ -18,7 +18,7 @@ struct SportHet: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("A heti rend").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("Itt állítod, mikor sportolsz. A kondi napjait az Évadban, a sportot itt — a kettő együtt adja a hetet.")
+            Text("Itt állítod, mikor sportolsz. A kondi napjait a Rutinban, a sportot itt — a kettő együtt adja a hetet.")
                 .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

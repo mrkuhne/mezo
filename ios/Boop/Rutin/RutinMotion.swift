@@ -11,7 +11,6 @@ struct RutinPreviewRoot: View {
     var body: some View {
         switch mode {
         case "ma": RTMaPreview()
-        case "oldal": RTRutinPage()
         default:
             RTWizard(model: RTModel(client: nil, body: nil, weights: nil, store: nil), plan: PlanPreview.client,
                      videos: PlanPreview.videos, startAt: UserDefaults.standard.integer(forKey: "rutinStep"))
@@ -206,8 +205,9 @@ struct RTPills: View {
 
 struct RTIntro: View {
     let next: () -> Void
+    var close: () -> Void = {}
     var body: some View {
-        ZStack {
+        ZStack(alignment: .topTrailing) {
             VK.ground.ignoresSafeArea()
             VStack(spacing: 0) {
                 ZStack {
@@ -233,6 +233,7 @@ struct RTIntro: View {
                 Text("Kb. 8–10 perc · bármikor félbehagyhatod").font(.footnote).foregroundStyle(VK.ink2).rtIn(9)
                 VKButton("Kezdjük", action: next).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 30).rtIn(10)
             }
+            VKCloseButton(label: "Most nem", action: close).padding(.trailing, 16).padding(.top, 8)
         }
     }
     func chip(_ art: String, _ hue: Color, _ t: String, _ o: Int) -> some View {
@@ -419,9 +420,11 @@ struct RTCurveDraw: View {
     var body: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
-            let pts = (0...weeks).map { i -> CGPoint in
+            // the whole change fits the box: a slow pace stays shallow, a long or fast one reaches the edge, never past it
+            let span = max(abs(weekKg * Double(weeks)), 2.5)
+            let pts = (0...max(weeks, 1)).map { i -> CGPoint in
                 let v = weekKg * Double(i) + sin(Double(i) * 1.7) * 0.12
-                return CGPoint(x: w * Double(i) / Double(weeks), y: h / 2 - v * h / 4.5)
+                return CGPoint(x: w * Double(i) / Double(max(weeks, 1)), y: h / 2 - v / span * h * 0.42)
             }
             ZStack {
                 ForEach(0..<4, id: \.self) { i in
@@ -699,139 +702,3 @@ struct RTKesz: View {
     }
 }
 
-// MARK: - Ma card
-
-struct RTMaPreview: View {
-    var body: some View {
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Kedd, dec. 15.").font(.subheadline).foregroundStyle(VK.ink2)
-                    Text("Jó reggelt").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 20)
-                RTMaCard(state: 3).rtIn(0)
-                Text("A kártya többi állapota").font(.headline).foregroundStyle(VK.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                RTMaCard(state: 0).rtIn(1); RTMaCard(state: 1).rtIn(2); RTMaCard(state: 2).rtIn(3); RTMaCard(state: 4).rtIn(4)
-            }.padding(.horizontal, 16).padding(.bottom, 60)
-        }
-        .background(VK.ground.ignoresSafeArea()).vkScheme()
-    }
-}
-
-struct RTMaCard: View {
-    let state: Int   // 0 none, 1 half-done, 2 planned, 3 active, 4 ended
-    @State private var ring = 0.0
-    var target: Double { [0, 5.0 / 20, 0, 2.0 / 8, 1][state] }
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle().stroke(VK.track, lineWidth: 6)
-                    Circle().trim(from: 0, to: ring).stroke(VK.regen, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
-                        .shadow(color: VK.regen.opacity(0.6), radius: 4)
-                    if state == 3 || state == 1 { Text(state == 3 ? "2" : "5").font(.headline.weight(.bold)).foregroundStyle(VK.ink) }
-                    if state == 0 || state == 2 { RTOrb(size: 22, sparks: state == 0) }
-                    if state == 4 { RTTick(size: 24) }
-                }.frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(["Rutin", "Rutin · félbehagyva", "Rutin · 5 nap múlva", "Rutin · 2. hét / 8", "Rutin · véget ért"][state]).font(.caption.weight(.semibold)).foregroundStyle(VK.regen2)
-                    Text(["Építsük fel a Rutinod", "Folytasd, ahol abbahagytad", "Hétfőn indul a Rutinod", "Lean bulk · edzésnap", "Jöhet a következő Rutin"][state]).font(.headline).foregroundStyle(VK.ink)
-                    Text(["Kb. 10 perc, és mindent beállítok: kalóriát, edzést, menüt, alvást.", "5 / 20 lépés kész — a cél és az életmód megvan.",
-                          "Lean bulk, 8 hét · Felső–alsó blokk · dec. 14.", "Ma alsótest-edzés 17:30-kor, enyhe szénhidrát-többlet.", "8 hét alatt +0,9 kg. Az előzőből kitöltöm az újat."][state])
-                        .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
-            }
-            if state == 3 {
-                HStack(spacing: 8) {
-                    chip("ikon-load", VK.terheles, "Alsó · 17:30"); chip("ikon-trend", VKHue.kaja.strong, "3 100 kcal"); chip("ikon-sleep-time", VK.alvas, "22:09")
-                }
-                RTFillLine(fraction: 0.62, color: VKHue.kaja.strong, delay: 0.6)
-                Text("Ma eddig 1 920 / 3 100 kcal").font(.caption).foregroundStyle(VK.ink2)
-            }
-        }
-        .padding(16).background { VKGlass() }.vkTint(VK.regen, strength: 0.16)
-        .onAppear { withAnimation(.spring(duration: 1.1).delay(0.3)) { ring = target } }
-    }
-    func chip(_ art: String, _ hue: Color, _ t: String) -> some View {
-        HStack(spacing: 5) {
-            VKGlossIcon(symbol: "circle", hue: hue, size: 10, art: art).frame(width: 20, height: 20)
-            Text(t).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
-        }
-        .padding(.horizontal, 10).padding(.vertical, 6).background(Capsule().fill(VK.track))
-    }
-}
-
-// MARK: - Rutin page
-
-struct RTRutinPage: View {
-    @State private var ring = 0.0
-    var body: some View {
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                VStack(spacing: 10) {
-                    HStack { VKCloseButton(symbol: "chevron.left", label: "Vissza") {}; Spacer() }.padding(.top, 50)
-                    ZStack {
-                        Circle().stroke(Color.white.opacity(0.18), lineWidth: 12)
-                        Circle().trim(from: 0, to: ring).stroke(Color.white, style: StrokeStyle(lineWidth: 12, lineCap: .round)).rotationEffect(.degrees(-90))
-                            .shadow(color: .white.opacity(0.6), radius: 8)
-                        VStack(spacing: 0) { Text("2.").font(.system(size: 40, weight: .bold, design: .rounded)); Text("hét / 8").font(.subheadline) }.foregroundStyle(.white)
-                    }.frame(width: 140, height: 140).rtIn(0)
-                    Text("Lean bulk").font(.largeTitle.weight(.bold)).foregroundStyle(.white).rtIn(1)
-                    Text("dec. 14. – febr. 7. · 81,4 → 82,4 kg").font(.subheadline).foregroundStyle(.white.opacity(0.85)).rtIn(2)
-                    Text("Tempóban vagy: heti +0,11 kg").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 7).background(Capsule().fill(Color.white.opacity(0.2))).rtIn(3)
-                }
-                .padding(.horizontal, 16).padding(.bottom, 26).frame(maxWidth: .infinity)
-                .background { RTLivingHero(tone: .regeneracio) }
-                VStack(spacing: VK.gap) {
-                    RTCard {
-                        HStack {
-                            Text("Súlyod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2); Spacer()
-                            Text("81,6 kg").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                        }
-                        RTCurveChart(weekKg: 0.12, weeks: 8, hue: VK.regen).frame(height: 90)
-                    }.rtIn(4)
-                    VKSectionTitle("Ez a heted").rtIn(5)
-                    RTCard {
-                        HStack(spacing: 6) {
-                            ForEach(0..<7, id: \.self) { i in
-                                VStack(spacing: 6) {
-                                    Text(["H", "K", "Sze", "Cs", "P", "Szo", "V"][i]).font(.caption.weight(.semibold)).foregroundStyle(i == 1 ? VK.ink : VK.ink2)
-                                    ZStack {
-                                        Circle().fill([VK.terheles, VK.regen, VK.terheles, VK.regen, VK.terheles, VK.terheles, VK.alvas][i].opacity(i < 1 ? 0.45 : 1))
-                                            .frame(width: 26, height: 26)
-                                        if i < 1 { RTTick(color: .white, size: 16, filled: false) }
-                                        if i == 1 { Circle().strokeBorder(Color.white, lineWidth: 2).frame(width: 34, height: 34) }
-                                    }
-                                    Text(["3 100", "3 240", "3 100", "3 240", "3 100", "3 100", "2 700"][i]).font(.system(size: 9).monospacedDigit()).foregroundStyle(VK.ink2)
-                                }.frame(maxWidth: .infinity).rtIn(6 + i)
-                            }
-                        }
-                    }
-                    VKSectionTitle("A Rutinod")
-                    tile("ikon-load", VK.terheles, "Edzésblokk", "Felső–alsó · 2. hét · 4 nap + 2 röplabda", 0.25)
-                    tile("ikon-facts", VKHue.kaja.strong, "Étel", "4 étkezés · enyhe ciklus · heti menü kész", 0.8)
-                    tile("ikon-supplements", VKHue.kaja.strong, "Étrend és kiegészítők", "laktózérzékeny · 3 kiegészítő", 0.6)
-                    tile("ikon-sleep-time", VK.alvas, "Alvás", "8 ó 06 · 22:09 – 6:30 · 5 / 7 éjjel elég", 0.71)
-                    VKButton("Rutin módosítása") {}
-                    VKButton("Rutin lezárása", primary: false) {}
-                }.padding(.horizontal, 16)
-            }.padding(.bottom, 60)
-        }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top).vkScheme()
-        .onAppear { withAnimation(.spring(duration: 1.2).delay(0.3)) { ring = 2.0 / 8 } }
-    }
-    func tile(_ art: String, _ hue: Color, _ t: String, _ l: String, _ f: Double) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                VKGlossIcon(symbol: "circle", hue: hue, size: 16, art: art).frame(width: 40, height: 40)
-                VStack(alignment: .leading, spacing: 2) { Text(t).font(.headline).foregroundStyle(VK.ink); Text(l).font(.footnote).foregroundStyle(VK.ink2) }
-                Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(VK.ink3)
-            }
-            RTFillLine(fraction: f, color: hue, delay: 0.5)
-        }
-        .padding(16).background { VKGlass() }.vkTint(hue, strength: 0.12)
-    }
-}

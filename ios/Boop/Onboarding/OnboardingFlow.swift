@@ -13,6 +13,8 @@ struct OnboardingFlow: View {
     @Environment(SulyStore.self) private var suly: SulyStore?
     @State private var model: OnboardingModel?
     @State private var hello = HelloGate()
+    @Environment(RutinHub.self) private var rutin: RutinHub?
+    @Environment(\.planClient) private var plan
 
     var body: some View {
         #if DEBUG
@@ -53,6 +55,13 @@ struct OnboardingFlow: View {
                     if let link, hello.connecting || !link.connected, !hello.setup, !hello.showing {
                         // `connected` flips after the permission step; `connecting` keeps the backfill on screen.
                         ConnectFlow(link: link) { hello.setup = true }.onAppear { hello.connecting = true }
+                    } else if !hello.showing, RutinFeature.enabled, let rutin {
+                        // With the Rutin on, first run builds the first Rutin (spec §7); leaving it goes on to the hello
+                        // and the Ma card offers it again.
+                        RTWizard(model: rutin.model(rutin.startLaunch().draft), plan: plan ?? PlanPreview.client, startAt: nil,
+                                 close: { rutin.reload(); hello.showing = true }, done: { rutin.reload(); hello.showing = true })
+                            .vkScheme()
+                            .onAppear { hello.setup = true }
                     } else if !hello.showing, let testadatok {
                         // the guided setup from step 4: nothing asked twice; quitting or saving goes on to the hello
                         TDWizard(store: testadatok, suly: suly, first: 4) { hello.showing = true }

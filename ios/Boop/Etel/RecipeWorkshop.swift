@@ -64,9 +64,12 @@ struct RecipeWorkshopSheet: View {
     private let profile: SensitivityProfile?
     private let makeReview: (WorkshopDraft) -> RecipeImportModel
     let onSaved: (Recipe) -> Void
+    /// Sent as the first message when the sheet opens (the Rutin wizard's „írj recepteket ezekből").
+    private let ask: String?
     @FocusState private var typing: Bool
 
-    init(food: FoodClient?, profile: SensitivityProfile?, onSaved: @escaping (Recipe) -> Void) {
+    init(food: FoodClient?, profile: SensitivityProfile?, ask: String? = nil, onSaved: @escaping (Recipe) -> Void) {
+        self.ask = ask
         _model = State(initialValue: WorkshopModel(turn: { message, history, draft in
             guard let food else { throw FoodFetchError.unauthorized }
             return try await food.workshop(message: message, history: history, draft: draft)
@@ -89,6 +92,7 @@ struct RecipeWorkshopSheet: View {
 
     var body: some View {
         sheet
+            .task { if let ask, model.messages.isEmpty { await model.send(ask) } }
         #if DEBUG
             .task { await debugAsk() }
         #endif

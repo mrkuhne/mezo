@@ -15,6 +15,14 @@ import BoopDesign
     /// The sleep need Boop derives from the training load (the preview's value while he has not set his own).
     private(set) var recommendedSleep: Int?
 
+    // Food (steps 13–18): what the server knows now; the draft holds what he changes.
+    var sensitivity: SensitivityProfile?
+    var goals: [KajaGoal] = []
+    var recipes: [Recipe] = []
+    var foodNet: Net = .idle
+    @ObservationIgnored let food: FoodClient?
+    @ObservationIgnored let evad: EvadClient?
+
     @ObservationIgnored let client: RutinClient?
     /// The app's own body-data store: the profile he sees here is the one Testadatok edits.
     let body: TestadatokStore?
@@ -24,8 +32,9 @@ import BoopDesign
     @ObservationIgnored let clock: () -> Date
 
     init(draft: RutinDraft = RutinDraft(), client: RutinClient?, body: TestadatokStore?, weights: SulyClient?,
-         store: RutinDraftStore?, clock: @escaping () -> Date = { Date() }) {
+         store: RutinDraftStore?, food: FoodClient? = nil, evad: EvadClient? = nil, clock: @escaping () -> Date = { Date() }) {
         self.draft = draft; self.client = client; self.body = body; self.weights = weights; self.store = store
+        self.food = food; self.evad = evad
         self.clock = clock
     }
 
@@ -44,6 +53,7 @@ import BoopDesign
         }
         if let t = try? await weights?.trend() { weightKg = t.latestTrendKg }
         await refresh()
+        await loadFood()
     }
 
     private func changed() {
@@ -75,11 +85,16 @@ import BoopDesign
         await refresh()
     }
 
-    /// Approves the Rutin: one server call. On success the saved draft is gone; on failure it stays.
+    /// Approves the Rutin: one server call writes the season and the food settings. On success the saved draft is
+    /// gone and the supplements and the first menu follow (best effort); on failure everything stays.
     func approve() async throws(PlanFetchError) -> EvadSeason {
         guard let client else { throw .offline }
-        let season = try await client.approveFresh(draft.approveBody(fingerprint: preview?.fingerprint, today: clock()))
+        let body = draft.approveBody(fingerprint: preview?.fingerprint, sensitivity: sensitivityToWrite, overrides: overridesToWrite,
+                                     today: clock())
+        let season = try await client.approveFresh(body)
+        let done = draft
         store?.clear()
+        await afterApprove(done)
         return season
     }
 

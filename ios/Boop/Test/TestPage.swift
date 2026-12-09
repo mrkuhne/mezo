@@ -24,6 +24,7 @@ struct TestTab: View {
     @State private var calendarOpen = false
     /// The guided setup from the card or the nudge (a page-level cover).
     @State private var wizard = false
+    @Environment(RutinHub.self) private var rutin: RutinHub?
     /// The once-only nudge was answered on this phone for this account.
     @State private var nudgeDone = true
 
@@ -54,7 +55,11 @@ struct TestTab: View {
                 await testadatok?.load()
             }
             .fullScreenCover(isPresented: $wizard) {
-                if let testadatok { TDWizard(store: testadatok, suly: suly, first: 1, onClose: { wizard = false }) }
+                if RutinFeature.enabled, let rutin {
+                    RutinWizardCover(launch: rutin.startLaunch(), hub: rutin) { Task { await testadatok?.load() } }
+                } else if let testadatok {
+                    TDWizard(store: testadatok, suly: suly, first: 1, onClose: { wizard = false })
+                }
             }
             .task(id: suly != nil) { await suly?.load() }
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }

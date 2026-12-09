@@ -171,4 +171,87 @@ struct RutinTests {
         }
         #expect(stub.sent.count == 1, "no fingerprint to refresh: the failure goes to the caller, who keeps the draft")
     }
+
+    // MARK: Food settings the approve writes
+
+    @Test func sensitivityKeepsWhatTheWizardDoesNotOffer() {
+        let now = RutinSensitivity(items: [.init(key: "milk", level: "allergy", note: "erős"), .init(key: "eper", level: "avoid"),
+                                           .init(key: "fish", level: "avoid")],
+                                   novaRule: .init(enabled: true, maxLevel: 3))
+        let out = RutinFood.sensitivity(current: now, excluded: ["milk", "gluten"])
+        #expect(out.items == [.init(key: "milk", level: "allergy", note: "erős"), .init(key: "eper", level: "avoid"),
+                              .init(key: "gluten", level: "avoid")])
+        #expect(out.novaRule == .init(enabled: true, maxLevel: 3))
+        // a first profile: lactose is an intolerance, the rest are „kerülöm"
+        let first = RutinFood.sensitivity(current: nil, excluded: ["milk", "nuts"])
+        #expect(first.items == [.init(key: "milk", level: "intolerance"), .init(key: "nuts", level: "avoid")])
+        #expect(first.novaRule == .init(enabled: false, maxLevel: 4))
+    }
+
+    @Test func goalOverridesSendOnlyWhatDiffersAndResetWhatWentBack() {
+        let out = RutinFood.overrides(values: ["fiber": 30, "salt": 5, "sugar": 66, "iron": 11],
+                                      reference: ["fiber": 25, "salt": 5, "sugar": 66, "iron": 11], own: ["salt"])
+        #expect(out == [RutinGoalOverride(key: "fiber", value: 30), RutinGoalOverride(key: "salt", value: nil)])
+    }
+
+    @Test func supplementDosesNeverPassTheCap() {
+        for s in RutinSupplementKind.all {
+            var amount = s.min
+            while amount <= s.max {
+                let doses = SupplementDosing.doses(gramsPerDay: amount, cap: s.cap)
+                #expect(doses.allSatisfy { $0 <= s.cap + 0.0001 } && abs(doses.reduce(0, +) - amount) < 0.0001, "\(s.key) \(amount)")
+                amount += s.step
+            }
+        }
+        #expect(RutinSupplementKind.all.map(\.key) == ["creatine", "vitd", "omega3", "caffeine"])
+        let c = RutinSupplementKind.all[0], caf = RutinSupplementKind.all[3]
+        #expect(c.standard == 5 && c.cap == 5 && c.max == 20 && c.defaultOn)
+        #expect(caf.cap == 200 && caf.max == 400 && !caf.defaultOn)
+        #expect(RutinSupplementKind.doseText(2.5, unit: "g") == "2,5 g" && RutinSupplementKind.doseText(200, unit: "mg") == "200 mg")
+    }
+
+    @Test func olderDraftWithoutTheNewFieldsStillLoads() throws {
+        var d = RutinDraft(); d.excluded = ["milk"]
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(d)) as? [String: Any])
+        json.removeValue(forKey: "excluded"); json.removeValue(forKey: "blockKey")
+        let back = try JSONDecoder().decode(RutinDraft.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(back.excluded == nil && back.goal == d.goal)
+    }
+
+    // MARK: Modify: the running Rutin back into the wizard
+
+    @Test func modifyRefillsTheWizardAndKeepsTheRunningBlock() throws {
+        var d = RutinDraft()
+        d.goal = .cut; d.paceIndex = 2; d.weeks = 6; d.gymDays = [0: 0, 2: 1, 4: 2]; d.sessionMinutes = 75
+        d.sportOn = true; d.sportDays = [5]; d.sportStart = 18 * 60; d.sportMinutes = 120; d.sport = "volleyball"
+        d.sportIntensity = "hard"; d.sportKind = "match"; d.nutritionMode = "strong_cycle"; d.sleepMinutes = 480
+        d.anchor = "BED"; d.bed = 23 * 60; d.allowedRecipeIds = ["r1"]; d.blockTemplateId = "t1"
+        let cal = Calendar(identifier: .gregorian)
+        let today = cal.date(from: DateComponents(year: 2026, month: 12, day: 9))!
+        let server = d.serverDraft(today: today, calendar: cal)
+        let back = RutinDraft(modifying: server, seasonId: "s1")
+        #expect(back.seasonId == "s1" && back.step == RutinStep.resume(index: 99))
+        #expect(back.goal == .cut && back.paceIndex == 2 && back.weeks == 6)
+        #expect(back.gymDays == [0: 0, 2: 1, 4: 2] && back.sessionMinutes == 75)
+        #expect(back.sportOn && back.sportDays == [5] && back.sportStart == 18 * 60 && back.sportMinutes == 120)
+        #expect(back.sportIntensity == "hard" && back.sportKind == "match" && back.nutritionMode == "strong_cycle")
+        #expect(back.sleepMinutes == 480 && back.anchor == "BED" && back.bed == 23 * 60 && back.allowedRecipeIds == ["r1"])
+        // the running block stays: no template, so the approve sends no block choice and nothing asks to re-pick
+        #expect(back.blockTemplateId == nil && back.serverDraft(today: today, calendar: cal).block == nil)
+        #expect(back.blockFresh)
+        // a running Rutin keeps its first day: modifying it a week later must not move the start to next Monday
+        let later = cal.date(byAdding: .day, value: 9, to: today)!
+        #expect(back.serverDraft(today: later, calendar: cal).startDate == server.startDate)
+    }
+
+    @Test func cardStateFollowsTheDraftAndTheDates() throws {
+        let json = #"{"id":"s1","title":"T","status":"active","startDate":"2026-12-14","endDate":"2027-02-07","weeks":8,"rules":{"processedFoodMaxNova":4,"deloadMaintain":true,"useLearnedExpenditure":true,"proposeExperiments":false,"menuTime":"18:00"},"draft":{"title":"T","trajectory":"bulk","startDate":"2026-12-14","weeks":8,"gymDays":[],"sport":[],"allowedRecipeIds":[]}}"#
+        let season = try JSONDecoder().decode(EvadSeason.self, from: Data(json.utf8))
+        #expect(RutinCardState.of(season: nil, week: nil, saved: nil, today: "2026-12-09") == .none)
+        #expect(RutinCardState.of(season: season, week: nil, saved: nil, today: "2026-12-09") == .planned(start: "2026-12-14"))
+        #expect(RutinCardState.of(season: season, week: 3, saved: nil, today: "2026-12-30") == .active(week: 3, weeks: 8))
+        #expect(RutinCardState.of(season: season, week: 8, saved: nil, today: "2027-02-08") == .ended)
+        var d = RutinDraft(); d.step = RutinStep.flow.firstIndex(of: .cel)!
+        #expect(RutinCardState.of(season: season, week: 3, saved: d, today: "2026-12-30") == .halfDone(step: RutinStep.cel.number!))
+    }
 }

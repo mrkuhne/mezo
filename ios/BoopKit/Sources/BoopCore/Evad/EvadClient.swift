@@ -42,6 +42,11 @@ public struct EvadClient: Sendable {
     }
 
     /// What a change to this season would do. Saves nothing.
+    /// „Rutin lezárása": the season ends today (its block with it).
+    public func close(id: String) async throws(PlanFetchError) -> EvadSeason {
+        try await raw.get(method: .post, "/api/seasons/\(id)/close", operationID: "closeSeason")
+    }
+
     public func preview(id: String, _ d: EvadDraft) async throws(PlanFetchError) -> EvadPreview {
         try await raw.send(.post, "/api/seasons/\(id)/preview", operationID: "previewSeason", body: d)
     }

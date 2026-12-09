@@ -144,7 +144,7 @@ struct SulyMa: View {
         let evadShown = !HiddenAreas.isHidden(HiddenArea.evad)
         guard let season else {
             if !evadShown { return VKListRow(id: "goal", icon: "star.fill", title: "Nincs évad") }
-            return VKListRow(id: "goal", icon: "star.fill", title: "Nincs évad", sub: "a súlycélt az Évadban állítod") { openEvad() }
+            return VKListRow(id: "goal", icon: "star.fill", title: "Nincs Rutin", sub: "a súlycélt a Rutinban állítod") { openEvad() }
         }
         let course = SulyCourse(trajectory: season.head.trajectory)
         if course == .maintain, let band = season.weight.band ?? season.pillars.weight.band {
