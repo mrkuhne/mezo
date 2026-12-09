@@ -3857,5 +3857,17 @@
     ],
     "mit_kapsz": "A válaszban a vastag betű, alcím és felsorolás rendesen látszik; az ikonok részletei majdnem teljes képernyős, tagolt lapon nyílnak homályos háttér előtt; a javasolt kérdések tényleg megérkeznek.",
     "munkamenet": "Boop chat"
+  },
+  "mezo-r36n9.325": {
+    "cim": "Az égetett kalória az órás edzésből is jön (Huawei)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel",
+      "Ma"
+    ],
+    "mit_kapsz": "Ha az órád (például Huawei) csak az edzés kalóriáját adja át, napi aktív energiát nem, a Kaja oldal mérlege és a Ma oldal „Aktív energia” sora az aznapi edzések kalóriáját használja.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }

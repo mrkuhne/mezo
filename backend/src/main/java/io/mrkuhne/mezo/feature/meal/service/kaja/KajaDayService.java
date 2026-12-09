@@ -27,7 +27,10 @@ import io.mrkuhne.mezo.feature.meal.service.kaja.KajaDayInput.Window;
 import io.mrkuhne.mezo.feature.nutrition.service.MealScoringService.ScoredLine;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
 import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
+import io.mrkuhne.mezo.feature.wearable.entity.WearableWorkoutEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
+import io.mrkuhne.mezo.feature.wearable.repository.WearableWorkoutRepository;
+import io.mrkuhne.mezo.feature.wearable.service.BurnedEnergy;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -74,6 +77,7 @@ public class KajaDayService {
     private final SleepLogRepository sleepLogs;
     private final DayMarkerRepository dayMarkers;
     private final DailyMetricRepository dailyMetrics;
+    private final WearableWorkoutRepository wearableWorkouts;
     private final DayPlanService dayPlanService;
     private final OwnerZoneProperties ownerZone;
     private final ObjectProvider<Clock> clock;
@@ -276,8 +280,10 @@ public class KajaDayService {
     }
 
     private Integer activeKcal(UUID owner, LocalDate date) {
-        return dailyMetrics.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, date, date).stream()
+        Integer day = dailyMetrics.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, date, date).stream()
             .map(DailyMetricEntity::getActiveKcal).filter(Objects::nonNull).findFirst().orElse(null);
+        return BurnedEnergy.of(day, wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(
+            owner, date, date).stream().map(WearableWorkoutEntity::getKcal).toList());
     }
 
     /** Σ grams of the day's creatine intakes; a dose text without a number is skipped. */
