@@ -2,7 +2,7 @@
 cim: Boop a napról
 szint: Kis funkció
 terulet: AI és memória
-allapot: Kész
+allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [Az egy AI]

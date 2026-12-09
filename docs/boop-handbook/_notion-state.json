@@ -504,7 +504,7 @@
     },
     "kezikonyv:02-ma/00-attekintes": {
       "page_id": "4168968e-752b-81e7-9587-d27ec99c8ca4",
-      "hash": "97ab93caca13"
+      "hash": "375e7e889268"
     },
     "kezikonyv:02-ma/boop-elmondja": {
       "page_id": "4168968e-752b-8123-b8ab-c3e5464f6f97",
@@ -552,7 +552,7 @@
     },
     "kezikonyv:03-naplo/00-attekintes": {
       "page_id": "4168968e-752b-816a-a192-d4caddbb782e",
-      "hash": "f8463d8d6146"
+      "hash": "31a905c28d48"
     },
     "kezikonyv:03-naplo/biomarker-pillanatkep": {
       "page_id": "4168968e-752b-816d-81b5-ca4354675429",
@@ -852,7 +852,7 @@
     },
     "kezikonyv:10-ai/00-attekintes": {
       "page_id": "4168968e-752b-81bd-be6e-f5cc9ab9e4cd",
-      "hash": "510aca34b68d"
+      "hash": "99ddafc1d731"
     },
     "kezikonyv:10-ai/az-egy-ai-b8": {
       "page_id": "4168968e-752b-8167-bf3d-fc4cdb96fc7d",
@@ -864,47 +864,47 @@
     },
     "kezikonyv:10-ai/boop-egymondatos-sorai": {
       "page_id": "4168968e-752b-819f-8ca4-cc17c2f5a8c4",
-      "hash": "04eeb3f8c0b6"
+      "hash": "cbcdba3bda27"
     },
     "kezikonyv:10-ai/csapatfal-kihagyva": {
       "page_id": "4168968e-752b-81e9-924b-c9c05282a466",
-      "hash": "097a17e2208e"
+      "hash": "0b4744b5e385"
     },
     "kezikonyv:10-ai/ejszakai-konzilium": {
       "page_id": "4168968e-752b-8153-a6f8-fded87d845ce",
-      "hash": "3e34ac7a79b4"
+      "hash": "b5420c744f9a"
     },
     "kezikonyv:10-ai/emlekezet": {
       "page_id": "4168968e-752b-81e2-93c5-c28f35524cc0",
-      "hash": "2d892f121343"
+      "hash": "e16dd4f2366d"
     },
     "kezikonyv:10-ai/javaslatok-forrasa": {
       "page_id": "4168968e-752b-81f6-b986-ca7b376754ea",
-      "hash": "0dc69c45b7eb"
+      "hash": "b6e4eff550fa"
     },
     "kezikonyv:10-ai/koltsegkeret-es-naplo": {
       "page_id": "4168968e-752b-8142-80f7-d62b678a9858",
-      "hash": "37cafe5b02f2"
+      "hash": "7e2dc1e7a918"
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "962f7966c5df"
+      "hash": "7037141f57b7"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
-      "hash": "e5c21e7d2d94"
+      "hash": "70168ee28543"
     },
     "kezikonyv:10-ai/reggeli-osszefoglalo-szovege": {
       "page_id": "4168968e-752b-8156-9425-c9ec28064116",
-      "hash": "3af1e749ea1a"
+      "hash": "6e771a916980"
     },
     "kezikonyv:10-ai/riasztasok": {
       "page_id": "4168968e-752b-816f-b528-ded60d5a17d3",
-      "hash": "97b460df1e5f"
+      "hash": "353902860b95"
     },
     "kezikonyv:10-ai/tenyek-rolad": {
       "page_id": "4168968e-752b-81f5-8d95-e721bb837b87",
-      "hash": "442becbeff38"
+      "hash": "be1a3c8a051b"
     },
     "kiadasok:01cc62c6b": {
       "page_id": "4178968e-752b-817f-89c5-ecfdafffe274",
@@ -2112,7 +2112,7 @@
     },
     "funkciok:companion-napertekeles": {
       "page_id": "41e8968e-752b-8180-a361-ccddafa14474",
-      "hash": "4d0b9ecf8801"
+      "hash": "0a364286aade"
     },
     "funkciok:boop-nap-terve-es-idovonal": {
       "page_id": "41e8968e-752b-81d1-9517-f3f66ca27cb2",
@@ -4924,7 +4924,7 @@
     },
     "jegyek:mezo-r36n9.313": {
       "page_id": "4318968e-752b-8184-9591-f3df03844aa1",
-      "hash": "07b3af27ff51"
+      "hash": "8f4cc111ff35"
     },
     "dontesek:d-2026-12-09-chat-mindig-keres": {
       "page_id": "4318968e-752b-81df-a13e-da00a08a9816",
@@ -4988,7 +4988,7 @@
     },
     "jegyek:mezo-r36n9.327": {
       "page_id": "4318968e-752b-8174-8611-f18b5f388f38",
-      "hash": "c43aa3148128"
+      "hash": "547fecdc4aba"
     },
     "jegyek:mezo-r36n9.311": {
       "page_id": "4318968e-752b-811f-a868-dfcd457f95e5",
@@ -5017,6 +5017,26 @@
     "dontesek:d-2026-12-09-mit-tud-rolam-boop": {
       "page_id": "4318968e-752b-81fc-8905-eae5c2924010",
       "hash": "479d4e4e9987"
+    },
+    "jegyek:mezo-r36n9.328": {
+      "page_id": "4318968e-752b-812a-a8b7-cce486360496",
+      "hash": "575b09930030"
+    },
+    "dontesek:d-2026-12-09-boop-a-tegnapodrol": {
+      "page_id": "4318968e-752b-8194-aaee-fb3ca3001288",
+      "hash": "cbe77c1b088e"
+    },
+    "dontesek:d-2026-12-09-tegnap-sor-a-kartyan": {
+      "page_id": "4318968e-752b-81a3-8732-c69053b58a46",
+      "hash": "e5a9073c52ed"
+    },
+    "kiadasok:94b9f07a0": {
+      "page_id": "4318968e-752b-814d-a079-e648eaa36032",
+      "hash": "1926206a0bac"
+    },
+    "kezikonyv:10-ai/boop-a-naprol": {
+      "page_id": "4318968e-752b-818c-83c7-dc9c8b3cb84a",
+      "hash": "2bb478688191"
     }
   }
 }
