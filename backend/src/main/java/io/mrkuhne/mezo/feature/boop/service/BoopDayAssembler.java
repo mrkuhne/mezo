@@ -41,6 +41,7 @@ import io.mrkuhne.mezo.feature.wearable.entity.WearableWorkoutEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.CalendarEventRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.WearableWorkoutRepository;
+import io.mrkuhne.mezo.feature.wearable.service.BurnedEnergy;
 import io.mrkuhne.mezo.feature.wearable.service.WorkoutReconciler;
 import io.mrkuhne.mezo.techcore.query.WeightTrendQuery;
 import java.math.BigDecimal;
@@ -163,7 +164,9 @@ public class BoopDayAssembler {
             today == null ? null : today.getRestingHr(),
             today == null ? null : new BoopDay.HrToday(today.getMinHr(), today.getAvgHr(), today.getMaxHr()),
             today == null ? null : today.getSteps(),
-            today == null ? null : today.getActiveKcal(),
+            BurnedEnergy.of(today == null ? null : today.getActiveKcal(),
+                wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date).stream()
+                    .map(WearableWorkoutEntity::getKcal).toList()),
             training.gym(),
             yesterdayLoad(user, date, zone),
             meals(user, date, fuel, zone),
