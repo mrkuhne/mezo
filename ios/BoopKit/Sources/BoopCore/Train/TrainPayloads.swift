@@ -127,10 +127,16 @@ public struct WorkoutNotePayload: Codable, Equatable, Sendable {
 }
 
 /// Finishing the session — the explicit finish is what makes the day count as done.
+/// `stars` / `verdict` (mezo-r36n9.326): the close result, stored with the workout so a later re-read shows it. Both
+/// optional, so an item queued by an older build still decodes.
 public struct WorkoutFinishPayload: Codable, Equatable, Sendable {
     public var workoutRef: UUID
     public var note: String?
-    public init(workoutRef: UUID, note: String? = nil) { self.workoutRef = workoutRef; self.note = note }
+    public var stars: Double?
+    public var verdict: String?
+    public init(workoutRef: UUID, note: String? = nil, stars: Double? = nil, verdict: String? = nil) {
+        self.workoutRef = workoutRef; self.note = note; self.stars = stars; self.verdict = verdict
+    }
 }
 
 /// A sport session he logs by hand (volleyball and the rest). It belongs to no workout, so it has no `workoutRef`.
