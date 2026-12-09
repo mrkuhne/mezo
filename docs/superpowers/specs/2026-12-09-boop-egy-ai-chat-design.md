@@ -91,6 +91,11 @@ The owner handed over the how; A is the builder's call.
   - *Megjegyezném / Megjegyeztem / Elfelejtettem* chip when the turn produced one.
 - **While answering:** Napszem in the title looks aside, a line „Utánanéz: …” names the sources as they are called,
   text streams.
+- **Icons are the app's drawn 3D set** (owner, round 3: „az ikonok legyen a 3d ikonok… ezek nem passzolnak most
+  az app designhoz”): the three info pills (`ikon-search`, `ikon-memory`, `ikon-facts`), the reactions
+  (`ikon-react-good | -neutral | -bad`; unpicked ones dim once one is picked) and the attach sheet (`ikon-photo`,
+  `ikon-gallery`, `ikon-file`, `meal-main`). Drawn to `docs/design_2.0/prototypes/boop-ios-spike/kaja/ikonok/BRIEF.md`;
+  first versions are on the spike branch. **The attach sheet's rows carry a title only, no subtitle.**
 - **Suggested follow-ups** (when switched on): **stacked one above the other right above the composer**, for the
   newest answer only (owner, round 2) — not a sideways scroller.
 - **Composer:** text field; „+” (Étel rögzítése now; photo and file later); mode pill; mic; send.

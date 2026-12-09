@@ -250,8 +250,13 @@ stream (`-previewOpen chatAnswer|chatAsk|chatStream|chatBroken|chatEmpty`).
 Layout = spike **round 2** (`b8-chat-spike/21…24`): Napszem in the top bar next to the name, answers full width;
 under an answer one row — three icon pills with counts (magnifier, memory, person card), each opening a popover
 bubble (`.presentationCompactAdaptation(.popover)`, width ≤ 320, scrolls when taller than half the screen), and on
-the right three hand-drawn reaction faces (`VKReactionFace(kind:on:)` in `BoopDesign/Vilagos/`, from the spike's
-`ReactionFace`; no text, VoiceOver labels „Jó válasz” / „Semleges” / „Rossz válasz”); follow-ups stacked right-aligned
+the right three reaction faces from the drawn 3D set (`kaja-ikon-react-good|neutral|bad`; no text; unpicked ones
+dim and the picked one grows; VoiceOver labels „Jó válasz” / „Semleges” / „Rossz válasz”). **Every icon in the chat
+is from the drawn 3D set** (spec §12.6 of the Világos design): bring the eight SVGs from the spike branch
+(`ios/Boop/Assets.xcassets/Ikon/kaja-ikon-{search,memory,facts,react-good,react-neutral,react-bad,gallery,file}.imageset`
++ sources under `…/kaja/ikonok/`), add the **light-appearance variant** each existing icon has
+(`ikon-<name>-light.svg` in `Contents.json`), check them at 34 pt in `nem-kaja-galeria.html`, and list them in
+§12.6. The attach sheet's rows have a title only; follow-ups stacked right-aligned
 directly above the composer, newest answer only.
 
 Rules beyond the spike: a pill with no rows is not drawn; the *Utánanézett* bubble opens by itself under the newest
