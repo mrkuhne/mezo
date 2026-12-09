@@ -74,7 +74,10 @@ hypertrophy training”; the weekly Sunday Rutin review is the **next** step (ou
 
 ## 5. The wizard
 
-Full screen (`fullScreenCover`), one decision per screen on `VKFlowFrame`: lit head (back, crumb „Rutin · n / 14”,
+> **§5a (the approved spike, 2026-12-09) supersedes this section wherever they differ** — step order, the block
+> steps, day-type nutrition, supplements, goals and the look. §5.0–5.14 stay as the detail of each step's content.
+
+Full screen (`fullScreenCover`), one decision per screen on `VKFlowFrame`: lit head (back, crumb „Rutin · n / 20”,
 eyebrow, title, line), progress dots, content, a pinned primary button. Between steps short **calculating beats**:
 the user's own numbers fill in with a counting animation and a small info card says what is being calculated
 („Számolom az alapanyagcserédet a súlyodból és a testzsírodból…”); under Reduce Motion they appear without motion.
@@ -191,6 +194,85 @@ split + food rules + supplements, the menu, day-type nutrition, sleep. *Jóváha
 On success a short calibration animation lists what was set („Kalóriacél beállítva · Edzésblokk kész, hétfőn indul ·
 Heti menü összeállítva · Alvásigény 8 ó 06 p”) and lands on Ma.
 
+## 5a. The approved flow (simulator spike rounds 1–5, owner OK 2026-12-09 „Jóváhagyom”)
+
+Executable reference: branch `spike/boop-rutin`, `ios/Boop/RutinDemo/` (throwaway, DEBUG, never merged; the
+`BlockBuilderPage` patch on that branch uses DEBUG-only types and is re-done properly). Screens: `assets/rutin/r4/sheet-*.png`, `assets/rutin/r5/` (earlier rounds only on the spike branch).
+
+**Twenty numbered steps**, three un-numbered interstitials, a building loader and a finale:
+
+| # | Step | Content (changes against §5 in bold) |
+|---|---|---|
+| — | Üdv | §5.0 |
+| 1 | Rólad | §5.1 |
+| — | „Megismerlek” | interstitial: his numbers count up |
+| 2 | Cél | §5.2 — **the only place the length (4–8 weeks) is set** |
+| 3 | Életmód | §5.3 — day type **and** steps both move the kcal at once; „Hogyan számoltam?” is a sheet with a waterfall build-up (base burn → movement → training → goal balance), not a text fold-out |
+| 4 | Mennyit edzel? | sessions per week + session length. **No training-style choice here** (it was duplicated; it lives in step 7) |
+| 5 | Sportolsz mellette? | sport on/off, sessions, intensity (Könnyű · Közepes · Kemény · Változó), length — §5.11 folded in |
+| 6 | Mikor edzel? | **He sets the days himself**: each gym day with a slot (reggel · délután · este), sport days and the sport start hour. „Boop, javasolj” fills a suggestion only on his tap. Warnings §6.6 |
+| 7 | Mezociklus · edzésmód | the builder's Mezociklus content: style, techniques, weekly-review mode, the week-by-week ramp. **Weeks are not editable: „N hét — a Rutinod hossza”**; the ramp shows the Rutin's N weeks; no per-muscle table yet |
+| 8 | Mezociklus · Mire figyeljünk? | **muscle tiers** Tartás · Építés · Hangsúly per muscle with the weekly budget card (the Tervajánló Alapok „Izmok” part) |
+| 9 | Mezociklus · Melyik program? | **the 2–3 split candidates** for his days, minutes and weeks; he picks one (no „Mikor kezdjük”: the Rutin's start) |
+| 10 | Mezociklus · A napjaid | the builder's Napok content for the chosen programme (exercises, sets, add / swap / delete) |
+| 11 | Mezociklus · Az izmaid | the builder's Izmok content (weekly work per muscle from the chosen tiers) |
+| 12 | Így oszlik el a heted | **one choice replaces §5.5 + §5.12**: *Minden nap ugyanannyi* · *A napjaidhoz igazítva* (default, recommended) · *Erős szénhidrát-ciklus*; the weekly total is the same in all three; a week strip shows each day's kcal |
+| — | „Jön az étel” | interstitial |
+| 13 | Hányszor eszel? | §5.7 |
+| 14 | Célok és korlátok | **own page**; only lines backed by an EFSA / WHO reference, each showing its source; every line adjustable with „vissza az ajánlottra” |
+| 15 | Kiegészítők | **own page; few, evidence-backed**: creatine, vitamin D, omega-3, caffeine (off by default); each with a one-line reason and source. He sets the **daily amount**; Boop splits it into doses **never above the per-dose cap** (creatine ≤ 5 g) pinned to his meals. Own supplements are added separately and marked as his, not Boop's advice |
+| 16 | Mit szeretsz enni? | **own page**: recipe picker (grid, meal filter) + „Írj nekem új recepteket” |
+| 17 | Főzzünk a kamrádból | **own page**: pantry chips → generated recipe drafts for review |
+| 18 | Az első heted menüje | **own page**: week map with each day's kcal; the selected day's kcal against its target and three macro bars; each meal row with its kcal and macros; *Csere* per meal |
+| — | „Jön az alvás” | interstitial |
+| 19 | Mennyit aludj? | §5.13 — **the hours are selectable** (stepper, „vissza az ajánlottra”), then the anchor (wake or bedtime) which moves the other |
+| 20 | Jóváhagyás | §5.14 |
+| — | Építem / Kész | 0 → 100 % loader naming what is being set, then the finale → Ma |
+
+Decisions behind it (owner, spike feedback, verbatim in the session): „nekem kell megadni a napokat”; „a mezociklus hét
+száma nem térhet el a Rutin hosszától”; „mezo építőt is alakítsuk át wizardra”; „kreatinból max 5g ajánlott egyben”;
+„inkább legyen kevesebb kiegészítő de az legyen medically alátámasztva”, the same for goals and limits; „a heti
+menünél szeretném látni a makrókat és kcalt a napra”; tiers and the programme choice come right after the edzésmód.
+
+**Look.** Fewer cards: each step has a living full-bleed hero holding the step's own graphic, bare content on the
+ground (sections, hairline rows), glass only for real objects (budget, candidates, recipes); the primary button is
+pinned over a ground fade. Motion: staggered entrance, counting numbers, drawn charts — all still under Reduce Motion.
+Switches are our own drawn control (the system toggle did not take taps reliably inside the scrolling step).
+
+**Consequences for §6.** (a) §6.5: the wizard drives one `NewBlockModel` (tiers → candidates → generate →
+template-only) and then one `BlockBuilderModel` on that template; `BlockBuilderPage` gets a proper wizard chrome
+(header, no tabs, „Tovább”, weeks locked) instead of the spike patch. (b) §6.7: modes are `even` (weekly average every
+day) · `by_day` (today's served-target model, default) · `strong_cycle` (by_day + carbs→fat shift on rest days);
+`mild_cycle` is dropped. (c) §5.8 supplements: the default creatine dose is **5 g/day** in the wizard; the Kaja
+creatine goal follows the Rutin's daily amount (the 2026-12-07 20 g constant becomes the loading option, 4 × 5 g).
+(d) Supplement doses: `daily amount`, `per-dose cap`, doses pinned to meal slots — stored on the supplement stack.
+
+**Reference values** (checked against the original documents on 2026-12-09 — table in §5b).
+
+## 5b. Reference values (checked against the original documents, 2026-12-09)
+
+Adults. Each line is shown in the app with its source; the user may override any of them.
+
+| Line | Value | Source |
+|---|---|---|
+| Creatine | 3–5 g/day maintenance; loading 5 g × 4 a day (≈ 0,3 g/kg) for 5–7 days. Per-dose cap in Boop: 5 g | Kreider et al., ISSN position stand: creatine, JISSN 2017 — doi.org/10.1186/s12970-017-0173-z. *The loading protocol was read verbatim; the „3–5 g/day” maintenance phrase must be re-read in the paper before the app quotes it (the paper also gives 3 g/day for 28 days).* |
+| Vitamin D | AI 15 µg/day (assumes minimal skin synthesis); UL 100 µg/day | EFSA J 2016;14(10):4547; UL: EFSA J 2012;10(7):2813 (kept in 2023) |
+| EPA + DHA | AI 250 mg/day | EFSA J 2010;8(3):1461 |
+| Fibre | AI 25 g/day (all adults; the US 38 g for men is not used) | EFSA J 2010;8(3):1462 |
+| Calcium | PRI **1 000 mg at 18–24 y, 950 mg from 25 y**, same for men and women | EFSA 2015, doi.org/10.2903/j.efsa.2015.4101 |
+| Iron | PRI 11 mg men; 16 mg premenopausal women; 11 mg postmenopausal women | EFSA 2015, doi.org/10.2903/j.efsa.2015.4254 |
+| Magnesium | AI 350 mg men, 300 mg women | EFSA 2015, doi.org/10.2903/j.efsa.2015.4186 |
+| Free sugars | < 10 % of energy (strong recommendation); < 5 % (≈ 25 g) is a further, conditional one | WHO Guideline: Sugars intake, 2015 |
+| Salt | < 5 g/day (sodium < 2 g) | WHO Guideline: Sodium intake, 2012 |
+| Saturated fat | < 10 % of energy | WHO Guideline: Saturated and trans-fatty acid intake, 2023 |
+| Caffeine | 3–6 mg/kg about 60 min before exercise (as low as 2 mg/kg may work); single dose ≤ 200 mg, habitual ≤ 400 mg/day for non-pregnant adults; ≤ 200 mg/day in pregnancy and lactation | Guest et al., ISSN position stand: caffeine, JISSN 2021 — doi.org/10.1186/s12970-020-00383-4; EFSA J 2015;13(5):4102 |
+| Protein | 1,4–2,0 g/kg/day; in a deficit 2,3–3,1 g per kg **fat-free mass** may be needed | Jäger et al., ISSN position stand: protein, JISSN 2017 — doi.org/10.1186/s12970-017-0177-8 |
+
+Corrections against the spike: calcium depends on age (the spike showed 950 mg for everyone); the sugar line's wording
+(„feltételes” applies to the 5 % step, not the 10 %). Boop is not a medical device: the supplement page says so in one
+plain line, and caffeine is hidden for a user who marks pregnancy or breastfeeding if that field ever exists (not in
+scope now).
+
 ## 6. How it works (decided parts)
 
 ### 6.1 Draft and approve
@@ -265,7 +347,7 @@ the AI context lines (`[Évad]` → `[Rutin]`), and the docs/handbook. Wire and 
 | Kaja goals | own value per goal on the Kaja page | Shown; editing opens the Rutin's Étrend step (my call: one place). |
 | Étel settings | sensitivity profile, meals per day | The sensitivity profile stays editable there too — it is a fact about him, like height (my call); meals per day moves to the Rutin. |
 | Onboarding | profile → weight → Health → old wizard (step 4) → hello | profile → Health → **Rutin wizard** (leavable) → hello. |
-| Ma | — | Rutin card at the top: none → „Építsük fel a Rutinod”; half-done → „Folytasd (n / 14)”; planned → „Hétfőn indul”; active → „3. hét / 8”, goal line, today's gym/sport/kcal; ended → „Jöhet a következő Rutin”. |
+| Ma | — | Rutin card at the top: none → „Építsük fel a Rutinod”; half-done → „Folytasd (n / 20)”; planned → „Hétfőn indul”; active → „3. hét / 8”, goal line, today's gym/sport/kcal; ended → „Jöhet a következő Rutin”. |
 | Rutin page (new) | (hidden Évad room) | Head with the week ring (week / N), goal and course, this week (sessions, day-type kcal), the block, food (menu link, rules), sleep, *Módosítás* (wizard, prefilled, opens on the summary), *Rutin lezárása*. |
 
 Ongoing behaviour reuses what exists: weekly kcal re-check = Heti tanulás (logging completeness already flagged);
@@ -359,7 +441,7 @@ one archived, its history kept).
 6. **Draft file:** versioned; an unreadable or older-version draft is dropped and the wizard restarts prefilled from the
    account. Profile edits in the draft are invisible elsewhere until approve.
 7. **Health:** no step history → the per-type step defaults; Health never answers for sex → manual choice.
-8. **Step count:** the crumb counts the 14 steps 5.1–5.14 („Rutin · n / 14”); the intro is not counted; the optional
+8. **Step count:** the crumb counts the 14 steps 5.1–5.14 („Rutin · n / 20”); the intro is not counted; the optional
    5.11 counts and can be skipped.
 
 ## 14. Left to the builder
