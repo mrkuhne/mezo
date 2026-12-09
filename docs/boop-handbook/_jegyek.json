@@ -3863,19 +3863,21 @@
     "tipus": "Feladat",
     "szakasz": "B8 Az egy AI",
     "terulet": [
+      "AI és memória",
       "Boop"
     ],
-    "mit_kapsz": "Egy oldal, ahol látod, mit tud rólad Boop (tények, emberek, emlékek), és javíthatod vagy elfelejtetheted.",
+    "mit_kapsz": "Egy oldal, ahol látod, hogyan ismer Boop: rövid kép rólad, a tények témák szerint és az emberek, akikről meséltél. Bármit kijavíthatsz, megkérdezheted, honnan tudja, vagy elfelejtetheted; és szólhatsz, hogy most ne tanuljon.",
     "munkamenet": ""
   },
   "mezo-r36n9.320": {
-    "cim": "Minták és a nap értékelése",
+    "cim": "A heted — heti visszatekintés mintákkal",
     "tipus": "Feladat",
     "szakasz": "B8 Az egy AI",
     "terulet": [
-      "Boop"
+      "AI és memória",
+      "Ma"
     ],
-    "mit_kapsz": "Boop megmutatja a rólad észrevett mintákat, és szövegesen értékeli a napodat.",
+    "mit_kapsz": "Hétfőnként egy kártya a Ma oldalon: a hét története, a tanulságok, legfeljebb három új minta, amiről döntesz, és amit Boop a héten rólad tanult. A Heti tanulás ennek része lesz.",
     "munkamenet": ""
   },
   "mezo-r36n9.321": {
@@ -3939,6 +3941,17 @@
       "Boop"
     ],
     "mit_kapsz": "Egy jóváhagyott terv arról, hogy a Boop tudása (emlékezet, minták, napi értékelés, tudástérkép) hol és mennyire jelenik meg az appban úgy, hogy ne legyen túl sok.",
-    "session": "Boop AI — mi látszik belőle"
+    "munkamenet": "Boop AI — mi látszik belőle"
+  },
+  "mezo-r36n9.327": {
+    "cim": "Boop a napról — rövid esti értékelés",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória",
+      "Napló"
+    ],
+    "mit_kapsz": "Az esti zárás végén Boop néhány mondatban értékeli a napodat, és ez a Naplóban a lezárt napnál visszanézhető. Pontszám nélkül.",
+    "munkamenet": ""
   }
 }

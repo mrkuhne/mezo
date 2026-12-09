@@ -1,7 +1,7 @@
 # Boop — where the AI capabilities appear in the app (design)
 
 - **Date:** 2026-12-09 · **Issue:** `mezo-r36n9.311` (epic `mezo-r36n9`, slice B8)
-- **Status:** draft, waiting for owner approval
+- **Status:** approved by the owner 2026-12-09 („Jóváhagyom”)
 - **Inputs:** the owner's ask of 2026-12-09, the B8 server map
   (`docs/superpowers/research/boop-standalone/18-b8-server-map.md`), the shipped chat slice
   (`2026-12-09-boop-egy-ai-chat-design.md`, `mezo-r36n9.18`), two recon reports (below), decisions #210–#215.
@@ -124,7 +124,7 @@ predictions.
 
 | # | Slice | Issue | Why this order |
 |---|---|---|---|
-| 1 | „Boop a napról” | new child of `mezo-r36n9.320` | Smallest, daily value, no new page; the server text exists. |
+| 1 | „Boop a napról” | `mezo-r36n9.327` | Smallest, daily value, no new page; the server text exists. |
 | 2 | „Mit tud rólam Boop” | `mezo-r36n9.319` | The place to fix what Boop knows must exist before the weekly flow feeds it more. Includes finishing „Most ne tanulj”. |
 | 3 | „A heted” | `mezo-r36n9.320` | Largest; folds in patterns, candidates, weekly and monthly texts, and the Heti tanulás card. |
 | — | Repairs alongside | `.322` (graph stopped growing), `.323`, `.324` | Background health; none shows in the app. |
