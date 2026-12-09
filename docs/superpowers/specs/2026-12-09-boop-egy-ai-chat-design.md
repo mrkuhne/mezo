@@ -105,8 +105,7 @@ The owner handed over the how; A is the builder's call.
    the facts most similar to the question (≤ 6) — as `recalled` entries of a fact kind or a new `facts[]` field,
    whichever fits the contract with less churn (builder's call). Persisted with the message.
 3. **Answer mode.** Optional `mode` on the send / stream request: `adaptive` (default, today's behaviour), `thinking`
-   (smart model, higher reasoning effort, full planner budget), `fast` (cheap model, no planner round unless the
-   question needs data, shortest answer). Stored on the message for the record.
+   (smart model, higher reasoning effort, full planner budget), `fast` (cheap model, at most one look-up round, shortest answer). Stored on the message for the record.
 4. **Personality.** One server-side preference (`default | supportive | factual | data | strict`; `default` adds
    nothing, so nobody's voice changes silently) rendered as a short
    tone block in the personal context; it changes tone only, never facts, safety lines or honesty rules.
@@ -131,8 +130,8 @@ The owner handed over the how; A is the builder's call.
 
 - Sync and stream paths behave the same: recall, mode, personality and follow-ups live in the shared turn logic, so a
   question queued offline gets the same answer quality.
-- `adaptive` = exactly today's routing. `fast` skips the planner; if the answer would need data it says so and offers
-  „Nézzek utána?” instead of guessing. `thinking` = smart model + full planner budget.
+- `adaptive` = exactly today's routing. `fast` = the cheap model, low reasoning effort and at most one
+  look-up round, so it can still read data but does not dig. `thinking` = smart model + full planner budget.
 - Recall budgets: the `ambient-recall.*` keys still in `application.yml`; recall runs concurrently with building the
   rest of the context so it adds little wait; its failure never fails the turn.
 - „Tudom rólad” is labelled as *the facts about you that bear on this question* — all confirmed facts are in front
