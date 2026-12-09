@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -39,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 class BoopChatSlice1IT extends AbstractIntegrationTest {
 
     @Autowired private ChatService chatService;
+    @Autowired private FollowUpSuggester followUpSuggester;
     @Autowired private ConversationService conversationService;
     @Autowired private CompanionPreferencesService preferencesService;
     @Autowired private PersonalContextAssembler personalContext;
@@ -73,12 +75,15 @@ class BoopChatSlice1IT extends AbstractIntegrationTest {
         MessageResponse answer = chatService.sendMessage(user, conversation, ask("Hogy aludtam?", SendMessageRequest.ModeEnum.THINKING));
 
         assertThat(answer.getMode()).isEqualTo(MessageResponse.ModeEnum.THINKING);
-        assertThat(answer.getFollowUps()).containsExactly(
-                "Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet");
+        // the answer never waits for them: they land on the row in the background after the commit
+        assertThat(answer.getFollowUps()).isEmpty();
         assertThat(lastRow(conversation, user).getAnswerMode()).isEqualTo("thinking");
-        assertThat(lastRow(conversation, user).getFollowUps()).hasSize(3);
-        // the stored answer reads back with the same fields (history / offline delivery)
-        assertThat(conversationService.listMessages(user, conversation).getLast().getFollowUps()).hasSize(3);
+        // the after-commit write is covered by BoopFollowUpsAfterCommitIT (this class rolls back, nothing commits)
+        assertThat(followUpSuggester.suggest(user, conversation, AnswerMode.THINKING, "Hogy aludtam?", answer.getContent()))
+                .containsExactly("Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet");
+        // the stored answer reads back with its mode (history / offline delivery)
+        assertThat(conversationService.listMessages(user, conversation).getLast().getMode())
+                .isEqualTo(MessageResponse.ModeEnum.THINKING);
     }
 
     @Test
@@ -89,7 +94,7 @@ class BoopChatSlice1IT extends AbstractIntegrationTest {
         MessageResponse fast = chatService.sendMessage(user, conversation, ask("Gyorsan: mennyit aludtam?", SendMessageRequest.ModeEnum.FAST));
         assertThat(fast.getMode()).isEqualTo(MessageResponse.ModeEnum.FAST);
         assertThat(fast.getFollowUps()).isEmpty();
-        assertThat(lastRow(conversation, user).getFollowUps()).isNull();
+        assertThat(followUpSuggester.suggest(user, conversation, AnswerMode.FAST, "Gyorsan?", fast.getContent())).isEmpty();
 
         MessageResponse failing = chatService.sendMessage(user, conversation, ask("[fake-followups-fail] és ma?", null));
         assertThat(failing.getContent()).isNotBlank();

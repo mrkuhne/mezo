@@ -15,9 +15,13 @@ meg — naponta egy, ez nem törölhető. Ha valamiről külön akarsz beszélni
 indíthatsz; ennek az első kérdésed lesz a címe.
 
 - **Boop arca, a Napszem** a beszélgetés neve mellett látszik; amíg gondolkodik, a szeme felfelé-oldalra néz.
+- **A válasz tagolt:** vastag kiemelés, alcímek, felsorolás és számozott lista úgy látszik, ahogy Boop írja — nem
+  csillagokkal.
 - **A válasz szavanként érkezik.** Előtte egy sor mutatja, minek néz éppen utána (például „Utánanéz: alvás, naptár…”).
 - **A válasz alatt egy sor:** három rajzolt ikon számmal — *Utánanézett* (nagyító), *Emlékek* (óra), *Tudom rólad*
-  (névjegy). Egy koppintás egy kis buborékot nyit a részletekkel. Egy emléknél ott a *Nem ide illik* gomb: elrejti, és
+  (névjegy). Egy koppintás egy majdnem teljes képernyős lapot nyit a homályosított
+  chat fölött, rendesen tagolva: minden forrás külön kártyán (az edzésterv gyakorlatonként, egy tétel egy sor), a tények
+  számozott listában. A *Kész* gomb vagy a homályos részre koppintás bezárja. Egy emléknél ott a *Nem ide illik* gomb: elrejti, és
   Boop legközelebb ritkábban hozza elő.
 - **Reakció jobbra:** három rajzolt arc (jó, semleges, rossz), szöveg nélkül. A kiválasztott megnő, a többi elhalványul;
   még egy koppintás visszavonja.
@@ -42,7 +46,8 @@ indíthatsz; ennek az első kérdésed lesz a címe.
    terhelés…), és ezek alapján válaszol, Boop hangján, a választott személyiséggel.
 3. A válasz darabonként jön át a telefonra; a végén a telefon megkapja a teljes választ a forrásokkal, emlékekkel és
    tényekkel együtt.
-4. A válasz után a háttérrendszer legfeljebb 2 másodpercig keres három rövid folytatást (Gyors módban nem).
+4. A válasz után, már a mentett válaszon, a háttérben keres három rövid folytatást (legfeljebb 15 másodpercig; Gyors
+   módban nem). A válasz nem vár rá; az app pár másodperc múlva behozza őket.
 5. Néhány másodperccel később a telefon megkérdezi, mit tanult Boop ebből a kérdésből.
 
 Példa (kitalált): „Miért voltam tegnap fáradt edzés után?” → Boop utánanéz az alvásnak, az edzésnaplónak és a

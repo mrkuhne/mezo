@@ -278,6 +278,24 @@ struct ChatTurnMemoryTests {
         #expect(s.turnMemory["a"] == nil)
     }
 
+    @Test func testPollFollowUps_bringsTheBackgroundSuggestionsOntoTheAnswer() async {
+        let tries = ChatCalls()
+        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: "2026. december 9.", daily: true, web: false, lastAt: .now)] },
+                          create: { _ in throw PlanFetchError.server },
+                          messages: { _ in
+                              await tries.add("read")
+                              let ready = await tries.log.count >= 2
+                              return [ChatMessage(id: "a1", mine: false, text: "Válasz", followUps: ready ? ["És holnap?"] : [])]
+                          },
+                          send: { _, _, _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.openDaily()
+        let before = await tries.log.count
+        await s.pollFollowUps(threadId: "t1", answerId: "a1")
+        #expect(s.messages.first(where: { $0.id == "a1" })?.followUps == ["És holnap?"])
+        #expect(await tries.log.count - before <= 3)
+    }
+
     @Test func testUndo_forgetsTheAcceptedFact() async {
         let calls = ChatCalls()
         let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },

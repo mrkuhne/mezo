@@ -13,15 +13,20 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Up to three suggested next questions after an answer (mezo-r36n9.18), in the user's own voice — what the chat
- * shows stacked above the composer. One cheap call, time-boxed: a slow or failing call (or the switch being off, or
- * fast mode) just means none, never a failed or delayed turn beyond {@link #TIME_BOX_MS}.
+ * shows stacked above the composer. One cheap call that runs AFTER the answer is committed, in the background
+ * ({@link #suggestLater}): the answer never waits for it (live, a 2 s in-turn box never fit a 2–10 s call). It is
+ * stopped after {@link #TIME_BOX_MS}; a slow or failing call (or the preference off, or fast mode) just means none.
  */
 @Slf4j
 @Service
@@ -32,7 +37,7 @@ public class FollowUpSuggester {
     public static final String MARKER = "BOOP_FOLLOW_UPS_V1";
     public static final int MAX = 3;
     public static final int MAX_CHARS = 80;
-    static final long TIME_BOX_MS = 2000;
+    static final long TIME_BOX_MS = 15_000;
 
     private static final String PROMPT = MARKER + """
 
@@ -52,29 +57,65 @@ public class FollowUpSuggester {
         t.setDaemon(true);
         return t;
     });
+    /** Stops a call that outlives {@link #TIME_BOX_MS} (it would keep costing after nobody waits for it). */
+    private static final ScheduledExecutorService WATCHDOG = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "follow-ups-watchdog");
+        t.setDaemon(true);
+        return t;
+    });
 
-    public List<String> suggest(UUID userId, UUID conversationId, AnswerMode mode, String question, String answer) {
-        if (mode == AnswerMode.FAST || answer == null || answer.isBlank()
-                || !Boolean.TRUE.equals(safePreference(userId))) {
-            return List.of();
+    /**
+     * Suggests in the background once the current transaction commits (at once outside one) and hands a non-empty
+     * result to {@code store}. Skipped for fast mode, a blank answer or the preference off.
+     */
+    public void suggestLater(UUID userId, UUID conversationId, AnswerMode mode, String question, String answer,
+            Consumer<List<String>> store) {
+        if (skip(userId, mode, answer)) {
+            return;
         }
         UUID actor = LlmActorContext.capture();
+        Runnable start = () -> {
+            Future<?> call = POOL.submit(() -> {
+                List<String> found = LlmActorContext.runAsCaptured(actor,
+                        () -> generate(conversationId, question, answer));
+                if (!found.isEmpty() && !Thread.currentThread().isInterrupted()) {
+                    store.accept(found);
+                }
+            });
+            WATCHDOG.schedule(() -> call.cancel(true), TIME_BOX_MS, TimeUnit.MILLISECONDS);
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    start.run();
+                }
+            });
+        } else {
+            start.run();
+        }
+    }
+
+    private boolean skip(UUID userId, AnswerMode mode, String answer) {
+        return mode == AnswerMode.FAST || answer == null || answer.isBlank()
+                || !Boolean.TRUE.equals(safePreference(userId));
+    }
+
+    /** The call itself; any failure is "none". */
+    private List<String> generate(UUID conversationId, String question, String answer) {
         String userMessage = "Kérdés: " + question + "\n\nVálasz: " + answer;
-        Future<String> call = POOL.submit(() -> LlmActorContext.runAsCaptured(actor,
-                () -> callContext.runWith(new LlmCallContext("companion_chat", "follow_ups",
-                        "conversation", conversationId), () -> companionLlm.complete(PROMPT, userMessage))));
         try {
-            return parse(call.get(TIME_BOX_MS, TimeUnit.MILLISECONDS), question);
-        } catch (InterruptedException e) {
-            call.cancel(true);
-            Thread.currentThread().interrupt();
-            return List.of();
-        } catch (Exception e) {
-            // a slow call is stopped, not left running (and costing) after the answer went out
-            call.cancel(true);
+            return parse(callContext.runWith(new LlmCallContext("companion_chat", "follow_ups", "conversation",
+                    conversationId), () -> companionLlm.complete(PROMPT, userMessage)), question);
+        } catch (RuntimeException e) {
             log.info("Follow-up suggestions skipped for conversation {}: {}", conversationId, e.toString());
             return List.of();
         }
+    }
+
+    /** Synchronous variant (no time box): the same call, for callers that can wait. */
+    public List<String> suggest(UUID userId, UUID conversationId, AnswerMode mode, String question, String answer) {
+        return skip(userId, mode, answer) ? List.of() : generate(conversationId, question, answer);
     }
 
     private Boolean safePreference(UUID userId) {

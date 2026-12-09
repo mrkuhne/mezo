@@ -14,13 +14,23 @@ enum ChatPreview {
         ChatThread(id: "p-w1", title: "Fogyás üteme", daily: false, web: true, lastAt: Date().addingTimeInterval(-40 * 86_400)),
     ]
     static let question = "Miért voltam tegnap ilyen fáradt az edzés után?"
-    static let answerText = "Tegnap 5 óra 40 percet aludtál, és ebéd után alig ettél szénhidrátot. A naptáradban hat megbeszélés volt délelőtt, a napod így már az edzés előtt nehéz volt. Múlt kedden ugyanez történt: rövid éjszaka, sűrű délelőtt, és az esti edzésen két sorozattal kevesebbet bírtál."
+    static let answerText = """
+    Tegnap 5 óra 40 percet aludtál, és a napod már az edzés előtt nehéz volt.
+
+    ### Mi húzta le az edzést
+    - **Rövid éjszaka.** A heti átlagod 7 óra felett van, tegnap ennél jóval kevesebb jutott.
+    - **Kevés szénhidrát.** Ebéd után alig ettél, így estére elfogyott az energiád.
+    - **Sűrű délelőtt.** Hat megbeszélés volt egymás után.
+
+    Múlt kedden *ugyanez* történt: rövid éjszaka, sűrű délelőtt, és két sorozattal kevesebbet bírtál.
+    """
 
     static var answer: ChatMessage {
         ChatMessage(id: "p-a1", mine: false, text: answerText,
                     sources: [
                         ChatSource(title: "Alvás és pulzus", why: "Mennyit aludtál az edzés előtti éjjel", got: "Tegnap 5 ó 40 p, a heti átlag 7 ó 05 p", domain: "sleep", failed: false),
                         ChatSource(title: "Edzésnapló", why: "Hogy ment maga az edzés", got: "Hát és váll, 14 sorozat a tervezett 16-ból", domain: "training", failed: false),
+                        ChatSource(title: "Edzésterv", why: "Mi van ma a tervben", got: "Edzésterv (ma, 2026-12-09):\ngym (Sze): Vállból nyomás 2×6-10, Ferde tárogatás 2×10-15, Csuklóhajlítás 2×12-20, Oldalsó plank 2×10-15, Szökdelés 2×5; sport: röplabda 18:00 edzés (120 perc)", domain: "training", failed: false),
                         ChatSource(title: "Étkezés", why: "Volt-e elég energia az edzéshez", got: "Szénhidrát 142 g, a cél 260 g", domain: "food", failed: false),
                         ChatSource(title: "Naptár", why: "Mennyire volt sűrű a napod", got: "6 megbeszélés délelőtt", domain: "calendar", failed: false),
                     ],
@@ -29,7 +39,10 @@ enum ChatPreview {
                         ChatMemory(id: "p-m2", kind: "journal_entry", label: "napló", gist: "Ha délután nem eszel rendesen, az edzés végére elfogy az erőd.", occurredOn: "2026-11-24", match: 78, runId: "r", resultId: "x2"),
                     ],
                     facts: ["Hetente négyszer edzel, este hat után", "Kevés alvás után gyengébb az esti edzésed",
-                            "A megbeszélések napján ritkán ebédelsz időben"],
+                            "A megbeszélések napján ritkán ebédelsz időben", "Kedden és csütörtökön röplabdázol",
+                            "A vállad hajlamos a túlterhelésre", "Reggel szívesebben edzel, ha előtte ettél",
+                            "A kávé délután rontja az alvásodat", "Hétvégén később fekszel", "A célod az erőnlét megtartása",
+                            "Laktózt kerülsz", "Futás után rosszabbul alszol", "Az ugrásoknál a térded érzékeny"],
                     followUps: ["Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet"],
                     turnUserMessageId: "p-q1")
     }

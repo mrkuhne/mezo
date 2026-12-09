@@ -3,8 +3,9 @@ import BoopCore
 import BoopDesign
 
 /// One answer of Boop (mezo-r36n9.18, spike round 3): the text full width, then one row — three drawn icon pills with
-/// counts (what Boop looked up, what it remembered, what it knows about him), each opening a bubble, and on the right
-/// the three drawn reaction faces. Under it, what the question taught Boop.
+/// counts (what Boop looked up, what it remembered, what it knows about him), each opening a nearly full-screen card
+/// over the blurred chat (mezo-r36n9.318), and on the right the three drawn reaction faces. Under it, what the
+/// question taught Boop.
 struct ChatAnswerView: View {
     let message: ChatMessage
     let newest: Bool
@@ -15,13 +16,12 @@ struct ChatAnswerView: View {
     let onDecide: (TurnMemory.Item, Bool) -> Void
     let onUndo: (TurnMemory.Item) -> Void
     let onRetry: () -> Void
-    @State private var bubble: String?
+    @State private var detail: ChatDetail?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(message.text).font(.body).lineSpacing(4).foregroundStyle(VK.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            ChatRichText(text: message.text)
                 .textSelection(.enabled)
             if message.state == .failed {
                 Button(action: onRetry) {
@@ -33,11 +33,29 @@ struct ChatAnswerView: View {
                     Text("Most rövidebben válaszoltam, mert ma már sokat kérdeztél.").font(.caption).foregroundStyle(VK.ink3)
                 }
                 row
+                if stepsOpen && !message.sources.isEmpty {
+                    Text("Utánanéztem: " + message.sources.map(\.title).joined(separator: ", "))
+                        .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                }
                 if let learned, !learned.isEmpty { TurnMemoryChips(memory: learned, onDecide: onDecide, onUndo: onUndo) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear { if newest && stepsOpen && !message.sources.isEmpty { bubble = "src" } }
+        #if DEBUG
+        .task {
+            guard newest else { return }
+            switch UserDefaults.standard.string(forKey: "previewDetail") {
+            case "chatSources": detail = .sources
+            case "chatFacts": detail = .facts
+            case "chatMemories": detail = .memories
+            default: break
+            }
+        }
+        #endif
+        .fullScreenCover(item: $detail) { d in
+            ChatDetailSheet(detail: d, message: message, onHide: onHide) { detail = nil }
+                .presentationBackground(.clear)
+        }
     }
 
     @ViewBuilder private var row: some View {
@@ -57,16 +75,13 @@ struct ChatAnswerView: View {
 
     @ViewBuilder private var pills: some View {
         if !message.sources.isEmpty {
-            pill("src", icon: "search", hue: VK.terheles, count: message.sources.count, label: "Utánanézett",
-                 unit: "forrás") { sources }
+            pill(.sources, icon: "search", count: message.sources.count, label: "Utánanézett", unit: "forrás")
         }
         if !message.visibleMemories.isEmpty || message.memories.contains(where: \.hidden) {
-            pill("mem", icon: "memory", hue: VK.alvas2, count: message.visibleMemories.count, label: "Emlékek",
-                 unit: "emlék") { memories }
+            pill(.memories, icon: "memory", count: message.visibleMemories.count, label: "Emlékek", unit: "emlék")
         }
         if !message.facts.isEmpty {
-            pill("fact", icon: "facts", hue: VK.regen, count: message.facts.count, label: "Tudom rólad",
-                 unit: "tény") { facts }
+            pill(.facts, icon: "facts", count: message.facts.count, label: "Tudom rólad", unit: "tény")
         }
     }
 
@@ -97,82 +112,19 @@ struct ChatAnswerView: View {
         switch r { case .up: "Jó válasz"; case .neutral: "Semleges"; case .down: "Rossz válasz" }
     }
 
-    private func pill<Content: View>(_ key: String, icon: String, hue: Color, count: Int, label: String, unit: String,
-                                     @ViewBuilder content: @escaping () -> Content) -> some View {
-        Button { bubble = bubble == key ? nil : key } label: {
+    private func pill(_ key: ChatDetail, icon: String, count: Int, label: String, unit: String) -> some View {
+        Button { detail = key } label: {
             HStack(spacing: 5) {
                 Image("kaja-ikon-" + icon).resizable().scaledToFit().frame(width: 26, height: 26)
                 Text("\(count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
             }
             .padding(.leading, 7).padding(.trailing, 12).frame(minHeight: 44)
-            .background(Capsule().fill(bubble == key ? hue.opacity(0.22) : VK.track))
+            .background(Capsule().fill(VK.track))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(label), \(count) \(unit), \(bubble == key ? "kinyitva" : "összecsukva")")
-        .popover(isPresented: Binding(get: { bubble == key }, set: { if !$0, bubble == key { bubble = nil } }),
-                 arrowEdge: .bottom) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    content()
-                }
-                .padding(16).frame(maxWidth: 320, alignment: .leading)
-            }
-            .frame(maxWidth: 320, maxHeight: 420)
-            .fixedSize(horizontal: false, vertical: true)
-            .presentationCompactAdaptation(.popover)
-        }
-    }
-
-    @ViewBuilder private var sources: some View {
-        ForEach(Array(message.sources.enumerated()), id: \.offset) { _, s in
-            HStack(alignment: .top, spacing: 10) {
-                VKGlyphDisc(icon: Self.symbol(s.domain), hue: Self.hue(s.domain), size: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    if !s.why.isEmpty { Text(s.why).font(.caption).foregroundStyle(VK.ink3) }
-                    Text(s.failed ? "Most nem sikerült elérni" : s.got).font(.footnote).foregroundStyle(VK.ink2)
-                }
-            }
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    @ViewBuilder private var memories: some View {
-        ForEach(message.memories) { m in
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 8) {
-                    Text(Self.memoryLabel(m.kind, m.label)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    Spacer()
-                    if let day = m.occurredOn { Text(Self.day(day)).font(.caption).foregroundStyle(VK.ink3) }
-                }
-                if !m.hidden {
-                    Text(m.gist).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-                HStack {
-                    Text(m.hidden ? "Elrejtve" : "\(m.match)% egyezés").font(.caption2.weight(.medium)).foregroundStyle(VK.ink3)
-                    Spacer()
-                    if m.canHide {
-                        Button { onHide(m, m.hidden) } label: {
-                            Text(m.hidden ? "Visszahozom" : "Nem ide illik").font(.caption.weight(.medium)).foregroundStyle(VK.ink2)
-                                .padding(.horizontal, 10).frame(minHeight: 30).background(Capsule().fill(VK.track))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            .padding(12).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.track))
-        }
-    }
-
-    @ViewBuilder private var facts: some View {
-        ForEach(message.facts, id: \.self) { f in
-            HStack(alignment: .top, spacing: 8) {
-                Circle().fill(VK.regen).frame(width: 5, height: 5).padding(.top, 7)
-                Text(f).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-            }
-        }
+        .accessibilityLabel("\(label), \(count) \(unit)")
+        .accessibilityHint("Megnyitja a részleteket")
     }
 
     static func symbol(_ domain: String) -> String {
