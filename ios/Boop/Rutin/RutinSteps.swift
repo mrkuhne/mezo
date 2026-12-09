@@ -27,6 +27,9 @@ struct RTWizard: View {
     @State private var index: Int
     @State private var how = false
     @State private var leaving = false
+    @State private var approved = false
+    @State private var built = false
+    @State private var problem: String?
     @State private var builder: BlockBuilderModel
     @State private var intake: NewBlockModel?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -85,8 +88,32 @@ struct RTWizard: View {
         intake?.weeks = Int(draft.weeks)
     }
 
-    func next() { if index < rtFlow.count - 1 { index += 1 } }
+    func next() {
+        if page == .jovahagy { approve(); return }
+        if index < rtFlow.count - 1 { index += 1 }
+    }
     func back() { if index > 0 { index -= 1 } }
+
+    /// „Jóváhagyom": the loader plays while the one server call runs; the finale only after both are done.
+    func approve() {
+        problem = nil; approved = false; built = false
+        index = rtFlow.firstIndex(of: .epitem) ?? index
+        Task {
+            if draft.client == nil { approved = true }          // a review launch: nothing to send
+            else {
+                do throws(PlanFetchError) { _ = try await draft.approve(); approved = true }
+                catch {
+                    problem = evadErrorText(error)
+                    index = rtFlow.firstIndex(of: .jovahagy) ?? index
+                    return
+                }
+            }
+            finishIfReady()
+        }
+    }
+    func finishIfReady() {
+        if approved, built, page == .epitem { index = rtFlow.firstIndex(of: .kesz) ?? index }
+    }
 
     @ViewBuilder var content: some View {
         switch page {
@@ -94,12 +121,13 @@ struct RTWizard: View {
         case .ismerlek: RTInterstitial(kind: .ismerlek, next: next)
         case .etelKoz: RTInterstitial(kind: .etel, next: next)
         case .alvasKoz: RTInterstitial(kind: .alvas, next: next)
-        case .epitem: RTBuilding(next: next)
-        case .kesz: RTKesz()
+        case .epitem: RTBuilding(next: { built = true; finishIfReady() })
+        case .kesz: RTKesz(done: done)
         case .mezo: builderStep(.blokk, "Mezociklus", "Milyen legyen az edzés?", "Edzésmód és technikák. A hossza a Rutinodé, az izmok és a program a következő lépés.")
         case .napok: builderStep(.napok, "Mezociklus", "A napjaid", "Gyakorlatok, sorozatok, ismétlések — bármit átírhatsz.")
         case .izmok: builderStep(.izmok, "Mezociklus", "Az izmaid", "Így oszlik el a heti munka a választott hangsúlyok szerint.")
-        default: RTStepFrame(page: page, next: next, back: back) { hero } content: { stepBody }
+        default: RTStepFrame(page: page, next: next, back: back, leave: { leaving = true },
+                             problem: page == .jovahagy ? problem : nil) { hero } content: { stepBody }
         }
     }
 
@@ -148,8 +176,32 @@ struct RTStepFrame<H: View, C: View>: View {
     let page: RTPage
     let next: () -> Void
     let back: () -> Void
+    var leave: () -> Void = {}
+    /// A failure of the last approve, shown above the button of the approve step.
+    var problem: String?
     @ViewBuilder let hero: H
     @ViewBuilder let content: C
+    @Environment(RTModel.self) private var d
+
+    /// Why he cannot go on from this step yet; nil = free to continue.
+    var blocked: String? {
+        switch page {
+        case .rolad where d.body != nil && !d.profileComplete: "Add meg a nemed, a születési dátumod és a magasságod — ezekből számolok."
+        case .het: d.warnings.first { !$0.mild }?.title
+        case .jovahagy where d.client != nil && d.net == .offline: "Ehhez internet kell. Amint lesz net, jóváhagyhatod."
+        default: nil
+        }
+    }
+    /// What the numbers on this page are: nil when they are the server's.
+    var status: String? {
+        guard d.client != nil else { return nil }
+        switch d.net {
+        case .offline: return "Nincs net: a számok most becslések. Amint lesz, pontosítom."
+        case .failed: return "Nem értem el a szervert: a számok most becslések."
+        case .loading: return "Számolok…"
+        default: return nil
+        }
+    }
 
     var meta: (String, String, String, VKHeroTone, String) {
         switch page {
@@ -169,7 +221,8 @@ struct RTStepFrame<H: View, C: View>: View {
         case .kamra: ("Étel", "Főzzünk a kamrádból", "Jelöld be, miből főznél, és írok belőle recepteket.", .kaja, "Tovább")
         case .menu: ("Étel", "Az első heted menüje", "A kiválasztott receptekből beosztottam minden étkezést.", .kaja, "Tovább")
         case .alvas: ("Alvás", "Mennyit aludj?", "A heti terhelésedből számoltam, de te döntesz.", .alvas, "Tovább")
-        default: ("Jóváhagyás", "Így néz ki a Rutinod", "Koppints bármelyik sorra, ha változtatnál.", .regeneracio, "Jóváhagyom — hétfőn indul")
+        default: ("Jóváhagyás", "Így néz ki a Rutinod", "Koppints bármelyik sorra, ha változtatnál.", .regeneracio,
+                  d.draft.seasonId != nil ? "Jóváhagyom a változást" : d.draft.startToday ? "Jóváhagyom — ma indul" : "Jóváhagyom — hétfőn indul")
         }
     }
 
@@ -183,7 +236,7 @@ struct RTStepFrame<H: View, C: View>: View {
                         Spacer()
                         Text("Rutin · \(step) / 20").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
                         Spacer()
-                        Color.clear.frame(width: 44, height: 44)
+                        VKCloseButton(label: "Félbehagyom", action: leave)
                     }
                     .padding(.horizontal, 16).padding(.top, 8)
                     RTProgress(step: step).padding(.horizontal, 24).padding(.top, 10)
@@ -205,8 +258,21 @@ struct RTStepFrame<H: View, C: View>: View {
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            VKButton(m.4, action: next).padding(.horizontal, 16).padding(.top, 34).padding(.bottom, 8)
-                .background { LinearGradient(colors: [VK.ground.opacity(0), VK.ground, VK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
+            VStack(spacing: 8) {
+                if let line = problem ?? blocked ?? status {
+                    HStack(spacing: 8) {
+                        Text(line).font(.footnote.weight(.medium)).foregroundStyle(problem != nil || blocked != nil ? VK.worse : VK.ink2)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        if blocked == nil, d.net == .failed || d.net == .offline {
+                            Button("Újra") { Task { await d.refresh() } }.font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+                VKButton(m.4, action: next).disabled(blocked != nil).opacity(blocked != nil ? 0.5 : 1)
+            }
+            .padding(.horizontal, 16).padding(.top, 34).padding(.bottom, 8)
+            .background { LinearGradient(colors: [VK.ground.opacity(0), VK.ground, VK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
         }
     }
 }

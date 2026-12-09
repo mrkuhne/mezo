@@ -640,10 +640,24 @@ struct RTBuilding: View {
 // MARK: - The finale
 
 struct RTKesz: View {
+    var done: () -> Void = {}
+    @Environment(RTModel.self) private var d
     @State private var burst = false
     @State private var show = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let lines = ["Kalóriacél beállítva", "Edzésblokk kész, hétfőn indul", "Heti menü összeállítva", "Bevásárlólista kész", "Alvásigény beállítva", "Kiegészítők az emlékeztetőben"]
+    var start: Date { d.draft.startDate(today: d.clock(), calendar: .current) }
+    var startText: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "EEEE, MMM d."
+        return f.string(from: start)
+    }
+    var lines: [String] {
+        var l = ["Kalóriacél beállítva"]
+        if d.blockBuilt { l.append(d.draft.startToday ? "Edzésblokk kész, ma indul" : "Edzésblokk kész, a Rutinnal indul") }
+        if !d.draft.allowedRecipeIds.isEmpty { l.append("Receptek kiválasztva a heti menühöz") }
+        l.append("Alvásigény beállítva: \(d.sleepText)")
+        if d.draft.supplements.contains(where: \.on) { l.append("Kiegészítők a napi listádon") }
+        return l
+    }
     var body: some View {
         ZStack(alignment: .top) {
             VK.ground.ignoresSafeArea()
@@ -668,7 +682,8 @@ struct RTKesz: View {
                 Spacer().frame(height: 70)
                 RTOrb(size: 110).scaleEffect(show ? 1 : 0.4).animation(.spring(duration: 0.8, bounce: 0.55), value: show)
                 Text("Kész a Rutinod").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).rtIn(2)
-                Text("Hétfőn, dec. 14-én indulunk.\nAddig minden marad a régiben.").font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center).rtIn(3)
+                Text(d.draft.seasonId != nil ? "A változás él: a mai naptól ezzel számolok."
+                     : d.draft.startToday ? "Ma indulunk." : "\(startText.prefix(1).uppercased() + startText.dropFirst()) indulunk.\nAddig minden marad a régiben.").font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center).rtIn(3)
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(lines.enumerated()), id: \.offset) { i, l in
                         HStack(spacing: 10) { RTTick(size: 20); Text(l).foregroundStyle(VK.ink) }.rtIn(4 + i)
@@ -676,7 +691,7 @@ struct RTKesz: View {
                 }
                 .padding(18).frame(maxWidth: .infinity, alignment: .leading).background { VKGlass() }.padding(.horizontal, 16)
                 Spacer()
-                VKButton("Irány a Ma") {}.padding(.horizontal, 16).padding(.bottom, 30).rtIn(11)
+                VKButton("Irány a Ma", action: done).padding(.horizontal, 16).padding(.bottom, 30).rtIn(11)
             }
         }
         .onAppear { show = true; burst = true }
