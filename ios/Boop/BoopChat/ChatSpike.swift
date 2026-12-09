@@ -149,7 +149,7 @@ struct ChatSpikeRoot: View {
             if modeOpen { modeMenu }
             if drawer { drawerPanel.transition(.move(edge: .leading)) }
         }
-        .sheet(isPresented: $plus) { plusSheet.presentationDetents([.height(330)]).presentationBackground(VK.ground) }
+        .sheet(isPresented: $plus) { plusSheet.presentationDetents([.height(320)]).presentationBackground(VK.ground) }
         .sheet(isPresented: $settings) { settingsSheet.presentationBackground(VK.ground) }
         .onAppear {
             switch state {
@@ -250,13 +250,18 @@ struct ChatSpikeRoot: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(Sample.answer).font(.body).lineSpacing(4).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                infoIcon("src", icon: "magnifyingglass", hue: VK.terheles, count: Sample.sources.count, label: "Utánanézett") { sourcesBubble }
-                infoIcon("mem", icon: "clock.arrow.circlepath", hue: VK.alvas2, count: Sample.memories.count, label: "Emlékek") { memoriesBubble }
-                infoIcon("fact", icon: "person.text.rectangle", hue: VK.regen, count: Sample.facts.count, label: "Tudom rólad") { factsBubble }
+                infoIcon("src", icon: "search", hue: VK.terheles, count: Sample.sources.count, label: "Utánanézett") { sourcesBubble }
+                infoIcon("mem", icon: "memory", hue: VK.alvas2, count: Sample.memories.count, label: "Emlékek") { memoriesBubble }
+                infoIcon("fact", icon: "facts", hue: VK.regen, count: Sample.facts.count, label: "Tudom rólad") { factsBubble }
                 Spacer()
                 ForEach(0..<3, id: \.self) { i in
-                    Button { reaction = reaction == i ? nil : i } label: {
-                        ReactionFace(kind: i, on: reaction == i).frame(width: 36, height: 36)
+                    Button { withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { reaction = reaction == i ? nil : i } } label: {
+                        Image("kaja-ikon-" + ["react-good", "react-neutral", "react-bad"][i]).resizable().scaledToFit()
+                            .frame(width: 30, height: 30)
+                            .saturation(reaction == nil || reaction == i ? 1 : 0.15)
+                            .opacity(reaction == nil ? 0.8 : reaction == i ? 1 : 0.45)
+                            .scaleEffect(reaction == i ? 1.22 : 1)
+                            .frame(width: 38, height: 38)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(["Jó válasz", "Semleges", "Rossz válasz"][i])
@@ -269,10 +274,10 @@ struct ChatSpikeRoot: View {
     private func infoIcon<Body: View>(_ key: String, icon: String, hue: Color, count: Int, label: String, @ViewBuilder content: @escaping () -> Body) -> some View {
         Button { bubble = bubble == key ? nil : key } label: {
             HStack(spacing: 5) {
-                Image(systemName: icon).font(.footnote.weight(.semibold)).foregroundStyle(hue)
-                Text("\(count)").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                Image("kaja-ikon-" + icon).resizable().scaledToFit().frame(width: 26, height: 26)
+                Text("\(count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
             }
-            .padding(.horizontal, 11).frame(height: 36)
+            .padding(.leading, 7).padding(.trailing, 12).frame(height: 38)
             .background(Capsule().fill(bubble == key ? hue.opacity(0.22) : VK.track))
         }
         .buttonStyle(.plain)
@@ -488,24 +493,21 @@ struct ChatSpikeRoot: View {
     private var plusSheet: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Mit küldenél Boopnak?").font(.headline).foregroundStyle(VK.ink).padding(.bottom, 10)
-            sheetRow("camera.fill", VK.terheles, "Fotó készítése", "Étel, edzőgép, lelet, bármi")
-            sheetRow("photo.on.rectangle", VK.alvas2, "Kép a galériából", "Egy vagy több kép")
-            sheetRow("paperclip", VK.regen, "Fájl csatolása", "PDF, például laborlelet vagy edzésterv")
-            sheetRow("fork.knife", VKHue.kaja.strong, "Étel rögzítése", "Boop naplózza, amit megettél")
+            sheetRow("ikon-photo", "Fotó készítése")
+            sheetRow("ikon-gallery", "Kép a galériából")
+            sheetRow("ikon-file", "Fájl csatolása")
+            sheetRow("meal-main", "Étel rögzítése")
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func sheetRow(_ icon: String, _ hue: Color, _ title: String, _ sub: String) -> some View {
+    private func sheetRow(_ art: String, _ title: String) -> some View {
         HStack(spacing: 14) {
-            VKGlyphDisc(icon: icon, hue: hue, size: 38)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                Text(sub).font(.footnote).foregroundStyle(VK.ink2)
-            }
+            Image("kaja-" + art).resizable().scaledToFit().frame(width: 38, height: 38)
+            Text(title).font(.body.weight(.semibold)).foregroundStyle(VK.ink)
             Spacer()
         }
-        .frame(minHeight: 58)
+        .frame(minHeight: 56)
     }
 
     private var settingsSheet: some View {
