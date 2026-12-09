@@ -3077,5 +3077,19 @@
     "valasztas": "Fent Boop rövid képe rólad („Így ismerlek”), alatta a tények témák szerint és az emberek, akikről meséltél. Egy tényen: javítom · honnan tudod · most ne használd · felejtsd el. Legalul a „Most ne tanulj” kapcsoló. A beszélgetés beállításaiból és a fiók lapról nyílik. A tudástérkép nem látszik; a régi tudástár megfigyelések és hatások része nem tér vissza.",
     "miert": "A tulajdonos: „mehet az A”. Egy csupasz lista sivár, a teljes régi tudástár túl sok.",
     "kovetkezmeny": "A félkész „Most ne tanulj” kapcsolót be kell fejezni."
+  },
+  "d-2026-12-09-boop-a-tegnapodrol": {
+    "cim": "„Boop a napról” reggel olvasható, a Ma oldal Boop-kártyáján és a Naplóban",
+    "datum": "2026-12-09",
+    "terulet": [
+      "AI és memória",
+      "Ma",
+      "Napló"
+    ],
+    "levaltotta": "d-2026-12-09-boop-a-naprol (csak a hely: este helyett reggel)",
+    "suly": "Közepes",
+    "valasztas": "A szerver reggel kész értékelése az előző napról (3–5 mondat) a Ma oldal meglévő Boop-kártyáján egy csendes „Boop a tegnapodról” sorból nyílik, és a Naplóban minden elmúlt napnál látszik. Az esti zárás végén marad az egy mondat. Pontszám továbbra sincs.",
+    "miert": "Az esti zárást eddig egyszer használta (2026-11-12), az értékelés viszont az elmúlt 30 napból 26-ra reggel magától elkészült. A tulajdonos: „A: reggel és Napló”.",
+    "kovetkezmeny": "Nem kell új esti AI-szöveg; a napi tanulság akkor is megjelenik, ha nem zárja le a napot."
   }
 }

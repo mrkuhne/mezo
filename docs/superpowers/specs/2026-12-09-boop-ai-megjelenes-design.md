@@ -88,13 +88,14 @@ groups, at most two new pages, the bar unchanged, and an explicit list of what n
 - **Not shown:** graph, observations, effects, similarity numbers, the memory layers.
 - States: empty („Még keveset tudok rólad” with a way into the chat), loading, failed, offline (cached, read-only).
 
-### 5.3 „Boop a napról” (existing places, #213)
+### 5.3 „Boop a napról” (existing places, #213, revised #217)
 
-- At the end of the evening close, where the one sentence stands today: **3–5 sentences**, the day's key point
-  lifted out. The same text stays on the closed day's sheet in Napló.
-- Source: the day evaluation's prose for closed days. No score, no dimension list.
-- If the text is not ready or there is no net, today's one sentence (or its placeholder) stays; the text appears
-  on the Napló day once it exists. Only closed days get one.
+- **Revised 2026-12-09 (#217):** the evening close was used once ever, while the server's evaluation of the previous
+  day is ready every morning (26 of the last 30 days, 3–5 sentences, written for morning reading). So the text is
+  read **in the morning**: one quiet row „Boop a tegnapodról” in the existing Boop card on Ma opens it (no new card),
+  and **every past day in Napló** shows it. The evening close keeps its one sentence.
+- Source: the day evaluation's prose (`getDayEvaluation`, pre-generated nightly). No score, no dimension list.
+- No text for a day (thin, empty, failed) → nothing is drawn; never a placeholder that promises one.
 
 ### 5.4 „A heted” (new page 2, #214, #212, #211)
 
@@ -116,7 +117,7 @@ groups, at most two new pages, the bar unchanged, and an explicit list of what n
 
 ### 5.5 What the app looks like after this
 
-New pages: 2. Existing places with one new element: the evening close + Napló day („Boop a napról"), Ma on Mondays
+New pages: 2. Existing places with one new element: the Boop card on Ma + every past Napló day („Boop a napról”, #217), Ma on Mondays
 („A heted”). Bar: unchanged. Invisible for good: graph, day score, nightly machinery, council, similar days,
 predictions.
 
@@ -124,7 +125,7 @@ predictions.
 
 | # | Slice | Issue | Why this order |
 |---|---|---|---|
-| 1 | „Boop a napról” | `mezo-r36n9.327` | Smallest, daily value, no new page; the server text exists. |
+| 1 | „Boop a napról” | `mezo-r36n9.327` | Smallest, daily value, no new page; the server text exists (morning + Napló, #217). |
 | 2 | „Mit tud rólam Boop” | `mezo-r36n9.319` | The place to fix what Boop knows must exist before the weekly flow feeds it more. Includes finishing „Most ne tanulj”. |
 | 3 | „A heted” | `mezo-r36n9.320` | Largest; folds in patterns, candidates, weekly and monthly texts, and the Heti tanulás card. |
 | — | Repairs alongside | `.322` (graph stopped growing), `.323`, `.324` | Background health; none shows in the app. |
