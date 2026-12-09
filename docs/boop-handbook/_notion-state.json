@@ -856,7 +856,7 @@
     },
     "kezikonyv:10-ai/az-egy-ai-b8": {
       "page_id": "4168968e-752b-8167-bf3d-fc4cdb96fc7d",
-      "hash": "9ede5f7bbad2"
+      "hash": "a53392f421f4"
     },
     "kezikonyv:10-ai/beagyazas-openai": {
       "page_id": "4168968e-752b-8187-9661-c65c3a078143",
@@ -4968,11 +4968,11 @@
     },
     "jegyek:mezo-r36n9.320": {
       "page_id": "4318968e-752b-8135-99c0-ddb15c08c91c",
-      "hash": "0590e03a04ba"
+      "hash": "8a4710410628"
     },
     "jegyek:mezo-r36n9.319": {
       "page_id": "4318968e-752b-8178-8d74-cb1d67cfa358",
-      "hash": "4899cc548271"
+      "hash": "d984d63f9cdd"
     },
     "jegyek:mezo-r36n9.324": {
       "page_id": "4318968e-752b-815a-b59c-ef31d61326cc",
@@ -4985,6 +4985,38 @@
     "kiadasok:7fc731d6b": {
       "page_id": "4318968e-752b-81f3-bc0c-cc8a018002b5",
       "hash": "3a861288fa69"
+    },
+    "jegyek:mezo-r36n9.327": {
+      "page_id": "4318968e-752b-8174-8611-f18b5f388f38",
+      "hash": "c43aa3148128"
+    },
+    "jegyek:mezo-r36n9.311": {
+      "page_id": "4318968e-752b-811f-a868-dfcd457f95e5",
+      "hash": "86af92bbb03a"
+    },
+    "dontesek:d-2026-12-09-ai-harom-csoport": {
+      "page_id": "4318968e-752b-81f2-8a42-cf62d3ff5d12",
+      "hash": "1aae72edd9be"
+    },
+    "dontesek:d-2026-12-09-tanulas-jovahagyasa": {
+      "page_id": "4318968e-752b-81db-b245-cd1c61ab32c5",
+      "hash": "3fe935760dd7"
+    },
+    "dontesek:d-2026-12-09-mintak-hetente": {
+      "page_id": "4318968e-752b-8150-98ca-c06d1e89f3d1",
+      "hash": "abf185a5057b"
+    },
+    "dontesek:d-2026-12-09-boop-a-naprol": {
+      "page_id": "4318968e-752b-817e-b922-d958a47cb2b6",
+      "hash": "1ea0a1ae4856"
+    },
+    "dontesek:d-2026-12-09-a-heted": {
+      "page_id": "4318968e-752b-8140-a368-d22c44d293a5",
+      "hash": "ec650aea0bff"
+    },
+    "dontesek:d-2026-12-09-mit-tud-rolam-boop": {
+      "page_id": "4318968e-752b-81fc-8905-eae5c2924010",
+      "hash": "479d4e4e9987"
     }
   }
 }
