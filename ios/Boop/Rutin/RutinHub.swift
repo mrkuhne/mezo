@@ -207,7 +207,7 @@ struct RutinPage: View {
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
             Button("Lezárom", role: .destructive) { Task { await close() } }
             Button("Mégse", role: .cancel) {}
-        } message: { Text("A Rutin és az edzésblokkja ma véget ér. Az adataid megmaradnak, és bármikor építhetsz újat.") }
+        } message: { Text("A Rutin ma véget ér. Az edzésblokkod fut tovább, amíg új Rutint nem építesz. Az adataid megmaradnak.") }
         .task { await store?.load() }
         .vkScheme()
     }
