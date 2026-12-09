@@ -37,7 +37,8 @@ public struct DayReviewWire: Codable, Equatable, Sendable {
 
 /// What the screens show: the day's text in at most two parts, and its highlights. Built only from a scored day
 /// with prose; anything else is no text at all (nothing is drawn).
-public struct DayReview: Codable, Equatable, Sendable {
+public struct DayReview: Codable, Equatable, Sendable, Identifiable {
+    public var id: String { date }
     public enum Tone: String, Codable, Sendable { case good, watch, neutral }
 
     public struct Chip: Codable, Equatable, Sendable, Hashable {
@@ -80,8 +81,9 @@ public struct DayReview: Codable, Equatable, Sendable {
         }
     }
 
+    /// Score talk only („81 pont”, „pontszám”, „alappont”, „két pontot”) — not „pontos”, „időpont”.
     static func mentionsPoints(_ text: String) -> Bool {
-        text.range(of: "pont", options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        text.range(of: #"(?i)(\b|\d)(alap)?pont(ot|ok|tal|szám\w*|ja|jai)?\b"#, options: .regularExpression) != nil
     }
 
     static func firstSentence(_ text: String) -> String {
@@ -102,11 +104,12 @@ public struct DayReviewClient: Sendable {
 }
 
 /// Day reviews by date, cache-first: a cached text shows at once (offline too), the fresh answer replaces it behind.
-/// A day the server has no text for is remembered as "none" for this run, so the screens do not ask again and again.
+/// A day is asked again at most every `reaskAfter` seconds — a catch-up later in the day can change its text, and a
+/// text the server could not write a moment ago (scored, empty prose: it self-heals on the next read) comes later.
 @MainActor @Observable
 public final class DayReviewStore {
     public private(set) var reviews: [String: DayReview] = [:]
-    @ObservationIgnored private var asked: Set<String> = []
+    @ObservationIgnored private var askedAt: [String: Date] = [:]
     @ObservationIgnored private let client: DayReviewClient?
     @ObservationIgnored private let cache: ServerCache?
     @ObservationIgnored private let clock: @Sendable () -> Date
@@ -114,6 +117,7 @@ public final class DayReviewStore {
 
     static let endpoint = "naperteke"
     public static let maxAge: TimeInterval = 30 * 86_400
+    public static let reaskAfter: TimeInterval = 10 * 60
 
     public init(client: DayReviewClient?, cache: ServerCache?,
                 clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current) {
@@ -128,11 +132,14 @@ public final class DayReviewStore {
 
     public func review(for date: String) -> DayReview? { reviews[date] }
 
-    /// Loads one past day's text: the cache first, then the server. Today and future days have none.
-    public func load(_ date: String) async {
-        guard date < evadToday(clock(), calendar: calendar), !asked.contains(date) else { return }
-        asked.insert(date)
-        if reviews[date] == nil, let cached = await cache?.get(DayReview.self, endpoint: Self.endpoint, date: date,
+    /// Loads one past day's text: the cache first, then the server. Today and future days have none. `force` skips
+    /// the re-ask pause (the app coming back to the foreground).
+    public func load(_ date: String, force: Bool = false) async {
+        let now = clock()
+        guard date < evadToday(now, calendar: calendar) else { return }
+        if !force, let last = askedAt[date], now.timeIntervalSince(last) < Self.reaskAfter { return }
+        askedAt[date] = now
+        if reviews[date] == nil, let cached = await cache?.get(DayReview?.self, endpoint: Self.endpoint, date: date,
                                                                  maxAge: Self.maxAge) {
             reviews[date] = cached.value
         }
@@ -141,13 +148,18 @@ public final class DayReviewStore {
             let wire = try await client.evaluation(date)
             if let review = DayReview(wire) {
                 reviews[date] = review
-                try? await cache?.put(review, endpoint: Self.endpoint, date: date)
+                try? await cache?.put(Optional(review), endpoint: Self.endpoint, date: date)
+            } else if wire.state == "scored" {
+                // The server could not write the prose just now: keep what is shown, ask again next time.
+                askedAt[date] = nil
             } else {
+                // The day has no text (any more): forget it here and in the cache.
                 reviews[date] = nil
+                try? await cache?.put(DayReview?.none, endpoint: Self.endpoint, date: date)
             }
         } catch {
             // Offline or a failed read: keep what the cache gave, and let a later screen visit ask again.
-            asked.remove(date)
+            askedAt[date] = nil
         }
     }
 }

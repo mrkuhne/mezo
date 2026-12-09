@@ -761,7 +761,8 @@ class DayReviewServiceTest {
         assertThat(DayReviewService.PROMPT_VERSION).isEqualTo("v3-boop");
         assertThat(DayReviewService.SYSTEM_PROMPT)
             .contains("a narrative és a highlights SOHA nem említ pontot")
-            .contains("1-3 rövid mondat");
+            .contains("1-3 rövid mondat")
+            .doesNotContain("„alappont\"");
     }
 
     // --- helpers ------------------------------------------------------------------------------

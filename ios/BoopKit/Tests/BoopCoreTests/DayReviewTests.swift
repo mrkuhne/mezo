@@ -11,6 +11,7 @@ enum DRFixtures {
      "dimensions":[]}
     """#
     static let thin = #"{"date":"2026-12-07","state":"thin","narrative":[],"dimensions":[]}"#
+    static let scoredNoProse = #"{"date":"2026-12-08","state":"scored","narrative":[],"dimensions":[]}"#
     static let oneParagraph = #"{"date":"2026-12-06","state":"scored","narrative":["Nyugodt nap volt"],"dimensions":[]}"#
 }
 
@@ -75,5 +76,29 @@ struct DayReviewTests {
         let store = DayReviewStore(client: Self.client(stub), cache: nil, clock: { now }, calendar: cal)
         await store.load("2026-12-07")
         #expect(store.review(for: "2026-12-07") == nil)
+    }
+
+    @Test func onlyScoreTalkIsDropped() {
+        for s in ["81 pont", "Pontszám 74", "Két pontot vesztettél", "Alappont rendben"] {
+            #expect(DayReview.mentionsPoints(s), "\(s)")
+        }
+        for s in ["Pontos lefekvés", "Pontosan időben", "Időpont tartva", "Megvolt az edzés"] {
+            #expect(!DayReview.mentionsPoints(s), "\(s)")
+        }
+    }
+
+    @Test @MainActor func aMomentaryServerMissKeepsTheTextAndAsksAgain() async throws {
+        let now = ISO8601DateFormatter().date(from: "2026-12-09T08:00:00Z")!
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+        let stub = StubTransport()
+        stub.on("getDayEvaluation", .json(200, DRFixtures.scored))
+        stub.on("getDayEvaluation", .json(200, DRFixtures.scoredNoProse))
+        stub.on("getDayEvaluation", .json(200, DRFixtures.scored))
+        let store = DayReviewStore(client: Self.client(stub), cache: nil, clock: { now }, calendar: cal)
+        await store.load("2026-12-08")
+        await store.load("2026-12-08", force: true)   // the model failed this time: the text stays
+        #expect(store.review(for: "2026-12-08")?.preview == "Jó nap volt.")
+        await store.load("2026-12-08")                // no pause after a miss: asked again at once
+        #expect(store.review(for: "2026-12-08") != nil)
     }
 }

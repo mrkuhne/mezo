@@ -89,7 +89,7 @@ public struct VKBoopMessageCard: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(row.title)
+                    .accessibilityLabel("\(row.title). \(row.subtitle)")
                     .accessibilityHint(row.hint)
                     .accessibilityAddTraits(.isButton)
                 }

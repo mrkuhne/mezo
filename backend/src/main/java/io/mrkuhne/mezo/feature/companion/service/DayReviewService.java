@@ -94,7 +94,7 @@ public class DayReviewService {
         - Második személyben, tegeződve, mint egy barát, aki érti a számokat. Rövid, egyszerű mondatok.
         - TILOS a hivatali, szenvedő szerkezet („került rögzítésre", „teljesült", „kontextusában",
           „indokolt") és a belső szakszavak: base, nova, dimenzió, training, Q7, kontextus, sáv.
-          Mondd ki emberi szóval: „alappont", „feldolgozatlan étel", „alvás minősége 7/10".
+          Mondd ki emberi szóval: „feldolgozatlan étel", „alvás minősége 7/10".
         - A számok maradnak, de kerekítve és emberi viszonyításban („4 g-mal maradt el a céltól").
         Szabályok:
         - narrative: legfeljebb 2 rövid bekezdés, mindegyik 1-3 rövid mondat. Az első: mi ment jól és miért.

@@ -34,7 +34,7 @@ struct MaPage: View {
     @State private var pastFailed = false
     @State private var calendarOpen = false
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
-    @State private var yesterdayOpen = false
+    @State private var yesterdayOpen: DayReview?
 
     private var brief: Brief? { pastDay == nil ? morning?.brief : pastBrief }
 
@@ -84,17 +84,15 @@ struct MaPage: View {
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
-        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard() } } }
+        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard()
+            if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
-        .sheet(isPresented: $yesterdayOpen) {
-            if let review = yesterdayReview, let dayReviews {
-                NapErtekelesSheet(review: review,
-                                  eyebrow: NaploDate.label(dayReviews.yesterday, today: evadToday(BoopClock.now()),
-                                                           calendar: .current),
-                                  onAsk: { yesterdayOpen = false; onChat() })
-                    .presentationDragIndicator(.visible)
-            }
+        .sheet(item: $yesterdayOpen) { review in
+            NapErtekelesSheet(review: review,
+                              eyebrow: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
+                              onAsk: { yesterdayOpen = nil; onChat() })
+                .presentationDragIndicator(.visible)
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .sheet(isPresented: $calendarOpen) {
@@ -204,7 +202,7 @@ struct MaPage: View {
         }
         return VKBoopMessageCard(title: head.isEmpty ? "Boop üzenete" : head,
                                  text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
-                                 time: maClock(brief.generatedAt), row: row, onRow: { yesterdayOpen = true },
+                                 time: maClock(brief.generatedAt), row: row, onRow: { yesterdayOpen = yesterdayReview },
                                  onOpen: onChat)
     }
 
