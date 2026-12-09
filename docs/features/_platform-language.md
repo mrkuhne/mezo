@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -69,6 +69,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 > **2026-11-16 — the pantry allergen baseline (`mezo-r36n9.48`) added no translatable text.** Its derivation and its two boot-time backfills live in Java and log in Hungarian only; no message-bundle key, no new user-facing string. Recorded here because the change touched `backend/src/main/resources` (a new Liquibase changeset), not the bundles.
 
 # Language — Feature Documentation
+
+> **2026-12-09 — reviewed after Boop „Az egy AI” slice 1 (`mezo-r36n9.18`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_DAILY_CONVERSATION`. The new prompts (follow-ups, tone line) are Hungarian like every Boop prompt and follow the output-language directive unchanged.
 
 > **2026-12-08 — two meal-draft job messages (`mezo-r36n9.303`).** `MEAL_DRAFT_JOB_NOT_FOUND` and `MEAL_AI_DRAFT_FAILED` added in Hungarian and English; the draft-ready push text („Kész a(z) <slot> naplózása”) is Hungarian-only, like the other Boop notifications.
 
