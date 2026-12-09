@@ -48,6 +48,7 @@ import io.mrkuhne.mezo.feature.needs.config.NeedsProperties;
 import io.mrkuhne.mezo.feature.needs.entity.NeedsDayEntity;
 import io.mrkuhne.mezo.feature.needs.repository.NeedsDayRepository;
 import io.mrkuhne.mezo.feature.nutrition.config.NutritionTargetsProperties;
+import io.mrkuhne.mezo.feature.nutrition.service.PersonalNutritionFallback;
 import io.mrkuhne.mezo.feature.nutrition.service.DayTargetProjector;
 import io.mrkuhne.mezo.feature.nutrition.service.EnergyBase;
 import io.mrkuhne.mezo.feature.people.repository.MentionRepository;
@@ -142,6 +143,7 @@ public class CharacterSignalReads {
     private final WaterLogRepository waterLogRepository;
     private final GoalRepository goalRepository;
     private final NutritionTargetsProperties nutritionTargets;
+    private final PersonalNutritionFallback personalFallback;
     private final WorkoutWindowQueryService workoutWindowQueryService;
     private final ProtocolRepository protocolRepository;
     private final ProtocolItemRepository protocolItemRepository;
@@ -787,6 +789,8 @@ public class CharacterSignalReads {
         }
         GoalEntity goal = goalRepository.findByCreatedByAndStatusAndDeletedFalse(owner, "active")
                 .stream().findFirst().orElse(null);
+        // No goal → the owner's OWN maintenance targets, never the static mezo.nutrition (mezo-r36n9.312).
+        NutritionTargetsProperties fallback = goal == null ? personalFallback.forUser(owner) : nutritionTargets;
         // ONE batched movement read for the whole window (mezo-32m82), only when a goal can use it —
         // per-date movementOn over 8 trend weeks would be ~56 query sets.
         Map<LocalDate, WorkoutWindowQueryService.DayMovement> movement = goal == null ? Map.of()
@@ -854,8 +858,8 @@ public class CharacterSignalReads {
                     : nova4Kcal.divide(classifiedKcal, 4, RoundingMode.HALF_UP);
             out.add(new DetectorInput.MealDayPoint(date, kcal, protein, carbs, fat,
                     nova4Share, coverage,
-                    kcalTarget(goal, date, movement, fuelModes.get(date) == RecoveryFuelMode.MAINTENANCE),
-                    proteinTarget(goal, date),
+                    kcalTarget(goal, date, movement, fuelModes.get(date) == RecoveryFuelMode.MAINTENANCE, fallback),
+                    proteinTarget(goal, date, fallback),
                     List.copyOf(mealPoints)));
         }
         return List.copyOf(out);
@@ -869,9 +873,10 @@ public class CharacterSignalReads {
      * is the window's batched {@link WorkoutWindowQueryService#movementBetween} read.
      */
     private BigDecimal kcalTarget(GoalEntity goal, LocalDate date,
-            Map<LocalDate, WorkoutWindowQueryService.DayMovement> movement, boolean dropDeficit) {
+            Map<LocalDate, WorkoutWindowQueryService.DayMovement> movement, boolean dropDeficit,
+            NutritionTargetsProperties fallback) {
         if (goal == null) {
-            return BigDecimal.valueOf(nutritionTargets.kcal());
+            return BigDecimal.valueOf(fallback.kcal());
         }
         return BigDecimal.valueOf(DayTargetProjector.project(
             segmentFor(goal, date),
@@ -881,9 +886,9 @@ public class CharacterSignalReads {
     }
 
     /** {@code FuelDayService#targetSet} precedence: goal-week segment protein, else config. */
-    private BigDecimal proteinTarget(GoalEntity goal, LocalDate date) {
+    private BigDecimal proteinTarget(GoalEntity goal, LocalDate date, NutritionTargetsProperties fallback) {
         GoalPrescriptionJson.Segment seg = segmentFor(goal, date);
-        return BigDecimal.valueOf(seg != null && seg.proteinG() != null ? seg.proteinG() : nutritionTargets.p());
+        return BigDecimal.valueOf(seg != null && seg.proteinG() != null ? seg.proteinG() : fallback.p());
     }
 
     private GoalPrescriptionJson.Segment segmentFor(GoalEntity goal, LocalDate date) {

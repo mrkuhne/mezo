@@ -49,6 +49,9 @@ class FuelDayServiceIT extends AbstractIntegrationTest {
     @Autowired private DietSettingsRepository dietSettingsRepository;
     @Autowired private GoalRepository goalRepository;
     @Autowired private SportSessionRepository sportSessionRepository;
+    @Autowired private io.mrkuhne.mezo.support.populator.BiometricProfilePopulator profilePopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.WeightLogPopulator weightLogPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.nutrition.service.PersonalNutritionFallback personalFallback;
 
     private UUID owner;
 
@@ -192,6 +195,23 @@ class FuelDayServiceIT extends AbstractIntegrationTest {
         // mezo-tb3s2: nothing logged → base + balance = 2356 − 327 (no longer the segment kcal)
         assertThat(e.getBaseKcal() + e.getPlannedMovementKcal() + e.getExtraMovementKcal() + e.getBalanceKcal())
             .isEqualTo(e.getTargetKcal()).isEqualTo(2356 - 327);
+    }
+
+    /** mezo-r36n9.312: no goal but a profile + weigh-in → the user's own maintenance, never the owner's 3100. */
+    @Test
+    void testGetDay_shouldServeProfileDerivedTargets_whenNoGoalButProfileAndWeight() {
+        profilePopulator.create(owner);
+        weightLogPopulator.createWeightLog(owner, LocalDate.of(2026, 6, 20), new BigDecimal("80.0"));
+
+        FuelDayResponse day = service.getDay(owner, LocalDate.of(2026, 6, 24));
+        var expected = personalFallback.forUser(owner);
+
+        assertThat(expected.kcal()).isBetween(2000, 3000).isNotEqualTo(3100);
+        assertThat(day.getTargets().getKcal()).isEqualByComparingTo(BigDecimal.valueOf(expected.kcal()));
+        assertThat(day.getTargets().getP()).isEqualByComparingTo(BigDecimal.valueOf(144)); // 1.8 g/kg × 80
+        assertThat(day.getTargets().getF()).isEqualByComparingTo(BigDecimal.valueOf(expected.f()));
+        assertThat(day.getTargets().getC()).isEqualByComparingTo(BigDecimal.valueOf(expected.c()));
+        assertThat(fuelDayService.dailyTargets(owner, LocalDate.of(2026, 6, 24)).kcal()).isEqualTo(expected.kcal());
     }
 
     @Test
