@@ -23,6 +23,10 @@ import io.mrkuhne.mezo.api.dto.SeasonSleepAnchor;
 import io.mrkuhne.mezo.api.dto.SeasonSportSlot;
 import io.mrkuhne.mezo.api.dto.SeasonTodo;
 import io.mrkuhne.mezo.api.dto.SeasonWarning;
+import io.mrkuhne.mezo.api.dto.SeasonDayNumbers;
+import io.mrkuhne.mezo.api.dto.SeasonRutin;
+import io.mrkuhne.mezo.api.dto.SeasonRutinGymTime;
+import io.mrkuhne.mezo.api.dto.SeasonRutinSportDetail;
 import io.mrkuhne.mezo.feature.season.entity.SeasonDraftJson;
 import io.mrkuhne.mezo.feature.season.entity.SeasonEntity;
 import io.mrkuhne.mezo.feature.season.entity.SeasonExperimentEntity;
@@ -53,7 +57,42 @@ public class SeasonMapper {
                 : new SeasonDraftJson.SleepAnchor(d.getSleepAnchor().getAnchor().getValue(), d.getSleepAnchor().getTime()),
             d.getAllowedRecipeIds() == null ? List.of() : List.copyOf(d.getAllowedRecipeIds()),
             d.getBlock() == null ? null : new SeasonDraftJson.Block(d.getBlock().getSource().getValue(),
-                d.getBlock().getMesocycleId(), d.getBlock().getTemplateId()));
+                d.getBlock().getMesocycleId(), d.getBlock().getTemplateId()),
+            rutin(d.getRutin()));
+    }
+
+    private static SeasonDraftJson.Rutin rutin(SeasonRutin r) {
+        if (r == null) {
+            return null;
+        }
+        return new SeasonDraftJson.Rutin(r.getGoalKind() == null ? null : r.getGoalKind().getValue(),
+            r.getNutritionMode() == null ? null : r.getNutritionMode().getValue(), r.getSleepMinutes(),
+            r.getSessionMinutes(),
+            r.getGymTimes() == null ? List.of() : r.getGymTimes().stream()
+                .map(g -> new SeasonDraftJson.GymTime(g.getDayOfWeek(), g.getTime())).toList(),
+            r.getSportDetails() == null ? List.of() : r.getSportDetails().stream()
+                .map(x -> new SeasonDraftJson.SportDetail(x.getDayOfWeek(),
+                    x.getIntensity() == null ? null : x.getIntensity().getValue(),
+                    x.getKind() == null ? null : x.getKind().getValue())).toList());
+    }
+
+    private static SeasonRutin rutin(SeasonDraftJson.Rutin r) {
+        if (r == null) {
+            return null;
+        }
+        return SeasonRutin.builder()
+            .goalKind(r.goalKind() == null ? null : SeasonRutin.GoalKindEnum.fromValue(r.goalKind()))
+            .nutritionMode(r.nutritionMode() == null ? null : SeasonRutin.NutritionModeEnum.fromValue(r.nutritionMode()))
+            .sleepMinutes(r.sleepMinutes())
+            .sessionMinutes(r.sessionMinutes())
+            .gymTimes(new ArrayList<>((r.gymTimes() == null ? List.<SeasonDraftJson.GymTime>of() : r.gymTimes()).stream()
+                .map(g -> SeasonRutinGymTime.builder().dayOfWeek(g.dayOfWeek()).time(g.time()).build()).toList()))
+            .sportDetails(new ArrayList<>((r.sportDetails() == null ? List.<SeasonDraftJson.SportDetail>of()
+                : r.sportDetails()).stream()
+                .map(x -> SeasonRutinSportDetail.builder().dayOfWeek(x.dayOfWeek())
+                    .intensity(x.intensity() == null ? null : SeasonRutinSportDetail.IntensityEnum.fromValue(x.intensity()))
+                    .kind(x.kind() == null ? null : SeasonRutinSportDetail.KindEnum.fromValue(x.kind())).build()).toList()))
+            .build();
     }
 
     public SeasonDraft toDto(SeasonDraftJson j) {
@@ -79,6 +118,7 @@ public class SeasonMapper {
             .block(j.block() == null ? null : SeasonBlockChoice.builder()
                 .source(SeasonBlockChoice.SourceEnum.fromValue(j.block().source()))
                 .mesocycleId(j.block().mesocycleId()).templateId(j.block().templateId()).build())
+            .rutin(rutin(j.rutin()))
             .build();
     }
 
@@ -102,6 +142,9 @@ public class SeasonMapper {
             .sportPerWeek(n.sportPerWeek())
             .weekKcal(n.weekKcal())
             .trainSportDayKcal(n.trainSportDayKcal())
+            .days(n.days() == null ? null : new ArrayList<>(n.days().stream().map(d -> SeasonDayNumbers.builder()
+                .kcal(d.kcal()).proteinG(d.proteinG()).carbsG(d.carbsG()).fatG(d.fatG())
+                .movementKcal(d.movementKcal()).build()).toList()))
             .build();
     }
 

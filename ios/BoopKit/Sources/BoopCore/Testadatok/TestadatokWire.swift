@@ -17,14 +17,28 @@ public struct TDProfile: Codable, Equatable, Sendable {
     public var bodyFatPct: Double?
     /// `DESK` · `MIXED` · `PHYSICAL`.
     public var activityLevel: String?
+    /// Typical steps a day (Rutin, `mezo-r36n9.317`): refines the everyday-movement factor inside the activity band.
+    public var stepsPerDay: Int?
+    /// The server's formula snapshot (read-only, never sent): base burn and the everyday-movement factor.
+    public var tdeeBootstrap: TDBootstrap?
 
     public init(sex: String? = nil, heightCm: Double? = nil, birthDate: String? = nil, bodyFatPct: Double? = nil,
-                activityLevel: String? = nil) {
+                activityLevel: String? = nil, stepsPerDay: Int? = nil) {
         self.sex = sex; self.heightCm = heightCm; self.birthDate = birthDate
-        self.bodyFatPct = bodyFatPct; self.activityLevel = activityLevel
+        self.bodyFatPct = bodyFatPct; self.activityLevel = activityLevel; self.stepsPerDay = stepsPerDay
     }
 
-    private enum CodingKeys: String, CodingKey { case sex, heightCm, birthDate, bodyFatPct, activityLevel }
+    private enum CodingKeys: String, CodingKey { case sex, heightCm, birthDate, bodyFatPct, activityLevel, stepsPerDay, tdeeBootstrap }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(sex, forKey: .sex)
+        try c.encodeIfPresent(heightCm, forKey: .heightCm)
+        try c.encodeIfPresent(birthDate, forKey: .birthDate)
+        try c.encodeIfPresent(bodyFatPct, forKey: .bodyFatPct)
+        try c.encodeIfPresent(activityLevel, forKey: .activityLevel)
+        try c.encodeIfPresent(stepsPerDay, forKey: .stepsPerDay)
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -33,6 +47,8 @@ public struct TDProfile: Codable, Equatable, Sendable {
         birthDate = try? c.decodeIfPresent(String.self, forKey: .birthDate)
         bodyFatPct = try? c.decodeIfPresent(Double.self, forKey: .bodyFatPct)
         activityLevel = try? c.decodeIfPresent(String.self, forKey: .activityLevel)
+        stepsPerDay = try? c.decodeIfPresent(Int.self, forKey: .stepsPerDay)
+        tdeeBootstrap = try? c.decodeIfPresent(TDBootstrap.self, forKey: .tdeeBootstrap)
     }
 
     /// This profile with an edit laid over it. The PUT is a full replace, so what the edit does not touch must travel
@@ -44,6 +60,7 @@ public struct TDProfile: Codable, Equatable, Sendable {
         if let v = edit.birthDate { m.birthDate = v }
         if edit.clearBodyFat { m.bodyFatPct = nil } else if let v = edit.bodyFatPct { m.bodyFatPct = v }
         if let v = edit.activityLevel { m.activityLevel = v }
+        if let v = edit.stepsPerDay { m.stepsPerDay = v }
         return m
     }
 }
@@ -57,12 +74,24 @@ public struct TDProfileEdit: Equatable, Sendable {
     /// Removes the body-fat value (it is optional).
     public var clearBodyFat: Bool
     public var activityLevel: String?
+    public var stepsPerDay: Int?
 
     public init(sex: String? = nil, heightCm: Double? = nil, birthDate: String? = nil, bodyFatPct: Double? = nil,
-                clearBodyFat: Bool = false, activityLevel: String? = nil) {
+                clearBodyFat: Bool = false, activityLevel: String? = nil, stepsPerDay: Int? = nil) {
         self.sex = sex; self.heightCm = heightCm; self.birthDate = birthDate
         self.bodyFatPct = bodyFatPct; self.clearBodyFat = clearBodyFat; self.activityLevel = activityLevel
+        self.stepsPerDay = stepsPerDay
     }
+}
+
+/// `TdeeBootstrap` — the parts the Rutin's energy step shows: base burn, the everyday-movement factor, the formula.
+public struct TDBootstrap: Codable, Equatable, Sendable {
+    public var bmr: Double
+    public var neat: Double
+    /// `KATCH` (body fat known) · `MSJ`.
+    public var formula: String?
+
+    public init(bmr: Double, neat: Double, formula: String? = nil) { self.bmr = bmr; self.neat = neat; self.formula = formula }
 }
 
 // MARK: - Today's kcal equation

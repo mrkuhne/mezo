@@ -1,5 +1,11 @@
 package io.mrkuhne.mezo.feature.season.service;
 
+import io.mrkuhne.mezo.api.dto.RutinApprove;
+import io.mrkuhne.mezo.feature.season.entity.SeasonDraftJson;
+import io.mrkuhne.mezo.feature.season.port.SeasonFoodPort;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import org.springframework.http.HttpStatus;
 import io.mrkuhne.mezo.api.dto.SeasonAdherenceResponse;
 import io.mrkuhne.mezo.api.dto.SeasonExperiment;
 import io.mrkuhne.mezo.api.dto.SeasonExperimentCreate;
@@ -34,6 +40,10 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class SeasonApiService {
 
+    /** A Rutin is one block long (owner decision R2). */
+    static final int RUTIN_MIN_WEEKS = 4;
+    static final int RUTIN_MAX_WEEKS = 8;
+
     private final SeasonService seasonService;
     private final SeasonPreviewService previewService;
     private final SeasonOverviewService overviewService;
@@ -46,6 +56,7 @@ public class SeasonApiService {
     private final ShoppingListService shoppingListService;
     private final SeasonRecipeService recipeService;
     private final ExperimentService experimentService;
+    private final SeasonFoodPort foodPort;
 
     @Transactional(readOnly = true)
     public List<SeasonResponse> list(UUID owner) {
@@ -78,6 +89,33 @@ public class SeasonApiService {
     @Transactional
     public SeasonResponse apply(UUID owner, UUID id, SeasonApply apply) {
         return response(owner, seasonService.apply(owner, id, mapper.fromDto(apply.getDraft()), apply.getFingerprint()));
+    }
+
+    /**
+     * Approves a Rutin in ONE transaction (mezo-r36n9.317, spec §6.1): the food settings first, then the season —
+     * a new one created and activated, or the given one changed under its preview fingerprint. Anything that throws
+     * rolls all of it back.
+     */
+    @Transactional
+    public SeasonResponse approveRutin(UUID owner, RutinApprove body) {
+        SeasonDraftJson draft = mapper.fromDto(body.getDraft());
+        if (draft.weeks() == null || draft.weeks() < RUTIN_MIN_WEEKS || draft.weeks() > RUTIN_MAX_WEEKS) {
+            throw new SystemRuntimeErrorException(SystemMessage.field("VALIDATION_INVALID_VALUE", "weeks").build(),
+                HttpStatus.BAD_REQUEST);
+        }
+        if (body.getMealsPerDay() != null) {
+            foodPort.mealsPerDay(owner, body.getMealsPerDay());
+        }
+        if (body.getSensitivity() != null) {
+            foodPort.sensitivity(owner, body.getSensitivity());
+        }
+        if (body.getGoalOverrides() != null) {
+            body.getGoalOverrides().forEach(o -> foodPort.goalOverride(owner, o.getKey(), o.getValue()));
+        }
+        SeasonEntity season = body.getSeasonId() != null
+            ? seasonService.apply(owner, body.getSeasonId(), draft, body.getFingerprint())
+            : seasonService.activate(owner, seasonService.create(owner, draft).getId());
+        return response(owner, season);
     }
 
     @Transactional

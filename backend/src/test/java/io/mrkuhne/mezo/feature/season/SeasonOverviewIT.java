@@ -151,7 +151,7 @@ class SeasonOverviewIT extends AbstractIntegrationTest {
         assertThat(o.getUpcoming()).extracting(SeasonUpcoming::getWeek, u -> u.getKind().getValue(), SeasonUpcoming::getText)
             .containsExactly(
                 org.assertj.core.groups.Tuple.tuple(3, "deload", "könnyebb edzéshét"),
-                org.assertj.core.groups.Tuple.tuple(12, "end", "az évad vége"));
+                org.assertj.core.groups.Tuple.tuple(12, "end", "a Rutin vége"));
         assertThat(o.getPillars().getBlock().getTitle()).isEqualTo("P1 meso");
         assertThat(o.getPillars().getBlock().getFromWeek()).isEqualTo(1);
         assertThat(o.getPillars().getBlock().getToWeek()).isEqualTo(3);

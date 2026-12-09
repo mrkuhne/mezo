@@ -34,8 +34,14 @@ struct BlockBuilderPage: View {
     #endif
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Rutin wizard (mezo-r36n9.317): one tab shown as a step of the Rutin wizard — its own head and button, no tabs.
+    struct WizardChrome { let step: Int, eyebrow: String, title: String, sub: String, weeks: Int; let back: () -> Void, next: () -> Void }
+    var wizard: WizardChrome?
+
     init(model: BlockBuilderModel, initialMode: Mode = .izmok, lockedDay: BlockBuilderModel.LockedDay? = nil,
+         wizard: WizardChrome? = nil,
          onNewBlock: (() -> Void)? = nil, onClose: @escaping () -> Void) {
+        self.wizard = wizard
         _model = State(initialValue: model)
         _mode = State(initialValue: initialMode)
         self.lockedDay = lockedDay
@@ -82,9 +88,32 @@ struct BlockBuilderPage: View {
         ZStack {
             VK.ground.ignoresSafeArea()
             VStack(spacing: 0) {
-                head
-                tabs
-                if let data = budgetData { PlanBudgetCard(data: data, compact: true, card: false).padding(.horizontal, 20).padding(.bottom, 8) }
+                if let wizard {
+                    VStack(spacing: 0) {
+                        HStack {
+                            VKCloseButton(symbol: "chevron.left", label: "Vissza", action: wizard.back)
+                            Spacer()
+                            Text("Rutin · \(wizard.step) / 20").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+                            Spacer()
+                            Color.clear.frame(width: 44, height: 44)
+                        }
+                        .padding(.horizontal, 16).padding(.top, 8)
+                        RTProgress(step: wizard.step).padding(.horizontal, 24).padding(.top, 10)
+                        VStack(spacing: 6) {
+                            Text(wizard.eyebrow).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                            Text(wizard.title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+                            Text(wizard.sub).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                        }
+                        .padding(.horizontal, 24).padding(.top, 18).padding(.bottom, 22)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background { RTLivingHero(tone: .terheles) }
+                    .padding(.bottom, 12)
+                } else {
+                    head
+                    tabs
+                }
+                if let data = budgetData, wizard == nil || mode != .blokk { PlanBudgetCard(data: data, compact: true, card: false).padding(.horizontal, 20).padding(.bottom, 8) }
                 if model.evaluation == nil {
                     evaluationMissing
                 } else {
@@ -92,7 +121,7 @@ struct BlockBuilderPage: View {
                         switch mode {
                         case .izmok: BuilderMusclesView(model: model, ui: edit, selected: $muscle) { whyMuscle = $0 }
                         case .napok: BuilderDaysView(model: model, ui: edit, day: $day) { picking = $0 }
-                        case .blokk: BuilderBlockView(model: model) { whyMuscle = $0 }
+                        case .blokk: BuilderBlockView(model: model, lockedWeeks: wizard?.weeks) { whyMuscle = $0 }
                         }
                     }
                     // Edits made while a save is on its way would be overwritten by the re-read after it.
@@ -126,7 +155,13 @@ struct BlockBuilderPage: View {
                 .presentationDragIndicator(sheet.compactHeight == nil ? .automatic : .visible)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let wizard {
+                VKButton("Tovább") { if model.hasChanges { save() }; wizard.next() }
+                    .padding(.horizontal, 16).padding(.top, 30).padding(.bottom, 8)
+                    .background { LinearGradient(colors: [VK.ground.opacity(0), VK.ground, VK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
+            } else { bar }
+        }
         .overlay(alignment: .top) { saveBanner }
         .sensoryFeedback(.selection, trigger: mode)
         .sensoryFeedback(.success, trigger: model.saveState == .saved)
@@ -1506,6 +1541,7 @@ private struct BuilderValueCell: View {
 
 private struct BuilderBlockView: View {
     let model: BlockBuilderModel
+    var lockedWeeks: Int?
     let openWhy: (String) -> Void
     /// Leaving „Két sorozat bukásig" keeps every exercise at its two sets — he is asked before.
     @State private var leavingAllout: BlockStyle?
@@ -1520,9 +1556,19 @@ private struct BuilderBlockView: View {
                 Text("Az első hét a te terved. Innen a Hangsúly izmok hetente nőnek a sávjuk tetejéig, a Tartás marad, az utolsó hét könnyített.")
                     .planFont(14).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
 
-                WeeksEditor(model: model)
+                if let lockedWeeks {
+                    HStack(spacing: 12) {
+                        Text("\(lockedWeeks)").font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("hét — a Rutinod hossza").font(.headline).foregroundStyle(VK.ink)
+                            Text("A mezociklus pontosan addig tart, ameddig a Rutin. A hosszt a Cél lépésnél állítod.").font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                } else {
+                    WeeksEditor(model: model)
+                }
                 styleChoice(draft)
-                minutesChoice
+                if lockedWeeks == nil { minutesChoice }
                 switches(draft)
 
                 PlanCard("Hétről hétre", trailing: "\(path.count) hét") {
@@ -1559,6 +1605,7 @@ private struct BuilderBlockView: View {
                 }
                 }
 
+                if lockedWeeks == nil {
                 PlanCard("Izmonként") {
                 VStack(spacing: 0) {
                     ForEach(Array(model.bandedMuscles.enumerated()), id: \.element.muscle) { i, m in
@@ -1596,6 +1643,7 @@ private struct BuilderBlockView: View {
                         .accessibilityHint("Megmutatja, miért ennyi")
                         .accessibilityAddTraits(.isButton)
                     }
+                }
                 }
                 }
             }

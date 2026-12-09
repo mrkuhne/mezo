@@ -147,7 +147,7 @@ class SeasonServiceIT extends AbstractIntegrationTest {
         SeasonDraftJson d = firstSeasonAssembler.draft(owner);
 
         assertThat(d.trajectory()).isEqualTo("maintain");
-        assertThat(d.title()).isEqualTo("Első évad");
+        assertThat(d.title()).isEqualTo("Első Rutin");
         assertThat(d.targetWeightKg()).isNull();
         assertThat(d.gymDays()).containsExactly(0, 1, 3, 4);
         assertThat(d.sport()).hasSize(2);

@@ -89,6 +89,10 @@ public class BiometricProfileService {
         e.setBirthDate(req.getBirthDate());
         e.setBodyFatPct(req.getBodyFatPct());
         e.setActivityLevel(req.getActivityLevel() == null ? null : req.getActivityLevel().getValue());
+        // Absent keeps the stored value (older app builds do not know the field); 0 clears it.
+        if (req.getStepsPerDay() != null) {
+            e.setStepsPerDay(req.getStepsPerDay() == 0 ? null : req.getStepsPerDay());
+        }
         BiometricProfileEntity saved = repository.save(e);
         // The TDEE inputs changed (G6 trigger): recompute the owner's ACTIVE goal so its prescription
         // reflects the new profile. At most one active goal exists; if there is none, skip gracefully —

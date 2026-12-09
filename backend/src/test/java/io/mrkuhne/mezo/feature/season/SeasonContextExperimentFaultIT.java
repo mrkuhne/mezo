@@ -48,7 +48,7 @@ class SeasonContextExperimentFaultIT extends AbstractIntegrationTest {
 
         new TransactionTemplate(txManager).executeWithoutResult(status -> {
             String out = renderer.render(owner, LocalDate.now());
-            assertThat(out).startsWith("[Évad] ").contains("[Évad] E heti edzések: ")
+            assertThat(out).startsWith("[Rutin] ").contains("[Rutin] E heti edzések: ")
                 .doesNotContain("Szokás").doesNotContain("Kísérlet fut");
             assertThat(status.isRollbackOnly()).isFalse();
         });

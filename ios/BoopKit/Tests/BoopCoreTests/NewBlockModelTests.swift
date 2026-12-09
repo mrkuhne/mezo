@@ -336,4 +336,31 @@ struct NewBlockModelTests {
         await m.refresh()
         #expect(m.phase == .failed(.rejected("TRAIN_MESO_EMPHASIZE_CAP")))
     }
+
+    // MARK: Rutin (mezo-r36n9.317): the wizard only makes the template; the Rutin starts the block
+
+    @Test(.timeLimit(.minutes(1))) func createTemplateNeverCallsStart() async throws {
+        let stub = StubTransport()
+        let m = await withCandidates(stub)
+        guard case .candidates(let c) = m.phase, let pick = c.candidates.first else { Issue.record("no candidates"); return }
+        stub.on("generateMesoPlan", .json(200, PlanFixtures.generateJSON))
+        stub.on("createMesoTemplate", .json(200, #"{"id":"\#(PlanFixtures.templateId)"}"#))
+        let id = await m.createTemplate(pick)
+        #expect(id == PlanFixtures.templateId)
+        #expect(stub.ops.suffix(2) == ["generateMesoPlan", "createMesoTemplate"] && !stub.ops.contains("startMesoTemplate"))
+        if case .candidates = m.phase {} else { Issue.record("the choices stay on screen") }
+        // the same choice again reuses the saved template
+        let again = await m.createTemplate(pick)
+        #expect(again == id && stub.ops.filter { $0 == "createMesoTemplate" }.count == 1)
+    }
+
+    @Test(.timeLimit(.minutes(1))) func createTemplateFailureKeepsTheChoices() async {
+        let stub = StubTransport()
+        let m = await withCandidates(stub)
+        guard case .candidates(let c) = m.phase, let pick = c.candidates.first else { Issue.record("no candidates"); return }
+        stub.on("generateMesoPlan", .json(200, PlanFixtures.generateJSON))
+        stub.on("createMesoTemplate", .fail(URLError(.notConnectedToInternet)))
+        #expect(await m.createTemplate(pick) == nil && m.createError == .offline)
+        if case .candidates = m.phase {} else { Issue.record("the choices stay on screen") }
+    }
 }

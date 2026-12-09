@@ -47,7 +47,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @RequiredArgsConstructor
 public class SeasonContextRenderer {
 
-    static final String PREFIX = "[Évad] ";
+    static final String PREFIX = "[Rutin] ";
     private static final int NOVA_ALL = 4;
     private static final List<String> DAYS = List.of("hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat",
         "vasárnap");

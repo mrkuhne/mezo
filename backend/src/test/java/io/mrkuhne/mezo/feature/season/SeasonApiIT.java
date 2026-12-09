@@ -34,7 +34,7 @@ class SeasonApiIT extends ApiIntegrationTest {
         getForBody("/api/seasons/active/overview", u.headers(), HttpStatus.NOT_FOUND, String.class);
 
         SeasonDraft draft = getForBody("/api/seasons/draft", u.headers(), HttpStatus.OK, SeasonDraft.class);
-        assertThat(draft.getTitle()).isEqualTo("Első évad");
+        assertThat(draft.getTitle()).isEqualTo("Első Rutin");
         assertThat(draft.getTrajectory()).isEqualTo(SeasonDraft.TrajectoryEnum.MAINTAIN);
         assertThat(draft.getGymDays()).containsExactly(0, 1, 3, 4);
 

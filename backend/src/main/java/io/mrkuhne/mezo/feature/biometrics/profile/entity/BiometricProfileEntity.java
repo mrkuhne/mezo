@@ -55,4 +55,8 @@ public class BiometricProfileEntity extends OwnedEntity {
     // (DB CHECK ck_biometric_profile_activity_level). Nullable until captured.
     @Column(name = "activity_level")
     private String activityLevel;
+
+    // Typical steps a day (Rutin, mezo-r36n9.317) — refines the NEAT factor inside the activity band. Nullable.
+    @Column(name = "steps_per_day")
+    private Integer stepsPerDay;
 }

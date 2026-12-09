@@ -13,7 +13,9 @@ import io.mrkuhne.mezo.feature.goal.entity.GoalEntity;
 import io.mrkuhne.mezo.feature.goal.entity.GoalPrescriptionJson;
 import io.mrkuhne.mezo.feature.goal.repository.GoalRepository;
 import io.mrkuhne.mezo.feature.nutrition.config.NutritionTargetsProperties;
+import io.mrkuhne.mezo.feature.nutrition.port.NutritionModePort;
 import io.mrkuhne.mezo.feature.nutrition.service.DailyTargets;
+import io.mrkuhne.mezo.feature.nutrition.service.NutritionMode;
 import io.mrkuhne.mezo.feature.nutrition.service.DayContext;
 import io.mrkuhne.mezo.feature.nutrition.service.DayTargetProjector;
 import io.mrkuhne.mezo.feature.nutrition.service.DietPreferencesResolver;
@@ -80,6 +82,7 @@ public class FuelDayService {
     private final RecoveryPeriodService recoveryPeriods;
     private final PlannedSkipService plannedSkips;
     private final PersonalNutritionFallback personalFallback;
+    private final NutritionModePort nutritionModes;
 
     // Annotated by exception: the meal mapper walks LAZY items with open-in-view false (spring_patterns.md).
     @Transactional(readOnly = true)
@@ -94,7 +97,7 @@ public class FuelDayService {
         RecoveryFuelMode mode = modeOf(period);
         DailyTargets t = project(activeGoal(userId), date,
             () -> workoutWindowQueryService.movementOn(userId, date), mode == RecoveryFuelMode.MAINTENANCE,
-            () -> personalFallback.forUser(userId));
+            () -> personalFallback.forUser(userId), nutritionModes.modeOf(userId));
         return FuelDayResponse.builder()
             .date(date)
             .targets(targetSet(t, waterMl))
@@ -143,6 +146,7 @@ public class FuelDayService {
         // The user's own no-goal targets, derived at most once per week read (mezo-r36n9.312).
         Supplier<NutritionTargetsProperties> weekFallback = memoize(() -> personalFallback.forUser(userId));
         LocalDate today = LocalDate.now();
+        NutritionMode nutritionMode = nutritionModes.modeOf(userId);
         List<FuelDayRollup> days = start.datesUntil(start.plusDays(7))
             .map(d -> {
                 RecoveryPeriodEntity found = weekPeriods.get(d);
@@ -153,7 +157,7 @@ public class FuelDayService {
                 RecoveryFuelMode mode = modeOf(period);
                 DailyTargets t = project(goal, d, () -> weekMovement.get()
                     .getOrDefault(d, WorkoutWindowQueryService.DayMovement.NONE),
-                    mode == RecoveryFuelMode.MAINTENANCE, weekFallback);
+                    mode == RecoveryFuelMode.MAINTENANCE, weekFallback, nutritionMode);
                 return FuelDayRollup.builder()
                     .date(d)
                     .targets(targetSet(t, waterMl))
@@ -288,7 +292,7 @@ public class FuelDayService {
      */
     private DailyTargets project(GoalEntity goal, UUID userId, LocalDate date) {
         return project(goal, date, () -> workoutWindowQueryService.movementOn(userId, date), false,
-            () -> personalFallback.forUser(userId));
+            () -> personalFallback.forUser(userId), nutritionModes.modeOf(userId));
     }
 
     /**
@@ -298,14 +302,14 @@ public class FuelDayService {
      */
     private DailyTargets project(GoalEntity goal, LocalDate date,
         Supplier<WorkoutWindowQueryService.DayMovement> movement, boolean dropDeficit,
-        Supplier<NutritionTargetsProperties> fallback) {
+        Supplier<NutritionTargetsProperties> fallback, NutritionMode nutritionMode) {
         GoalPrescriptionJson.Segment seg = segmentFor(goal, date);
         return DayTargetProjector.project(
             seg,
             EnergyBase.of(goal == null ? null : goal.getTdeeBootstrap()),
             movement,
             seg == null ? fallback.get() : targets,
-            dropDeficit);
+            dropDeficit, nutritionMode);
     }
 
     private static RecoveryFuelMode modeOf(RecoveryPeriodEntity period) {
@@ -367,7 +371,7 @@ public class FuelDayService {
         RecoveryFuelMode mode = modeOf(recoveryPeriods.fuelDays(userId, date, date).get(date));
         return project(activeGoal(userId), date,
             () -> workoutWindowQueryService.movementOn(userId, date), mode == RecoveryFuelMode.MAINTENANCE,
-            () -> personalFallback.forUser(userId));
+            () -> personalFallback.forUser(userId), nutritionModes.modeOf(userId));
     }
 
     /**
@@ -380,7 +384,7 @@ public class FuelDayService {
         RecoveryFuelMode mode = modeOf(recoveryPeriods.fuelDays(userId, date, date).get(date));
         return project(activeGoal(userId), date,
             () -> workoutWindowQueryService.movementOn(userId, date).asPlanned(),
-            mode == RecoveryFuelMode.MAINTENANCE, () -> personalFallback.forUser(userId));
+            mode == RecoveryFuelMode.MAINTENANCE, () -> personalFallback.forUser(userId), nutritionModes.modeOf(userId));
     }
 
     /**

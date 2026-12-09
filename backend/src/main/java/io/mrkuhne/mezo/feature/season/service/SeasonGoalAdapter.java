@@ -16,6 +16,7 @@ import io.mrkuhne.mezo.feature.goal.service.GoalService;
 import io.mrkuhne.mezo.feature.nutrition.config.NutritionTargetsProperties;
 import io.mrkuhne.mezo.feature.nutrition.service.DailyTargets;
 import io.mrkuhne.mezo.feature.nutrition.service.DayTargetProjector;
+import io.mrkuhne.mezo.feature.nutrition.service.NutritionMode;
 import io.mrkuhne.mezo.feature.nutrition.service.EnergyBase;
 import io.mrkuhne.mezo.feature.season.port.SeasonGoalPort;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService.DayMovement;
@@ -126,11 +127,17 @@ public class SeasonGoalAdapter implements SeasonGoalPort {
         Integer bothMove = energy.trainSportDayMovementKcal(rest.get());
         DayTargets both = bothMove == null ? null : dayTargets(project(seg, base, bothMove));
         int weekKcal = 0;
+        NutritionMode mode = NutritionMode.of(energy.nutritionMode());
+        List<WeekDay> weekDays = new java.util.ArrayList<>();
         for (int m : energy.weekdayMovementKcal(rest.get())) {
             weekKcal += m == 0 ? restDay.kcal() : project(seg, base, m).kcal();
+            // the day as planned: its session counts as done, so a strong cycle shifts only true rest days
+            DailyTargets d = DayTargetProjector.project(seg, base, () -> new DayMovement(m > 0, m, 0, 0),
+                nutritionTargets, false, mode);
+            weekDays.add(new WeekDay(d.kcal(), d.p(), d.c(), d.f(), m));
         }
         return Optional.of(new DraftTargets(dayTargets(train), dayTargets(restDay), both, weekKcal,
-            seg.kcal(), flags(calc.prescription().guardStatus())));
+            seg.kcal(), flags(calc.prescription().guardStatus()), weekDays));
     }
 
     private DailyTargets project(GoalPrescriptionJson.Segment seg, EnergyBase base, int movementKcal) {

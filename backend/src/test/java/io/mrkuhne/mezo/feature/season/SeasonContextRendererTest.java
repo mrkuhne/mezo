@@ -59,7 +59,7 @@ class SeasonContextRendererTest extends AbstractIntegrationTest {
 
         String out = renderer.render(owner, LocalDate.now());
 
-        assertThat(out.lines().toList()).isNotEmpty().allSatisfy(l -> assertThat(l).startsWith("[Évad] "));
+        assertThat(out.lines().toList()).isNotEmpty().allSatisfy(l -> assertThat(l).startsWith("[Rutin] "));
         assertThat(out).contains("Őszi évad · 1. hét / 12")
             .contains("Cél: fogyás, 80 kg")
             .contains("hétfő, kedd, csütörtök, péntek")
@@ -93,7 +93,7 @@ class SeasonContextRendererTest extends AbstractIntegrationTest {
 
         String out = renderer.overview(owner, LocalDate.now());
 
-        assertThat(out.lines().toList()).allSatisfy(l -> assertThat(l).startsWith("[Évad] "));
+        assertThat(out.lines().toList()).allSatisfy(l -> assertThat(l).startsWith("[Rutin] "));
         assertThat(out).contains("Őszi évad · 1. hét / 12").contains("Az elmúlt 7 nap");
         // Four gym slots and two volleyball evenings (two of them on gym days) = six sessions, none logged.
         assertThat(out).contains("edzés 0/4, sport 0/2");
@@ -110,8 +110,8 @@ class SeasonContextRendererTest extends AbstractIntegrationTest {
         em.flush();
 
         for (String out : List.of(renderer.render(owner, LocalDate.now()), renderer.overview(owner, LocalDate.now()))) {
-            assertThat(out.lines().toList()).allSatisfy(l -> assertThat(l).startsWith("[Évad] "));
-            assertThat(out).contains("[Évad] Őszi Rendszer évad · 1. hét / 12").doesNotContain("[Rendszer]");
+            assertThat(out.lines().toList()).allSatisfy(l -> assertThat(l).startsWith("[Rutin] "));
+            assertThat(out).contains("[Rutin] Őszi Rendszer évad · 1. hét / 12").doesNotContain("[Rendszer]");
         }
     }
 

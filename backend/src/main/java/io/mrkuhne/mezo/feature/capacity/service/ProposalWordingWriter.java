@@ -426,11 +426,11 @@ public class ProposalWordingWriter {
     }
 
     private static String evad() {
-        return "Az Évad terve nem változik";
+        return "A Rutin terve nem változik";
     }
 
     private static String evadLower() {
-        return "az Évad terve nem változik";
+        return "a Rutin terve nem változik";
     }
 
     private static String hours(double h) {

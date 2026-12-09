@@ -158,14 +158,14 @@ public func evadErrorText(_ error: PlanFetchError) -> String {
     switch error {
     case .offline: "Ehhez internet kell. Próbáld újra, ha lesz net."
     case .unauthorized: "Lejárt a belépésed. Lépj be újra."
-    case .notFound: "Ezt az évadot már nem találom a szerveren."
+    case .notFound: "Ezt a Rutint már nem találom a szerveren."
     case .rejected: "A szerver ezt így nem fogadta el."
     case .conflict(let code):
         switch code {
         case "SEASON_PREVIEW_STALE": "Közben változott valami, újraszámoltam."
-        case "SEASON_NOT_EDITABLE": "Ez az évad már lezárult, ezért nem változtatható."
-        case "SEASON_ACTIVE_EXISTS": "Már fut egy évadod."
-        case "SEASON_PROFILE_REQUIRED": "Az évad számaihoz előbb a testadataid kellenek (magasság, születési dátum, nem)."
+        case "SEASON_NOT_EDITABLE": "Ez a Rutin már lezárult, ezért nem változtatható."
+        case "SEASON_ACTIVE_EXISTS": "Már fut egy Rutinod."
+        case "SEASON_PROFILE_REQUIRED": "A Rutin számaihoz előbb a testadataid kellenek (magasság, születési dátum, nem)."
         case "SEASON_BLOCK_NEEDS_GYM_DAY": "Amíg fut a mezociklus, legalább egy edzésnap kell."
         case "MENU_NOT_PROPOSED": "Ezt a menüt már jóváhagytad, ezért nem állítom össze újra."
         case "EXPERIMENT_ALREADY_RUNNING": "Már fut egy kísérlet. Egyszerre csak egy futhat, hogy tiszta legyen az eredmény."

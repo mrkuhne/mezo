@@ -17644,6 +17644,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/seasons/rutin:
+    post:
+      tags:
+        - Season
+      operationId: approveRutin
+      summary: >
+        Approve a Rutin in one transaction (mezo-r36n9.317): the meals per day,
+        the sensitivity profile and his own goal values, then a new season
+        created and activated (its goal, weekly slots, sleep, block started on
+        the start day, allowed recipes) — or, with seasonId + fingerprint, the
+        running one changed. Any failure writes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RutinApprove'
+      responses:
+        '200':
+          description: The Rutin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeasonResponse'
+        '400':
+          description: Validation error (a Rutin is 4–8 weeks)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: SEASON_PREVIEW_STALE (re-preview) or a block conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/seasons/draft:
     get:
       tags:
@@ -27792,6 +27834,12 @@ components:
             - MIXED
             - PHYSICAL
           nullable: true
+        stepsPerDay:
+          type: integer
+          nullable: true
+          description: >-
+            Typical steps a day; refines the NEAT factor inside the activity
+            band (Rutin)
         tdeeBootstrap:
           allOf:
             - $ref: '#/components/schemas/TdeeBootstrap'
@@ -27825,6 +27873,12 @@ components:
             - MIXED
             - PHYSICAL
           nullable: true
+        stepsPerDay:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 60000
+          description: Absent/null keeps the stored value; 0 clears it
     PantryResponse:
       type: object
       required:
@@ -43347,6 +43401,156 @@ components:
           allOf:
             - $ref: '#/components/schemas/SeasonBlockChoice'
           nullable: true
+        rutin:
+          allOf:
+            - $ref: '#/components/schemas/SeasonRutin'
+          nullable: true
+          description: >-
+            The Rutin wizard's own choices (mezo-r36n9.317); absent for a season
+            made before it
+    SeasonRutin:
+      type: object
+      properties:
+        goalKind:
+          type: string
+          enum:
+            - cut
+            - maintain
+            - lean_bulk
+            - bulk
+          nullable: true
+          description: >-
+            What he chose; the engine trajectory stays cut | maintain | bulk
+            (lean_bulk → bulk)
+        nutritionMode:
+          type: string
+          enum:
+            - even
+            - by_day
+            - strong_cycle
+          nullable: true
+          description: >-
+            even = the week's average every day; by_day (default) = each day by
+            its own movement; strong_cycle = by_day + carbs moved to fat on rest
+            days. The week's planned total is the same
+        sleepMinutes:
+          type: integer
+          nullable: true
+          minimum: 300
+          maximum: 600
+          description: His own sleep length; null = the need derived from the training load
+        sessionMinutes:
+          type: integer
+          nullable: true
+          minimum: 30
+          maximum: 150
+        gymTimes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeasonRutinGymTime'
+        sportDetails:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeasonRutinSportDetail'
+    SeasonRutinGymTime:
+      type: object
+      required:
+        - dayOfWeek
+        - time
+      properties:
+        dayOfWeek:
+          type: integer
+          minimum: 0
+          maximum: 6
+        time:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+    SeasonRutinSportDetail:
+      type: object
+      required:
+        - dayOfWeek
+      properties:
+        dayOfWeek:
+          type: integer
+          minimum: 0
+          maximum: 6
+        intensity:
+          type: string
+          enum:
+            - easy
+            - moderate
+            - hard
+            - unknown
+          nullable: true
+        kind:
+          type: string
+          enum:
+            - training
+            - match
+          nullable: true
+    SeasonDayNumbers:
+      type: object
+      required:
+        - kcal
+        - proteinG
+        - carbsG
+        - fatG
+        - movementKcal
+      properties:
+        kcal:
+          type: integer
+        proteinG:
+          type: integer
+        carbsG:
+          type: integer
+        fatG:
+          type: integer
+        movementKcal:
+          type: integer
+          description: The planned movement credited that weekday; 0 = a rest day
+    RutinApprove:
+      type: object
+      required:
+        - draft
+      properties:
+        seasonId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Modify this Rutin; absent = build a new one
+        fingerprint:
+          type: string
+          nullable: true
+          description: 'Required with seasonId: the last preview''s fingerprint'
+        draft:
+          $ref: '#/components/schemas/SeasonDraft'
+        mealsPerDay:
+          type: integer
+          nullable: true
+          minimum: 3
+          maximum: 6
+        sensitivity:
+          allOf:
+            - $ref: '#/components/schemas/SensitivityProfileRequest'
+          nullable: true
+        goalOverrides:
+          type: array
+          items:
+            $ref: '#/components/schemas/RutinGoalOverride'
+    RutinGoalOverride:
+      type: object
+      required:
+        - key
+      properties:
+        key:
+          type: string
+          description: >-
+            A Kaja goal key (fiber, water, creatine, sugar, salt, satfat,
+            calcium, …)
+        value:
+          type: number
+          nullable: true
+          description: null = back to the reference value
     SeasonApply:
       type: object
       required:
@@ -43506,6 +43710,12 @@ components:
           description: >-
             A gym + sport day's served target (both sessions); null when no
             weekday carries both
+        days:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/SeasonDayNumbers'
+          description: 'Monday..Sunday as planned, in the draft''s nutrition mode (Rutin)'
     SeasonTodo:
       type: object
       required:

@@ -75,7 +75,7 @@ class ProposalWordingWriterTest {
             "A csütörtök túl sok helyett szoros lesz, a szombat laza helyett rendben",
             "Az edzésnapi 290\u00A0kcal többlet szombaton jár, amikor megcsinálod",
             "A vasárnapi röplabda előtt nem marad pihenőnap",
-            "A heti 4 edzés megmarad, az Évad terve nem változik");
+            "A heti 4 edzés megmarad, a Rutin terve nem változik");
         assertThat(w.why()).containsExactly("Amit csütörtökön látok: 6 óra megbeszélés",
             "Szombaton üres a naptárad, és előtte nincs késői program");
     }

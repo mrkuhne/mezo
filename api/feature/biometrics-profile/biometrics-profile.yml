@@ -48,6 +48,7 @@ components:
         # Physical-activity level (PAL bucket) — a TDEE-bootstrap input. Nullable until set;
         # defaulted to MIXED server-side when absent.
         activityLevel: { type: string, enum: [DESK, MIXED, PHYSICAL], nullable: true }
+        stepsPerDay: { type: integer, nullable: true, description: 'Typical steps a day; refines the NEAT factor inside the activity band (Rutin)' }
         # Derived (NOT persisted) base-TDEE bootstrap — computed from this profile + the latest
         # weigh-in. Null when there is no profile-and-weight pair. Cross-feature $ref to the goal
         # fragment's TdeeBootstrap (the merge flattens all fragments into one components.schemas).
@@ -62,3 +63,4 @@ components:
         bodyFatPct: { type: number, nullable: true, minimum: 0, maximum: 75 }
         # Optional PAL bucket; server defaults to MIXED server-side when absent.
         activityLevel: { type: string, enum: [DESK, MIXED, PHYSICAL], nullable: true }
+        stepsPerDay: { type: integer, nullable: true, minimum: 0, maximum: 60000, description: 'Absent/null keeps the stored value; 0 clears it' }

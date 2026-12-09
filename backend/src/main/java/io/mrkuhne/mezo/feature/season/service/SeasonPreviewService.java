@@ -226,12 +226,19 @@ public class SeasonPreviewService {
             public Integer trainSportDayMovementKcal(BigDecimal rest) {
                 return trainPort.trainSportDayMovementKcal(schedule, rest).orElse(null);
             }
+
+            @Override
+            public String nutritionMode() {
+                return schedule.nutritionMode();
+            }
         };
         SeasonGoalPort.DraftTargets t = goalPort.previewTargets(owner, goalId, fields, energy, LocalDate.now())
             .orElseThrow(SeasonPreviewService::profileRequired);
         int gym = schedule.gymDaysOrEmpty().size();
         int sport = schedule.sportOrEmpty().size();
-        int need = SleepNeedRule.sleepNeedMinutes(sleepBase, gym, sport);
+        // The Rutin may carry his own sleep length (spec §5a step 19); else the need derived from the training load.
+        int need = schedule.sleepMinutes() != null ? schedule.sleepMinutes()
+            : SleepNeedRule.sleepNeedMinutes(sleepBase, gym, sport);
         SeasonSleepPort.SleepGoal sleep = sleepPort.get(owner);
         String anchor = schedule.sleepAnchor() != null ? schedule.sleepAnchor().anchor() : sleep.anchor();
         String anchorTime = schedule.sleepAnchor() != null ? schedule.sleepAnchor().time() : sleep.anchorTime();
@@ -259,7 +266,9 @@ public class SeasonPreviewService {
         SeasonNumbersJson numbers = new SeasonNumbersJson(t.trainDay().kcal(), restDay, t.trainDay().proteinG(),
             t.trainDay().carbsG(), need, SleepNeedRule.bedtime(anchor, anchorTime, need), targetDate, weeksToTarget,
             verdict, kgPerWeek, bandLow, bandHigh, gym, sport, t.weekKcal(),
-            t.trainSportDay() == null ? null : t.trainSportDay().kcal());
+            t.trainSportDay() == null ? null : t.trainSportDay().kcal(),
+            t.week().stream().map(d -> new SeasonNumbersJson.Day(d.kcal(), d.proteinG(), d.carbsG(), d.fatG(),
+                d.movementKcal())).toList());
         return new Computed(numbers, warnings(fields, verdict, t.guards()), fields);
     }
 
@@ -268,7 +277,7 @@ public class SeasonPreviewService {
         SeasonSleepPort.SleepGoal sleep = sleepPort.get(owner);
         return new SeasonDraftJson(d.title(), d.trajectory(), d.targetWeightKg(), d.ratePctPerWeek(), d.kgPerWeek(),
             d.startDate(), d.weeks(), s.gymDays(), s.gymTime(), s.sport(),
-            new SeasonDraftJson.SleepAnchor(sleep.anchor(), sleep.anchorTime()), d.allowedRecipeIds(), d.block());
+            new SeasonDraftJson.SleepAnchor(sleep.anchor(), sleep.anchorTime()), d.allowedRecipeIds(), d.block(), d.rutin());
     }
 
     private static List<Warning> warnings(GoalFields fields, String verdict, SeasonGoalPort.GuardFlags guards) {

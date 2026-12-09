@@ -67,7 +67,7 @@ class SeasonTodoRulesTest {
 
         assertThat(todo).extracting(Todo::key).containsExactly("less_food", "length", "sport");
         assertThat(todo.get(0).body()).isEqualTo("Edzésnapon kb. 60 kcal-lal kisebbek lesznek az adagok.");
-        assertThat(todo.get(1).body()).isEqualTo("Az évad hosszabb lesz, a célt márc. 7. körül éred el.");
+        assertThat(todo.get(1).body()).isEqualTo("A Rutin hosszabb lesz, a célt márc. 7. körül éred el.");
         assertThat(todo.get(2).title()).isEqualTo("Sportnapok");
     }
 

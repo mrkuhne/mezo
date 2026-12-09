@@ -133,4 +133,37 @@ class TdeeBootstrapServiceTest {
 
         assertThat(r.neat().doubleValue()).isEqualTo(1.35);
     }
+
+    // --- steps refine the NEAT factor (Rutin, mezo-r36n9.317) ---
+
+    private static final GoalEngineProperties.Neat NEAT = new GoalEngineProperties.Neat(1.20, 1.35, 1.50);
+
+    @Test
+    void neat_interpolates_between_anchors() {
+        assertThat(NEAT.forProfile("MIXED", 6000)).isCloseTo(1.275, org.assertj.core.data.Offset.offset(1e-9));
+        assertThat(NEAT.forProfile("MIXED", 10000)).isCloseTo(1.425, org.assertj.core.data.Offset.offset(1e-9));
+    }
+
+    @Test
+    void neat_is_bounded_by_level() {
+        assertThat(NEAT.forProfile("DESK", 20000)).isEqualTo(1.35);
+        assertThat(NEAT.forProfile("PHYSICAL", 1000)).isEqualTo(1.35);
+        assertThat(NEAT.forProfile("MIXED", 1000)).isEqualTo(1.20);
+        assertThat(NEAT.forProfile("MIXED", 30000)).isEqualTo(1.50);
+    }
+
+    @Test
+    void no_steps_keeps_level_factor() {
+        assertThat(NEAT.forProfile("DESK", null)).isEqualTo(1.20);
+        assertThat(NEAT.forProfile(null, null)).isEqualTo(1.35);
+        assertThat(NEAT.forProfile("PHYSICAL", 0)).isEqualTo(1.50);
+    }
+
+    @Test
+    void compute_uses_profile_steps() {
+        BiometricProfileEntity p = profile("M", "180", 35, null, "MIXED");
+        p.setStepsPerDay(6000);
+        TdeeBootstrapJson out = service.compute(p, new BigDecimal("80"), null);
+        assertThat(out.neat().doubleValue()).isCloseTo(1.275, org.assertj.core.data.Offset.offset(1e-9));
+    }
 }

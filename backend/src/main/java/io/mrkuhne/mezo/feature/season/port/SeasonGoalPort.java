@@ -39,7 +39,11 @@ public interface SeasonGoalPort {
      * draft has none); {@code weekKcal} = the seven weekdays' served targets summed, each with its own sessions.
      */
     record DraftTargets(DayTargets trainDay, DayTargets restDay, DayTargets trainSportDay, int weekKcal,
-                        int segmentKcal, GuardFlags guards) {
+                        int segmentKcal, GuardFlags guards, List<WeekDay> week) {
+    }
+
+    /** One weekday (Monday first) of the draft as planned, in the draft's nutrition mode. */
+    record WeekDay(int kcal, int proteinG, int carbsG, int fatG, int movementKcal) {
     }
 
     /** The draft schedule's energy, priced by the train side at the rest energy the calculator derives. */
@@ -55,6 +59,11 @@ public interface SeasonGoalPort {
 
         /** The net kcal a gym + sport day credits; null when the draft has no such day. */
         Integer trainSportDayMovementKcal(BigDecimal restKcalPerHour);
+
+        /** The draft's nutrition mode wire value (even | by_day | strong_cycle); null = by_day. */
+        default String nutritionMode() {
+            return null;
+        }
     }
 
     /** {@code verdict}: feasible | warnings | aggressive. */

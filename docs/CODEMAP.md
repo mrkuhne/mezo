@@ -95,7 +95,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### biometrics
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
@@ -324,7 +324,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-11-25, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
   [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-09, mixed)
@@ -624,7 +624,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -654,9 +654,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### goal
 
-*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-08, in-progress)
+*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-09, done) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-09, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -877,7 +877,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
@@ -978,21 +978,23 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
+  - **sub-features:** `port`
   - **entities→tables:** `DietSettingsEntity`→`diet_settings`, `SensitivityProfileEntity`→`sensitivity_profile`
   - **repositories:** `DietSettingsRepository`, `SensitivityProfileRepository`
   - **services:** `AllergenKeys`, `AllergenState`, `DailyTargets`, `DayContext`, `DayTargetProjector`,
     `DietPreferencesResolver`, `DietSettingsService`, `EnergyBase`, `MealRole`, `MealScoringService`, `MealWindow`,
-    `NovaRule`, `PersonalNutritionFallback`, `Sensitivity`, `SensitivityLevel`, `SensitivityProfile`,
+    `NovaRule`, `NutritionMode`, `PersonalNutritionFallback`, `Sensitivity`, `SensitivityLevel`, `SensitivityProfile`,
     `SensitivityService`, `SensitivityVerdict`
   - **controllers→contract:** `DietSettingsController`→`DietSettingsApi`, `SensitivityController`→`SensitivityApi`
   - **mappers:** `BreakdownDtoMapper`
   - **config:** `DietSettingsProperties`, `MealScoringProperties`, `NutritionTargetsProperties`
   - **other:** `BudgetSplitter`, `DayPlan`, `DayPlanWindow`, `LoggedMeal`, `Macros4`, `MealBreakdownJson`, `MealSlots`,
-    `PlannedWindow`, `RecipeCandidate`, `SlotKey`, `Suggestion`, `SuggestionPicker`, `TemplateRow`, `Tip`,
-    `TrainingBlock`, `UsualMeal`, `UsualMealRanker`, `WindowKind`, `WindowPlacer`, `WindowRule`, `WindowState`
+    `NutritionModePort`, `PlannedWindow`, `RecipeCandidate`, `SlotKey`, `Suggestion`, `SuggestionPicker`,
+    `TemplateRow`, `Tip`, `TrainingBlock`, `UsualMeal`, `UsualMealRanker`, `WindowKind`, `WindowPlacer`, `WindowRule`,
+    `WindowState`
 - **Contract** `api/feature/diet-settings/diet-settings.yml` — 3 operations
   - **endpoints:** GET /api/diet/settings · PUT /api/diet/settings · POST /api/diet/settings/preview
 - **Contract** `api/feature/sensitivity/sensitivity.yml` — 2 operations
@@ -1136,7 +1138,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### people
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-11-25, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/people`
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`
@@ -1308,7 +1310,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-08, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-09, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1322,34 +1324,34 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **services:** `AdherenceService`, `ExperimentEvaluator`, `ExperimentProposalDetector`, `ExperimentService`,
     `FirstSeasonAssembler`, `MenuContextRenderer`, `MenuJob`, `MenuPlanner`, `MenuService`, `SeasonApiService`,
     `SeasonBlockLinkListener`, `SeasonContextAdapter`, `SeasonContextRenderer`, `SeasonDayKind`, `SeasonDraftMath`,
-    `SeasonExperimentJob`, `SeasonExperimentSourceAdapter`, `SeasonFingerprint`, `SeasonFormat`, `SeasonGateAdapter`,
-    `SeasonGoalAdapter`, `SeasonInsights`, `SeasonMealAdapter`, `SeasonMenuAdapter`, `SeasonMenuSourceAdapter`,
-    `SeasonMetricsAdapter`, `SeasonOverviewService`, `SeasonPreviewService`, `SeasonRecipeService`, `SeasonService`,
-    `SeasonSleepAdapter`, `SeasonTodoRules`, `SeasonTrainAdapter`, `ShoppingListBuilder`, `ShoppingListService`,
-    `SleepNeedRule`
+    `SeasonExperimentJob`, `SeasonExperimentSourceAdapter`, `SeasonFingerprint`, `SeasonFoodAdapter`, `SeasonFormat`,
+    `SeasonGateAdapter`, `SeasonGoalAdapter`, `SeasonInsights`, `SeasonMealAdapter`, `SeasonMenuAdapter`,
+    `SeasonMenuSourceAdapter`, `SeasonMetricsAdapter`, `SeasonNutritionModeAdapter`, `SeasonOverviewService`,
+    `SeasonPreviewService`, `SeasonRecipeService`, `SeasonService`, `SeasonSleepAdapter`, `SeasonTodoRules`,
+    `SeasonTrainAdapter`, `ShoppingListBuilder`, `ShoppingListService`, `SleepNeedRule`
   - **controllers→contract:** `SeasonController`→`SeasonApi`
   - **mappers:** `SeasonMapper`
   - **config:** `SeasonProperties`
   - **other:** `SeasonAdjustmentPort`, `SeasonDraftJson`, `SeasonExperimentResultJson`, `SeasonExperimentSourcePort`,
-    `SeasonGoalPort`, `SeasonMealPort`, `SeasonMenuSourcePort`, `SeasonMetricsPort`, `SeasonNumbersJson`,
-    `SeasonSleepPort`, `SeasonTrainPort`
-- **Contract** `api/feature/season/season.yml` — 30 operations
-  - **endpoints:** GET /api/seasons · POST /api/seasons · GET /api/seasons/draft · POST /api/seasons/draft/preview ·
-    GET /api/seasons/adherence · GET /api/seasons/active/overview · PUT /api/seasons/{id} ·
-    POST /api/seasons/{id}/activate · POST /api/seasons/{id}/close · POST /api/seasons/{id}/preview ·
-    PUT /api/seasons/{id}/rules · GET /api/seasons/menu · POST /api/seasons/menu/generate ·
-    POST /api/seasons/menu/{id}/approve · PUT /api/seasons/menu/meals/{id} ·
+    `SeasonFoodPort`, `SeasonGoalPort`, `SeasonMealPort`, `SeasonMenuSourcePort`, `SeasonMetricsPort`,
+    `SeasonNumbersJson`, `SeasonSleepPort`, `SeasonTrainPort`
+- **Contract** `api/feature/season/season.yml` — 31 operations
+  - **endpoints:** GET /api/seasons · POST /api/seasons · POST /api/seasons/rutin · GET /api/seasons/draft ·
+    POST /api/seasons/draft/preview · GET /api/seasons/adherence · GET /api/seasons/active/overview ·
+    PUT /api/seasons/{id} · POST /api/seasons/{id}/activate · POST /api/seasons/{id}/close ·
+    POST /api/seasons/{id}/preview · PUT /api/seasons/{id}/rules · GET /api/seasons/menu ·
+    POST /api/seasons/menu/generate · POST /api/seasons/menu/{id}/approve · PUT /api/seasons/menu/meals/{id} ·
     GET /api/seasons/menu/meals/{id}/alternatives · GET /api/seasons/recipes · PUT /api/seasons/{id}/recipes ·
     GET /api/seasons/shopping · GET /api/seasons/shopping/lists · PUT /api/seasons/shopping/items/{id} ·
     POST /api/seasons/shopping/{id}/staples · GET /api/seasons/staples · PUT /api/seasons/staples ·
     GET /api/seasons/experiments · POST /api/seasons/experiments · POST /api/seasons/experiments/{id}/start ·
     PUT /api/seasons/experiments/{id}/days · POST /api/seasons/experiments/{id}/dismiss ·
     POST /api/seasons/experiments/{id}/keep
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 18 IT + 10 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 19 IT + 10 unit
   - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MenuTrainingDayIT`,
-    `MesocycleGateIT`, `MesocycleRestartGateIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`, `SeasonBlockRelinkIT`,
-    `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`, `SeasonMenuApiIT`, `SeasonOverviewIT`, `SeasonPortsIT`,
-    `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
+    `MesocycleGateIT`, `MesocycleRestartGateIT`, `RutinApproveIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`,
+    `SeasonBlockRelinkIT`, `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`, `SeasonMenuApiIT`, `SeasonOverviewIT`,
+    `SeasonPortsIT`, `SeasonPreviewIT`, `SeasonRepositoryIT`, `SeasonServiceIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `JournalPopulator`,
     `MealPopulator`, `MesoTemplatePopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `ProtocolPopulator`,
     `RecipePopulator`, `RecoveryPeriodPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `TrainPopulator`,
@@ -1357,9 +1359,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-08, done) ·
-  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-11-25, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-08, in-progress) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done) ·
+  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-09, done) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-09, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-08, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
