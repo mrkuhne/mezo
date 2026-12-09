@@ -2150,7 +2150,7 @@
     "cim": "Az edzés lezárásának második oldala a nap blokkjával",
     "datum": "2026-12-09",
     "verzio": "3.73.0",
-    "tipus": "Fejlesztés",
+    "tipus": "Új funkció",
     "hova": [
       "iPhone app"
     ],
@@ -2164,7 +2164,7 @@
     "cim": "Képet is küldhetsz Boopnak a beszélgetésben",
     "datum": "2026-12-09",
     "verzio": "3.73.0",
-    "tipus": "Fejlesztés",
+    "tipus": "Új funkció",
     "hova": [
       "iPhone app",
       "Háttérrendszer",
@@ -2180,10 +2180,10 @@
     "cim": "Pulzusgörbe, pulzuszónák és fehérje az Aznapi mozgás oldalon",
     "datum": "2026-12-09",
     "verzio": "3.74.0",
-    "tipus": "Fejlesztés",
+    "tipus": "Új funkció",
     "hova": [
       "iPhone app",
-      "Szerver"
+      "Háttérrendszer"
     ],
     "szakasz": "Újratervezés",
     "jegyek": [

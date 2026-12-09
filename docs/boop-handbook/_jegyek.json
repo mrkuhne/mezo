@@ -3967,11 +3967,11 @@
   },
   "mezo-r36n9.317": {
     "cim": "Rutin: egy varázsló állít be mindent",
-    "tipus": "Fejlesztés",
-    "szakasz": "Rutin",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
     "terulet": [
       "Boop",
-      "Szerver"
+      "Alapok"
     ],
     "mit_kapsz": "Egy 20 lépéses varázsló felépíti a Rutinodat (cél, kalória, hét, mezociklus, étkezések, kiegészítők, heti menü, alvás), és jóváhagyáskor az egész appot ehhez állítja. Ami a Rutiné, az máshol nem állítható.",
     "munkamenet": "quizzical-pasteur"
@@ -3996,5 +3996,36 @@
     ],
     "mit_kapsz": "Kisebb hibák rendbetétele a képküldés körül (például ha egy kép félúton elakad, ne töltse fel kétszer).",
     "munkamenet": ""
+  },
+  "mezo-r36n9.330": {
+    "cim": "Notion-szinkron: hiányzó választható értékek",
+    "tipus": "Karbantartás",
+    "szakasz": "Kézikönyv",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "A Notion táblák minden jegyet és kiadást rendesen mutatnak, nem akad el a szinkron ismeretlen értéken.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.331": {
+    "cim": "Vasárnapi heti Rutin-átnézés",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Vasárnaponként Boop végigveszi veled a hetet a Rutinod szerint, és javasolja, mit érdemes igazítani.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.332": {
+    "cim": "Aznapi mozgás: lefekvés és holnap kereszthatás",
+    "tipus": "Funkció",
+    "szakasz": "B7 Napi kapacitás",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Amint elkészül a terhelés- és a regenerációszámítás, az Aznapi mozgás oldal azt is megmondja, mit jelent a nap a lefekvésre és a holnapra.",
+    "session": "Boop — Kaja",
+    "szulo": "mezo-r36n9"
   }
 }

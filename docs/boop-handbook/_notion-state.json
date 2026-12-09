@@ -724,7 +724,7 @@
     },
     "kezikonyv:07-edzes/03-edzeslejatszo": {
       "page_id": "4168968e-752b-8153-a900-cd5b2e535717",
-      "hash": "e1326bae3df9"
+      "hash": "bf1a3586d682"
     },
     "kezikonyv:07-edzes/04-progresszio-motor": {
       "page_id": "4168968e-752b-819d-94a9-cbea5d321e46",
@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "9c6bf2752ec4"
+      "hash": "97feafd44db0"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -1604,7 +1604,7 @@
     },
     "funkciok:train-elozmenyek": {
       "page_id": "41e8968e-752b-819e-85b1-c8510f601d29",
-      "hash": "308122c81de4"
+      "hash": "eee23b39f863"
     },
     "funkciok:train-rekordok": {
       "page_id": "41e8968e-752b-8121-8469-d6f8739994a3",
@@ -4592,7 +4592,7 @@
     },
     "kezikonyv:07-edzes/21-edzes-ful": {
       "page_id": "42f8968e-752b-81ec-b4e8-c379c77e6d0e",
-      "hash": "56b012dbeb10"
+      "hash": "89cd5d25fc8a"
     },
     "funkciok:sport-izom-faradtsag": {
       "page_id": "42f8968e-752b-8161-bdfb-efc91ce4228b",
@@ -4924,7 +4924,7 @@
     },
     "jegyek:mezo-r36n9.313": {
       "page_id": "4318968e-752b-8184-9591-f3df03844aa1",
-      "hash": "8f4cc111ff35"
+      "hash": "f2ca79d00675"
     },
     "dontesek:d-2026-12-09-chat-mindig-keres": {
       "page_id": "4318968e-752b-81df-a13e-da00a08a9816",
@@ -4968,11 +4968,11 @@
     },
     "jegyek:mezo-r36n9.320": {
       "page_id": "4318968e-752b-8135-99c0-ddb15c08c91c",
-      "hash": "8a4710410628"
+      "hash": "7820bb21bc7e"
     },
     "jegyek:mezo-r36n9.319": {
       "page_id": "4318968e-752b-8178-8d74-cb1d67cfa358",
-      "hash": "d984d63f9cdd"
+      "hash": "376af1c1aa92"
     },
     "jegyek:mezo-r36n9.324": {
       "page_id": "4318968e-752b-815a-b59c-ef31d61326cc",
@@ -4980,7 +4980,7 @@
     },
     "jegyek:mezo-r36n9.321": {
       "page_id": "4318968e-752b-8104-9e17-d70815cfcf70",
-      "hash": "5ab2156032c6"
+      "hash": "03a107dd43a6"
     },
     "kiadasok:7fc731d6b": {
       "page_id": "4318968e-752b-81f3-bc0c-cc8a018002b5",
@@ -5037,6 +5037,30 @@
     "kezikonyv:10-ai/boop-a-naprol": {
       "page_id": "4318968e-752b-818c-83c7-dc9c8b3cb84a",
       "hash": "e53cef0b0258"
+    },
+    "jegyek:mezo-r36n9.326": {
+      "page_id": "4318968e-752b-816d-8c8c-dc8771e02766",
+      "hash": "2df3d8dfc931"
+    },
+    "jegyek:mezo-r36n9.329": {
+      "page_id": "4318968e-752b-8175-ba85-e426634cc48a",
+      "hash": "85494fbadfcb"
+    },
+    "kiadasok:cc76aa5ad": {
+      "page_id": "4318968e-752b-81d1-a6ac-cc74962c61e7",
+      "hash": "c9d73f3553f6"
+    },
+    "kezikonyv:07-edzes/22-aznapi-mozgas": {
+      "page_id": "4318968e-752b-814f-a36d-c0b10446c725",
+      "hash": "c7ac282168ff"
+    },
+    "funkciok:train-aznapi-mozgas": {
+      "page_id": "4318968e-752b-817c-b21f-f300b96bf6cc",
+      "hash": "9d9966757be6"
+    },
+    "funkciok:companion-kepkuldes": {
+      "page_id": "4318968e-752b-81c7-af62-c4c9ae8e8e6a",
+      "hash": "fc7026e8c348"
     }
   }
 }
