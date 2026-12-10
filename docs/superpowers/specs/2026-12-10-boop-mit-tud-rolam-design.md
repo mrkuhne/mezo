@@ -127,3 +127,15 @@ whether the portrait call is triggered by the page read only (yes unless a reaso
    release.
 10. Back from the page returns to the sheet it was opened from. The empty state's „Mesélj magadról” closes the page
     and the sheet and opens the chat with the input focused.
+
+## 8. Round 2 — the shelf look (owner 2026-12-10: „Igen, jó”)
+
+Supersedes the page layout of §5.2–§5.5 (behaviour unchanged). The owner asked for a livelier, colourful page that
+stays browsable with many facts. Approved direction „polcok”: a compact hero (face, „Így ismerlek”, coloured count
+chips per topic); a „Frissen tanultam” shelf of big coloured cards (last 14 days); one shelf per topic with small
+groups (for example Gyomor · Térd · Alvás) as coloured tiles with a drawn picture and a count; people as coloured
+initial circles; tapping a tile or a person opens a deck of big fact cards with the four actions on each card. The
+groups and their pictures come from the same once-a-day portrait call (§5.6), from a fixed list of drawn pictures;
+facts with no group sit in an „Egyéb” tile. Rejected in this round: a card-deck-only page (slow overview) and a
+star-map of bubbles (hard to read, close to the cut knowledge graph). Spike: `spike/boop-mit-tud-rolam`,
+`TudasPolcSpike.swift`.
