@@ -155,6 +155,17 @@ public final class TestadatokStore {
 
     /// Usable days (judged good, or marked complete) in the 28 days ending yesterday — the new learner's count toward
     /// the first learning (10). Nil when none of the four weeks could be read.
+    /// The latest weekly estimate even when its card was dismissed — „A heted” still shows that week's learning.
+    public func loadExplanation() async {
+        if explanation == nil, let cache {
+            explanation = await cache.get([TDExplanation].self, endpoint: "testadatok/explanation", date: Self.key, maxAge: Self.maxAge)?.value.first
+        }
+        guard let client else { return }
+        if case .success(let x) = await Self.attempt({ try await client.explanation() }) {
+            explanation = x; await putCache(x.map { [$0] } ?? [], "explanation")
+        }
+    }
+
     public func usableLast28() async -> Int? {
         var total = 0
         var read = false

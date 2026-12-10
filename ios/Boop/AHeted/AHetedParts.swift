@@ -57,6 +57,7 @@ struct AHetedDeck<Item: Identifiable, Page: View>: View {
     @ViewBuilder let page: (Item) -> Page
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var tallest: CGFloat = 0
     var body: some View {
         if typeSize.isAccessibilitySize {
             // the largest text sizes: the cards stack, each as tall as its text (no horizontal paging)
@@ -71,7 +72,13 @@ struct AHetedDeck<Item: Identifiable, Page: View>: View {
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(items) { item in
-                        page(item).frame(height: height)
+                        page(item).frame(height: height ?? (tallest > 0 ? tallest : nil))
+                            // every card as tall as the longest text needs: nothing is cut, the row stays even
+                            .background(alignment: .top) {
+                                page(item).fixedSize(horizontal: false, vertical: true).hidden()
+                                    .background(GeometryReader { g in Color.clear.preference(key: AHetedTallest.self, value: g.size.height) })
+                                    .accessibilityHidden(true).allowsHitTesting(false)
+                            }
                             .containerRelativeFrame(.horizontal) { w, _ in (w - 32) * widthFraction }
                             .id(item.id)
                     }
@@ -91,7 +98,13 @@ struct AHetedDeck<Item: Identifiable, Page: View>: View {
             .accessibilityHidden(true)
         }
         .onAppear { if current == nil { current = items.first?.id } }
+        .onPreferenceChange(AHetedTallest.self) { h in if abs(h - tallest) > 0.5 { tallest = h } }
     }
+}
+
+private struct AHetedTallest: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// A scene's head: eyebrow, title, optional trailing.
@@ -180,8 +193,8 @@ struct AHetedBelief: View {
 
 // MARK: - The floating dock
 
-/// Pinned at the bottom of the page the whole way down: a segmented strip that fills one step per answer (like a
-/// step counter), the count with a „+1" that floats up, and „Kész" — lit up once everything is answered.
+/// Pinned at the bottom of the page the whole way down: the living flame ring that fills one step per answer, the
+/// steps left with a „+1" that floats up, and „Kész" — lit up once everything is answered.
 struct AHetedDock: View {
     let done: Int
     let total: Int
@@ -194,19 +207,15 @@ struct AHetedDock: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("A heted").font(.subheadline).foregroundStyle(VK.ink2)
-                    Spacer(minLength: 6)
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text("\(done)").font(.headline.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
-                            .contentTransition(.numericText(value: Double(done)))
-                        Text("/ \(total)").font(.headline).foregroundStyle(VK.ink3)
-                    }
-                    .overlay(alignment: .topLeading) { AHetedPlusOne(trigger: bump).offset(x: -4, y: -8) }
-                }
-                AHetedGlowTicks(fraction: total == 0 ? 1 : Double(done) / Double(total), count: 30).frame(height: 26)
+            AHetedFlameRing(done: done, total: total)
+                .frame(width: 70, height: 70)
+                .overlay(alignment: .topTrailing) { AHetedPlusOne(trigger: bump).offset(x: 6, y: -6) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("A heted").font(.subheadline).foregroundStyle(VK.ink2)
+                Text(all ? "Minden kész" : "Még \(total - done) lépés").font(.headline.weight(.bold)).foregroundStyle(VK.ink)
+                    .contentTransition(.numericText(value: Double(done)))
             }
+            Spacer(minLength: 6)
             Button(action: locked ? onLocked : onDone) {
                 HStack(spacing: 6) {
                     Image(systemName: locked ? "lock.fill" : "checkmark").font(.subheadline.weight(.bold))
@@ -222,7 +231,7 @@ struct AHetedDock: View {
             .buttonStyle(.plain)
             .accessibilityHint(locked ? "A hét zárása előtt nézd át a heti tanulást. Odagörget." : "Lezárja a hetet. Amire nem válaszoltál, jövő héten visszajön.")
         }
-        .padding(.leading, 18).padding(.trailing, 10).padding(.vertical, 12)
+        .padding(.leading, 12).padding(.trailing, 10).padding(.vertical, 10)
         .background {
             RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.ultraThinMaterial)
                 .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(VK.fg.opacity(0.12)))
@@ -237,34 +246,60 @@ struct AHetedDock: View {
     }
 }
 
-/// The Ma page's step bar (`VKTickBar`) for the week: lit ticks in the page hue, and the glow grows towards the end —
-/// faint at the start, full and breathing once everything is done.
-struct AHetedGlowTicks: View {
-    let fraction: Double
-    let count: Int
-    @State private var breathe = false
+/// The week's progress as a living ring: the arc's colours keep drifting round, a flame rides its tip and flickers,
+/// and the glow grows with every answer — at full the whole ring burns. Reduce Motion: still colours, still flame.
+struct AHetedFlameRing: View {
+    let done: Int
+    let total: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var fraction: Double { total == 0 ? 1 : min(1, Double(done) / Double(total)) }
+
     var body: some View {
-        let on = vkTicksOn(count: count, fraction: fraction)
-        let full = fraction >= 1
-        HStack(spacing: 0) {
-            ForEach(0..<count, id: \.self) { i in
-                let lit = i < on
-                let t = Double(i) / Double(max(1, count - 1))
-                Capsule().fill(lit ? Color(hue: 0.72 - t * 0.28, saturation: 0.55, brightness: 1) : VK.track)
-                    .frame(width: 2.6)
-                    .frame(maxWidth: .infinity)
-                    .shadow(color: lit ? Color(hue: 0.72 - t * 0.28, saturation: 0.6, brightness: 1).opacity(0.35 + fraction * 0.65) : .clear,
-                            radius: lit ? 1.5 + fraction * (full && breathe ? 9 : 6) : 0)
+        TimelineView(.animation(paused: reduceMotion)) { ctx in
+            let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
+            let f = fraction
+            GeometryReader { g in
+                let side = min(g.size.width, g.size.height)
+                let line: CGFloat = 8
+                let r = (side - line) / 2 - 4
+                let base = (t * 0.08).truncatingRemainder(dividingBy: 1)
+                let colors = (0..<5).map { Color(hue: (base + Double($0) * 0.16).truncatingRemainder(dividingBy: 1), saturation: 0.72, brightness: 1) }
+                let tipAngle = Angle.degrees(-90 + 360 * f)
+                ZStack {
+                    Circle().stroke(VK.fg.opacity(0.1), lineWidth: line).frame(width: r * 2, height: r * 2)
+                    Circle().trim(from: 0, to: max(0.0001, f))
+                        .stroke(AngularGradient(colors: colors + [colors[0]], center: .center, angle: .degrees(-90)),
+                                style: StrokeStyle(lineWidth: line, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: r * 2, height: r * 2)
+                        .shadow(color: colors[2].opacity(0.25 + 0.55 * f), radius: 3 + 9 * f)
+                    if done > 0 || total == 0 {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 15 + 7 * f, weight: .bold))
+                            .foregroundStyle(LinearGradient(colors: [Color(hue: 0.15, saturation: 0.6, brightness: 1),
+                                                                     Color(hue: 0.07, saturation: 0.9, brightness: 1),
+                                                                     Color(hue: 0.0, saturation: 0.85, brightness: 0.95)],
+                                                            startPoint: .top, endPoint: .bottom))
+                            .scaleEffect(1 + 0.09 * sin(t * 9) + 0.04 * sin(t * 23), anchor: .bottom)
+                            .rotationEffect(.degrees(6 * sin(t * 7)), anchor: .bottom)
+                            .shadow(color: .orange.opacity(0.5 + 0.4 * f), radius: 4 + 8 * f)
+                            .offset(x: r * cos(tipAngle.radians), y: r * sin(tipAngle.radians) - 4)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 1) {
+                        Text("\(done)").font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
+                            .contentTransition(.numericText(value: Double(done)))
+                        Text("/\(total)").font(.caption.weight(.semibold)).foregroundStyle(VK.ink3)
+                    }
+                    .minimumScaleFactor(0.6).lineLimit(1).frame(width: r * 1.5)
+                }
+                .frame(width: g.size.width, height: g.size.height)
             }
         }
-        .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.3), value: on)
-        .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 1.4).repeatForever()) { breathe = true } } }
+        .animation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.25), value: done)
         .accessibilityHidden(true)
     }
 }
 
-/// „+1" floating up and fading after each answer.
 struct AHetedPlusOne: View {
     let trigger: Int
     @State private var shown = false
