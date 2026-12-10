@@ -271,7 +271,10 @@ struct AHetedSpikePage: View {
     @State private var tick = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var done: Int { verdicts.count }
+    @State private var hetiDone = false
+    @State private var jump: String?
+    private var done: Int { verdicts.count + (hetiDone ? 1 : 0) }
+    private var steps: Int { SpikeWeek.total + 1 }
 
     var body: some View {
         ZStack {
@@ -295,8 +298,14 @@ struct AHetedSpikePage: View {
                     .padding(.bottom, 130)
                 }
                 .scrollIndicators(.hidden)
+                .onChange(of: jump) { _, j in
+                    guard let j else { return }
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.6)) { proxy.scrollTo(j, anchor: .center) }
+                    jump = nil
+                }
                 .task {
                     let d = UserDefaults.standard
+                    if d.bool(forKey: "hetedHetiDone") { hetiDone = true }
                     if let n = d.string(forKey: "hetedAnswered").flatMap(Int.init) {
                         for (i, it) in (SpikeWeek.patterns + SpikeWeek.facts).prefix(n).enumerated() {
                             verdicts[it.id] = [.yes, .watch, .yes, .yes, .no, .yes, .refined, .yes][i % 8]
@@ -309,7 +318,7 @@ struct AHetedSpikePage: View {
             }
             .background(VK.ground.ignoresSafeArea())
             if !reward {
-                SpikeDock(done: done, total: SpikeWeek.total) {
+                SpikeDock(done: done, total: steps, locked: !hetiDone, onLocked: { jump = "heti" }) {
                     withAnimation(reduceMotion ? .easeInOut : .spring(duration: 0.6, bounce: 0.3)) { reward = true }
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -578,17 +587,70 @@ struct AHetedSpikePage: View {
     }
 
     private var hetiTanulas: some View {
-        HStack(spacing: 14) {
-            icon3D("kaja-ikon-target", 58)
-            VStack(alignment: .leading, spacing: 4) {
-                VKEyebrow("Heti tanulás", VK.regen2)
-                Text("+50 kcal: 2 450 → 2 500").font(.headline).foregroundStyle(VK.ink)
-                Text("6 jó napból tanultam").font(.footnote).foregroundStyle(VK.ink2)
+        let marks: [Int?] = [1, 1, 0, 1, 1, nil, nil]   // 1 teljes, 0 hiányos, nil még nincs jelölve
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 6) {
+                    VKEyebrow("Heti tanulás", VK.regen2)
+                    Text(hetiDone ? "Átnézted" : "A zárás előtt nézd át").font(.caption.weight(.bold))
+                        .foregroundStyle(hetiDone ? VK.ground : VK.ink)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(hetiDone ? VK.better : VK.terheles.opacity(0.35)))
+                }
+                Spacer(minLength: 8)
+                icon3D("kaja-ikon-target", 76).rotationEffect(.degrees(-8))
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("+50").font(.system(size: 52, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
+                Text("kcal a napi alapodhoz").font(.title3.weight(.medium)).foregroundStyle(VK.ink2)
+            }
+            HStack(spacing: 10) {
+                Text("2 450").strikethrough().foregroundStyle(VK.ink3)
+                Image(systemName: "arrow.right").foregroundStyle(VK.regen2)
+                Text("2 500 kcal").foregroundStyle(VK.ink)
+            }
+            .font(.headline.monospacedDigit())
+            Text("A teljesnek jelölt napok evéséből és a súlytrendedből számolom, mennyit égetsz valójában. Minél pontosabbak a jelöléseid, annál jobb a becslés.")
+                .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 6) {
+                ForEach(0..<7, id: \.self) { i in
+                    let m = hetiDone ? (marks[i] ?? 1) : marks[i]
+                    VStack(spacing: 5) {
+                        Image(systemName: m == 1 ? "checkmark" : (m == 0 ? "minus" : "questionmark"))
+                            .font(.caption.weight(.heavy)).foregroundStyle(m == nil ? VK.ink : VK.ground)
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(m == 1 ? VK.better : (m == 0 ? VK.terheles2 : VK.fg.opacity(0.1))))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(m == nil ? VK.terheles2.opacity(0.7) : .clear, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+                        Text(SpikeWeek.letters[i]).font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
+                    }
+                }
+            }
+            HStack(spacing: 14) {
+                legend(VK.better, "teljes"); legend(VK.terheles2, "hiányos"); legend(VK.fg.opacity(0.25), "még nincs jelölve")
+            }
+            .font(.caption).foregroundStyle(VK.ink2)
+            Button { withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.35)) { hetiDone = true }; tick += 1 } label: {
+                HStack(spacing: 8) {
+                    Text(hetiDone ? "Újra megnyitom" : "2 napot még jelölj meg").font(.headline)
+                    Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
+                }
+                .foregroundStyle(hetiDone ? VK.ink : VK.ground).frame(maxWidth: .infinity, minHeight: 50)
+                .background(Capsule().fill(hetiDone ? AnyShapeStyle(VK.fg.opacity(0.1)) : AnyShapeStyle(VK.fg)))
+            }
+            .buttonStyle(.plain)
         }
-        .padding(18).background { VKGlass() }.vkTint(VK.regen, strength: 0.22)
+        .padding(20)
+        .background {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(LinearGradient(colors: [VK.regen.opacity(0.4), VK.alvas.opacity(0.18), VK.ground.opacity(0.8)], startPoint: .topTrailing, endPoint: .bottomLeading))
+                .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(hetiDone ? VK.better.opacity(0.6) : VK.terheles2.opacity(0.5), lineWidth: 1.5))
+        }
+        .overlay { if hetiDone { SpikeSparkle(hue: VK.regen2).allowsHitTesting(false) } }
+    }
+
+    private func legend(_ c: Color, _ t: String) -> some View {
+        HStack(spacing: 5) { RoundedRectangle(cornerRadius: 3).fill(c).frame(width: 10, height: 10); Text(t) }
     }
 
     private var finish: some View {
@@ -685,6 +747,8 @@ private struct SpikeBelief: View {
 private struct SpikeDock: View {
     let done: Int
     let total: Int
+    var locked = false
+    var onLocked: () -> Void = {}
     let onDone: () -> Void
     @State private var bump = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -712,10 +776,10 @@ private struct SpikeDock: View {
                 }
                 .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.5), value: done)
             }
-            Button(action: onDone) {
+            Button(action: locked ? onLocked : onDone) {
                 HStack(spacing: 6) {
-                    Image(systemName: "checkmark").font(.subheadline.weight(.bold))
-                    Text(all ? "Kész a hetem" : "Kész").font(.subheadline.weight(.bold))
+                    Image(systemName: locked ? "lock.fill" : "checkmark").font(.subheadline.weight(.bold))
+                    Text(locked ? "Heti tanulás" : (all ? "Kész a hetem" : "Kész")).font(.subheadline.weight(.bold))
                 }
                 .foregroundStyle(all ? VK.ground : VK.ink)
                 .padding(.horizontal, 16).frame(minHeight: 48)
@@ -725,7 +789,7 @@ private struct SpikeDock: View {
                 .fixedSize()
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Lezárja a hetet. Amire nem válaszoltál, jövő héten visszajön.")
+            .accessibilityHint(locked ? "A hét zárása előtt nézd át a heti tanulást. Odagörget." : "Lezárja a hetet. Amire nem válaszoltál, jövő héten visszajön.")
         }
         .padding(.leading, 20).padding(.trailing, 8).padding(.vertical, 10)
         .background { Capsule().fill(.ultraThinMaterial).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
