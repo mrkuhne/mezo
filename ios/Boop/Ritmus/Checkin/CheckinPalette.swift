@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import BoopDesign
 
 /// Each check-in item's look (mezo-r36n9.340 spec §5.7, from the approved spike): a light and a strong hue for the dial
@@ -59,8 +60,8 @@ struct CheckinMeshGround: View {
     }
 }
 
-/// The big answer dial: drag up/down (26 pt a step) or tap a point of the arc (start 135°, sweep 270°); a soft haptic
-/// each step. VoiceOver: the item and the value, adjustable ±1.
+/// The big answer dial: drag up/down (26 pt a step) or tap a point of the arc (start 135°, sweep 270°); a firm haptic
+/// click each step (a prepared UIKit generator: the soft SwiftUI `.sensoryFeedback` was not felt on the phone). VoiceOver: the item and the value, adjustable ±1.
 struct CheckinDial: View {
     let value: Int
     let label: String
@@ -73,6 +74,14 @@ struct CheckinDial: View {
     var chosen = true
     let onChange: (Int) -> Void
     @State private var dragBase: Int?
+    @State private var click = UIImpactFeedbackGenerator(style: .rigid)
+
+    private func set(_ next: Int) {
+        guard next != value else { return }
+        click.impactOccurred(intensity: 1.0)
+        click.prepare()
+        onChange(next)
+    }
 
     var body: some View {
         VKDialRing(value: Double(value), max: 10, word: "a 10-ből", hue: hue, size: size, endLabels: false, accessibilityName: label)
@@ -82,26 +91,25 @@ struct CheckinDial: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { g in
-                        if abs(g.translation.height) < 4 && abs(g.translation.width) < 4 { dragBase = value; return }
+                        if abs(g.translation.height) < 4 && abs(g.translation.width) < 4 { if dragBase == nil { click.prepare() }; dragBase = value; return }
                         let base = dragBase ?? value
                         let next = min(10, max(1, base - Int((g.translation.height / 26).rounded())))
-                        if next != value { withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { onChange(next) } }
+                        if next != value { withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { set(next) } }
                     }
                     .onEnded { g in
                         defer { dragBase = nil }
                         guard abs(g.translation.height) < 4 && abs(g.translation.width) < 4 else { return }
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { onChange(Self.tapValue(g.location, size: size)) }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { set(Self.tapValue(g.location, size: size)) }
                     }
             )
-            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.45), trigger: value)
             .accessibilityElement()
             .accessibilityLabel(label)
             .accessibilityValue(Self.spokenValue(value, chosen: chosen))
             .accessibilityHint(low.flatMap { l in high.map { Self.anchorsHint(low: l, high: $0) } } ?? "")
             .accessibilityAdjustableAction { dir in
                 switch dir {
-                case .increment: onChange(min(10, value + 1))
-                case .decrement: onChange(max(1, value - 1))
+                case .increment: set(min(10, value + 1))
+                case .decrement: set(max(1, value - 1))
                 @unknown default: break
                 }
             }

@@ -4251,5 +4251,16 @@
     "mit_kapsz": "A Napló tetején az a teljes szélességű jelenet és átlag-lapozósor, amit a szimulátoros mintán jóváhagytál — a kis négyes sáv helyett, ami tévesen került ki.",
     "session": "Boop — Ma ritmus",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.356": {
+    "cim": "Bejelentkezés: határozott kattanás a tárcsán minden lépésnél",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Napló"
+    ],
+    "mit_kapsz": "Ahogy a tárcsán 1-től 10-ig húzod az ujjad, minden lépésnél jól érezhető kattanást érzel a telefonban (eddig nem rezgett).",
+    "session": "Boop — napi négy bejelentkezés",
+    "szulo": "mezo-r36n9"
   }
 }
