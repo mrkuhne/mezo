@@ -36,7 +36,8 @@ public class CharacterReplyMemorySource implements NarrativeNoteSource {
                         + CharacterReplyService.flat(r.getSourceText())
                         + "». Válasz: "
                         + CharacterReplyService.flat(r.getText()),
-                r.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate());
+                r.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate(),
+                r.getCreatedAt());
     }
 
     @Override

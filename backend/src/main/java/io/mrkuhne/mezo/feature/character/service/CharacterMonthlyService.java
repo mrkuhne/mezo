@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.character.config.CharacterProperties;
@@ -117,6 +118,7 @@ public class CharacterMonthlyService {
     // runs with no transaction open; the actual persisting work is pulled into runKonzilium and
     // invoked through this proxy — plain `this.runKonzilium(...)` would bypass Spring AOP.
     private final ObjectProvider<CharacterMonthlyService> self;
+    private final LearningPauseService learningPause;
 
     /**
      * Runs (or returns the already-run) monthly deep read for {@code owner}'s {@code monthStart}
@@ -125,6 +127,10 @@ public class CharacterMonthlyService {
      * no LLM calls — when the owner has no ACTIVE claims yet (the honest empty dossier).
      */
     public CharacterConferenceEntity run(UUID owner, LocalDate monthStart) {
+        if (learningPause.isPausedDay(owner, LocalDate.now())) {
+            // mezo-rrjxe ("Most ne tanulj"):  no deep read while a pause is open
+            return null;
+        }
         return budget.run(owner, false, () -> runWithinBudget(owner, monthStart));
     }
 

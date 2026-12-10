@@ -23,10 +23,11 @@ class DayReviewWarmupJobTest {
 
     @Mock private UserFanOut userFanOut;
     @Mock private DayReviewService dayReviewService;
+    @Mock private io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
 
     private DayReviewWarmupJob job(int catchUpDays) {
         return new DayReviewWarmupJob(userFanOut, dayReviewService,
-            new DayReviewWarmupProperties("0 30 2 * * *", catchUpDays));
+            new DayReviewWarmupProperties("0 30 2 * * *", catchUpDays), learningPause);
     }
 
     private void runBodyFor(AppUserEntity... users) {
@@ -70,5 +71,19 @@ class DayReviewWarmupJobTest {
         verify(dayReviewService).assemble(a.getId(), yesterday.minusDays(1));
         verify(dayReviewService).assemble(b.getId(), yesterday);
         verify(dayReviewService).assemble(b.getId(), yesterday.minusDays(1));
+    }
+
+    @Test
+    void testRun_shouldNotWarmAPausedDay_whenALearningPauseTouchedIt() {
+        AppUserEntity a = user();
+        runBodyFor(a);
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+        when(learningPause.pausedDays(a.getId(), yesterday.minusDays(1), yesterday))
+            .thenReturn(java.util.Set.of(yesterday));
+
+        job(2).run();
+
+        verify(dayReviewService).assemble(a.getId(), yesterday.minusDays(1));
+        verifyNoMoreInteractions(dayReviewService);
     }
 }

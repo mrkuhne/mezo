@@ -64,6 +64,12 @@ public class FeaturesConfiguration {
     public static final String CHARACTER_OBSERVATION_JOB_SWITCH =
             "mezo.techcore.cron.character-observation-job.enabled";
 
+    /** "Most ne tanulj" (mezo-rrjxe): the sweep that ends timed learning pauses and sends the 3-day reminder
+     *  (schedule: mezo.techcore.cron.learning-pause-expiry-job.cron). Off => the bean does not exist; reads
+     *  stay correct either way because every gate computes the interval end itself. */
+    public static final String LEARNING_PAUSE_EXPIRY_JOB_SWITCH =
+            "mezo.techcore.cron.learning-pause-expiry-job.enabled";
+
     /** Csapatfal Act III team chat expiry sweep (mezo-a9bo7.21) — techcore cron zone
      *  (schedule: mezo.character.team-chat.expiry-cron). Off ⇒ the TeamChatExpiryJob bean does
      *  not exist. */

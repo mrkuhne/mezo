@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.WeeklyLessonResponse;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.entity.FactOwner;
@@ -70,6 +71,7 @@ public class WeeklyLessonService {
     private final MemoryForgetVetoRepository vetoRepository;
     private final CompanionProperties companionProperties;
     private final ProactiveMapper mapper;
+    private final LearningPauseService learningPause;
 
     /** One model-proposed lesson, already parsed out of the weekly answer. */
     public record LessonProposal(String text, String category, String evidence, String owner) {
@@ -92,6 +94,9 @@ public class WeeklyLessonService {
     public int propose(UUID userId, LocalDate weekStart, List<LessonProposal> proposals) {
         if (proposals == null || proposals.isEmpty()) {
             return 0;
+        }
+        if (learningPause.allDaysPaused(userId, weekStart, weekStart.plusDays(6))) {
+            return 0; // mezo-rrjxe: no lessons off a week that is paused end to end
         }
         Set<String> known = new HashSet<>();
         knowledgeFactRepository.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.edition;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.character.entity.CharacterConferenceEntity;
@@ -59,11 +60,16 @@ public class TeamEditionService {
     private final AppNotificationEmitter appNotifications;
     private final EditionVoiceWriter voiceWriter;
     private final ObjectProvider<TeamEditionService> self;
+    private final LearningPauseService learningPause;
 
     /** Derű adatkérése legfeljebb ennyi naponta egyszer (spec §3.6: „heti egynél többször nem"). */
     static final int DERU_REQUEST_EVERY_DAYS = 7;
 
     public void run(UUID owner, LocalDate day) {
+        if (learningPause.isPausedDay(owner, day)) {
+            // mezo-rrjxe ("Most ne tanulj"):  a paused day gets no evening edition
+            return;
+        }
         if (editions.findByCreatedByAndDay(owner, day).isPresent()) {
             return; // idempotens: már van élő kiadás erre a napra
         }

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
@@ -72,6 +73,7 @@ public class CharacterConferenceService {
     private final CharacterRunLog runLog;
     private final CharacterCouncilEvidenceTools evidenceTools;
     private final tools.jackson.databind.ObjectMapper json;
+    private final LearningPauseService learningPause;
 
     /**
      * Runs (or returns the already-run) weekly konzílium for {@code owner}'s {@code weekStart}
@@ -81,6 +83,10 @@ public class CharacterConferenceService {
      */
     @Transactional
     public CharacterConferenceEntity runWeekly(UUID owner, LocalDate weekStart) {
+        if (learningPause.allDaysPaused(owner, weekStart, weekStart.plusDays(6))) {
+            // mezo-rrjxe ("Most ne tanulj"):  no conference over a week paused end to end
+            return null;
+        }
         return budget.run(owner, false, () -> runWeeklyWithinBudget(owner, weekStart));
     }
 

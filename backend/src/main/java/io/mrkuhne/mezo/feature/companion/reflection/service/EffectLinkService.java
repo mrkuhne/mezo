@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.EffectLinkEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.EffectMuteEntity;
@@ -115,6 +116,7 @@ public class EffectLinkService {
     private final WorkoutSessionRepository workoutSessionRepository;
     private final PatternRepository patternRepository;
     private final PlatformTransactionManager transactionManager;
+    private final LearningPauseService learningPause;
 
     /** One (kind, key) subject and the days it happened on inside the window. */
     record Subject(String kind, String key, Set<LocalDate> days) {}
@@ -125,6 +127,10 @@ public class EffectLinkService {
      * @return how many rows exist after the pass (kept or freshly upserted).
      */
     public int recompute(UUID userId, LocalDate today) {
+        if (learningPause.isPausedDay(userId, today.minusDays(1))) {
+            // mezo-rrjxe ("Most ne tanulj"): a paused day yields no persisted conclusion
+            return 0;
+        }
         LocalDate from = today.minusDays(WINDOW_DAYS);
         LocalDate to = today.minusDays(1);
         Map<String, Map<LocalDate, Double>> series = new LinkedHashMap<>();
@@ -260,7 +266,11 @@ public class EffectLinkService {
             }
         }
         Map<String, Set<LocalDate>> topicDays = new HashMap<>();
+        var pausedDays = learningPause.pausedDays(userId, from, to);
         for (TextSignalEntity signal : textSignalSeriesService.newestPerSource(userId, from, to)) {
+            if (pausedDays.contains(signal.getOccurredOn())) {
+                continue; // mezo-rrjxe: a paused day's text never feeds an effect
+            }
             for (String topic : signal.getTopics()) {
                 topicDays.computeIfAbsent(topic, k -> new HashSet<>()).add(signal.getOccurredOn());
             }

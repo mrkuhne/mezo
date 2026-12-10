@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.reflection.config.ReflectionProperties;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.TextSignalEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.repository.TextSignalRepository;
@@ -46,6 +47,7 @@ public class TextSignalCatchUpService {
     private final TextSignalService textSignalService;
     private final ChatDaySignalService chatDaySignalService;
     private final ReflectionProperties properties;
+    private final LearningPauseService learningPause;
 
     /** @return how many signal rows this run wrote. */
     public int catchUp(UUID userId, LocalDate today) {
@@ -55,14 +57,14 @@ public class TextSignalCatchUpService {
         for (JournalEntryEntity entry : journalEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         userId, from, to)) {
-            written += offer(userId, TextSignalEntity.SOURCE_JOURNAL, entry.getId(),
-                    entry.getOccurredOn(), entry.getText());
+            written += offer(userId, TextSignalEntity.SOURCE_JOURNAL, "journal_entry", entry.getId(),
+                    entry.getCreatedAt(), entry.getOccurredOn(), entry.getText());
         }
         for (GratitudeEntryEntity entry : gratitudeEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         userId, from, to)) {
-            written += offer(userId, TextSignalEntity.SOURCE_GRATITUDE, entry.getId(),
-                    entry.getOccurredOn(), entry.getText());
+            written += offer(userId, TextSignalEntity.SOURCE_GRATITUDE, "gratitude_entry", entry.getId(),
+                    entry.getCreatedAt(), entry.getOccurredOn(), entry.getText());
         }
         for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
             written += chatDay(userId, day);
@@ -80,7 +82,11 @@ public class TextSignalCatchUpService {
      * out, and no later projection restores it either. The staleness check is therefore used only
      * to decide whether this counted as a WRITE, never whether to call.
      */
-    private int offer(UUID userId, String sourceKind, UUID sourceId, LocalDate day, String text) {
+    private int offer(UUID userId, String sourceKind, String table, UUID sourceId, java.time.Instant createdAt,
+            LocalDate day, String text) {
+        if (learningPause.isPausedDay(userId, day) || learningPause.isPausedNote(userId, table, sourceId, createdAt, day)) {
+            return 0; // mezo-rrjxe: a paused day's notes (and a note written or edited during a pause) are never read
+        }
         try {
             boolean upToDate = textSignalService.isUpToDate(userId, sourceKind, sourceId, text);
             boolean recorded = textSignalService.record(userId, sourceKind, sourceId, day, text).isPresent();

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -95,6 +96,7 @@ public class DailySummaryService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final AppNotificationEmitter appNotificationEmitter;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
 
     /**
      * Generates (or returns the existing) summary for one finished day. Returns null for an
@@ -103,6 +105,12 @@ public class DailySummaryService {
      */
     @Transactional
     public DailySummaryEntity generate(UUID userId, LocalDate date) {
+        // mezo-rrjxe ("Most ne tanulj"): a local day touched by a pause gets no summary - ever, whatever the
+        // look-back window (the day rule is over-inclusive on purpose; the numbers stay in their own screens)
+        if (learningPause.isPausedDay(userId, date)) {
+            log.info("Paused day {} for user {} - no daily summary", date, userId);
+            return null;
+        }
         DailySummaryEntity existing = dailySummaryRepository
                 .findByCreatedByAndSummaryDate(userId, date).orElse(null);
         if (existing != null) {
@@ -170,7 +178,7 @@ public class DailySummaryService {
         runSessionLogRepository.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, date)
                 .stream().filter(r -> date.equals(r.getDate()))
                 .forEach(r -> {
-                    String notes = cap(r.getNotes());
+                    String notes = cap(proseOf(userId, "run_session_log", r.getId(), r.getCreatedAt(), r.getNotes()));
                     blocks.add("Futás: "
                             + (r.getCompletedRounds() != null ? r.getCompletedRounds() + " kör" : "megvolt")
                             + (r.getRpeActual() != null ? ", RPE " + r.getRpeActual() : "")
@@ -202,7 +210,7 @@ public class DailySummaryService {
         sleepLogRepository.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, date)
                 .stream().filter(s -> date.equals(s.getDate())).findFirst()
                 .ifPresent(s -> {
-                    String notes = cap(s.getNotes());
+                    String notes = cap(proseOf(userId, "sleep_log", s.getId(), s.getCreatedAt(), s.getNotes()));
                     // mezo-b6zt: the quality scale runs 1..10 (sleep.yml SleepLogRequest.quality) —
                     // this line hardcoded "/5", so an 8 was written into the day's memory as "8/5".
                     // The fragment is null when unrated, which keeps the old "omit entirely" branch.
@@ -246,7 +254,7 @@ public class DailySummaryService {
 
     private void addCheckIns(List<String> blocks, UUID userId, LocalDate date) {
         for (CheckInEntity c : checkInRepository.findByCreatedByAndDateOrderBySlotTime(userId, date)) {
-            String note = cap(c.getNote());
+            String note = cap(proseOf(userId, "check_in", c.getId(), c.getCreatedAt(), c.getNote()));
             // mezo-b6zt sibling: this digest is PERSISTED as the day's narrative and read back as
             // history by later prompts, so a wrong figure outlives the message that produced it.
             // Check-in 2.0 (mezo-ck2): every answered item goes through the shared CheckInText —
@@ -275,6 +283,12 @@ public class DailySummaryService {
                     case "partial" -> "részben";
                     default -> "nem";
                 }));
+    }
+
+    /** The record rule for a free-text field of a row of a NOT paused day: prose written (or edited) during a pause
+     *  stays out of the digest, whatever day it is dated to. */
+    private String proseOf(UUID userId, String table, UUID id, java.time.Instant createdAt, String text) {
+        return learningPause.isPausedNote(userId, table, id, createdAt, null) ? null : text;
     }
 
     /** Minőségi mező capelése (V3.4 B1 — summary.note-max-chars); null/üres → üres string. */

@@ -122,6 +122,7 @@ struct TudasScreen: View {
 
 private struct TudasShelfPage: View {
     @Environment(TudasStore.self) private var store: TudasStore?
+    @Environment(LearningPauseStore.self) private var pause: LearningPauseStore?
     let onClose: () -> Void
     let openDeck: (TudasDeckTarget) -> Void
     let startReview: () -> Void
@@ -130,6 +131,7 @@ private struct TudasShelfPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 hero
+                TudasPauseStrip().padding(.horizontal, 16)
                 if let page = store?.page {
                     if store?.state == .offline { offlineLine.padding(.horizontal, 16) }
                     if page.isEmpty { empty } else { shelves(page) }
@@ -138,12 +140,14 @@ private struct TudasShelfPage: View {
                 } else {
                     ProgressView().frame(maxWidth: .infinity).padding(.top, 40).accessibilityLabel("Betöltöm")
                 }
+                TudasPauseRow().padding(.horizontal, 16)
                 Color.clear.frame(height: 40)
             }
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .refreshable { await store?.load(force: true) }
+        .refreshable { await store?.load(force: true); await pause?.load() }
+        .task { await pause?.load() }
     }
 
     // MARK: Hero

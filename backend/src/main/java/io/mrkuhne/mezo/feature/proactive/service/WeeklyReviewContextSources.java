@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.PillarDayStatus;
 import io.mrkuhne.mezo.api.dto.TrendArrow;
 import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
 import io.mrkuhne.mezo.feature.companion.repository.PeriodSummaryRepository;
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
@@ -144,6 +145,7 @@ public class WeeklyReviewContextSources {
     private final MedicationRepository medicationRepository;
     private final MedicationCycleService medicationCycleService;
     private final PeriodSummaryRepository periodSummaryRepository;
+    private final LearningPauseService learningPause;
     /**
      * Cycle-free DIRECT read ({@code lifegoal} imports no proactive class — see the class javadoc);
      * the companion direction needs a port instead, which is mezo-iizd.10. Held through an
@@ -172,10 +174,22 @@ public class WeeklyReviewContextSources {
         return out.toString();
     }
 
+    private java.util.function.Predicate<Instant> pausedRecords(UUID userId, LocalDate weekStart) {
+        return learningPause.pausedPredicate(userId,
+                weekStart.minusDays(1).atStartOfDay(LearningPauseService.ZONE).toInstant(),
+                Instant.now().plusSeconds(60));
+    }
+
     private void appendJournal(StringBuilder out, UUID userId, LocalDate weekStart, LocalDate weekEnd) {
+        // mezo-rrjxe ("Most ne tanulj"): the paused days and anything written inside a pause are dropped
+        var pausedDays = learningPause.pausedDays(userId, weekStart, weekEnd);
+        var paused = pausedRecords(userId, weekStart);
         List<JournalEntryEntity> entries = new ArrayList<>(journalEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
-                        userId, weekStart, weekEnd));
+                        userId, weekStart, weekEnd).stream()
+                .filter(e -> !pausedDays.contains(e.getOccurredOn()) && !paused.test(e.getCreatedAt())
+                        && !learningPause.isTainted("journal_entry", e.getId()))
+                .toList());
         if (entries.isEmpty()) {
             return;
         }
@@ -192,14 +206,24 @@ public class WeeklyReviewContextSources {
     private void appendDecisions(StringBuilder out, UUID userId, LocalDate weekStart, LocalDate weekEnd,
             Instant since, Instant until) {
         List<String> lines = new ArrayList<>();
+        var pausedDays = learningPause.pausedDays(userId, weekStart, weekEnd);
+        var paused = pausedRecords(userId, weekStart);
         for (DecisionEntryEntity decision : decisionEntryRepository
                 .findByCreatedByAndDecidedOnBetweenAndDeletedFalseOrderByDecidedOnAsc(userId, weekStart, weekEnd)) {
+            if (pausedDays.contains(decision.getDecidedOn()) || paused.test(decision.getCreatedAt())
+                    || learningPause.isTainted("decision_entry", decision.getId())) {
+                continue;
+            }
             lines.add("- meghozva " + decision.getDecidedOn() + ": "
                     + clip(decision.getDecisionText(), DECISION_CLIP));
         }
         for (DecisionEntryEntity decision : decisionEntryRepository
                 .findByCreatedByAndReviewedAtGreaterThanEqualAndReviewedAtLessThanAndDeletedFalseOrderByReviewedAtAsc(
                         userId, since.plusSeconds(1), until)) {
+            if (paused.test(decision.getCreatedAt()) || pausedDays.contains(decision.getDecidedOn())
+                    || learningPause.isTainted("decision_entry", decision.getId())) {
+                continue;
+            }
             // the rating is null until the user gives one — an ungraded review says so, it does
             // not borrow a number from anywhere
             String rating = decision.getOutcomeRating() != null ? decision.getOutcomeRating() + "/5" : "–";

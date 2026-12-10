@@ -59,7 +59,7 @@ struct PreviewTransport: ClientTransport {
             return (HTTPResponse(status: .badRequest), nil)
         }
         var sent = ""
-        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo", "updateFact", "updatePersonFact", "submitCharacterClaimFeedback"] + Self.foodWriteOps + Self.testadatokWriteOps).contains(operationID), let body {
+        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo", "updateFact", "updatePersonFact", "submitCharacterClaimFeedback", "startLearningPause"] + Self.foodWriteOps + Self.testadatokWriteOps).contains(operationID), let body {
             sent = String(decoding: try await Data(collecting: body, upTo: 1 << 16), as: UTF8.self)
         }
         // `-previewOffline YES` cuts the Testadatok reads and writes too (the page shows its cache and its age)

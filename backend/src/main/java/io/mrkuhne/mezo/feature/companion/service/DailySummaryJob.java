@@ -56,74 +56,77 @@ public class DailySummaryJob {
     @Scheduled(cron = "${mezo.companion.summary.cron}")
     public void run() {
         LocalDate yesterday = LocalDate.now().minusDays(1);
+        userFanOut.forEachActiveUser("Daily summary", user -> runFor(user.getId(), yesterday));
+    }
+
+    /** One user's nightly pass (the per-user body the fan-out calls; also the test entry point). */
+    public void runFor(UUID userId, LocalDate yesterday) {
         LocalDate from = yesterday.minusDays(properties.summary().catchUpDays() - 1L);
-        userFanOut.forEachActiveUser("Daily summary", user -> {
-            int generated = 0;
-            for (LocalDate date = from; !date.isAfter(yesterday); date = date.plusDays(1)) {
-                try {
-                    DailySummaryEntity summary = dailySummaryService.generate(user.getId(), date);
-                    if (summary != null) {
-                        memoryEmbeddingWriter.writeSummary(summary);
-                        generated++;
-                    }
-                } catch (Exception e) {
-                    log.warn("Daily summary failed for user {} on {}", user.getId(), date, e);
-                }
-            }
-            // The catch-up pass HEALS the listener's toggle, it must not BYPASS it: turns are
-            // only embedded (live or catch-up) while embed-chat-turns is on. One turn = one
-            // transaction, so a failing/racing unit cannot abort the rest of the batch.
-            if (properties.embedding().embedChatTurns()) {
-                try {
-                    for (UUID turnId : memoryEmbeddingWriter.findUnembeddedTurnIds(user.getId(),
-                            from.atStartOfDay(ZoneId.systemDefault()).toInstant())) {
-                        try {
-                            memoryEmbeddingWriter.embedTurnByMessageId(turnId);
-                        } catch (Exception e) {
-                            log.warn("Turn-embedding catch-up failed for turn {}", turnId, e);
-                        }
-                    }
-                } catch (Exception e) {
-                    log.warn("Turn-embedding catch-up failed for user {}", user.getId(), e);
-                }
-            }
-            // W1.5 (spec §5.5): one nightly narrative sweep, not a new cron — the notes written
-            // OUTSIDE the journal join the memory here. Its own toggle + batch budget live in the
-            // pass; a failing row is isolated there, so nothing can abort the user's run.
-            int notes = 0;
+        int generated = 0;
+        for (LocalDate date = from; !date.isAfter(yesterday); date = date.plusDays(1)) {
             try {
-                notes = noteEmbeddingCatchUp.run(user.getId(), yesterday);
+                DailySummaryEntity summary = dailySummaryService.generate(userId, date);
+                if (summary != null) {
+                    memoryEmbeddingWriter.writeSummary(summary);
+                    generated++;
+                }
             } catch (Exception e) {
-                log.warn("Note-embedding catch-up failed for user {}", user.getId(), e);
+                log.warn("Daily summary failed for user {} on {}", userId, date, e);
             }
-            // S2 (spec §3.2): the same journal-outside notes have no mention listener either — one
-            // sweep, right after the embedding one, same per-user isolation. ObjectProvider because
-            // the bean is conditional on PEOPLE_SWITCH ∧ COMPANION_SWITCH (may not exist).
-            noteMentionCatchUp.ifAvailable(catchUp -> {
-                try {
-                    int mentions = catchUp.run(user.getId(), yesterday);
-                    if (mentions > 0) {
-                        log.info("Note mention catch-up wrote {} mentions for user {}", mentions, user.getId());
+        }
+        // The catch-up pass HEALS the listener's toggle, it must not BYPASS it: turns are
+        // only embedded (live or catch-up) while embed-chat-turns is on. One turn = one
+        // transaction, so a failing/racing unit cannot abort the rest of the batch.
+        if (properties.embedding().embedChatTurns()) {
+            try {
+                for (UUID turnId : memoryEmbeddingWriter.findUnembeddedTurnIds(userId,
+                        from.atStartOfDay(ZoneId.systemDefault()).toInstant())) {
+                    try {
+                        memoryEmbeddingWriter.embedTurnByMessageId(turnId);
+                    } catch (Exception e) {
+                        log.warn("Turn-embedding catch-up failed for turn {}", turnId, e);
                     }
-                } catch (Exception e) {
-                    log.warn("Note-mention catch-up failed for user {}", user.getId(), e);
                 }
-            });
-            // mezo-06o0.13: az edzés- és sport-jegyzet ugyanígy listener nélküli szabadszöveg,
-            // csak nem fér rá a NarrativeNoteSource portra (ott a beágyazás is elvinné) — saját
-            // sweep, ugyanaz a per-user izoláció és ugyanaz az ObjectProvider-kapuzás.
-            trainingNoteMentionSweep.ifAvailable(sweep -> {
-                try {
-                    int mentions = sweep.run(user.getId(), yesterday);
-                    if (mentions > 0) {
-                        log.info("Training-note mention sweep wrote {} mentions for user {}", mentions, user.getId());
-                    }
-                } catch (Exception e) {
-                    log.warn("Training-note mention sweep failed for user {}", user.getId(), e);
+            } catch (Exception e) {
+                log.warn("Turn-embedding catch-up failed for user {}", userId, e);
+            }
+        }
+        // W1.5 (spec §5.5): one nightly narrative sweep, not a new cron — the notes written
+        // OUTSIDE the journal join the memory here. Its own toggle + batch budget live in the
+        // pass; a failing row is isolated there, so nothing can abort the user's run.
+        int notes = 0;
+        try {
+            notes = noteEmbeddingCatchUp.run(userId, yesterday);
+        } catch (Exception e) {
+            log.warn("Note-embedding catch-up failed for user {}", userId, e);
+        }
+        // S2 (spec §3.2): the same journal-outside notes have no mention listener either — one
+        // sweep, right after the embedding one, same per-user isolation. ObjectProvider because
+        // the bean is conditional on PEOPLE_SWITCH ∧ COMPANION_SWITCH (may not exist).
+        noteMentionCatchUp.ifAvailable(catchUp -> {
+            try {
+                int mentions = catchUp.run(userId, yesterday);
+                if (mentions > 0) {
+                    log.info("Note mention catch-up wrote {} mentions for user {}", mentions, userId);
                 }
-            });
-            log.info("Daily-summary run for user {}: {} day(s) processed, {} note(s) embedded in window {}..{}",
-                    user.getId(), generated, notes, from, yesterday);
+            } catch (Exception e) {
+                log.warn("Note-mention catch-up failed for user {}", userId, e);
+            }
         });
+        // mezo-06o0.13: az edzés- és sport-jegyzet ugyanígy listener nélküli szabadszöveg,
+        // csak nem fér rá a NarrativeNoteSource portra (ott a beágyazás is elvinné) — saját
+        // sweep, ugyanaz a per-user izoláció és ugyanaz az ObjectProvider-kapuzás.
+        trainingNoteMentionSweep.ifAvailable(sweep -> {
+            try {
+                int mentions = sweep.run(userId, yesterday);
+                if (mentions > 0) {
+                    log.info("Training-note mention sweep wrote {} mentions for user {}", mentions, userId);
+                }
+            } catch (Exception e) {
+                log.warn("Training-note mention sweep failed for user {}", userId, e);
+            }
+        });
+        log.info("Daily-summary run for user {}: {} day(s) processed, {} note(s) embedded in window {}..{}",
+                userId, generated, notes, from, yesterday);
     }
 }

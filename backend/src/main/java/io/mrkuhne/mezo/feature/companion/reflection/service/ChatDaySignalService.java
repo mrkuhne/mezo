@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.TextSignalEntity;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
@@ -36,11 +37,15 @@ public class ChatDaySignalService {
 
     private final AiMessageRepository aiMessageRepository;
     private final TextSignalService textSignalService;
+    private final LearningPauseService learningPause;
 
     /** Empty when the day holds no user turn — a silent day is simply not a source. A message the
      *  owner made Mezo forget ("ezt ne jegyezd meg", S8 mezo-d6ivw.12) is not a source either. */
     @Transactional
     public Optional<TextSignalEntity> extractDay(UUID userId, LocalDate day) {
+        if (learningPause.isPausedDay(userId, day)) {
+            return Optional.empty(); // mezo-rrjxe: a paused day's chat is never a signal source
+        }
         ZoneId zone = ZoneId.systemDefault();
         Instant dayStart = day.atStartOfDay(zone).toInstant();
         Instant dayEnd = day.plusDays(1).atStartOfDay(zone).toInstant();

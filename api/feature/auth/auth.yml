@@ -5,6 +5,8 @@ info:
 tags:
   - name: Auth
     description: Multi-user auth — invite-code registration, login, current-user profile
+  - name: LearningPause
+    description: Most ne tanulj (mezo-rrjxe) — account-level pause of everything the AI learns on its own
 paths:
   /api/auth/login:
     post:
@@ -194,8 +196,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/auth/learning-pause:
+    get:
+      tags: [LearningPause]
+      operationId: getLearningPause
+      summary: Current learning-pause state (a timed pause reads as ended past its planned end)
+      responses:
+        '200':
+          description: Current pause state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearningPauseResponse' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+    put:
+      tags: [LearningPause]
+      operationId: startLearningPause
+      summary: Pause everything Boop learns on its own (already paused returns the running pause unchanged)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningPauseRequest' }
+      responses:
+        '200':
+          description: Pause running
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearningPauseResponse' }
+        '400':
+          description: Invalid duration
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+    delete:
+      tags: [LearningPause]
+      operationId: endLearningPause
+      summary: Resume learning (idempotent)
+      responses:
+        '200':
+          description: Learning resumed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearningPauseResponse' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
 components:
   schemas:
+    LearningPauseRequest:
+      type: object
+      required: [duration]
+      properties:
+        duration:
+          type: string
+          pattern: '^(TODAY|UNTIL_MORNING|UNTIL_RESUMED)$'
+          description: TODAY ends at the next local midnight, UNTIL_MORNING at tomorrow 07:00, UNTIL_RESUMED never by itself
+    LearningPauseResponse:
+      type: object
+      required: [paused]
+      properties:
+        paused: { type: boolean }
+        startedAt: { type: string, format: date-time, nullable: true }
+        plannedEndAt: { type: string, format: date-time, nullable: true, description: null for UNTIL_RESUMED }
+        duration:
+          type: string
+          nullable: true
+          enum: [TODAY, UNTIL_MORNING, UNTIL_RESUMED]
     Language:
       type: string
       enum: [hu, en]

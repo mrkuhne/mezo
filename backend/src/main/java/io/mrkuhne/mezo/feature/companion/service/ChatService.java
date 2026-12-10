@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.companion.llm.TurnImages;
 
 import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -194,6 +195,13 @@ public class ChatService {
     static final String MEZO_IDENTITY = "Te vagy a mezo,";
     static final String BOOP_IDENTITY = "Te vagy Boop,";
 
+    /** A turn is paused if the question OR the finished answer falls inside a pause: a pause that ends while the
+     *  answer is generated must not let the turn be learned from. */
+    private boolean turnPaused(UUID userId, Instant askedAt) {
+        return learningPause.isPausedAt(userId, Instant.now())
+                || (askedAt != null && learningPause.isPausedAt(userId, askedAt));
+    }
+
     private final AiConversationRepository conversationRepository;
     private final AiMessageRepository messageRepository;
     private final ConversationService conversationService;
@@ -218,6 +226,7 @@ public class ChatService {
     private final ApplicationEventPublisher eventPublisher;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
     /** spec 2026-09-16 — decides how much thinking a turn earns before any context is assembled. */
     private final TurnGearRouter turnGearRouter;
     /** mezo-rj214.7 — the LIVE pipeline: what to fetch (spec §6.2), never called blind (§6.3/§6.4). */
@@ -365,9 +374,11 @@ public class ChatService {
         conversation.setLastMessageAt(Instant.now());
         conversationRepository.save(conversation);
         // S8 (mezo-d6ivw.12): a forget request is never learned from — the listeners skip it
-        boolean blocked = messageRepository.findById(userMessageId).map(AiMessageEntity::isExtractionBlocked).orElse(false);
+        AiMessageEntity askedRow = messageRepository.findById(userMessageId).orElse(null);
+        boolean blocked = askedRow != null && askedRow.isExtractionBlocked();
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userMessageId, userContent,
-                assistant.getId(), answer, blocked));
+                assistant.getId(), answer, blocked,
+                turnPaused(userId, askedRow == null ? null : askedRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, userContent, answer);
         return mapper.toMessageResponse(assistant, userMessageId);
     }
@@ -506,7 +517,8 @@ public class ChatService {
         touchConversation(conversation, request.getContent());
         // V1.2: post-turn extraction trigger — the async listener runs AFTER this turn commits
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userRow.getId(), request.getContent(),
-                assistant.getId(), answer, userRow.isExtractionBlocked()));
+                assistant.getId(), answer, userRow.isExtractionBlocked(),
+                turnPaused(userId, userRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, request.getContent(), answer);
         return mapper.toMessageResponse(assistant, userRow.getId());
     }
@@ -712,7 +724,9 @@ public class ChatService {
     private String memoryBlocks(UUID userId, AiConversationEntity conversation, List<ChatMemoryItem> forgotten,
             String peopleBlock) {
         return peopleBlock + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
-                + chatMemoryBlocks.forgetBlock(userId, forgotten);
+                + chatMemoryBlocks.forgetBlock(userId, forgotten)
+                // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise
+                + chatMemoryBlocks.pauseBlock(userId);
     }
 
     /** S8: deterministic people recall — EMPTY when the switch is off (bean absent). */

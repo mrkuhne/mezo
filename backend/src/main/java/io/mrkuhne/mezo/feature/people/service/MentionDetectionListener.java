@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.people.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
 import io.mrkuhne.mezo.feature.journal.repository.GratitudeEntryRepository;
@@ -35,12 +36,15 @@ public class MentionDetectionListener {
     private final JournalEntryRepository journalEntryRepository;
     private final GratitudeEntryRepository gratitudeEntryRepository;
     private final DecisionEntryRepository decisionEntryRepository;
+    private final LearningPauseService learningPause;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onJournalEntrySaved(JournalEntrySavedEvent event) {
         try {
-            journalEntryRepository.findById(event.entryId()).ifPresent(entry ->
+            journalEntryRepository.findById(event.entryId())
+                    .filter(entry -> !learningPause.isPausedRecord(entry.getCreatedBy(), entry.getCreatedAt()))
+                    .ifPresent(entry ->
                     mentionDetectionService.detect(entry.getCreatedBy(), entry.getText(),
                             "text", "journal_entry", entry.getId(), Instant.now()));
         } catch (Exception e) {
@@ -52,7 +56,9 @@ public class MentionDetectionListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onGratitudeEntrySaved(GratitudeEntrySavedEvent event) {
         try {
-            gratitudeEntryRepository.findById(event.entryId()).ifPresent(entry ->
+            gratitudeEntryRepository.findById(event.entryId())
+                    .filter(entry -> !learningPause.isPausedRecord(entry.getCreatedBy(), entry.getCreatedAt()))
+                    .ifPresent(entry ->
                     mentionDetectionService.detect(entry.getCreatedBy(), entry.getText(),
                             "text", "gratitude", entry.getId(), Instant.now()));
         } catch (Exception e) {
@@ -64,7 +70,9 @@ public class MentionDetectionListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onDecisionEntrySaved(DecisionEntrySavedEvent event) {
         try {
-            decisionEntryRepository.findById(event.decisionId()).ifPresent(decision ->
+            decisionEntryRepository.findById(event.decisionId())
+                    .filter(decision -> !learningPause.isPausedRecord(decision.getCreatedBy(), decision.getCreatedAt()))
+                    .ifPresent(decision ->
                     mentionDetectionService.detect(decision.getCreatedBy(),
                             decisionText(decision), "text", "decision", decision.getId(),
                             Instant.now()));

@@ -522,6 +522,7 @@ cd frontend && pnpm generate:api           # regenerate src/data/_client/api.gen
 (Jackson 3 moved the flag to `DateTimeFeature`; Boot 4.0.0 has no yml key for it). Test-layer
 mirror: `SupplementIntakePopulator` derives `takenDate` in the system zone (FE-faithful), and
 the omitted-`takenAt` service fallback stays deliberately UTC (asserted as such).
+- **Cron switch for the learning-pause sweep (mezo-rrjxe).** `FeaturesConfiguration.LEARNING_PAUSE_EXPIRY_JOB_SWITCH` (`mezo.techcore.cron.learning-pause-expiry-job.enabled`, cron under the same key) gates `LearningPauseExpiryJob`; it is false in the test properties.
 
 ## 10. Key files
 

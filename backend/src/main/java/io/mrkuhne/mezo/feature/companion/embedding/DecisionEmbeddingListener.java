@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.embedding;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
 import io.mrkuhne.mezo.feature.journal.service.DecisionEntrySavedEvent;
@@ -37,6 +38,7 @@ public class DecisionEmbeddingListener {
 
     private final MemoryEmbeddingWriter memoryEmbeddingWriter;
     private final DecisionEntryRepository decisionEntryRepository;
+    private final LearningPauseService learningPause;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -44,8 +46,9 @@ public class DecisionEmbeddingListener {
         try {
             DecisionEntryEntity decision =
                     decisionEntryRepository.findById(event.decisionId()).orElse(null);
-            if (decision == null) {
-                return;
+            if (decision == null
+                    || learningPause.isPausedRecord(decision.getCreatedBy(), decision.getCreatedAt())) {
+                return; // mezo-rrjxe: written while learning is paused - never embedded
             }
             try {
                 memoryEmbeddingWriter.writeDecision(decision);

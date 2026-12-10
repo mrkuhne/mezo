@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.chat;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.character.config.TeamChatProperties;
 import io.mrkuhne.mezo.feature.character.entity.KeywordsEnvelope;
 import io.mrkuhne.mezo.feature.character.entity.TeamChatExceptionEntity;
@@ -63,6 +64,7 @@ public class TeamChatReplyService {
     private final TeamChatReplyVoiceWriter voiceWriter;
     private final TeamChatService teamChat;
     private final KnowledgeFactService knowledge;
+    private final LearningPauseService learningPause;
     private final ObjectProvider<TeamChatReplyService> self;
 
     /** What {@link #claim} hands the voice step: the ügy, its unanswered USER lines (oldest first),
@@ -145,7 +147,11 @@ public class TeamChatReplyService {
                 draft.voiced(), List.of(), now);
 
         TeamChatReplyDecision.Outcome outcome = TeamChatReplyDecision.Outcome.ANSWER_ONLY;
-        if (TeamChatService.STATUS_OPEN.equals(thread.getStatus()) && draft.voiced()
+        // mezo-rrjxe: a reply written while "Most ne tanulj" is on is answered, never remembered - judged by
+        // the USER line's own instant, so a pause ending mid-debounce changes nothing. No fact, no exception.
+        boolean paused = learningPause.isPausedAt(userId, lines.findById(lastUserLineId)
+                .map(TeamChatLineEntity::getOccurredAt).orElse(now));
+        if (!paused && TeamChatService.STATUS_OPEN.equals(thread.getStatus()) && draft.voiced()
                 && TeamChatReplyDraft.CONCRETE.equals(draft.verdict())) {
             // Serializes this user's exception writes (the unique (user, rule, tag) and
             // (exception, day) indexes) across ügyek — read-then-write below must not race.

@@ -1624,6 +1624,7 @@ one of the 12 current producer IT classes had to have this annotation dropped).
 
 These rules are enforced by convention + this doc, not by a runtime check — a new category's copy
 (hand-written reminder or prose excerpt) has no excuse to invent one.
+- **Two learning-pause kinds (mezo-rrjxe).** `learning_resumed` ("Újra figyelek") and `learning_pause_reminder` (3 days into an open-ended pause, once) are feed-only kinds (no push family, so nothing rings at night) emitted by `LearningPauseExpiryJob`; the deeplink is `/me/tanulas`, which the app may ignore.
 
 ## 10. Key files
 

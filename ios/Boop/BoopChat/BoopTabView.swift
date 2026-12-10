@@ -94,6 +94,10 @@ struct BoopTabView: View {
 
     private var chat: ChatStore2? { ritmus?.chatStore }
 
+    @Environment(LearningPauseStore.self) private var learningPause: LearningPauseStore?
+    /// Room under the top bar; the „Most ne tanulj” strip needs more.
+    private var topInset: CGFloat { learningPause?.isPaused == true ? 128 : 76 }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             ScrollViewReader { proxy in
@@ -104,7 +108,7 @@ struct BoopTabView: View {
                         }
                         Color.clear.frame(height: composerRoom).id("end")
                     }
-                    .padding(.horizontal, 16).padding(.top, 76)
+                    .padding(.horizontal, 16).padding(.top, topInset)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85), value: chat?.messages.count)
                 }
@@ -124,7 +128,10 @@ struct BoopTabView: View {
                 .onScrollPhaseChange { _, phase in dragging = phase == .interacting }
                 .refreshable { await chat?.refresh() }
                 .background(VK.ground.ignoresSafeArea())
-                .overlay(alignment: .top) { topBar }
+                .overlay(alignment: .top) {
+                    VStack(spacing: 6) { topBar; TudasPauseStrip().padding(.horizontal, 16) }   // „Most ne tanulj” (mezo-r36n9.319)
+                        .task { await learningPause?.load() }
+                }
                 .onChange(of: chat?.messages.last?.text) {
                     if chat?.followsEnd != false { proxy.scrollTo("end", anchor: .bottom) }
                 }

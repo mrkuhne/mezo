@@ -1764,6 +1764,7 @@ investigating.
   this one would double-govern the same "don't repeat yourself" concern. `EditionCandidateCollector`
   reads `TeamEditionReads.gatedEffects`, never `EffectLinkService` directly — the facade owns every
   companion-read seam this collector uses, keeping the collector's own dependency list to one class.
+- **Learning pause — batch gates (mezo-rrjxe, "Most ne tanulj").** A paused local day yields no character observation (`CharacterObservationService.generateForDay`), no council run (`CharacterCouncilService.run`) and no evening edition (`TeamEditionService.run`); a week paused end to end gets no weekly konzílium (`CharacterConferenceService.runWeekly`; a partly paused week keeps its other days), and the monthly deep read does not run while a pause is open. The detectors never see paused text: `CharacterSignalReads` filters journal, gratitude, decision and chat rows (and the log-latency points) created inside a pause. A reply or a feedback answer given during a pause is still stored and still moves its claim (an explicit act), but `CharacterReplyService` and `CharacterFeedbackService` derive no observation from it. `CharacterMaturityJob` is NEUTRAL (it only counts existing claims). Gate test: `LearningPauseCharacterIT`. An edit made during a pause to an older row is caught too: a Postgres trigger writes `learning_pause_taint(table, row)` whenever a prose column changes while a pause is on, and `LearningPauseService.isTainted` / `LearningPauseSql.notPaused(alias, table)` exclude tainted rows (`LearningPauseTaintIT`).
 
 ## 10. Key files
 

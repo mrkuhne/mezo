@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.PatternMonitorResponse;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
@@ -146,6 +147,7 @@ public class HypothesisPipelineService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final AppNotificationEmitter appNotificationEmitter;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
     /** S3 (mezo-eq85.3): the reflection collaborators are REFLECTION_SWITCH-gated while this
      *  service is not (TextSignalListenerSwitchOffIT keeps the context up with Reflexió off), so
      *  they can only be reached lazily. Absent ⇒ the loop degrades to the pre-S3 qualitative
@@ -274,6 +276,10 @@ public class HypothesisPipelineService {
      * (Task 3 fills it). Null means "just the weekly narrative", i.e. the pre-S2 behaviour.
      */
     public int run(UUID userId, String extraContext) {
+        if (learningPause.isPausedDay(userId, LocalDate.now().minusDays(1)) || learningPause.isPausedDay(userId, LocalDate.now())) {
+            // mezo-rrjxe ("Most ne tanulj"): a paused day yields no persisted conclusion
+            return 0;
+        }
         var sources = sourceContext(userId);
         String context = combinedContext(userId, extraContext, sources);
         if (context == null) return 0;

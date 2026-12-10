@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.companion.config.DayReviewWarmupProperties;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -30,6 +31,7 @@ public class DayReviewWarmupJob {
     private final UserFanOut userFanOut;
     private final DayReviewService dayReviewService;
     private final DayReviewWarmupProperties properties;
+    private final LearningPauseService learningPause;
 
     @Scheduled(cron = "${mezo.companion.day-review-warmup.cron}")
     public void run() {
@@ -37,7 +39,11 @@ public class DayReviewWarmupJob {
         LocalDate from = yesterday.minusDays(properties.catchUpDays() - 1L);
         userFanOut.forEachActiveUser("Day review warm-up", user -> {
             int warmed = 0;
+            var pausedDays = learningPause.pausedDays(user.getId(), from, yesterday);
             for (LocalDate date = yesterday; !date.isBefore(from); date = date.minusDays(1)) {
+                if (pausedDays.contains(date)) {
+                    continue; // mezo-rrjxe ("Most ne tanulj"): a paused day's review is not pre-written overnight
+                }
                 try {
                     dayReviewService.assemble(user.getId(), date);
                     warmed++;

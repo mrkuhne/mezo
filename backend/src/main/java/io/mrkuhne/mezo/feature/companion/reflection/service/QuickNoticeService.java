@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -119,6 +120,7 @@ public class QuickNoticeService {
     /** Journal REPOSITORIES only — the companion slice may not import journal SERVICES (ArchUnit). */
     private final JournalEntryRepository journalEntryRepository;
     private final GratitudeEntryRepository gratitudeEntryRepository;
+    private final LearningPauseService learningPause;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onSignal(UUID userId, UUID signalId) {
@@ -126,6 +128,9 @@ public class QuickNoticeService {
                 .findByIdAndCreatedByAndDeletedFalse(signalId, userId).orElse(null);
         if (signal == null) {
             return;
+        }
+        if (learningPause.isPausedDay(userId, signal.getOccurredOn())) {
+            return; // mezo-rrjxe: no persisted observation off a paused day's text
         }
         List<PatternEntity> open = openRows(userId);
         Optional<Trigger> screened = preScreen.screen(signal, open, lastSevenDays(userId, signal));

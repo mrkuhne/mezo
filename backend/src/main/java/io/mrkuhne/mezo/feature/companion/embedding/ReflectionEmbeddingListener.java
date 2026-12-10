@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.embedding;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.ritual.entity.RitualDayEntity;
 import io.mrkuhne.mezo.feature.ritual.repository.RitualDayRepository;
 import io.mrkuhne.mezo.feature.ritual.service.RitualClosedEvent;
@@ -41,6 +42,7 @@ public class ReflectionEmbeddingListener {
 
     private final MemoryEmbeddingWriter memoryEmbeddingWriter;
     private final RitualDayRepository ritualDayRepository;
+    private final LearningPauseService learningPause;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -49,7 +51,8 @@ public class ReflectionEmbeddingListener {
             // @SQLRestriction("is_deleted = false") already filters findById, so a null result
             // here covers "the day was soft-deleted" too.
             RitualDayEntity day = ritualDayRepository.findById(event.ritualDayId()).orElse(null);
-            if (day == null) {
+            // mezo-rrjxe: the reflection is written at close time - judged by "now", not the day row's age
+            if (day == null || learningPause.isPausedRecord(day.getCreatedBy(), day.getClosedAt())) {
                 return;
             }
             memoryEmbeddingWriter.writeReflection(day);

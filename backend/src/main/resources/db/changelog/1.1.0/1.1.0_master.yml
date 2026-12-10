@@ -828,3 +828,42 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: drop table character_szakertok_day; alter table character_claim drop column answered_at;
+  - changeSet:
+      id: "1.1.0:202612101600_mezo-rrjxe_learning_pause"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612101600_mezo-rrjxe_learning_pause.sql
+      rollback:
+        - sql:
+            sql: drop table learning_pause;
+  - changeSet:
+      id: "1.1.0:202612101700_mezo-rrjxe_learning_pause_taint"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            splitStatements: false
+            path: script/202612101700_mezo-rrjxe_learning_pause_taint.sql
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              drop trigger trg_journal_entry_learning_pause_taint on journal_entry;
+              drop trigger trg_gratitude_entry_learning_pause_taint on gratitude_entry;
+              drop trigger trg_decision_entry_learning_pause_taint on decision_entry;
+              drop trigger trg_ritual_day_learning_pause_taint on ritual_day;
+              drop trigger trg_check_in_learning_pause_taint on check_in;
+              drop trigger trg_activity_log_learning_pause_taint on activity_log;
+              drop trigger trg_workout_session_learning_pause_taint on workout_session;
+              drop trigger trg_exercise_learning_pause_taint on exercise;
+              drop trigger trg_exercise_set_learning_pause_taint on exercise_set;
+              drop trigger trg_sport_session_learning_pause_taint on sport_session;
+              drop trigger trg_sleep_log_learning_pause_taint on sleep_log;
+              drop trigger trg_weight_log_learning_pause_taint on weight_log;
+              drop trigger trg_run_session_log_learning_pause_taint on run_session_log;
+              drop trigger trg_daily_intention_learning_pause_taint on daily_intention;
+              drop trigger trg_intention_focus_learning_pause_taint on intention_focus;
+              drop function learning_pause_taint_mark();
+              drop table learning_pause_taint;

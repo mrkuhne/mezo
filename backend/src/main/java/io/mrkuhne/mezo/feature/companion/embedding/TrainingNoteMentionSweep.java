@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.embedding;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.people.service.MentionDetectionService;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
@@ -56,16 +57,25 @@ public class TrainingNoteMentionSweep {
     private final WorkoutSessionRepository workoutSessionRepository;
     private final SportSessionRepository sportSessionRepository;
     private final MentionDetectionService mentionDetectionService;
+    private final LearningPauseService learningPause;
 
     /** Végigmegy a nap edzés- és sport-jegyzetein; visszaadja az új említések számát. */
     public int run(UUID userId, LocalDate day) {
         int written = 0;
         for (WorkoutSessionEntity workout
                 : workoutSessionRepository.findByCreatedByAndDateOrderByCreatedAtAsc(userId, day)) {
+            if (learningPause.isPausedDay(userId, day)
+                    || learningPause.isPausedNote(userId, "workout_session", workout.getId(), workout.getCreatedAt(), day)) {
+                continue; // mezo-rrjxe: a note written inside a pause is never read
+            }
             written += detect(userId, workoutText(workout), WORKOUT_NOTE, workout.getId(), day);
         }
         for (SportSessionEntity sport
                 : sportSessionRepository.findByCreatedByAndDeletedFalseAndDateOrderByTimeAsc(userId, day)) {
+            if (learningPause.isPausedDay(userId, day)
+                    || learningPause.isPausedNote(userId, "sport_session", sport.getId(), sport.getCreatedAt(), day)) {
+                continue;
+            }
             written += detect(userId, sport.getNotes(), SPORT_NOTE, sport.getId(), day);
         }
         return written;

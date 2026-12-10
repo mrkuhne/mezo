@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -47,11 +48,17 @@ public class TurnMemoryService {
     private final CompanionMapper mapper;
     private final ObjectProvider<PersonFactService> personFactService;
     private final AboutMeService aboutMeService;
+    private final LearningPauseService learningPause;
 
     @Transactional(readOnly = true)
     public TurnMemoryResponse turnMemory(UUID userId, UUID conversationId, UUID messageId) {
         conversationService.getOwned(userId, conversationId);
         AiMessageEntity message = ownedUserMessage(userId, conversationId, messageId);
+        // mezo-rrjxe: a turn made while learning was paused learned nothing - no chips, and the app says why
+        if (learningPause.isPausedAt(userId, message.getCreatedAt())) {
+            return TurnMemoryResponse.builder().forgetRequest(ForgetIntent.matches(message.getContent()))
+                    .learningPaused(true).learned(List.of()).proposed(List.of()).forgotten(List.of()).build();
+        }
         PersonFactService facts = personFactService.getIfAvailable();
         List<PersonFactEntity> personFacts = facts == null ? List.of()
                 : facts.bySourceRefs(userId, PersonFactEntity.SOURCE_CHAT_TURN, List.of(message.getId().toString()));

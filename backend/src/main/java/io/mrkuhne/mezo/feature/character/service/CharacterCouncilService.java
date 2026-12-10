@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.character.config.CharacterCouncilProperties;
 import io.mrkuhne.mezo.feature.character.entity.*;
 import io.mrkuhne.mezo.feature.character.repository.*;
@@ -38,8 +39,13 @@ public class CharacterCouncilService {
     private final CharacterCouncilEvidenceTools tools;
     private final StaleClaimReview staleClaims;
     private final ObjectProvider<CharacterCouncilService> self;
+    private final LearningPauseService learningPause;
 
     public void run(UUID owner, LocalDate day) {
+        if (learningPause.isPausedDay(owner, day)) {
+            // mezo-rrjxe ("Most ne tanulj"):  a paused day is not deliberated
+            return;
+        }
         var lease = processing.claim(owner, day);
         if (lease == null) return;
         try {

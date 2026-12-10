@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.biometrics.checkin.entity.CheckInEntity;
 import io.mrkuhne.mezo.feature.biometrics.checkin.entity.PainRegion;
 import io.mrkuhne.mezo.feature.biometrics.checkin.repository.CheckInRepository;
@@ -161,6 +162,7 @@ public class CharacterSignalReads {
     private final CharacterMetaReads metaReads;
     private final SleepGoalRepository sleepGoalRepository;
     private final TextSignalRepository textSignalRepository;
+    private final LearningPauseService learningPause;
     private final HabitDayRepository habitDayRepository;
     /** Kihagyás S3: the one central read of kímélő-mód days (train, never the reverse). */
     private final RecoveryPeriodService recoveryPeriodService;
@@ -211,9 +213,13 @@ public class CharacterSignalReads {
                 .toList();
 
         Map<LocalDate, List<String>> journalTexts = new HashMap<>();
+        var pausedJournal = pausedFrom(owner, windowStart);
         for (JournalEntryEntity entry : journalEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         owner, windowStart, day)) {
+            if (pausedJournal.test(entry.getCreatedAt()) || learningPause.isTainted("journal_entry", entry.getId())) {
+                continue;
+            }
             journalTexts.computeIfAbsent(entry.getOccurredOn(), k -> new ArrayList<>())
                     .add(entry.getText());
         }
@@ -353,11 +359,13 @@ public class CharacterSignalReads {
         Instant fromInstant = from.atStartOfDay(ZoneId.systemDefault()).toInstant();
         Instant toExclusive = to.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant();
         List<DetectorInput.ChatToolCallPoint> out = new ArrayList<>();
+        var pausedChat = pausedFrom(owner, from);
         // mezo-o8tcu: live conversations only — a message left behind by a soft-deleted
         // conversation failed this whole nightly pass for 49 nights (dangling title proxy).
         for (AiMessageEntity m : aiMessageRepository
                 .findLiveConversationRowsInWindow(owner, CHAT_ROLE_ASSISTANT, fromInstant, toExclusive)) {
-            if (m.getToolCalls() == null || m.getToolCalls().calls() == null) {
+            if (m.getToolCalls() == null || m.getToolCalls().calls() == null
+                    || pausedChat.test(m.getCreatedAt())) {
                 continue;
             }
             String title = m.getConversation() == null ? null : preview(m.getConversation().getTitle());
@@ -462,12 +470,14 @@ public class CharacterSignalReads {
      * Bounded above by the end of {@code to} so a catch-up run sees no later activity.
      */
     private List<LocalDateTime> gatherUserChatTimes(UUID owner, LocalDate from, LocalDate to) {
+        var pausedChatTimes = pausedFrom(owner, from);
         Instant fromInstant = from.atStartOfDay(ZoneId.systemDefault()).toInstant();
         Instant toExclusive = to.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant();
         return aiMessageRepository
                 .findByCreatedByAndRoleAndDeletedFalseAndCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtAsc(
                         owner, CHAT_ROLE_USER, fromInstant, toExclusive)
                 .stream()
+                .filter(m -> !pausedChatTimes.test(m.getCreatedAt()))
                 .map(m -> m.getCreatedAt().atZone(ZoneId.systemDefault()).toLocalDateTime())
                 .toList();
     }
@@ -484,6 +494,7 @@ public class CharacterSignalReads {
     private List<DetectorInput.LogLatencyPoint> gatherLogLatencies(UUID owner, LocalDate from,
                                                                    LocalDate to) {
         List<DetectorInput.LogLatencyPoint> out = new ArrayList<>();
+        var pausedLatency = pausedFrom(owner, from);
 
         for (WorkoutSessionEntity s : workoutSessionRepository.findDoneInstancesBetween(owner, from, to)) {
             addLatency(out, GENRE_EVENT, "gym", s.getDate(), s.getCreatedAt(), to);
@@ -518,16 +529,22 @@ public class CharacterSignalReads {
         for (JournalEntryEntity j : journalEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         owner, from, to)) {
-            addLatency(out, GENRE_REFLECTION, "naplo", j.getOccurredOn(), j.getCreatedAt(), to);
+            if (!pausedLatency.test(j.getCreatedAt())) {
+                addLatency(out, GENRE_REFLECTION, "naplo", j.getOccurredOn(), j.getCreatedAt(), to);
+            }
         }
         for (GratitudeEntryEntity g : gratitudeEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         owner, from, to)) {
-            addLatency(out, GENRE_REFLECTION, "hala", g.getOccurredOn(), g.getCreatedAt(), to);
+            if (!pausedLatency.test(g.getCreatedAt())) {
+                addLatency(out, GENRE_REFLECTION, "hala", g.getOccurredOn(), g.getCreatedAt(), to);
+            }
         }
         for (DecisionEntryEntity d : decisionEntryRepository
                 .findByCreatedByAndDecidedOnBetweenAndDeletedFalseOrderByDecidedOnAsc(owner, from, to)) {
-            addLatency(out, GENRE_REFLECTION, "dontes", d.getDecidedOn(), d.getCreatedAt(), to);
+            if (!pausedLatency.test(d.getCreatedAt())) {
+                addLatency(out, GENRE_REFLECTION, "dontes", d.getDecidedOn(), d.getCreatedAt(), to);
+            }
         }
         for (IntentionFocusEntity f : intentionFocusRepository
                 .findByCreatedByAndFocusDateBetweenAndDeletedFalseOrderByFocusDateAsc(owner, from, to)) {
@@ -958,10 +975,13 @@ public class CharacterSignalReads {
      */
     private List<DetectorInput.DecisionPoint> gatherDecisions(UUID owner, LocalDate day) {
         List<DetectorInput.DecisionPoint> out = new ArrayList<>();
+        var pausedDecisions = learningPause.pausedPredicate(owner,
+                java.time.Instant.EPOCH, Instant.now().plusSeconds(60));
         for (DecisionEntryEntity e : decisionEntryRepository
                 .findByCreatedByAndDeletedFalseOrderByDecidedOnDescCreatedAtDesc(owner)) {
             LocalDate writtenOn = localDate(e.getCreatedAt());
-            if (writtenOn == null || writtenOn.isAfter(day)) {
+            if (writtenOn == null || writtenOn.isAfter(day) || pausedDecisions.test(e.getCreatedAt())
+                    || learningPause.isTainted("decision_entry", e.getId())) {
                 continue;
             }
             LocalDate reviewedOn = localDate(e.getReviewedAt());
@@ -976,14 +996,22 @@ public class CharacterSignalReads {
         return List.copyOf(out);
     }
 
+    /** mezo-rrjxe ("Most ne tanulj"): text written inside a pause is invisible to every detector. */
+    private java.util.function.Predicate<Instant> pausedFrom(UUID owner, LocalDate from) {
+        return learningPause.pausedPredicate(owner, from.minusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant(),
+                Instant.now().plusSeconds(60));
+    }
+
     private List<DetectorInput.GratitudePoint> gatherGratitudes(UUID owner, LocalDate from,
                                                                 LocalDate to) {
         List<DetectorInput.GratitudePoint> out = new ArrayList<>();
+        var pausedGratitude = pausedFrom(owner, from);
         for (GratitudeEntryEntity e : gratitudeEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         owner, from, to)) {
             LocalDate writtenOn = localDate(e.getCreatedAt());
-            if (writtenOn != null && writtenOn.isAfter(to)) {
+            if (writtenOn != null && writtenOn.isAfter(to) || pausedGratitude.test(e.getCreatedAt())
+                    || learningPause.isTainted("gratitude_entry", e.getId())) {
                 continue;
             }
             out.add(new DetectorInput.GratitudePoint(e.getOccurredOn(), writtenOn, e.getLifeArea()));
