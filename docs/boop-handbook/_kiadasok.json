@@ -2602,5 +2602,18 @@
       "mezo-r36n9.364"
     ],
     "mi_valtozott": "A Naplóban „A heted” sor most a napi bejelentkezések alatt van. A heted oldal alján a haladásgyűrű színei mozognak és a végére erősödik a fénye, de a kis láng lekerült róla."
+  },
+  "c453b2c1e": {
+    "cim": "Kérdezd Boopot: nincs többé dupla sáv a beszélgetésben, a menüsáv visszajön",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.367"
+    ],
+    "mi_valtozott": "Ha a „Kérdezd Boopot” gombbal nyitod meg a beszélgetést, alul már csak a beszélgetés saját beíró mezője látszik, nem marad ott alatta egy második „Kérdezd Boopot” sor. Visszalépés után (gombbal vagy ujjal visszahúzva) újra ott a négy fül, a „+” és a „Kérdezd Boopot”. Ugyanez igaz minden más megnyitott oldalra is."
   }
 }
