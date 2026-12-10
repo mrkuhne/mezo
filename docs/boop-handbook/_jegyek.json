@@ -4186,5 +4186,25 @@
     ],
     "mit_kapsz": "Ha a pénz és a levél területen már valódi adat van, Boop a kérdéseidre ezek alapján is tud válaszolni.",
     "munkamenet": ""
+  },
+  "mezo-r36n9.347": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "munkamenet": "",
+    "cim": "Fájl- és képküldés: elakadt kérdések rendbetétele",
+    "mit_kapsz": "Egy el nem ment fájlos vagy képes kérdést eldobhatsz, és a feltöltése is törlődik; ha másnap küldöd újra, a fájl magától újra feltöltődik; nagy fájl választásakor sem akad meg a képernyő."
+  },
+  "mezo-r36n9.348": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "munkamenet": "",
+    "cim": "Két ritkán elbukó app-teszt rendbetétele",
+    "mit_kapsz": "Semmi látható: két teszt (reggeli összefoglaló, sport hét) néha tévesen hibát jelez; ezeket megbízhatóvá tesszük."
   }
 }
