@@ -53,8 +53,23 @@ edzésidőből) és a sportok. A „+” gomb egy napon: **Edzőterem ezen a nap
 ### Egyedi edzés
 
 A saját, mezociklustól független edzéseid listája: **Indítás** azonnal elindítja ugyanazzal az eligazítással és
-lejátszóval, **Szerkesztés** a nevét és gyakorlatait módosítja, **Új saját edzés** → név + gyakorlatok a
-gyakorlatlistából (mindegyik 3 × 8–12 munkasorozattal indul). Törölni a szerkesztőből lehet.
+lejátszóval, a ceruza a szerkesztőt nyitja, **Összeállítom** egy újat.
+
+**A szerkesztő** (2026-12-10) ugyanaz, mint a mezociklus-építő napszerkesztője, egy teljes oldalon:
+- **Fent, a színes fejlécben:** vissza, a „…” alatt **Edzés törlése** (megerősítéssel), az edzés neve (rákoppintva
+  átírható), majd az összesítő kártya nélkül: kb. hány perc, hány gyakorlat, hány technika, hány sorozat, és
+  izmonként egy sáv, hogy hova mennyi sorozat jut.
+- **Gyakorlatonként egy kártya:** húzással átrendezhető, a fogaskerék a beállításokat nyitja, a „…” alatt Csere,
+  Beállítások, Törlés (visszavonható); a sorozat a – és + gombbal, az ismétlés és a tartalék koppintásra állítható.
+- **Speciális technika minden gyakorlaton:** a „+ technika vagy kihívás” gomb ugyanazt a választót nyitja, mint az
+  építőben — a nem ajánlott technikák halványak, mellettük az ok; ha a gyakorlathoz van ajánlás, „Boop ajánlása”.
+- **Lent „Mentés”:** csak akkor aktív, ha van név, legalább egy gyakorlat, és változott valami. Mentetlen változással
+  kilépve rákérdez.
+- **Edzés közben** a lejátszó végrehajtja a beállított technikát, akkor is, ha nincs futó mezociklusod. Kímélő módban
+  és a „Könnyítsük” napon a technika kimarad (mint a mezociklusban); a mezociklus könnyítő hete nem érinti.
+
+Ami kimarad (szándékosan): a heti lapozó, a fülek, a heti keret, a heti AI-megjegyzés és a hiányzó-izom tipp — ezek
+a mezociklus hetéhez tartoznak.
 
 ### Egyedi sport
 
