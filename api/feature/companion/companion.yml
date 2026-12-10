@@ -412,6 +412,32 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/search:
+    get:
+      tags: [Companion]
+      operationId: searchConversations
+      summary: 'mezo-r36n9.315 — search the caller''s chat messages by words (accent/case-insensitive fragment) and by meaning'
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 200 }
+      responses:
+        '200':
+          description: Word hits (newest first) then meaning hits; meaningSkipped when the meaning part could not run
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatSearchResponse' }
+        '400':
+          description: Query shorter than 2 or longer than 200 characters after trimming
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
   /api/companion/file/{fileId}:
     get:
       tags: [Companion]
@@ -1794,6 +1820,27 @@ components:
         id: { type: string, format: uuid }
         name: { type: string }
         pages: { type: integer, nullable: true, description: 'Page count of a PDF; null for other kinds.' }
+    ChatSearchResponse:
+      type: object
+      required: [hits, meaningSkipped]
+      properties:
+        hits: { type: array, items: { $ref: '#/components/schemas/ChatSearchHit' } }
+        meaningSkipped: { type: boolean, description: 'true = the meaning search could not run (embedding unavailable); only word hits are returned.' }
+    ChatSearchHit:
+      type: object
+      required: [conversationId, at, snippet, highlights, kind]
+      properties:
+        conversationId: { type: string, format: uuid }
+        conversationTitle: { type: string, nullable: true }
+        messageId: { type: string, format: uuid, nullable: true, description: 'null = the conversation title matched, no message did.' }
+        role: { type: string, nullable: true, enum: [user, assistant] }
+        at: { type: string, format: date-time }
+        snippet: { type: string }
+        highlights:
+          type: array
+          description: '[start, end) offsets of each match inside snippet, in UTF-16 code units.'
+          items: { type: array, items: { type: integer }, minItems: 2, maxItems: 2 }
+        kind: { type: string, enum: [word, meaning] }
     ChatFileResponse:
       type: object
       required: [fileId, name, readMode]

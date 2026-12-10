@@ -70,6 +70,8 @@ struct BoopTabView: View {
     @State private var recording = false
     @State private var transcribing = false
     @State private var toast: String?
+    /// mezo-r36n9.315: the message a search hit opened, lit up for a moment.
+    @State private var highlighted: String?
     @State private var drawer = false
     @State private var modeOpen = false
     @State private var settings = false
@@ -123,8 +125,25 @@ struct BoopTabView: View {
                 .refreshable { await chat?.refresh() }
                 .background(VK.ground.ignoresSafeArea())
                 .overlay(alignment: .top) { topBar }
-                .onChange(of: chat?.messages.last?.text) { proxy.scrollTo("end", anchor: .bottom) }
-                .onChange(of: chat?.messages.count) { withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
+                .onChange(of: chat?.messages.last?.text) {
+                    if chat?.followsEnd != false { proxy.scrollTo("end", anchor: .bottom) }
+                }
+                .onChange(of: chat?.messages.count) {
+                    guard chat?.followsEnd != false else { return }
+                    withAnimation { proxy.scrollTo("end", anchor: .bottom) }
+                }
+                .onChange(of: chat?.focusMessageId) { _, focus in
+                    guard let focus else { return }
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(120))
+                        if reduceMotion { proxy.scrollTo(focus, anchor: .center) }
+                        else { withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(focus, anchor: .center) } }
+                        withAnimation(.easeOut(duration: 0.2)) { highlighted = focus }
+                        try? await Task.sleep(for: .milliseconds(1500))
+                        if highlighted == focus { withAnimation(.easeOut(duration: 0.4)) { highlighted = nil } }
+                        if chat?.focusMessageId == focus { chat?.focusMessageId = nil }
+                    }
+                }
             }
             VStack(spacing: 8) {
                 if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
@@ -143,7 +162,9 @@ struct BoopTabView: View {
             }
             if drawer, let chat {
                 ChatDrawer(threads: chat.threads, openId: chat.thread?.id,
+                           search: { [chat] q in try await chat.search(q) },
                            onOpen: { t in close { Task { await chat.open(t.id) } } },
+                           onOpenHit: { hit in close { Task { await chat.open(hit.conversationId, focus: hit.messageId) } } },
                            onNew: { close { chat.newThread() } },
                            onRename: { t, title in Task { await chat.rename(t.id, to: title) } },
                            onDelete: { t, forget in Task { if !(await chat.delete(t.id, forgetLearned: forget)) { toast = "Nem sikerült törölni" } } },
@@ -323,6 +344,7 @@ struct BoopTabView: View {
     @ViewBuilder private func conversation(_ chat: ChatStore2) -> some View {
         let newestAnswer = chat.messages.last(where: { !$0.mine })?.id
         ForEach(chat.messages) { m in
+            Group {
             if m.mine {
                 mine(m, chat)
             } else if m.state == .streaming {
@@ -336,6 +358,14 @@ struct BoopTabView: View {
                                onUndo: { item in Task { await chat.undo(item, answerId: m.id) } },
                                onRetry: { retry(m.id) })
                     .transition(.opacity)
+            }
+            }
+            .id(m.id)
+            .background {
+                if highlighted == m.id {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.terheles.opacity(0.16))
+                        .padding(-6).transition(.opacity)
+                }
             }
         }
         if chat.answering, chat.messages.last?.state != .streaming { lookingUp(chat.lookingUp) }

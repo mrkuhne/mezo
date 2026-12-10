@@ -3835,8 +3835,8 @@
     "terulet": [
       "Boop"
     ],
-    "mit_kapsz": "A beszélgetéslistában nemcsak a címekben, hanem a kérdések és válaszok szövegében is kereshetsz.",
-    "munkamenet": ""
+    "mit_kapsz": "A beszélgetéslistában szóra, szórészletre (ékezet nélkül is) és témára is kereshetsz: a találat az üzenet részletét mutatja, koppintásra oda ugrik a beszélgetésben.",
+    "munkamenet": "Keresés a szövegben"
   },
   "mezo-r36n9.316": {
     "cim": "Chat: apró javítások a végső átnézésből",

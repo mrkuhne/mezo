@@ -103,6 +103,22 @@ extension ChatAPI {
         var api = self
         api.uploadPhoto = { _, _ in UUID().uuidString.lowercased() }
         api.uploadFile = { _, f in ChatFileRef(id: UUID().uuidString.lowercased(), name: f.name, pages: 4) }
+        // mezo-r36n9.315: invented search results (the approved spike's texts); `nincs` finds nothing
+        api.search = { q in
+            if q.contains("nincs") { return ChatSearchResult(hits: []) }
+            let day: (Int) -> Date = { Date().addingTimeInterval(-86_400 * Double($0)) }
+            return ChatSearchResult(hits: [
+                ChatSearchHit(conversationId: "p-day", conversationTitle: nil, messageId: "p-q1", at: day(12),
+                              snippet: "…guggolásnál a jobb térdem belső oldala fáj, főleg a mély pontban. Érdemes kihagynom…",
+                              highlights: [[20, 26]], kind: .word),
+                ChatSearchHit(conversationId: "p-day", conversationTitle: nil, messageId: "p-a1", at: day(7),
+                              snippet: "…a térdemre figyelve a kitörést rövidebb lépéssel csinálnám, és…", highlights: [[3, 9]], kind: .word),
+                ChatSearchHit(conversationId: "p-run", conversationTitle: "Futás után", messageId: "p-r1", at: day(57),
+                              snippet: "Mit csináljak, ha a lépcsőn lefelé szúr a lábam?", kind: .meaning),
+                ChatSearchHit(conversationId: "p-web", conversationTitle: "Futócipő", messageId: "p-w1", at: day(79),
+                              snippet: "Lehet, hogy a cipőm miatt fáj a lábam futás után?", kind: .meaning),
+            ])
+        }
         return api
     }
 }

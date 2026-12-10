@@ -84,6 +84,27 @@ public final class ChatStore2 {
         if let thread { await open(thread.id) } else { await openDaily() }
     }
 
+    /// mezo-r36n9.315: the message a search hit opened the conversation at; the list scrolls to it and highlights it.
+    public var focusMessageId: String?
+
+    /// mezo-r36n9.315: words + meaning over every conversation.
+    public nonisolated func search(_ query: String) async throws -> ChatSearchResult { try await api.search(query) }
+
+    /// Opens a conversation at one message (a search hit). `focus == nil` opens it at the end.
+    public func open(_ id: String, focus: String?) async {
+        focusMessageId = nil
+        pendingFocus = focus
+        await open(id)
+        pendingFocus = nil
+        focusMessageId = focus.flatMap { f in messages.contains { $0.id == f } ? f : nil }
+    }
+
+    /// While a search hit's conversation loads: the list must not jump to its end first.
+    public private(set) var pendingFocus: String?
+
+    /// Whether the list may follow the conversation's end right now.
+    public var followsEnd: Bool { pendingFocus == nil && focusMessageId == nil }
+
     public func open(_ id: String) async {
         guard !busy else { return }
         if thread?.id != id {
