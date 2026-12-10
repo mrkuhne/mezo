@@ -7,11 +7,13 @@ import BoopDesign
 
 struct SpikeFigure: View {
     enum Kind: CaseIterable {
-        case battery, cloud, spring, body, lens, bolt, plate, cookie, moon, muscle, pain, stomach, connect, scale
+        case battery, cloud, spring, body, lens, bolt, plate, cookie, moon, muscle, pain, stomach, connect, scale, bulb, dumbbell
     }
     let kind: Kind
     let value: Int          // 1–10
     let hue: Color
+    /// Craving kind (EDES/SOS/ZSIROS/BARMIT) or pain region id; nil = default look.
+    var variant: String? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var f: CGFloat { CGFloat(value - 1) / 9 }
@@ -39,13 +41,15 @@ struct SpikeFigure: View {
         case .lens: lens(t)
         case .bolt: bolt(t)
         case .plate: plate(t)
-        case .cookie: cookie(t)
+        case .cookie: craving(t)
         case .moon: moon(t)
         case .muscle: muscle(t)
         case .pain: pain(t)
         case .stomach: stomach(t)
         case .connect: connect(t)
         case .scale: scale(t)
+        case .bulb: bulb(t)
+        case .dumbbell: dumbbell(t)
         }
     }
 
@@ -144,12 +148,12 @@ struct SpikeFigure: View {
     private func bodyFigure(_ t: Double) -> some View {
         let slump = (1 - f) * 28
         return ZStack {
-            Capsule().fill(shell(hue.opacity(0.85), hue)).frame(width: 46, height: 70).offset(y: 18)
-            Circle().fill(shell(Color(white: 0.98), Color(white: 0.8))).frame(width: 40, height: 40).offset(y: -34 + (1 - f) * 10)
+            Capsule().fill(silver).frame(width: 46, height: 70).offset(y: 18)
+            Circle().fill(shell(Color(white: 1), Color(white: 0.82))).frame(width: 40, height: 40).offset(y: -34 + (1 - f) * 10)
             // arms
-            Capsule().fill(hue.opacity(0.9)).frame(width: 12, height: 44).rotationEffect(.degrees(f > 0.6 ? -40 - sin(t * 3) * 10 : 8))
+            Capsule().fill(Color(white: 0.9)).frame(width: 12, height: 44).rotationEffect(.degrees(f > 0.6 ? -40 - sin(t * 3) * 10 : 8))
                 .offset(x: -28, y: f > 0.6 ? -2 : 18)
-            Capsule().fill(hue.opacity(0.9)).frame(width: 12, height: 44).rotationEffect(.degrees(f > 0.6 ? 40 + sin(t * 3) * 10 : -8))
+            Capsule().fill(Color(white: 0.9)).frame(width: 12, height: 44).rotationEffect(.degrees(f > 0.6 ? 40 + sin(t * 3) * 10 : -8))
                 .offset(x: 28, y: f > 0.6 ? -2 : 18)
             gloss(16, 30).offset(x: -10, y: 4).opacity(0.5)
         }
@@ -181,9 +185,9 @@ struct SpikeFigure: View {
 
     private func bolt(_ t: Double) -> some View {
         ZStack {
-            BoltShape().fill(shell(Color(red: 1, green: 0.95, blue: 0.6).opacity(0.4 + 0.6 * f), hue))
+            BoltShape().fill(shell(Color(red: 1, green: 0.97, blue: 0.6).opacity(0.55 + 0.45 * f), Color(red: 1, green: 0.72, blue: 0.1)))
                 .frame(width: 70, height: 110)
-                .shadow(color: hue.opacity(0.9 * f), radius: 6 + 16 * f * CGFloat(0.8 + 0.2 * sin(t * 9)))
+                .shadow(color: Color(red: 1, green: 0.85, blue: 0.3).opacity(0.9 * f), radius: 6 + 16 * f * CGFloat(0.8 + 0.2 * sin(t * 9)))
             gloss(16, 40).offset(x: -6, y: -22).opacity(0.5)
             ForEach(0..<3, id: \.self) { k in
                 Capsule().fill(.white.opacity(f > 0.5 ? 0.7 : 0)).frame(width: 4, height: 14)
@@ -286,9 +290,11 @@ struct SpikeFigure: View {
             Capsule().fill(Color(white: 0.84)).frame(width: 13, height: 52).rotationEffect(.degrees(14)).offset(x: -34, y: 6)
             Capsule().fill(Color(white: 0.84)).frame(width: 13, height: 52).rotationEffect(.degrees(-14)).offset(x: 34, y: 6)
             let phase = (t * 0.9).truncatingRemainder(dividingBy: 1)
-            Circle().stroke(hue.opacity(0.9 * (1 - phase)), lineWidth: 3).frame(width: 14 + CGFloat(phase) * 46 * (0.5 + f))
-                .offset(x: 10, y: 18)
-            Circle().fill(hue).frame(width: 10 + 8 * f, height: 10 + 8 * f).offset(x: 10, y: 18).shadow(color: hue, radius: 8 * f)
+            let spot = Self.painSpot(variant)
+            Circle().stroke(Color(red: 1, green: 0.3, blue: 0.35).opacity(0.9 * (1 - phase)), lineWidth: 3)
+                .frame(width: 14 + CGFloat(phase) * 46 * (0.5 + f)).offset(x: spot.x, y: spot.y)
+            Circle().fill(Color(red: 1, green: 0.3, blue: 0.35)).frame(width: 10 + 8 * f, height: 10 + 8 * f)
+                .offset(x: spot.x, y: spot.y).shadow(color: .red, radius: 8 * f)
         }
     }
 
@@ -341,11 +347,134 @@ struct SpikeFigure: View {
                 Capsule().fill(silver).frame(width: 116, height: 8)
                 Ellipse().fill(shell(Color(red: 0.6, green: 0.6, blue: 0.68), Color(red: 0.4, green: 0.4, blue: 0.5)))
                     .frame(width: 40, height: 14).offset(x: -52, y: 22)
-                Ellipse().fill(shell(hue.opacity(0.8), hue)).frame(width: 40, height: 14).offset(x: 52, y: 22)
+                Ellipse().fill(shell(Color(red: 1, green: 0.88, blue: 0.45), Color(red: 0.95, green: 0.6, blue: 0.12))).frame(width: 40, height: 14).offset(x: 52, y: 22)
             }
             .rotationEffect(.degrees(tilt)).offset(y: -18)
             Circle().fill(silver).frame(width: 16, height: 16).offset(y: -18)
         }
+    }
+
+    static func painSpot(_ region: String?) -> CGPoint {
+        switch region {
+        case "FEJ": CGPoint(x: 0, y: -48)
+        case "NYAK": CGPoint(x: 0, y: -32)
+        case "VALL": CGPoint(x: 20, y: -26)
+        case "KONYOK": CGPoint(x: 37, y: 6)
+        case "CSUKLO_KEZ": CGPoint(x: 40, y: 28)
+        case "FELSO_HAT": CGPoint(x: -8, y: -14)
+        case "DEREK": CGPoint(x: 0, y: 26)
+        case "CSIPO": CGPoint(x: 16, y: 36)
+        case "HAS": CGPoint(x: 0, y: 12)
+        case "TERD": CGPoint(x: -14, y: 52)
+        case "BOKA_LABFEJ": CGPoint(x: 14, y: 60)
+        default: CGPoint(x: 10, y: 18)
+        }
+    }
+
+    // MARK: fejtisztaság — a light bulb: dark when foggy, lit and glinting when clear
+
+    private func bulb(_ t: Double) -> some View {
+        let lit = f
+        return ZStack {
+            Circle().fill(RadialGradient(colors: [Color(red: 1, green: 0.92, blue: 0.5).opacity(0.85 * lit), .clear],
+                                         center: .center, startRadius: 0, endRadius: 70))
+                .frame(width: 150, height: 150).offset(y: -12)
+                .scaleEffect(1 + 0.05 * lit * CGFloat(sin(t * 2.4)))
+            ForEach(0..<8, id: \.self) { k in
+                Capsule().fill(Color(red: 1, green: 0.9, blue: 0.5)).frame(width: 4, height: 12).offset(y: -66)
+                    .rotationEffect(.degrees(Double(k) * 45 + sin(t) * 4)).offset(y: -12)
+                    .opacity(lit > 0.55 ? Double(lit) : 0)
+            }
+            Circle().fill(RadialGradient(colors: [Color(red: 1, green: 1, blue: 0.85).opacity(0.25 + 0.75 * lit),
+                                                  Color(red: 0.98, green: 0.82, blue: 0.3).opacity(0.15 + 0.85 * lit),
+                                                  Color(white: 0.25).opacity(1 - lit)],
+                                         center: .init(x: 0.4, y: 0.35), startRadius: 2, endRadius: 50))
+                .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 2))
+                .frame(width: 72, height: 72).offset(y: -14)
+            Path { p in
+                p.move(to: CGPoint(x: -10, y: 4)); p.addLine(to: CGPoint(x: -4, y: -8)); p.addLine(to: CGPoint(x: 4, y: 4)); p.addLine(to: CGPoint(x: 10, y: -8))
+            }
+            .stroke(Color(red: 1, green: 0.6, blue: 0.1).opacity(0.3 + 0.7 * lit), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            .offset(x: 70, y: 70).frame(width: 140, height: 140).offset(y: -12)
+            VStack(spacing: 3) {
+                ForEach(0..<3, id: \.self) { _ in RoundedRectangle(cornerRadius: 3).fill(silver).frame(width: 34, height: 7) }
+                Capsule().fill(Color(white: 0.55)).frame(width: 16, height: 6)
+            }
+            .offset(y: 38)
+            Sparkle().fill(.white).frame(width: 18, height: 18).offset(x: -26, y: -40)
+                .opacity(lit > 0.7 ? 0.5 + 0.5 * abs(sin(t * 3)) : 0)
+            Ellipse().fill(.white.opacity(0.6)).frame(width: 18, height: 10).offset(x: -14, y: -32).opacity(0.3 + 0.5 * lit)
+        }
+    }
+
+    // MARK: izomláz — a heavy dumbbell that sinks; a red ache glows around it, stronger with soreness
+
+    private func dumbbell(_ t: Double) -> some View {
+        ZStack {
+            Circle().fill(RadialGradient(colors: [Color(red: 1, green: 0.25, blue: 0.2).opacity(0.9 * f), .clear],
+                                         center: .center, startRadius: 0, endRadius: 64))
+                .frame(width: 136, height: 136)
+                .scaleEffect(1 + 0.14 * f * CGFloat(sin(t * 3)))
+            ZStack {
+                Capsule().fill(silver).frame(width: 96, height: 10)
+                ForEach([-1.0, 1.0], id: \.self) { side in
+                    RoundedRectangle(cornerRadius: 6).fill(shell(Color(white: 0.45), Color(white: 0.18)))
+                        .frame(width: 18, height: 52).offset(x: CGFloat(side) * 36)
+                    RoundedRectangle(cornerRadius: 5).fill(shell(Color(white: 0.4), Color(white: 0.15)))
+                        .frame(width: 12, height: 38).offset(x: CGFloat(side) * 50)
+                }
+                Ellipse().fill(.white.opacity(0.35)).frame(width: 30, height: 4).offset(y: -2)
+            }
+            .rotationEffect(.degrees(-8 * f + sin(t * 1.2) * (2 + 4 * f)))
+            .offset(y: 6 + 12 * f + CGFloat(sin(t * 1.6)) * 2)
+        }
+    }
+
+    // MARK: sóvárgás — the treat follows the chosen kind: sweet cookie, salty pretzel, fatty fries, anything = cookie
+
+    @ViewBuilder private func craving(_ t: Double) -> some View {
+        switch variant {
+        case "SOS": pretzel(t)
+        case "ZSIROS": fries(t)
+        default: cookie(t)
+        }
+    }
+
+    private func pretzel(_ t: Double) -> some View {
+        ZStack {
+            ForEach([-1.0, 1.0], id: \.self) { side in
+                Circle().stroke(shell(Color(red: 0.85, green: 0.52, blue: 0.22), Color(red: 0.55, green: 0.3, blue: 0.1)), lineWidth: 14)
+                    .frame(width: 52, height: 52).offset(x: CGFloat(side) * 20, y: -6)
+            }
+            Path { p in p.move(to: CGPoint(x: -38, y: 34)); p.addQuadCurve(to: CGPoint(x: 38, y: 34), control: CGPoint(x: 0, y: -40)) }
+                .stroke(Color(red: 0.7, green: 0.42, blue: 0.16), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .offset(x: 70, y: 70).frame(width: 140, height: 140)
+            ForEach(0..<7, id: \.self) { k in
+                RoundedRectangle(cornerRadius: 1).fill(.white).frame(width: 4, height: 4)
+                    .offset(x: CGFloat(cos(Double(k) * 1.3)) * 34, y: CGFloat(sin(Double(k) * 1.9)) * 22 - 6)
+            }
+        }
+        .rotationEffect(.degrees(sin(t * (2 + 6 * f)) * Double(4 + 12 * f)))
+        .scaleEffect(0.85 + 0.15 * f)
+    }
+
+    private func fries(_ t: Double) -> some View {
+        ZStack {
+            ForEach(0..<6, id: \.self) { k in
+                RoundedRectangle(cornerRadius: 3).fill(shell(Color(red: 1, green: 0.88, blue: 0.4), Color(red: 0.95, green: 0.68, blue: 0.18)))
+                    .frame(width: 11, height: 64)
+                    .rotationEffect(.degrees(Double(k - 3) * 7))
+                    .offset(x: CGFloat(k - 3) * 11 + 5, y: -24 - CGFloat(abs(sin(t * 2 + Double(k)))) * 4 * f)
+            }
+            Path { p in
+                p.move(to: CGPoint(x: -38, y: -6)); p.addLine(to: CGPoint(x: 38, y: -6))
+                p.addLine(to: CGPoint(x: 28, y: 52)); p.addLine(to: CGPoint(x: -28, y: 52)); p.closeSubpath()
+            }
+            .fill(shell(Color(red: 1, green: 0.35, blue: 0.3), Color(red: 0.78, green: 0.12, blue: 0.14)))
+            .offset(x: 70, y: 70).frame(width: 140, height: 140)
+            gloss(14, 30).offset(x: -16, y: 18).opacity(0.4)
+        }
+        .rotationEffect(.degrees(sin(t * (2 + 6 * f)) * Double(3 + 8 * f)))
     }
 }
 

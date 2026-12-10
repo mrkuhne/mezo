@@ -63,14 +63,14 @@ enum SpikeItems {
         SpikeItem(id: "stress", label: "Feszültség", question: "Mennyire vagy feszült?", low: "Nyugodt", high: "Túlfeszült",
                   a: rgb(0.70, 0.84, 1), b: rgb(0.36, 0.56, 0.98), c: rgb(0.12, 0.18, 0.45), figure: .spring, start: 4,
                   today: [(7.6, 5), (12.66, 3)], weekAvg: 5),
-        SpikeItem(id: "body", label: "Fizikai fáradtság", question: "Mennyire friss a tested?", low: "Fáradt, nehéz", high: "Friss",
+        SpikeItem(id: "body", label: "Fizikai fáradtság", question: "Mennyire fáradt a tested?", low: "Nagyon fáradt", high: "Egyáltalán nem",
                   a: rgb(0.55, 0.92, 0.70), b: rgb(0.13, 0.72, 0.50), c: rgb(0.04, 0.30, 0.24), figure: .body, start: 6,
                   today: [(7.6, 5), (12.66, 6)], weekAvg: 5.8),
         SpikeItem(id: "mental", label: "Fejtisztaság", question: "Mennyire tiszta a fejed?", low: "Köd", high: "Éles",
-                  a: rgb(0.78, 0.72, 1), b: rgb(0.43, 0.36, 0.95), c: rgb(0.16, 0.12, 0.42), figure: .lens, start: 6,
+                  a: rgb(0.78, 0.72, 1), b: rgb(0.43, 0.36, 0.95), c: rgb(0.16, 0.12, 0.42), figure: .bulb, start: 6,
                   today: [(7.6, 6), (12.66, 7)], weekAvg: 6),
         SpikeItem(id: "motivation", label: "Motiváció", question: "Mennyi kedved van a mai dolgaidhoz?", low: "Semmi", high: "Tele vagyok vele",
-                  a: rgb(1, 0.92, 0.45), b: rgb(0.96, 0.72, 0.10), c: rgb(0.45, 0.30, 0.04), figure: .bolt, start: 7,
+                  a: rgb(0.86, 0.62, 1), b: rgb(0.58, 0.30, 0.90), c: rgb(0.20, 0.08, 0.38), figure: .bolt, start: 7,
                   today: [(7.6, 6), (12.66, 8)], weekAvg: 6.2),
         SpikeItem(id: "hunger", label: "Éhség", question: "Mennyire vagy éhes most?", low: "Egyáltalán nem", high: "Nagyon",
                   a: rgb(0.80, 0.95, 0.45), b: rgb(0.50, 0.78, 0.20), c: rgb(0.18, 0.32, 0.08), figure: .plate, start: 4,
@@ -81,15 +81,15 @@ enum SpikeItems {
         SpikeItem(id: "rested", label: "Kipihentség", question: "Mennyire pihented ki magad éjjel?", low: "Egyáltalán nem", high: "Teljesen",
                   a: rgb(0.75, 0.80, 1), b: rgb(0.40, 0.46, 0.85), c: rgb(0.10, 0.12, 0.32), figure: .moon, start: 6),
         SpikeItem(id: "soreness", label: "Izomláz", question: "Mennyire van izomlázad?", low: "Nincs", high: "Nagyon erős",
-                  a: rgb(1, 0.70, 0.62), b: rgb(0.93, 0.40, 0.32), c: rgb(0.40, 0.10, 0.10), figure: .muscle, start: 3),
-        SpikeItem(id: "pain", label: "Fájdalom", question: "Fáj valami? Mennyire?", low: "Alig", high: "Nagyon",
+                  a: rgb(0.74, 0.78, 0.88), b: rgb(0.40, 0.45, 0.58), c: rgb(0.12, 0.14, 0.22), figure: .dumbbell, start: 3),
+        SpikeItem(id: "pain", label: "Fájdalom", question: "Fáj valami?", low: "Alig", high: "Nagyon",
                   a: rgb(1, 0.66, 0.72), b: rgb(0.90, 0.30, 0.42), c: rgb(0.36, 0.08, 0.16), figure: .pain, start: 2),
         SpikeItem(id: "digestion", label: "Emésztés", question: "Hogy érzi magát most a gyomrod?", low: "Nehéz, puffadt", high: "Könnyű, rendben",
                   a: rgb(0.70, 0.95, 0.78), b: rgb(0.30, 0.74, 0.50), c: rgb(0.06, 0.28, 0.18), figure: .stomach, start: 7),
         SpikeItem(id: "connection", label: "Kapcsolódás", question: "Mennyire érezted magad ma kapcsolódva másokhoz?", low: "Egyedül", high: "Nagyon",
                   a: rgb(0.62, 0.92, 0.95), b: rgb(0.16, 0.66, 0.78), c: rgb(0.04, 0.24, 0.30), figure: .connect, start: 6),
         SpikeItem(id: "day", label: "A nap mérlege", question: "Milyen volt a napod összességében?", low: "Nagyon rossz", high: "Nagyon jó",
-                  a: rgb(1, 0.86, 0.55), b: rgb(0.90, 0.62, 0.20), c: rgb(0.36, 0.22, 0.06), figure: .scale, start: 7),
+                  a: rgb(0.60, 0.90, 0.95), b: rgb(0.15, 0.55, 0.70), c: rgb(0.04, 0.20, 0.28), figure: .scale, start: 7),
     ]
 }
 
@@ -125,6 +125,21 @@ struct SpikeQuestionFlow: View {
     @State private var index: Int
     @State private var value: Int
     @State private var dragBase: Int?
+    @State private var painYes = false
+    @State private var picked: [String] = []
+
+    static let cravingKinds = [("EDES", "Édes"), ("SOS", "Sós"), ("ZSIROS", "Zsíros"), ("BARMIT", "Bármit")]
+    static let painRegions = [("FEJ", "Fej"), ("NYAK", "Nyak"), ("VALL", "Váll"), ("KONYOK", "Könyök"), ("CSUKLO_KEZ", "Csukló, kéz"),
+                              ("FELSO_HAT", "Felső hát"), ("DEREK", "Derék"), ("CSIPO", "Csípő"), ("HAS", "Has"), ("TERD", "Térd"),
+                              ("BOKA_LABFEJ", "Boka, lábfej"), ("EGYEB", "Egyéb")]
+    private var painGate: Bool { item.id == "pain" && !painYes }
+    private var chips: [(String, String)] {
+        switch item.id {
+        case "craving": Self.cravingKinds
+        case "pain" where painYes: Self.painRegions
+        default: []
+        }
+    }
 
     init(onDone: @escaping () -> Void) {
         self.onDone = onDone
@@ -150,22 +165,47 @@ struct SpikeQuestionFlow: View {
                     }
                     .padding(.horizontal, 28).padding(.top, 16)
                     .id(index).transition(.opacity)
-                    SpikeFigure(kind: item.figure, value: value, hue: item.b)
+                    SpikeFigure(kind: item.figure, value: painGate ? 1 : value, hue: item.b, variant: picked.last)
                         .padding(.top, 8)
                         .id("fig\(index)").transition(.scale(scale: 0.8).combined(with: .opacity))
                     Spacer(minLength: 0)
-                    dialView(size: dial)
-                    HStack {
-                        Text(item.low); Spacer(); Text(item.high)
+                    if painGate {
+                        HStack(spacing: 12) {
+                            VKButton("Nem", primary: false) { advance() }
+                            VKButton("Igen") { withAnimation(.easeInOut(duration: 0.35)) { painYes = true } }
+                        }
+                        .padding(.horizontal, 28)
+                        Spacer(minLength: 8)
+                        VKButton("Kihagyom", primary: false) { advance() }.frame(width: 160).padding(.bottom, 12)
+                    } else {
+                        if !chips.isEmpty {
+                            ChipFlow(spacing: 8) {
+                                ForEach(chips, id: \.0) { chip in
+                                    VKChip(chip.1, on: picked.contains(chip.0)) {
+                                        withAnimation(.spring(response: 0.3)) {
+                                            if let i = picked.firstIndex(of: chip.0) { picked.remove(at: i) } else { picked.append(chip.0) }
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20).padding(.bottom, 6)
+                            if item.id == "pain" {
+                                Text("Hol fáj? Aztán: mennyire?").font(.footnote).foregroundStyle(.white.opacity(0.7))
+                            }
+                        }
+                        dialView(size: chips.isEmpty ? dial : dial * 0.72)
+                        HStack {
+                            Text(item.low); Spacer(); Text(item.high)
+                        }
+                        .font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.75))
+                        .padding(.horizontal, 40).padding(.top, -6)
+                        Spacer(minLength: 8)
+                        HStack(spacing: 10) {
+                            VKButton("Kihagyom", primary: false) { advance() }.frame(width: 140)
+                            VKButton(index == items.count - 1 ? "Kész" : "Tovább") { advance() }
+                        }
+                        .padding(.horizontal, 20).padding(.bottom, 12)
                     }
-                    .font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.75))
-                    .padding(.horizontal, 40).padding(.top, -6)
-                    Spacer(minLength: 8)
-                    HStack(spacing: 10) {
-                        VKButton("Kihagyom", primary: false) { advance() }.frame(width: 140)
-                        VKButton(index == items.count - 1 ? "Kész" : "Tovább") { advance() }
-                    }
-                    .padding(.horizontal, 20).padding(.bottom, 12)
                 }
             }
         }
@@ -226,6 +266,8 @@ struct SpikeQuestionFlow: View {
         withAnimation(.easeInOut(duration: 0.45)) {
             index += 1
             value = items[index].start
+            painYes = false
+            picked = []
         }
     }
 }
@@ -296,11 +338,16 @@ struct SpikeSummary: View {
         .animation(.easeInOut(duration: 0.3), value: mood)
         .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 22)
         .frame(maxWidth: .infinity)
-        .background {
-            let (light, strong) = mood.tint
-            SpikeMeshGround(a: light.opacity(0.9), b: strong, c: strong.opacity(0.35))
-                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36))
-                .ignoresSafeArea(edges: .top)
+        .background { VKHeroPanel(tone: heroTone).animation(.easeInOut(duration: 0.6), value: mood) }
+    }
+
+    private var heroTone: VKHeroTone {
+        switch mood {
+        case .ragyogo, .lendületes, .elegedett, .izomlazas: .terheles
+        case .nyugodt, .kapcsolodo, .kiegyensulyozott: .regeneracio
+        case .kimerult, .almos, .kodos, .lehangolt: .alvas
+        case .feszult, .fajos: .naplo
+        case .ehes, .sovargo: .kaja
         }
     }
 
