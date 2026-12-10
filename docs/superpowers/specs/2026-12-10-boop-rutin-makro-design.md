@@ -195,3 +195,24 @@ intensity, and the weekly sport minutes. It checks in this order and stops at th
 The exact plate drawing, the card spacing, and the amber warning tint, all inside the Étel look. The AI prompt
 wording. The fit tolerance for a recipe to count as „fitting”: within 10 percentage points of the window's
 carbohydrate share, and within the keto cap.
+
+## Calls made after the builder check (session's)
+
+- **Order of the maths:** protein floor 1.6 g/kg → fat floor 0.6 g/kg → protein above the floor → fat at the style's
+  share (never under the floor) → carbohydrate is the remainder, never below 0. When carbohydrate is squeezed (under
+  2 g/kg, or keto at low kcal), a quiet „szűk” line explains it. Card grams always show the clamped numbers.
+- `low_carb` is fat 40 % with carbohydrate as the remainder; `balanced` is fat 30 %.
+- The custom slider's lower end is max(20 %, the fat floor as a share of kcal), computed live.
+- Protein g/kg is per kg of body weight on screen; the engine's existing lean-mass path stays inside.
+- **"Intense sport"** is the sports step's hard intensity, or the endurance sport type. It is defined once on the
+  server and used both for the recommendation and the keto warning.
+- **Keto's 50 g cap is per day.** It is never a weekly average, and the cycle modes cannot exceed it.
+- **"Average day"** is the weekly mean of the day targets.
+- **Without a Rutin:** the Étel room shows the current style read-only, with a link that opens the Rutin wizard.
+  Existing presets stay valid; `low_fat` shows as Egyéni.
+- **Modify mode** opens on his stored style, not on the recommendation. An untouched step writes nothing.
+- **Saved drafts:** the draft version is bumped and the step index migrated (+1 from „Így oszlik el a heted”
+  onwards). A missing style means "the recommendation".
+- **The Boop recipe fill** runs once per visit to the Receptek step, with at most 6 AI calls. The plan names this
+  spend in „Amire most adsz engedélyt”.
+- The step counter shows 21.
