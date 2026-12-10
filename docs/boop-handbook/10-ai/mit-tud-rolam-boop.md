@@ -23,6 +23,10 @@ A fiók lapról és a Boop beszélgetés beállításaiból nyílik a **Mit tud 
   háttérelemzés). Alatta a **„Legutóbb ehhez kellett”** rész sorolja: dátum, hely, és beszélgetésnél a te kérdésed.
   A „Honnan tudom” rész a forrást idézi, alul pedig három gomb van: **Javítom · Most ne használd · Felejtsd el**.
 - Felejtés után 6 másodpercig van **Visszavonom**; csak utána törli ténylegesen.
+- **Most ne tanulj:** az oldal alján egy kapcsoló. Bekapcsolva megkérdezi, meddig: **ma estig · holnap reggelig ·
+  amíg vissza nem kapcsolom**, és kiírja az ígéretet: „Amíg szünetel a tanulás, magamtól semmit nem jegyzek meg — és
+  abból, amit közben mondasz vagy írsz, később sem tanulok.” Amíg szünetel, az oldal tetején és a Boop beszélgetés
+  fejlécében egy sáv mutatja („Szünetel a tanulás · eddig: holnap 7:00”), egy érintéssel **Újra tanulhatsz**.
 
 ## Hogyan működik
 1. Az oldal először a telefonon tárolt utolsó állapotot mutatja (kapcsolat nélkül is), mögötte frissít.
@@ -31,23 +35,30 @@ A fiók lapról és a Boop beszélgetés beállításaiból nyílik a **Mit tud 
 3. A használat a memória napló tárolt kiválasztásaiból jön (melyik tényt melyik szöveghez vette elő).
 4. A megerősítés eggyel növeli a tény megerősítéseinek számát, és megjegyzi, hogy te erősítetted meg: ettől „erős” lesz.
 5. Kapcsolat nélkül az oldal olvasható, de nem lehet rajta változtatni.
+6. A szünetet a szerver tartja nyilván. Közben Boop válaszol, de a beszélgetésből, naplóból, hálából, döntésekből,
+   napi kérdésekből és edzésjegyzetekből semmit nem jegyez meg; az éjszakai feldolgozások (összefoglalók, emberek,
+   minták, heti tanulságok) is kihagyják a szünet alatt írt dolgokat — később is. A beszélgetés becsületesen
+   megmondja, hogy most nem jegyez meg semmit. Az, hogy te kifejezetten megerősítesz egy tényt, szünet alatt is működik.
+7. Ha lejár az idő, a tanulás magától újraindul, és Boop szól: „Újra figyelek”. Ha a „amíg vissza nem kapcsolom”
+   szünet 3 napja tart, egyszer megkérdezi, maradjon-e így.
 
 ## Miért így
 A végtelen lista unalmas és áttekinthetetlen lett volna (tulajdonosi döntés: polcok és színes csoportok, 2026-12-10).
 A tények 80%-át Boop csak egyszer hallotta, ezért kell egy gyors, játékos megerősítés.
 
 ## Beállítások
-Nincs külön beállítás. A „Most ne tanulj” kapcsoló a második kiadással jön.
+A „Most ne tanulj” kapcsoló és az időtartama (lásd fent).
 
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|
 | knowledge_fact | a tények; új mező: mikor erősítetted meg te |
 | knowledge_portrait | az „Így ismerlek” szöveg és a csoportok, felhasználónként egy sor |
+| learning_pause | a tanulás szünetei: mikor kezdődött, meddig tart, mikor és hogyan ért véget |
 | memory_retrieval_run / memory_retrieval_result | melyik tényt mikor, melyik szöveghez vette elő (csak olvassuk) |
 
 ## Mi jön még
-- „Most ne tanulj”: a tanulás szüneteltetése egy kapcsolóval (második kiadás).
+- A tény-jelöltek gyorsabb elbírálása az „A heted” oldalon.
 
 ## Mi marad ki
 - A jelöltek jóváhagyása itt nincs: az „A heted” oldalra kerül.
