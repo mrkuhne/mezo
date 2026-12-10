@@ -582,6 +582,11 @@ mezo:
       # mezo.character.team-chat.expiry-cron); off = the TeamChatExpiryJob bean does not exist
       team-chat-expiry-job:
         enabled: true
+      # "Most ne tanulj" (mezo-rrjxe): stamps expired learning pauses, sends "Újra figyelek" and the 3-day
+      # reminder of an open-ended pause; off = the LearningPauseExpiryJob bean does not exist
+      learning-pause-expiry-job:
+        enabled: true
+        cron: "0 */10 * * * *"
       # Csapatfal érettség-görbe nightly snapshot (mezo-a9bo7.11, schedule:
       # mezo.character.maturity.cron); off = the CharacterMaturityJob bean does not exist
       character-maturity-job:

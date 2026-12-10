@@ -72,7 +72,12 @@ public enum AppNotificationKind {
     /** mezo-3n2so Task 6: the Monday adaptive-review run's own bell — a worth-saying learned week
      *  (the {@link io.mrkuhne.mezo.feature.goal.engine.service.WeeklyCardPolicy} the weekly-summary
      *  card already uses). Feed-only (familyKey null), like the other weekly summaries. */
-    EXPENDITURE_WEEK("expenditure_week", null, "/fuel/tanulas");
+    EXPENDITURE_WEEK("expenditure_week", null, "/fuel/tanulas"),
+    /** mezo-rrjxe ("Most ne tanulj"): a timed learning pause ended by itself - "Újra figyelek". Feed-only
+     *  (familyKey null): never a phone buzz, least of all at night. */
+    LEARNING_RESUMED("learning_resumed", null, "/me/tanulas"),
+    /** mezo-rrjxe: an open-ended pause is still on after 3 days - ONE gentle reminder, feed-only. */
+    LEARNING_PAUSE_REMINDER("learning_pause_reminder", null, "/me/tanulas");
 
     /** Final review I3 (mezo-a9bo7.25): the dedup-key suffix a producer appends when its row may
      *  ring inside the quiet window (a library entry's {@code quietHoursExempt}). The feed-anchored
