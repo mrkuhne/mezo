@@ -48,6 +48,8 @@ class LearningPauseTaintIT extends AbstractIntegrationTest {
     @Autowired private MemoryEmbeddingWriter writer;
     @Autowired private JournalEntryRepository journalRepository;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewContextSources weeklyContext;
+    @Autowired private io.mrkuhne.mezo.feature.character.service.CharacterSignalReads signalReads;
     @Autowired private UserPopulator users;
     @Autowired private JournalPopulator journal;
     @Autowired private AiConversationPopulator conversations;
@@ -152,5 +154,34 @@ class LearningPauseTaintIT extends AbstractIntegrationTest {
         assertThat(repairQuery.changed(owner, today, "v-test", 50)).extracting(MemorySourceRepairQuery.Source::id)
                 .doesNotContain(answer.getId());
         assertThat(List.of(answer.getId())).isNotEmpty();
+    }
+
+    @Test
+    void anOldJournalAndDecisionEditedDuringAPause_neverFeedTheWeeklyReviewContextOrTheCharacterDetectors() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = LocalDate.now().minusDays(1);
+        Instant now = Instant.now();
+        var entry = journal.createEntry(owner, day, "Egyszeru nap, semmi extra.", "quickinput");
+        var decision = journal.createDecision(owner, day, "Egyszeru dontes arrol hogy mit fozzek.", day.plusDays(7), "ctx");
+        var control = journal.createEntry(owner, day, "Kontroll bejegyzes a tavaszi kirandulasrol.", "quickinput");
+        for (UUID id : List.of(entry.getId(), decision.getId(), control.getId())) {
+            backdater.backdate(id == decision.getId() ? "decision_entry" : "journal_entry", id, now.minus(5, ChronoUnit.HOURS));
+        }
+        LearningPauseEntity pause = pauses.open(owner, now.minus(1, ChronoUnit.HOURS));
+        jdbc.update("update journal_entry set text = 'Titkos kajaktura a Balatonon szunet kozben' where id = ?", entry.getId());
+        jdbc.update("update decision_entry set decision_text = 'Titkos dontes a hajovasarlasrol szunet kozben' where id = ?",
+                decision.getId());
+        pauses.closeNow(pause);
+
+        LocalDate weekStart = day.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        String ctx = weeklyContext.render(owner, weekStart, weekStart.plusDays(6),
+                weekStart.atStartOfDay(LearningPauseService.ZONE).toInstant(),
+                weekStart.plusDays(7).atStartOfDay(LearningPauseService.ZONE).toInstant());
+        assertThat(ctx).contains("tavaszi kirandulas").doesNotContain("kajaktura").doesNotContain("hajovasarlas");
+
+        var input = signalReads.gather(owner, LocalDate.now());
+        assertThat(input.journalTexts().values().stream().flatMap(List::stream).toList())
+                .anyMatch(t -> t.contains("tavaszi")).noneMatch(t -> t.contains("kajaktura"));
+        assertThat(input.trend().decisions()).extracting(d -> d.textPreview()).noneMatch(t -> t != null && t.contains("hajovasarlas"));
     }
 }

@@ -187,7 +187,8 @@ public class WeeklyReviewContextSources {
         List<JournalEntryEntity> entries = new ArrayList<>(journalEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         userId, weekStart, weekEnd).stream()
-                .filter(e -> !pausedDays.contains(e.getOccurredOn()) && !paused.test(e.getCreatedAt()))
+                .filter(e -> !pausedDays.contains(e.getOccurredOn()) && !paused.test(e.getCreatedAt())
+                        && !learningPause.isTainted("journal_entry", e.getId()))
                 .toList());
         if (entries.isEmpty()) {
             return;
@@ -209,7 +210,8 @@ public class WeeklyReviewContextSources {
         var paused = pausedRecords(userId, weekStart);
         for (DecisionEntryEntity decision : decisionEntryRepository
                 .findByCreatedByAndDecidedOnBetweenAndDeletedFalseOrderByDecidedOnAsc(userId, weekStart, weekEnd)) {
-            if (pausedDays.contains(decision.getDecidedOn()) || paused.test(decision.getCreatedAt())) {
+            if (pausedDays.contains(decision.getDecidedOn()) || paused.test(decision.getCreatedAt())
+                    || learningPause.isTainted("decision_entry", decision.getId())) {
                 continue;
             }
             lines.add("- meghozva " + decision.getDecidedOn() + ": "
@@ -218,7 +220,8 @@ public class WeeklyReviewContextSources {
         for (DecisionEntryEntity decision : decisionEntryRepository
                 .findByCreatedByAndReviewedAtGreaterThanEqualAndReviewedAtLessThanAndDeletedFalseOrderByReviewedAtAsc(
                         userId, since.plusSeconds(1), until)) {
-            if (paused.test(decision.getCreatedAt()) || pausedDays.contains(decision.getDecidedOn())) {
+            if (paused.test(decision.getCreatedAt()) || pausedDays.contains(decision.getDecidedOn())
+                    || learningPause.isTainted("decision_entry", decision.getId())) {
                 continue;
             }
             // the rating is null until the user gives one — an ungraded review says so, it does

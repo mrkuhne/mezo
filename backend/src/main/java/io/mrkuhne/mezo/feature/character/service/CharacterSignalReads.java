@@ -217,7 +217,7 @@ public class CharacterSignalReads {
         for (JournalEntryEntity entry : journalEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         owner, windowStart, day)) {
-            if (pausedJournal.test(entry.getCreatedAt())) {
+            if (pausedJournal.test(entry.getCreatedAt()) || learningPause.isTainted("journal_entry", entry.getId())) {
                 continue;
             }
             journalTexts.computeIfAbsent(entry.getOccurredOn(), k -> new ArrayList<>())
@@ -980,7 +980,8 @@ public class CharacterSignalReads {
         for (DecisionEntryEntity e : decisionEntryRepository
                 .findByCreatedByAndDeletedFalseOrderByDecidedOnDescCreatedAtDesc(owner)) {
             LocalDate writtenOn = localDate(e.getCreatedAt());
-            if (writtenOn == null || writtenOn.isAfter(day) || pausedDecisions.test(e.getCreatedAt())) {
+            if (writtenOn == null || writtenOn.isAfter(day) || pausedDecisions.test(e.getCreatedAt())
+                    || learningPause.isTainted("decision_entry", e.getId())) {
                 continue;
             }
             LocalDate reviewedOn = localDate(e.getReviewedAt());
@@ -1009,7 +1010,8 @@ public class CharacterSignalReads {
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(
                         owner, from, to)) {
             LocalDate writtenOn = localDate(e.getCreatedAt());
-            if (writtenOn != null && writtenOn.isAfter(to) || pausedGratitude.test(e.getCreatedAt())) {
+            if (writtenOn != null && writtenOn.isAfter(to) || pausedGratitude.test(e.getCreatedAt())
+                    || learningPause.isTainted("gratitude_entry", e.getId())) {
                 continue;
             }
             out.add(new DetectorInput.GratitudePoint(e.getOccurredOn(), writtenOn, e.getLifeArea()));
