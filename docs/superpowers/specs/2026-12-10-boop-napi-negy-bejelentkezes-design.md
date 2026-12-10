@@ -220,6 +220,66 @@ The single „Bejelentkezés" card (`NaploCheckinCard`) becomes a four-segment s
 - Past days show the same strip read-only (missed ones with *Pótlom* within the existing 7-day window).
 - Keeps the existing *Napzárás* entry in the evening.
 
+### 5.7 Simulator spike outcome — binding, supersedes §5.3/§5.4 where they differ (owner, 2026-12-10)
+
+Spike: branch `feat/boop-napi-negy-bejelentkezes`, `ios/Boop/Spike/CheckinSpike*.swift` (DEBUG, `-checkinSpike
+kerdes|osszegzo|naplo|figurak`), three owner rounds; owner OK „Jó, jöhet a terv". The spike is the executable look;
+the build moves its code into the real screens and deletes the spike folder.
+
+**Question screens**
+- **Every item has its own drawn figure** (owner: „nagyon tetszenek … legyen mindegyiknek saját és picit mozogjanak
+  is"). The figures are **drawn in SwiftUI** (shapes + gradients + gloss, the 3D icon set's light and shadow), not SVG
+  assets, because they react continuously to the dial; each has a value state (1–10) **and** a gentle time loop
+  (`TimelineView`), Reduce Motion → value state only. The set (spike `SpikeFigure.Kind`):
+  energia — battery filling, bubbles, bolt when full · hangulat — sun behind a cloud, rays turning, rain when low ·
+  feszültség — stacked-ring spring, trembling when tense, slow bounce when calm · fizikai fáradtság — white little
+  figure, slumped → waving · fejtisztaság — **light bulb**, dark → lit, rays, glint · motiváció — yellow bolt on a
+  **violet** ground · éhség — plate emptying, steam, fork tapping · sóvárgás — **follows the chosen kind**: édes =
+  cookie, sós = pretzel, zsíros = fries, bármit = cookie · kipihentség — moon with twinkling stars → rising sun ·
+  izomláz — **dumbbell** sinking, red ache glow pulsing stronger, on a **slate** ground · fájdalom — body outline,
+  the red pulse **moves to the chosen region** · emésztés — tummy, bubbly/yellowish → calm/green with a smile ·
+  kapcsolódás — two orbiting dots drawing closer · a nap mérlege — balance tipping to a **gold** pan on a **teal**
+  ground. Hue pairs per item as in the spike's `SpikeItems.all` (chosen for contrast with each figure).
+- **„Fizikai fáradtság"** copy: question „Mennyire fáradt a tested?", anchors „Nagyon fáradt" … „Egyáltalán nem"
+  (higher = better, unchanged polarity; owner did not understand „friss test").
+- **Pain**: first „Fáj valami?" with *Nem* / *Igen* (Nem = `pain=false`, next item); *Igen* → region chips (the 12
+  regions) + the intensity dial, figure pulse at the region.
+- **Craving**: the kind chips (Édes, Sós, Zsíros, Bármit) on the screen with the dial.
+- **Back**: from the second item the top-left button is a back arrow to the previous question; a swipe right from the
+  left edge does the same; answers given so far are kept (owner: „nem tudok visszalépni"). On the first item it closes.
+- Dial ~62 % of the width (smaller when chips are shown), swipe + tap-to-value.
+
+**Summary screen**
+- **Hero = Boop's mood**, not the four-ring (owner: „túl nagy a hero és nem mond semmit … cuki kis animated mozgás
+  booptól ami attól függően változik, hogy milyen összesítéseket logoltál … legalább 10 státusz"). Boop's sun face
+  („Napszem", `VKBoopFace` look) with its own eyes, mouth, motion and props per state; title + one „why" sentence
+  built from the answers; the four moments as tiny pills next to „DÉLBEN · 12:40". Background: **`VKHeroPanel`**
+  (the Ma page's top band, owner: „mint a Ma oldalon"), tone by state.
+- **15 states, picked by priority** (first match wins; spike `SpikeMood.pick`; thresholds are a starting point,
+  builder may tune with tests):
+  1 Fájós nap — pain intensity ≥ 5 · 2 Feszült vagy — stress ≥ 7 · 3 Lemerültél — energy ≤ 3 and body ≤ 4 ·
+  4 Ködös a fejed — mental ≤ 3 · 5 Borús hangulat — mood ≤ 3 · 6 Korog a gyomrod — hunger ≥ 8 · 7 Nasira vágysz —
+  craving ≥ 7 · 8 Izomlázas vagy — morning, soreness ≥ 6 · 9 Álmos vagy — rested ≤ 3 · 10 Ragyogó formában —
+  energy ≥ 8, mood ≥ 8, stress ≤ 3 · 11 Lendületben vagy — energy ≥ 7, motivation ≥ 7 · 12 Jó napod volt —
+  evening, day ≥ 8 · 13 Jó volt emberek közt — evening, connection ≥ 8 · 14 Nyugodt vagy — stress ≤ 3, mood ≥ 6 ·
+  15 Kiegyensúlyozott — otherwise.
+  The „why" sentence is assembled on the phone from the deciding answers plus a comparison when available (today's
+  earlier answer, the item's 7-day average from the ledger): e.g. „8-as feszültség, magasabb a heti 5-ös átlagodnál".
+  Pure function, unit-tested; no model call. Boop's cheap-model reaction (§5.4, owner: „egy pici AI szöveg") is shown
+  as Boop's card **under the hero** (between the hero and the chart pager) when it arrives; the rule-built „why" in the
+  hero shows at once and offline.
+- **Charts = a screen-to-screen pager, no card** (owner: „ne csak energia … carousel és screen to screen ne kártya …
+  halványan mutatjuk mi van balra és jobbra … középre van scrollozva energiára"): pages in order Hangulat ·
+  Feszültség · **Energia (opens here)** · Fejtisztaság · Fizikai fáradtság · Motiváció · Éhség · Sóvárgás; each page
+  ~84 % wide, neighbours peek at 32 % opacity, scaled 0.9; content: the item label + a trend phrase (vs. the week
+  average), today's latest value large, today's answers as connected dots over 06–22, the week average dashed; the
+  energy page also draws Boop's predicted curve. A name strip under the pager (current lit, tap to jump).
+- **Info pager** (*Amit most kiszámoltunk* · *Boop tanul rólad* · *Javaslat*) uses the same peeking pager (cards),
+  dots under it. Contents as §5.4.
+- Then „Mondj hozzá egy mondatot" and *Kész*.
+
+**Napló „Mai négy"** as in the spike (§5.6 unchanged).
+
 ## 6. Prior art (researcher, 2026-12-10)
 
 - **EMA burden** — prompts per day did not predict compliance; **items per prompt did** (JMIR 2024 factorial trial
