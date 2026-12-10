@@ -3505,7 +3505,7 @@
     "cim": "A chat részlet-lapjai grafikával nyitnak, a hosszú tartalom saját oldalon",
     "datum": "2026-12-10",
     "terulet": "Boop chat",
-    "levaltotta": null,
+    "levaltotta": "—",
     "suly": "kicsi",
     "valasztas": "Előbb összecsukható csoportok, majd előnézet + saját oldal a hosszú tartalomnak, végül teljes újrarajzolás: témakör-gyűrű, „Így néztem utána” útvonal, szakértői arcok, emlék-idővonal, színezett kártyák három soros előnézettel.",
     "miert": "A tulajdonos: a lapokon „nincs rajta tagolás és csak végtelen scroll”; „mi van ha utánanéz egy receptnek vagy egy teljes edzéstervnek?”; a csoportos változatra: „nagyon kis béna és lista az egész”.",
