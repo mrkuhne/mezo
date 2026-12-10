@@ -112,7 +112,7 @@ public class WeeklyReviewDigestService {
         boolean memoir = memoirRepository.findByCreatedByAndWeekStart(userId, weekStart).isPresent();
 
         List<WeeklyReviewPredictionRef> predictions = predictionRepository
-                .findByCreatedByAndWeekStart(userId, weekStart).stream()
+                .findByCreatedByAndWeekStartAndExpertKeyIsNull(userId, weekStart).stream()
                 .map(this::toPredictionRef)
                 .toList();
 

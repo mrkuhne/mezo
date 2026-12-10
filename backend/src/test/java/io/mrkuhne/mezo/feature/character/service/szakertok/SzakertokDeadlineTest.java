@@ -12,17 +12,19 @@ class SzakertokDeadlineTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 10);
 
     @Test
-    void testDeadline_shouldSayTomorrowEvening_whenNextDay() {
-        assertThat(SzakertokFeedService.deadline(TODAY.plusDays(1), TODAY)).isEqualTo("Holnap este kiderül.");
+    void testDeadline_shouldSayWhenTheMorningJudgeReallyResolves() {
+        // judged the morning after the window closes: a window ending today resolves tomorrow morning ...
+        assertThat(SzakertokFeedService.deadline(TODAY, TODAY)).isEqualTo("Holnap reggel kiderül.");
+        // ... and one ending tomorrow the morning after that — never „Holnap este”
+        assertThat(SzakertokFeedService.deadline(TODAY.plusDays(1), TODAY)).isEqualTo("Holnapután reggel kiderül.");
     }
 
     @Test
-    void testDeadline_shouldNameTheDay_whenLaterWithTheRightSuffix() {
-        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 14), TODAY)).isEqualTo("december 14-én kiderül.");
-        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 13), TODAY)).isEqualTo("december 13-án kiderül.");
-        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 12), TODAY)).isEqualTo("december 12-én kiderül.");
-        assertThat(SzakertokFeedService.deadline(LocalDate.of(2027, 1, 1), TODAY)).isEqualTo("január 1-jén kiderül.");
-        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 20), TODAY)).isEqualTo("december 20-án kiderül.");
+    void testDeadline_shouldNameTheResolutionDay_whenLaterWithTheRightSuffix() {
+        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 14), TODAY)).isEqualTo("december 15-én reggel kiderül.");
+        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 12), TODAY)).isEqualTo("december 13-án reggel kiderül.");
+        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 31), TODAY)).isEqualTo("január 1-jén reggel kiderül.");
+        assertThat(SzakertokFeedService.deadline(LocalDate.of(2026, 12, 19), TODAY)).isEqualTo("december 20-án reggel kiderül.");
     }
 
     @Test

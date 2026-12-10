@@ -56,6 +56,7 @@ class SzakertokProposerIT extends AbstractIntegrationTest {
     @Autowired private CharacterDimensionRepository dimensions;
     @Autowired private CharacterClaimRepository claims;
     @Autowired private SeasonFixture fixture;
+    @Autowired private io.mrkuhne.mezo.support.populator.PausePopulator pausePopulator;
     @Autowired private SeasonExperimentRepository seasonExperiments;
 
     private UUID owner() {
@@ -328,5 +329,31 @@ class SzakertokProposerIT extends AbstractIntegrationTest {
         sleepData(owner, 9);
 
         assertThat(proposer.proposePrediction(owner, TODAY)).isEmpty();
+    }
+
+    @Test
+    void testPropose_shouldIgnoreExpiredOffer_forTheQuietPeriod() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 12);
+        ExperimentEntity expired = experimentPopulator.council(owner, "edzo", "energy", "up", null);
+        expired.setStatus("dismissed");   // expired by the job: no decidedAt, so no „Most nem”
+        experiments.saveAndFlush(expired);
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isPresent();
+    }
+
+    @Test
+    void testPropose_shouldNotCountPausedDaysAsCoverage() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 12);   // days -1 … -12: enough
+        var zone = io.mrkuhne.mezo.feature.auth.service.LearningPauseService.ZONE;
+        // pausing 3 of those days leaves 9 < 10
+        pausePopulator.closed(owner, TODAY.minusDays(3).atStartOfDay(zone).toInstant(),
+                TODAY.atStartOfDay(zone).toInstant());
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isEmpty();
+        assertThat(council(owner)).isEmpty();
     }
 }

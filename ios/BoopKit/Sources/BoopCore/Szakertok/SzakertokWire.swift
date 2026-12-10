@@ -71,7 +71,7 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
     public var body: String?
     public var value: String?
     public var metricLabel: String?
-    /// One extra line: a new prediction's deadline („Holnap este kiderül.”) or a result's measured value („mért: 6,1 óra”).
+    /// One extra line: a new prediction's deadline („Holnapután reggel kiderül.”) or a result's measured value („mért: 6,1 óra”).
     public var note: String?
     public var days: [SzDayState]?
     public var dayIndex: Int?

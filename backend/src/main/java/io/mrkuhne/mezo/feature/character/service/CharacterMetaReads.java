@@ -91,7 +91,7 @@ public class CharacterMetaReads {
     }
 
     private List<DetectorInput.PredictionPoint> gatherPredictions(UUID owner, LocalDate from, LocalDate to) {
-        return predictionRepository.findByCreatedByAndValidToBetweenAndDeletedFalse(owner, from, to).stream()
+        return predictionRepository.findByCreatedByAndValidToBetweenAndDeletedFalseAndExpertKeyIsNull(owner, from, to).stream()
                 .map(p -> new DetectorInput.PredictionPoint(p.getValidFrom(), p.getValidTo(), p.getStatus(),
                         p.getConfidence(), p.getMetricKey()))
                 .sorted(Comparator.comparing(DetectorInput.PredictionPoint::validTo))

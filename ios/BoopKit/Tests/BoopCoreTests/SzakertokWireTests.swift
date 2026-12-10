@@ -65,12 +65,12 @@ struct SzakertokWireTests {
         let json = """
         {"available":true,"day":"2026-12-11","cards":[
           {"kind":"PREDICTION_NEW","expertKey":"edzo","answered":false,"predictionId":"p1","title":"Boop · az Edződ jósol",
-           "body":"Holnap gyengébb leszel.","value":"< 6","metricLabel":"óra alvás","note":"Holnap este kiderül."},
+           "body":"Holnap gyengébb leszel.","value":"< 6","metricLabel":"óra alvás","note":"Holnapután reggel kiderül."},
           {"kind":"PREDICTION_RESULT","expertKey":"edzo","answered":false,"predictionId":"p2","value":"Bejött","note":"mért: 5,7 óra",
            "recent":[true,false,true],"total":3,"hits":2}]}
         """
         let cards = try JSONDecoder().decode(SzakertokToday.self, from: Data(json.utf8)).cards
-        #expect(cards[0].kind == .predictionNew && cards[0].value == "< 6" && cards[0].note == "Holnap este kiderül.")
+        #expect(cards[0].kind == .predictionNew && cards[0].value == "< 6" && cards[0].note == "Holnapután reggel kiderül.")
         #expect(cards[1].kind == .predictionResult && cards[1].recent == [true, false, true] && cards[1].hits == 2)
         #expect(cards[1].id == "PREDICTION_RESULT|p2")
     }

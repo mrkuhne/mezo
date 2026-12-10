@@ -109,7 +109,7 @@ enum SzakertokPreview {
         case "predictionnew":
             return [["kind": "PREDICTION_NEW", "expertKey": "edzo", "predictionId": "p-1", "answered": false,
                      "title": "Boop · az Edződ jósol", "body": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
-                     "value": "< 6", "metricLabel": "óra alvás", "note": "Holnap este kiderül."]]
+                     "value": "< 6", "metricLabel": "óra alvás", "note": "Holnapután reggel kiderül."]]
         case "scoreboard":
             return [["kind": "RECORD", "expertKey": "edzo", "answered": false, "title": "Edző mérlege: 4/5 bejött",
                      "recent": [true, true, false, true, true], "total": 12, "hits": 9]]

@@ -466,7 +466,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
             assertThat(card.getBody()).isEqualTo("Holnap kevesebbet alszol.");
             assertThat(card.getValue()).isEqualTo("< 6,5");
             assertThat(card.getMetricLabel()).isEqualTo("óra alvás");
-            assertThat(card.getNote()).isEqualTo("Holnap este kiderül.");
+            assertThat(card.getNote()).isEqualTo("Holnapután reggel kiderül.");
         });
     }
 
@@ -560,5 +560,67 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         assertThat(page.getRecords()).isEmpty();
         assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
                 .singleElement().satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD));
+    }
+
+    @Test
+    void testToday_shouldShowOpenOfferBeforeOlderPredictionResult_thenTheResultOnceOfferIsGone() {
+        UUID owner = ownerWithQuietCouncil();
+        var result = predictionPopulator.resolved(owner, "edzo", true, daysAgo(2));
+        var offer = experimentPopulator.council(owner, "edzo", "energy", "up", null);
+
+        SzakertokToday first = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(first.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
+            assertThat(card.getExperimentId()).isEqualTo(offer.getId());
+        });
+        // the offer is answered (a real „Most nem”): the result was not lost
+        offer.setStatus("dismissed");
+        experimentRepository.saveAndFlush(offer);
+        dayRepository.findAll().forEach(row -> {
+            row.setDay(row.getDay().minusDays(1));
+            dayRepository.saveAndFlush(row);
+        });
+
+        SzakertokToday second = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(second.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_RESULT);
+            assertThat(card.getPredictionId()).isEqualTo(result.getId());
+        });
+    }
+
+    @Autowired private io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokFeedService feed;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Test
+    void testToday_shouldPickAgainOnce_whenStoredPickPredatesTheDailyJob() {
+        UUID owner = owner(true);
+        UUID dim = dimension(owner);
+        claim(owner, dim, "edzo", "Reggel erősebb.", daysAgo(20));
+        java.time.ZoneId zone = java.time.ZoneId.of("Europe/Budapest");
+        java.time.LocalDate day = java.time.LocalDate.now(zone);
+        Instant at0400 = day.atTime(4, 0).atZone(zone).toInstant();
+        Instant at0500 = day.atTime(5, 0).atZone(zone).toInstant();
+        Instant at0600 = day.atTime(6, 0).atZone(zone).toInstant();
+
+        // 04:00: before the job (05:40) — the opinion question is picked and stored
+        assertThat(feed.today(owner, day, at0400).getCards()).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM));
+        jdbc.update("update character_szakertok_day set created_at = ?", java.sql.Timestamp.from(at0400));
+        // the job then made an offer
+        var offer = experimentPopulator.council(owner, "edzo", "energy", "up", null);
+
+        // 05:00: still before the job time — the stored pick stays
+        assertThat(feed.today(owner, day, at0500).getCards()).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM));
+        // 06:00: the job time has passed since the pick — picked once more, now with the offer
+        assertThat(feed.today(owner, day, at0600).getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
+            assertThat(card.getExperimentId()).isEqualTo(offer.getId());
+        });
+        // and that pick is stored now (created after the job time): it stays
+        assertThat(feed.today(owner, day, at0600).getCards()).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER));
     }
 }

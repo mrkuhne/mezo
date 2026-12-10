@@ -36,7 +36,7 @@ public class ProactivePredictionService {
         if (!predictionRepository.existsByCreatedByAndWeekStartAndExpertKeyIsNull(userId, weekStart)) {
             generator.generate(userId, weekStart);   // lazy current-week batch; empty = honest
         }
-        return predictionRepository.findByCreatedByOrderByValidFromDescGeneratedAtDesc(userId)
+        return predictionRepository.findByCreatedByAndExpertKeyIsNullOrderByValidFromDescGeneratedAtDesc(userId)
                 .stream().map(mapper::toPredictionResponse).toList();
     }
 }

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.character.service.szakertok;
 
 import tools.jackson.databind.ObjectMapper;
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.config.SzakertokProperties;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
@@ -106,6 +107,7 @@ public class SzakertokProposer {
     private final CouncilExperimentService council;
     private final SzakertokProperties properties;
     private final CompanionLlm companionLlm;
+    private final LearningPauseService learningPause;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
     private final ObjectMapper objectMapper;
@@ -179,7 +181,7 @@ public class SzakertokProposer {
         }
         sb.append("\nMÉRHETŐ ÉRTÉKEK (kulcs, név, ennyi napról van adat az utolsó 14-ből, az átlaguk):\n");
         coverage.forEach((metric, days) -> {
-            var values = metrics.values(owner, metric, today.minusDays(14), today.minusDays(1)).values();
+            var values = unpausedValues(owner, metric, today).values();
             BigDecimal mean = values.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
                     .divide(BigDecimal.valueOf(Math.max(1, values.size())), 1, java.math.RoundingMode.HALF_UP);
             sb.append(metric).append(" (").append(DailyMetricReader.label(metric)).append("): ").append(days)
@@ -285,11 +287,19 @@ public class SzakertokProposer {
                 .anyMatch(e -> e.getDecidedAt() != null && e.getDecidedAt().isAfter(quietSince));
     }
 
+    /** The last 14 days' values of a metric without the days a „Most ne tanulj” pause touched. */
+    private Map<LocalDate, BigDecimal> unpausedValues(UUID owner, String metric, LocalDate today) {
+        Map<LocalDate, BigDecimal> values = new java.util.HashMap<>(
+                metrics.values(owner, metric, today.minusDays(14), today.minusDays(1)));
+        values.keySet().removeAll(learningPause.pausedDays(owner, today.minusDays(14), today.minusDays(1)));
+        return values;
+    }
+
     /** Measured values with enough data in the last 14 days, with how many days. */
     private Map<String, Integer> coverage(UUID owner, LocalDate today) {
         Map<String, Integer> out = new LinkedHashMap<>();
         for (String metric : DailyMetricReader.METRICS) {
-            int covered = metrics.coveredDays(owner, metric, today.minusDays(14), today.minusDays(1));
+            int covered = unpausedValues(owner, metric, today).size();
             if (covered >= properties.minCoveredDays()) {
                 out.put(metric, covered);
             }

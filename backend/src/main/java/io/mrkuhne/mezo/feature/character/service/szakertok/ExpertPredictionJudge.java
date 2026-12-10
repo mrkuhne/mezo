@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.szakertok;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
 import io.mrkuhne.mezo.feature.proactive.service.DailyMetricReader;
@@ -11,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -40,6 +42,7 @@ public class ExpertPredictionJudge {
 
     private final PredictionRepository predictions;
     private final DailyMetricReader metrics;
+    private final LearningPauseService learningPause;
 
     /** Judges every due expert prediction of {@code owner}; the number of rows that left „pending”. */
     @Transactional
@@ -57,7 +60,16 @@ public class ExpertPredictionJudge {
 
     /** {@code true} when the row's status changed. */
     private boolean judgeOne(UUID owner, PredictionEntity p, LocalDate today) {
+        // "Most ne tanulj": a paused day is no material — a window paused throughout never counts, and a paused
+        // condition day or paused measurements are left out of the verdict.
+        Set<LocalDate> paused = learningPause.pausedDays(owner, p.getValidFrom(), p.getValidTo());
+        if (paused.size() >= java.time.temporal.ChronoUnit.DAYS.between(p.getValidFrom(), p.getValidTo()) + 1) {
+            return expire(p, "A jóslat napjaiban szünetelt a tanulás, ezért nem számít.");
+        }
         if (p.getConditionMetric() != null) {
+            if (p.getConditionDay() != null && learningPause.isPausedDay(owner, p.getConditionDay())) {
+                return expire(p, "A feltétel napján szünetelt a tanulás, ezért nem számít.");
+            }
             Optional<BigDecimal> condition = metrics.value(owner, p.getConditionMetric(), p.getConditionDay());
             if (condition.isEmpty()) {
                 return expireWhenGraceOver(p, today, "A feltételhez nem volt mérés.");
@@ -66,7 +78,9 @@ public class ExpertPredictionJudge {
                 return expire(p, "A feltétel nem teljesült, ezért nem számít.");
             }
         }
-        Map<LocalDate, BigDecimal> values = metrics.values(owner, p.getMetricKey(), p.getValidFrom(), p.getValidTo());
+        Map<LocalDate, BigDecimal> values = new java.util.HashMap<>(
+                metrics.values(owner, p.getMetricKey(), p.getValidFrom(), p.getValidTo()));
+        values.keySet().removeAll(paused);
         if (values.isEmpty()) {
             return expireWhenGraceOver(p, today, "Nem volt hozzá mérés.");
         }

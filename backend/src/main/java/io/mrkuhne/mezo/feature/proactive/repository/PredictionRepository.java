@@ -15,8 +15,11 @@ public interface PredictionRepository extends JpaRepository<PredictionEntity, UU
      */
     boolean existsByCreatedByAndWeekStartAndExpertKeyIsNull(UUID createdBy, LocalDate weekStart);
 
-    /** The GET's read: all live predictions, newest validity window first. */
+    /** Every live prediction of the owner, weekly and expert alike (persistence tests; the GET uses the next one). */
     List<PredictionEntity> findByCreatedByOrderByValidFromDescGeneratedAtDesc(UUID createdBy);
+
+    /** The GET's read: all live weekly predictions (not the experts' — those have their own surface), newest first. */
+    List<PredictionEntity> findByCreatedByAndExpertKeyIsNullOrderByValidFromDescGeneratedAtDesc(UUID createdBy);
 
     /** The legacy validation run's read: pending weekly rows whose window has closed (expert rows are judged elsewhere). */
     List<PredictionEntity> findByCreatedByAndStatusAndValidToBeforeAndExpertKeyIsNull(
@@ -41,9 +44,9 @@ public interface PredictionRepository extends JpaRepository<PredictionEntity, UU
     List<PredictionEntity> findByCreatedByAndSourcePatternIdAndDeletedFalse(UUID createdBy, UUID sourcePatternId);
 
     /** Weekly review gather (mezo-p2tr): this week's predictions + status lines. */
-    List<PredictionEntity> findByCreatedByAndWeekStart(UUID createdBy, LocalDate weekStart);
+    List<PredictionEntity> findByCreatedByAndWeekStartAndExpertKeyIsNull(UUID createdBy, LocalDate weekStart);
 
     /** Karakter round-4 read layer (CharacterMetaReads): window read, bounded above for catch-up honesty. */
-    List<PredictionEntity> findByCreatedByAndValidToBetweenAndDeletedFalse(
+    List<PredictionEntity> findByCreatedByAndValidToBetweenAndDeletedFalseAndExpertKeyIsNull(
             UUID createdBy, LocalDate from, LocalDate to);
 }

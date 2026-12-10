@@ -26,7 +26,7 @@ valami rólad („Boop · a Táplálkozód szerint”). Mind a **hét szakértő
 - Az oldalon „Futó kísérlet” és „Lezárt kísérletek” (Megtartottad / Elengedted).
 
 ### Jóslat és mérleg
-- **Új jóslat:** egy szakértő naponta legfeljebb egyet mond, egy mérhető értékről („< 6 óra alvás”), és megmondja, mikor derül ki („Holnap este kiderül.”). Egyszerre legfeljebb 3 vár eldöntésre. Gombja nincs: ez közlés.
+- **Új jóslat:** egy szakértő naponta legfeljebb egyet mond, egy mérhető értékről („< 6 óra alvás”), és megmondja, mikor derül ki („Holnapután reggel kiderül.”). Egyszerre legfeljebb 3 vár eldöntésre. Gombja nincs: ez közlés.
 - **Eredmény:** másnap a kód méri meg, nem az AI: **Bejött** vagy **Nem jött be**, a mért értékkel („mért: 5,7 óra”) és a szakértő utolsó 5 jóslatának pöttyeivel. Ha egy feltételes jóslat feltétele nem következett be, vagy 3 napig nem lett mérés, **nem számít** (se találatnak, se tévedésnek).
 - **Mérleg:** csak kiértékelt jóslatok számítanak. Százalék csak 10 kiértékelt jóslat után látszik, addig „5-ből 3”. Ha épp tanulási szünetet kértél, nem születik új jóslat és nem értékel ki egyet sem; a szünet után folytatja.
 

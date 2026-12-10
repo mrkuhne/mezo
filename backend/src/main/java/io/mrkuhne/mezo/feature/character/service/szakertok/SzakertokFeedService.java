@@ -65,6 +65,7 @@ public class SzakertokFeedService {
     private final CharacterSzakertokDayRepository days;
     private final SzakertokRecordService records;
     private final PredictionRepository predictions;
+    private final io.mrkuhne.mezo.feature.character.config.SzakertokProperties properties;
     /** Absent when the companion or proactive switch is off — then there are no experiments, only opinions. */
     private final ObjectProvider<CouncilExperimentService> experimentService;
 
@@ -73,11 +74,21 @@ public class SzakertokFeedService {
     }
 
     SzakertokToday today(UUID owner, LocalDate day) {
+        return today(owner, day, Instant.now());
+    }
+
+    /** The feed as of {@code now} — public so a test can pin the clock against the daily job's local time. */
+    public SzakertokToday today(UUID owner, LocalDate day, Instant now) {
         List<CharacterClaimEntity> active = shownOpinions(owner);
         if (!available(owner)) {
             return SzakertokToday.builder().available(false).day(day).cards(List.of()).build();
         }
         Optional<CharacterSzakertokDayEntity> row = days.findByCreatedByAndDay(owner, day);
+        if (row.isPresent() && predatesJob(row.get(), day, now)) {
+            // picked before the daily job (05:40) made today's offers / predictions: pick once more, now with them
+            days.hardDelete(row.get().getId());
+            row = Optional.empty();
+        }
         if (row.isEmpty()) {
             row = pickAndStore(owner, day);
         }
@@ -119,12 +130,26 @@ public class SzakertokFeedService {
                 .toList();
     }
 
+    /** True when the stored pick was made before today's job time and the job time has passed since. */
+    private boolean predatesJob(CharacterSzakertokDayEntity row, LocalDate day, Instant now) {
+        Instant job = day.atTime(jobTime()).atZone(ZONE).toInstant();
+        return row.getCreatedAt() != null && row.getCreatedAt().isBefore(job) && !now.isBefore(job);
+    }
+
+    /** The local time of the daily job (mezo.character.szakertok.cron, „0 40 5 * * *” → 05:40). */
+    private java.time.LocalTime jobTime() {
+        String[] f = properties.cron().trim().split("\\s+");
+        return java.time.LocalTime.of(Integer.parseInt(f[2]), Integer.parseInt(f[1]));
+    }
+
     private Optional<CharacterSzakertokDayEntity> pickAndStore(UUID owner, LocalDate day) {
         Optional<CharacterClaimEntity> confirm = claims.findAskable(owner,
                 Instant.now().minus(REASK_GAP_DAYS, ChronoUnit.DAYS), SzakertokCatalog.SHOWN, 1).stream().findFirst();
+        Optional<PredictionEntity> result = predictionResult(owner, day);
         Optional<Pick> pick = SzakertokCardPicker.pick(new Candidates(
                 experiments().flatMap(c -> c.undecidedResult(owner)).map(ExperimentEntity::getId),
-                predictionResult(owner, day),
+                result.map(PredictionEntity::getId),
+                result.map(p -> !p.getResolvedAt().atZone(ZONE).toLocalDate().isBefore(day)).orElse(false),
                 experiments().flatMap(c -> c.offer(owner)).map(ExperimentEntity::getId),
                 newPrediction(owner, day), confirm));
         if (pick.isEmpty()) {
@@ -153,12 +178,12 @@ public class SzakertokFeedService {
     }
 
     /** A prediction resolved in the last 7 days that no card told yet — the newest first. */
-    private Optional<UUID> predictionResult(UUID owner, LocalDate day) {
+    private Optional<PredictionEntity> predictionResult(UUID owner, LocalDate day) {
         Instant since = day.minusDays(RESULT_WINDOW_DAYS).atStartOfDay(ZONE).toInstant();
         return records.resolved(owner).stream()
                 .filter(p -> p.getResolvedAt() != null && !p.getResolvedAt().isBefore(since))
                 .filter(p -> !days.existsByCreatedByAndKindAndRefId(owner, SzakertokCardPicker.PREDICTION_RESULT, p.getId()))
-                .max(Comparator.comparing(PredictionEntity::getResolvedAt)).map(PredictionEntity::getId);
+                .max(Comparator.comparing(PredictionEntity::getResolvedAt));
     }
 
     /** A pending expert prediction made today or yesterday that no card told yet — the newest first. */
@@ -289,13 +314,20 @@ public class SzakertokFeedService {
                 .build();
     }
 
-    /** „Holnap este kiderül.” or „december 14-én kiderül.” */
+    /**
+     * When the prediction really resolves: the judge runs in the morning after the window closed, so a window ending
+     * tomorrow is told „Holnapután reggel kiderül.” (never „Holnap este”); later ones by date, „december 15-én reggel”.
+     */
     static String deadline(LocalDate validTo, LocalDate today) {
-        if (validTo.equals(today.plusDays(1))) {
-            return "Holnap este kiderül.";
+        LocalDate resolves = validTo.plusDays(1);
+        if (resolves.equals(today.plusDays(1))) {
+            return "Holnap reggel kiderül.";
         }
-        return MONTHS[validTo.getMonthValue() - 1] + " " + validTo.getDayOfMonth() + "-" + onSuffix(validTo.getDayOfMonth())
-                + " kiderül.";
+        if (resolves.equals(today.plusDays(2))) {
+            return "Holnapután reggel kiderül.";
+        }
+        return MONTHS[resolves.getMonthValue() - 1] + " " + resolves.getDayOfMonth() + "-"
+                + onSuffix(resolves.getDayOfMonth()) + " reggel kiderül.";
     }
 
     /** „-án” / „-én” / „-jén” after a day of the month (1-jén, 2-án, 3-án, 4-én … 20-án, 21-én, 30-án). */

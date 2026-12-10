@@ -28,6 +28,7 @@ class ExpertPredictionJudgeIT extends AbstractIntegrationTest {
     @Autowired private PredictionPopulator predictionPopulator;
     @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.PausePopulator pausePopulator;
 
     private UUID owner() {
         return userPopulator.createUser("judge-" + UUID.randomUUID() + "@test.local").getId();
@@ -142,5 +143,52 @@ class ExpertPredictionJudgeIT extends AbstractIntegrationTest {
 
         assertThat(reload(open).getStatus()).isEqualTo("pending");
         assertThat(reload(foreign).getStatus()).isEqualTo("pending");
+    }
+
+    private void pauseDay(UUID owner, LocalDate day) {
+        var zone = io.mrkuhne.mezo.feature.auth.service.LearningPauseService.ZONE;
+        pausePopulator.closed(owner, day.atStartOfDay(zone).toInstant(), day.plusDays(1).atStartOfDay(zone).toInstant());
+    }
+
+    @Test
+    void testJudge_shouldExpire_whenTheWholeWindowWasPaused() {
+        UUID owner = owner();
+        PredictionEntity p = predictionPopulator.expert(owner, "edzo", "sleep_avg", "lt", "6.5", DAY);
+        sleepLogPopulator.createSleepLog(owner, DAY, new BigDecimal("6.1"), 5);
+        pauseDay(owner, DAY);
+
+        assertThat(judge.judge(owner, DAY.plusDays(1))).isEqualTo(1);
+
+        assertThat(reload(p).getStatus()).isEqualTo("expired");
+    }
+
+    @Test
+    void testJudge_shouldIgnorePausedDaysOfAMultiDayWindow() {
+        UUID owner = owner();
+        PredictionEntity p = predictionPopulator.expert(owner, "edzo", "sleep_avg", "lt", "6.5", DAY);
+        p.setValidTo(DAY.plusDays(1));
+        predictions.saveAndFlush(p);
+        sleepLogPopulator.createSleepLog(owner, DAY, new BigDecimal("5.0"), 5);              // paused: ignored
+        sleepLogPopulator.createSleepLog(owner, DAY.plusDays(1), new BigDecimal("8.0"), 5);  // counts alone
+        pauseDay(owner, DAY);
+
+        judge.judge(owner, DAY.plusDays(2));
+
+        assertThat(reload(p).getStatus()).isEqualTo("missed");
+        assertThat(reload(p).getActual()).isEqualTo("mért: 8,0 óra");
+    }
+
+    @Test
+    void testJudge_shouldExpire_whenTheConditionDayWasPaused() {
+        UUID owner = owner();
+        PredictionEntity p = predictionPopulator.expert(owner, "edzo", "sleep_avg", "lt", "6.5", DAY);
+        predictionPopulator.withCondition(p, "sleep_avg", "lt", "6.0", DAY.minusDays(1));
+        sleepLogPopulator.createSleepLog(owner, DAY.minusDays(1), new BigDecimal("5.5"), 5);
+        sleepLogPopulator.createSleepLog(owner, DAY, new BigDecimal("6.1"), 5);
+        pauseDay(owner, DAY.minusDays(1));
+
+        judge.judge(owner, DAY.plusDays(1));
+
+        assertThat(reload(p).getStatus()).isEqualTo("expired");
     }
 }
