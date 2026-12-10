@@ -53,14 +53,16 @@ struct NaploFourStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("A nap négy bejelentkezése").font(.headline).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text("\(doneCount) / 4 kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen)
+            let title = Text("A nap négy bejelentkezése").font(.headline).foregroundStyle(VK.ink)
+                .accessibilityAddTraits(.isHeader)
+            let count = Text("\(doneCount) / 4 kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen)
+            if typeSize >= .accessibility1 {
+                VStack(alignment: .leading, spacing: 4) { title; count }
+            } else {
+                HStack { title; Spacer(); count }
             }
-            let columns = typeSize >= .accessibility1 ? [GridItem(.flexible()), GridItem(.flexible())]
-                : Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
+            let columns = typeSize >= .accessibility1 ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
+                : Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4)
             LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
                 ForEach(moments) { column($0) }
             }
@@ -130,7 +132,8 @@ struct NaploFourStrip: View {
 
     private func pill(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.caption.weight(.bold)).foregroundStyle(VK.onHue).lineLimit(1).minimumScaleFactor(0.7)
+            Text(title).font(.caption.weight(.bold)).foregroundStyle(VK.onHue).lineLimit(2).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 10).padding(.vertical, 5).frame(minHeight: 32).background(Capsule().fill(Color.white))
         }
         .buttonStyle(.plain)

@@ -84,7 +84,7 @@ struct CheckinQuestionScreen: View {
                     VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
                 }
             }
-            .frame(width: 110, alignment: .leading)
+            .frame(width: 60, alignment: .leading)
             Spacer(minLength: 4)
             HStack(spacing: 5) {
                 ForEach(questions.indices, id: \.self) { k in
@@ -109,7 +109,8 @@ struct CheckinQuestionScreen: View {
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
-            .frame(width: 110, alignment: .trailing)
+            .frame(minWidth: 60, alignment: .trailing)
+            .fixedSize(horizontal: true, vertical: false)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, 16).padding(.top, 8)
@@ -139,6 +140,7 @@ struct CheckinQuestionScreen: View {
                 VKButton("Igen") { withAnimation(.easeInOut(duration: 0.35)) { onPain(true) } }
             }
             .padding(.horizontal, 28)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             Spacer(minLength: 8)
             VKButton("Kihagyom", primary: false) { onSkip() }.frame(width: 160).padding(.bottom, 12)
         }
@@ -165,6 +167,7 @@ struct CheckinQuestionScreen: View {
             HStack { Text(q.low); Spacer(); Text(q.high) }
                 .font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.8))
                 .padding(.horizontal, 40).padding(.top, -6)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityHidden(true)
             Spacer(minLength: 8)
             HStack(spacing: 10) {
@@ -172,6 +175,8 @@ struct CheckinQuestionScreen: View {
                 VKButton(isLast ? "Kész" : "Tovább") { onNext() }
             }
             .disabled(saving)
+            // the two buttons share one row on a full-screen page: past AX1 the label would be cut
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, 20).padding(.bottom, 12)
         }
     }
