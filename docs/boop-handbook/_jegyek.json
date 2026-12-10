@@ -4404,5 +4404,16 @@
     "mit_kapsz": "A válasz alatti ikonok (Tudom rólad, Utánanézett, Szakértők, Emlékek) lapja már nem egy végtelen lista: mindegyik egy grafikával nyit (témakör-gyűrű, a keresés útvonala, a szakértők arcai, idővonal), alatta színezett kártyák. A tények témakörönként jönnek, egy hosszú edzésterv vagy recept saját oldalon nyílik, ahol a napok lapozhatók.",
     "session": "Boop — chat részlet-lapok",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.369": {
+    "cim": "A fő ág ellenőrzése piros: négy szerverteszt bukik (Mit tud rólam Boop, mintafigyelő)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Két friss funkció tesztjei elbuknak az automatikus ellenőrzésben (egy időbélyeg-pontosság és egy elavult darabszám). Amíg piros, egy valódi hiba is elbújhat mögötte.",
+    "session": "Edzés — egyedi edzés összerakó",
+    "szulo": "mezo-r36n9"
   }
 }
