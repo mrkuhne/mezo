@@ -4349,5 +4349,16 @@
     ],
     "mit_kapsz": "Ritka esetek rendbetétele a keresésben (formázott szövegben lévő szó, éjfél körüli friss beszélgetések témakeresése).",
     "munkamenet": ""
+  },
+  "mezo-r36n9.358": {
+    "cim": "Egységes oldalváltás: kinyílás a kártyából, lapozás, visszahúzás ujjal",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Minden oldal ugyanúgy nyílik, mint egy beépített iPhone-appban: a kártyából kinyílik, a sorból jobbról becsúszik, és mindenhol ujjal vissza lehet húzni.",
+    "session": "Boop — egységes oldalváltás",
+    "szulo": "mezo-r36n9"
   }
 }

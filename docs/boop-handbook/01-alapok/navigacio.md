@@ -20,8 +20,8 @@ osszefoglalo: Az app alján négy fül van (Ma · Napló · Edzés · Test), mel
 | **Test** | Elöl az alvás és a súly, alattuk a testi értékek a saját szokásos sávodhoz mérve; az alvás és a súly részletei a saját szobájukban nyílnak a Test fül fölé (lásd: A Test fül) |
 
 A sáv mellett, külön gombon a **„+”** a gyors rögzítést nyitja. A sáv fölött minden fülön ott a **„Kérdezd Boopot”**
-sor: a beszélgetést nyitja, az új, sötét kinézetben. Egy szoba (Alvás, Súly, Étel, Sport) a fül fölé nyílik,
-visszagombbal zárul; ilyenkor a lebegő „+” följebb ül.
+sor: a beszélgetést nyitja, az új, sötét kinézetben. Egy szoba (Alvás, Súly, Étel, Sport) a fülön belül nyílik meg: kártyából kinyílva, sorból jobbról
+becsúszva, és visszagombbal vagy ujjal visszahúzva zárul (lásd: [Oldalváltás](oldalvaltas)); ilyenkor a lebegő „+” följebb ül.
 
 **Összecsukódó sáv** (2026-12-08). Ha bármelyik fülön lefelé görgetsz, az alsó sáv és a „Kérdezd Boopot” sor
 egyetlen keskeny sorrá húzódik össze: **balra annak a fülnek az ikonja, ahol vagy**, **középen a „Kérdezd
