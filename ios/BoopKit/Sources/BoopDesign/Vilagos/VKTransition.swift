@@ -25,8 +25,8 @@ public extension View {
     func vkZoomScope(_ ns: Namespace.ID) -> some View { environment(\.vkZoom, ns) }
 
     /// Marks a card as the place its page zooms out of (and back into). `id` must equal the page's `vkZoomPage` id.
-    /// The clip shape stays on the card while it is on screen: keep `radius` at most half the card's shorter side
-    /// (a larger radius degenerates the rounded rectangle and hides the card — mezo-r36n9.358 follow-up).
+    /// The clip shape stays on the card while it is on screen; its radius is clamped to half the card's shorter side
+    /// (`VKZoomClip.radius`), because a larger one degenerated the rounded rectangle into a diamond (mezo-r36n9.373/.375).
     func vkZoomSource<ID: Hashable>(_ id: ID, radius: CGFloat = VK.cardRadius) -> some View {
         modifier(VKZoomSource(id: AnyHashable(id), radius: radius))
     }
@@ -52,12 +52,26 @@ private struct VKZoomSource: ViewModifier {
     let id: AnyHashable
     let radius: CGFloat
     @Environment(\.vkZoom) private var ns
+    @State private var size: CGSize = .zero
     func body(content: Content) -> some View {
         if let ns {
-            content.matchedTransitionSource(id: id, in: ns) { $0.clipShape(.rect(cornerRadius: radius)) }
+            // matchedTransitionSource accepts only a RoundedRectangle, so the radius is clamped from the measured size.
+            content
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+                .matchedTransitionSource(id: id, in: ns) {
+                    $0.clipShape(RoundedRectangle(cornerRadius: VKZoomClip.radius(radius, for: size)))
+                }
         } else {
             content
         }
+    }
+}
+
+/// The zoom source's clip radius: never more than half the card's shorter side, whatever the caller asks for, so a
+/// card can never render as a diamond (mezo-r36n9.373 → .375). Before the card is measured it is 0.
+enum VKZoomClip {
+    static func radius(_ radius: CGFloat, for size: CGSize) -> CGFloat {
+        max(0, min(radius, min(size.width, size.height) / 2))
     }
 }
 
