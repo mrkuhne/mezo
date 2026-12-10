@@ -4592,7 +4592,7 @@
     },
     "kezikonyv:07-edzes/21-edzes-ful": {
       "page_id": "42f8968e-752b-81ec-b4e8-c379c77e6d0e",
-      "hash": "402b310c43d4"
+      "hash": "ad23c8dc6c31"
     },
     "funkciok:sport-izom-faradtsag": {
       "page_id": "42f8968e-752b-8161-bdfb-efc91ce4228b",
@@ -5377,6 +5377,22 @@
     "kezikonyv:10-ai/a-heted": {
       "page_id": "4328968e-752b-810b-90d4-c8199dc01a4d",
       "hash": "25c32d770d86"
+    },
+    "jegyek:mezo-r36n9.352": {
+      "page_id": "4328968e-752b-81b5-a8da-cfa461b16152",
+      "hash": "f9108c7179c2"
+    },
+    "jegyek:mezo-r36n9.355": {
+      "page_id": "4328968e-752b-81c2-9d13-cfe08aa1dad0",
+      "hash": "ee36b1da2745"
+    },
+    "dontesek:d-2026-12-10-egyedi-edzes-epito": {
+      "page_id": "4328968e-752b-814a-97da-f470a9b78145",
+      "hash": "2b8e0702e387"
+    },
+    "kiadasok:33cc44cfc": {
+      "page_id": "4328968e-752b-81c9-a687-c18c1384c212",
+      "hash": "856b5a56b174"
     }
   }
 }
