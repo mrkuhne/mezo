@@ -95,8 +95,8 @@ public class WeeklyLessonService {
         if (proposals == null || proposals.isEmpty()) {
             return 0;
         }
-        if (!learningPause.pausedDays(userId, weekStart, weekStart.plusDays(6)).isEmpty()) {
-            return 0; // mezo-rrjxe: no lessons are proposed off a week a pause touched
+        if (learningPause.allDaysPaused(userId, weekStart, weekStart.plusDays(6))) {
+            return 0; // mezo-rrjxe: no lessons off a week that is paused end to end
         }
         Set<String> known = new HashSet<>();
         knowledgeFactRepository.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)

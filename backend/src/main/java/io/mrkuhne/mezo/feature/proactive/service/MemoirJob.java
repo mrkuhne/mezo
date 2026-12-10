@@ -36,8 +36,8 @@ public class MemoirJob {
         LocalDate weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         AtomicInteger generated = new AtomicInteger();
         userFanOut.forEachActiveUser("Memoir", user -> {
-            if (!learningPause.pausedDays(user.getId(), weekStart, weekStart.plusDays(6)).isEmpty()) {
-                return; // mezo-rrjxe ("Most ne tanulj"): no memoir over a week a pause touched
+            if (learningPause.allDaysPaused(user.getId(), weekStart, weekStart.plusDays(6))) {
+                return; // mezo-rrjxe ("Most ne tanulj"): no memoir over a week paused end to end
             }
             try {
                 if (generator.generate(user.getId(), weekStart) != null) {

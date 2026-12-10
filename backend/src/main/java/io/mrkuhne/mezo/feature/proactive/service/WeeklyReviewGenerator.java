@@ -196,9 +196,10 @@ public class WeeklyReviewGenerator {
         if (existing != null) {
             return existing;
         }
-        if (!learningPause.pausedDays(userId, weekStart, weekStart.plusDays(6)).isEmpty()) {
-            // mezo-rrjxe ("Most ne tanulj"): a persisted narrative never covers a week a pause touched
-            log.info("Week {} of user {} touched by a learning pause - no weekly review", weekStart, userId);
+        if (learningPause.allDaysPaused(userId, weekStart, weekStart.plusDays(6))) {
+            // mezo-rrjxe ("Most ne tanulj"): only a week that is paused end to end gets no review; a partly
+            // paused week keeps its other days (the paused days' notes are dropped in WeeklyReviewContextSources)
+            log.info("Week {} of user {} is paused end to end - no weekly review", weekStart, userId);
             return null;
         }
         WeeklyReviewGather gather = gather(userId, weekStart);

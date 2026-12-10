@@ -134,6 +134,14 @@ public class LearningPauseService {
         return !pausedDays(userId, day, day).isEmpty();
     }
 
+    /** True only when EVERY local day in {@code [from, toInclusive]} is touched by a pause - the weekly products
+     *  are skipped then (and only then); a partly paused week keeps its other days. */
+    @Transactional(readOnly = true)
+    public boolean allDaysPaused(UUID userId, LocalDate from, LocalDate toInclusive) {
+        long total = java.time.temporal.ChronoUnit.DAYS.between(from, toInclusive) + 1;
+        return pausedDays(userId, from, toInclusive).size() >= total;
+    }
+
     /** Every local day in {@code [from, toInclusive]} touched by a pause. */
     @Transactional(readOnly = true)
     public Set<LocalDate> pausedDays(UUID userId, LocalDate from, LocalDate toInclusive) {

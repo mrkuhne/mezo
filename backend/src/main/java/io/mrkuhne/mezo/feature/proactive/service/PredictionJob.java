@@ -37,8 +37,8 @@ public class PredictionJob {
         LocalDate weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         AtomicInteger generated = new AtomicInteger();
         userFanOut.forEachActiveUser("Prediction weekly", user -> {
-            if (!learningPause.pausedDays(user.getId(), weekStart.minusDays(7), LocalDate.now()).isEmpty()) {
-                return; // mezo-rrjxe ("Most ne tanulj"): no new predictions off a window a pause touched
+            if (learningPause.allDaysPaused(user.getId(), weekStart.minusDays(7), weekStart.minusDays(1))) {
+                return; // mezo-rrjxe ("Most ne tanulj"): no new predictions off a week paused end to end
             }
             try {
                 generated.addAndGet(generator.generate(user.getId(), weekStart).size());

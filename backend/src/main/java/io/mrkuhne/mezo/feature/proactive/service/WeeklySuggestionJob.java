@@ -38,8 +38,8 @@ public class WeeklySuggestionJob {
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         AtomicInteger generated = new AtomicInteger();
         userFanOut.forEachActiveUser("Weekly suggestion", user -> {
-            if (!learningPause.pausedDays(user.getId(), weekStart.minusDays(7), weekStart.minusDays(1)).isEmpty()) {
-                return; // mezo-rrjxe ("Most ne tanulj"): no suggestion gathered from a week a pause touched
+            if (learningPause.allDaysPaused(user.getId(), weekStart.minusDays(7), weekStart.minusDays(1))) {
+                return; // mezo-rrjxe ("Most ne tanulj"): no suggestion from a week paused end to end
             }
             try {
                 if (generator.generate(user.getId(), weekStart) != null) {

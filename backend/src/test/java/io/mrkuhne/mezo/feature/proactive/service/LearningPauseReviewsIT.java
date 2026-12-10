@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * "Most ne tanulj" (mezo-rrjxe, T14): a persisted review artifact is never produced over a week a pause touched.
+ * "Most ne tanulj" (mezo-rrjxe, T14): a partly paused week still gets its review, minus the paused day's notes; only a week paused end to end is skipped.
  * Driven on the lesson writer and the weekly-review generator (the choke points the Monday jobs call); the
  * control week right next to the paused one is processed normally.
  */
@@ -31,6 +31,8 @@ class LearningPauseReviewsIT extends AbstractIntegrationTest {
     @Autowired private WeeklyLessonService lessons;
     @Autowired private WeeklyReviewGenerator reviews;
     @Autowired private PausePopulator pauses;
+    @Autowired private io.mrkuhne.mezo.support.populator.JournalPopulator journal;
+    @Autowired private io.mrkuhne.mezo.support.populator.CheckInPopulator checkIns;
     @Autowired private UserPopulator users;
 
     private static LessonProposal lesson() {
@@ -38,15 +40,31 @@ class LearningPauseReviewsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void noLessonsAreProposedAndNoReviewIsGeneratedForAWeekAPauseTouched_butTheControlWeekIsProcessed() {
+    void aWeekWithOnePausedDayStillGetsItsReviewAndLessons_withoutThatDaysNotes() {
         UUID owner = users.createUser().getId();
-        LocalDate midWeek = PAUSED_WEEK.plusDays(2);
-        pauses.closed(owner, midWeek.atTime(9, 0).atZone(LearningPauseService.ZONE).toInstant(),
-                midWeek.atTime(10, 0).atZone(LearningPauseService.ZONE).toInstant());
+        LocalDate pausedDay = PAUSED_WEEK.plusDays(2);
+        LocalDate keptDay = PAUSED_WEEK.plusDays(3);
+        pauses.closed(owner, pausedDay.atTime(9, 0).atZone(LearningPauseService.ZONE).toInstant(),
+                pausedDay.atTime(10, 0).atZone(LearningPauseService.ZONE).toInstant());
+        journal.createEntry(owner, pausedDay, "Titkos kajaktúra a tóparton.", "quickinput");
+        journal.createEntry(owner, keptDay, "Hegymászás a Tátrában, remek nap.", "quickinput");
+        checkIns.createCheckIn(owner, keptDay, "08:00", 4, 2, "Jó nap.");
 
-        assertThat(lessons.propose(owner, PAUSED_WEEK, List.of(lesson()))).isZero();
-        assertThat(reviews.generate(owner, PAUSED_WEEK)).isNull();
+        var gather = reviews.gather(owner, PAUSED_WEEK);
+        assertThat(gather).isNotNull();
+        assertThat(gather.payload()).contains("Hegymászás a Tátrában").doesNotContain("Titkos kajaktúra");
+        assertThat(reviews.generate(owner, PAUSED_WEEK)).isNotNull();
+        assertThat(lessons.propose(owner, PAUSED_WEEK, List.of(lesson()))).isEqualTo(1);
+    }
 
-        assertThat(lessons.propose(owner, CONTROL_WEEK, List.of(lesson()))).isEqualTo(1);
+    @Test
+    void aWeekPausedEndToEndGetsNoLessonsAndNoReview() {
+        UUID owner = users.createUser().getId();
+        pauses.closed(owner, CONTROL_WEEK.atStartOfDay(LearningPauseService.ZONE).toInstant(),
+                CONTROL_WEEK.plusDays(7).atStartOfDay(LearningPauseService.ZONE).toInstant());
+        checkIns.createCheckIn(owner, CONTROL_WEEK.plusDays(1), "08:00", 4, 2, "Jó nap.");
+
+        assertThat(lessons.propose(owner, CONTROL_WEEK, List.of(lesson()))).isZero();
+        assertThat(reviews.generate(owner, CONTROL_WEEK)).isNull();
     }
 }

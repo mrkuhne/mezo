@@ -83,8 +83,8 @@ public class CharacterConferenceService {
      */
     @Transactional
     public CharacterConferenceEntity runWeekly(UUID owner, LocalDate weekStart) {
-        if (!learningPause.pausedDays(owner, weekStart, weekStart.plusDays(6)).isEmpty()) {
-            // mezo-rrjxe ("Most ne tanulj"):  no conference over a week a pause touched
+        if (learningPause.allDaysPaused(owner, weekStart, weekStart.plusDays(6))) {
+            // mezo-rrjxe ("Most ne tanulj"):  no conference over a week paused end to end
             return null;
         }
         return budget.run(owner, false, () -> runWeeklyWithinBudget(owner, weekStart));
