@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.character.service.szakertok;
 import io.mrkuhne.mezo.api.dto.SzakertokCard;
 import io.mrkuhne.mezo.api.dto.SzakertokOpinion;
 import io.mrkuhne.mezo.api.dto.SzakertokPage;
+import io.mrkuhne.mezo.api.dto.SzakertokRecord;
 import io.mrkuhne.mezo.api.dto.SzakertokToday;
 import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
@@ -11,14 +12,20 @@ import io.mrkuhne.mezo.feature.character.repository.CharacterClaimRepository;
 import io.mrkuhne.mezo.feature.character.repository.CharacterSzakertokDayRepository;
 import io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokCardPicker.Candidates;
 import io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokCardPicker.Pick;
+import io.mrkuhne.mezo.feature.character.service.CharacterExpertCatalog;
+import io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokRecordService.ExpertRecord;
 import io.mrkuhne.mezo.feature.proactive.entity.ExperimentEntity;
+import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
+import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
 import io.mrkuhne.mezo.feature.proactive.service.DailyMetricReader;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,8 +38,8 @@ import org.springframework.stereotype.Service;
 /**
  * The feed behind the Ma „Szakértők” row and the „Boop szakértői” page (mezo-r36n9.362). S1 filled the „Így van?”
  * question (an expert opinion, kind CONFIRM) and the quiet fallback (RECORD); S2 adds the running experiment's tick
- * (always first), the finished experiment's result and the experiment offer; the prediction kinds arrive with S3
- * through the same pick.
+ * (always first), the finished experiment's result and the experiment offer; S3 adds the prediction result and the new
+ * prediction (through the same pick) and turns the quiet fallback into the best expert's record once one exists.
  *
  * <p>The day's pick is stored ({@code character_szakertok_day}) so it stays put across refetches: answering the opinion
  * must not make the next-oldest opinion appear in its place. Deliberately NOT {@code @Transactional}: the unique
@@ -48,12 +55,16 @@ public class SzakertokFeedService {
     static final int REASK_GAP_DAYS = 60;
     private static final int PAGE_OPINIONS = 20;
     private static final int PAGE_CLOSED = 10;
+    /** A resolved prediction is told on Ma for this many days after it resolved. */
+    private static final int RESULT_WINDOW_DAYS = 7;
     /** The expert key of cards no single expert owns (the quiet fallback) — the client draws Boop's own sky for it. */
     private static final String BOOP = "boop";
 
     private final AppUserRepository users;
     private final CharacterClaimRepository claims;
     private final CharacterSzakertokDayRepository days;
+    private final SzakertokRecordService records;
+    private final PredictionRepository predictions;
     /** Absent when the companion or proactive switch is off — then there are no experiments, only opinions. */
     private final ObjectProvider<CouncilExperimentService> experimentService;
 
@@ -74,7 +85,7 @@ public class SzakertokFeedService {
         experiments().flatMap(c -> tickCard(owner, c, day)).ifPresent(cards::add);
         row.flatMap(r -> toCard(owner, r, day)).ifPresent(cards::add);
         if (cards.isEmpty()) {
-            cards.add(recordCard(active.size()));
+            cards.add(recordCard(owner, active.size()));
         }
         return SzakertokToday.builder().available(true).day(day).cards(cards).build();
     }
@@ -89,7 +100,7 @@ public class SzakertokFeedService {
                 .running(experiments().flatMap(c -> c.active(owner).map(e -> c.toDto(e, LocalDate.now(ZONE)))).orElse(null))
                 .closed(experiments().map(c -> c.closed(owner, PAGE_CLOSED).stream()
                         .map(e -> c.toDto(e, LocalDate.now(ZONE))).toList()).orElse(List.of()))
-                .records(List.of())
+                .records(records.records(owner).stream().map(SzakertokFeedService::toRecordDto).toList())
                 .opinions(opinions.stream().limit(PAGE_OPINIONS).map(c -> SzakertokOpinion.builder()
                         .claimId(c.getId()).expertKey(c.getProposedBy()).text(c.getText()).build()).toList())
                 .build();
@@ -113,9 +124,9 @@ public class SzakertokFeedService {
                 Instant.now().minus(REASK_GAP_DAYS, ChronoUnit.DAYS), SzakertokCatalog.SHOWN, 1).stream().findFirst();
         Optional<Pick> pick = SzakertokCardPicker.pick(new Candidates(
                 experiments().flatMap(c -> c.undecidedResult(owner)).map(ExperimentEntity::getId),
-                Optional.empty(),
+                predictionResult(owner, day),
                 experiments().flatMap(c -> c.offer(owner)).map(ExperimentEntity::getId),
-                Optional.empty(), confirm));
+                newPrediction(owner, day), confirm));
         if (pick.isEmpty()) {
             return Optional.empty();
         }
@@ -124,14 +135,40 @@ public class SzakertokFeedService {
         row.setDay(day);
         row.setKind(pick.get().kind());
         row.setRefId(pick.get().refId());
-        row.setExpertKey(pick.get().expertKey() != null ? pick.get().expertKey()
-                : experiments().flatMap(c -> c.owned(owner, pick.get().refId())).map(ExperimentEntity::getExpertKey)
-                        .orElse(null));
+        row.setExpertKey(pick.get().expertKey() != null ? pick.get().expertKey() : expertOf(owner, pick.get()));
         try {
             return Optional.of(days.saveAndFlush(row));
         } catch (DataIntegrityViolationException raced) {
             return days.findByCreatedByAndDay(owner, day);
         }
+    }
+
+    /** The expert behind a card that no opinion owns: the experiment's or the prediction's. */
+    private String expertOf(UUID owner, Pick pick) {
+        if (SzakertokCardPicker.PREDICTION_RESULT.equals(pick.kind()) || SzakertokCardPicker.PREDICTION_NEW.equals(pick.kind())) {
+            return predictions.findById(pick.refId()).filter(p -> owner.equals(p.getCreatedBy()))
+                    .map(PredictionEntity::getExpertKey).orElse(null);
+        }
+        return experiments().flatMap(c -> c.owned(owner, pick.refId())).map(ExperimentEntity::getExpertKey).orElse(null);
+    }
+
+    /** A prediction resolved in the last 7 days that no card told yet — the newest first. */
+    private Optional<UUID> predictionResult(UUID owner, LocalDate day) {
+        Instant since = day.minusDays(RESULT_WINDOW_DAYS).atStartOfDay(ZONE).toInstant();
+        return records.resolved(owner).stream()
+                .filter(p -> p.getResolvedAt() != null && !p.getResolvedAt().isBefore(since))
+                .filter(p -> !days.existsByCreatedByAndKindAndRefId(owner, SzakertokCardPicker.PREDICTION_RESULT, p.getId()))
+                .max(Comparator.comparing(PredictionEntity::getResolvedAt)).map(PredictionEntity::getId);
+    }
+
+    /** A pending expert prediction made today or yesterday that no card told yet — the newest first. */
+    private Optional<UUID> newPrediction(UUID owner, LocalDate day) {
+        Instant since = day.minusDays(1).atStartOfDay(ZONE).toInstant();
+        return predictions.findByCreatedByAndExpertKeyIsNotNullAndGeneratedAtGreaterThanEqualOrderByGeneratedAtDesc(owner, since)
+                .stream()
+                .filter(p -> PredictionEntity.STATUS_PENDING.equals(p.getStatus()))
+                .filter(p -> !days.existsByCreatedByAndKindAndRefId(owner, SzakertokCardPicker.PREDICTION_NEW, p.getId()))
+                .findFirst().map(PredictionEntity::getId);
     }
 
     private Optional<SzakertokCard> toCard(UUID owner, CharacterSzakertokDayEntity row, LocalDate day) {
@@ -144,7 +181,11 @@ public class SzakertokFeedService {
                     .map(e -> resultCard(e)));
             case SzakertokCardPicker.EXPERIMENT_OFFER -> experiments().flatMap(c -> c.owned(owner, row.getRefId())
                     .map(e -> offerCard(e)));
-            default -> Optional.empty();   // the prediction kinds arrive with S3
+            case SzakertokCardPicker.PREDICTION_RESULT -> predictions.findById(row.getRefId())
+                    .filter(p -> owner.equals(p.getCreatedBy())).map(p -> predictionResultCard(owner, p));
+            case SzakertokCardPicker.PREDICTION_NEW -> predictions.findById(row.getRefId())
+                    .filter(p -> owner.equals(p.getCreatedBy())).map(p -> newPredictionCard(p, day));
+            default -> Optional.empty();
         };
     }
 
@@ -213,11 +254,114 @@ public class SzakertokFeedService {
                 .build();
     }
 
+    /** „Bejött” / „Nem jött be”, the prediction's sentence, what was measured, and the expert's last five. */
+    private SzakertokCard predictionResultCard(UUID owner, PredictionEntity p) {
+        boolean hit = PredictionEntity.STATUS_VALIDATED.equals(p.getStatus());
+        ExpertRecord record = records.recordOf(owner, p.getExpertKey());
+        return SzakertokCard.builder()
+                .kind(SzakertokCard.KindEnum.PREDICTION_RESULT)
+                .expertKey(p.getExpertKey())
+                .predictionId(p.getId())
+                .title("Boop · " + SzakertokCatalog.yours(p.getExpertKey()) + " jóslata")
+                .body(p.getBasis())
+                .value(hit ? "Bejött" : "Nem jött be")
+                .note(p.getActual())
+                .recent(record.lastFive())
+                .total(record.total())
+                .hits(record.hits())
+                .answered(false)
+                .build();
+    }
+
+    /** A new prediction: „< 6 óra alvás”, the sentence and when it turns out. No buttons: it is a statement. */
+    private SzakertokCard newPredictionCard(PredictionEntity p, LocalDate today) {
+        String symbol = PredictionEntity.OP_LT.equals(p.getTargetOp()) ? "<" : ">";
+        return SzakertokCard.builder()
+                .kind(SzakertokCard.KindEnum.PREDICTION_NEW)
+                .expertKey(p.getExpertKey())
+                .predictionId(p.getId())
+                .title("Boop · " + SzakertokCatalog.yours(p.getExpertKey()) + " jósol")
+                .body(p.getBasis())
+                .value(symbol + " " + plain(p.getTargetValue()))
+                .metricLabel(unitLabel(p.getMetricKey()))
+                .note(deadline(p.getValidTo(), today))
+                .answered(false)
+                .build();
+    }
+
+    /** „Holnap este kiderül.” or „december 14-én kiderül.” */
+    static String deadline(LocalDate validTo, LocalDate today) {
+        if (validTo.equals(today.plusDays(1))) {
+            return "Holnap este kiderül.";
+        }
+        return MONTHS[validTo.getMonthValue() - 1] + " " + validTo.getDayOfMonth() + "-" + onSuffix(validTo.getDayOfMonth())
+                + " kiderül.";
+    }
+
+    /** „-án” / „-én” / „-jén” after a day of the month (1-jén, 2-án, 3-án, 4-én … 20-án, 21-én, 30-án). */
+    static String onSuffix(int day) {
+        if (day == 1) {
+            return "jén";
+        }
+        if (day == 2) {
+            return "án";
+        }
+        int last = day % 10;
+        boolean back = last == 3 || last == 6 || last == 8 || (last == 0 && day >= 20);
+        return back ? "án" : "én";
+    }
+
+    private static final String[] MONTHS = {"január", "február", "március", "április", "május", "június", "július",
+            "augusztus", "szeptember", "október", "november", "december"};
+
+    /** „6”, „6,5” — the threshold without trailing zeros, decimal comma. */
+    static String plain(BigDecimal v) {
+        return v.stripTrailingZeros().toPlainString().replace('.', ',');
+    }
+
+    /** What the big number counts, as the card reads it after „< 6”. */
+    private static String unitLabel(String metric) {
+        return switch (metric) {
+            case DailyMetricReader.SLEEP_AVG -> "óra alvás";
+            case DailyMetricReader.SLEEP_QUALITY -> "alvásminőség";
+            case DailyMetricReader.ENERGY -> "energia";
+            default -> metric;
+        };
+    }
+
+    private static SzakertokRecord toRecordDto(ExpertRecord r) {
+        return SzakertokRecord.builder().expertKey(r.expertKey()).total(r.total()).hits(r.hits()).percent(r.percent())
+                .recent(r.recent()).build();
+    }
+
     private Optional<CouncilExperimentService> experiments() {
         return Optional.ofNullable(experimentService.getIfAvailable());
     }
 
-    private SzakertokCard recordCard(int opinionCount) {
+    /** The quiet fallback: the expert with the most resolved predictions („Edző mérlege: 4/5 bejött”), else S1's line. */
+    private SzakertokCard recordCard(UUID owner, int opinionCount) {
+        Optional<ExpertRecord> best = records.records(owner).stream()
+                .max(Comparator.comparingInt(ExpertRecord::total).thenComparingInt(ExpertRecord::hits));
+        if (best.isPresent()) {
+            ExpertRecord r = best.get();
+            List<Boolean> last = r.lastFive();
+            long hits = last.stream().filter(b -> b).count();
+            String name = CharacterExpertCatalog.EXPERTS.stream().filter(e -> e.key().equals(r.expertKey()))
+                    .map(CharacterExpertCatalog.Expert::displayName).findFirst().orElse(r.expertKey());
+            return SzakertokCard.builder()
+                    .kind(SzakertokCard.KindEnum.RECORD)
+                    .expertKey(r.expertKey())
+                    .answered(false)
+                    .title(name + " mérlege: " + hits + "/" + last.size() + " bejött")
+                    .recent(last)
+                    .total(r.total())
+                    .hits(r.hits())
+                    .build();
+        }
+        return quietCard(opinionCount);
+    }
+
+    private SzakertokCard quietCard(int opinionCount) {
         return SzakertokCard.builder()
                 .kind(SzakertokCard.KindEnum.RECORD)
                 .expertKey(BOOP)

@@ -66,4 +66,21 @@ public class PredictionPopulator {
         p.setConditionDay(day);
         return predictionRepository.saveAndFlush(p);
     }
+
+    /** An expert prediction already judged: {@code validated} when {@code hit}, else {@code missed}, resolved at {@code at}. */
+    public PredictionEntity resolved(UUID createdBy, String expertKey, boolean hit, Instant at) {
+        PredictionEntity p = expert(createdBy, expertKey, "sleep_avg", "lt", "6.5", LocalDate.now().minusDays(1));
+        p.setStatus(hit ? PredictionEntity.STATUS_VALIDATED : PredictionEntity.STATUS_MISSED);
+        p.setActual("mért: 6,1 óra");
+        p.setResolvedAt(at);
+        return predictionRepository.saveAndFlush(p);
+    }
+
+    /** An expert prediction that expired (never counts). */
+    public PredictionEntity expired(UUID createdBy, String expertKey, Instant at) {
+        PredictionEntity p = expert(createdBy, expertKey, "sleep_avg", "lt", "6.5", LocalDate.now().minusDays(1));
+        p.setStatus(PredictionEntity.STATUS_EXPIRED);
+        p.setResolvedAt(at);
+        return predictionRepository.saveAndFlush(p);
+    }
 }
