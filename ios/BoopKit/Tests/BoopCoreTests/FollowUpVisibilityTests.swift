@@ -49,6 +49,37 @@ struct FollowUpVisibilityTests {
         #expect(v.shown)
     }
 
+    @Test func aShortDragUpDoesNotHideYet() {
+        var v = FollowUpVisibility()
+        scroll(&v, to: bottom - 200)
+        scroll(&v, to: bottom - 245)
+        #expect(v.shown)
+    }
+
+    /// A hard fling down overshoots and springs back up by itself: no finger, so they stay.
+    @Test func aFlingsBounceAndCoastNeverHide() {
+        var v = FollowUpVisibility()
+        scroll(&v, to: bottom - 900)
+        for offset in stride(from: bottom - 600, through: bottom - 900, by: -50) {
+            v.scrolled(offset: offset, distanceToBottom: bottom - offset, dragging: false)
+        }
+        #expect(v.shown)
+        // The finger comes back and pulls up: measured from where it landed, not from before the bounce.
+        scroll(&v, to: bottom - 930)
+        #expect(v.shown)
+        scroll(&v, to: bottom - 980)
+        #expect(!v.shown)
+    }
+
+    @Test func coastingDownBringsThemBack() {
+        var v = FollowUpVisibility()
+        scroll(&v, to: bottom - 600)
+        scroll(&v, to: bottom - 1_000)
+        #expect(!v.shown)
+        v.scrolled(offset: bottom - 950, distanceToBottom: 950, dragging: false)
+        #expect(v.shown)
+    }
+
     @Test func nearTheBottomTheyAlwaysShow() {
         var v = FollowUpVisibility()
         scroll(&v, to: bottom - 800)

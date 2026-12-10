@@ -75,6 +75,7 @@ struct BoopTabView: View {
     @State private var settings = false
     // mezo-r36n9.335: the suggestions step aside while he scrolls back
     @State private var followUpScroll = FollowUpVisibility()
+    @State private var dragging = false
     // mezo-r36n9.313: photos with a question
     @State private var attachOpen = false
     @State private var cameraOpen = false
@@ -110,10 +111,11 @@ struct BoopTabView: View {
                                    - geo.contentOffset.y - geo.containerSize.height)
                 } action: { _, now in
                     var next = followUpScroll
-                    next.scrolled(offset: now.offset, distanceToBottom: now.toBottom)
+                    next.scrolled(offset: now.offset, distanceToBottom: now.toBottom, dragging: dragging)
                     guard next != followUpScroll else { return }
                     withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.28)) { followUpScroll = next }
                 }
+                .onScrollPhaseChange { _, phase in dragging = phase == .interacting }
                 .refreshable { await chat?.refresh() }
                 .background(VK.ground.ignoresSafeArea())
                 .overlay(alignment: .top) { topBar }
