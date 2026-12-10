@@ -28,6 +28,8 @@ struct MaPage: View {
     @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
     @Environment(RutinHub.self) private var rutin: RutinHub?
     @Environment(EvadStore.self) private var evadStore: EvadStore?
+    /// Boop szakértői (mezo-r36n9.362): the Szakértők row under Boop's message.
+    @Environment(SzakertokStore.self) private var szakertok: SzakertokStore?
     /// The Rutin wizard and page (mezo-r36n9.317), behind `RutinFeature.enabled`.
     @State private var rutinLaunch: RutinLaunch?
     @State private var rutinPage = false
@@ -82,11 +84,12 @@ struct MaPage: View {
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
         .task(id: aHeted != nil) { await aHeted?.load() }
+        .task(id: szakertok != nil) { await szakertok?.load() }   // decides whether the Szakértők row exists at all
         .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
-        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load()
+        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load(); await szakertok?.load()
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
@@ -198,7 +201,8 @@ struct MaPage: View {
 
     private var sections: [MaSection] {
         maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
-                   rutin: rutinState, hasProblem: problemNote != nil)
+                   rutin: rutinState, hasProblem: problemNote != nil,
+                   hasSzakertok: szakertok?.rowAvailable ?? false)
     }
 
     @ViewBuilder private func section(_ s: MaSection) -> some View {
@@ -217,6 +221,8 @@ struct MaPage: View {
             if let note = problemNote { problemCard(note) }
         case .boop:
             if let brief { boopScene(brief) }
+        case .szakertok:
+            if let szakertok { SzakertokRow(store: szakertok).id("szakertok") }
         case .tanulas:
             if let aHeted, aHeted.cardOpen {
                 AHetedMaScene(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted).id("heted")

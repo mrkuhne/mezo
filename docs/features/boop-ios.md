@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,11 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-11 — Szakértők S1: the row and the question (`mezo-r36n9.362`, spec [`2026-12-10-boop-szakertok-design.md`](../superpowers/specs/2026-12-10-boop-szakertok-design.md), plan [`2026-12-10-boop-szakertok.md`](../superpowers/plans/2026-12-10-boop-szakertok.md)).** **Ma:** a permanent full-width „Szakértők” carousel right under Boop's message (`MaSection.szakertok`, today only, only when `SzakertokStore.rowAvailable`; non-premium or no council yet → hidden). S1 cards: the „Így van?” question (Így van / Már nem igaz / Nem tudom, then „Rögzítve”) and the quiet fallback „Hét szakértő figyel rád”; the title + chevron opens **Boop szakértői** (hero „Hét szakértő figyel rád”, per-expert record, current opinions with Így van / Már nem igaz). All seven experts have their own painted sky + glossy object (`ios/Boop/Szakertok/SzakertokExperts.swift`, the only table). **Core:** `BoopCore/Szakertok/{SzakertokWire,SzakertokClient,SzakertokStore}.swift` on the `TudasClient` pattern (lenient decode, unknown card kind dropped, cache first, optimistic answer with rollback on a 400); offline answers queue as `OutboxKind.szakertokAnswer` (chain per opinion; the sender treats 409/404 as sent). Generator filter gained `getSzakertokToday`, `getSzakertokPage`, `submitCharacterClaimFeedback`. **A11y:** header chips stack at accessibility sizes and never break a word; the carousel folds to a stack (`VKSceneCarousel`); reduced motion drops the answer animation. Review flags: `-preview shell -szakertok confirm|answered|record|empty|offline|error` (`-szakertokPage YES`, `-szakertokScroll velemeny|merleg`).
+
+> **2026-12-10 — One page transition (`mezo-r36n9.358`, plan [`2026-12-10-boop-atmenet.md`](../superpowers/plans/2026-12-10-boop-atmenet.md), decision #232).** **Kit:** `BoopDesign/Vilagos/VKTransition.swift` — `.vkZoomScope(ns)` on a stack, `.vkZoomSource(id)` on a card, `.vkZoomPage(id)` on its page (`navigationTransition(.zoom)`, Reduce Motion → plain push), `.vkPage()` on every pushed page (hides the navigation bar, the tab bar and its „Kérdezd Boopot” accessory; `VKSwipeBack` re-arms the edge pop recogniser behind the hidden bar with a guard that never pops the root; iOS 26 content swipe works natively). **Shell:** `VilagosShell` no longer stacks rooms / score pages / chat / Testadatok / A heted as `ZStack` layers — each tab is a `NavigationStack(path:)` of `ShellPage` (`push`, `pop`, `.tab(t)` empties that tab's path); `ShellPage` values are also the zoom ids the Ma and Test cards use. **Rule from now on:** a new page is pushed with `navigationDestination` + `.vkPage()` (zoom only when opened from a card or tile); `fullScreenCover` only for flows that take over the screen (Rutin wizard, workout briefing/player/ceremony/result, camera, check-in moments, weekly review, Tudás review, Connect, capture); short forms stay sheets. A cover that hosts pages gives its content its own `NavigationStack`. `navigationDestination` outside a stack silently does nothing — check a host's call sites.
+
 
 > **2026-12-10 — Edzés: free cards and the rest-day poster (`mezo-r36n9.368`).** `EdzesFulPlanButtons` is replaced by `EdzesFulFreeCards` (`EdzesFulView.swift`): „Egyedi edzés” and „Egyedi sport” as two `VKSceneCarousel` pages (0.8 width, 210 pt), each a single button with a hue gradient, drawn art bleeding off the top-right (`kaja-edzes-barbell`, `kaja-ikon-ball`), eyebrow „Szabadon”, serif title, one line and a CTA capsule (Választok / Rögzítem); same actions as before (`customWorkout`, `customSport`); stacks at accessibility sizes. The „Heti terv készítése” button and its page are cut (the Rutin plans the week): `EdzesFulActions.weekPlan`, `EdzesFulLayer.plan`, `EdzesFulPlanLayer`, `EdzesFulGymTimesSheet`, `EdzesFulWeekPlanPage` + its model types, the `EdzesFulBuild.weekPlan`/`weekTitle`/`weekRange`/`gymTimesLine` builders and their tests are removed (the gym-schedule client endpoints stay). `EdzesFulToday.showsPoster` is now also true for `.rest`: `EdzesPosterScene` draws the rest day in `VKHue.regeneracio` with `kaja-ikon-sleep`. A future day outside the known week now says „Ezt a napot a naptárban nézheted meg.”
 
@@ -1623,6 +1628,10 @@ unmatched Watch workout for pre-fill, hints), `load` (6 weeks, session-RPE × mi
 sport / together), `shoulder`, `gaps`. Rules and shapes: [`train.md`](train.md) §4 *Sport / volleyball · cross ·
 TRX*. Not yet in the app's generator filter — S3 (`mezo-r36n9.203`) adds them and builds the Sport area.
 
+### Szakértők calls (`mezo-r36n9.362`, 2026-12-11, in the generator filter; hand-decoded by `SzakertokClient`)
+
+`getSzakertokToday`, `getSzakertokPage`, `submitCharacterClaimFeedback` (kinds TALAL / NEM_IGAZ / NEM_TUDOM).
+
 ### B3 API operations (the generator filter, `ios/BoopKit/Sources/BoopAPI/openapi-generator-config.yaml`)
 
 Added to the `filter.operations` list in B3: `listCheckInsForDay`, `saveCheckIn`, `getCheckInPlan`, `getIntentionDay`, `addFocus`, `removeFocus`, `createJournalEntry`, `transcribeVoiceNote`, `putDayClose`, `getDayClose`, `listDayCloses`, `generateDayCloseLine`, `generateCheckInLine`, `listConversations`, `createConversation`, `listMessages`, `sendMessage`, `getDayContext`. Contract changes behind them (`api/feature/{biometrics,intention,journal,dayclose,companion,boop}`): `CheckInSnapshot`, `capturedAt` on check-ins, `clientRef` on goals and journal entries, the whole `DayClose` tag, conversation `channel`, `GET /api/companion/day-context`, and `BoopSession.done` / `planGoals` on the brief. Write ordering and idempotency are described in §3.
@@ -1924,6 +1933,8 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - **Light mode traps (2026-12-08, `mezo-r36n9.288.27`):** `EnvironmentValues()` in tests defaults to **light** — resolve token colours against an explicit trait or `colorScheme`. A literal `.white` that must stay white (gloss, type over a photo or a solid hue, the Kinézet tiles) is marked `// keep-white`; everything else uses `VK.fg`. A new view drawing a fixed look must not use the dynamic tokens. Ink on a saturated hue fill (badges, live set numbers, glow capsules) is **`VK.onHue`** (fixed dark), never `VK.ground` / `NK.ground` (near-white in light); the inverted pill is `fill(VK.fg)` + `VK.ground` ink; type over a photo is `.white` on a fixed `.black.opacity(x)` veil. `Color.vk` resolves its inner colours against the same traits, so tokens may nest.
 
 ## 10. Key files
+
+2026-12-11 (Szakértők S1, `mezo-r36n9.362`): `ios/BoopKit/Sources/BoopCore/Szakertok/*` · `ios/Boop/Szakertok/{SzakertokExperts,SzakertokCards,SzakertokRow,SzakertokPage,SzakertokText,SzakertokPreview}.swift` · `ios/Boop/Ma/{MaSections,MaPage}.swift` · `ios/BoopKit/Sources/BoopCore/Ritmus/Outbox.swift` (`szakertokAnswer`).
 
 2026-12-09 (Aznapi mozgás, `mezo-r36n9.326`): `ios/BoopKit/Sources/BoopCore/Train/{DayMovement,DayMovement+Session}.swift` · `ios/Boop/Edzes/WorkoutCeremonyDetails.swift` · `ios/Boop/Edzes/NapiMozgas/{NapiMozgasStore,NapiMozgasPage,NapiMozgasBlocks,NapiMozgasHeart,NapiMozgasFixtures}.swift` · `ios/Boop/EdzesFul/{EdzesFulModel,EdzesFulBuilder,EdzesFulView,EdzesFulLayers}.swift` · `ios/Boop/Edzes/EdzesRoom.swift`
 

@@ -70,6 +70,7 @@ public class CharacterController implements CharacterApi {
      */
     private final ObjectProvider<CharacterBootstrapService> characterBootstrapService;
     private final CharacterFeedbackService characterFeedbackService;
+    private final io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokFeedService szakertokFeed;
     private final CurrentUserId currentUserId;
     private final io.mrkuhne.mezo.feature.character.service.CharacterCouncilProcessing council;
     private final io.mrkuhne.mezo.feature.character.config.CharacterCouncilProperties councilProperties;
@@ -272,6 +273,17 @@ public class CharacterController implements CharacterApi {
                 request.getKind().getValue(), request.getText());
         return characterService.toClaimDto(claim);
     }
+
+    @Override
+    public io.mrkuhne.mezo.api.dto.SzakertokToday getSzakertokToday() {
+        return szakertokFeed.today(currentUserId.get());
+    }
+
+    @Override
+    public io.mrkuhne.mezo.api.dto.SzakertokPage getSzakertokPage() {
+        return szakertokFeed.page(currentUserId.get());
+    }
+
     @Override
     public List<CharacterReplyResponse> listCharacterReplies(String sourceType, UUID sourceId, Integer sourceIndex) {
         return replyService.list(currentUserId.get(), sourceType, sourceId, sourceIndex == null ? 0 : sourceIndex);

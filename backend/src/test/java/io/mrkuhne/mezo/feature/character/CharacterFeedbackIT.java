@@ -317,4 +317,73 @@ class CharacterFeedbackIT extends ApiIntegrationTest {
         assertThat(observations).singleElement()
                 .satisfies(obs -> assertThat(obs.getConsumedByConferenceId()).isNull());
     }
+
+    @Test
+    void testApply_shouldKeepConfidenceAndUpdatedAt_whenNemTudom() {
+        UUID owner = ownerId();
+        CharacterDimensionEntity dimension = seedDimension(owner, "discipline");
+        CharacterClaimEntity claim = seedClaim(owner, dimension.getId(), new BigDecimal("0.50"));
+        java.time.Instant updatedBefore = claimRepository.findById(claim.getId()).orElseThrow().getUpdatedAt();
+
+        postForBody("/api/character/claim/" + claim.getId() + "/feedback",
+                request(CharacterClaimFeedbackRequest.KindEnum.NEM_TUDOM, null),
+                ownerAuthHeaders(), HttpStatus.OK, CharacterClaimDto.class);
+
+        CharacterClaimEntity row = claimRepository.findById(claim.getId()).orElseThrow();
+        assertThat(row.getConfidence()).isEqualByComparingTo(new BigDecimal("0.50"));
+        assertThat(row.getUpdatedAt()).isEqualTo(updatedBefore);
+        assertThat(row.getStatus()).isEqualTo("ACTIVE");
+        assertThat(row.getReviewedAt()).isNotNull();
+        assertThat(row.getAnsweredAt()).isNotNull();
+        assertThat(row.getUserFeedback().events()).extracting(e -> e.kind()).containsExactly("NEM_TUDOM");
+        assertThat(observationRepository.findAll().stream().filter(o -> o.getCreatedBy().equals(owner)).toList())
+                .singleElement().satisfies(obs -> {
+                    assertThat(obs.getSalience()).isEqualTo((short) 3);
+                    assertThat(obs.getText()).startsWith("A felhasználó nem tudta megítélni:");
+                });
+    }
+
+    @Test
+    void testApply_shouldStampReviewedAndAnswered_whenTalal() {
+        UUID owner = ownerId();
+        CharacterDimensionEntity dimension = seedDimension(owner, "discipline");
+        CharacterClaimEntity claim = seedClaim(owner, dimension.getId(), new BigDecimal("0.84"));
+
+        postForBody("/api/character/claim/" + claim.getId() + "/feedback",
+                request(CharacterClaimFeedbackRequest.KindEnum.TALAL, null),
+                ownerAuthHeaders(), HttpStatus.OK, CharacterClaimDto.class);
+
+        CharacterClaimEntity row = claimRepository.findById(claim.getId()).orElseThrow();
+        assertThat(row.getReviewedAt()).isNotNull();
+        assertThat(row.getAnsweredAt()).isNotNull();
+        assertThat(row.getConfidence()).isEqualByComparingTo(new BigDecimal("0.85"));
+    }
+
+    @Test
+    void testApply_shouldStampAnsweredOnly_whenNemIgaz() {
+        UUID owner = ownerId();
+        CharacterDimensionEntity dimension = seedDimension(owner, "discipline");
+        CharacterClaimEntity claim = seedClaim(owner, dimension.getId(), new BigDecimal("0.50"));
+
+        postForBody("/api/character/claim/" + claim.getId() + "/feedback",
+                request(CharacterClaimFeedbackRequest.KindEnum.NEM_IGAZ, null),
+                ownerAuthHeaders(), HttpStatus.OK, CharacterClaimDto.class);
+
+        CharacterClaimEntity row = claimRepository.findById(claim.getId()).orElseThrow();
+        assertThat(row.getStatus()).isEqualTo("RETIRED");
+        assertThat(row.getAnsweredAt()).isNotNull();
+        assertThat(row.getReviewedAt()).isNull();
+    }
+
+    @Test
+    void testApply_shouldRejectText_whenNemTudom() {
+        UUID owner = ownerId();
+        CharacterDimensionEntity dimension = seedDimension(owner, "discipline");
+        CharacterClaimEntity claim = seedClaim(owner, dimension.getId(), new BigDecimal("0.50"));
+
+        String body = postForBody("/api/character/claim/" + claim.getId() + "/feedback",
+                request(CharacterClaimFeedbackRequest.KindEnum.NEM_TUDOM, "valami"),
+                ownerAuthHeaders(), HttpStatus.BAD_REQUEST, String.class);
+        assertHasFieldError(body, "text", "VALIDATION_INVALID_VALUE");
+    }
 }

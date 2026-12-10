@@ -3510,5 +3510,18 @@
     "valasztas": "Előbb összecsukható csoportok, majd előnézet + saját oldal a hosszú tartalomnak, végül teljes újrarajzolás: témakör-gyűrű, „Így néztem utána” útvonal, szakértői arcok, emlék-idővonal, színezett kártyák három soros előnézettel.",
     "miert": "A tulajdonos: a lapokon „nincs rajta tagolás és csak végtelen scroll”; „mi van ha utánanéz egy receptnek vagy egy teljes edzéstervnek?”; a csoportos változatra: „nagyon kis béna és lista az egész”.",
     "kovetkezmeny": "A tények témakörét (amit a szerver eddig is küldött) az app most megtartja. Szerverváltozás nincs."
+  },
+  "d-2026-12-10-szakertok-kartyak": {
+    "cim": "A szakértők a Ma oldalon: kérdeznek, kísérletet javasolnak, jósolnak",
+    "datum": "2026-12-10",
+    "suly": "Nagy",
+    "terulet": [
+      "AI és memória",
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Boop beszél és megnevezi a szakértőt; állandó, teljes szélességű Szakértők sor a Ma oldalon a hero stílusában; Boop szakértői lap. Mind a hét szakértő látszik. A kísérlet napi kártyája rákérdez a hiányzó mérésre. Értesítés nincs, egyszerre egy kísérlet; százalék csak 10 jóslat után.",
+    "miert": "A tulajdonos: „hogy jobban bízzak bennük és változtassak is”; a minta után „Tetszik, mehet tovább”; a tervre „Mehet, mindkét ajánlással”.",
+    "kovetkezmeny": "Három szeletben épül (kérdés, kísérlet, jóslat), mindegyik után telepítés a telefonra."
   }
 }

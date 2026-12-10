@@ -27,6 +27,9 @@ public enum OutboxKind: String, Codable, CaseIterable, Sendable {
     /// A Napló day marker (`mezo-r36n9.288.5`): the day's whole count of one kind, `PUT /api/day-markers/{day}/{kind}`.
     /// **Never rename.**
     case dayMarker
+    /// An answer to an expert's opinion on Ma / Boop szakértői (`mezo-r36n9.362`): payload `{action, ref, value, day?}`,
+    /// `POST /api/character/claim/{id}/feedback` for `claim`. **Never rename.**
+    case szakertokAnswer
 }
 
 /// One pending write. `id` is the client ref the server keys idempotency on, so a resend never duplicates.
@@ -254,6 +257,13 @@ public actor Outbox {
                 ("supplement|\(item.date)|\(p.daypart)", false)
             } else {
                 ("supplement|\(item.id.uuidString)", false)
+            }
+        // One opinion's answers are one chain, in tap order (a second tap is the same write or a correction).
+        case .szakertokAnswer:
+            if let p = RitmusPayload.decode(SzakertokAnswerPayload.self, from: item.payload) {
+                ("szakertok|\(p.ref)", true)
+            } else {
+                ("szakertok|\(item.id.uuidString)", false)
             }
         // One day's count of one kind is one chain, in tap order: each write carries the whole count, the last wins.
         case .dayMarker:

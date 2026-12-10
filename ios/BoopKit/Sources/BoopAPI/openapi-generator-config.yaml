@@ -21,6 +21,9 @@ filter:
     - deleteHealthRecords
     - replaceCalendarDays
     - getBoopBrief
+    - getSzakertokToday
+    - getSzakertokPage
+    - submitCharacterClaimFeedback
     - putCapacityEventFeedback
     - getCapacitySeason
     - regenerateBoopBrief

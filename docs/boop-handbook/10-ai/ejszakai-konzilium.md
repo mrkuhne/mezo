@@ -69,6 +69,8 @@ egy hang (Döntések naplója #5); a gépezet adatoldala újrahasznosítható a 
 | `character_run` | Minden futás eredménye (siker/hiba) |
 
 ## Mi jön még
+A konzílium véleményeit a Ma oldal Szakértők sora már kérdezi ([Szakértők a Ma oldalon](szakertok.md)).
+
 **B8:** kicsi, napra szabott tanács, ami a javaslatok „miért?” sorait adja; a konzílium lekarcsúsítva arra, amit Boop mutat.
 
 ## Mi marad ki

@@ -2,16 +2,19 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
   - api/feature/character/character.yml
+  - backend/src/main/resources/db/changelog/1.1.0/script/202612110900_mezo-r36n9.362_szakertok_claim_answers.sql
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion/CharacterPromptSource.java
   - backend/src/main/resources/db/changelog/1.0.0/script/202608272000_mezo-1gim.1_create_character_tables.sql
   - backend/src/main/resources/db/changelog/1.1.0/script/202609262200_mezo-a9bo7.11_character_maturity_week.sql
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
+
+> **2026-12-11 — Szakértők S1 (`mezo-r36n9.362`, spec `2026-12-10-boop-szakertok-design.md`, plan `2026-12-10-boop-szakertok.md`).** The owner can now answer an expert opinion from Boop. `POST /api/character/claim/{id}/feedback` gained kind **`NEM_TUDOM`** (records the answer + a salience-3 observation, changes neither confidence nor status, and leaves `updated_at` alone so the council's publish guard never aborts on a tap). `CharacterClaimEntity` now maps `reviewed_at` (TALAL and NEM_TUDOM stamp it) and the new **`answered_at`** (every kind stamps it; drives the 60-day re-ask gap). New table **`character_szakertok_day`** (owner, day, kind, ref, `uq (created_by, day)`) stores the day's single pick so a refetch keeps the answered card. Package `service/szakertok/`: `SzakertokCatalog` (all seven experts shown, the Szkeptikus is not; Hungarian „az Edződ” forms), `SzakertokCardPicker` (pure order: experiment result, prediction result, offer, new prediction, „Így van?”), `SzakertokFeedService` (`GET /api/character/szakertok/today` — S1 fills CONFIRM and the RECORD fallback „Hét szakértő figyel rád”; `GET /api/character/szakertok` — the opinions page; both hidden for non-premium accounts or before the council ran). Sensitive opinions are never asked or listed. Tests: `SzakertokFeedIT`, `SzakertokCardPickerTest`, `CharacterFeedbackIT` (+4).
 
 > **2026-12-10 — the dossier on every chat question + claims for attribution (`mezo-r36n9.321`).** The conversation-first chat now appends `CharacterPromptSource.render` to every question's context, and the new `CharacterPromptSource.claims(userId)` (implemented by `CharacterPromptAssembler`) lists the expert claims `render` injects (same qualifying rule and size budget; the META self-audit and sensitive claims left out) with the expert's display name, for the companion's after-answer „Szakértők” attribution ([companion.md](companion.md)). No character rule changed.
 
@@ -1763,6 +1766,8 @@ investigating.
   companion-read seam this collector uses, keeping the collector's own dependency list to one class.
 
 ## 10. Key files
+
+Szakértők S1 (`mezo-r36n9.362`): `feature/character/service/szakertok/{SzakertokCatalog,SzakertokCardPicker,SzakertokFeedService}.java` · `entity/CharacterSzakertokDayEntity.java` · `repository/CharacterSzakertokDayRepository.java` (+ `CharacterClaimRepository.findAskable`) · `service/CharacterFeedbackService.java` (`NEM_TUDOM`, stamps).
 
 Social additions: `service/CharacterReplyService.java` (owned save/list/retry), `CharacterReplySourceResolver.java` (source snapshots), `CharacterReplyProcessing.java` (leased atomic outcome), `CharacterReplyEvaluation.java` (audited targeted evaluation), `CharacterReplyWorker.java` (async/recovery), `CharacterReplyMemorySource.java` (memory source); `entity/CharacterReplyEntity.java`, `repository/CharacterReplyRepository.java`, `config/CharacterReplyProperties.java`. Frontend: `data/character/characterReplyHooks.ts`, `components/CharacterPostCard.tsx`, `CharacterReplyThread.tsx`, `CharacterHeader.tsx`, `sheets/CharacterEvidenceSheet.tsx`. Tests: `CharacterReplyApiIT.java`, `characterReplyHooks.test.tsx`, `CharacterReplyThread.test.tsx` and social feed/navigation tests.
 

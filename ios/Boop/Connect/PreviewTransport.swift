@@ -59,7 +59,7 @@ struct PreviewTransport: ClientTransport {
             return (HTTPResponse(status: .badRequest), nil)
         }
         var sent = ""
-        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo", "updateFact", "updatePersonFact"] + Self.foodWriteOps + Self.testadatokWriteOps).contains(operationID), let body {
+        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo", "updateFact", "updatePersonFact", "submitCharacterClaimFeedback"] + Self.foodWriteOps + Self.testadatokWriteOps).contains(operationID), let body {
             sent = String(decoding: try await Data(collecting: body, upTo: 1 << 16), as: UTF8.self)
         }
         // `-previewOffline YES` cuts the Testadatok reads and writes too (the page shows its cache and its age)
@@ -71,6 +71,11 @@ struct PreviewTransport: ClientTransport {
         if TudasPreview.ops.contains(operationID) {
             if TudasPreview.state == "offline" || UserDefaults.standard.bool(forKey: "previewOffline") { throw URLError(.notConnectedToInternet) }
             if let reply = TudasPreview.reply(operationID, request, sent: sent) { return reply }
+        }
+        // Boop szakértői (mezo-r36n9.362): `-szakertok offline` / `-previewOffline YES` cut it off
+        if SzakertokPreview.ops.contains(operationID) {
+            if SzakertokPreview.state == "offline" || UserDefaults.standard.bool(forKey: "previewOffline") { throw URLError(.notConnectedToInternet) }
+            if let reply = SzakertokPreview.reply(operationID, request, sent: sent) { return reply }
         }
         if let reply = Self.dayReviewReply(operationID, request) { return reply }
         if let reply = Self.morningReply(operationID, request, sent: sent) { return reply }

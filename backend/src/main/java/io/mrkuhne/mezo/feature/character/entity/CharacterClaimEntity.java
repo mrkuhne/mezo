@@ -86,6 +86,14 @@ public class CharacterClaimEntity extends OwnedEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
 
+    /** When the council last re-examined this claim, or the owner confirmed it (TALAL / NEM_TUDOM); null = never. */
+    @Column(name = "reviewed_at")
+    private Instant reviewedAt;
+
+    /** When the owner last answered this opinion in any way (Szakértők, mezo-r36n9.362); drives the 60-day re-ask gap. */
+    @Column(name = "answered_at")
+    private Instant answeredAt;
+
     /** Inclusive source-data period; null means not specified by the evidence. */
     @Column(name = "observed_from")
     private LocalDate observedFrom;
