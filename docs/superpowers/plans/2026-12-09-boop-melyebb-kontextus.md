@@ -19,11 +19,13 @@ Branch `feat/boop-melyebb-kontextus` from origin/main, in worktree `melyebb-kont
 4. **Pairs.** Eight pairs in `mezo.companion.patterns.pairs` (spec §5.2), with Hungarian texts in the house style.
    Test: the pair-config validation / `PatternDetectionService` IT seeds steps + sleep quality and finds the pair.
    Commit.
-5. **„Szakértők” icon.** Server: `CharacterPromptSource.relevantClaims` + `CharacterPromptAssembler` impl (native
-   trigram query in character's repository), `RelevantCouncil` in companion, the conversation turn appends its items
-   to the recalled disclosure (sync + streamed paths). ITs: claim matched → `council_claim` item persisted on the
-   answer row; no match / bean off → none. App: carry the spike (model split, pill, sheet, icon, preview), plus a
-   `BoopCoreTests` case for the split. Commit.
+5. **„Szakértők” icon.** Server: `CharacterPromptSource.claims` + `CharacterPromptAssembler` impl;
+   `CouncilAttribution` (background, FollowUpSuggester pattern, cheap model, slug `companion_chat/council_attribution`)
+   started from `finishAnswer` (sync + streamed); narrow repository update appending `council_claim` items to the
+   answer row's recalled disclosure. Tests: a unit test for parsing the model's numbers (none / out of range /
+   garbage → nothing); an IT with the fake LLM: used claim → item on the answer row; fast mode / no dossier → no
+   call. App: carry the spike (model split, pill, sheet, icon, preview); the after-answer poll also refreshes
+   `council`; `BoopCoreTests` cases for the split and the poll. Commit.
 6. **Docs.** `docs/features/companion.md` (context blocks, new metrics, stale tool count fixed),
    `docs/features/boop-ios.md` only if it lists the chat context. Boop handbook page for the chat's background
    knowledge, `_funkciok.json` row(s), `_dontesek.json` (money/mail later; approach A), `_kiadasok.json` after the
@@ -45,19 +47,21 @@ Branch `feat/boop-melyebb-kontextus` from origin/main, in worktree `melyebb-kont
       `routeAndAssemble`)
 - [ ] Watch metrics and day capacity produce series (IT evidence), and the eight pairs load and are evaluated by the
       nightly job (test + a production log or row after the first night)
-- [ ] „Szakértők”: the fourth icon appears only on answers with a matching claim; the sheet lists expert + verdict;
+- [ ] „Szakértők”: the fourth icon appears only on answers the AI judged to rely on a council view, 1–3 s after the
+      answer; the sheet lists expert + verdict;
       Dynamic Type at the largest size, VoiceOver label, smallest iPhone width (reactions on their own line), both
       appearances; older answers without it still load. No other visible change; no money or mail data in any prompt
 - [ ] Gates: focused ITs + `ArchitectureTest` with Testcontainers green; `xcodebuild test` BoopKit + Boop green; CODEMAP regenerated; lint-docs 0 errors /
       0 stale
 - [ ] Docs: companion feature doc, `boop-ios.md` chat section, handbook page, `_funkciok` / `_dontesek` / `_kiadasok` rows; Notion synced once
 - [ ] Shipped: merged to main, deploy green, pod on the new version, app installed on the phone; one real question's log shows the new blocks;
-      the cost increase is ≤ ~$0.01 per question
+      the cost increase is ≤ ~$0.01 per question including the
+      attribution call
 - [ ] Follow-up issue filed for money and mail tools
 
 ## Amire most adsz engedélyt
 - Merge to main and push. Deploy of the server (automatic after the push).
 - Phone install of the new app version (the fourth icon). No production data change, no new spending beyond
-  ~3 Ft per chat question.
+  about 3.5 Ft per chat question (context + the after-answer AI check).
 - The live check only reads the log of your next real question. I do not write in your chat.
 - Rebase over the chat-photo session's work if it lands first (agreed with that session).

@@ -83,19 +83,29 @@ Money and mail tools were offered separately and left out (see Non-goals).
   steps → next sleep quality · steps ↔ mood · resting HR ↔ energy · combined load → next-day resting HR ·
   active energy ↔ daily kcal · HRV ↔ energy · day capacity ↔ energy · day capacity ↔ training RPE.
 
-### 5.3 „Szakértők” icon (#222)
-- **Server:** `RelevantCouncil.forTurn(userId, question)` (companion, the `RelevantFacts` twin) asks a new
-  `CharacterPromptSource.relevantClaims(userId, question, max)` (character implements it: ACTIVE, non-sensitive
-  claims, trigram similarity of the claim text to the question above a floor, at most 3, each with its expert's
-  Hungarian display name). The lines join the turn's recalled-memories disclosure as items of kind `council_claim`
-  (label = expert, gist = claim text), exactly like `knowledge_fact` for „Tudom rólad”. No contract change: the item
-  kind is a free string.
-- „Used council output” = at least one dossier claim matched the question. The whole dossier is in every prompt, so
-  the icon reports the lines that bear on this question, as „Tudom rólad” already does for facts.
-- **App:** `ChatModels` splits `council_claim` out of the memories into `ChatMessage.council`; `ChatAnswerView`
-  shows the fourth pill (new drawn icon `kaja-ikon-experts`, amber card with three figures); with four pills the
-  reactions move to their own line (they do not fit one row on the smaller iPhones); `ChatDetailSheet.council` lists
-  expert name (amber) + verdict. VoiceOver: „Szakértők, N vélemény”.
+### 5.3 „Szakértők” icon (#222, the AI decides which views were used — owner 2026-12-10: „Igen, AI döntse el”)
+- **Server:** after the answer, in the background, `CouncilAttribution.attributeLater(...)` (the
+  `FollowUpSuggester` pattern: own small pool, time box, never delays the answer, skipped in fast mode) sends the cheap
+  model the question, the answer and the dossier's claims numbered with their expert, and asks which ones the answer
+  actually relied on (numbers only, or none). The used claims are written onto the answer row's recalled-memories
+  disclosure as items of kind `council_claim` (label = the expert's Hungarian name, gist = the claim text), max 3,
+  with a narrow update (the photo-note precedent) so it never races the turn's own write. The dossier lines come from
+  a new `CharacterPromptSource.claims(userId)` (character implements it: the same ACTIVE, non-sensitive, ranked claims
+  the [Karakter] block renders, with expert key and id). No contract change: the item kind is a free string.
+- Cost: one cheap call per answer with ~1–2k tokens, about +0.5 Ft per question.
+- **App:** the after-answer poll (`pollFollowUps`) also picks up `council` from the re-read answer, so the icon
+  appears 1–3 s after the answer like the suggested questions. `ChatModels` splits `council_claim` out of the memories
+  into `ChatMessage.council`; `ChatAnswerView` shows the fourth pill (new drawn icon `kaja-ikon-experts`, an amber card
+  with three figures); with four pills the reactions move to their own line (they do not fit one row on the smaller
+  iPhones); `ChatDetailSheet.council` lists the expert name (amber) and the verdict. VoiceOver: „Szakértők, N vélemény”.
+
+### 5.4 Findings that shape it (production, 2026-12-10)
+- Council: 34 of 36 conferences in 30 days changed nothing; 20 ACTIVE claims, mostly from September. The icon will
+  be rare until the council produces more. The Szkeptikus fix (`.323`, v3.75.2) may help. Re-check after a week and
+  open a bug if it stays silent.
+- Prompt caching: ~1 question a day, so the cache (minutes) almost never hits: 0 % on the answer, 8 % on the plan.
+  It is worth under $1 a month, so it is left alone.
+- Recall: memory items ~17 % selected, facts ~34 %, graph edges 1 of 419. There is no „Nem ide illik” feedback yet.
 
 ## 6. Prior art (researcher, 2026-12-09; search summaries only)
 - **Adopted — a small curated profile in every answer, the rest fetched on demand; derived scores, not raw streams:**
@@ -123,6 +133,6 @@ Money and mail tools were offered separately and left out (see Non-goals).
   ITs, a new MetricKey may be pinned by exhaustive lists or label maps (check `MetricKey` consumers).
 
 ## 8. Left to the builder
-The similarity floor and how many lines (at most 3), the expert display names (the catalogue's Hungarian names).
+The attribution prompt wording and time box, the expert display names (the catalogue's Hungarian names).
 Pair wording and lags, metric labels, the exact position of the blocks, and whether a metric needs a minimum value
 filter (for example 0 steps on a day the watch was off counts as missing).
