@@ -569,6 +569,10 @@ mezo:
       # off = the CharacterConferenceJob bean does not exist
       character-council-job:
         enabled: true
+      # Szakértők daily step (mezo-r36n9.362, schedule: mezo.character.szakertok.cron); off = the SzakertokDailyJob
+      # bean does not exist
+      szakertok-job:
+        enabled: true
       # Boop Pénz L6 news poll (mezo-r36n9.104, schedule: mezo.penz.news.cron); off = the PenzNewsJob bean
       # does not exist (it also needs mezo.penz.news.enabled)
       penz-news-job:
@@ -2615,6 +2619,18 @@ mezo:
   # Karakter S2 nightly expert observation pass (mezo-1gim.3, spec §5/§6) — the 7-expert team
   # writes observations onto the CORE dimensions; the job switch lives under mezo.techcore.cron.
   character:
+    # Szakértők S2 (mezo-r36n9.362): the daily step after the council — close experiments, expire stale offers, let an
+    # expert propose at most one new experiment (05:40 local, per premium user). Switch: mezo.techcore.cron.szakertok-job.
+    szakertok:
+      cron: "0 40 5 * * *"
+      zone: Europe/Budapest
+      # a value is proposed for an experiment only when it has data on this many of the last 14 days
+      min-covered-days: 10
+      # means closer than this count as "ugyanaz": hours for sleep, points of the 1-10 scales for the others
+      epsilon:
+        sleep-avg: 0.25
+        sleep-quality: 0.5
+        energy: 0.5
     council:
       # Local preparation time and retry tick; never run before ready-at.
       cron: "0 */15 * * * *"

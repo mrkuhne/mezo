@@ -38,4 +38,23 @@ public class ExperimentPopulator {
         entity.setTotalDays(totalDays);
         return experimentRepository.saveAndFlush(entity);
     }
+
+    /**
+     * A Szakértők council experiment (mezo-r36n9.362): 14 days, an expert and the daily question. {@code start} null =
+     * an offer (proposed), otherwise running from that day.
+     */
+    public ExperimentEntity council(UUID createdBy, String expertKey, String metricKey, String expectedDirection,
+                                    LocalDate start) {
+        ExperimentEntity entity = experiment(createdBy,
+                start == null ? ExperimentEntity.STATUS_PROPOSED : ExperimentEntity.STATUS_ACTIVE,
+                metricKey, expectedDirection);
+        entity.setSource(ExperimentEntity.SOURCE_COUNCIL);
+        entity.setExpertKey(expertKey);
+        entity.setTitle("Képernyő nélkül 22:30 után");
+        entity.setHypothesis("Ha képernyő nélkül fekszel le, jobb az alvásod.");
+        entity.setAskText("Képernyő nélkül voltál 22:30 után tegnap?");
+        entity.setTotalDays(14);
+        entity.setStartDate(start);
+        return experimentRepository.saveAndFlush(entity);
+    }
 }

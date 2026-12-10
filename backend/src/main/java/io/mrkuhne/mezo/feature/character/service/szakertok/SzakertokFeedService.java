@@ -38,7 +38,7 @@ import org.springframework.stereotype.Service;
 @ConditionalOnProperty(name = FeaturesConfiguration.CHARACTER_SWITCH, havingValue = "true")
 public class SzakertokFeedService {
 
-    static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
+    public static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
     /** An answered opinion is not asked again for this long. */
     static final int REASK_GAP_DAYS = 60;
     private static final int PAGE_OPINIONS = 20;

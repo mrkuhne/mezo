@@ -71,6 +71,8 @@ public class CharacterController implements CharacterApi {
     private final ObjectProvider<CharacterBootstrapService> characterBootstrapService;
     private final CharacterFeedbackService characterFeedbackService;
     private final io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokFeedService szakertokFeed;
+    /** Absent when the companion or proactive switch is off (the experiments need both): then the writes are 404. */
+    private final ObjectProvider<io.mrkuhne.mezo.feature.character.service.szakertok.CouncilExperimentService> councilExperiments;
     private final CurrentUserId currentUserId;
     private final io.mrkuhne.mezo.feature.character.service.CharacterCouncilProcessing council;
     private final io.mrkuhne.mezo.feature.character.config.CharacterCouncilProperties councilProperties;
@@ -282,6 +284,29 @@ public class CharacterController implements CharacterApi {
     @Override
     public io.mrkuhne.mezo.api.dto.SzakertokPage getSzakertokPage() {
         return szakertokFeed.page(currentUserId.get());
+    }
+
+    @Override
+    public io.mrkuhne.mezo.api.dto.SzakertokExperiment decideSzakertokExperiment(
+            UUID id, io.mrkuhne.mezo.api.dto.SzakertokExperimentDecisionRequest request) {
+        return councilExperimentService().decide(currentUserId.get(), id, request.getDecision().getValue(),
+                LocalDate.now(io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokFeedService.ZONE));
+    }
+
+    @Override
+    public io.mrkuhne.mezo.api.dto.SzakertokExperiment tickSzakertokExperiment(
+            UUID id, LocalDate date, io.mrkuhne.mezo.api.dto.SzakertokTickRequest request) {
+        return councilExperimentService().tick(currentUserId.get(), id, date, request.getDid(),
+                request.getValue(),
+                LocalDate.now(io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokFeedService.ZONE));
+    }
+
+    private io.mrkuhne.mezo.feature.character.service.szakertok.CouncilExperimentService councilExperimentService() {
+        return councilExperiments.getIfAvailable(() -> {
+            throw new io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException(
+                    io.mrkuhne.mezo.techcore.exception.SystemMessage.error("SZAKERTOK_EXPERIMENT_NOT_FOUND").build(),
+                    org.springframework.http.HttpStatus.NOT_FOUND);
+        });
     }
 
     @Override
