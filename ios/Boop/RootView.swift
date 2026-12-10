@@ -41,7 +41,9 @@ struct RootView: View {
         Group {
             #if DEBUG
             // Simulator review of the shared area-page kit: every block on one page, no sign-in needed.
-            if UserDefaults.standard.string(forKey: "previewRutin") != nil {
+            if let t = UserDefaults.standard.string(forKey: "previewTudas") {
+                TudasSpikeRoot(state: t)
+            } else if UserDefaults.standard.string(forKey: "previewRutin") != nil {
                 RutinPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
