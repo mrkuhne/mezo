@@ -2628,5 +2628,18 @@
       "mezo-r36n9.360"
     ],
     "mi_valtozott": "A válasz alatti ikonok lapja (Tudom rólad, Utánanézett, Szakértők, Emlékek) egy grafikával nyit: témakör-gyűrű a tényekhez, „Így néztem utána” útvonal a forrásokhoz, a szakértők színes arcai, idővonal az emlékekhez. Alatta színezett kártyák, mindegyikben az első néhány sor; a hosszú tartalom (egy heti edzésterv, egy recept) saját oldalon nyílik, ahol a hét napjai lapozhatók. A tények témakörönként jönnek (Egészség, Edzés, Táplálkozás, Élet)."
+  },
+  "f22611c76": {
+    "cim": "Edzés: két nagy rajzos kártya, szép pihenőnap, nincs többé Heti terv gomb",
+    "datum": "2026-12-10",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.368"
+    ],
+    "mi_valtozott": "Az Edzés oldalon az Egyedi edzés és az Egyedi sport két nagy, lapozható kártya lett, mindegyik saját rajzzal (súlyzó, labda); az egész kártya koppintható. Pihenőnapon ugyanolyan nagy jelenet fogad, mint edzésnapon: zöld háttér, hold és felhő rajza, alatta a következő edzés. A Heti terv készítése gomb és oldala kikerült, mert a hetet a Rutin tervezi."
   }
 }
