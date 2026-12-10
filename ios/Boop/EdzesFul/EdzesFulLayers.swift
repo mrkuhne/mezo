@@ -379,6 +379,8 @@ struct EdzesFulCustomLayer: View {
                                                onSaved: { editing = nil; toast = "Elmentve"; Task { await load() } },
                                                onDeleted: { editing = nil; toast = "Törölve"; Task { await load() } }),
                                  onClose: { editing = nil })
+            } else {
+                Color.clear.onAppear { editing = nil; problem = "A saját edzéseidet most nem érem el." }
             }
         }
         .overlay(alignment: .bottom) { EdzesFulToast(text: $toast) }

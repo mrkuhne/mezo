@@ -312,12 +312,11 @@ public class WorkoutService {
         TrainingStyle runStyle = activeMeso != null && activeMeso.getId().equals(day.getMesocycleId())
             ? TrainingStyle.fromWire(activeMeso.getTrainingStyle()) : null;
         CatalogAttributes.Lookup stability = exerciseStyler.lookupRows(exercises, runStyle != null);
-        // A custom workout (mezo-r36n9.352) carries the techniques he set on it, run or no run; the run's deload
-        // week is not its business (it is not a day of the run), the safety overlays below still win.
+        // A custom workout (mezo-r36n9.352) carries the techniques he set on it, run or no run; the safety overlays
+        // below still win, and so does the run's deload week, which already lightens a custom day's sets.
         boolean customDay = "custom".equals(day.getOrigin());
         boolean techniquesOn = customDay || (activeMeso != null && activeMeso.isTechniquesEnabled()
             && activeMeso.getId().equals(day.getMesocycleId()));
-        boolean techniqueDeload = deloadWeek && !customDay;
         // The rules are checked on write, but catalog attributes can change later (an edited row, a deploy's
         // catalog reload, a template start): re-check the picks at prescription time, one batched read.
         Set<UUID> invalidPicks = techniquesOn ? invalidPicks(entries) : Set.of();
@@ -402,12 +401,12 @@ public class WorkoutService {
                 // longer allows carry neither technique nor challenge; the echo then says so too (the stored plan
                 // is untouched).
                 if (techniquesOn) {
-                    if (comeback != null || lighten.isPresent() || techniqueDeload || invalidPicks.contains(e.getId())) {
+                    if (comeback != null || lighten.isPresent() || deloadWeek || invalidPicks.contains(e.getId())) {
                         // Say what was left out and why (mezo-r36n9.195) — a pick the catalog no longer allows
                         // is not a plan that merely waits, so it gets no line.
                         if (!invalidPicks.contains(e.getId())) {
                             t.setSkippedToday(skipped(Technique.fromWire(e.getTechnique()), e.isChallenge(),
-                                techniqueDeload ? SkippedTechnique.ReasonEnum.DELOAD : SkippedTechnique.ReasonEnum.GENTLE));
+                                deloadWeek ? SkippedTechnique.ReasonEnum.DELOAD : SkippedTechnique.ReasonEnum.GENTLE));
                         }
                         t.setTechnique(null);
                         t.setTechniqueSource(null);
@@ -432,7 +431,7 @@ public class WorkoutService {
                                 t.setTechniqueSource(null);
                             }
                         }
-                        p = overlayTechnique(createdBy, e, technique, challenge, t, p, techniqueDeload);
+                        p = overlayTechnique(createdBy, e, technique, challenge, t, p, deloadWeek);
                     }
                 }
                 t.setPrescribedSets(p.sets());

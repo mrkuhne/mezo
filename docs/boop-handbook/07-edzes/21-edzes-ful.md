@@ -65,8 +65,9 @@ lejátszóval, a ceruza a szerkesztőt nyitja, **Összeállítom** egy újat.
   építőben — a nem ajánlott technikák halványak, mellettük az ok; ha a gyakorlathoz van ajánlás, „Boop ajánlása”.
 - **Lent „Mentés”:** csak akkor aktív, ha van név, legalább egy gyakorlat, és változott valami. Mentetlen változással
   kilépve rákérdez.
-- **Edzés közben** a lejátszó végrehajtja a beállított technikát, akkor is, ha nincs futó mezociklusod. Kímélő módban
-  és a „Könnyítsük” napon a technika kimarad (mint a mezociklusban); a mezociklus könnyítő hete nem érinti.
+- **Edzés közben** a lejátszó végrehajtja a beállított technikát, akkor is, ha nincs futó mezociklusod. Kímélő módban,
+  a „Könnyítsük” napon és a mezociklus könnyítő hetén a technika kimarad, mint a mezociklusban (könnyítő héten az
+  egyedi edzés sorozatai is eddig is könnyebbek voltak).
 
 Ami kimarad (szándékosan): a heti lapozó, a fülek, a heti keret, a heti AI-megjegyzés és a hiányzó-izom tipp — ezek
 a mezociklus hetéhez tartoznak.

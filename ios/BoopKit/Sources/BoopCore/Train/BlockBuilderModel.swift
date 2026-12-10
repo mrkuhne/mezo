@@ -176,13 +176,16 @@ public final class BlockBuilderModel {
         }
     }
 
-    /// One custom workout as a one-day block: day `c0`, rows `c0-<i>`, techniques on (mezo-r36n9.352).
+    /// One custom workout as a one-day block: day `c0`, rows `c0-<i>`, techniques on (mezo-r36n9.352). The evaluator
+    /// requires a weekday and a non-empty day type (`MesoDayInput` minLength 1): a custom workout has no weekday, so it
+    /// stands on Monday (its sport-same-day hint is never shown) and an unnamed one is „Egyedi edzés".
     static func block(of w: WireCustomWorkout) -> WireBlock {
+        let type = w.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Egyedi edzés" : w.name
         let rows = w.exercises.enumerated().map { i, e -> WireExercise in var e = e; e.id = "c0-\(i)"; return e }
         return WireBlock(id: w.id, title: w.name, shortTitle: nil, status: "custom", weeks: 1, currentWeek: 0,
                          phaseCurve: ["Accumulation"], musclePriorities: nil, sportGroups: nil, trainingStyle: nil,
                          techniquesEnabled: true, weeklyReviewMode: nil, startDate: nil,
-                         days: [WireDay(id: "c0", day: "", type: w.name, muscle: nil, muscleAccent: nil, note: nil, exercises: rows)])
+                         days: [WireDay(id: "c0", day: "Hét", type: type, muscle: nil, muscleAccent: nil, note: nil, exercises: rows)])
     }
 
     static func block(of t: WireTemplate) throws(PlanFetchError) -> WireBlock {

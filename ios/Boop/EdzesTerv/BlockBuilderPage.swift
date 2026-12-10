@@ -69,7 +69,9 @@ struct BlockBuilderPage: View {
         Group {
             switch model.phase {
             case .loading:
-                PlanStateView(title: "Betöltöm a mezociklust", text: "Egy pillanat, lekérem a terved és az értékelését.", loading: true, onClose: onClose)
+                PlanStateView(title: custom == nil ? "Betöltöm a mezociklust" : "Betöltöm az edzést",
+                              text: custom == nil ? "Egy pillanat, lekérem a terved és az értékelését." : "Egy pillanat, lekérem a gyakorlatait.",
+                              loading: true, onClose: onClose)
             case .noBlock:
                 if let onNewBlock {
                     PlanStateView(title: "Nincs futó mezociklusod",
@@ -124,6 +126,16 @@ struct BlockBuilderPage: View {
                 }
                 if let data = budgetData, custom == nil, wizard == nil || mode != .blokk { PlanBudgetCard(data: data, compact: true, card: false).padding(.horizontal, 20).padding(.bottom, 8) }
                 if model.evaluation == nil {
+                    if custom != nil {
+                        // The Egyedi edzés head lives in the day card: while the evaluation loads or failed, a way out.
+                        HStack {
+                            VKCloseButton(symbol: "chevron.left", label: "Vissza") {
+                                if model.hasChanges { confirmLeave = true } else { custom?.back() }
+                            }
+                            Spacer()
+                        }
+                        .padding(.horizontal, 20).padding(.top, 6)
+                    }
                     evaluationMissing
                 } else {
                     Group {

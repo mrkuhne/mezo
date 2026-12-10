@@ -43,7 +43,7 @@ AI notes, any change to the Egyedi edzés list page itself or to the builder's o
 ## Server
 `WorkoutService` turns techniques on only for a day of the active, techniques-enabled run. A day with
 `origin = "custom"` must carry its technique / challenge too. Safety overlays still win (comeback, readiness lighten,
-a pick the catalog no longer allows); the run's deload week does not apply to a custom day (it is not part of the run).
+a pick the catalog no longer allows), and so does the run's deload week, which already lightens a custom day's sets (changed in review: full-strength techniques on deload-week sets would contradict the deload).
 Writes already validate (`techniqueGuard.validateRows` in `replaceCustomExercises`) and persist the trio.
 
 ## Left to the builder

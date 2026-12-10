@@ -161,4 +161,18 @@ struct BlockBuilderCustomTests {
         #expect(await m.deleteCustom())
         #expect(stub.sent.last?.path == "/api/train/custom-workouts/\(Self.workoutId)")
     }
+
+    @Test func customEvaluateRequestIsValid() async throws {
+        let stub = StubTransport()
+        stub.on("getExerciseCatalog", .json(200, PlanFixtures.catalogJSON))
+        stub.on("listMesocycles", .json(200, "[]"))
+        stub.on("evaluateMesoPlan", .json(200, PlanFixtures.evaluationJSON))
+        _ = await { let m = model(stub, nil); await m.load(); return m }()
+        let eval = try #require(stub.sent.first { $0.op == "evaluateMesoPlan" })
+        let b = try body(eval)
+        let days = try #require(b["days"] as? [[String: Any]])
+        #expect(days.count == 1)
+        #expect((days[0]["day"] as? String)?.isEmpty == false, "MesoDayInput.day has minLength 1")
+        #expect((days[0]["type"] as? String)?.isEmpty == false, "MesoDayInput.type has minLength 1")
+    }
 }
