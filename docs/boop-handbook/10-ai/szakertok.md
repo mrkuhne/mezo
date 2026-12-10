@@ -2,7 +2,7 @@
 cim: Szakértők a Ma oldalon
 szint: Funkció
 terulet: AI és memória
-allapot: Részben kész
+allapot: Kész
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B8]
@@ -14,9 +14,8 @@ A Ma oldalon, Boop reggeli üzenete alatt van a **Szakértők** sor. Boop beszé
 valami rólad („Boop · a Táplálkozód szerint”). Mind a **hét szakértőnek** saját festett égboltja és saját fényes tárgya van.
 - **Napi egy kérdés:** egy vélemény, amit a szakértők írtak rólad, három gombbal: **Így van · Már nem igaz · Nem tudom**.
   Utána „Rögzítve” látszik. Egy vélemény legfeljebb 60 naponta kerül elő újra, érzékeny vélemény sosem.
-- **Ha nincs új hír:** „Hét szakértő figyel rád”, és hány véleményük van rólad; innen a teljes oldal egy gombnyomás.
-- **Boop szakértői oldal:** a sor címére nyomva nyílik. Fent a hét szakértő, alatta a mérleg (egyelőre üres, amíg nincs
-  kiértékelt jóslat), majd a **mostani véleményeik rólad**, mindegyiken Így van / Már nem igaz.
+- **Ha nincs új hír:** ha már van kiértékelt jóslat, a legtöbbet jósló szakértő mérlege („Edző mérlege: 4/5 bejött”, az utolsó 5 pöttyel); különben „Hét szakértő figyel rád”. Innen a teljes oldal egy gombnyomás.
+- **Boop szakértői oldal:** a sor címére nyomva nyílik. Fent a hét szakértő, alatta a mérleg szakértőnként (pöttyök, „12-ből 9”), majd a **mostani véleményeik rólad**, mindegyiken Így van / Már nem igaz.
 - Ha nincs prémium fiók, vagy a szakértők még nem írtak semmit, a sor el van rejtve.
 - Kapcsolat nélkül is megnyomhatod: a válasz a telefonon marad, és később elmegy.
 
@@ -25,6 +24,11 @@ valami rólad („Boop · a Táplálkozód szerint”). Mind a **hét szakértő
 - **Napi pipa:** minden reggel megkérdezi, hogy tegnap este megvolt-e (**Igen / Nem**); a 14 pötty követi a napokat. Ha a következő napra még nincs mért érték (alvásminőség vagy energia 1–10, alvás hossza órában), ugyanazon a kártyán egy érintéssel megadhatod.
 - **Eredmény:** a végén a kód számol, nem az AI: legalább 5 Igen és 5 Nem nap kell. Ha a két átlag alig tér el, „nincs különbség”; ha kevés az adat, azt mondja, és **Még 7 nap** is választható (egyszer). **Megtartom** beépíti, **Elengedem** lezárja.
 - Az oldalon „Futó kísérlet” és „Lezárt kísérletek” (Megtartottad / Elengedted).
+
+### Jóslat és mérleg
+- **Új jóslat:** egy szakértő naponta legfeljebb egyet mond, egy mérhető értékről („< 6 óra alvás”), és megmondja, mikor derül ki („Holnap este kiderül.”). Egyszerre legfeljebb 3 vár eldöntésre. Gombja nincs: ez közlés.
+- **Eredmény:** másnap a kód méri meg, nem az AI: **Bejött** vagy **Nem jött be**, a mért értékkel („mért: 5,7 óra”) és a szakértő utolsó 5 jóslatának pöttyeivel. Ha egy feltételes jóslat feltétele nem következett be, vagy 3 napig nem lett mérés, **nem számít** (se találatnak, se tévedésnek).
+- **Mérleg:** csak kiértékelt jóslatok számítanak. Százalék csak 10 kiértékelt jóslat után látszik, addig „5-ből 3”. Ha épp tanulási szünetet kértél, nem születik új jóslat és nem értékel ki egyet sem; a szünet után folytatja.
 
 ## Hogyan működik
 1. A szerver naponta egyszer kiválasztja a „legrégebben megnézett” véleményt, és megjegyzi, hogy ma ez a mai kérdés.
@@ -48,9 +52,10 @@ Nincs külön beállítás.
 | `character_szakertok_day` | a nap egyetlen kártyája, hogy frissítés után is ugyanaz maradjon |
 | `experiment` (`source = council`) | a kéthetes kísérlet: szakértő, mérőszám, várt irány, eredmény, döntésed |
 | `experiment_day` | naponta egy Igen / Nem |
+| `prediction` (`expert_key` kitöltve) | a szakértő jóslata: mérőszám, küszöb, feltétel, kiértékelés ideje, állapot (a „lejárt” sosem számít) |
 
 ## Mi jön még
-Jóslatok kódból pontozva, szakértőnkénti mérleggel (S3).
+Egyelőre nincs tervezve több.
 
 ## Mi marad ki
 Értesítés semmiről, ami itt születik; egyszerre több kísérlet; a Szkeptikus külön megjelenése.

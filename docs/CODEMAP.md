@@ -261,24 +261,25 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `DetectorInput`, `DetectorRegistry`, `DetectorSignal`, `EditionCandidate`, `EditionCandidateCollector`,
     `EditionFactsEnvelope`, `EditionGenre`, `EditionGuestsEnvelope`, `EditionMeal`, `EditionRef`,
     `EditionRefsEnvelope`, `EditionSelector`, `EditionVoiceGuard`, `EditionVoiceWriter`,
-    `ExperimentOutcomeLedgerDetector`, `ExperimentResultRule`, `FoodDigestionDetector`, `GratitudeFocusDetector`,
-    `GuestSeed`, `HrRecoveryTrendDetector`, `HydrationConsistencyDetector`, `JournalNoteDetector`,
-    `JournalSilenceDetector`, `KeywordsEnvelope`, `KnowledgeRejectionPatternDetector`, `LateEatingPatternDetector`,
-    `LoggingGapDetector`, `MacroAdherenceDetector`, `MedCycleCovarianceDetector`, `MentionContextShiftDetector`,
-    `MesoAdherenceDetector`, `MoodTextCalibrationDetector`, `MotivationFollowThroughDetector`,
-    `NeedsDomainImbalanceDetector`, `NiggleMapDetector`, `NightActivityDetector`, `ObservationDimensionKeysEnvelope`,
-    `ObservationSignalsEnvelope`, `PainMapDetector`, `PeopleMoodLinkDetector`, `PredictionCalibrationDetector`,
-    `PriorShowing`, `ProgressionAdherenceDetector`, `PromiseVsDeliveryDetector`, `ProteinTrainingMismatchDetector`,
-    `RestartPatternDetector`, `RetroLoggingRatioDetector`, `RirCalibrationDetector`, `RunDetectorKeysEnvelope`,
-    `RunExpertKeysEnvelope`, `SelfCalibrationDetector`, `SleepNeedDetector`, `SleepPerformanceChainDetector`,
-    `SorenessRecoveryDetector`, `SportInterferenceDetector`, `StackSkipPatternDetector`, `StreakBreakResponseDetector`,
-    `SzakertokCardPicker`, `SzakertokCatalog`, `SzakertokDailyJob`, `SzakertokFeedService`, `SzakertokProposer`,
-    `TeamCharacter`, `TeamChatActionsEnvelope`, `TeamChatBudget`, `TeamChatCast`, `TeamChatContext`,
-    `TeamChatContextBlock`, `TeamChatExceptionMatcher`, `TeamChatExceptionService`, `TeamChatExpiryJob`,
-    `TeamChatInterventionKeyAdapter`, `TeamChatKnowledgeAdapter`, `TeamChatKnowledgePort`, `TeamChatLines`,
-    `TeamChatPushPolicy`, `TeamChatQuietHours`, `TeamChatReads`, `TeamChatReplyDecision`, `TeamChatReplyDraft`,
-    `TeamChatReplyService`, `TeamChatReplyVoiceWriter`, `TeamChatService`, `TeamChatVoiceWriter`, `TeamEditionReads`,
-    `TeamEditionService`, `TrailingWindow`, `UnderLoggingDetector`, `VoicedGuest`, `VoicedText`, `WeekendGapDetector`
+    `ExperimentOutcomeLedgerDetector`, `ExperimentResultRule`, `ExpertPredictionJudge`, `FoodDigestionDetector`,
+    `GratitudeFocusDetector`, `GuestSeed`, `HrRecoveryTrendDetector`, `HydrationConsistencyDetector`,
+    `JournalNoteDetector`, `JournalSilenceDetector`, `KeywordsEnvelope`, `KnowledgeRejectionPatternDetector`,
+    `LateEatingPatternDetector`, `LoggingGapDetector`, `MacroAdherenceDetector`, `MedCycleCovarianceDetector`,
+    `MentionContextShiftDetector`, `MesoAdherenceDetector`, `MoodTextCalibrationDetector`,
+    `MotivationFollowThroughDetector`, `NeedsDomainImbalanceDetector`, `NiggleMapDetector`, `NightActivityDetector`,
+    `ObservationDimensionKeysEnvelope`, `ObservationSignalsEnvelope`, `PainMapDetector`, `PeopleMoodLinkDetector`,
+    `PredictionCalibrationDetector`, `PriorShowing`, `ProgressionAdherenceDetector`, `PromiseVsDeliveryDetector`,
+    `ProteinTrainingMismatchDetector`, `RestartPatternDetector`, `RetroLoggingRatioDetector`, `RirCalibrationDetector`,
+    `RunDetectorKeysEnvelope`, `RunExpertKeysEnvelope`, `SelfCalibrationDetector`, `SleepNeedDetector`,
+    `SleepPerformanceChainDetector`, `SorenessRecoveryDetector`, `SportInterferenceDetector`,
+    `StackSkipPatternDetector`, `StreakBreakResponseDetector`, `SzakertokCardPicker`, `SzakertokCatalog`,
+    `SzakertokDailyJob`, `SzakertokFeedService`, `SzakertokProposer`, `SzakertokRecordService`, `TeamCharacter`,
+    `TeamChatActionsEnvelope`, `TeamChatBudget`, `TeamChatCast`, `TeamChatContext`, `TeamChatContextBlock`,
+    `TeamChatExceptionMatcher`, `TeamChatExceptionService`, `TeamChatExpiryJob`, `TeamChatInterventionKeyAdapter`,
+    `TeamChatKnowledgeAdapter`, `TeamChatKnowledgePort`, `TeamChatLines`, `TeamChatPushPolicy`, `TeamChatQuietHours`,
+    `TeamChatReads`, `TeamChatReplyDecision`, `TeamChatReplyDraft`, `TeamChatReplyService`, `TeamChatReplyVoiceWriter`,
+    `TeamChatService`, `TeamChatVoiceWriter`, `TeamEditionReads`, `TeamEditionService`, `TrailingWindow`,
+    `UnderLoggingDetector`, `VoicedGuest`, `VoicedText`, `WeekendGapDetector`
 - **Contract** `api/feature/character/character.yml` — 27 operations
   - **endpoints:** GET /api/character · GET /api/character/dimension/{key} · GET /api/character/experts ·
     GET /api/character/feed · POST /api/character/bootstrap · GET /api/character/conference ·
@@ -292,7 +293,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/character/team-chat/threads/{threadId}/apply/{actionKey} ·
     POST /api/character/team-chat/threads/{threadId}/answer ·
     DELETE /api/character/team-chat/threads/{threadId}/remembered
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 74 IT + 30 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 75 IT + 31 unit
   - **ITs:** `CharacterApiCompanionOffIT`, `CharacterApiIT`, `CharacterApiSwitchOffIT`, `CharacterBootstrapIT`,
     `CharacterBootstrapMemoryDisabledIT`, `CharacterBootstrapMemoryIT`, `CharacterClaimRevisionIT`,
     `CharacterClaimTemporalIT`, `CharacterConferenceJobIT`, `CharacterConferenceListIT`,
@@ -305,14 +306,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CharacterPromptAssemblerOversizedDimensionIT`, `CharacterPromptWiringIT`, `CharacterReplyApiIT`,
     `CharacterReplyCompanionOffIT`, `CharacterReplyDiscussionIT`, `CharacterReplyRecoveryIT`, `CharacterRunLogIT`,
     `CharacterSignalReadsIT`, `CharacterWeeklySynthesisIT`, `ClaimLifecycleIT`, `ConferenceDeliberationEnvelopeIT`,
-    `CouncilExperimentIT`, `EditionCandidateCollectorIT`, `EditionVoiceWriterIT`, `KonziliumCrossTalkBudgetIT`,
-    `KonziliumCrossTalkRoundIT`, `KonziliumProposalRoundIT`, `KonziliumUserFeedbackIT`, `KonziliumVerdictRoundIT`,
-    `LearningPauseCharacterIT`, `LearningPauseCharacterReplyIT`, `PortraitWriterNameIT`, `SzakertokFeedIT`,
-    `SzakertokProposerIT`, `TeamChatAnswerControllerIT`, `TeamChatApiSwitchOffIT`, `TeamChatBudgetIT`,
-    `TeamChatCatchUpLockOrderIT`, `TeamChatContextIT`, `TeamChatControllerIT`, `TeamChatExceptionIT`,
-    `TeamChatKnowledgeAdapterIT`, `TeamChatListenerActorIT`, `TeamChatProductionSwitchIT`, `TeamChatReplyIT`,
-    `TeamChatRepositoryIT`, `TeamChatServiceIT`, `TeamChatSwitchOffIT`, `TeamChatVoiceOutsideTransactionIT`,
-    `TeamEditionReadsIT`, `TeamEditionSchemaIT`, `TeamEditionServiceIT`, `TeamEditionServiceSwitchOffIT`
+    `CouncilExperimentIT`, `EditionCandidateCollectorIT`, `EditionVoiceWriterIT`, `ExpertPredictionJudgeIT`,
+    `KonziliumCrossTalkBudgetIT`, `KonziliumCrossTalkRoundIT`, `KonziliumProposalRoundIT`, `KonziliumUserFeedbackIT`,
+    `KonziliumVerdictRoundIT`, `LearningPauseCharacterIT`, `LearningPauseCharacterReplyIT`, `PortraitWriterNameIT`,
+    `SzakertokFeedIT`, `SzakertokProposerIT`, `TeamChatAnswerControllerIT`, `TeamChatApiSwitchOffIT`,
+    `TeamChatBudgetIT`, `TeamChatCatchUpLockOrderIT`, `TeamChatContextIT`, `TeamChatControllerIT`,
+    `TeamChatExceptionIT`, `TeamChatKnowledgeAdapterIT`, `TeamChatListenerActorIT`, `TeamChatProductionSwitchIT`,
+    `TeamChatReplyIT`, `TeamChatRepositoryIT`, `TeamChatServiceIT`, `TeamChatSwitchOffIT`,
+    `TeamChatVoiceOutsideTransactionIT`, `TeamEditionReadsIT`, `TeamEditionSchemaIT`, `TeamEditionServiceIT`,
+    `TeamEditionServiceSwitchOffIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `ChallengePopulator`,
     `CharacterClaimRevisionPopulator`, `CharacterCouncilPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`,
     `DailySummaryPopulator`, `DatabasePopulator`, `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`,
