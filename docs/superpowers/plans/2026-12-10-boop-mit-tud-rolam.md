@@ -146,7 +146,9 @@ generatedAt: date-time|null}`.
 **Files:**
 - Modify: `api/feature/companion/companion.yml` — `POST /api/companion/fact/{factId}/confirm` (200 → `KnowledgeFactResponse`,
   404 other owner) ; `GET /api/companion/fact/usage?days=30` (1–90, default 30) → `[{factId, total, places: {morning, chat,
-  weekly, learning, background}, lastUsedAt}]`; `KnowledgeFactResponse.ownerConfirmedAt` (date-time, nullable).
+  weekly, learning, background}, lastUsedAt, recent: [{date, place, question}]}]` (`recent` = the 3 newest picks; `question` only for
+  `CHAT_AMBIENT` = the run's `raw_query` trimmed to 120 chars — the owner's own words; for `EXTRACTION` runs whose query starts
+  „NAPI ÖSSZEFOGLALÓ” the place is `daySummary`); `KnowledgeFactResponse.ownerConfirmedAt` (date-time, nullable).
 - Create: Liquibase `…_mezo-r36n9.319_fact_owner_confirmed.sql` (`alter table knowledge_fact add column owner_confirmed_at
   timestamptz null`, rollback drops it); `service/FactUsageService` + a native aggregate query in the memory repository
   (selected `knowledge_fact` results joined to their run, `created_by = user`, `created_at > now - days`, grouped by
@@ -155,7 +157,7 @@ generatedAt: date-time|null}`.
 - Modify: `KnowledgeFactService.confirm(userId, factId)` (+1 `reinforcement_count`, `last_reinforced_at = now`,
   `owner_confirmed_at = now`; not gated by the learning pause), entity + mapper field.
 - Test: `FactUsagePlacesTest`; IT `FactConfirmAndUsageApiIT` — `confirmIncrementsAndStamps`, `confirmOtherUsersFact404`,
-  `usageCountsOnlySelectedOwnFacts`, `usageGroupsByPlace`, `usageRespectsDays`, `unusedFactAbsent`.
+  `usageCountsOnlySelectedOwnFacts`, `usageGroupsByPlace`, `usageRespectsDays`, `unusedFactAbsent`, `recentKeepsThreeNewestWithChatQuestionOnly`.
 - [ ] Unit → IT → `ArchitectureTest` green; commit `feat(api): confirm a fact, fact use per place (mezo-r36n9.319)`.
 
 **Interfaces — Produces (Task 1 client gains):** `confirmFact(id:) -> KnowledgeFact`, `factUsage(days:) -> [FactUsage]`;
@@ -196,7 +198,7 @@ generatedAt: date-time|null}`.
 confirmation, newest first, max 10); store gains `confirm(factID:) async` (optimistic, rolls back on error) and loads
 usage in parallel (usage failure → cards without the use card). Tests: `certaintyRule` (all branches),
 `placesSortedAndLabelled` (labels „reggeli üzenet”, „beszélgetés”, „heti összefoglaló”, „új dolgok felismerése”,
-„háttérelemzés”), `mostUsedAndUnusedShelves`, `reviewQueueRule`, `confirmIsOptimisticAndRollsBack`.
+„háttérelemzés”, „a napod összefoglalása”), `recentLines` (date + place + quoted question for chat), `mostUsedAndUnusedShelves`, `reviewQueueRule`, `confirmIsOptimisticAndRollsBack`.
 
 ### Task 4: The page, the deck and the entry points
 
@@ -229,7 +231,7 @@ VoiceOver: tile „Térd, 4 dolog”, card reads the fact then the source, actio
 - [ ] **Step 4:** commit `feat(boop): 'Mit tud rólam Boop' page, deck and entry points (mezo-r36n9.319)`.
 
 **Round-3 look for Task 4 (spike `TudasKartyaSpike.swift`, `-previewTudas kartya|kartyaUj|atnezes|atnezesKesz`):** the
-deck is a full-screen paged page per fact (`TudasFactPage.swift`) — not cards in a short carousel; the quick review is
+deck is a full-screen paged page per fact (`TudasFactPage.swift`; under the use bars a „Legutóbb ehhez kellett” block of up to 3 lines: date · place · „question”) — not cards in a short carousel; the quick review is
 `TudasReview.swift` (swipe deck + two round buttons + summary; „már nem igaz” opens a two-choice sheet Javítom /
 Felejtsd el; VoiceOver: custom actions „Igaz” and „Már nem igaz” on the card instead of the swipe; reduced motion: no
 fling/rotation); hero entry „Igaz még?” only when `reviewQueue` is not empty; the two new shelves on the main page.

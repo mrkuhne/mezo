@@ -162,3 +162,6 @@ per-search ranking score, meaningless alone), so certainty is a word from a rule
   Felejtsd el), max 10 per run, a thank-you summary. A confirmation is the owner's own act: +1 reinforcement, sets
   `owner_confirmed_at`, works during a learning pause. „A heted” may ask the same question weekly (agreed with `.320`).
 - Main page gains two shelves: „Ezt használom a legtöbbet” (top 6 by use) and „Még nem használtam” (zero use, max 6).
+- **„Legutóbb ehhez kellett”** (owner question 2026-12-10, „hol vagy mire használjuk”): under the use bars, up to 3 newest
+  picks: date · place · for the chat his own question quoted („Mire figyeljek ma az edzésen?”); a day-summary pick reads
+  „a napod összefoglalása”. Source: the retrieval run's query; only the owner's own words are shown.
