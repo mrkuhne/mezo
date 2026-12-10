@@ -109,35 +109,39 @@ class LearningPauseRegistryTest {
             Map.entry("TeamChatEventListener", neutral()),
             Map.entry("TeamChatExpiryJob", neutral()),
             Map.entry("TechniqueAiRefiner", neutral()),
-            // ---- PENDING: LEARNS paths whose batch gate ships in slice B2 (look-back windows, paused days).
-            //      Each flips to Entry.learns(<leak-matrix test>) there; this block must be empty when B2 is done.
-            Map.entry("AdaptiveReviewJob", pending()),
-            Map.entry("ChallengeJob", pending()),
-            Map.entry("CharacterConferenceJob", pending()),
-            Map.entry("CharacterCouncilJob", pending()),
-            Map.entry("CharacterMaturityJob", pending()),
-            Map.entry("CharacterMonthlyJob", pending()),
-            Map.entry("CharacterObservationJob", pending()),
-            Map.entry("CompanionMessageJob", pending()),
-            Map.entry("ConsolidationJob", pending()),
-            Map.entry("DailySummaryJob", pending()),
-            Map.entry("DayReviewWarmupJob", pending()),
-            Map.entry("ExperimentJob", pending()),
-            Map.entry("FeedbackLearningJob", pending()),
-            Map.entry("GraphMaintenanceJob", pending()),
-            Map.entry("KnowledgeRecheckJob", pending()),
-            Map.entry("MemoirJob", pending()),
-            Map.entry("MesoReviewListener", pending()),
-            Map.entry("OutcomeJob", pending()),
-            Map.entry("PatternDetectionJob", pending()),
-            Map.entry("PredictionJob", pending()),
-            Map.entry("ProfileAssemblerJob", pending()),
-            Map.entry("QuarterlyReviewJob", pending()),
-            Map.entry("ReflectionJob", pending()),
-            Map.entry("SeasonExperimentJob", pending()),
-            Map.entry("TimingProfileListener", pending()),
-            Map.entry("WeeklyReviewJob", pending()),
-            Map.entry("WeeklySuggestionJob", pending())
+            // ---- B2 batch gates (mezo-rrjxe "Most ne tanulj"): per paused day / per paused record, at the
+            // job or at the service it calls. A job with `gatedBy` is gated in that service, so every caller is.
+            Map.entry("DailySummaryJob", Entry.learns("LearningPauseNightlyIT", "DailySummaryService")),
+            Map.entry("ConsolidationJob", Entry.learns("LearningPauseNightlyIT", "PeriodSummaryService")),
+            Map.entry("ReflectionJob", Entry.learns("LearningPauseReflectionIT", "ChatDaySignalService")),
+            Map.entry("PatternDetectionJob", Entry.learns("LearningPauseReflectionIT", "PatternDetectionService")),
+            Map.entry("KnowledgeRecheckJob", Entry.learns("LearningPauseReflectionIT", "KnowledgeRecheckService")),
+            Map.entry("GraphMaintenanceJob", Entry.learns("LearningPauseGraphIT", "LifeEventExtractionService")),
+            Map.entry("WeeklyReviewJob", Entry.learns("LearningPauseReviewsIT", "WeeklyReviewGenerator")),
+            Map.entry("MemoirJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("WeeklySuggestionJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("PredictionJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("DayReviewWarmupJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("ProfileAssemblerJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("QuarterlyReviewJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("CharacterObservationJob", Entry.learns("LearningPauseCharacterIT", "CharacterObservationService")),
+            Map.entry("CharacterCouncilJob", Entry.learns("LearningPauseCharacterIT", "CharacterCouncilService")),
+            Map.entry("CharacterConferenceJob", Entry.learns("LearningPauseCharacterIT", "CharacterConferenceService")),
+            Map.entry("CharacterMonthlyJob", Entry.learns("LearningPauseCharacterIT", "CharacterMonthlyService")),
+            // MAINTAINS: FeedbackLearningJob learns from the owner's EXPLICIT feedback acts (thumbs, answers) - an
+            // explicit act is allowed during a pause; it never reads recorded text.
+            Map.entry("FeedbackLearningJob", maintains()),
+            Map.entry("LearningPauseExpiryJob", maintains()),   // ends/reminds pauses; touches no material
+            // NEUTRAL, reasons: numbers only (no text record is read, "the numbers stay") or no recorded text.
+            Map.entry("AdaptiveReviewJob", neutral()),      // weekly expenditure/diet maths from weights + food
+            Map.entry("ChallengeJob", neutral()),           // workout challenges from planned sets + results
+            Map.entry("CompanionMessageJob", neutral()),    // feed messages are a reaction shown now, kept nowhere as knowledge
+            Map.entry("ExperimentJob", neutral()),          // proactive experiments over metric series (switched off by spec)
+            Map.entry("MesoReviewListener", neutral()),     // review of a closed mesocycle report (numbers)
+            Map.entry("OutcomeJob", neutral()),             // move-log outcomes from scored calendar events (numbers)
+            Map.entry("SeasonExperimentJob", neutral()),    // season experiments over wearable metrics (numbers)
+            Map.entry("TimingProfileListener", neutral()),  // workout start-time profile (numbers: timestamps of a workout)
+            Map.entry("CharacterMaturityJob", neutral())    // counts existing claims per week; reads no new material
     );
 
     private static final JavaClasses APP = new ClassFileImporter()
@@ -181,6 +185,12 @@ class LearningPauseRegistryTest {
             assertThat(gate).as(name + " must consult LearningPauseService / ChatTurnCompleted.learningPaused")
                     .isTrue();
         });
+    }
+
+    @Test
+    void nothingIsLeftPending() {
+        assertThat(REGISTRY.entrySet().stream().filter(e -> e.getValue().kind() == Kind.PENDING)
+                .map(Map.Entry::getKey).toList()).as("every PENDING path must be gated or classified").isEmpty();
     }
 
     private static boolean testSourceExists(String simpleName) {
