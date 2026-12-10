@@ -84,7 +84,7 @@ struct CheckinDial: View {
     }
 
     var body: some View {
-        VKDialRing(value: Double(value), max: 10, word: "a 10-ből", hue: hue, size: size, endLabels: false, accessibilityName: label)
+        VKDialRing(value: Double(value), max: 10, word: "a 10-ből", hue: hue, size: size, endLabels: false, accessibilityName: label, followsTouch: true)
             .allowsHitTesting(false)
             .frame(width: size * 1.1, height: size * 1.05)
             .contentShape(Circle())
