@@ -266,8 +266,11 @@ struct KapacitasPreviewRoot: View {
         ZStack {
             NK.ground.ignoresSafeArea()
             if let store {
-                AtrendezesPage(monday: monday, crumb: "Ma", close: {}, ask: {})
-                    .environment(store)
+                NavigationStack {
+                    AtrendezesPage(monday: monday, crumb: "Ma", close: {}, ask: {})
+                        .environment(store)
+                        .toolbar(.hidden, for: .navigationBar)
+                }
             }
         }
         .vkScheme()

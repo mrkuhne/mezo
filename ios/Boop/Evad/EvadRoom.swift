@@ -16,7 +16,7 @@ enum EvadRoomTab: String, CaseIterable {
 }
 
 /// The room's sub-pages, one page-level cover (boop-ios.md §9).
-enum EvadRoomSub: Identifiable, Equatable {
+enum EvadRoomSub: Identifiable, Hashable {
     case days, load, learned, map, rules, whatIf, newSeason, atrendezes
     /// A finished experiment's result (nil = the newest).
     case experiment(String?)
@@ -118,25 +118,27 @@ struct EvadRoom: View {
             await store?.loadWeek()
         }
         .onChange(of: store?.overview == nil, initial: true) { takeEntry() }
-        .fullScreenCover(item: $open) { sub in
+        .navigationDestination(item: $open) { sub in
             Group {
                 switch sub {
-                case .days: EvadDaysPage(close: { open = nil })
-                case .load: EvadLoadPage(close: { open = nil })
-                case .learned: EvadLearnedPage(close: { open = nil })
-                case .map: EvadMapPage(close: { open = nil })
+                case .days: EvadDaysPage(close: { open = nil }).vkZoomPage(sub)
+                case .load: EvadLoadPage(close: { open = nil }).vkZoomPage(sub)
+                case .learned: EvadLearnedPage(close: { open = nil }).vkZoomPage(sub)
+                case .map: EvadMapPage(close: { open = nil }).vkZoomPage(sub)
                 case .rules: EvadRulesPage(close: { open = nil })
                 case .whatIf: EvadWhatIf(close: { open = nil })
                 case .newSeason: EvadNewSeason(close: { open = nil })
                 case .atrendezes:
                     AtrendezesPage(monday: kapacitasNextMonday(after: kapacitasMonday(for: Date())), crumb: "Évad",
                                    close: { open = nil }, ask: { open = nil; openDestination(.chat) })
+                        .vkZoomPage(sub)
                 case .experiment(let id): EvadExperimentPage(id: id, close: { open = nil })
                 case .newExperiment: EvadNewExperimentPage(close: { open = nil })
                 }
             }
             .environment(store)
             .environment(kapacitas)
+            .vkPage()
         }
         .onAppear {
             #if DEBUG

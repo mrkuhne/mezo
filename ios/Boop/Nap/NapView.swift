@@ -236,9 +236,10 @@ private struct NapSheets: ViewModifier {
             .sheet(item: $why) { p in
                 ProposalWhySheet(proposal: p, desk: desk, brief: brief, store: store, ctx: ctx)
             }
-            .fullScreenCover(isPresented: $atrendezes) {
+            .navigationDestination(isPresented: $atrendezes) {
                 AtrendezesPage(monday: kapacitasWallMonday(ctx.now), crumb: "Ma", close: { atrendezes = false }, ask: ask)
                     .environment(kapacitas)
+                    .vkPage()
             }
             #if DEBUG
             .task {

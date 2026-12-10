@@ -48,6 +48,7 @@ struct EvadHet: View {
                     NKSeasonLoadChart(weeks: evadLoadWeeks(s), nowIndex: s.weeks.firstIndex { $0.week == s.nowWeek }, hue: evadHue)
                 }
             }
+            .vkZoomSource(EvadRoomSub.load)
             .nkStale(kapacitas?.ageText.map { NKStale(age: $0) })
         }
         nextWeek
@@ -137,6 +138,7 @@ struct EvadHet: View {
                     EvadText(n > 0 ? "Boop \(n) dolgot tenne át, hogy kiférjen a heted." : "Jól néz ki a jövő hét — nincs mit áttenni.")
                 }
             }
+            .vkZoomSource(EvadRoomSub.atrendezes)
             .nkStale(kapacitas?.weekAgeText(m).map { NKStale(age: $0) })
         }
     }

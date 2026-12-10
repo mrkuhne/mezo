@@ -33,7 +33,12 @@ struct DetailSheetView: View {
             switch kind {
             case .sleep: SleepSheet(brief: brief)
             case .pulse: PulseSheet(brief: brief)
-            case .day: DaySheet(brief: brief, store: store, ctx: ctx, close: close)
+            case .day:
+                // The day sheet hosts the Átrendezés page as a push (mezo-r36n9.358), so it has a stack of its own.
+                NavigationStack {
+                    DaySheet(brief: brief, store: store, ctx: ctx, close: close)
+                        .toolbar(.hidden, for: .navigationBar)
+                }
             }
         }
         .presentationDetents([.medium, .large], selection: $detent)

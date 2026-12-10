@@ -44,7 +44,7 @@ enum PenzSheet: Identifiable, Equatable {
 }
 
 /// The full-screen pages the room pushes (page-level, `boop-ios.md` §9).
-enum PenzPage: Identifiable, Equatable {
+enum PenzPage: Identifiable, Hashable {
     case month
     case news(PenzNewsCardModel)
     case sleeve(String)
@@ -67,6 +67,7 @@ enum PenzPage: Identifiable, Equatable {
         case .catalog(let back): "catalog-\(back ?? "")"
         }
     }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 struct PenzRoom: View {
@@ -154,7 +155,7 @@ struct PenzRoom: View {
             Text("Még nem került fel a szerverre. Küldd újra, vagy töröld, ha rosszul írtad be.")
         }
         .sheet(item: $sheet) { s in sheetView(s) }
-        .fullScreenCover(item: $page) { p in pageView(p) }
+        .navigationDestination(item: $page) { p in pageView(p).vkPage() }
         #if DEBUG
         .task {
             try? await Task.sleep(for: .seconds(1.6))

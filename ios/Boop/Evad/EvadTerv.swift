@@ -47,6 +47,7 @@ struct EvadTerv: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .vkZoomSource(EvadRoomSub.map)
         EvadCard("Az évad terve", glyph: "terv-ink") {
             VStack(spacing: 14) {
                 ForEach(planRows, id: \.key) { r in

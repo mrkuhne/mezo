@@ -186,10 +186,11 @@ struct DaySheet: View {
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: st.showCard)
         .defaultScrollAnchor(previewBottom ? .bottom : nil)
-        .fullScreenCover(isPresented: $atrendezes) {
+        .navigationDestination(isPresented: $atrendezes) {
             AtrendezesPage(monday: kapacitasMonday(of: brief.date), crumb: "A napod", close: { atrendezes = false },
                            ask: { atrendezes = false; close(); openDestination(.chat) })
                 .environment(kapacitasStore)
+                .vkPage()
         }
         .onAppear {
             #if DEBUG
