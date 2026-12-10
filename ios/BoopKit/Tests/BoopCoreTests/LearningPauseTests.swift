@@ -31,4 +31,18 @@ struct LearningPauseTests {
         #expect(stub.sent.first?.body == #"{"duration":"UNTIL_MORNING"}"#)
         #expect(try await c.resume() == .off)
     }
+
+    @MainActor @Test func storeStopsReadingPausedWhenTheTimedPauseEnds() async throws {
+        let stub = StubTransport()
+        let end = Date().addingTimeInterval(0.3)
+        let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        stub.on("startLearningPause", .json(200, #"{"paused":true,"plannedEndAt":"\#(iso.string(from: end))"}"#))
+        stub.on("getLearningPause", .json(200, #"{"paused":false}"#))
+        let store = LearningPauseStore(client: LearningPauseClient(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "t" })))
+        await store.start(.today)
+        #expect(store.isPaused)
+        try await Task.sleep(for: .seconds(2))
+        #expect(!store.isPaused)
+        #expect(store.expiredTick == 1)
+    }
 }

@@ -85,7 +85,12 @@ public struct LearningPauseClient: Sendable {
 /// The pause state the page row and both strips read. Cache-free on purpose: a stale „paused” is worse than none.
 @MainActor @Observable
 public final class LearningPauseStore {
-    public private(set) var state: LearningPauseState = .off
+    public private(set) var state: LearningPauseState = .off {
+        didSet { scheduleExpiry() }
+    }
+    /// Bumped when a timed pause runs out, so views reading `isPaused` re-render (the clock alone is not observed).
+    public private(set) var expiredTick = 0
+    @ObservationIgnored private var expiryTask: Task<Void, Never>?
     public private(set) var busy = false
     public private(set) var error: String?
     @ObservationIgnored private let client: LearningPauseClient?
@@ -95,8 +100,21 @@ public final class LearningPauseStore {
         self.client = client; self.clock = clock
     }
 
-    public var isPaused: Bool { state.isPaused(now: clock()) }
+    public var isPaused: Bool { _ = expiredTick; return state.isPaused(now: clock()) }
     public var label: String { state.label(now: clock()) }
+
+    private func scheduleExpiry() {
+        expiryTask?.cancel(); expiryTask = nil
+        guard state.paused, let end = state.plannedEndAt else { return }
+        let wait = end.timeIntervalSince(clock())
+        guard wait > 0 else { return }
+        expiryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait + 1))
+            guard !Task.isCancelled, let self else { return }
+            self.expiredTick += 1
+            await self.load()
+        }
+    }
 
     public func load() async {
         guard let client else { return }
@@ -111,7 +129,7 @@ public final class LearningPauseStore {
         await run { c throws(PlanFetchError) in try await c.resume() }
     }
 
-    public func clear() { state = .off; error = nil }
+    public func clear() { state = .off; error = nil; expiryTask?.cancel() }
 
     private func run(_ op: @escaping @Sendable (LearningPauseClient) async throws(PlanFetchError) -> LearningPauseState) async {
         guard let client else { return }
