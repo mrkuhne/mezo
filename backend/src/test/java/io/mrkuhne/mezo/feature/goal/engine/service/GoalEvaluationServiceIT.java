@@ -327,11 +327,55 @@ class GoalEvaluationServiceIT extends AbstractIntegrationTest {
         GoalPrescriptionJson rx = engine.evaluate(user, g.getId());
 
         GoalPrescriptionJson.Segment seg = rx.segments().get(0);
-        // balanced ghost: fat = max(0.275×kcal/9, 0.5 g/kg×weight); carbs = (kcal−4p−9f)/4, ≥0
-        int expectedFat = (int) Math.round(Math.max(seg.kcal() * 0.275 / 9.0, 0.5 * 84));
+        // balanced ghost: fat = max(0.275×kcal/9, 0.6 g/kg×weight); carbs = (kcal−4p−9f)/4, ≥0
+        int expectedFat = (int) Math.round(Math.max(seg.kcal() * 0.275 / 9.0, 0.6 * 84));
         assertThat(seg.fatG()).isEqualTo(expectedFat);
         assertThat(seg.carbsG())
             .isEqualTo(Math.max(0, Math.round((seg.kcal() - 4 * seg.proteinG() - 9 * seg.fatG()) / 4.0f)));
+    }
+
+    // ── Macro styles (mezo-r36n9.339): protein first, fat floor, keto cap ────────────────────────
+
+    private static DietPreferences style(String preset, Integer gkgX10, Integer fatPctX10) {
+        return new DietPreferences(preset, null, null, fatPctX10, "moderate", 2500, 30, 0, true, gkgX10);
+    }
+
+    @Test
+    void testMacros_shouldUseProteinOverride_whenGkgSet() {
+        int[] m = evaluationService.macros(2400, new BigDecimal("80"), null, style("balanced", 24, null));
+        assertThat(m[0]).isEqualTo(192);
+    }
+
+    @Test
+    void testMacros_shouldAddProteinOnTopOfTheTier_whenHighProteinWithoutOverride() {
+        int[] bal = evaluationService.macros(2400, new BigDecimal("80"), null, style("balanced", null, null));
+        int[] hp = evaluationService.macros(2400, new BigDecimal("80"), null, style("high_protein", null, null));
+        assertThat(hp[0]).isEqualTo(bal[0] + 24);
+        assertThat(hp[2]).isEqualTo((int) Math.round(2400 * 0.25 / 9.0));
+    }
+
+    @Test
+    void testMacros_shouldCapCarbsAt50AndFillFat_whenKeto() {
+        int[] m = evaluationService.macros(2400, new BigDecimal("80"), null, style("keto", 20, null));
+        assertThat(m[0]).isEqualTo(160);
+        assertThat(m[1]).isEqualTo(50);
+        assertThat(m[2]).isEqualTo((int) Math.round((2400 - 4 * 160 - 4 * 50) / 9.0));
+    }
+
+    @Test
+    void testMacros_shouldKeepFatFloorAndClampCarbsToZero_whenKcalTooLow() {
+        int[] m = evaluationService.macros(1400, new BigDecimal("110"), null, style("high_protein", 26, null));
+        assertThat(m[2]).isGreaterThanOrEqualTo(66);          // 0.6 g/kg floor
+        assertThat(m[1]).isGreaterThanOrEqualTo(0);
+        assertThat(m[0]).isGreaterThanOrEqualTo(176);         // 1.6 g/kg floor holds
+        assertThat(4 * m[0] + 4 * m[1] + 9 * m[2]).isLessThanOrEqualTo(1400 + 9);
+    }
+
+    @Test
+    void testMacros_shouldUseTheCustomFatShare_whenCustom() {
+        int[] m = evaluationService.macros(2500, new BigDecimal("80"), null, style("custom", 18, 350));
+        assertThat(m[0]).isEqualTo(144);
+        assertThat(m[2]).isEqualTo((int) Math.round(2500 * 0.35 / 9.0));
     }
 
     // ── Sleep target: assemble writes the PASSED sleep target onto every segment (mezo-3g5w) ──────

@@ -84,7 +84,7 @@ components:
       properties:
         splitPreset:
           type: string
-          enum: [balanced, low_fat, low_carb, high_carb, custom]
+          enum: [balanced, low_fat, low_carb, high_carb, high_protein, keto, custom]
           description: Named fat/carb balance; custom uses the three pct fields
         proteinPctX10:
           type: integer
@@ -93,6 +93,7 @@ components:
           description: Custom protein energy share, tenths of a percent (advisory — the g/kg floor wins)
         carbsPctX10: { type: integer, minimum: 0, maximum: 1000 }
         fatPctX10: { type: integer, minimum: 0, maximum: 1000 }
+        proteinGkgX10: { type: integer, minimum: 16, maximum: 26, nullable: true, description: 'Protein g/kg body weight ×10 — overrides the tier when set (Rutin, mezo-r36n9.339)' }
         proteinTier:
           type: string
           enum: [low, moderate, high]
@@ -130,10 +131,11 @@ components:
       type: object
       required: [splitPreset, proteinTier, waterMl, fiberG, dayTypeShiftKcal]
       properties:
-        splitPreset: { type: string, enum: [balanced, low_fat, low_carb, high_carb, custom] }
+        splitPreset: { type: string, enum: [balanced, low_fat, low_carb, high_carb, high_protein, keto, custom] }
         proteinPctX10: { type: integer, minimum: 0, maximum: 1000 }
         carbsPctX10: { type: integer, minimum: 0, maximum: 1000 }
         fatPctX10: { type: integer, minimum: 0, maximum: 1000 }
+        proteinGkgX10: { type: integer, minimum: 16, maximum: 26, nullable: true, description: 'Protein g/kg body weight ×10 — overrides the tier when set (Rutin, mezo-r36n9.339)' }
         proteinTier: { type: string, enum: [low, moderate, high] }
         waterMl: { type: integer, minimum: 500, maximum: 8000 }
         fiberG: { type: integer, minimum: 10, maximum: 80 }

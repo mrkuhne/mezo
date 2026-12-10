@@ -36574,6 +36574,8 @@ components:
             - low_fat
             - low_carb
             - high_carb
+            - high_protein
+            - keto
             - custom
           description: Named fat/carb balance; custom uses the three pct fields
         proteinPctX10:
@@ -36591,6 +36593,14 @@ components:
           type: integer
           minimum: 0
           maximum: 1000
+        proteinGkgX10:
+          type: integer
+          minimum: 16
+          maximum: 26
+          nullable: true
+          description: >-
+            Protein g/kg body weight ×10 — overrides the tier when set (Rutin,
+            mezo-r36n9.339)
         proteinTier:
           type: string
           enum:
@@ -36668,6 +36678,8 @@ components:
             - low_fat
             - low_carb
             - high_carb
+            - high_protein
+            - keto
             - custom
         proteinPctX10:
           type: integer
@@ -36681,6 +36693,14 @@ components:
           type: integer
           minimum: 0
           maximum: 1000
+        proteinGkgX10:
+          type: integer
+          minimum: 16
+          maximum: 26
+          nullable: true
+          description: >-
+            Protein g/kg body weight ×10 — overrides the tier when set (Rutin,
+            mezo-r36n9.339)
         proteinTier:
           type: string
           enum:

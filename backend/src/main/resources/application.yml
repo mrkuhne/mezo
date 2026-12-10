@@ -140,7 +140,12 @@ mezo:
       fat-share-low-carb: 0.40
       fat-share-high-carb: 0.22
       # ISSN fat minimum (g per kg body weight) — the engine floors prescribed fat here.
-      fat-floor-g-per-kg: 0.5
+      fat-floor-g-per-kg: 0.6
+      # Rutin macro styles (mezo-r36n9.339).
+      fat-share-high-protein: 0.25
+      keto-carbs-cap-g: 50
+      high-protein-bonus-g-per-kg: 0.3
+      protein-floor-g-per-kg: 1.6
     thermogenesis-haircut-kcal-per-day: 0   # default off; optional band 100–200
     bootstrap-uncertainty-kcal: 300
     suggestion:

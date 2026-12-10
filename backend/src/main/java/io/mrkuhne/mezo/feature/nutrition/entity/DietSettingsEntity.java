@@ -49,6 +49,12 @@ public class DietSettingsEntity extends OwnedEntity {
     @Column(name = "fat_pct_x10")
     private Integer fatPctX10;
 
+    /** Protein g/kg body weight ×10 — wins over the tier when set (Rutin macro style, mezo-r36n9.339). */
+    @Min(16)
+    @Max(26)
+    @Column(name = "protein_gkg_x10")
+    private Integer proteinGkgX10;
+
     @NotNull
     @Column(name = "protein_tier", nullable = false, length = 16)
     private String proteinTier;
