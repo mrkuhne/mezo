@@ -2452,5 +2452,20 @@
       "mezo-r36n9.353"
     ],
     "mi_valtozott": "A Napló tetején most a jóváhagyott teljes szélességű jelenet áll: hány bejelentkezés kész a négyből, a négy pillanat rajzzal, Pótlom a kimaradtakra és nagy „Most kitöltöm” gomb. Alatta lapozósor a nap átlagaival (energia, hangulat, feszültség, test), összevetve a heti átlaggal, alul a négy bejelentkezés színes számlapjával."
+  },
+  "f84c1fc2d": {
+    "cim": "A heted: hétfői heti áttekintés gyors kérdésekkel és jutalommal",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.320"
+    ],
+    "mi_valtozott": "Hétfőn a Ma oldalon „A heted” jelenet fogad: a hét története, a hét számai, a hónap (a hónap első hetén), a tanulságok, és pár gyors kérdés az új mintákról és arról, amit Boop rólad tanult (életeseményekkel együtt). Alul egy töltődő, a végére egyre jobban világító sáv mutatja, hol tartasz; a hetet a „Kész a hetem” zárja, a Heti tanulás átnézése után. Zárás után konfetti, sorozat, három tárcsa. A Napló tetején egész héten ott a sor, onnan a régebbi hetek is lapozhatók."
   }
 }
