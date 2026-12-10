@@ -75,23 +75,26 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-10, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
-  - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`
-  - **repositories:** `AppUserRepository`, `InviteRepository`
-  - **services:** `AdminService`, `AuthService`, `CurrentUser`, `InviteService`, `PersonaContext`, `PromptPersona`,
-    `UserFanOut`, `UserLanguage`
-  - **controllers→contract:** `AdminController`→`AdminApi`, `AuthController`→`AuthApi`
+  - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`, `LearningPauseEntity`→`learning_pause`
+  - **repositories:** `AppUserRepository`, `InviteRepository`, `LearningPauseRepository`
+  - **services:** `AdminService`, `AuthService`, `CurrentUser`, `InviteService`, `LearningPauseExpiryJob`,
+    `LearningPauseService`, `LearningPauseSql`, `PersonaContext`, `PromptPersona`, `UserFanOut`, `UserLanguage`
+  - **controllers→contract:** `AdminController`→`AdminApi`, `AuthController`→`AuthApi`,
+    `LearningPauseController`→`LearningPauseApi`
   - **other:** `AuthProperties`, `AuthStartupGuard`, `OwnerProperties`, `OwnerSeedData`
 - **Contract** `api/feature/admin/admin.yml` — 6 operations
   - **endpoints:** POST /api/admin/invites · GET /api/admin/invites · DELETE /api/admin/invites/{id} ·
     GET /api/admin/users · POST /api/admin/users/{id}/reset-password · POST /api/admin/users/{id}/status
-- **Contract** `api/feature/auth/auth.yml` — 7 operations
+- **Contract** `api/feature/auth/auth.yml` — 10 operations
   - **endpoints:** POST /api/auth/login · POST /api/auth/register · PUT /api/auth/me · GET /api/auth/me ·
-    PUT /api/auth/me/language · POST /api/auth/change-password · POST /api/auth/onboarding-complete
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/auth` — 13 IT + 4 unit
+    PUT /api/auth/me/language · POST /api/auth/change-password · POST /api/auth/onboarding-complete ·
+    GET /api/auth/learning-pause · PUT /api/auth/learning-pause · DELETE /api/auth/learning-pause
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/auth` — 17 IT + 5 unit
   - **ITs:** `AccountUpdateIT`, `AdminInviteIT`, `AdminUserIT`, `AuthControllerIT`, `AuthIsolationIT`, `AuthMeIT`,
-    `AuthOnboardingIT`, `AuthRegisterIT`, `CurrentUserIT`, `LanguageIT`, `OwnerSeedDataIT`, `PromptPersonaIT`,
-    `UserFanOutIT`
-  - **populators:** `UserPopulator`
+    `AuthOnboardingIT`, `AuthRegisterIT`, `CurrentUserIT`, `LanguageIT`, `LearningPauseControllerIT`,
+    `LearningPauseExpiryIT`, `LearningPauseRepositoryIT`, `LearningPauseServiceIT`, `OwnerSeedDataIT`,
+    `PromptPersonaIT`, `UserFanOutIT`
+  - **populators:** `PausePopulator`, `UserPopulator`
 
 ### biometrics
 
@@ -288,7 +291,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/character/team-chat/threads/{threadId}/apply/{actionKey} ·
     POST /api/character/team-chat/threads/{threadId}/answer ·
     DELETE /api/character/team-chat/threads/{threadId}/remembered
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 70 IT + 28 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 72 IT + 28 unit
   - **ITs:** `CharacterApiCompanionOffIT`, `CharacterApiIT`, `CharacterApiSwitchOffIT`, `CharacterBootstrapIT`,
     `CharacterBootstrapMemoryDisabledIT`, `CharacterBootstrapMemoryIT`, `CharacterClaimRevisionIT`,
     `CharacterClaimTemporalIT`, `CharacterConferenceJobIT`, `CharacterConferenceListIT`,
@@ -302,20 +305,21 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CharacterReplyCompanionOffIT`, `CharacterReplyDiscussionIT`, `CharacterReplyRecoveryIT`, `CharacterRunLogIT`,
     `CharacterSignalReadsIT`, `CharacterWeeklySynthesisIT`, `ClaimLifecycleIT`, `ConferenceDeliberationEnvelopeIT`,
     `EditionCandidateCollectorIT`, `EditionVoiceWriterIT`, `KonziliumCrossTalkBudgetIT`, `KonziliumCrossTalkRoundIT`,
-    `KonziliumProposalRoundIT`, `KonziliumUserFeedbackIT`, `KonziliumVerdictRoundIT`, `PortraitWriterNameIT`,
-    `SzakertokFeedIT`, `TeamChatAnswerControllerIT`, `TeamChatApiSwitchOffIT`, `TeamChatBudgetIT`,
-    `TeamChatCatchUpLockOrderIT`, `TeamChatContextIT`, `TeamChatControllerIT`, `TeamChatExceptionIT`,
-    `TeamChatKnowledgeAdapterIT`, `TeamChatListenerActorIT`, `TeamChatProductionSwitchIT`, `TeamChatReplyIT`,
-    `TeamChatRepositoryIT`, `TeamChatServiceIT`, `TeamChatSwitchOffIT`, `TeamChatVoiceOutsideTransactionIT`,
-    `TeamEditionReadsIT`, `TeamEditionSchemaIT`, `TeamEditionServiceIT`, `TeamEditionServiceSwitchOffIT`
+    `KonziliumProposalRoundIT`, `KonziliumUserFeedbackIT`, `KonziliumVerdictRoundIT`, `LearningPauseCharacterIT`,
+    `LearningPauseCharacterReplyIT`, `PortraitWriterNameIT`, `SzakertokFeedIT`, `TeamChatAnswerControllerIT`,
+    `TeamChatApiSwitchOffIT`, `TeamChatBudgetIT`, `TeamChatCatchUpLockOrderIT`, `TeamChatContextIT`,
+    `TeamChatControllerIT`, `TeamChatExceptionIT`, `TeamChatKnowledgeAdapterIT`, `TeamChatListenerActorIT`,
+    `TeamChatProductionSwitchIT`, `TeamChatReplyIT`, `TeamChatRepositoryIT`, `TeamChatServiceIT`,
+    `TeamChatSwitchOffIT`, `TeamChatVoiceOutsideTransactionIT`, `TeamEditionReadsIT`, `TeamEditionSchemaIT`,
+    `TeamEditionServiceIT`, `TeamEditionServiceSwitchOffIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `ChallengePopulator`,
     `CharacterClaimRevisionPopulator`, `CharacterCouncilPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`,
     `DailySummaryPopulator`, `DatabasePopulator`, `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`,
     `GoalPopulator`, `GraphPopulator`, `HabitPopulator`, `JournalPopulator`, `KnowledgeFactPopulator`,
     `LearnedFactPopulator`, `LlmLogPopulator`, `MealPopulator`, `MedicationDosePopulator`, `MedicationPopulator`,
     `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`, `PantryItemPopulator`,
-    `PatternEventPopulator`, `PatternPopulator`, `PersonPopulator`, `PredictionPopulator`, `ProtocolPopulator`,
-    `RecoveryPeriodPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`,
+    `PatternEventPopulator`, `PatternPopulator`, `PausePopulator`, `PersonPopulator`, `PredictionPopulator`,
+    `ProtocolPopulator`, `RecoveryPeriodPopulator`, `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`,
     `SupplementIntakePopulator`, `TextSignalPopulator`, `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`,
     `WeeklyReviewPopulator`
 
@@ -499,7 +503,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 330 IT + 119 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 338 IT + 119 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AmbientRecallEvalIT`, `AmbientRecallTuningIT`,
     `AnchoredConversationIT`, `BoopChannelChatIT`, `BoopChatFilesIT`, `BoopChatPhotosIT`, `BoopChatSearchIT`,
     `BoopChatSlice1IT`, `BoopDayContextIT`, `BoopFollowUpsAfterCommitIT`, `CapacityToolsIT`, `ChatExtractionFlowIT`,
@@ -555,7 +559,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `KnowledgeFactMuteReasonIT`, `KnowledgeFactPromptCapIT`, `KnowledgeFactServiceIT`, `KnowledgeFactTeamChatIT`,
     `KnowledgeObservationApiIT`, `KnowledgeObservationServiceIT`, `KnowledgePortraitApiIT`,
     `KnowledgeRecheckJobSwitchOffIT`, `KnowledgeRecheckServiceBudgetOffIT`, `KnowledgeRecheckServiceIT`,
-    `KnowledgeRecheckTraceIT`, `LearnedFactPersistenceIT`, `LifeEventExtractionMemoryDisabledIT`,
+    `KnowledgeRecheckTraceIT`, `LearnedFactPersistenceIT`, `LearningPauseChatIT`, `LearningPauseGraphIT`,
+    `LearningPauseLeakMatrixIT`, `LearningPauseNightlyIT`, `LearningPauseNotesIT`, `LearningPauseRecallIT`,
+    `LearningPauseReflectionIT`, `LearningPauseTaintIT`, `LifeEventExtractionMemoryDisabledIT`,
     `LifeEventExtractionMemoryIT`, `LifeEventExtractionServiceIT`, `LifeGoalProposeNameIT`, `LlmMemoryCallContextIT`,
     `LlmModelRoutingIT`, `MeWeekControllerIT`, `MeWeekServiceFuelFetchCountIT`, `MeWeekTrendIT`,
     `MealRhythmDriftRuleSwitchOffIT`, `MemoryContextBlockIT`, `MemoryContextServiceIT`, `MemoryEmbeddingAnnQueryIT`,
@@ -592,17 +598,18 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
     `TurnVerdictCheckIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BiometricProfilePopulator`,
-    `CalendarEventPopulator`, `CheckInPopulator`, `CompanionMessagePopulator`, `CompanionPreferencesPopulator`,
-    `DailyMetricPopulator`, `DailySummaryPopulator`, `DatabasePopulator`, `DayReviewPopulator`, `FeedbackPopulator`,
-    `FlagLogPopulator`, `GoalPlanLinkPopulator`, `GoalPopulator`, `GraphPopulator`, `HabitPopulator`,
-    `IntentionPopulator`, `JournalPopulator`, `KnowledgeFactPopulator`, `LearnedFactPopulator`, `LifeGoalPopulator`,
-    `LlmLogPopulator`, `MealPopulator`, `MealSlotTemplatePopulator`, `MedicationDosePopulator`, `MedicationPopulator`,
-    `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`, `PantryItemPopulator`,
-    `PatternEventPopulator`, `PatternPopulator`, `PeriodSummaryPopulator`, `PersonPopulator`, `PlannedSkipPopulator`,
-    `PredictionPopulator`, `ProtocolPopulator`, `RecipePopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`,
-    `RunningPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`,
-    `SupplementIntakePopulator`, `TextSignalPopulator`, `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`,
-    `WeeklyScorePopulator`, `WeightLogPopulator`, `WorkoutDayAdjustmentPopulator`, `WorkoutTimeOverridePopulator`
+    `CalendarEventPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`, `CompanionMessagePopulator`,
+    `CompanionPreferencesPopulator`, `DailyMetricPopulator`, `DailySummaryPopulator`, `DatabasePopulator`,
+    `DayReviewPopulator`, `FeedbackPopulator`, `FlagLogPopulator`, `GoalPlanLinkPopulator`, `GoalPopulator`,
+    `GraphPopulator`, `HabitPopulator`, `IntentionPopulator`, `JournalPopulator`, `KnowledgeFactPopulator`,
+    `LearnedFactPopulator`, `LifeGoalPopulator`, `LlmLogPopulator`, `MealPopulator`, `MealSlotTemplatePopulator`,
+    `MedicationDosePopulator`, `MedicationPopulator`, `MemoryEmbeddingPopulator`, `MemoryItemPopulator`,
+    `MentionPopulator`, `PantryItemPopulator`, `PatternEventPopulator`, `PatternPopulator`, `PausePopulator`,
+    `PeriodSummaryPopulator`, `PersonPopulator`, `PlannedSkipPopulator`, `PredictionPopulator`, `ProtocolPopulator`,
+    `RecipePopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`, `SleepGoalPopulator`,
+    `SleepLogPopulator`, `SportSlotSkipPopulator`, `SupplementIntakePopulator`, `TextSignalPopulator`,
+    `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`, `WeeklyScorePopulator`, `WeightLogPopulator`,
+    `WorkoutDayAdjustmentPopulator`, `WorkoutTimeOverridePopulator`
 
 ### dayclose
 
@@ -1229,7 +1236,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/proactive/challenge/{id}/decision · GET /api/proactive/weekly-review/{start} ·
     POST /api/proactive/weekly-review/{start}/regenerate · GET /api/proactive/weekly-review/{start}/lessons ·
     GET /api/proactive/weekly-review/{start}/digest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 112 IT + 11 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 113 IT + 11 unit
   - **ITs:** `AdviceApplyServiceIT`, `AdviceCardServiceIT`, `AdviceObserverPortsIT`, `AdviceProseGeneratorIT`,
     `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`, `ChallengeGeneratorMemoryIT`, `ChallengeJobIT`,
     `ChallengeJobSwitchOffIT`, `ChallengeOutcomeIT`, `ChallengePersistenceIT`, `ChallengePregenerateJobIT`,
@@ -1246,10 +1253,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `FeedContextAssemblerIT`, `FeedContinuityIT`, `FeedEvidenceAssemblerIT`, `FeedGenerationServiceIT`,
     `FlatFeedbackDetectorIT`, `ForgottenPatternProactiveIT`, `HighlightCitationIT`, `HydrationPropertiesIT`,
     `HydrationShortfallProbeIT`, `InterventionConfigIT`, `InterventionServiceIT`, `InterventionSwitchOffIT`,
-    `LogFreshnessProbeIT`, `MemoirGeneratorIT`, `MemoirGeneratorMemoryDisabledIT`, `MemoirGeneratorMemoryIT`,
-    `MemoirJobIT`, `MemoirJobSwitchOffIT`, `MemoirPersistenceIT`, `OneTimeQuestionServiceIT`,
-    `OneTimeQuestionSwitchOffIT`, `OverloadChallengeGeneratorIT`, `PlanFeasibilityIT`, `PredictionGeneratorIT`,
-    `PredictionGeneratorMemoryDisabledIT`, `PredictionGeneratorMemoryIT`, `PredictionJobIT`,
+    `LearningPauseReviewsIT`, `LogFreshnessProbeIT`, `MemoirGeneratorIT`, `MemoirGeneratorMemoryDisabledIT`,
+    `MemoirGeneratorMemoryIT`, `MemoirJobIT`, `MemoirJobSwitchOffIT`, `MemoirPersistenceIT`,
+    `OneTimeQuestionServiceIT`, `OneTimeQuestionSwitchOffIT`, `OverloadChallengeGeneratorIT`, `PlanFeasibilityIT`,
+    `PredictionGeneratorIT`, `PredictionGeneratorMemoryDisabledIT`, `PredictionGeneratorMemoryIT`, `PredictionJobIT`,
     `PredictionJobSwitchOffIT`, `PredictionPersistenceIT`, `PredictionValidationIT`, `ProactiveApiAdviceApplyIT`,
     `ProactiveApiChallengeIT`, `ProactiveApiCompanionOffIT`, `ProactiveApiExperimentIT`, `ProactiveApiFeedIT`,
     `ProactiveApiIT`, `ProactiveApiSwitchOffIT`, `ProactiveFeedLazyRetryIT`, `ProactiveMemoirArchiveIT`,
@@ -1267,9 +1274,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `HabitPopulator`, `JournalPopulator`, `KnowledgeFactPopulator`, `LearnedFactPopulator`, `LifeGoalPopulator`,
     `LlmLogPopulator`, `MealPopulator`, `MedicationDosePopulator`, `MedicationPopulator`, `MemoirPopulator`,
     `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`, `PantryItemPopulator`,
-    `PatternEventPopulator`, `PatternPopulator`, `PeriodSummaryPopulator`, `PersonPopulator`, `PredictionPopulator`,
-    `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `TrainPopulator`, `UserPopulator`,
-    `WaterLogPopulator`, `WeeklyReviewPopulator`, `WeeklySuggestionPopulator`, `WeightLogPopulator`
+    `PatternEventPopulator`, `PatternPopulator`, `PausePopulator`, `PeriodSummaryPopulator`, `PersonPopulator`,
+    `PredictionPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `TrainPopulator`,
+    `UserPopulator`, `WaterLogPopulator`, `WeeklyReviewPopulator`, `WeeklySuggestionPopulator`, `WeightLogPopulator`
 
 ### recipe
 
@@ -1608,8 +1615,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   `MailPopulator`, `MealPopulator`, `MealRhythmFixtureIT`, `MealSlotTemplatePopulator`, `MedicationDosePopulator`,
   `MedicationPopulator`, `MemoirPopulator`, `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`,
   `MesoTemplatePopulator`, `NeedsPopulator`, `PantryCatalogPopulator`, `PantryImportPopulator`, `PantryItemPopulator`,
-  `PatternEventPopulator`, `PatternPopulator`, `PenzPopulator`, `PeriodSummaryPopulator`, `PersonPopulator`,
-  `PlannedSkipPopulator`, `PredictionPopulator`, `ProtocolPopulator`, `ProtocolPopulatorIT`,
+  `PatternEventPopulator`, `PatternPopulator`, `PausePopulator`, `PenzPopulator`, `PeriodSummaryPopulator`,
+  `PersonPopulator`, `PlannedSkipPopulator`, `PredictionPopulator`, `ProtocolPopulator`, `ProtocolPopulatorIT`,
   `ReadinessChoicePopulator`, `RecipePopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`,
   `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `SupplementIntakePopulator`,
   `TextSignalPopulator`, `TrainPopulator`, `TrainingYearPlanPopulator`, `UsageSeamIT`, `UserPopulator`,
