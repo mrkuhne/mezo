@@ -19,6 +19,8 @@ struct ChatDetailSheet: View {
 
     /// Which groups are open (mezo-r36n9.360). Everything starts closed unless the whole sheet is short.
     @State private var open: Set<String> = []
+    /// A long group read on its own page inside the card (owner 2026-12-10: a full training plan or recipe).
+    @State private var page: ChatDetailPage?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -26,6 +28,12 @@ struct ChatDetailSheet: View {
             Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
                 .onTapGesture(perform: onClose)
                 .accessibilityHidden(true)
+            if let page {
+                ChatDetailPageView(page: page, group: group) { go(nil) }
+                    .background { VKGlass(radius: 32) }
+                    .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 12)
+                    .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+            } else {
             VStack(spacing: 0) {
                 header
                 ScrollView {
@@ -47,6 +55,8 @@ struct ChatDetailSheet: View {
             }
             .background { VKGlass(radius: 32) }
             .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 12)
+            .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
+            }
         }
         .onAppear {
             // a short sheet (one group, or five lines at most) opens whole: nothing to fold away
@@ -144,17 +154,32 @@ struct ChatDetailSheet: View {
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    /// Lines under one another with hairlines between them.
-    private func lines(_ items: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.offset) { i, item in
-                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
-                Text(item).font(.body).foregroundStyle(VK.ink)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
+    private func go(_ p: ChatDetailPage?) {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.32)) { page = p }
+    }
+
+    /// A group's content: short → whole; long → its first lines and a button to its own page.
+    @ViewBuilder private func content(_ p: ChatDetailPage) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(ChatDetailGroups.preview(p.sections).enumerated()), id: \.offset) { _, section in
+                group(section)
+            }
+            if ChatDetailGroups.isLong(p.sections) {
+                Button { go(p) } label: {
+                    HStack(spacing: 6) {
+                        Text("Mind a \(ChatDetailGroups.lineCount(p.sections)) sor").font(.subheadline.weight(.semibold))
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                    }
+                    .foregroundStyle(VK.ink)
+                    .padding(.horizontal, 16).frame(minHeight: 44)
+                    .background(Capsule().fill(VK.track))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Külön oldalon mutatja az egészet")
+                .padding(.bottom, 6)
             }
         }
+        .padding(.top, 10)
     }
 
     // MARK: - Head
@@ -211,16 +236,12 @@ struct ChatDetailSheet: View {
         ForEach(Array(message.sources.enumerated()), id: \.offset) { i, s in
             fold("src-\(i)", icon: ChatAnswerView.symbol(s.domain), hue: ChatAnswerView.hue(s.domain), title: s.title,
                  subtitle: s.why, count: nil, unit: "") {
-                VStack(alignment: .leading, spacing: 12) {
-                    if s.failed {
-                        Text("Most nem sikerült elérni").font(.subheadline).foregroundStyle(VK.ink2)
-                    } else {
-                        ForEach(Array(ChatText.sections(s.got).enumerated()), id: \.offset) { _, section in
-                            group(section)
-                        }
-                    }
+                if s.failed {
+                    Text("Most nem sikerült elérni").font(.subheadline).foregroundStyle(VK.ink2).padding(.vertical, 10)
+                } else {
+                    content(ChatDetailPage(id: "src-\(i)", icon: ChatAnswerView.symbol(s.domain), hue: ChatAnswerView.hue(s.domain),
+                                           title: s.title, subtitle: s.why, sections: ChatText.sections(s.got)))
                 }
-                .padding(.top, 10)
             }
         }
     }
@@ -278,7 +299,10 @@ struct ChatDetailSheet: View {
     private var facts: some View {
         ForEach(factGroups) { g in
             fold(g.id, icon: Self.topicIcon(g.id), hue: Self.topicHue(g.id), title: g.title, subtitle: nil,
-                 count: g.items.count, unit: "tény") { lines(g.items) }
+                 count: g.items.count, unit: "tény") {
+                content(ChatDetailPage(id: g.id, icon: Self.topicIcon(g.id), hue: Self.topicHue(g.id), title: g.title,
+                                       subtitle: "\(g.items.count) tény", sections: [ChatTextSection(title: nil, items: g.items)]))
+            }
         }
     }
 
@@ -317,7 +341,72 @@ struct ChatDetailSheet: View {
     private var council: some View {
         ForEach(councilGroups) { g in
             fold(g.id, icon: "bubble.left.fill", hue: VK.terheles2, title: g.title, subtitle: nil,
-                 count: g.items.count, unit: "vélemény") { lines(g.items) }
+                 count: g.items.count, unit: "vélemény") {
+                content(ChatDetailPage(id: g.id, icon: "bubble.left.fill", hue: VK.terheles2, title: g.title,
+                                       subtitle: "\(g.items.count) vélemény", sections: [ChatTextSection(title: nil, items: g.items)]))
+            }
+        }
+    }
+}
+
+/// What a long group's own page shows: its head and every section.
+struct ChatDetailPage: Equatable {
+    let id: String
+    let icon: String
+    let hue: Color
+    let title: String
+    let subtitle: String
+    let sections: [ChatTextSection]
+}
+
+/// A long group on its own page inside the detail card: *Vissza* returns to the groups. Each titled section (a day
+/// of a plan, a recipe's ingredients) is its own card; untitled lines share one.
+struct ChatDetailPageView<Group: View>: View {
+    let page: ChatDetailPage
+    let group: (ChatTextSection) -> Group
+    let onBack: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Button(action: onBack) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left").font(.subheadline.weight(.semibold))
+                        Text("Vissza").font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(VK.ink)
+                    .padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(VK.track))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Vissza a csoportokhoz")
+                Spacer()
+            }
+            .padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        VKGlyphDisc(icon: page.icon, hue: page.hue, size: 44)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(page.title).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                            if !page.subtitle.isEmpty {
+                                Text(page.subtitle).font(.footnote).foregroundStyle(VK.ink3)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 4)
+                    ForEach(Array(page.sections.enumerated()), id: \.offset) { _, section in
+                        group(section)
+                            .padding(.horizontal, 14).padding(.vertical, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
+                    }
+                }
+                .padding(.horizontal, 18).padding(.bottom, 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 }

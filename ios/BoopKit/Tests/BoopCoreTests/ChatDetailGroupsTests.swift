@@ -38,3 +38,22 @@ import Testing
         #expect(groups[0].items == ["1", "3"])
     }
 }
+
+@Suite struct ChatDetailPreviewTests {
+    let long = [ChatTextSection(title: "Hétfő", items: ["a", "b", "c"]),
+                ChatTextSection(title: "Kedd", items: ["d", "e", "f"]),
+                ChatTextSection(title: "Szerda", items: ["g", "h"])]
+
+    @Test func shortContentIsShownWhole() {
+        let short = [ChatTextSection(title: "Hétfő", items: ["a", "b", "c"])]
+        #expect(ChatDetailGroups.preview(short) == short)
+        #expect(!ChatDetailGroups.isLong(short))
+    }
+
+    @Test func longContentKeepsTheFirstFiveLinesWithTheirTitles() {
+        #expect(ChatDetailGroups.isLong(long))
+        #expect(ChatDetailGroups.lineCount(long) == 8)
+        #expect(ChatDetailGroups.preview(long) == [ChatTextSection(title: "Hétfő", items: ["a", "b", "c"]),
+                                                   ChatTextSection(title: "Kedd", items: ["d", "e"])])
+    }
+}

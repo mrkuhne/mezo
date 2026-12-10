@@ -46,3 +46,31 @@ public enum ChatDetailGroups {
         }
     }
 }
+
+// MARK: - Long content (mezo-r36n9.360, owner: „mi van ha utánanéz egy teljes edzéstervnek?”)
+
+extension ChatDetailGroups {
+    /// Up to this many lines a group opens whole; longer ones show `previewLines` and a „Mind a N sor” page.
+    public static let longFrom = 8
+    public static let previewLines = 5
+
+    public static func lineCount(_ sections: [ChatTextSection]) -> Int {
+        sections.reduce(0) { $0 + max(1, $1.items.count) }
+    }
+
+    public static func isLong(_ sections: [ChatTextSection]) -> Bool { lineCount(sections) >= longFrom }
+
+    /// The first `previewLines` lines, each kept under its own section title; the whole thing when it is short.
+    public static func preview(_ sections: [ChatTextSection]) -> [ChatTextSection] {
+        guard isLong(sections) else { return sections }
+        var left = previewLines
+        var out: [ChatTextSection] = []
+        for s in sections where left > 0 {
+            let items = Array(s.items.prefix(left))
+            if items.isEmpty { continue }
+            out.append(ChatTextSection(title: s.title, items: items))
+            left -= items.count
+        }
+        return out
+    }
+}
