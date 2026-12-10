@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class FollowUpStore {
 
     private final AiMessageRepository messageRepository;
+    private final io.mrkuhne.mezo.feature.companion.repository.ChatFileRepository chatFileRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void store(UUID messageId, List<String> followUps) {
@@ -47,5 +48,11 @@ public class FollowUpStore {
     public void storePhotoNote(UUID messageId, String note) {
         // a narrow update: the turn may still be writing the same row
         messageRepository.updatePhotoNote(messageId, note);
+    }
+
+    /** mezo-r36n9.314: the background note about a chat file, onto the file row. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void storeFileNote(UUID fileId, String note) {
+        chatFileRepository.updateFileNote(fileId, note);
     }
 }

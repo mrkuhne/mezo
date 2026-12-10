@@ -13,6 +13,18 @@ public interface ChatFileRepository extends JpaRepository<ChatFileEntity, UUID> 
 
     Optional<ChatFileEntity> findByIdAndCreatedBy(UUID id, UUID createdBy);
 
+    /** Name, pages and note without the bytes (the entity has no bytecode enhancement, so LAZY columns load eagerly). */
+    interface FileRef {
+        UUID getId();
+        String getName();
+        Integer getPageCount();
+        String getFileNote();
+    }
+
+    @Query("select f.id as id, f.name as name, f.pageCount as pageCount, f.fileNote as fileNote "
+            + "from ChatFileEntity f where f.createdBy = :userId and f.id in :ids")
+    java.util.List<FileRef> findRefs(@Param("userId") UUID userId, @Param("ids") java.util.Collection<UUID> ids);
+
     /** The newest file of a conversation that a question actually carried — the one that stays in Boop's view. */
     @Query(value = """
             select f.* from chat_file f

@@ -76,6 +76,7 @@ public class CompanionController implements CompanionApi {
     private final CompanionMapper mapper;
     private final CurrentUserId currentUserId;
     private final ChatPhotoService chatPhotoService;
+    private final io.mrkuhne.mezo.feature.companion.service.ChatFileService chatFileService;
 
     @Override
     public List<ConversationResponse> listConversations() {
@@ -108,6 +109,43 @@ public class CompanionController implements CompanionApi {
             response.setContentType(image.contentType());
         }
         return new ByteArrayResource(image.bytes());
+    }
+
+    /** mezo-r36n9.314: upload one file for a chat question; Boop's reading mode is decided here. */
+    @Override
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    public io.mrkuhne.mezo.api.dto.ChatFileResponse uploadChatFile(UUID conversationId, MultipartFile file) {
+        var stored = chatFileService.upload(currentUserId.get(), conversationId, file);
+        return io.mrkuhne.mezo.api.dto.ChatFileResponse.builder().fileId(stored.getId()).name(stored.getName())
+                .readMode(io.mrkuhne.mezo.api.dto.ChatFileResponse.ReadModeEnum.fromValue(
+                        stored.getReadMode().name().toLowerCase(java.util.Locale.ROOT)))
+                .pages(stored.getPageCount()).build();
+    }
+
+    /** mezo-r36n9.314: a chat file never changes under its id, so it may be cached for good. */
+    @Override
+    public Resource getChatFile(UUID fileId) {
+        var file = chatFileService.get(currentUserId.get(), fileId).orElseThrow(() -> new io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException(
+                io.mrkuhne.mezo.techcore.exception.SystemMessage.error("RESOURCE_NOT_FOUND").build(), org.springframework.http.HttpStatus.NOT_FOUND));
+        if (RequestContextHolder.currentRequestAttributes() instanceof ServletRequestAttributes attrs
+            && attrs.getResponse() instanceof HttpServletResponse response) {
+            response.setHeader("Cache-Control", "private, max-age=31536000, immutable");
+            response.setHeader("X-Content-Type-Options", "nosniff");
+            response.setContentType(file.getMimeType());
+        }
+        return new ByteArrayResource(file.getBytes());
+    }
+
+    /** mezo-r36n9.329: an abandoned file upload. */
+    @Override
+    public void deleteChatFile(UUID fileId) {
+        chatFileService.deleteUnsent(currentUserId.get(), fileId);
+    }
+
+    /** mezo-r36n9.329: an abandoned photo upload (chat uploads only). */
+    @Override
+    public void deleteChatPhotoUpload(UUID photoId) {
+        chatPhotoService.deleteUnsent(currentUserId.get(), photoId);
     }
 
     @Override

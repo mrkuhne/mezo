@@ -82,6 +82,13 @@ public class ChatFileService {
         return files.findNewestSentInConversation(userId, conversationId);
     }
 
+    /** What the answering call gets from a file (mezo-r36n9.314): the PDF in FILE mode, the text in TEXT mode. */
+    public static io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument document(ChatFileEntity file) {
+        boolean pdf = file.getReadMode() == io.mrkuhne.mezo.feature.companion.entity.ChatFileReadMode.FILE;
+        return new io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument(file.getName(),
+                pdf ? modelPdf(file) : null, pdf ? null : file.getExtractedText(), file.getUnreadNote());
+    }
+
     /** The bytes the model gets in FILE mode: the shortened PDF when one was cut, otherwise the original. */
     public static byte[] modelPdf(ChatFileEntity file) {
         return file.getModelBytes() != null ? file.getModelBytes() : file.getBytes();
@@ -101,9 +108,22 @@ public class ChatFileService {
     }
 
     /** The history marker a question with a file carries, so later turns know what it was. */
-    public static String marker(ChatFileEntity file) {
-        String note = file.getFileNote();
-        return "[Fájl: " + file.getName() + (note == null || note.isBlank() ? "" : " — " + note.strip()) + "]";
+    public static String marker(String name, String note) {
+        return "[Fájl: " + name + (note == null || note.isBlank() ? "" : " — " + note.strip()) + "]";
+    }
+
+    /** Fills the transient history marker of every row that carried a file (one query, no bytes). */
+    @Transactional(readOnly = true)
+    public void markFiles(UUID userId, java.util.List<io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity> rows) {
+        var ids = rows.stream().map(io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity::getFileId)
+                .filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+        if (ids.isEmpty()) return;
+        var refs = files.findRefs(userId, ids).stream()
+                .collect(java.util.stream.Collectors.toMap(ChatFileRepository.FileRef::getId, r -> r));
+        for (var row : rows) {
+            var ref = row.getFileId() == null ? null : refs.get(row.getFileId());
+            if (ref != null) row.setFileMarker(marker(ref.getName(), ref.getFileNote()));
+        }
     }
 
     static String cleanName(String raw) {

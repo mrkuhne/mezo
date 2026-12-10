@@ -961,6 +961,19 @@ public class FakeCompanionLlm implements CompanionLlm {
     /** Mirror of PhotoNoteWriter.MARKER — a LITERAL (BoopChatPhotosIT asserts equality). */
     public static final String PHOTO_NOTE_MARKER_MIRROR = "BOOP_PHOTO_NOTE_V1";
 
+    /** mezo-r36n9.314: per answering call, the name of the file in view ("" when none) and whether it went as a PDF. */
+    private final List<String> turnDocuments = new java.util.concurrent.CopyOnWriteArrayList<>();
+    public static final String FILE_NOTE_MARKER_MIRROR = "BOOP_FILE_NOTE_V1";
+
+    public List<String> turnDocuments() {
+        return List.copyOf(turnDocuments);
+    }
+
+    private void recordDocument(String userMessage) {
+        var doc = TurnImages.current().documentFor(userMessage);
+        turnDocuments.add(doc == null ? "" : doc.name() + (doc.pdf() != null ? "|pdf" : "|text"));
+    }
+
     public List<Integer> turnPhotos() {
         return List.copyOf(turnPhotos);
     }
@@ -1076,6 +1089,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     public String complete(String systemPrompt, List<Turn> history, String userMessage,
                            List<ToolCallback> tools, Map<String, Object> toolContext) {
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
+        recordDocument(userMessage); // mezo-r36n9.314
         for (String kind : List.of("sleep", "weight")) {
             if (systemPrompt.startsWith("sleep".equals(kind) ? SLEEP_MARKER_MIRROR : WEIGHT_MARKER_MIRROR)) {
                 var actor = LlmActorContext.capture();
@@ -1675,6 +1689,9 @@ public class FakeCompanionLlm implements CompanionLlm {
         if (systemPrompt.startsWith(PHOTO_NOTE_MARKER_MIRROR)) { // mezo-r36n9.313
             return "Például: egy tál zabkása áfonyával és egy bögre kávé.";
         }
+        if (systemPrompt.startsWith(FILE_NOTE_MARKER_MIRROR)) { // mezo-r36n9.314
+            return "Például: egy négyhetes edzésterv napokra bontva.";
+        }
         // Photo import (mezo-d8tr): a "photo" in ITs is the UTF-8 sentinel text — decode EVERY
         // image so the two-photo path is exercised; no sentinel -> prompt echo -> the caller's
         // parse fails -> 502, which is exactly the extraction-failure path ITs assert.
@@ -1950,6 +1967,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     public Flux<String> stream(String systemPrompt, List<Turn> history, String userMessage,
                                List<ToolCallback> tools, Map<String, Object> toolContext) {
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
+        recordDocument(userMessage); // mezo-r36n9.314
         if (userMessage.contains(FAIL_STREAM)) {
             return Flux.concat(
                 Flux.just(PREFIX),
@@ -1988,6 +2006,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     public String completeSmart(String systemPrompt, String turnContext, List<Turn> history,
                                 String userMessage) {
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
+        recordDocument(userMessage); // mezo-r36n9.314
         // mezo-renhu: the hypothesis critique/revision moved its shared weekly context into
         // turnContext (the cacheable head) and kept only the hypothesis in the user message.
         // Re-joined, they reach the one-shot dispatch exactly as before: the marker still leads the
@@ -2075,6 +2094,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     public Flux<String> streamSmart(String systemPrompt, String turnContext, List<Turn> history,
                                     String userMessage) {
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
+        recordDocument(userMessage); // mezo-r36n9.314
         if (userMessage.contains(FAIL_STREAM)) {
             return Flux.concat(
                 Flux.just(PREFIX),

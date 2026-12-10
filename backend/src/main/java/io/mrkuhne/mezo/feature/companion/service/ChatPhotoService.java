@@ -33,6 +33,7 @@ public class ChatPhotoService {
     public static final int MAX_PER_MESSAGE = 4;
 
     private final ImageStore images;
+    private final io.mrkuhne.mezo.feature.companion.repository.ChatPhotoUploadRepository uploads;
     private final ConversationService conversations;
 
     @Transactional
@@ -48,7 +49,21 @@ public class ChatPhotoService {
         } catch (IOException e) {
             throw invalid();
         }
-        return images.put(userId, bytes, photo.getContentType()).id();
+        UUID id = images.put(userId, bytes, photo.getContentType()).id();
+        uploads.save(new io.mrkuhne.mezo.feature.companion.entity.ChatPhotoUploadEntity(id, userId)); // mezo-r36n9.329
+        return id;
+    }
+
+    /** mezo-r36n9.329: an abandoned chat upload (no question carried it) is deleted on request. */
+    @Transactional
+    public void deleteUnsent(UUID userId, UUID photoId) {
+        if (!uploads.existsByImageIdAndCreatedBy(photoId, userId)) throw notFound();
+        if (uploads.isReferenced(userId, photoId)) {
+            throw new SystemRuntimeErrorException(
+                SystemMessage.error("COMPANION_UPLOAD_IN_USE").build(), HttpStatus.CONFLICT);
+        }
+        images.deleteAll(userId, List.of(photoId));
+        uploads.deleteById(photoId);
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +86,8 @@ public class ChatPhotoService {
                 SystemMessage.error("COMPANION_TOO_MANY_PHOTOS").build(), HttpStatus.BAD_REQUEST);
         }
         for (UUID id : ids) {
-            if (images.get(userId, id).isEmpty()) {
+            // mezo-r36n9.329: only a photo uploaded through the chat may ride a question (never a meal photo)
+            if (!uploads.existsByImageIdAndCreatedBy(id, userId) || images.get(userId, id).isEmpty()) {
                 throw notFound();
             }
         }
@@ -91,9 +107,13 @@ public class ChatPhotoService {
         return out;
     }
 
+    /** Deletes only the chat-uploaded ones among {@code photoIds} (mezo-r36n9.329). */
     @Transactional
     public void deleteAll(UUID userId, Collection<UUID> photoIds) {
-        images.deleteAll(userId, photoIds);
+        if (photoIds == null || photoIds.isEmpty()) return;
+        List<UUID> tagged = uploads.findTagged(userId, photoIds);
+        images.deleteAll(userId, tagged);
+        uploads.deleteAllById(tagged);
     }
 
     /**
@@ -101,6 +121,9 @@ public class ChatPhotoService {
      * so a later turn can refer to "the photo from before" without the bytes being sent again.
      */
     public static String withPhotoNote(io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity row, String text) {
+        if (row.getFileMarker() != null) {
+            text = row.getFileMarker() + " " + text; // mezo-r36n9.314
+        }
         if (row.getPhotoIds().isEmpty()) {
             return text;
         }
