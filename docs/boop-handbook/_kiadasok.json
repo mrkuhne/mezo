@@ -2684,5 +2684,34 @@
       "mezo-r36n9.372"
     ],
     "mi_valtozott": "Egyedi edzésnél, a mezociklus-nap építésénél és edzés közbeni cserénél ugyanaz az átlátható kereső nyílik: izomgombok, „Ami a termemben van” és „Csináltam már” szűrő, Boop ajánlásai, „Legutóbb csináltad”, minden sorban a legutóbbi súlyod. Koppintásra adatlap jön technikavideóval, a saját történeteddel és a megdolgozott izmokkal; összerakáskor egyszerre több gyakorlatot is kijelölhetsz."
+  },
+  "17d918844": {
+    "cim": "Javítás: a „Mit tud rólam Boop” oldal betölt",
+    "datum": "2026-12-10",
+    "tipus": "Hibajavítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.319"
+    ],
+    "mi_valtozott": "Az oldal „most nem érem el” üzenetet mutatott, mert az éjszaka összevont tényeket a szerver nem tudta kiadni. Most már betöltenek a tényeid."
+  },
+  "1cf78127a": {
+    "cim": "Most ne tanulj: a tanulás szüneteltetése",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.319",
+      "mezo-rrjxe"
+    ],
+    "mi_valtozott": "A „Mit tud rólam Boop” oldal alján egy kapcsolóval szüneteltetheted a tanulást: ma estig, holnap reggelig vagy amíg vissza nem kapcsolod. Közben Boop válaszol, de semmit nem jegyez meg abból, amit mondasz vagy írsz — és később sem tanul belőle, akkor sem, ha a szünet alatt egy régebbi bejegyzést szerkesztesz. A szünetet egy sáv jelzi az oldal tetején és a Boop beszélgetésben, egy érintéssel visszakapcsolhatod. Ha lejár, Boop szól: „Újra figyelek”; egy nyitott szünetnél 3 nap után egyszer rákérdez."
   }
 }
