@@ -22,6 +22,7 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 > **2026-12-10 — One page transition (`mezo-r36n9.358`, plan [`2026-12-10-boop-atmenet.md`](../superpowers/plans/2026-12-10-boop-atmenet.md), decision #232).** **Kit:** `BoopDesign/Vilagos/VKTransition.swift` — `.vkZoomScope(ns)` on a stack, `.vkZoomSource(id)` on a card, `.vkZoomPage(id)` on its page (`navigationTransition(.zoom)`, Reduce Motion → plain push), `.vkPage()` on every pushed page (hides the navigation bar, the tab bar and its „Kérdezd Boopot” accessory; `VKSwipeBack` re-arms the edge pop recogniser behind the hidden bar with a guard that never pops the root; iOS 26 content swipe works natively). **Shell:** `VilagosShell` no longer stacks rooms / score pages / chat / Testadatok / A heted as `ZStack` layers — each tab is a `NavigationStack(path:)` of `ShellPage` (`push`, `pop`, `.tab(t)` empties that tab's path); `ShellPage` values are also the zoom ids the Ma and Test cards use. **Rule from now on:** a new page is pushed with `navigationDestination` + `.vkPage()` (zoom only when opened from a card or tile); `fullScreenCover` only for flows that take over the screen (Rutin wizard, workout briefing/player/ceremony/result, camera, check-in moments, weekly review, Tudás review, Connect, capture); short forms stay sheets. A cover that hosts pages gives its content its own `NavigationStack`. `navigationDestination` outside a stack silently does nothing — check a host's call sites.
 
+> **2026-12-10 — Shared exercise finder (`mezo-r36n9.372`, spec [`2026-12-10-boop-gyakorlatkereso-design.md`](../superpowers/specs/2026-12-10-boop-gyakorlatkereso-design.md), plan [`2026-12-10-boop-gyakorlatkereso.md`](../superpowers/plans/2026-12-10-boop-gyakorlatkereso.md)).** One `ExerciseFinder` (`Edzes/Kereso/`: `ExerciseFinder`, `FinderRow`, `FinderDetail`, `FinderPreview`) in three places: Egyedi edzés and the block builder's day **add** (multi-select, a „{n} hozzáadása” bar; picks keep their order and the server's prescription when it was suggested), the builder's **replace until the end of the block** (`DayEditSwapSheet`, single pick) and the **swap during a workout** (`SwapSheet`, single pick, the *ehhez nincs eszközöm* / *nem esik jól* chips, undo, the gym link kept on top). Layout: hero with the title and, in replace modes, the „Ezt cseréled” card (today's plan, last weight); pinned search (accent-insensitive) + muscle chips (second level: part pills; „kevés” badge for groups under their weekly band); summary line „N gyakorlat · …” with *Szűrők törlése*; toggles *Ami a termemben van* (on by default, per search, never writes the gym profile) and *Csináltam már*; **Ajánlom** carousel = the server's suggestions (only while the search is empty; on failure the line „Most nem érem el az ajánlásokat — a teljes listából választhatsz.”); **Legutóbb csináltad** (up to 8, newest first); muscle-group sections; „N gyakorlat elrejtve — nincs hozzá eszközöd · mutasd”; empty state *Nincs találat* with one-tap fixes. Each row: photo (or the drawn body map), name, role line (*Hát · középső · rúd*), *Legutóbb 80 kg × 8* / *Még nem csináltad*; a tap opens `FinderDetail` (technique video — YouTube / Instagram, starts muted — or the start/end pictures, *A te történeted*: last, best, weight sparkline, recent sets, session count; worked muscles with the body map; kit / type / fatigue; one big button). **Data, phone only, no backend change:** history from `GET /api/train/exercise-records` (player: `EdzesStore.loadRecords` via `SwapActions.records`; planner: new `PlanClient.records()` + `BlockBuilderModel.loadFinderHistory()`, lazy when the finder opens); pure logic in BoopKit `BoopCore/Train/FinderItem`, `FinderSections`, `FinderPlan` (the phone ranks nothing — order comes from the server's suggestions and the catalogue). **Removed:** the old *Minden gyakorlat* full list, the planner's muscle dropdown (`DayEditMusclePanel` / `DayEditFullList`), `ExercisePickRow`, EdzesRoom's legacy „Egyedi edzés — hamarosan” menu item, the `-previewBlokkEdit addOpen` flag. DEBUG: `-previewKereso hozzaad|kijelolve|nap|csere|ures|rejtett|hibas|adatlap|adatlap-uj|nagybetu` (invented fixtures); planner `-previewBlokk YES -previewBlokkOpen epito -previewBlokkTab napok -previewBlokkEdit add|addEmpty|swap`; player `-preview shell -previewEdzesSwap YES` → Edzés → Indítás. Tests (BoopKit): `FinderItemTests`, `FinderSectionsTests`, `FinderHistoryLoadTests`, `FinderPlanTests`. Handbook: `07-edzes/23-gyakorlatkereso`.
 
 > **2026-12-10 — Edzés: free cards and the rest-day poster (`mezo-r36n9.368`).** `EdzesFulPlanButtons` is replaced by `EdzesFulFreeCards` (`EdzesFulView.swift`): „Egyedi edzés” and „Egyedi sport” as two `VKSceneCarousel` pages (0.8 width, 210 pt), each a single button with a hue gradient, drawn art bleeding off the top-right (`kaja-edzes-barbell`, `kaja-ikon-ball`), eyebrow „Szabadon”, serif title, one line and a CTA capsule (Választok / Rögzítem); same actions as before (`customWorkout`, `customSport`); stacks at accessibility sizes. The „Heti terv készítése” button and its page are cut (the Rutin plans the week): `EdzesFulActions.weekPlan`, `EdzesFulLayer.plan`, `EdzesFulPlanLayer`, `EdzesFulGymTimesSheet`, `EdzesFulWeekPlanPage` + its model types, the `EdzesFulBuild.weekPlan`/`weekTitle`/`weekRange`/`gymTimesLine` builders and their tests are removed (the gym-schedule client endpoints stay). `EdzesFulToday.showsPoster` is now also true for `.rest`: `EdzesPosterScene` draws the rest day in `VKHue.regeneracio` with `kaja-ikon-sleep`. A future day outside the known week now says „Ezt a napot a naptárban nézheted meg.”
 
@@ -1182,29 +1183,24 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
     animation on cells/editors under reduced motion. Delete leaves an undo line; a tap elsewhere on the row →
     `DayEditSettingsSheet` (rep range,
     reserve, starting weight, warm-ups, *TE ÁLLÍTOTTAD*, *Visszaállítom az edzésmódra*); ＋ → `DayEditAddSheet`
-    (`mezo-r36n9.127`, look: spike `spike/boop-izomreszek`): a compact *Izmok: … ▾* dropdown (`SubMuscles.summary`, a
-    whole group by name, else *Hát · középső +2*, *Minden izom* when empty) opening `DayEditMusclePanel` — group
-    checkbox (all/none/partial, drawn `DayEditCheckbox`), sub-muscle pills, *kevés* once on a group under its band (on the
-    part for the stand-alone leg tokens), *Törlés* / *Kész*, scrolls on small phones, ticks apply live (250 ms settle);
-    ≤5 suggestions from `BlockBuilderModel.suggest(mode: "add", muscles:)` — nothing picked sends `muscles: []` and the
-    server answers for the week's under-band groups (*AJÁNLOM · A HÉT KEVÉS IZMAIRA* + the one-line hint) — then the full
-    list filtered to the picked tokens; ⋯ *Csere* → `DayEditSwapSheet`. Every card and list row in these sheets and the
-    player's `SwapSheet` is the shared `ExercisePickCard` / `ExercisePickRow` (`Edzes/SwapSheet.swift`): the catalogue
-    start still (`imageStartUrl` → `BoopConfig.mediaURL`, 44 pt `NKRemoteThumb`, the glyph tile without one), the
-    catalogue name, *hát · középső · összetett* (`exerciseRoleLine`), the server's reason only. The day card's top chips
+    (`mezo-r36n9.127`, reworked by `mezo-r36n9.372`): since 2026-12-10 it opens the **shared `ExerciseFinder`** (see the
+    top entry; multi-select with the „{n} hozzáadása” bar, the server's `suggest(mode: "add")` feeds *Ajánlom* — nothing
+    picked still means the week's under-band groups — and a pick keeps the suggested prescription); the old muscle dropdown
+    (`DayEditMusclePanel`) and full list (`DayEditFullList`) are gone, the muscle chips and part pills live in the finder.
+    ⋯ *Csere* → `DayEditSwapSheet`, the same finder in single-pick *replace until the end of the block* mode. The day card's top chips
     stay coarse groups with counts but are spelled by `SubMuscles.groupName` (*Mell*, *Comb*, *Combhajlító*, *Far* …) —
     as is every muscle word in the app now: the Izmok tab, the weekly review deck, cap warnings and the player (`muscleName`
-    is the lower-case group name for running text; an exercise's own line in the player reads `SubMuscles.name`);
-    the quiet full-list labels cover the whole catalogue (the server labels every row in add mode). Empty day line; the day of today's open workout
+    is the lower-case group name for running text; an exercise's own line in the player reads `SubMuscles.name`).
+    Empty day line; the day of today's open workout
     (`BlockBuilderModel.lockedDay`, passed by `EdzesRoom`) is read-only; *Mentés* on a structurally changed day that a
     waiting weekly proposal touches (`pendingReviewDays`, from the proposals the load already read) asks *Függő heti
     javaslat* first. Indices of the evaluation (recommendations, cap warnings, proposals) are hidden while the line-up
     differs from the evaluated one (`indicesFresh`); a swapped/new row drops the weekly AI note (`aiNote(_:)`). The main
     button falls back to *Nincs változás* where *Nincs mit menteni* does not fit (`mezo-r36n9.118`). DEBUG (with
     `-previewBlokk YES -previewBlokkOpen epito -previewBlokkTab napok`): `-previewBlokkEdit
-    default|menu|settings|reps|reserve|add|addOpen|addEmpty|swap|undo|empty|locked|confirm` (*reps* / *reserve*: the first
-    row's small ismétlés / tartalék editor; *add*: two sub-muscles picked,
-    *addOpen*: the dropdown open, *addEmpty*: nothing picked), `-previewBlokkDay N` (day page),
+    default|menu|settings|reps|reserve|add|addEmpty|swap|undo|empty|locked|confirm` (*reps* / *reserve*: the first
+    row's small ismétlés / tartalék editor; *add*: the finder with two sub-muscles picked,
+    *addEmpty*: nothing picked; `addOpen` was removed with the dropdown), `-previewBlokkDay N` (day page),
     `-previewBlokkSuggest fail` (suggestions 503 → the full list with its one-line note).
   - **Coverage hints on the Izmok tab (`mezo-r36n9.114`, 2026-11-25; spec
     [`2026-11-25-boop-hianyjelzes-design.md`](../superpowers/specs/2026-11-25-boop-hianyjelzes-design.md), look: spike
@@ -1342,7 +1338,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   `Megnézem` → the room, `PathBuilder` passes `s.done`, `SessionMove` says „Megvolt", the room's menu says „Megvolt ·
   A mai eredmény", and „Indítás" on a done day is refused on the phone before the server's 409. **(10)** progression:
   no change — the engine already references the heaviest set (train.md §Set recommendation engine).
-- **The reasoned swap sheet (`mezo-r36n9.66`, 2026-11-19; spec
+- **(Superseded 2026-12-10 by the shared `ExerciseFinder`, `mezo-r36n9.372`: the list below — *Minden gyakorlat* search, `ExercisePickRow` — is gone; the chips, undo, reasons and gym link live on in the finder.)** **The reasoned swap sheet (`mezo-r36n9.66`, 2026-11-19; spec
   [`2026-11-17-boop-gyakorlatvalasztas-design.md`](../superpowers/specs/2026-11-17-boop-gyakorlatvalasztas-design.md)
   §6.2, look: the approved spike `spike/boop-gyakorlatcsere`)** — *Végleg lecserélem másikra* opens `Edzes/SwapSheet.swift`
   (full height): the chips *ehhez nincs eszközöm* / *nem esik jól*, a note line with *visszavonom*, **AJÁNLOM** with up to

@@ -156,10 +156,13 @@ struct BlockBuilderPage: View {
                     case .settings(let id): ExerciseSettingsSheet(model: model, rowId: id)
                     case .reps(let id): DayEditValueSheet(model: model, rowId: id, field: .reps)
                     case .reserve(let id): DayEditValueSheet(model: model, rowId: id, field: .reserve)
-                    case .add(let d, let muscles, let open):
-                        DayEditAddSheet(model: model, day: d, muscles: muscles, open: open) { item, rx in
-                            guard let c = item.asCatalog else { return }
-                            withAnimation(reduceMotion ? nil : .snappy) { model.draft?.add(day: d, catalog: c, prescription: rx) }
+                    case .add(let d, let muscles):
+                        DayEditAddSheet(model: model, day: d, muscles: muscles) { picks in
+                            withAnimation(reduceMotion ? nil : .snappy) {
+                                for (item, rx) in picks {
+                                    if let c = item.asCatalog { model.draft?.add(day: d, catalog: c, prescription: rx) }
+                                }
+                            }
                             edit.structuralEdit(day: d)
                         }
                     case .swap(let id):
@@ -295,7 +298,6 @@ struct BlockBuilderPage: View {
             case "reps": if let id = rows.first?.id { edit.sheet = .reps(id) }
             case "reserve": if let id = rows.first?.id { edit.sheet = .reserve(id) }
             case "add": edit.sheet = .add(d, muscles: ["back-mid", "chest-upper"])
-            case "addOpen": edit.sheet = .add(d, muscles: ["back-wide", "back-mid", "chest-upper", "chest-mid", "chest-lower"], open: true)
             case "addEmpty": edit.sheet = .add(d)
             case "swap": if let id = rows.first?.id { edit.sheet = .swap(id) }
             case "confirm": edit.confirm = true

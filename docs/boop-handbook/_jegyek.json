@@ -4495,5 +4495,27 @@
     "mit_kapsz": "A kártyák és a Ma karikái lekerekítése mindig a méretükhöz igazodik, így a „sötét rombusz” hiba többé nem jöhet elő, akkor sem, ha később valaki rossz értéket ad meg.",
     "session": "Boop — rombusz-védelem",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.372": {
+    "cim": "Edzés: közös gyakorlatkereső szűrőkkel, videóval és legutóbbi súllyal",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Egy átlátható, szép gyakorlatkereső mindhárom helyen (egyedi edzés, csere edzés közben, mezociklus-nap): izomcsoport- és eszközszűrő, minden sorban a legutóbbi súlyod, koppintásra adatlap videóval, összerakáskor egyszerre több gyakorlat kijelölése.",
+    "session": "Edzés — közös gyakorlatkereső",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.374": {
+    "cim": "Edzés: Boop ajánl az egyedi edzésben is",
+    "tipus": "Ötlet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az egyedi edzés összerakásakor Boop a kiválasztott izmokra is ajánl gyakorlatot, mezociklus nélkül.",
+    "session": "Edzés — közös gyakorlatkereső",
+    "szulo": "mezo-r36n9"
   }
 }

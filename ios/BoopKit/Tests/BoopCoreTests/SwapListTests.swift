@@ -42,20 +42,6 @@ struct SwapListTests {
         #expect(!edits.reduce(gym) { $0.reverting($1) }.lacks(curl))
     }
 
-    @Test func theFullListLeavesOutTodayByNameAndPutsTheSameMuscleFirst() {
-        let catalog = [row("Lat Pulldown", "back-wide"), row("Barbell Row", "back-mid"),
-                       row("Chin-Up", "back-wide"), row("Weighted Pull-Up", "back-wide"),
-                       row("Face Pull", "shoulder-rear")]
-        let list = swapList(catalog: catalog, muscle: "back-wide", today: ["weighted pull-up", "Barbell Row"], query: "")
-        #expect(list.map(\.name) == ["Lat Pulldown", "Chin-Up", "Face Pull"])
-    }
-
-    @Test func theSearchIgnoresCaseAndAccents() {
-        let catalog = [row("Fekvenyomás", "chest-mid"), row("Tárogatás", "chest-mid"), row("Evezés", "back-mid")]
-        #expect(swapList(catalog: catalog, muscle: "chest-mid", today: [], query: "NYOMAS").map(\.name) == ["Fekvenyomás"])
-        #expect(swapList(catalog: catalog, muscle: "chest-mid", today: [], query: "xyz").isEmpty)
-    }
-
     @Test func theOutgoingRowIsFoundByName() {
         let catalog = [row("Barbell Row", "back-mid")]
         #expect(catalogRow(named: "barbell row", in: catalog)?.name == "Barbell Row")

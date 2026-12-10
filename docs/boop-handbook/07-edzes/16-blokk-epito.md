@@ -86,6 +86,7 @@ Ha a hét már életbe lépett, a kártya azt mutatja: „Indulhat, a hét szám
     izmaira kapsz javaslatot („Válassz izmot, és ajánlok hozzá. Addig a hét kevés izmaira ajánlok.”). Alatta a **teljes lista
     kereséssel**, szintén képpel és izomrésszel; a „nincs hozzá eszközöd” és „legutóbb fájt” jelzés az egész listán ott van. Ha a javaslatok nem érkeznek meg, a teljes lista egy rövid megjegyzéssel is
     használható.
+  - **2026-12-10 óta** a hozzáadás és a csere is a közös [Gyakorlatkeresőt](23-gyakorlatkereso.md) nyitja: az izom-legördülő és a külön teljes lista megszűnt, helyette izomgombok, szűrők és a legutóbbi súly minden sorban.
   - **Csere:** ugyanilyen javaslatokat kapsz a kicserélendő helyett (képpel és izomrésszel). A csere **a blokk hátralévő részére** szól, és **megtartja
     azt, amit te állítottál** (sorozatszám, tartomány, kezdősúly).
   - **Ismétlés és tartalék közvetlenül a sorból:** az **ismétlés** mezőre koppintva egy kis lap nyílik a gyakorlat nevével,

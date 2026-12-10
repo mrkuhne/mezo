@@ -82,6 +82,11 @@ public struct WireCatalogItem: Decodable, Equatable, Sendable {
     public let challengeAllowed: Bool?
     /// The demo still (start position), a server path for `BoopConfig.mediaURL`; nil without a picture.
     public let imageStartUrl: String?
+    /// The finder's detail (mezo-r36n9.372): end still, technique video link, helper muscles, the server's cost score.
+    public var imageEndUrl: String? = nil
+    public var videoUrl: String? = nil
+    public var secondaryMuscles: [String]? = nil
+    public var fatigue: Double? = nil
 }
 
 // MARK: - The evaluator (POST /api/train/meso-plans/evaluate)
@@ -784,4 +789,20 @@ public struct WireWeeksRequest: Encodable, Equatable, Sendable {
 public struct WireRenameDayRequest: Encodable, Equatable, Sendable {
     public let type: String
     public init(type: String) { self.type = type }
+}
+
+// MARK: - The finder's history (GET /api/train/exercise-records, mezo-r36n9.372)
+
+/// One exercise's records, only the fields the finder shows.
+public struct WireRecordSummary: Decodable, Sendable {
+    public let catalogId: String?
+    public let name: String
+    public let sessionCount: Int
+    public let recentTopSets: [RecordSet]
+    public let bestSet: RecordSet?
+
+    var record: FinderRecord {
+        FinderRecord(catalogId: catalogId.flatMap(UUID.init(uuidString:)), name: name, sessionCount: sessionCount,
+                     recent: recentTopSets, best: bestSet)
+    }
 }

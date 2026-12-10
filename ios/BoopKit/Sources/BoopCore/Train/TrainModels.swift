@@ -520,15 +520,18 @@ public struct CatalogExercise: Codable, Equatable, Sendable, Identifiable {
     /// The kit the movement needs (`barbell`, `machine`, …); nil on a user-authored row, which is never filtered
     /// by kit. (`gear`, not `equipment`: the server's `equipment` is the single primary kind.)
     public var gear: [String]?
+    /// Helper muscle tokens (the finder's detail, mezo-r36n9.372); nil when the server sends none.
+    public var secondaryMuscles: [String]?
     public init(id: UUID, slug: String, name: String, muscle: String, type: ExerciseType, stim: Double,
                 fatigue: Double, videoURL: String? = nil, imageStartURL: String? = nil, imageEndURL: String? = nil,
                 editable: Bool = false, mediaEditable: Bool = false, authoredByMe: Bool = false,
-                authorName: String? = nil, gear: [String]? = nil) {
+                authorName: String? = nil, gear: [String]? = nil, secondaryMuscles: [String]? = nil) {
         self.id = id; self.slug = slug; self.name = name; self.muscle = muscle; self.type = type
         self.stim = stim; self.fatigue = fatigue; self.videoURL = videoURL
         self.imageStartURL = imageStartURL; self.imageEndURL = imageEndURL
         self.editable = editable; self.mediaEditable = mediaEditable
         self.authoredByMe = authoredByMe; self.authorName = authorName; self.gear = gear
+        self.secondaryMuscles = secondaryMuscles
     }
 }
 

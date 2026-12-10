@@ -19,6 +19,8 @@ struct SwapActions {
     var markMissing: @MainActor (MissingEdit) async -> String? = { _ in nil }
     var undoMissing: @MainActor (MissingEdit) async -> String? = { _ in nil }
     var setDiscomfort: @MainActor (Bool, UUID) async -> Bool = { _, _ in false }
+    /// The owner's history per exercise (GET /api/train/exercise-records) for the finder's last-weight lines.
+    var records: @MainActor () async -> [ExerciseRecord] = { [] }
 }
 
 struct SwapSheet: View {
@@ -39,8 +41,9 @@ struct SwapSheet: View {
 
     private enum Load { case loading, ready(Substitutes), failed }
     @State private var load: Load = .loading
-    @State private var showAll = false
-    @State private var query = ""
+    @State private var filters = FinderFilters()
+    @State private var records: [ExerciseRecord] = []
+    @State private var started = false
     @State private var note: String?
     /// The undo of the last change; the sentence when it could not be undone, nil when it was.
     @State private var undo: (@MainActor () async -> String?)?
@@ -54,28 +57,52 @@ struct SwapSheet: View {
 
     private var outRow: CatalogExercise? { catalogRow(named: outgoing?.name, in: catalog) }
     private var failed: Bool { if case .failed = load { true } else { false } }
+    /// The suggestions read has finished one way or the other: an empty catalogue after it is not „still loading".
+    private var answered: Bool { if case .loading = load { false } else { true } }
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: outgoing?.name ?? "Gyakorlat",
-                     title: wholeBlock ? "Mire cseréljük a mezociklus végéig?" : "Mit csinálsz ma helyette?") {
-            VStack(alignment: .leading, spacing: 12) {
+        let items = catalog.map(FinderItem.init)
+        let byId = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let history = FinderHistory(records.map(FinderRecord.init), items: items)
+        let out = outRow.map(FinderItem.init)
+            ?? FinderItem(id: exerciseId, name: outgoing?.name ?? "Gyakorlat", muscle: outgoing?.muscle ?? "")
+        let last = history.of(out.id)?.last.map(finderSetText)
+        let planned = outgoing.map { "Ma terv: \($0.planned.count) sorozat" }
+        let line = [planned, last.map { "legutóbb \($0)" }].compactMap { $0 }.joined(separator: " · ")
+        let ready: Substitutes? = if case .ready(let s) = load { s } else { nil }
+        ExerciseFinder(config: FinderConfig(mode: wholeBlock ? .replacePlan : .replaceNow,
+                                            eyebrow: wholeBlock ? "Mezociklus végéig" : "Edzés közben",
+                                            title: wholeBlock ? "Mire cseréljük a mezociklus végéig?" : "Mit csinálsz ma helyette?",
+                                            outgoing: out, outgoingLine: line.isEmpty ? nil : line),
+                       items: items, history: history,
+                       suggestions: (ready?.suggestions ?? []).prefix(5).map { s in
+                           let label: String? = switch ready?.labels[s.exercise.id] {
+                           case .noEquipment?: "nincs hozzá eszközöd"
+                           case .hurtBefore?: "legutóbb fájt"
+                           default: nil
+                           }
+                           return FinderSuggestion(id: s.exercise.id, reason: s.reason, label: label)
+                       },
+                       suggestionsFailed: failed, loading: catalog.isEmpty && !answered,
+                       excludedIds: [out.id], excludedNames: Set(today),
+                       lacks: { item in
+                           ready?.labels[item.id] == .noEquipment || byId[item.id].map { actions.gym().lacks($0) } == true
+                       },
+                       hurt: { ready?.labels[$0.id] == .hurtBefore },
+                       unreachable: answered && catalog.isEmpty,
+                       notice: swapping ? "Cserélem…" : problem,
+                       filters: $filters, busy: swapping,
+                       onPick: { ids in if let id = ids.first, let c = byId[id] { onPick(c) } }) {
+            VStack(alignment: .leading, spacing: 10) {
                 // The chips need the outgoing exercise's catalogue row; a custom exercise has none, and then
                 // neither chip has anything true to say.
                 if let outRow { chips(outRow) }
                 if let asking { askPick(asking) }
                 if let note { noteLine(note) }
-                if swapping {
-                    Text("Cserélem…").font(.footnote).foregroundStyle(VK.ink2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if let problem { problemBox(problem) }
-                suggestions
-                fullList
-                Text(wholeBlock ? "A csere a mezociklus végéig szól: a nap minden további alkalmán ez lesz. A döntés a tiéd — a teljes listából bármit választhatsz."
-                                : "A csere csak a mai edzésre szól, a mezociklusod nem változik. A döntés a tiéd — a teljes listából bármit választhatsz.")
-                    .font(.caption).foregroundStyle(VK.ink3)
+                Text(wholeBlock ? "A csere a mezociklus végéig szól: a nap minden további alkalmán ez lesz."
+                                : "A csere csak a mai edzésre szól, a mezociklusod nem változik.")
+                    .font(.caption).foregroundStyle(VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: openGym) {
                     Text("Mi van a termemben ›").font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
                         .frame(minHeight: 44)
@@ -84,7 +111,14 @@ struct SwapSheet: View {
                 .frameProbe("swap.gym")
             }
         }
-        .task { await refresh() }
+        .task {
+            if !started {
+                started = true
+                if !out.muscle.isEmpty { filters = FinderFilters(groups: [out.group]) }
+            }
+            await refresh()
+        }
+        .task { records = await actions.records() }
     }
 
     // MARK: The two chips
@@ -245,64 +279,11 @@ struct SwapSheet: View {
         }
     }
 
-    private func problemBox(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 9) {
-            VKWGlyph("bolt-peach", VK.terheles2, size: 16)
-            Text(text).font(.footnote).foregroundStyle(VK.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
-    }
-
-    // MARK: AJÁNLOM
-
-    @ViewBuilder private var suggestions: some View {
-        switch load {
-        case .loading:
-            header
-            Text("Keresem…").font(.footnote).foregroundStyle(VK.ink2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        case .failed:
-            Text("Most nem érem el az ajánlásokat — a teljes listából választhatsz.")
-                .font(.footnote).foregroundStyle(VK.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        case .ready(let s):
-            let taken = Set(today.map { $0.lowercased() })
-            let picks = Array(s.suggestions.filter { !taken.contains($0.exercise.name.lowercased()) }.prefix(5))
-            header
-            if picks.isEmpty {
-                VKWNote("Ezekkel a feltételekkel nincs jó ajánlásom — nézd meg a teljes listát")
-            }
-            ForEach(Array(picks.enumerated()), id: \.element.id) { i, p in
-                Button { onPick(p.exercise) } label: { card(p, first: i == 0) }
-                    .buttonStyle(.plain)
-                    .disabled(swapping)
-                    .frameProbe("swap.pick.\(i)")
-            }
-        }
-    }
-
-    private var header: some View {
-        Text("Ajánlom").font(.subheadline.weight(.semibold))
-            .foregroundStyle(VK.ink2).padding(.top, 4)
-    }
-
-    private func card(_ p: Substitute, first: Bool) -> some View {
-        ExercisePickCard(name: p.exercise.name, image: BoopConfig.mediaURL(p.exercise.imageStartURL),
-                         role: roleLine(p.exercise), reason: p.reason,
-                         last: p.lastTopSet.map { Self.lastText(kg: $0.kg, reps: $0.reps) }, first: first, hue: hue)
-    }
-
     /// „60 kg × 10"; a bodyweight set (no weight) is „12 ismétlés" — never „0 kg".
     static func lastText(kg: Double?, reps: Int) -> String {
         guard let kg else { return "\(reps) ismétlés" }
         return "\(nkKg(kg)) × \(reps)"
     }
-
-    private func roleLine(_ c: CatalogExercise) -> String { exerciseRoleLine(muscle: c.muscle, type: c.type) }
 
     static func typeName(_ t: ExerciseType) -> String {
         switch t {
@@ -310,66 +291,6 @@ struct SwapSheet: View {
         case .isolation: "izolált"
         case .plyo: "robbanékony"
         }
-    }
-
-    // MARK: Minden gyakorlat
-
-    @ViewBuilder private var fullList: some View {
-        if !failed {
-            Button {
-                if reduceMotion { showAll.toggle() } else { withAnimation(.easeInOut(duration: 0.2)) { showAll.toggle() } }
-            } label: {
-                HStack {
-                    Text("Minden gyakorlat").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
-                    Spacer()
-                    Image(systemName: showAll ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
-                }
-                .padding(.vertical, 12)
-                .overlay(alignment: .top) { Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5) }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isHeader)
-            .frameProbe("swap.all")
-        }
-        if showAll || failed {
-            if catalog.isEmpty {
-                VKWNote("A gyakorlatlistát most nem érem el")
-            } else {
-                TextField("", text: $query, prompt: Text("Keresés").foregroundStyle(VK.ink3))
-                    .font(.system(size: 15)).foregroundStyle(VK.ink)
-                    .autocorrectionDisabled()
-                    .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
-                let all = swapList(catalog: catalog, muscle: outRow?.muscle ?? outgoing?.muscle ?? "",
-                                   today: today, query: query)
-                // Without a search the same muscle comes whole and the rest is cut short; a search reaches
-                // the whole catalogue.
-                let muscle = outRow?.muscle ?? outgoing?.muscle ?? ""
-                let shown = query.isEmpty
-                    ? all.filter { $0.muscle == muscle } + all.filter { $0.muscle != muscle }.prefix(30)
-                    : all
-                ForEach(shown) { c in
-                    Button { onPick(c) } label: { plainRow(c) }
-                        .buttonStyle(.plain)
-                        .disabled(swapping)
-                }
-                if all.isEmpty { VKWNote("Nincs ilyen gyakorlat a listában") }
-            }
-        }
-    }
-
-    /// A filtered-out exercise stays pickable and says why quietly (spec §6.2).
-    private func label(_ c: CatalogExercise) -> String? {
-        let server: SubstituteLabel? = if case .ready(let s) = load { s.labels[c.id] } else { nil }
-        if server == .noEquipment || actions.gym().lacks(c) { return "nincs hozzá eszközöd" }
-        if server == .hurtBefore { return "legutóbb fájt" }
-        return nil
-    }
-
-    private func plainRow(_ c: CatalogExercise) -> some View {
-        ExercisePickRow(name: c.name, image: BoopConfig.mediaURL(c.imageStartURL), role: roleLine(c), quiet: label(c))
     }
 
     // MARK: Loading
@@ -424,35 +345,6 @@ struct ExercisePickCard: View {
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
             .strokeBorder(VK.fg.opacity(first ? 0.22 : 0), lineWidth: 0.5))
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// A „Minden gyakorlat" row: the picture, the name, the sub-muscle line, the quiet label of a left-out exercise.
-struct ExercisePickRow: View {
-    let name: String
-    let image: URL?
-    let role: String
-    let quiet: String?
-
-    var body: some View {
-        HStack(spacing: 12) {
-            NKRemoteThumb(image, size: 44, corner: 12).opacity(quiet == nil ? 1 : 0.6)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(name).font(.subheadline).foregroundStyle(VK.fg.opacity(quiet == nil ? 1 : 0.6)).lineLimit(1)
-                Text(role).font(.caption2.weight(.medium)).foregroundStyle(VK.ink3).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            if let quiet {
-                Text(quiet).font(.caption2.weight(.medium)).foregroundStyle(VK.ink2)
-                    .lineLimit(1)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(VK.fg.opacity(0.08)))
-            }
-        }
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.05)))
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

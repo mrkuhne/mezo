@@ -288,7 +288,11 @@ struct EdzesRoom: View {
                                   substitutes: { await store.substitutes(for: $0) },
                                   markMissing: { await store.markMissing($0) },
                                   undoMissing: { await store.undoMissing($0) },
-                                  setDiscomfort: { on, id in await store.setDiscomfort(on, exerciseId: id) }),
+                                  setDiscomfort: { on, id in await store.setDiscomfort(on, exerciseId: id) },
+                                  records: {
+                                      await store.loadRecords()
+                                      if case .loaded(let r) = store.recordsLoad { return r } else { return [] }
+                                  }),
                               gymSheet: { AnyView(GymSheet(store: store, hue: hue)) })
             }
         }
@@ -1263,14 +1267,13 @@ struct EdzesRoom: View {
     }
 
     /// The area's menu. „Blokk" is gone from it — it is one tap away in the bar below (owner,
-    /// 2026-11-17) — and its place went to the one thing that had no way in at all.
+    /// 2026-11-17). The old „Egyedi edzés — hamarosan" item went in mezo-r36n9.372: the Edzés tab builds one.
     private var menu: some View {
         NKMenuGrid([
             NKMenuItem(glyph: "bolt-sun", name: running ? "Folytatom" : (store?.doneToday == true ? "Megvolt" : "Indítás"),
                        sub: running ? "Az edzés fut" : (store?.doneToday == true ? "A mai eredmény" : "Sorozatról sorozatra")) {
                 if !running, store?.doneToday == true, store?.finishedToday != nil { phase = .result } else { startOrResume() }
             },
-            NKMenuItem(glyph: "plus-ink", name: "Egyedi edzés", sub: "Saját összeállítás") { toast = soonToast("Egyedi edzés") },
             NKMenuItem(glyph: "dumbbell-ink", name: "Gyakorlatok", sub: "A saját súlyaiddal") { selected = EdzesTab.gyakorlatok.rawValue },
             NKMenuItem(glyph: "book-sage", name: "Előzmények", sub: "Minden eddigi edzés") { selected = EdzesTab.elozmenyek.rawValue },
         ] + (plan != nil && !RutinFeature.enabled ? [NKMenuItem(glyph: "sun-ink", name: "Éves terv", sub: "Az év mezociklusai, előre") { openYearPlan() }] : []),

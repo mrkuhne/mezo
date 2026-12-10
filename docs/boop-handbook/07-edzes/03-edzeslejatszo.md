@@ -82,6 +82,7 @@ szintén kártyában ül.
 - **A csere internetet kér.** Ez az egyetlen ilyen a lejátszóban: a cserélt gyakorlatnak a szerver ad azonosítót,
   és minden utána rögzített sorozat ahhoz tartozik. Ha nincs net, a lap ott helyben meg is mondja, miért nem ment,
   és addig marad nyitva.
+- **A csere 2026-12-10 óta a közös gyakorlatkeresőt nyitja** (szűrők, „Legutóbb csináltad”, legutóbbi súly minden sorban, videós adatlap) — lásd [Gyakorlatkereső](23-gyakorlatkereso.md); az alábbi „Minden gyakorlat” lista helyét ez vette át.
 - **A csere ajánl is (2026-11-19 óta).** A csere lapja (2026-11-23 óta „Ma mást csinálok helyette” vagy „Lecserélem a blokkban is”) legfeljebb **öt ajánlást** ad, mindegyik mellett
   egy mondattal, miért került oda — például „ugyanaz a mozgás, kíméli a vállad, amit ma jeleztél”. Alattuk a „Minden
   gyakorlat” keresővel: **a teljes lista mindig választható**, a kiszűrt gyakorlat is, csak halk címke áll mellette
