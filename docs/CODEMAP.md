@@ -249,40 +249,41 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **controllers→contract:** `CharacterController`→`CharacterApi`
   - **config:** `CharacterCouncilBudgetProperties`, `CharacterCouncilDebateProperties`, `CharacterCouncilProperties`,
     `CharacterFollowupProperties`, `CharacterMaturityProperties`, `CharacterProperties`, `CharacterReplyProperties`,
-    `TeamChatProperties`
+    `SzakertokProperties`, `TeamChatProperties`
   - **events/listeners:** `TeamChatEventListener`, `TeamChatFactMirrorListener`, `TeamChatRepliedEvent`,
     `TeamChatReplyListener`
   - **other:** `AvoidancePatternDetector`, `CharacterDetector`, `CharacterFollowupsEnvelope`,
     `CharacterReplyDiscussionEnvelope`, `ChatToolDomains`, `ChatTopicShiftDetector`, `CheckinGapDetector`,
     `CheckinLatencyDetector`, `CheckinSlotDriftDetector`, `ClaimConfidenceHistoryEnvelope`, `ClaimEvidenceEnvelope`,
     `ClaimFeedbackEnvelope`, `ClaimRevisionSnapshot`, `ComfortEatingDetector`, `ConferenceDeliberationEnvelope`,
-    `ConferenceOutcomeEnvelope`, `ConferenceTranscriptEnvelope`, `CravingTriggerDetector`, `DecisionProfileDetector`,
-    `DecisionReviewBacklogDetector`, `DetectorCheckInNeedSource`, `DetectorGates`, `DetectorInput`, `DetectorRegistry`,
-    `DetectorSignal`, `EditionCandidate`, `EditionCandidateCollector`, `EditionFactsEnvelope`, `EditionGenre`,
-    `EditionGuestsEnvelope`, `EditionMeal`, `EditionRef`, `EditionRefsEnvelope`, `EditionSelector`,
-    `EditionVoiceGuard`, `EditionVoiceWriter`, `ExperimentOutcomeLedgerDetector`, `FoodDigestionDetector`,
-    `GratitudeFocusDetector`, `GuestSeed`, `HrRecoveryTrendDetector`, `HydrationConsistencyDetector`,
-    `JournalNoteDetector`, `JournalSilenceDetector`, `KeywordsEnvelope`, `KnowledgeRejectionPatternDetector`,
-    `LateEatingPatternDetector`, `LoggingGapDetector`, `MacroAdherenceDetector`, `MedCycleCovarianceDetector`,
-    `MentionContextShiftDetector`, `MesoAdherenceDetector`, `MoodTextCalibrationDetector`,
-    `MotivationFollowThroughDetector`, `NeedsDomainImbalanceDetector`, `NiggleMapDetector`, `NightActivityDetector`,
-    `ObservationDimensionKeysEnvelope`, `ObservationSignalsEnvelope`, `PainMapDetector`, `PeopleMoodLinkDetector`,
-    `PredictionCalibrationDetector`, `PriorShowing`, `ProgressionAdherenceDetector`, `PromiseVsDeliveryDetector`,
-    `ProteinTrainingMismatchDetector`, `RestartPatternDetector`, `RetroLoggingRatioDetector`, `RirCalibrationDetector`,
-    `RunDetectorKeysEnvelope`, `RunExpertKeysEnvelope`, `SelfCalibrationDetector`, `SleepNeedDetector`,
-    `SleepPerformanceChainDetector`, `SorenessRecoveryDetector`, `SportInterferenceDetector`,
-    `StackSkipPatternDetector`, `StreakBreakResponseDetector`, `SzakertokCardPicker`, `SzakertokCatalog`,
-    `SzakertokFeedService`, `TeamCharacter`, `TeamChatActionsEnvelope`, `TeamChatBudget`, `TeamChatCast`,
-    `TeamChatContext`, `TeamChatContextBlock`, `TeamChatExceptionMatcher`, `TeamChatExceptionService`,
-    `TeamChatExpiryJob`, `TeamChatInterventionKeyAdapter`, `TeamChatKnowledgeAdapter`, `TeamChatKnowledgePort`,
-    `TeamChatLines`, `TeamChatPushPolicy`, `TeamChatQuietHours`, `TeamChatReads`, `TeamChatReplyDecision`,
-    `TeamChatReplyDraft`, `TeamChatReplyService`, `TeamChatReplyVoiceWriter`, `TeamChatService`, `TeamChatVoiceWriter`,
-    `TeamEditionReads`, `TeamEditionService`, `TrailingWindow`, `UnderLoggingDetector`, `VoicedGuest`, `VoicedText`,
-    `WeekendGapDetector`
-- **Contract** `api/feature/character/character.yml` — 25 operations
+    `ConferenceOutcomeEnvelope`, `ConferenceTranscriptEnvelope`, `CouncilExperimentService`, `CravingTriggerDetector`,
+    `DecisionProfileDetector`, `DecisionReviewBacklogDetector`, `DetectorCheckInNeedSource`, `DetectorGates`,
+    `DetectorInput`, `DetectorRegistry`, `DetectorSignal`, `EditionCandidate`, `EditionCandidateCollector`,
+    `EditionFactsEnvelope`, `EditionGenre`, `EditionGuestsEnvelope`, `EditionMeal`, `EditionRef`,
+    `EditionRefsEnvelope`, `EditionSelector`, `EditionVoiceGuard`, `EditionVoiceWriter`,
+    `ExperimentOutcomeLedgerDetector`, `ExperimentResultRule`, `FoodDigestionDetector`, `GratitudeFocusDetector`,
+    `GuestSeed`, `HrRecoveryTrendDetector`, `HydrationConsistencyDetector`, `JournalNoteDetector`,
+    `JournalSilenceDetector`, `KeywordsEnvelope`, `KnowledgeRejectionPatternDetector`, `LateEatingPatternDetector`,
+    `LoggingGapDetector`, `MacroAdherenceDetector`, `MedCycleCovarianceDetector`, `MentionContextShiftDetector`,
+    `MesoAdherenceDetector`, `MoodTextCalibrationDetector`, `MotivationFollowThroughDetector`,
+    `NeedsDomainImbalanceDetector`, `NiggleMapDetector`, `NightActivityDetector`, `ObservationDimensionKeysEnvelope`,
+    `ObservationSignalsEnvelope`, `PainMapDetector`, `PeopleMoodLinkDetector`, `PredictionCalibrationDetector`,
+    `PriorShowing`, `ProgressionAdherenceDetector`, `PromiseVsDeliveryDetector`, `ProteinTrainingMismatchDetector`,
+    `RestartPatternDetector`, `RetroLoggingRatioDetector`, `RirCalibrationDetector`, `RunDetectorKeysEnvelope`,
+    `RunExpertKeysEnvelope`, `SelfCalibrationDetector`, `SleepNeedDetector`, `SleepPerformanceChainDetector`,
+    `SorenessRecoveryDetector`, `SportInterferenceDetector`, `StackSkipPatternDetector`, `StreakBreakResponseDetector`,
+    `SzakertokCardPicker`, `SzakertokCatalog`, `SzakertokDailyJob`, `SzakertokFeedService`, `SzakertokProposer`,
+    `TeamCharacter`, `TeamChatActionsEnvelope`, `TeamChatBudget`, `TeamChatCast`, `TeamChatContext`,
+    `TeamChatContextBlock`, `TeamChatExceptionMatcher`, `TeamChatExceptionService`, `TeamChatExpiryJob`,
+    `TeamChatInterventionKeyAdapter`, `TeamChatKnowledgeAdapter`, `TeamChatKnowledgePort`, `TeamChatLines`,
+    `TeamChatPushPolicy`, `TeamChatQuietHours`, `TeamChatReads`, `TeamChatReplyDecision`, `TeamChatReplyDraft`,
+    `TeamChatReplyService`, `TeamChatReplyVoiceWriter`, `TeamChatService`, `TeamChatVoiceWriter`, `TeamEditionReads`,
+    `TeamEditionService`, `TrailingWindow`, `UnderLoggingDetector`, `VoicedGuest`, `VoicedText`, `WeekendGapDetector`
+- **Contract** `api/feature/character/character.yml` — 27 operations
   - **endpoints:** GET /api/character · GET /api/character/dimension/{key} · GET /api/character/experts ·
     GET /api/character/feed · POST /api/character/bootstrap · GET /api/character/conference ·
     POST /api/character/conference · GET /api/character/szakertok/today · GET /api/character/szakertok ·
+    POST /api/character/szakertok/experiment/{id}/decision · PUT /api/character/szakertok/experiment/{id}/day/{date} ·
     GET /api/character/runs · GET /api/character/edition · GET /api/character/maturity-history ·
     GET /api/character/run/{runId} · GET /api/character/conference/{conferenceId} · GET /api/character/replies ·
     POST /api/character/replies · POST /api/character/replies/{replyId}/retry · GET /api/character/council ·
@@ -291,7 +292,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/character/team-chat/threads/{threadId}/apply/{actionKey} ·
     POST /api/character/team-chat/threads/{threadId}/answer ·
     DELETE /api/character/team-chat/threads/{threadId}/remembered
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 72 IT + 28 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 74 IT + 29 unit
   - **ITs:** `CharacterApiCompanionOffIT`, `CharacterApiIT`, `CharacterApiSwitchOffIT`, `CharacterBootstrapIT`,
     `CharacterBootstrapMemoryDisabledIT`, `CharacterBootstrapMemoryIT`, `CharacterClaimRevisionIT`,
     `CharacterClaimTemporalIT`, `CharacterConferenceJobIT`, `CharacterConferenceListIT`,
@@ -304,14 +305,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CharacterPromptAssemblerOversizedDimensionIT`, `CharacterPromptWiringIT`, `CharacterReplyApiIT`,
     `CharacterReplyCompanionOffIT`, `CharacterReplyDiscussionIT`, `CharacterReplyRecoveryIT`, `CharacterRunLogIT`,
     `CharacterSignalReadsIT`, `CharacterWeeklySynthesisIT`, `ClaimLifecycleIT`, `ConferenceDeliberationEnvelopeIT`,
-    `EditionCandidateCollectorIT`, `EditionVoiceWriterIT`, `KonziliumCrossTalkBudgetIT`, `KonziliumCrossTalkRoundIT`,
-    `KonziliumProposalRoundIT`, `KonziliumUserFeedbackIT`, `KonziliumVerdictRoundIT`, `LearningPauseCharacterIT`,
-    `LearningPauseCharacterReplyIT`, `PortraitWriterNameIT`, `SzakertokFeedIT`, `TeamChatAnswerControllerIT`,
-    `TeamChatApiSwitchOffIT`, `TeamChatBudgetIT`, `TeamChatCatchUpLockOrderIT`, `TeamChatContextIT`,
-    `TeamChatControllerIT`, `TeamChatExceptionIT`, `TeamChatKnowledgeAdapterIT`, `TeamChatListenerActorIT`,
-    `TeamChatProductionSwitchIT`, `TeamChatReplyIT`, `TeamChatRepositoryIT`, `TeamChatServiceIT`,
-    `TeamChatSwitchOffIT`, `TeamChatVoiceOutsideTransactionIT`, `TeamEditionReadsIT`, `TeamEditionSchemaIT`,
-    `TeamEditionServiceIT`, `TeamEditionServiceSwitchOffIT`
+    `CouncilExperimentIT`, `EditionCandidateCollectorIT`, `EditionVoiceWriterIT`, `KonziliumCrossTalkBudgetIT`,
+    `KonziliumCrossTalkRoundIT`, `KonziliumProposalRoundIT`, `KonziliumUserFeedbackIT`, `KonziliumVerdictRoundIT`,
+    `LearningPauseCharacterIT`, `LearningPauseCharacterReplyIT`, `PortraitWriterNameIT`, `SzakertokFeedIT`,
+    `SzakertokProposerIT`, `TeamChatAnswerControllerIT`, `TeamChatApiSwitchOffIT`, `TeamChatBudgetIT`,
+    `TeamChatCatchUpLockOrderIT`, `TeamChatContextIT`, `TeamChatControllerIT`, `TeamChatExceptionIT`,
+    `TeamChatKnowledgeAdapterIT`, `TeamChatListenerActorIT`, `TeamChatProductionSwitchIT`, `TeamChatReplyIT`,
+    `TeamChatRepositoryIT`, `TeamChatServiceIT`, `TeamChatSwitchOffIT`, `TeamChatVoiceOutsideTransactionIT`,
+    `TeamEditionReadsIT`, `TeamEditionSchemaIT`, `TeamEditionServiceIT`, `TeamEditionServiceSwitchOffIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `ChallengePopulator`,
     `CharacterClaimRevisionPopulator`, `CharacterCouncilPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`,
     `DailySummaryPopulator`, `DatabasePopulator`, `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`,
@@ -1188,21 +1189,21 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### proactive
 
 *BE + API* · read next: [docs/features/contextual-feed-evaluation.md](features/contextual-feed-evaluation.md) (updated 2026-09-24, complete) ·
-  [docs/features/proactive.md](features/proactive.md) (updated 2026-11-19, complete)
+  [docs/features/proactive.md](features/proactive.md) (updated 2026-12-11, complete)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/proactive`
   - **entities→tables:** `ChallengeEntity`→`challenge`, `CompanionMessageEntity`→`companion_message`,
-    `DiagnosisEntity`→`diagnosis`, `ExperimentEntity`→`experiment`, `MemoirEntity`→`memoir`,
-    `PredictionEntity`→`prediction`, `ProactiveMemoryUseEntity`→`proactive_memory_use`,
+    `DiagnosisEntity`→`diagnosis`, `ExperimentDayEntity`→`experiment_day`, `ExperimentEntity`→`experiment`,
+    `MemoirEntity`→`memoir`, `PredictionEntity`→`prediction`, `ProactiveMemoryUseEntity`→`proactive_memory_use`,
     `WeeklyReviewEntity`→`weekly_review`, `WeeklySuggestionEntity`→`weekly_suggestion`
   - **repositories:** `ChallengeRepository`, `CompanionMessageRepository`, `DiagnosisRepository`,
-    `ExperimentRepository`, `MemoirRepository`, `PredictionRepository`, `ProactiveMemoryUseRepository`,
-    `WeeklyReviewRepository`, `WeeklySuggestionRepository`
+    `ExperimentDayRepository`, `ExperimentRepository`, `MemoirRepository`, `PredictionRepository`,
+    `ProactiveMemoryUseRepository`, `WeeklyReviewRepository`, `WeeklySuggestionRepository`
   - **services:** `AdviceActionCatalog`, `AdviceApplyService`, `AdviceCandidate`, `AdviceCardService`,
     `AdviceMutationPort`, `AdvicePick`, `AdvicePriority`, `AdviceProseGenerator`, `AdviceRankAdapter`, `AnchoredWeek`,
     `ChallengeGenerator`, `ChallengeJob`, `ChallengeOutcomeEvaluator`, `CompanionMessageEventListener`,
-    `CompanionMessageGenerator`, `CompanionMessageJob`, `DailyCardAdapter`, `DiagnosisGenerator`, `DiagnosisRecipe`,
-    `DiagnosisService`, `ExperimentJob`, `ExperimentOutcomeService`, `ExperimentProposalGenerator`,
+    `CompanionMessageGenerator`, `CompanionMessageJob`, `DailyCardAdapter`, `DailyMetricReader`, `DiagnosisGenerator`,
+    `DiagnosisRecipe`, `DiagnosisService`, `ExperimentJob`, `ExperimentOutcomeService`, `ExperimentProposalGenerator`,
     `FatigueEvidenceCollector`, `FeatureAbandonmentDetector`, `FeedContext`, `FeedContextAssembler`,
     `FeedContinuityService`, `FeedEvidenceAssembler`, `FeedGenerationService`, `FeedMessageKindService`,
     `FeedMessagePrompts`, `FlatFeedbackDetector`, `GeneratedFeedMessage`, `HighlightCitationSourceAdapter`,
@@ -1235,7 +1236,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/proactive/challenge/{id}/decision · GET /api/proactive/weekly-review/{start} ·
     POST /api/proactive/weekly-review/{start}/regenerate · GET /api/proactive/weekly-review/{start}/lessons ·
     GET /api/proactive/weekly-review/{start}/digest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 113 IT + 11 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 114 IT + 11 unit
   - **ITs:** `AdviceApplyServiceIT`, `AdviceCardServiceIT`, `AdviceObserverPortsIT`, `AdviceProseGeneratorIT`,
     `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`, `ChallengeGeneratorMemoryIT`, `ChallengeJobIT`,
     `ChallengeJobSwitchOffIT`, `ChallengeOutcomeIT`, `ChallengePersistenceIT`, `ChallengePregenerateJobIT`,
@@ -1244,8 +1245,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CompanionMessageInterventionPersistenceIT`, `CompanionMessageJobIT`, `CompanionMessageJobSwitchOffIT`,
     `CompanionMessageMissedWorkoutsIT`, `CompanionMessagePersistenceIT`, `CompanionMessageRetroLoggingIT`,
     `CompanionMessageSetupPersistenceIT`, `ContextSnapshotOwnerZoneIT`, `ContextualFeedEvaluationIT`,
-    `ContextualFeedKindsIT`, `ContextualFeedPropertiesIT`, `ContextualFeedProviderEvalIT`, `DiagnosisControllerIT`,
-    `DiagnosisExperimentIT`, `DiagnosisGeneratorIT`, `DiagnosisGeneratorMemoryDisabledIT`,
+    `ContextualFeedKindsIT`, `ContextualFeedPropertiesIT`, `ContextualFeedProviderEvalIT`, `DailyMetricReaderIT`,
+    `DiagnosisControllerIT`, `DiagnosisExperimentIT`, `DiagnosisGeneratorIT`, `DiagnosisGeneratorMemoryDisabledIT`,
     `DiagnosisGeneratorMemoryIT`, `ExperimentJobIT`, `ExperimentJobSwitchOffIT`, `ExperimentOutcomeIT`,
     `ExperimentPersistenceIT`, `ExperimentProposalGeneratorIT`, `ExperimentProposalGeneratorMemoryDisabledIT`,
     `ExperimentProposalGeneratorMemoryIT`, `FatigueEvidenceCollectorIT`, `FeatureAbandonmentDetectorIT`,
