@@ -69,6 +69,9 @@ public final class DayTargetProjector {
         Supplier<WorkoutWindowQueryService.DayMovement> movement, NutritionTargetsProperties fallback,
         boolean dropDeficit, NutritionMode mode) {
         DailyTargets served = byDay(seg, base, movement, fallback, dropDeficit, mode == NutritionMode.EVEN);
+        if (seg != null && seg.carbsCapG() != null) {
+            return capCarbs(served, seg.carbsCapG());   // keto: no cycle shift, every kcal delta lands in fat
+        }
         if (mode != NutritionMode.STRONG_CYCLE || seg == null || seg.kcal() == null) {
             return served;
         }
@@ -79,6 +82,15 @@ public final class DayTargetProjector {
         int shiftG = (int) Math.round(served.c() * NutritionMode.REST_DAY_CARB_SHIFT);
         return new DailyTargets(served.kcal(), served.p(), served.c() - shiftG,
             served.f() + Math.round(shiftG * 4 / 9f), served.source(), served.energy());
+    }
+
+    /** Keto (mezo-r36n9.339): carbohydrate over the cap moves into fat at the same kcal. */
+    static DailyTargets capCarbs(DailyTargets t, int capG) {
+        if (t.c() <= capG) {
+            return t;
+        }
+        int excessG = t.c() - capG;
+        return new DailyTargets(t.kcal(), t.p(), capG, t.f() + Math.round(excessG * 4 / 9f), t.source(), t.energy());
     }
 
     private static DailyTargets byDay(GoalPrescriptionJson.Segment seg, EnergyBase base,

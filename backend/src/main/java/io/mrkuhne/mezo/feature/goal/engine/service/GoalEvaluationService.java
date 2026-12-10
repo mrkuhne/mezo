@@ -120,7 +120,8 @@ public class GoalEvaluationService {
                 seg.dailyEnergyBalanceKcal(),
                 seg.trainingDayKcal(),
                 seg.restDayKcal(),
-                seg.rationale()));
+                seg.rationale(),
+                "keto".equals(prefs.splitPreset()) ? props.diet().ketoCarbsCapG() : null));
         }
 
         String basis = learnedBase ? BASIS_LEARNED
