@@ -3500,5 +3500,15 @@
     "valasztas": "A Naplóban „A heted” sor a napi bejelentkezések alatt van, nem a lap tetején. Az alsó haladásgyűrű színei továbbra is mozognak és a végére erősödik a fénye, de láng nincs a végén.",
     "miert": "A tulajdonos a telefonon végignézte: a láng nem tetszett, a sor a bejelentkezések mellé illik.",
     "kovetkezmeny": "A korábbi „a Napló tetején állandó sor” döntés helye változik."
+  },
+  "d-2026-12-10-chat-reszlet-lapok": {
+    "cim": "A chat részlet-lapjai grafikával nyitnak, a hosszú tartalom saját oldalon",
+    "datum": "2026-12-10",
+    "terulet": "Boop chat",
+    "levaltotta": null,
+    "suly": "kicsi",
+    "valasztas": "Előbb összecsukható csoportok, majd előnézet + saját oldal a hosszú tartalomnak, végül teljes újrarajzolás: témakör-gyűrű, „Így néztem utána” útvonal, szakértői arcok, emlék-idővonal, színezett kártyák három soros előnézettel.",
+    "miert": "A tulajdonos: a lapokon „nincs rajta tagolás és csak végtelen scroll”; „mi van ha utánanéz egy receptnek vagy egy teljes edzéstervnek?”; a csoportos változatra: „nagyon kis béna és lista az egész”.",
+    "kovetkezmeny": "A tények témakörét (amit a szerver eddig is küldött) az app most megtartja. Szerverváltozás nincs."
   }
 }
