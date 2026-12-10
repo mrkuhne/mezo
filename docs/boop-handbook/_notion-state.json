@@ -5376,7 +5376,7 @@
     },
     "kezikonyv:10-ai/a-heted": {
       "page_id": "4328968e-752b-810b-90d4-c8199dc01a4d",
-      "hash": "25c32d770d86"
+      "hash": "ce68ce896ee7"
     },
     "jegyek:mezo-r36n9.352": {
       "page_id": "4328968e-752b-81b5-a8da-cfa461b16152",
@@ -5429,6 +5429,14 @@
     "kiadasok:4d40c572d": {
       "page_id": "4328968e-752b-8155-8473-dc822a45ba9f",
       "hash": "61cf5ce76080"
+    },
+    "jegyek:mezo-r36n9.365": {
+      "page_id": "4328968e-752b-81b5-91d0-d9fb6c80e25e",
+      "hash": "4cdb5dea5815"
+    },
+    "kiadasok:9d5a93bad": {
+      "page_id": "4328968e-752b-816e-aa8b-fde9e61e38e3",
+      "hash": "9ce46bd391c6"
     }
   }
 }

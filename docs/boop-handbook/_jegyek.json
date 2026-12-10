@@ -4339,5 +4339,15 @@
     ],
     "mit_kapsz": "Nem vágódnak le a kártyák, a „Mire alapozom” érthető, a Heti tanulás mindig ott van, és alul élő, lángoló gyűrű mutatja a haladást.",
     "munkamenet": "Boop AI · A heted"
+  },
+  "mezo-r36n9.361": {
+    "cim": "Beszélgetés-keresés: apró javítások a végső átnézésből",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Ritka esetek rendbetétele a keresésben (formázott szövegben lévő szó, éjfél körüli friss beszélgetések témakeresése).",
+    "munkamenet": ""
   }
 }
