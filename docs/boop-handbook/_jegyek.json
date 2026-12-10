@@ -4328,5 +4328,16 @@
     "mit_kapsz": "Húzás közben a tárcsa íve rögtön ott van, ahol az ujjad — nem érkezik egy másodperccel később.",
     "session": "Boop — napi négy bejelentkezés",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.364": {
+    "cim": "A heted — javítások a telefonos végigjárás után",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória",
+      "Ma"
+    ],
+    "mit_kapsz": "Nem vágódnak le a kártyák, a „Mire alapozom” érthető, a Heti tanulás mindig ott van, és alul élő, lángoló gyűrű mutatja a haladást.",
+    "munkamenet": "Boop AI · A heted"
   }
 }

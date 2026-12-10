@@ -2560,5 +2560,19 @@
       "mezo-r36n9.365"
     ],
     "mi_valtozott": "Húzás közben a tárcsa íve rögtön ott van, ahol az ujjad. Eddig minden lépésnél egy teljes másodpercig csúszott utána, ezért késve érkezett."
+  },
+  "45def8d2b": {
+    "cim": "A heted: teljes kártyák, olvasható bizonyíték, Heti tanulás, lángoló gyűrű",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.364"
+    ],
+    "mi_valtozott": "A heted oldalon a kérdéskártyák akkorák, amekkorát a szöveg kér, semmi nem vágódik le. A „Mire alapozom” csak olvasható bizonyítékot mutat, belső azonosítókat nem. A Heti tanulás akkor is ott van, ha a kártyát a Ma oldalon már elrejtetted. Alul a pálcikás sáv helyett élő gyűrű telik: a színei körbevándorolnak, a végén láng lobog, a végére egyre jobban világít."
   }
 }
