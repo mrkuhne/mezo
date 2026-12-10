@@ -2283,5 +2283,18 @@
       "mezo-r36n9.338"
     ],
     "mi_valtozott": "Amíg nincs Rutinod, a napi kalóriakereted abból számol, amit az app megtanult a fogyasztásodról (ha a tanulás be van kapcsolva), nem a nála magasabb képletből. Az Étrend-beállítás előnézete is ugyanazt a számot mutatja, mint a napi oldal, a régi fix 3100 helyett."
+  },
+  "e0de8556d": {
+    "cim": "A szkeptikus szakértő újra végigér az éjszakai átnézésen",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.323"
+    ],
+    "mi_valtozott": "Ha az éjszakai átnézésben elfogy a közös adatbetekintési keret, a szkeptikus szakértő a már látott adatokból írja meg a véleményét, ahelyett hogy az egész véleménye elveszne. Eddig a hívásai kétharmada így bukott el."
   }
 }
