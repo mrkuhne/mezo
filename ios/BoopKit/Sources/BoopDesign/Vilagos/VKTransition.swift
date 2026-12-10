@@ -1,0 +1,114 @@
+import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
+
+// The one page transition of Boop (mezo-r36n9.358, owner 2026-12-10): a page opened from a card zooms out of that
+// card and closes back into it; a page opened from a row or a button is a system push; every pushed page swipes back
+// (left edge, or anywhere on the content on iOS 26). Sheets and full-screen flows are not pages and stay as they are.
+//
+// Use: the navigation stack sets `.vkZoomScope(ns)`; the card says `.vkZoomSource(id)`; the destination page says
+// `.vkZoomPage(id)` (same id) and `.vkPage()`. With Reduce Motion the zoom falls back to the plain push.
+
+private struct VKZoomNamespaceKey: EnvironmentKey { static let defaultValue: Namespace.ID? = nil }
+
+public extension EnvironmentValues {
+    /// The zoom namespace of the nearest Boop navigation stack (nil outside one: cards then simply do not zoom).
+    var vkZoom: Namespace.ID? {
+        get { self[VKZoomNamespaceKey.self] }
+        set { self[VKZoomNamespaceKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// Makes `ns` the zoom namespace for everything inside this navigation stack.
+    func vkZoomScope(_ ns: Namespace.ID) -> some View { environment(\.vkZoom, ns) }
+
+    /// Marks a card as the place its page zooms out of (and back into). `id` must equal the page's `vkZoomPage` id.
+    func vkZoomSource<ID: Hashable>(_ id: ID, radius: CGFloat = VK.cardRadius) -> some View {
+        modifier(VKZoomSource(id: AnyHashable(id), radius: radius))
+    }
+
+    /// The page side of a card zoom. Without a matching source on screen the system falls back to a plain push.
+    func vkZoomPage<ID: Hashable>(_ id: ID) -> some View { modifier(VKZoomPage(id: AnyHashable(id))) }
+
+    /// Every pushed Boop page: our pages draw their own back button, so the system bar and the tab bar are hidden,
+    /// and the system swipe-back is kept alive anyway.
+    func vkPage() -> some View {
+        #if os(iOS)
+        self
+            .toolbar(.hidden, for: .navigationBar)
+            .toolbarVisibility(.hidden, for: .tabBar)
+            .background { VKSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true) }
+        #else
+        self
+        #endif
+    }
+}
+
+private struct VKZoomSource: ViewModifier {
+    let id: AnyHashable
+    let radius: CGFloat
+    @Environment(\.vkZoom) private var ns
+    func body(content: Content) -> some View {
+        if let ns {
+            content.matchedTransitionSource(id: id, in: ns) { $0.clipShape(.rect(cornerRadius: radius)) }
+        } else {
+            content
+        }
+    }
+}
+
+private struct VKZoomPage: ViewModifier {
+    let id: AnyHashable
+    @Environment(\.vkZoom) private var ns
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if let ns, !reduceMotion {
+            content.navigationTransition(.zoom(sourceID: id, in: ns))
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+#if os(iOS)
+/// Hiding the navigation bar switches off UIKit's edge swipe-back; this puts it back, guarded so the root page can
+/// never start a pop (a pop gesture on the root freezes the stack).
+struct VKSwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Probe { Probe() }
+    func updateUIViewController(_ vc: Probe, context: Context) {}
+
+    final class Probe: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let nav = navigationController, let pop = nav.interactivePopGestureRecognizer else { return }
+            if !(pop.delegate is VKSwipeBackGuard) {
+                let guardian = VKSwipeBackGuard(nav: nav)
+                objc_setAssociatedObject(nav, &VKSwipeBackGuard.key, guardian, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                pop.delegate = guardian
+            }
+            pop.isEnabled = true
+        }
+    }
+}
+
+final class VKSwipeBackGuard: NSObject, UIGestureRecognizerDelegate {
+    nonisolated(unsafe) static var key: UInt8 = 0
+    weak var nav: UINavigationController?
+    init(nav: UINavigationController) { self.nav = nav }
+    func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let nav else { return false }
+        return nav.viewControllers.count > 1 && nav.transitionCoordinator == nil
+    }
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        false
+    }
+}
+#else
+struct VKSwipeBack: View { var body: some View { EmptyView() } }
+#endif

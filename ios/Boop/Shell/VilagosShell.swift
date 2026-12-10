@@ -4,27 +4,24 @@ import BoopDesign
 
 /// **The new shell** (spec §5.1, §11, `mezo-r36n9.288.3`): four tabs — Ma · Napló · Edzés · Test — a separate „+",
 /// and the „Kérdezd Boopot" bar on every tab. It is the native tab bar (`mezo-r36n9.288.18`): scrolling down on any
-/// tab folds it into one row — the tab's icon · Kérdezd Boopot · „+" — and scrolling up or a tap on the icon opens it. Rooms, score pages and the chat lie over the tabs as layers (never as
-/// presentations: the shell's own sheets and covers must stay free to present — boop-ios.md §9). Every destination
+/// tab folds it into one row — the tab's icon · Kérdezd Boopot · „+" — and scrolling up or a tap on the icon opens it. Rooms, score pages and the chat are pushed onto the tab's own navigation
+/// stack (mezo-r36n9.358; never as presentations: the shell's own sheets and covers must stay free to present —
+/// boop-ios.md §9). Every destination
 /// goes through `shellPlace(for:)`, which answers nil for a hidden area.
 ///
 /// Napló, Edzés and Test are placeholders until S3–S5: they open today's Napok list, the Edzés room, and the Alvás
 /// and Súly rooms, so nothing of the core is lost.
 struct VilagosShell: View {
     @SceneStorage("vtab") private var tabRaw = VKTab.ma.rawValue
-    @State private var room: RoomEntry?
-    @State private var score: ScoreKind?
-    @State private var chat = false
-    /// The Testadatok és célok layer (`mezo-r36n9.288.29`): the page, or the Heti tanulás page from Ma's Monday card.
-    @State private var testadatok: TDLayerStart?
-    /// „A heted” (mezo-r36n9.320): the weekly page, from Ma's Monday scene or the Napló row; its Heti tanulás opens above it.
-    @State private var aHeted = false
+    /// Each tab's own navigation stack (mezo-r36n9.358): rooms, score pages, the chat, Testadatok and A heted are
+    /// pushed onto the tab they were opened from — a card zooms its page out of itself, everything swipes back.
+    @State private var paths: [VKTab: [ShellPage]] = [:]
+    @Namespace private var zoom
     @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.openCapture) private var openCapture
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tab: VKTab { VKTab(rawValue: tabRaw) ?? .ma }
     private var shellSelection: Binding<ShellTab> {
@@ -36,15 +33,25 @@ struct VilagosShell: View {
         })
     }
 
+    private func path(_ t: VKTab) -> Binding<[ShellPage]> {
+        Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
+    }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             VK.ground.ignoresSafeArea()
             TabView(selection: shellSelection) {
                 ForEach(VKTab.allCases) { t in
                     Tab(t.title, systemImage: t.symbol, value: ShellTab.tab(t)) {
-                        tabPage(t)
-                            .overlay(alignment: .bottom) { BarFloor() }
-                            .accessibilityHidden(overlayUp)
+                        NavigationStack(path: path(t)) {
+                            tabPage(t)
+                                .overlay(alignment: .bottom) { BarFloor() }
+                                .toolbar(.hidden, for: .navigationBar)
+                                .navigationDestination(for: ShellPage.self) { p in
+                                    shellPage(p).vkZoomPage(p).vkPage()
+                                }
+                        }
+                        .vkZoomScope(zoom)
                     }
                 }
                 // the „+" is a separate circle on the right of the bar and stays there when the bar folds (iOS 27's
@@ -54,39 +61,6 @@ struct VilagosShell: View {
             .tabBarMinimizeBehavior(.onScrollDown)
             .tabViewBottomAccessory { AskBoopAccessory { open(.chat) } }
             .tint(VK.ink)
-            .accessibilityHidden(overlayUp)
-
-            if let room {
-                roomPage(room)
-                    .environment(\.nkFloatingPlus, true)
-                    .accessibilityHidden(score != nil || chat)
-                    .transition(layerTransition)
-                    .zIndex(2)
-                VKFloatingPlus(raised: true) { openCapture() }.accessibilityHidden(score != nil || chat).zIndex(3)
-            }
-            if aHeted, let aHetedStore {
-                AHetedPage(store: aHetedStore, onClose: { close { aHeted = false } }, onHeti: { openTestadatok(.het) })
-                    .accessibilityHidden(testadatok != nil || score != nil || chat)
-                    .transition(layerTransition)
-                    .zIndex(3.4)
-            }
-            if let testadatok {
-                TestadatokRoot(start: testadatok, onClose: { close { self.testadatok = nil } })
-                    .accessibilityHidden(score != nil || chat)
-                    .transition(layerTransition)
-                    .zIndex(3.5)
-            }
-            if let score {
-                ScoreDetailPage(kind: score, onBack: { close { self.score = nil } }, onChat: { open(.chat) })
-                    .accessibilityHidden(chat)
-                    .transition(layerTransition)
-                    .zIndex(4)
-            }
-            if chat {
-                BoopTabView(onBack: { close { chat = false } })
-                    .transition(layerTransition)
-                    .zIndex(5)
-            }
         }
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
@@ -103,16 +77,13 @@ struct VilagosShell: View {
         if #available(iOS 27.0, *) { .prominent } else { .search }
     }
 
-    private var overlayUp: Bool { room != nil || score != nil || chat || testadatok != nil || aHeted }
-    private var layerTransition: AnyTransition { reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity) }
-
     @ViewBuilder private func tabPage(_ t: VKTab) -> some View {
         switch t {
         case .ma:
             MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
-                   onChat: { open(.chat) }, onHeti: { openTestadatok(.het) }, onHeted: openAHeted)
+                   onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
         case .naplo:
-            NaploPage(onTab: select, onHeted: openAHeted)   // S3 (`mezo-r36n9.288.5`)
+            NaploPage(onTab: select, onHeted: { push(.aHeted) })   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
             #if DEBUG
             if let v = EdzesFulFixture.asked { EdzesFulFixtureTab(variant: v) } else { edzesTab }
@@ -122,7 +93,27 @@ struct VilagosShell: View {
         case .test:
             TestTab(onSleep: { open(.room(RoomEntry(.alvas), over: .test)) },
                     onWeight: { open(.room(RoomEntry(.suly), over: .test)) },
-                    onTestadatok: { openTestadatok(.page) })
+                    onTestadatok: { push(.testadatok(.page)) })
+        }
+    }
+
+    /// A page pushed onto a tab's stack.
+    @ViewBuilder private func shellPage(_ p: ShellPage) -> some View {
+        switch p {
+        case .room(let entry):
+            roomPage(entry)
+                .environment(\.nkFloatingPlus, true)
+                .overlay(alignment: .bottom) { VKFloatingPlus(raised: true) { openCapture() } }
+        case .aHeted:
+            if let aHetedStore {
+                AHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })
+            }
+        case .testadatok(let start):
+            TestadatokRoot(start: start, onClose: pop)
+        case .score(let kind):
+            ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
+        case .chat:
+            BoopTabView(onBack: pop)
         }
     }
 
@@ -134,14 +125,14 @@ struct VilagosShell: View {
 
     @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {
         if entry.hue == .fuel {   // the Kaja page (mezo-r36n9.288.8)
-            KajaRoot(onClose: { close { room = nil } })
+            KajaRoot(onClose: pop)
         } else { roomPageReal(entry) }
     }
 
     @ViewBuilder private func roomPageReal(_ entry: RoomEntry) -> some View {
-        NapView(initialRoom: entry.hue, onHome: { close { room = nil } })
+        NapView(initialRoom: entry.hue, onHome: pop)
             .environment(\.roomEntry, entry)
-            .environment(\.closeRoom, { close { room = nil } })
+            .environment(\.closeRoom, pop)
     }
 
     private func select(_ t: VKTab) {
@@ -155,32 +146,31 @@ struct VilagosShell: View {
     }
 
     private func open(_ place: ShellPlace) {
-        let anim: Animation = reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.35)
-        withAnimation(anim) {
-            switch place {
-            case .tab(let t):
-                room = nil; score = nil; chat = false; testadatok = nil
-                select(t)
-            case .room(let e, let over):
-                if let over { select(over) }
-                score = nil
-                room = e
-            case .score(let k): score = k
-            case .chat: chat = true
-            }
+        switch place {
+        case .tab(let t):
+            paths[t] = []
+            select(t)
+        case .room(let e, let over):
+            if let over { select(over) }
+            push(.room(e))
+        case .score(let k): push(.score(k))
+        case .chat: push(.chat)
         }
     }
 
-    private func openAHeted() {
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.35)) { aHeted = true }
+    /// Pushes onto the visible tab's stack; the same page twice in a row is not stacked.
+    private func push(_ p: ShellPage) {
+        var stack = paths[tab] ?? []
+        guard stack.last != p else { return }
+        stack.append(p)
+        paths[tab] = stack
     }
 
-    private func openTestadatok(_ start: TDLayerStart) {
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.35)) { testadatok = start }
-    }
-
-    private func close(_ change: () -> Void) {
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.3), change)
+    /// The pushed page's own back button (and a room's „home").
+    private func pop() {
+        guard var stack = paths[tab], !stack.isEmpty else { return }
+        stack.removeLast()
+        paths[tab] = stack
     }
 
     #if DEBUG
@@ -188,29 +178,38 @@ struct VilagosShell: View {
     private func applyPreview() {
         let d = UserDefaults.standard
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
-        if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { score = k }
-        if d.string(forKey: "previewLayer") == "chat" { chat = true }
+        if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
+        if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
         // `-previewAHeted page|reward|empty|offline` opens „A heted” over Ma; `card` / `naplo` show the entry points
         switch d.string(forKey: "previewAHeted") {
-        case "page", "reward", "empty", "offline": select(.ma); aHeted = true
+        case "page", "reward", "empty", "offline": select(.ma); push(.aHeted)
         case "naplo": select(.naplo)
         default: break
         }
         // `-previewTestadatok page|wizard|het` opens the Testadatok layer over Test; `macard` / `empty` show Ma / Test
         switch d.string(forKey: "previewTestadatok") {
-        case "page": select(.test); testadatok = .page
-        case "wizard": select(.test); testadatok = .wizard
-        case "het": select(.test); testadatok = .het
+        case "page": select(.test); push(.testadatok(.page))
+        case "wizard": select(.test); push(.testadatok(.wizard))
+        case "het": select(.test); push(.testadatok(.het))
         case "macard": select(.ma)
-        case "empty", "nudge": select(.test); if d.string(forKey: "tdOpen") == "page" { testadatok = .page }
+        case "empty", "nudge": select(.test); if d.string(forKey: "tdOpen") == "page" { push(.testadatok(.page)) }
         default: break
         }
         if let h = d.string(forKey: "previewRoom") {
             let hue: Hue? = switch h { case "alvas": .alvas; case "suly": .suly; case "etel": .fuel; case "sport": .sport; default: nil }
-            if let hue { room = RoomEntry(hue) }
+            if let hue { push(.room(RoomEntry(hue))) }
         }
     }
     #endif
+}
+
+/// A page pushed onto a tab's stack (mezo-r36n9.358); also the zoom id its card uses.
+enum ShellPage: Hashable {
+    case room(RoomEntry)
+    case score(ScoreKind)
+    case chat
+    case testadatok(TDLayerStart)
+    case aHeted
 }
 
 /// The shell's tab values: the four tabs and the „+" (never really selected).
