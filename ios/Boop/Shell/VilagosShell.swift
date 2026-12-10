@@ -67,6 +67,12 @@ struct VilagosShell: View {
                     .transition(layerTransition)
                     .zIndex(3.5)
             }
+            #if DEBUG
+            if AHetedSpikeNav.shared.open {
+                AHetedSpikePage(onClose: { close { AHetedSpikeNav.shared.open = false } })
+                    .transition(layerTransition).zIndex(3.6)
+            }
+            #endif
             if let score {
                 ScoreDetailPage(kind: score, onBack: { close { self.score = nil } }, onChat: { open(.chat) })
                     .accessibilityHidden(chat)
@@ -175,6 +181,7 @@ struct VilagosShell: View {
     private func applyPreview() {
         let d = UserDefaults.standard
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
+        switch d.string(forKey: "spikeAHeted") { case "page", "sheet": AHetedSpikeNav.shared.open = true; case "naplo": select(.naplo); default: break }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { score = k }
         if d.string(forKey: "previewLayer") == "chat" { chat = true }
         // `-previewTestadatok page|wizard|het` opens the Testadatok layer over Test; `macard` / `empty` show Ma / Test

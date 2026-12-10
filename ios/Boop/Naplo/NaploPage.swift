@@ -34,6 +34,9 @@ struct NaploPage: View {
                 VStack(spacing: VK.gap) {
                     hero
                     VStack(spacing: 10) {
+                        #if DEBUG
+                        if AHetedSpikeNav.shared.mode != nil { AHetedSpikeNaploRow { AHetedSpikeNav.shared.open = true } }
+                        #endif
                         if let env {
                             content(env)
                         } else {
