@@ -211,7 +211,7 @@ struct NaploPage: View {
         if !isToday, let review = dayReviews?.review(for: d) {
             NapErtekelesCard(review: review)
         }
-        NaploFourStrip(
+        NaploFourScene(
             moments: DayFour.build(date: d, today: env.today, checkIns: ledger.checkIns, closed: ledger.close != nil,
                                    now: BoopClock.now(), calendar: env.calendar),
             calendar: env.calendar, checkIns: ledger.checkIns,
@@ -223,6 +223,11 @@ struct NaploPage: View {
             onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
             onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
             onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
+            .padding(.horizontal, -16)
+        NaploAverageCarousel(items: NaploDayAverages.build(
+            day: ledger.checkIns,
+            previous: NaploDayAverages.previousDays(d).map { env.ledger.ledger(for: $0).checkIns }))
+            .padding(.horizontal, -16)
 
         VKSectionTitle(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual").padding(.top, 8)
         manualRows(env, day: d, isToday: isToday)
