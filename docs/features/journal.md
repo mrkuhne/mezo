@@ -1123,7 +1123,7 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
   designed surface (a prose step inside the inline flow, or the sheet re-hung off a „részletek"
   affordance), not a hurried re-insert; until then the sheet is dead code by the F8 definition and
   is recorded here as such.
-- **Learning pause (mezo-rrjxe).** An entry written while the owner's "Most ne tanulj" pause is on is stored as always but never learned from: the embedding/signal/mention listeners and `MemoryEmbeddingWriter.writeJournal/Gratitude/Decision/Reflection` refuse it, the nightly note sweeps skip it, and recall (`MemorySourceVisibilitySql`, `PersonalRecordQuery`) hides it. Tests: `LearningPauseNotesIT`, `LearningPauseNightlyIT`, `LearningPauseRecallIT`.
+- **Learning pause (mezo-rrjxe).** An entry written while the owner's "Most ne tanulj" pause is on is stored as always but never learned from: the embedding/signal/mention listeners and `MemoryEmbeddingWriter.writeJournal/Gratitude/Decision/Reflection` refuse it, the nightly note sweeps skip it, and recall (`MemorySourceVisibilitySql`, `PersonalRecordQuery`) hides it. Tests: `LearningPauseNotesIT`, `LearningPauseNightlyIT`, `LearningPauseRecallIT`. An edit made during a pause to an older row is caught too: a Postgres trigger writes `learning_pause_taint(table, row)` whenever a prose column changes while a pause is on, and `LearningPauseService.isTainted` / `LearningPauseSql.notPaused(alias, table)` exclude tainted rows (`LearningPauseTaintIT`).
 
 ## 10. Key files
 
