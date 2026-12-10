@@ -12,6 +12,18 @@ extension EnvironmentValues {
     }
 }
 
+extension Optional where Wrapped == PlanClient {
+    /// The handed-down client, else (DEBUG only) the fixture one so previews of a screen that needs it still open.
+    /// A release build has no fixture: nil before sign-in, and the screen does not open.
+    var orPreview: PlanClient? {
+        #if DEBUG
+        self ?? PlanPreview.client
+        #else
+        self
+        #endif
+    }
+}
+
 extension Session {
     /// The signed-in user's plan client; in a DEBUG review launch (`-preview …`) it answers from fixtures.
     @MainActor var planClient: PlanClient? {

@@ -91,7 +91,6 @@ enum ChatPreview {
         }
     }
 }
-#endif
 
 extension ChatAPI {
     /// Previews: an upload answers with a new id at once (the bytes already sit in the chat's photo cache).
@@ -101,3 +100,4 @@ extension ChatAPI {
         return api
     }
 }
+#endif

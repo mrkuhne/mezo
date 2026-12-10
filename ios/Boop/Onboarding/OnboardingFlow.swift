@@ -55,10 +55,10 @@ struct OnboardingFlow: View {
                     if let link, hello.connecting || !link.connected, !hello.setup, !hello.showing {
                         // `connected` flips after the permission step; `connecting` keeps the backfill on screen.
                         ConnectFlow(link: link) { hello.setup = true }.onAppear { hello.connecting = true }
-                    } else if !hello.showing, RutinFeature.enabled, let rutin {
+                    } else if !hello.showing, RutinFeature.enabled, let rutin, let rutinPlan = plan.orPreview {
                         // With the Rutin on, first run builds the first Rutin (spec §7); leaving it goes on to the hello
                         // and the Ma card offers it again.
-                        RTWizard(model: rutin.model(rutin.startLaunch().draft), plan: plan ?? PlanPreview.client, startAt: nil,
+                        RTWizard(model: rutin.model(rutin.startLaunch().draft), plan: rutinPlan, startAt: nil,
                                  close: { rutin.reload(); hello.showing = true }, done: { rutin.reload(); hello.showing = true })
                             .vkScheme()
                             .onAppear { hello.setup = true }

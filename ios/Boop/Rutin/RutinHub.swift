@@ -70,14 +70,18 @@ struct RutinWizardCover: View {
     @Environment(EvadStore.self) private var evad: EvadStore?
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        RTWizard(model: hub.model(launch.draft), plan: plan ?? PlanPreview.client, startAt: launch.startAt,
-                 close: { hub.reload(); dismiss() },
-                 done: {
-                     hub.reload()
-                     Task { await evad?.load(force: true) }
-                     finished()
-                     dismiss()
-                 })
+        Group {
+            if let plan = plan.orPreview {
+                RTWizard(model: hub.model(launch.draft), plan: plan, startAt: launch.startAt,
+                         close: { hub.reload(); dismiss() },
+                         done: {
+                             hub.reload()
+                             Task { await evad?.load(force: true) }
+                             finished()
+                             dismiss()
+                         })
+            }
+        }
         .vkScheme()
     }
 }
