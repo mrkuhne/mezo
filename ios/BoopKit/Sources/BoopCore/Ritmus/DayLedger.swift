@@ -71,10 +71,13 @@ public struct LedgerClose: Codable, Equatable, Identifiable, Sendable {
     public var boopLine: String?
     /// Closed in the web app (the server's `source: web` — read from the legacy stores; may lack a rating).
     public var web: Bool?
+    /// „A nap mérlege" 1–10 as given on this phone (mezo-r36n9.340); a server close has it in its `20:00` check-in.
+    public var dayBalance: Int?
 
     public init(id: UUID, capturedAt: Date, eveningEnergy: Int?, dayRating: Int?, goalText: String? = nil,
                 goalOutcome: String? = nil, journalId: UUID? = nil, pending: Bool = false, planGoals: [PlanGoalPayload]? = nil,
-                journalText: String? = nil, boopLine: String? = nil, web: Bool? = nil) {
+                journalText: String? = nil, boopLine: String? = nil, web: Bool? = nil, dayBalance: Int? = nil) {
+        self.dayBalance = dayBalance
         self.id = id; self.capturedAt = capturedAt; self.eveningEnergy = eveningEnergy; self.dayRating = dayRating
         self.goalText = goalText; self.goalOutcome = goalOutcome; self.journalId = journalId; self.pending = pending
         self.planGoals = planGoals; self.journalText = journalText; self.boopLine = boopLine; self.web = web
@@ -219,6 +222,11 @@ public final class LedgerStore {
             day.checkIns.append(checkIn)
             day.checkIns.sort { $0.capturedAt < $1.capturedAt }
         }
+    }
+
+    /// Takes a slot's check-in back out (an evening close the phone could not keep is undone).
+    public func removeCheckIn(slot: String, date: String) throws {
+        try update(date) { $0.checkIns.removeAll { $0.slot == slot } }
     }
 
     public func setGoal(_ goal: LedgerGoal?, date: String) throws { try update(date) { $0.goal = goal } }

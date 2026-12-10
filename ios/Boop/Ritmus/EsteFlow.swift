@@ -48,9 +48,20 @@ final class EsteFlow {
     private(set) var planGoals: [PlanGoalPayload] = []
     private(set) var bedtimeTarget: String?
 
+    /// The evening's order (mezo-r36n9.340 spec §5.5): the evening check-in first, then goal · balance · Mesélj.
+    enum Phase: Equatable { case questions, page }
+
+    private(set) var phase: Phase = .questions
+    /// The evening check-in: the server's `20:00` list without `day` (energy first).
+    private(set) var run: QuestionFlow
+    /// The evening energy (the run's first answer; a re-opened close keeps the one it was made with).
     private(set) var energy: Int?
     private(set) var outcome: String?
-    private(set) var rating: Int?
+    /// „A nap mérlege" 1–10 — required to close.
+    private(set) var balance: Int?
+    /// The run reached its end (or „Most csak ennyi"); a re-opened close sends no new evening set.
+    private var askedThisTime = false
+    private var quickExited = false
     private(set) var journal: Journal?
     /// *Módosítom*: the closed day is open for a new close.
     private(set) var editing = false
@@ -71,8 +82,16 @@ final class EsteFlow {
         isCatchUp = catchUpDate != nil
         // Ma's goal; a closed day without one on the phone keeps the goal its close was made with.
         goalText = env.goal(on: day)?.text ?? env.ledger.ledger(for: day).close?.goalText
+        let ledger = env.ledger.ledger(for: day)
+        let questions = CheckinFlow.questions(env: env, date: day, slot: Self.eveningSlot)
+        var starts: [String: Int] = [:]
+        for q in questions { starts[q.key] = CheckInQuestions.startValue(for: q.key, checkIns: ledger.checkIns) }
+        run = QuestionFlow(questions: questions, startValues: starts)
+        if ledger.close != nil { phase = .page }
         use(brief)
     }
+
+    static let eveningSlot = "20:00"
 
     /// Before 04:00 the evening still belongs to the day before.
     static func eveningDay(at now: Date, env: RitmusEnvironment) -> String {
@@ -95,9 +114,9 @@ final class EsteFlow {
     var closed: LedgerClose? { env.ledger.ledger(for: date).close }
     /// The summary instead of the steps.
     var showsSummary: Bool { closed != nil && !editing }
-    var canClose: Bool { rating != nil && !delivering }
+    var canClose: Bool { balance != nil && !delivering }
     /// Each numbered step's tick; the goal step has nothing to answer when there is no goal.
-    var stepsDone: [Bool] { [energy != nil, outcome != nil || goalText == nil, rating != nil, journal != nil] }
+    var stepsDone: [Bool] { [phase == .page, outcome != nil || goalText == nil, balance != nil, journal != nil] }
     /// Saved on the phone, waiting for the net (not refused).
     var offline: Bool { closed?.pending == true && !delivering && !sendFailed }
     /// The server refused the close, a relink or the typed line: the summary shows "nem sikerült elküldeni" with *Újra*.
@@ -124,7 +143,7 @@ final class EsteFlow {
     /// The same rows for any closed day (Napló opens past days with them).
     static func summaryRows(for c: LedgerClose) -> [Row] {
         var rows = [
-            Row(label: "Értékelés", value: NaploDays.ratingWord(c.dayRating) ?? "–"),
+            Row(label: "A nap mérlege", value: c.dayBalance.map { "\($0) / 10" } ?? NaploDays.ratingWord(c.dayRating) ?? "–"),
             Row(label: "A nap célja", value: outcomes.first { $0.id == c.goalOutcome }?.label ?? "–"),
             Row(label: "Energia este", value: c.eveningEnergy.map(String.init) ?? "–"),
         ]
@@ -155,9 +174,40 @@ final class EsteFlow {
 
     // MARK: - Answering
 
-    func pickEnergy(_ value: Int) { energy = max(1, min(10, value)) }
     func pickOutcome(_ id: String) { if Self.outcomes.contains(where: { $0.id == id }) { outcome = id } }
-    func pickRating(_ value: Int) { rating = max(1, min(5, value)) }
+    func pickBalance(_ value: Int) { balance = max(1, min(10, value)) }
+
+    // MARK: - The evening check-in (QuestionFlow)
+
+    func setValue(_ v: Int) { run.setValue(v) }
+    func togglePick(_ id: String) { run.togglePick(id) }
+    func painYes() { run.painYesTapped() }
+    func back() { run.back() }
+    func next() { if run.next() { finishQuestions(quick: false) } }
+    func skip() { if run.skip() { finishQuestions(quick: false) } }
+    func painNo() { if run.painNo() { finishQuestions(quick: false) } }
+    /// „Most csak ennyi" (from the second item): keeps what is answered and goes to the goal.
+    func quickExit() {
+        guard run.canQuickExit else { return }
+        finishQuestions(quick: true)
+    }
+
+    private func finishQuestions(quick: Bool) {
+        askedThisTime = true
+        quickExited = quick
+        if let e = run.values["energy"] { energy = e }
+        phase = .page
+    }
+
+    /// What the evening check-in sends with the close; nil when it was not asked this time (a re-opened close).
+    var eveningSet: EveningCheckInPayload? {
+        guard askedThisTime else { return nil }
+        var values = run.values
+        values["energy"] = nil
+        return EveningCheckInPayload(values: values, pain: run.pain, painRegions: run.painRegions,
+                                     painIntensity: run.painIntensity, cravingKinds: run.cravingKinds,
+                                     askedItems: run.askedItems, quickExit: quickExited)
+    }
 
     /// False for an empty line (nothing is kept, *Mesélj* stays open).
     @discardableResult
@@ -196,7 +246,9 @@ final class EsteFlow {
         guard let c = closed else { return }
         energy = c.eveningEnergy
         outcome = c.goalOutcome
-        rating = c.dayRating
+        let eveningDay = env.ledger.ledger(for: date).checkIns.first { $0.slot == Self.eveningSlot }?.values["day"]
+        balance = c.dayBalance ?? eveningDay ?? c.dayRating.map { $0 * 2 }
+        phase = .page
         discardRecording()
         journal = nil
         saveProblem = nil
@@ -207,7 +259,7 @@ final class EsteFlow {
 
     /// *Lezárom a napot*: the day (pending), then the queue — close, journal line, relink — then delivery and Boop's line.
     func closeDay() async {
-        guard let rating, !delivering else { return }
+        guard let balance, !delivering else { return }
         saveProblem = nil
         // A catch-up is stamped at nine that evening (spec §3.5): the merged evening dot sits in the evening.
         let now = isCatchUp ? (esteCatchUpInstant(on: date, calendar: env.calendar) ?? env.clock()) : env.clock()
@@ -215,7 +267,8 @@ final class EsteFlow {
         // A re-close upserts the same close (same client ref; a queued older version is replaced in place).
         let closeId = previous?.id ?? UUID()
         let goal = goalText
-        let payload = DayClosePayload(eveningEnergy: energy, dayRating: rating, goalText: goal,
+        let evening = eveningSet
+        let payload = DayClosePayload(eveningEnergy: energy, dayBalance: balance, eveningCheckIn: evening, goalText: goal,
                                       goalOutcome: goal == nil ? nil : outcome, planGoals: planGoals)
         let journalId = journal == nil ? nil : UUID()
         // A re-close replaces its queued close in place and rewrites the relinks still queued for it with the new
@@ -229,14 +282,34 @@ final class EsteFlow {
         case .typed(let t), .heard(let t): t
         case .recording, nil: nil
         }
-        let local = LedgerClose(id: closeId, capturedAt: now, eveningEnergy: energy, dayRating: rating, goalText: goal,
+        let local = LedgerClose(id: closeId, capturedAt: now, eveningEnergy: energy, dayRating: (balance + 1) / 2, goalText: goal,
                                 goalOutcome: payload.goalOutcome, journalId: journalId ?? previous?.journalId, pending: true,
-                                planGoals: planGoals, journalText: journalId == nil ? previous?.journalText : nil)
+                                planGoals: planGoals, journalText: journalId == nil ? previous?.journalText : nil,
+                                dayBalance: balance)
+        // The evening answers sit in the day as its 20:00 check-in (same id as the close: delivered together), so the
+        // Napló strip and the charts see them before the server's day comes back.
+        let previousEvening = env.ledger.ledger(for: date).checkIns.first { $0.slot == Self.eveningSlot }
+        var eveningCheckIn = previousEvening.map { old -> LedgerCheckIn in
+            var c = old; c.id = closeId; c.capturedAt = now; c.pending = true; return c
+        } ?? LedgerCheckIn(id: closeId, slot: Self.eveningSlot, capturedAt: now, values: [:], pending: true)
+        if let evening {
+            for (k, v) in evening.values { eveningCheckIn.values[k] = v }
+            if let p = evening.pain {
+                eveningCheckIn.pain = p; eveningCheckIn.painRegions = evening.painRegions
+                eveningCheckIn.painIntensity = evening.painIntensity
+            }
+            if !evening.cravingKinds.isEmpty { eveningCheckIn.cravingKinds = evening.cravingKinds }
+            eveningCheckIn.askedItems = evening.askedItems + ["day"]
+            eveningCheckIn.quickExit = evening.quickExit
+        }
+        if let energy { eveningCheckIn.values["energy"] = energy }
+        eveningCheckIn.values["day"] = balance
         // An enqueue that throws has already queued the item for this run: the undo below takes it back out.
         var enqueued: [UUID] = []
         var rewritten: [OutboxItem] = []
         do {
             try env.ledger.setClose(local, date: date)
+            try env.ledger.saveCheckIn(eveningCheckIn, date: date)
             enqueued.append(closeId)
             try await env.outbox.enqueue(OutboxItem(id: closeId, kind: .dayClose, date: date, capturedAt: now,
                                                     payload: RitmusPayload.encode(payload)))
@@ -269,6 +342,8 @@ final class EsteFlow {
         } catch {
             // Undo what got kept, so the day is as it was (a half close never shows as closed).
             try? env.ledger.setClose(previous, date: date)
+            if let previousEvening { try? env.ledger.saveCheckIn(previousEvening, date: date) }
+            else { try? env.ledger.removeCheckIn(slot: Self.eveningSlot, date: date) }
             if let journalId { try? env.ledger.removeJournal(journalId, date: date) }
             // A re-close replaced its older queued version and relinks in place: those come back as they were.
             for id in enqueued {

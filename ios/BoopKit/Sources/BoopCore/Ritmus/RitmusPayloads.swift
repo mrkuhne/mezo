@@ -139,21 +139,44 @@ public struct PlanGoalPayload: Codable, Equatable, Sendable {
 /// `dayClose`. The close syncs first without text (`journalClientRef` nil); once the evening transcript's journal line
 /// is sent, the same close is enqueued again — a new outbox item carrying `clientRef` (the close's own ref) and the
 /// journal's ref — so the server links the entry (spec §7.4).
+/// The evening check-in answered in the close (mezo-r36n9.340 spec §5.5). Energy travels in `eveningEnergy`.
+public struct EveningCheckInPayload: Codable, Equatable, Sendable {
+    /// Scale answers by wire item id (no `energy`, no `day`).
+    public var values: [String: Int]
+    public var pain: Bool?
+    public var painRegions: [String]
+    public var painIntensity: Int?
+    public var cravingKinds: [String]
+    public var askedItems: [String]
+    public var quickExit: Bool
+
+    public init(values: [String: Int], pain: Bool? = nil, painRegions: [String] = [], painIntensity: Int? = nil,
+                cravingKinds: [String] = [], askedItems: [String] = [], quickExit: Bool = false) {
+        self.values = values; self.pain = pain; self.painRegions = painRegions; self.painIntensity = painIntensity
+        self.cravingKinds = cravingKinds; self.askedItems = askedItems; self.quickExit = quickExit
+    }
+}
+
 public struct DayClosePayload: Codable, Equatable, Sendable {
     /// The close's client ref; nil = the outbox item's own id.
     public var clientRef: UUID?
     public var eveningEnergy: Int?
-    /// 1–5.
-    public var dayRating: Int
+    /// 1–5, old builds only (a queued payload from before mezo-r36n9.340 still carries it).
+    public var dayRating: Int?
+    /// „A nap mérlege" 1–10 (mezo-r36n9.340).
+    public var dayBalance: Int?
+    public var eveningCheckIn: EveningCheckInPayload?
     public var goalText: String?
     /// `done` / `partial` / `no`.
     public var goalOutcome: String?
     public var planGoals: [PlanGoalPayload]
     public var journalClientRef: UUID?
 
-    public init(clientRef: UUID? = nil, eveningEnergy: Int? = nil, dayRating: Int, goalText: String? = nil,
+    public init(clientRef: UUID? = nil, eveningEnergy: Int? = nil, dayRating: Int? = nil, dayBalance: Int? = nil,
+                eveningCheckIn: EveningCheckInPayload? = nil, goalText: String? = nil,
                 goalOutcome: String? = nil, planGoals: [PlanGoalPayload] = [], journalClientRef: UUID? = nil) {
         self.clientRef = clientRef; self.eveningEnergy = eveningEnergy; self.dayRating = dayRating
+        self.dayBalance = dayBalance; self.eveningCheckIn = eveningCheckIn
         self.goalText = goalText; self.goalOutcome = goalOutcome; self.planGoals = planGoals
         self.journalClientRef = journalClientRef
     }

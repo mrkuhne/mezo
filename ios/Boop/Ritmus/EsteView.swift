@@ -85,7 +85,7 @@ struct EsteView: View {
         VStack(spacing: 12) {
             step(1, "HOGY VAGY MOST?", done: flow.stepsDone[0]) {
                 VKLevelRow(hue: VK.terheles, value: flow.energy, size: 24) { k in
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { flow.pickEnergy(k) }
+                    _ = k // Task 10 replaces this step with the evening check-in screens
                 }
             }
             step(2, "A NAP CÉLJA", done: flow.stepsDone[1]) { goalStep }
@@ -162,28 +162,30 @@ struct EsteView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var flowRating5: Int? { flow.balance.map { ($0 + 1) / 2 } }
+
     private var ratingRow: some View {
         HStack(spacing: 0) {
             ForEach(1...5, id: \.self) { k in
-                let on = k <= (flow.rating ?? 0)
+                let on = k <= (flowRating5 ?? 0)
                 VStack(spacing: 6) {
                     Circle().fill(on ? AnyShapeStyle(Self.hue.opacity(0.4 + 0.6 * Double(k) / 5)) : AnyShapeStyle(VK.track))
                         .frame(width: 38, height: 38)
-                        .overlay(Circle().strokeBorder(VK.fg.opacity(k == flow.rating ? 0.9 : 0), lineWidth: 1.5))
-                        .shadow(color: on ? Self.hue.opacity(0.5) : .clear, radius: k == flow.rating ? 10 : 5)
-                        .scaleEffect(k == flow.rating ? 1.12 : 1)
+                        .overlay(Circle().strokeBorder(VK.fg.opacity(k == flowRating5 ? 0.9 : 0), lineWidth: 1.5))
+                        .shadow(color: on ? Self.hue.opacity(0.5) : .clear, radius: k == flowRating5 ? 10 : 5)
+                        .scaleEffect(k == flowRating5 ? 1.12 : 1)
                     Text(["Nehéz", "", "Rendben", "", "Remek"][k - 1]).font(.caption).foregroundStyle(VK.ink3)
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
-                .onTapGesture { withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { flow.pickRating(k) } }
+                .onTapGesture { withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { flow.pickBalance(k * 2) } }
                 .accessibilityElement()
                 .accessibilityLabel(EsteFlow.ratingWords[k - 1])
-                .accessibilityAddTraits(k == flow.rating ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAddTraits(k == flowRating5 ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .sensoryFeedback(.selection, trigger: flow.rating)
+        .sensoryFeedback(.selection, trigger: flowRating5)
     }
 
     private func step<C: View>(_ n: Int, _ label: String, done: Bool, optional: Bool = false, @ViewBuilder _ content: () -> C) -> some View {

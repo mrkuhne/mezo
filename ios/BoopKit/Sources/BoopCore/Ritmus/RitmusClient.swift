@@ -355,9 +355,23 @@ public struct RitmusClient: OutboxSender {
 
     private func sendDayClose(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = RitmusPayload.decode(DayClosePayload.self, from: item.payload) else { return malformed("day close") }
+        typealias Schemas = Components.Schemas
+        let evening: Schemas.DayCloseEveningCheckIn? = p.eveningCheckIn.map { e in
+            let v = e.values
+            return Schemas.DayCloseEveningCheckIn(
+                mood: v["mood"], stress: v["stress"], body: v["body"], mental: v["mental"], motivation: v["motivation"],
+                hunger: v["hunger"], craving: v["craving"],
+                cravingKinds: e.cravingKinds.isEmpty ? nil : e.cravingKinds.compactMap(Schemas.CravingKind.init(rawValue:)),
+                digestion: v["digestion"], connection: v["connection"], soreness: v["soreness"], rested: v["rested"],
+                pain: e.pain,
+                painRegions: e.painRegions.isEmpty ? nil : e.painRegions.compactMap(Schemas.PainRegion.init(rawValue:)),
+                painIntensity: e.painIntensity, askedItems: e.askedItems.compactMap(Schemas.CheckInItemId.init(rawValue:)),
+                quickExit: e.quickExit)
+        }
         let request = Components.Schemas.DayCloseRequest(
             capturedAt: item.capturedAt, clientRef: (p.clientRef ?? item.id).uuidString, eveningEnergy: p.eveningEnergy,
-            dayRating: p.dayRating, goalText: p.goalText,
+            dayRating: p.dayBalance == nil ? p.dayRating : nil, dayBalance: p.dayBalance,
+            eveningCheckIn: evening.map { .init(value1: $0) }, goalText: p.goalText,
             goalOutcome: p.goalOutcome.flatMap(Components.Schemas.DayCloseRequest.goalOutcomePayload.init(rawValue:)),
             planGoals: p.planGoals.map { .init(id: $0.id, title: $0.title, result: $0.result, met: $0.met) },
             journalClientRef: p.journalClientRef?.uuidString)

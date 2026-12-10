@@ -374,13 +374,16 @@ final class RitmusEnvironment {
     static func relinkIfNeeded(_ item: OutboxItem, ledger: LedgerStore, outbox: Outbox) async {
         guard item.kind == .journal || item.kind == .voice else { return }
         if item.kind == .voice, RitmusPayload.decodeVoice(item.payload)?.target != .journal { return }
-        guard let close = ledger.ledger(for: item.date).close, close.journalId == item.id, let rating = close.dayRating else { return }
+        guard let close = ledger.ledger(for: item.date).close, close.journalId == item.id,
+              close.dayBalance != nil || close.dayRating != nil else { return }
         let waiting = await outbox.queue.contains { queued in
             queued.kind == .dayClose && queued.date == item.date
                 && RitmusPayload.decodeClose(queued.payload)?.journalClientRef == item.id
         }
         guard !waiting else { return }
-        let relink = DayClosePayload(clientRef: close.id, eveningEnergy: close.eveningEnergy, dayRating: rating,
+        // A phone close since mezo-r36n9.340 carries the 1–10 balance; an older one only its 1–5 rating.
+        let relink = DayClosePayload(clientRef: close.id, eveningEnergy: close.eveningEnergy,
+                                     dayRating: close.dayBalance == nil ? close.dayRating : nil, dayBalance: close.dayBalance,
                                      goalText: close.goalText, goalOutcome: close.goalOutcome,
                                      planGoals: close.planGoals ?? [], journalClientRef: item.id)
         try? await outbox.enqueue(OutboxItem(kind: .dayClose, date: item.date, capturedAt: close.capturedAt,

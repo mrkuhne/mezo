@@ -167,7 +167,7 @@ final class RitmusSyncTests {
         let env = environment()
         await sender.refuse([.dayClose, .journal])
         let f = EsteFlow(env: env, brief: nil)
-        f.pickRating(4)
+        f.pickBalance(8)
         f.typed("Fáradt vagyok.")
         await f.closeDay()
         await settle { f.sendFailed }
@@ -187,17 +187,17 @@ final class RitmusSyncTests {
         let env = environment()
         await sender.set(offline: true)
         let f = EsteFlow(env: env, brief: nil)
-        f.pickEnergy(7); f.pickRating(4)
+        f.answerEnergy(7); f.pickBalance(8)
         f.typed("Első változat.")
         await f.closeDay()
         f.reopen()
-        f.pickEnergy(3); f.pickRating(2)
+        f.pickBalance(4)                                                  // a re-opened close keeps its evening answers
         await f.closeDay()                                                // Módosítom, still offline, no new line
         await sender.set(offline: false)
         await env.outbox.flush(ignoringBackoff: true)
         let sent = await closes()
         #expect(sent.count == 2)                                          // the close, then its relink
-        #expect(sent.allSatisfy { $0.dayRating == 2 && $0.eveningEnergy == 3 })
+        #expect(sent.allSatisfy { $0.dayBalance == 4 && $0.eveningEnergy == 7 })
         #expect(sent.last?.journalClientRef != nil)
     }
 
@@ -205,7 +205,7 @@ final class RitmusSyncTests {
         let env = environment()
         await sender.set(offline: true)
         let f = EsteFlow(env: env, brief: nil)
-        f.pickRating(4)
+        f.pickBalance(8)
         await f.closeDay()
         let closeId = try #require(env.ledger.ledger(for: date).close?.id)
         // the queue can no longer be written (a folder sits where the file goes)
@@ -213,11 +213,11 @@ final class RitmusSyncTests {
         try FileManager.default.removeItem(at: queue)
         try FileManager.default.createDirectory(at: queue.appendingPathComponent("blocked"), withIntermediateDirectories: true)
         f.reopen()
-        f.pickRating(1)
+        f.pickBalance(2)
         await f.closeDay()
         #expect(f.saveProblem != nil)
         let queued = try #require(await env.outbox.queued(closeId))
-        #expect(RitmusPayload.decodeForTests(DayClosePayload.self, queued.payload)?.dayRating == 4)
+        #expect(RitmusPayload.decodeForTests(DayClosePayload.self, queued.payload)?.dayBalance == 8)
         #expect(env.ledger.ledger(for: date).close?.dayRating == 4)
     }
 
@@ -227,7 +227,7 @@ final class RitmusSyncTests {
         let env = environment()
         await sender.set(voiceFails: true)
         let f = EsteFlow(env: env, brief: nil)
-        f.pickRating(4)
+        f.pickBalance(8)
         f.recorded(.recording(fileName: "v.m4a"))
         await f.closeDay()
         await settle { f.journalQuote == .transcriptFailed }
