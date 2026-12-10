@@ -1,0 +1,247 @@
+import Foundation
+
+// What Boop knows about the owner (mezo-r36n9.319) — lenient hand-written wires over the companion and people
+// operations. Shared with „A heted” (mezo-r36n9.320): one client, written once (notes `tudas-client.md`).
+
+enum TudasDate {
+    nonisolated(unsafe) private static let withFraction: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f
+    }()
+    nonisolated(unsafe) private static let plain = ISO8601DateFormatter()
+    static func parse(_ s: String?) -> Date? {
+        guard let s, !s.isEmpty else { return nil }
+        return withFraction.date(from: s) ?? plain.date(from: s)
+    }
+    static func format(_ d: Date?) -> String? { d.map { withFraction.string(from: $0) } }
+}
+
+private extension KeyedDecodingContainer {
+    func str(_ k: Key) -> String? { (try? decodeIfPresent(String.self, forKey: k)) ?? nil }
+    func int(_ k: Key) -> Int? { (try? decodeIfPresent(Int.self, forKey: k)) ?? nil }
+    func bool(_ k: Key) -> Bool? { (try? decodeIfPresent(Bool.self, forKey: k)) ?? nil }
+    func date(_ k: Key) -> Date? { TudasDate.parse(str(k)) }
+}
+
+/// A confirmed fact (`KnowledgeFactResponse`).
+public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
+    public var id: String
+    public var text: String
+    public var category: String
+    public var source: String
+    public var includeInPrompt: Bool
+    public var reinforcementCount: Int
+    public var mutedReason: String?
+    public var createdAt: Date?
+    public var lastReinforcedAt: Date?
+    public var patternTitle: String?
+    public var ownerConfirmedAt: Date?
+
+    public init(id: String, text: String, category: String, source: String, includeInPrompt: Bool = true,
+                reinforcementCount: Int = 0, mutedReason: String? = nil, createdAt: Date? = nil,
+                lastReinforcedAt: Date? = nil, patternTitle: String? = nil, ownerConfirmedAt: Date? = nil) {
+        self.id = id; self.text = text; self.category = category; self.source = source
+        self.includeInPrompt = includeInPrompt; self.reinforcementCount = reinforcementCount
+        self.mutedReason = mutedReason; self.createdAt = createdAt; self.lastReinforcedAt = lastReinforcedAt
+        self.patternTitle = patternTitle; self.ownerConfirmedAt = ownerConfirmedAt
+    }
+
+    enum Keys: String, CodingKey {
+        case id, factText, text, category, source, includeInPrompt, reinforcementCount, mutedReason, createdAt
+        case lastReinforcedAt, patternTitle, ownerConfirmedAt
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
+        self.init(id: id, text: c.str(.factText) ?? c.str(.text) ?? "", category: c.str(.category) ?? "life",
+                  source: c.str(.source) ?? "", includeInPrompt: c.bool(.includeInPrompt) ?? true,
+                  reinforcementCount: c.int(.reinforcementCount) ?? 0, mutedReason: c.str(.mutedReason),
+                  createdAt: c.date(.createdAt), lastReinforcedAt: c.date(.lastReinforcedAt),
+                  patternTitle: c.str(.patternTitle), ownerConfirmedAt: c.date(.ownerConfirmedAt))
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encode(id, forKey: .id); try c.encode(text, forKey: .factText); try c.encode(category, forKey: .category)
+        try c.encode(source, forKey: .source); try c.encode(includeInPrompt, forKey: .includeInPrompt)
+        try c.encode(reinforcementCount, forKey: .reinforcementCount)
+        try c.encodeIfPresent(mutedReason, forKey: .mutedReason)
+        try c.encodeIfPresent(TudasDate.format(createdAt), forKey: .createdAt)
+        try c.encodeIfPresent(TudasDate.format(lastReinforcedAt), forKey: .lastReinforcedAt)
+        try c.encodeIfPresent(patternTitle, forKey: .patternTitle)
+        try c.encodeIfPresent(TudasDate.format(ownerConfirmedAt), forKey: .ownerConfirmedAt)
+    }
+}
+
+/// A pending candidate (`FactCandidateResponse`) — used by „A heted”, not shown on the knowledge page.
+public struct FactCandidate: Decodable, Identifiable, Equatable, Sendable {
+    public let id: String
+    public let text: String
+    public let category: String
+    public let source: String
+    public let evidence: String?
+    public let weekStart: String?
+    public let createdAt: Date?
+    public let derivedFromMessageId: String?
+
+    enum Keys: String, CodingKey { case id, candidateText, category, source, evidence, weekStart, createdAt, derivedFromMessageId }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
+        self.id = id; text = c.str(.candidateText) ?? ""; category = c.str(.category) ?? "life"; source = c.str(.source) ?? ""
+        evidence = c.str(.evidence); weekStart = c.str(.weekStart); createdAt = c.date(.createdAt)
+        derivedFromMessageId = c.str(.derivedFromMessageId)
+    }
+}
+
+/// One evidence item behind a fact (`ObservationEvidenceItem`): `record` (a source row) or `tag` (a short label).
+public struct FactEvidenceItem: Codable, Equatable, Sendable {
+    public let type: String
+    public let source: String?
+    public let date: String?
+    public let time: String?
+    public let quote: String?
+    public let fields: [String: String]?
+    public let text: String?
+
+    public init(type: String, source: String? = nil, date: String? = nil, time: String? = nil, quote: String? = nil,
+                fields: [String: String]? = nil, text: String? = nil) {
+        self.type = type; self.source = source; self.date = date; self.time = time; self.quote = quote
+        self.fields = fields; self.text = text
+    }
+    enum Keys: String, CodingKey { case type, source, date, time, quote, fields, text }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        self.init(type: c.str(.type) ?? "tag", source: c.str(.source), date: c.str(.date), time: c.str(.time),
+                  quote: c.str(.quote), fields: (try? c.decodeIfPresent([String: String].self, forKey: .fields)) ?? nil,
+                  text: c.str(.text))
+    }
+}
+
+/// A fact about a person (`PersonFactResponse`).
+public struct PersonFact: Codable, Identifiable, Equatable, Sendable {
+    public var id: String
+    public var personId: String
+    public var text: String
+    public var active: Bool
+    public var includeInPrompt: Bool
+    public var createdAt: Date?
+
+    public init(id: String, personId: String, text: String, active: Bool = true, includeInPrompt: Bool = true, createdAt: Date? = nil) {
+        self.id = id; self.personId = personId; self.text = text; self.active = active
+        self.includeInPrompt = includeInPrompt; self.createdAt = createdAt
+    }
+    enum Keys: String, CodingKey { case id, personId, factText, active, includeInPrompt, createdAt }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
+        self.init(id: id, personId: c.str(.personId) ?? "", text: c.str(.factText) ?? "", active: c.bool(.active) ?? true,
+                  includeInPrompt: c.bool(.includeInPrompt) ?? true, createdAt: c.date(.createdAt))
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encode(id, forKey: .id); try c.encode(personId, forKey: .personId); try c.encode(text, forKey: .factText)
+        try c.encode(active, forKey: .active); try c.encode(includeInPrompt, forKey: .includeInPrompt)
+        try c.encodeIfPresent(TudasDate.format(createdAt), forKey: .createdAt)
+    }
+}
+
+/// A person the owner told Boop about (`PersonResponse`, only what the page needs).
+public struct PersonSummary: Codable, Identifiable, Equatable, Sendable {
+    public var id: String
+    public var name: String
+    public var initial: String
+    public var relationshipHu: String?
+    public var facts: [PersonFact]
+
+    public init(id: String, name: String, initial: String? = nil, relationshipHu: String? = nil, facts: [PersonFact] = []) {
+        self.id = id; self.name = name; self.initial = initial ?? String(name.prefix(1)).uppercased()
+        self.relationshipHu = relationshipHu; self.facts = facts
+    }
+    enum Keys: String, CodingKey { case id, name, initial, relationshipHu, facts }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
+        let name = c.str(.name) ?? ""
+        self.init(id: id, name: name, initial: c.str(.initial), relationshipHu: c.str(.relationshipHu),
+                  facts: (try? c.decodeIfPresent(LenientList<PersonFact>.self, forKey: .facts))??.items ?? [])
+    }
+}
+
+/// „Így ismerlek” and the shelf groups (`GET /api/companion/portrait`).
+public struct KnowledgePortrait: Codable, Equatable, Sendable {
+    public struct Group: Codable, Equatable, Sendable {
+        public let topic: String
+        public let name: String
+        public let art: String
+        public let factIds: [String]
+        public init(topic: String, name: String, art: String, factIds: [String]) {
+            self.topic = topic; self.name = name; self.art = art; self.factIds = factIds
+        }
+    }
+    public let text: String?
+    public let groups: [Group]
+    public let generatedAt: Date?
+
+    public init(text: String?, groups: [Group] = [], generatedAt: Date? = nil) {
+        self.text = text; self.groups = groups; self.generatedAt = generatedAt
+    }
+    enum Keys: String, CodingKey { case text, groups, generatedAt }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        let t = c.str(.text)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.init(text: (t?.isEmpty ?? true) ? nil : t,
+                  groups: (try? c.decodeIfPresent(LenientList<Group>.self, forKey: .groups))??.items ?? [],
+                  generatedAt: c.date(.generatedAt))
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encodeIfPresent(text, forKey: .text); try c.encode(groups, forKey: .groups)
+        try c.encodeIfPresent(TudasDate.format(generatedAt), forKey: .generatedAt)
+    }
+}
+
+/// Where and how often a fact was used in the last days (`GET /api/companion/fact/usage`).
+public struct FactUsage: Codable, Equatable, Sendable {
+    public struct Recent: Codable, Equatable, Sendable {
+        public let date: String
+        public let place: String
+        public let question: String?
+        public init(date: String, place: String, question: String? = nil) { self.date = date; self.place = place; self.question = question }
+    }
+    public let factId: String
+    public let total: Int
+    public let places: [String: Int]
+    public let lastUsedAt: Date?
+    public let recent: [Recent]
+
+    public init(factId: String, total: Int, places: [String: Int], lastUsedAt: Date? = nil, recent: [Recent] = []) {
+        self.factId = factId; self.total = total; self.places = places; self.lastUsedAt = lastUsedAt; self.recent = recent
+    }
+    enum Keys: String, CodingKey { case factId, total, places, lastUsedAt, recent }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        self.init(factId: c.str(.factId) ?? "", total: c.int(.total) ?? 0,
+                  places: ((try? c.decodeIfPresent([String: Int].self, forKey: .places)) ?? nil) ?? [:],
+                  lastUsedAt: c.date(.lastUsedAt),
+                  recent: (try? c.decodeIfPresent(LenientList<Recent>.self, forKey: .recent))??.items ?? [])
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encode(factId, forKey: .factId); try c.encode(total, forKey: .total); try c.encode(places, forKey: .places)
+        try c.encodeIfPresent(TudasDate.format(lastUsedAt), forKey: .lastUsedAt); try c.encode(recent, forKey: .recent)
+    }
+}
+
+/// Decodes the elements that decode and skips the rest — one bad row never empties a list.
+struct LenientList<T: Decodable>: Decodable {
+    let items: [T]
+    /// Succeeds on any element without reading it, so a bad element is stepped over, never re-read forever.
+    private struct Skip: Decodable { init(from decoder: Decoder) throws {} }
+    init(from decoder: Decoder) throws {
+        var c = try decoder.unkeyedContainer()
+        var out: [T] = []
+        while !c.isAtEnd {
+            if let v = try? c.decode(T.self) { out.append(v) } else { _ = try? c.decode(Skip.self) }
+        }
+        items = out
+    }
+}
