@@ -55,7 +55,7 @@ class CharacterConferenceJobIT {
 
         @Test
         void testRun_shouldHoldKonziliumForFinishedWeek_whenUnconsumedObservationsExist() {
-            UUID owner = userPopulator.createUser().getId();
+            UUID owner = userPopulator.createPremiumUser().getId();
             LocalDate weekStart = targetWeekStart();
             seedObservation(owner, weekStart.plusDays(1), "3 napja nincs kaja-log.");
 

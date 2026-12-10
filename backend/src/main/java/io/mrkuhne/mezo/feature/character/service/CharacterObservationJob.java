@@ -33,7 +33,7 @@ public class CharacterObservationJob {
     public void run() {
         LocalDate yesterday = LocalDate.now().minusDays(1);
         LocalDate from = yesterday.minusDays(properties.observation().catchUpDays() - 1L);
-        userFanOut.forEachActiveUser("Character observation", user -> {
+        userFanOut.forEachPremiumUser("Character observation", user -> {
             int written = 0;
             for (LocalDate date = from; !date.isAfter(yesterday); date = date.plusDays(1)) {
                 try {

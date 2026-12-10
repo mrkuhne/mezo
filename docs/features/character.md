@@ -325,6 +325,28 @@ never automatically refuted. A completed contextual answer closes that post's QU
 HYPOTHESIS items remain for evidence review. Defaults are three due items, a three-day recheck
 and a thirty-day maximum horizon. `ConferenceResponse.followups` exposes this owned state.
 
+**Premium gate, fresh window and claim ageing (`mezo-r36n9.344`, 2026-12-10).** Prod showed 34 of
+36 conferences empty: most runs were on near-empty accounts, the owner's nights died in the
+skeptic round (fixed in `.323`), the queue debated month-old observations, and claims never aged.
+- `app_user.premium` (default false; Liquibase set it for role `OWNER`). The observation, daily
+  council, weekly and monthly jobs fan out with `UserFanOut.forEachPremiumUser`; other accounts
+  get no nightly council AI work.
+- `findPending` reads only the last `mezo.character.council.fresh-days` (14) days, newest first.
+  Older unconsumed observations stay behind for good (an observation whose expert proposed
+  nothing in a non-empty discussion is never consumed, so oldest-first built a backlog).
+- `JournalSilenceDetector` counts a day with a Boop check-in as not silent (journal entries
+  stopped when the check-in replaced them; the detector kept saying "you stopped logging").
+- `StaleClaimReview`: each night up to `stale-claims-per-night` (2) ACTIVE claims whose
+  `coalesce(reviewed_at, updated_at)` is older than `stale-claim-days` (60) go to the expert of
+  their chapter (else the proposer, else Drill) as supplemental evidence, also on a night with no
+  new observation. The normal pipeline keeps, lowers, revises or retires them; after publish
+  `character_claim.reviewed_at` is stamped by a native update that leaves `updated_at` alone
+  (the publish guard compares it). `reviewed_at` is deliberately not mapped on the entity.
+  Only claims an expert actually answered (its id in a returned turn's `refIds`) are stamped, inside
+  the publish transaction, so a failed expert call or a lost lease leaves them due.
+- The esti kiadás (`TeamEditionService.run`) is called from the council job's loop, so it is
+  premium-only too; Boop does not show it, and without a council it has nothing new to publish.
+
 ### Esti kiadás (csapatfal H1, `mezo-a9bo7.12`, [ADR 0052](../decisions/0052-esti-kiadas.md))
 
 The daily council moved from morning to **21:00** (Europe/Budapest, `mezo.character.council.ready-at`)

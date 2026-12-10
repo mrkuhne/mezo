@@ -71,7 +71,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### auth
 
-*BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-11-19, done) ·
+*BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-10, done) ·
   [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-10, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
@@ -241,7 +241,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CharacterService`, `CharacterSignalReads`, `ClaimLifecycle`, `ClaimProposal`, `ClaimRuling`,
     `DeliberationAssembler`, `ExpertEvidence`, `KonziliumChapterResolver`, `KonziliumChapters`,
     `KonziliumCrossTalkRound`, `KonziliumProposalRound`, `KonziliumVerdictRound`, `LegacyTranscriptParser`,
-    `MaturityFormula`, `ObservationText`, `PortraitWriter`
+    `MaturityFormula`, `ObservationText`, `PortraitWriter`, `StaleClaimReview`
   - **controllers→contract:** `CharacterController`→`CharacterApi`
   - **config:** `CharacterCouncilBudgetProperties`, `CharacterCouncilDebateProperties`, `CharacterCouncilProperties`,
     `CharacterFollowupProperties`, `CharacterMaturityProperties`, `CharacterProperties`, `CharacterReplyProperties`,

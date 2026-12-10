@@ -28,6 +28,16 @@ mert az adatlekéréseket is AI-hívásnak számolták; ezt szétválasztották,
 **Ami még nem jó (2026-11-12-i ellenőrzés):** a fő fiók esti napi tanácsa továbbra is elbukik, mert a Szkeptikus az
 adatlekérési keretbe ütközik. Ezért *Részben kész*.
 
+**Javítás (2026-12-10):** 30 nap alatt a tanácskozások 34/36-a üres volt. Az okok és a javítás:
+- A tanács **prémium funkció lett**: alapból ki van kapcsolva, csak prémium fióknál fut (ma a te fiókod az). Eddig két
+  szinte adat nélküli fiókon is lefutott minden éjjel, ott természetesen nem volt miről beszélni.
+- A Szkeptikus keret-hibája miatt a te éjszakáid elbuktak (javítva ugyanaznap délben, külön jegyen).
+- A szakértők **mindig a legfrissebb, legfeljebb 14 napos** megfigyelésekkel kezdenek. Eddig a legrégebbivel
+  kezdtek, és egy hónapos lemaradásban voltak.
+- A „7 napja nincs naplóbejegyzés” jelzés a Boop napi kérdéseit is beszámítja, így nem állítja többé, hogy abbahagytad.
+- **A régi vélemények kiöregszenek:** éjszakánként legfeljebb 2 olyan véleményt, amely 60 napja nem változott, a szakértője
+  újranéz a friss adatok alapján, és megtartja, gyengíti, átírja vagy visszavonja. Téged nem kérdez meg.
+
 ## Miért így
 A kutatás szerint a rendszer gazdag, de túlépített, drága, és nem a „mit tegyek ma?” kérdésre válaszol. A döntés: Boopban
 egy hang (Döntések naplója #5); a gépezet adatoldala újrahasznosítható a B8 kis, napra szabott tanácsához.
@@ -42,12 +52,17 @@ egy hang (Döntések naplója #5); a gépezet adatoldala újrahasznosítható a 
 | `mezo.character.council-budget.total-daily-calls` | Napi összes AI-hívás plafonja | 120 |
 | `mezo.character.council-debate.max-tool-calls` | Adatlekérések egy körben | 8 |
 | `mezo.character.conference.cron` | A heti konzílium ideje | vasárnap 19:30 |
+| `mezo.character.council.fresh-days` | Hány napnál régebbi megfigyelést hagy ki a tanács | 14 |
+| `mezo.character.council.stale-claim-days` | Hány nap változatlanság után kerül egy vélemény újravizsgálatra | 60 |
+| `mezo.character.council.stale-claims-per-night` | Éjszakánként hány régi véleményt néz újra (0 = ki) | 2 |
+| Prémium jelölés a fiókon | Kinél fut az éjszakai tanács | alapból ki; a tulajdonosi fióknál be |
 
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|
 | `character_observation` | A szakértők éjjeli megfigyelései |
-| `character_claim` / `character_claim_revision` | Állítások rólad és azok változásai (visszavonhatóan) |
+| `character_claim` / `character_claim_revision` | Állítások rólad és azok változásai (visszavonhatóan); a `reviewed_at` mező, hogy mikor nézték újra utoljára |
+| `app_user.premium` | Prémium fiók-e (csak ott fut a tanács) |
 | `character_conference` | Napi/heti/havi konzíliumok menete és eredménye |
 | `character_council_edition` | Napi tanács futása naponta (állapot, próbálkozások) |
 | `character_council_quota` | A kör- és napi AI-keret felhasználása |

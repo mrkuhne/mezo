@@ -66,6 +66,11 @@ public class AppUserEntity {
     @Column(name = "last_seen_at")
     private Instant lastSeenAt;
 
+    /** Premium account (mezo-r36n9.344): the expert council's nightly AI work runs only for these.
+     *  Off by default; Liquibase turned it on for the OWNER account. */
+    @Column(nullable = false)
+    private boolean premium = false;
+
     /**
      * Token-revocation watermark (mezo-qw37.1 review, Finding 4): on a successful password
      * change, {@code AuthService.changePassword} stamps this to the {@code iat} of the token

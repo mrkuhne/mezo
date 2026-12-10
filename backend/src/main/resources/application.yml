@@ -2613,6 +2613,11 @@ mezo:
       # Recover two recent editions; bound topics and abandoned lease duration.
       catch-up-days: 2
       max-topics: 6
+      # mezo-r36n9.344: only the last 14 days' observations, newest first (no month-old backlog);
+      # claims untouched for 60 days are re-examined by their expert, 2 per night.
+      fresh-days: 14
+      stale-claim-days: 60
+      stale-claims-per-night: 2
       lease-minutes: 60
       max-attempts: 3
       # Esti kiadás (mezo-a9bo7.17): a kiadás megvárja a mai konzílium lezárulását (kész,

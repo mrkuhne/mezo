@@ -48,7 +48,7 @@ public class CharacterMonthlyJob {
         }
         LocalDate monthStart = today.withDayOfMonth(1);
         AtomicInteger held = new AtomicInteger();
-        userFanOut.forEachActiveUser("Character monthly", user -> {
+        userFanOut.forEachPremiumUser("Character monthly", user -> {
             try {
                 if (monthlyService.run(user.getId(), monthStart) != null) {
                     held.incrementAndGet();

@@ -57,7 +57,7 @@ class CharacterCouncilJobTest {
     private static final LocalDate TODAY = EVENING.toLocalDate();
 
     private CharacterCouncilJob job(int catchUpDays) {
-        var properties = new CharacterCouncilProperties("0 */15 * * * *", "UTC", "21:00", catchUpDays, 6, 60, 3, "23:30");
+        var properties = new CharacterCouncilProperties("0 */15 * * * *", "UTC", "21:00", catchUpDays, 6, 60, 3, "23:30", 14, 60, 2);
         return new CharacterCouncilJob(users, council, properties, observationService, runLog, runs, editionsProvider,
                 councilEditions);
     }
@@ -74,7 +74,7 @@ class CharacterCouncilJobTest {
             Consumer<AppUserEntity> body = inv.getArgument(1);
             for (AppUserEntity u : fanOutUsers) body.accept(u);
             return null;
-        }).when(users).forEachActiveUser(anyString(), any());
+        }).when(users).forEachPremiumUser(anyString(), any());
     }
 
     /** {@code TeamEditionService} is behind an {@code ObjectProvider} — route ifAvailable to the mock. */
@@ -199,6 +199,6 @@ class CharacterCouncilJobTest {
     void run_beforeReadyAt_touchesNothing() {
         job(1).run(EVENING.withHour(20).withMinute(45));
 
-        verify(users, never()).forEachActiveUser(anyString(), any());
+        verify(users, never()).forEachPremiumUser(anyString(), any());
     }
 }
