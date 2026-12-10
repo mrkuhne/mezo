@@ -2,8 +2,6 @@ package io.mrkuhne.mezo.feature.companion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.api.dto.AdaptiveReason;
-import io.mrkuhne.mezo.api.dto.CheckInItemId;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInItem;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInNeedSource;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInNeedSource.Need;
@@ -83,29 +81,17 @@ class CheckInNeedSourcesIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testPlan_shouldPreferHypothesisWhy_whenHypothesisAndPairWantSameItem() {
+    void testPlan_shouldOfferNoAdaptiveItem_whenHypothesisWantsAnItem() {
+        // mezo-r36n9.340: the question of the day is off — every slot asks its full set, a live need adds nothing.
         UUID user = databasePopulator.populateUser("need@test.local");
-        PatternEntity row = patternPopulator.reflection(user,
-            new TestPlanEnvelope("training-monotony", "checkin-motivation", 0, "negative", 7, 3, 42),
+        patternPopulator.reflection(user,
+            new TestPlanEnvelope("training-monotony", "checkin-connection", 0, "negative", 7, 3, 42),
             PatternEntity.STATUS_PROPOSED);
-        // 14:00 pool = soreness, pain, motivation, connection; motivation is never answered.
-        for (int d = 1; d <= 3; d++) {
-            checkInPopulator.createCheckIn(user, DAY.minusDays(d), "20:00", e -> {
-                e.setSoreness(3);
-                e.setPain(false);
-                e.setConnection(7);
-            });
-        }
-        int needDraws = 0;
+        assertThat(source("HypothesisCheckInNeedSource").needs(user)).extracting(Need::item)
+            .containsExactly(CheckInItem.CONNECTION);
         for (int d = 0; d < 11; d++) {
-            var adaptive = planService.plan(user, DAY.plusDays(d), "14:00").getAdaptive();
-            if (adaptive.getReason() == AdaptiveReason.NEED) {
-                needDraws++;
-                assertThat(adaptive.getId()).isEqualTo(CheckInItemId.MOTIVATION);
-                assertThat(adaptive.getWhy()).isEqualTo("Most egy sejtést tesztelünk: „" + row.getTitle() + "”.");
-            }
+            assertThat(planService.plan(user, DAY.plusDays(d), "14:00").getAdaptive()).isNull();
         }
-        assertThat(needDraws).isPositive();
     }
 
     private static String name(CheckInNeedSource source) {
