@@ -139,3 +139,26 @@ groups and their pictures come from the same once-a-day portrait call (§5.6), f
 facts with no group sit in an „Egyéb” tile. Rejected in this round: a card-deck-only page (slow overview) and a
 star-map of bubbles (hard to read, close to the cut knowledge graph). Spike: `spike/boop-mit-tud-rolam`,
 `TudasPolcSpike.swift`.
+
+## 9. Round 3 — the full-screen card, certainty, use, confirming (owner 2026-12-10: „Igen, jó”)
+
+The owner asked to show where Boop uses each fact, how often it was confirmed and how sure Boop is, to find a way to
+confirm the 69 of 87 facts never reinforced, and to make the card a full page. Prod read 2026-12-10: the memory
+retrieval log (`memory_retrieval_run` + `memory_retrieval_result`, since 2026-11-10) records every time a fact was
+picked and for what (≈1200 picks in a month; morning message ≈500); there is no per-fact confidence number (only a
+per-search ranking score, meaningless alone), so certainty is a word from a rule, never a percentage.
+
+- **Card = a full-screen page per fact**, paged sideways inside its group: coloured head with the group's drawing,
+  „TÉRD · 1 / 3”, the fact large; chips source + date; **certainty** card (three bars + word + „n× megerősítve” + white
+  „Igaz, megerősítem”); **use** card („Az elmúlt hónapban 14-szer használtam”, rows per place with a drawing, bar and
+  count, „utoljára: …”; zero use says so and suggests forgetting if no longer true); **Honnan tudom** inline; three
+  round coloured buttons Javítom · Most ne használd · Felejtsd el.
+- **Certainty rule:** „erős” = the owner confirmed it, or he wrote / answered it (`manual`, `question`), or
+  reinforced ≥ 3; „megerősödött” = reinforced 1–2; „egyszer hallottam” = 0.
+- **Places** (from the retrieval consumer): reggeli üzenet (morning briefing) · beszélgetés (chat) · heti összefoglaló
+  (weekly memoir) · új dolgok felismerése (extraction) · háttérelemzés (reflection, prediction and character evidence).
+- **Confirming:** the card button and the quick review „Igaz még?” — a hero entry when facts heard once exist
+  („12 dolgot még csak egyszer hallottam. Nézzük át? 1 perc”), a swipe deck (right = igaz, left = már nem → Javítom or
+  Felejtsd el), max 10 per run, a thank-you summary. A confirmation is the owner's own act: +1 reinforcement, sets
+  `owner_confirmed_at`, works during a learning pause. „A heted” may ask the same question weekly (agreed with `.320`).
+- Main page gains two shelves: „Ezt használom a legtöbbet” (top 6 by use) and „Még nem használtam” (zero use, max 6).

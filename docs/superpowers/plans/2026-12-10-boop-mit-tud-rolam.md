@@ -141,6 +141,27 @@ generatedAt: date-time|null}`.
 - [ ] **Step 4:** `./mvnw -q verify -Dmezo.test.use-testcontainers=true -Dit.test='KnowledgePortraitApiIT' -Dtest='ArchitectureTest,Portrait*Test'` → PASS.
 - [ ] **Step 5:** commit `feat(api): knowledge portrait read model for 'Mit tud rólam Boop' (mezo-r36n9.319)`.
 
+### Task 2b: Server — confirm a fact, fact use
+
+**Files:**
+- Modify: `api/feature/companion/companion.yml` — `POST /api/companion/fact/{factId}/confirm` (200 → `KnowledgeFactResponse`,
+  404 other owner) ; `GET /api/companion/fact/usage?days=30` (1–90, default 30) → `[{factId, total, places: {morning, chat,
+  weekly, learning, background}, lastUsedAt}]`; `KnowledgeFactResponse.ownerConfirmedAt` (date-time, nullable).
+- Create: Liquibase `…_mezo-r36n9.319_fact_owner_confirmed.sql` (`alter table knowledge_fact add column owner_confirmed_at
+  timestamptz null`, rollback drops it); `service/FactUsageService` + a native aggregate query in the memory repository
+  (selected `knowledge_fact` results joined to their run, `created_by = user`, `created_at > now - days`, grouped by
+  `candidate_ref_id` and `consumer_policy`); `FactUsagePlaces.of(String consumerPolicy) -> String` (MORNING_BRIEFING→morning,
+  CHAT_AMBIENT→chat, WEEKLY_MEMOIR→weekly, EXTRACTION→learning, everything else→background).
+- Modify: `KnowledgeFactService.confirm(userId, factId)` (+1 `reinforcement_count`, `last_reinforced_at = now`,
+  `owner_confirmed_at = now`; not gated by the learning pause), entity + mapper field.
+- Test: `FactUsagePlacesTest`; IT `FactConfirmAndUsageApiIT` — `confirmIncrementsAndStamps`, `confirmOtherUsersFact404`,
+  `usageCountsOnlySelectedOwnFacts`, `usageGroupsByPlace`, `usageRespectsDays`, `unusedFactAbsent`.
+- [ ] Unit → IT → `ArchitectureTest` green; commit `feat(api): confirm a fact, fact use per place (mezo-r36n9.319)`.
+
+**Interfaces — Produces (Task 1 client gains):** `confirmFact(id:) -> KnowledgeFact`, `factUsage(days:) -> [FactUsage]`;
+`FactUsage { factId, total, places: [String: Int], lastUsedAt: Date? }`; `KnowledgeFact.ownerConfirmedAt: Date?`.
+(These two land after the early client merge; `.320` is told when they are on main.)
+
 ### Task 3: BoopCore — shelves builder and store
 
 **Files:**
@@ -168,6 +189,14 @@ generatedAt: date-time|null}`.
   `undoRestoresWithoutRequest`, `offlineKeepsCacheReadOnly`, `editErrorReturnsMessage` (400 → server message).
 - [ ] **Step 2:** run `-only-testing:BoopCoreTests/TudasShelvesTests -only-testing:BoopCoreTests/TudasStoreTests` → FAIL; implement; → PASS.
 - [ ] **Step 3:** commit `feat(boop): Tudas shelves builder and store (mezo-r36n9.319)`.
+
+**Round-3 additions to Task 3 (spec §9):** `TudasFact` gains `certainty: Certainty (.strong|.confirmed|.once)`,
+`confirmations: Int`, `use: FactUse? (total, rows: [(place, count)] sorted desc, lastUsedAt)`; `TudasPage` gains
+`mostUsed` (top 6, total > 0) and `unused` (total == 0, max 6) and `reviewQueue` (visible, reinforcement 0, no owner
+confirmation, newest first, max 10); store gains `confirm(factID:) async` (optimistic, rolls back on error) and loads
+usage in parallel (usage failure → cards without the use card). Tests: `certaintyRule` (all branches),
+`placesSortedAndLabelled` (labels „reggeli üzenet”, „beszélgetés”, „heti összefoglaló”, „új dolgok felismerése”,
+„háttérelemzés”), `mostUsedAndUnusedShelves`, `reviewQueueRule`, `confirmIsOptimisticAndRollsBack`.
 
 ### Task 4: The page, the deck and the entry points
 
@@ -198,6 +227,12 @@ VoiceOver: tile „Térd, 4 dolog”, card reads the fact then the source, actio
   `-previewWidth`); screenshots to `docs/superpowers/plans/assets/2026-12-10-mit-tud-rolam/`.
 - [ ] **Step 3:** `cd ios && xcodebuild test -project Boop.xcodeproj -scheme Boop …` and the BoopKit suite → PASS.
 - [ ] **Step 4:** commit `feat(boop): 'Mit tud rólam Boop' page, deck and entry points (mezo-r36n9.319)`.
+
+**Round-3 look for Task 4 (spike `TudasKartyaSpike.swift`, `-previewTudas kartya|kartyaUj|atnezes|atnezesKesz`):** the
+deck is a full-screen paged page per fact (`TudasFactPage.swift`) — not cards in a short carousel; the quick review is
+`TudasReview.swift` (swipe deck + two round buttons + summary; „már nem igaz” opens a two-choice sheet Javítom /
+Felejtsd el; VoiceOver: custom actions „Igaz” and „Már nem igaz” on the card instead of the swipe; reduced motion: no
+fling/rotation); hero entry „Igaz még?” only when `reviewQueue` is not empty; the two new shelves on the main page.
 
 ### Task 5: Release 1 — review, docs, ship
 
@@ -258,9 +293,9 @@ and end within the plan's OK). Then Notion sync once (boop-notion §2), beads ba
 ## Kész, ha…
 
 - [ ] Task 1 merged to main before the UI, `.320` told, notes updated.
-- [ ] Portrait endpoint: unit + IT green, `ArchitectureTest` green, prod answers and stores one row.
-- [ ] Page matches the approved spike: hero, „Frissen tanultam”, four topic shelves of group tiles, people, deck with
-  four actions; empty / loading / failed / offline states; light and dark look; AX5 text; VoiceOver labels on every
+- [ ] Portrait, confirm and usage endpoints: unit + IT green, `ArchitectureTest` green; prod answers, stores one portrait row, and the usage numbers match a direct `SELECT` for two facts.
+- [ ] Page matches the approved spike: hero, „Frissen tanultam”, four topic shelves of group tiles, the two use shelves, people,
+  the full-screen fact page (certainty, use, evidence, confirm, three actions), the „Igaz még?” quick review; empty / loading / failed / offline states; light and dark look; AX5 text; VoiceOver labels on every
   control; reduced motion; smallest width; smooth deck and shelf scroll in the simulator.
 - [ ] Every control and data field on the touched sheets (chat settings, account) still present.
 - [ ] BoopKit + Boop test suites green; `gen-codemap`; `lint-docs` 0/0.
@@ -273,7 +308,8 @@ and end within the plan's OK). Then Notion sync once (boop-notion §2), beads ba
 
 - Three merges to main (the shared client early; release 1; release 2) and two server deploys.
 - Two phone installs (release 1 and release 2) — you only need to keep the phone unlocked / plugged in.
-- A new server table for the stored picture (schema change through the normal migration, no existing data touched).
+- A new server table for the stored picture and one new empty column on the facts („mikor erősítetted meg”) — schema
+  changes through the normal migration, no existing data touched.
 - New, small AI spend: at most one cheap-model call a day per user for „Így ismerlek” and the shelf groups (plus one
   right after your own fix / forget), a few forints a month.
 - A short test pause on production during release 2 (start → one chat message → resume), checked with read-only queries;
