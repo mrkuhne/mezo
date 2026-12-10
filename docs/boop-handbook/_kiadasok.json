@@ -2244,5 +2244,18 @@
       "mezo-r36n9.334"
     ],
     "mi_valtozott": "Ha kézzel írod be az éjszakádat, a Ma és a Test oldalon pár másodpercen belül megjelenik, amint a telefon elküldte. Eddig sokáig „Nincs éjszaka” állt ott, egészen addig, amíg az appot háttérbe nem tetted és újra meg nem nyitottad."
+  },
+  "b7f12964b": {
+    "cim": "A javasolt kérdések nem takarják a beszélgetést",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.335"
+    ],
+    "mi_valtozott": "A Boop-csevegésben ha visszagörgetsz a korábbi sorokhoz, a beíró mező fölötti javasolt kérdések finoman elhalványulnak, így nem takarják a szöveget. Lefelé görgetve, és a beszélgetés alján mindig, újra megjelennek."
   }
 }
