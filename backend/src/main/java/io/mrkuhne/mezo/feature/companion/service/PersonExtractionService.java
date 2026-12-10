@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.NarrativeNoteSource;
@@ -196,6 +197,7 @@ public class PersonExtractionService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
     // Self-injected proxy — lásd LifeEventExtractionService: a persistNight csak a proxyn át kap
     // tranzakciós advice-t.
     private final ObjectProvider<PersonExtractionService> self;
@@ -217,6 +219,10 @@ public class PersonExtractionService {
     private final ObjectProvider<PersonFactService> personFactService;
 
     public PersonExtractionResult extractFor(UUID userId, LocalDate day) {
+        if (learningPause.isPausedDay(userId, day)) {
+            log.info("Paused day {} for user {} - no person extraction", day, userId);
+            return new PersonExtractionResult(0, 0, 0);   // mezo-rrjxe: a paused day enriches no one
+        }
         Instant from = day.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant to = day.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
         // A teljes napi mention-lista mellékterméke a lekérdezésnek — a tone-szűrés itt, Java

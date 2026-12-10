@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.graph.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -126,6 +127,7 @@ public class LifeEventExtractionService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
     // Self-injected proxy (ObjectProvider defers resolution, so this is safe despite the apparent
     // circularity) — see GraphPromotionService.reconcile's javadoc for why persistCandidates is
     // invoked through this proxy instead of `this`.
@@ -140,6 +142,10 @@ public class LifeEventExtractionService {
      *  an empty answer, on any model/parse failure, or — atomically, see {@link #persistCandidates}
      *  — on any candidate-persistence failure). */
     public int extractFor(UUID userId, LocalDate day) {
+        if (learningPause.isPausedDay(userId, day)) {
+            log.info("Paused day {} for user {} - no life-event extraction", day, userId);
+            return 0;   // mezo-rrjxe ("Most ne tanulj"): a paused day proposes no life events
+        }
         if (nodeRepository.countExtractorNodesOnDay(userId, day) > 0) {
             return 0;   // already processed (accepted, pending, or rejected) — never re-proposed
         }
