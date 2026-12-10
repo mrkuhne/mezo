@@ -2327,10 +2327,10 @@
   "6726ece9e": {
     "cim": "A súlytrend a naptárat követi, új súlykártya",
     "datum": "2026-12-10",
-    "tipus": "Fejlesztés",
+    "tipus": "Funkció és javítás",
     "hova": [
       "iPhone app",
-      "Szerver"
+      "Háttérrendszer"
     ],
     "szakasz": "Újratervezés",
     "jegyek": [
