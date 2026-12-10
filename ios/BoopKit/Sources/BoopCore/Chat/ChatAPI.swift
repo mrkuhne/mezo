@@ -38,6 +38,8 @@ public struct ChatAPI: Sendable {
     public var file: @Sendable (_ fileId: String) async throws -> Data = { _ in throw PlanFetchError.notFound }
     /// mezo-r36n9.329: deletes an upload no question carried (a dropped question); a sent one is refused server-side.
     public var deleteUpload: @Sendable (_ id: String, _ isFile: Bool) async throws -> Void = { _, _ in }
+    /// mezo-r36n9.315: words + meaning over every conversation.
+    public var search: @Sendable (_ query: String) async throws -> ChatSearchResult = { _ in throw PlanFetchError.server }
     /// The no-stream path with the question's photos and file (mezo-r36n9.329: the plain `send` dropped them).
     public var sendWith: (@Sendable (_ threadId: String, _ text: String, _ mode: ChatMode, _ photoIds: [String], _ fileId: String?) async throws -> ChatMessage)?
 
@@ -255,6 +257,10 @@ extension ChatAPI {
                 operationID: "sendMessage", body: try ChatWireIO.body(Send(content: text, mode: mode.rawValue,
                     photoIds: photoIds.isEmpty ? nil : photoIds, fileId: fileId))))
             return ChatMapping.message(wire)
+        }
+        api.search = { q in
+            try ChatJSON.decoder.decode(ChatSearchResult.self, from: try await raw.sendRaw(.get,
+                "\(base)/search?q=\(ChatSearchModel.encode(q))", operationID: "searchConversations"))
         }
         api.uploadFile = { id, file in
             let boundary = "boop-\(UUID().uuidString)"

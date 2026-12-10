@@ -83,6 +83,7 @@ public class CompanionController implements CompanionApi {
     private final CurrentUserId currentUserId;
     private final ChatPhotoService chatPhotoService;
     private final io.mrkuhne.mezo.feature.companion.service.ChatFileService chatFileService;
+    private final io.mrkuhne.mezo.feature.companion.service.ChatSearchService chatSearchService;
 
     @Override
     public List<ConversationResponse> listConversations() {
@@ -126,6 +127,12 @@ public class CompanionController implements CompanionApi {
                 .readMode(io.mrkuhne.mezo.api.dto.ChatFileResponse.ReadModeEnum.fromValue(
                         stored.getReadMode().name().toLowerCase(java.util.Locale.ROOT)))
                 .pages(stored.getPageCount()).build();
+    }
+
+    /** mezo-r36n9.315: words + meaning over the caller's chat. */
+    @Override
+    public io.mrkuhne.mezo.api.dto.ChatSearchResponse searchConversations(String q) {
+        return chatSearchService.search(currentUserId.get(), q);
     }
 
     /** mezo-r36n9.314: a chat file never changes under its id, so it may be cached for good. */
