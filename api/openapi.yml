@@ -13485,7 +13485,9 @@ paths:
       tags:
         - Character
       operationId: submitCharacterClaimFeedback
-      summary: Daniel's answer to one claim — talál / nem igaz / pontosítom (spec §7)
+      summary: >-
+        Daniel's answer to one claim — talál / nem igaz / pontosítom / nem tudom
+        (spec §7)
       parameters:
         - name: claimId
           in: path
@@ -39122,6 +39124,7 @@ components:
             - TALAL
             - NEM_IGAZ
             - PONTOSITOM
+            - NEM_TUDOM
         text:
           type: string
           maxLength: 500

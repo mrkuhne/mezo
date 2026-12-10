@@ -61,6 +61,8 @@ public class CharacterFeedbackService {
     public static final String SIGNAL_KEY = "user-feedback";
 
     private static final String KIND_TALAL = "TALAL";
+    /** „Nem tudom” (Szakértők, mezo-r36n9.362): records the answer, changes neither confidence nor status. */
+    public static final String KIND_NEM_TUDOM = "NEM_TUDOM";
     private static final String KIND_NEM_IGAZ = "NEM_IGAZ";
     private static final String KIND_PONTOSITOM = "PONTOSITOM";
 
@@ -154,6 +156,10 @@ public class CharacterFeedbackService {
                 claim.setConfidenceHistory(
                         appendHistory(claim.getConfidenceHistory(), claim.getConfidence(), CAUSE_NEM_IGAZ, now));
             }
+            case KIND_NEM_TUDOM -> {
+                observationText = "A felhasználó nem tudta megítélni: \"" + claim.getText() + "\"";
+                salience = SALIENCE_TALAL;
+            }
             case KIND_PONTOSITOM -> {
                 observationText = "A felhasználó pontosította: \"" + claim.getText() + "\" — "
                         + flatten(text);
@@ -164,7 +170,15 @@ public class CharacterFeedbackService {
         }
 
         claim.setUserFeedback(appendFeedbackEvent(claim.getUserFeedback(), kind, text, now));
-        claim.setUpdatedAt(now);
+        claim.setAnsweredAt(now);
+        if (KIND_TALAL.equals(kind) || KIND_NEM_TUDOM.equals(kind)) {
+            claim.setReviewedAt(now);
+        }
+        // A „Nem tudom” leaves updated_at alone: the council's publish guard compares it, so a tap during a nightly run
+        // must not abort the run (mezo-r36n9.362). The other answers really change the claim.
+        if (!KIND_NEM_TUDOM.equals(kind)) {
+            claim.setUpdatedAt(now);
+        }
         claimRepository.save(claim);
 
         writeObservation(owner, claim, observationText, salience, now);
