@@ -8,12 +8,27 @@ struct ChatDrawer: View {
     let threads: [ChatThread]
     let openId: String?
     let onOpen: (ChatThread) -> Void
+    let onOpenHit: (ChatSearchHit) -> Void
     let onNew: () -> Void
     let onRename: (ChatThread, String) -> Void
     let onDelete: (ChatThread, Bool) -> Void
     let onSettings: () -> Void
     let onClose: () -> Void
     @State private var search = ""
+    /// mezo-r36n9.315: words + meaning from the server; offline falls back to the title filter below.
+    @State private var finder: ChatSearchModel
+
+    init(threads: [ChatThread], openId: String?, search: @escaping @Sendable (String) async throws -> ChatSearchResult,
+         onOpen: @escaping (ChatThread) -> Void, onOpenHit: @escaping (ChatSearchHit) -> Void, onNew: @escaping () -> Void,
+         onRename: @escaping (ChatThread, String) -> Void, onDelete: @escaping (ChatThread, Bool) -> Void,
+         onSettings: @escaping () -> Void, onClose: @escaping () -> Void) {
+        self.threads = threads; self.openId = openId; self.onOpen = onOpen; self.onOpenHit = onOpenHit; self.onNew = onNew
+        self.onRename = onRename; self.onDelete = onDelete; self.onSettings = onSettings; self.onClose = onClose
+        _finder = State(initialValue: ChatSearchModel(search: search))
+    }
+
+    /// The server's results replace the groups (not while offline).
+    private var showsResults: Bool { ChatSearchModel.isActive(search) && finder.phase != .offline }
     @State private var renaming: ChatThread?
     @State private var newTitle = ""
     @State private var deleting: ChatThread?
@@ -33,6 +48,10 @@ struct ChatDrawer: View {
                         Image(systemName: "magnifyingglass").foregroundStyle(VK.ink3)
                         TextField("", text: $search, prompt: Text("Keresés").foregroundStyle(VK.ink3))
                             .foregroundStyle(VK.ink)
+                            .autocorrectionDisabled()
+                        if finder.phase == .searching {
+                            ProgressView().controlSize(.small).tint(VK.ink3).accessibilityLabel("Keresés folyamatban")
+                        }
                     }
                     .font(.body).padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(VK.track))
                     Button(action: onNew) {
@@ -42,7 +61,13 @@ struct ChatDrawer: View {
                     .buttonStyle(.plain).accessibilityLabel("Új beszélgetés")
                 }
                 ScrollView {
+                    if showsResults {
+                        ChatSearchResults(model: finder, title: title(of:), onOpen: onOpenHit)
+                    } else {
                     VStack(alignment: .leading, spacing: 14) {
+                        if finder.phase == .offline && ChatSearchModel.isActive(search) {
+                            Text("Net nélkül csak a címekben keresek").font(.footnote).foregroundStyle(VK.ink3)
+                        }
                         group("Napok", shown.filter { $0.daily && !$0.web })
                         group("Külön beszélgetések", shown.filter { !$0.daily && !$0.web })
                         group("Korábban, a webes appban", shown.filter(\.web))
@@ -52,8 +77,15 @@ struct ChatDrawer: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .scrollIndicators(.hidden)
+                .onChange(of: search) { _, now in finder.update(now) }
+                #if DEBUG
+                .onAppear {   // `-previewSearch <text>` opens the drawer already searching
+                    if let q = UserDefaults.standard.string(forKey: "previewSearch"), search.isEmpty { search = q }
+                }
+                #endif
                 Button(action: onSettings) {
                     HStack(spacing: 12) {
                         VKBoopFace(size: 26)
@@ -113,6 +145,12 @@ struct ChatDrawer: View {
                 Button("Törlés", role: .destructive) { deleting = t }
             }
         }
+    }
+
+    /// The name a hit's conversation has in the list (a day's own one is called by its day).
+    private func title(of hit: ChatSearchHit) -> String {
+        if let t = threads.first(where: { $0.id == hit.conversationId }) { return ChatStore2Title.shown(t) }
+        return hit.conversationTitle?.isEmpty == false ? hit.conversationTitle! : "Beszélgetés"
     }
 
     static func when(_ date: Date) -> String {
