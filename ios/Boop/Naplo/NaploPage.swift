@@ -196,9 +196,9 @@ struct NaploPage: View {
         if !isToday, let review = dayReviews?.review(for: d) {
             NapErtekelesCard(review: review)
         }
-        NaploCheckinCard(checkIn: NaploCheckinSummary(ledger.checkIns), calendar: env.calendar,
-                         evening: isToday && BoopClock.now().hourOf(env.calendar) >= 18, isToday: isToday,
-                         onCheckIn: { openPick(.cover(.checkin)) }, onClose: { openPick(.cover(.este)) })
+        NaploFourScene(moments: NaploSpikeData.moments, onFill: { openPick(.cover(.checkin)) })
+            .padding(.horizontal, -16)
+        NaploAverageCarousel(items: NaploSpikeData.averages).padding(.horizontal, -16)
 
         VKSectionTitle(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual").padding(.top, 8)
         manualRows(env, day: d, isToday: isToday)
