@@ -140,7 +140,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### boop
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-10, in-progress) ·
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-11, in-progress) ·
   [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
@@ -211,7 +211,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### character
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-10, shipped)
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-11, shipped)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/character`
   - **sub-features:** `detector`
@@ -220,15 +220,16 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CharacterCouncilEditionEntity`→`character_council_edition`, `CharacterDimensionEntity`→`character_dimension`,
     `CharacterMaturityWeekEntity`→`character_maturity_week`, `CharacterObservationEntity`→`character_observation`,
     `CharacterPortraitRevisionEntity`→`character_portrait_revision`, `CharacterReplyEntity`→`character_reply`,
-    `CharacterRunEntity`→`character_run`, `TeamChatExceptionEntity`→`team_chat_exception`,
-    `TeamChatExceptionHitEntity`→`team_chat_exception_hit`, `TeamChatLineEntity`→`team_chat_line`,
-    `TeamChatThreadEntity`→`team_chat_thread`, `TeamEditionEntity`→`team_edition`,
-    `TeamEditionPostEntity`→`team_edition_post`
+    `CharacterRunEntity`→`character_run`, `CharacterSzakertokDayEntity`→`character_szakertok_day`,
+    `TeamChatExceptionEntity`→`team_chat_exception`, `TeamChatExceptionHitEntity`→`team_chat_exception_hit`,
+    `TeamChatLineEntity`→`team_chat_line`, `TeamChatThreadEntity`→`team_chat_thread`,
+    `TeamEditionEntity`→`team_edition`, `TeamEditionPostEntity`→`team_edition_post`
   - **repositories:** `CharacterClaimRepository`, `CharacterClaimRevisionRepository`, `CharacterConferenceRepository`,
     `CharacterCouncilEditionRepository`, `CharacterDimensionRepository`, `CharacterMaturityWeekRepository`,
     `CharacterObservationRepository`, `CharacterPortraitRevisionRepository`, `CharacterReplyRepository`,
-    `CharacterRunRepository`, `TeamChatExceptionHitRepository`, `TeamChatExceptionRepository`,
-    `TeamChatLineRepository`, `TeamChatThreadRepository`, `TeamEditionPostRepository`, `TeamEditionRepository`
+    `CharacterRunRepository`, `CharacterSzakertokDayRepository`, `TeamChatExceptionHitRepository`,
+    `TeamChatExceptionRepository`, `TeamChatLineRepository`, `TeamChatThreadRepository`, `TeamEditionPostRepository`,
+    `TeamEditionRepository`
   - **services:** `CharacterBootstrapService`, `CharacterClaimRevisionService`, `CharacterConferenceJob`,
     `CharacterConferenceService`, `CharacterConfidenceWords`, `CharacterCoreCatalog`, `CharacterCouncilBudget`,
     `CharacterCouncilEvidenceTools`, `CharacterCouncilJob`, `CharacterCouncilPeriodTools`,
@@ -267,26 +268,27 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `ProteinTrainingMismatchDetector`, `RestartPatternDetector`, `RetroLoggingRatioDetector`, `RirCalibrationDetector`,
     `RunDetectorKeysEnvelope`, `RunExpertKeysEnvelope`, `SelfCalibrationDetector`, `SleepNeedDetector`,
     `SleepPerformanceChainDetector`, `SorenessRecoveryDetector`, `SportInterferenceDetector`,
-    `StackSkipPatternDetector`, `StreakBreakResponseDetector`, `TeamCharacter`, `TeamChatActionsEnvelope`,
-    `TeamChatBudget`, `TeamChatCast`, `TeamChatContext`, `TeamChatContextBlock`, `TeamChatExceptionMatcher`,
-    `TeamChatExceptionService`, `TeamChatExpiryJob`, `TeamChatInterventionKeyAdapter`, `TeamChatKnowledgeAdapter`,
-    `TeamChatKnowledgePort`, `TeamChatLines`, `TeamChatPushPolicy`, `TeamChatQuietHours`, `TeamChatReads`,
-    `TeamChatReplyDecision`, `TeamChatReplyDraft`, `TeamChatReplyService`, `TeamChatReplyVoiceWriter`,
-    `TeamChatService`, `TeamChatVoiceWriter`, `TeamEditionReads`, `TeamEditionService`, `TrailingWindow`,
-    `UnderLoggingDetector`, `VoicedGuest`, `VoicedText`, `WeekendGapDetector`
-- **Contract** `api/feature/character/character.yml` — 23 operations
+    `StackSkipPatternDetector`, `StreakBreakResponseDetector`, `SzakertokCardPicker`, `SzakertokCatalog`,
+    `SzakertokFeedService`, `TeamCharacter`, `TeamChatActionsEnvelope`, `TeamChatBudget`, `TeamChatCast`,
+    `TeamChatContext`, `TeamChatContextBlock`, `TeamChatExceptionMatcher`, `TeamChatExceptionService`,
+    `TeamChatExpiryJob`, `TeamChatInterventionKeyAdapter`, `TeamChatKnowledgeAdapter`, `TeamChatKnowledgePort`,
+    `TeamChatLines`, `TeamChatPushPolicy`, `TeamChatQuietHours`, `TeamChatReads`, `TeamChatReplyDecision`,
+    `TeamChatReplyDraft`, `TeamChatReplyService`, `TeamChatReplyVoiceWriter`, `TeamChatService`, `TeamChatVoiceWriter`,
+    `TeamEditionReads`, `TeamEditionService`, `TrailingWindow`, `UnderLoggingDetector`, `VoicedGuest`, `VoicedText`,
+    `WeekendGapDetector`
+- **Contract** `api/feature/character/character.yml` — 25 operations
   - **endpoints:** GET /api/character · GET /api/character/dimension/{key} · GET /api/character/experts ·
     GET /api/character/feed · POST /api/character/bootstrap · GET /api/character/conference ·
-    POST /api/character/conference · GET /api/character/runs · GET /api/character/edition ·
-    GET /api/character/maturity-history · GET /api/character/run/{runId} ·
-    GET /api/character/conference/{conferenceId} · GET /api/character/replies · POST /api/character/replies ·
-    POST /api/character/replies/{replyId}/retry · GET /api/character/council ·
+    POST /api/character/conference · GET /api/character/szakertok/today · GET /api/character/szakertok ·
+    GET /api/character/runs · GET /api/character/edition · GET /api/character/maturity-history ·
+    GET /api/character/run/{runId} · GET /api/character/conference/{conferenceId} · GET /api/character/replies ·
+    POST /api/character/replies · POST /api/character/replies/{replyId}/retry · GET /api/character/council ·
     GET /api/character/claims/{claimId}/revisions · POST /api/character/revisions/{revisionId}/undo ·
     GET /api/character/team-chat · POST /api/character/team-chat/threads/{threadId}/reply ·
     POST /api/character/team-chat/threads/{threadId}/apply/{actionKey} ·
     POST /api/character/team-chat/threads/{threadId}/answer ·
     DELETE /api/character/team-chat/threads/{threadId}/remembered
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 69 IT + 27 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 70 IT + 28 unit
   - **ITs:** `CharacterApiCompanionOffIT`, `CharacterApiIT`, `CharacterApiSwitchOffIT`, `CharacterBootstrapIT`,
     `CharacterBootstrapMemoryDisabledIT`, `CharacterBootstrapMemoryIT`, `CharacterClaimRevisionIT`,
     `CharacterClaimTemporalIT`, `CharacterConferenceJobIT`, `CharacterConferenceListIT`,
@@ -301,11 +303,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CharacterSignalReadsIT`, `CharacterWeeklySynthesisIT`, `ClaimLifecycleIT`, `ConferenceDeliberationEnvelopeIT`,
     `EditionCandidateCollectorIT`, `EditionVoiceWriterIT`, `KonziliumCrossTalkBudgetIT`, `KonziliumCrossTalkRoundIT`,
     `KonziliumProposalRoundIT`, `KonziliumUserFeedbackIT`, `KonziliumVerdictRoundIT`, `PortraitWriterNameIT`,
-    `TeamChatAnswerControllerIT`, `TeamChatApiSwitchOffIT`, `TeamChatBudgetIT`, `TeamChatCatchUpLockOrderIT`,
-    `TeamChatContextIT`, `TeamChatControllerIT`, `TeamChatExceptionIT`, `TeamChatKnowledgeAdapterIT`,
-    `TeamChatListenerActorIT`, `TeamChatProductionSwitchIT`, `TeamChatReplyIT`, `TeamChatRepositoryIT`,
-    `TeamChatServiceIT`, `TeamChatSwitchOffIT`, `TeamChatVoiceOutsideTransactionIT`, `TeamEditionReadsIT`,
-    `TeamEditionSchemaIT`, `TeamEditionServiceIT`, `TeamEditionServiceSwitchOffIT`
+    `SzakertokFeedIT`, `TeamChatAnswerControllerIT`, `TeamChatApiSwitchOffIT`, `TeamChatBudgetIT`,
+    `TeamChatCatchUpLockOrderIT`, `TeamChatContextIT`, `TeamChatControllerIT`, `TeamChatExceptionIT`,
+    `TeamChatKnowledgeAdapterIT`, `TeamChatListenerActorIT`, `TeamChatProductionSwitchIT`, `TeamChatReplyIT`,
+    `TeamChatRepositoryIT`, `TeamChatServiceIT`, `TeamChatSwitchOffIT`, `TeamChatVoiceOutsideTransactionIT`,
+    `TeamEditionReadsIT`, `TeamEditionSchemaIT`, `TeamEditionServiceIT`, `TeamEditionServiceSwitchOffIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `ChallengePopulator`,
     `CharacterClaimRevisionPopulator`, `CharacterCouncilPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`,
     `DailySummaryPopulator`, `DatabasePopulator`, `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`,
@@ -319,7 +321,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### companion
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-10, shipped) ·
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-11, shipped) ·
   [docs/features/companion.md](features/companion.md) (updated 2026-12-10, mixed) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-10, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
@@ -604,7 +606,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### dayclose
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-10, in-progress) ·
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-11, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-10, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
@@ -1554,7 +1556,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### wearable
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-10, in-progress) ·
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-11, in-progress) ·
   [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`
