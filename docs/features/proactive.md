@@ -3965,6 +3965,7 @@ integration level), `frontend/src/app/router.weeklyRedirect.test.tsx` (the `/ins
   companion/people, this generator already has an unconditional compile-time dependency on training
   data through other seams, so a plain `@Autowired`-style field is consistent with the existing
   pattern rather than a new fail-open case to reason about.
+- **Learning pause — batch gates (mezo-rrjxe, "Most ne tanulj").** A persisted narrative is never produced over a week a pause touched: `WeeklyReviewGenerator.generate` returns null, `WeeklyLessonService.propose` proposes nothing, `MemoirJob`, `WeeklySuggestionJob` (previous week) and `PredictionJob` generation skip the user; `DayReviewWarmupJob` does not pre-write a paused day, and `ProfileAssemblerJob` / `QuarterlyReviewJob` do not run while a pause covers today. Numbers-only jobs (`ChallengeJob`, `ExperimentJob`, `CompanionMessageJob`, `AdaptiveReviewJob`) are classified NEUTRAL in `LearningPauseRegistryTest` with a reason each; `FeedbackLearningJob` is MAINTAINS because feedback is an explicit act. Gate test: `LearningPauseReviewsIT`.
 
 ## 10. Key files
 
