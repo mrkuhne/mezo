@@ -110,7 +110,7 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.patterns().minGroupN()).isEqualTo(3);
         assertThat(properties.patterns().reinforceCooldownDays()).isEqualTo(7);
         assertThat(properties.patterns().loadGymKgPerMin()).isEqualTo(100); // V3.4 derivált terhelés-skála
-        assertThat(properties.patterns().pairs()).hasSize(45); // V3.4 katalógus (8 v1 + 21 új) + 16 check-in 2.0 (mezo-ck2 15 + follow-up B: +day-score, meal-score→nova4)
+        assertThat(properties.patterns().pairs()).hasSize(53); // V3.4 katalógus (8 v1 + 21 új) + 16 check-in 2.0 (mezo-ck2 15 + follow-up B: +day-score, meal-score→nova4) + 8 óra/kapacitás (mezo-r36n9.321)
         assertThat(properties.patterns().pairs())
                 .allSatisfy(p -> assertThat(p.mechanism()).isNotBlank()); // mezo-18bx: miért figyeljük
         assertThat(properties.patterns().pairs().getFirst().key())
@@ -156,6 +156,12 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(byKey.get("day-score~checkin-day").metricA()).isEqualTo(MetricKey.DAY_SCORE);
         assertThat(byKey.get("day-score~checkin-day").metricB()).isEqualTo(MetricKey.CHECKIN_DAY);
         assertThat(byKey.get("day-score~checkin-day").lagDays()).isEqualTo(0);
+        // mezo-r36n9.321: the watch and the day capacity join the catalogue
+        assertThat(byKey.get("steps~next-sleep-quality").metricA()).isEqualTo(MetricKey.STEPS);
+        assertThat(byKey.get("steps~next-sleep-quality").lagDays()).isEqualTo(1);
+        assertThat(byKey.get("combined-load~next-day-resting-hr").metricB()).isEqualTo(MetricKey.RESTING_HR);
+        assertThat(byKey.get("hrv-ms~checkin-energy").metricA()).isEqualTo(MetricKey.HRV_MS);
+        assertThat(byKey.get("day-capacity-load~training-rpe").metricA()).isEqualTo(MetricKey.DAY_CAPACITY_LOAD);
         assertThat(byKey).containsKeys("sleep-quality~checkin-rested", "checkin-stress~checkin-craving",
                 "daily-protein~checkin-hunger", "meal-score~checkin-craving",
                 "training-monotony~checkin-motivation", "sleep-quality~checkin-motivation",
