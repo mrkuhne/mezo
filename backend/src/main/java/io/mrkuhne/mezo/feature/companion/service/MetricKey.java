@@ -72,7 +72,15 @@ public enum MetricKey {
     // (a DayEvaluationEngine alapja — csak a mai nap előtti napok, pontszám nélküli nap = nincs
     // adat), és a nap NOVA-besorolt kalóriájából a NOVA 4 (ultrafeldolgozott) százaléka.
     DAY_SCORE("napi pontszám (app)", "Napértékelés (lezárt napok)", MetricDomain.MIND),
-    NOVA4_KCAL_PCT("ultrafeldolgozott arány", "Étkezés-napló (NOVA-besorolás)", MetricDomain.FUEL);
+    NOVA4_KCAL_PCT("ultrafeldolgozott arány", "Étkezés-napló (NOVA-besorolás)", MetricDomain.FUEL),
+    // mezo-r36n9.321: the watch (Apple Health daily aggregates, daily_metric) and the day capacity join the search.
+    // A missing or zero reading is no data (a day the watch was off), never a real 0.
+    STEPS("lépésszám", "Óra (Apple Health)", MetricDomain.BODY),
+    RESTING_HR("nyugalmi pulzus", "Óra (Apple Health)", MetricDomain.BODY),
+    ACTIVE_KCAL("aktív energia", "Óra (Apple Health)", MetricDomain.TRAIN),
+    EXERCISE_MIN("mozgásperc", "Óra (Apple Health)", MetricDomain.TRAIN),
+    HRV_MS("szívritmus-változékonyság", "Óra (Apple Health)", MetricDomain.BODY),
+    DAY_CAPACITY_LOAD("a nap telítettsége", "Napi kapacitás (igény ÷ teherbírás)", MetricDomain.MIND);
 
     private final String labelHu;
     private final String sourceHu;

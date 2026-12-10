@@ -43,6 +43,7 @@ class MetricSeriesServiceIT extends AbstractIntegrationTest {
     @Autowired private WaterLogPopulator waterLogPopulator;
     @Autowired private TrainPopulator trainPopulator;
     @Autowired private MealPopulator mealPopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.DailyMetricPopulator dailyMetricPopulator;
 
     @Test
     void testSeries_shouldReturnQualityPerDayInsideWindow_whenSleepLogged() {
@@ -56,6 +57,23 @@ class MetricSeriesServiceIT extends AbstractIntegrationTest {
 
         assertThat(series).containsOnlyKeys(DAY, DAY.minusDays(1));
         assertThat(series.get(DAY)).isEqualTo(4.0);
+    }
+
+    @Test
+    void testSeries_shouldReadTheWatchPerDay_skippingDaysWithoutAReading() {
+        UUID owner = userPopulator.createUser().getId();
+        dailyMetricPopulator.createDay(owner, DAY, 9_500, 52);
+        dailyMetricPopulator.createDay(owner, DAY.minusDays(1), 4_200, 0); // no resting HR that day
+        dailyMetricPopulator.createDay(owner, DAY.plusDays(3), 7_000, 50); // outside
+
+        Map<LocalDate, Double> steps = metricSeriesService.series(owner, MetricKey.STEPS, DAY.minusDays(7), DAY);
+        Map<LocalDate, Double> restingHr = metricSeriesService.series(
+                owner, MetricKey.RESTING_HR, DAY.minusDays(7), DAY);
+
+        assertThat(steps).containsOnlyKeys(DAY, DAY.minusDays(1));
+        assertThat(steps.get(DAY)).isEqualTo(9_500.0);
+        assertThat(restingHr).containsOnlyKeys(DAY);
+        assertThat(restingHr.get(DAY)).isEqualTo(52.0);
     }
 
     @Test

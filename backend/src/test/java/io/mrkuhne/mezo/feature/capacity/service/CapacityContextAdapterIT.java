@@ -62,4 +62,32 @@ class CapacityContextAdapterIT extends AbstractIntegrationTest {
             assertThat(status.isRollbackOnly()).isFalse();
         });
     }
+
+    private static CapacityDayService.DayRead read(LocalDate date, double capacityUnits, double ratio) {
+        CapacityDay day = new CapacityDay(date, "rendben", ratio, false, 14, 0, true,
+            new DemandCalculator.Demand(ratio * capacityUnits, 0, 0, 0, java.util.List.of(), new double[19]),
+            new CapacityCalculator.Capacity(capacityUnits, java.util.List.of()), "");
+        return new CapacityDayService.DayRead(day, capacityUnits, null, null, null, null);
+    }
+
+    @Test
+    void theLoadSeriesKeepsDaysWithACapacityOnly() {
+        UUID owner = databasePopulator.populateUser("capacity-load-series@test.local");
+        LocalDate d = LocalDate.of(2026, 11, 23);
+        org.mockito.Mockito.doReturn(java.util.List.of(read(d, 10, 0.6), read(d.plusDays(1), 0, 0)))
+            .when(days).history(owner, d, d.plusDays(1));
+
+        assertThat(port.loadSeries(owner, d, d.plusDays(1))).containsExactly(java.util.Map.entry(d, 0.6));
+    }
+
+    @Test
+    void aFaultInTheLoadSeriesLeavesTheCallersTransactionCommittable() {
+        UUID owner = databasePopulator.populateUser("capacity-load-fault@test.local");
+        historyFailsInsideATransaction();
+
+        new TransactionTemplate(txManager).executeWithoutResult(status -> {
+            assertThat(port.loadSeries(owner, LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 29))).isEmpty();
+            assertThat(status.isRollbackOnly()).isFalse();
+        });
+    }
 }

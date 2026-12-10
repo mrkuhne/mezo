@@ -34,6 +34,9 @@ import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.feature.companion.port.CapacityContextPort;
+import io.mrkuhne.mezo.feature.wearable.entity.DailyMetricEntity;
+import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -95,6 +98,9 @@ public class MetricSeriesService {
     // Check-in 2.0 follow-up B: DayScoreService itself reads this service (sleep/XP series), so
     // the DAY_SCORE extractor resolves it lazily — a constructor dependency would be a cycle.
     private final ObjectProvider<DayScoreService> dayScoreService;
+    // mezo-r36n9.321: the watch's daily aggregates and the day capacity
+    private final DailyMetricRepository dailyMetricRepository;
+    private final ObjectProvider<CapacityContextPort> capacityContext;
 
     /**
      * The metric's per-day values inside {@code [from, to]} (inclusive). Reads traverse LAZY
@@ -161,7 +167,38 @@ public class MetricSeriesService {
             case CHECKIN_DAY -> checkIn(userId, from, to, CheckInEntity::getDayRating);
             case DAY_SCORE -> dayScore(userId, from, to);
             case NOVA4_KCAL_PCT -> nova4KcalPct(userId, from, to);
+            case STEPS -> wearable(userId, from, to, m -> positive(m.getSteps()));
+            case RESTING_HR -> wearable(userId, from, to, m -> positive(m.getRestingHr()));
+            case ACTIVE_KCAL -> wearable(userId, from, to, m -> positive(m.getActiveKcal()));
+            case EXERCISE_MIN -> wearable(userId, from, to, m -> positive(m.getExerciseMin()));
+            case HRV_MS -> wearable(userId, from, to, m -> m.getHrvMs() == null || m.getHrvMs().signum() <= 0
+                    ? null : m.getHrvMs().doubleValue());
+            case DAY_CAPACITY_LOAD -> capacityLoad(userId, from, to);
         };
+    }
+
+    /** mezo-r36n9.321: one daily_metric column per day; null / non-positive = the watch had nothing that day. */
+    private Map<LocalDate, Double> wearable(UUID userId, LocalDate from, LocalDate to,
+            java.util.function.Function<DailyMetricEntity, Double> value) {
+        Map<LocalDate, Double> out = new java.util.TreeMap<>();
+        for (DailyMetricEntity m : dailyMetricRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(
+                userId, from, to)) {
+            Double v = value.apply(m);
+            if (v != null) {
+                out.put(m.getDate(), v);
+            }
+        }
+        return out;
+    }
+
+    private static Double positive(Integer v) {
+        return v == null || v <= 0 ? null : v.doubleValue();
+    }
+
+    /** mezo-r36n9.321: the day's demand ÷ capacity through the capacity-owned port; empty when capacity is off. */
+    private Map<LocalDate, Double> capacityLoad(UUID userId, LocalDate from, LocalDate to) {
+        CapacityContextPort port = capacityContext.getIfAvailable();
+        return port == null ? Map.of() : port.loadSeries(userId, from, to);
     }
 
     /** Reflexió S1: the mean of a day's `sure` text signals — empty when the switch is off. */
