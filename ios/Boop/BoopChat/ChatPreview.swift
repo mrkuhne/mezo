@@ -43,6 +43,11 @@ enum ChatPreview {
                             "A vállad hajlamos a túlterhelésre", "Reggel szívesebben edzel, ha előtte ettél",
                             "A kávé délután rontja az alvásodat", "Hétvégén később fekszel", "A célod az erőnlét megtartása",
                             "Laktózt kerülsz", "Futás után rosszabbul alszol", "Az ugrásoknál a térded érzékeny"],
+                    council: [
+                        ChatCouncilLine(expert: "Alvásszakértő", verdict: "Hat óra alatti éjszaka után az esti edzésed rendre rövidebb lesz."),
+                        ChatCouncilLine(expert: "Edző", verdict: "A sűrű napokon a tervezettnél egy-két sorozattal kevesebb is elég."),
+                        ChatCouncilLine(expert: "Szkeptikus", verdict: "Két hasonló nap még kevés ahhoz, hogy biztosra mondjuk."),
+                    ],
                     followUps: ["Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet"],
                     turnUserMessageId: "p-q1")
     }
