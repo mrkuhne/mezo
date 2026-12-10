@@ -31,6 +31,8 @@ struct CheckinQuestionScreen: View {
     let onToggle: (String) -> Void
     let onQuickExit: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View { question }
 
     private var q: CheckInQuestion { questions[min(index, questions.count - 1)] }
@@ -40,17 +42,23 @@ struct CheckinQuestionScreen: View {
 
     private var question: some View {
         GeometryReader { geo in
-            let dial = min(geo.size.width * 0.62, 290)
+            // a short screen at the largest type (iPhone SE, AX sizes): the figure steps aside and the dial shrinks, so
+            // the question, the dial and the buttons all stay on the page (it does not scroll)
+            let tight = typeSize >= .accessibility1 && geo.size.height < 760
+            let dial = tight ? min(geo.size.width * 0.5, geo.size.height * 0.3) : min(geo.size.width * 0.62, 290)
             ZStack {
                 CheckinMeshGround(look: look)
                     .animation(.easeInOut(duration: 0.6), value: index)
                 VStack(spacing: 0) {
                     topBar
                     header
+                        .dynamicTypeSize(...(tight ? DynamicTypeSize.accessibility1 : .accessibility5))
                         .id(index).transition(.opacity)
-                    CheckinFigure(kind: look.figure, value: gateShown ? 1 : value, hue: look.strong, variant: picked.last)
-                        .padding(.top, 8)
-                        .id("fig\(index)").transition(.scale(scale: 0.8).combined(with: .opacity))
+                    if !tight {
+                        CheckinFigure(kind: look.figure, value: gateShown ? 1 : value, hue: look.strong, variant: picked.last)
+                            .padding(.top, 8)
+                            .id("fig\(index)").transition(.scale(scale: 0.8).combined(with: .opacity))
+                    }
                     Spacer(minLength: 0)
                     if gateShown { gate } else { answerArea(dial: showsChips ? dial * 0.72 : dial) }
                     if let problem = problem {
@@ -158,12 +166,14 @@ struct CheckinQuestionScreen: View {
                     }
                 }
                 .padding(.horizontal, 20).padding(.bottom, 6)
+                // chips share a fixed page with the dial and the buttons: past AX1 they would push the buttons off
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .sensoryFeedback(.selection, trigger: picked)
                 if q.kind == .pain {
                     Text("Hol fáj? Aztán: mennyire?").font(.footnote).foregroundStyle(.white.opacity(0.75))
                 }
             }
-            CheckinDial(value: value, label: q.label, hue: look.hue, size: dial) { onSetValue($0) }
+            CheckinDial(value: value, label: q.label, hue: look.hue, size: dial, low: q.low, high: q.high) { onSetValue($0) }
             HStack { Text(q.low); Spacer(); Text(q.high) }
                 .font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.8))
                 .padding(.horizontal, 40).padding(.top, -6)

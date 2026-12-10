@@ -66,6 +66,11 @@ struct CheckinDial: View {
     let label: String
     let hue: VKHue
     let size: CGFloat
+    /// The two ends' words, read to VoiceOver (the on-screen anchors are hidden from it).
+    var low: String? = nil
+    var high: String? = nil
+    /// False while nothing is picked yet (the evening balance): VoiceOver hears „még nincs megadva".
+    var chosen = true
     let onChange: (Int) -> Void
     @State private var dragBase: Int?
 
@@ -91,7 +96,8 @@ struct CheckinDial: View {
             .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.45), trigger: value)
             .accessibilityElement()
             .accessibilityLabel(label)
-            .accessibilityValue("\(value) a 10-ből")
+            .accessibilityValue(Self.spokenValue(value, chosen: chosen))
+            .accessibilityHint(low.flatMap { l in high.map { Self.anchorsHint(low: l, high: $0) } } ?? "")
             .accessibilityAdjustableAction { dir in
                 switch dir {
                 case .increment: onChange(min(10, value + 1))
@@ -100,6 +106,10 @@ struct CheckinDial: View {
                 }
             }
     }
+
+    static func anchorsHint(low: String, high: String) -> String { "1: \(low), 10: \(high)" }
+
+    static func spokenValue(_ value: Int, chosen: Bool) -> String { chosen ? "\(value) a 10-ből" : "még nincs megadva" }
 
     /// The value under a tap on the 270° arc that starts at 135° (the bottom-left).
     static func tapValue(_ p: CGPoint, size: CGFloat) -> Int {

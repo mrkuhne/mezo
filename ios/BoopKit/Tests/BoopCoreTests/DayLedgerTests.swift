@@ -200,4 +200,23 @@ final class DayLedgerTests {
         store.merge(server: server, fetchedAt: at(22, 5))
         #expect(store.ledger(for: date).close?.journalText == "Jó nap volt.")
     }
+
+    /// Final review #1 (mezo-r36n9.340): the server's close knows only the 1–5 rating; after a refresh the balance
+    /// must come back from the evening check-in, or a later journal relink would send the rating and move it.
+    @Test func serverCloseGetsTheBalanceFromTheEveningCheckIn() {
+        let closeId = UUID(), journalId = UUID()
+        var local = DayLedger(date: date)
+        local.close = LedgerClose(id: closeId, capturedAt: at(21, 0), eveningEnergy: 6, dayRating: 4, journalId: journalId,
+                                  dayBalance: 7)
+        var server = DayLedger(date: date)
+        server.close = LedgerClose(id: closeId, capturedAt: at(21, 0), eveningEnergy: 6, dayRating: 4)
+        server.checkIns = [LedgerCheckIn(id: closeId, slot: "20:00", capturedAt: at(21, 0), values: ["energy": 6, "day": 7])]
+        let out = local.merged(with: server, fetchedAt: at(22, 0))
+        #expect(out.close?.dayBalance == 7)
+        #expect(out.close?.journalId == journalId)
+
+        var web = DayLedger(date: date)
+        web.close = LedgerClose(id: UUID(), capturedAt: at(21, 0), eveningEnergy: nil, dayRating: 3, web: true)
+        #expect(DayLedger(date: date).merged(with: web, fetchedAt: at(22, 0)).close?.dayBalance == nil)
+    }
 }

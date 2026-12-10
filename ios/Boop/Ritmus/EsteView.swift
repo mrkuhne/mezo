@@ -196,7 +196,8 @@ struct EsteView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             CheckinFigure(kind: look.figure, value: v, hue: look.strong)
                 .frame(height: 120).scaleEffect(0.85)
-            CheckinDial(value: v, label: "A nap mérlege", hue: look.hue, size: 190) { k in
+            CheckinDial(value: v, label: "A nap mérlege", hue: look.hue, size: 190, low: "Nagyon rossz", high: "Nagyon jó",
+                        chosen: flow.balance != nil) { k in
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { flow.pickBalance(k) }
             }
             .opacity(flow.balance == nil ? 0.6 : 1)

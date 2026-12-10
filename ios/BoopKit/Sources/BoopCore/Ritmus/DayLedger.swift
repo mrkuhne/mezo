@@ -153,6 +153,12 @@ public struct DayLedger: Codable, Equatable, Sendable {
             fresh.journalId = linked
             out.close = fresh
         }
+        // The server's close carries only the 1–5 rating; „A nap mérlege" 1–10 lives in the evening check-in's `day`
+        // (mezo-r36n9.340). Without it a later journal relink would resend the rating and move the balance.
+        if !keepLocalClose, out.close?.dayBalance == nil, out.close?.web != true,
+           let day = out.checkIns.last(where: { $0.slot == "20:00" })?.values["day"] {
+            out.close?.dayBalance = day
+        }
         let linkedJournal = (out.close?.journalText ?? "").isEmpty ? out.close?.journalId : nil
         let keptJournal = journal.filter {
             $0.pending || $0.id == linkedJournal || (!serverJournalIds.contains($0.id) && $0.capturedAt > fetchedAt)
