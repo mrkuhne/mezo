@@ -4262,5 +4262,16 @@
     "mit_kapsz": "Ahogy a tárcsán 1-től 10-ig húzod az ujjad, minden lépésnél jól érezhető kattanást érzel a telefonban (eddig nem rezgett).",
     "session": "Boop — napi négy bejelentkezés",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.352": {
+    "cim": "Az Egyedi edzés összerakója olyan, mint a mezociklus-építőé, technikákkal",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Edzés"
+    ],
+    "mit_kapsz": "Az egyedi edzésed szerkesztője ugyanaz lesz, mint a mezociklus-építő napszerkesztője: fent a színes fejlécben a név és az összesítő (perc, gyakorlat, technika, sorozat, izomsávok), alatta gyakorlatonként állítható sorozat, ismétlés, tartalék, és minden gyakorlatra tehetsz speciális technikát vagy kihívást. Edzés közben a lejátszó végre is hajtja.",
+    "session": "Edzés — egyedi edzés összerakó",
+    "szulo": "mezo-r36n9"
   }
 }

@@ -312,12 +312,16 @@ public class WorkoutService {
         TrainingStyle runStyle = activeMeso != null && activeMeso.getId().equals(day.getMesocycleId())
             ? TrainingStyle.fromWire(activeMeso.getTrainingStyle()) : null;
         CatalogAttributes.Lookup stability = exerciseStyler.lookupRows(exercises, runStyle != null);
-        boolean techniquesOn = activeMeso != null && activeMeso.isTechniquesEnabled()
-            && activeMeso.getId().equals(day.getMesocycleId());
+        // A custom workout (mezo-r36n9.352) carries the techniques he set on it, run or no run; the safety overlays
+        // below still win, and so does the run's deload week, which already lightens a custom day's sets.
+        boolean customDay = "custom".equals(day.getOrigin());
+        boolean techniquesOn = customDay || (activeMeso != null && activeMeso.isTechniquesEnabled()
+            && activeMeso.getId().equals(day.getMesocycleId()));
         // The rules are checked on write, but catalog attributes can change later (an edited row, a deploy's
         // catalog reload, a template start): re-check the picks at prescription time, one batched read.
         Set<UUID> invalidPicks = techniquesOn ? invalidPicks(entries) : Set.of();
-        Set<UUID> sportSuppressed = techniquesOn ? sportDaySuppressed(createdBy, activeMeso, entries) : Set.of();
+        Set<UUID> sportSuppressed = techniquesOn && !customDay
+            ? sportDaySuppressed(createdBy, activeMeso, entries) : Set.of();
         // Weekly pin (volume engine v2 S3, spec §6.4): a weight/rep line he kept in this week's proposal holds
         // that exercise at last week's load — the same hold-only knob readiness and the comeback use. Only on
         // a day of the active run, with the engine and the prescription on; failure-isolated (unpinned).

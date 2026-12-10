@@ -3451,5 +3451,17 @@
     "valasztas": "Az éjszaka kiszűrt életesemény-jelöltek (például költözés, új munkahely) ugyanott jelennek meg, mint a tények, közös legfeljebb 5-ös korláttal, Igen · Nem · Pontosítom gombbal.",
     "miert": "Eddig sehol nem kérdezte meg őket az app, és 30 nap után maguktól törlődtek (kárba ment AI-munka). A tulajdonos: „kerüljön be az ezt tanultam rólad részbe a kérdés”.",
     "kovetkezmeny": "A tudásháló és a chat háttere újra nő a jóváhagyott eseményekből."
+  },
+  "d-2026-12-10-egyedi-edzes-epito": {
+    "cim": "Az Egyedi edzés szerkesztője a mezociklus-építő napszerkesztője, technikákkal",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Edzés"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Az egyedi edzést ugyanazzal a szerkesztővel állítod össze, mint a mezociklus egy napját; a speciális technikák ugyanazokkal a szabályokkal választhatók, mint az építőben (a nem ajánlottak halványak, indoklással); az összesítő nem kártya, hanem a színes fejlécben van, mint a főoldalakon.",
+    "miert": "A régi szerkesztő egy egyszerű lista volt fix 3 × 8–12-vel, technika nélkül. A tulajdonos: „ugyanolyan legyen mint az edzés összerakója a mezo buildernek és legyen benne speciális technika minden”; a technikáknál „Mint az építőben”; a mintán „felül az összesítő ne legyen kártya hanem hero legyen kis háttérrel mint a főoldalakon”.",
+    "kovetkezmeny": "A szerver egyedi edzésnél is átadja a technikát a lejátszónak (kímélő módban és könnyítős napon kimarad). A két szerkesztő ugyanazokból a darabokból áll, nem csúszhat szét."
   }
 }

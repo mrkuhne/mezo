@@ -193,4 +193,60 @@ class CustomWorkoutIT extends AbstractIntegrationTest {
         assertThat(summaries.get(0).getOrigin().getValue()).isEqualTo("custom");
         assertThat(summaries.get(0).getTitle()).isEqualTo("Pihenőnapi felső");
     }
+
+    // --- mezo-r36n9.352: a custom workout's technique reaches the player -------------------------------------
+
+    @Autowired private io.mrkuhne.mezo.feature.train.repository.ExerciseCatalogRepository catalogRepository;
+    @Autowired private io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator recovery;
+
+    private CustomWorkoutResponse customWithTechnique(UUID user, boolean challenge) {
+        GymExerciseInput fly = GymExerciseInput.builder()
+            .name("Kábeles tárogatás").muscle("chest-mid")
+            .warmupSets(0).workingSets(3).repMin(10).repMax(12).targetRIR(1)
+            .type(GymExerciseInput.TypeEnum.ISOLATION)
+            .catalogId(catalogRepository.findBySlug("cable-fly").orElseThrow().getId())
+            .technique(io.mrkuhne.mezo.api.dto.Technique.REST_DROP)
+            .techniqueSource(io.mrkuhne.mezo.api.dto.TechniqueSource.OWNER)
+            .challenge(challenge)
+            .build();
+        return trainService.createCustomWorkout(user,
+            CustomWorkoutUpsertRequest.builder().name("Technikás").exercises(List.of(fly)).build());
+    }
+
+    private static io.mrkuhne.mezo.api.dto.TodayExercise only(io.mrkuhne.mezo.api.dto.WorkoutTodayResponse res) {
+        assertThat(res.getExercises()).hasSize(1);
+        return res.getExercises().get(0);
+    }
+
+    @Test
+    void testGetToday_shouldCarryTechnique_whenCustomWorkoutHasOne() {
+        UUID user = databasePopulator.populateUser("custom-technique@test.local");
+        CustomWorkoutResponse cw = customWithTechnique(user, false);
+        var t = only(workoutService.getToday(user, cw.getId()));
+        assertThat(t.getTechnique()).isEqualTo(io.mrkuhne.mezo.api.dto.Technique.REST_DROP);
+        var working = t.getPrescribedSets().stream()
+            .filter(s -> s.getKind() == io.mrkuhne.mezo.api.dto.PrescribedSet.KindEnum.WORKING).toList();
+        assertThat(working.get(working.size() - 1).getTechnique()).isEqualTo(io.mrkuhne.mezo.api.dto.Technique.REST_DROP);
+    }
+
+    @Test
+    void testGetToday_shouldCarryChallenge_whenCustomWorkoutHasOne() {
+        UUID user = databasePopulator.populateUser("custom-challenge@test.local");
+        CustomWorkoutResponse cw = customWithTechnique(user, true);
+        var t = only(workoutService.getToday(user, cw.getId()));
+        assertThat(t.getChallenge()).isTrue();
+    }
+
+    @Test
+    void testGetToday_shouldDropTechnique_whenComebackDay() {
+        UUID user = databasePopulator.populateUser("custom-comeback@test.local");
+        CustomWorkoutResponse cw = customWithTechnique(user, false);
+        recovery.ended(user, io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Reason.ILLNESS,
+            java.time.LocalDate.now().minusDays(4), java.time.LocalDate.now());
+        var res = workoutService.getToday(user, cw.getId());
+        assertThat(res.getComeback()).isNotNull();
+        var t = only(res);
+        assertThat(t.getTechnique()).isNull();
+        assertThat(t.getSkippedToday().getReason()).isEqualTo(io.mrkuhne.mezo.api.dto.SkippedTechnique.ReasonEnum.GENTLE);
+    }
 }
