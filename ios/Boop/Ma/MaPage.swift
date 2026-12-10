@@ -84,7 +84,7 @@ struct MaPage: View {
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .fullScreenCover(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin) } }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
-        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard()
+        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load()
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }

@@ -109,4 +109,46 @@ struct AHetedStoreTests {
         let otherAccount = Self.store(StubTransport(), flags: Self.tempFlags())
         #expect(!otherAccount.isDone && otherAccount.streak == 0)
     }
+
+    final class Clock: @unchecked Sendable { var date: Date; init(_ d: Date) { date = d } }
+
+    @Test func offlineIsDetectedOnAWeekWithoutTheMonth() async {
+        let stub = StubTransport()
+        for op in ["getMemoirArchive", "getWeeklyReview", "getMeWeek", "listPatterns", "listFactCandidates", "listGraphCandidates"] {
+            stub.on(op, .fail(URLError(.notConnectedToInternet)))
+        }
+        let s = Self.store(stub, clock: { AHetedLogicTests.at("2026-12-14 09:00") })   // reviews 12-07: no month this week
+        await s.load()
+        #expect(s.offline)
+    }
+
+    @Test func aNewWeekStartsFromItsOwnAnswers() async throws {
+        let stub = StubTransport(); Self.script(stub)
+        stub.on("decidePattern", .json(200, #"{"id":"p1"}"#))
+        let clock = Clock(Self.now)
+        let s = Self.store(stub, clock: { clock.date })
+        await s.load()
+        s.answer(try #require(s.current?.patterns.first), .watch)
+        try await Task.sleep(for: .milliseconds(250))
+        #expect(s.verdicts["p1"] == .watch)
+        clock.date = AHetedLogicTests.at("2026-12-14 09:00")
+        Self.script(stub)
+        stub.on("listPatterns", .json(200, #"[{"id":"p1","title":"Minta","status":"monitoring","belief":0.8,"lastDetectedAt":"2026-12-13T03:00:00Z"}]"#))
+        await s.load()
+        #expect(s.verdicts["p1"] == nil)
+        #expect(s.answered == 0)
+    }
+
+    @Test func flushSendsHeldAnswersAndEndsTheirUndo() async throws {
+        let stub = StubTransport(); Self.script(stub)
+        stub.on("decidePattern", .json(200, #"{"id":"p1"}"#))
+        let s = Self.store(stub, hold: .seconds(30))
+        await s.load()
+        s.answer(try #require(s.current?.patterns.first), .yes)
+        await s.flush()
+        #expect(s.pending.isEmpty)
+        #expect(stub.sent.contains { $0.path == "/api/companion/pattern/p1/decision" })
+        s.undo("p1")
+        #expect(s.verdicts["p1"] == .yes)
+    }
 }

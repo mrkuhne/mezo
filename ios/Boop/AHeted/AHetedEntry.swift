@@ -2,9 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// Whether the reviewed week has a Heti tanulás step: the Monday card exists, or he already reviewed it.
+/// Whether the reviewed week has a Heti tanulás step: that week's card exists, or he already reviewed it.
 @MainActor func ahHasHeti(_ store: AHetedStore, _ td: TestadatokStore?) -> Bool {
-    store.hetiReviewed || td?.card != nil
+    store.hetiReviewed || td?.card?.weekStart == store.reviewed
 }
 
 /// „3 minta · 5 dolog rólad · kb. 2 perc” — what waits, in words.

@@ -61,9 +61,12 @@ struct AHetedPage: View {
             if showsDock {
                 AHetedDock(done: store.done(hasHeti: hasHeti), total: store.steps(hasHeti: hasHeti),
                            locked: hasHeti && !store.hetiReviewed, onLocked: { jump = "heti" }) {
-                    let summary = store.closeWeek()
-                    Task { await testadatok?.dismissCard() }
-                    withAnimation(reduceMotion ? .easeInOut : .spring(duration: 0.6, bounce: 0.3)) { reward = summary }
+                    Task {
+                        await store.flush()   // answers still in their hold go out first, so the reward counts what landed
+                        let summary = store.closeWeek()
+                        await testadatok?.dismissCard()
+                        withAnimation(reduceMotion ? .easeInOut : .spring(duration: 0.6, bounce: 0.3)) { reward = summary }
+                    }
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .zIndex(1)

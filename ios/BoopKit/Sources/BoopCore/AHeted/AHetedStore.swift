@@ -50,6 +50,10 @@ public final class AHetedStore {
     @ObservationIgnored private let hold: Duration
     @ObservationIgnored private var askedAt: [String: Date] = [:]
     @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
+    /// Answers still inside their hold, so „Kész a hetem” can send them at once.
+    @ObservationIgnored private var held: [String: (ask: AHetedAsk, verdict: AHetedVerdict)] = [:]
+    /// The reviewed week `verdicts` belong to — a new week starts from its own saved answers.
+    @ObservationIgnored private var verdictWeek: String?
 
     static let endpoint = "aheted"
     public static let maxAge: TimeInterval = 120 * 86_400
@@ -91,7 +95,16 @@ public final class AHetedStore {
         let now = clock()
         if !force, let last = askedAt[week], now.timeIntervalSince(last) < Self.reaskAfter { return }
         askedAt[week] = now
-        if isReviewed { verdicts.merge(flags.answers[week] ?? [:]) { current, _ in current } }
+        if isReviewed {
+            if verdictWeek != week {
+                for task in tasks.values { task.cancel() }
+                tasks = [:]; held = [:]; pending = []
+                verdicts = flags.answers[week] ?? [:]
+                verdictWeek = week
+            } else {
+                verdicts.merge(flags.answers[week] ?? [:]) { current, _ in current }
+            }
+        }
         if weeks[week] == nil,
            let cached = await cache?.get(AHetedWeek.self, endpoint: Self.endpoint, date: week, maxAge: Self.maxAge) {
             weeks[week] = cached.value
@@ -122,7 +135,12 @@ public final class AHetedStore {
             await (memoirsR, reviewR, meWeekR, monthR, patternsR, factsR, eventsR)
 
         let results: [PlanFetchError?] = [memoirs.error, review.error, meWeek.error, month.error, patterns.error, facts.error, events.error]
-        offline = results.allSatisfy { $0 == .offline }
+        // Only the reads that really went out decide „offline” (the month is asked once a month, the decks only
+        // for the reviewed week).
+        var attempted: [PlanFetchError?] = [memoirs.error, review.error, meWeek.error, patterns.error]
+        if monthStart != nil { attempted.append(month.error) }
+        if isReviewed { attempted.append(events.error); if tudas != nil { attempted.append(facts.error) } }
+        offline = attempted.allSatisfy { $0 == .offline }
         if offline { askedAt[week] = nil; return }
 
         var w = weeks[week] ?? AHetedWeek(monday: week)
@@ -170,19 +188,35 @@ public final class AHetedStore {
         guard !offline else { return }
         verdicts[ask.id] = verdict
         pending.insert(ask.id)
+        held[ask.id] = (ask, verdict)
         tasks[ask.id]?.cancel()
         let hold = self.hold
         tasks[ask.id] = Task { [weak self] in
             try? await Task.sleep(for: hold)
             guard !Task.isCancelled else { return }
-            await self?.send(ask, verdict)
+            await self?.release(ask.id)
         }
     }
 
     public func undo(_ id: String) {
         guard pending.contains(id) else { return }
-        tasks[id]?.cancel(); tasks[id] = nil
+        tasks[id]?.cancel(); tasks[id] = nil; held[id] = nil
         pending.remove(id); verdicts[id] = nil
+    }
+
+    /// Sends every answer still inside its hold now (before „Kész a hetem” closes the week).
+    public func flush() async {
+        for id in Array(held.keys) {
+            tasks[id]?.cancel(); tasks[id] = nil
+            await release(id)
+        }
+    }
+
+    /// The hold is over: no more undo, the decision goes out.
+    private func release(_ id: String) async {
+        guard let (ask, verdict) = held.removeValue(forKey: id) else { return }
+        pending.remove(id)
+        await send(ask, verdict)
     }
 
     private func send(_ ask: AHetedAsk, _ verdict: AHetedVerdict) async {
@@ -199,11 +233,11 @@ public final class AHetedStore {
             case (.lifeEvent, .no): try await client?.decide(lifeEvent: ask.id, accept: false, refinedTitle: nil)
             case (.lifeEvent, _): try await client?.decide(lifeEvent: ask.id, accept: true, refinedTitle: nil)
             }
-            pending.remove(ask.id); tasks[ask.id] = nil
+            tasks[ask.id] = nil
             flags.answers[week, default: [:]][ask.id] = verdict
             saveFlags()
         } catch {
-            pending.remove(ask.id); tasks[ask.id] = nil; verdicts[ask.id] = nil
+            tasks[ask.id] = nil; verdicts[ask.id] = nil
             switch error {
             case .rejected, .notFound, .conflict:
                 // Decided elsewhere (or gone): it leaves the deck quietly.
@@ -241,6 +275,7 @@ public final class AHetedStore {
     public func seed(_ week: AHetedWeek, answered: Int = 0, heti: Bool = false, done: Set<String> = [], offline: Bool = false,
                      archive: [String] = []) {
         weeks[week.monday] = week
+        verdictWeek = week.monday
         let cycle: [AHetedVerdict] = [.yes, .watch, .yes, .yes, .no, .yes, .refined("Pontosítva"), .yes]
         for (i, ask) in week.asks.prefix(answered).enumerated() {
             verdicts[ask.id] = ask.isPattern ? cycle[i % 3] : (i % 4 == 2 ? .no : .yes)
