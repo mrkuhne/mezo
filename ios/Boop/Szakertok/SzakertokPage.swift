@@ -2,8 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// „Boop szakértői” (mezo-r36n9.362): who watches him, each expert's record, what they think of him now. S1 shows the
-/// hero, the records (empty until the first prediction resolves) and the current opinions with their answers.
+/// „Boop szakértői” (mezo-r36n9.362): who watches him, the running and closed experiments, each expert's record, what
+/// they think of him now. S2 fills the experiment sections; the records stay empty until the first prediction resolves.
 struct SzakertokPage: View {
     let store: SzakertokStore
     let onClose: () -> Void
@@ -21,6 +21,15 @@ struct SzakertokPage: View {
                         if page == nil && store.pageState == .failed {
                             retryRow
                         } else if let page, page.available {
+                            if let running = page.running {
+                                section("Futó kísérlet") { runningCard(running) }.id("futo")
+                            }
+                            if !page.closed.isEmpty {
+                                section("Lezárt kísérletek") {
+                                    VStack(spacing: 10) { ForEach(page.closed) { closedRow($0) } }
+                                }
+                                .id("lezart")
+                            }
                             section("Mérleg szakértőnként") { records(page.records) }.id("merleg")
                             section("Mostani véleményeik rólad") { opinions(page.opinions) }.id("velemeny")
                             if store.pageState == .failed || store.pageState == .offline { retryRow }
@@ -77,6 +86,53 @@ struct SzakertokPage: View {
                 .accessibilityAddTraits(.isHeader)
             content()
         }
+    }
+
+    // MARK: Experiments
+
+    /// The running experiment: whose it is, what it measures, the 14 dots. Answered on Ma, so nothing to tap here.
+    private func runningCard(_ e: SzExperimentData) -> some View {
+        let x = e.expert
+        return VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 14) {
+                    SzExpertOrb(expert: x, size: 40)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(e.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                        Text("\(x.name) · \(e.dayIndex ?? 0). nap a \(e.totalDays)-ból")
+                            .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        if let m = e.metricLabel {
+                            Label("Mérjük: \(m)", systemImage: "chart.line.uptrend.xyaxis").font(.footnote.weight(.medium))
+                                .foregroundStyle(VK.ink3)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                SzDayDots(days: e.days, expert: x)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func closedRow(_ e: SzExperimentData) -> some View {
+        let x = e.expert
+        let kept = e.decision == "kept"
+        return VKCard(padding: 16) {
+            HStack(alignment: .top, spacing: 14) {
+                SzExpertOrb(expert: x, size: 40)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(e.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                    if let outcome = e.outcome {
+                        Text(outcome).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Label(kept ? "Megtartottad" : "Elengedted", systemImage: kept ? "checkmark.circle" : "xmark.circle")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(kept ? x.light : VK.ink3)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(e.title), \(x.name). \(e.outcome ?? "") \(kept ? "Megtartottad" : "Elengedted").")
     }
 
     // MARK: Records

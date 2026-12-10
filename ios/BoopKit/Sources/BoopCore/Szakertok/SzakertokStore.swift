@@ -2,7 +2,8 @@ import Foundation
 import Observation
 
 /// The state behind Ma's „Szakértők” row and the „Boop szakértői” page (mezo-r36n9.362): cache first, fresh behind;
-/// an answer to an opinion shows at once, goes out online, and waits in the outbox when the net is away.
+/// an answer to an opinion, the experiment tick, the missing measurement and a decision about an experiment show at
+/// once, go out online, and wait in the outbox when the net is away.
 @MainActor @Observable
 public final class SzakertokStore {
     public enum LoadState: Equatable, Sendable { case idle, loading, ready, failed, offline }
@@ -15,6 +16,12 @@ public final class SzakertokStore {
     public private(set) var errorLine: String?
     /// What he answered to each opinion in this run — the page's chips show it.
     public private(set) var answers: [String: SzAnswer] = [:]
+    /// What he ticked in this run (experiment id → „Igen”), so a refresh keeps the dot while the answer is on its way.
+    public private(set) var ticks: [String: Bool] = [:]
+    /// The measurements he gave in this run (`experimentID|day`) — the card's extra row stays gone.
+    public private(set) var measured: Set<String> = []
+    /// What he decided about each experiment in this run.
+    public private(set) var decisions: [String: SzDecision] = [:]
 
     @ObservationIgnored private let client: SzakertokClient?
     @ObservationIgnored private let cache: ServerCache?
@@ -83,24 +90,90 @@ public final class SzakertokStore {
 
     // MARK: Answers
 
+    /// A copy of everything an answer changes, to roll back to when the server refuses it.
+    private struct Snapshot {
+        let today: SzakertokToday?, page: SzakertokPageData?, answers: [String: SzAnswer]
+        let ticks: [String: Bool], measured: Set<String>, decisions: [String: SzDecision]
+    }
+
+    private var snapshot: Snapshot {
+        Snapshot(today: today, page: page, answers: answers, ticks: ticks, measured: measured, decisions: decisions)
+    }
+
+    private func restore(_ s: Snapshot) {
+        today = s.today; page = s.page; answers = s.answers; ticks = s.ticks; measured = s.measured; decisions = s.decisions
+    }
+
     /// Shows the answer at once and sends it. A refusal rolls it back with a line; no net, a fault or a signed-out
     /// token queues it in the outbox (it is kept, sent later); a 409 or 404 (retired / gone already) is not an error.
     public func answer(claimID: String, kind: SzAnswer) async {
-        let before = (today: today, page: page, answer: answers[claimID])
-        errorLine = nil
+        let before = snapshot
         applyOptimistic(claimID: claimID, kind: kind)
-        guard let client else { await queue(claimID, kind, rollback: before); return }
-        do {
+        await submit(SzakertokAnswerPayload(action: "claim", ref: claimID, value: kind.wire), rollbackTo: before) { (client) async throws(PlanFetchError) in
             try await client.answerClaim(id: claimID, kind: kind.wire)
+        }
+    }
+
+    /// „Igen” / „Nem” on the running experiment's tick card: yesterday's dot fills at once.
+    public func tick(did: Bool) async {
+        guard let card = today?.cards.first(where: { $0.kind == .tick }), let id = card.experimentId,
+              let day = tickDay() else { return }
+        let before = snapshot
+        ticks[id] = did
+        mutateCards { c in
+            guard c.experimentId == id, c.kind == .tick else { return }
+            c.answered = true
+            if let i = c.dayIndex.map({ $0 - 1 }), let days = c.days, days.indices.contains(i) {
+                c.days?[i] = did ? .done : .missed
+            }
+        }
+        await submit(SzakertokAnswerPayload(action: "tick", ref: id, value: did ? "yes" : "no", day: day), rollbackTo: before) { (client) async throws(PlanFetchError) in
+            try await client.tick(experimentID: id, day: day, did: did, value: nil)
+        }
+    }
+
+    /// The one-tap row of a tick card: the measured value of the day after the ticked day. The row goes at once.
+    public func measure(_ value: Double) async {
+        guard let card = today?.cards.first(where: { $0.kind == .tick && $0.ask != nil }), let id = card.experimentId,
+              let day = tickDay() else { return }
+        let before = snapshot
+        measured.insert("\(id)|\(day)")
+        mutateCards { c in if c.experimentId == id, c.kind == .tick { c.ask = nil } }
+        let number = value.rounded() == value ? String(Int(value)) : String(value)
+        await submit(SzakertokAnswerPayload(action: "measure", ref: id, value: number, day: day), rollbackTo: before) { (client) async throws(PlanFetchError) in
+            try await client.tick(experimentID: id, day: day, did: nil, value: value)
+        }
+    }
+
+    /// Belevágok / Most nem on an offer, Megtartom / Elengedem / Még 7 nap on a result: the card shows „Rögzítve” at once.
+    public func decide(experimentID: String, _ decision: SzDecision) async {
+        let before = snapshot
+        decisions[experimentID] = decision
+        mutateCards { c in
+            if c.experimentId == experimentID, c.kind == .experimentOffer || c.kind == .experimentResult { c.answered = true }
+        }
+        await submit(SzakertokAnswerPayload(action: "decide", ref: experimentID, value: decision.rawValue), rollbackTo: before) { (client) async throws(PlanFetchError) in
+            try await client.decide(experimentID: experimentID, decision: decision)
+        }
+    }
+
+    /// Sends one answer: online → straight to the server; no net / signed out / a fault → the outbox; a 409 / 404 is
+    /// not an error; a refusal rolls back to the state before the tap.
+    private func submit(_ payload: SzakertokAnswerPayload, rollbackTo rollback: Snapshot,
+                        send: (SzakertokClient) async throws(PlanFetchError) -> Void) async {
+        errorLine = nil
+        guard let client else { await queue(payload, rollback: rollback); return }
+        do {
+            try await send(client)
             await persist()
         } catch {
             switch error {
             case .offline, .unauthorized, .server:
-                await queue(claimID, kind, rollback: before)
+                await queue(payload, rollback: rollback)
             case .conflict, .notFound:
                 await persist()
             case .rejected, .dayWorkoutRunning:
-                today = before.today; page = before.page; answers[claimID] = before.answer
+                restore(rollback)
                 errorLine = "Ezt most nem tudtam elmenteni, próbáld újra."
             }
         }
@@ -109,6 +182,7 @@ public final class SzakertokStore {
     public func clear() {
         generation += 1
         today = nil; page = nil; loadState = .idle; pageState = .idle; errorLine = nil; answers = [:]
+        ticks = [:]; measured = []; decisions = [:]
     }
 
     // MARK: Internals
@@ -126,21 +200,31 @@ public final class SzakertokStore {
         }
     }
 
-    private func queue(_ claimID: String, _ kind: SzAnswer,
-                       rollback before: (today: SzakertokToday?, page: SzakertokPageData?, answer: SzAnswer?)) async {
+    private func mutateCards(_ change: (inout SzCardData) -> Void) {
+        guard var t = today else { return }
+        for i in t.cards.indices { change(&t.cards[i]) }
+        today = t
+    }
+
+    /// The ticked day: the day before the server's day (the tick asks about „tegnap este”).
+    private func tickDay() -> String? {
+        guard let day = today?.day, let date = Self.parse(day) else { return nil }
+        return Self.dayString(date.addingTimeInterval(-86_400))
+    }
+
+    private func queue(_ payload: SzakertokAnswerPayload, rollback: Snapshot) async {
         guard let outbox else {
-            today = before.today; page = before.page; answers[claimID] = before.answer
+            restore(rollback)
             errorLine = "Most nincs kapcsolat, később próbáld újra."
             return
         }
         let day = today?.day ?? Self.dayString(clock())
-        let item = OutboxItem(kind: .szakertokAnswer, date: day, capturedAt: clock(),
-                              payload: RitmusPayload.encode(SzakertokAnswerPayload(action: "claim", ref: claimID, value: kind.wire)))
+        let item = OutboxItem(kind: .szakertokAnswer, date: day, capturedAt: clock(), payload: RitmusPayload.encode(payload))
         do {
             try await outbox.enqueue(item)
             await persist()
         } catch {
-            today = before.today; page = before.page; answers[claimID] = before.answer
+            restore(rollback)
             errorLine = "Nem sikerült elmenteni, próbáld újra."
         }
     }
@@ -154,10 +238,30 @@ public final class SzakertokStore {
     /// A fresh read keeps a card he answered in this run as answered (the answer may still be on its way).
     private func merged(_ fresh: SzakertokToday) -> SzakertokToday {
         var t = fresh
+        let day = tickDayOf(t)
         for i in t.cards.indices {
             if let id = t.cards[i].claimId, answers[id] != nil { t.cards[i].answered = true }
+            guard let exp = t.cards[i].experimentId else { continue }
+            switch t.cards[i].kind {
+            case .tick:
+                if let did = ticks[exp] {
+                    t.cards[i].answered = true
+                    if let n = t.cards[i].dayIndex, n >= 1, t.cards[i].days?.indices.contains(n - 1) == true {
+                        t.cards[i].days?[n - 1] = did ? .done : .missed
+                    }
+                }
+                if let day, measured.contains("\(exp)|\(day)") { t.cards[i].ask = nil }
+            case .experimentOffer, .experimentResult:
+                if decisions[exp] != nil { t.cards[i].answered = true }
+            default: break
+            }
         }
         return t
+    }
+
+    private func tickDayOf(_ t: SzakertokToday) -> String? {
+        guard let date = Self.parse(t.day) else { return nil }
+        return Self.dayString(date.addingTimeInterval(-86_400))
     }
 
     private func retiredRemoved(_ fresh: SzakertokPageData) -> SzakertokPageData {
@@ -168,6 +272,15 @@ public final class SzakertokStore {
             p.opinionCount = max(0, p.opinionCount - (fresh.opinions.count - p.opinions.count))
         }
         return p
+    }
+
+    static func parse(_ day: String) -> Date? {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = .current
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        // noon, so a 24-hour step never lands on the wrong day across a clock change
+        return cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
     }
 
     /// The local calendar day, `yyyy-MM-dd` (Gregorian, as on the wire).
