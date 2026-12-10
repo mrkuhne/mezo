@@ -36,6 +36,15 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 - **Mit tanult Boop:** ha a kérdésedből megjegyzett valamit, a válasz alatt látszik („Megjegyeztem” — *Visszavonom*),
   ha meg szeretne jegyezni valamit, megkérdezi („Megjegyezném” — *Igen* / *Ne*).
 - **A beszélgetések listája** (bal felső gomb): keresés, *Napok*, *Külön beszélgetések*, *Korábban, a webes appban*.
+- **Keresés a beszélgetések szövegében** (2026-12-10): legalább két betű beírása után a lista helyén a találatok
+  jelennek meg. *Találatok*: ahol a szó vagy szórészlet szó szerint előfordul (ékezet és kis-nagybetű nem számít, a
+  „terd” megtalálja a „térdemre” szót is; a beszélgetés címe is számít). *Hasonló téma*: ahol ugyanarról volt szó,
+  akkor is, ha a szó nem szerepel (Boop emlékei alapján, amelyeket minden kérdés-válasz párról eltesz; a nagyon
+  távoli találatokat kiszűri). Minden találat az üzenet egy részletét mutatja a kiemelt szóval, alatta a beszélgetés
+  nevét és dátumát. Koppintásra a beszélgetés annál az üzenetnél nyílik meg, és az üzenet egy pillanatra kiemelve
+  látszik. Minden beszélgetésre kiterjed, a régi webes appból valókra is. Net nélkül csak a címekben keres, és ezt egy
+  halk sor jelzi. Ha a jelentés szerinti rész épp nem érhető el, a szó szerinti találatok akkor is megjelennek.
+  Keresésenként egy fillér töredékébe kerül. A keresett szöveget sehová nem menti el.
   Egy külön beszélgetés hosszú nyomásra átnevezhető vagy törölhető; törlésnél Boop megkérdezi, elfelejtse-e azt is,
   amit belőle tanult.
 - **Boop beállításai** a lista alján: személyiség (Boop saját hangja, Támogató, Tárgyszerű, Adatmániás, Szigorú edző),

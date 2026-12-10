@@ -4294,5 +4294,19 @@
       "06-etel/13-ai-naplozas"
     ],
     "csomag": "meal"
+  },
+  "companion-kereses": {
+    "cim": "Keresés a beszélgetésekben",
+    "terulet": "Boop és AI",
+    "app": "Kész",
+    "mit_tud": "Minden beszélgetésben keres: szó szerint (szórészletre, ékezet és kis-nagybetű nélkül is), és jelentés szerint (ugyanarról szóló kérdések akkor is, ha a szó nem szerepel). A találat az üzenet részletét mutatja; koppintásra a beszélgetés annál az üzenetnél nyílik meg.",
+    "app_megjegyzes": "A beszélgetéslista keresője. Új szerverfunkció 2026-12-10.",
+    "jegyek": [
+      "mezo-r36n9.315"
+    ],
+    "kezikonyv": [
+      "09-boop/boop-ful-beszelgetes"
+    ],
+    "csomag": "companion"
   }
 }
