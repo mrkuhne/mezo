@@ -2507,5 +2507,19 @@
       "mezo-r36n9.344"
     ],
     "mi_valtozott": "Az éjszakai szakértői tanács mostantól csak prémium fióknál fut (a tiédnél igen, a másik kettőnél nem). A szakértők a legfrissebb, két héten belüli megfigyelésekkel kezdenek, nem egy hónapos lemaradással. Nem állítják többé, hogy abbahagytad a naplózást, ha a Boop napi kérdéseit kitöltöd. A 60 napja nem változott véleményeiket éjszakánként kettesével újranézik, és ha kell, gyengítik vagy visszavonják őket."
+  },
+  "a5628915f": {
+    "cim": "Keresés a beszélgetések szövegében",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.315"
+    ],
+    "mi_valtozott": "A beszélgetéslista keresője mostantól a kérdések és válaszok szövegében is keres: szóra és szórészletre (ékezet és kis-nagybetű nélkül is), és témára is, ha csak arra emlékszel, miről volt szó. A találat az üzenet részletét mutatja kiemelve, a beszélgetés nevével és dátumával; koppintásra a beszélgetés annál az üzenetnél nyílik meg. Net nélkül a címekben keres."
   }
 }
