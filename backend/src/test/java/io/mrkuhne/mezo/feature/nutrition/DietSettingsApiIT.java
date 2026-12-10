@@ -19,11 +19,13 @@ import io.mrkuhne.mezo.feature.goal.repository.GoalRepository;
 import io.mrkuhne.mezo.feature.goal.service.GoalService;
 import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
 import io.mrkuhne.mezo.feature.nutrition.service.DailyTargets;
+import io.mrkuhne.mezo.feature.nutrition.service.PersonalNutritionFallback;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import io.mrkuhne.mezo.support.populator.BiometricProfilePopulator;
 import io.mrkuhne.mezo.support.populator.GoalPopulator;
 import io.mrkuhne.mezo.support.populator.GoalSuggestionPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -49,6 +51,8 @@ class DietSettingsApiIT extends ApiIntegrationTest {
     @Autowired private GoalSuggestionRepository suggestionRepository;
     @Autowired private FuelDayService fuelDayService;
     @Autowired private TrainPopulator trainPopulator;
+    @Autowired private WeightLogPopulator weightLogPopulator;
+    @Autowired private PersonalNutritionFallback personalFallback;
 
     @Test
     void testGetDietSettings_shouldReturnConfigDefaultGhost_whenNoneSet() {
@@ -310,6 +314,64 @@ class DietSettingsApiIT extends ApiIntegrationTest {
 
         assertThat(preview.getSource()).isEqualTo(DietSettingsPreviewResponse.SourceEnum.CONFIG);
         assertThat(preview.getKcal()).isPositive();
+    }
+
+    /**
+     * mezo-r36n9.338: with no goal the preview used to project the owner's static 3100 kcal while the
+     * day page served the user's own maintenance — the settings sheet showed someone else's number.
+     */
+    @Test
+    void testPreviewDietSettings_shouldServeTheDayPageTarget_whenNoGoalButProfileAndWeight() {
+        UUID owner = databasePopulator.populateUser(ownerProperties.ownerEmail());
+        profilePopulator.create(owner);
+        weightLogPopulator.createWeightLog(owner, LocalDate.now().minusDays(1), new BigDecimal("80.0"));
+
+        DietSettingsPreviewResponse preview = postForBody("/api/diet/settings/preview",
+            draft(SetDietSettingsRequest.SplitPresetEnum.BALANCED, SetDietSettingsRequest.ProteinTierEnum.MODERATE),
+            ownerAuthHeaders(), HttpStatus.OK, DietSettingsPreviewResponse.class);
+        DailyTargets served = fuelDayService.dailyTargets(owner, LocalDate.now());
+
+        assertThat(preview.getSource()).isEqualTo(DietSettingsPreviewResponse.SourceEnum.CONFIG);
+        assertThat(preview.getKcal()).isEqualTo(served.kcal()).isNotEqualTo(3100);
+        assertThat(preview.getProteinG()).isEqualTo(served.p()).isEqualTo(144); // 1.8 g/kg × 80
+        assertThat(preview.getCarbsG()).isEqualTo(served.c());
+        assertThat(preview.getFatG()).isEqualTo(served.f());
+    }
+
+    /**
+     * mezo-r36n9.338: a closed Rutin must not jump the no-goal target back to the formula — the
+     * learned base serves while the learning switch is on, the formula once it is off.
+     */
+    @Test
+    void testPersonalFallback_shouldUseTheLearnedBase_whenOneExistsAndLearningIsOn() {
+        UUID owner = databasePopulator.populateUser(ownerProperties.ownerEmail());
+        profilePopulator.create(owner);
+        weightLogPopulator.createWeightLog(owner, LocalDate.now().minusDays(1), new BigDecimal("80.0"));
+        int formulaKcal = personalFallback.forUser(owner).kcal();
+
+        ExpenditureEstimateEntity row = new ExpenditureEstimateEntity();
+        row.setCreatedBy(owner);
+        row.setWeekStart(LocalDate.now().minusWeeks(2).with(java.time.DayOfWeek.MONDAY));
+        row.setStatus("STABLE");
+        row.setFormulaBaseKcal(2200);
+        row.setPosteriorBaseKcal(1700);
+        row.setPosteriorSdKcal(80);
+        row.setAppliedBaseKcal(1700);
+        row.setStepKcal(-50);
+        row.setDirection(-1);
+        row.setConfidence("HIGH");
+        row.setUsableDays(6);
+        row.setWeighInDays(4);
+        row.setExcludedDays(List.of());
+        expenditureEstimateRepository.saveAndFlush(row);
+
+        int learnedKcal = personalFallback.forUser(owner).kcal();
+        assertThat(learnedKcal).isLessThan(formulaKcal);
+        assertThat(fuelDayService.dailyTargets(owner, LocalDate.now()).kcal()).isEqualTo(learnedKcal);
+
+        putForBody("/api/diet/settings", withLearning(false), ownerAuthHeaders(), HttpStatus.OK,
+            DietSettingsResponse.class);
+        assertThat(personalFallback.forUser(owner).kcal()).isEqualTo(formulaKcal);
     }
 
     @Test

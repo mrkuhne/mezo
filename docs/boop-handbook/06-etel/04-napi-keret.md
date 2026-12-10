@@ -39,7 +39,10 @@ osszefoglalo: A Ma fül megmutatja, mennyi fér még bele a napba és mit egyél
    anyagcsere alá. Több edzés → több megengedett étel.
 2. A fehérje a szakaszból jön (testsúly-kilogrammonként, a választott fehérjeszint szerint), a zsír a választott arányból,
    a szénhidrát kapja a maradékot.
-3. Ha nincs aktív cél, egy rögzített tartalék napi cél érvényes.
+3. **Ha nincs Rutin (aktív cél),** a saját fenntartó keret érvényes: alap energiaigény (a megtanult érték, ha van és a
+   tanulás be van kapcsolva, különben nyugalmi anyagcsere × életmód-szorzó) + a heti beütemezett edzések napi átlaga.
+   Fehérje testsúlykilónként 1,8 g, a zsír a keret 27%-a, a többi szénhidrát. A rögzített tartalék szám csak akkor
+   jön elő, ha nincs testadat vagy testsúly.
 4. Kímélő módban (betegség, utazás) a cél enyhül vagy eltűnik — lásd [Kihagyás és kímélő mód](08-kihagyas-kimelo.md).
 5. **A napi étkezési terv** (idősávok az ébredés, lefekvés és az edzések köré, kerettel sávonként, recept-javaslattal) a
    háttérrendszerben él, és onnan jön a „következő étkezés” tipp is.
@@ -48,7 +51,8 @@ osszefoglalo: A Ma fül megmutatja, mennyi fér még bele a napba és mit egyél
    **Az évad második szakasza óta (2026-11-21)** azt, hogy egy nap számít-e, a háttérrendszer dönti el — ugyanaz az ítélet
    jelenik meg az Évad oldal „Hogy megy” blokkjában és Boop válaszaiban is, így sehol nem mondanak mást. Internet nélkül
    a telefon ugyanazzal a szabállyal maga dönt, így a fül akkor sem üres.
-7. Az étrendi beállítások mentése újraszámolja az aktív célt; mentés előtt élő előnézet mutatja az új számokat.
+7. Az étrendi beállítások mentése újraszámolja az aktív célt; mentés előtt élő előnézet mutatja az új számokat — Rutin
+   nélkül is ugyanazt a számot, amit a napi oldal (2026-12-10 óta).
 
 ## Miért így
 - „Egy kiszolgált cél” szabály: a hős-szám, a pontozás, az AI és a Boop összefoglaló ugyanazt a napi célt látja.
@@ -57,7 +61,7 @@ osszefoglalo: A Ma fül megmutatja, mennyi fér még bele a napba és mit egyél
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |
 |---|---|---|
-| `mezo.nutrition.*` | Tartalék napi kalória- és makrócél, ha nincs aktív súlycél | konfigurációban rögzített |
+| `mezo.nutrition.*` | Végső tartalék napi kalória- és makrócél, ha nincs se cél, se testadat/testsúly | konfigurációban rögzített |
 | `mezo.feature.diet-settings.enabled` | Be/ki kapcsolja az étrendi beállításokat | be |
 | `mezo.diet-settings.default-split-preset` | Alapértelmezett makróarány | kiegyensúlyozott |
 | `mezo.diet-settings.default-protein-tier` | Alapértelmezett fehérjeszint (1,6 / 2,0 / 2,2 g/testsúly-kg) | közepes |

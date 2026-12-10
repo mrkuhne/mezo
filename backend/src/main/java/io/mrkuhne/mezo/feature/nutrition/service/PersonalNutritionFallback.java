@@ -5,6 +5,8 @@ import io.mrkuhne.mezo.feature.biometrics.profile.repository.BiometricProfileRep
 import io.mrkuhne.mezo.feature.biometrics.weight.entity.WeightLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.weight.repository.WeightLogRepository;
 import io.mrkuhne.mezo.feature.train.service.ActivityEnergyModel;
+import io.mrkuhne.mezo.feature.goal.engine.service.LearnedBaseResolver;
+import io.mrkuhne.mezo.feature.goal.entity.TdeeBootstrapJson;
 import io.mrkuhne.mezo.feature.goal.engine.service.TdeeBootstrapService;
 import io.mrkuhne.mezo.feature.nutrition.config.NutritionTargetsProperties;
 import io.mrkuhne.mezo.feature.train.service.WeeklyScheduledActivityService;
@@ -22,6 +24,10 @@ import org.springframework.stereotype.Service;
  * is derived the way the goal engine bootstraps it ({@link TdeeBootstrapService}: BMR × NEAT +
  * scheduled weekly training energy), and split into protein 1.8 g/kg, fat 27 % of kcal and carbs
  * the rest. {@code mezo.nutrition} stays the last resort when the profile or a weigh-in is missing.
+ *
+ * <p>The resting base is the learned expenditure base when the user has one and the learning switch
+ * is on (mezo-r36n9.338, {@link LearnedBaseResolver} — the same rails a goal applies), so a closed
+ * Rutin does not jump the target back to the formula.
  */
 @Service
 @RequiredArgsConstructor
@@ -35,6 +41,8 @@ public class PersonalNutritionFallback {
     private final WeightLogRepository weights;
     private final TdeeBootstrapService tdee;
     private final WeeklyScheduledActivityService weeklyActivity;
+    private final LearnedBaseResolver learnedBase;
+    private final DietPreferencesResolver dietPreferences;
 
     /** The user's own maintenance targets, or the static config when there is no basis for them. */
     public NutritionTargetsProperties forUser(UUID userId) {
@@ -50,7 +58,9 @@ public class PersonalNutritionFallback {
         BigDecimal kg = logs.get(logs.size() - 1).getWeightKg();
         BigDecimal rest = ActivityEnergyModel.restKcalPerHour(tdee.bmr(profile, kg), kg).orElse(null);
         BigDecimal weeklyEat = weeklyActivity.totalWeeklyEatKcalPerDay(userId, rest);
-        int kcal = tdee.compute(profile, kg, weeklyEat).tdee().setScale(0, RoundingMode.HALF_UP).intValueExact();
+        TdeeBootstrapJson bootstrap = learnedBase.apply(userId, tdee.compute(profile, kg, weeklyEat),
+            dietPreferences.resolve(userId).learningEnabled());
+        int kcal = bootstrap.tdee().setScale(0, RoundingMode.HALF_UP).intValueExact();
         return split(kcal, kg, config);
     }
 
