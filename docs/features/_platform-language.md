@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+
+> **2026-12-11 — Szakértők S2 (`mezo-r36n9.362`).** New message codes `SZAKERTOK_EXPERIMENT_NOT_FOUND`, `_STATE`, `_BUSY`, `SZAKERTOK_TICK_OUT_OF_WINDOW`, `_EMPTY`, `_VALUE_INVALID` (hu + en) for the council-experiment endpoints ([`character.md`](character.md)).
 > **2026-12-10 — reviewed after Boop chat search (`mezo-r36n9.315`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_SEARCH_QUERY_INVALID`.
 > **2026-12-10 — reviewed after Boop chat files (`mezo-r36n9.314`, no mechanism change).** Five new error keys in both bundles (parity kept): `COMPANION_FILE_UNSUPPORTED`, `COMPANION_FILE_TOO_LARGE`, `COMPANION_OFFICE_TOO_LARGE`, `COMPANION_FILE_UNREADABLE`, `COMPANION_UPLOAD_IN_USE`.
 >
