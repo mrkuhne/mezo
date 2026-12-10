@@ -292,7 +292,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/character/team-chat/threads/{threadId}/apply/{actionKey} ·
     POST /api/character/team-chat/threads/{threadId}/answer ·
     DELETE /api/character/team-chat/threads/{threadId}/remembered
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 74 IT + 29 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/character` — 74 IT + 30 unit
   - **ITs:** `CharacterApiCompanionOffIT`, `CharacterApiIT`, `CharacterApiSwitchOffIT`, `CharacterBootstrapIT`,
     `CharacterBootstrapMemoryDisabledIT`, `CharacterBootstrapMemoryIT`, `CharacterClaimRevisionIT`,
     `CharacterClaimTemporalIT`, `CharacterConferenceJobIT`, `CharacterConferenceListIT`,
