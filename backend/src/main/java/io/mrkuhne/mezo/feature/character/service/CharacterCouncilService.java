@@ -65,6 +65,11 @@ public class CharacterCouncilService {
             claims.findByCreatedByAndStatusOrderByConfidenceDesc(owner, "ACTIVE")
                     .forEach(c -> expected.put(c.getId(), c.getUpdatedAt()));
             var proposed = proposals.runDaily(owner, day, input, supplemental);
+            // Only a claim an expert actually answered on counts as reviewed: a failed or blank expert
+            // call yields no turn, and stamping it anyway would hide it for another full period.
+            var answered = proposed.turns().stream().flatMap(turn -> turn.refIds().stream())
+                    .collect(java.util.stream.Collectors.toSet());
+            var reviewed = StaleClaimReview.ids(stale).stream().filter(id -> answered.contains(id.toString())).toList();
             if (proposed.proposals().isEmpty()) {
                 var checked = proposed.turns().stream().flatMap(turn -> turn.refIds().stream())
                         .collect(java.util.stream.Collectors.toSet());
@@ -75,8 +80,7 @@ public class CharacterCouncilService {
                 io.mrkuhne.mezo.feature.llmlog.context.LlmCallQuota.capture().verify();
                 self.getObject().publish(lease, input, expected, proposed.turns(),
                         new ConferenceDeliberationEnvelope(List.of()),
-                        new KonziliumVerdictRound.Result(List.of(), List.of(), List.of(), List.of(), true), due);
-                staleClaims.markReviewed(owner, StaleClaimReview.ids(stale), Instant.now());
+                        new KonziliumVerdictRound.Result(List.of(), List.of(), List.of(), List.of(), true), due, reviewed);
                 return;
             }
             var selected = proposed.proposals().stream().limit(properties.maxTopics()).toList();
@@ -91,15 +95,14 @@ public class CharacterCouncilService {
             var deliberation = DeliberationAssembler.assemble(selected, discussed.reactions(), result.verdicts(),
                     result.shownRulings(), chapters.resolve(owner, selected));
             io.mrkuhne.mezo.feature.llmlog.context.LlmCallQuota.capture().verify();
-            self.getObject().publish(lease, input, expected, turns, deliberation, result, due);
-            staleClaims.markReviewed(owner, StaleClaimReview.ids(stale), Instant.now());
+            self.getObject().publish(lease, input, expected, turns, deliberation, result, due, reviewed);
     }
 
     @Transactional
     public void publish(CharacterCouncilProcessing.Lease lease, List<CharacterObservationEntity> input,
             Map<UUID, Instant> expected, List<ConferenceTranscriptEnvelope.Turn> turns,
             ConferenceDeliberationEnvelope deliberation, KonziliumVerdictRound.Result result,
-            List<CharacterFollowupService.Due> due) {
+            List<CharacterFollowupService.Due> due, List<UUID> reviewedClaims) {
         mutations.lock(lease.owner());
         if (!processing.owns(lease)) return;
         var currentIds = claims.findByCreatedByAndStatusOrderByConfidenceDesc(lease.owner(), "ACTIVE").stream()
@@ -139,6 +142,8 @@ public class CharacterCouncilService {
                 current.setConsumedByConferenceId(conference.getId()); observations.save(current);
             }
         }
+        // Inside the publication transaction: a run that lost its lease publishes nothing and stamps nothing.
+        staleClaims.markReviewed(lease.owner(), reviewedClaims, Instant.now());
         if (deliberation.threads().isEmpty()) {
             followups.reschedule(lease.owner(), due, lease.day());
             processing.quiet(lease);

@@ -342,6 +342,10 @@ skeptic round (fixed in `.323`), the queue debated month-old observations, and c
   new observation. The normal pipeline keeps, lowers, revises or retires them; after publish
   `character_claim.reviewed_at` is stamped by a native update that leaves `updated_at` alone
   (the publish guard compares it). `reviewed_at` is deliberately not mapped on the entity.
+  Only claims an expert actually answered (its id in a returned turn's `refIds`) are stamped, inside
+  the publish transaction, so a failed expert call or a lost lease leaves them due.
+- The esti kiadás (`TeamEditionService.run`) is called from the council job's loop, so it is
+  premium-only too; Boop does not show it, and without a council it has nothing new to publish.
 
 ### Esti kiadás (csapatfal H1, `mezo-a9bo7.12`, [ADR 0052](../decisions/0052-esti-kiadas.md))
 

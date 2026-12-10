@@ -111,6 +111,23 @@ class CharacterCouncilServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRun_shouldNotStampStaleClaim_whenItsExpertGaveNoAnswer() {
+        var owner = users.createUser().getId();
+        character.overview(owner);
+        var day = LocalDate.now();
+        var stale = data.claim(owner);
+        // the claim text reaches the expert's prompt; an unparseable scripted answer = a failed expert call
+        jdbc.update("update character_claim set text = '[fake-char-proposals:[nem json]]', "
+                + "updated_at = now() - interval '90 days' where id = ?", stale.getId());
+        runs.record(owner, "NIGHTLY", day.minusDays(1), 0, 0, List.of(), List.of(), null);
+
+        council.run(owner, day);
+
+        assertThat(jdbc.queryForObject("select reviewed_at is null from character_claim where id = ?",
+                Boolean.class, stale.getId())).isTrue();
+    }
+
+    @Test
     void testMarkReviewed_shouldKeepUpdatedAt_andTakeClaimOutOfTheStaleQueue() {
         var owner = users.createUser().getId();
         character.overview(owner);
