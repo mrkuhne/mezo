@@ -19,6 +19,15 @@ struct RTGoalLine: Identifiable {
         RTGoalLine(key: "satfat", name: "Telített zsír", unit: "g", source: "WHO", why: "a kalóriád 10 %-a alatt", step: 1, max: 60, limit: true)]
 }
 
+/// One recipe Boop wrote for a short meal, waiting for his keep or drop.
+struct RTFillDraft: Identifiable, Equatable {
+    let id = UUID()
+    let kind: Int
+    let draft: WorkshopDraft
+}
+
+enum RTFillState: Equatable { case idle, running, done, failed }
+
 /// What a supplement says on screen; the numbers live in `RutinSupplementKind`.
 struct RTSuppText {
     let name: String, what: String, evidence: String, source: String
@@ -158,6 +167,63 @@ extension RTModel {
         guard !pool.isEmpty else { return nil }
         return pool[(day + meal * 2 + shift) % pool.count]
     }
+
+    // MARK: Boop fills the missing recipes (mezo-r36n9.339)
+
+    static let fillCap = 6, fillPerMeal = 2, enoughPerMeal = 2
+    static let mealNames = [1: "reggeli", 2: "ebéd", 3: "vacsora", 4: "nasi"]
+
+    /// The meal kinds his day has, in clock order.
+    var mealKinds: [Int] { meals <= 3 ? [1, 2, 3] : [1, 2, 4, 3] }
+
+    /// Whether a recipe suits the chosen style: its carbohydrate share of energy within 10 points of the style's; a
+    /// low-carb style (under 15 %) wants at most a meal's share of the day's carbs + 5 g a serving — the planner's rule.
+    func fitsStyle(_ r: Recipe) -> Bool {
+        let g = styleGrams(macroStyle), dayKcal = max(4 * g.p + 4 * g.c + 9 * g.f, 1)
+        guard r.macros.kcal > 0 else { return false }
+        let stylePct = g.c * 400 / dayKcal, recipePct = r.macros.c * 400 / r.macros.kcal
+        if stylePct < 15 { return r.macros.c <= g.c / Double(max(meals, 1)) + 5 }
+        return abs(recipePct - stylePct) <= 10
+    }
+
+    /// Per meal kind: how many picked recipes fit the style (an any-meal recipe counts for lunch and dinner).
+    var coverage: [(kind: Int, fitting: Int)] {
+        let fitting = pickedRecipes.filter(fitsStyle)
+        return mealKinds.map { kind in
+            (kind, fitting.filter { let k = Self.mealKind($0); return k == kind || (k == 0 && (kind == 2 || kind == 3)) }.count)
+        }
+    }
+    var shortMeals: [(kind: Int, fitting: Int)] { coverage.filter { $0.fitting < Self.enoughPerMeal } }
+
+    /// Asks Boop for recipes where the style is short: up to two a meal, six in all, once per wizard visit.
+    func fill() async {
+        guard fillState == .idle, !shortMeals.isEmpty else { return }
+        fillState = .running
+        let g = styleGrams(macroStyle), n = Double(max(meals, 1))
+        var asks: [(Int, String)] = []
+        for m in shortMeals {
+            for _ in 0..<min(Self.fillPerMeal, Self.enoughPerMeal - m.fitting) where asks.count < Self.fillCap {
+                asks.append((m.kind, "Írj egy \(Self.mealNames[m.kind] ?? "étkezés") receptet „\(rtStyleName(macroStyle))” étrendhez. "
+                    + "Egy adag nagyjából \(rtNum((4 * g.p + 4 * g.c + 9 * g.f) / n)) kcal: \(rtNum(g.p / n)) g fehérje, "
+                    + "\(rtNum(g.c / n)) g szénhidrát, \(rtNum(g.f / n)) g zsír. Tartsd be a korlátozásaimat, és amit lehet, a kamrámból."
+                    + (asks.contains { $0.0 == m.kind } ? " Legyen más, mint az előző." : "")))
+            }
+        }
+        var got: [RTFillDraft] = []
+        for (kind, message) in asks {
+            if let d = try? await writeRecipe(message) { got.append(RTFillDraft(kind: kind, draft: d)) }
+        }
+        fillDrafts = got
+        fillState = got.isEmpty ? .failed : .done
+    }
+
+    /// A kept draft, saved after his review: it joins the Rutin's recipes.
+    func keepFilled(_ id: UUID, saved: Recipe) {
+        fillDrafts.removeAll { $0.id == id }
+        recipes.append(saved)
+        if !isPicked(saved) { togglePick(saved) }
+    }
+    func dropFilled(_ id: UUID) { fillDrafts.removeAll { $0.id == id } }
 
     // MARK: After the approve
 

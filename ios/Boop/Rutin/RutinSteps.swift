@@ -1120,6 +1120,77 @@ struct RTWorkshopButton: View {
     }
 }
 
+/// Boop fills the meals the chosen style is short of (mezo-r36n9.339): ask once, then keep (after review) or drop.
+struct RTFill: View {
+    @Environment(RTModel.self) private var d
+    @State private var reviewing: RTFillDraft?
+    var body: some View {
+        let short = d.shortMeals
+        Group {
+            switch d.fillState {
+            case .idle where !short.isEmpty:
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("A „\(rtStyleName(d.macroStyle))” arányhoz kevés a recepted").font(.headline).foregroundStyle(VK.ink)
+                    Text(d.coverage.map { "\(RTModel.mealNames[$0.kind] ?? "") \($0.fitting)" }.joined(separator: " · "))
+                        .font(.footnote.monospacedDigit()).foregroundStyle(VK.ink2)
+                    Text("Boop írjon hozzá? Legfeljebb \(min(RTModel.fillCap, short.reduce(0) { $0 + RTModel.enoughPerMeal - $1.fitting })) receptet, te döntöd el, melyik marad.")
+                        .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    Button { Task { await d.fill() } } label: {
+                        Text("Boop írjon hozzá").font(.subheadline.weight(.semibold)).foregroundStyle(VK.onHue)
+                            .frame(maxWidth: .infinity, minHeight: 44).background(Capsule().fill(VKHue.kaja.strong))
+                    }.buttonStyle(.plain)
+                }
+                .padding(16).background(VKGlass(radius: 24))
+            case .running:
+                HStack(spacing: 10) { ProgressView(); Text("Boop recepteket ír…").foregroundStyle(VK.ink2) }
+                    .frame(maxWidth: .infinity, minHeight: 60).accessibilityElement(children: .combine)
+            case .failed:
+                Text("Most nem sikerült recepteket írnom. A menüt a meglévő receptjeidből állítom össze.")
+                    .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            default:
+                EmptyView()
+            }
+            ForEach(d.fillDrafts) { f in card(f) }
+        }
+        .sheet(item: $reviewing) { f in
+            RTFillReview(food: d.food, profile: d.sensitivity, draft: f.draft) { saved in d.keepFilled(f.id, saved: saved); reviewing = nil }
+        }
+    }
+
+    private func card(_ f: RTFillDraft) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text((RTModel.mealNames[f.kind] ?? "").uppercased()).font(.caption2.weight(.bold)).foregroundStyle(VK.ink2)
+            Text(f.draft.name).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+            Text(f.draft.lines.prefix(4).map(\.name).joined(separator: ", ")).font(.footnote).foregroundStyle(VK.ink2).lineLimit(2)
+            HStack(spacing: 10) {
+                Button("Átnézem és megtartom") { reviewing = f }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .frame(maxWidth: .infinity, minHeight: 44).background(Capsule().fill(.white.opacity(0.12)))
+                Button("Elvetem") { withAnimation(.snappy) { d.dropFilled(f.id) } }.font(.subheadline).foregroundStyle(VK.ink2)
+                    .frame(minWidth: 88, minHeight: 44)
+            }.buttonStyle(.plain)
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(VKGlass(radius: 20))
+        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+    }
+}
+
+/// Boop's recipe through the same review and the same one save as every recipe route.
+struct RTFillReview: View {
+    @State private var model: RecipeImportModel
+    let profile: SensitivityProfile?
+    let onSaved: (Recipe) -> Void
+    init(food: FoodClient?, profile: SensitivityProfile?, draft: WorkshopDraft, onSaved: @escaping (Recipe) -> Void) {
+        _model = State(initialValue: RecipeImportModel(mode: .text, food: food, review: RecipeReview(workshop: draft), eyebrow: "BOOP RECEPTJE"))
+        self.profile = profile; self.onSaved = onSaved
+    }
+    var body: some View {
+        NKSheetFrame(hue: .fuel, eyebrow: "BOOP RECEPTJE", title: model.review?.name ?? "Recept") {
+            ReviewBody(model: model, profile: profile, onSaved: onSaved)
+        }
+        .reviewFoodForm(model, profile: profile)
+    }
+}
+
 struct RTReceptek: View {
     @Environment(RTModel.self) private var d
     @State private var filter = 0
@@ -1156,6 +1227,7 @@ struct RTReceptek: View {
                 }
             }
         }
+        if d.foodNet == .live && d.food != nil { RTFill() }
         RTWorkshopButton(title: "Írj nekem új recepteket", line: "A célodhoz, a makróidhoz és a korlátozásaidhoz",
                          ask: "Írj egy receptet, ami illik a napi célomhoz: \(rtNum(d.base)) kcal és \(rtNum(d.protein)) g fehérje naponta, \(d.meals) étkezésre elosztva.")
     }

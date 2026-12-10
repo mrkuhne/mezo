@@ -22,6 +22,11 @@ import BoopDesign
     var foodNet: Net = .idle
     @ObservationIgnored let food: FoodClient?
     @ObservationIgnored let evad: EvadClient?
+    // Boop fills the missing recipes (mezo-r36n9.339): drafts he keeps or drops; one fill per wizard visit.
+    var fillDrafts: [RTFillDraft] = []
+    var fillState: RTFillState = .idle
+    /// One recipe-workshop turn; the food client's by default, a stub in tests.
+    @ObservationIgnored var writeRecipe: @Sendable (String) async throws -> WorkshopDraft
 
     @ObservationIgnored let client: RutinClient?
     /// The app's own body-data store: the profile he sees here is the one Testadatok edits.
@@ -36,6 +41,10 @@ import BoopDesign
         self.draft = draft; self.client = client; self.body = body; self.weights = weights; self.store = store
         self.food = food; self.evad = evad
         self.clock = clock
+        writeRecipe = { message in
+            guard let food else { throw FoodFetchError.unauthorized }
+            return try await food.workshop(message: message, history: [], draft: nil).draft
+        }
     }
 
     var numbersLive: Bool { net == .live && preview != nil }
