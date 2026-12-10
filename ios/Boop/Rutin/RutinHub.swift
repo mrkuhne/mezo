@@ -187,10 +187,14 @@ struct RutinPage: View {
     @Environment(EvadStore.self) private var store: EvadStore?
     /// The Súly snapshot: the latest weigh-in shown beside the trend (mezo-r36n9.337).
     @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(\.planClient) private var plan
     @Environment(\.dismiss) private var dismiss
     @State private var ring = 0.0
+    /// The training block running now (mezo-r36n9.357): the close dialog offers to stop it too; nil = none runs.
+    @State private var runningBlock: WireBlock?
     @State private var launch: RutinLaunch?
     @State private var confirmClose = false
+    @State private var confirmStopBlock = false
     @State private var closing = false
     @State private var problem: String?
 
@@ -203,7 +207,15 @@ struct RutinPage: View {
             } else {
                 VStack(spacing: 16) {
                     Text("Nincs futó Rutinod").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                    if let problem { Text(problem).font(.footnote.weight(.medium)).foregroundStyle(VK.worse).multilineTextAlignment(.center) }
                     VKButton("Építsük fel") { launch = hub.startLaunch() }
+                    // A block left running without a Rutin (mezo-r36n9.357): Edzés no longer ends blocks, so it is ended here.
+                    if let block = runningBlock {
+                        Text("Még fut egy edzésblokkod (\(block.title)), ezért az Edzés mutatja a napjait.")
+                            .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center).padding(.top, 8)
+                        VKButton(closing ? "Leállítom…" : "Leállítom az edzésblokkot", primary: false) { confirmStopBlock = true }
+                            .disabled(closing)
+                    }
                 }.padding(24).padding(.top, 120)
             }
         }
@@ -211,10 +223,30 @@ struct RutinPage: View {
         .overlay(alignment: .topLeading) { VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8) }
         .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
-            Button("Lezárom", role: .destructive) { Task { await close() } }
+            if let block = runningBlock {
+                Button("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
+                    .accessibilityHint("A Rutin és az edzésblokkod (\(block.title)) is ma véget ér")
+                Button("Csak a Rutint zárom le") { Task { await close(stopping: nil) } }
+                    .accessibilityHint("Az edzésblokk fut tovább, az Edzésben továbbra is látod a napjait")
+            } else {
+                Button("Lezárom", role: .destructive) { Task { await close(stopping: nil) } }
+            }
             Button("Mégse", role: .cancel) {}
-        } message: { Text("A Rutin ma véget ér. Az edzésblokkod fut tovább, amíg új Rutint nem építesz. Az adataid megmaradnak.") }
-        .task { await store?.load(); await suly?.load() }
+        } message: {
+            if let block = runningBlock {
+                Text("A Rutin ma véget ér. Az edzésblokkod (\(block.title)) még fut: ha nem állítod le, az Edzés továbbra is mutatja a napjait. Az adataid megmaradnak.")
+            } else {
+                Text("A Rutin ma véget ér. Az adataid megmaradnak.")
+            }
+        }
+        .confirmationDialog("Leállítod az edzésblokkot?", isPresented: $confirmStopBlock, titleVisibility: .visible) {
+            Button("Leállítom", role: .destructive) { Task { await stopBlock() } }
+            Button("Mégse", role: .cancel) {}
+        } message: { Text("Ma véget ér, az Edzés nem mutat több napot belőle. Az eddigi edzéseid megmaradnak.") }
+        .task {
+            await store?.load(); await suly?.load()
+            runningBlock = try? await plan?.runningBlock()
+        }
         .vkScheme()
     }
 
@@ -226,15 +258,41 @@ struct RutinPage: View {
         return "\(when) \(rtDec(kg)) kg"
     }
 
-    func close() async {
+    /// Closes the Rutin and, when `block` is given, the running training block with it (mezo-r36n9.357).
+    func close(stopping block: WireBlock?) async {
         guard let season = store?.overview?.season else { return }
         closing = true; problem = nil
         defer { closing = false }
+        let plan = self.plan
         do throws(PlanFetchError) {
-            try await hub.close(season)
+            let outcome = try await RutinClose.run(
+                closeSeason: { () async throws(PlanFetchError) in try await hub.close(season) },
+                blockId: block?.id,
+                closeBlock: { (id: String) async throws(PlanFetchError) in
+                    guard let plan else { throw .offline }
+                    _ = try await plan.closeBlock(id: id, selfEval: nil)
+                })
             await store?.load(force: true)
-            dismiss()
+            switch outcome {
+            case .done: dismiss()
+            case .blockStillRunning:
+                runningBlock = try? await plan?.runningBlock()
+                problem = "A Rutin lezárult, de az edzésblokkot nem sikerült leállítani. Próbáld újra lent."
+            }
         } catch { problem = evadErrorText(error) }
+    }
+
+    /// Ends a block that runs without a Rutin (mezo-r36n9.357).
+    func stopBlock() async {
+        guard let block = runningBlock, let plan else { problem = evadErrorText(.offline); return }
+        closing = true; problem = nil
+        defer { closing = false }
+        do throws(PlanFetchError) {
+            _ = try await plan.closeBlock(id: block.id, selfEval: nil)
+            runningBlock = nil
+        } catch {
+            problem = error == .offline ? evadErrorText(error) : "Az edzésblokkot nem sikerült leállítani. Próbáld újra később."
+        }
     }
 
     @ViewBuilder func content(_ o: EvadOverview) -> some View {
