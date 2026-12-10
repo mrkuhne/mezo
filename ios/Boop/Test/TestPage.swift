@@ -138,29 +138,14 @@ struct TestPage: View {
             VStack(spacing: VK.gap) {
                 hero
                 VStack(spacing: VK.gap) {
-                    TestSleepCard(sleep: state.sleep, onOpen: onSleep, onLog: onSleepLog).id("sleep")
-                    TestWeightCard(weight: state.weight, onOpen: onWeight, onLog: onWeightLog).id("weight")
+                    TestSceneCarousel(state: state, testadatok: testadatok, onSleep: onSleep, onSleepLog: onSleepLog,
+                                      onWeight: onWeight, onWeightLog: onWeightLog, onTestadatok: onTestadatok,
+                                      onWizard: onWizard).id("sleep")
                     if showNudge {
                         TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
                             .transition(.opacity.combined(with: .scale(scale: 0.97)))
                     }
-                    TestTestadatokCard(store: testadatok, onOpen: onTestadatok, onWizard: onWizard).id("testadatok")
-                    ForEach(state.groups) { g in
-                        VKSectionTitle(g.title).id(g.id)
-                        if g.metrics.contains(where: \.measured) {
-                            ForEach(g.metrics) { m in
-                                VKTrendCard(icon: m.icon, title: m.title, value: m.value, unit: m.unit,
-                                            status: m.status.map { ($0.text, $0.color, $0.icon) }, series: m.series, band: m.band,
-                                            hue: m.hue, accessibility: m.accessibility)
-                                    .vkTint(m.hue, strength: 0.18)
-                            }
-                        } else {
-                            VKCard {
-                                Text(g.empty).font(.subheadline).foregroundStyle(VK.ink2)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
+                    ForEach(state.groups) { g in TestGroupCarousel(group: g).id(g.id) }
                 }
                 .padding(.horizontal, 16)
             }

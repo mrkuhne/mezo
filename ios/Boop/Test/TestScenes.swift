@@ -64,10 +64,9 @@ struct TestSceneCarousel: View {
     let onTestadatok: () -> Void
     let onWizard: () -> Void
 
-    private enum Slide: String, Identifiable, CaseIterable { case sleep, weight, body; var id: String { rawValue } }
-
+    
     var body: some View {
-        VKSceneCarousel(items: Slide.allCases, height: 450, fullBleed: true) { s in
+        VKSceneCarousel(items: TestScene.allCases, height: 450, fullBleed: true) { s in
             switch s {
             case .sleep: sleepTile
             case .weight: weightTile
@@ -136,26 +135,36 @@ struct TestSceneCarousel: View {
         let goal = TDGoalSummary(season: store?.season)
         let series = (store?.history?.weeks ?? []).map { Double($0.appliedBaseKcal) }
         let missing = store?.profile.map { tdMissing(profile: $0, hasGoal: store?.hasGoal ?? false, sleep: store?.sleep) } ?? []
+        let hasData = store?.profile != nil || store?.energy != nil
+        let m = testBodyScene(baseKcal: store?.energy?.baseKcal, targetKcal: store?.energy?.targetKcal,
+                              learned: store?.energy?.baseSource == "learned", hasGoal: goal != nil, missing: missing.count,
+                              needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         return TestSceneTile(a: VK.regen, b: VK.alvas, art: "kaja-ikon-target") {
             VStack(alignment: .leading, spacing: 12) {
                 Button(action: onTestadatok) {
                     VStack(alignment: .leading, spacing: 12) {
                         VKEyebrow("Testadatok és célok", VK.regen2)
-                        Text("Napi alap").font(.subheadline).foregroundStyle(VK.ink2)
-                        big(store?.energy.map { tdKcal($0.baseKcal) } ?? "–", "kcal")
-                        if let goal { TDPill(text: goal.pill, color: VK.terheles, icon: goal.trajectory.symbol) }
-                        if let e = store?.energy {
-                            Text((e.baseSource == "learned" ? "Tanult alap" : "Képlet szerint") + " · mai keret \(tdKcal(e.targetKcal)) kcal")
-                                .font(.subheadline).foregroundStyle(VK.ink2)
+                        if hasData {
+                            Text("Napi alap").font(.subheadline).foregroundStyle(VK.ink2)
+                            big(m.base, "kcal")
+                            if let goal { TDPill(text: goal.pill, color: VK.terheles, icon: goal.trajectory.symbol) }
+                            if let line = m.sourceLine { Text(line).font(.subheadline).foregroundStyle(VK.ink2) }
+                        } else if store?.loading ?? false {
+                            RoundedRectangle(cornerRadius: 8).fill(VK.track).frame(height: 54).accessibilityLabel("Betöltés")
+                        } else {
+                            Text("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
+                                .font(.title3).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
-                        if series.count > 1 { TDSpark(values: series, hue: VK.regen).frame(height: 110) }
+                        if series.count > 1 { TDSpark(values: series, hue: VK.regen).frame(height: 90) }
+                        if let f = m.footnote { Text(f).font(.footnote).foregroundStyle(VK.ink2).lineLimit(2) }
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityElement(children: .combine)
-                Button(action: missing.isEmpty ? onTestadatok : onWizard) {
-                    Label(missing.isEmpty ? "Megnyitom" : "Kitöltöm lépésről lépésre", systemImage: "arrow.right")
+                .accessibilityHint("Megnyitja a testadatokat és a célokat")
+                Button(action: m.wizard ? onWizard : onTestadatok) {
+                    Label(m.primaryLabel, systemImage: "arrow.right")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ground)
                         .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg))
                 }
