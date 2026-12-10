@@ -95,6 +95,8 @@ struct BoopTabView: View {
     private var chat: ChatStore2? { ritmus?.chatStore }
 
     @Environment(LearningPauseStore.self) private var learningPause: LearningPauseStore?
+    /// Room under the top bar; the „Most ne tanulj” strip needs more.
+    private var topInset: CGFloat { learningPause?.isPaused == true ? 128 : 76 }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -106,7 +108,7 @@ struct BoopTabView: View {
                         }
                         Color.clear.frame(height: composerRoom).id("end")
                     }
-                    .padding(.horizontal, 16).padding(.top, (learningPause?.isPaused ?? false) ? 128 : 76)
+                    .padding(.horizontal, 16).padding(.top, topInset)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85), value: chat?.messages.count)
                 }
