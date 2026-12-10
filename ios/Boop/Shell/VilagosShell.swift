@@ -60,7 +60,7 @@ struct VilagosShell: View {
                 Tab("Rögzítés", systemImage: "plus", value: ShellTab.plus, role: plusRole) { Color.clear }
             }
             .tabBarMinimizeBehavior(.onScrollDown)
-            .tabViewBottomAccessory { AskBoopAccessory { open(.chat) } }
+            .askBoopAccessory(shown: (paths[tab] ?? []).isEmpty) { open(.chat) }
             .tint(VK.ink)
         }
         .background { if let morning { MorningTriggers(store: morning) } }
@@ -216,6 +216,19 @@ enum ShellPage: Hashable {
 
 /// The shell's tab values: the four tabs and the „+" (never really selected).
 enum ShellTab: Hashable { case tab(VKTab), plus }
+
+private extension View {
+    /// The „Kérdezd Boopot" accessory, switched off while a page is pushed on the visible tab: pushed pages hide the
+    /// tab bar (`vkPage`), and an accessory left on stays behind as a lone row — over the chat's own composer it read
+    /// as a second „Kérdezd Boopot", and after the pop the bar did not come back (mezo-r36n9.367).
+    @ViewBuilder func askBoopAccessory(shown: Bool, onAsk: @escaping () -> Void) -> some View {
+        if #available(iOS 26.1, *) {
+            tabViewBottomAccessory(isEnabled: shown) { AskBoopAccessory(onAsk: onAsk) }
+        } else {
+            tabViewBottomAccessory { AskBoopAccessory(onAsk: onAsk) }
+        }
+    }
+}
 
 /// „Kérdezd Boopot" as the tab bar's bottom accessory: a full-width row above the bar, and the middle of the one
 /// folded row once the page scrolls down (iOS moves it inline).
