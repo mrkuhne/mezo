@@ -13,7 +13,7 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
-> **2026-12-10 — Boop chat files (`mezo-r36n9.314`).** New dependencies PDFBox 3.0.5 and POI 5.4.1 (`poi-ooxml`) for chat file reading; `spring.servlet.multipart.max-file-size: 21MB`; `PhotoEtagConfiguration` (techcore) also covers `/api/companion/file/*`; four new `COMPANION_*` error keys follow the usual `SystemMessage` pattern. Detail: [`companion.md`](companion.md).
+> **2026-12-10 — Boop chat files (`mezo-r36n9.314`).** New dependencies PDFBox 3.0.5 and POI 5.4.1 (`poi-ooxml`) for chat file reading; `spring.servlet.multipart.max-file-size: 21MB`; `PhotoEtagConfiguration` (techcore) also covers `/api/companion/file/*`; five new `COMPANION_*` error keys (incl. `COMPANION_OFFICE_TOO_LARGE`, the 10 MB Word/Excel cap) follow the usual `SystemMessage` pattern. Detail: [`companion.md`](companion.md).
 >
 > **2026-12-09 — reviewed after Boop chat photos (`mezo-r36n9.313`, no mechanism change).** `PhotoEtagConfiguration` (techcore) also covers the chat photo route; two new `COMPANION_*` error keys follow the usual `SystemMessage` pattern.
 >
