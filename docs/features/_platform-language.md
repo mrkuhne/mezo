@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+> **2026-12-10 — reviewed after Boop chat files (`mezo-r36n9.314`, no mechanism change).** Four new error keys in both bundles (parity kept): `COMPANION_FILE_UNSUPPORTED`, `COMPANION_FILE_TOO_LARGE`, `COMPANION_FILE_UNREADABLE`, `COMPANION_UPLOAD_IN_USE`.
+>
 > **2026-12-09 — reviewed after Boop chat photos (`mezo-r36n9.313`, no mechanism change).** Two new error keys in both bundles (parity kept): `COMPANION_PHOTO_INVALID`, `COMPANION_TOO_MANY_PHOTOS`.
 >
 > **2026-12-09 — reviewed after Rutin (`mezo-r36n9.317`, wording only).** The Hungarian texts of the `SEASON_*` / `EXPERIMENT_*` keys in `messages_hu.properties` say „Rutin” instead of „évad”; keys, parity with `messages_en` and the language layer are unchanged.

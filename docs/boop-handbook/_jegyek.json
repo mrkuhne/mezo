@@ -3826,7 +3826,7 @@
       "Boop"
     ],
     "mit_kapsz": "A chatben fájlt (például PDF-et) csatolhatsz, és Boop a tartalma alapján válaszol.",
-    "munkamenet": ""
+    "munkamenet": "Boop — fájlküldés a chatben"
   },
   "mezo-r36n9.315": {
     "cim": "Keresés a beszélgetések szövegében",
@@ -3994,8 +3994,8 @@
     "terulet": [
       "Boop"
     ],
-    "mit_kapsz": "Kisebb hibák rendbetétele a képküldés körül (például ha egy kép félúton elakad, ne töltse fel kétszer).",
-    "munkamenet": ""
+    "mit_kapsz": "Kisebb javítások a képküldés körül: csak a chatben küldött kép mehet egy kérdéssel, beszélgetés törlésekor étel- és receptfotó nem törlődik, félbehagyott feltöltés törölhető, és net nélküli tartalék úton is elmennek a képek.",
+    "munkamenet": "Boop — fájlküldés a chatben"
   },
   "mezo-r36n9.330": {
     "cim": "Notion-szinkron: hiányzó választható értékek",
