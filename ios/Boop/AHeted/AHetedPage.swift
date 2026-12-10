@@ -29,6 +29,8 @@ struct AHetedPage: View {
     private var isReviewed: Bool { monday == store.reviewed }
     private var week: AHetedWeek? { store.weeks[monday] }
     private var hasHeti: Bool { ahHasHeti(store, testadatok) || hetiCard != nil }
+    /// The week's learning card: live while it is there, the copy kept here once it was dismissed.
+    private var shownCard: TDWeeklyCard? { testadatok?.card ?? hetiCard }
 
     var body: some View {
         ZStack {
@@ -81,6 +83,7 @@ struct AHetedPage: View {
             await store.load(monday: monday)
             if isReviewed { await loadHeti() }
         }
+        .task(id: testadatok?.card?.weekStart) { if isReviewed { await loadHeti() } }
         .onChange(of: scenePhase) { _, p in
             if p == .active { Task { await store.load(monday: monday, force: true) } }
         }
@@ -440,7 +443,7 @@ struct AHetedPage: View {
                 Spacer(minLength: 8)
                 ahIcon("kaja-ikon-target", 76).rotationEffect(.degrees(-8))
             }
-            if let card = hetiCard {
+            if let card = shownCard {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(tdSigned(card.stepKcal)).font(.system(size: 52, weight: .bold, design: .rounded)).monospacedDigit()
                         .foregroundStyle(VK.ink).minimumScaleFactor(0.6).lineLimit(1)

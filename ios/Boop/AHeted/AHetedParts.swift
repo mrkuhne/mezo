@@ -56,7 +56,17 @@ struct AHetedDeck<Item: Identifiable, Page: View>: View {
     var height: CGFloat? = nil
     @ViewBuilder let page: (Item) -> Page
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
+        if typeSize.isAccessibilitySize {
+            // the largest text sizes: the cards stack, each as tall as its text (no horizontal paging)
+            VStack(spacing: 12) { ForEach(items) { item in page(item) } }
+        } else {
+            paged
+        }
+    }
+
+    private var paged: some View {
         VStack(spacing: 12) {
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 12) {
@@ -219,6 +229,7 @@ struct AHetedDock: View {
         }
         .shadow(color: .black.opacity(0.3), radius: 20, y: 8)
         .padding(.horizontal, 16).padding(.bottom, 8)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .animation(reduceMotion ? nil : .smooth, value: all)
         .onChange(of: done) { old, new in if new > old { bump += 1 } }
         .accessibilityElement(children: .contain)
