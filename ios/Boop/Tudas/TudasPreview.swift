@@ -9,11 +9,13 @@ import BoopDesign
 // `-tudas empty|offline|error` picks the state; `-previewTudas page|deck|review` opens the page on its own.
 
 enum TudasPreview {
-    static let ops: Set<String> = ["listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage", "getFactEvidence",
+    static let ops: Set<String> = ["getLearningPause", "startLearningPause", "endLearningPause", "listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage", "getFactEvidence",
                                    "updateFact", "confirmFact", "forgetFact", "updatePersonFact", "undoPersonFact"]
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var facts: [[String: Any]] = seedFacts()
+    nonisolated(unsafe) private static var pauseState: [String: Any] =
+        UserDefaults.standard.bool(forKey: "tudasPaused") ? ["paused": true, "plannedEndAt": NSNull(), "startedAt": "2026-12-10T10:00:00Z"] : ["paused": false]
     nonisolated(unsafe) private static var personFacts: [String: [[String: Any]]] = seedPeople()
 
     static var state: String? { UserDefaults.standard.string(forKey: "tudas") }
@@ -26,6 +28,20 @@ enum TudasPreview {
         let body = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any] ?? [:]
         return lock.withLock { () -> (HTTPResponse, HTTPBody?) in
             switch op {
+            case "getLearningPause": return json(pauseState)
+            case "startLearningPause":
+                let d = body["duration"] as? String ?? "UNTIL_RESUMED"
+                let midnight = Calendar.current.startOfDay(for: Date()).addingTimeInterval(86_400)
+                let end: Any = switch d {
+                case "TODAY": ISO8601DateFormatter().string(from: midnight)
+                case "UNTIL_MORNING": ISO8601DateFormatter().string(from: midnight.addingTimeInterval(7 * 3600))
+                default: NSNull()
+                }
+                pauseState = ["paused": true, "plannedEndAt": end, "startedAt": day(0)]
+                return json(pauseState)
+            case "endLearningPause":
+                pauseState = ["paused": false]
+                return json(pauseState)
             case "listFacts": return json(state == "empty" ? [] : facts)
             case "getPeopleBootstrap":
                 return json(["persons": state == "empty" ? [] : people.map { p in
@@ -165,6 +181,7 @@ enum TudasPreview {
 struct TudasPreviewRoot: View {
     let state: String
     @State private var store: TudasStore?
+    @State private var pause: LearningPauseStore?
 
     var body: some View {
         Group {
@@ -178,6 +195,7 @@ struct TudasPreviewRoot: View {
                 VK.ground.ignoresSafeArea()
             }
         }
+        .environment(pause)
         .vkScheme()
         .task {
             let raw = RawJSONClient(transport: PreviewTransport(), baseURL: URL(string: "https://preview.invalid")!, token: { "preview" })
@@ -185,6 +203,7 @@ struct TudasPreviewRoot: View {
             if TudasPreview.state != "offline" { try? FileManager.default.removeItem(at: dir) }
             let s = TudasStore(client: TudasClient(raw: raw), cache: ServerCache(directory: dir))
             await s.load()
+            pause = LearningPauseStore(client: LearningPauseClient(raw: raw))
             store = s
         }
     }
