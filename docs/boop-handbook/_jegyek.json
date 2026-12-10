@@ -4317,5 +4317,16 @@
     "mit_kapsz": "A chat-fájlok tárolásának adatbázis-szkriptje rossz elnevezéssel ment ki, ezért az automatikus ellenőrzés piros. A javítás csak átnevez (adat nem változik, visszaállítható); a beolvasztáshoz a te engedélyed kell.",
     "session": "Edzés — egyedi edzés összerakó",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.365": {
+    "cim": "Bejelentkezés: a tárcsa köre azonnal kövesse az ujjad",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Napló"
+    ],
+    "mit_kapsz": "Húzás közben a tárcsa íve rögtön ott van, ahol az ujjad — nem érkezik egy másodperccel később.",
+    "session": "Boop — napi négy bejelentkezés",
+    "szulo": "mezo-r36n9"
   }
 }

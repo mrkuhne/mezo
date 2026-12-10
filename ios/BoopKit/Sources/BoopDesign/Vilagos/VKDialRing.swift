@@ -81,6 +81,9 @@ public struct VKDialRing: View {
     let accessibilityName: String
     /// The value is past the scale's top (Terhelés over 100 %): a bright marker past the arc's end (S7, `.288.15`).
     let over: Bool
+    /// The dial is an answer being dragged (the check-in): after the first fill-in, changes follow the finger with a
+    /// quick spring instead of the 1 s score fill (`mezo-r36n9.365`).
+    let followsTouch: Bool
 
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -92,7 +95,7 @@ public struct VKDialRing: View {
 
     public init(value: Double?, max: Double = 100, word: String?, hue: VKHue, band: ClosedRange<Double>? = nil,
                 state: VKDialState = .normal, size: CGFloat, endLabels: Bool = true, valueText: String? = nil,
-                accessibilityName: String = "Pontszám", over: Bool = false) {
+                accessibilityName: String = "Pontszám", over: Bool = false, followsTouch: Bool = false) {
         self.value = value
         self.max = max
         self.word = word
@@ -104,6 +107,7 @@ public struct VKDialRing: View {
         self.valueText = valueText
         self.accessibilityName = accessibilityName
         self.over = over
+        self.followsTouch = followsTouch
     }
 
     private var target: Double { state == .normal ? (value ?? 0) : 0 }
@@ -129,7 +133,7 @@ public struct VKDialRing: View {
         .frame(width: size, height: size)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .onAppear { animate(to: target) }
-        .onChange(of: target) { _, new in animate(to: new) }
+        .onChange(of: target) { _, new in animate(to: new, quick: followsTouch) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
@@ -179,8 +183,10 @@ public struct VKDialRing: View {
         }
     }
 
-    private func animate(to v: Double) {
-        if reduceMotion { shown = v } else { withAnimation(.easeOut(duration: 1.0)) { shown = v } }
+    private func animate(to v: Double, quick: Bool = false) {
+        if reduceMotion { shown = v }
+        else if quick { withAnimation(.spring(response: 0.15, dampingFraction: 0.95)) { shown = v } }
+        else { withAnimation(.easeOut(duration: 1.0)) { shown = v } }
     }
 
     static func format(_ v: Double) -> String {
