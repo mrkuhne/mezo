@@ -91,7 +91,7 @@ public final class AHetedStore {
         let now = clock()
         if !force, let last = askedAt[week], now.timeIntervalSince(last) < Self.reaskAfter { return }
         askedAt[week] = now
-        if isReviewed { verdicts = flags.answers[week] ?? [:] }
+        if isReviewed { verdicts.merge(flags.answers[week] ?? [:]) { current, _ in current } }
         if weeks[week] == nil,
            let cached = await cache?.get(AHetedWeek.self, endpoint: Self.endpoint, date: week, maxAge: Self.maxAge) {
             weeks[week] = cached.value
@@ -238,9 +238,15 @@ public final class AHetedStore {
 
     #if DEBUG
     /// Review launches: seed a week and flags without a server.
-    public func seed(_ week: AHetedWeek, answered: Int = 0, heti: Bool = false, done: Set<String> = []) {
+    public func seed(_ week: AHetedWeek, answered: Int = 0, heti: Bool = false, done: Set<String> = [], offline: Bool = false,
+                     archive: [String] = []) {
         weeks[week.monday] = week
-        for ask in week.asks.prefix(answered) { verdicts[ask.id] = ask.isPattern ? .yes : .yes }
+        let cycle: [AHetedVerdict] = [.yes, .watch, .yes, .yes, .no, .yes, .refined("Pontosítva"), .yes]
+        for (i, ask) in week.asks.prefix(answered).enumerated() {
+            verdicts[ask.id] = ask.isPattern ? cycle[i % 3] : (i % 4 == 2 ? .no : .yes)
+        }
+        self.offline = offline
+        self.archive = archive
         if heti { flags.heti.insert(week.monday) }
         flags.done.formUnion(done)
     }

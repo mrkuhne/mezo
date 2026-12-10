@@ -33,6 +33,7 @@ public struct AHetedNumber: Codable, Equatable, Identifiable, Sendable {
     public let id: String
     public let value: String
     public let label: String
+    public init(id: String, value: String, label: String) { self.id = id; self.value = value; self.label = label }
 }
 
 /// What the reward screen shows after „Kész a hetem”.

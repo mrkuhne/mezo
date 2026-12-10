@@ -9,6 +9,9 @@ import BoopDesign
 /// hangs at this page's level (boop-ios.md §9). Older days come from the week strip and the top-left calendar (`.288.15`).
 struct NaploPage: View {
     let onTab: (VKTab) -> Void
+    /// „A heted” (mezo-r36n9.320): the row at the top opens the weekly page.
+    var onHeted: () -> Void = {}
+    @Environment(AHetedStore.self) private var aHeted: AHetedStore?
 
     @Environment(RitmusEnvironment.self) private var env: RitmusEnvironment?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -36,6 +39,7 @@ struct NaploPage: View {
                 VStack(spacing: VK.gap) {
                     hero
                     VStack(spacing: 10) {
+                        if let aHeted { AHetedNaploRow(store: aHeted, onOpen: onHeted).id("heted") }
                         if let env {
                             content(env)
                         } else {
