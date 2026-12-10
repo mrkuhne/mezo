@@ -3348,5 +3348,70 @@
     "valasztas": "A Test fejléce olyan, mint a Naplóé és az Edzésé: naptárgomb, „Test”, alatta a nap, és a heti sáv, amin a mérlegeléses napok vannak bejelölve. A „7/9 normál” számlap és az összefoglaló mondat saját kártyaként az Alvás lapozó alá kerül, így a fejléc ugyanolyan magas, mint a másik kettőn.",
     "miert": "A tulajdonos: „a Test oldalra át kéne vinni ugyanilyen nap váltót, mint a Napló és Edzés oldalon”; „a 9/9 meg a szöveg nem biztos, hogy kell, legalábbis ide nem. inkább rakjuk be az alvás carousel rész alá”; „Mehet így”.",
     "kovetkezmeny": "A „Vissza a mai napra” gomb kikerül: a mai napra a heti sávon egy koppintással lehet visszajutni."
+  },
+  "d-2026-12-10-negy-bejelentkezes-kerdesek": {
+    "cim": "A négy bejelentkezés több, napszakhoz illő kérdést tesz fel",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "Napló",
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Mindig nyolc kérdés (energia, hangulat, feszültség, testi fáradtság, fejtisztaság, motiváció, éhség, sóvárgás), plusz napszakonként: reggel kipihentség, izomláz, fájdalom; délben emésztés; délután emésztés, fájdalom; este emésztés, kapcsolódás. A „nap kérdése” megszűnik.",
+    "miert": "A tulajdonos: több kérdés, de időhöz illesztve; a terhelés és regeneráció számítását most nem piszkáljuk.",
+    "kovetkezmeny": "Minden napszakból teljes görbék lesznek; a kitöltés a mai utolsó válasz miatt gyors marad."
+  },
+  "d-2026-12-10-kerdeskepernyok-minta": {
+    "cim": "Teljes képernyős kérdések saját mozgó rajzzal és nagy tárcsával",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "Napló",
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A szimulátoros minta szerint: úszó színes háttér, minden kérdésnek saját kicsit mozgó rajza, nagy tárcsa, fájdalomnál előbb Nem / Igen, sóvárgásnál a fajtája; vissza nyíl az előző kérdésre.",
+    "miert": "A tulajdonos a mintán: „nagyon tetszenek … legyen mindegyiknek saját”; „nem tudok visszalépni ha véletlen tovább léptem”.",
+    "kovetkezmeny": "Mind a négy bejelentkezés (az esti is) ugyanazt a képernyőt használja."
+  },
+  "d-2026-12-10-osszegzo-boop-hangulat": {
+    "cim": "Az összegző oldal Boop hangulatával indul, a grafikonok lapozhatók",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "Napló",
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Hős: Boop animált arca 15 hangulat egyikében és egy mondat, miért; utána Boop mondata, képernyőről képernyőre lapozható grafikonok (energiánál nyit), majd kártyák: amit kiszámoltunk, amit Boop tanul, és ha van, egy javaslat mára.",
+    "miert": "A tulajdonos: a négygyűrűs hős „túl nagy és nem mond semmit”; „ne csak energia … screen to screen, ne kártya”.",
+    "kovetkezmeny": "Csak valódi számok és meglévő javaslatok jelennek meg; új számítás nincs."
+  },
+  "d-2026-12-10-nap-merlege": {
+    "cim": "Az esti zárásban „A nap mérlege” 1–10, az esti kérdések teljes listája a záráson belül",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "Napló",
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A „Milyen volt a nap?” öt köre helyett egy kötelező 1–10-es tárcsa; az esti kérdések válaszai a 20:00-s kitöltésbe kerülnek. A régi 1–5-ös értékelés a mérleg feléből (felfelé kerekítve) számolódik a régi olvasóknak.",
+    "miert": "Egy skálán legyen a nap többi válaszával; a tulajdonos jóváhagyta a tervvel.",
+    "kovetkezmeny": "A régi telefonok 1–5-ös értékelése továbbra is elfogadott."
+  },
+  "d-2026-12-10-naplo-mai-negy": {
+    "cim": "A Naplóban a nap négy bejelentkezése egymás mellett",
+    "datum": "2026-12-10",
+    "suly": "Kicsi",
+    "terulet": [
+      "Napló",
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Kész (időpont, energia), kimaradt (egy hétig pótolható), most nyitott, vagy még előtted (mikortól); koppintásra a válaszok.",
+    "miert": "A tulajdonos: lássa, melyik kész és melyik maradt ki.",
+    "kovetkezmeny": "A régi öt sávos bejelentkezés kártya megszűnik a Naplóban."
   }
 }

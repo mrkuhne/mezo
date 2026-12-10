@@ -13,7 +13,11 @@ osszefoglalo: A Napló fül a napod műhelye: fent a hét napjai, alatta bejelen
 A Napló fül (az alsó sáv második helye) fentről lefelé ezt mutatja:
 
 - **Fejléc** — bal felső sarokban a **naptár gomb**: bármelyik korábbi nap kiválasztható, a pötty azokat a napokat jelöli, amikor volt bejegyzés. Mellette nagy betűvel „Napló”, alatta a kiválasztott nap („december 10., csütörtök”, például) — ugyanúgy, mint az Edzés fejlécében, és a heti sáv is ugyanakkora (2026-12-10). Alatta a **hét napjai** (hétfőtől vasárnapig). Egy napra koppintva az egész fül arra a napra vált; a pipás kör azt jelzi, hogy aznap volt bejegyzés. A sávot oldalra húzva az előző hétre lapozol (a jövő napjai nem választhatók).
-- **Bejelentkezés** — a nap bejelentkezéseinek legfrissebb válasza öt kis sávon (energia, hangulat, stressz, test, fej), 1–10 között. Ma egy gomb indítja az újat, délután 6 után a **Napzárás** is; korábbi napon csak megmutatja.
+- **A nap négy bejelentkezése** (2026-12-10) — reggel, délben, délután és este egymás mellett, „2 / 4 kész” például.
+  A kész pillanat az időpontját és az energiát mutatja egy kis gyűrűben (koppintásra a válaszaid); a kimaradt
+  „kimaradt”, egy hétig **Pótlom** gombbal; az épp nyitott **Most kitöltöm**; a többi azt, mikortól tölthető
+  („14:30 után”, az este „18:00-tól”). Ha a mostani pillanat már kész, egy **Új bejelentkezés** gomb felülírja.
+  Nagy betűméretnél két sorban, kettesével.
 - **Kézi rögzítés** — soronként: **Víz** (+2 dl, a napi célhoz képest), **Koffein** és **Alkohol** (mínusz és plusz gomb), **Kiegészítők** (csak ma, a meglévő lista), **Sport rögzítése** (a sportnapló).
 - **Mai bejegyzések** — ma egy beírómező („Mi történt ma?”) és **Mentés**; korábbi napon a nap sorai és egy **Hozzáírás** gomb (a meglévő naplóablak).
 - **Automatikus** — soronként, magától: **Lépés** (a célhoz képest, körrel), **Edzés** (perc; koppintásra az Edzés fül), **Kardió** (perc), **Stressz** (a szokásodhoz mérve), **Kaja-pontszám**.
