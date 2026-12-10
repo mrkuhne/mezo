@@ -186,6 +186,9 @@ final class EsteFlow {
     func next() { if run.next() { finishQuestions(quick: false) } }
     func skip() { if run.skip() { finishQuestions(quick: false) } }
     func painNo() { if run.painNo() { finishQuestions(quick: false) } }
+    /// Back from the page to the evening questions (the answers stay).
+    func editQuestions() { phase = .questions }
+
     /// „Most csak ennyi" (from the second item): keeps what is answered and goes to the goal.
     func quickExit() {
         guard run.canQuickExit else { return }

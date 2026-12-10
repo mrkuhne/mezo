@@ -24,6 +24,39 @@ struct EsteView: View {
     }
 
     var body: some View {
+        Group {
+            if !flow.showsSummary && flow.phase == .questions { questions.transition(.opacity) } else { page.transition(.opacity) }
+        }
+        .animation(.easeInOut(duration: 0.45), value: flow.phase)
+        .vkScheme()
+        .onDisappear {
+            if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
+            // closed without closing the day: a kept recording goes
+            flow.abandon()
+        }
+        .task { await flow.refresh() }
+        .onChange(of: brief?.generatedAt) { flow.use(brief) }
+        // the close reached the server (now, or later when the net came back): Boop's sentence can be asked for
+        .task(id: flow.closed?.pending) {
+            if flow.closed?.pending == false { await env.refreshCloseLine(flow.date) }
+        }
+    }
+
+    /// The evening check-in (mezo-r36n9.340 spec §5.5): the server's 20:00 items without the day's balance, in the
+    /// check-in's question style; "Most csak ennyi" goes on to the goal.
+    private var questions: some View {
+        let run = flow.run
+        return CheckinQuestionScreen(
+            questions: run.questions, index: run.index, value: run.value, painGate: run.showsPainGate, picked: run.picked,
+            canGoBack: run.canGoBack, canQuickExit: run.canQuickExit, saving: false, isLast: run.isLast,
+            trailingLabel: flow.isCatchUp ? "PÓTLÁS · ESTE" : "ESTE · \(CheckinFlow.clock(env.clock(), env.calendar))",
+            onClose: onClose, onBack: { flow.back() }, onSetValue: { flow.setValue($0) },
+            onNext: { flow.next() }, onSkip: { flow.skip() },
+            onPain: { yes in if yes { flow.painYes() } else { flow.painNo() } }, onToggle: { flow.togglePick($0) },
+            onQuickExit: { flow.quickExit() })
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(spacing: 0) {
                 head
@@ -37,18 +70,6 @@ struct EsteView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(VK.ground.ignoresSafeArea())
-        .vkScheme()
-        .onDisappear {
-            if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
-            // closed without closing the day: a kept recording goes
-            flow.abandon()
-        }
-        .task { await flow.refresh() }
-        .onChange(of: brief?.generatedAt) { flow.use(brief) }
-        // the close reached the server (now, or later when the net came back): Boop's sentence can be asked for
-        .task(id: flow.closed?.pending) {
-            if flow.closed?.pending == false { await env.refreshCloseLine(flow.date) }
-        }
     }
 
     // MARK: - The sky
@@ -83,13 +104,17 @@ struct EsteView: View {
 
     private var steps: some View {
         VStack(spacing: 12) {
-            step(1, "HOGY VAGY MOST?", done: flow.stepsDone[0]) {
-                VKLevelRow(hue: VK.terheles, value: flow.energy, size: 24) { k in
-                    _ = k // Task 10 replaces this step with the evening check-in screens
+            step(1, "ESTI BEJELENTKEZÉS", done: flow.stepsDone[0]) {
+                HStack {
+                    Text(flow.energy.map { "Energia \($0) · a kérdések megvannak" } ?? "A kérdések megvannak")
+                        .font(.subheadline).foregroundStyle(VK.ink2)
+                    Spacer()
+                    Button("Módosítom") { flow.editQuestions() }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).frame(minHeight: 44)
                 }
             }
             step(2, "A NAP CÉLJA", done: flow.stepsDone[1]) { goalStep }
-            step(3, "MILYEN VOLT A NAP?", done: flow.stepsDone[2]) { ratingRow }
+            step(3, "A NAP MÉRLEGE", done: flow.stepsDone[2]) { balanceStep }
             step(4, "MESÉLJ", done: flow.stepsDone[3], optional: true) {
                 VStack(alignment: .leading, spacing: 10) {
                     VKVoiceRecorderRow(phase: voice, prompt: "Mesélj a napodról", micEnabled: env.recorder != nil,
@@ -103,7 +128,7 @@ struct EsteView: View {
                 VKButton("Lezárom a napot") { Task { await flow.closeDay() } }
                     .frame(maxWidth: 280)
                     .disabled(!flow.canClose)
-                Text("A napot az értékelés zárja le, a többi elhagyható.").font(.footnote).foregroundStyle(VK.ink3)
+                Text("A napot a nap mérlege zárja le, a többi elhagyható.").font(.footnote).foregroundStyle(VK.ink3)
                     .multilineTextAlignment(.center)
                 if let problem = flow.saveProblem {
                     Text(problem).font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
@@ -162,30 +187,25 @@ struct EsteView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var flowRating5: Int? { flow.balance.map { ($0 + 1) / 2 } }
-
-    private var ratingRow: some View {
-        HStack(spacing: 0) {
-            ForEach(1...5, id: \.self) { k in
-                let on = k <= (flowRating5 ?? 0)
-                VStack(spacing: 6) {
-                    Circle().fill(on ? AnyShapeStyle(Self.hue.opacity(0.4 + 0.6 * Double(k) / 5)) : AnyShapeStyle(VK.track))
-                        .frame(width: 38, height: 38)
-                        .overlay(Circle().strokeBorder(VK.fg.opacity(k == flowRating5 ? 0.9 : 0), lineWidth: 1.5))
-                        .shadow(color: on ? Self.hue.opacity(0.5) : .clear, radius: k == flowRating5 ? 10 : 5)
-                        .scaleEffect(k == flowRating5 ? 1.12 : 1)
-                    Text(["Nehéz", "", "Rendben", "", "Remek"][k - 1]).font(.caption).foregroundStyle(VK.ink3)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .onTapGesture { withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { flow.pickBalance(k * 2) } }
-                .accessibilityElement()
-                .accessibilityLabel(EsteFlow.ratingWords[k - 1])
-                .accessibilityAddTraits(k == flowRating5 ? [.isButton, .isSelected] : .isButton)
+    /// „A nap mérlege" 1–10 on the check-in dial with the balance figure — required to close, no skip.
+    private var balanceStep: some View {
+        let look = CheckinPalette.look("day")
+        let v = flow.balance ?? 5
+        return VStack(spacing: 4) {
+            Text("Milyen volt a napod összességében?").font(.subheadline).foregroundStyle(VK.ink2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            CheckinFigure(kind: look.figure, value: v, hue: look.strong)
+                .frame(height: 120).scaleEffect(0.85)
+            CheckinDial(value: v, label: "A nap mérlege", hue: look.hue, size: 190) { k in
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { flow.pickBalance(k) }
+            }
+            .opacity(flow.balance == nil ? 0.6 : 1)
+            HStack { Text("Nagyon rossz"); Spacer(); Text("Nagyon jó") }
+                .font(.footnote.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+            if flow.balance == nil {
+                Text("Húzd vagy koppints a tárcsán.").font(.footnote).foregroundStyle(VK.ink3).padding(.top, 4)
             }
         }
-        .sensoryFeedback(.selection, trigger: flowRating5)
     }
 
     private func step<C: View>(_ n: Int, _ label: String, done: Bool, optional: Bool = false, @ViewBuilder _ content: () -> C) -> some View {
