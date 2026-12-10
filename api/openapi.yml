@@ -8707,6 +8707,165 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/conversation/{conversationId}/file':
+    post:
+      tags:
+        - Companion
+      operationId: uploadChatFile
+      summary: >-
+        mezo-r36n9.314 — upload one file for a chat question; send its id in
+        SendMessageRequest.fileId
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 'PDF, DOCX, XLSX, CSV, TXT or MD, at most 20 MB.'
+      responses:
+        '201':
+          description: The stored file and how Boop reads it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatFileResponse'
+        '400':
+          description: 'Empty, too large, unsupported or unreadable'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Conversation not found (or owned by someone else)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/file/{fileId}':
+    get:
+      tags:
+        - Companion
+      operationId: getChatFile
+      summary: 'mezo-r36n9.314 — the bytes of one chat file (owner only), with an ETag'
+      parameters:
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'The file bytes, with its own Content-Type'
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: Not modified (If-None-Match matched)
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: File not found (or owned by someone else)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    delete:
+      tags:
+        - Companion
+      operationId: deleteChatFile
+      summary: >-
+        mezo-r36n9.329 — delete a chat file no question carried (an abandoned
+        upload)
+      parameters:
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: File not found (or owned by someone else)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: The file belongs to a sent question
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/photo/{photoId}/upload':
+    delete:
+      tags:
+        - Companion
+      operationId: deleteChatPhotoUpload
+      summary: >-
+        mezo-r36n9.329 — delete a chat photo no question carried (an abandoned
+        upload); meal and recipe photos are never touched
+      parameters:
+        - name: photoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Not a chat upload of the caller
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: The photo belongs to a sent question
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   '/api/companion/conversation/{conversationId}/turn-memory':
     get:
       tags:
@@ -32522,6 +32681,13 @@ components:
           items:
             type: string
             format: uuid
+        file:
+          allOf:
+            - $ref: '#/components/schemas/ChatFileRef'
+          nullable: true
+          description: >-
+            mezo-r36n9.314 — the file sent with this question (user rows); load
+            it from GET /api/companion/file/{fileId}. Null otherwise.
         followUps:
           type: array
           maxItems: 3
@@ -32716,6 +32882,14 @@ components:
           items:
             type: string
             format: uuid
+        fileId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            mezo-r36n9.314 — a file uploaded to this conversation with POST
+            .../file; Boop keeps the newest file in view until the conversation
+            ends.
     ChatPhotoResponse:
       type: object
       required:
@@ -32724,6 +32898,42 @@ components:
         photoId:
           type: string
           format: uuid
+    ChatFileRef:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        pages:
+          type: integer
+          nullable: true
+          description: Page count of a PDF; null for other kinds.
+    ChatFileResponse:
+      type: object
+      required:
+        - fileId
+        - name
+        - readMode
+      properties:
+        fileId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        pages:
+          type: integer
+          nullable: true
+        readMode:
+          type: string
+          enum:
+            - file
+            - text
+          description: file = Boop sees the PDF itself; text = it reads the extracted text.
     KnowledgeFactResponse:
       type: object
       required:
