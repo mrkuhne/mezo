@@ -4273,5 +4273,16 @@
     "mit_kapsz": "Az egyedi edzésed szerkesztője ugyanaz lesz, mint a mezociklus-építő napszerkesztője: fent a színes fejlécben a név és az összesítő (perc, gyakorlat, technika, sorozat, izomsávok), alatta gyakorlatonként állítható sorozat, ismétlés, tartalék, és minden gyakorlatra tehetsz speciális technikát vagy kihívást. Edzés közben a lejátszó végre is hajtja.",
     "session": "Edzés — egyedi edzés összerakó",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.355": {
+    "cim": "A heted — a töltésjelző ne álljon le túl korán",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória",
+      "Ma"
+    ],
+    "mit_kapsz": "Ha a Ma oldal és A heted oldal egyszerre frissít, a kis töltésjelző a második frissítés végéig látszik. Apró, szépséghiba.",
+    "munkamenet": "Boop AI · A heted"
   }
 }
