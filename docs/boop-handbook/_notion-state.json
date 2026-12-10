@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "4e265a6ef981"
+      "hash": "edc0d8acffcd"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -5153,6 +5153,10 @@
     "kiadasok:b7f12964b": {
       "page_id": "4328968e-752b-8163-ad4e-d15e2aede95c",
       "hash": "fcc625536b4f"
+    },
+    "kiadasok:17ac9d0d7": {
+      "page_id": "4328968e-752b-8149-bdb6-c2ce173ffdc0",
+      "hash": "e78fdadd1b6b"
     }
   }
 }
