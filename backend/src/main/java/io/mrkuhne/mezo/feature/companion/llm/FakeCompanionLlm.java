@@ -689,6 +689,8 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final String MAIL_SCREEN_MARKER_MIRROR = "BOOP_MAIL_SCREEN_V1";
     /** Mirrors {@code FollowUpSuggester.MARKER} (the fake must not depend on the service). */
     public static final String FOLLOW_UPS_MARKER_MIRROR = "BOOP_FOLLOW_UPS_V1";
+    /** Mirrors {@code CouncilAttribution.MARKER}. */
+    public static final String COUNCIL_MARKER_MIRROR = "BOOP_COUNCIL_ATTRIBUTION_V1";
     /** Scripts a mail answer: {@code [fake-mail:<base64 of the answer>]} anywhere in the user message. */
     private static final Pattern MAIL_SCRIPT = Pattern.compile("\\[fake-mail:([A-Za-z0-9+/=]+)]");
     /** Mirrors ScorePrompt's candidate fence header {@code <<<MAIL id=<uuid>}. */
@@ -1191,6 +1193,10 @@ public class FakeCompanionLlm implements CompanionLlm {
                 try { Thread.sleep(3000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             }
             return "1. Mit egyek ma edzés előtt?\n- Hogyan néz ki a holnapi napom?\n„Mutasd a múlt keddet”\nNegyedik kérdés?";
+        }
+        // mezo-r36n9.321: council attribution — [fake-council-none] in the question → no view used, else the first
+        if (systemPrompt.startsWith(COUNCIL_MARKER_MIRROR)) {
+            return userMessage.contains("[fake-council-none]") ? "nincs" : "1, 1, 99";
         }
         if (systemPrompt.startsWith(LlmMemoryQueryRewriter.REWRITE_MARKER)) {
             lastMemoryRewriteHistory = List.copyOf(history);

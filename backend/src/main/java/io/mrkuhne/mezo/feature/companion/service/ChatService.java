@@ -230,6 +230,7 @@ public class ChatService {
     private final RelevantFacts relevantFacts;
     private final FollowUpSuggester followUpSuggester;
     private final FollowUpStore followUpStore;
+    private final CouncilAttribution councilAttribution;
     /** mezo-r36n9.313 — the photos sent with a question. */
     private final ChatPhotoService chatPhotoService;
     private final PhotoNoteWriter photoNoteWriter;
@@ -639,6 +640,9 @@ public class ChatService {
         UUID messageId = assistant.getId();
         followUpSuggester.suggestLater(userId, conversationId, mode, question, answer,
                 found -> followUpStore.store(messageId, found));
+        // mezo-r36n9.321: which experts' views the answer built on („Szakértők” under the answer)
+        councilAttribution.attributeLater(userId, conversationId, mode, question, answer,
+                used -> followUpStore.storeCouncil(messageId, used));
     }
 
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */

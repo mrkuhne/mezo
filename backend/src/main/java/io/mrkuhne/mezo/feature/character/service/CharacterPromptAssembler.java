@@ -110,6 +110,35 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
         return result.length() == header.length() ? "" : result.toString();
     }
 
+    @Override
+    public List<Claim> claims(UUID userId) {
+        CharacterProperties.Prompt config = properties.prompt();
+        Instant now = Instant.now();
+        LocalDate today = now.atZone(ZoneId.of(councilProperties.zone())).toLocalDate();
+        List<Claim> out = new ArrayList<>();
+        for (CharacterDimensionEntity dimension : orderedDimensions(userId)) {
+            var active = claimRepository.findByCreatedByAndDimensionIdAndStatusOrderByConfidenceDesc(
+                    userId, dimension.getId(), ACTIVE_STATUS);
+            String expert = expertName(dimension);
+            for (CharacterClaimEntity claim : qualifyingClaims(active, config, now, today)) {
+                out.add(new Claim(claim.getId(), expert, oneLine(claim.getText(), CLAIM_TEXT_MAX_CHARS)));
+            }
+        }
+        return out;
+    }
+
+    /** The expert's display name; the dimension title when the key is missing or unknown. */
+    private static String expertName(CharacterDimensionEntity dimension) {
+        if (dimension.getExpertKey() == null) {
+            return dimension.getTitle();
+        }
+        try {
+            return CharacterExpertCatalog.byKey(dimension.getExpertKey()).displayName();
+        } catch (RuntimeException e) {
+            return dimension.getTitle();
+        }
+    }
+
     private List<CharacterDimensionEntity> orderedDimensions(UUID userId) {
         return dimensionRepository.findByCreatedBy(userId).stream()
                 .sorted(Comparator
