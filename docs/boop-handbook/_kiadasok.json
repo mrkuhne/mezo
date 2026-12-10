@@ -2467,5 +2467,18 @@
       "mezo-r36n9.320"
     ],
     "mi_valtozott": "Hétfőn a Ma oldalon „A heted” jelenet fogad: a hét története, a hét számai, a hónap (a hónap első hetén), a tanulságok, és pár gyors kérdés az új mintákról és arról, amit Boop rólad tanult (életeseményekkel együtt). Alul egy töltődő, a végére egyre jobban világító sáv mutatja, hol tartasz; a hetet a „Kész a hetem” zárja, a Heti tanulás átnézése után. Zárás után konfetti, sorozat, három tárcsa. A Napló tetején egész héten ott a sor, onnan a régebbi hetek is lapozhatók."
+  },
+  "33cc44cfc": {
+    "cim": "Bejelentkezés: érezhető kattanás a tárcsán",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.356"
+    ],
+    "mi_valtozott": "Ahogy a bejelentkezés tárcsáján (és az esti „A nap mérlegén”) húzod az ujjad, minden lépésnél határozott kattanást érzel a telefonban. Eddig a rezgés olyan halk volt, hogy egyáltalán nem érződött."
   }
 }
