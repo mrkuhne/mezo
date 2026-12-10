@@ -2257,5 +2257,18 @@
       "mezo-r36n9.335"
     ],
     "mi_valtozott": "A Boop-csevegésben ha visszagörgetsz a korábbi sorokhoz, a beíró mező fölötti javasolt kérdések finoman elhalványulnak, így nem takarják a szöveget. Lefelé görgetve, és a beszélgetés alján mindig, újra megjelennek."
+  },
+  "17ac9d0d7": {
+    "cim": "A javasolt kérdések csak az ujjad húzására tűnnek el",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.335"
+    ],
+    "mi_valtozott": "Ha gyorsan lelendíted a csevegést az aljára, a visszapattanás már nem tünteti el a javasolt kérdéseket. Csak akkor halványulnak el, ha az ujjaddal egy rövid utat felfelé húzod a beszélgetést."
   }
 }
