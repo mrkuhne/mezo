@@ -2379,5 +2379,21 @@
       "mezo-r36n9.321"
     ],
     "mi_valtozott": "Boop minden kérdésnél látja a szakértők rólad alkotott véleményét és az összefüggéseket (például „késői evés → rossz alvás”). Ha a válasz egy szakértői véleményre épít, a válasz alatt megjelenik a negyedik ikon, a „Szakértők”; koppintásra szakértőnként látszik a rövid vélemény. Az éjszakai mintakeresés mostantól az óra adataiban (lépés, nyugalmi pulzus, aktív energia, mozgásperc, szívritmus-változékonyság) és a nap telítettségében is keres, nyolc új párral."
+  },
+  "1793e2123": {
+    "cim": "Fájlt is küldhetsz Boopnak a chatben",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.314",
+      "mezo-r36n9.329"
+    ],
+    "mi_valtozott": "A chat + gombja alatt új Fájl sor: PDF-et, Wordöt, Excelt, CSV-t vagy szövegfájlt küldhetsz (legfeljebb 20 MB, Word és Excel 10 MB). Boop a tartalma alapján válaszol, és a fájl a beszélgetés végéig előtte marad, amíg újat nem küldesz; a buborékban a kártyára koppintva megnyílik. Egy legfeljebb 30 oldalas PDF-et egészben lát (táblázatokkal együtt), a hosszabbaknál a szövegét olvassa, és megmondja, ha valami kimaradt. A képküldés is erősebb lett: csak a chatben küldött kép mehet egy kérdéssel, és beszélgetés törlésekor étel- vagy receptfotó soha nem törlődik."
   }
 }
