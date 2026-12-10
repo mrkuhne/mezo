@@ -3334,3 +3334,7 @@ logging:
       # mezo-ibxy: empty = Boot's plain console pattern (local dev). k8s sets
       # MEZO_LOG_FORMAT=ecs so VictoriaLogs gets message / log.level / service.name fields.
       console: ${MEZO_LOG_FORMAT:}
+    json:
+      stacktrace:
+        # mezo-r36n9.359: leading frames + our own code only (~10 lines instead of ~200).
+        printer: io.mrkuhne.mezo.techcore.logging.AppFramesStackTracePrinter

@@ -4295,5 +4295,16 @@
     "mit_kapsz": "Ha lezárod a Rutint, az app megkérdezi, hogy a futó edzésblokkot is leállítsa-e. Így nem marad észrevétlenül futó blokk, és az Edzés nem mutat mai edzést, ha nincs terved.",
     "session": "Boop — Rutin nélkül is van mai edzés",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.359": {
+    "cim": "Olvasható szervernapló, hamis hibák nélkül",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "A „még nincs évad / éves terv” esetek nem hibaként, hanem egysoros figyelmeztetésként kerülnek a naplóba, így nem okoznak téves hibariasztást. Az igazi hibáknál is csak a lényeges kb. 10 sor marad meg a több száz helyett. Egy rövid paranccsal a napló olvasható sorokban is megnézhető.",
+    "session": "Szervernapló rendrakás",
+    "szulo": "mezo-r36n9"
   }
 }
