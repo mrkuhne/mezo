@@ -108,6 +108,26 @@ private struct PolcPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 hero
+                Button {} label: {
+                    HStack(spacing: 14) {
+                        ZStack {
+                            ForEach(0..<3, id: \.self) { i in
+                                RoundedRectangle(cornerRadius: 8).fill([VK.terheles, VK.regen, VK.alvas][i])
+                                    .frame(width: 34, height: 44).rotationEffect(.degrees(Double(i - 1) * 12)).offset(x: CGFloat(i - 1) * 6)
+                            }
+                        }
+                        .frame(width: 56)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Igaz még?").font(.headline).foregroundStyle(VK.ink)
+                            Text("12 dolgot még csak egyszer hallottam. Nézzük át? 1 perc").font(.subheadline).foregroundStyle(VK.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(VK.ink3)
+                    }
+                    .padding(16).background(VKCardBackground(radius: 22))
+                }
+                .buttonStyle(.plain).padding(.horizontal, 16)
                 shelf("Frissen tanultam", sub: "az elmúlt két hétben") {
                     VKSceneCarousel(items: P.fresh.map { FreshItem(fact: $0.0, group: $0.1) }, widthFraction: 0.78, height: 150) { it in
                         Button { openGroup(it.group) } label: { FreshCard(item: it) }.buttonStyle(.plain)

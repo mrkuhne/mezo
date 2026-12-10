@@ -42,7 +42,7 @@ struct RootView: View {
             #if DEBUG
             // Simulator review of the shared area-page kit: every block on one page, no sign-in needed.
             if let t = UserDefaults.standard.string(forKey: "previewTudas") {
-                if t.hasPrefix("polc") || t == "deck" { TudasPolcRoot(state: t) } else { TudasSpikeRoot(state: t) }
+                if t.hasPrefix("kartya") || t.hasPrefix("atnezes") { TudasKartyaRoot(state: t) } else if t.hasPrefix("polc") || t == "deck" { TudasPolcRoot(state: t) } else { TudasSpikeRoot(state: t) }
             } else if UserDefaults.standard.string(forKey: "previewRutin") != nil {
                 RutinPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
