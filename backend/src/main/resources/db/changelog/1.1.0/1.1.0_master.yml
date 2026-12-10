@@ -768,3 +768,13 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: alter table diet_settings drop constraint ck_diet_settings_protein_gkg_x10; alter table diet_settings drop column protein_gkg_x10; alter table diet_settings drop constraint ck_diet_settings_split_preset; alter table diet_settings add constraint ck_diet_settings_split_preset check (split_preset in ('balanced', 'low_fat', 'low_carb', 'high_carb', 'custom'));
+  - changeSet:
+      id: "1.1.0:202612101500_mezo-r36n9.314_chat_files"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612101500_mezo-r36n9.314_chat_files.sql
+      rollback:
+        - sql:
+            sql: drop table chat_photo_upload; alter table ai_message drop column file_id; drop table chat_file;
