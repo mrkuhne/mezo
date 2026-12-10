@@ -1,0 +1,150 @@
+package io.mrkuhne.mezo.feature.auth.service;
+
+import io.mrkuhne.mezo.feature.auth.entity.LearningPauseEntity;
+import io.mrkuhne.mezo.feature.auth.repository.LearningPauseRepository;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.LinkedHashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * "Most ne tanulj" (mezo-rrjxe, spec 2026-10-07): the one place that answers whether learning is
+ * paused for a user at an instant or on a local day. Deliberately NOT switch-gated: a missing
+ * gate must never read as "learn". Lives in {@code feature/auth} because every learner slice
+ * (people, companion, character, proactive) may import auth, and nothing else is below people.
+ *
+ * <p>An interval applies on {@code [startedAt, coalesce(endedAt, plannedEndAt, +inf))}. Expiry is
+ * computed here from {@code plannedEndAt}; a later sweep only stamps {@code endedAt}, so a late
+ * sweep can never extend a pause.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class LearningPauseService {
+
+    public static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
+    /** "Until morning" ends at this local time the next calendar day (the notification quiet-hours end). */
+    public static final LocalTime MORNING = LocalTime.of(7, 0);
+
+    private final LearningPauseRepository pauses;
+
+    public record Status(boolean paused, Instant startedAt, Instant plannedEndAt, String duration) {
+        public static Status off() {
+            return new Status(false, null, null, null);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public Status current(UUID userId) {
+        return applying(userId, Instant.now()).map(LearningPauseService::status).orElseGet(Status::off);
+    }
+
+    /** Starts a pause. Already paused: the running pause is returned unchanged. */
+    @Transactional
+    public Status start(UUID userId, String duration) {
+        Instant now = Instant.now();
+        Optional<LearningPauseEntity> open = pauses.findOpen(userId);
+        if (open.isPresent()) {
+            LearningPauseEntity p = open.get();
+            if (applies(p, now)) {
+                return status(p);
+            }
+            close(p, p.getPlannedEndAt(), LearningPauseEntity.END_EXPIRED); // stale timed row no sweep has reached
+        }
+        LearningPauseEntity p = new LearningPauseEntity();
+        p.setCreatedBy(userId);
+        p.setStartedAt(now);
+        p.setDurationChoice(duration);
+        p.setPlannedEndAt(plannedEnd(duration, now, ZONE, MORNING));
+        log.info("Learning paused for user {} ({})", userId, duration);
+        return status(pauses.saveAndFlush(p));
+    }
+
+    /** Ends the running pause, if any. Idempotent. */
+    @Transactional
+    public Status end(UUID userId) {
+        Instant now = Instant.now();
+        pauses.findOpen(userId).ifPresent(p -> {
+            boolean expired = p.getPlannedEndAt() != null && !now.isBefore(p.getPlannedEndAt());
+            close(p, expired ? p.getPlannedEndAt() : now,
+                    expired ? LearningPauseEntity.END_EXPIRED : LearningPauseEntity.END_USER);
+            log.info("Learning resumed for user {}", userId);
+        });
+        return Status.off();
+    }
+
+    /** The record rule: was learning paused for this user at {@code at}? */
+    @Transactional(readOnly = true)
+    public boolean isPausedAt(UUID userId, Instant at) {
+        return userId != null && at != null && !pauses.overlapping(userId, at, at.plusNanos(1_000)).isEmpty();
+    }
+
+    /** The day rule: does any pause touch this local day? */
+    @Transactional(readOnly = true)
+    public boolean isPausedDay(UUID userId, LocalDate day) {
+        return !pausedDays(userId, day, day).isEmpty();
+    }
+
+    /** Every local day in {@code [from, toInclusive]} touched by a pause. */
+    @Transactional(readOnly = true)
+    public Set<LocalDate> pausedDays(UUID userId, LocalDate from, LocalDate toInclusive) {
+        Instant winFrom = from.atStartOfDay(ZONE).toInstant();
+        Instant winTo = toInclusive.plusDays(1).atStartOfDay(ZONE).toInstant();
+        Set<LocalDate> days = new LinkedHashSet<>();
+        for (LearningPauseEntity p : pauses.overlapping(userId, winFrom, winTo)) {
+            Instant start = p.getStartedAt().isBefore(winFrom) ? winFrom : p.getStartedAt();
+            Instant end = p.effectiveEnd() == null || p.effectiveEnd().isAfter(winTo) ? winTo : p.effectiveEnd();
+            LocalDate d = start.atZone(ZONE).toLocalDate();
+            // the end instant is exclusive: an interval ending exactly at midnight does not touch the next day
+            LocalDate last = end.minusNanos(1_000).atZone(ZONE).toLocalDate();
+            for (; !d.isAfter(last) && !d.isAfter(toInclusive); d = d.plusDays(1)) {
+                days.add(d);
+            }
+        }
+        return days;
+    }
+
+    /** {@code TODAY} to the next local midnight; {@code UNTIL_MORNING} to tomorrow at {@code morning};
+     *  {@code UNTIL_RESUMED} to null. */
+    public static Instant plannedEnd(String duration, Instant now, ZoneId zone, LocalTime morning) {
+        ZonedDateTime local = now.atZone(zone);
+        return switch (duration) {
+            case LearningPauseEntity.TODAY -> local.toLocalDate().plusDays(1).atStartOfDay(zone).toInstant();
+            case LearningPauseEntity.UNTIL_MORNING ->
+                    local.toLocalDate().plusDays(1).atTime(morning).atZone(zone).toInstant();
+            case LearningPauseEntity.UNTIL_RESUMED -> null;
+            default -> throw new SystemRuntimeErrorException(
+                    SystemMessage.field("VALIDATION_INVALID_VALUE", "duration").build(), HttpStatus.BAD_REQUEST);
+        };
+    }
+
+    void close(LearningPauseEntity p, Instant endedAt, String reason) {
+        p.setEndedAt(endedAt);
+        p.setEndReason(reason);
+        pauses.saveAndFlush(p);
+    }
+
+    private Optional<LearningPauseEntity> applying(UUID userId, Instant now) {
+        return pauses.findOpen(userId).filter(p -> applies(p, now));
+    }
+
+    private static boolean applies(LearningPauseEntity p, Instant now) {
+        return p.getPlannedEndAt() == null || now.isBefore(p.getPlannedEndAt());
+    }
+
+    private static Status status(LearningPauseEntity p) {
+        return new Status(true, p.getStartedAt(), p.getPlannedEndAt(), p.getDurationChoice());
+    }
+}
