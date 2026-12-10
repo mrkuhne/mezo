@@ -105,8 +105,9 @@ public class ExperimentProposalGenerator {
 
     @Transactional
     public List<ExperimentEntity> propose(UUID userId) {
-        int open = (int) experimentRepository.countByCreatedByAndStatusIn(userId,
-                List.of(ExperimentEntity.STATUS_PROPOSED, ExperimentEntity.STATUS_ACTIVE));
+        int open = (int) experimentRepository.countByCreatedByAndStatusInAndSourceNot(userId,
+                List.of(ExperimentEntity.STATUS_PROPOSED, ExperimentEntity.STATUS_ACTIVE),
+                ExperimentEntity.SOURCE_COUNCIL);   // the council's (Szakértők) have their own one-at-a-time cap
         int room = properties.experiment().maxOpen() - open;
         if (room <= 0) {
             return List.of();   // cap met — no-op (§9 decision y)

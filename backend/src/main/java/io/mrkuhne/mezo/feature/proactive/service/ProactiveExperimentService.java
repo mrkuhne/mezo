@@ -42,11 +42,13 @@ public class ProactiveExperimentService {
 
     @Transactional
     public List<ExperimentResponse> getExperiments(UUID userId) {
-        if (experimentRepository.countByCreatedByAndStatusIn(userId, OPEN_STATUSES) == 0) {
+        if (experimentRepository.countByCreatedByAndStatusInAndSourceNot(
+                userId, OPEN_STATUSES, ExperimentEntity.SOURCE_COUNCIL) == 0) {
             generator.propose(userId);   // lazy first proposal; empty = honest
         }
         return experimentRepository.findByCreatedByAndStatusInOrderByGeneratedAtDesc(userId, LIVE_STATUSES)
-                .stream().map(mapper::toExperimentResponse).toList();
+                .stream().filter(e -> !ExperimentEntity.SOURCE_COUNCIL.equals(e.getSource()))   // the council's: Szakértők
+                .map(mapper::toExperimentResponse).toList();
     }
 
     @Transactional

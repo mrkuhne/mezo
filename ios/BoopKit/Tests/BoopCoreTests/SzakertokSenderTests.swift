@@ -42,4 +42,32 @@ struct SzakertokSenderTests {
         #expect(Outbox.group(of: a).key == "szakertok|c1" && Outbox.group(of: a).waits)
         #expect(Outbox.group(of: b).key == "szakertok|c2")
     }
+
+    @Test func testTick_put_isSentOn200() async {
+        let stub = StubTransport(); stub.on("tickSzakertokExperiment", .json(200, #"{"id":"e1"}"#))
+        let item = Self.item(SzakertokAnswerPayload(action: "tick", ref: "e1", value: "yes", day: "2026-12-10"))
+        #expect(await Self.sender(stub).send(item) == .sent(nil))
+        #expect(stub.sent.first?.op == "tickSzakertokExperiment")
+        #expect(stub.sent.first?.path == "/api/character/szakertok/experiment/e1/day/2026-12-10")
+        #expect(stub.sent.first?.body == #"{"did":true}"#)
+    }
+
+    @Test func testMeasure_sendsTheValueAlone() async {
+        let stub = StubTransport(); stub.on("tickSzakertokExperiment", .json(200, #"{"id":"e1"}"#))
+        let item = Self.item(SzakertokAnswerPayload(action: "measure", ref: "e1", value: "6.5", day: "2026-12-10"))
+        #expect(await Self.sender(stub).send(item) == .sent(nil))
+        #expect(stub.sent.first?.body == #"{"value":6.5}"#)
+    }
+
+    @Test func testDecide_409_isSent() async {
+        let stub = StubTransport(); stub.on("decideSzakertokExperiment", .json(409, #"{"messages":[{"code":"SZAKERTOK_EXPERIMENT_STATE"}]}"#))
+        let item = Self.item(SzakertokAnswerPayload(action: "decide", ref: "e2", value: "keep"))
+        #expect(await Self.sender(stub).send(item) == .sent(nil))
+        #expect(stub.sent.first?.body == #"{"decision":"keep"}"#)
+    }
+
+    @Test func testTick_withoutDay_isFailed() async {
+        let item = Self.item(SzakertokAnswerPayload(action: "tick", ref: "e1", value: "yes"))
+        if case .failed = await Self.sender(StubTransport()).send(item) {} else { Issue.record("expected a refusal") }
+    }
 }

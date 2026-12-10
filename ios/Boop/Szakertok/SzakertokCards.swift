@@ -2,8 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The cards of the „Szakértők” row (mezo-r36n9.362), built like the Heti tanulás scene under it. S1 draws the
-// „Így van?” question (CONFIRM) and the quiet fallback (RECORD); the other kinds arrive with their slices.
+// The cards of the „Szakértők” row (mezo-r36n9.362), built like the Heti tanulás scene under it. S1 drew the
+// „Így van?” question (CONFIRM) and the quiet fallback (RECORD); S2 adds the experiment's tick (with the one-tap row
+// for the missing measurement), the offer and the result; the prediction cards arrive with S3.
 
 // MARK: - Pieces
 
@@ -62,6 +63,105 @@ struct SzRecorded: View {
     }
 }
 
+/// The experiment's days as dots: filled = done, ring = missed, lit ring = waiting, dashed = past and unanswered,
+/// faint = still to come. At the accessibility sizes they wrap into two rows of seven.
+struct SzDayDots: View {
+    let days: [SzDayState]
+    let expert: SzExpertKey
+    var size: CGFloat = 14
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let rows = typeSize.isAccessibilitySize && days.count > 7 ? [Array(days.prefix(7)), Array(days.dropFirst(7))] : [days]
+        VStack(spacing: 8) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(spacing: 0) {
+                    ForEach(Array(row.enumerated()), id: \.offset) { _, d in dot(d).frame(maxWidth: .infinity) }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(szDaysLabel(days))
+    }
+
+    @ViewBuilder private func dot(_ d: SzDayState) -> some View {
+        ZStack {
+            switch d {
+            case .done: Circle().fill(expert.light).shadow(color: expert.hue.opacity(0.7), radius: 5)
+            case .missed: Circle().strokeBorder(VK.ink2, lineWidth: 1.5)
+            case .pending: Circle().strokeBorder(expert.light, lineWidth: 2).overlay(Circle().fill(expert.light.opacity(0.25)))
+            case .open: Circle().strokeBorder(VK.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2.5]))
+            case .future: Circle().fill(VK.track)
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// „14 napból 5 kész, 1 kihagyva, a 6. nap válaszra vár” — the dot row read as one sentence.
+func szDaysLabel(_ days: [SzDayState]) -> String {
+    let done = days.filter { $0 == .done }.count, missed = days.filter { $0 == .missed }.count
+    var s = "\(days.count) napból \(done) kész, \(missed) kihagyva"
+    if let i = days.firstIndex(of: .pending) { s += ", a \(i + 1). nap válaszra vár" }
+    return s
+}
+
+/// The one-tap row of a tick card: the measurement the day after has no value for yet. 1–10 as ten round taps, or the
+/// sleep hours as a stepper with one „Rögzítem” button. Wraps at the accessibility sizes, so no tap shrinks.
+struct SzAskRow: View {
+    let ask: SzAskData
+    let expert: SzExpertKey
+    let onValue: (Double) -> Void
+    @State private var hours = 7.0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(ask.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+            switch ask.input {
+            case .scale:
+                NKFlowRow(spacing: 8, rowSpacing: 8) {
+                    ForEach(1...10, id: \.self) { n in
+                        Button { onValue(Double(n)) } label: {
+                            Text("\(n)").font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
+                                .frame(minWidth: 40, minHeight: 40)
+                                .background(Circle().fill(Color.black.opacity(0.22)))
+                                .contentShape(.circle)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(n)")
+                        .accessibilityHint("\(ask.label) A 10 a legjobb.")
+                    }
+                }
+            case .hours:
+                HStack(spacing: 10) {
+                    stepButton("minus", delta: -0.5, label: "Fél órával kevesebb")
+                    Text(szHours(hours)).font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
+                        .frame(minWidth: 72).accessibilityLabel("\(szHours(hours)) óra")
+                    stepButton("plus", delta: 0.5, label: "Fél órával több")
+                    Button { onValue(hours) } label: {
+                        Text("Rögzítem").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ground)
+                            .padding(.horizontal, 16).frame(minHeight: 40).background(Capsule().fill(VK.fg))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Elmenti az alvásod hosszát")
+                }
+            }
+        }
+    }
+
+    private func stepButton(_ icon: String, delta: Double, label: String) -> some View {
+        Button { hours = min(14, max(3, hours + delta)) } label: {
+            Image(systemName: icon).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
+                .frame(width: 40, height: 40).background(Circle().fill(Color.black.opacity(0.22)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// „7,5” — hours with the decimal comma.
+func szHours(_ h: Double) -> String { String(format: "%.1f", h).replacingOccurrences(of: ".", with: ",") }
+
 /// An expert's recent predictions: filled = came true, hollow = did not.
 struct SzHitDots: View {
     let recent: [Bool]
@@ -85,7 +185,12 @@ struct SzHitDots: View {
 
 struct SzCardView: View {
     let card: SzCardData
+    /// What he decided in this run about the card's experiment, for the „Rögzítve” line.
+    var decision: SzDecision? = nil
     var onAnswer: (SzAnswer) -> Void = { _ in }
+    var onTick: (Bool) -> Void = { _ in }
+    var onMeasure: (Double) -> Void = { _ in }
+    var onDecide: (SzDecision) -> Void = { _ in }
     var onAll: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -124,7 +229,114 @@ struct SzCardView: View {
         switch card.kind {
         case .confirm: confirm
         case .record: record
-        default: EmptyView()   // the experiment and prediction cards come with their slices
+        case .tick: tick
+        case .experimentOffer: offer
+        case .experimentResult: result
+        default: EmptyView()   // the prediction cards come with their slice
+        }
+    }
+
+    // MARK: Experiment kinds
+
+    private func subtitle(_ t: String) -> some View {
+        Text(t).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+            .padding(.trailing, 64)
+    }
+
+    /// Two answers: a white and a dark button side by side when they fit, stacked when they do not.
+    @ViewBuilder private func pair(_ first: (String, String, () -> Void), _ second: (String, String, () -> Void)) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { pairButton(first, primary: true); pairButton(second, primary: false) }
+            VStack(spacing: 10) { pairButton(first, primary: true); pairButton(second, primary: false) }
+        }
+        .transition(.opacity)
+    }
+
+    private func pairButton(_ b: (title: String, hint: String, action: () -> Void), primary: Bool) -> some View {
+        Button(action: b.action) {
+            Text(b.title).font(.subheadline.weight(.semibold)).foregroundStyle(primary ? VK.ground : VK.ink)
+                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 46)
+                .background(Capsule().fill(primary ? AnyShapeStyle(VK.fg) : AnyShapeStyle(Color.black.opacity(0.22))))
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(b.title)
+        .accessibilityHint(b.hint)
+    }
+
+    /// „Kísérlet · Szomnológus” + the measured value, the big „6/14 nap”, the 14 dots, yesterday's question, Igen / Nem.
+    @ViewBuilder private var tick: some View {
+        SzHeader(labels: ["Kísérlet · \(expert.name)"] + (card.metricLabel.map { [$0] } ?? []))
+        SzBig(value: "\(card.dayIndex ?? 0)/\(card.totalDays ?? 14)", unit: "nap")
+        subtitle(card.title ?? "")
+        if let days = card.days { SzDayDots(days: days, expert: expert) }
+        if let ask = card.body { note(ask) }
+        Spacer(minLength: 0)
+        if card.answered {
+            SzRecorded(text: tickRecorded, expert: expert).transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
+        } else {
+            pair(("Igen", "A tegnap estét késznek jelöli", { onTick(true) }),
+                 ("Nem", "A tegnap estét kihagyottnak jelöli", { onTick(false) }))
+        }
+        if let ask = card.ask { SzAskRow(ask: ask, expert: expert, onValue: onMeasure) }
+    }
+
+    private var tickRecorded: String {
+        let n = card.dayIndex ?? 0
+        if let days = card.days, n >= 1, days.indices.contains(n - 1), days[n - 1] == .missed { return "Rögzítve · holnap újra" }
+        return "Rögzítve · \(n). nap kész"
+    }
+
+    /// „Boop · a Szomnológusod javasolja” + the 14-day trial and what it measures; Belevágok / Most nem.
+    @ViewBuilder private var offer: some View {
+        SzHeader(labels: ["Boop · \(expert.yours) javasolja"])
+        SzBig(value: "\(card.totalDays ?? 14)", unit: "napos próba")
+        subtitle(card.title ?? "")
+        if let body = card.body { note(body) }
+        if let metric = card.metricLabel {
+            Label("Mérjük: \(metric)", systemImage: "chart.line.uptrend.xyaxis").font(.subheadline.weight(.medium))
+                .foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        Spacer(minLength: 0)
+        if card.answered {
+            SzRecorded(text: decision == .dismiss ? "Rendben, később visszatérünk rá" : "Rögzítve · ma este indul", expert: expert)
+                .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
+        } else {
+            pair(("Belevágok", "Elindítja a kéthetes kísérletet", { onDecide(.accept) }),
+                 ("Most nem", "Most nem indul el", { onDecide(.dismiss) }))
+        }
+    }
+
+    /// „Kísérlet kész · Szomnológus” + the big `7,4 vs 6,6` and one sentence; Megtartom / Elengedem (or Még 7 nap).
+    @ViewBuilder private var result: some View {
+        SzHeader(labels: ["Kísérlet kész · \(expert.name)", "\(card.totalDays ?? 14) nap"])
+        if let value = card.value {
+            let parts = value.components(separatedBy: " vs ")
+            SzBig(value: parts.first ?? value, unit: parts.count > 1 ? "vs \(parts[1])" : nil)
+        } else {
+            Text("Kevés adat").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
+                .minimumScaleFactor(0.6).lineLimit(1).padding(.trailing, 76)
+        }
+        if let body = card.body { subtitle(body) }
+        if let metric = card.metricLabel { note(metric.prefix(1).uppercased() + metric.dropFirst()) }
+        Spacer(minLength: 0)
+        if card.answered {
+            SzRecorded(text: resultRecorded, expert: expert).transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
+        } else {
+            let keep: (String, String, () -> Void) = card.canExtend == true
+                ? ("Még 7 nap", "Még egy hétig mérjük", { onDecide(.extend) })
+                : ("Megtartom", "Megtartja a szokást", { onDecide(.keep) })
+            pair(keep, ("Elengedem", "Lezárja a kísérletet", { onDecide(.drop) }))
+        }
+    }
+
+    private var resultRecorded: String {
+        switch decision {
+        case .keep: "Rögzítve · beépül a rutinodba"
+        case .drop: "Rögzítve · elengedtük"
+        case .extend: "Rögzítve · még 7 napig mérünk"
+        default: "Rögzítve"
         }
     }
 

@@ -615,6 +615,21 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final Pattern EXPERIMENT_SENTINEL =
             Pattern.compile("\\[fake-experiment:(\\{.*\\})]", Pattern.DOTALL);
 
+    /** Mirror of SzakertokProposer.EXPERIMENT_MARKER (feature/character) — LITERAL, cycle rule. */
+    public static final String SZAKERTOK_EXPERIMENT_MARKER_MIRROR = "SZAKERTOK-KISERLET-FELADAT";
+
+    /** Scripted Szakértők experiment JSON: {@code [fake-szakertok-experiment:{…}]} planted in an opinion's text. */
+    public static final Pattern SZAKERTOK_EXPERIMENT_SENTINEL =
+            Pattern.compile("\\[fake-szakertok-experiment:(\\{.*})]", Pattern.DOTALL);
+
+    /** The first „[claimId] expert:” line of the Szakértők payload — the un-scripted default grounds on it. */
+    private static final Pattern SZAKERTOK_FIRST_OPINION =
+            Pattern.compile("\\[([0-9a-f]{8}-[0-9a-f-]{27})] (\\w+):");
+
+    /** The first measurable value of the Szakértők payload („sleep_quality (alvásminőség): 11 nap”). */
+    private static final Pattern SZAKERTOK_FIRST_METRIC =
+            Pattern.compile("(?m)^(sleep_avg|sleep_quality|energy) \\(");
+
     /** Mirror of ChallengeGenerator.CHALLENGE_MARKER (feature/proactive) — LITERAL, cycle rule. */
     public static final String CHALLENGE_MARKER_MIRROR = "EDZES-KIHIVAS-FELADAT";
 
@@ -1439,6 +1454,21 @@ public class FakeCompanionLlm implements CompanionLlm {
                     : "{\"experiments\":[{\"title\":\"Fake kísérlet\",\"hypothesis\":\"FAKE-HIPOTÉZIS\","
                             + "\"patternIndex\":0,\"metricKey\":\"sleep_avg\","
                             + "\"expectedDirection\":\"up\",\"totalDays\":7}]}";
+        }
+        if (systemPrompt.startsWith(SZAKERTOK_EXPERIMENT_MARKER_MIRROR)) {
+            Matcher scripted = SZAKERTOK_EXPERIMENT_SENTINEL.matcher(userMessage);
+            if (scripted.find()) {
+                return scripted.group(1);
+            }
+            // default = one valid proposal grounded on the first opinion and the first offered value
+            Matcher opinion = SZAKERTOK_FIRST_OPINION.matcher(userMessage);
+            Matcher metric = SZAKERTOK_FIRST_METRIC.matcher(userMessage);
+            return opinion.find() && metric.find()
+                    ? "{\"claimId\":\"" + opinion.group(1) + "\",\"expertKey\":\"" + opinion.group(2)
+                            + "\",\"title\":\"Fake kísérlet\",\"hypothesis\":\"FAKE-HIPOTÉZIS\","
+                            + "\"askText\":\"Megcsináltad tegnap?\",\"metricKey\":\"" + metric.group(1)
+                            + "\",\"expectedDirection\":\"up\"}"
+                    : "FAKE-SZAKERTOK: nincs miből";
         }
         if (systemPrompt.startsWith(CHALLENGE_MARKER_MIRROR)) {
             Matcher m = CHALLENGE_SENTINEL.matcher(userMessage);

@@ -15,6 +15,17 @@ struct SzakertokStoreTests {
      "opinions":[{"claimId":"c1","expertKey":"edzo","text":"Reggel erősebb vagy."},{"claimId":"c2","expertKey":"doki","text":"Jól alszol."}]}
     """
 
+    static let tickJSON = """
+    {"available":true,"day":"2026-12-11","cards":[{"kind":"TICK","expertKey":"szomnologus","answered":false,"experimentId":"e1",
+      "title":"Képernyő nélkül 22:30 után","body":"Képernyő nélkül voltál 22:30 után tegnap?","metricLabel":"alvásminőség",
+      "dayIndex":3,"totalDays":14,"days":["done","missed","pending","future","future","future","future","future","future","future","future","future","future","future"],
+      "ask":{"metric":"sleep_quality","label":"Milyen volt az alvásod minősége?","input":"scale","day":"2026-12-11"}}]}
+    """
+    static let offerJSON = """
+    {"available":true,"day":"2026-12-11","cards":[{"kind":"EXPERIMENT_OFFER","expertKey":"szomnologus","answered":false,
+      "experimentId":"e2","title":"Képernyő nélkül 22:30 után","body":"Jobb lesz az alvásod.","metricLabel":"alvásminőség","totalDays":14}]}
+    """
+
     static func client(_ stub: StubTransport) -> SzakertokClient {
         SzakertokClient(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "tok" }))
     }
@@ -102,5 +113,81 @@ struct SzakertokStoreTests {
         await store.load()
         store.clear()
         #expect(store.today == nil && store.page == nil && store.answers.isEmpty && store.loadState == .idle)
+    }
+
+    // MARK: Experiments (S2)
+
+    @Test func testTick_fillsDotOptimistically() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.tickJSON))
+        stub.on("tickSzakertokExperiment", .json(200, #"{"id":"e1"}"#))
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, clock: { szNow })
+        await store.load()
+        await store.tick(did: true)
+        let card = store.today?.cards.first
+        #expect(card?.answered == true)
+        #expect(card?.days?[2] == .done)
+        #expect(stub.sent.last?.op == "tickSzakertokExperiment")
+        #expect(stub.sent.last?.path == "/api/character/szakertok/experiment/e1/day/2026-12-10")
+        #expect(stub.sent.last?.body == #"{"did":true}"#)
+        // a refresh that comes back un-ticked keeps the dot while the answer is known to this run
+        stub.on("getSzakertokToday", .json(200, Self.tickJSON))
+        await store.load(force: true)
+        #expect(store.today?.cards.first?.days?[2] == .done && store.today?.cards.first?.answered == true)
+    }
+
+    @Test func testTick_queuesOutbox_whenOffline() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.tickJSON))
+        stub.on("tickSzakertokExperiment", .fail(URLError(.notConnectedToInternet)))
+        let outbox = Outbox(directory: Self.tempDir("outbox-tick"), sender: NoSender())
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, outbox: outbox, clock: { szNow })
+        await store.load()
+        await store.tick(did: false)
+        #expect(store.today?.cards.first?.days?[2] == .missed)
+        let queued = await outbox.pending
+        #expect(queued.count == 1)
+        let payload = RitmusPayload.decode(SzakertokAnswerPayload.self, from: queued[0].payload)
+        #expect(payload == SzakertokAnswerPayload(action: "tick", ref: "e1", value: "no", day: "2026-12-10"))
+    }
+
+    @Test func testMeasure_removesTheRow_andSendsTheValue() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.tickJSON))
+        stub.on("tickSzakertokExperiment", .json(200, #"{"id":"e1"}"#))
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, clock: { szNow })
+        await store.load()
+        #expect(store.today?.cards.first?.ask?.input == .scale)
+        await store.measure(7)
+        #expect(store.today?.cards.first?.ask == nil)
+        #expect(store.today?.cards.first?.answered == false)   // the value alone is not the Igen / Nem
+        #expect(stub.sent.last?.body == #"{"value":7}"#)
+        // the row stays gone on a refresh while the server may not have it yet
+        stub.on("getSzakertokToday", .json(200, Self.tickJSON))
+        await store.load(force: true)
+        #expect(store.today?.cards.first?.ask == nil)
+    }
+
+    @Test func testDecide_rollsBack_whenRefused() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.offerJSON))
+        stub.on("decideSzakertokExperiment", .json(400, #"{"messages":[{"code":"VALIDATION_INVALID_VALUE"}]}"#))
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, clock: { szNow })
+        await store.load()
+        await store.decide(experimentID: "e2", .accept)
+        #expect(store.today?.cards.first?.answered == false)
+        #expect(store.errorLine != nil && store.decisions["e2"] == nil)
+    }
+
+    @Test func testDecide_keepsAnswer_whenServerAccepts() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.offerJSON))
+        stub.on("decideSzakertokExperiment", .json(200, #"{"id":"e2"}"#))
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, clock: { szNow })
+        await store.load()
+        await store.decide(experimentID: "e2", .accept)
+        #expect(store.today?.cards.first?.answered == true)
+        #expect(stub.sent.last?.path == "/api/character/szakertok/experiment/e2/decision")
+        #expect(stub.sent.last?.body == #"{"decision":"accept"}"#)
     }
 }

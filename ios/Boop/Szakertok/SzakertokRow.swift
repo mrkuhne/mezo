@@ -8,6 +8,11 @@ struct SzakertokRow: View {
     let store: SzakertokStore
     @State private var pageOpen = false
 
+    /// One height for the carousel: a tick card with its extra measurement row needs more room than the others.
+    private func height(of cards: [SzCardData]) -> CGFloat {
+        cards.contains { $0.kind == .tick && $0.ask != nil } ? 470 : 360
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button { pageOpen = true } label: {
@@ -23,10 +28,16 @@ struct SzakertokRow: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
             if let today = store.today {
-                VKSceneCarousel(items: today.cards, height: 360, fullBleed: true) { card in
+                VKSceneCarousel(items: today.cards, height: height(of: today.cards), fullBleed: true) { card in
                     SzCardView(card: card,
+                               decision: card.experimentId.flatMap { store.decisions[$0] },
                                onAnswer: { answer in
                                    if let id = card.claimId { Task { await store.answer(claimID: id, kind: answer) } }
+                               },
+                               onTick: { did in Task { await store.tick(did: did) } },
+                               onMeasure: { value in Task { await store.measure(value) } },
+                               onDecide: { decision in
+                                   if let id = card.experimentId { Task { await store.decide(experimentID: id, decision) } }
                                },
                                onAll: { pageOpen = true })
                         .padding(.horizontal, 16)

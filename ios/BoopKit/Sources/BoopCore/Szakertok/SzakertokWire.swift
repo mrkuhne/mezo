@@ -30,6 +30,34 @@ public enum SzDayState: String, Codable, Sendable {
     case done, missed, pending, future, open
 }
 
+/// The missing measurement of a tick card (`SzakertokAsk`): the day after the ticked day has no value for the
+/// experiment's measured value, so the card asks for it with one tap (owner answer 2026-12-10).
+public struct SzAskData: Codable, Equatable, Sendable {
+    public enum Input: String, Codable, Sendable { case scale, hours }
+    /// `sleep_quality`, `energy` or `sleep_avg`.
+    public var metric: String
+    /// The question, e.g. „Milyen volt az alvásod minősége?”
+    public var label: String
+    public var input: Input
+    /// The day the value belongs to.
+    public var day: String
+
+    public init(metric: String, label: String, input: Input, day: String) {
+        self.metric = metric; self.label = label; self.input = input; self.day = day
+    }
+
+    enum Keys: String, CodingKey { case metric, label, input, day }
+    /// Throws when the ask is unreadable, so the card simply shows no extra row.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let metric = c.str(.metric), let label = c.str(.label) else {
+            throw DecodingError.dataCorruptedError(forKey: .metric, in: c, debugDescription: "ask without metric or label")
+        }
+        self.init(metric: metric, label: label, input: c.str(.input).flatMap(Input.init(rawValue:)) ?? .scale,
+                  day: c.str(.day) ?? "")
+    }
+}
+
 /// One card of the Ma row (`SzakertokCard`).
 public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
     public var kind: SzKind
@@ -51,16 +79,19 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
     public var hits: Int?
     public var verdict: String?
     public var canExtend: Bool?
+    /// A tick card's extra one-tap row for the missing measurement; nil when the value is there.
+    public var ask: SzAskData?
 
     public init(kind: SzKind, expertKey: String, answered: Bool = false, claimId: String? = nil, experimentId: String? = nil,
                 predictionId: String? = nil, title: String? = nil, body: String? = nil, value: String? = nil,
                 metricLabel: String? = nil, days: [SzDayState]? = nil, dayIndex: Int? = nil, totalDays: Int? = nil,
-                recent: [Bool]? = nil, total: Int? = nil, hits: Int? = nil, verdict: String? = nil, canExtend: Bool? = nil) {
+                recent: [Bool]? = nil, total: Int? = nil, hits: Int? = nil, verdict: String? = nil, canExtend: Bool? = nil,
+                ask: SzAskData? = nil) {
         self.kind = kind; self.expertKey = expertKey; self.answered = answered; self.claimId = claimId
         self.experimentId = experimentId; self.predictionId = predictionId; self.title = title; self.body = body
         self.value = value; self.metricLabel = metricLabel; self.days = days; self.dayIndex = dayIndex
         self.totalDays = totalDays; self.recent = recent; self.total = total; self.hits = hits
-        self.verdict = verdict; self.canExtend = canExtend
+        self.verdict = verdict; self.canExtend = canExtend; self.ask = ask
     }
 
     public var expert: SzExpertKey { SzExpertKey(wire: expertKey) }
@@ -68,7 +99,7 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
 
     enum Keys: String, CodingKey {
         case kind, expertKey, answered, claimId, experimentId, predictionId, title, body, value, metricLabel, days
-        case dayIndex, totalDays, recent, total, hits, verdict, canExtend
+        case dayIndex, totalDays, recent, total, hits, verdict, canExtend, ask
     }
 
     /// Throws for a kind this build does not know, so the list reader drops the card.
@@ -82,7 +113,8 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
                   title: c.str(.title), body: c.str(.body), value: c.str(.value), metricLabel: c.str(.metricLabel),
                   days: c.strings(.days)?.map { SzDayState(rawValue: $0) ?? .future }, dayIndex: c.int(.dayIndex),
                   totalDays: c.int(.totalDays), recent: c.bools(.recent), total: c.int(.total), hits: c.int(.hits),
-                  verdict: c.str(.verdict), canExtend: c.bool(.canExtend))
+                  verdict: c.str(.verdict), canExtend: c.bool(.canExtend),
+                  ask: (try? c.decodeIfPresent(SzAskData.self, forKey: .ask)) ?? nil)
     }
 }
 
@@ -144,30 +176,46 @@ public struct SzRecordData: Codable, Equatable, Sendable, Identifiable {
     }
 }
 
-/// An experiment as the page lists it (`SzakertokExperiment`) — filled from S2 on.
+/// An experiment as the page lists it (`SzakertokExperiment`).
 public struct SzExperimentData: Codable, Equatable, Sendable, Identifiable {
     public var id: String
     public var expertKey: String
     public var title: String
+    public var hypothesis: String?
+    public var askText: String?
     public var metricLabel: String?
     public var status: String?
     public var dayIndex: Int?
     public var totalDays: Int
     public var days: [SzDayState]
     public var verdict: String?
+    public var outcome: String?
     public var decision: String?
+    public var canExtend: Bool
     public var expert: SzExpertKey { SzExpertKey(wire: expertKey) }
-    enum Keys: String, CodingKey { case id, expertKey, title, metricLabel, status, dayIndex, totalDays, days, verdict, decision }
+    enum Keys: String, CodingKey {
+        case id, expertKey, title, hypothesis, askText, metricLabel, status, dayIndex, totalDays, days, verdict, outcome
+        case decision, canExtend
+    }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         guard let id = c.str(.id) else {
             throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "experiment without id")
         }
         self.id = id; expertKey = c.str(.expertKey) ?? "boop"; title = c.str(.title) ?? ""
+        hypothesis = c.str(.hypothesis); askText = c.str(.askText)
         metricLabel = c.str(.metricLabel); status = c.str(.status); dayIndex = c.int(.dayIndex)
         totalDays = c.int(.totalDays) ?? 14
         days = (c.strings(.days) ?? []).map { SzDayState(rawValue: $0) ?? .future }
-        verdict = c.str(.verdict); decision = c.str(.decision)
+        verdict = c.str(.verdict); outcome = c.str(.outcome); decision = c.str(.decision)
+        canExtend = c.bool(.canExtend) ?? false
+    }
+    public init(id: String, expertKey: String, title: String, totalDays: Int = 14, days: [SzDayState] = [],
+                metricLabel: String? = nil, status: String? = nil, dayIndex: Int? = nil, verdict: String? = nil,
+                outcome: String? = nil, decision: String? = nil, canExtend: Bool = false) {
+        self.id = id; self.expertKey = expertKey; self.title = title; self.totalDays = totalDays; self.days = days
+        self.metricLabel = metricLabel; self.status = status; self.dayIndex = dayIndex; self.verdict = verdict
+        self.outcome = outcome; self.decision = decision; self.canExtend = canExtend
     }
 }
 
@@ -208,7 +256,14 @@ public enum SzAnswer: String, Codable, Sendable {
     }
 }
 
-/// `OutboxKind.szakertokAnswer`: one answer waiting for the net. `action` is `claim` (S1); S2 adds `tick` and `decide`.
+/// What he decides about an experiment: take an offer, drop it, keep or drop a finished one, extend a „kevés adat”.
+public enum SzDecision: String, Codable, Sendable {
+    case accept, dismiss, keep, drop, extend
+}
+
+/// `OutboxKind.szakertokAnswer`: one answer waiting for the net. `action` is `claim` (value = the feedback kind),
+/// `tick` (ref = experiment, day = the ticked day, value `yes`/`no`), `measure` (ref = experiment, day = the ticked
+/// day, value = the number) or `decide` (ref = experiment, value = a `SzDecision`).
 public struct SzakertokAnswerPayload: Codable, Equatable, Sendable {
     public var action: String
     public var ref: String

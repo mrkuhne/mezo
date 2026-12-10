@@ -13575,6 +13575,118 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  '/api/character/szakertok/experiment/{id}/decision':
+    post:
+      tags:
+        - Character
+      operationId: decideSzakertokExperiment
+      summary: >-
+        His answer on a council experiment (mezo-r36n9.362 S2): accept / dismiss
+        an offer, keep / drop a finished one, extend a „kevés adat” result by 7
+        days (once). A kept experiment becomes an observation of its expert.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SzakertokExperimentDecisionRequest'
+      responses:
+        '200':
+          description: The experiment after the decision
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SzakertokExperiment'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Unknown or foreign experiment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The experiment is not in a state that takes this decision, or
+            another one is already running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/character/szakertok/experiment/{id}/day/{date}':
+    put:
+      tags:
+        - Character
+      operationId: tickSzakertokExperiment
+      summary: >-
+        The daily tick of a running council experiment (mezo-r36n9.362 S2): did
+        he follow it on {date}? Idempotent — one row per day, the last answer
+        wins. An optional {value} stores the experiment's measured value for the
+        day after {date} (the missing-measurement row of the tick card) through
+        the normal sleep / check-in path.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SzakertokTickRequest'
+      responses:
+        '200':
+          description: The experiment with its updated days
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SzakertokExperiment'
+        '400':
+          description: >-
+            The date is outside the experiment's window, nothing to store, or
+            the value is out of range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Unknown or foreign experiment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: The experiment is not running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/character/runs:
     get:
       tags:
@@ -33465,6 +33577,7 @@ components:
             - question
             - team_chat
             - person_fact
+            - merge
         patternId:
           type: string
           format: uuid
@@ -39258,6 +39371,39 @@ components:
           type: string
         canExtend:
           type: boolean
+        ask:
+          $ref: '#/components/schemas/SzakertokAsk'
+    SzakertokAsk:
+      type: object
+      description: >-
+        The missing measurement of a TICK card: the day after the ticked day has
+        no value for the experiment's measured value, so the card asks for it
+        with one tap (owner answer 2026-12-10).
+      required:
+        - metric
+        - label
+        - input
+        - day
+      properties:
+        metric:
+          type: string
+          enum:
+            - sleep_avg
+            - sleep_quality
+            - energy
+        label:
+          type: string
+          description: 'the question, e.g. „Milyen volt az alvásod minősége?”'
+        input:
+          type: string
+          enum:
+            - scale
+            - hours
+          description: 'scale = 1–10 (one tap), hours = a stepper'
+        day:
+          type: string
+          format: date
+          description: the day the value belongs to (the day after the ticked day)
     SzakertokPage:
       type: object
       required:
@@ -39340,10 +39486,18 @@ components:
           type: string
         title:
           type: string
+        hypothesis:
+          type: string
+        askText:
+          type: string
         metricLabel:
           type: string
         status:
           type: string
+          description: proposed | active | completed | dismissed
+        startDate:
+          type: string
+          format: date
         dayIndex:
           type: integer
         totalDays:
@@ -39360,8 +39514,47 @@ components:
               - open
         verdict:
           type: string
+          description: better | worse | same | insufficient
+        yesMean:
+          type: number
+        noMean:
+          type: number
+        yesDays:
+          type: integer
+        noDays:
+          type: integer
+        outcome:
+          type: string
         decision:
           type: string
+          description: kept | dropped
+        canExtend:
+          type: boolean
+    SzakertokExperimentDecisionRequest:
+      type: object
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          enum:
+            - accept
+            - dismiss
+            - keep
+            - drop
+            - extend
+    SzakertokTickRequest:
+      type: object
+      description: At least one of did / value.
+      properties:
+        did:
+          type: boolean
+          description: followed the experiment on the day
+        value:
+          type: number
+          description: >-
+            the measured value of the day after: 1–10 for sleep_quality /
+            energy, hours for sleep_avg
     CharacterDimensionSummary:
       type: object
       required:

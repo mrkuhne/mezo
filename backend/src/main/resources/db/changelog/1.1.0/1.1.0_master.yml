@@ -867,3 +867,13 @@ databaseChangeLog:
               drop trigger trg_intention_focus_learning_pause_taint on intention_focus;
               drop function learning_pause_taint_mark();
               drop table learning_pause_taint;
+  - changeSet:
+      id: "1.1.0:202612111000_mezo-r36n9.362_council_experiment"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612111000_mezo-r36n9.362_council_experiment.sql
+      rollback:
+        - sql:
+            sql: drop table experiment_day; alter table experiment drop constraint ck_experiment_decision; alter table experiment drop constraint ck_experiment_verdict; alter table experiment drop constraint ck_experiment_source; alter table experiment add constraint ck_experiment_source check (source in ('proposal', 'diagnosis')); alter table experiment drop column decided_at, drop column extended, drop column decision, drop column no_days, drop column yes_days, drop column no_mean, drop column yes_mean, drop column verdict, drop column ask_text, drop column source_claim_id, drop column expert_key;

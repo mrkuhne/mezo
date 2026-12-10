@@ -32,4 +32,20 @@ struct SzakertokWireTests {
         #expect(page.opinions.map(\.claimId) == ["c1"])
         #expect(page.records.first?.percent == 75)
     }
+
+    @Test func testDecode_tickCardKeepsDaysAndAsk() throws {
+        let json = """
+        {"available":true,"day":"2026-12-11","cards":[{"kind":"TICK","expertKey":"szomnologus","answered":false,"experimentId":"e1",
+          "dayIndex":3,"totalDays":14,"days":["done","missed","pending","future"],
+          "ask":{"metric":"sleep_avg","label":"Hány órát aludtál?","input":"hours","day":"2026-12-11"}}]}
+        """
+        let card = try JSONDecoder().decode(SzakertokToday.self, from: Data(json.utf8)).cards[0]
+        #expect(card.days == [.done, .missed, .pending, .future] && card.dayIndex == 3)
+        #expect(card.ask == SzAskData(metric: "sleep_avg", label: "Hány órát aludtál?", input: .hours, day: "2026-12-11"))
+    }
+
+    @Test func testDecode_unreadableAsk_isDropped() throws {
+        let json = #"{"available":true,"day":"2026-12-11","cards":[{"kind":"TICK","expertKey":"edzo","ask":{"input":"scale"}}]}"#
+        #expect(try JSONDecoder().decode(SzakertokToday.self, from: Data(json.utf8)).cards[0].ask == nil)
+    }
 }

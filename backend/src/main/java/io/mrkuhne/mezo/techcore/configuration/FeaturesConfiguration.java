@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 public class FeaturesConfiguration {
     public static final String CHARACTER_COUNCIL_JOB_SWITCH = "mezo.techcore.cron.character-council-job.enabled";
 
+    /** The Szakértők daily step (mezo-r36n9.362): close experiments, expire offers, propose (schedule: mezo.character.szakertok.cron). */
+    public static final String SZAKERTOK_JOB_SWITCH = "mezo.techcore.cron.szakertok-job.enabled";
+
     /**
      * Boop Pénz L6 news digest (mezo-r36n9.104): the twice-daily poll (quotes + feeds + one digest per user). Needs
      * {@link #PENZ_NEWS_JOB_SWITCH} too; the GET / refresh endpoints exist either way.
