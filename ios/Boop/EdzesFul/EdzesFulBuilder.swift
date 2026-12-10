@@ -131,7 +131,7 @@ enum EdzesFulBuild {
             // Only this week's lanes are known here: never call another week's day a rest day.
             return EdzesFulToday(kind: past ? .past : .future, label: label, title: dateLine(date),
                                  line: past ? "Ennek a napnak az edzéseit a Napló mutatja."
-                                            : "Ezt a hetet a Heti tervben nézheted meg.",
+                                            : "Ezt a napot a naptárban nézheted meg.",
                                  primary: .none, canPickOtherDay: false, canTakeToday: false)
         }
         if gymDone.contains(date) || item?.done == true {

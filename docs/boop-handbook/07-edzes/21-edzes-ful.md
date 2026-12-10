@@ -6,13 +6,13 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer]
 szulo: 00-attekintes
 szakasz: [Világos újrahúzás]
-osszefoglalo: Az alsó sáv Edzés füle egy oldalon mutatja a hetet, a mai edzést, a mezociklust, a heti terhelést és az izmok terhelését; innen indul az edzés, a heti terv, a saját edzés és a sport rögzítése.
+osszefoglalo: Az alsó sáv Edzés füle egy oldalon mutatja a hetet, a mai edzést, a mezociklust, a heti terhelést és az izmok terhelését; innen indul az edzés, a saját edzés és a sport rögzítése.
 ---
 
 ## Mit csinál
 
 **Kaja-minta kinézet (2026-12-08):** az Edzés fül és minden mögötte lévő oldal (eligazítás, lejátszó, ünneplés,
-eredmény, heti terv, mezociklus- és blokképítő) a Kaja-oldal üvegkártyáit és 17 kézzel rajzolt, térbeli ikonját
+eredmény, mezociklus- és blokképítő) a Kaja-oldal üvegkártyáit és 17 kézzel rajzolt, térbeli ikonját
 kapta. A működés nem változott.
 
 **Az Edzés fül** (2026-12-07, a Világos újrahúzás S4 lépése). Felülről lefelé:
@@ -26,11 +26,17 @@ kapta. A működés nem változott.
   „3. hét · 2. nap” (például), nagy betűvel a nap neve, a dolgoztatott izmok, három nagy szám (kezdés · kb. hossz ·
   gyakorlatok száma), egy nagy **Indítás** (futó edzésnél „Folytatom”, kész edzésnél „Megnézem a mai eredményt”),
   alatta **Másik nap**, „Aznapi mozgás” és „Mégis a mai napot csinálom”, ha van értelme; a sarokban egy nagy súlyzó
-  rajza. Pihenőnapon és üres napon a korábbi kártya marad. Az Indítástól minden ugyanúgy megy, mint eddig.
+  rajza. Az Indítástól minden ugyanúgy megy, mint eddig.
+- **Pihenőnap plakát (2026-12-10)** — pihenőnapon ugyanez a nagy jelenet, a pihenés zöldjében: „Ma”, nagy betűvel
+  „Pihenőnap”, alatta a következő edzés („Holnap: Láb · 17:30”, például), a sarokban egy hold és felhő rajza, alatta
+  **Másik nap**, ha van értelme. Üres napon (nincs futó mezociklus) a korábbi kártya marad.
 - **Mezociklus kártya** — a futó mezociklus neve, hol tartasz („3. hét / 8”), a hetek oszlopai; koppintásra a
   mezociklus részletes oldala. Ha nincs futó mezociklus: „Mezociklus építése / indítása” kártya → a kezdőoldal
   (Új építése · Tervezett · Sablonok · Korábbiak, újra).
-- **Heti terv készítése · Egyedi edzés · Egyedi sport** gombok (lent részletezve).
+- **Egyedi edzés · Egyedi sport (2026-12-10)** — két nagy, lapozható kártya, mindegyik saját rajzzal (súlyzó, labda) és
+  színnel (narancs, kék): „Szabadon”, a cím, egy mondat, és egy gomb (**Választok** / **Rögzítem**). Az egész kártya
+  koppintható; lent részletezve. A korábbi **Heti terv készítése** gomb és oldala kikerült: a hetet (edzésnapok,
+  időpontok) a Rutin tervezi.
 - **„A heted” lapozósor (2026-12-10)** — három nagy lap, pöttyök alatta: **Kardió terhelés** és **Izom terhelés**
   egy-egy nagy számlappal (az app közös számlapja), és **Sport a héten** (megvolt / tervezett, legfeljebb három sport,
   alul **Részletek** és **Rögzítés**). A sáv az előző négy, terheléssel rendelkező hét átlagának 0,8–1,3-szorosa:
@@ -41,14 +47,6 @@ kapta. A működés nem változott.
   minden edzése és sportja hozzáad, és idővel lecseng (edzőterem 48 óra, sport 36 óra alatt feleződik); 100 % nagyjából
   egy kemény alkalom friss terhelése (például egy edzés után közvetlenül), két nappal később kb. a fele. Ha a szerver
   épp nem érhető el, a kártya a hét összesített terhelését mutatja.
-
-### Heti terv készítése
-
-Egy oldal, ahol összerakod a hetet. Fent hétváltó (ez a hét, jövő hét, előző hetek). **Edzőterem** kártya: a futó
-mezociklus (vagy „építés / indítás”), és **Mikor mész edzeni** — a hét napjai kapcsolóval és időponttal (ezt menti a
-szerver heti edzésidőként). Alatta **a hét napjai**: mindegyiken az aznapi edzés (a mezociklusból, vagy a heti
-edzésidőből) és a sportok. A „+” gomb egy napon: **Edzőterem ezen a napon** · **Sport minden héten ezen a napon** ·
-**Sport csak ezen a héten**. Egy sorra koppintva szerkeszthető vagy törölhető.
 
 ### Egyedi edzés
 
@@ -85,7 +83,6 @@ gombok csendesek, több a térköz, minden kártyának saját színárnyalata; a
 
 ## Beállítások és adatok
 
-- Heti edzésidők: a szerver heti edzőterem-időpontjai (napok + óra).
 - Saját edzések: a szerver saját edzés listája (név + gyakorlatok).
 - Sportok: a meglévő heti sportrend és az egyszeri sportesemények.
 - A számlapok a heti terhelés-összesítőből, az izmok a „most mennyire fáradt” szerverolvasásból számolnak.

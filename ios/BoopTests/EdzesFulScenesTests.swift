@@ -15,8 +15,11 @@ struct EdzesFulScenesTests {
         #expect(today(.workout, .result).showsPoster)
     }
 
-    @Test func noPosterOnRestOrEmptyDay() {
-        #expect(!today(.rest, .none).showsPoster)
+    @Test func posterOnRestDay() {
+        #expect(today(.rest, .none).showsPoster)
+    }
+
+    @Test func noPosterOnEmptyDay() {
         #expect(!today(.none, .none).showsPoster)
         #expect(!today(.done, .result).showsPoster)
         #expect(!today(.loading, .none).showsPoster)

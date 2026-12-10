@@ -89,7 +89,7 @@ struct SportEventSheet: View {
     @State private var busy = false
     @State private var problem: String?
 
-    /// `date` pre-fills the new event's day (the Edzés tab's Heti terv „+" on a day); nil = a week from today.
+    /// `date` pre-fills the new event's day (a caller that knows the day); nil = a week from today.
     init(existing: SportEvent?, today: String, date: String? = nil, create: @escaping (SportEventDraft) async throws -> Void,
          delete: @escaping (SportEvent) async throws -> Void) {
         self.existing = existing; self.today = today; self.create = create; self.delete = delete

@@ -3,16 +3,21 @@ import BoopCore
 import BoopDesign
 
 /// Today's workout as a poster: the name big, the drawn dumbbell bleeding off the edge, the facts as big figures, the
-/// main button at hand. Only for a day that has a workout to start / resume / see.
+/// main button at hand. For a day that has a workout to start / resume / see — and for a rest day, in the recovery
+/// green with the drawn rest art (owner 2026-12-10, `mezo-r36n9.368`).
 struct EdzesPosterScene: View {
     let today: EdzesFulToday
     var ageText: String? = nil
     let actions: EdzesFulActions
 
+    private var isRest: Bool { today.kind == .rest }
+    private var hue: VKHue { isRest ? .regeneracio : EdzesFulHue.gym }
+    private var art: String { isRest ? "kaja-ikon-sleep" : "kaja-edzes-dumbbell" }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 8) {
-                VKEyebrow(today.label, EdzesFulHue.gym.light)
+                VKEyebrow(today.label, hue.light)
                 if let b = today.badge { Text(b).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2) }
             }
             .accessibilityElement(children: .combine)
@@ -36,7 +41,7 @@ struct EdzesPosterScene: View {
             }
             if let p = today.progress {
                 VStack(alignment: .leading, spacing: 6) {
-                    ProgressView(value: p).tint(EdzesFulHue.gym.light)
+                    ProgressView(value: p).tint(hue.light)
                     Text("\(Int((p * 100).rounded())) % megvan").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                 }
                 .accessibilityElement(children: .combine)
@@ -49,8 +54,8 @@ struct EdzesPosterScene: View {
                     }
                     .font(.headline).foregroundStyle(VK.onHue)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(EdzesFulHue.gym.light, in: .capsule)
-                    .shadow(color: EdzesFulHue.gym.strong.opacity(0.5), radius: 16, y: 6)
+                    .background(hue.light, in: .capsule)
+                    .shadow(color: hue.strong.opacity(0.5), radius: 16, y: 6)
                 }
                 .buttonStyle(.plain)
             }
@@ -65,10 +70,10 @@ struct EdzesPosterScene: View {
         .padding(.horizontal, 24).padding(.vertical, 30)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            VKSceneBand(EdzesFulHue.gym.strong, EdzesFulHue.gym.light)
+            VKSceneBand(hue.strong, hue.light)
                 .overlay(alignment: .topTrailing) {
-                    Image("kaja-edzes-dumbbell").resizable().scaledToFit().frame(width: 200, height: 200)
-                        .rotationEffect(.degrees(-16)).shadow(color: EdzesFulHue.gym.strong.opacity(0.5), radius: 30)
+                    Image(art).resizable().scaledToFit().frame(width: 200, height: 200)
+                        .rotationEffect(.degrees(isRest ? 8 : -16)).shadow(color: hue.strong.opacity(0.5), radius: 30)
                         .offset(x: 50, y: 10).accessibilityHidden(true)
                 }
                 .padding(.vertical, -30)
@@ -184,7 +189,7 @@ struct EdzesWeekCarousel: View {
 }
 
 extension EdzesFulToday {
-    /// Today's workout gets the full-width poster only when there is something to start, resume or see; a rest day,
+    /// Today gets the full-width poster when there is a workout to start, resume or see, or when it is a rest day;
     /// an empty day or a loading/unreachable state keeps the plain card.
-    var showsPoster: Bool { primary != .none && (kind == .workout || kind == .potlas) }
+    var showsPoster: Bool { kind == .rest || (primary != .none && (kind == .workout || kind == .potlas)) }
 }

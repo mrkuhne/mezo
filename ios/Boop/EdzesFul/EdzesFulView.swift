@@ -8,8 +8,8 @@ enum EdzesFulHue {
 }
 
 /// **Edzés** — the new tab (spec §5.6, §11, owner round 2, `mezo-r36n9.288.6`): the lit top (calendar button, the week
-/// strip, the day's Terhelés ring, „Heti terv készítése"), today's workout with one big Indítás, „Egyedi edzés" and
-/// „Egyedi sport", the mezociklus (or the card that builds / starts one), this week's load per muscle group, and the
+/// strip, the day's Terhelés ring), today's workout or rest day as a poster, the mezociklus (or the card that builds /
+/// starts one), „Egyedi edzés" and „Egyedi sport" as two drawn cards, this week's load per muscle group, and the
 /// sport. Every deep screen it opens is the Edzés room's own, unchanged.
 struct EdzesFulView: View {
     let model: EdzesFulModel
@@ -37,7 +37,7 @@ struct EdzesFulView: View {
                             EdzesFulBuildCard(onOpen: actions.buildOrStart)
                                 .edzesTint(EdzesFulHue.gym.strong, at: .topLeading, strength: 0.2)
                         }
-                        EdzesFulPlanButtons(actions: actions)
+                        EdzesFulFreeCards(actions: actions)
                     }
                     EdzesWeekCarousel(loads: model.loads, sport: model.sport, actions: actions).id("loads")
                     EdzesFulMuscles(muscles: model.muscles).id("muscles")
@@ -74,7 +74,7 @@ private extension View {
     }
 }
 
-// MARK: - Hero: calendar, the week strip, the day's load, Heti terv
+// MARK: - Hero: calendar, the week strip, the day's load
 
 private struct EdzesFulHero: View {
     let model: EdzesFulModel
@@ -351,40 +351,66 @@ struct EdzesFulBigButton: View {
     }
 }
 
-/// Under the mezociklus (owner round 3): „Heti terv készítése", then „Egyedi edzés" and „Egyedi sport" — quiet glass
-/// buttons with a small coloured glyph.
-private struct EdzesFulPlanButtons: View {
+/// Under the mezociklus: „Egyedi edzés" and „Egyedi sport" as two big drawn cards in a carousel (owner 2026-12-10,
+/// `mezo-r36n9.368`; the „Heti terv készítése" button left — the Rutin plans the week). Each card is one button.
+struct EdzesFulFreeCards: View {
     let actions: EdzesFulActions
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    var body: some View {
-        VStack(spacing: 10) {
-            button("calendar.badge.plus", "Heti terv készítése", EdzesFulHue.gym, chevron: true, actions.weekPlan)
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-            layout {
-                button("dumbbell.fill", "Egyedi edzés", EdzesFulHue.gym, chevron: false, actions.customWorkout)
-                button("figure.run", "Egyedi sport", EdzesFulHue.sport, chevron: false, actions.customSport)
-            }
-        }
+    private struct Card: Identifiable {
+        let id: String, eyebrow: String, title: String, line: String, cta: String, art: String, hue: VKHue
+        let tilt: Double, action: () -> Void
     }
 
-    private func button(_ icon: String, _ title: String, _ hue: VKHue, chevron: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                edzesIcon(icon, hue: hue.strong, size: 17).frame(width: 30, height: 30)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-                if chevron {
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
+    private var cards: [Card] {
+        [Card(id: "gym", eyebrow: "Szabadon", title: "Egyedi edzés", line: "Egy saját edzésed, a blokkon kívül.",
+              cta: "Választok", art: "kaja-edzes-barbell", hue: EdzesFulHue.gym, tilt: -14, action: actions.customWorkout),
+         Card(id: "sport", eyebrow: "Szabadon", title: "Egyedi sport", line: "Futás, röplabda, bármi, amit mozogtál.",
+              cta: "Rögzítem", art: "kaja-ikon-ball", hue: EdzesFulHue.sport, tilt: 12, action: actions.customSport)]
+    }
+
+    var body: some View {
+        VKSceneCarousel(items: cards, widthFraction: 0.8, height: 210) { c in card(c) }
+    }
+
+    private func card(_ c: Card) -> some View {
+        Button(action: c.action) {
+            VStack(alignment: .leading, spacing: 6) {
+                VKEyebrow(c.eyebrow, c.hue.light)
+                Text(c.title).font(.system(.title, design: .serif).weight(.semibold)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 70)
+                Text(c.line).font(.subheadline).foregroundStyle(VK.ink2)
+                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 60)
+                Spacer(minLength: 12)
+                HStack(spacing: 6) {
+                    Text(c.cta).font(.subheadline.weight(.semibold))
+                    Image(systemName: "arrow.right").font(.footnote.weight(.bold))
                 }
+                .foregroundStyle(Color.vk(c.hue.light, light: .white))
+                .padding(.horizontal, 16).frame(minHeight: 40)
+                .background(Capsule().fill(Color.vk(c.hue.strong.opacity(0.28), light: c.hue.strong)))
+                .overlay(Capsule().strokeBorder(c.hue.light.opacity(0.35), lineWidth: 1))
             }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background { VKGlass(radius: 18) }
-            .contentShape(Rectangle())
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background {
+                LinearGradient(colors: [c.hue.strong.opacity(0.55), c.hue.light.opacity(0.16), VK.ground.opacity(0.9)],
+                               startPoint: .topTrailing, endPoint: .bottomLeading)
+                    .background(VK.ground)
+                    .overlay(alignment: .topTrailing) {
+                        Image(c.art).resizable().scaledToFit().frame(width: 150, height: 150)
+                            .rotationEffect(.degrees(c.tilt)).shadow(color: c.hue.strong.opacity(0.55), radius: 24)
+                            .offset(x: 34, y: -18).accessibilityHidden(true)
+                    }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
+            .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(c.title)
+        .accessibilityHint(c.line)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
