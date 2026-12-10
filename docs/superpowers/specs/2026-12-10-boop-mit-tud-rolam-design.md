@@ -1,0 +1,103 @@
+# Boop — „Mit tud rólam Boop” (design)
+
+- **Date:** 2026-12-10 · **bd:** `mezo-r36n9.319` (epic `mezo-r36n9`) · **Status:** owner OK on the shape 2026-12-10 („mehet”), spike next
+- **Parent spec:** [`2026-12-09-boop-ai-megjelenes-design.md`](2026-12-09-boop-ai-megjelenes-design.md) §5.2 (decisions #210–#218)
+- **Learning pause base:** `2026-10-07-most-ne-tanulj-design.md` + plan `2026-10-07-most-ne-tanulj.md` on
+  `origin/feat/emlekezet-learning-pause` (`mezo-rrjxe`; spec, plan and a web prototype only — no code)
+
+## 1. Intent and why
+
+One quiet page where the owner sees what Boop knows about him and keeps it in hand, before „A heted”
+(`mezo-r36n9.320`) starts feeding Boop more candidates. Today the server keeps 87 confirmed facts and 11 people
+(prod read 2026-12-09), with fix / evidence / mute / forget operations, and the app shows none of it.
+
+## 2. Goals, non-goals, anti-goals
+
+- **Goals:** „Így ismerlek” picture; facts by topic; people; per fact Javítom · Honnan tudod · Most ne használd ·
+  Felejtsd el; the full „Most ne tanulj” switch (step 2).
+- **Non-goals:** candidate inbox (lives in the chat and „A heted”), knowledge graph, observations, effects, similarity
+  numbers, memory layers, adding a fact by hand, creating / editing people themselves (name, relationship).
+- **Anti-goals:** a plain all-rows list page (#119, „puritán és béna”); a switch that promises more than every
+  learning path honours (pause D5); any visible „Mezo” or emoji.
+
+## 3. Constraints
+
+- Look: the current Világos kit (`BoopDesign/Vilagos/`, `VK*`, both looks via `VK.fg`/`VK.ink`), cards with visual
+  hierarchy, a carousel never inside a card (`VKSceneCarousel`, dots under it).
+- Server operations already exist (`api/feature/companion/companion.yml`, `api/feature/people/people.yml`); the app
+  calls them through a hand-written lenient client over `RawJSONClient` (pattern: `BoopCore/Napertekeles/DayReview.swift`).
+- Shared code: the client is owned here and reused by `.320` (agreed 2026-12-09, notes `tudas-client.md`).
+- Privacy: nothing of his real data in commits, docs, previews (preview texts are invented).
+
+## 4. Approaches
+
+1. **Chosen — app over the existing server operations + one new small server text.** Facts, evidence, mute, forget,
+   people are already served; only „Így ismerlek” needs a new read model. Cheapest, no duplicate logic.
+2. Rejected — reuse the Karakter dossier portraits (`feature/character`): that is the expert council, background per
+   #210; its prose is per dimension, in expert voices.
+3. Rejected — ask the model for topics too (LLM regrouping): extra cost and non-determinism for a grouping the
+   server's four categories already give.
+
+Learning pause, owner decision 2026-12-10 („Két lépésben, teljesen”): **step 1** ships the page without the switch
+(so `.320` can start); **step 2** builds the full October promise server-side (every learning path honours it), then
+the switch appears at the bottom of the page and a strip shows on the page and in the chat.
+
+## 5. Design
+
+### 5.1 Entry points
+- Chat → drawer → **Boop beállításai** sheet (`ChatSettingsSheet`): a row „Mit tud rólam Boop” near the top.
+- Fiók sheet (`Shell/AccountSheet.swift`): the same row.
+- The page opens as a full page over the current layer (push from the sheet), not in the bar.
+
+### 5.2 Page, top to bottom
+1. **Hero „Így ismerlek”** — Boop's face, the 3–4 sentence picture, a meta line „87 dolog · 11 ember · frissítve ma”.
+2. **Témák** — one tinted card per topic, each with a small ring (facts used now / all) and its count; tap opens the
+   topic sub-page. Topics = the server categories, in this order and naming (builder's call, §9 of parent spec):
+   Egészség (`health`), Edzés (`train`), Étkezés (`fuel`), Életmód (`life`). Empty topics are hidden.
+3. **Emberek** — a bare section head + `VKSceneCarousel` of person cards (initial, name, relationship, count of facts);
+   tap opens the person sub-page.
+4. **Most ne tanulj** (step 2 only) — switch row with the promise line.
+
+### 5.3 Topic sub-page
+Facts ordered by strength (reinforcement, then newest); muted ones (`includeInPrompt = false`) under a fold
+„Most nem használom (n)” at the bottom. A long topic (> 8) shows the first 8 and „Mind a 52”.
+
+### 5.4 Fact sheet (tap a fact)
+Full text, source word („beszélgetésből”, „heti átnézésből”, „te írtad” …) and date, then four actions at the bottom:
+- **Javítom** → edit field (1–500 chars) → `PATCH /api/companion/fact/{id}` `{factText}`.
+- **Honnan tudod** → `GET …/fact/{id}/evidence` (≤ 5 items): record items as date + Hungarian source name + his own
+  quote; tag items as text. Empty → „Ennek nincs megőrzött forrása.”
+- **Most ne használd** / **Használd újra** → `PATCH … {includeInPrompt:false|true}`.
+- **Felejtsd el** → confirm sheet → 5 s undo toast → `DELETE …/fact/{id}` (server: veto, never relearned from the
+  same source).
+Writes are online only; offline the actions are disabled with „Most nincs kapcsolat”.
+
+### 5.5 Person sub-page
+Head (initial, name, relationship), the person's active facts with Javítom (`PATCH /api/people/{pid}/facts/{fid}`
+`{factText}`) and Felejtsd el (`DELETE` = `undoPersonFact`, confirm + undo). No graph, mood trend or mention stats.
+
+### 5.6 „Így ismerlek” — new server read model
+- `GET /api/companion/portrait` → `{text, factCount, peopleCount, generatedAt}`; `text` null when < 3 usable facts.
+- Inputs: active facts with `includeInPrompt = true` (top ~40 by strength) + people names/relationships. Cheap-tier
+  model, Boop's voice, second person, 3–4 sentences, Hungarian, no numbers of health values invented, no names beyond
+  the input.
+- Stored per user (one row: text, fingerprint of the input set, generated_at). Regenerated on read only when the
+  fingerprint changed **and** the last generation is older than 24 h (first generation is immediate). Failure → the
+  last stored text, or null.
+- Respects the companion switch and the AI daily cost guard like other cheap calls.
+
+### 5.7 States
+Empty (< 1 fact and no people): „Még keveset tudok rólad” + „Mesélj magadról” → opens the chat. Loading: card
+skeletons. Failed: the cached page + a quiet line, or an error card with „Újra”. Offline: cached page read-only.
+Cache: `ServerCache` key `tudas/page` (facts + people + portrait), fresh behind.
+
+### 5.8 Step 2 — „Most ne tanulj”
+Build the October plan's backend slices B1 + B2 (store in `feature/auth`, online gates on chat/notes/csapatfal,
+batch gates, leak matrix, expiry sweep, „Újra figyelek”) adapted to today's code; then the app: switch row + duration
+sheet („ma estig” · „holnap reggelig” · „amíg vissza nem kapcsolom”) with the promise sentence verbatim, and a strip
+„Szünetel a tanulás · eddig: …” with one-tap resume on this page and in the chat header. The web Tudástár parts of
+the old plan are dropped (web retired, #52). The switch ships only when the leak matrix is complete (D5).
+
+## 6. Left to the builder
+Exact copy of labels and the evidence source names; the portrait prompt; skeleton visuals; how the ring is drawn;
+whether the portrait call is triggered by the page read only (yes unless a reason appears).
