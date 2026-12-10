@@ -101,3 +101,29 @@ the old plan are dropped (web retired, #52). The switch ships only when the leak
 ## 6. Left to the builder
 Exact copy of labels and the evidence source names; the portrait prompt; skeleton visuals; how the ring is drawn;
 whether the portrait call is triggered by the page read only (yes unless a reason appears).
+
+## 7. Builder-check answers (2026-12-10; builder's calls unless marked)
+
+1. People come from `GET /api/people` (`getPeopleBootstrap`): each `PersonResponse` carries its active `facts`, so no
+   per-person fetch; the cache holds the whole response.
+2. Forget (fact or person fact): confirm → 5 s undo toast → the DELETE fires when the toast ends **or** when the page
+   is left / the app goes to the background (committed on leave); only „Visszavonom” cancels it.
+3. The ring = facts with `includeInPrompt = true` / all shown facts of the topic. The „Most nem használom” fold lists
+   only `mutedReason = user` (or null with `includeInPrompt = false`) and offers „Használd újra”; facts muted as
+   `refuted`, `superseded` or `merged` are not shown at all (the server replaced them).
+4. Every count (hero meta line, topic cards) is computed from the facts and people lists, never from the portrait
+   response; the portrait's own counts are only its fingerprint input.
+5. Portrait freshness: the once-a-day cap applies to changes Boop made itself (new learned facts). When the owner's own
+   act removed or changed an input fact (Javítom, Most ne használd, Felejtsd el), the next read regenerates at once, so
+   the picture never repeats something he just took back. (Reads the spirit of #215; listed for the owner.)
+6. The portrait reads only confirmed facts — maintenance of existing knowledge — so the learning pause does not stop
+   it. It goes through the same cheap-model routing and daily cost guard as the other cheap companion calls.
+7. Javítom edits the text only (no topic move). A server 400 shows its message in Hungarian under the field.
+8. Source words cover every `source`: chat „beszélgetésből”, pattern „egy észrevételből”, manual „te írtad”,
+   weekly_review „heti átnézésből”, question „egy kérdésre válaszoltad”, team_chat „beszélgetésből”, person_fact
+   „egy emberről szóló beszélgetésből”, merge „összevont tény”. For pattern facts, „Honnan tudod” leads with the
+   pattern's title (`patternTitle`) before the evidence items.
+9. Step 1 is its own merge, deploy, install and release row (owner, 2026-12-10: the page first); step 2 is a second
+   release.
+10. Back from the page returns to the sheet it was opened from. The empty state's „Mesélj magadról” closes the page
+    and the sheet and opens the chat with the input focused.
