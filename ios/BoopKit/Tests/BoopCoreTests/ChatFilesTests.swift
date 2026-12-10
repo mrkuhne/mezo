@@ -45,6 +45,9 @@ struct ChatFilesTests {
             try ChatPickedFile(name: "nagy.pdf", data: Data(count: ChatPickedFile.maxBytes + 1))
         }
         #expect(throws: ChatFileError.unreadable) { try ChatPickedFile(name: "ures.txt", data: Data()) }
+        #expect(throws: ChatFileError.officeTooLarge) {
+            try ChatPickedFile(name: "tabla.xlsx", data: Data(count: ChatPickedFile.maxOfficeBytes + 1))
+        }
         #expect(ChatFileRef(id: "f", name: "terv.xlsx", pages: nil).line == "Excel")
         #expect(ChatFileRef(id: "f", name: "lelet.pdf", pages: 4).line == "PDF · 4 oldal")
     }

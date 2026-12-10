@@ -47,7 +47,7 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 - **A képek megmaradnak** a buborékodban holnap is; egy koppintás teljes képernyőn nyitja (két ujjal nagyítható,
   oldalra húzva lapozható). Boop később is emlékszik, mi volt rajta.
 - **Fájlt is küldhetsz** (2026-12-10): a **+** lapon a *Fájl* sor a telefon fájlválasztóját nyitja. PDF, Word, Excel,
-  CSV és szöveges fájl mehet, legfeljebb 20 MB. A fájl kártyaként áll a beíró fölött (kivehető), szöveg nélkül is
+  CSV és szöveges fájl mehet, legfeljebb 20 MB (Word és Excel legfeljebb 10 MB). A fájl kártyaként áll a beíró fölött (kivehető), szöveg nélkül is
   elküldhető (akkor a kérdés: „Mit gondolsz erről a fájlról?”). Bármit küldhetsz: leletet, edzéstervet, étrendet,
   kézikönyvet. **A fájl a beszélgetés végéig Boop előtt marad**: a következő kérdéseknél is látja, egészen addig,
   amíg egy újabb fájlt nem küldesz (akkor az újat látja, a régiről egy rövid leírásra emlékszik). A buborékodban a

@@ -48,12 +48,14 @@ public enum ChatFileKind: String, CaseIterable, Sendable {
 }
 
 public enum ChatFileError: Error, Equatable {
-    case tooLarge, unsupported, unreadable
+    case tooLarge, officeTooLarge, unsupported, unreadable
 }
 
 /// A file picked for the next question: its bytes, name and the size line for the composer card.
 public struct ChatPickedFile: Equatable, Sendable {
     public static let maxBytes = 20 * 1024 * 1024
+    /// Word and Excel inflate when opened: the server takes at most 10 MB of them.
+    public static let maxOfficeBytes = 10 * 1024 * 1024
 
     public let name: String
     public let kind: ChatFileKind
@@ -62,6 +64,7 @@ public struct ChatPickedFile: Equatable, Sendable {
     public init(name: String, data: Data) throws {
         guard let kind = ChatFileKind(name: name) else { throw ChatFileError.unsupported }
         guard data.count <= Self.maxBytes else { throw ChatFileError.tooLarge }
+        if kind == .docx || kind == .xlsx, data.count > Self.maxOfficeBytes { throw ChatFileError.officeTooLarge }
         guard !data.isEmpty else { throw ChatFileError.unreadable }
         self.name = name; self.kind = kind; self.data = data
     }

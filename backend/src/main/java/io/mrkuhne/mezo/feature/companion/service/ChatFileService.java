@@ -24,14 +24,15 @@ import org.springframework.web.multipart.MultipartFile;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class ChatFileService {
 
-    public static final long MAX_BYTES = 20L * 1024 * 1024;
+    public static final long MAX_OFFICE_BYTES = 10L * 1024 * 1024;
+    static final long MAX_BYTES = 20L * 1024 * 1024;
     private static final int MAX_NAME = 200;
 
     private final ChatFileRepository files;
     private final ChatFileReader reader;
     private final ConversationService conversations;
 
-    @Transactional
+    /** Not one transaction: parsing a long file must not hold a database connection (save has its own). */
     public ChatFileEntity upload(UUID userId, UUID conversationId, MultipartFile file) {
         conversations.getOwned(userId, conversationId);
         if (file == null || file.isEmpty()) throw error("COMPANION_FILE_UNREADABLE");
@@ -39,6 +40,8 @@ public class ChatFileService {
         String name = cleanName(file.getOriginalFilename());
         ChatFileReader.Kind kind = ChatFileReader.kindOf(file.getContentType(), name);
         if (kind == null) throw error("COMPANION_FILE_UNSUPPORTED");
+        // a Word / Excel file inflates ~10x when opened: kept small so it cannot exhaust the server's memory
+        if (ChatFileReader.isOffice(kind) && file.getSize() > MAX_OFFICE_BYTES) throw error("COMPANION_OFFICE_TOO_LARGE");
         byte[] bytes;
         try {
             bytes = file.getBytes();
@@ -71,27 +74,35 @@ public class ChatFileService {
     @Transactional(readOnly = true)
     public UUID validate(UUID userId, UUID conversationId, UUID fileId) {
         if (fileId == null) return null;
-        ChatFileEntity file = files.findByIdAndCreatedBy(fileId, userId).orElseThrow(ChatFileService::notFound);
-        if (!file.getConversationId().equals(conversationId)) throw error("COMPANION_FILE_UNSUPPORTED");
+        var owner = files.findOwner(userId, fileId).orElseThrow(ChatFileService::notFound);
+        if (!owner.getConversationId().equals(conversationId)) throw error("COMPANION_FILE_UNSUPPORTED");
         return fileId;
     }
 
-    /** The file that stays in Boop's view: the newest one a question of this conversation carried. */
+    /**
+     * What the answering call gets (mezo-r36n9.314): the file this question carries, else the one the newest question
+     * of the conversation carried — the PDF in FILE mode, the text in TEXT mode; never the bytes it does not need.
+     */
     @Transactional(readOnly = true)
-    public Optional<ChatFileEntity> newestOfConversation(UUID userId, UUID conversationId) {
-        return files.findNewestSentInConversation(userId, conversationId);
+    public Optional<io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument> documentInView(
+            UUID userId, UUID conversationId, UUID fileId) {
+        UUID id = fileId != null ? fileId : files.findIdInView(userId, conversationId).orElse(null);
+        if (id == null) return Optional.empty();
+        return files.findDoc(userId, id).map(d -> new io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument(
+                d.getName(), "FILE".equals(d.getReadMode()) ? d.getPdf() : null,
+                "FILE".equals(d.getReadMode()) ? null : d.getExtractedText(), d.getUnreadNote()));
     }
 
-    /** What the answering call gets from a file (mezo-r36n9.314): the PDF in FILE mode, the text in TEXT mode. */
-    public static io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument document(ChatFileEntity file) {
-        boolean pdf = file.getReadMode() == io.mrkuhne.mezo.feature.companion.entity.ChatFileReadMode.FILE;
-        return new io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument(file.getName(),
-                pdf ? modelPdf(file) : null, pdf ? null : file.getExtractedText(), file.getUnreadNote());
+    /** The note writer's input (no original bytes in TEXT mode). */
+    @Transactional(readOnly = true)
+    public Optional<ChatFileRepository.Doc> doc(UUID userId, UUID fileId) {
+        return files.findDoc(userId, fileId);
     }
 
-    /** The bytes the model gets in FILE mode: the shortened PDF when one was cut, otherwise the original. */
-    public static byte[] modelPdf(ChatFileEntity file) {
-        return file.getModelBytes() != null ? file.getModelBytes() : file.getBytes();
+    /** The download: name, type and the original bytes only. */
+    @Transactional(readOnly = true)
+    public Optional<ChatFileRepository.Blob> blob(UUID userId, UUID fileId) {
+        return files.findBlob(userId, fileId);
     }
 
     @Transactional
@@ -102,14 +113,15 @@ public class ChatFileService {
     /** An upload no question carried (the question was dropped) — deleted on request; a sent one stays. */
     @Transactional
     public void deleteUnsent(UUID userId, UUID fileId) {
-        ChatFileEntity file = files.findByIdAndCreatedBy(fileId, userId).orElseThrow(ChatFileService::notFound);
+        files.findOwner(userId, fileId).orElseThrow(ChatFileService::notFound);
         if (files.isReferenced(fileId)) throw error("COMPANION_UPLOAD_IN_USE", HttpStatus.CONFLICT);
-        files.delete(file);
+        files.deleteOwned(userId, fileId);
     }
 
     /** The history marker a question with a file carries, so later turns know what it was. */
     public static String marker(String name, String note) {
-        return "[Fájl: " + name + (note == null || note.isBlank() ? "" : " — " + note.strip()) + "]";
+        return "[Fájl: " + io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument.safe(name)
+                + (note == null || note.isBlank() ? "" : " — " + io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument.safe(note.strip())) + "]";
     }
 
     /** Fills the transient history marker of every row that carried a file (one query, no bytes). */

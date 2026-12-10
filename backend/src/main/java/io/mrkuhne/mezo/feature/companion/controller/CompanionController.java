@@ -125,7 +125,7 @@ public class CompanionController implements CompanionApi {
     /** mezo-r36n9.314: a chat file never changes under its id, so it may be cached for good. */
     @Override
     public Resource getChatFile(UUID fileId) {
-        var file = chatFileService.get(currentUserId.get(), fileId).orElseThrow(() -> new io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException(
+        var file = chatFileService.blob(currentUserId.get(), fileId).orElseThrow(() -> new io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException(
                 io.mrkuhne.mezo.techcore.exception.SystemMessage.error("RESOURCE_NOT_FOUND").build(), org.springframework.http.HttpStatus.NOT_FOUND));
         if (RequestContextHolder.currentRequestAttributes() instanceof ServletRequestAttributes attrs
             && attrs.getResponse() instanceof HttpServletResponse response) {

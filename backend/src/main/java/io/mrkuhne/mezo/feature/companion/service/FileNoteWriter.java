@@ -91,17 +91,17 @@ public class FileNoteWriter {
     /** The call itself; any failure is "no note". */
     String describe(UUID userId, UUID conversationId, UUID fileId) {
         try {
-            var file = files.get(userId, fileId).orElse(null);
+            var file = files.doc(userId, fileId).orElse(null);
             if (file == null || file.getFileNote() != null) {
                 return null;
             }
-            String head = "A fájl neve: " + file.getName();
+            String head = "A fájl neve: " + io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument.safe(file.getName());
+            String text = file.getExtractedText();
             String raw = callContext.runWith(new LlmCallContext("companion_chat", "file_note", "conversation",
-                    conversationId), () -> file.getExtractedText() != null
-                    ? companionLlm.complete(PROMPT, head + "\n<<<\n" + file.getExtractedText().substring(0,
-                            Math.min(TEXT_HEAD, file.getExtractedText().length())) + "\n>>>", List.of())
-                    : companionLlm.complete(PROMPT, head, List.of(new InlineImage(ChatFileService.modelPdf(file),
-                            "application/pdf"))));
+                    conversationId), () -> file.getPdf() == null
+                    ? companionLlm.complete(PROMPT, head + "\n<<<\n" + io.mrkuhne.mezo.feature.companion.llm.TurnImages.TurnDocument.safe(
+                            text == null ? "" : text.substring(0, Math.min(TEXT_HEAD, text.length()))) + "\n>>>", List.of())
+                    : companionLlm.complete(PROMPT, head, List.of(new InlineImage(file.getPdf(), "application/pdf"))));
             return clean(raw);
         } catch (RuntimeException e) {
             log.info("File note skipped for conversation {}: {}", conversationId, e.toString());

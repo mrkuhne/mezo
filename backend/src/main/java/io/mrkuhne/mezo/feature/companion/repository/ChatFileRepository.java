@@ -25,14 +25,60 @@ public interface ChatFileRepository extends JpaRepository<ChatFileEntity, UUID> 
             + "from ChatFileEntity f where f.createdBy = :userId and f.id in :ids")
     java.util.List<FileRef> findRefs(@Param("userId") UUID userId, @Param("ids") java.util.Collection<UUID> ids);
 
-    /** The newest file of a conversation that a question actually carried — the one that stays in Boop's view. */
+    /**
+     * The file that stays in Boop's view: the one the newest question of this conversation carried (ordered by the
+     * question, not the upload — a retried older upload wins over a newer one sent before it).
+     */
     @Query(value = """
-            select f.* from chat_file f
+            select f.id from chat_file f join ai_message m on m.file_id = f.id
             where f.created_by = :userId and f.conversation_id = :conversationId
-              and exists (select 1 from ai_message m where m.file_id = f.id)
-            order by f.created_at desc limit 1
+            group by f.id order by max(m.created_at) desc limit 1
             """, nativeQuery = true)
-    Optional<ChatFileEntity> findNewestSentInConversation(@Param("userId") UUID userId, @Param("conversationId") UUID conversationId);
+    Optional<UUID> findIdInView(@Param("userId") UUID userId, @Param("conversationId") UUID conversationId);
+
+    /** Owner check without the bytes. */
+    interface Owner {
+        UUID getId();
+        UUID getConversationId();
+    }
+
+    @Query("select f.id as id, f.conversationId as conversationId from ChatFileEntity f "
+            + "where f.id = :id and f.createdBy = :userId")
+    Optional<Owner> findOwner(@Param("userId") UUID userId, @Param("id") UUID id);
+
+    /** What a model call needs: the PDF only in FILE mode (the cut copy when one exists), the text otherwise. */
+    interface Doc {
+        String getName();
+        String getReadMode();
+        String getUnreadNote();
+        String getExtractedText();
+        byte[] getPdf();
+        String getFileNote();
+    }
+
+    @Query(value = """
+            select f.name as "name", f.read_mode as "readMode", f.unread_note as "unreadNote",
+                   f.extracted_text as "extractedText",
+                   case when f.read_mode = 'FILE' then coalesce(f.model_bytes, f.bytes) end as "pdf",
+                   f.file_note as "fileNote"
+            from chat_file f where f.id = :id and f.created_by = :userId
+            """, nativeQuery = true)
+    Optional<Doc> findDoc(@Param("userId") UUID userId, @Param("id") UUID id);
+
+    /** What the download serves. */
+    interface Blob {
+        String getName();
+        String getMimeType();
+        byte[] getBytes();
+    }
+
+    @Query("select f.name as name, f.mimeType as mimeType, f.bytes as bytes from ChatFileEntity f "
+            + "where f.id = :id and f.createdBy = :userId")
+    Optional<Blob> findBlob(@Param("userId") UUID userId, @Param("id") UUID id);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from ChatFileEntity f where f.id = :id and f.createdBy = :userId")
+    int deleteOwned(@Param("userId") UUID userId, @Param("id") UUID id);
 
     @Query(value = "select exists (select 1 from ai_message m where m.file_id = :fileId)", nativeQuery = true)
     boolean isReferenced(@Param("fileId") UUID fileId);

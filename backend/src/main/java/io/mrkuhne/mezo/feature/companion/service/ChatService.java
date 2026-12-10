@@ -309,10 +309,8 @@ public class ChatService {
      * newest file an earlier question of this conversation carried.
      */
     private TurnImages turnBinding(UUID userId, UUID conversationId, String question, List<UUID> photoIds, UUID fileId) {
-        var file = fileId != null ? chatFileService.get(userId, fileId)
-                : chatFileService.newestOfConversation(userId, conversationId);
         return new TurnImages(question, chatPhotoService.load(userId, photoIds),
-                file.map(ChatFileService::document).orElse(null));
+                chatFileService.documentInView(userId, conversationId, fileId).orElse(null));
     }
 
     /** mezo-r36n9.314: keeps the question's file id on its row and writes the file's short note once. */

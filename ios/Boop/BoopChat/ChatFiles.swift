@@ -68,6 +68,7 @@ enum ChatFileTypes {
     static func line(for error: Error) -> String {
         switch error as? ChatFileError {
         case .tooLarge: "Ez a fájl túl nagy — legfeljebb 20 MB mehet"
+        case .officeTooLarge: "Word- és Excel-fájlból legfeljebb 10 MB mehet"
         case .unsupported: "Ezt a fájltípust nem tudom elolvasni"
         default: "Ezt a fájlt nem tudtam megnyitni"
         }
