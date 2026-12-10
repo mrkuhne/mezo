@@ -22,4 +22,39 @@ struct RutinModelTests {
         m.meals = 5
         #expect(m.draft.mealsTouched && m.draft.meals == 5)
     }
+
+    // MARK: diet style (mezo-r36n9.339)
+
+    @Test func styleStepOpensOnTheRecommendationAndSendsNothingUntilLeft() {
+        var d = RutinDraft(); d.goal = .cut; d.gymDays = [0: 1, 2: 1, 4: 1]; d.gym = 3
+        let m = RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil)
+        #expect(m.macroStyle == "high_protein" && m.draft.macroStyle == nil)
+        m.commitStyle()
+        #expect(m.draft.macroStyle == "high_protein" && m.draft.proteinGkgX10 == 27 - 1)
+    }
+
+    @Test func pickingCustomKeepsItsOwnNumbersAndClampsTheFat() {
+        let m = RTModel(client: nil, body: nil, weights: nil, store: nil)
+        m.macroStyle = "custom"
+        #expect(m.draft.fatPctX10 == 300 && m.draft.macroTouched == true)
+        m.customFat = 0.9
+        #expect(m.draft.fatPctX10 == 450)
+        m.customProtein = 3.5
+        #expect(m.draft.proteinGkgX10 == 26)
+    }
+
+    @Test func modifyLeavesTheStyleUntouchedUntilChanged() {
+        var d = RutinDraft(); d.seasonId = "s1"; d.macroStyle = "keto"; d.proteinGkgX10 = 22
+        let m = RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil)
+        m.commitStyle()
+        #expect(m.draft.serverDraft().rutin?.macroStyle == nil)
+        m.macroStyle = "balanced"
+        #expect(m.draft.serverDraft().rutin?.macroStyle == "balanced")
+    }
+
+    @Test func oldLowFatSettingShowsAsCustom() {
+        var d = RutinDraft(); d.macroStyle = "low_fat"
+        let m = RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil)
+        #expect(m.styleCard == "custom" && rtStyleName("low_fat") == "Egyéni")
+    }
 }

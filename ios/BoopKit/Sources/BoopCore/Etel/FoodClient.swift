@@ -812,14 +812,15 @@ public struct FoodClient: Sendable {
     private static func map(_ d: Components.Schemas.DietSettingsResponse) -> DietSettings {
         DietSettings(splitPreset: d.splitPreset.rawValue, proteinTier: d.proteinTier.rawValue, waterMl: d.waterMl,
                      fiberG: d.fiberG, dayTypeShiftKcal: d.dayTypeShiftKcal, learningEnabled: d.learningEnabled,
-                     proteinPctX10: d.proteinPctX10, carbsPctX10: d.carbsPctX10, fatPctX10: d.fatPctX10)
+                     proteinPctX10: d.proteinPctX10, carbsPctX10: d.carbsPctX10, fatPctX10: d.fatPctX10,
+                     proteinGkgX10: d.proteinGkgX10)
     }
 
     private static func request(_ s: DietSettings) -> Components.Schemas.SetDietSettingsRequest {
         let custom = s.splitPreset == "custom"
         return .init(splitPreset: .init(rawValue: s.splitPreset) ?? .balanced, proteinPctX10: custom ? s.proteinPctX10 : nil,
                      carbsPctX10: custom ? s.carbsPctX10 : nil, fatPctX10: custom ? s.fatPctX10 : nil,
-                     proteinTier: .init(rawValue: s.proteinTier) ?? .moderate, waterMl: s.waterMl, fiberG: s.fiberG,
+                     proteinGkgX10: s.proteinGkgX10, proteinTier: .init(rawValue: s.proteinTier) ?? .moderate, waterMl: s.waterMl, fiberG: s.fiberG,
                      dayTypeShiftKcal: s.dayTypeShiftKcal, learningEnabled: s.learningEnabled)
     }
 

@@ -36579,6 +36579,8 @@ components:
             - low_fat
             - low_carb
             - high_carb
+            - high_protein
+            - keto
             - custom
           description: Named fat/carb balance; custom uses the three pct fields
         proteinPctX10:
@@ -36596,6 +36598,14 @@ components:
           type: integer
           minimum: 0
           maximum: 1000
+        proteinGkgX10:
+          type: integer
+          minimum: 16
+          maximum: 26
+          nullable: true
+          description: >-
+            Protein g/kg body weight ×10 — overrides the tier when set (Rutin,
+            mezo-r36n9.339)
         proteinTier:
           type: string
           enum:
@@ -36673,6 +36683,8 @@ components:
             - low_fat
             - low_carb
             - high_carb
+            - high_protein
+            - keto
             - custom
         proteinPctX10:
           type: integer
@@ -36686,6 +36698,14 @@ components:
           type: integer
           minimum: 0
           maximum: 1000
+        proteinGkgX10:
+          type: integer
+          minimum: 16
+          maximum: 26
+          nullable: true
+          description: >-
+            Protein g/kg body weight ×10 — overrides the tier when set (Rutin,
+            mezo-r36n9.339)
         proteinTier:
           type: string
           enum:
@@ -44005,6 +44025,32 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SeasonRutinSportDetail'
+        macroStyle:
+          type: string
+          enum:
+            - balanced
+            - high_protein
+            - high_carb
+            - low_carb
+            - keto
+            - custom
+            - low_fat
+          nullable: true
+          description: >-
+            The diet style he picked (mezo-r36n9.339); null = not touched —
+            approve leaves the diet settings as they are
+        proteinGkgX10:
+          type: integer
+          nullable: true
+          minimum: 16
+          maximum: 26
+          description: Protein g/kg body weight ×10 written with the style
+        fatPctX10:
+          type: integer
+          nullable: true
+          minimum: 200
+          maximum: 450
+          description: 'custom only: fat share of kcal, tenths of a percent'
     SeasonRutinGymTime:
       type: object
       required:
@@ -44269,6 +44315,63 @@ components:
           items:
             $ref: '#/components/schemas/SeasonDayNumbers'
           description: 'Monday..Sunday as planned, in the draft''s nutrition mode (Rutin)'
+        macro:
+          allOf:
+            - $ref: '#/components/schemas/SeasonMacro'
+          nullable: true
+          description: >-
+            The diet-style step (mezo-r36n9.339): the recommended style and
+            every style's grams for the week's average day
+    SeasonMacro:
+      type: object
+      required:
+        - recommended
+        - reasons
+        - styles
+      properties:
+        recommended:
+          type: string
+          enum:
+            - balanced
+            - high_protein
+            - high_carb
+            - low_carb
+            - keto
+            - custom
+            - low_fat
+        reasons:
+          type: array
+          items:
+            type: string
+          description: SPORT_LOAD | CUT_WITH_GYM | BUILD_FREQUENT | DEFAULT
+        styles:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeasonMacroStyle'
+    SeasonMacroStyle:
+      type: object
+      required:
+        - style
+        - proteinG
+        - carbsG
+        - fatG
+      properties:
+        style:
+          type: string
+          enum:
+            - balanced
+            - high_protein
+            - high_carb
+            - low_carb
+            - keto
+            - custom
+            - low_fat
+        proteinG:
+          type: integer
+        carbsG:
+          type: integer
+        fatG:
+          type: integer
     SeasonTodo:
       type: object
       required:

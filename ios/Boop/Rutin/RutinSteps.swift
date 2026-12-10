@@ -98,6 +98,7 @@ struct RTWizard: View {
     func next() {
         if page == .jovahagy { approve(); return }
         if page == .program { makeTemplate(); return }
+        if page == .arany { draft.commitStyle() }
         problem = nil
         if index < rtFlow.count - 1 { index += 1 }
     }
@@ -166,6 +167,7 @@ struct RTWizard: View {
         case .edzes: RTEdzesHero()
         case .sport: RTSportHero()
         case .het: RTHetHero()
+        case .arany: RTAranyHero()
         case .hatas: RTHatasHero()
         case .etkezes: RTEtkezesHero()
         case .alvas: RTAlvasHero()
@@ -181,6 +183,7 @@ struct RTWizard: View {
         case .edzes: RTEdzes()
         case .sport: RTSport()
         case .het: RTHet()
+        case .arany: RTArany()
         case .hatas: RTHatas()
         case .etkezes: RTEtkezes()
         case .hangsuly: if let intake { RTHangsuly(model: intake) }
@@ -240,6 +243,7 @@ struct RTStepFrame<H: View, C: View>: View {
         case .het: ("Edzés", "Mikor edzel?", "Te mondod meg a napokat — én szólok, ha valami túl sűrű.", .terheles, "Tovább")
         case .hangsuly: ("Mezociklus", "Mire figyeljünk?", "Izmonként mondd meg: hangsúly, építés vagy tartás.", .terheles, "Tovább")
         case .program: ("Mezociklus", "Melyik program legyen?", "Ami belefér a napjaidba és az idődbe. Válassz egyet.", .terheles, "Tovább")
+        case .arany: ("Étel", "Milyen arányban eszel?", "Boop ajánl egyet a sportjaid és a célod alapján.", .kaja, "Tovább")
         case .hatas: ("Étel", "Így oszlik el a heted", "Egy döntés: mennyire kövesse az étel a napjaidat.", .kaja, "Tovább")
         case .etkezes: ("Étel", "Hányszor eszel?", "Az ébredésedhez, a lefekvésedhez és az edzéseidhez igazítva.", .kaja, "Tovább")
         case .celok: ("Étel", "Célok és korlátok", "Csak amit az orvosi ajánlások alátámasztanak. Bármit átírhatsz.", .kaja, "Tovább")
@@ -261,7 +265,7 @@ struct RTStepFrame<H: View, C: View>: View {
                     HStack {
                         VKCloseButton(symbol: "chevron.left", label: "Vissza", action: back)
                         Spacer()
-                        Text("Rutin · \(step) / 20").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+                        Text("Rutin · \(step) / \(RutinStep.count)").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
                         Spacer()
                         VKCloseButton(label: "Félbehagyom", action: leave)
                     }
@@ -1369,6 +1373,9 @@ struct RTJovahagy: View {
         RTGroup {
             sum("ikon-trend", VK.terheles, kcals.min() == kcals.max() ? "\(rtNum(kcals[0])) kcal naponta" : "\(rtNum(kcals.min() ?? 0)) – \(rtNum(kcals.max() ?? 0)) kcal",
                 "\(rtNum(d.protein)) g fehérje · \(["minden nap ugyanannyi", "napokhoz igazítva", "erősen napokhoz igazítva"][RTModel.modes.firstIndex(of: d.draft.nutritionMode) ?? 1])", .hatas)
+            RTLine()
+            sum("ikon-facts", VK.protein, "Arány: \(rtStyleName(d.macroStyle))",
+                { let g = d.styleGrams(d.macroStyle); return "F \(rtNum(g.p)) g · Sz \(rtNum(g.c)) g · Zs \(rtNum(g.f)) g" }(), .arany)
             RTLine()
             sum("ikon-load", VK.terheles, d.draft.gymDays.isEmpty ? "Még nincs edzésnap" : "\(d.draft.blockName ?? "Edzésblokk"), heti \(d.draft.gymDays.count) nap",
                 "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]) · \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? " · + \(d.volley) sport" : ""), .program)
