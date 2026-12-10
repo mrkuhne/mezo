@@ -2351,5 +2351,18 @@
       "mezo-r36n9.336"
     ],
     "mi_valtozott": "A Ma oldalon sorban Boop üzenete teljes szélességben, a Heti tanulás, a futó Rutin jelenete és „A mai napod” lapozósor (Kaja, Sport, Egészség). Az Edzésen a mai edzés nagy plakátként áll, alatta „A heted” lapozósor a két terhelés-számlappal és a heti sporttal. A Teszten az Alvás, a Súly és a Testadatok három egyforma, teljes szélességű jelenet egy lapozósorban, a mérőszám-csoportok is lapozhatók. A jelenetek színe fent és lent lágyan beleolvad a háttérbe."
+  },
+  "f33897302": {
+    "cim": "Egyforma fejléc a Naplón és az Edzésen, a Ma oldalon csak a dátum",
+    "datum": "2026-12-10",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.346"
+    ],
+    "mi_valtozott": "A Napló fejléce most olyan, mint az Edzésé: naptárgomb, mellette nagy betűvel „Napló”, alatta a nap, és ugyanakkora heti sáv. A Ma oldal tetején köszönés és „Ma” felirat helyett csak a dátum áll, nagy kezdőbetűkkel („Dec. 10., Csütörtök”)."
   }
 }
