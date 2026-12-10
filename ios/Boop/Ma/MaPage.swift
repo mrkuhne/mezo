@@ -31,6 +31,8 @@ struct MaPage: View {
     /// The Rutin wizard and page (mezo-r36n9.317), behind `RutinFeature.enabled`.
     @State private var rutinLaunch: RutinLaunch?
     @State private var rutinPage = false
+    /// Which Rutin card the page zooms out of (mezo-r36n9.358).
+    @State private var rutinZoom = "rutin-card"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var connecting = false
     @State private var etel = EtelStore()
@@ -82,7 +84,7 @@ struct MaPage: View {
         .task(id: aHeted != nil) { await aHeted?.load() }
         .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
-        .fullScreenCover(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin) } }
+        .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load()
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
@@ -127,6 +129,7 @@ struct MaPage: View {
                         MaDialScore(ring: ring)
                     }
                     .buttonStyle(.plain)
+                    .vkZoomSource(ShellPage.score(ring.kind), radius: 200)
                     .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
                     .disabled(pastDay != nil)
                 }
@@ -204,10 +207,11 @@ struct MaPage: View {
             if let state = rutinState {
                 RutinMaCard(state: state, overview: evadStore?.overview) {
                     switch state {
-                    case .planned, .active: rutinPage = true
+                    case .planned, .active: rutinZoom = "rutin-card"; rutinPage = true
                     default: rutinLaunch = rutin?.startLaunch()
                     }
                 }
+                .vkZoomSource("rutin-card")
             }
         case .problem:
             if let note = problemNote { problemCard(note) }
@@ -215,14 +219,15 @@ struct MaPage: View {
             if let brief { boopScene(brief) }
         case .tanulas:
             if let aHeted, aHeted.cardOpen {
-                AHetedMaScene(store: aHeted, onOpen: onHeted).id("heted")
+                AHetedMaScene(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted).id("heted")
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             } else if let card = testadatok?.card {
                 MaTanulasScene(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
+                    .vkZoomSource(ShellPage.testadatok(.het))
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
         case .rutinScene:
-            if let o = evadStore?.overview { MaRutinScene(overview: o) { rutinPage = true }.padding(.horizontal, -16).id("rutin") }
+            if let o = evadStore?.overview { MaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene").padding(.horizontal, -16).id("rutin") }
         case .napCarousel:
             if let brief {
                 MaNapCarousel(brief: brief, kajaPoints: pastDay == nil ? kaja?.score : nil, today: pastDay == nil,

@@ -68,9 +68,9 @@ struct TestSceneCarousel: View {
     var body: some View {
         VKSceneCarousel(items: TestScene.allCases, height: 450, fullBleed: true) { s in
             switch s {
-            case .sleep: sleepTile
-            case .weight: weightTile
-            case .body: bodyTile
+            case .sleep: sleepTile.vkZoomSource(ShellPage.room(RoomEntry(.alvas)))
+            case .weight: weightTile.vkZoomSource(ShellPage.room(RoomEntry(.suly)))
+            case .body: bodyTile.vkZoomSource(ShellPage.testadatok(.page))
             }
         }
         .padding(.top, 6)
