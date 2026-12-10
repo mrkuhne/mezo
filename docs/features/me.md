@@ -2,7 +2,7 @@
 title: Me Area
 type: feature-domain
 status: mixed
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [me, biometrics, progression, frontend, backend, data-layer, notification]
 key_files:
   - api/feature/goal/goal.yml

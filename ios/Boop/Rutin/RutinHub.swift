@@ -96,7 +96,7 @@ struct RutinMaCard: View {
     var target: Double {
         switch state {
         case .none, .planned: 0
-        case .halfDone(let step): Double(step) / 20
+        case .halfDone(let step): Double(step) / Double(RutinStep.count)
         case .active(let w, let n): Double(w) / Double(max(n, 1))
         case .ended: 1
         }
@@ -113,7 +113,7 @@ struct RutinMaCard: View {
     var title: String {
         switch state {
         case .none: "Építsük fel a Rutinod"
-        case .halfDone(let step): "Folytasd (\(step) / 20)"
+        case .halfDone(let step): "Folytasd (\(step) / \(RutinStep.count))"
         case .planned: "Hamarosan indul a Rutinod"
         case .active: overview?.head.title ?? "A Rutinod"
         case .ended: "Jöhet a következő Rutin"

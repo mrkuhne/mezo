@@ -31,7 +31,8 @@ public struct RutinSupplement: Codable, Equatable, Hashable, Sendable {
 /// Everything the wizard collects, saved after every step so he can leave and come back (owner decision R6).
 /// Nothing here is on the server until „Jóváhagyom", except the body profile and the supplement stack (ruling R3).
 public struct RutinDraft: Codable, Equatable, Sendable {
-    public static let currentVersion = 1
+    /// 2 = the diet-style step was inserted before „Így oszlik el a heted" (mezo-r36n9.339); a version-1 draft migrates.
+    public static let currentVersion = 2
     public var version = RutinDraft.currentVersion
     /// Index into `RutinStep.flow` — where he left off.
     public var step = 0
@@ -81,6 +82,15 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public var mealTimes: [Int] = []
     /// `even` · `by_day` · `strong_cycle`.
     public var nutritionMode = "by_day"
+    /// The diet style (mezo-r36n9.339): `balanced` · `high_protein` · `high_carb` · `low_carb` · `keto` · `custom`
+    /// (· `low_fat` read back from an older setting); nil = the recommendation. Optional so a version-1 draft decodes.
+    public var macroStyle: String?
+    /// Protein g/kg ×10 the style writes.
+    public var proteinGkgX10: Int?
+    /// custom only: fat share of kcal ×10.
+    public var fatPctX10: Int?
+    /// He changed the style in this wizard run: a modify sends it only then.
+    public var macroTouched: Bool?
     /// His own value per Kaja goal key; a key that is absent keeps the reference value.
     public var goalOverrides: [String: Double] = [:]
     /// The sensitivity keys ticked on the „Célok és korlátok" step; nil = he has not touched them (nothing is written).
@@ -143,6 +153,7 @@ public struct RutinDraft: Codable, Equatable, Sendable {
             sportIntensity = detail.intensity ?? sportIntensity; sportKind = detail.kind ?? sportKind
         }
         nutritionMode = r?.nutritionMode ?? nutritionMode
+        macroStyle = r?.macroStyle; proteinGkgX10 = r?.proteinGkgX10; fatPctX10 = r?.fatPctX10
         sleepMinutes = r?.sleepMinutes
         if let a = d.sleepAnchor {
             anchor = a.anchor
@@ -193,7 +204,29 @@ public struct RutinDraft: Codable, Equatable, Sendable {
             rutin: EvadRutin(
                 goalKind: goal.rawValue, nutritionMode: nutritionMode, sleepMinutes: sleepMinutes, sessionMinutes: sessionMinutes,
                 gymTimes: days.map { EvadRutinGymTime(dayOfWeek: $0, time: Self.clock(Self.slotMinute(gymDays[$0] ?? 1))) },
-                sportDetails: sportSlots.map { EvadRutinSportDetail(dayOfWeek: $0.dayOfWeek, intensity: sportIntensity, kind: sportKind) }))
+                sportDetails: sportSlots.map { EvadRutinSportDetail(dayOfWeek: $0.dayOfWeek, intensity: sportIntensity, kind: sportKind) },
+                macroStyle: sendsStyle ? macroStyle : nil, proteinGkgX10: sendsStyle ? styleProteinX10 : nil,
+                fatPctX10: sendsStyle && macroStyle == "custom" ? fatPctX10 : nil))
+    }
+
+    /// The protein the style writes: custom keeps his own number; a preset follows the goal and the week as they are
+    /// now (he may have gone back and changed them after picking).
+    var styleProteinX10: Int? {
+        guard let macroStyle, macroStyle != "custom", macroStyle != "low_fat" else { return proteinGkgX10 }
+        return MacroMath.proteinGkgX10(goal: goal.rawValue, gymDays: styleGymDays, sportDays: styleSportDays, style: macroStyle)
+    }
+    /// The week the diet style reads: the chosen days, or the counts before the days are placed.
+    public var styleGymDays: Int { gymDays.isEmpty ? gym : gymDays.count }
+    public var styleSportDays: Int { sportOn ? (sportDays.isEmpty ? sportSessions : sportDays.count) : 0 }
+
+    /// A new Rutin sends the style he left the step with; a modify only when he changed it.
+    var sendsStyle: Bool { macroStyle != nil && (seasonId == nil || macroTouched == true) }
+
+    /// A version-1 draft (before the diet-style step) moved one page on from „Így oszlik el a heted".
+    mutating func migrate() {
+        guard version == 1 else { return }
+        if step >= 13 { step += 1 }
+        version = RutinDraft.currentVersion
     }
 
     /// The approve body: the season draft plus the food settings written in the same transaction.
@@ -213,8 +246,9 @@ public struct RutinDraftStore: Sendable {
 
     /// The saved draft; nil when there is none, it is unreadable, or it was written by an older shape.
     public func load() -> RutinDraft? {
-        guard let data = try? Data(contentsOf: file), let d = try? JSONDecoder().decode(RutinDraft.self, from: data),
-              d.version == RutinDraft.currentVersion else { return nil }
+        guard let data = try? Data(contentsOf: file), var d = try? JSONDecoder().decode(RutinDraft.self, from: data),
+              d.version == 1 || d.version == RutinDraft.currentVersion else { return nil }
+        d.migrate()
         return d
     }
 

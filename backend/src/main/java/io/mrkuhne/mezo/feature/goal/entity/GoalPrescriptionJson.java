@@ -37,8 +37,15 @@ public record GoalPrescriptionJson(
         Integer dailyEnergyBalanceKcal,
         Integer trainingDayKcal, // day-type split: kcal target on a training day; null → uniform (mezo-sxlj)
         Integer restDayKcal,     // day-type split: kcal target on a rest day; null → uniform (mezo-sxlj)
-        String rationale
+        String rationale,
+        Integer carbsCapG        // keto (mezo-r36n9.339): no served day goes over it; null = no cap
     ) {
+        public Segment(Integer fromWeek, Integer toWeek, String label, Integer kcal, Integer proteinG, Integer carbsG,
+                       Integer fatG, BigDecimal sleepTargetH, List<Integer> restDays, BigDecimal projectedRateKgPerWk,
+                       Integer dailyEnergyBalanceKcal, Integer trainingDayKcal, Integer restDayKcal, String rationale) {
+            this(fromWeek, toWeek, label, kcal, proteinG, carbsG, fatG, sleepTargetH, restDays, projectedRateKgPerWk,
+                dailyEnergyBalanceKcal, trainingDayKcal, restDayKcal, rationale, null);
+        }
     }
 
     /** The segment whose fromWeek..toWeek (inclusive) contains {@code week}; null when none. */

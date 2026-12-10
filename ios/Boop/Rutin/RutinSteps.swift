@@ -98,6 +98,7 @@ struct RTWizard: View {
     func next() {
         if page == .jovahagy { approve(); return }
         if page == .program { makeTemplate(); return }
+        if page == .arany { draft.commitStyle() }
         problem = nil
         if index < rtFlow.count - 1 { index += 1 }
     }
@@ -166,6 +167,7 @@ struct RTWizard: View {
         case .edzes: RTEdzesHero()
         case .sport: RTSportHero()
         case .het: RTHetHero()
+        case .arany: RTAranyHero()
         case .hatas: RTHatasHero()
         case .etkezes: RTEtkezesHero()
         case .alvas: RTAlvasHero()
@@ -181,6 +183,7 @@ struct RTWizard: View {
         case .edzes: RTEdzes()
         case .sport: RTSport()
         case .het: RTHet()
+        case .arany: RTArany()
         case .hatas: RTHatas()
         case .etkezes: RTEtkezes()
         case .hangsuly: if let intake { RTHangsuly(model: intake) }
@@ -240,6 +243,7 @@ struct RTStepFrame<H: View, C: View>: View {
         case .het: ("Edzés", "Mikor edzel?", "Te mondod meg a napokat — én szólok, ha valami túl sűrű.", .terheles, "Tovább")
         case .hangsuly: ("Mezociklus", "Mire figyeljünk?", "Izmonként mondd meg: hangsúly, építés vagy tartás.", .terheles, "Tovább")
         case .program: ("Mezociklus", "Melyik program legyen?", "Ami belefér a napjaidba és az idődbe. Válassz egyet.", .terheles, "Tovább")
+        case .arany: ("Étel", "Milyen arányban eszel?", "Boop ajánl egyet a sportjaid és a célod alapján.", .kaja, "Tovább")
         case .hatas: ("Étel", "Így oszlik el a heted", "Egy döntés: mennyire kövesse az étel a napjaidat.", .kaja, "Tovább")
         case .etkezes: ("Étel", "Hányszor eszel?", "Az ébredésedhez, a lefekvésedhez és az edzéseidhez igazítva.", .kaja, "Tovább")
         case .celok: ("Étel", "Célok és korlátok", "Csak amit az orvosi ajánlások alátámasztanak. Bármit átírhatsz.", .kaja, "Tovább")
@@ -261,7 +265,7 @@ struct RTStepFrame<H: View, C: View>: View {
                     HStack {
                         VKCloseButton(symbol: "chevron.left", label: "Vissza", action: back)
                         Spacer()
-                        Text("Rutin · \(step) / 20").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+                        Text("Rutin · \(step) / \(RutinStep.count)").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
                         Spacer()
                         VKCloseButton(label: "Félbehagyom", action: leave)
                     }
@@ -1116,6 +1120,77 @@ struct RTWorkshopButton: View {
     }
 }
 
+/// Boop fills the meals the chosen style is short of (mezo-r36n9.339): ask once, then keep (after review) or drop.
+struct RTFill: View {
+    @Environment(RTModel.self) private var d
+    @State private var reviewing: RTFillDraft?
+    var body: some View {
+        let short = d.shortMeals
+        Group {
+            switch d.fillState {
+            case .idle where !short.isEmpty:
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("A „\(rtStyleName(d.macroStyle))” arányhoz kevés a recepted").font(.headline).foregroundStyle(VK.ink)
+                    Text(d.coverage.map { "\(RTModel.mealNames[$0.kind] ?? "") \($0.fitting)" }.joined(separator: " · "))
+                        .font(.footnote.monospacedDigit()).foregroundStyle(VK.ink2)
+                    Text("Boop írjon hozzá? Legfeljebb \(min(RTModel.fillCap, short.reduce(0) { $0 + RTModel.enoughPerMeal - $1.fitting })) receptet, te döntöd el, melyik marad.")
+                        .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    Button { Task { await d.fill() } } label: {
+                        Text("Boop írjon hozzá").font(.subheadline.weight(.semibold)).foregroundStyle(VK.onHue)
+                            .frame(maxWidth: .infinity, minHeight: 44).background(Capsule().fill(VKHue.kaja.strong))
+                    }.buttonStyle(.plain)
+                }
+                .padding(16).background(VKGlass(radius: 24))
+            case .running:
+                HStack(spacing: 10) { ProgressView(); Text("Boop recepteket ír…").foregroundStyle(VK.ink2) }
+                    .frame(maxWidth: .infinity, minHeight: 60).accessibilityElement(children: .combine)
+            case .failed:
+                Text("Most nem sikerült recepteket írnom. A menüt a meglévő receptjeidből állítom össze.")
+                    .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            default:
+                EmptyView()
+            }
+            ForEach(d.fillDrafts) { f in card(f) }
+        }
+        .sheet(item: $reviewing) { f in
+            RTFillReview(food: d.food, profile: d.sensitivity, draft: f.draft) { saved in d.keepFilled(f.id, saved: saved); reviewing = nil }
+        }
+    }
+
+    private func card(_ f: RTFillDraft) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text((RTModel.mealNames[f.kind] ?? "").uppercased()).font(.caption2.weight(.bold)).foregroundStyle(VK.ink2)
+            Text(f.draft.name).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+            Text(f.draft.lines.prefix(4).map(\.name).joined(separator: ", ")).font(.footnote).foregroundStyle(VK.ink2).lineLimit(2)
+            HStack(spacing: 10) {
+                Button("Átnézem és megtartom") { reviewing = f }.font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .frame(maxWidth: .infinity, minHeight: 44).background(Capsule().fill(.white.opacity(0.12)))
+                Button("Elvetem") { withAnimation(.snappy) { d.dropFilled(f.id) } }.font(.subheadline).foregroundStyle(VK.ink2)
+                    .frame(minWidth: 88, minHeight: 44)
+            }.buttonStyle(.plain)
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(VKGlass(radius: 20))
+        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+    }
+}
+
+/// Boop's recipe through the same review and the same one save as every recipe route.
+struct RTFillReview: View {
+    @State private var model: RecipeImportModel
+    let profile: SensitivityProfile?
+    let onSaved: (Recipe) -> Void
+    init(food: FoodClient?, profile: SensitivityProfile?, draft: WorkshopDraft, onSaved: @escaping (Recipe) -> Void) {
+        _model = State(initialValue: RecipeImportModel(mode: .text, food: food, review: RecipeReview(workshop: draft), eyebrow: "BOOP RECEPTJE"))
+        self.profile = profile; self.onSaved = onSaved
+    }
+    var body: some View {
+        NKSheetFrame(hue: .fuel, eyebrow: "BOOP RECEPTJE", title: model.review?.name ?? "Recept") {
+            ReviewBody(model: model, profile: profile, onSaved: onSaved)
+        }
+        .reviewFoodForm(model, profile: profile)
+    }
+}
+
 struct RTReceptek: View {
     @Environment(RTModel.self) private var d
     @State private var filter = 0
@@ -1152,6 +1227,7 @@ struct RTReceptek: View {
                 }
             }
         }
+        if d.foodNet == .live && d.food != nil { RTFill() }
         RTWorkshopButton(title: "Írj nekem új recepteket", line: "A célodhoz, a makróidhoz és a korlátozásaidhoz",
                          ask: "Írj egy receptet, ami illik a napi célomhoz: \(rtNum(d.base)) kcal és \(rtNum(d.protein)) g fehérje naponta, \(d.meals) étkezésre elosztva.")
     }
@@ -1369,6 +1445,9 @@ struct RTJovahagy: View {
         RTGroup {
             sum("ikon-trend", VK.terheles, kcals.min() == kcals.max() ? "\(rtNum(kcals[0])) kcal naponta" : "\(rtNum(kcals.min() ?? 0)) – \(rtNum(kcals.max() ?? 0)) kcal",
                 "\(rtNum(d.protein)) g fehérje · \(["minden nap ugyanannyi", "napokhoz igazítva", "erősen napokhoz igazítva"][RTModel.modes.firstIndex(of: d.draft.nutritionMode) ?? 1])", .hatas)
+            RTLine()
+            sum("ikon-facts", VK.protein, "Arány: \(rtStyleName(d.macroStyle))",
+                { let g = d.styleGrams(d.macroStyle); return "F \(rtNum(g.p)) g · Sz \(rtNum(g.c)) g · Zs \(rtNum(g.f)) g" }(), .arany)
             RTLine()
             sum("ikon-load", VK.terheles, d.draft.gymDays.isEmpty ? "Még nincs edzésnap" : "\(d.draft.blockName ?? "Edzésblokk"), heti \(d.draft.gymDays.count) nap",
                 "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]) · \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? " · + \(d.volley) sport" : ""), .program)

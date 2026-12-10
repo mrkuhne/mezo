@@ -68,6 +68,7 @@ public class DietSettingsService {
         row.setCarbsPctX10(custom ? req.getCarbsPctX10() : null);
         row.setFatPctX10(custom ? req.getFatPctX10() : null);
         row.setProteinTier(req.getProteinTier().getValue());
+        row.setProteinGkgX10(req.getProteinGkgX10());
         row.setWaterMl(req.getWaterMl());
         row.setFiberG(req.getFiberG());
         row.setDayTypeShiftKcal(req.getDayTypeShiftKcal());
@@ -144,7 +145,8 @@ public class DietSettingsService {
             req.getWaterMl(),
             req.getFiberG(),
             req.getDayTypeShiftKcal(),
-            learningEnabled);
+            learningEnabled,
+            req.getProteinGkgX10());
     }
 
     /** Custom split must sum to exactly 100.0% (all three fields present). */
@@ -168,6 +170,7 @@ public class DietSettingsService {
             .carbsPctX10(p.carbsPctX10())
             .fatPctX10(p.fatPctX10())
             .proteinTier(DietSettingsResponse.ProteinTierEnum.fromValue(p.proteinTier()))
+            .proteinGkgX10(p.proteinGkgX10())
             .waterMl(p.waterMl())
             .fiberG(p.fiberG())
             .dayTypeShiftKcal(p.dayTypeShiftKcal())

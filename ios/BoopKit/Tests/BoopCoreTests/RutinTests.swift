@@ -61,11 +61,11 @@ struct RutinTests {
 
     // MARK: flow
 
-    @Test func flowHasTwentyNumberedSteps() {
+    @Test func flowHasTwentyOneNumberedSteps() {
         let numbered = RutinStep.flow.compactMap { s in s.number.map { ($0, s) } }
-        #expect(numbered.map(\.0) == Array(1...20))
+        #expect(numbered.map(\.0) == Array(1...21))
         #expect(numbered.map(\.1) == [.rolad, .cel, .eletmod, .edzes, .sport, .het, .hangsuly, .program, .mezo, .napok,
-                                      .izmok, .hatas, .etkezes, .celok, .kiegeszitok, .receptek, .kamra, .menu, .alvas, .jovahagy])
+                                      .izmok, .arany, .hatas, .etkezes, .celok, .kiegeszitok, .receptek, .kamra, .menu, .alvas, .jovahagy])
         #expect(RutinStep.flow.first == .intro && RutinStep.flow.last == .kesz)
         #expect(RutinStep.intro.number == nil && RutinStep.etelKoz.number == nil)
         #expect(RutinStep.resume(index: 99) == RutinStep.flow.firstIndex(of: .jovahagy), "never resumes past the approve step")
@@ -275,5 +275,78 @@ struct RutinTests {
         modify.meals = 5; modify.mealsTouched = true
         #expect(modify.approveBody(fingerprint: "f").mealsPerDay == 5)
         #expect(RutinDraft().approveBody(fingerprint: nil).mealsPerDay == 4)    // a new Rutin always sends its value
+    }
+
+    // MARK: Macro style (mezo-r36n9.339) — the same cases as the server's GoalEvaluationServiceIT
+
+    @Test func macroMathMatchesTheServerCases() {
+        let o = MacroMath.split(style: "balanced", kcal: 2400, weightKg: 80, proteinGkgX10: 24, fatPctX10: nil)
+        #expect(Int(o.p.rounded()) == 192)
+        let hp = MacroMath.split(style: "high_protein", kcal: 2400, weightKg: 80, proteinGkgX10: 23, fatPctX10: nil)
+        #expect(Int(hp.f.rounded()) == Int((2400 * 0.25 / 9).rounded()))
+        let c = MacroMath.split(style: "custom", kcal: 2500, weightKg: 80, proteinGkgX10: 18, fatPctX10: 350)
+        #expect(Int(c.p.rounded()) == 144 && Int(c.f.rounded()) == Int((2500 * 0.35 / 9).rounded()))
+    }
+
+    @Test func ketoCapsCarbsAt50() {
+        let k = MacroMath.split(style: "keto", kcal: 2400, weightKg: 80, proteinGkgX10: 20, fatPctX10: nil)
+        #expect(Int(k.p.rounded()) == 160 && Int(k.c.rounded()) == 50)
+        #expect(Int(k.f.rounded()) == Int(((2400.0 - 640 - 200) / 9).rounded()))
+        #expect(!k.tight)
+    }
+
+    @Test func lowKcalClampsCarbsAndFlagsTight() {
+        let o = MacroMath.split(style: "high_protein", kcal: 1400, weightKg: 110, proteinGkgX10: 26, fatPctX10: nil)
+        #expect(o.f >= 66 && o.c >= 0 && o.p >= 176 && o.tight)
+        #expect(4 * o.p + 4 * o.c + 9 * o.f <= 1400 + 9)
+    }
+
+    @Test func ketoAtLowKcalLetsProteinYieldInsteadOfOvershooting() {
+        let k = MacroMath.split(style: "keto", kcal: 1800, weightKg: 150, proteinGkgX10: 22, fatPctX10: nil)
+        #expect(Int(k.c.rounded()) == 0 && Int(k.f.rounded()) == 90 && k.p < 250 && k.tight)
+        #expect(4 * k.p + 4 * k.c + 9 * k.f <= 1800 + 1)
+    }
+
+    @Test func nonCustomStyleSendsProteinForTheCurrentGoal() {
+        var d = RutinDraft(); d.goal = .cut; d.gymDays = [0: 1, 2: 1, 4: 1]; d.macroStyle = "high_protein"; d.proteinGkgX10 = 26
+        d.goal = .maintain                                       // he went back and changed the goal
+        #expect(d.serverDraft().rutin?.proteinGkgX10 == MacroMath.proteinGkgX10(goal: "maintain", gymDays: 3, sportDays: 0, style: "high_protein"))
+        d.macroStyle = "custom"; d.proteinGkgX10 = 19
+        #expect(d.serverDraft().rutin?.proteinGkgX10 == 19)
+    }
+
+    @Test func recommendFollowsTheRuleOrder() {
+        #expect(MacroMath.recommend(goal: "cut", gymDays: 4, intenseSportDays: 3, sportDays: 3) == "high_carb")
+        #expect(MacroMath.recommend(goal: "cut", gymDays: 3, intenseSportDays: 1, sportDays: 2) == "high_protein")
+        #expect(MacroMath.recommend(goal: "lean_bulk", gymDays: 4, intenseSportDays: 0, sportDays: 0) == "high_protein")
+        #expect(MacroMath.recommend(goal: "bulk", gymDays: 3, intenseSportDays: 0, sportDays: 0) == "balanced")
+        #expect(MacroMath.proteinGkgX10(goal: "cut", gymDays: 4, sportDays: 0, style: "high_protein") == 26)
+        #expect(MacroMath.proteinGkgX10(goal: "maintain", gymDays: 0, sportDays: 2, style: "balanced") == 16)
+    }
+
+    @Test func version1DraftReopensOnTheSamePage() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("rutin-\(UUID().uuidString)")
+        let store = RutinDraftStore(directory: dir)
+        var d = RutinDraft(); d.step = 13                      // the old „Így oszlik el a heted"
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(d)) as? [String: Any])
+        json["version"] = 1
+        ["macroStyle", "proteinGkgX10", "fatPctX10", "macroTouched"].forEach { json.removeValue(forKey: $0) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: json).write(to: dir.appendingPathComponent("rutin-draft.json"))
+        let back = try #require(store.load())
+        #expect(RutinStep.flow[back.step] == .hatas && back.version == RutinDraft.currentVersion)
+        json["step"] = 12                                       // before the new step: unchanged
+        try JSONSerialization.data(withJSONObject: json).write(to: dir.appendingPathComponent("rutin-draft.json"))
+        #expect(store.load().map { RutinStep.flow[$0.step] } == .izmok)
+    }
+
+    @Test func modifySendsStyleOnlyWhenTouched() throws {
+        var d = RutinDraft(); d.macroStyle = "keto"; d.proteinGkgX10 = 22
+        #expect(d.serverDraft().rutin?.macroStyle == "keto")    // a new Rutin sends what he picked
+        var modify = RutinDraft(modifying: d.serverDraft(), seasonId: "s1")
+        #expect(modify.macroStyle == "keto" && modify.proteinGkgX10 == 22)
+        #expect(modify.serverDraft().rutin?.macroStyle == nil)
+        modify.macroStyle = "balanced"; modify.macroTouched = true
+        #expect(modify.serverDraft().rutin?.macroStyle == "balanced")
     }
 }

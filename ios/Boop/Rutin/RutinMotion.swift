@@ -1,5 +1,6 @@
 import SwiftUI
 import BoopDesign
+import BoopCore
 
 // The Rutin wizard's motion kit (mezo-r36n9.317, spec §5a): a living hero, staggered entrances, count-up numbers,
 // self-drawing charts, the info interstitials, the plan-building loader and the calibration finale.
@@ -158,10 +159,10 @@ struct RTProgress: View {
         }
         .frame(height: 6)
         .onAppear {
-            fill = Double(max(step - 1, 0)) / 20
-            withAnimation(.spring(duration: 0.9).delay(0.2)) { fill = Double(step) / 20 }
+            fill = Double(max(step - 1, 0)) / Double(RutinStep.count)
+            withAnimation(.spring(duration: 0.9).delay(0.2)) { fill = Double(step) / Double(RutinStep.count) }
         }
-        .accessibilityElement().accessibilityLabel("\(step). lépés a 18-ból")
+        .accessibilityElement().accessibilityLabel("\(step). lépés a \(RutinStep.count)-ból")
     }
 }
 

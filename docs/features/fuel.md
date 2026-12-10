@@ -15,6 +15,8 @@ key_files:
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
 
+> **2026-12-10 — Macro styles in day targets (`mezo-r36n9.339`).** `DayTargetProjector` follows the diet settings' style (presets `balanced`, `high_protein`, `high_carb`, `low_carb`, `keto`, `custom`; `protein_gkg_x10`); `keto` keeps carbs ≤ 50 g every day, the fat floor is 0.6 g/kg. `MenuPlanner.ratioFits` ranks recipes whose carb share fits the window higher (never filters). Maths order and recommendation rule: [`goal-engine.md`](goal-engine.md), [`season.md`](season.md).
+
 > **2026-12-09 — `KajaDayFuelAdapter` (`mezo-r36n9.326`).** Meal-side adapter of train's `DayFuelPort`: the Aznapi mozgás page reads the Kaja day's eaten / burned kcal and protein through `KajaDayService.day(owner, date, false)`, so both pages show the same numbers. See [`train.md`](train.md) §4 *Day movement*.
 
 # Fuel (Nutrition) — Feature Documentation

@@ -7,7 +7,8 @@ import BoopDesign
 // projection, nothing stored). Saving is a separate tap; the server then re-evaluates the active goal.
 
 let dietPresets: [(id: String, label: String)] = [
-    ("balanced", "Kiegyensúlyozott"), ("low_fat", "Alacsony zsír"), ("low_carb", "Alacsony szénhidrát"), ("high_carb", "Magas szénhidrát"), ("custom", "Egyéni"),
+    ("balanced", "Kiegyensúlyozott"), ("low_fat", "Alacsony zsír"), ("low_carb", "Alacsony szénhidrát"), ("high_carb", "Magas szénhidrát"),
+    ("high_protein", "Magas fehérje"), ("keto", "Keto"), ("custom", "Egyéni"),
 ]
 let dietTiers: [(id: String, label: String)] = [("low", "Alacsony"), ("moderate", "Mérsékelt"), ("high", "Magas")]
 
@@ -91,6 +92,18 @@ struct DietSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: DietSettingsModel?
     @State private var message: String?
+    @Environment(RutinHub.self) private var rutin: RutinHub?
+    @Environment(EvadStore.self) private var evad: EvadStore?
+    @State private var rutinLaunch: RutinLaunch?
+
+    /// With the Rutin on, the split is set only there (mezo-r36n9.339): this sheet shows it and opens the Rutin's step.
+    private var splitInRutin: Bool { RutinFeature.enabled && rutin != nil }
+
+    private func aranyLaunch(_ hub: RutinHub) -> RutinLaunch {
+        let season: EvadSeason? = evad?.overview?.season
+        let base = season.map { hub.modifyLaunch($0) } ?? hub.startLaunch()
+        return RutinLaunch(draft: base.draft, startAt: RutinStep.flow.firstIndex(of: .arany))
+    }
 
     var body: some View {
         NKSheetFrame(hue: .fuel, eyebrow: "BEÁLLÍTÁS", title: "Étrend-beállítások") {
@@ -102,6 +115,9 @@ struct DietSettingsSheet: View {
             model = m
             await m.load()
             await m.refreshPreview()
+        }
+        .fullScreenCover(item: $rutinLaunch) { l in
+            if let rutin { RutinWizardCover(launch: l, hub: rutin) { Task { await model?.load(); await model?.refreshPreview() } } }
         }
     }
 
@@ -180,7 +196,21 @@ struct DietSettingsSheet: View {
 
     // MARK: the split
 
-    private func splitCard(_ m: DietSettingsModel) -> some View {
+    @ViewBuilder private func splitCard(_ m: DietSettingsModel) -> some View {
+        if splitInRutin, let rutin { rutinSplitCard(m, rutin) } else { editableSplitCard(m) }
+    }
+
+    private func rutinSplitCard(_ m: DietSettingsModel, _ hub: RutinHub) -> some View {
+        EtelCard("MAKRÓPROFIL") {
+            Text(rtStyleName(m.saved?.splitPreset ?? "balanced")).nkFont(17, .semibold).foregroundStyle(VK.fg)
+            Text("Az arányt a Rutinban választod: ahhoz igazodik a heti menü és minden napi cél.").nkFont(13).foregroundStyle(.etelSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            NKPill("A Rutinban módosítod", primary: false) { rutinLaunch = aranyLaunch(hub) }
+                .accessibilityHint("Megnyitja a Rutin arány-lépését")
+        }
+    }
+
+    private func editableSplitCard(_ m: DietSettingsModel) -> some View {
         EtelCard("MAKRÓPROFIL") {
             EtelChoiceChips(options: dietPresets, selected: m.draft?.splitPreset) { m.draft?.splitPreset = $0 }
             if m.draft?.splitPreset == "custom" {
@@ -209,7 +239,19 @@ struct DietSettingsSheet: View {
 
     // MARK: the protein tier, water and fibre
 
-    private func tierCard(_ m: DietSettingsModel) -> some View {
+    @ViewBuilder private func tierCard(_ m: DietSettingsModel) -> some View {
+        if splitInRutin, let rutin, let gkg = m.saved?.proteinGkgX10 {
+            EtelCard("FEHÉRJE-SZINT") {
+                Text("\(String(format: "%.1f", Double(gkg) / 10).replacingOccurrences(of: ".", with: ",")) g testsúlykilónként")
+                    .nkFont(17, .semibold).foregroundStyle(VK.fg)
+                Text("A fehérjét is a Rutin állítja be, az arány-lépésben.").nkFont(13).foregroundStyle(.etelSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                NKPill("A Rutinban módosítod", primary: false) { rutinLaunch = aranyLaunch(rutin) }
+            }
+        } else { editableTierCard(m) }
+    }
+
+    private func editableTierCard(_ m: DietSettingsModel) -> some View {
         EtelCard("FEHÉRJE-SZINT") {
             EtelChoiceChips(options: dietTiers, selected: m.draft?.proteinTier, minimum: 96) { m.draft?.proteinTier = $0 }
             Text("A testsúlyod és a zsírmentes tömeged szerinti számítást is állítja; a cél a kettő közül a nagyobb, egy felső korláttal.")

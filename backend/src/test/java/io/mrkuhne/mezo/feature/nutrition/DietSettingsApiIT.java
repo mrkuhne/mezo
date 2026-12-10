@@ -102,6 +102,34 @@ class DietSettingsApiIT extends ApiIntegrationTest {
     }
 
     @Test
+    void testSetDietSettings_shouldAcceptKetoAndProteinGkg() {
+        DietSettingsResponse s = putForBody("/api/diet/settings",
+            SetDietSettingsRequest.builder()
+                .splitPreset(SetDietSettingsRequest.SplitPresetEnum.KETO)
+                .proteinTier(SetDietSettingsRequest.ProteinTierEnum.MODERATE)
+                .proteinGkgX10(22)
+                .waterMl(4000).fiberG(30).dayTypeShiftKcal(0).build(),
+            ownerAuthHeaders(), HttpStatus.OK, DietSettingsResponse.class);
+
+        assertThat(s.getSplitPreset()).isEqualTo(DietSettingsResponse.SplitPresetEnum.KETO);
+        assertThat(s.getProteinGkgX10()).isEqualTo(22);
+        DietSettingsResponse read =
+            getForBody("/api/diet/settings", ownerAuthHeaders(), HttpStatus.OK, DietSettingsResponse.class);
+        assertThat(read.getProteinGkgX10()).isEqualTo(22);
+    }
+
+    @Test
+    void testSetDietSettings_shouldReturn400_whenProteinGkgOutOfRange() {
+        SetDietSettingsRequest bad = SetDietSettingsRequest.builder()
+            .splitPreset(SetDietSettingsRequest.SplitPresetEnum.HIGH_PROTEIN)
+            .proteinTier(SetDietSettingsRequest.ProteinTierEnum.MODERATE)
+            .proteinGkgX10(30)
+            .waterMl(4000).fiberG(30).dayTypeShiftKcal(0).build();
+
+        putForBody("/api/diet/settings", bad, ownerAuthHeaders(), HttpStatus.BAD_REQUEST, String.class);
+    }
+
+    @Test
     void testDietSettingsEndpoints_shouldReturn401_whenNoToken() {
         getForBody("/api/diet/settings", null, HttpStatus.UNAUTHORIZED, Void.class);
     }
@@ -164,7 +192,7 @@ class DietSettingsApiIT extends ApiIntegrationTest {
         GoalPrescriptionJson.Segment seg = reloaded.getPrescription().segments().get(0);
         assertThat(seg.fatG())
             .isEqualTo((int) Math.round(
-                Math.max(seg.kcal() * 0.40 / 9.0, 0.5 * seededWeightKg.doubleValue())));
+                Math.max(seg.kcal() * 0.40 / 9.0, 0.6 * seededWeightKg.doubleValue())));
     }
 
     // ── draft preview (mezo-u2pd) ───────────────────────────────────────────────────────────────
@@ -212,11 +240,11 @@ class DietSettingsApiIT extends ApiIntegrationTest {
                 SetDietSettingsRequest.ProteinTierEnum.MODERATE),
             auth, HttpStatus.OK, DietSettingsPreviewResponse.class);
 
-        // The projection is the engine's own low_carb (0.40 fat share) number, floored at 0.5 g/kg —
+        // The projection is the engine's own low_carb (0.40 fat share) number, floored at 0.6 g/kg —
         // and it MOVED off what the saved balanced split prescribes (the mezo-u2pd bug: it did not).
         assertThat(preview.getSource()).isEqualTo(DietSettingsPreviewResponse.SourceEnum.GOAL);
         assertThat(preview.getFatG()).isEqualTo((int) Math.round(
-            Math.max(preview.getKcal() * 0.40 / 9.0, 0.5 * seededWeightKg.doubleValue())));
+            Math.max(preview.getKcal() * 0.40 / 9.0, 0.6 * seededWeightKg.doubleValue())));
         assertThat(preview.getFatG()).isNotEqualTo(before.fatG());
 
         // …and NOTHING moved: the goal keeps its balanced prescription and no row was written.

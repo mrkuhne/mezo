@@ -168,6 +168,22 @@ public struct EvadNumbers: Codable, Equatable, Hashable, Sendable {
     public let trainSportDayKcal: Int?
     /// Monday…Sunday as planned, in the draft's nutrition mode (Rutin); nil from an older server or snapshot.
     public let days: [EvadDayNumbers]?
+    /// The diet-style step (mezo-r36n9.339): the recommended style and every style's grams; nil outside a Rutin preview.
+    public var macro: EvadMacro? = nil
+}
+
+/// The recommended diet style and each style's grams for the week's average day (`SeasonMacro`).
+public struct EvadMacro: Codable, Equatable, Hashable, Sendable {
+    public let recommended: String
+    public let reasons: [String]
+    public let styles: [EvadMacroStyle]
+}
+
+public struct EvadMacroStyle: Codable, Equatable, Hashable, Sendable {
+    public let style: String
+    public let proteinG: Int
+    public let carbsG: Int
+    public let fatG: Int
 }
 
 /// One weekday of a Rutin as planned (`SeasonDayNumbers`).

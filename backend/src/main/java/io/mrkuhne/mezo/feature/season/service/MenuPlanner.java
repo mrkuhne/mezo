@@ -41,6 +41,9 @@ public final class MenuPlanner {
     static final double MIN_SERVINGS = 0.5;
     static final double MAX_SERVINGS = 2.0;
     static final int FIT_PCT = 15;
+    static final int RATIO_PCT = 10;
+    static final int LOW_CARB_PCT = 15;
+    static final int LOW_CARB_SLACK_G = 5;
     static final int DINNER_GAP_DAYS = 3;
     static final int REPEAT_COUNT = 3;
     /** A snack this far before a sport session (minutes) is its pre-session snack. */
@@ -167,6 +170,24 @@ public final class MenuPlanner {
     }
 
     /**
+     * Whether the recipe's carbohydrate share of energy sits within {@value #RATIO_PCT} percentage points of the
+     * window's (mezo-r36n9.339) — the window budget already follows his diet style. A low-carb window (under
+     * {@value #LOW_CARB_PCT} %) also needs the scaled carbs within {@value #LOW_CARB_SLACK_G} g of its own.
+     */
+    public static boolean ratioFits(RecipeCandidate r, Window w) {
+        Macros4 b = w.budget();
+        if (b == null || b.kcal() <= 0 || r.perServing().kcal() <= 0) {
+            return false;
+        }
+        double windowPct = b.c() * 400.0 / b.kcal();
+        double recipePct = r.perServing().c() * 400.0 / r.perServing().kcal();
+        if (windowPct < LOW_CARB_PCT) {
+            return r.perServing().c() * servings(r, w) <= b.c() + LOW_CARB_SLACK_G;
+        }
+        return Math.abs(recipePct - windowPct) <= RATIO_PCT;
+    }
+
+    /**
      * The day's windows with a pre-session snack per sport session marked (or added when the day has none there).
      * Sessions are handled in clock order; a window already marked for an earlier session is not reused, so two
      * sessions get two snacks (Boop Sport S1, mezo-r36n9.201).
@@ -262,6 +283,7 @@ public final class MenuPlanner {
         }
         Comparator<RecipeCandidate> order = Comparator
             .comparingInt((RecipeCandidate r) -> fits(r, w) ? 0 : 1)
+            .thenComparingInt(r -> ratioFits(r, w) ? 0 : 1)
             .thenComparingInt(r -> used.getOrDefault(r.id(), 0))
             .thenComparingInt(r -> w.preSession() ? -carbShare(r) : 0)
             .thenComparingInt(r -> rank.get(r.id()))

@@ -231,6 +231,18 @@ public class SeasonPreviewService {
             public String nutritionMode() {
                 return schedule.nutritionMode();
             }
+
+            @Override
+            public SeasonGoalPort.StyleChoice macroStyle() {
+                SeasonDraftJson.Rutin r = schedule.rutin();
+                return r == null || r.macroStyle() == null ? null
+                    : new SeasonGoalPort.StyleChoice(r.macroStyle(), r.proteinGkgX10(), r.fatPctX10());
+            }
+
+            @Override
+            public List<SeasonGoalPort.StyleChoice> styleCards() {
+                return schedule.rutin() == null ? List.of() : styleChoices(fields, schedule);
+            }
         };
         SeasonGoalPort.DraftTargets t = goalPort.previewTargets(owner, goalId, fields, energy, LocalDate.now())
             .orElseThrow(SeasonPreviewService::profileRequired);
@@ -268,8 +280,42 @@ public class SeasonPreviewService {
             verdict, kgPerWeek, bandLow, bandHigh, gym, sport, t.weekKcal(),
             t.trainSportDay() == null ? null : t.trainSportDay().kcal(),
             t.week().stream().map(d -> new SeasonNumbersJson.Day(d.kcal(), d.proteinG(), d.carbsG(), d.fatG(),
-                d.movementKcal())).toList());
+                d.movementKcal())).toList(),
+            macro(fields, schedule, gym, t.styles()));
         return new Computed(numbers, warnings(fields, verdict, t.guards()), fields);
+    }
+
+    /** The diet-style step's cards: every style with the protein it writes; custom keeps his own numbers. */
+    private static List<SeasonGoalPort.StyleChoice> styleChoices(GoalFields fields, SeasonDraftJson schedule) {
+        String goal = goalKind(fields, schedule);
+        int gym = schedule.gymDaysOrEmpty().size();
+        int sport = schedule.sportOrEmpty().size();
+        SeasonDraftJson.Rutin r = schedule.rutin();
+        return MacroStyleRule.STYLES.stream().map(style -> "custom".equals(style)
+            ? new SeasonGoalPort.StyleChoice(style,
+                r.proteinGkgX10() != null && "custom".equals(r.macroStyle()) ? r.proteinGkgX10()
+                    : MacroStyleRule.proteinGkgX10(goal, gym, sport, "balanced"),
+                r.fatPctX10() != null && "custom".equals(r.macroStyle()) ? r.fatPctX10() : 300)
+            : new SeasonGoalPort.StyleChoice(style, MacroStyleRule.proteinGkgX10(goal, gym, sport, style), null)).toList();
+    }
+
+    private static String goalKind(GoalFields fields, SeasonDraftJson schedule) {
+        SeasonDraftJson.Rutin r = schedule.rutin();
+        return r != null && r.goalKind() != null ? r.goalKind() : fields.trajectory();
+    }
+
+    private static SeasonNumbersJson.Macro macro(GoalFields fields, SeasonDraftJson schedule, int gym, List<SeasonGoalPort.StyleGrams> styles) {
+        SeasonDraftJson.Rutin r = schedule.rutin();
+        if (r == null || styles == null || styles.isEmpty()) {
+            return null;
+        }
+        List<SeasonDraftJson.SportDetail> details = r.sportDetails() == null ? List.of() : r.sportDetails();
+        int intense = (int) details.stream()
+            .filter(x -> "hard".equals(x.intensity()) || "match".equals(x.kind())).count();
+        MacroStyleRule.Recommendation rec = MacroStyleRule.recommend(
+            goalKind(fields, schedule), gym, intense, schedule.sportOrEmpty().size());
+        return new SeasonNumbersJson.Macro(rec.style(), rec.reasons(), styles.stream()
+            .map(x -> new SeasonNumbersJson.StyleGrams(x.style(), x.proteinG(), x.carbsG(), x.fatG())).toList());
     }
 
     private SeasonDraftJson withLiveSchedule(UUID owner, SeasonDraftJson d) {

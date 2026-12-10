@@ -2,7 +2,7 @@
 title: Goal Engine (G5–G6)
 type: feature-domain
 status: done
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [goal, engine, season, backend, tdee, projection, guards, adaptive]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/goal
@@ -12,6 +12,8 @@ related: [season, me, fuel, lifegoal, _platform-api-backend, _platform-data-laye
 ---
 
 # Goal Engine (G5–G6) — Feature Documentation
+
+> **2026-12-10 — Macro styles (`mezo-r36n9.339`).** Split presets are now `balanced`, `high_protein`, `high_carb` (Sportolói), `low_carb`, `keto` and `custom` (an older `low_fat` reads as custom); `diet_settings.protein_gkg_x10` (nullable) holds the style's or the custom protein g/kg. Order of the maths, same on the iOS mirror (`BoopCore/Rutin/MacroMath.swift`): protein floor 1.6 g/kg → fat floor (`diet.fatFloorGPerKg` **0.5 → 0.6**, which changes everyone's targets) → protein (the style's g/kg, `high_protein` +0.3; custom 1.6–2.6) → fat share (custom: max(20 %, floor share) to 45 %) → carbohydrate as the remainder, never below 0; `keto` caps carbs at 50 g every day. A „szűk” (squeezed) flag is raised when carbs are pinched. Written by the Rutin approve: [`season.md`](season.md).
 
 > **2026-11-20 — Boop B6 Évad S1 (`mezo-r36n9.16`).** A **draft calculation** for the season's live preview: a 4-arg
 > `GoalPrescriptionCalculator.calculate(…, draftEat)` and a 5-arg `GoalProjectionService.project(…, draftScheduledEat)`
@@ -290,7 +292,7 @@ Both jsonb records are **plain records, no Jackson/Hibernate annotations** — t
 | `ewma.halfLifeDays` | 10 (band 10–14) | `WeightTrendService` (α) |
 | *(training EAT — moved out of `mezo.goal.*` in mezo-eujg)* | Compendium-2024 MET table, light/moderate/hard bands per sport kind | now `mezo.train.energy` (`TrainProperties`, replacing `mezo.train.met` in `mezo-32m82`), consumed as **net** kcal (`(MET−1)×BMR/24×hours`, moderate band for a schedule slot) by `ActivityEnergyModel` via the train-port `WeeklyScheduledActivityService`; the shared golden vectors `api/fixtures/activity-energy-vectors.json` bind the backend model to the FE mirror `data/train/activityEnergy.ts` |
 | `diet.fatShare{Balanced,LowFat,LowCarb,HighCarb}` (Diet Plan slice 1, `mezo-xwgb`) | 0.275 / 0.20 / 0.40 / 0.22 | `GoalEvaluationService.fatTargetGrams` via `GoalEngineProperties.Diet.fatShareFor` — the split preset's fat energy-share of the segment kcal (`balanced` reproduces the pre-slice-1 FE `FAT_KCAL_SHARE`); `custom` reads the request's own `fatPctX10` instead |
-| `diet.fatFloorGPerKg` | 0.5 | same — the ISSN fat-minimum floor (g/kg body weight); prescribed fat is `max(shareGrams, floorGrams)`, so a low-fat/aggressive-cut split can never drop below it |
+| `diet.fatFloorGPerKg` | 0.6 (was 0.5 until 2026-12-10, `mezo-r36n9.339` — raises everyone's fat target where the floor binds) | same — the ISSN fat-minimum floor (g/kg body weight); prescribed fat is `max(shareGrams, floorGrams)`, so a low-fat/aggressive-cut split can never drop below it |
 | `thermogenesisHaircutKcalPerDay` | 0 (off; band 100–200) | reserved (adaptive haircut) |
 | `bootstrapUncertaintyKcal` | 300 | `ExpenditureFilter`'s prior SD for `B` at window start (`mezo-zz91i`, §3) — previously validated but unconsumed, now the learned-expenditure filter's seed uncertainty |
 | `expenditure.*` (`mezo-zz91i`, §3) | see §3's table | `ExpenditureFilter`/`IntakeDayClassifier`/`ExpenditureStepPolicy` — the learned-base Kalman filter, day classifier and weekly step policy |

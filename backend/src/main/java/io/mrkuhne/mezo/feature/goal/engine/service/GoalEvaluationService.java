@@ -97,14 +97,15 @@ public class GoalEvaluationService {
         boolean learnedBase) {
 
         Feasibility feasibility = grade(goal, segments, guards);
-        int proteinG = proteinTargetGrams(weightKg, bodyFatPct, prefs.proteinTier());
         BigDecimal sleep = sleepTargetH == null ? new BigDecimal("8.0") : sleepTargetH;
 
         List<Segment> rxSegments = new ArrayList<>(segments.size());
         for (ProjectionSegment seg : segments) {
             int kcal = seg.targetKcal().setScale(0, RoundingMode.HALF_UP).intValueExact();
-            int fatG = fatTargetGrams(kcal, weightKg, prefs);
-            int carbsG = carbsTargetGrams(kcal, proteinG, fatG);
+            int[] m = macros(kcal, weightKg, bodyFatPct, prefs);
+            int proteinG = m[0];
+            int carbsG = m[1];
+            int fatG = m[2];
             rxSegments.add(new Segment(
                 seg.fromWeek(),
                 seg.toWeek(),
@@ -119,7 +120,8 @@ public class GoalEvaluationService {
                 seg.dailyEnergyBalanceKcal(),
                 seg.trainingDayKcal(),
                 seg.restDayKcal(),
-                seg.rationale()));
+                seg.rationale(),
+                "keto".equals(prefs.splitPreset()) ? props.diet().ketoCarbsCapG() : null));
         }
 
         String basis = learnedBase ? BASIS_LEARNED
@@ -130,20 +132,42 @@ public class GoalEvaluationService {
     }
 
     /**
-     * Prescribed fat (g): the split's fat energy-share of the segment kcal, floored at the ISSN
-     * fat minimum (fat-floor g/kg × body weight). A custom split's fat% obeys the same floor.
+     * Protein · carbohydrate · fat grams for one segment's kcal (mezo-r36n9.339). Protein first (the
+     * override g/kg, else the tier, plus the high_protein bonus), fat at the style's share floored at
+     * the fat minimum, carbohydrate the remainder ≥ 0 — keto caps it and fat takes the rest. When kcal
+     * cannot carry protein and fat, fat yields to its floor first, then protein to its floor.
      */
-    int fatTargetGrams(int segmentKcal, BigDecimal weightKg, DietPreferences prefs) {
-        double share = props.diet().fatShareFor(prefs.splitPreset(), prefs.fatPctX10());
-        double shareGrams = segmentKcal * share / 9.0;
-        double floorGrams = props.diet().fatFloorGPerKg() * weightKg.doubleValue();
-        return (int) Math.round(Math.max(shareGrams, floorGrams));
-    }
-
-    /** Prescribed carbs (g): the energy remainder after protein + fat — never negative. The custom
-     *  split's protein/carb %s are advisory: the g/kg protein target wins, carbs absorb the delta. */
-    int carbsTargetGrams(int segmentKcal, int proteinG, int fatG) {
-        return Math.max(0, Math.round((segmentKcal - 4f * proteinG - 9f * fatG) / 4f));
+    public int[] macros(int kcal, BigDecimal weightKg, BigDecimal bodyFatPct, DietPreferences prefs) {
+        GoalEngineProperties.Diet diet = props.diet();
+        double w = weightKg.doubleValue();
+        double cap = props.protein().gPerKgBwCap() * w;
+        double protein;
+        if (prefs.proteinGkgX10() != null) {
+            protein = Math.min(prefs.proteinGkgX10() / 10.0 * w, cap);
+        } else {
+            protein = proteinTargetGrams(weightKg, bodyFatPct, prefs.proteinTier());
+            if ("high_protein".equals(prefs.splitPreset())) {
+                protein = Math.min(protein + diet.highProteinBonusGPerKg() * w, cap);
+            }
+        }
+        double fatFloor = diet.fatFloorGPerKg() * w;
+        double proteinFloor = Math.min(diet.proteinFloorGPerKg() * w, protein);
+        double fat;
+        double carbs;
+        if ("keto".equals(prefs.splitPreset())) {
+            carbs = Math.min(diet.ketoCarbsCapG(), Math.max(0, (kcal - 4 * protein - 9 * fatFloor) / 4));
+            fat = Math.max((kcal - 4 * protein - 4 * carbs) / 9, fatFloor);
+        } else {
+            fat = Math.max(kcal * diet.fatShareFor(prefs.splitPreset(), prefs.fatPctX10()) / 9, fatFloor);
+            carbs = (kcal - 4 * protein - 9 * fat) / 4;
+        }
+        if (carbs < 0 || 4 * protein + 4 * carbs + 9 * fat > kcal + 0.5) {
+            // short kcal (keto included): fat yields to its floor, then protein to its floor
+            carbs = 0;
+            fat = Math.max(fatFloor, (kcal - 4 * protein) / 9);
+            protein = Math.max(proteinFloor, (kcal - 9 * fat) / 4);
+        }
+        return new int[] {(int) Math.round(protein), (int) Math.round(carbs), (int) Math.round(fat)};
     }
 
     /**

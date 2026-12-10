@@ -880,9 +880,12 @@ public struct DietSettings: Equatable, Sendable {
     public var dayTypeShiftKcal: Int
     public var learningEnabled: Bool
     public var proteinPctX10: Int?, carbsPctX10: Int?, fatPctX10: Int?
+    /// Protein g/kg ×10 the Rutin's diet style set (mezo-r36n9.339); carried through a save so it is never wiped.
+    public var proteinGkgX10: Int?
     public init(splitPreset: String = "balanced", proteinTier: String = "moderate", waterMl: Int = 2500, fiberG: Int = 30,
                 dayTypeShiftKcal: Int = 0, learningEnabled: Bool = true, proteinPctX10: Int? = nil, carbsPctX10: Int? = nil,
-                fatPctX10: Int? = nil) {
+                fatPctX10: Int? = nil, proteinGkgX10: Int? = nil) {
+        self.proteinGkgX10 = proteinGkgX10
         self.splitPreset = splitPreset; self.proteinTier = proteinTier; self.waterMl = waterMl; self.fiberG = fiberG
         self.dayTypeShiftKcal = dayTypeShiftKcal; self.learningEnabled = learningEnabled
         self.proteinPctX10 = proteinPctX10; self.carbsPctX10 = carbsPctX10; self.fatPctX10 = fatPctX10

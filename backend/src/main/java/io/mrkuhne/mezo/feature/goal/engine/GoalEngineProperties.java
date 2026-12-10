@@ -171,7 +171,11 @@ public record GoalEngineProperties(
         @NotNull @Positive Double fatShareLowFat,   // 0.20
         @NotNull @Positive Double fatShareLowCarb,  // 0.40
         @NotNull @Positive Double fatShareHighCarb, // 0.22
-        @NotNull @Positive Double fatFloorGPerKg    // 0.5 — hormonal-health fat minimum
+        @NotNull @Positive Double fatFloorGPerKg,   // 0.6 — hormonal-health fat minimum (mezo-r36n9.339)
+        @NotNull @Positive Double fatShareHighProtein, // 0.25
+        @NotNull @Positive Integer ketoCarbsCapG,    // 50 — keto's daily carbohydrate cap
+        @NotNull @Positive Double highProteinBonusGPerKg, // 0.3 — high_protein on top of the tier
+        @NotNull @Positive Double proteinFloorGPerKg // 1.6 — what protein never drops under when kcal is short
     ) {
         /** Fat energy-share for a preset; custom reads the request's tenths-of-percent; unknown → balanced. */
         public double fatShareFor(String preset, Integer fatPctX10) {
@@ -182,6 +186,7 @@ public record GoalEngineProperties(
                 case "low_fat" -> fatShareLowFat;
                 case "low_carb" -> fatShareLowCarb;
                 case "high_carb" -> fatShareHighCarb;
+                case "high_protein" -> fatShareHighProtein;
                 case "custom" -> fatPctX10 == null ? fatShareBalanced : fatPctX10 / 1000.0;
                 default -> fatShareBalanced;
             };

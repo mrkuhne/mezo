@@ -4071,5 +4071,16 @@
     "mit_kapsz": "A Testadatok és célok oldalon a cél, az alvás és a napi étkezések száma már nem tűnik szerkeszthetőnek: csak látszanak, alattuk egy kis „A Rutinban módosítod” gomb visz a Rutinhoz. A koffein-stopot és a testadataidat továbbra is itt írod át.",
     "session": "Boop — Testadatok a Rutinhoz igazítva",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.339": {
+    "cim": "Rutin: étrend-arány lépés",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Terv",
+      "Étel"
+    ],
+    "mit_kapsz": "A Rutin varázslóba új lépés került, „Milyen arányban eszel?”: hat étrendstílus (kiegyensúlyozott, magas fehérje, sportolói, kevesebb szénhidrát, keto, egyéni), Boop javaslatával és „miért” sorral, grammokkal egy átlagos napodra. A heti menü az arányhoz illő recepteket részesíti előnyben, és ha kevés a megfelelő recept, Boop ír hozzád néhányat. Az Étrend-beállításban a makróprofil innentől csak olvasható, a Rutinban módosítod.",
+    "munkamenet": "quizzical-pasteur-fabb87"
   }
 }

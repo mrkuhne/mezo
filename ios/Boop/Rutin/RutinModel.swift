@@ -22,6 +22,11 @@ import BoopDesign
     var foodNet: Net = .idle
     @ObservationIgnored let food: FoodClient?
     @ObservationIgnored let evad: EvadClient?
+    // Boop fills the missing recipes (mezo-r36n9.339): drafts he keeps or drops; one fill per wizard visit.
+    var fillDrafts: [RTFillDraft] = []
+    var fillState: RTFillState = .idle
+    /// One recipe-workshop turn; the food client's by default, a stub in tests.
+    @ObservationIgnored var writeRecipe: @Sendable (String) async throws -> WorkshopDraft
 
     @ObservationIgnored let client: RutinClient?
     /// The app's own body-data store: the profile he sees here is the one Testadatok edits.
@@ -36,6 +41,10 @@ import BoopDesign
         self.draft = draft; self.client = client; self.body = body; self.weights = weights; self.store = store
         self.food = food; self.evad = evad
         self.clock = clock
+        writeRecipe = { message in
+            guard let food else { throw FoodFetchError.unauthorized }
+            return try await food.workshop(message: message, history: [], draft: nil).draft
+        }
     }
 
     var numbersLive: Bool { net == .live && preview != nil }
@@ -197,15 +206,69 @@ import BoopDesign
     func dayMacros(_ day: Int) -> (Double, Double, Double) {
         if let d = days { return (Double(d[day].proteinG), Double(d[day].carbsG), Double(d[day].fatG)) }
         let kcal = dayKcal(day), rest = dayKind(day) == "Pihenő"
-        let fat = kcal * (cycle == 2 ? (rest ? 0.36 : 0.22) : 0.27) / 9
-        return (protein, (kcal - protein * 4 - fat * 9) / 4, fat)
+        let m = localGrams(macroStyle, kcal: kcal)
+        guard cycle == 2 && rest && macroStyle != "keto" else { return (m.p, m.c, m.f) }
+        let shift = m.c * 0.3                                      // strong cycle: a rest day moves carbs into fat
+        return (m.p, m.c - shift, m.f + shift * 4 / 9)
+    }
+
+    // MARK: Diet style (mezo-r36n9.339)
+
+    /// The style the step shows: his pick, else the recommendation.
+    var macroStyle: String {
+        get { draft.macroStyle ?? recommendedStyle }
+        set {
+            draft.macroStyle = newValue; draft.macroTouched = true
+            if newValue == "custom" {
+                draft.proteinGkgX10 = draft.proteinGkgX10 ?? styleProtein("balanced")
+                draft.fatPctX10 = draft.fatPctX10 ?? 300
+            } else {
+                draft.proteinGkgX10 = styleProtein(newValue)
+            }
+        }
+    }
+    var recommendedStyle: String {
+        preview?.after.macro?.recommended ?? MacroMath.recommend(goal: draft.goal.rawValue, gymDays: gym,
+            intenseSportDays: intenseSport ? volley : 0, sportDays: volley)
+    }
+    var intenseSport: Bool { sportOn && (draft.sportIntensity == "hard" || draft.sportKind == "match") }
+    /// Egyéni: protein g/kg (1.6…2.6) and fat share (the floor's share … 45 %).
+    var customProtein: Double {
+        get { Double(draft.proteinGkgX10 ?? styleProtein("balanced")) / 10 }
+        set { draft.proteinGkgX10 = Int((min(max(newValue, 1.6), 2.6) * 10).rounded()); draft.macroTouched = true }
+    }
+    var customFat: Double {
+        get { Double(draft.fatPctX10 ?? 300) / 1000 }
+        set { draft.fatPctX10 = Int((min(max(newValue, customFatFloor), 0.45) * 1000).rounded()); draft.macroTouched = true }
+    }
+    /// The slider's low end: 20 %, or the fat floor's share of his average day when that is higher.
+    var customFatFloor: Double { min(max(0.20, 0.6 * weight * 9 / max(avgKcal, 1)), 0.45) }
+    var avgKcal: Double { (0..<7).map { dayKcal($0) }.reduce(0, +) / 7 }
+    func styleProtein(_ style: String) -> Int {
+        MacroMath.proteinGkgX10(goal: draft.goal.rawValue, gymDays: draft.styleGymDays, sportDays: draft.styleSportDays, style: style)
+    }
+    func localGrams(_ style: String, kcal: Double) -> (p: Double, c: Double, f: Double, tight: Bool) {
+        MacroMath.split(style: style, kcal: kcal, weightKg: weight,
+                        proteinGkgX10: style == "custom" ? (draft.proteinGkgX10 ?? styleProtein("balanced")) : styleProtein(style),
+                        fatPctX10: style == "custom" ? (draft.fatPctX10 ?? 300) : nil)
+    }
+    /// A style's grams for his average day: the server's once it answered (custom always local — the controls move it).
+    func styleGrams(_ style: String) -> (p: Double, c: Double, f: Double, tight: Bool) {
+        let local = localGrams(style, kcal: avgKcal)
+        guard style != "custom", numbersLive, let s = preview?.after.macro?.styles.first(where: { $0.style == style }) else { return local }
+        return (Double(s.proteinG), Double(s.carbsG), Double(s.fatG), local.tight)
+    }
+    /// Leaving the step with nothing picked keeps the recommendation (a new Rutin writes it; a modify stays untouched).
+    func commitStyle() {
+        guard draft.macroStyle == nil else { return }
+        draft.macroStyle = recommendedStyle; draft.proteinGkgX10 = styleProtein(recommendedStyle)
     }
     func dayKind(_ day: Int) -> String {
         switch (gymDays[day] != nil, sportDays.contains(day)) {
         case (true, true): "Dupla"; case (true, false): "Edzés"; case (false, true): "Sport"; default: "Pihenő"
         }
     }
-    var protein: Double { preview.map { Double($0.after.proteinG) } ?? (draft.goal == .cut ? 2.2 : 2.0) * weight }
+    var protein: Double { days.map { Double($0[0].proteinG) } ?? localGrams(macroStyle, kcal: avgKcal).p }
     var sleepMin: Int { recommendedSleep ?? min(450 + 6 * (gym + volley), 510) }
     var sleep: Int { sleepSet ?? sleepMin }
     var bed: Int { wake - sleep - 15 }

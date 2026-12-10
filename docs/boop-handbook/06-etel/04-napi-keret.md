@@ -29,8 +29,9 @@ osszefoglalo: A Ma fül megmutatja, mennyi fér még bele a napba és mit egyél
   „kimaradt” napok, és nem lehet rájuk koppintani. Végül **A hét részletei** kártya: hány napot rögzítettél (hét pötty), a fehérje, szénhidrát és
   zsír napi átlaga a célhoz mérve, az edzésnapok, a kihagyott étkezések, a kímélő napok és hogy melyik nap zárt
   legközelebb a célhoz. Egy napra koppintva a négy makró sávval a célhoz képest és a nap étkezései pontszámmal.
-- **Étrendi beállítások:** makróarány (kiegyensúlyozott, zsírszegény, szénhidrátszegény, szénhidrátdús vagy egyéni),
-  fehérjeszint (alacsony / közepes / magas), napi víz- és rostcél.
+- **Étrendi beállítások:** makróarány (kiegyensúlyozott, magas fehérje, sportolói, kevesebb szénhidrát, keto vagy egyéni),
+  fehérjeszint, napi víz- és rostcél. Amíg a Rutinod él, a makróprofil csak olvasható, a beállítása a Rutin „Milyen arányban
+  eszel?” lépésében van: az „A Rutinban módosítod” gomb oda visz (2026-12-10).
 
 ## Hogyan működik
 1. **A cél a súlycélból jön.** Az aktív súlycél (lásd a Terv részt) heti szakaszokra bontja a tervet. Egy adott napra a

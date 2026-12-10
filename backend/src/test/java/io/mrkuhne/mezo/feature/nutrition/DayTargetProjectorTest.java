@@ -236,6 +236,35 @@ class DayTargetProjectorTest {
         assertThat(t.c()).isEqualTo(161 + 100);
     }
 
+    private static GoalPrescriptionJson.Segment keto(int kcal, int p, int c, int f, int balance) {
+        return new GoalPrescriptionJson.Segment(1, 4, "label", kcal, p, c, f, new BigDecimal("8.0"), List.of(),
+            null, balance, null, null, "rationale", 50);
+    }
+
+    @Test
+    void testProject_shouldMoveKcalDeltaIntoFat_whenKeto() {
+        EnergyBase base = new EnergyBase(new BigDecimal("1900"), new BigDecimal("2400"));
+        GoalPrescriptionJson.Segment seg = keto(2400, 160, 50, 196, 0);
+
+        DailyTargets t = DayTargetProjector.project(seg, base, mv(300, 0, 0), FALLBACK, false, NutritionMode.BY_DAY);
+
+        assertThat(t.kcal()).isEqualTo(2700);
+        assertThat(t.c()).isEqualTo(50);
+        assertThat(t.f()).isEqualTo(196 + 33);
+    }
+
+    @Test
+    void testProject_shouldNeverExceed50gCarbs_whenKetoStrongCycle() {
+        EnergyBase base = new EnergyBase(new BigDecimal("1900"), new BigDecimal("2400"));
+        GoalPrescriptionJson.Segment seg = keto(2400, 160, 50, 196, 0);
+
+        for (int burn : new int[] {0, 200, 600}) {
+            DailyTargets t = DayTargetProjector.project(seg, base, mv(burn, 0, 0), FALLBACK, false,
+                NutritionMode.STRONG_CYCLE);
+            assertThat(t.c()).isLessThanOrEqualTo(50);
+        }
+    }
+
     @Test
     void testProject_shouldServeTheWeeklyNumberEveryDay_whenModeIsEven() {
         DailyTargets rest = DayTargetProjector.project(ownerSeg(), BASE_OWNER, mv(0, 0, 0), FALLBACK, false,

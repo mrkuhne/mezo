@@ -39,7 +39,15 @@ public interface SeasonGoalPort {
      * draft has none); {@code weekKcal} = the seven weekdays' served targets summed, each with its own sessions.
      */
     record DraftTargets(DayTargets trainDay, DayTargets restDay, DayTargets trainSportDay, int weekKcal,
-                        int segmentKcal, GuardFlags guards, List<WeekDay> week) {
+                        int segmentKcal, GuardFlags guards, List<WeekDay> week, List<StyleGrams> styles) {
+    }
+
+    /** One diet style's grams for the week's average day (mezo-r36n9.339). */
+    record StyleGrams(String style, int proteinG, int carbsG, int fatG) {
+    }
+
+    /** A diet style with the protein g/kg ×10 it writes and, for custom, the fat share ×10. */
+    record StyleChoice(String style, Integer proteinGkgX10, Integer fatPctX10) {
     }
 
     /** One weekday (Monday first) of the draft as planned, in the draft's nutrition mode. */
@@ -63,6 +71,16 @@ public interface SeasonGoalPort {
         /** The draft's nutrition mode wire value (even | by_day | strong_cycle); null = by_day. */
         default String nutritionMode() {
             return null;
+        }
+
+        /** The diet style the draft picked; null = his saved diet settings. */
+        default StyleChoice macroStyle() {
+            return null;
+        }
+
+        /** Every style to price for the step's cards (empty = none). */
+        default List<StyleChoice> styleCards() {
+            return List.of();
         }
     }
 
