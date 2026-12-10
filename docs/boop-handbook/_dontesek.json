@@ -3285,5 +3285,17 @@
     "valasztas": "A Test tetején három egyforma, teljes szélességű jelenet egy lapozósorban, kártyakeret nélkül; alattuk a mérőszám-csoportok is lapozhatók.",
     "miert": "A tulajdonos: „az alvás lett a fő fókusz és a súly és a testadatok kevésbé fontosnak tűnik” → „ez a három legyen a carousel”, „ne tegyük kártyába őket”.",
     "kovetkezmeny": "A Súly jelenet a súlykártya új tartalmát mutatja (trend, mai mérés, mennyi van hátra), grafikon nélkül."
+  },
+  "d-2026-12-10-szakertok-negyedik-ikon": {
+    "cim": "A szakértők véleménye a chatben: negyedik ikon a válasz alatt",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "Ha Boop egy válaszban szakértői véleményt is felhasznált, a válasz alatti sorban megjelenik egy negyedik ikon („Szakértők”); koppintásra a szakértők rövid ítéletei látszanak. A teljes éjszakai vita nem, és külön szakértői oldal sincs.",
+    "miert": "A tulajdonos látni akarja, mit beszéltek a szakértők és mi került belőle a chatbe: „Negyedik ikon a válasz alatt”.",
+    "kovetkezmeny": "A Mélyebb kontextus munka (amely a szakértői véleményt a chatbe hozza) építi meg; a december 9-i döntés (nincs látható szakértői csapat, nincs külön oldal) érvényes marad."
   }
 }
