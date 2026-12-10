@@ -828,3 +828,13 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: drop table character_szakertok_day; alter table character_claim drop column answered_at;
+  - changeSet:
+      id: "1.1.0:202612101600_mezo-rrjxe_learning_pause"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612101600_mezo-rrjxe_learning_pause.sql
+      rollback:
+        - sql:
+            sql: drop table learning_pause;
