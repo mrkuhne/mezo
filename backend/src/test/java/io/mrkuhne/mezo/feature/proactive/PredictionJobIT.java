@@ -55,7 +55,7 @@ class PredictionJobIT extends AbstractIntegrationTest {
         UUID user = userPopulator.createUser("pj-gen@test.local").getId();
         patternPopulator.statistical(user, "sleep~rpe", PatternEntity.STATUS_CONFIRMED);
         job.runWeekly();
-        assertThat(repository.existsByCreatedByAndWeekStart(user, WEEK)).isTrue();
+        assertThat(repository.existsByCreatedByAndWeekStartAndExpertKeyIsNull(user, WEEK)).isTrue();
     }
 
     @Test

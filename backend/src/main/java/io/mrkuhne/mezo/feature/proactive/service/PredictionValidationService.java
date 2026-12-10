@@ -36,7 +36,7 @@ public class PredictionValidationService {
     @Transactional
     public int validateClosedWindows(UUID userId, LocalDate today) {
         List<PredictionEntity> due = predictionRepository
-                .findByCreatedByAndStatusAndValidToBefore(userId, PredictionEntity.STATUS_PENDING, today);
+                .findByCreatedByAndStatusAndValidToBeforeAndExpertKeyIsNull(userId, PredictionEntity.STATUS_PENDING, today);
         int closed = 0;
         for (PredictionEntity p : due) {
             MetricWindowEvaluator.Verdict v = evaluator.evaluate(

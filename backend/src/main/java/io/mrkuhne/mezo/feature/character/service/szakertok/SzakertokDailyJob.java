@@ -16,8 +16,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * The Szakértők daily step (mezo-r36n9.362, builder's call 5), 05:40 owner time, per premium user: close finished
- * experiments, expire stale offers, then let an expert propose at most one new experiment. The proactive
+ * The Szakértők daily step (mezo-r36n9.362, builder's call 5), 05:40 owner time, per premium user: judge the experts'
+ * predictions, close finished experiments, expire stale offers, then let an expert propose at most one new experiment
+ * and one new prediction. The proactive
  * {@code ExperimentJob} is off in production, so it cannot do the closing. Each step has its own try/catch so one
  * failure never blocks the next. Quiet: no notification.
  */
@@ -29,6 +30,7 @@ import org.springframework.stereotype.Component;
 public class SzakertokDailyJob {
 
     private final UserFanOut users;
+    private final ExpertPredictionJudge judge;
     private final CouncilExperimentService experiments;
     private final SzakertokProposer proposer;
     private final SzakertokProperties properties;
@@ -45,14 +47,17 @@ public class SzakertokDailyJob {
         users.forEachPremiumUser("Szakértők daily step", user -> {
             UUID owner = user.getId();
             // "Most ne tanulj" (mezo-rrjxe): while learning is paused nothing is judged or proposed from the data —
-            // only stale offers are dropped (maintenance). Closing resumes on the first morning after the pause.
+            // only stale offers are dropped (maintenance). Judging and closing resume on the first morning after the
+            // pause (a prediction's grace period is counted in days, so nothing is lost by waiting).
             boolean paused = learningPause.current(owner).paused();
             if (!paused) {
+                step("judge predictions", owner, () -> judge.judge(owner, today));
                 step("close", owner, () -> experiments.close(owner, today));
             }
             step("expire offers", owner, () -> experiments.expireOffers(owner, today));
             if (!paused) {
                 step("propose experiment", owner, () -> proposer.proposeExperiment(owner, today));
+                step("propose prediction", owner, () -> proposer.proposePrediction(owner, today));
             }
         });
     }

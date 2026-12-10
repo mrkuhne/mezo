@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.support.populator;
 
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -31,5 +32,38 @@ public class PredictionPopulator {
         entity.setStatus(status);
         entity.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
         return predictionRepository.saveAndFlush(entity);
+    }
+
+    /**
+     * A Szakértők expert prediction (mezo-r36n9.362 S3): the daily mean of {@code metricKey} on {@code day} must be
+     * below ({@code lt}) / above ({@code gt}) {@code target}. Pending, generated now.
+     */
+    public PredictionEntity expert(UUID createdBy, String expertKey, String metricKey, String op, String target,
+                                   LocalDate day) {
+        PredictionEntity entity = new PredictionEntity();
+        entity.setCreatedBy(createdBy);
+        entity.setExpertKey(expertKey);
+        entity.setWeekStart(day.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)));
+        entity.setTitle("Holnap kevesebbet alszol.");
+        entity.setBasis("Holnap kevesebbet alszol.");
+        entity.setMetricKey(metricKey);
+        entity.setTargetOp(op);
+        entity.setTargetValue(new BigDecimal(target));
+        entity.setExpectedDirection(PredictionEntity.OP_LT.equals(op)
+                ? PredictionEntity.DIRECTION_DOWN : PredictionEntity.DIRECTION_UP);
+        entity.setValidFrom(day);
+        entity.setValidTo(day);
+        entity.setStatus(PredictionEntity.STATUS_PENDING);
+        entity.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        return predictionRepository.saveAndFlush(entity);
+    }
+
+    /** Adds a condition (read on {@code day}) to an expert prediction. */
+    public PredictionEntity withCondition(PredictionEntity p, String metric, String op, String value, LocalDate day) {
+        p.setConditionMetric(metric);
+        p.setConditionOp(op);
+        p.setConditionValue(new BigDecimal(value));
+        p.setConditionDay(day);
+        return predictionRepository.saveAndFlush(p);
     }
 }

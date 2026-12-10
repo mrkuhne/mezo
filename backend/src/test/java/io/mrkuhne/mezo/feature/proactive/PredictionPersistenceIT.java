@@ -39,7 +39,7 @@ class PredictionPersistenceIT extends AbstractIntegrationTest {
         assertThat(found).hasSize(1);
         assertThat(found.getFirst().getConfidence()).isNull();
         assertThat(found.getFirst().getValidTo()).isEqualTo(WEEK.plusDays(6));
-        assertThat(repository.existsByCreatedByAndWeekStart(user, WEEK)).isTrue();
+        assertThat(repository.existsByCreatedByAndWeekStartAndExpertKeyIsNull(user, WEEK)).isTrue();
     }
 
     @Test

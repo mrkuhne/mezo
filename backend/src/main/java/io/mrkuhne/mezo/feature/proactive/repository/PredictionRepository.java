@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.repository;
 
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -8,15 +9,33 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PredictionRepository extends JpaRepository<PredictionEntity, UUID> {
 
-    /** The weekly generation's idempotence probe (n rows per week — existence, not uniqueness). */
-    boolean existsByCreatedByAndWeekStart(UUID createdBy, LocalDate weekStart);
+    /**
+     * The weekly generation's idempotence probe (n rows per week — existence, not uniqueness). Expert predictions
+     * (Szakértők) carry a week_start too but are not the weekly batch, so they never count here.
+     */
+    boolean existsByCreatedByAndWeekStartAndExpertKeyIsNull(UUID createdBy, LocalDate weekStart);
 
     /** The GET's read: all live predictions, newest validity window first. */
     List<PredictionEntity> findByCreatedByOrderByValidFromDescGeneratedAtDesc(UUID createdBy);
 
-    /** The validation run's read: pending rows whose window has closed. */
-    List<PredictionEntity> findByCreatedByAndStatusAndValidToBefore(
+    /** The legacy validation run's read: pending weekly rows whose window has closed (expert rows are judged elsewhere). */
+    List<PredictionEntity> findByCreatedByAndStatusAndValidToBeforeAndExpertKeyIsNull(
             UUID createdBy, String status, LocalDate validTo);
+
+    /** Szakértők: the expert predictions waiting for the judge whose window has closed. */
+    List<PredictionEntity> findByCreatedByAndExpertKeyIsNotNullAndStatusAndValidToBefore(
+            UUID createdBy, String status, LocalDate validTo);
+
+    /** Szakértők: how many expert predictions are in a status (the „at most 3 pending” guard). */
+    long countByCreatedByAndExpertKeyIsNotNullAndStatus(UUID createdBy, String status);
+
+    /** Szakértők: expert predictions generated since an instant (the „one a day” guard, and the „new” card). */
+    List<PredictionEntity> findByCreatedByAndExpertKeyIsNotNullAndGeneratedAtGreaterThanEqualOrderByGeneratedAtDesc(
+            UUID createdBy, Instant since);
+
+    /** Szakértők: resolved (validated | missed) expert predictions, oldest resolution first — the records and cards. */
+    List<PredictionEntity> findByCreatedByAndExpertKeyIsNotNullAndStatusInOrderByResolvedAtAsc(
+            UUID createdBy, List<String> statuses);
 
     /** S2 (mezo-tk88.2): the pattern-detail page's impact list — predictions grounded on one pattern. */
     List<PredictionEntity> findByCreatedByAndSourcePatternIdAndDeletedFalse(UUID createdBy, UUID sourcePatternId);

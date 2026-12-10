@@ -877,3 +877,13 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: drop table experiment_day; alter table experiment drop constraint ck_experiment_decision; alter table experiment drop constraint ck_experiment_verdict; alter table experiment drop constraint ck_experiment_source; alter table experiment add constraint ck_experiment_source check (source in ('proposal', 'diagnosis')); alter table experiment drop column decided_at, drop column extended, drop column decision, drop column no_days, drop column yes_days, drop column no_mean, drop column yes_mean, drop column verdict, drop column ask_text, drop column source_claim_id, drop column expert_key;
+  - changeSet:
+      id: "1.1.0:202612111100_mezo-r36n9.362_expert_prediction"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612111100_mezo-r36n9.362_expert_prediction.sql
+      rollback:
+        - sql:
+            sql: drop index idx_prediction_created_by_expert_key; alter table prediction drop constraint ck_prediction_condition_op; alter table prediction drop constraint ck_prediction_target_op; alter table prediction drop constraint ck_prediction_status; delete from prediction where status = 'expired'; alter table prediction add constraint ck_prediction_status check (status in ('pending', 'validated', 'missed')); alter table prediction drop column resolved_at, drop column condition_day, drop column condition_value, drop column condition_op, drop column condition_metric, drop column target_value, drop column target_op, drop column source_claim_id, drop column expert_key;

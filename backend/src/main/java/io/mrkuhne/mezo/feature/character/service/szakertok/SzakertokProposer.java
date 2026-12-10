@@ -9,13 +9,18 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.proactive.entity.ExperimentEntity;
+import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.ExperimentRepository;
+import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
 import io.mrkuhne.mezo.feature.proactive.service.DailyMetricReader;
 import io.mrkuhne.mezo.feature.season.entity.SeasonExperimentEntity;
 import io.mrkuhne.mezo.feature.season.repository.SeasonExperimentRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,13 +33,17 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 /**
- * Lets one expert offer one experiment (Szakértők, mezo-r36n9.362 S2, builder's call 4): at most one LLM call a day,
+ * Lets one expert offer one experiment and make one prediction (Szakértők, mezo-r36n9.362, builder's call 4): at most
+ * one LLM call per kind a day,
  * grounded on the owner's ACTIVE opinions, with a strict-JSON answer that CODE validates — the claim exists and
  * belongs to that expert, the measured value is one he has data for (≥ {@code minCoveredDays} of the last 14 days),
  * the direction is up or down. Anything else is discarded with a WARN and nothing is saved. No notification of any kind.
  *
  * <p>Guards (builder's call 11): no council experiment proposed, running or waiting for his decision; no season
  * experiment running; the last council offer was not dismissed within the last 7 days.
+ *
+ * <p>The prediction half (S3, builder's call 12): one new prediction a day, at most three pending, the same strict-JSON
+ * and code-validation discipline. CODE later judges it ({@link ExpertPredictionJudge}); the AI only words it.
  */
 @Slf4j
 @Service
@@ -46,6 +55,12 @@ public class SzakertokProposer {
     /** Prompt prefix the fake dispatches on — MIRRORED as a literal in FakeCompanionLlm (cycle rule). */
     public static final String EXPERIMENT_MARKER = "SZAKERTOK-KISERLET-FELADAT";
 
+    /** Prompt prefix of the prediction call — MIRRORED as a literal in FakeCompanionLlm (cycle rule). */
+    public static final String PREDICTION_MARKER = "SZAKERTOK-JOSLAT-FELADAT";
+
+    static final int MAX_SENTENCE = 140;
+    static final int MAX_PENDING_PREDICTIONS = 3;
+    static final int MAX_DAY_OFFSET = 7;
     static final int OFFER_QUIET_DAYS = 7;
     static final int TOTAL_DAYS = 14;
     static final int MAX_TITLE = 80;
@@ -66,7 +81,25 @@ public class SzakertokProposer {
             + "alakban, legfeljebb 60 karakter\", \"metricKey\": \"a MÉRHETŐ ÉRTÉKEK egyike\", "
             + "\"expectedDirection\": \"up|down\"}";
 
+    private static final LlmCallContext PREDICTION_CONTEXT =
+            new LlmCallContext("character", "szakertok-prediction", "expert", null);
+
+    private static final String PREDICTION_PROMPT = PREDICTION_MARKER + "\n"
+            + "Te vagy a profilozó csapat egyik szakértőjének a hangja. Fogalmazz meg {{NÉV}} számára EGY rövid, "
+            + "később számokkal ellenőrizhető jóslatot, KIZÁRÓLAG az alábbi VÉLEMÉNYEK egyikéből kiindulva. A jóslat "
+            + "egy MÉRHETŐ ÉRTÉK-ről szól a következő napokban (legfeljebb 7 nap múlva): kisebb (lt) vagy nagyobb (gt) "
+            + "lesz-e egy küszöbnél. Választhatsz hozzá feltételt is a mai napra (egy mérhető érték kisebb vagy "
+            + "nagyobb egy küszöbnél); a jóslat csak akkor számít, ha a feltétel bekövetkezett. A küszöböt az "
+            + "átlagok közelében válaszd, számot kitalálni tilos; egészségi tanácsot vagy gyógyszeradagolást SOHA "
+            + "ne fogalmazz meg. A jóslatot az a szakértő mondja, akié a vélemény (expertKey = a vélemény "
+            + "szakértője). Válaszolj KIZÁRÓLAG szigorú JSON-nal: {\"claimId\": \"a vélemény azonosítója\", "
+            + "\"expertKey\": \"a vélemény szakértője\", \"sentence\": \"a jóslat egy mondatban, legfeljebb 140 "
+            + "karakter\", \"metricKey\": \"a MÉRHETŐ ÉRTÉKEK egyike\", \"targetOp\": \"lt|gt\", "
+            + "\"targetValue\": szám, \"dayOffset\": 1-7, \"condition\": null vagy {\"metricKey\": \"...\", "
+            + "\"op\": \"lt|gt\", \"value\": szám}}";
+
     private final ExperimentRepository experiments;
+    private final PredictionRepository predictions;
     private final SeasonExperimentRepository seasonExperiments;
     private final CharacterClaimRepository claims;
     private final DailyMetricReader metrics;
@@ -102,6 +135,140 @@ public class SzakertokProposer {
             return Optional.empty();
         }
         return Optional.of(experiments.saveAndFlush(row.get()));
+    }
+
+    record ParsedCondition(String metricKey, String op, BigDecimal value) {}
+
+    record ParsedPrediction(String claimId, String expertKey, String sentence, String metricKey, String targetOp,
+                            BigDecimal targetValue, Integer dayOffset, ParsedCondition condition) {}
+
+    /** The prediction saved today, or empty (a guard held, nothing to ground on, or the answer was not valid). */
+    public Optional<PredictionEntity> proposePrediction(UUID owner, LocalDate today) {
+        Instant dayStart = today.atStartOfDay(SzakertokFeedService.ZONE).toInstant();
+        if (!predictions.findByCreatedByAndExpertKeyIsNotNullAndGeneratedAtGreaterThanEqualOrderByGeneratedAtDesc(
+                owner, dayStart).isEmpty()
+                || predictions.countByCreatedByAndExpertKeyIsNotNullAndStatus(owner, PredictionEntity.STATUS_PENDING)
+                        >= MAX_PENDING_PREDICTIONS) {
+            return Optional.empty();
+        }
+        List<CharacterClaimEntity> opinions = claims.findByCreatedByAndStatusOrderByConfidenceDesc(owner, "ACTIVE")
+                .stream()
+                .filter(c -> !Boolean.TRUE.equals(c.getSensitive()) && SzakertokCatalog.shown(c.getProposedBy()))
+                .limit(MAX_OPINIONS).toList();
+        Map<String, Integer> coverage = coverage(owner, today);
+        if (opinions.isEmpty() || coverage.isEmpty()) {
+            return Optional.empty();
+        }
+        String answer = llmCallContextHolder.runWith(PREDICTION_CONTEXT, () -> companionLlm.completeSmart(
+                promptPersona.render(owner, PREDICTION_PROMPT), predictionPayload(owner, today, opinions, coverage)));
+        ParsedPrediction parsed = parsePrediction(answer);
+        Optional<PredictionEntity> row = parsed == null ? Optional.empty() : validatePrediction(owner, today, parsed, coverage);
+        if (row.isEmpty()) {
+            log.warn("Szakértők prediction for {} discarded", owner);
+            return Optional.empty();
+        }
+        return Optional.of(predictions.saveAndFlush(row.get()));
+    }
+
+    private String predictionPayload(UUID owner, LocalDate today, List<CharacterClaimEntity> opinions,
+                                     Map<String, Integer> coverage) {
+        StringBuilder sb = new StringBuilder("VÉLEMÉNYEK ([claimId] szakértő: szöveg):\n");
+        for (CharacterClaimEntity c : opinions) {
+            sb.append('[').append(c.getId()).append("] ").append(c.getProposedBy()).append(": ")
+                    .append(c.getText().strip().replaceAll("\\s+", " ")).append('\n');
+        }
+        sb.append("\nMÉRHETŐ ÉRTÉKEK (kulcs, név, ennyi napról van adat az utolsó 14-ből, az átlaguk):\n");
+        coverage.forEach((metric, days) -> {
+            var values = metrics.values(owner, metric, today.minusDays(14), today.minusDays(1)).values();
+            BigDecimal mean = values.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+                    .divide(BigDecimal.valueOf(Math.max(1, values.size())), 1, java.math.RoundingMode.HALF_UP);
+            sb.append(metric).append(" (").append(DailyMetricReader.label(metric)).append("): ").append(days)
+                    .append(" nap, átlag ").append(mean.toPlainString()).append('\n');
+        });
+        sb.append("\nÖSSZEHASONLÍTÓK: lt | gt");
+        return sb.toString();
+    }
+
+    private Optional<PredictionEntity> validatePrediction(UUID owner, LocalDate today, ParsedPrediction p,
+                                                          Map<String, Integer> coverage) {
+        UUID claimId;
+        try {
+            claimId = UUID.fromString(p.claimId());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        Optional<CharacterClaimEntity> claim = claims.findByIdAndCreatedBy(claimId, owner)
+                .filter(c -> "ACTIVE".equals(c.getStatus()) && !Boolean.TRUE.equals(c.getSensitive())
+                        && SzakertokCatalog.shown(c.getProposedBy()));
+        if (claim.isEmpty() || !claim.get().getProposedBy().equals(p.expertKey())
+                || blank(p.sentence()) || p.sentence().strip().length() > MAX_SENTENCE
+                || !coverage.containsKey(p.metricKey()) || !validOp(p.targetOp())
+                || !plausible(p.metricKey(), p.targetValue())
+                || p.dayOffset() == null || p.dayOffset() < 1 || p.dayOffset() > MAX_DAY_OFFSET) {
+            return Optional.empty();
+        }
+        ParsedCondition cond = p.condition();
+        if (cond != null && (!DailyMetricReader.supported(cond.metricKey()) || !validOp(cond.op())
+                || !plausible(cond.metricKey(), cond.value()))) {
+            return Optional.empty();
+        }
+        LocalDate day = today.plusDays(p.dayOffset());
+        PredictionEntity e = new PredictionEntity();
+        e.setCreatedBy(owner);
+        e.setExpertKey(p.expertKey());
+        e.setSourceClaimId(claimId);
+        e.setWeekStart(today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)));
+        e.setBasis(p.sentence().strip());
+        e.setTitle(e.getBasis().length() > 200 ? e.getBasis().substring(0, 200) : e.getBasis());
+        e.setConfidence(null);
+        e.setMetricKey(p.metricKey());
+        e.setTargetOp(p.targetOp());
+        e.setTargetValue(p.targetValue());
+        e.setExpectedDirection(PredictionEntity.OP_LT.equals(p.targetOp())
+                ? PredictionEntity.DIRECTION_DOWN : PredictionEntity.DIRECTION_UP);
+        e.setValidFrom(day);
+        e.setValidTo(day);
+        if (cond != null) {
+            e.setConditionMetric(cond.metricKey());
+            e.setConditionOp(cond.op());
+            e.setConditionValue(cond.value());
+            e.setConditionDay(today);
+        }
+        e.setStatus(PredictionEntity.STATUS_PENDING);
+        e.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        return Optional.of(e);
+    }
+
+    private static boolean validOp(String op) {
+        return PredictionEntity.OP_LT.equals(op) || PredictionEntity.OP_GT.equals(op);
+    }
+
+    /** A threshold inside what the value can really be: sleep 3–12 hours, the 1–10 scales 1–10. */
+    private static boolean plausible(String metric, BigDecimal value) {
+        if (value == null || metric == null) {
+            return false;
+        }
+        boolean hours = DailyMetricReader.SLEEP_AVG.equals(metric);
+        return DailyMetricReader.supported(metric)
+                && value.compareTo(BigDecimal.valueOf(hours ? 3 : 1)) >= 0
+                && value.compareTo(BigDecimal.valueOf(hours ? 12 : 10)) <= 0;
+    }
+
+    private ParsedPrediction parsePrediction(String answer) {
+        if (answer == null) {
+            return null;
+        }
+        int start = answer.indexOf('{');
+        int end = answer.lastIndexOf('}');
+        if (start < 0 || end <= start) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(answer.substring(start, end + 1), ParsedPrediction.class);
+        } catch (Exception e) {
+            log.warn("Szakértők prediction answer failed to parse: {}", e.getMessage());
+            return null;
+        }
     }
 
     private boolean guardHolds(UUID owner, LocalDate today) {

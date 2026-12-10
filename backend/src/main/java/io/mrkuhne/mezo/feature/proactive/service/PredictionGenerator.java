@@ -110,7 +110,7 @@ public class PredictionGenerator {
 
     @Transactional
     public List<PredictionEntity> generate(UUID userId, LocalDate weekStart) {
-        if (predictionRepository.existsByCreatedByAndWeekStart(userId, weekStart)) {
+        if (predictionRepository.existsByCreatedByAndWeekStartAndExpertKeyIsNull(userId, weekStart)) {
             return List.of();
         }
         PredictionGather gather = gather(userId, weekStart);
