@@ -2409,5 +2409,20 @@
       "mezo-r36n9.349"
     ],
     "mi_valtozott": "A Test teteje olyan, mint a Naplóé és az Edzésé: naptár gomb, „Test”, alatta a nap, és egy heti sáv. Egy napra koppintva a fül arra a napra vált, oldalra húzva hetet lapozol, a jövőbeli napok nem választhatók; a sávon pipa jelöli a mérlegeléses napokat. Az Egészségfigyelő összefoglaló (a „7/9 normál” számlap és a mondat) saját kártyaként az Alvás lapozó alá került, a „Vissza a mai napra” gomb megszűnt."
+  },
+  "942d3df87": {
+    "cim": "Mit tud rólam Boop: a tényeid színes polcokon",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.319"
+    ],
+    "mi_valtozott": "A fiók lapon és a Boop beállításaiban új sor: Mit tud rólam Boop. Felül Boop pár mondatban leírja, hogyan ismer; alatta polcokon a frissen tanult, a legtöbbet használt és a témánként csoportosított tények, meg az emberek, akikről meséltél. Egy csoportot megnyitva tényenként lapozható oldal mutatja, honnan és mikor tudja, mennyire biztos benne, hányszor és hol használta az elmúlt hónapban, és mire kellett legutóbb. Megerősítheted, kijavíthatod, szüneteltetheted vagy elfelejtetheted (6 másodpercig visszavonható). Az „Igaz még?” gyors átnézéssel kártyánként jóváhagyhatod azokat, amiket csak egyszer hallott. A „Most ne tanulj” kapcsoló a következő kiadással jön."
   }
 }
