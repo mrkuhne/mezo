@@ -47,6 +47,9 @@ public class ChatMentionListener {
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onChatTurnCompleted(ChatTurnCompleted event) {
+        if (event.learningPaused()) {
+            return; // mezo-rrjxe: "Most ne tanulj" — nothing from a paused turn is learned, now or later
+        }
         if (event.extractionBlocked()) {
             return;
         }

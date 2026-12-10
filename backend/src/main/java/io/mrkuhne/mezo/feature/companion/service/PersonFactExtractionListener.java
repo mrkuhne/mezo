@@ -29,6 +29,9 @@ public class PersonFactExtractionListener {
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onChatTurnCompleted(ChatTurnCompleted event) {
+        if (event.learningPaused()) {
+            return; // mezo-rrjxe: "Most ne tanulj" — nothing from a paused turn is learned, now or later
+        }
         if (event.extractionBlocked()) {
             return; // S8: "ezt ne jegyezd meg" — never learn from the forget request itself
         }

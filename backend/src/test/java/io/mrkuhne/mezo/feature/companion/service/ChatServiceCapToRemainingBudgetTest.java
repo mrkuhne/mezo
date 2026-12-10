@@ -51,6 +51,7 @@ class ChatServiceCapToRemainingBudgetTest {
         mock(ApplicationEventPublisher.class),
         mock(LlmCallContextHolder.class),
         mock(PromptPersona.class),
+        mock(io.mrkuhne.mezo.feature.auth.service.LearningPauseService.class),
         mock(TurnGearRouter.class),
         mock(TurnPlanner.class),
         mock(PlanExecutor.class),
