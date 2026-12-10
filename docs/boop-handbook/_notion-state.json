@@ -724,7 +724,7 @@
     },
     "kezikonyv:07-edzes/03-edzeslejatszo": {
       "page_id": "4168968e-752b-8153-a900-cd5b2e535717",
-      "hash": "bf1a3586d682"
+      "hash": "043752146c0d"
     },
     "kezikonyv:07-edzes/04-progresszio-motor": {
       "page_id": "4168968e-752b-819d-94a9-cbea5d321e46",
@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "266d56178773"
+      "hash": "d4dc8567bc6c"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -872,7 +872,7 @@
     },
     "kezikonyv:10-ai/ejszakai-konzilium": {
       "page_id": "4168968e-752b-8153-a6f8-fded87d845ce",
-      "hash": "3afafb78c14f"
+      "hash": "1c9c5d4fc50d"
     },
     "kezikonyv:10-ai/emlekezet": {
       "page_id": "4168968e-752b-81e2-93c5-c28f35524cc0",
@@ -904,7 +904,7 @@
     },
     "kezikonyv:10-ai/tenyek-rolad": {
       "page_id": "4168968e-752b-81f5-8d95-e721bb837b87",
-      "hash": "9032dd6ea839"
+      "hash": "b8bb718ba7f2"
     },
     "kiadasok:01cc62c6b": {
       "page_id": "4178968e-752b-817f-89c5-ecfdafffe274",
@@ -1228,7 +1228,7 @@
     },
     "kezikonyv:07-edzes/16-blokk-epito": {
       "page_id": "41d8968e-752b-81cc-818e-dc11d0726e8f",
-      "hash": "6ed1209cb3fa"
+      "hash": "f53c9911b33d"
     },
     "kiadasok:78e52679e": {
       "page_id": "41d8968e-752b-8127-9b15-d0288d125bd0",
@@ -1604,7 +1604,7 @@
     },
     "funkciok:train-elozmenyek": {
       "page_id": "41e8968e-752b-819e-85b1-c8510f601d29",
-      "hash": "eee23b39f863"
+      "hash": "eefbdbe898b1"
     },
     "funkciok:train-rekordok": {
       "page_id": "41e8968e-752b-8121-8469-d6f8739994a3",
@@ -2468,7 +2468,7 @@
     },
     "funkciok:character-allitas-visszajelzes": {
       "page_id": "41e8968e-752b-81da-91c6-e01b8e653bab",
-      "hash": "f27737157d7e"
+      "hash": "04d006e4c9ea"
     },
     "funkciok:character-allitas-elozmeny-visszavonas": {
       "page_id": "41e8968e-752b-81ad-83f3-dd97c27e7a71",
@@ -4592,7 +4592,7 @@
     },
     "kezikonyv:07-edzes/21-edzes-ful": {
       "page_id": "42f8968e-752b-81ec-b4e8-c379c77e6d0e",
-      "hash": "3ff1151d1683"
+      "hash": "8c97122ba120"
     },
     "funkciok:sport-izom-faradtsag": {
       "page_id": "42f8968e-752b-8161-bdfb-efc91ce4228b",
@@ -4972,7 +4972,7 @@
     },
     "jegyek:mezo-r36n9.319": {
       "page_id": "4318968e-752b-8178-8d74-cb1d67cfa358",
-      "hash": "e26ef1796c6e"
+      "hash": "875ad7cc6ab6"
     },
     "jegyek:mezo-r36n9.324": {
       "page_id": "4318968e-752b-815a-b59c-ef31d61326cc",
@@ -5525,6 +5525,54 @@
     "kiadasok:7954dbe3f": {
       "page_id": "4328968e-752b-811a-81bd-e14e96d2bce3",
       "hash": "385a7f35ae91"
+    },
+    "jegyek:mezo-r36n9.371": {
+      "page_id": "4328968e-752b-8158-ae26-cb6fe9e527f7",
+      "hash": "168345a808e1"
+    },
+    "jegyek:mezo-r36n9.375": {
+      "page_id": "4328968e-752b-812b-8319-dd98a07fa99b",
+      "hash": "e62fbd1681f8"
+    },
+    "jegyek:mezo-r36n9.372": {
+      "page_id": "4328968e-752b-8188-84cf-eedb35688378",
+      "hash": "fcc7a9bcdffa"
+    },
+    "jegyek:mezo-r36n9.362": {
+      "page_id": "4328968e-752b-8135-b544-d8429deddb50",
+      "hash": "39f9406596d0"
+    },
+    "jegyek:mezo-r36n9.374": {
+      "page_id": "4328968e-752b-81b7-b405-e307d5487eb4",
+      "hash": "edc7fba9af05"
+    },
+    "jegyek:mezo-r36n9.362.1": {
+      "page_id": "4328968e-752b-8196-b652-e642984089fc",
+      "hash": "fb7c8c4f35da"
+    },
+    "jegyek:mezo-r36n9.362.2": {
+      "page_id": "4328968e-752b-8115-a35f-c734834e65c3",
+      "hash": "327a905757e3"
+    },
+    "jegyek:mezo-r36n9.362.3": {
+      "page_id": "4328968e-752b-816e-8e4e-e025e370923a",
+      "hash": "c1c3d6ca52b0"
+    },
+    "dontesek:d-2026-12-10-szakertok-kartyak": {
+      "page_id": "4328968e-752b-813e-8cea-f194f8171339",
+      "hash": "e8a7c13791ab"
+    },
+    "kiadasok:920084da7": {
+      "page_id": "4328968e-752b-81e3-88ff-f55cf8a137a4",
+      "hash": "e4303d357907"
+    },
+    "kezikonyv:07-edzes/23-gyakorlatkereso": {
+      "page_id": "4328968e-752b-81bb-973d-f371ca37e13a",
+      "hash": "6cee34de28a7"
+    },
+    "kezikonyv:10-ai/szakertok": {
+      "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
+      "hash": "0218a9eeb061"
     }
   }
 }

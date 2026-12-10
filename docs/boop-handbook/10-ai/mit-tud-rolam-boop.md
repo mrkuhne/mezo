@@ -3,7 +3,7 @@ cim: Mit tud rólam Boop
 szint: Funkció
 terulet: AI és memória
 allapot: Élesben
-hol: [iPhone, Háttérrendszer, AI]
+hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [mezo-r36n9.319]
 osszefoglalo: Egy színes oldal, ahol megnézheted, mit jegyzett meg rólad Boop, hol használja, és bármit kijavíthatsz, szüneteltethetsz vagy elfelejtethetsz vele.
