@@ -258,9 +258,12 @@ private struct NapSheets: ViewModifier {
 struct MorningTriggers: View {
     let store: MorningStore
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     var body: some View {
         Color.clear
             .task { await store.load(date: Date()) }
+            // A night typed by hand reached the server: the brief carries it now (`mezo-r36n9.334`).
+            .onChange(of: ritmus?.sleepTick) { Task { await store.load(date: Date()) } }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await store.load(date: Date()) } } }
             // left open past midnight: the new day's brief
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in

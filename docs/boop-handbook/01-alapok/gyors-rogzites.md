@@ -34,6 +34,9 @@ A **„+”** gomb (az alsó sáv jobb végén, egy szoba fölött lebegő üveg
 - A víz és a kiegészítők azonnal a szerverre mennek (net kell; net nélkül megmondja).
 - A súly, az alvás, a sport és a naplósor **net nélkül is rögzül**: a telefon elteszi, és amint van net, magától
   elküldi — ugyanaz az út, mint a check-innél vagy a készpénzes kiadásnál.
+- A kézzel beírt éjszaka **amint megérkezett a szerverre, megjelenik** a Ma és a Test oldalon (2026-12-10 óta,
+  `mezo-r36n9.334`): az app ilyenkor újra lekéri a napi összefoglalót. Korábban csak akkor látszott, ha az appot
+  háttérbe tetted és újra megnyitottad — addig „Nincs éjszaka” állt ott.
 - A **„Mikor”** sor minden lapon ugyanaz (2026-11-24): a választott nap olvashatóan a sor jobb szélén áll („tegnap”,
   „nov. 22. · vasárnap”), a „Más nap” a naptárat nyitja, egy hétre visszamenőleg, a jövőbe soha. A rövid üzenet is
   nevezi a napot, ha nem ma („Súly 81,4 kg rögzítve · tegnap”).

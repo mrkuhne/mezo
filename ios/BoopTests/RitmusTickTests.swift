@@ -32,4 +32,22 @@ struct RitmusTickTests {
         env.retire()
         try? FileManager.default.removeItem(at: root)
     }
+
+    /// A night typed by hand shows on Ma and Test once the server has it (`mezo-r36n9.334`): its delivery bumps the
+    /// sleep tick, and the brief re-reads on that tick.
+    @MainActor @Test func deliveredSleepLogBumpsTheSleepTick() async throws {
+        let sender = KeepingSender()
+        let env = RitmusEnvironment(ledgerDirectory: root.appendingPathComponent("ledger"),
+                                    outboxDirectory: root.appendingPathComponent("outbox"),
+                                    sender: sender, line: { _, _ in "" }, snapshot: { _ in CheckInSnapshotValue(hrBpm: 78, hrvMs: 38, hrvUsualMs: 50) }, plans: nil,
+                                    clock: { Date(timeIntervalSince1970: 1_795_089_600) }, calendar: .current)
+        #expect(env.sleepTick == 0)
+        try await env.captureSleep(SleepLogPayload(date: "2026-11-18", bedtime: "23:00", wakeup: "07:00", durationH: 8, quality: nil))
+        for _ in 0..<30 where env.sleepTick == 0 { try await Task.sleep(for: .milliseconds(100)) }
+        let items = await sender.sent
+        #expect(items.map(\.kind) == [.sleepLog])
+        #expect(env.sleepTick >= 1)
+        env.retire()
+        try? FileManager.default.removeItem(at: root)
+    }
 }
