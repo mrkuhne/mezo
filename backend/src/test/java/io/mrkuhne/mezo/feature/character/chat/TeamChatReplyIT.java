@@ -64,6 +64,7 @@ class TeamChatReplyIT extends AbstractIntegrationTest {
             + "\"keywords\":[\"meccs\",\"kupa\"]}");
 
     @Autowired private TeamChatService service;
+    @Autowired private io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
     @Autowired private TeamChatThreadRepository threads;
     @Autowired private TeamChatLineRepository lines;
     @Autowired private TeamChatExceptionRepository exceptions;
@@ -183,6 +184,23 @@ class TeamChatReplyIT extends AbstractIntegrationTest {
         assertThat(hits.countByExceptionIdAndHitOnGreaterThanEqualAndDeletedFalse(ex.getId(), today().minusDays(1)))
                 .isEqualTo(1);
         assertThat(teamChatPushes(owner)).isEmpty();
+    }
+
+    /** mezo-rrjxe: while "Most ne tanulj" is on, a concrete explanation is only answered -
+     *  the ugy stays open, no fact, no exception. */
+    @Test
+    void concreteReplyDuringALearningPause_isAnswerOnly() {
+        UUID owner = owner();
+        TeamChatThreadEntity t = openLateEating(owner);
+        learningPause.start(owner, "UNTIL_RESUMED");
+
+        service.reply(owner, t.getId(), "10-kor ért véget a kupa " + MECCS);
+
+        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(linesOf(t.getId()))
+                .extracting(TeamChatLineEntity::getKind).containsExactly("OPEN", "USER", "REPLY"));
+        assertThat(threads.findById(t.getId()).orElseThrow().getStatus()).isEqualTo("OPEN");
+        assertThat(exceptions.findFirstBySourceThreadIdAndCreatedByAndDeletedFalse(t.getId(), owner)).isEmpty();
+        assertThat(teamChatFacts(owner)).isEmpty();
     }
 
     /** mezo-d6ivw.11: a failed fact capture no longer takes the answer down — the REPLY line
