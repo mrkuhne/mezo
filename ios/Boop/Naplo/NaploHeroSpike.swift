@@ -142,7 +142,7 @@ struct NaploAverageCarousel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VKSectionTitle("A napod átlaga").padding(.horizontal, 16)
-            VKSceneCarousel(items: items, height: 290) { slide($0) }
+            VKSceneCarousel(items: items, height: 320) { slide($0) }
                 .padding(.horizontal, 16)
         }
     }
@@ -152,49 +152,59 @@ struct NaploAverageCarousel: View {
         let avg = got.isEmpty ? nil : Double(got.reduce(0, +)) / Double(got.count)
         let diff = avg.map { $0 - a.week }
         let good = diff.map { a.higherIsWorse ? $0 <= 0 : $0 >= 0 } ?? true
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(a.title.uppercased()).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(VK.ink)
-                        .padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.28), in: .capsule)
-                    Text("napi átlag").font(.subheadline).foregroundStyle(VK.ink2)
-                    if let diff {
-                        Text(abs(diff) < 0.3 ? "mint a heti \(fmt(a.week))-es átlagod"
-                             : "\(diff > 0 ? "magasabb" : "alacsonyabb") a heti \(fmt(a.week))-es átlagodnál")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(good ? VK.better : VK.worse)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Spacer(minLength: 0)
-                VKDialRing(value: avg, max: 10, word: "/ 10", hue: a.dial, size: 140, endLabels: false,
-                           valueText: avg.map { fmt($0) } ?? "–", accessibilityName: a.title)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(a.title.uppercased()).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(VK.ink)
+                .padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.28), in: .capsule)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(avg.map { fmt($0) } ?? "–").font(.system(size: 56, weight: .semibold, design: .rounded))
+                    .foregroundStyle(VK.ink).monospacedDigit()
+                Text("/ 10 · napi átlag").font(.title3).foregroundStyle(VK.ink2)
+            }
+            if let diff {
+                Text(abs(diff) < 0.3 ? "mint a heti \(fmt(a.week))\u{2011}es átlagod"
+                     : "\(diff > 0 ? "magasabb" : "alacsonyabb") a heti \(fmt(a.week))\u{2011}es átlagodnál")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(good ? VK.better : VK.worse)
+                    .padding(.trailing, 110)
             }
             Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                ForEach(Array(zip(["Reggel", "Délben", "Délután", "Este"], a.values).enumerated()), id: \.offset) { _, p in
-                    VStack(spacing: 4) {
-                        Text(p.1.map(String.init) ?? "–").font(.title3.weight(.semibold)).monospacedDigit()
-                            .foregroundStyle(p.1 == nil ? VK.ink3 : VK.ink)
-                        Text(p.0).font(.caption2.weight(.semibold)).foregroundStyle(VK.ink2)
+            // the four check-ins as the app's small dials, each in its moment's own colour (owner round 3)
+            HStack(spacing: 4) {
+                ForEach(Array(zip(Self.moments, a.values).enumerated()), id: \.offset) { _, p in
+                    VStack(spacing: 2) {
+                        VKDialRing(value: p.1.map(Double.init), max: 10, word: nil, hue: p.0.hue, size: 72, endLabels: false,
+                                   valueText: p.1.map(String.init) ?? "–", accessibilityName: p.0.title)
+                        Text(p.0.title).font(.caption.weight(.semibold)).foregroundStyle(p.1 == nil ? VK.ink3 : VK.ink2)
                     }
-                    .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(p.1 == nil ? .black.opacity(0.18) : a.hue.opacity(0.28)))
+                    .frame(maxWidth: .infinity)
+                    .opacity(p.1 == nil ? 0.55 : 1)
                 }
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background {
-            LinearGradient(colors: [a.hue.opacity(0.55), a.hue2.opacity(0.20), VK.ground.opacity(0.9)],
-                           startPoint: .topTrailing, endPoint: .bottomLeading)
-                .background(VK.ground)
+            ZStack(alignment: .topTrailing) {
+                LinearGradient(colors: [a.hue.opacity(0.55), a.hue2.opacity(0.20), VK.ground.opacity(0.9)],
+                               startPoint: .topTrailing, endPoint: .bottomLeading)
+                Image(a.art).resizable().scaledToFit().frame(width: 150, height: 150)
+                    .rotationEffect(.degrees(10)).shadow(color: a.hue.opacity(0.5), radius: 30)
+                    .offset(x: 30, y: -10).accessibilityHidden(true)
+            }
+            .background(VK.ground)
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(a.title): napi átlag \(avg.map { fmt($0) } ?? "nincs")")
     }
+
+    /// Each moment's own dial colour: sunrise, noon, late afternoon, evening.
+    static let moments: [(title: String, hue: VKHue)] = [
+        ("Reggel", VKHue(strong: Color(red: 0.98, green: 0.60, blue: 0.20), light: Color(red: 1.00, green: 0.82, blue: 0.45))),
+        ("Délben", VKHue(strong: Color(red: 0.95, green: 0.78, blue: 0.15), light: Color(red: 1.00, green: 0.93, blue: 0.55))),
+        ("Délután", VKHue(strong: Color(red: 0.95, green: 0.42, blue: 0.38), light: Color(red: 1.00, green: 0.70, blue: 0.62))),
+        ("Este", .alvas),
+    ]
 
     private func fmt(_ v: Double) -> String {
         let f = NumberFormatter(); f.locale = Locale(identifier: "hu_HU"); f.maximumFractionDigits = 1; f.minimumFractionDigits = 1
