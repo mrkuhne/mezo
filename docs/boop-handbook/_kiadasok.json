@@ -2713,5 +2713,21 @@
       "mezo-rrjxe"
     ],
     "mi_valtozott": "A „Mit tud rólam Boop” oldal alján egy kapcsolóval szüneteltetheted a tanulást: ma estig, holnap reggelig vagy amíg vissza nem kapcsolod. Közben Boop válaszol, de semmit nem jegyez meg abból, amit mondasz vagy írsz — és később sem tanul belőle, akkor sem, ha a szünet alatt egy régebbi bejegyzést szerkesztesz. A szünetet egy sáv jelzi az oldal tetején és a Boop beszélgetésben, egy érintéssel visszakapcsolhatod. Ha lejár, Boop szól: „Újra figyelek”; egy nyitott szünetnél 3 nap után egyszer rákérdez."
+  },
+  "22e25a9e6": {
+    "cim": "Boop valódi emlékekre épít, és megmutatja, mire",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "Háttérrendszer",
+      "AI",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.371"
+    ],
+    "mi_valtozott": "Boop minden kérdésnél a témához illő emlékeit és korábbi beszélgetéseit is előveszi: jelentés szerint keres, kb. 45 emlékig, arányosan (korábbi beszélgetések, napok, saját írásaid, hetek), és a lazán kapcsolódókat kiszűri. A rólad tudott tények már nem szorítják ki az emlékeket. A válasz után egy gyors ellenőrzés megjelöli, mire épített: az Emlékek lapon fent az Erre építettem, alatta összecsukva az Ezeket is megkaptam; a Tudom rólad lap csak a ténylegesen felhasznált tényeket mutatja. A szókeresés gyorsabb lett (kb. 350 ms helyett 70 ms)."
   }
 }
