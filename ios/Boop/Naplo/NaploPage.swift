@@ -154,35 +154,36 @@ struct NaploPage: View {
     // MARK: - Hero
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`): any older day
+        VStack(alignment: .leading, spacing: 20) {
+            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`): any older day;
+            // the same head as Edzés — the page's name, the day under it (owner 2026-12-10)
             HStack(alignment: .center, spacing: 12) {
                 VKCalendarButton { calendarOpen = true }
                     .disabled(env == nil)
-                Text("Napló").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Napló").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(headDate).font(.subheadline).foregroundStyle(VK.ink2)
+                }
                 Spacer(minLength: 0)
             }
+            .padding(.top, 6)
             if let env {
                 let d = day(env)
-                Text(d == env.today ? "Ma · \(maDateLabel(BoopClock.now()))"
-                     : maDateLabel(NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now()))
-                    .font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)
-                Text(naploDaySoFar(env.ledger.ledger(for: d), calendar: env.calendar, today: d == env.today))
-                    .font(.subheadline).foregroundStyle(VK.ink2)
                 NaploWeekStrip(days: NaploWeek.days(today: env.today, selected: d) {
                     NaploWeek.hasEntry(env.ledger.ledger(for: $0))
                 }, onPick: pick, onWeek: { weeks in pick(NaploWeek.shift(d, weeks: weeks, today: env.today)) })
-                .padding(.top, 10)
-            } else {
-                Text(maDateLabel(BoopClock.now())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
-        .padding(.top, 18)
-        .padding(.bottom, 22)
+        .padding(.bottom, 24)
         .background { VKHeroPanel(tone: .naplo) }
+    }
+
+    private var headDate: String {
+        guard let env else { return "" }
+        return EdzesFulBuild.dateLine(day(env))   // the same wording as Edzés: „december 10., csütörtök"
     }
 
     // MARK: - Sections

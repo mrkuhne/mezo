@@ -144,9 +144,7 @@ struct MaPage: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(pastDay == nil ? "Ma, \(maDateLabel(Date()))" : maDateLabel(pastDay!))
-                if pastDay == nil {
-                    Text("\(greeting())!").font(.title.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
-                } else {
+                if pastDay != nil {
                     Button("Vissza a mai napra") { pick(nil) }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                         .padding(.horizontal, 14).padding(.vertical, 8)

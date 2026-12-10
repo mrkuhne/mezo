@@ -79,6 +79,7 @@ struct NaploWeekStrip: View {
                         Text(day.number).font(.subheadline.weight(.semibold)).monospacedDigit()
                             .foregroundStyle(day.isFuture ? VK.ink3 : (day.isSelected ? VK.ink : VK.ink2))
                         mark(day)
+                        Color.clear.frame(width: 6, height: 6)   // the Edzés strip's sport-dot row: both strips the same height
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)

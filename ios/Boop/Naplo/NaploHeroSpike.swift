@@ -18,6 +18,7 @@ struct NaploSpikeAverage: Identifiable {
     let art: String
     let hue: Color
     let hue2: Color
+    let dial: VKHue
     let values: [Int?]          // Reggel, Délben, Délután, Este
     let week: Double
     let higherIsWorse: Bool
@@ -31,13 +32,13 @@ enum NaploSpikeData {
         .init(id: "este", title: "Este", art: "kaja-ikon-evening", state: .upcoming(from: "20:00")),
     ]
     static let averages: [NaploSpikeAverage] = [
-        .init(id: "energy", title: "Energia", art: "kaja-ikon-load", hue: VK.terheles, hue2: VK.terheles2,
+        .init(id: "energy", title: "Energia", art: "kaja-ikon-load", hue: VK.terheles, hue2: VK.terheles2, dial: .terheles,
               values: [6, 7, nil, nil], week: 5.8, higherIsWorse: false),
-        .init(id: "mood", title: "Hangulat", art: "kaja-ikon-react-good", hue: VK.regen, hue2: VK.regen2,
+        .init(id: "mood", title: "Hangulat", art: "kaja-ikon-react-good", hue: VK.regen, hue2: VK.regen2, dial: .regeneracio,
               values: [7, 8, nil, nil], week: 7.1, higherIsWorse: false),
-        .init(id: "stress", title: "Feszültség", art: "kaja-ikon-hrv", hue: VK.worse, hue2: VK.terheles2,
+        .init(id: "stress", title: "Feszültség", art: "kaja-ikon-hrv", hue: VK.worse, hue2: VK.terheles2, dial: .terheles,
               values: [4, 6, nil, nil], week: 4.2, higherIsWorse: true),
-        .init(id: "body", title: "Test", art: "kaja-ikon-yoga", hue: VK.alvas, hue2: VK.alvas2,
+        .init(id: "body", title: "Test", art: "kaja-ikon-yoga", hue: VK.alvas, hue2: VK.alvas2, dial: .alvas,
               values: [6, 6, nil, nil], week: 6.4, higherIsWorse: false),
     ]
 }
@@ -151,47 +152,43 @@ struct NaploAverageCarousel: View {
         let avg = got.isEmpty ? nil : Double(got.reduce(0, +)) / Double(got.count)
         let diff = avg.map { $0 - a.week }
         let good = diff.map { a.higherIsWorse ? $0 <= 0 : $0 >= 0 } ?? true
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(a.title.uppercased()).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(VK.ink)
-                .padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.28), in: .capsule)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(avg.map { fmt($0) } ?? "–").font(.system(size: 56, weight: .semibold, design: .rounded))
-                    .foregroundStyle(VK.ink).monospacedDigit()
-                Text("/ 10").font(.title3).foregroundStyle(VK.ink2)
-            }
-            if let diff {
-                Text(abs(diff) < 0.3 ? "mint a heti \(fmt(a.week))-es átlagod"
-                     : "\(diff > 0 ? "magasabb" : "alacsonyabb") a heti \(fmt(a.week))-es átlagodnál")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(good ? VK.better : VK.worse)
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(a.title.uppercased()).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(VK.ink)
+                        .padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.28), in: .capsule)
+                    Text("napi átlag").font(.subheadline).foregroundStyle(VK.ink2)
+                    if let diff {
+                        Text(abs(diff) < 0.3 ? "mint a heti \(fmt(a.week))-es átlagod"
+                             : "\(diff > 0 ? "magasabb" : "alacsonyabb") a heti \(fmt(a.week))-es átlagodnál")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(good ? VK.better : VK.worse)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+                VKDialRing(value: avg, max: 10, word: "/ 10", hue: a.dial, size: 140, endLabels: false,
+                           valueText: avg.map { fmt($0) } ?? "–", accessibilityName: a.title)
             }
             Spacer(minLength: 0)
-            HStack(alignment: .bottom, spacing: 10) {
-                ForEach(Array(zip(["R", "D", "Du", "E"], a.values).enumerated()), id: \.offset) { _, p in
-                    VStack(spacing: 6) {
-                        ZStack(alignment: .bottom) {
-                            Capsule().fill(.black.opacity(0.25))
-                            if let v = p.1 {
-                                Capsule().fill(LinearGradient(colors: [a.hue2, a.hue], startPoint: .top, endPoint: .bottom))
-                                    .frame(height: 64 * CGFloat(v) / 10)
-                            }
-                        }
-                        .frame(width: 22, height: 64)
-                        Text(p.0).font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
+            HStack(spacing: 8) {
+                ForEach(Array(zip(["Reggel", "Délben", "Délután", "Este"], a.values).enumerated()), id: \.offset) { _, p in
+                    VStack(spacing: 4) {
+                        Text(p.1.map(String.init) ?? "–").font(.title3.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(p.1 == nil ? VK.ink3 : VK.ink)
+                        Text(p.0).font(.caption2.weight(.semibold)).foregroundStyle(VK.ink2)
                     }
+                    .frame(maxWidth: .infinity).padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(p.1 == nil ? .black.opacity(0.18) : a.hue.opacity(0.28)))
                 }
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background {
-            ZStack(alignment: .topTrailing) {
-                LinearGradient(colors: [a.hue.opacity(0.55), a.hue2.opacity(0.20), VK.ground.opacity(0.9)],
-                               startPoint: .topTrailing, endPoint: .bottomLeading)
-                Image(a.art).resizable().scaledToFit().frame(width: 150, height: 150)
-                    .rotationEffect(.degrees(10)).shadow(color: a.hue.opacity(0.5), radius: 30)
-                    .offset(x: 30, y: -10).accessibilityHidden(true)
-            }
-            .background(VK.ground)
+            LinearGradient(colors: [a.hue.opacity(0.55), a.hue2.opacity(0.20), VK.ground.opacity(0.9)],
+                           startPoint: .topTrailing, endPoint: .bottomLeading)
+                .background(VK.ground)
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
