@@ -122,6 +122,11 @@ public final class ChatStore2 {
                 .filter { m in !loaded.contains { $0.id == m.id } }
             await addWaiting(threadId: id)
             saveCache()
+            // mezo-r36n9.371: an answer reopened while its check still runs keeps being asked for
+            if let last = loaded.last(where: { !$0.mine }), last.attributionPending {
+                let answerId = last.id
+                Task { await self.pollFollowUps(threadId: id, answerId: answerId) }
+            }
             // what the newest answer taught Boop, read once (a fresh answer polls in `append`)
             if let last = loaded.last(where: { !$0.mine }), let q = last.turnUserMessageId, turnMemory[last.id] == nil,
                let memory = try? await api.turnMemory(id, q), !memory.isEmpty {
@@ -323,7 +328,8 @@ public final class ChatStore2 {
             Task { await self.pollTurnMemory(threadId: t.id, userMessageId: q, answerId: answerId) }
         }
         // the follow-ups (when asked for) and the experts' views (mezo-r36n9.321) are both written after the answer
-        if let t = thread, mode != .fast, answer.followUps.isEmpty || answer.council.isEmpty {
+        // mezo-r36n9.371: and so is the check of what the answer built on
+        if let t = thread, mode != .fast, answer.followUps.isEmpty || answer.council.isEmpty || answer.attributionPending {
             let answerId = answer.id
             Task { await self.pollFollowUps(threadId: t.id, answerId: answerId) }
         }
@@ -331,10 +337,11 @@ public final class ChatStore2 {
 
     /// The suggested next questions (mezo-r36n9.318) and the experts' views the answer used (mezo-r36n9.321) are
     /// written in the background after the answer: read the conversation back a few times and bring over whatever has
-    /// arrived; stop early once both are there (either may legitimately never come).
+    /// arrived; stop early once both are there (either may legitimately never come). mezo-r36n9.371: the check of
+    /// what the answer built on arrives the same way — keep asking while it is pending.
     func pollFollowUps(threadId: String, answerId: String) async {
         let wantsFollowUps = preferences.followUps
-        for delay in [3.0, 4.0, 6.0] {
+        for delay in [3.0, 4.0, 6.0, 8.0] {
             await sleep(delay)
             guard thread?.id == threadId, messages.contains(where: { $0.id == answerId }) else { return }
             guard let loaded = try? await api.messages(threadId),
@@ -349,8 +356,23 @@ public final class ChatStore2 {
                 messages[i].councilLines = fresh.council
                 changed = true
             }
+            if fresh.attribution != messages[i].attribution, fresh.attribution != nil {
+                // the used flags and the used facts land together with the status; „Nem ide illik” stays local
+                let hidden = Set(messages[i].memories.filter(\.hidden).map(\.id))
+                messages[i].memories = fresh.memories.map { m in var m = m; m.hidden = hidden.contains(m.id); return m }
+                messages[i].facts = fresh.facts
+                messages[i].factTopics = fresh.factTopics
+                messages[i].attribution = fresh.attribution
+                changed = true
+            }
             if changed { saveCache() }
-            if (!wantsFollowUps || !messages[i].followUps.isEmpty) && !messages[i].council.isEmpty { return }
+            let settled = !messages[i].attributionPending
+            if settled && (!wantsFollowUps || !messages[i].followUps.isEmpty) && !messages[i].council.isEmpty { return }
+        }
+        // a check that never settled (the server lost it) reads as failed here too, so the offered memories show
+        if thread?.id == threadId, let i = messages.firstIndex(where: { $0.id == answerId }), messages[i].attributionPending {
+            messages[i].attribution = "failed"
+            saveCache()
         }
     }
 

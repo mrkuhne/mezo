@@ -116,6 +116,39 @@ public interface AiMessageRepository extends JpaRepository<AiMessageEntity, UUID
     @Query("update AiMessageEntity m set m.followUps = :followUps where m.id = :id")
     int updateFollowUps(@Param("id") UUID id, @Param("followUps") java.util.List<String> followUps);
 
+    /** mezo-r36n9.371: the answer row locked for a read-modify-write of its recall disclosure — the experts' view
+     *  store and the answer attribution both rewrite the same jsonb after commit and must not lose each other. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from AiMessageEntity m where m.id = :id")
+    java.util.Optional<io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity> findForUpdate(@Param("id") UUID id);
+
+    /** mezo-r36n9.371: one fact an attributed chat answer built on — the fact, when, and the question it answered. */
+    interface AttributedFactRow {
+        UUID getFactId();
+        Instant getUsedAt();
+        String getQuestion();
+    }
+
+    /**
+     * mezo-r36n9.371: the facts chat answers since {@code since} actually built on (attribution done), newest first —
+     * the chat place of „Legutóbb ehhez kellett”. jsonb_exists, never the bare {@code ?} operator (JDBC placeholder).
+     */
+    @Query(value = """
+            select cast(item ->> 'refId' as uuid) as factId, m.created_at as usedAt,
+                   coalesce((select left(u.content, 120) from ai_message u
+                             where u.conversation_id = m.conversation_id and u.role = 'user' and u.is_deleted = false
+                               and u.created_at < m.created_at order by u.created_at desc limit 1), '') as question
+            from ai_message m
+            cross join lateral jsonb_array_elements(m.recalled_memories -> 'items') item
+            where m.created_by = :userId and m.is_deleted = false and m.role = 'assistant'
+              and m.created_at >= :since
+              and jsonb_exists(m.recalled_memories, 'attribution')
+              and m.recalled_memories ->> 'attribution' = 'done'
+              and item ->> 'kind' = 'knowledge_fact' and item ->> 'refId' is not null
+            order by m.created_at desc
+            """, nativeQuery = true)
+    List<AttributedFactRow> findAttributedFacts(@Param("userId") UUID userId, @Param("since") Instant since);
+
     /** mezo-r36n9.321: the recall disclosure with the experts' used views, written without touching the rest. */
     @Modifying
     @Query("update AiMessageEntity m set m.recalledMemories = :recalled where m.id = :id")

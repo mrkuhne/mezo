@@ -19,6 +19,8 @@ struct ChatDetailSheet: View {
     let onClose: () -> Void
 
     @State private var page: ChatDetailPage?
+    /// „Ezeket is megkaptam” starts folded when there is an „Erre építettem” part above it (mezo-r36n9.371).
+    @State private var showReceived = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -94,7 +96,8 @@ struct ChatDetailSheet: View {
     private var countLine: String {
         switch detail {
         case .sources: "\(message.sources.count) forrás"
-        case .memories: "\(message.visibleMemories.count) emlék"
+        case .memories: message.isAttributed ? "\(message.builtOnMemories.count) emlékre építettem"
+            : "\(message.visibleMemories.count) emlék"
         case .facts: "\(message.facts.count) tény"
         case .council: "\(message.council.count) vélemény"
         }
@@ -103,8 +106,17 @@ struct ChatDetailSheet: View {
     private var intro: String {
         switch detail {
         case .sources: "Ezeknek néztem utána, mielőtt válaszoltam."
-        case .memories: "Ezek jutottak eszembe a kérdésedről. Ami nem ide illik, azt elrejtheted."
-        case .facts: "Ezt tudom rólad, és ezt vettem figyelembe a válasznál."
+        case .memories:
+            if message.isLegacy {
+                "Ezek jutottak eszembe a kérdésedről. Ami nem ide illik, azt elrejtheted."
+            } else if message.isAttributed {
+                message.builtOnMemories.isEmpty ? "Most egyik emlékre sem építettem a választ."
+                    : "Ezekre az emlékekre építettem a választ."
+            } else {
+                "Ezeket kaptam meg a kérdésedhez. Ami nem ide illik, azt elrejtheted."
+            }
+        case .facts: message.isLegacy ? "Ezt tudom rólad, és ezt vettem figyelembe a válasznál."
+            : "Ezeket vettem figyelembe a válasznál."
         case .council: "A szakértőim ezt gondolják rólad. Ezt is figyelembe vettem a válasznál."
         }
     }
@@ -264,13 +276,55 @@ struct ChatDetailSheet: View {
 
     // MARK: - Memories: a timeline
 
+    /// mezo-r36n9.371: once the server's check is done, „Erre építettem” (what the answer built on) comes first and
+    /// „Ezeket is megkaptam” (offered, not used) folds below it; otherwise one timeline as before.
     @ViewBuilder private var memories: some View {
+        if message.isAttributed {
+            let built = message.memories.filter { $0.used == true && !$0.hidden }
+            let rest = message.memories.filter { !($0.used == true && !$0.hidden) }
+            if !built.isEmpty { memoryTimeline(built) }
+            if !rest.isEmpty {
+                if built.isEmpty {
+                    memorySectionTitle("Ezeket is megkaptam")
+                    memoryTimeline(rest)
+                } else {
+                    Button {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { showReceived.toggle() }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text("Ezeket is megkaptam").font(.headline).foregroundStyle(VK.ink)
+                            Text("\(rest.count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
+                            Spacer()
+                            Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                                .rotationEffect(.degrees(showReceived ? 180 : 0))
+                        }
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Ezeket is megkaptam, \(rest.count) emlék")
+                    .accessibilityHint(showReceived ? "Összecsukja" : "Kibontja")
+                    .accessibilityAddTraits(.isHeader)
+                    if showReceived { memoryTimeline(rest) }
+                }
+            }
+        } else {
+            if !message.isLegacy { memorySectionTitle("Ezeket is megkaptam") }
+            memoryTimeline(message.memories)
+        }
+    }
+
+    private func memorySectionTitle(_ title: String) -> some View {
+        Text(title).font(.headline).foregroundStyle(VK.ink).frame(minHeight: 44, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func memoryTimeline(_ items: [ChatMemory]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(message.memories.enumerated()), id: \.element.id) { i, m in
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, m in
                 HStack(alignment: .top, spacing: 12) {
                     VStack(spacing: 0) {
                         Circle().fill(VK.alvas2).frame(width: 12, height: 12).padding(.top, 22)
-                        if i < message.memories.count - 1 {
+                        if i < items.count - 1 {
                             Rectangle().fill(VK.alvas2.opacity(0.35)).frame(width: 2).frame(maxHeight: .infinity)
                         }
                     }

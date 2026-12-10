@@ -248,6 +248,12 @@ public class KnowledgeFactService {
      * cap is visible (the answer then is consolidation, tracked separately, not rank-and-drop).
      * The citation tie-breaker still orders equal-reinforcement groups when it is measurable.
      */
+    /** mezo-r36n9.371: the facts-always list exactly as the chat prompt carries it (same order, same cap) — what the
+     *  post-hoc answer attribution offers as the facts Boop saw. */
+    public List<KnowledgeFactEntity> promptFacts(UUID userId) {
+        return topFactsForPrompt(userId);
+    }
+
     private List<KnowledgeFactEntity> topFactsForPrompt(UUID userId) {
         Map<UUID, Integer> cited = citedWeeks(userId);
         Comparator<KnowledgeFactEntity> order = Comparator

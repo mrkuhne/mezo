@@ -105,12 +105,26 @@ struct PreviewTransport: ClientTransport {
         "Mire figyeljek ma az edzésen?": "A HRV-d lejjebb van, a délutáni energiád 5. Az első 20 percben ne ugorj maximális erővel, a bemelegítés legyen hosszabb. Ha a második szettnél a pulzusod 165 fölött ragad, vegyél vissza.",
     ]
 
+    /// Invented sample memories and facts (például) — two built on, two only offered, two used facts.
+    private static let recalledSample = #"""
+    [{"kind":"daily_summary","label":"napi összefoglaló","gist":"Rövid éjszaka után sűrű délelőtt, az esti edzésen korábban abbahagytad.","occurredOn":"2026-12-01","similarity":0.86,"retrievalRunId":"11111111-1111-1111-1111-111111111111","retrievalResultId":"21111111-1111-1111-1111-111111111111","used":true},
+     {"kind":"chat_turn","label":"beszélgetés","gist":"Felhasználó: múlt héten is fáradt voltam egy workshop után. Boop: akkor a korai fekvés segített.","occurredOn":"2026-11-27","similarity":0.74,"retrievalRunId":"11111111-1111-1111-1111-111111111111","retrievalResultId":"21111111-1111-1111-1111-111111111112","used":true},
+     {"kind":"journal_entry","label":"napló","gist":"Ha délután nem eszel rendesen, az edzés végére elfogy az erőd.","occurredOn":"2026-11-24","similarity":0.61,"retrievalRunId":"11111111-1111-1111-1111-111111111111","retrievalResultId":"21111111-1111-1111-1111-111111111113","used":false},
+     {"kind":"weekly_summary","label":"heti összefoglaló","gist":"A héten háromszor edzettél, kétszer aludtál hét óra alatt.","occurredOn":"2026-11-23","similarity":0.57,"retrievalRunId":"11111111-1111-1111-1111-111111111111","retrievalResultId":"21111111-1111-1111-1111-111111111114","used":false},
+     {"kind":"knowledge_fact","label":"health","gist":"A rövid alvás után a HRV-d jellemzően 45 alá esik.","similarity":1,"refId":"31111111-1111-1111-1111-111111111111"},
+     {"kind":"knowledge_fact","label":"train","gist":"Hetente háromszor röplabdázol, esténként.","similarity":1,"refId":"31111111-1111-1111-1111-111111111112"}]
+    """#
+
     private static func chatReply(_ op: String, sent: String) -> (HTTPResponse, HTTPBody?)? {
         func quoted(_ t: String) -> String {
             String(decoding: (try? JSONEncoder().encode(t)) ?? Data(#""""#.utf8), as: UTF8.self)
         }
         func message(_ role: String, _ text: String) -> String {
-            #"{"id":"\#(UUID().uuidString.lowercased())","role":"\#(role)","content":\#(quoted(text)),"createdAt":"\#(ISO8601DateFormatter().string(from: Date()))","tools":[],"refs":[],"recalled":[],"degraded":false}"#
+            // mezo-r36n9.371: the tiredness answer shows what it built on („Erre építettem” / „Ezeket is megkaptam”)
+            let attributed = role == "assistant" && text == answers[tiredQuestion]
+            let recalled = attributed ? recalledSample : "[]"
+            let attribution = attributed ? #","attribution":"done""# : ""
+            return #"{"id":"\#(UUID().uuidString.lowercased())","role":"\#(role)","content":\#(quoted(text)),"createdAt":"\#(ISO8601DateFormatter().string(from: Date()))","tools":[],"refs":[],"recalled":\#(recalled),"degraded":false\#(attribution)}"#
         }
         let conversation = #"{"id":"\#(chatId)","title":"\#(todayTitle())","startedAt":"\#(ISO8601DateFormatter().string(from: Date()))"}"#
         switch op {

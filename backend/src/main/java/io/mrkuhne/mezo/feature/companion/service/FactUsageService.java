@@ -34,6 +34,7 @@ public class FactUsageService {
     private static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
 
     private final MemoryRetrievalResultRepository resultRepository;
+    private final io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository messageRepository;
 
     public List<FactUsageResponse> usage(UUID userId, int days) {
         Instant since = Instant.now().minus(Duration.ofDays(days));
@@ -55,6 +56,19 @@ public class FactUsageService {
                             ? row.getQueryHead() : null)
                     .build());
         }
+        // mezo-r36n9.371: chat no longer retrieves facts — the facts an answer built on come from its attribution
+        int chat = PLACES.indexOf(FactUsagePlaces.CHAT);
+        for (var row : messageRepository.findAttributedFacts(userId, since)) {
+            placeCounts.computeIfAbsent(row.getFactId(), k -> new int[PLACES.size()])[chat]++;
+            lastUsed.merge(row.getFactId(), row.getUsedAt(), (a, b) -> a.isAfter(b) ? a : b);
+            recent.computeIfAbsent(row.getFactId(), k -> new ArrayList<>()).add(FactUsagePick.builder()
+                    .date(row.getUsedAt().atZone(ZONE).toLocalDate())
+                    .place(FactUsagePlaces.CHAT)
+                    .question(row.getQuestion() == null || row.getQuestion().isBlank() ? null : row.getQuestion())
+                    .build());
+        }
+        recent.replaceAll((id, picks) -> picks.stream()
+                .sorted(Comparator.comparing(FactUsagePick::getDate).reversed()).limit(3).toList());
         return placeCounts.entrySet().stream()
                 .map(e -> response(e.getKey(), e.getValue(), lastUsed.get(e.getKey()), recent.getOrDefault(e.getKey(), List.of())))
                 .sorted(Comparator.comparing(FactUsageResponse::getLastUsedAt).reversed())

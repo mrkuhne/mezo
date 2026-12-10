@@ -33066,6 +33066,21 @@ components:
             degrades a turn).
           items:
             $ref: '#/components/schemas/RecalledMemory'
+        attribution:
+          type: string
+          nullable: true
+          enum:
+            - pending
+            - done
+            - failed
+            - skipped
+          description: >-
+            mezo-r36n9.371 — the post-hoc check of what this answer built on.
+            pending while it runs (a row pending for over 2 minutes reads as
+            failed); done = the recalled memories carry used flags and the used
+            facts are listed as knowledge_fact items; failed = only what was
+            offered is known; skipped (fast mode, blank answer) or absent (older
+            rows) = no check.
         turnUserMessageId:
           type: string
           format: uuid
@@ -33135,6 +33150,18 @@ components:
           description: >-
             Human-readable selection indicator such as old, summary or conflict;
             absent on OLD rows
+        refId:
+          type: string
+          format: uuid
+          nullable: true
+          description: mezo-r36n9.371 — the source row id (the fact id for knowledge_fact)
+        used:
+          type: boolean
+          nullable: true
+          description: >-
+            mezo-r36n9.371 — true when the post-hoc check found the answer built
+            on this memory, false when it was offered but not used; absent until
+            the check is done
     MessageTool:
       type: object
       required:

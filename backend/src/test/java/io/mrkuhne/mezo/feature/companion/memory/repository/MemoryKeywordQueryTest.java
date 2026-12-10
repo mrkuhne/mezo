@@ -28,6 +28,17 @@ class MemoryKeywordQueryTest {
         assertThat(shaped.tsQuery()).startsWith("boglarka | koltozes").doesNotContain("2100", "mai", "&");
     }
 
+    /** mezo-r36n9.371: every query carries an OR-ed content-keyword prune, so the GIN indexes can cut the
+     *  candidate rows before the per-row trigram scoring (348 ms → ~14 ms in production). */
+    @Test
+    void everyQueryCarriesAnOrJoinedContentKeywordPrune() {
+        MemoryKeywordQuery shaped = MemoryKeywordQuery.of("Hogyan aludtam az utóbbi hetekben és mit csináljak hogy jobban pihenjek");
+
+        assertThat(shaped.keywordMode()).isFalse();
+        assertThat(shaped.pruneTsQuery()).contains("aludtam", "hetekben", "pihenjek").contains(" | ")
+                .doesNotContain("&").doesNotContainPattern("(^| )(hogy|az|es|mit)( |$)");
+    }
+
     @Test
     void blankOrPunctuationOnly_isEmpty() {
         assertThat(MemoryKeywordQuery.of("  ").text()).isEmpty();

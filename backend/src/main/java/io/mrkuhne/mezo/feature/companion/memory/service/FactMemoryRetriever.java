@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
+import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalInput;
 import io.mrkuhne.mezo.feature.companion.memory.repository.KnowledgeFactRetrievalQuery;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class FactMemoryRetriever implements MemoryRetriever {
 
     private final KnowledgeFactRetrievalQuery query;
+    private final MemoryPlatformProperties properties;
 
     @Override
     public String name() {
@@ -31,7 +33,10 @@ public class FactMemoryRetriever implements MemoryRetriever {
      *  (fix round 2, FIX A). */
     @Override
     public boolean appliesTo(RetrievalInput input) {
-        return input.sourceKind() == null;
+        // mezo-r36n9.371: the chat recall skips facts — every confirmed fact already rides in the chat prompt, and
+        // these trigram matches crowded every real memory out of the budget (101 facts, 0 memories in production).
+        return input.sourceKind() == null
+                && !properties.recallShapeFor(input.request().consumerPolicy()).skippedRetrievers().contains(name());
     }
 
     @Override

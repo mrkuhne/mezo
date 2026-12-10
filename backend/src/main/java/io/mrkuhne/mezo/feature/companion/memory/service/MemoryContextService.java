@@ -174,12 +174,15 @@ public class MemoryContextService {
         boolean partialFailure =
                 batch.successCount() > 0 && batch.successCount() < batch.attemptedCount();
         int tokenBudget = Math.max(0, boundedTokenBudget(request) - (partialFailure ? (PARTIAL_NOTICE.length() + 2) / 3 : 0));
-        List<FusedCandidate> selected = selector.select(ranked, tokenBudget, request.asOf());
+        MemoryPlatformProperties.RecallShape shape = properties.recallShapeFor(request.consumerPolicy());
+        List<FusedCandidate> selected = selector.select(ranked, tokenBudget, request.asOf(),
+                shape.kindQuotas(), shape.maxItemsPerChatSource());
         boolean reranked = options.reranker()
                 && reranker.shouldRerank(request, candidates, selected);
         if (reranked) {
             ranked = reranker.rerank(ranked);
-            selected = selector.select(ranked, tokenBudget, request.asOf());
+            selected = selector.select(ranked, tokenBudget, request.asOf(),
+                    shape.kindQuotas(), shape.maxItemsPerChatSource());
         }
 
         boolean totalFailure = batch.successCount() == 0 && batch.attemptedCount() > 0;
@@ -259,10 +262,13 @@ public class MemoryContextService {
      */
     private Map<String, List<MemoryCandidate>> aboveRelevanceFloor(
             Map<String, List<MemoryCandidate>> candidates, ConsumerPolicy policy) {
-        if (policy != ConsumerPolicy.SIMILAR_DAYS) {
+        Double floor = policy == ConsumerPolicy.SIMILAR_DAYS
+                ? Double.valueOf(companionProperties.recall().minSimilarity())
+                // mezo-r36n9.371: the chat recall's own floor; null for every other policy
+                : properties.recallShapeFor(policy).minDenseSimilarity();
+        if (floor == null) {
             return candidates;
         }
-        double floor = companionProperties.recall().minSimilarity();
         Map<String, List<MemoryCandidate>> filtered = new LinkedHashMap<>();
         candidates.forEach((retriever, found) -> filtered.put(retriever,
                 DENSE_RETRIEVER.equals(retriever)

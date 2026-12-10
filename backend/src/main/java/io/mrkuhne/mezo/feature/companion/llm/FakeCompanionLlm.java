@@ -724,6 +724,8 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final String FOLLOW_UPS_MARKER_MIRROR = "BOOP_FOLLOW_UPS_V1";
     /** Mirrors {@code CouncilAttribution.MARKER}. */
     public static final String COUNCIL_MARKER_MIRROR = "BOOP_COUNCIL_ATTRIBUTION_V1";
+    /** Mirrors {@code AnswerAttribution.MARKER}. */
+    public static final String ANSWER_ATTRIBUTION_MARKER_MIRROR = "BOOP_ANSWER_ATTRIBUTION_V1";
     /** Scripts a mail answer: {@code [fake-mail:<base64 of the answer>]} anywhere in the user message. */
     private static final Pattern MAIL_SCRIPT = Pattern.compile("\\[fake-mail:([A-Za-z0-9+/=]+)]");
     /** Mirrors ScorePrompt's candidate fence header {@code <<<MAIL id=<uuid>}. */
@@ -1247,6 +1249,14 @@ public class FakeCompanionLlm implements CompanionLlm {
             return "1. Mit egyek ma edzés előtt?\n- Hogyan néz ki a holnapi napom?\n„Mutasd a múlt keddet”\nNegyedik kérdés?";
         }
         // mezo-r36n9.321: council attribution — [fake-council-none] in the question → no view used, else the first
+        // mezo-r36n9.371: answer attribution — [fake-attr-none] → nothing used, [fake-attr-fail] → throws, else the
+        // first memory and the first fact (plus an out-of-range handle the parser must drop)
+        if (systemPrompt.startsWith(ANSWER_ATTRIBUTION_MARKER_MIRROR)) {
+            if (userMessage.contains("[fake-attr-fail]")) {
+                throw new IllegalStateException("fake attribution failure");
+            }
+            return userMessage.contains("[fake-attr-none]") ? "nincs" : "e1, t1, e999";
+        }
         if (systemPrompt.startsWith(COUNCIL_MARKER_MIRROR)) {
             return userMessage.contains("[fake-council-none]") ? "nincs" : "1, 1, 99";
         }

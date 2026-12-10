@@ -17,8 +17,13 @@ import java.util.Set;
  * could not match anyway. A long query is therefore shaped into its {@link #MAX_KEYWORDS} most
  * frequent content words (≥ 3 letters, not a stop word, not a number), OR-ed for full-text and
  * space-joined for trigram — a short query again (~10 ms full-text, ~80 ms trigram in production).
+ *
+ * <p>mezo-r36n9.371: {@link #pruneTsQuery} — the same content keywords OR-ed, for EVERY query (also a plain
+ * chat sentence). The lexical retriever uses it as an index condition so only rows sharing a content word
+ * (or a close word match) are scored; without it a 10+ word chat question scored every active item twice
+ * (348 ms in production, over the 200 ms deadline on every run).
  */
-public record MemoryKeywordQuery(String text, String tsQuery, boolean keywordMode) {
+public record MemoryKeywordQuery(String text, String tsQuery, boolean keywordMode, String pruneTsQuery) {
 
     /** At most this many words keep the query as written. */
     static final int MAX_PLAIN_WORDS = 8;
@@ -31,7 +36,7 @@ public record MemoryKeywordQuery(String text, String tsQuery, boolean keywordMod
 
     /** Folded (lowercase, accent-free) Hungarian function words and dump-label noise. */
     private static final Set<String> STOP_WORDS = java.util.stream.Stream.of(
-            "akkor", "egy", "ami", "aki", "nem", "igen", "ezt", "ora", "het", "napja", "fel", "alatt", "amely", "amelyek", "amikor", "amit", "annak", "arra", "attol", "azert",
+            "akkor", "egy", "mit", "hogyan", "miert", "mikor", "milyen", "jobban", "ami", "aki", "nem", "igen", "ezt", "ora", "het", "napja", "fel", "alatt", "amely", "amelyek", "amikor", "amit", "annak", "arra", "attol", "azert",
             "azok", "azon", "azt", "bele", "csak", "eddig", "egyik", "egyes", "elott", "ember", "eppen",
             "ezek", "ezert", "ezzel", "hogy", "illetve", "itt", "kell", "kozott", "lesz", "lett", "maga",
             "meg", "mellett", "mert", "mind", "minden", "mint", "mivel", "most", "nagyon", "neki", "nekem",
@@ -46,11 +51,21 @@ public record MemoryKeywordQuery(String text, String tsQuery, boolean keywordMod
                 .filter(word -> !word.isBlank())
                 .toList();
         if (words.isEmpty()) {
-            return new MemoryKeywordQuery("", "", false);
+            return new MemoryKeywordQuery("", "", false, "");
         }
+        List<String> keywords = keywords(words);
+        String prune = String.join(" | ", keywords);
         if (words.size() <= MAX_PLAIN_WORDS || folded.length() <= MAX_PLAIN_CHARS) {
-            return new MemoryKeywordQuery(folded, folded, false);
+            return new MemoryKeywordQuery(folded, folded, false, prune);
         }
+        if (keywords.isEmpty()) {
+            return new MemoryKeywordQuery("", "", true, "");
+        }
+        return new MemoryKeywordQuery(String.join(" ", keywords), prune, true, prune);
+    }
+
+    /** The most frequent content words (≥ 3 letters, not a stop word, not a number), first occurrence breaking ties. */
+    private static List<String> keywords(List<String> words) {
         Map<String, int[]> counts = new LinkedHashMap<>(); // word -> {count, firstPosition}
         for (int i = 0; i < words.size(); i++) {
             String word = words.get(i);
@@ -60,16 +75,12 @@ public record MemoryKeywordQuery(String text, String tsQuery, boolean keywordMod
             int position = i;
             counts.computeIfAbsent(word, w -> new int[] {0, position})[0]++;
         }
-        List<String> keywords = counts.entrySet().stream()
+        return counts.entrySet().stream()
                 .sorted(Comparator.<Map.Entry<String, int[]>>comparingInt(e -> -e.getValue()[0])
                         .thenComparingInt(e -> e.getValue()[1]))
                 .limit(MAX_KEYWORDS)
                 .map(Map.Entry::getKey)
                 .toList();
-        if (keywords.isEmpty()) {
-            return new MemoryKeywordQuery("", "", true);
-        }
-        return new MemoryKeywordQuery(String.join(" ", keywords), String.join(" | ", keywords), true);
     }
 
     /** The tsquery constructor for {@code :tsQuery}: OR-ed keywords need {@code to_tsquery}; a

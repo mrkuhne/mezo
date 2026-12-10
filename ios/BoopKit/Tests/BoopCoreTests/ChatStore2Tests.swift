@@ -294,7 +294,7 @@ struct ChatTurnMemoryTests {
         let before = await tries.log.count
         await s.pollFollowUps(threadId: "t1", answerId: "a1")
         #expect(s.messages.first(where: { $0.id == "a1" })?.followUps == ["És holnap?"])
-        #expect(await tries.log.count - before <= 3)
+        #expect(await tries.log.count - before <= 4)  // four tries since mezo-r36n9.371
     }
 
     @Test func testPollFollowUps_bringsTheExpertsViewsOntoTheAnswer() async {
@@ -314,6 +314,101 @@ struct ChatTurnMemoryTests {
         #expect(s.messages.first(where: { $0.id == "a1" })?.council.isEmpty == true)
         await s.pollFollowUps(threadId: "t1", answerId: "a1")
         #expect(s.messages.first(where: { $0.id == "a1" })?.council == [line])
+    }
+
+    // mezo-r36n9.371 — what the answer built on
+    @Test func testMessage_mapsUsedAndAttribution() throws {
+        let json = #"{"id":"a1","role":"assistant","content":"Válasz","attribution":"done","recalled":[{"kind":"journal_entry","label":"Napló","gist":"Futás után jól aludtam.","similarity":0.8,"used":true,"retrievalResultId":"r1"},{"kind":"chat_turn","label":"Beszélgetés","gist":"Fáradt vagyok.","similarity":0.6,"used":false,"retrievalResultId":"r2"},{"kind":"knowledge_fact","label":"train","gist":"Hetente háromszor röplabdázom.","similarity":1}]}"#
+        let m = ChatMapping.message(try JSONDecoder().decode(ChatWireMessage.self, from: Data(json.utf8)))
+        #expect(m.builtOnMemories.map(\.id) == ["r1"])
+        #expect(m.receivedMemories.map(\.id) == ["r2"])
+        #expect(m.showsFacts)
+        #expect(!m.isLegacy)
+    }
+
+    @Test func testMessage_legacyAnswerRendersAsBefore() throws {
+        let json = #"{"id":"a1","role":"assistant","content":"Válasz","recalled":[{"kind":"journal_entry","label":"Napló","gist":"Fáradt voltam.","similarity":0.8},{"kind":"knowledge_fact","label":"life","gist":"Budapesten élek.","similarity":0.5}]}"#
+        let m = ChatMapping.message(try JSONDecoder().decode(ChatWireMessage.self, from: Data(json.utf8)))
+        #expect(m.isLegacy)
+        #expect(m.builtOnMemories.isEmpty)
+        #expect(m.receivedMemories.count == 1)
+        #expect(m.showsFacts)
+    }
+
+    @Test func testMessage_failedHidesFactsKeepsReceived() throws {
+        let json = #"{"id":"a1","role":"assistant","content":"Válasz","attribution":"failed","recalled":[{"kind":"journal_entry","label":"Napló","gist":"Fáradt voltam.","similarity":0.8}]}"#
+        let m = ChatMapping.message(try JSONDecoder().decode(ChatWireMessage.self, from: Data(json.utf8)))
+        #expect(!m.showsFacts)
+        #expect(m.receivedMemories.count == 1)
+        #expect(m.builtOnMemories.isEmpty)
+    }
+
+    @Test func testPollFollowUps_bringsTheAttributionOntoTheAnswerAndStops() async {
+        let todayTitle = ChatStore2.title(of: .now, .current)
+        let tries = ChatCalls()
+        let line = ChatCouncilLine(expert: "Edző", verdict: "Este jobban bírja.")
+        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: todayTitle, daily: true, web: false, lastAt: .now)] },
+                          create: { _ in throw PlanFetchError.server },
+                          messages: { _ in
+                              await tries.add("read")
+                              let ready = await tries.log.count >= 3
+                              let memory = ChatMemory(id: "r1", kind: "journal_entry", label: "Napló", gist: "Futás.",
+                                                      occurredOn: nil, match: 80, runId: "run", resultId: "r1",
+                                                      used: ready ? true : nil)
+                              return [ChatMessage(id: "a1", mine: false, text: "Válasz", memories: [memory],
+                                                  facts: ready ? ["Hetente háromszor röplabdázom."] : [],
+                                                  council: [line], followUps: ["És holnap?"],
+                                                  attribution: ready ? "done" : "pending")]
+                          },
+                          send: { _, _, _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.openDaily()
+        let before = await tries.log.count
+        await s.pollFollowUps(threadId: "t1", answerId: "a1")
+        let a = s.messages.first(where: { $0.id == "a1" })
+        #expect(a?.attribution == "done")
+        #expect(a?.builtOnMemories.map(\.id) == ["r1"])
+        #expect(a?.facts == ["Hetente háromszor röplabdázom."])
+        #expect(await tries.log.count - before <= 4)  // stops once settled (open may poll alongside)
+    }
+
+    @Test func testPollFollowUps_givesUpOnAForeverPendingCheck() async {
+        let todayTitle = ChatStore2.title(of: .now, .current)
+        let tries = ChatCalls()
+        let line = ChatCouncilLine(expert: "Edző", verdict: "Este jobban bírja.")
+        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: todayTitle, daily: true, web: false, lastAt: .now)] },
+                          create: { _ in throw PlanFetchError.server },
+                          messages: { _ in
+                              await tries.add("read")
+                              return [ChatMessage(id: "a1", mine: false, text: "Válasz", council: [line],
+                                                  followUps: ["És holnap?"], attribution: "pending")]
+                          },
+                          send: { _, _, _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.openDaily()
+        let before = await tries.log.count
+        await s.pollFollowUps(threadId: "t1", answerId: "a1")
+        #expect(await tries.log.count - before >= 4)
+        // review fix: a check that never settles reads as failed on the phone, so the offered memories show
+        #expect(s.messages.first(where: { $0.id == "a1" })?.attribution == "failed")
+    }
+
+    @Test func testOpen_pollsAnAnswerWhoseCheckIsStillPending() async {
+        let todayTitle = ChatStore2.title(of: .now, .current)
+        let tries = ChatCalls()
+        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: todayTitle, daily: true, web: false, lastAt: .now)] },
+                          create: { _ in throw PlanFetchError.server },
+                          messages: { _ in
+                              await tries.add("read")
+                              let ready = await tries.log.count >= 2
+                              return [ChatMessage(id: "a1", mine: false, text: "Válasz", followUps: ["És holnap?"],
+                                                  attribution: ready ? "done" : "pending")]
+                          },
+                          send: { _, _, _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.openDaily()
+        for _ in 0..<50 where s.messages.first?.attribution != "done" { await Task.yield() }
+        #expect(s.messages.first(where: { $0.id == "a1" })?.attribution == "done")
     }
 
     @Test func testMessage_splitsTheExpertsViewsFromTheMemories() throws {

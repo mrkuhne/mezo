@@ -145,7 +145,8 @@ class ChatServiceAmbientRecallIT extends AbstractIntegrationTest {
         assertThat(answer.getRefs()).isEmpty();
         // W3.1b: a failed recall discloses nothing — [] on the wire, null on the row
         assertThat(answer.getRecalled()).isEmpty();
-        assertThat(lastAssistantRow(conversation.getId(), userId).getRecalledMemories()).isNull();
+        // mezo-r36n9.371: the row carries only the attribution status, no items
+        assertThat(lastAssistantRow(conversation.getId(), userId).getRecalledMemories().items()).isEmpty();
         assertThat(messageRepository
                 .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversation.getId(), userId))
                 .hasSize(2);
@@ -176,7 +177,8 @@ class ChatServiceAmbientRecallIT extends AbstractIntegrationTest {
         assertThat(answer.getDegraded()).isFalse();
         assertThat(answer.getRefs()).isEmpty();
         assertThat(answer.getRecalled()).isEmpty();
-        assertThat(lastAssistantRow(conversation.getId(), userId).getRecalledMemories()).isNull();
+        // mezo-r36n9.371: the row carries only the attribution status, no items
+        assertThat(lastAssistantRow(conversation.getId(), userId).getRecalledMemories().items()).isEmpty();
         // both rows COMMITTED — the turn survived the failed ANN statement
         assertThat(messageRepository
                 .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversation.getId(), userId))

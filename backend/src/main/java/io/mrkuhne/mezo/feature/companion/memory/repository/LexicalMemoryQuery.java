@@ -26,7 +26,7 @@ public class LexicalMemoryQuery {
 
     private static final String SAVEPOINT_NAME = "memory_lexical_retrieval";
     private static final String SQL_HEAD = """
-        with scored as (
+        with scored as materialized (
             select i.id as item_id, i.source_id, i.source_kind,
                    coalesce(i.title, i.source_kind) as label, i.content, i.occurred_on, i.salience,
                    source_message.conversation_id as diversity_group_id,
@@ -41,6 +41,7 @@ public class LexicalMemoryQuery {
               and (i.valid_from is null or i.valid_from <= :asOf)
               and (i.valid_to is null or i.valid_to >= :asOf)
               and i.occurred_on <= :asOf
+              and (%PRUNE% :query <% i.search_text)
         """ + " and " + MemorySourceVisibilitySql.predicate("i", "userId") + "\n";
     private static final String EXCLUDE_CONVERSATION = """
               and not (i.source_kind = 'chat_turn' and exists (
@@ -88,7 +89,14 @@ public class LexicalMemoryQuery {
                 .addValue("tsQuery", shaped.tsQuery())
                 .addValue("asOf", asOf)
                 .addValue("candidateLimit", candidateLimit);
-        StringBuilder sql = new StringBuilder(SQL_HEAD.replace("%TSQUERY%", shaped.tsQuerySql()));
+        // mezo-r36n9.371: the GIN indexes prune to rows sharing a content keyword or a close word match
+        // BEFORE the per-row scoring (348 ms → ~14 ms on the owner's items in production).
+        String prune = "";
+        if (!shaped.pruneTsQuery().isEmpty()) {
+            params.addValue("pruneTsQuery", shaped.pruneTsQuery());
+            prune = "i.search_vector @@ to_tsquery('simple', :pruneTsQuery) or";
+        }
+        StringBuilder sql = new StringBuilder(SQL_HEAD.replace("%TSQUERY%", shaped.tsQuerySql()).replace("%PRUNE%", prune));
         if (conversationId != null) {
             params.addValue("conversationId", conversationId);
             sql.append(EXCLUDE_CONVERSATION);
