@@ -179,6 +179,21 @@ public class KnowledgeFactService {
     }
 
     /**
+     * „Így van" (mezo-r36n9.319): the owner confirms the fact is still true — one more reinforcement,
+     * stamped as his own confirmation. His own act, so the learning pause does not gate it.
+     */
+    @Transactional
+    public KnowledgeFactResponse confirm(UUID userId, UUID factId) {
+        KnowledgeFactEntity fact = getOwned(userId, factId);
+        Instant now = Instant.now();
+        fact.setReinforcementCount(fact.getReinforcementCount() + 1);
+        fact.setLastReinforcedAt(now);
+        fact.setOwnerConfirmedAt(now);
+        return mapper.toKnowledgeFactResponse(
+                repository.save(fact), null, citedWeeksOf(citedWeeks(userId), factId));
+    }
+
+    /**
      * S9 final-review I1 (mezo-d6ivw.10): reviving a merged-away fact is an UNDO — the pair
      * {revived, survivor} goes into the once-ever merge ledger (kind 'auto') BEFORE
      * {@code unmute()} clears the link, so no later weekly sweep folds it back in. Idempotent.

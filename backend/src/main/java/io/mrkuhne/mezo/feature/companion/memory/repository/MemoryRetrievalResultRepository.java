@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.memory.repository;
 
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryRetrievalResultEntity;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -45,4 +46,60 @@ public interface MemoryRetrievalResultRepository extends JpaRepository<MemoryRet
             """, nativeQuery = true)
     List<MemoryRetrievalRunCountRow> countByRunIds(
             @Param("createdBy") UUID createdBy, @Param("runIds") Collection<UUID> runIds);
+
+    /**
+     * mezo-r36n9.319 („Legutóbb ehhez kellett"): how often each of the owner's live facts was
+     * actually SELECTED into a prompt since {@code since}, bucketed by the run's consumer policy and
+     * whether the run was the nightly day-summary's own extraction query.
+     */
+    @Query(value = """
+            select r.candidate_ref_id as factId,
+                   p.consumer_policy as consumerPolicy,
+                   starts_with(btrim(p.raw_query), 'NAPI ÖSSZEFOGLALÓ') as daySummary,
+                   count(*) as picks,
+                   max(p.created_at) as lastUsedAt
+            from memory_retrieval_result r
+            join memory_retrieval_run p on p.id = r.run_id and p.created_by = r.created_by
+            join knowledge_fact f on f.id = r.candidate_ref_id and f.created_by = r.created_by
+            where r.created_by = :createdBy
+              and r.candidate_kind = 'knowledge_fact'
+              and r.selected = true
+              and r.is_deleted = false
+              and p.is_deleted = false
+              and f.is_deleted = false
+              and p.created_at >= :since
+            group by r.candidate_ref_id, p.consumer_policy, starts_with(btrim(p.raw_query), 'NAPI ÖSSZEFOGLALÓ')
+            """, nativeQuery = true)
+    List<FactUsageCountRow> countFactUsage(
+            @Param("createdBy") UUID createdBy, @Param("since") Instant since);
+
+    /** The newest three selected picks of every used fact — same window and filters as the aggregate. */
+    @Query(value = """
+            select ranked.fact_id as factId,
+                   ranked.consumer_policy as consumerPolicy,
+                   ranked.query_head as queryHead,
+                   ranked.used_at as usedAt
+            from (
+                select r.candidate_ref_id as fact_id,
+                       p.consumer_policy as consumer_policy,
+                       left(btrim(p.raw_query), 120) as query_head,
+                       p.created_at as used_at,
+                       row_number() over (partition by r.candidate_ref_id
+                                          order by p.created_at desc, r.id) as rn
+                from memory_retrieval_result r
+                join memory_retrieval_run p on p.id = r.run_id and p.created_by = r.created_by
+                join knowledge_fact f on f.id = r.candidate_ref_id and f.created_by = r.created_by
+                where r.created_by = :createdBy
+                  and r.candidate_kind = 'knowledge_fact'
+                  and r.selected = true
+                  and r.is_deleted = false
+                  and p.is_deleted = false
+                  and f.is_deleted = false
+                  and p.created_at >= :since
+            ) ranked
+            where ranked.rn <= 3
+            order by ranked.fact_id, ranked.used_at desc
+            """, nativeQuery = true)
+    List<FactUsagePickRow> recentFactPicks(
+            @Param("createdBy") UUID createdBy, @Param("since") Instant since);
 }

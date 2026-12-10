@@ -59,7 +59,7 @@ struct PreviewTransport: ClientTransport {
             return (HTTPResponse(status: .badRequest), nil)
         }
         var sent = ""
-        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo"] + Self.foodWriteOps + Self.testadatokWriteOps).contains(operationID), let body {
+        if (["setSessionTime", "addFocus", "sendMessage", "changeWorkoutExercise", "putGymProfile", "setExerciseVideo", "updateFact", "updatePersonFact"] + Self.foodWriteOps + Self.testadatokWriteOps).contains(operationID), let body {
             sent = String(decoding: try await Data(collecting: body, upTo: 1 << 16), as: UTF8.self)
         }
         // `-previewOffline YES` cuts the Testadatok reads and writes too (the page shows its cache and its age)
@@ -67,6 +67,11 @@ struct PreviewTransport: ClientTransport {
             throw URLError(.notConnectedToInternet)
         }
         if let reply = Self.testadatokReply(operationID, request, sent: sent) { return reply }
+        // „Mit tud rólam Boop” (mezo-r36n9.319): `-tudas offline` / `-previewOffline YES` cut it off
+        if TudasPreview.ops.contains(operationID) {
+            if TudasPreview.state == "offline" || UserDefaults.standard.bool(forKey: "previewOffline") { throw URLError(.notConnectedToInternet) }
+            if let reply = TudasPreview.reply(operationID, request, sent: sent) { return reply }
+        }
         if let reply = Self.dayReviewReply(operationID, request) { return reply }
         if let reply = Self.morningReply(operationID, request, sent: sent) { return reply }
         if let reply = Self.chatReply(operationID, sent: sent) { return reply }

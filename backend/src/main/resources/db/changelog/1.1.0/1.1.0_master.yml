@@ -778,3 +778,23 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: drop table chat_photo_upload; alter table ai_message drop column file_id; drop table chat_file;
+  - changeSet:
+      id: "1.1.0:202612101500_mezo-r36n9.319_knowledge_portrait"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612101500_mezo-r36n9.319_knowledge_portrait.sql
+      rollback:
+        - sql:
+            sql: drop table knowledge_portrait;
+  - changeSet:
+      id: "1.1.0:202612101501_mezo-r36n9.319_fact_owner_confirmed"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612101501_mezo-r36n9.319_fact_owner_confirmed.sql
+      rollback:
+        - sql:
+            sql: alter table knowledge_fact drop column owner_confirmed_at;

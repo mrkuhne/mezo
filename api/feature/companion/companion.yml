@@ -746,6 +746,81 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/portrait:
+    get:
+      tags: [Companion]
+      operationId: getKnowledgePortrait
+      summary: >-
+        mezo-r36n9.319 — „Mit tud rólam Boop": a short Boop-voice portrait of the owner plus the
+        topic groups the facts are shelved into. Regenerated on read when the facts changed
+        (stored per user); fewer than 3 usable facts → null text and no groups, no model call.
+        A model failure keeps the stored portrait (or null / empty) — never a 5xx.
+      responses:
+        '200':
+          description: The portrait
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KnowledgePortraitResponse' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/fact/{factId}/confirm:
+    post:
+      tags: [Companion]
+      operationId: confirmFact
+      summary: >-
+        mezo-r36n9.319 — „Így van": the owner confirms a fact is still true. Adds one to the
+        reinforcement count and stamps lastReinforcedAt and ownerConfirmedAt. Not gated by the
+        learning pause (it is the owner's own act).
+      parameters:
+        - name: factId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The confirmed fact
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KnowledgeFactResponse' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Fact not found (or owned by someone else)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/fact/usage:
+    get:
+      tags: [Companion]
+      operationId: getFactUsage
+      summary: >-
+        mezo-r36n9.319 — „Legutóbb ehhez kellett": how often and where Boop actually used each of
+        the owner's facts in the last N days (only picks that reached a prompt). Facts never used
+        in the window are absent.
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 90, default: 30 }
+      responses:
+        '200':
+          description: One entry per used fact
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FactUsageResponse' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
   /api/companion/fact/candidate:
     get:
       tags: [Companion]
@@ -1714,7 +1789,56 @@ components:
             összevontam egy hasonló ténnyel (S9). Null, ha bekapcsolt.
         mutedAt: { type: string, format: date-time, nullable: true, description: 'S6 — mikor hallgattatták el; null, ha bekapcsolt vagy S6 előtti némítás.' }
         supersededBy: { type: string, format: uuid, nullable: true, description: 'S6 — a tény, ami felülírta (drift-megerősítés).' }
+        ownerConfirmedAt: { type: string, format: date-time, nullable: true, description: 'mezo-r36n9.319 — when the owner last tapped „Így van”; null if never.' }
         provenance: { $ref: '#/components/schemas/KnowledgeFactProvenance' }
+    KnowledgePortraitResponse:
+      type: object
+      required: [groups]
+      properties:
+        text: { type: string, nullable: true, description: '3-4 Hungarian sentences in Boop''s voice; null when there are fewer than 3 usable facts or nothing was ever generated.' }
+        groups:
+          type: array
+          items: { $ref: '#/components/schemas/PortraitGroupResponse' }
+        generatedAt: { type: string, format: date-time, nullable: true }
+    PortraitGroupResponse:
+      type: object
+      required: [topic, name, art, factIds]
+      properties:
+        topic: { type: string, description: "'health' | 'train' | 'fuel' | 'life'" }
+        name: { type: string, description: 'Short everyday group name (1-24 chars).' }
+        art: { type: string, description: 'A drawn-asset name from the allow-list; unknown names come back as ikon-facts.' }
+        factIds:
+          type: array
+          items: { type: string, format: uuid }
+    FactUsageResponse:
+      type: object
+      required: [factId, total, places, recent]
+      properties:
+        factId: { type: string, format: uuid }
+        total: { type: integer }
+        places: { $ref: '#/components/schemas/FactUsagePlaceCounts' }
+        lastUsedAt: { type: string, format: date-time, nullable: true }
+        recent:
+          type: array
+          description: The 3 newest picks, newest first.
+          items: { $ref: '#/components/schemas/FactUsagePick' }
+    FactUsagePlaceCounts:
+      type: object
+      required: [morning, chat, weekly, learning, background, daySummary]
+      properties:
+        morning: { type: integer }
+        chat: { type: integer }
+        weekly: { type: integer }
+        learning: { type: integer }
+        background: { type: integer }
+        daySummary: { type: integer }
+    FactUsagePick:
+      type: object
+      required: [date, place]
+      properties:
+        date: { type: string, format: date }
+        place: { type: string, description: "'morning' | 'chat' | 'weekly' | 'learning' | 'background' | 'daySummary'" }
+        question: { type: string, nullable: true, description: 'Chat only: the owner''s own question (at most 120 chars); null otherwise.' }
     KnowledgeFactProvenance:
       type: object
       description: >-

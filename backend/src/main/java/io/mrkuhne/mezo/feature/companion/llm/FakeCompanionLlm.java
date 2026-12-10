@@ -656,6 +656,39 @@ public class FakeCompanionLlm implements CompanionLlm {
     private final java.util.concurrent.atomic.AtomicInteger penzSmsCalls = new java.util.concurrent.atomic.AtomicInteger();
     public int penzSmsCallCount() { return penzSmsCalls.get(); }
 
+    /** Mirror of {@code PortraitPrompt.MARKER} ("Mit tud rólam Boop", mezo-r36n9.319) — LITERAL, like the other mirrors. */
+    public static final String PORTRAIT_PROMPT_MARKER_MIRROR = "[[PORTRAIT]]";
+    /** A fact text carrying this makes the portrait answer non-JSON garbage (the degrade tests). */
+    public static final String PORTRAIT_GARBAGE = "[[PORTRAIT-GARBAGE]]";
+    /** The fixed portrait paragraph of the unscripted answer. */
+    public static final String PORTRAIT_CANNED_TEXT =
+            "Úgy látom, a rendszeresség fontos neked. Az edzés és az étkezés is a napod fix része. Büszke lehetsz a kitartásodra.";
+    /** One fact line of the portrait user message: {@code FACT <uuid> | <category> | <text>}. */
+    private static final Pattern PORTRAIT_FACT_LINE =
+            Pattern.compile("(?m)^FACT ([0-9a-fA-F-]{36}) \\| (health|train|fuel|life) \\|");
+    private final java.util.concurrent.atomic.AtomicInteger portraitCalls = new java.util.concurrent.atomic.AtomicInteger();
+    private volatile String lastPortraitUserMessage;
+    public int portraitCallCount() { return portraitCalls.get(); }
+    public String lastPortraitUserMessage() { return lastPortraitUserMessage; }
+
+    /** The canned portrait: the fixed text and ONE group per topic holding that topic's fact ids. */
+    private String portraitAnswer(String userMessage) {
+        if (userMessage.contains(PORTRAIT_GARBAGE)) {
+            return "Sajnálom, ezt most nem tudom JSON-ban megadni.";
+        }
+        java.util.Map<String, java.util.List<String>> byTopic = new java.util.LinkedHashMap<>();
+        var matcher = PORTRAIT_FACT_LINE.matcher(userMessage);
+        while (matcher.find()) {
+            byTopic.computeIfAbsent(matcher.group(2), k -> new java.util.ArrayList<>()).add(matcher.group(1));
+        }
+        String groups = byTopic.entrySet().stream()
+                .map(e -> "{\"topic\":\"" + e.getKey() + "\",\"name\":\"Teszt " + e.getKey()
+                        + "\",\"art\":\"ikon-facts\",\"factIds\":[\""
+                        + String.join("\",\"", e.getValue()) + "\"]}")
+                .collect(java.util.stream.Collectors.joining(","));
+        return "{\"text\":\"" + PORTRAIT_CANNED_TEXT + "\",\"groups\":[" + groups + "]}";
+    }
+
     /** Mirror of penz DigestPrompt.MARKER (Boop Pénz L6, mezo-r36n9.104) — LITERAL, like the SMS mirror. */
     public static final String PENZ_DIGEST_MARKER_MIRROR = "BOOP_PENZ_DIGEST_V1";
     /** Scripts the digest answer: {@code [fake-penz-digest:<base64 of the JSON answer>]} anywhere in the user message. */
@@ -1115,6 +1148,11 @@ public class FakeCompanionLlm implements CompanionLlm {
         }
         if (userMessage.contains(FAIL_COMPLETE) || systemPrompt.contains(FAIL_COMPLETE)) {
             throw new IllegalStateException("FAKE-LLM forced complete failure");
+        }
+        if (systemPrompt.startsWith(PORTRAIT_PROMPT_MARKER_MIRROR)) {
+            portraitCalls.incrementAndGet();
+            lastPortraitUserMessage = userMessage;
+            return portraitAnswer(userMessage);
         }
         if (systemPrompt.startsWith(CAPACITY_SCORE_MARKER_MIRROR)) {
             capacityScoreCalls.incrementAndGet();

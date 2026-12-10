@@ -1,0 +1,148 @@
+import Foundation
+import Testing
+@testable import BoopCore
+
+private let tudasNow = ISO8601DateFormatter().date(from: "2026-12-10T12:00:00Z")!
+
+@MainActor
+struct TudasStoreTests {
+    static let facts = """
+    [{"id":"f1","factText":"Korán kelsz.","category":"life","source":"chat","createdAt":"2026-11-01T06:00:00Z"},
+     {"id":"f2","factText":"Fáj a térd.","category":"health","source":"chat","createdAt":"2026-11-02T06:00:00Z"}]
+    """
+
+    static func stubbed(_ stub: StubTransport, facts: String = facts) {
+        stub.on("listFacts", .json(200, facts))
+        stub.on("getPeopleBootstrap", .json(200, #"{"persons":[]}"#))
+        stub.on("getKnowledgePortrait", .json(200, #"{"text":"Korán kelő vagy.","groups":[]}"#))
+        stub.on("getFactUsage", .json(200, "[]"))
+    }
+
+    static func store(_ stub: StubTransport, cache: ServerCache? = nil) -> TudasStore {
+        TudasStore(client: TudasClientTests.client(stub), cache: cache, clock: { tudasNow })
+    }
+
+    static func tempCache() -> ServerCache {
+        ServerCache(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    }
+
+    @Test func cacheShowsFirstThenOfflineKeepsItReadOnly() async {
+        let cache = Self.tempCache()
+        let online = StubTransport(); Self.stubbed(online)
+        let first = Self.store(online, cache: cache)
+        await first.load()
+        #expect(first.page?.factCount == 2 && first.state == .ready)
+
+        let offline = StubTransport()
+        for op in ["listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage"] {
+            offline.on(op, .fail(URLError(.notConnectedToInternet)))
+        }
+        let second = Self.store(offline, cache: cache)
+        await second.load()
+        #expect(second.page?.portrait == "Korán kelő vagy.")
+        #expect(second.state == .offline)
+        #expect(second.canWrite == false)
+    }
+
+    @Test func portraitFailureStillBuildsPage() async {
+        let stub = StubTransport()
+        stub.on("listFacts", .json(200, Self.facts))
+        stub.on("getPeopleBootstrap", .json(200, #"{"persons":[]}"#))
+        stub.on("getKnowledgePortrait", .status(500))
+        stub.on("getFactUsage", .status(404))
+        let s = Self.store(stub)
+        await s.load()
+        #expect(s.page?.factCount == 2)
+        #expect(s.page?.portrait == nil)
+        #expect(s.page?.hasUsage == false)
+    }
+
+    @Test func forgetHidesThenCommits() async {
+        let stub = StubTransport(); Self.stubbed(stub)
+        let s = Self.store(stub)
+        await s.load()
+        s.forget(factID: "f1")
+        #expect(s.page?.factCount == 1)
+        #expect(!stub.ops.contains("forgetFact"))
+        stub.on("forgetFact", .status(204))
+        await s.commitPendingForgets()
+        #expect(stub.ops.filter { $0 == "forgetFact" }.count == 1)
+        #expect(s.page?.factCount == 1)
+        #expect(!s.hasPendingForgets)
+    }
+
+    @Test func undoRestoresWithoutRequest() async {
+        let stub = StubTransport(); Self.stubbed(stub)
+        let s = Self.store(stub)
+        await s.load()
+        s.forget(factID: "f2")
+        s.undoForget(factID: "f2")
+        await s.commitPendingForgets()
+        #expect(s.page?.factCount == 2)
+        #expect(!stub.ops.contains("forgetFact"))
+    }
+
+    @Test func confirmIsOptimisticAndRollsBack() async {
+        let stub = StubTransport(); Self.stubbed(stub)
+        let s = Self.store(stub)
+        await s.load()
+        #expect(s.page?.reviewQueue.count == 2)
+        stub.on("confirmFact", .status(500))
+        let ok = await s.confirm(factID: "f1")
+        #expect(!ok)
+        #expect(s.page?.reviewQueue.count == 2)
+        stub.on("confirmFact", .json(200, #"{"id":"f1","factText":"Korán kelsz.","category":"life","source":"chat","reinforcementCount":1,"ownerConfirmedAt":"2026-12-10T12:00:00Z"}"#))
+        #expect(await s.confirm(factID: "f1"))
+        #expect(s.page?.reviewQueue.map(\.fact.id) == ["f2"])
+    }
+
+    @Test func editErrorReturnsMessage() async {
+        let stub = StubTransport(); Self.stubbed(stub)
+        let s = Self.store(stub)
+        await s.load()
+        stub.on("updateFact", .status(400))
+        let line = await s.edit(factID: "f1", text: "x")
+        #expect(line?.contains("500 betű") == true)
+        #expect(await s.edit(factID: "f1", text: "   ") == "Írj be valamit.")
+    }
+}
+
+@MainActor
+struct TudasStoreRaceTests {
+    @Test func forgottenFactStaysGoneAfterAnOlderLoad() async {
+        let stub = StubTransport(); TudasStoreTests.stubbed(stub)
+        let s = TudasStoreTests.store(stub)
+        await s.load()
+        s.forget(factID: "f1")
+        stub.on("forgetFact", .status(204))
+        await s.commitPendingForgets()
+        // a load the server answered before the DELETE still lists f1
+        TudasStoreTests.stubbed(stub)
+        await s.load(force: true)
+        #expect(s.page?.factCount == 1)
+    }
+
+    @Test func personFactGoneAfterNotFound() async {
+        let stub = StubTransport()
+        stub.on("listFacts", .json(200, TudasStoreTests.facts))
+        stub.on("getPeopleBootstrap", .json(200, #"{"persons":[{"id":"p","name":"Anna","facts":[{"id":"x","personId":"p","factText":"Vega."}]}]}"#))
+        stub.on("getKnowledgePortrait", .json(200, #"{"text":null,"groups":[]}"#))
+        stub.on("getFactUsage", .json(200, "[]"))
+        let s = TudasStoreTests.store(stub)
+        await s.load()
+        s.forget(factID: "x", personID: "p")
+        stub.on("undoPersonFact", .status(404))
+        await s.commitPendingForgets()
+        #expect(s.page?.people.first?.facts.isEmpty == true)
+    }
+
+    @Test func serverErrorWithCacheKeepsWrites() async {
+        let stub = StubTransport(); TudasStoreTests.stubbed(stub)
+        let s = TudasStoreTests.store(stub)
+        await s.load()
+        for op in ["listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage"] { stub.on(op, .status(500)) }
+        await s.load(force: true)
+        #expect(s.canWrite)
+        #expect(s.state == .failed)
+    }
+}

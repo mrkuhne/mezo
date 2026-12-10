@@ -19,7 +19,9 @@ import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
 import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
 import io.mrkuhne.mezo.api.dto.ForgetLearnedRequest;
 import io.mrkuhne.mezo.api.dto.ForgetLearnedResponse;
+import io.mrkuhne.mezo.api.dto.FactUsageResponse;
 import io.mrkuhne.mezo.api.dto.KnowledgeFactResponse;
+import io.mrkuhne.mezo.api.dto.KnowledgePortraitResponse;
 import io.mrkuhne.mezo.api.dto.MemoryItemResponse;
 import io.mrkuhne.mezo.api.dto.MemoryLlmUsageResponse;
 import io.mrkuhne.mezo.api.dto.MemoryOverviewResponse;
@@ -39,6 +41,7 @@ import io.mrkuhne.mezo.feature.companion.service.ChatForgetService;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.ConversationService;
 import io.mrkuhne.mezo.feature.companion.service.FactCandidateService;
+import io.mrkuhne.mezo.feature.companion.service.FactUsageService;
 import io.mrkuhne.mezo.feature.companion.service.ForgetService;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
 import io.mrkuhne.mezo.feature.companion.service.MemoryObservatoryService;
@@ -46,6 +49,7 @@ import io.mrkuhne.mezo.feature.companion.service.PatternMonitorService;
 import io.mrkuhne.mezo.feature.companion.service.PatternPairDetailService;
 import io.mrkuhne.mezo.feature.companion.service.PatternService;
 import io.mrkuhne.mezo.feature.companion.service.TurnMemoryService;
+import io.mrkuhne.mezo.feature.companion.service.portrait.KnowledgePortraitService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.security.CurrentUserId;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +68,8 @@ public class CompanionController implements CompanionApi {
     private final ConversationService conversationService;
     private final ChatService chatService;
     private final KnowledgeFactService knowledgeFactService;
+    private final KnowledgePortraitService knowledgePortraitService;
+    private final FactUsageService factUsageService;
     private final ForgetService forgetService;
     private final FactCandidateService factCandidateService;
     private final PatternService patternService;
@@ -176,6 +182,21 @@ public class CompanionController implements CompanionApi {
     @Override
     public KnowledgeFactResponse updateFact(UUID factId, UpdateFactRequest request) {
         return knowledgeFactService.update(currentUserId.get(), factId, request);
+    }
+
+    @Override
+    public KnowledgePortraitResponse getKnowledgePortrait() {
+        return knowledgePortraitService.get(currentUserId.get());
+    }
+
+    @Override
+    public KnowledgeFactResponse confirmFact(UUID factId) {
+        return knowledgeFactService.confirm(currentUserId.get(), factId);
+    }
+
+    @Override
+    public List<FactUsageResponse> getFactUsage(Integer days) {
+        return factUsageService.usage(currentUserId.get(), days == null ? 30 : days);
     }
 
     @Override

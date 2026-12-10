@@ -200,6 +200,7 @@ public interface CompanionMapper {
                         : KnowledgeFactResponse.MutedReasonEnum.fromValue(entity.getMutedReason()))
                 .mutedAt(toOffset(entity.getMutedAt()))
                 .supersededBy(entity.getSupersededBy())
+                .ownerConfirmedAt(toOffset(entity.getOwnerConfirmedAt()))
                 .provenance(KnowledgeFactProvenance.builder()
                         .sourceKind(KnowledgeFactProvenance.SourceKindEnum.fromValue(entity.getSource()))
                         .patternId(envelope == null ? null : envelope.patternId())
