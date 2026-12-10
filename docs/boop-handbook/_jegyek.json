@@ -4027,5 +4027,16 @@
     "mit_kapsz": "Amint elkészül a terhelés- és a regenerációszámítás, az Aznapi mozgás oldal azt is megmondja, mit jelent a nap a lefekvésre és a holnapra.",
     "session": "Boop — Kaja",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.334": {
+    "cim": "Kézzel rögzített alvás azonnal látszik",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alvás"
+    ],
+    "mit_kapsz": "Ha kézzel beírod az éjszakát, a Ma és a Test oldalon pár másodpercen belül megjelenik, nem kell hozzá kilépni az appból.",
+    "session": "Boop — kézi alvás frissítés",
+    "szulo": "mezo-r36n9"
   }
 }
