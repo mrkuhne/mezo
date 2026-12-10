@@ -45,8 +45,8 @@ enum DayEditSheet: Identifiable, Equatable {
     /// The small editors a row's ismétlés / tartalék cell opens (mezo-r36n9.138).
     case reps(String)
     case reserve(String)
-    /// The day, the sub-muscles picked up front and the dropdown open (both simulator review only).
-    case add(Int, muscles: Set<String> = [], open: Bool = false)
+    /// The day and the muscles the finder opens on (a finding's „add for this muscle").
+    case add(Int, muscles: Set<String> = [])
     case swap(String)
 
     var id: String {
@@ -54,7 +54,7 @@ enum DayEditSheet: Identifiable, Equatable {
         case .settings(let id): "s\(id)"
         case .reps(let id): "r\(id)"
         case .reserve(let id): "v\(id)"
-        case .add(let d, _, _): "a\(d)"
+        case .add(let d, _): "a\(d)"
         case .swap(let id): "w\(id)"
         }
     }
@@ -208,492 +208,118 @@ struct DayEditStepper: View {
     }
 }
 
-// MARK: - Suggestions (shared by add and swap)
+// MARK: - Add and swap: the shared exercise finder (mezo-r36n9.372)
 
-/// The state of one suggestions read.
-enum DayEditSuggestLoad: Equatable {
-    case idle, loading, ready(WireSuggestions), failed
-
-    var suggestions: WireSuggestions? { if case .ready(let s) = self { s } else { nil } }
-
-    /// A full-list pick that was also suggested keeps the style's prescription the server sent with it.
-    func prescription(for item: WireCatalogItem) -> Prescription? {
-        suggestions?.suggestions.first { $0.exercise.id.lowercased() == item.id.lowercased() }?.prescription
-    }
-
-    func label(_ item: WireCatalogItem) -> String? {
-        guard let labels = suggestions?.labels else { return nil }
-        switch labels[item.id] ?? labels.first(where: { $0.key.lowercased() == item.id.lowercased() })?.value {
-        case "NO_EQUIPMENT": return "nincs hozzá eszközöd"
-        case "HURT_BEFORE": return "legutóbb fájt"
-        default: return nil
-        }
-    }
+/// What is already on the day: excluded from both sheets by catalogue id and by name.
+private func dayEditExcluded(_ day: DraftDay?) -> (ids: Set<UUID>, names: Set<String>) {
+    let rows = day?.exercises ?? []
+    return (Set(rows.compactMap { $0.catalogId.flatMap(UUID.init(uuidString:)) }), Set(rows.map(\.name)))
 }
 
-/// AJÁNLOM, up to five cards, or the one-line note when the read failed.
-private struct DayEditSuggestions: View {
-    let load: DayEditSuggestLoad
-    let taken: Set<String>
-    let empty: String
-    var header = "Ajánlom"
-    let onPick: (WireCatalogItem, Prescription?) -> Void
-
-    var body: some View {
-        switch load {
-        case .idle: EmptyView()
-        case .loading:
-            DayEditHeader(text: header)
-            ProgressView().tint(VK.fg).frame(maxWidth: .infinity, minHeight: 90)
-        case .failed:
-            Text("Most nem érem el az ajánlásokat — a teljes listából választhatsz.")
-                .planFont(14).foregroundStyle(VK.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        case .ready(let s):
-            let picks = Array(s.suggestions.filter { !$0.exercise.isOn(taken) && $0.exercise.asCatalog != nil }.prefix(5))
-            DayEditHeader(text: header)
-            if picks.isEmpty { PlanNoData(empty) }
-            ForEach(Array(picks.enumerated()), id: \.element.exercise.id) { i, p in
-                Button { onPick(p.exercise, p.prescription) } label: { DayEditCard(s: p, first: i == 0) }.buttonStyle(.plain)
-            }
-        }
-    }
+/// The labels the suggestion read sent for the whole catalogue: „NO_EQUIPMENT" quiets a row.
+private func dayEditLacks(_ s: WireSuggestions?) -> (FinderItem) -> Bool {
+    guard let labels = s?.labels, !labels.isEmpty else { return { _ in false } }
+    let lacking = Set(labels.filter { $0.value == "NO_EQUIPMENT" }.keys.compactMap(UUID.init(uuidString:)))
+    return { lacking.contains($0.id) }
 }
-
-private struct DayEditHeader: View {
-    let text: String
-    var body: some View {
-        PlanLabel(text).padding(.top, 4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private func dayEditRoleLine(_ item: WireCatalogItem) -> String {
-    exerciseRoleLine(muscle: item.muscle ?? "", type: ExerciseType(wire: item.type))
-}
-
-private struct DayEditCard: View {
-    let s: WireSuggestion
-    let first: Bool
-
-    var body: some View {
-        ExercisePickCard(name: s.exercise.name, image: BoopConfig.mediaURL(s.exercise.imageStartUrl),
-                         role: dayEditRoleLine(s.exercise), reason: s.reasonText,
-                         last: s.lastTopSet.map { SwapSheet.lastText(kg: $0.weightKg, reps: $0.reps) },
-                         first: first, hue: planHue)
-    }
-}
-
-/// „Minden gyakorlat": the chosen muscle whole, a search across the whole catalogue, the quiet labels.
-private struct DayEditFullList: View {
-    @Binding var showAll: Bool
-    @Binding var query: String
-    /// Open without the toggle (the suggestions read failed).
-    let forced: Bool
-    let items: [WireCatalogItem]
-    let others: [WireCatalogItem]
-    let label: (WireCatalogItem) -> String?
-    let onPick: (WireCatalogItem) -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Button {
-            if reduceMotion { showAll.toggle() } else { withAnimation(.easeInOut(duration: 0.2)) { showAll.toggle() } }
-        } label: {
-            HStack {
-                Text("Minden gyakorlat").planFont(15, .medium).foregroundStyle(VK.ink)
-                Spacer()
-                Image(systemName: showAll || forced ? "chevron.down" : "chevron.right")
-                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink3)
-            }
-            .padding(.vertical, 14)
-            .overlay(alignment: .top) { Rectangle().fill(VK.hairline).frame(height: 1) }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .allowsHitTesting(!forced)
-        .accessibilityAddTraits(.isHeader)
-        if showAll || forced {
-            if items.isEmpty && others.isEmpty {
-                PlanNoData("A gyakorlatlistát most nem érem el")
-            } else {
-                TextField("", text: $query, prompt: Text("Keresés").foregroundStyle(VK.ink3))
-                    .font(.system(size: 15)).foregroundStyle(VK.ink)
-                    .autocorrectionDisabled()
-                    .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
-                let shown = query.isEmpty ? items : (items + others).filter { $0.name.localizedCaseInsensitiveContains(query) }
-                ForEach(shown, id: \.id) { item in
-                    Button { onPick(item) } label: { plainRow(item) }.buttonStyle(.plain)
-                }
-                if shown.isEmpty { PlanNoData("Nincs ilyen gyakorlat a listában") }
-            }
-        }
-    }
-
-    private func plainRow(_ item: WireCatalogItem) -> some View {
-        ExercisePickRow(name: item.name, image: BoopConfig.mediaURL(item.imageStartUrl), role: dayEditRoleLine(item),
-                        quiet: label(item))
-    }
-}
-
-/// The catalogue rows that can land on the day: a uuid id, not already on it.
-@MainActor private func dayEditPool(_ model: BlockBuilderModel, taken: Set<String>) -> [WireCatalogItem] {
-    model.catalogList.filter { $0.asCatalog != nil && !$0.isOn(taken) }
-        .sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
-}
-
-/// What is already on the day, by lower-cased catalogue id and name (both exclude it from the sheets).
-private func dayEditTaken(_ day: DraftDay?) -> Set<String> {
-    Set((day?.exercises ?? []).flatMap { [$0.catalogId?.lowercased(), $0.name.lowercased()].compactMap { $0 } })
-}
-
-// MARK: - Add
 
 struct DayEditAddSheet: View {
     let model: BlockBuilderModel
     let day: Int
-    let onPick: (WireCatalogItem, Prescription?) -> Void
-    /// The fine catalogue tokens picked in the dropdown; none = the week's under-band groups (the server's).
-    @State private var picked: Set<String>
-    @State private var open: Bool
-    @State private var showAll = false
-    @State private var query = ""
-    @State private var load: DayEditSuggestLoad = .idle
-    /// A re-read for the new selection is on its way: the cards on screen still belong to the old one.
-    @State private var pending = false
-    @State private var rowFrame: CGRect = .zero
+    /// The picks in pick order, each with the style's prescription when the server suggested it.
+    let onAdd: ([(WireCatalogItem, Prescription?)]) -> Void
+    @State private var filters: FinderFilters
+    @State private var answer: WireSuggestions?
+    @State private var failed = false
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let space = "dayEditAdd"
-
-    init(model: BlockBuilderModel, day: Int, muscles: Set<String> = [], open: Bool = false,
-         onPick: @escaping (WireCatalogItem, Prescription?) -> Void) {
-        self.model = model; self.day = day; self.onPick = onPick
-        _picked = State(initialValue: muscles)
-        _open = State(initialValue: open)
+    init(model: BlockBuilderModel, day: Int, muscles: Set<String> = [],
+         onAdd: @escaping ([(WireCatalogItem, Prescription?)]) -> Void) {
+        self.model = model; self.day = day; self.onAdd = onAdd
+        _filters = State(initialValue: FinderFilters(muscles: muscles))
     }
-
-    /// Coarse groups under their band this week (the evaluation's) — their „kevés" mark in the dropdown.
-    private var under: Set<String> { Set(model.outside.filter { $0.fit == "below" }.map(\.muscle)) }
 
     var body: some View {
         let d = model.draft?.days[safe: day]
-        let taken = dayEditTaken(d)
-        GeometryReader { geo in
-            ZStack(alignment: .topLeading) {
-                VKSheetFrame(tone: .terheles, eyebrow: d?.name ?? "", title: "Mit tegyünk a napra?") {
-                    content(taken)
-                }
-                .scrollDisabled(open)
-                .accessibilityHidden(open)
-
-                if open {
-                    Color.black.opacity(0.45).ignoresSafeArea()
-                        .onTapGesture { animate { open = false } }
-                        .accessibilityHidden(true)
-                        .transition(.opacity)
-                    // The row stays lit above the dim, the panel hangs under it.
-                    dropdownRow
-                        .frame(width: rowFrame.width)
-                        .offset(x: rowFrame.minX, y: rowFrame.minY)
-                    DayEditMusclePanel(picked: $picked, under: under, done: { animate { open = false } })
-                        .frame(width: rowFrame.width)
-                        .frame(maxHeight: max(200, geo.size.height - rowFrame.maxY - 20))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .offset(x: rowFrame.minX, y: rowFrame.maxY + 8)
-                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
-                }
-            }
-            .coordinateSpace(.named(Self.space))
+        let ex = dayEditExcluded(d)
+        let under = finderGroups(coarse: Set(model.outside.filter { $0.fit == "below" }.map(\.muscle)))
+        let tokens = finderMuscleTokens(filters)
+        ExerciseFinder(config: FinderConfig(mode: .add, eyebrow: d?.name ?? "", title: "Mit tegyünk a napra?",
+                                            underBandGroups: under,
+                                            suggestedHeader: tokens.isEmpty ? "Ajánlom · a hét kevés izmaira" : "Ajánlom"),
+                       items: model.finderItems, history: model.finderHistory,
+                       suggestions: answer.map { finderSuggestions($0) } ?? [], suggestionsFailed: failed,
+                       loading: model.catalogList.isEmpty, excludedIds: ex.ids, excludedNames: ex.names,
+                       lacks: dayEditLacks(answer), filters: $filters) { ids in
+            onAdd(finderPlanPicks(ids, catalog: model.catalogList, suggestions: answer).map { ($0.item, $0.prescription) })
+            dismiss()
         }
-        .background(VK.ground)
-        .task(id: picked) {
-            // Ticks apply live: the cards already on screen stay while the next read is on its way.
-            let first = load.suggestions == nil
-            if first { load = .loading } else {
+        .task { await model.loadFinderHistory() }
+        .task(id: tokens) {
+            // A chip change re-asks after a short settle; the cancelled read's late answer never wins (spec §8.4/6).
+            if answer != nil {
                 try? await Task.sleep(for: .milliseconds(250))
                 if Task.isCancelled { return }
             }
             do {
-                let answer = try await model.suggest(mode: "add", day: day, muscles: picked)
-                // A stale answer (a later tick cancelled this read) must not win.
+                let a = try await model.suggest(mode: "add", day: day, muscles: tokens)
                 guard !Task.isCancelled else { return }
-                load = .ready(answer)
-                pending = false
+                answer = a; failed = false
             } catch {
-                // A tick cancels this read: the next one is already on its way, not failed.
                 if Task.isCancelled { return }
-                load = .failed
-                pending = false
+                failed = true
             }
         }
-        .onChange(of: picked) { pending = true }
-    }
-
-    @ViewBuilder private func content(_ taken: Set<String>) -> some View {
-        let pool = dayEditPool(model, taken: taken)
-        let none = picked.isEmpty
-        dropdownRow
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { rowFrame = $0 }
-            .opacity(open ? 0 : 1)
-
-        if none {
-            // Nothing picked: the server suggests for the week's under-band groups; with none of those, only the hint.
-            let nothingLow = load.suggestions.map { $0.suggestions.isEmpty } ?? false
-            Text(nothingLow ? "Válassz izmot, és ajánlok hozzá."
-                 : "Válassz izmot, és ajánlok hozzá. Addig a hét kevés izmaira ajánlok.")
-                .planFont(14).foregroundStyle(VK.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if !nothingLow {
-                DayEditSuggestions(load: load, taken: taken, empty: "Most nincs jó ajánlásom — nézd meg a teljes listát",
-                                   header: "Ajánlom · a hét kevés izmaira", onPick: pick)
-                    .opacity(pending ? 0.4 : 1).disabled(pending)
-            }
-        } else {
-            DayEditSuggestions(load: load, taken: taken,
-                               empty: "Ezekre az izmokra most nincs jó ajánlásom — nézd meg a teljes listát", onPick: pick)
-                .opacity(pending ? 0.4 : 1).disabled(pending)
-        }
-        let mine = none ? pool : pool.filter { picked.contains(($0.muscle ?? "").lowercased()) }
-        DayEditFullList(showAll: $showAll, query: $query, forced: load == .failed,
-                        items: mine, others: none ? [] : pool.filter { !picked.contains(($0.muscle ?? "").lowercased()) },
-                        label: load.label, onPick: { pick($0, load.prescription(for: $0)) })
-        Text("Az új gyakorlat a nap végére kerül, az edzésmód szerinti sorozatokkal. A döntés a tiéd — a teljes listából bármit választhatsz.")
-            .planFont(12).foregroundStyle(VK.ink3)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// „Izmok  Hát · középső, Mell · felső ▾" — one line; too long → „Hát · középső +2"; nothing picked → „Minden izom".
-    private var dropdownRow: some View {
-        let parts = SubMuscles.summary(picked)
-        return Button { animate { open.toggle() } } label: {
-            HStack(spacing: 10) {
-                Text("Izmok").planFont(14).foregroundStyle(VK.ink2)
-                Group {
-                    if parts.isEmpty {
-                        Text("Minden izom").foregroundStyle(VK.ink2)
-                    } else {
-                        ViewThatFits(in: .horizontal) {
-                            Text(parts.joined(separator: ", ")).lineLimit(1).fixedSize()
-                            if parts.count > 1 { Text("\(parts[0]) +\(parts.count - 1)").lineLimit(1).fixedSize() }
-                            Text(SubMuscles.shortSummary(picked) ?? "").lineLimit(1)
-                        }
-                        .foregroundStyle(VK.ink)
-                    }
-                }
-                .planFont(15, .medium)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(VK.ink2)
-                    .rotationEffect(.degrees(open ? 180 : 0))
-            }
-            .padding(.horizontal, 16).frame(minHeight: 50)
-            .background { VKGlass(radius: 16) }
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(VK.fg.opacity(open ? 0.35 : 0), lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Izmok: \(parts.isEmpty ? "minden izom" : parts.joined(separator: ", "))")
-        .accessibilityHint(open ? "Bezárja a listát" : "Megnyitja az izmok listáját")
-    }
-
-    private func animate(_ change: () -> Void) {
-        if reduceMotion { change() } else { withAnimation(.snappy(duration: 0.22)) { change() } }
-    }
-
-    private func pick(_ item: WireCatalogItem, _ prescription: Prescription?) {
-        onPick(item, prescription)
-        dismiss()
     }
 }
-
-/// A drawn checkbox: an outline when off, the hue with a drawn tick when on, a dash when part of the group is on.
-struct DayEditCheckbox: View {
-    enum Mark { case off, on, partial }
-    let mark: Mark
-    var size: CGFloat = 22
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-                .fill(mark == .off ? Color.clear : PlanInk.accent)
-            RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-                .strokeBorder(mark == .off ? VK.fg.opacity(0.42) : .clear, lineWidth: 1.5)
-            switch mark {
-            case .on:
-                Path { p in
-                    p.move(to: CGPoint(x: size * 0.26, y: size * 0.52))
-                    p.addLine(to: CGPoint(x: size * 0.43, y: size * 0.69))
-                    p.addLine(to: CGPoint(x: size * 0.75, y: size * 0.33))
-                }
-                .stroke(VK.ground, style: StrokeStyle(lineWidth: size * 0.12, lineCap: .round, lineJoin: .round))
-            case .partial:
-                Capsule().fill(VK.ground).frame(width: size * 0.5, height: size * 0.12)
-            case .off: EmptyView()
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// The dropdown panel: one block per group (a group checkbox, then its parts as checkbox pills), Törlés · Kész below.
-/// „kevés" sits once on a group under its band — on a leg part, which is its own group, on the part.
-struct DayEditMusclePanel: View {
-    @Binding var picked: Set<String>
-    let under: Set<String>
-    let done: () -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ViewThatFits(in: .vertical) {
-                groupsList
-                ScrollView { groupsList }.scrollIndicators(.hidden)
-            }
-            Rectangle().fill(VK.fg.opacity(0.1)).frame(height: 0.5)
-            HStack {
-                Button { picked = [] } label: {
-                    Text("Törlés").planFont(15, .medium).foregroundStyle(picked.isEmpty ? VK.ink3 : VK.ink)
-                        .padding(.horizontal, 6).frame(minHeight: 44)
-                }
-                .buttonStyle(.plain).disabled(picked.isEmpty)
-                Spacer()
-                Button(action: done) {
-                    Text("Kész").planFont(15, .semibold).foregroundStyle(VK.ground)
-                        .padding(.horizontal, 26).frame(minHeight: 44)
-                        .background(Capsule().fill(VK.fg))
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 14).padding(.vertical, 8)
-        }
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(white: 0.17)))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(VK.fg.opacity(0.16), lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: VK.shade(0.55), radius: 24, y: 12)
-    }
-
-    private var groupsList: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(SubMuscles.groups.enumerated()), id: \.element.id) { i, g in
-                if i > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5).padding(.leading, 50) }
-                groupBlock(g)
-            }
-        }
-        .padding(.vertical, 6)
-    }
-
-    private func mark(_ g: SubMuscles.Group) -> DayEditCheckbox.Mark {
-        let n = g.parts.filter { picked.contains($0.id) }.count
-        return n == 0 ? .off : n == g.parts.count ? .on : .partial
-    }
-
-    private func groupBlock(_ g: SubMuscles.Group) -> some View {
-        let m = mark(g)
-        let single = g.parts.count == 1
-        let on = g.parts.filter { picked.contains($0.id) }.count
-        return VStack(alignment: .leading, spacing: 8) {
-            Button {
-                if m == .on { picked.subtract(g.parts.map(\.id)) } else { picked.formUnion(g.parts.map(\.id)) }
-            } label: {
-                HStack(spacing: 12) {
-                    DayEditCheckbox(mark: m)
-                    Text(g.name).planFont(16, .medium).foregroundStyle(VK.ink)
-                    if SubMuscles.groupLow(g, under: under) { lowMark }
-                    Spacer(minLength: 0)
-                    if !single, m != .off {
-                        Text("\(on)/\(g.parts.count)").planFont(11, design: .monospaced).foregroundStyle(VK.ink3)
-                    }
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(single ? g.name : "\(g.name), egész csoport\(SubMuscles.groupLow(g, under: under) ? ", kevés" : "")")
-            .accessibilityValue(m == .on ? "kijelölve" : m == .partial ? "részben" : "")
-            if !single {
-                NKFlowRow(spacing: 7, rowSpacing: 7) {
-                    ForEach(g.parts) { p in partPill(g, p) }
-                }
-                .padding(.leading, 34)
-            }
-        }
-        .padding(.horizontal, 16).padding(.vertical, 8)
-    }
-
-    private var lowMark: some View {
-        Text("kevés").planFont(10, .semibold).foregroundStyle(PlanInk.accent)
-    }
-
-    private func partPill(_ g: SubMuscles.Group, _ p: SubMuscles.Part) -> some View {
-        let on = picked.contains(p.id)
-        let low = SubMuscles.partLow(g, p, under: under)
-        return Button {
-            if on { picked.remove(p.id) } else { picked.insert(p.id) }
-        } label: {
-            HStack(spacing: 7) {
-                DayEditCheckbox(mark: on ? .on : .off, size: 18)
-                Text(p.short).planFont(14).foregroundStyle(on ? VK.ink : VK.ink2).lineLimit(1)
-                if low { lowMark }
-            }
-            .padding(.leading, 8).padding(.trailing, 11).frame(minHeight: 44)
-            .background(Capsule().fill(VK.fg.opacity(on ? 0.13 : 0.06)))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(SubMuscles.name(p.id))\(low ? ", kevés" : "")")
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
-
-// MARK: - Swap
 
 struct DayEditSwapSheet: View {
     let model: BlockBuilderModel
     let rowId: String
     let onPick: (WireCatalogItem, Prescription?) -> Void
-    @State private var showAll = false
-    @State private var query = ""
-    @State private var load: DayEditSuggestLoad = .idle
+    @State private var filters = FinderFilters()
+    @State private var answer: WireSuggestions?
+    @State private var failed = false
+    @State private var started = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         if let draft = model.draft, let at = draft.locate(rowId) {
             let row = draft.days[at.day].exercises[at.index]
-            let taken = dayEditTaken(draft.days[at.day])
-            let pool = dayEditPool(model, taken: taken)
-            VKSheetFrame(tone: .terheles, eyebrow: row.name, title: "Mire cseréljük a mezociklus végéig?") {
-                DayEditSuggestions(load: load, taken: taken, empty: "Most nincs jó ajánlásom — nézd meg a teljes listát", onPick: pick)
-                DayEditFullList(showAll: $showAll, query: $query, forced: load == .failed,
-                                items: pool.filter { $0.coarse == row.muscle }, others: pool.filter { $0.coarse != row.muscle },
-                                label: load.label, onPick: { pick($0, load.prescription(for: $0)) })
-                Text("A csere a mezociklus hátralévő részére szól, a technika és amit te állítottál, marad. A döntés a tiéd — a teljes listából bármit választhatsz.")
-                    .planFont(12).foregroundStyle(VK.ink3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            let ex = dayEditExcluded(draft.days[at.day])
+            let rowUUID = row.catalogId.flatMap(UUID.init(uuidString:))
+            // The catalogue row when it is there; otherwise the draft row itself, so the card never goes missing.
+            let outgoing = rowUUID.flatMap { id in model.finderItems.first { $0.id == id } }
+                ?? FinderItem(id: rowUUID ?? UUID(), name: row.name, muscle: row.muscleKey.isEmpty ? row.muscle : row.muscleKey,
+                              type: ExerciseType(wire: row.type))
+            let last = model.finderHistory.of(outgoing.id)?.last.map(finderSetText)
+            ExerciseFinder(config: FinderConfig(mode: .replacePlan, eyebrow: "Mezociklus · \(draft.days[at.day].name)",
+                                                title: "Mire cseréljük a mezociklus végéig?", outgoing: outgoing,
+                                                outgoingLine: last.map { "legutóbb \($0)" }),
+                           items: model.finderItems, history: model.finderHistory,
+                           suggestions: answer.map { finderSuggestions($0) } ?? [], suggestionsFailed: failed,
+                           loading: model.catalogList.isEmpty, excludedIds: ex.ids, excludedNames: ex.names,
+                           lacks: dayEditLacks(answer), filters: $filters) { ids in
+                guard let pick = finderPlanPicks(ids, catalog: model.catalogList, suggestions: answer).first else { return }
+                onPick(pick.item, pick.prescription)
+                dismiss()
             }
+            .task { await model.loadFinderHistory() }
             .task(id: rowId) {
-                load = .loading
+                if !started {
+                    started = true
+                    filters = FinderFilters(groups: [FinderItem.group(of: row.muscleKey.isEmpty ? row.muscle : row.muscleKey)])
+                }
                 do {
-                    let answer = try await model.suggest(mode: "replace", day: at.day, outgoing: row)
+                    let a = try await model.suggest(mode: "replace", day: at.day, outgoing: row)
                     guard !Task.isCancelled else { return }
-                    load = .ready(answer)
+                    answer = a; failed = false
                 } catch {
                     if Task.isCancelled { return }
-                    load = .failed
+                    failed = true
                 }
             }
         }
-    }
-
-    private func pick(_ item: WireCatalogItem, _ prescription: Prescription?) {
-        onPick(item, prescription)
-        dismiss()
     }
 }
 

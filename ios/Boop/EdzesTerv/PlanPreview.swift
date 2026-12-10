@@ -14,7 +14,7 @@ import BoopDesign
 //   -previewBlokkTab napok|blokk           the builder's tab
 //   -previewBlokkState empty|loading|error|offline|applied
 //   -previewBlokkSuggest fail              the add/swap suggestions read answers 503
-//   -previewBlokkEdit default|menu|settings|add|addOpen|addEmpty|swap|undo|empty|locked|confirm   the Napok day editor's states
+//   -previewBlokkEdit default|menu|settings|add|addEmpty|swap|undo|empty|locked|confirm   the Napok day editor's states
 //                                          (add: two sub-muscles picked, addOpen: the muscle dropdown open, addEmpty: none)
 //   -previewBlokkDay N                     the Napok tab's day page (0 = the first day)
 //   -previewBlokkMinutes 60                the builder's session-minutes target (the heti keret line under the head)

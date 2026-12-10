@@ -70,7 +70,7 @@ public struct FinderItem: Identifiable, Hashable, Sendable {
         return out
     }
 
-    static func group(of muscle: String) -> String {
+    public static func group(of muscle: String) -> String {
         let k = muscle.lowercased()
         if let g = SubMuscles.groups.first(where: { $0.parts.contains { $0.id == k } }) { return g.id }
         let coarse = coarseMuscle(k)
