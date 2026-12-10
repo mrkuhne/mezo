@@ -98,7 +98,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
     MemoryItemPopulator.class,
     DailySummaryPopulator.class, PeriodSummaryPopulator.class, PatternPopulator.class, PatternEventPopulator.class,
     CompanionMessagePopulator.class, FeedbackPopulator.class, FlagLogPopulator.class,
-    CreatedAtBackdater.class,
+    CreatedAtBackdater.class, io.mrkuhne.mezo.support.populator.PausePopulator.class,
     WeeklySuggestionPopulator.class, MemoirPopulator.class, WeeklyReviewPopulator.class,
     DiagnosisPopulator.class, WeeklyScorePopulator.class, DayReviewPopulator.class,
     PredictionPopulator.class, ExperimentPopulator.class, ChallengePopulator.class,

@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseSql;
+
 /** Immediate source tombstone checks, independent of asynchronous projection/legacy embedding repair. */
 public final class MemorySourceVisibilitySql {
     private MemorySourceVisibilitySql() {}
@@ -28,34 +30,40 @@ public final class MemorySourceVisibilitySql {
           order by u.created_at desc, u.id limit 1), false)""";
 
     // The chat_turn branch also hides a forgotten turn (mezo-tdabt); {owner} is substituted by predicate().
-    private static final String SQL = """
+    private static final String SQL_RAW = """
         not (
           ({item}.source_kind='journal_entry' and exists (select 1 from journal_entry s
-            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or s.text ~ '^[[:space:]]*$')))
+            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or {PAUSED_CREATED} or s.text ~ '^[[:space:]]*$')))
           or ({item}.source_kind='gratitude' and exists (select 1 from gratitude_entry s
-            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or s.text ~ '^[[:space:]]*$')))
+            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or {PAUSED_CREATED} or s.text ~ '^[[:space:]]*$')))
           or ({item}.source_kind='decision' and exists (select 1 from decision_entry s
-            where s.id={item}.source_id and s.created_by={owner} and s.is_deleted))
+            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or {PAUSED_CREATED})))
           or ({item}.source_kind='reflection' and exists (select 1 from ritual_day s
             where s.id={item}.source_id and s.created_by={owner}
-              and (s.is_deleted or s.closed_at is null or coalesce(s.reflection_text,'') ~ '^[[:space:]]*$')))
+              and (s.is_deleted or s.closed_at is null or {PAUSED_CLOSED} or coalesce(s.reflection_text,'') ~ '^[[:space:]]*$')))
           or ({item}.source_kind='daily_summary' and exists (select 1 from daily_summary s
             where s.id={item}.source_id and s.created_by={owner} and s.is_deleted))
           or ({item}.source_kind in ('weekly_summary','monthly_summary') and exists (select 1 from period_summary s
             where s.id={item}.source_id and s.created_by={owner} and s.is_deleted))
           or ({item}.source_kind='activity_note' and exists (select 1 from activity_log s
-            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or s.text ~ '^[[:space:]]*$')))
+            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or {PAUSED_CREATED} or s.text ~ '^[[:space:]]*$')))
           or ({item}.source_kind='checkin_note' and exists (select 1 from check_in s
             where s.id={item}.source_id and s.created_by={owner}
-              and (s.is_deleted or coalesce(s.note,'') ~ '^[[:space:]]*$')))
+              and (s.is_deleted or {PAUSED_CREATED} or coalesce(s.note,'') ~ '^[[:space:]]*$')))
           or ({item}.source_kind='character_reply' and exists (select 1 from character_reply s
-            where s.id={item}.source_id and s.created_by={owner} and s.is_deleted))
+            where s.id={item}.source_id and s.created_by={owner} and (s.is_deleted or {PAUSED_CREATED})))
           or ({item}.source_kind='chat_turn' and exists (select 1 from ai_message s
             left join ai_conversation c on c.id=s.conversation_id and c.created_by={owner}
             where s.id={item}.source_id and s.created_by={owner}
-              and (s.is_deleted or c.is_deleted or s.content ~ '^[[:space:]]*$'
+              and (s.is_deleted or c.is_deleted or {PAUSED_CREATED} or s.content ~ '^[[:space:]]*$'
                 or (""" + FORGOTTEN_TURN.replace("{a}", "s") + """
           ))))
         )
         """;
+
+    // mezo-rrjxe ("Most ne tanulj"): a source written inside a pause is invisible to recall even if a
+    // projection of it exists (a reflection is written at close time, so it is judged by closed_at).
+    private static final String SQL = SQL_RAW
+            .replace("{PAUSED_CREATED}", LearningPauseSql.paused("s", "s.created_at"))
+            .replace("{PAUSED_CLOSED}", LearningPauseSql.paused("s", "s.closed_at"));
 }

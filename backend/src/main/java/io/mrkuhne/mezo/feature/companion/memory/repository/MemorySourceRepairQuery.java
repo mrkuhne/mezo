@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseSql;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -18,36 +19,47 @@ public class MemorySourceRepairQuery {
     // Deliberate source projection, not arbitrary table access. Ownership/soft deletion apply at every branch.
     // mezo-tdabt: a forgotten chat turn (paired user row extraction_blocked) is not a live source, so
     // orphaned() hands its projected item to the repair's suppress and changed() never re-projects it.
-    private static final String SOURCES = """
+    private static final String SOURCES_RAW = """
         with sources as (
           select 'journal_entry' as kind, id, text as content, occurred_on as day
-            from journal_entry where created_by=:owner and not is_deleted
+            from journal_entry where created_by=:owner and not is_deleted and {NP_journal_entry}
           union all select 'gratitude', id, text, occurred_on
-            from gratitude_entry where created_by=:owner and not is_deleted
+            from gratitude_entry where created_by=:owner and not is_deleted and {NP_gratitude_entry}
           union all select 'decision', id, decision_text || case when outcome_rating is null then ''
             else E'\n\nKimenet (' || outcome_rating || '/5):' || coalesce(' ' || outcome_text, '') end, decided_on
-            from decision_entry where created_by=:owner and not is_deleted
+            from decision_entry where created_by=:owner and not is_deleted and {NP_decision_entry}
           union all select 'reflection', id, reflection_text, ritual_date
-            from ritual_day where created_by=:owner and not is_deleted and closed_at is not null
+            from ritual_day where created_by=:owner and not is_deleted and closed_at is not null and {NP_ritual}
           union all select 'daily_summary', id, narrative, summary_date
             from daily_summary where created_by=:owner and not is_deleted
           union all select case when granularity='month' then 'monthly_summary' else 'weekly_summary' end,
             id, summary_text, period_start from period_summary where created_by=:owner and not is_deleted
           union all select 'activity_note', id, text, occurred_on
-            from activity_log where created_by=:owner and not is_deleted
+            from activity_log where created_by=:owner and not is_deleted and {NP_activity_log}
           union all select 'checkin_note', id, note, date
-            from check_in where created_by=:owner and not is_deleted
+            from check_in where created_by=:owner and not is_deleted and {NP_check_in}
           union all select 'chat_turn', a.id,
             'Felhasználó: ' || coalesce((select u.content from ai_message u
               where u.created_by=:owner and u.conversation_id=a.conversation_id and not u.is_deleted
                 and u.role='user' and u.created_at<=a.created_at
               order by u.created_at desc, u.id limit 1), '') || E'\nMezo: ' || a.content,
             cast(a.created_at as date)
-            from ai_message a where a.created_by=:owner and not a.is_deleted and a.role='assistant'
+            from ai_message a where a.created_by=:owner and not a.is_deleted and a.role='assistant' and {NP_a}
               and exists (select 1 from ai_conversation c where c.id=a.conversation_id and c.created_by=:owner and not c.is_deleted)
               and not """ + MemorySourceVisibilitySql.forgottenTurn("a", "owner") + """
         ), live_sources as (select * from sources where content is not null and content !~ '^[[:space:]]*$')
         """;
+
+    // mezo-rrjxe ("Most ne tanulj"): a source written inside a pause is not a live source - the repair never
+    // (re)projects it, and an item that somehow exists for it is handed to the suppress as orphaned.
+    private static final String SOURCES = SOURCES_RAW
+            .replace("{NP_journal_entry}", LearningPauseSql.notPaused("journal_entry"))
+            .replace("{NP_gratitude_entry}", LearningPauseSql.notPaused("gratitude_entry"))
+            .replace("{NP_decision_entry}", LearningPauseSql.notPaused("decision_entry"))
+            .replace("{NP_activity_log}", LearningPauseSql.notPaused("activity_log"))
+            .replace("{NP_check_in}", LearningPauseSql.notPaused("check_in"))
+            .replace("{NP_ritual}", "not " + LearningPauseSql.paused("ritual_day", "ritual_day.closed_at"))
+            .replace("{NP_a}", LearningPauseSql.notPaused("a"));
 
     public List<Source> changed(UUID owner, LocalDate through, String version, int limit) {
         String sql = SOURCES + """

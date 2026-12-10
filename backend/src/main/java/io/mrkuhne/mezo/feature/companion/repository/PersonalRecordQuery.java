@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.repository;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseSql;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemorySourceVisibilitySql;
 import java.time.LocalDate;
 import java.util.List;
@@ -53,6 +54,10 @@ public class PersonalRecordQuery {
                 (rs, row) -> new Row(rs.getObject("id", UUID.class), rs.getString("content")));
     }
 
+    /** The narrative text sources: a row created inside a pause is invisible here. */
+    private static final java.util.Set<String> PAUSE_HIDDEN = java.util.Set.of("ai_message", "journal_entry",
+            "gratitude_entry", "decision_entry", "activity_log", "check_in");
+
     private String visible(PersonalRecordSource source, String alias, int depth) {
         String predicate = alias + ".is_deleted = false"
                 + (source.shared() ? "" : " and " + alias + ".created_by = :user");
@@ -77,6 +82,15 @@ public class PersonalRecordQuery {
             // own history window does not read through here and is unaffected.
             predicate += " and not " + alias + ".extraction_blocked and not (" + alias + ".role = 'assistant' and "
                     + MemorySourceVisibilitySql.forgottenTurn(alias, "user") + ")";
+        }
+        if (PAUSE_HIDDEN.contains(source.name())) {
+            // mezo-rrjxe ("Most ne tanulj"): text written inside a pause is paused material - no learning or
+            // recall path may read it (this catalogue feeds the personal-record tool and the reflection evidence)
+            predicate += " and " + LearningPauseSql.notPaused(alias);
+        }
+        if (source.name().equals("ritual_day")) {
+            // the reflection text is written when the day closes - judged by closed_at
+            predicate += " and not " + LearningPauseSql.paused(alias, alias + ".closed_at");
         }
         if (source.name().equals("memory_item")) {
             predicate += " and " + alias + ".state = 'active' and " + MemorySourceVisibilitySql.predicate(alias, "user");

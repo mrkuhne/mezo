@@ -13,8 +13,14 @@ public final class LearningPauseSql {
     /** True for rows of {@code alias} (needs {@code created_by}, {@code created_at}) that were NOT
      *  created inside any pause interval of their owner. */
     public static String notPaused(String alias) {
-        return " not exists (select 1 from learning_pause lp where lp.created_by = " + alias + ".created_by"
-                + " and lp.is_deleted = false and " + alias + ".created_at >= lp.started_at"
-                + " and " + alias + ".created_at < coalesce(lp.ended_at, lp.planned_end_at, 'infinity'::timestamptz)) ";
+        return " not " + paused(alias, alias + ".created_at") + " ";
+    }
+
+    /** True when {@code tsExpr} of a row of {@code alias} (needs {@code created_by}) falls inside any pause
+     *  interval of the row's owner. */
+    public static String paused(String alias, String tsExpr) {
+        return "exists (select 1 from learning_pause lp where lp.created_by = " + alias + ".created_by"
+                + " and lp.is_deleted = false and " + tsExpr + " >= lp.started_at"
+                + " and " + tsExpr + " < coalesce(lp.ended_at, lp.planned_end_at, 'infinity'::timestamptz))";
     }
 }
