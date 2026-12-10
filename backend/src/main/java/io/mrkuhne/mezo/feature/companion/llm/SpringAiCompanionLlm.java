@@ -486,7 +486,17 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
             .user(u -> {
                 // mezo-r36n9.313: the photos sent with this turn's question ride its user message
                 List<InlineImage> turnPhotos = TurnImages.current().imagesFor(userMessage);
-                u.text(turnPhotos.isEmpty() ? userMessage : TurnImages.instruction(turnPhotos.size()) + userMessage);
+                // mezo-r36n9.314: the conversation's newest file rides every answering call (PDF part or text)
+                TurnImages.TurnDocument document = TurnImages.current().documentFor(userMessage);
+                String text = turnPhotos.isEmpty() ? userMessage : TurnImages.instruction(turnPhotos.size()) + userMessage;
+                u.text(document == null ? text : document.prefix() + text);
+                if (document != null && document.pdf() != null) {
+                    u.media(Media.builder()
+                        .mimeType(MimeTypeUtils.parseMimeType("application/pdf"))
+                        .data(new ByteArrayResource(document.pdf()))
+                        .name(document.name())
+                        .build());
+                }
                 for (InlineImage img : turnPhotos) {
                     u.media(Media.builder()
                         .mimeType(MimeTypeUtils.parseMimeType(img.mimeType()))
