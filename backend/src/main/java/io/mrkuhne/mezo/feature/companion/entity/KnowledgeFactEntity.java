@@ -141,6 +141,10 @@ public class KnowledgeFactEntity extends OwnedEntity {
     @Column(name = "muted_at")
     private Instant mutedAt;
 
+    /** mezo-r36n9.319 („Így van"): when the owner last confirmed the fact is still true; null = never. */
+    @Column(name = "owner_confirmed_at")
+    private Instant ownerConfirmedAt;
+
     @AssertTrue(message = "valid_to must not precede valid_from")
     public boolean isValidityRangeValid() {
         return validFrom == null || validTo == null || !validTo.isBefore(validFrom);

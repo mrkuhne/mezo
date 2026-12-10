@@ -107,9 +107,15 @@ public class MemoryItemPopulator {
      */
     public MemoryRetrievalRunEntity run(UUID createdBy, UUID traceId, String servingMode,
                                         String rawQuery, Map<String, Object> retrieverTrace) {
+        return run(createdBy, traceId, "CHAT_AMBIENT", servingMode, rawQuery, retrieverTrace);
+    }
+
+    /** The same run under an explicit consumer policy (the fact-use tests read it, mezo-r36n9.319). */
+    public MemoryRetrievalRunEntity run(UUID createdBy, UUID traceId, String consumerPolicy, String servingMode,
+                                        String rawQuery, Map<String, Object> retrieverTrace) {
         MemoryRetrievalRunEntity entity = new MemoryRetrievalRunEntity();
         entity.setCreatedBy(createdBy);
-        entity.setConsumerPolicy("CHAT_AMBIENT");
+        entity.setConsumerPolicy(consumerPolicy);
         entity.setQueryMode("RAW");
         entity.setRawQuery(rawQuery);
         entity.setEmbeddingVersion("gemini-embedding-001-768-v1");
