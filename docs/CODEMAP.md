@@ -95,7 +95,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### biometrics
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
@@ -325,7 +325,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-11-25, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
   [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-09, mixed)
@@ -657,7 +657,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### goal
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
@@ -1141,7 +1141,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### people
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/people`
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`

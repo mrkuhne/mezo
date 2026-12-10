@@ -161,7 +161,8 @@ public class GoalEvaluationService {
             fat = Math.max(kcal * diet.fatShareFor(prefs.splitPreset(), prefs.fatPctX10()) / 9, fatFloor);
             carbs = (kcal - 4 * protein - 9 * fat) / 4;
         }
-        if (carbs < 0) {                       // short kcal: fat yields to its floor, then protein to its floor
+        if (carbs < 0 || 4 * protein + 4 * carbs + 9 * fat > kcal + 0.5) {
+            // short kcal (keto included): fat yields to its floor, then protein to its floor
             carbs = 0;
             fat = Math.max(fatFloor, (kcal - 4 * protein) / 9);
             protein = Math.max(proteinFloor, (kcal - 9 * fat) / 4);

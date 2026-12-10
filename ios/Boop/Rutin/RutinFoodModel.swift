@@ -62,6 +62,7 @@ extension RTModel {
             async let r = food.recipes()
             let (profile, kaja, list) = try await (s, day, r)
             sensitivity = profile; goals = kaja.goals; recipes = list; foodNet = .live
+            if draft.seasonId != nil, draft.macroStyle == nil, let diet = try? await food.dietSettings() { seedStyle(from: diet) }
             // his real meals per day, until he changes it here (final review I1)
             if !draft.mealsTouched, let set = try? await food.fuelSettings(), set.mealsPerDay != draft.meals {
                 draft.meals = set.mealsPerDay; draft.mealTimes = bestMeals(set.mealsPerDay)
@@ -168,6 +169,15 @@ extension RTModel {
         return pool[(day + meal * 2 + shift) % pool.count]
     }
 
+    /// A modify of a Rutin approved before the diet-style step opens on the style he has now (his diet settings),
+    /// not on the recommendation; untouched, nothing is sent (final review I1, mezo-r36n9.339).
+    func seedStyle(from s: DietSettings) {
+        guard draft.seasonId != nil, draft.macroStyle == nil, draft.macroTouched != true else { return }
+        draft.macroStyle = s.splitPreset
+        draft.proteinGkgX10 = s.proteinGkgX10
+        draft.fatPctX10 = s.splitPreset == "custom" ? s.fatPctX10 : nil
+    }
+
     // MARK: Boop fills the missing recipes (mezo-r36n9.339)
 
     static let fillCap = 6, fillPerMeal = 2, enoughPerMeal = 2
@@ -206,12 +216,14 @@ extension RTModel {
                 asks.append((m.kind, "Írj egy \(Self.mealNames[m.kind] ?? "étkezés") receptet „\(rtStyleName(macroStyle))” étrendhez. "
                     + "Egy adag nagyjából \(rtNum((4 * g.p + 4 * g.c + 9 * g.f) / n)) kcal: \(rtNum(g.p / n)) g fehérje, "
                     + "\(rtNum(g.c / n)) g szénhidrát, \(rtNum(g.f / n)) g zsír. Tartsd be a korlátozásaimat, és amit lehet, a kamrámból."
-                    + (asks.contains { $0.0 == m.kind } ? " Legyen más, mint az előző." : "")))
+))
             }
         }
         var got: [RTFillDraft] = []
         for (kind, message) in asks {
-            if let d = try? await writeRecipe(message) { got.append(RTFillDraft(kind: kind, draft: d)) }
+            // each call is a fresh workshop turn: name the recipe already written for this meal so the next differs
+            let before = got.last { $0.kind == kind }.map { " Legyen más, mint ez: \($0.draft.name)." } ?? ""
+            if let d = try? await writeRecipe(message + before) { got.append(RTFillDraft(kind: kind, draft: d)) }
         }
         fillDrafts = got
         fillState = got.isEmpty ? .failed : .done

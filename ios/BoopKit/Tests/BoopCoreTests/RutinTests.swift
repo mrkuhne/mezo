@@ -301,6 +301,20 @@ struct RutinTests {
         #expect(4 * o.p + 4 * o.c + 9 * o.f <= 1400 + 9)
     }
 
+    @Test func ketoAtLowKcalLetsProteinYieldInsteadOfOvershooting() {
+        let k = MacroMath.split(style: "keto", kcal: 1800, weightKg: 150, proteinGkgX10: 22, fatPctX10: nil)
+        #expect(Int(k.c.rounded()) == 0 && Int(k.f.rounded()) == 90 && k.p < 250 && k.tight)
+        #expect(4 * k.p + 4 * k.c + 9 * k.f <= 1800 + 1)
+    }
+
+    @Test func nonCustomStyleSendsProteinForTheCurrentGoal() {
+        var d = RutinDraft(); d.goal = .cut; d.gymDays = [0: 1, 2: 1, 4: 1]; d.macroStyle = "high_protein"; d.proteinGkgX10 = 26
+        d.goal = .maintain                                       // he went back and changed the goal
+        #expect(d.serverDraft().rutin?.proteinGkgX10 == MacroMath.proteinGkgX10(goal: "maintain", gymDays: 3, sportDays: 0, style: "high_protein"))
+        d.macroStyle = "custom"; d.proteinGkgX10 = 19
+        #expect(d.serverDraft().rutin?.proteinGkgX10 == 19)
+    }
+
     @Test func recommendFollowsTheRuleOrder() {
         #expect(MacroMath.recommend(goal: "cut", gymDays: 4, intenseSportDays: 3, sportDays: 3) == "high_carb")
         #expect(MacroMath.recommend(goal: "cut", gymDays: 3, intenseSportDays: 1, sportDays: 2) == "high_protein")

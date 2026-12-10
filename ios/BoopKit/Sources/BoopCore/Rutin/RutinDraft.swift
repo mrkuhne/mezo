@@ -205,9 +205,19 @@ public struct RutinDraft: Codable, Equatable, Sendable {
                 goalKind: goal.rawValue, nutritionMode: nutritionMode, sleepMinutes: sleepMinutes, sessionMinutes: sessionMinutes,
                 gymTimes: days.map { EvadRutinGymTime(dayOfWeek: $0, time: Self.clock(Self.slotMinute(gymDays[$0] ?? 1))) },
                 sportDetails: sportSlots.map { EvadRutinSportDetail(dayOfWeek: $0.dayOfWeek, intensity: sportIntensity, kind: sportKind) },
-                macroStyle: sendsStyle ? macroStyle : nil, proteinGkgX10: sendsStyle ? proteinGkgX10 : nil,
+                macroStyle: sendsStyle ? macroStyle : nil, proteinGkgX10: sendsStyle ? styleProteinX10 : nil,
                 fatPctX10: sendsStyle && macroStyle == "custom" ? fatPctX10 : nil))
     }
+
+    /// The protein the style writes: custom keeps his own number; a preset follows the goal and the week as they are
+    /// now (he may have gone back and changed them after picking).
+    var styleProteinX10: Int? {
+        guard let macroStyle, macroStyle != "custom", macroStyle != "low_fat" else { return proteinGkgX10 }
+        return MacroMath.proteinGkgX10(goal: goal.rawValue, gymDays: styleGymDays, sportDays: styleSportDays, style: macroStyle)
+    }
+    /// The week the diet style reads: the chosen days, or the counts before the days are placed.
+    public var styleGymDays: Int { gymDays.isEmpty ? gym : gymDays.count }
+    public var styleSportDays: Int { sportOn ? (sportDays.isEmpty ? sportSessions : sportDays.count) : 0 }
 
     /// A new Rutin sends the style he left the step with; a modify only when he changed it.
     var sendsStyle: Bool { macroStyle != nil && (seasonId == nil || macroTouched == true) }

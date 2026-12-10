@@ -34,7 +34,7 @@ public enum MacroMath {
             c = (kcal - 4 * p - 9 * f) / 4
         }
         var squeezed = false
-        if c < 0 {
+        if c < 0 || 4 * p + 4 * c + 9 * f > kcal + 0.5 {
             squeezed = true; c = 0
             f = max(floorF, (kcal - 4 * p) / 9)
             p = max(floorP, (kcal - 9 * f) / 4)

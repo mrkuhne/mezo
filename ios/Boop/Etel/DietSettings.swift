@@ -239,7 +239,19 @@ struct DietSettingsSheet: View {
 
     // MARK: the protein tier, water and fibre
 
-    private func tierCard(_ m: DietSettingsModel) -> some View {
+    @ViewBuilder private func tierCard(_ m: DietSettingsModel) -> some View {
+        if splitInRutin, let rutin, let gkg = m.saved?.proteinGkgX10 {
+            EtelCard("FEHÉRJE-SZINT") {
+                Text("\(String(format: "%.1f", Double(gkg) / 10).replacingOccurrences(of: ".", with: ",")) g testsúlykilónként")
+                    .nkFont(17, .semibold).foregroundStyle(VK.fg)
+                Text("A fehérjét is a Rutin állítja be, az arány-lépésben.").nkFont(13).foregroundStyle(.etelSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                NKPill("A Rutinban módosítod", primary: false) { rutinLaunch = aranyLaunch(rutin) }
+            }
+        } else { editableTierCard(m) }
+    }
+
+    private func editableTierCard(_ m: DietSettingsModel) -> some View {
         EtelCard("FEHÉRJE-SZINT") {
             EtelChoiceChips(options: dietTiers, selected: m.draft?.proteinTier, minimum: 96) { m.draft?.proteinTier = $0 }
             Text("A testsúlyod és a zsírmentes tömeged szerinti számítást is állítja; a cél a kettő közül a nagyobb, egy felső korláttal.")

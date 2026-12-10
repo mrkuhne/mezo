@@ -90,7 +90,8 @@ struct RTArany: View {
     func card(_ s: (key: String, name: String, line: String, art: String)) -> some View {
         let on = d.styleCard == s.key, rec = d.recommendedStyle == s.key
         let m = d.styleGrams(s.key)
-        return Button { withAnimation(.snappy) { if !on { d.macroStyle = s.key } } } label: {
+        return VStack(alignment: .leading, spacing: 8) {
+            Button { withAnimation(.snappy) { if !on { d.macroStyle = s.key } } } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 12) {
                     VKGlossIcon(symbol: "circle", hue: VKHue.kaja.strong, size: 16, art: s.art).frame(width: 38, height: 38)
@@ -119,19 +120,22 @@ struct RTArany: View {
                     Text("Az intenzív sportjaidhoz kevés lehet az üzemanyag.").font(.footnote.weight(.semibold))
                         .foregroundStyle(Color(red: 1, green: 0.78, blue: 0.35)).fixedSize(horizontal: false, vertical: true)
                 }
-                if s.key == "custom" && on { custom }
             }
-            .padding(14)
-            .background {
-                ZStack {
-                    VKGlass(radius: 20)
-                    if on { RoundedRectangle(cornerRadius: 20).strokeBorder(VKHue.kaja.strong, lineWidth: 2) }
-                }
+            .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("\(s.name)\(rec ? ", ajánlott" : ""). Fehérje \(rtNum(m.p)) gramm, szénhidrát \(rtNum(m.c)) gramm, zsír \(rtNum(m.f)) gramm.")
+          .accessibilityAddTraits(on ? .isSelected : [])
+          if s.key == "custom" && on { custom }
+        }
+        .padding(14)
+        .background {
+            ZStack {
+                VKGlass(radius: 20)
+                if on { RoundedRectangle(cornerRadius: 20).strokeBorder(VKHue.kaja.strong, lineWidth: 2) }
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(s.name)\(rec ? ", ajánlott" : ""). Fehérje \(rtNum(m.p)) gramm, szénhidrát \(rtNum(m.c)) gramm, zsír \(rtNum(m.f)) gramm.")
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityElement(children: .contain)
     }
 
     func bar(_ m: (p: Double, c: Double, f: Double, tight: Bool)) -> some View {

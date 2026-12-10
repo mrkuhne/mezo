@@ -245,7 +245,7 @@ import BoopDesign
     var customFatFloor: Double { min(max(0.20, 0.6 * weight * 9 / max(avgKcal, 1)), 0.45) }
     var avgKcal: Double { (0..<7).map { dayKcal($0) }.reduce(0, +) / 7 }
     func styleProtein(_ style: String) -> Int {
-        MacroMath.proteinGkgX10(goal: draft.goal.rawValue, gymDays: gym, sportDays: volley, style: style)
+        MacroMath.proteinGkgX10(goal: draft.goal.rawValue, gymDays: draft.styleGymDays, sportDays: draft.styleSportDays, style: style)
     }
     func localGrams(_ style: String, kcal: Double) -> (p: Double, c: Double, f: Double, tight: Bool) {
         MacroMath.split(style: style, kcal: kcal, weightKg: weight,

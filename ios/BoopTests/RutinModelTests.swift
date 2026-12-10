@@ -87,6 +87,7 @@ struct RutinModelTests {
         #expect(m.shortMeals.map(\.kind) == [4])
         await m.fill()
         #expect(asked.messages.count == 2 && asked.messages.allSatisfy { $0.contains("nasi") })
+        #expect(asked.messages[1].contains("Legyen más, mint ez: D1"))
     }
 
     @Test func fillNeverExceedsSix() async {
@@ -122,5 +123,19 @@ struct RutinModelTests {
         m.macroStyle = "keto"
         #expect(!m.fitsStyle(Self.recipe("lunch", kcal: 700, c: 80)))
         #expect(m.fitsStyle(Self.recipe("lunch", kcal: 700, c: 8)))
+    }
+
+    @Test func modifyOfAnOlderRutinOpensOnHisSavedStyleAndSendsNothing() {
+        var d = RutinDraft(); d.seasonId = "s1"
+        let m = RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil)
+        m.seedStyle(from: DietSettings(splitPreset: "keto", proteinGkgX10: 20))
+        #expect(m.macroStyle == "keto" && m.styleCard == "keto")
+        m.commitStyle()
+        #expect(m.draft.serverDraft().rutin?.macroStyle == nil)
+        m.seedStyle(from: DietSettings(splitPreset: "balanced"))
+        #expect(m.macroStyle == "keto", "never overwrites what is already there")
+        let fresh = RTModel(client: nil, body: nil, weights: nil, store: nil)
+        fresh.seedStyle(from: DietSettings(splitPreset: "keto"))
+        #expect(fresh.draft.macroStyle == nil, "a new Rutin opens on the recommendation")
     }
 }

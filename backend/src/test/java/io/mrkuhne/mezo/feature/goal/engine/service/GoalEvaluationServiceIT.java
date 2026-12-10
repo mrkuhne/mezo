@@ -372,6 +372,15 @@ class GoalEvaluationServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testMacros_shouldLetProteinYield_whenKetoKcalTooLow() {
+        int[] m = evaluationService.macros(1800, new BigDecimal("150"), null, style("keto", 22, null));
+        assertThat(m[1]).isZero();
+        assertThat(m[2]).isEqualTo(90);                        // 0.6 g/kg floor
+        assertThat(m[0]).isBetween(240, 248);                  // yields from 330 toward its 1.6 g/kg floor
+        assertThat(4 * m[0] + 4 * m[1] + 9 * m[2]).isLessThanOrEqualTo(1800 + 9);
+    }
+
+    @Test
     void testMacros_shouldUseTheCustomFatShare_whenCustom() {
         int[] m = evaluationService.macros(2500, new BigDecimal("80"), null, style("custom", 18, 350));
         assertThat(m[0]).isEqualTo(144);

@@ -162,7 +162,7 @@ struct RTProgress: View {
             fill = Double(max(step - 1, 0)) / Double(RutinStep.count)
             withAnimation(.spring(duration: 0.9).delay(0.2)) { fill = Double(step) / Double(RutinStep.count) }
         }
-        .accessibilityElement().accessibilityLabel("\(step). lépés a 18-ból")
+        .accessibilityElement().accessibilityLabel("\(step). lépés a \(RutinStep.count)-ból")
     }
 }
 

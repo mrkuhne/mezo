@@ -281,7 +281,7 @@ public class SeasonPreviewService {
             t.trainSportDay() == null ? null : t.trainSportDay().kcal(),
             t.week().stream().map(d -> new SeasonNumbersJson.Day(d.kcal(), d.proteinG(), d.carbsG(), d.fatG(),
                 d.movementKcal())).toList(),
-            macro(schedule, gym, t.styles()));
+            macro(fields, schedule, gym, t.styles()));
         return new Computed(numbers, warnings(fields, verdict, t.guards()), fields);
     }
 
@@ -304,7 +304,7 @@ public class SeasonPreviewService {
         return r != null && r.goalKind() != null ? r.goalKind() : fields.trajectory();
     }
 
-    private static SeasonNumbersJson.Macro macro(SeasonDraftJson schedule, int gym, List<SeasonGoalPort.StyleGrams> styles) {
+    private static SeasonNumbersJson.Macro macro(GoalFields fields, SeasonDraftJson schedule, int gym, List<SeasonGoalPort.StyleGrams> styles) {
         SeasonDraftJson.Rutin r = schedule.rutin();
         if (r == null || styles == null || styles.isEmpty()) {
             return null;
@@ -313,7 +313,7 @@ public class SeasonPreviewService {
         int intense = (int) details.stream()
             .filter(x -> "hard".equals(x.intensity()) || "match".equals(x.kind())).count();
         MacroStyleRule.Recommendation rec = MacroStyleRule.recommend(
-            r.goalKind() != null ? r.goalKind() : schedule.trajectory(), gym, intense, schedule.sportOrEmpty().size());
+            goalKind(fields, schedule), gym, intense, schedule.sportOrEmpty().size());
         return new SeasonNumbersJson.Macro(rec.style(), rec.reasons(), styles.stream()
             .map(x -> new SeasonNumbersJson.StyleGrams(x.style(), x.proteinG(), x.carbsG(), x.fatG())).toList());
     }
