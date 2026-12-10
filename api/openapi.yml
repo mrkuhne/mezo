@@ -33723,6 +33723,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MemoryItemResponse'
+        learningPaused:
+          type: boolean
+          default: false
+          description: >-
+            True when this turn was made while Most ne tanulj was on - nothing
+            was learned from it, so learned and proposed are empty.
     TurnPersonFactResponse:
       type: object
       required:

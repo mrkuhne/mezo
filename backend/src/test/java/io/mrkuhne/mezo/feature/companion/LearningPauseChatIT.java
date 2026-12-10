@@ -10,6 +10,10 @@ import io.mrkuhne.mezo.api.dto.LearningPauseResponse;
 import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.PersonResponse;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
+import io.mrkuhne.mezo.api.dto.TurnMemoryResponse;
+import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import io.mrkuhne.mezo.feature.companion.service.ChatMemoryBlocks;
 import io.mrkuhne.mezo.feature.auth.OwnerProperties;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.MemoryEmbeddingEntity;
@@ -41,6 +45,7 @@ class LearningPauseChatIT extends ApiIntegrationTest {
     @Autowired private PersonFactRepository personFacts;
     @Autowired private MentionRepository mentions;
     @Autowired private MemoryEmbeddingRepository embeddings;
+    @Autowired private AiMessageRepository aiMessages;
 
     private static String turn(String tag) {
         return "Annával " + tag + " [fake-facts:[{\"fact\":\"Laktózérzékeny " + tag + "\",\"category\":\"health\"}]]"
@@ -49,6 +54,7 @@ class LearningPauseChatIT extends ApiIntegrationTest {
     }
 
     private MessageResponse send(ConversationResponse c, String content) {
+        // gear-audited: the learning gates and the pause block live in every gear; the fixtures carry scripts
         return postForBody("/api/companion/conversation/" + c.getId() + "/message",
                 SendMessageRequest.builder().content(content).build(),
                 ownerAuthHeaders(), HttpStatus.OK, MessageResponse.class);
@@ -89,5 +95,38 @@ class LearningPauseChatIT extends ApiIntegrationTest {
         assertThat(embeddings.findAll().stream()
                 .filter(e -> MemoryEmbeddingEntity.KIND_CHAT_TURN.equals(e.getKind())
                         && e.getCreatedBy().equals(owner))).hasSize(1);
+    }
+
+    /** Honesty: while paused the prompt carries the marker and the turn-memory read says so, with no chips. */
+    @Test
+    void aPausedTurn_isToldToTheModel_andHasNoMemoryChips() {
+        databasePopulator.populateUser(ownerProperties.ownerEmail());
+        ConversationResponse conversation = postForBody("/api/companion/conversation", null,
+                ownerAuthHeaders(), HttpStatus.CREATED, ConversationResponse.class);
+
+        MessageResponse normal = send(conversation, "Mesélek egy kicsit magamról.");
+        assertThat(normal.getContent()).doesNotContain(ChatMemoryBlocks.LEARNING_PAUSED);
+
+        putForBody(PAUSE, Map.of("duration", "TODAY"), ownerAuthHeaders(), HttpStatus.OK, LearningPauseResponse.class);
+        MessageResponse paused = send(conversation, "Jegyezd meg, hogy szeretem a teát. " + turn("x"));
+        assertThat(paused.getContent()).contains(ChatMemoryBlocks.LEARNING_PAUSED)
+                .contains("SEMMIT nem jegyzel meg");
+
+        AiMessageEntity userRow = aiMessages
+                .findFirstByConversationIdAndRoleAndDeletedFalseAndCreatedAtLessThanEqualOrderByCreatedAtDesc(
+                        conversation.getId(), AiMessageEntity.ROLE_USER, paused.getCreatedAt().toInstant())
+                .orElseThrow();
+        TurnMemoryResponse memory = getForBody("/api/companion/conversation/" + conversation.getId()
+                + "/turn-memory?messageId=" + userRow.getId(), ownerAuthHeaders(), HttpStatus.OK,
+                TurnMemoryResponse.class);
+        assertThat(memory.getLearningPaused()).isTrue();
+        assertThat(memory.getLearned()).isEmpty();
+        assertThat(memory.getProposed()).isEmpty();
+
+        deleteAndExpect(PAUSE, ownerAuthHeaders(), HttpStatus.OK);
+        // a fresh conversation: the fake echoes the history, which still holds the paused answer
+        ConversationResponse fresh = postForBody("/api/companion/conversation", null,
+                ownerAuthHeaders(), HttpStatus.CREATED, ConversationResponse.class);
+        assertThat(send(fresh, "Már újra tanulhatsz.").getContent()).doesNotContain(ChatMemoryBlocks.LEARNING_PAUSED);
     }
 }

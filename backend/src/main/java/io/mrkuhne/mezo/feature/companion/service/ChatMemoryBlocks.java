@@ -1,8 +1,10 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.entity.ChatMemoryItem;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
  * {@code [Elfelejtve]} — what the forget pre-screen of THIS turn forgot, so the reply confirms it.
  * {@code [Ebben a beszélgetésben]} — what this conversation learned or proposed, the only
  * items the model may call "megjegyeztem".
+ * {@code [Tanulás szünetel]} (mezo-rrjxe) — "Most ne tanulj" is on: the model must not promise to remember.
  */
 @Slf4j
 @Service
@@ -24,6 +27,8 @@ import org.springframework.stereotype.Service;
 public class ChatMemoryBlocks {
 
     static final String FORGET_HEADER = "[Elfelejtve]";
+    /** mezo-rrjxe: the marker of the learning-pause block. */
+    public static final String LEARNING_PAUSED = "[Tanulás szünetel]";
     static final String CONVERSATION_HEADER = "[Ebben a beszélgetésben]";
     static final int LINE_MAX_CHARS = 160;
     static final int CONVERSATION_MAX_LINES = 8;
@@ -31,6 +36,7 @@ public class ChatMemoryBlocks {
 
     private final TurnMemoryService turnMemoryService;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
 
     /** What this conversation learned or proposed (the turn-memory source), newest first, capped.
      *  "" when nothing — an absent block means there is nothing the model may claim. Fail-open: the
@@ -64,6 +70,25 @@ public class ChatMemoryBlocks {
             case ChatMemoryItem.KIND_KNOWLEDGE_FACT -> "megjegyezve, {{NÉV}} jóváhagyta: ";
             default -> "megjegyezve: ";
         };
+    }
+
+    /** mezo-rrjxe: "" unless "Most ne tanulj" is on right now; then the honesty block that overrides the
+     *  voice's promise of background remembering. Fail-open for the reply (a read failure yields "" and
+     *  the learners are gated anyway), fail-closed for learning (the gates read the same service). */
+    public String pauseBlock(UUID userId) {
+        try {
+            if (!learningPause.isPausedAt(userId, Instant.now())) {
+                return "";
+            }
+        } catch (RuntimeException e) {
+            log.warn("Learning pause block skipped for user {}: {}", userId, e.toString());
+            return "";
+        }
+        return "\n\n" + LEARNING_PAUSED + "\nA felhasználó szüneteltette a tanulást. Ebből a beszélgetésből "
+                + "SEMMIT nem jegyzel meg, és később sem tanulsz belőle. Ne ígérd, hogy megjegyzed. Ha arra kér, "
+                + "hogy jegyezz meg valamit, mondd el röviden, hogy most szünetel a tanulás, és két lehetősége "
+                + "van: visszakapcsolja a Tudástárban, vagy maga írja be oda. Amit eddig tudsz róla, azt "
+                + "ugyanúgy használod.";
     }
 
     /** "" when the turn was not a forget request (null); a block otherwise. */

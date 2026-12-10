@@ -715,7 +715,9 @@ public class ChatService {
     private String memoryBlocks(UUID userId, AiConversationEntity conversation, List<ChatMemoryItem> forgotten,
             String peopleBlock) {
         return peopleBlock + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
-                + chatMemoryBlocks.forgetBlock(userId, forgotten);
+                + chatMemoryBlocks.forgetBlock(userId, forgotten)
+                // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise
+                + chatMemoryBlocks.pauseBlock(userId);
     }
 
     /** S8: deterministic people recall — EMPTY when the switch is off (bean absent). */
