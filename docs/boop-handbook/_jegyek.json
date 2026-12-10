@@ -4216,5 +4216,16 @@
     ],
     "mit_kapsz": "Ha az AI épp nem válaszol jól, Boop nem próbálkozik minden megnyitáskor; és egy szüneteltetett tény visszakapcsolása gyorsabban kerül a helyére.",
     "munkamenet": "Boop — Mit tud rólam"
+  },
+  "mezo-r36n9.349": {
+    "cim": "Napváltó fejléc a Test oldalon, mint a Naplón és az Edzésen",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Test"
+    ],
+    "mit_kapsz": "A Test teteje olyan lesz, mint a Naplóé és az Edzésé: naptár gomb, a név, alatta a nap, és egy heti sáv, amin egy koppintással másik napra ugrasz, húzással hetet lapozol. A sávon azok a napok vannak megjelölve, amikor mérlegeltél.",
+    "session": "Boop — Test napváltó",
+    "szulo": "mezo-r36n9"
   }
 }

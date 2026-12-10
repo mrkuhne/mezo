@@ -3336,5 +3336,17 @@
     "valasztas": "Minden kérdés mellé bekerül a szakértői dosszié és a kapcsolati térkép kérdéshez illő szelete (A változat), nem csak akkor, ha Boop külön utánanéz. A válasz után egy olcsó AI-hívás dönti el, mely szakértői véleményekre épített a válasz. A pénz- és levéladatok most kimaradnak.",
     "miert": "A tulajdonos jobb, személyesebb válaszokat akar: „mehet az A”; arról, mi számít: „Igen, AI döntse el”; a pénz és levél: „Igen, hagyjuk ki”.",
     "kovetkezmeny": "Kérdésenként kb. 3–4 forinttal több; a pénz és levél bekötése külön jegyben jön később."
+  },
+  "d-2026-12-10-test-napvalto": {
+    "cim": "A Test oldal is megkapja a napváltó fejlécet; az Egészségfigyelő az Alvás alá kerül",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Test"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A Test fejléce olyan, mint a Naplóé és az Edzésé: naptárgomb, „Test”, alatta a nap, és a heti sáv, amin a mérlegeléses napok vannak bejelölve. A „7/9 normál” számlap és az összefoglaló mondat saját kártyaként az Alvás lapozó alá kerül, így a fejléc ugyanolyan magas, mint a másik kettőn.",
+    "miert": "A tulajdonos: „a Test oldalra át kéne vinni ugyanilyen nap váltót, mint a Napló és Edzés oldalon”; „a 9/9 meg a szöveg nem biztos, hogy kell, legalábbis ide nem. inkább rakjuk be az alvás carousel rész alá”; „Mehet így”.",
+    "kovetkezmeny": "A „Vissza a mai napra” gomb kikerül: a mai napra a heti sávon egy koppintással lehet visszajutni."
   }
 }

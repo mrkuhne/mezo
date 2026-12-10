@@ -12,12 +12,13 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
 > **Rutin (2026-12-09).** A cél és az alvás beállítása a Rutinban történik; a Test fülről a Rutin varázslóra jutsz. Részletek: [Rutin](../04-terv/11-rutin.md).
 
 ## Mit csinál
-- **Naptár gomb** a bal felső sarokban: egy korábbi napot választva a fül azt mutatja, ami akkor volt — az Egészség
-  értékeit az akkori napig tartó 30 nap szokásos sávjához mérve, az alvást aznap reggelig, a súlytrendet és a heti
-  tempót azon a napon (a négy héttel korábbi trendhez képest). „Vissza a mai napra” hozza vissza a mát.
-- **Fejrész:** egy mondat arról, hogy minden a megszokott tartományban van-e, vagy mi tér el („Nyugalmi pulzus
-  magasabb, HRV alacsonyabb a szokásosnál”), mellette egy számlap („7/9 normál”, ugyanaz a számlap, mint a pontszámoknál) és piros címkék az eltérőkről.
-- **Három jelenet egy lapozósorban (2026-12-10):** a fejrész alatt három egyforma, teljes szélességű, keret nélküli
+- **Fejléc (2026-12-10):** ugyanaz, mint a Naplón és az Edzésen — bal felül a naptár gomb, mellette „Test”, alatta
+  a nap („december 10., csütörtök”), alatta a hét hét napja egy sávban. A sávon pipa jelöli azokat a napokat,
+  amikor mérlegeltél. Egy napra koppintva az egész fül arra a napra vált, a sáv oldalra húzásával hetet lapozol
+  (előre legfeljebb a mai napig), a jövőbeli napokra nem lehet koppintani. A naptár gombbal bármelyik régebbi nap
+  elérhető. Egy korábbi napon a fül azt mutatja, ami akkor volt — az Egészség értékeit az akkori napig tartó 30 nap
+  szokásos sávjához mérve, az alvást aznap reggelig, a súlytrendet és a heti tempót azon a napon.
+- **Három jelenet egy lapozósorban (2026-12-10):** a fejléc alatt három egyforma, teljes szélességű, keret nélküli
   jelenet, egy húzással mindig egy egészet lapoz, pöttyök alatta; fent és lent lágyan beleolvadnak a háttérbe.
   - **Alvás:** a tegnap éjszaka hossza nagy számmal, lefekvés–ébredés, hogy a szokásos sávban van-e, 14 éjszaka
     oszlopokban; **Részletek** és **Rögzítés**.
@@ -27,6 +28,9 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
     alatta „Még 2,1 kg a célig” (vagy „Elérted a célt”). Grafikon nincs. **Részletek** és **Mérés**.
   - **Testadatok és célok:** a napi alap kalória, a célod iránya, tanult alap vagy képlet és a mai keret, egy kis
     görbe a heti alapokról; **Megnyitom**, vagy ha adat hiányzik, **Kitöltöm lépésről lépésre**.
+- **Egészségfigyelő kártya** az Alvás lapozó alatt: egy mondat arról, hogy minden a megszokott tartományban van-e,
+  vagy mi tér el („Nyugalmi pulzus magasabb, HRV alacsonyabb a szokásosnál”), mellette egy számlap („7/9 normál”)
+  és piros címkék az eltérőkről. Egészség-engedély nélkül itt van a „Kapcsold össze” gomb.
 - **Csoportok (lapozósorban):** Testösszetétel (testzsír, izomtömeg) · Szív és légzés (nyugalmi pulzus, HRV, légzésszám,
   véroxigén) · Erőnlét és hőmérséklet (csuklóhőmérséklet, VO₂max). Minden kártyán a mai (vagy utolsó) érték, egy
   görbe a szokásos sávval, és egy állapot: „Normál tartomány”, „A szokásosnál jobb”, „Magasabb/Alacsonyabb a
@@ -47,9 +51,11 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
 - **Két jel együtt:** ha legalább kettő áll fenn a magasabb nyugalmi pulzus, az alacsonyabb HRV, a gyorsabb légzés és
   az eltérő csuklóhő közül, egy mondat jelzi, hogy ez gyakran fáradtság, kevés alvás vagy készülő betegség jele.
   Diagnózist nem mond.
-- Egészség-engedély nélkül a fejrész „Kapcsold össze” gombbal az összekapcsolást kínálja.
+- Egészség-engedély nélkül az Egészségfigyelő kártya „Kapcsold össze” gombbal az összekapcsolást kínálja.
 
 ## Miért így
+- A tulajdonos döntése (2026-12-10): a Test fejléce ugyanaz, mint a Naplóé és az Edzésé; a számlap és az
+  összefoglaló az Alvás alá került, hogy a fejléc ugyanolyan magas legyen, mint a másik kettőn.
 - A tulajdonos döntése (2026-12-10): a súlykártyán a trend mellett a mai mérés is látszik, felül a cél, grafikon
   nélkül — a trend egyedül félrevezető volt (például 80,0 kg mérés mellett 77,5 kg-ot mutatott).
 - A tulajdonos döntése (2026-12-07): elöl az alvás és a súly; a súly színe a célhoz igazodik; a szokásos sáv

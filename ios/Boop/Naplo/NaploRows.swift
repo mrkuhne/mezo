@@ -18,10 +18,13 @@ struct NaploWeekDay: Equatable, Identifiable {
     /// Something was written that day (a check-in, a journal line or the day's close).
     let hasEntry: Bool
 
-    var accessibility: String {
+    var accessibility: String { accessibility(yes: "Van bejegyzés.", no: "Nincs bejegyzés.") }
+
+    /// The day read aloud with the strip's own words for a marked / unmarked day (Test: a weigh-in, `.349`).
+    func accessibility(yes: String, no: String) -> String {
         var parts = ["\(letter) \(number)."]
         if isToday { parts.append("Ma.") }
-        parts.append(isFuture ? "Még nem jött el." : (hasEntry ? "Van bejegyzés." : "Nincs bejegyzés."))
+        parts.append(isFuture ? "Még nem jött el." : (hasEntry ? yes : no))
         return parts.joined(separator: " ")
     }
 }
@@ -67,7 +70,11 @@ struct NaploWeekStrip: View {
     let onPick: (String) -> Void
     /// −1 = the week before, +1 = the week after (a swipe, or the VoiceOver actions).
     var onWeek: (Int) -> Void = { _ in }
-    private let gold = VKHue.terheles
+    /// The mark's colour: Napló's gold by default, the Test tab passes its green (`.349`).
+    var hue: VKHue = .terheles
+    /// What VoiceOver says for a marked / unmarked day.
+    var markWords: (yes: String, no: String) = ("Van bejegyzés.", "Nincs bejegyzés.")
+    private var gold: VKHue { hue }
 
     var body: some View {
         HStack(spacing: 4) {
@@ -100,7 +107,7 @@ struct NaploWeekStrip: View {
                 .buttonStyle(.plain)
                 .disabled(day.isFuture)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.accessibility)
+                .accessibilityLabel(day.accessibility(yes: markWords.yes, no: markWords.no))
                 .accessibilityAddTraits(day.isSelected ? [.isButton, .isSelected] : .isButton)
             }
         }
