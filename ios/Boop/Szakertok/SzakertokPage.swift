@@ -177,7 +177,7 @@ struct SzakertokPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14).padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(e.name): \(r.total) jóslatból \(r.hits) jött be\(r.percent.map { ", \($0) százalék" } ?? ""). Az utolsó \(szBol(r.recent.count)) \(r.recent.filter { $0 }.count) jött be.")
+        .accessibilityLabel("\(e.name): \(r.total) jóslatból \(r.hits) jött be\(r.percent.map { ", \($0) százalék" } ?? ""). \(szSentence(szRecordLabel(r.recent))).")
     }
 
     // MARK: Opinions

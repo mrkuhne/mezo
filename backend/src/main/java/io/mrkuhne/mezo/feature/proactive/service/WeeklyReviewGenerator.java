@@ -318,7 +318,7 @@ public class WeeklyReviewGenerator {
             candidates.add(new Highlight(Highlight.KIND_MEMORY, weekStart.toString(), memoir.getId()));
         });
 
-        List<PredictionEntity> predictions = predictionRepository.findByCreatedByAndWeekStart(userId, weekStart);
+        List<PredictionEntity> predictions = predictionRepository.findByCreatedByAndWeekStartAndExpertKeyIsNull(userId, weekStart);
         if (!predictions.isEmpty()) {
             payload.append("\nPREDIKCIÓK:\n");
             for (PredictionEntity prediction : predictions) {

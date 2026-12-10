@@ -321,6 +321,28 @@ class CouncilExperimentIT extends ApiIntegrationTest {
         assertThat(service.expireOffers(owner, TODAY)).isEqualTo(1);
 
         assertThat(experiments.findById(stale.getId()).orElseThrow().getStatus()).isEqualTo("dismissed");
+        // an expiry is not the owner's „Most nem”: it must not start the proposer's quiet period
+        assertThat(experiments.findById(stale.getId()).orElseThrow().getDecidedAt()).isNull();
         assertThat(experiments.findById(fresh.getId()).orElseThrow().getStatus()).isEqualTo("proposed");
+    }
+
+    @Autowired private io.mrkuhne.mezo.support.populator.PausePopulator pausePopulator;
+
+    @Test
+    void testClose_shouldCountPausedDaysOnNeitherSide() {
+        UUID owner = owner();
+        ExperimentEntity e = closedWindow(owner, 5, 5);
+        // pause the first two days of the window: both were Igen days, so 5+5 becomes 3 Igen + 5 Nem
+        LocalDate start = TODAY.minusDays(15);
+        var zone = java.time.ZoneId.of("Europe/Budapest");
+        pausePopulator.closed(owner, start.atStartOfDay(zone).toInstant(),
+                start.plusDays(2).atStartOfDay(zone).toInstant());
+
+        service.close(owner, TODAY);
+
+        ExperimentEntity out = experiments.findById(e.getId()).orElseThrow();
+        assertThat(out.getYesDays()).isEqualTo((short) 3);
+        assertThat(out.getNoDays()).isEqualTo((short) 5);
+        assertThat(out.getVerdict()).isEqualTo("insufficient");
     }
 }

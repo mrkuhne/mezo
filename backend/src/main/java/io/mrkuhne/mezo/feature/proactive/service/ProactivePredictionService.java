@@ -33,10 +33,10 @@ public class ProactivePredictionService {
     @Transactional
     public List<PredictionResponse> getPredictions(UUID userId) {
         LocalDate weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        if (!predictionRepository.existsByCreatedByAndWeekStart(userId, weekStart)) {
+        if (!predictionRepository.existsByCreatedByAndWeekStartAndExpertKeyIsNull(userId, weekStart)) {
             generator.generate(userId, weekStart);   // lazy current-week batch; empty = honest
         }
-        return predictionRepository.findByCreatedByOrderByValidFromDescGeneratedAtDesc(userId)
+        return predictionRepository.findByCreatedByAndExpertKeyIsNullOrderByValidFromDescGeneratedAtDesc(userId)
                 .stream().map(mapper::toPredictionResponse).toList();
     }
 }

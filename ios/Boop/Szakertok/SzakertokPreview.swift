@@ -4,7 +4,7 @@ import HTTPTypes
 import OpenAPIRuntime
 
 // Fixture answers for Boop szakértői (mezo-r36n9.362). Invented data, „például” only. Launch:
-// `-preview shell -szakertok confirm|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin`
+// `-preview shell -szakertok confirm|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin|predictionnew|predictionhit|predictionmiss|scoreboard`
 // (+ `-szakertokPage YES` opens the page, `-szakertokScroll futo|lezart|velemeny|merleg`). The default is the open
 // question. The experiment states answer the tick, the measurement and the decision like the server does.
 
@@ -49,6 +49,9 @@ enum SzakertokPreview {
                 if state.hasPrefix("tick") || state.hasPrefix("offer") || state.hasPrefix("result") {
                     return json(["available": true, "day": today, "cards": experimentCards()])
                 }
+                if state.hasPrefix("prediction") || state == "scoreboard" {
+                    return json(["available": true, "day": today, "cards": predictionCards()])
+                }
                 let first = opinions[0]
                 return json(["available": true, "day": today, "cards": [[
                     "kind": "CONFIRM", "expertKey": first.expert, "claimId": first.id,
@@ -59,7 +62,7 @@ enum SzakertokPreview {
                     return json(["available": false, "experts": [], "opinionCount": 0, "closed": [], "records": [], "opinions": []])
                 }
                 var page: [String: Any] = ["available": true, "experts": SzakertokPreview.opinions.map(\.expert),
-                                           "opinionCount": remaining.count, "closed": closedExperiments, "records": [],
+                                           "opinionCount": remaining.count, "closed": closedExperiments, "records": pageRecords,
                              "opinions": remaining.map { ["claimId": $0.id, "expertKey": $0.expert, "text": $0.text] }]
                 if state.hasPrefix("tick") {
                     page["running"] = ["id": "e-1", "expertKey": "szomnologus", "title": "Képernyő nélkül 22:30 után",
@@ -87,6 +90,37 @@ enum SzakertokPreview {
         var d = ["done", "done", "missed", "done", "done", "pending"] + Array(repeating: "future", count: 8)
         if let ticked { d[5] = ticked ? "done" : "missed" }
         return d
+    }
+
+    /// Each expert's record on the page: one with ten or more (percentage), one with five, one with two.
+    private static var pageRecords: [[String: Any]] {
+        guard state.hasPrefix("prediction") || state == "scoreboard" else { return [] }
+        return [
+            ["expertKey": "edzo", "total": 12, "hits": 9, "percent": 75,
+             "recent": [true, true, false, true, true, true, false, true, true, true]],
+            ["expertKey": "szomnologus", "total": 5, "hits": 3, "recent": [true, false, true, true, false]],
+            ["expertKey": "doki", "total": 2, "hits": 1, "recent": [true, false]],
+        ]
+    }
+
+    /// The prediction states: a new prediction, a result that came true / did not, the best expert's record.
+    private static func predictionCards() -> [[String: Any]] {
+        switch state {
+        case "predictionnew":
+            return [["kind": "PREDICTION_NEW", "expertKey": "edzo", "predictionId": "p-1", "answered": false,
+                     "title": "Boop · az Edződ jósol", "body": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
+                     "value": "< 6", "metricLabel": "óra alvás", "note": "Holnapután reggel kiderül."]]
+        case "scoreboard":
+            return [["kind": "RECORD", "expertKey": "edzo", "answered": false, "title": "Edző mérlege: 4/5 bejött",
+                     "recent": [true, true, false, true, true], "total": 12, "hits": 9]]
+        default:
+            let hit = state == "predictionhit"
+            return [["kind": "PREDICTION_RESULT", "expertKey": "edzo", "predictionId": "p-2", "answered": false,
+                     "title": "Boop · az Edződ jóslata", "body": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
+                     "value": hit ? "Bejött" : "Nem jött be", "note": "mért: 5,7 óra",
+                     "recent": hit ? [true, true, false, true, true] : [true, true, false, true, false],
+                     "total": 12, "hits": hit ? 9 : 8]]
+        }
     }
 
     private static var closedExperiments: [[String: Any]] { [

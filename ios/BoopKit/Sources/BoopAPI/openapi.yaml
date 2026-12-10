@@ -14,6 +14,10 @@ security:
 tags:
   - name: Auth
     description: 'Multi-user auth — invite-code registration, login, current-user profile'
+  - name: LearningPause
+    description: >-
+      Most ne tanulj (mezo-rrjxe) — account-level pause of everything the AI
+      learns on its own
   - name: Weight
     description: Weight log (biometrics)
   - name: Sleep
@@ -614,6 +618,77 @@ paths:
           description: Marked
         '401':
           description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/auth/learning-pause:
+    get:
+      tags:
+        - LearningPause
+      operationId: getLearningPause
+      summary: >-
+        Current learning-pause state (a timed pause reads as ended past its
+        planned end)
+      responses:
+        '200':
+          description: Current pause state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningPauseResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    put:
+      tags:
+        - LearningPause
+      operationId: startLearningPause
+      summary: >-
+        Pause everything Boop learns on its own (already paused returns the
+        running pause unchanged)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LearningPauseRequest'
+      responses:
+        '200':
+          description: Pause running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningPauseResponse'
+        '400':
+          description: Invalid duration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    delete:
+      tags:
+        - LearningPause
+      operationId: endLearningPause
+      summary: Resume learning (idempotent)
+      responses:
+        '200':
+          description: Learning resumed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningPauseResponse'
+        '401':
+          description: Missing or invalid token
           content:
             application/json:
               schema:
@@ -20223,6 +20298,40 @@ components:
           pattern: '^[DLRA]+$'
           maxLength: 200
           description: 'One letter per bucket, chronological from bedtime'
+    LearningPauseRequest:
+      type: object
+      required:
+        - duration
+      properties:
+        duration:
+          type: string
+          pattern: ^(TODAY|UNTIL_MORNING|UNTIL_RESUMED)$
+          description: >-
+            TODAY ends at the next local midnight, UNTIL_MORNING at tomorrow
+            07:00, UNTIL_RESUMED never by itself
+    LearningPauseResponse:
+      type: object
+      required:
+        - paused
+      properties:
+        paused:
+          type: boolean
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        plannedEndAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: null for UNTIL_RESUMED
+        duration:
+          type: string
+          nullable: true
+          enum:
+            - TODAY
+            - UNTIL_MORNING
+            - UNTIL_RESUMED
     Language:
       type: string
       enum:
@@ -33074,6 +33183,21 @@ components:
             degrades a turn).
           items:
             $ref: '#/components/schemas/RecalledMemory'
+        attribution:
+          type: string
+          nullable: true
+          enum:
+            - pending
+            - done
+            - failed
+            - skipped
+          description: >-
+            mezo-r36n9.371 — the post-hoc check of what this answer built on.
+            pending while it runs (a row pending for over 2 minutes reads as
+            failed); done = the recalled memories carry used flags and the used
+            facts are listed as knowledge_fact items; failed = only what was
+            offered is known; skipped (fast mode, blank answer) or absent (older
+            rows) = no check.
         turnUserMessageId:
           type: string
           format: uuid
@@ -33143,6 +33267,18 @@ components:
           description: >-
             Human-readable selection indicator such as old, summary or conflict;
             absent on OLD rows
+        refId:
+          type: string
+          format: uuid
+          nullable: true
+          description: mezo-r36n9.371 — the source row id (the fact id for knowledge_fact)
+        used:
+          type: boolean
+          nullable: true
+          description: >-
+            mezo-r36n9.371 — true when the post-hoc check found the answer built
+            on this memory, false when it was offered but not used; absent until
+            the check is done
     MessageTool:
       type: object
       required:
@@ -33731,6 +33867,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MemoryItemResponse'
+        learningPaused:
+          type: boolean
+          default: false
+          description: >-
+            True when this turn was made while Most ne tanulj was on - nothing
+            was learned from it, so learned and proposed are empty.
     TurnPersonFactResponse:
       type: object
       required:
@@ -39345,6 +39487,11 @@ components:
           type: string
         metricLabel:
           type: string
+        note:
+          type: string
+          description: >-
+            one extra line: a new prediction's deadline („Holnapután reggel kiderül.”)
+            or a result's measured value („mért: 6,1 óra”)
         days:
           type: array
           items:

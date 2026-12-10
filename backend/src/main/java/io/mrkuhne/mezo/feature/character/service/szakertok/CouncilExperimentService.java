@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.api.dto.LogSleepRequest;
 import io.mrkuhne.mezo.api.dto.SaveCheckInRequest;
 import io.mrkuhne.mezo.api.dto.SzakertokAsk;
 import io.mrkuhne.mezo.api.dto.SzakertokExperiment;
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInService;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepLogService;
 import io.mrkuhne.mezo.feature.character.config.SzakertokProperties;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -80,6 +82,7 @@ public class CouncilExperimentService {
     private final CharacterClaimRepository claims;
     private final CharacterDimensionRepository dimensions;
     private final CharacterObservationRepository observations;
+    private final LearningPauseService learningPause;
 
     // ---------------------------------------------------------------- reads
 
@@ -275,7 +278,10 @@ public class CouncilExperimentService {
             LocalDate start = e.getStartDate();
             Map<LocalDate, BigDecimal> values = metrics.values(owner, e.getMetricKey(),
                     start.plusDays(1), start.plusDays(e.getTotalDays()));
+            // "Most ne tanulj": a ticked day, or the day its value is measured on, that a pause touched counts on neither side
+            Set<LocalDate> paused = learningPause.pausedDays(owner, start, start.plusDays(e.getTotalDays()));
             List<Pair> pairs = dayRows.findByExperimentIdOrderByDay(e.getId()).stream()
+                    .filter(d -> !paused.contains(d.getDay()) && !paused.contains(d.getDay().plusDays(1)))
                     .map(d -> new Pair(d.isDid(), values.get(d.getDay().plusDays(1)))).toList();
             Result r = ExperimentResultRule.evaluate(pairs, e.getExpectedDirection(),
                     properties.epsilonFor(e.getMetricKey()));
@@ -300,15 +306,18 @@ public class CouncilExperimentService {
         return closed;
     }
 
-    /** An offer nobody answered for {@value #OFFER_EXPIRES_DAYS} days is dismissed silently. */
+    /**
+     * An offer nobody answered for {@value #OFFER_EXPIRES_DAYS} days is dismissed silently — and it is NOT the owner's
+     * „Most nem”: {@code decidedAt} stays empty, so the proposer's 7-day quiet period follows real dismissals only.
+     */
     @Transactional
     public int expireOffers(UUID owner, LocalDate today) {
         int expired = 0;
         for (ExperimentEntity e : council(owner, List.of(ExperimentEntity.STATUS_PROPOSED))) {
             LocalDate offered = e.getGeneratedAt().atZone(SzakertokFeedService.ZONE).toLocalDate();
             if (!today.isBefore(offered.plusDays(OFFER_EXPIRES_DAYS))) {
+                // decidedAt stays null: only a real „Most nem” starts the proposer's quiet period (guardHolds)
                 e.setStatus(ExperimentEntity.STATUS_DISMISSED);
-                e.setDecidedAt(Instant.now());
                 experiments.saveAndFlush(e);
                 expired++;
             }

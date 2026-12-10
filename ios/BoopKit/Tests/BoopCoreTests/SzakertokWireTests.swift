@@ -48,4 +48,30 @@ struct SzakertokWireTests {
         let json = #"{"available":true,"day":"2026-12-11","cards":[{"kind":"TICK","expertKey":"edzo","ask":{"input":"scale"}}]}"#
         #expect(try JSONDecoder().decode(SzakertokToday.self, from: Data(json.utf8)).cards[0].ask == nil)
     }
+
+    @Test func testDecode_record_percentOptional() throws {
+        let json = """
+        {"available":true,"experts":["edzo","doki"],"opinionCount":0,"closed":[],"opinions":[],"records":[
+          {"expertKey":"edzo","total":12,"hits":9,"percent":75,"recent":[true,true,false,true,true,true,false,true,true,true]},
+          {"expertKey":"doki","total":4,"hits":3,"recent":[true,false,true,true]}]}
+        """
+        let page = try JSONDecoder().decode(SzakertokPageData.self, from: Data(json.utf8))
+        #expect(page.records.count == 2)
+        #expect(page.records[0].percent == 75 && page.records[0].recent.count == 10)
+        #expect(page.records[1].percent == nil && page.records[1].total == 4 && page.records[1].hits == 3)
+    }
+
+    @Test func testDecode_predictionCards_keepNoteValueAndRecent() throws {
+        let json = """
+        {"available":true,"day":"2026-12-11","cards":[
+          {"kind":"PREDICTION_NEW","expertKey":"edzo","answered":false,"predictionId":"p1","title":"Boop · az Edződ jósol",
+           "body":"Holnap gyengébb leszel.","value":"< 6","metricLabel":"óra alvás","note":"Holnapután reggel kiderül."},
+          {"kind":"PREDICTION_RESULT","expertKey":"edzo","answered":false,"predictionId":"p2","value":"Bejött","note":"mért: 5,7 óra",
+           "recent":[true,false,true],"total":3,"hits":2}]}
+        """
+        let cards = try JSONDecoder().decode(SzakertokToday.self, from: Data(json.utf8)).cards
+        #expect(cards[0].kind == .predictionNew && cards[0].value == "< 6" && cards[0].note == "Holnapután reggel kiderül.")
+        #expect(cards[1].kind == .predictionResult && cards[1].recent == [true, false, true] && cards[1].hits == 2)
+        #expect(cards[1].id == "PREDICTION_RESULT|p2")
+    }
 }

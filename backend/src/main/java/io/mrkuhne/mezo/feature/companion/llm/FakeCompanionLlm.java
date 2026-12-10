@@ -622,6 +622,13 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final Pattern SZAKERTOK_EXPERIMENT_SENTINEL =
             Pattern.compile("\\[fake-szakertok-experiment:(\\{.*})]", Pattern.DOTALL);
 
+    /** Mirror of SzakertokProposer.PREDICTION_MARKER (feature/character) — LITERAL, cycle rule. */
+    public static final String SZAKERTOK_PREDICTION_MARKER_MIRROR = "SZAKERTOK-JOSLAT-FELADAT";
+
+    /** Scripted Szakértők prediction JSON: {@code [fake-szakertok-prediction:{…}]} planted in an opinion's text. */
+    public static final Pattern SZAKERTOK_PREDICTION_SENTINEL =
+            Pattern.compile("\\[fake-szakertok-prediction:(\\{.*})]", Pattern.DOTALL);
+
     /** The first „[claimId] expert:” line of the Szakértők payload — the un-scripted default grounds on it. */
     private static final Pattern SZAKERTOK_FIRST_OPINION =
             Pattern.compile("\\[([0-9a-f]{8}-[0-9a-f-]{27})] (\\w+):");
@@ -1469,6 +1476,23 @@ public class FakeCompanionLlm implements CompanionLlm {
                             + "\"askText\":\"Megcsináltad tegnap?\",\"metricKey\":\"" + metric.group(1)
                             + "\",\"expectedDirection\":\"up\"}"
                     : "FAKE-SZAKERTOK: nincs miből";
+        }
+        if (systemPrompt.startsWith(SZAKERTOK_PREDICTION_MARKER_MIRROR)) {
+            Matcher scripted = SZAKERTOK_PREDICTION_SENTINEL.matcher(userMessage);
+            if (scripted.find()) {
+                return scripted.group(1);
+            }
+            // default = one valid prediction grounded on the first opinion and the first offered value
+            Matcher opinion = SZAKERTOK_FIRST_OPINION.matcher(userMessage);
+            Matcher metric = SZAKERTOK_FIRST_METRIC.matcher(userMessage);
+            if (!opinion.find() || !metric.find()) {
+                return "FAKE-SZAKERTOK: nincs miből";
+            }
+            String target = "sleep_avg".equals(metric.group(1)) ? "6.5" : "5";
+            return "{\"claimId\":\"" + opinion.group(1) + "\",\"expertKey\":\"" + opinion.group(2)
+                    + "\",\"sentence\":\"Holnap kevesebb lesz a mérés, mint a küszöb.\",\"metricKey\":\""
+                    + metric.group(1) + "\",\"targetOp\":\"lt\",\"targetValue\":" + target
+                    + ",\"dayOffset\":1,\"condition\":null}";
         }
         if (systemPrompt.startsWith(CHALLENGE_MARKER_MIRROR)) {
             Matcher m = CHALLENGE_SENTINEL.matcher(userMessage);

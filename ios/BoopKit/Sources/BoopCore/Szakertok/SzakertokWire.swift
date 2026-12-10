@@ -71,6 +71,8 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
     public var body: String?
     public var value: String?
     public var metricLabel: String?
+    /// One extra line: a new prediction's deadline („Holnapután reggel kiderül.”) or a result's measured value („mért: 6,1 óra”).
+    public var note: String?
     public var days: [SzDayState]?
     public var dayIndex: Int?
     public var totalDays: Int?
@@ -86,12 +88,12 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
                 predictionId: String? = nil, title: String? = nil, body: String? = nil, value: String? = nil,
                 metricLabel: String? = nil, days: [SzDayState]? = nil, dayIndex: Int? = nil, totalDays: Int? = nil,
                 recent: [Bool]? = nil, total: Int? = nil, hits: Int? = nil, verdict: String? = nil, canExtend: Bool? = nil,
-                ask: SzAskData? = nil) {
+                ask: SzAskData? = nil, note: String? = nil) {
         self.kind = kind; self.expertKey = expertKey; self.answered = answered; self.claimId = claimId
         self.experimentId = experimentId; self.predictionId = predictionId; self.title = title; self.body = body
         self.value = value; self.metricLabel = metricLabel; self.days = days; self.dayIndex = dayIndex
         self.totalDays = totalDays; self.recent = recent; self.total = total; self.hits = hits
-        self.verdict = verdict; self.canExtend = canExtend; self.ask = ask
+        self.verdict = verdict; self.canExtend = canExtend; self.ask = ask; self.note = note
     }
 
     public var expert: SzExpertKey { SzExpertKey(wire: expertKey) }
@@ -99,7 +101,7 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
 
     enum Keys: String, CodingKey {
         case kind, expertKey, answered, claimId, experimentId, predictionId, title, body, value, metricLabel, days
-        case dayIndex, totalDays, recent, total, hits, verdict, canExtend, ask
+        case dayIndex, totalDays, recent, total, hits, verdict, canExtend, ask, note
     }
 
     /// Throws for a kind this build does not know, so the list reader drops the card.
@@ -114,7 +116,7 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
                   days: c.strings(.days)?.map { SzDayState(rawValue: $0) ?? .future }, dayIndex: c.int(.dayIndex),
                   totalDays: c.int(.totalDays), recent: c.bools(.recent), total: c.int(.total), hits: c.int(.hits),
                   verdict: c.str(.verdict), canExtend: c.bool(.canExtend),
-                  ask: (try? c.decodeIfPresent(SzAskData.self, forKey: .ask)) ?? nil)
+                  ask: (try? c.decodeIfPresent(SzAskData.self, forKey: .ask)) ?? nil, note: c.str(.note))
     }
 }
 

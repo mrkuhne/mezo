@@ -943,6 +943,7 @@ components:
         body: { type: string }
         value: { type: string }
         metricLabel: { type: string }
+        note: { type: string, description: 'one extra line: a new prediction''s deadline („Holnap este kiderül.”) or a result''s measured value („mért: 6,1 óra”)' }
         days:
           type: array
           items: { type: string, enum: [done, missed, pending, future, open] }

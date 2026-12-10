@@ -43,6 +43,8 @@ class SzakertokFeedIT extends ApiIntegrationTest {
     @Autowired private io.mrkuhne.mezo.support.populator.ExperimentPopulator experimentPopulator;
     @Autowired private io.mrkuhne.mezo.feature.proactive.repository.ExperimentRepository experimentRepository;
     @Autowired private io.mrkuhne.mezo.support.populator.SleepLogPopulator sleepLogPopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.PredictionPopulator predictionPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.character.repository.CharacterSzakertokDayRepository dayRepository;
 
     /** The seeded owner, made premium unless {@code premium} is false. */
     private UUID owner(boolean premium) {
@@ -404,5 +406,221 @@ class SzakertokFeedIT extends ApiIntegrationTest {
             assertThat(e.getDecision()).isEqualTo("kept");
             assertThat(e.getYesMean()).isEqualByComparingTo("7.40");
         });
+    }
+
+    // ---------------------------------------------------------------- predictions and records (S3)
+
+    /** An owner with one answered opinion, so the council "ran" and nothing is left to ask. */
+    private UUID ownerWithQuietCouncil() {
+        UUID owner = owner(true);
+        CharacterClaimEntity answered = claim(owner, dimension(owner), "edzo", "Már megválaszolt.", daysAgo(10));
+        answered.setAnsweredAt(daysAgo(3));
+        claimRepository.save(answered);
+        return owner;
+    }
+
+    @Test
+    void testToday_predictionResultShownOnce() {
+        UUID owner = ownerWithQuietCouncil();
+        for (int i = 0; i < 4; i++) {
+            predictionPopulator.resolved(owner, "edzo", true, daysAgo(20 + i));
+        }
+        var fresh = predictionPopulator.resolved(owner, "edzo", false, Instant.now());
+
+        SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(today.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_RESULT);
+            assertThat(card.getPredictionId()).isEqualTo(fresh.getId());
+            assertThat(card.getExpertKey()).isEqualTo("edzo");
+            assertThat(card.getTitle()).isEqualTo("Boop · az Edződ jóslata");
+            assertThat(card.getValue()).isEqualTo("Nem jött be");
+            assertThat(card.getNote()).isEqualTo("mért: 6,1 óra");
+            assertThat(card.getRecent()).containsExactly(true, true, true, true, false);
+            assertThat(card.getTotal()).isEqualTo(5);
+            assertThat(card.getHits()).isEqualTo(4);
+        });
+        // the same card on a refetch the same day; and never again on a later day (a day row of the past is the proof)
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+                .singleElement().satisfies(card -> assertThat(card.getPredictionId()).isEqualTo(fresh.getId()));
+        dayRepository.findAll().forEach(row -> {
+            row.setDay(row.getDay().minusDays(1));
+            dayRepository.saveAndFlush(row);
+        });
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+                .singleElement().satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD));
+    }
+
+    @Test
+    void testToday_newPredictionCard_withDeadline() {
+        UUID owner = ownerWithQuietCouncil();
+        var p = predictionPopulator.expert(owner, "szomnologus", "sleep_avg", "lt", "6.5",
+                java.time.LocalDate.now(java.time.ZoneId.of("Europe/Budapest")).plusDays(1));
+
+        SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(today.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_NEW);
+            assertThat(card.getPredictionId()).isEqualTo(p.getId());
+            assertThat(card.getTitle()).isEqualTo("Boop · a Szomnológusod jósol");
+            assertThat(card.getBody()).isEqualTo("Holnap kevesebbet alszol.");
+            assertThat(card.getValue()).isEqualTo("< 6,5");
+            assertThat(card.getMetricLabel()).isEqualTo("óra alvás");
+            assertThat(card.getNote()).isEqualTo("Holnapután reggel kiderül.");
+        });
+    }
+
+    @Test
+    void testToday_resultComesBeforeNewPrediction() {
+        UUID owner = ownerWithQuietCouncil();
+        predictionPopulator.expert(owner, "edzo", "sleep_avg", "lt", "6.5",
+                java.time.LocalDate.now(java.time.ZoneId.of("Europe/Budapest")).plusDays(1));
+        var resolved = predictionPopulator.resolved(owner, "doki", true, Instant.now());
+
+        SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(today.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_RESULT);
+            assertThat(card.getPredictionId()).isEqualTo(resolved.getId());
+            assertThat(card.getValue()).isEqualTo("Bejött");
+        });
+    }
+
+    @Test
+    void testRecords_percentNull_whenFewerThanTen() {
+        UUID owner = ownerWithQuietCouncil();
+        for (int i = 0; i < 9; i++) {
+            predictionPopulator.resolved(owner, "edzo", i < 6, daysAgo(30 - i));
+        }
+
+        SzakertokPage nine = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class);
+
+        assertThat(nine.getRecords()).singleElement().satisfies(r -> {
+            assertThat(r.getExpertKey()).isEqualTo("edzo");
+            assertThat(r.getTotal()).isEqualTo(9);
+            assertThat(r.getHits()).isEqualTo(6);
+            assertThat(r.getPercent()).isNull();
+            assertThat(r.getRecent()).hasSize(9);
+        });
+
+        predictionPopulator.resolved(owner, "edzo", true, daysAgo(1));
+
+        SzakertokPage ten = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class);
+
+        assertThat(ten.getRecords()).singleElement().satisfies(r -> {
+            assertThat(r.getTotal()).isEqualTo(10);
+            assertThat(r.getHits()).isEqualTo(7);
+            assertThat(r.getPercent()).isEqualTo(70);
+        });
+    }
+
+    @Test
+    void testRecords_expiredNotCounted() {
+        UUID owner = ownerWithQuietCouncil();
+        predictionPopulator.resolved(owner, "edzo", true, daysAgo(30));
+        predictionPopulator.expired(owner, "edzo", daysAgo(29));
+        predictionPopulator.expired(owner, "doki", daysAgo(29));
+
+        SzakertokPage page = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class);
+
+        assertThat(page.getRecords()).singleElement().satisfies(r -> {
+            assertThat(r.getExpertKey()).isEqualTo("edzo");
+            assertThat(r.getTotal()).isEqualTo(1);
+            assertThat(r.getHits()).isEqualTo(1);
+        });
+    }
+
+    @Test
+    void testToday_recordFallbackUsesBestExpert() {
+        UUID owner = ownerWithQuietCouncil();
+        for (int i = 0; i < 5; i++) {
+            predictionPopulator.resolved(owner, "edzo", i != 2, daysAgo(30 - i));
+        }
+        predictionPopulator.resolved(owner, "doki", true, daysAgo(30));
+        predictionPopulator.resolved(owner, "doki", true, daysAgo(29));
+
+        SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(today.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD);
+            assertThat(card.getExpertKey()).isEqualTo("edzo");
+            assertThat(card.getTitle()).isEqualTo("Edző mérlege: 4/5 bejött");
+            assertThat(card.getRecent()).containsExactly(true, true, false, true, true);
+        });
+    }
+
+    @Test
+    void testRecords_otherUsersNotLeaked() {
+        UUID owner = ownerWithQuietCouncil();
+        UUID other = userPopulator.createUser("szak-other@test.local").getId();
+        predictionPopulator.resolved(other, "edzo", true, Instant.now());
+
+        SzakertokPage page = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class);
+
+        assertThat(page.getRecords()).isEmpty();
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+                .singleElement().satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD));
+    }
+
+    @Test
+    void testToday_shouldShowOpenOfferBeforeOlderPredictionResult_thenTheResultOnceOfferIsGone() {
+        UUID owner = ownerWithQuietCouncil();
+        var result = predictionPopulator.resolved(owner, "edzo", true, daysAgo(2));
+        var offer = experimentPopulator.council(owner, "edzo", "energy", "up", null);
+
+        SzakertokToday first = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(first.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
+            assertThat(card.getExperimentId()).isEqualTo(offer.getId());
+        });
+        // the offer is answered (a real „Most nem”): the result was not lost
+        offer.setStatus("dismissed");
+        experimentRepository.saveAndFlush(offer);
+        dayRepository.findAll().forEach(row -> {
+            row.setDay(row.getDay().minusDays(1));
+            dayRepository.saveAndFlush(row);
+        });
+
+        SzakertokToday second = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(second.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_RESULT);
+            assertThat(card.getPredictionId()).isEqualTo(result.getId());
+        });
+    }
+
+    @Autowired private io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokFeedService feed;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Test
+    void testToday_shouldPickAgainOnce_whenStoredPickPredatesTheDailyJob() {
+        UUID owner = owner(true);
+        UUID dim = dimension(owner);
+        claim(owner, dim, "edzo", "Reggel erősebb.", daysAgo(20));
+        java.time.ZoneId zone = java.time.ZoneId.of("Europe/Budapest");
+        java.time.LocalDate day = java.time.LocalDate.now(zone);
+        Instant at0400 = day.atTime(4, 0).atZone(zone).toInstant();
+        Instant at0500 = day.atTime(5, 0).atZone(zone).toInstant();
+        Instant at0600 = day.atTime(6, 0).atZone(zone).toInstant();
+
+        // 04:00: before the job (05:40) — the opinion question is picked and stored
+        assertThat(feed.today(owner, day, at0400).getCards()).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM));
+        jdbc.update("update character_szakertok_day set created_at = ?", java.sql.Timestamp.from(at0400));
+        // the job then made an offer
+        var offer = experimentPopulator.council(owner, "edzo", "energy", "up", null);
+
+        // 05:00: still before the job time — the stored pick stays
+        assertThat(feed.today(owner, day, at0500).getCards()).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM));
+        // 06:00: the job time has passed since the pick — picked once more, now with the offer
+        assertThat(feed.today(owner, day, at0600).getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
+            assertThat(card.getExperimentId()).isEqualTo(offer.getId());
+        });
+        // and that pick is stored now (created after the job time): it stays
+        assertThat(feed.today(owner, day, at0600).getCards()).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER));
     }
 }

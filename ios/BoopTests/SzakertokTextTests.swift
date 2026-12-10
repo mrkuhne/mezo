@@ -24,4 +24,11 @@ struct SzakertokTextTests {
         #expect(szHours(7.5) == "7,5")
         #expect(szHours(7) == "7,0")
     }
+
+    @Test func testRecordAccessibilityLabel() {
+        #expect(szRecordLabel([true, true, false, true, true]) == "az utolsó 5 jóslatból 4 bejött")
+        #expect(szSentence(szRecordLabel([true, false])) == "Az utolsó 2 jóslatból 1 bejött")
+        #expect(szRecordLine([true, true, false, true, true]) == "az utolsó 5-ből 4")
+        #expect(szRecordLine([true, false, true]) == "az utolsó 3-ból 2")
+    }
 }

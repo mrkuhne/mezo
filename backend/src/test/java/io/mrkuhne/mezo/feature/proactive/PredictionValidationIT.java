@@ -116,4 +116,17 @@ class PredictionValidationIT extends AbstractIntegrationTest {
         assertThat(repository.findByCreatedByOrderByValidFromDescGeneratedAtDesc(user).getFirst().getStatus())
                 .isEqualTo(PredictionEntity.STATUS_PENDING);
     }
+
+    @Test
+    void testValidate_shouldSkipExpertRows() {
+        UUID user = userPopulator.createUser("pv-expert@test.local").getId();
+        PredictionEntity expert = predictionPopulator.expert(user, "edzo", "sleep_avg", "lt", "6.5", WEEK);
+
+        int closed = service.validateClosedWindows(user, AFTER);
+
+        assertThat(closed).isZero();
+        assertThat(repository.findById(expert.getId()).orElseThrow().getStatus())
+                .isEqualTo(PredictionEntity.STATUS_PENDING);
+        assertThat(appNotificationRepository.findByCreatedByAndReadAtIsNullAndDeletedFalse(user)).isEmpty();
+    }
 }

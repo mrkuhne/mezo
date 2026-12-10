@@ -99,7 +99,7 @@ public class TeamEditionReads {
     /** Non-pending predictions whose validity window ends in {@code [from, to]}. */
     @Transactional(readOnly = true)
     public List<PredictionEntity> resolvedPredictions(UUID owner, LocalDate from, LocalDate to) {
-        return predictionRepository.findByCreatedByAndValidToBetweenAndDeletedFalse(owner, from, to).stream()
+        return predictionRepository.findByCreatedByAndValidToBetweenAndDeletedFalseAndExpertKeyIsNull(owner, from, to).stream()
                 .filter(p -> !PredictionEntity.STATUS_PENDING.equals(p.getStatus()))
                 .toList();
     }

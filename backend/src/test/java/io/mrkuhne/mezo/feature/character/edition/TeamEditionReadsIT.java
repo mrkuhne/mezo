@@ -94,6 +94,23 @@ class TeamEditionReadsIT extends ApiIntegrationTest {
     }
 
     @Test
+    void expertPredictions_doNotLeakIntoTheWeeklyReaders() {
+        predictionPopulator.prediction(owner, DAY.minusDays(10), "sleep_avg", "up", PredictionEntity.STATUS_VALIDATED);
+        var expert = predictionPopulator.expert(owner, "edzo", "sleep_avg", "lt", "6.5", DAY.minusDays(5));
+        expert.setStatus(PredictionEntity.STATUS_VALIDATED);
+        predictionRepository.saveAndFlush(expert);
+
+        assertThat(reads.resolvedPredictions(owner, DAY.minusDays(7), DAY)).hasSize(1)
+                .allSatisfy(p -> assertThat(p.getExpertKey()).isNull());
+        assertThat(predictionRepository.findByCreatedByAndValidToBetweenAndDeletedFalseAndExpertKeyIsNull(
+                owner, DAY.minusDays(7), DAY)).hasSize(1);
+        assertThat(predictionRepository.findByCreatedByAndWeekStartAndExpertKeyIsNull(owner, expert.getWeekStart()))
+                .hasSize(1).allSatisfy(p -> assertThat(p.getExpertKey()).isNull());
+        assertThat(predictionRepository.findByCreatedByAndExpertKeyIsNullOrderByValidFromDescGeneratedAtDesc(owner))
+                .hasSize(1).allSatisfy(p -> assertThat(p.getExpertKey()).isNull());
+    }
+
+    @Test
     void activeExperiments_returnsOnlyActiveStatus() {
         ExperimentEntity active = experimentPopulator.experiment(owner, ExperimentEntity.STATUS_ACTIVE,
                 "sleep_avg", "up");

@@ -4,7 +4,7 @@ import BoopDesign
 
 // The cards of the „Szakértők” row (mezo-r36n9.362), built like the Heti tanulás scene under it. S1 drew the
 // „Így van?” question (CONFIRM) and the quiet fallback (RECORD); S2 adds the experiment's tick (with the one-tap row
-// for the missing measurement), the offer and the result; the prediction cards arrive with S3.
+// for the missing measurement), the offer and the result; S3 adds the two prediction cards and the best expert's record.
 
 // MARK: - Pieces
 
@@ -177,7 +177,7 @@ struct SzHitDots: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Az utolsó \(recent.count) jóslatból \(recent.filter { $0 }.count) jött be")
+        .accessibilityLabel(szRecordLabel(recent))
     }
 }
 
@@ -232,7 +232,8 @@ struct SzCardView: View {
         case .tick: tick
         case .experimentOffer: offer
         case .experimentResult: result
-        default: EmptyView()   // the prediction cards come with their slice
+        case .predictionNew: predictionNew
+        case .predictionResult: predictionResult
         }
     }
 
@@ -340,6 +341,39 @@ struct SzCardView: View {
         }
     }
 
+    // MARK: Prediction kinds
+
+    /// „Boop · az Edződ jósol” + the big threshold („< 6 óra alvás”), the sentence and when it turns out. No buttons.
+    @ViewBuilder private var predictionNew: some View {
+        let tomorrow = card.note?.hasPrefix("Holnap") == true
+        SzHeader(labels: [card.title ?? "Boop · \(expert.yours) jósol"] + (tomorrow ? ["holnapra"] : []))
+        SzBig(value: card.value ?? "", unit: card.metricLabel)
+        if let body = card.body { subtitle("„\(body)”") }
+        Spacer(minLength: 0)
+        if let note = card.note {
+            Label(note, systemImage: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// „Boop · az Edződ jóslata” + the big „Bejött” / „Nem jött be”, what was said and measured, and the last five.
+    @ViewBuilder private var predictionResult: some View {
+        SzHeader(labels: [card.title ?? "Boop · \(expert.yours) jóslata"])
+        SzBig(value: card.value ?? "")
+        if let body = card.body { subtitle("„\(body)”") }
+        if let note = card.note { self.note(note) }
+        Spacer(minLength: 0)
+        if let recent = card.recent, !recent.isEmpty {
+            HStack(spacing: 12) {
+                SzHitDots(recent: recent, expert: expert, size: 14)
+                Text(szRecordLine(recent)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(szRecordLabel(recent))
+        }
+    }
+
     // MARK: Kinds
 
     /// „Boop · a Táplálkozód szerint” + the opinion + three answers.
@@ -362,15 +396,19 @@ struct SzCardView: View {
         }
     }
 
-    /// The quiet fallback: nothing new today. The seven experts as small orbs, one button to the page.
+    /// The quiet fallback: nothing new today. From S3 on, the best expert's record („Edző mérlege: 4/5 bejött”) when one
+    /// exists, else the seven experts as small orbs. One button to the page.
     @ViewBuilder private var record: some View {
         SzHeader(labels: ["Boop · ma nincs új hír"])
-        Text(card.title ?? "Hét szakértő figyel rád")
-            .font(.system(.title, design: .rounded).weight(.bold)).foregroundStyle(VK.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.trailing, 64)
-        if let body = card.body { note(body) }
-        if let recent = card.recent, !recent.isEmpty { SzHitDots(recent: recent, expert: expert, size: 14) }
-        else {
+        if let recent = card.recent, !recent.isEmpty {
+            SzBig(value: "\(recent.filter { $0 }.count)/\(recent.count)", unit: "bejött")
+            subtitle("\(expert.name) mérlege: \(szRecordLabel(recent))")
+            SzHitDots(recent: recent, expert: expert, size: 14)
+        } else {
+            Text(card.title ?? "Hét szakértő figyel rád")
+                .font(.system(.title, design: .rounded).weight(.bold)).foregroundStyle(VK.ink)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.trailing, 64)
+            if let body = card.body { note(body) }
             HStack(spacing: -8) {
                 ForEach(SzExpertKey.council) { SzExpertOrb(expert: $0, size: 30) }
             }

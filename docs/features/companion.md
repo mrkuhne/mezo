@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -14,7 +14,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 ---
 
 
-> **2026-12-11 — Szakértők S2 (`mezo-r36n9.362`).** `FakeCompanionLlm` (profile `companion-fake`) answers the council-experiment proposal prompt (marker `SZAKERTOK-KISERLET-FELADAT`; sentinel `[fake-szakertok-experiment:{…}]`) — test seam only, no runtime change ([`character.md`](character.md)).
+> **2026-12-11 — Szakértők S2 (`mezo-r36n9.362`).** `FakeCompanionLlm` (profile `companion-fake`) answers the council-experiment proposal prompt (marker `SZAKERTOK-KISERLET-FELADAT`; sentinel `[fake-szakertok-experiment:{…}]`; S3 adds the prediction prompt, marker `SZAKERTOK-JOSLAT-FELADAT`, sentinel `[fake-szakertok-prediction:{…}]`) — test seam only, no runtime change ([`character.md`](character.md)).
 > **2026-12-10 — `GET /api/companion/memory/period-summary` (`mezo-r36n9.320`).** `getPeriodSummary(granularity=week|month, start)` reads one `period_summary` rung of the caller (`MemoryObservatoryService.periodSummary`, `findByCreatedByAndGranularityAndPeriodStart`); 404 `RESOURCE_NOT_FOUND` when absent or another user's; 400 on another granularity. Boop „A heted” shows the month before the month's first Monday. IT: `CompanionPeriodSummaryApiIT`.
 
 > **2026-12-09 — reviewed after Rutin (`mezo-r36n9.317`, wording only).** The season context block the chat reads is prefixed `[Rutin]` (was `[Évad]`) and `SeasonTools`' Hungarian tool texts say „Rutin”; tool names, arguments and behaviour are unchanged.

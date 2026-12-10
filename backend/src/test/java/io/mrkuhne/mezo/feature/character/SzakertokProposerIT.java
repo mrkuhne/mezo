@@ -13,6 +13,9 @@ import io.mrkuhne.mezo.feature.character.repository.CharacterClaimRepository;
 import io.mrkuhne.mezo.feature.character.repository.CharacterDimensionRepository;
 import io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokProposer;
 import io.mrkuhne.mezo.feature.proactive.entity.ExperimentEntity;
+import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
+import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
+import io.mrkuhne.mezo.support.populator.PredictionPopulator;
 import io.mrkuhne.mezo.feature.proactive.repository.ExperimentRepository;
 import io.mrkuhne.mezo.feature.season.SeasonFixture;
 import io.mrkuhne.mezo.feature.season.entity.SeasonEntity;
@@ -48,9 +51,12 @@ class SzakertokProposerIT extends AbstractIntegrationTest {
     @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private ExperimentPopulator experimentPopulator;
     @Autowired private ExperimentRepository experiments;
+    @Autowired private PredictionRepository predictions;
+    @Autowired private PredictionPopulator predictionPopulator;
     @Autowired private CharacterDimensionRepository dimensions;
     @Autowired private CharacterClaimRepository claims;
     @Autowired private SeasonFixture fixture;
+    @Autowired private io.mrkuhne.mezo.support.populator.PausePopulator pausePopulator;
     @Autowired private SeasonExperimentRepository seasonExperiments;
 
     private UUID owner() {
@@ -203,6 +209,149 @@ class SzakertokProposerIT extends AbstractIntegrationTest {
         UUID owner = owner();
         claim(owner, "pszichologus", "Érzékeny téma.", true);
         sleepData(owner, 12);
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isEmpty();
+        assertThat(council(owner)).isEmpty();
+    }
+
+    // ---------------------------------------------------------------- predictions (S3)
+
+    private List<PredictionEntity> expertPredictions(UUID owner) {
+        return predictions.findByCreatedByAndExpertKeyIsNotNullAndGeneratedAtGreaterThanEqualOrderByGeneratedAtDesc(
+                owner, Instant.EPOCH);
+    }
+
+    /** Plants the scripted prediction answer in the claim's own text (the fake LLM reads it from the payload). */
+    private CharacterClaimEntity scriptedPrediction(UUID owner, String json) {
+        CharacterClaimEntity c = claim(owner, "edzo", "Rövid alvás után gyengébb vagy.", false);
+        c.setText("Rövid alvás után gyengébb vagy. [fake-szakertok-prediction:" + json.replace("CLAIM", c.getId().toString()) + "]");
+        return claims.save(c);
+    }
+
+    @Test
+    void testPredict_shouldSave_whenValid() {
+        UUID owner = owner();
+        CharacterClaimEntity claim = scriptedPrediction(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"edzo\","
+                + "\"sentence\":\"Ha ma 6 óránál kevesebbet alszol, holnap kevesebbet alszol.\",\"metricKey\":\"sleep_avg\","
+                + "\"targetOp\":\"lt\",\"targetValue\":6.5,\"dayOffset\":2,"
+                + "\"condition\":{\"metricKey\":\"sleep_avg\",\"op\":\"lt\",\"value\":6}}");
+        sleepData(owner, 12);
+
+        Optional<PredictionEntity> saved = proposer.proposePrediction(owner, TODAY);
+
+        assertThat(saved).isPresent();
+        PredictionEntity p = expertPredictions(owner).getFirst();
+        assertThat(p.getExpertKey()).isEqualTo("edzo");
+        assertThat(p.getSourceClaimId()).isEqualTo(claim.getId());
+        assertThat(p.getStatus()).isEqualTo("pending");
+        assertThat(p.getMetricKey()).isEqualTo("sleep_avg");
+        assertThat(p.getTargetOp()).isEqualTo("lt");
+        assertThat(p.getTargetValue()).isEqualByComparingTo("6.5");
+        assertThat(p.getValidFrom()).isEqualTo(TODAY.plusDays(2));
+        assertThat(p.getValidTo()).isEqualTo(TODAY.plusDays(2));
+        assertThat(p.getConditionMetric()).isEqualTo("sleep_avg");
+        assertThat(p.getConditionDay()).isEqualTo(TODAY);
+        assertThat(p.getConfidence()).isNull();
+        assertThat(p.getBasis()).startsWith("Ha ma 6 óránál");
+    }
+
+    @Test
+    void testPredict_shouldSaveWithoutCondition_whenUnscripted() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 12);
+
+        assertThat(proposer.proposePrediction(owner, TODAY)).isPresent();
+        assertThat(expertPredictions(owner).getFirst().getConditionMetric()).isNull();
+    }
+
+    @Test
+    void testPredict_shouldDiscard_whenValueImplausible() {
+        UUID owner = owner();
+        sleepData(owner, 12);
+        scriptedPrediction(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"edzo\",\"sentence\":\"Alszol.\","
+                + "\"metricKey\":\"sleep_avg\",\"targetOp\":\"lt\",\"targetValue\":25,\"dayOffset\":1}");
+
+        assertThat(proposer.proposePrediction(owner, TODAY)).isEmpty();
+        assertThat(expertPredictions(owner)).isEmpty();
+    }
+
+    @Test
+    void testPredict_shouldDiscard_whenExpertIsNotTheClaimsOwn() {
+        UUID owner = owner();
+        sleepData(owner, 12);
+        scriptedPrediction(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"doki\",\"sentence\":\"Alszol.\","
+                + "\"metricKey\":\"sleep_avg\",\"targetOp\":\"lt\",\"targetValue\":6.5,\"dayOffset\":1}");
+
+        assertThat(proposer.proposePrediction(owner, TODAY)).isEmpty();
+    }
+
+    @Test
+    void testPredict_shouldDiscard_whenDayOffsetOutOfRange() {
+        UUID owner = owner();
+        sleepData(owner, 12);
+        scriptedPrediction(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"edzo\",\"sentence\":\"Alszol.\","
+                + "\"metricKey\":\"sleep_avg\",\"targetOp\":\"lt\",\"targetValue\":6.5,\"dayOffset\":9}");
+
+        assertThat(proposer.proposePrediction(owner, TODAY)).isEmpty();
+    }
+
+    @Test
+    void testPredict_shouldSkip_whenThreePending() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 12);
+        for (int i = 1; i <= 3; i++) {
+            PredictionEntity old = predictionPopulator.expert(owner, "edzo", "sleep_avg", "lt", "6.5", TODAY.plusDays(i));
+            old.setGeneratedAt(Instant.now().minus(2, ChronoUnit.DAYS));
+            predictions.saveAndFlush(old);
+        }
+
+        assertThat(proposer.proposePrediction(owner, TODAY)).isEmpty();
+        assertThat(expertPredictions(owner)).hasSize(3);
+    }
+
+    @Test
+    void testPredict_shouldSkip_whenAlreadyOneToday() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 12);
+        assertThat(proposer.proposePrediction(owner, TODAY)).isPresent();
+
+        assertThat(proposer.proposePrediction(owner, TODAY)).isEmpty();
+        assertThat(expertPredictions(owner)).hasSize(1);
+    }
+
+    @Test
+    void testPredict_shouldSkip_whenCoverageBelowTen() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 9);
+
+        assertThat(proposer.proposePrediction(owner, TODAY)).isEmpty();
+    }
+
+    @Test
+    void testPropose_shouldIgnoreExpiredOffer_forTheQuietPeriod() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 12);
+        ExperimentEntity expired = experimentPopulator.council(owner, "edzo", "energy", "up", null);
+        expired.setStatus("dismissed");   // expired by the job: no decidedAt, so no „Most nem”
+        experiments.saveAndFlush(expired);
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isPresent();
+    }
+
+    @Test
+    void testPropose_shouldNotCountPausedDaysAsCoverage() {
+        UUID owner = owner();
+        claim(owner, "szomnologus", "Későn fekszel le.", false);
+        sleepData(owner, 12);   // days -1 … -12: enough
+        var zone = io.mrkuhne.mezo.feature.auth.service.LearningPauseService.ZONE;
+        // pausing 3 of those days leaves 9 < 10
+        pausePopulator.closed(owner, TODAY.minusDays(3).atStartOfDay(zone).toInstant(),
+                TODAY.atStartOfDay(zone).toInstant());
 
         assertThat(proposer.proposeExperiment(owner, TODAY)).isEmpty();
         assertThat(council(owner)).isEmpty();
