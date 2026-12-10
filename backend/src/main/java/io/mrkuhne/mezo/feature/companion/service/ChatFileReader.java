@@ -17,6 +17,9 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
@@ -38,9 +41,9 @@ public class ChatFileReader {
     /** What Boop gets from a file. {@code modelBytes} is the PDF for FILE mode, null for TEXT mode. */
     public record ReadResult(ChatFileReadMode mode, Integer pages, String text, String unreadNote, byte[] modelBytes) {}
 
-    /** The file cannot be read (corrupt, encrypted, empty). */
-    public static class UnreadableFileException extends RuntimeException {
-        public UnreadableFileException(String message, Throwable cause) { super(message, cause); }
+    /** The file cannot be read (corrupt, encrypted, empty) → 400 COMPANION_FILE_UNREADABLE. */
+    public static SystemRuntimeErrorException unreadable() {
+        return new SystemRuntimeErrorException(SystemMessage.error("COMPANION_FILE_UNREADABLE").build(), HttpStatus.BAD_REQUEST);
     }
 
     /** The kind from the MIME type, falling back to the name's extension (pickers often send octet-stream); null = unsupported. */
@@ -64,17 +67,18 @@ public class ChatFileReader {
                 case XLSX -> text(xlsx(bytes), null);
                 case CSV, TXT, MD -> text(new String(bytes, StandardCharsets.UTF_8), null);
             };
+        } catch (SystemRuntimeErrorException e) {
+            throw e;
         } catch (IOException | RuntimeException e) {
-            if (e instanceof UnreadableFileException u) throw u;
-            throw new UnreadableFileException("cannot read " + kind, e);
+            throw unreadable();
         }
     }
 
     private ReadResult readPdf(byte[] bytes) throws IOException {
         try (PDDocument doc = Loader.loadPDF(bytes)) {
-            if (doc.isEncrypted()) throw new UnreadableFileException("encrypted pdf", null);
+            if (doc.isEncrypted()) throw unreadable();
             int pages = doc.getNumberOfPages();
-            if (pages == 0) throw new UnreadableFileException("empty pdf", null);
+            if (pages == 0) throw unreadable();
             if (pages <= FILE_MODE_MAX_PAGES) return new ReadResult(ChatFileReadMode.FILE, pages, null, null, bytes);
             PDFTextStripper stripper = new PDFTextStripper();
             String all = stripper.getText(doc);
@@ -111,7 +115,7 @@ public class ChatFileReader {
     }
 
     private static ReadResult text(String text, Integer pages) {
-        if (text == null || text.isBlank()) throw new UnreadableFileException("no text", null);
+        if (text == null || text.isBlank()) throw unreadable();
         if (text.length() <= TEXT_CAP) return new ReadResult(ChatFileReadMode.TEXT, pages, text, null, null);
         return new ReadResult(ChatFileReadMode.TEXT, pages, text.substring(0, TEXT_CAP),
                 "A szövegnek csak az első részét olvastam (kb. " + Math.round(100.0 * TEXT_CAP / text.length()) + "%-át).", null);

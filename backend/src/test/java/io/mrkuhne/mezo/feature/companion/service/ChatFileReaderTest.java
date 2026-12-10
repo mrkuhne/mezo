@@ -113,15 +113,15 @@ class ChatFileReaderTest {
             doc.save(out);
             encrypted = out.toByteArray();
         }
-        assertThatThrownBy(() -> reader.read(encrypted, Kind.PDF)).isInstanceOf(ChatFileReader.UnreadableFileException.class);
+        assertThatThrownBy(() -> reader.read(encrypted, Kind.PDF)).isInstanceOf(io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException.class);
     }
 
     @Test
     void testRead_shouldThrowUnreadable_whenGarbage() {
         assertThatThrownBy(() -> reader.read("not a pdf".getBytes(StandardCharsets.UTF_8), Kind.PDF))
-                .isInstanceOf(ChatFileReader.UnreadableFileException.class);
+                .isInstanceOf(io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException.class);
         assertThatThrownBy(() -> reader.read("   ".getBytes(StandardCharsets.UTF_8), Kind.TXT))
-                .isInstanceOf(ChatFileReader.UnreadableFileException.class);
+                .isInstanceOf(io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException.class);
     }
 
     @Test

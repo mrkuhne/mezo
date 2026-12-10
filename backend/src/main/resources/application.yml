@@ -16,7 +16,9 @@ spring:
       # (mezo.meal-ai-log.max-photo-bytes) so the SERVICE check in MealAiDraftService is the
       # effective, message-bearing limit; a container-cap breach still degrades to a clean 400
       # via GlobalExceptionHandler.handleMaxUploadSize (safety net), never a 500.
-      max-file-size: 6MB
+      # 21MB: chat files (mezo-r36n9.314) may be 20 MB; ChatFileService checks that cap with a message. Every
+      # photo upload keeps its own service-side per-photo check (5 MB), so the effective photo limit is unchanged.
+      max-file-size: 21MB
       # 32MB: „Ezt főztem" (mezo-r36n9.63) sends up to SIX photos in one request; its own, message-bearing
       # total cap is mezo.recipe-cooked.max-total-bytes (24 MB) and must stay BELOW this container cap.
       # Every other upload keeps its own service-side per-photo check (5 MB), so nothing else grew.
