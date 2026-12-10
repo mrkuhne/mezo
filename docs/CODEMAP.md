@@ -626,7 +626,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -879,7 +879,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
@@ -980,7 +980,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **sub-features:** `port`
@@ -1362,7 +1362,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-09, done) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-09, done) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-09, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-09, done)
