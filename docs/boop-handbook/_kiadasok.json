@@ -2641,5 +2641,19 @@
       "mezo-r36n9.368"
     ],
     "mi_valtozott": "Az Edzés oldalon az Egyedi edzés és az Egyedi sport két nagy, lapozható kártya lett, mindegyik saját rajzzal (súlyzó, labda); az egész kártya koppintható. Pihenőnapon ugyanolyan nagy jelenet fogad, mint edzésnapon: zöld háttér, hold és felhő rajza, alatta a következő edzés. A Heti terv készítése gomb és oldala kikerült, mert a hetet a Rutin tervezi."
+  },
+  "7954dbe3f": {
+    "cim": "A Ma oldal karikái újra látszanak",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.373"
+    ],
+    "mi_valtozott": "Az egységes oldalváltás után a Ma oldal három karikája apró, torz alakzatként jelent meg. Most újra rendesen látszanak, és koppintásra kinyílnak a saját oldalukra."
   }
 }
