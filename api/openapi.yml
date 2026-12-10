@@ -33415,6 +33415,7 @@ components:
             - question
             - team_chat
             - person_fact
+            - merge
         patternId:
           type: string
           format: uuid

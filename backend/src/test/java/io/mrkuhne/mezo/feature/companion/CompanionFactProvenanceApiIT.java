@@ -105,4 +105,18 @@ class CompanionFactProvenanceApiIT extends ApiIntegrationTest {
                 HttpStatus.OK, ObservationEvidenceItem.class);
         assertThat(evidence).isEmpty();
     }
+
+    /** A merged fact (source merge, written by the nightly fact merge) must not 500 the list either —
+     *  it broke „Mit tud rólam Boop” in production (mezo-r36n9.319). */
+    @Test
+    void list_shouldCarryMergeSource() {
+        RegisteredUser user = registerUser("merge-source");
+        KnowledgeFactEntity merged = factPopulator.fact(user.id(), "Reggel edzel", "train", 2, true,
+                KnowledgeFactEntity.SOURCE_MERGE);
+
+        List<KnowledgeFactResponse> facts = getForList(FACTS, user.headers(), HttpStatus.OK, KnowledgeFactResponse.class);
+
+        assertThat(facts).filteredOn(f -> f.getId().equals(merged.getId())).singleElement()
+                .satisfies(f -> assertThat(f.getProvenance().getSourceKind().getValue()).isEqualTo("merge"));
+    }
 }
