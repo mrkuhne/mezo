@@ -6,6 +6,7 @@ import BoopDesign
 /// main button at hand. Only for a day that has a workout to start / resume / see.
 struct EdzesPosterScene: View {
     let today: EdzesFulToday
+    var ageText: String? = nil
     let actions: EdzesFulActions
 
     var body: some View {
@@ -14,6 +15,7 @@ struct EdzesPosterScene: View {
                 VKEyebrow(today.label, EdzesFulHue.gym.light)
                 if let b = today.badge { Text(b).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2) }
             }
+            .accessibilityElement(children: .combine)
             VStack(alignment: .leading, spacing: 6) {
                 Text(today.title).font(.system(size: 42, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.trailing, 110)
@@ -38,7 +40,7 @@ struct EdzesPosterScene: View {
                 Button(action: today.primary == .result ? actions.result : actions.start) {
                     HStack(spacing: 10) {
                         Image(systemName: today.primary == .result ? "arrow.right" : "play.fill")
-                        Text(today.primary == .start ? "Indítás" : today.primary == .resume ? "Folytatás" : "Eredmény")
+                        Text(today.primary == .start ? "Indítás" : today.primary == .resume ? "Folytatom" : "Megnézem a mai eredményt")
                     }
                     .font(.headline).foregroundStyle(VK.onHue)
                     .frame(maxWidth: .infinity, minHeight: 54)
@@ -47,6 +49,13 @@ struct EdzesPosterScene: View {
                 }
                 .buttonStyle(.plain)
             }
+            // the card's secondary acts stay (parity): another day, the day's movement, back to today
+            if today.canPickOtherDay {
+                EdzesFulBigButton(title: "Másik nap", icon: "arrow.left.arrow.right", filled: false, action: actions.otherDay)
+            }
+            if today.movement { posterLink("Aznapi mozgás", action: actions.movement) }
+            if today.canTakeToday { posterLink("Mégis a mai napot csinálom", action: actions.takeToday) }
+            if let ageText { Text(ageText).font(.footnote).foregroundStyle(VK.ink3) }
         }
         .padding(.horizontal, 24).padding(.vertical, 30)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,6 +69,18 @@ struct EdzesPosterScene: View {
                 .padding(.vertical, -30)
                 .vkSceneFade()
         }
+    }
+
+    private func posterLink(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(VK.ink3)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -129,7 +150,6 @@ struct EdzesWeekCarousel: View {
     }
 
     private var sportSlide: some View {
-        Button(action: actions.openSport) {
             tile(EdzesFulHue.sport.strong, VK.regen) {
                 ZStack(alignment: .topTrailing) {
                     Image("kaja-ikon-steps").resizable().scaledToFit().frame(width: 130, height: 130)
@@ -150,11 +170,16 @@ struct EdzesWeekCarousel: View {
                             }
                         }
                         if sport.rows.isEmpty { Text("Ezen a héten nincs tervezett sport.").font(.subheadline).foregroundStyle(VK.ink2) }
+                        TestActionRow(primary: "Részletek", onPrimary: actions.openSport,
+                                      secondary: "Rögzítés", onSecondary: actions.logSport)
                     }
                 }
             }
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
     }
+}
+
+extension EdzesFulToday {
+    /// Today's workout gets the full-width poster only when there is something to start, resume or see; a rest day,
+    /// an empty day or a loading/unreachable state keeps the plain card.
+    var showsPoster: Bool { primary != .none && (kind == .workout || kind == .potlas) }
 }
