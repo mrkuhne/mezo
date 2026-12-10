@@ -40,6 +40,9 @@ class SzakertokFeedIT extends ApiIntegrationTest {
     @Autowired private OwnerProperties ownerProperties;
     @Autowired private UserPopulator userPopulator;
     @Autowired private AppUserRepository appUserRepository;
+    @Autowired private io.mrkuhne.mezo.support.populator.ExperimentPopulator experimentPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.proactive.repository.ExperimentRepository experimentRepository;
+    @Autowired private io.mrkuhne.mezo.support.populator.SleepLogPopulator sleepLogPopulator;
 
     /** The seeded owner, made premium unless {@code premium} is false. */
     private UUID owner(boolean premium) {
@@ -215,5 +218,191 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         assertThat(page.getOpinions()).isEmpty();
         assertThat(page.getOpinionCount()).isZero();
         assertThat(today.getCards()).isEmpty();
+    }
+
+    // ---------------------------------------------------------------- S2: experiments
+
+    private static final java.time.LocalDate NOW = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Budapest"));
+
+    private io.mrkuhne.mezo.feature.proactive.entity.ExperimentEntity completed(UUID owner, String verdict) {
+        var e = experimentPopulator.council(owner, "szomnologus", "sleep_quality", "up", NOW.minusDays(16));
+        e.setStatus("completed");
+        e.setVerdict(verdict);
+        if ("insufficient".equals(verdict)) {
+            e.setYesMean(new BigDecimal("8.00"));
+            e.setNoMean(new BigDecimal("6.00"));
+            e.setYesDays((short) 4);
+            e.setNoDays((short) 9);
+            e.setOutcome("Kevés adat: 4 Igen és 9 Nem nap volt mérve.");
+        } else {
+            e.setYesMean(new BigDecimal("7.40"));
+            e.setNoMean(new BigDecimal("6.60"));
+            e.setYesDays((short) 9);
+            e.setNoDays((short) 5);
+            e.setOutcome("A te adataidban az Igen napokon alvásminőség átlag 7,4 volt, a Nem napokon 6,6.");
+        }
+        return experimentRepository.saveAndFlush(e);
+    }
+
+    @Test
+    void testToday_shouldPutTickFirst_andStillOnePick() {
+        UUID owner = owner(true);
+        UUID dim = dimension(owner);
+        claim(owner, dim, "edzo", "Reggel erősebb.", daysAgo(5));
+        var running = experimentPopulator.council(owner, "szomnologus", "sleep_quality", "up", NOW.minusDays(5));
+
+        SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(today.getCards()).extracting(SzakertokCard::getKind)
+                .containsExactly(SzakertokCard.KindEnum.TICK, SzakertokCard.KindEnum.CONFIRM);
+        SzakertokCard tick = today.getCards().getFirst();
+        assertThat(tick.getExperimentId()).isEqualTo(running.getId());
+        assertThat(tick.getDayIndex()).isEqualTo(5);
+        assertThat(tick.getTotalDays()).isEqualTo(14);
+        assertThat(tick.getBody()).isEqualTo("Képernyő nélkül voltál 22:30 után tegnap?");
+        assertThat(tick.getAnswered()).isFalse();
+        assertThat(tick.getDays()).hasSize(14);
+        assertThat(tick.getDays().get(4)).isEqualTo(SzakertokCard.DaysEnum.PENDING);
+    }
+
+    @Test
+    void testToday_shouldShowResultBeforeOffer() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        var result = completed(owner, "better");
+        experimentPopulator.council(owner, "edzo", "energy", "up", null);
+
+        SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+
+        assertThat(today.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_RESULT);
+            assertThat(card.getExperimentId()).isEqualTo(result.getId());
+            assertThat(card.getAnswered()).isFalse();
+        });
+    }
+
+    @Test
+    void testToday_valueUsesDecimalComma() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        completed(owner, "better");
+
+        SzakertokCard card = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst();
+
+        assertThat(card.getValue()).isEqualTo("7,4 vs 6,6");
+        assertThat(card.getVerdict()).isEqualTo("better");
+        assertThat(card.getCanExtend()).isFalse();
+    }
+
+    @Test
+    void testToday_insufficientResultOffersExtend_withoutBigValue() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        completed(owner, "insufficient");
+
+        SzakertokCard card = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst();
+
+        assertThat(card.getValue()).isNull();
+        assertThat(card.getCanExtend()).isTrue();
+    }
+
+    @Test
+    void testToday_offerStaysAnswered_afterAccepting() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        var offer = experimentPopulator.council(owner, "szomnologus", "sleep_quality", "up", null);
+        SzakertokCard shown = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst();
+        assertThat(shown.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
+        assertThat(shown.getMetricLabel()).isEqualTo("alvásminőség");
+        assertThat(shown.getAnswered()).isFalse();
+
+        postForBody("/api/character/szakertok/experiment/" + offer.getId() + "/decision",
+                io.mrkuhne.mezo.api.dto.SzakertokExperimentDecisionRequest.builder()
+                        .decision(io.mrkuhne.mezo.api.dto.SzakertokExperimentDecisionRequest.DecisionEnum.ACCEPT).build(),
+                ownerAuthHeaders(), HttpStatus.OK, io.mrkuhne.mezo.api.dto.SzakertokExperiment.class);
+
+        SzakertokToday again = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
+        assertThat(again.getCards()).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
+            assertThat(card.getAnswered()).isTrue();
+        });
+    }
+
+    @Test
+    void testToday_tickAnswered_afterPut() {
+        UUID owner = owner(true);
+        var running = experimentPopulator.council(owner, "szomnologus", "sleep_quality", "up", NOW.minusDays(5));
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+
+        putForBody("/api/character/szakertok/experiment/" + running.getId() + "/day/" + NOW.minusDays(1),
+                io.mrkuhne.mezo.api.dto.SzakertokTickRequest.builder().did(true).build(), ownerAuthHeaders(),
+                HttpStatus.OK, io.mrkuhne.mezo.api.dto.SzakertokExperiment.class);
+
+        SzakertokCard tick = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst();
+        assertThat(tick.getKind()).isEqualTo(SzakertokCard.KindEnum.TICK);
+        assertThat(tick.getAnswered()).isTrue();
+        assertThat(tick.getDays().get(4)).isEqualTo(SzakertokCard.DaysEnum.DONE);
+    }
+
+    @Test
+    void testToday_tickAsksMissingMeasurement_andStopsAfterValue() {
+        UUID owner = owner(true);
+        var running = experimentPopulator.council(owner, "szomnologus", "sleep_quality", "up", NOW.minusDays(5));
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+
+        SzakertokCard tick = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst();
+        assertThat(tick.getAsk()).isNotNull();
+        assertThat(tick.getAsk().getMetric()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokAsk.MetricEnum.SLEEP_QUALITY);
+        assertThat(tick.getAsk().getInput()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokAsk.InputEnum.SCALE);
+        assertThat(tick.getAsk().getDay()).isEqualTo(NOW);
+
+        putForBody("/api/character/szakertok/experiment/" + running.getId() + "/day/" + NOW.minusDays(1),
+                io.mrkuhne.mezo.api.dto.SzakertokTickRequest.builder().value(new BigDecimal("8")).build(),
+                ownerAuthHeaders(), HttpStatus.OK, io.mrkuhne.mezo.api.dto.SzakertokExperiment.class);
+
+        SzakertokCard after = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst();
+        assertThat(after.getAsk()).isNull();
+        assertThat(after.getAnswered()).isFalse();   // the value alone is not the Igen / Nem
+    }
+
+    @Test
+    void testToday_tickAsksForHours_whenSleepHoursMeasured_andNothingWhenPresent() {
+        UUID owner = owner(true);
+        experimentPopulator.council(owner, "szomnologus", "sleep_avg", "up", NOW.minusDays(5));
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+
+        SzakertokCard tick = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst();
+        assertThat(tick.getAsk().getInput()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokAsk.InputEnum.HOURS);
+
+        sleepLogPopulator.createSleepLog(owner, NOW, new BigDecimal("7.0"), 6);
+
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class)
+                .getCards().getFirst().getAsk()).isNull();
+    }
+
+    @Test
+    void testPage_listsRunningAndClosed() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        var closed = completed(owner, "better");
+        closed.setDecision("kept");
+        experimentRepository.saveAndFlush(closed);
+        var running = experimentPopulator.council(owner, "edzo", "energy", "up", NOW.minusDays(2));
+
+        SzakertokPage page = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class);
+
+        assertThat(page.getRunning().getId()).isEqualTo(running.getId());
+        assertThat(page.getClosed()).singleElement().satisfies(e -> {
+            assertThat(e.getId()).isEqualTo(closed.getId());
+            assertThat(e.getDecision()).isEqualTo("kept");
+            assertThat(e.getYesMean()).isEqualByComparingTo("7.40");
+        });
     }
 }
