@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.profile.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.companion.quarterly.service.Quarters;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -38,11 +39,16 @@ public class ProfileAssemblerJob {
 
     private final UserFanOut userFanOut;
     private final ProfileAssembler profileAssembler;
+    private final LearningPauseService learningPause;
 
     @Scheduled(cron = "${mezo.companion.profile.cron}")
     public void run() {
         LocalDate anchorQuarter = Quarters.startOf(LocalDate.now());
         userFanOut.forEachActiveUser("Profile assembler", user -> {
+            if (learningPause.isPausedDay(user.getId(), LocalDate.now())) {
+                log.info("Learning paused - profile rebuild skipped for user {}", user.getId());
+                return; // mezo-rrjxe: the profile is a persisted conclusion - not rebuilt during a pause
+            }
             try {
                 profileAssembler.rebuild(user.getId(), anchorQuarter)
                         .ifPresentOrElse(

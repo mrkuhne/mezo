@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.quarterly.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssembler;
 import io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssemblerJob;
@@ -83,6 +84,7 @@ public class QuarterlyReviewJob {
     private final UserFanOut userFanOut;
     private final QuarterlyReviewService quarterlyReviewService;
     private final ProfileAssembler profileAssembler;
+    private final LearningPauseService learningPause;
     // Bean presence IS the PROFILE_ASSEMBLER_JOB_SWITCH reading (see the class javadoc): absent
     // ⇒ the operator switched the profile off, so phase 2 must not run. ObjectProvider because
     // this collaborator is legitimately allowed not to exist.
@@ -98,6 +100,10 @@ public class QuarterlyReviewJob {
                 + "but skips the profile rebuild", quarterLabel);
         }
         userFanOut.forEachActiveUser("Quarterly review", user -> {
+            if (learningPause.isPausedDay(user.getId(), LocalDate.now())) {
+                log.info("Learning paused - quarterly review skipped for user {}", user.getId());
+                return; // mezo-rrjxe: seasons and the profile are persisted conclusions
+            }
             try {
                 int candidates = quarterlyReviewService.runFor(user.getId(), quarter);
                 log.info("Quarterly season pass for user {} on {}: {} candidate(s)",

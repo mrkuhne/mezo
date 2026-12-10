@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.DayOfWeek;
@@ -29,12 +30,16 @@ public class PredictionJob {
     private final UserFanOut userFanOut;
     private final PredictionGenerator generator;
     private final PredictionValidationService validationService;
+    private final LearningPauseService learningPause;
 
     @Scheduled(cron = "${mezo.proactive.prediction.cron}")
     public void runWeekly() {
         LocalDate weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         AtomicInteger generated = new AtomicInteger();
         userFanOut.forEachActiveUser("Prediction weekly", user -> {
+            if (!learningPause.pausedDays(user.getId(), weekStart.minusDays(7), LocalDate.now()).isEmpty()) {
+                return; // mezo-rrjxe ("Most ne tanulj"): no new predictions off a window a pause touched
+            }
             try {
                 generated.addAndGet(generator.generate(user.getId(), weekStart).size());
             } catch (Exception e) {

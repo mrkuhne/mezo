@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.MeWeekDay;
 import io.mrkuhne.mezo.api.dto.MeWeekResponse;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
@@ -137,6 +138,7 @@ public class WeeklyReviewGenerator {
     /** mezo-1gim.11 — the [Karakter] dossier block; absent (null) unless CHARACTER_SWITCH + COMPANION_SWITCH are both on. */
     private final ObjectProvider<CharacterPromptSource> characterPromptSource;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
     /** Memória mindenhol S8 (mezo-eq85.8): same lazy idiom as {@link #characterPromptSource} —
      *  see {@code MemoirGenerator#memoryContextBlock}'s javadoc for the rationale. */
     private final ObjectProvider<MemoryContextBlock> memoryContextBlock;
@@ -193,6 +195,11 @@ public class WeeklyReviewGenerator {
                 .findByCreatedByAndWeekStart(userId, weekStart).orElse(null);
         if (existing != null) {
             return existing;
+        }
+        if (!learningPause.pausedDays(userId, weekStart, weekStart.plusDays(6)).isEmpty()) {
+            // mezo-rrjxe ("Most ne tanulj"): a persisted narrative never covers a week a pause touched
+            log.info("Week {} of user {} touched by a learning pause - no weekly review", weekStart, userId);
+            return null;
         }
         WeeklyReviewGather gather = gather(userId, weekStart);
         if (gather == null) {

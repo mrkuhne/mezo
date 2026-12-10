@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.medication.service.MedicationCycleService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -28,6 +29,7 @@ public class WeeklySuggestionJob {
 
     private final UserFanOut userFanOut;
     private final WeeklySuggestionGenerator generator;
+    private final LearningPauseService learningPause;
 
     @Scheduled(cron = "${mezo.proactive.weekly.cron}")
     public void run() {
@@ -36,6 +38,9 @@ public class WeeklySuggestionJob {
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         AtomicInteger generated = new AtomicInteger();
         userFanOut.forEachActiveUser("Weekly suggestion", user -> {
+            if (!learningPause.pausedDays(user.getId(), weekStart.minusDays(7), weekStart.minusDays(1)).isEmpty()) {
+                return; // mezo-rrjxe ("Most ne tanulj"): no suggestion gathered from a week a pause touched
+            }
             try {
                 if (generator.generate(user.getId(), weekStart) != null) {
                     generated.incrementAndGet();
