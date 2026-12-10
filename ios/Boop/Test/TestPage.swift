@@ -40,7 +40,11 @@ struct TestTab: View {
     }
 
     var body: some View {
+        let selected = pastDay ?? today
         TestPage(state: state, pastDay: pastDay.flatMap(testNoon), onCalendar: { calendarOpen = true },
+                 dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                 onPickDay: { pick(testNoon($0)) },
+                 onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
                  onToday: { pick(nil) }, onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
                  onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
                  testadatok: testadatok, showNudge: showNudge,
@@ -84,6 +88,9 @@ struct TestTab: View {
 
     private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
 
+    /// The days with a weigh-in — the strip's mark on the Test tab (`.349`).
+    private var weighIns: Set<String> { Set((suly?.snapshot?.logs ?? []).map { String($0.date.prefix(10)) }) }
+
     /// A picked day: today (or later) goes back to the live page; a past day is judged from what is already read.
     private func pick(_ date: Date?) {
         let day = date.map { testDay($0) }
@@ -118,6 +125,11 @@ struct TestPage: View {
     /// The picked past day (nil = today): the head names it and offers the way back.
     var pastDay: Date? = nil
     var onCalendar: () -> Void = {}
+    /// The shown day in the Edzés head's wording („december 10., csütörtök"), and its Mon–Sun week (`.349`).
+    var dateLine: String = ""
+    var week: [NaploWeekDay] = []
+    var onPickDay: (String) -> Void = { _ in }
+    var onWeek: (Int) -> Void = { _ in }
     var onToday: () -> Void = {}
     let onSleep: () -> Void
     let onSleepLog: () -> Void
@@ -167,19 +179,24 @@ struct TestPage: View {
     private var hero: some View {
         let h = state.hero
         return VStack(alignment: .leading, spacing: 16) {
-            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`)
+            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`); the same head as
+            // Napló and Edzés — the name, the day under it, the week strip (owner 2026-12-10, `.349`)
             HStack(alignment: .center, spacing: 12) {
                 VKCalendarButton(action: onCalendar)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Test").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                    Text("Test").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                         .accessibilityAddTraits(.isHeader)
-                    if let pastDay {
-                        Text(maDateLabel(pastDay)).font(.subheadline).foregroundStyle(VK.ink2)
-                    }
+                    Text(dateLine).font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 Spacer(minLength: 0)
             }
-            if pastDay != nil {
+            .padding(.top, 6)
+            if !week.isEmpty {
+                NaploWeekStrip(days: week, onPick: onPickDay, onWeek: onWeek, hue: .regeneracio,
+                               markWords: ("Volt mérlegelés.", "Nem volt mérlegelés."))
+            }
+            // the way back only when today is off the strip (an earlier week); otherwise today is one tap on it
+            if pastDay != nil, !week.contains(where: \.isToday) {
                 Button("Vissza a mai napra", action: onToday)
                     .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .padding(.horizontal, 14).padding(.vertical, 8)
@@ -319,5 +336,12 @@ struct TestNightBars: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// The Test tab's week strip (`.349`): Napló's strip, marked on the days with a weigh-in.
+enum TestWeek {
+    static func days(today: String, selected: String, weighIns: Set<String>) -> [NaploWeekDay] {
+        NaploWeek.days(today: today, selected: selected) { weighIns.contains($0) }
     }
 }
