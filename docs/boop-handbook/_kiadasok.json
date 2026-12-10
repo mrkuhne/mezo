@@ -2494,5 +2494,18 @@
       "mezo-r36n9.352"
     ],
     "mi_valtozott": "Az egyedi edzésed szerkesztője most egy teljes oldal: fent a színes fejlécben a név (átírható) és az összesítő — kb. perc, gyakorlat, technika, sorozat és izomsávok —, alatta gyakorlatonként állítható sorozat, ismétlés és tartalék, húzással átrendezhető sorrend, csere, törlés. Minden gyakorlatra tehetsz speciális technikát vagy kihívást ugyanazzal a választóval, mint a mezociklus-építőben, és edzés közben a lejátszó végre is hajtja — akkor is, ha nincs futó mezociklusod."
+  },
+  "a6df74012": {
+    "cim": "A szakértők friss véleményei és a prémium kapu",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.344"
+    ],
+    "mi_valtozott": "Az éjszakai szakértői tanács mostantól csak prémium fióknál fut (a tiédnél igen, a másik kettőnél nem). A szakértők a legfrissebb, két héten belüli megfigyelésekkel kezdenek, nem egy hónapos lemaradással. Nem állítják többé, hogy abbahagytad a naplózást, ha a Boop napi kérdéseit kitöltöd. A 60 napja nem változott véleményeiket éjszakánként kettesével újranézik, és ha kell, gyengítik vagy visszavonják őket."
   }
 }
