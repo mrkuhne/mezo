@@ -4,8 +4,11 @@
 - **Parent spec:** `2026-12-09-boop-ai-megjelenes-design.md` §5.1 last row („What it knows at every question … deepening
   is `mezo-r36n9.321`”).
 - **Owner decisions (2026-12-09, this session):** money and mail look-ups are left out for now („Igen, hagyjuk ki”);
-  approach A — always in the context („mehet az A”).
-- **Size:** a small server change. No screen changes, so no simulator spike.
+  approach A — always in the context („mehet az A”). **#222 (2026-12-10, „Negyedik ikon a válasz alatt”):** when an
+  answer used council output, a fourth icon „Szakértők” appears under it; a tap shows the experts' short verdicts,
+  not the debate; still no council page.
+- **Size:** a server change plus one small app change. Simulator spike: branch `spike/boop-szakertok-ikon`
+  (`fe0ee3661`), screenshots in the shared notes folder (`321-szakertok-valasz.png`, `321-szakertok-lap.png`).
 
 ## 1. Intent and why
 
@@ -34,7 +37,7 @@ patterns like „on low-step days you sleep worse” can never be found.
   (`.319`) restore that.
 
 **Anti-goals**
-- Anything visible: no new card, notification or label. The answer trace keeps showing only what it shows today.
+- Anything visible beyond the #222 icon: no new card, notification or page.
 - Money or mail data in the ambient context.
 - A noticeably slower or costlier answer. The budget is about +3 Ft per question.
 
@@ -80,6 +83,20 @@ Money and mail tools were offered separately and left out (see Non-goals).
   steps → next sleep quality · steps ↔ mood · resting HR ↔ energy · combined load → next-day resting HR ·
   active energy ↔ daily kcal · HRV ↔ energy · day capacity ↔ energy · day capacity ↔ training RPE.
 
+### 5.3 „Szakértők” icon (#222)
+- **Server:** `RelevantCouncil.forTurn(userId, question)` (companion, the `RelevantFacts` twin) asks a new
+  `CharacterPromptSource.relevantClaims(userId, question, max)` (character implements it: ACTIVE, non-sensitive
+  claims, trigram similarity of the claim text to the question above a floor, at most 3, each with its expert's
+  Hungarian display name). The lines join the turn's recalled-memories disclosure as items of kind `council_claim`
+  (label = expert, gist = claim text), exactly like `knowledge_fact` for „Tudom rólad”. No contract change: the item
+  kind is a free string.
+- „Used council output” = at least one dossier claim matched the question. The whole dossier is in every prompt, so
+  the icon reports the lines that bear on this question, as „Tudom rólad” already does for facts.
+- **App:** `ChatModels` splits `council_claim` out of the memories into `ChatMessage.council`; `ChatAnswerView`
+  shows the fourth pill (new drawn icon `kaja-ikon-experts`, amber card with three figures); with four pills the
+  reactions move to their own line (they do not fit one row on the smaller iPhones); `ChatDetailSheet.council` lists
+  expert name (amber) + verdict. VoiceOver: „Szakértők, N vélemény”.
+
 ## 6. Prior art (researcher, 2026-12-09; search summaries only)
 - **Adopted — a small curated profile in every answer, the rest fetched on demand; derived scores, not raw streams:**
   ChatGPT memory layers (<https://www.gigazine.net/gsc_news/en/20251226-reverse-engineered-chatgpt-memory-system>),
@@ -106,5 +123,6 @@ Money and mail tools were offered separately and left out (see Non-goals).
   ITs, a new MetricKey may be pinned by exhaustive lists or label maps (check `MetricKey` consumers).
 
 ## 8. Left to the builder
+The similarity floor and how many lines (at most 3), the expert display names (the catalogue's Hungarian names).
 Pair wording and lags, metric labels, the exact position of the blocks, and whether a metric needs a minimum value
 filter (for example 0 steps on a day the watch was off counts as missing).

@@ -1,6 +1,7 @@
 # Plan — Boop deeper context in the chat (`mezo-r36n9.321`)
 
-Spec: `docs/superpowers/specs/2026-12-09-boop-melyebb-kontextus-design.md`. Server only, no iOS change.
+Spec: `docs/superpowers/specs/2026-12-09-boop-melyebb-kontextus-design.md`. Server + one small app change (#222).
+Spike: `spike/boop-szakertok-ikon` (`fe0ee3661`) — carry its iOS files over in step 5.
 Branch `feat/boop-melyebb-kontextus` from origin/main, in worktree `melyebb-kontextus-917a3d`.
 
 ## Steps
@@ -18,36 +19,45 @@ Branch `feat/boop-melyebb-kontextus` from origin/main, in worktree `melyebb-kont
 4. **Pairs.** Eight pairs in `mezo.companion.patterns.pairs` (spec §5.2), with Hungarian texts in the house style.
    Test: the pair-config validation / `PatternDetectionService` IT seeds steps + sleep quality and finds the pair.
    Commit.
-5. **Docs.** `docs/features/companion.md` (context blocks, new metrics, stale tool count fixed),
+5. **„Szakértők” icon.** Server: `CharacterPromptSource.relevantClaims` + `CharacterPromptAssembler` impl (native
+   trigram query in character's repository), `RelevantCouncil` in companion, the conversation turn appends its items
+   to the recalled disclosure (sync + streamed paths). ITs: claim matched → `council_claim` item persisted on the
+   answer row; no match / bean off → none. App: carry the spike (model split, pill, sheet, icon, preview), plus a
+   `BoopCoreTests` case for the split. Commit.
+6. **Docs.** `docs/features/companion.md` (context blocks, new metrics, stale tool count fixed),
    `docs/features/boop-ios.md` only if it lists the chat context. Boop handbook page for the chat's background
    knowledge, `_funkciok.json` row(s), `_dontesek.json` (money/mail later; approach A), `_kiadasok.json` after the
    merge. `node scripts/gen-codemap.mjs`, `node scripts/lint-docs.mjs`. Follow-up bd issue: money and mail tools when
    those areas return. Commit.
-6. **Gates.** Focused ITs above + `ArchitectureTest` with `-Dmezo.test.use-testcontainers=true`; companion and
-   capacity IT packages. Final fresh-context review (most capable model).
-7. **Ship.** Rebase on origin/main, local `--no-ff` merge, push main, regenerate CODEMAP, delete the branch; the
-   deploy for that commit is green and the pod runs the new version.
-8. **Live check (read-only).** On the owner's next real chat question, `llm_log_history.system_prompt` of that
+7. **Gates.** Focused ITs above + `ArchitectureTest` with `-Dmezo.test.use-testcontainers=true`; companion and
+   capacity IT packages; `xcodebuild test` for BoopKit and Boop. Final fresh-context review (most capable model).
+8. **Ship.** Rebase on origin/main, local `--no-ff` merge, push main, regenerate CODEMAP, delete the branch; the
+   deploy for that commit is green and the pod runs the new version. Install the app on the phone
+   (`ios/scripts/install-on-phone.sh`, exclusive — announced to the other sessions first).
+9. **Live check (read-only).** On the owner's next real chat question, `llm_log_history.system_prompt` of that
    turn contains the [Karakter] block (and a graph block when one resolved). After the next 02:40 run,
    `pattern` shows whether a new watch or capacity pair was evaluated (rows or log lines). The per-question cost in
-   `llm_log_history` stays within ~+$0.01. Notion once at the end, close the issue.
+   `llm_log_history` stays within ~+$0.01. On that answer's row, `recalled_memories` holds `council_claim` items
+   when a claim matched, and the phone shows the „Szakértők” icon. Notion once at the end, close the issue.
 
 ## Kész, ha…
 - [ ] The conversation path's system context carries [Karakter] and the graph block (IT evidence, both paths share
       `routeAndAssemble`)
 - [ ] Watch metrics and day capacity produce series (IT evidence), and the eight pairs load and are evaluated by the
       nightly job (test + a production log or row after the first night)
-- [ ] No visible change in the app. The answer trace is unchanged. No money or mail data in any prompt
-- [ ] Gates: focused ITs + `ArchitectureTest` with Testcontainers green; CODEMAP regenerated; lint-docs 0 errors /
+- [ ] „Szakértők”: the fourth icon appears only on answers with a matching claim; the sheet lists expert + verdict;
+      Dynamic Type at the largest size, VoiceOver label, smallest iPhone width (reactions on their own line), both
+      appearances; older answers without it still load. No other visible change; no money or mail data in any prompt
+- [ ] Gates: focused ITs + `ArchitectureTest` with Testcontainers green; `xcodebuild test` BoopKit + Boop green; CODEMAP regenerated; lint-docs 0 errors /
       0 stale
-- [ ] Docs: companion feature doc, handbook page, `_funkciok` / `_dontesek` / `_kiadasok` rows; Notion synced once
-- [ ] Shipped: merged to main, deploy green, pod on the new version; one real question's log shows the new blocks;
+- [ ] Docs: companion feature doc, `boop-ios.md` chat section, handbook page, `_funkciok` / `_dontesek` / `_kiadasok` rows; Notion synced once
+- [ ] Shipped: merged to main, deploy green, pod on the new version, app installed on the phone; one real question's log shows the new blocks;
       the cost increase is ≤ ~$0.01 per question
 - [ ] Follow-up issue filed for money and mail tools
 
 ## Amire most adsz engedélyt
 - Merge to main and push. Deploy of the server (automatic after the push).
-- No phone install (nothing changes in the app), no production data change, no new spending beyond ~3 Ft per chat
-  question.
+- Phone install of the new app version (the fourth icon). No production data change, no new spending beyond
+  ~3 Ft per chat question.
 - The live check only reads the log of your next real question. I do not write in your chat.
 - Rebase over the chat-photo session's work if it lands first (agreed with that session).
