@@ -982,9 +982,9 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 }]
     }
 }
-#endif
 
 /// The preview pushes the terhelés page for a block (mezo-r36n9.358); a block is identified by its id.
 extension BlockPlan: @retroactive Hashable {
     public func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
+#endif
