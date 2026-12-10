@@ -26,6 +26,8 @@ struct ChatComposer: View {
     @Binding var modeOpen: Bool
     let mode: ChatMode
     let followUps: [String]
+    /// false while he scrolls back through older lines (mezo-r36n9.335): the suggestions fade out of his way.
+    var followUpsShown = true
     let busy: Bool
     let recording: Bool
     let transcribing: Bool
@@ -38,6 +40,7 @@ struct ChatComposer: View {
     let onPlus: () -> Void
     var photos: [UIImage] = []
     var onRemovePhoto: (Int) -> Void = { _ in }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
@@ -52,6 +55,10 @@ struct ChatComposer: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(busy)
+                .opacity(followUpsShown ? 1 : 0)
+                .offset(y: followUpsShown || reduceMotion ? 0 : 12)
+                .allowsHitTesting(followUpsShown)
+                .accessibilityHidden(!followUpsShown)
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
             field
