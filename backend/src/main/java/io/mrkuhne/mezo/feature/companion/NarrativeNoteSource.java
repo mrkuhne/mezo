@@ -24,7 +24,12 @@ public interface NarrativeNoteSource {
     String CHECKIN_NOTE = MemoryEmbeddingEntity.KIND_CHECKIN_NOTE;
 
     /** One embeddable note, flattened off its owning feature's entity. */
-    record Note(UUID id, UUID createdBy, String text, LocalDate occurredOn) {}
+    record Note(UUID id, UUID createdBy, String text, LocalDate occurredOn, java.time.Instant createdAt) {
+        /** A note whose creation instant the source did not supply (judged by its day, see the writer's guard). */
+        public Note(UUID id, UUID createdBy, String text, LocalDate occurredOn) {
+            this(id, createdBy, text, occurredOn, null);
+        }
+    }
 
     /** Which kind this source's notes become (one of the constants above). */
     String kind();

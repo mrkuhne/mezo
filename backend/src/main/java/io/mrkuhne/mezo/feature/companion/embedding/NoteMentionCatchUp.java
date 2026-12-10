@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.embedding;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.NarrativeNoteSource;
 import io.mrkuhne.mezo.feature.people.service.MentionDetectionService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -41,6 +42,7 @@ public class NoteMentionCatchUp {
 
     private final ObjectProvider<NarrativeNoteSource> noteSources;
     private final MentionDetectionService mentionDetectionService;
+    private final LearningPauseService learningPause;
 
     /** Végigmegy minden forrás élő jegyzetein {@code through}-ig; visszaadja az új mentionök számát. */
     public int run(UUID userId, LocalDate through) {
@@ -48,6 +50,9 @@ public class NoteMentionCatchUp {
         for (NarrativeNoteSource source : noteSources.orderedStream().toList()) {
             String kind = source.kind();
             for (NarrativeNoteSource.Note note : source.notesToEmbed(userId, through, 1)) {
+                if (learningPause.isPausedNote(userId, note.createdAt(), note.occurredOn())) {
+                    continue; // mezo-rrjxe: written inside a pause - never read, however old the backlog
+                }
                 try {
                     written += mentionDetectionService.detect(userId, note.text(), "text", kind,
                             note.id(), note.occurredOn().atStartOfDay(ZoneOffset.UTC).toInstant());

@@ -39,14 +39,14 @@ public class CheckInNoteSourceAdapter implements NarrativeNoteSource {
     @Override
     public List<Note> notesToEmbed(UUID userId, LocalDate through, int minChars) {
         return checkInRepository.findNoteCandidates(userId, through, minChars).stream()
-                .map(c -> new Note(c.getId(), c.getCreatedBy(), c.getNote(), c.getDate()))
+                .map(c -> new Note(c.getId(), c.getCreatedBy(), c.getNote(), c.getDate(), c.getCreatedAt()))
                 .toList();
     }
 
     @Override
     public List<Note> notesOn(UUID userId, LocalDate day) {
         return checkInRepository.findByCreatedByAndDateOrderBySlotTime(userId, day).stream()
-                .map(x -> new Note(x.getId(), x.getCreatedBy(), x.getNote(), x.getDate()))
+                .map(x -> new Note(x.getId(), x.getCreatedBy(), x.getNote(), x.getDate(), x.getCreatedAt()))
                 .toList();
     }
 
@@ -56,7 +56,7 @@ public class CheckInNoteSourceAdapter implements NarrativeNoteSource {
             return List.of();
         }
         return checkInRepository.findByCreatedByAndIdIn(userId, ids).stream()
-                .map(c -> new Note(c.getId(), c.getCreatedBy(), c.getNote(), c.getDate()))
+                .map(c -> new Note(c.getId(), c.getCreatedBy(), c.getNote(), c.getDate(), c.getCreatedAt()))
                 .toList();
     }
 }

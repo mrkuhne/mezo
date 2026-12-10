@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.embedding;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.NarrativeNoteSource;
@@ -56,6 +57,7 @@ public class MemoryEmbeddingWriter {
     private final CompanionProperties properties;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ApplicationEventPublisher eventPublisher;
+    private final LearningPauseService learningPause;
 
     /**
      * Embeds a generated daily summary (kind={@code daily_summary}, ref = the summary row).
@@ -65,6 +67,9 @@ public class MemoryEmbeddingWriter {
      */
     @Transactional
     public void writeSummary(DailySummaryEntity summary) {
+        if (learningPause.isPausedDay(summary.getCreatedBy(), summary.getSummaryDate())) {
+            return; // mezo-rrjxe: a paused day has no summary vector (and the job writes no summary for it)
+        }
         Optional<MemoryEmbeddingEntity> existing = memoryEmbeddingRepository.findByKindAndRefId(
                 MemoryEmbeddingEntity.KIND_DAILY_SUMMARY, summary.getId());
         if (existing.isPresent()) {
@@ -94,6 +99,11 @@ public class MemoryEmbeddingWriter {
     public void embedTurnByMessageId(UUID assistantMessageId) {
         AiMessageEntity assistant = aiMessageRepository.findById(assistantMessageId).orElse(null);
         if (assistant == null || !AiMessageEntity.ROLE_ASSISTANT.equals(assistant.getRole())) {
+            return;
+        }
+        // mezo-rrjxe ("Most ne tanulj"): the single choke point of the turn vector - the live listener, the
+        // nightly self-heal and any other caller are all refused for a turn made inside a pause
+        if (learningPause.isPausedAt(assistant.getCreatedBy(), assistant.getCreatedAt())) {
             return;
         }
         Optional<MemoryEmbeddingEntity> existing = memoryEmbeddingRepository.findByKindAndRefId(
@@ -126,10 +136,12 @@ public class MemoryEmbeddingWriter {
      */
     @Transactional(readOnly = true)
     public List<UUID> findUnembeddedTurnIds(UUID userId, Instant since) {
+        var paused = learningPause.pausedPredicate(userId, since, Instant.now().plusSeconds(60));
         return aiMessageRepository
                 .findByCreatedByAndRoleAndDeletedFalseAndCreatedAtGreaterThanEqualOrderByCreatedAtAsc(
                         userId, AiMessageEntity.ROLE_ASSISTANT, since)
                 .stream()
+                .filter(m -> !paused.test(m.getCreatedAt())) // mezo-rrjxe: paused turns are never "missing"
                 .map(AiMessageEntity::getId)
                 .filter(id -> !memoryEmbeddingRepository.existsByKindAndRefId(
                         MemoryEmbeddingEntity.KIND_CHAT_TURN, id))
@@ -139,6 +151,9 @@ public class MemoryEmbeddingWriter {
     /** W1.1 journal unit (spec §5.1): create inserts, an edit re-embeds in place ({@link #upsert}). */
     @Transactional
     public void writeJournal(JournalEntryEntity entry) {
+        if (learningPause.isPausedAt(entry.getCreatedBy(), entry.getCreatedAt())) {
+            return; // mezo-rrjxe: written inside a pause - never embedded
+        }
         upsert(entry.getCreatedBy(), MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, entry.getId(),
                 entry.getText(), entry.getOccurredOn());
     }
@@ -154,6 +169,9 @@ public class MemoryEmbeddingWriter {
     /** W1.3 gratitude unit (spec §4.1 / §5.3): short lines, same upsert-in-place seam as journal. */
     @Transactional
     public void writeGratitude(GratitudeEntryEntity entry) {
+        if (learningPause.isPausedAt(entry.getCreatedBy(), entry.getCreatedAt())) {
+            return; // mezo-rrjxe
+        }
         upsert(entry.getCreatedBy(), MemoryEmbeddingEntity.KIND_GRATITUDE, entry.getId(),
                 entry.getText(), entry.getOccurredOn());
     }
@@ -174,6 +192,9 @@ public class MemoryEmbeddingWriter {
      */
     @Transactional
     public void writeDecision(DecisionEntryEntity decision) {
+        if (learningPause.isPausedAt(decision.getCreatedBy(), decision.getCreatedAt())) {
+            return; // mezo-rrjxe
+        }
         upsert(decision.getCreatedBy(), MemoryEmbeddingEntity.KIND_DECISION, decision.getId(),
                 decisionContent(decision), decision.getDecidedOn());
     }
@@ -187,6 +208,10 @@ public class MemoryEmbeddingWriter {
      */
     @Transactional
     public void writeReflection(RitualDayEntity day) {
+        // mezo-rrjxe: the prose is written at close time - a close inside a pause is never embedded
+        if (day.getClosedAt() != null && learningPause.isPausedAt(day.getCreatedBy(), day.getClosedAt())) {
+            return;
+        }
         String text = day.getReflectionText();
         if (text == null || text.isBlank()) {
             memoryEmbeddingRepository
@@ -247,6 +272,9 @@ public class MemoryEmbeddingWriter {
      */
     @Transactional
     public boolean syncNote(String kind, NarrativeNoteSource.Note note) {
+        if (learningPause.isPausedNote(note.createdBy(), note.createdAt(), note.occurredOn())) {
+            return false; // mezo-rrjxe: written inside a pause - never embedded (nightly sweeps included)
+        }
         String capped = cap(note.text());
         Optional<MemoryEmbeddingEntity> live = memoryEmbeddingRepository.findByKindAndRefId(kind, note.id());
         if (live.isPresent() && capped.equals(live.get().getContent())) {

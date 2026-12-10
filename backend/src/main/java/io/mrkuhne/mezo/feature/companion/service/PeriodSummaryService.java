@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
@@ -64,6 +65,7 @@ public class PeriodSummaryService {
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
 
     /**
      * The week rung for the ISO week starting at {@code weekStart} (a Monday). Returns the
@@ -79,10 +81,13 @@ public class PeriodSummaryService {
             return existing;
         }
         LocalDate weekEnd = weekStart.plusDays(6);
+        // mezo-rrjxe: belt for the daily-summary gate - a paused day never feeds a weekly rung
+        var pausedDays = learningPause.pausedDays(userId, weekStart, weekEnd);
         List<String> lines = dailySummaryRepository
                 .findByCreatedByAndSummaryDateBetweenOrderBySummaryDateDesc(userId, weekStart, weekEnd)
                 .reversed()
                 .stream()
+                .filter(day -> !pausedDays.contains(day.getSummaryDate()))
                 .map(day -> "- " + day.getSummaryDate() + ": " + day.getNarrative())
                 .toList();
         if (lines.isEmpty()) {

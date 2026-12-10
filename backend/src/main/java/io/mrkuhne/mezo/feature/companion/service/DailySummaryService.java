@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -95,6 +96,7 @@ public class DailySummaryService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final AppNotificationEmitter appNotificationEmitter;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
 
     /**
      * Generates (or returns the existing) summary for one finished day. Returns null for an
@@ -103,6 +105,12 @@ public class DailySummaryService {
      */
     @Transactional
     public DailySummaryEntity generate(UUID userId, LocalDate date) {
+        // mezo-rrjxe ("Most ne tanulj"): a local day touched by a pause gets no summary - ever, whatever the
+        // look-back window (the day rule is over-inclusive on purpose; the numbers stay in their own screens)
+        if (learningPause.isPausedDay(userId, date)) {
+            log.info("Paused day {} for user {} - no daily summary", date, userId);
+            return null;
+        }
         DailySummaryEntity existing = dailySummaryRepository
                 .findByCreatedByAndSummaryDate(userId, date).orElse(null);
         if (existing != null) {

@@ -10,6 +10,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -101,6 +102,32 @@ public class LearningPauseService {
         return isPausedAt(userId, Instant.now()) || (createdAt != null && isPausedAt(userId, createdAt));
     }
 
+    /**
+     * Batch record rule for a note-like row: paused if it was created inside a pause; when the creation
+     * instant is unknown, the over-inclusive day rule on {@code day} applies. Unlike
+     * {@link #isPausedRecord} this does NOT look at "now" - a nightly pass running during a pause may still
+     * read material from before it.
+     */
+    @Transactional(readOnly = true)
+    public boolean isPausedNote(UUID userId, Instant createdAt, LocalDate day) {
+        if (createdAt != null) {
+            return isPausedAt(userId, createdAt);
+        }
+        return day != null && isPausedDay(userId, day);
+    }
+
+    /**
+     * The record rule for many rows at once: loads the intervals overlapping {@code [from, to)} ONCE and
+     * answers per instant without a query. Instants outside the window are answered from the loaded
+     * intervals too, so pass a window that covers every row you will test.
+     */
+    @Transactional(readOnly = true)
+    public java.util.function.Predicate<Instant> pausedPredicate(UUID userId, Instant from, Instant to) {
+        List<LearningPauseEntity> intervals = pauses.overlapping(userId, from, to);
+        return at -> at != null && intervals.stream().anyMatch(p -> !at.isBefore(p.getStartedAt())
+                && (p.effectiveEnd() == null || at.isBefore(p.effectiveEnd())));
+    }
+
     /** The day rule: does any pause touch this local day? */
     @Transactional(readOnly = true)
     public boolean isPausedDay(UUID userId, LocalDate day) {
@@ -140,9 +167,15 @@ public class LearningPauseService {
         };
     }
 
-    void close(LearningPauseEntity p, Instant endedAt, String reason) {
+    public void close(LearningPauseEntity p, Instant endedAt, String reason) {
         p.setEndedAt(endedAt);
         p.setEndReason(reason);
+        pauses.saveAndFlush(p);
+    }
+
+    /** Stamps the one-time "still paused" reminder so the sweep never repeats it. */
+    public void markReminded(LearningPauseEntity p, Instant at) {
+        p.setRemindedAt(at);
         pauses.saveAndFlush(p);
     }
 
