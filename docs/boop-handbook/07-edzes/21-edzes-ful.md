@@ -51,7 +51,7 @@ kapta. A működés nem változott.
 ### Egyedi edzés
 
 A saját, mezociklustól független edzéseid listája: **Indítás** azonnal elindítja ugyanazzal az eligazítással és
-lejátszóval, a ceruza a szerkesztőt nyitja, **Összeállítom** egy újat.
+lejátszóval, a ceruza a szerkesztőt nyitja, **Összeállítom** egy újat. A gyakorlatokat a közös [Gyakorlatkereső](23-gyakorlatkereso.md) oldalon választod ki, többet is egyszerre.
 
 **A szerkesztő** (2026-12-10) ugyanaz, mint a mezociklus-építő napszerkesztője, egy teljes oldalon:
 - **Fent, a színes fejlécben:** vissza, a „…” alatt **Edzés törlése** (megerősítéssel), az edzés neve (rákoppintva

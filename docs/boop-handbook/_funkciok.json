@@ -211,12 +211,14 @@
     "terulet": "Edzés",
     "app": "Kész",
     "mit_tud": "Listázza a lezárt edzéseidet időszakra, és egy edzés minden sorozatát részletesen visszaadja.",
-    "app_megjegyzes": "Az előzmények, a lezáró kép és az Aznapi mozgás oldal edzőtermi blokkja ebből olvas.",
+    "app_megjegyzes": "Az előzmények, a lezáró kép és az Aznapi mozgás oldal edzőtermi blokkja ebből olvas; a közös gyakorlatkereső a legutóbbi súlyokat a gyakorlat-rekordokból veszi, a mezociklus-szerkesztőben is.",
     "jegyek": [
-      "mezo-r36n9.15"
+      "mezo-r36n9.15",
+      "mezo-r36n9.372"
     ],
     "kezikonyv": [
-      "07-edzes/06-gyakorlatok-elozmenyek"
+      "07-edzes/06-gyakorlatok-elozmenyek",
+      "07-edzes/23-gyakorlatkereso"
     ],
     "csomag": "train"
   },

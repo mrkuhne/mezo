@@ -347,32 +347,3 @@ struct ExercisePickCard: View {
         .accessibilityElement(children: .combine)
     }
 }
-
-/// A „Minden gyakorlat" row: the picture, the name, the sub-muscle line, the quiet label of a left-out exercise.
-struct ExercisePickRow: View {
-    let name: String
-    let image: URL?
-    let role: String
-    let quiet: String?
-
-    var body: some View {
-        HStack(spacing: 12) {
-            NKRemoteThumb(image, size: 44, corner: 12).opacity(quiet == nil ? 1 : 0.6)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(name).font(.subheadline).foregroundStyle(VK.fg.opacity(quiet == nil ? 1 : 0.6)).lineLimit(1)
-                Text(role).font(.caption2.weight(.medium)).foregroundStyle(VK.ink3).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            if let quiet {
-                Text(quiet).font(.caption2.weight(.medium)).foregroundStyle(VK.ink2)
-                    .lineLimit(1)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(VK.fg.opacity(0.08)))
-            }
-        }
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.05)))
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-}
