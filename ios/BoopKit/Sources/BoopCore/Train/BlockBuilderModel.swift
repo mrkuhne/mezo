@@ -69,9 +69,24 @@ public final class BlockBuilderModel {
 
     /// What the builder edits (mezo-r36n9.177): the running block, one named run (a planned one), or a template —
     /// a template is saved with one `updateMesoTemplate` and never touches a run.
-    public enum Source: Equatable, Sendable { case running, run(id: String), template(id: String) }
-    public let source: Source
+    /// `.custom` (mezo-r36n9.352): one Egyedi edzés as a one-day draft — `nil` id = a new one, saved with a POST
+    /// (the id is kept, so the next save is a PUT).
+    public enum Source: Equatable, Sendable { case running, run(id: String), template(id: String), custom(id: String?) }
+    public private(set) var source: Source
     public var isTemplate: Bool { if case .template = source { true } else { false } }
+    public var isCustom: Bool { if case .custom = source { true } else { false } }
+    /// Edited apart from any run (a template or a custom workout): no proposals, coverage, lock or discard.
+    public var isDetached: Bool { isTemplate || isCustom }
+    /// The custom workout's name as he types it (`.custom` only).
+    public var customName: String = ""
+    /// The name as last loaded or saved.
+    public private(set) var savedCustomName: String = ""
+    /// A custom workout can be saved: a name, at least one exercise, and something changed.
+    public var canSaveCustom: Bool {
+        guard isCustom else { return false }
+        let named = !customName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return named && !(draft?.days.first?.exercises.isEmpty ?? true) && hasChanges
+    }
     /// The template as the server last sent it — the save base (fields the builder does not edit ride along).
     private var templateBase: WireTemplate?
     /// The running block's id, for the add / swap suggestions while a template is edited (nil: none runs).
@@ -83,7 +98,10 @@ public final class BlockBuilderModel {
         self.source = source
         self.debounce = debounce
         self.lockedDay = source == .running ? lockedDay : nil
-        if case .template = source { self.coverageHints = false } else { self.coverageHints = coverageHints }
+        switch source {
+        case .template, .custom: self.coverageHints = false
+        default: self.coverageHints = coverageHints
+        }
     }
 
     /// Today's open workout's template day: its id, else its weekday label (`Hét`…`Vas`).
@@ -114,9 +132,9 @@ public final class BlockBuilderModel {
             async let items = client.catalog()
             guard let b = try await block else { phase = .noBlock; return }
             catalog = (try? await items) ?? []
-            if isTemplate { suggestBlockId = try? await client.runningBlock()?.id }
+            if isDetached { suggestBlockId = try? await client.runningBlock()?.id }
             // Best effort: the AI's sentences ride on the week's proposal; no proposal or no net is simply no sentence.
-            if !isTemplate, let proposals = try? await client.weekProposals(blockId: b.id) {
+            if !isDetached, let proposals = try? await client.weekProposals(blockId: b.id) {
                 aiNotes = proposals.flatMap(\.lines).reduce(into: [:]) { out, line in
                     if let note = line.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty { out[line.exerciseId] = note }
                 }
@@ -149,7 +167,22 @@ public final class BlockBuilderModel {
             guard let t = try await client.templates().first(where: { $0.id == id }) else { throw .notFound }
             templateBase = t
             return try Self.block(of: t)
+        case .custom(let id):
+            guard let id else { return Self.block(of: WireCustomWorkout(id: "new", name: customName, exercises: [])) }
+            guard let w = try await client.customWorkouts().first(where: { $0.id == id }) else { throw .notFound }
+            customName = w.name
+            savedCustomName = w.name
+            return Self.block(of: w)
         }
+    }
+
+    /// One custom workout as a one-day block: day `c0`, rows `c0-<i>`, techniques on (mezo-r36n9.352).
+    static func block(of w: WireCustomWorkout) -> WireBlock {
+        let rows = w.exercises.enumerated().map { i, e -> WireExercise in var e = e; e.id = "c0-\(i)"; return e }
+        return WireBlock(id: w.id, title: w.name, shortTitle: nil, status: "custom", weeks: 1, currentWeek: 0,
+                         phaseCurve: ["Accumulation"], musclePriorities: nil, sportGroups: nil, trainingStyle: nil,
+                         techniquesEnabled: true, weeklyReviewMode: nil, startDate: nil,
+                         days: [WireDay(id: "c0", day: "", type: w.name, muscle: nil, muscleAccent: nil, note: nil, exercises: rows)])
     }
 
     static func block(of t: WireTemplate) throws(PlanFetchError) -> WireBlock {
@@ -269,7 +302,7 @@ public final class BlockBuilderModel {
                         muscles: Set<String>? = nil) async throws(PlanFetchError) -> WireSuggestions {
         guard let draft, draft.days.indices.contains(day) else { throw .server }
         let blockId: String
-        if isTemplate {
+        if isDetached {
             guard let running = suggestBlockId else {
                 return try! JSONDecoder().decode(WireSuggestions.self, from: Data(#"{"suggestions":[]}"#.utf8))
             }
@@ -290,7 +323,7 @@ public final class BlockBuilderModel {
 
     public var hasChanges: Bool {
         guard let draft, let original else { return false }
-        return !draft.changes(since: original).isEmpty
+        return !draft.changes(since: original).isEmpty || (isCustom && customName != savedCustomName)
     }
 
     /// The muscles outside their band in the latest evaluation, in body order.
@@ -507,12 +540,27 @@ public final class BlockBuilderModel {
         return result
     }
 
+    /// Deletes the custom workout on screen (mezo-r36n9.352). A failure sets `discardError` and keeps it.
+    /// Returns true when it is gone (a never-saved one is simply dropped).
+    @discardableResult
+    public func deleteCustom() async -> Bool {
+        guard case .custom(let id) = source else { return false }
+        guard let id else { return true }
+        do {
+            try await client.deleteCustomWorkout(id: id)
+            return true
+        } catch {
+            discardError = error
+            return false
+        }
+    }
+
     /// „Mégsem, eldobom": throws away the block the intake just created (the server deletes it and its template — no
     /// report, no AI review) and leaves the builder empty. A failure keeps the block on screen with `discardError`
     /// set. Returns true when the block is gone.
     @discardableResult
     public func discard() async -> Bool {
-        guard !isTemplate, let blockId = draft?.blockId ?? original?.blockId else { return false }
+        guard !isDetached, let blockId = draft?.blockId ?? original?.blockId else { return false }
         do {
             try await client.discardBlock(id: blockId)
         } catch {
@@ -574,10 +622,27 @@ public final class BlockBuilderModel {
     /// says what was saved, and keeps every edit that was not saved on screen so he can try again.
     public func save() async {
         guard let draft, let original else { return }
-        guard !draft.changes(since: original).isEmpty else { saveState = .saved; return }
+        guard hasChanges else { saveState = .saved; return }
         saveState = .saving
         // The re-read after the save evaluates; a pending debounced evaluation of the pre-save draft is moot.
         evaluationTask?.cancel()
+        if case .custom(let id) = source {
+            let name = customName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let rows = draft.days.first.map { draft.dayInput($0, forSave: true).exercises } ?? []
+            let body = WireCustomWorkoutUpsert(name: name, exercises: rows)
+            do {
+                let saved = if let id { try await client.updateCustomWorkout(id: id, body) }
+                            else { try await client.createCustomWorkout(body) }
+                source = .custom(id: saved.id)
+                customName = saved.name
+                savedCustomName = saved.name
+                saveState = .saved
+                await reload(keeping: nil)
+            } catch {
+                saveState = .failed(saved: [], error: error)
+            }
+            return
+        }
         if case .template(let id) = source, let base = templateBase {
             do {
                 _ = try await client.updateTemplate(id: id, Self.templateBody(base: base, draft: draft))
