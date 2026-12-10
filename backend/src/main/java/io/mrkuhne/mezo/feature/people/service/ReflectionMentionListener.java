@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.people.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.ritual.entity.RitualDayEntity;
 import io.mrkuhne.mezo.feature.ritual.repository.RitualDayRepository;
 import io.mrkuhne.mezo.feature.ritual.service.RitualClosedEvent;
@@ -31,13 +32,15 @@ public class ReflectionMentionListener {
 
     private final MentionDetectionService mentionDetectionService;
     private final RitualDayRepository ritualDayRepository;
+    private final LearningPauseService learningPause;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onRitualClosed(RitualClosedEvent event) {
         try {
             RitualDayEntity day = ritualDayRepository.findById(event.ritualDayId()).orElse(null);
-            if (day == null) {
+            // mezo-rrjxe: the reflection is written at close time - judged by "now"
+            if (day == null || learningPause.isPausedRecord(day.getCreatedBy(), null)) {
                 return;
             }
             mentionDetectionService.detect(day.getCreatedBy(), day.getReflectionText(),

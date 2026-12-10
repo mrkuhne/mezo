@@ -91,6 +91,16 @@ public class LearningPauseService {
         return userId != null && at != null && !pauses.overlapping(userId, at, at.plusNanos(1_000)).isEmpty();
     }
 
+    /**
+     * The record rule for a source row an online listener reads back: paused material if the row was
+     * created inside a pause OR is being (re)written inside one right now (an edit made while paused
+     * must not be learned from either). {@code createdAt} may be null (then only "now" counts).
+     */
+    @Transactional(readOnly = true)
+    public boolean isPausedRecord(UUID userId, Instant createdAt) {
+        return isPausedAt(userId, Instant.now()) || (createdAt != null && isPausedAt(userId, createdAt));
+    }
+
     /** The day rule: does any pause touch this local day? */
     @Transactional(readOnly = true)
     public boolean isPausedDay(UUID userId, LocalDate day) {

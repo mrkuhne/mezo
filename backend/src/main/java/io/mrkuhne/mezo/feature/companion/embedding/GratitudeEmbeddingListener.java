@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.embedding;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.journal.entity.GratitudeEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.GratitudeEntryRepository;
 import io.mrkuhne.mezo.feature.journal.service.GratitudeEntryDeletedEvent;
@@ -38,14 +39,15 @@ public class GratitudeEmbeddingListener {
 
     private final MemoryEmbeddingWriter memoryEmbeddingWriter;
     private final GratitudeEntryRepository gratitudeEntryRepository;
+    private final LearningPauseService learningPause;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onGratitudeEntrySaved(GratitudeEntrySavedEvent event) {
         try {
             GratitudeEntryEntity entry = gratitudeEntryRepository.findById(event.entryId()).orElse(null);
-            if (entry == null) {
-                return;
+            if (entry == null || learningPause.isPausedRecord(entry.getCreatedBy(), entry.getCreatedAt())) {
+                return; // mezo-rrjxe: written while learning is paused - never embedded
             }
             try {
                 memoryEmbeddingWriter.writeGratitude(entry);

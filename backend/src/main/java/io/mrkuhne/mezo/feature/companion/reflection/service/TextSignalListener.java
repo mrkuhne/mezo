@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.TextSignalEntity;
 import io.mrkuhne.mezo.feature.journal.repository.GratitudeEntryRepository;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
@@ -46,14 +47,18 @@ public class TextSignalListener {
     private final QuickNoticeService quickNoticeService;
     private final JournalEntryRepository journalEntryRepository;
     private final GratitudeEntryRepository gratitudeEntryRepository;
+    private final LearningPauseService learningPause;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onJournalEntrySaved(JournalEntrySavedEvent event) {
         try {
+            // mezo-rrjxe: a paused entry is filtered out below - never learned from.
             // @SQLRestriction("is_deleted = false") already filters findById, so an empty result
             // covers "a racing delete already committed" too — nothing to extract either way.
-            journalEntryRepository.findById(event.entryId()).ifPresent(entry ->
+            journalEntryRepository.findById(event.entryId())
+                    .filter(entry -> !learningPause.isPausedRecord(entry.getCreatedBy(), entry.getCreatedAt()))
+                    .ifPresent(entry ->
                     textSignalService.record(entry.getCreatedBy(), TextSignalEntity.SOURCE_JOURNAL,
                             entry.getId(), entry.getOccurredOn(), entry.getText())
                             .ifPresent(saved -> quickNotice(entry.getCreatedBy(), saved.getId())));
@@ -66,7 +71,9 @@ public class TextSignalListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onGratitudeEntrySaved(GratitudeEntrySavedEvent event) {
         try {
-            gratitudeEntryRepository.findById(event.entryId()).ifPresent(entry ->
+            gratitudeEntryRepository.findById(event.entryId())
+                    .filter(entry -> !learningPause.isPausedRecord(entry.getCreatedBy(), entry.getCreatedAt()))
+                    .ifPresent(entry ->
                     textSignalService.record(entry.getCreatedBy(), TextSignalEntity.SOURCE_GRATITUDE,
                             entry.getId(), entry.getOccurredOn(), entry.getText())
                             .ifPresent(saved -> quickNotice(entry.getCreatedBy(), saved.getId())));

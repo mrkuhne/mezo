@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.embedding;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
 import io.mrkuhne.mezo.feature.journal.service.JournalEntryDeletedEvent;
@@ -45,6 +46,7 @@ public class JournalEmbeddingListener {
 
     private final MemoryEmbeddingWriter memoryEmbeddingWriter;
     private final JournalEntryRepository journalEntryRepository;
+    private final LearningPauseService learningPause;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -53,8 +55,8 @@ public class JournalEmbeddingListener {
             // @SQLRestriction("is_deleted = false") already filters findById, so a null result here
             // covers "row is soft-deleted" too — no separate entry.isDeleted() check is reachable.
             JournalEntryEntity entry = journalEntryRepository.findById(event.entryId()).orElse(null);
-            if (entry == null) {
-                return;
+            if (entry == null || learningPause.isPausedRecord(entry.getCreatedBy(), entry.getCreatedAt())) {
+                return; // mezo-rrjxe: written while learning is paused - never embedded
             }
             try {
                 memoryEmbeddingWriter.writeJournal(entry);
