@@ -162,7 +162,8 @@ struct EvadRoom: View {
     private func takeEntry() {
         guard !tookEntry, store?.overview != nil else { return }
         tookEntry = true
-        if let sub = evadRoomSub(entry.sub) { open = sub }
+        // a second push must wait for the room's own push to land (mezo-r36n9.358)
+        if let sub = evadRoomSub(entry.sub) { Task { try? await Task.sleep(for: .milliseconds(450)); open = sub } }
     }
 
     private func season(_ o: EvadOverview, store: EvadStore) -> some View {

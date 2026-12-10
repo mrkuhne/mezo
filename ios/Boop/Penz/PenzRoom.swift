@@ -144,6 +144,8 @@ struct PenzRoom: View {
         // twice; leaving the room cancels the round.
         .onChange(of: store?.shouldRefreshDigest ?? false, initial: true) { _, go in if go { startDigestRound() } }
         .onDisappear { digestRound?.cancel(); digestRound = nil }
+        // back from a pushed page: the flag did not change, so pick the cancelled round up again (mezo-r36n9.358)
+        .onAppear { if store?.shouldRefreshDigest == true, digestRound == nil { startDigestRound() } }
         // Deliveries, captures and refusals are followed app-wide by `PenzTriggers` (RootView), page open or not.
         .confirmationDialog("Ezt a tételt a szerver nem fogadta el", isPresented: Binding(get: { refusedCash != nil },
                                                                                        set: { if !$0 { refusedCash = nil } }),

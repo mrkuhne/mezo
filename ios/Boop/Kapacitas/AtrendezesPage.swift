@@ -46,7 +46,7 @@ struct AtrendezesPage: View {
             }
         }
         .task(id: monday) { await store?.loadWeek(monday: monday) }
-        .onDisappear { store?.notice = nil }
+        .onDisappear { if detail == nil { store?.notice = nil } }
         .navigationDestination(item: $detail) { pick in
             MindenHatasaPage(proposalId: pick.id, monday: monday, close: { detail = nil })
                 .environment(store)

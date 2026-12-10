@@ -1138,7 +1138,9 @@ struct EtelRoom: View {
                 guard !tookEntry, let e = roomEntry, e.hue == .fuel else { return }
                 tookEntry = true
                 if let t = e.tab.flatMap(EtelTab.init(rawValue:)) { selected = t.rawValue }
-                if HiddenAreas.isHidden(.menu) {} else if e.sub == "menu" { hetSub = .menu } else if e.sub == "list" { hetSub = .list }
+                let sub: EtelHetSub? = HiddenAreas.isHidden(.menu) ? nil : (e.sub == "menu" ? .menu : e.sub == "list" ? .list : nil)
+                // a second push must wait for the room's own push to land (mezo-r36n9.358)
+                if let sub { Task { try? await Task.sleep(for: .milliseconds(450)); hetSub = sub } }
             }
             .environment(\.nkRoomLook, EtelLook.room)
     }
@@ -1193,7 +1195,8 @@ struct EtelRoom: View {
         }
         // A waiting delete never outlives the room or the app in the foreground. Only the background counts: the
         // inactive phase (Control Center, a Face ID prompt, a call banner) comes back with the toast still up.
-        .onDisappear { commitAllNow() }
+        // a page pushed over the room (recipe, Hét subpage) is not leaving it (mezo-r36n9.358)
+        .onDisappear { if recipePage == nil && hetSub == nil { commitAllNow() } }
         .onChange(of: scenePhase) { _, phase in if phase == .background { commitAllNow() } }
         // Read the flag here so the page re-renders when it flips (boop-ios.md §9).
         .sheet(item: Binding(get: { [d = dimension] in d }, set: { dimension = $0 })) { d in

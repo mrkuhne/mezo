@@ -38,6 +38,7 @@ struct DetailSheetView: View {
                 NavigationStack {
                     DaySheet(brief: brief, store: store, ctx: ctx, close: close)
                         .toolbar(.hidden, for: .navigationBar)
+                        .containerBackground(.clear, for: .navigation)   // keep the sheet's NK.ground
                 }
             }
         }

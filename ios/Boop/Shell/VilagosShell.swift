@@ -48,7 +48,8 @@ struct VilagosShell: View {
                                 .overlay(alignment: .bottom) { BarFloor() }
                                 .toolbar(.hidden, for: .navigationBar)
                                 .navigationDestination(for: ShellPage.self) { p in
-                                    shellPage(p).vkZoomPage(p).vkPage()
+                                    // the tab bar's ink tint stays on the bar; pages keep the system default
+                                    shellPage(p).tint(nil).vkZoomPage(p).vkPage()
                                 }
                         }
                         .vkZoomScope(zoom)
@@ -148,22 +149,23 @@ struct VilagosShell: View {
     private func open(_ place: ShellPlace) {
         switch place {
         case .tab(let t):
-            paths[t] = []
+            paths = [:]   // as before: going to a tab closes every open page
             select(t)
         case .room(let e, let over):
             if let over { select(over) }
-            push(.room(e))
+            push(.room(e), on: over ?? tab)
         case .score(let k): push(.score(k))
         case .chat: push(.chat)
         }
     }
 
     /// Pushes onto the visible tab's stack; the same page twice in a row is not stacked.
-    private func push(_ p: ShellPage) {
-        var stack = paths[tab] ?? []
+    private func push(_ p: ShellPage, on target: VKTab? = nil) {
+        let t = target ?? tab
+        var stack = paths[t] ?? []
         guard stack.last != p else { return }
         stack.append(p)
-        paths[tab] = stack
+        paths[t] = stack
     }
 
     /// The pushed page's own back button (and a room's „home").
@@ -182,17 +184,17 @@ struct VilagosShell: View {
         if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
         // `-previewAHeted page|reward|empty|offline` opens „A heted” over Ma; `card` / `naplo` show the entry points
         switch d.string(forKey: "previewAHeted") {
-        case "page", "reward", "empty", "offline": select(.ma); push(.aHeted)
+        case "page", "reward", "empty", "offline": select(.ma); push(.aHeted, on: .ma)
         case "naplo": select(.naplo)
         default: break
         }
         // `-previewTestadatok page|wizard|het` opens the Testadatok layer over Test; `macard` / `empty` show Ma / Test
         switch d.string(forKey: "previewTestadatok") {
-        case "page": select(.test); push(.testadatok(.page))
-        case "wizard": select(.test); push(.testadatok(.wizard))
-        case "het": select(.test); push(.testadatok(.het))
+        case "page": select(.test); push(.testadatok(.page), on: .test)
+        case "wizard": select(.test); push(.testadatok(.wizard), on: .test)
+        case "het": select(.test); push(.testadatok(.het), on: .test)
         case "macard": select(.ma)
-        case "empty", "nudge": select(.test); if d.string(forKey: "tdOpen") == "page" { push(.testadatok(.page)) }
+        case "empty", "nudge": select(.test); if d.string(forKey: "tdOpen") == "page" { push(.testadatok(.page), on: .test) }
         default: break
         }
         if let h = d.string(forKey: "previewRoom") {
