@@ -125,9 +125,11 @@ struct BoopTabView: View {
                 .refreshable { await chat?.refresh() }
                 .background(VK.ground.ignoresSafeArea())
                 .overlay(alignment: .top) { topBar }
-                .onChange(of: chat?.messages.last?.text) { proxy.scrollTo("end", anchor: .bottom) }
+                .onChange(of: chat?.messages.last?.text) {
+                    if chat?.followsEnd != false { proxy.scrollTo("end", anchor: .bottom) }
+                }
                 .onChange(of: chat?.messages.count) {
-                    guard chat?.focusMessageId == nil else { return }
+                    guard chat?.followsEnd != false else { return }
                     withAnimation { proxy.scrollTo("end", anchor: .bottom) }
                 }
                 .onChange(of: chat?.focusMessageId) { _, focus in
@@ -138,8 +140,8 @@ struct BoopTabView: View {
                         else { withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(focus, anchor: .center) } }
                         withAnimation(.easeOut(duration: 0.2)) { highlighted = focus }
                         try? await Task.sleep(for: .milliseconds(1500))
-                        withAnimation(.easeOut(duration: 0.4)) { highlighted = nil }
-                        chat?.focusMessageId = nil
+                        if highlighted == focus { withAnimation(.easeOut(duration: 0.4)) { highlighted = nil } }
+                        if chat?.focusMessageId == focus { chat?.focusMessageId = nil }
                     }
                 }
             }

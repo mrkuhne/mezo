@@ -47,7 +47,7 @@ struct ChatSearchResults: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Találat: \(hit.snippet). \(name), \(when)")
+        .accessibilityLabel(when.isEmpty ? "Találat: \(hit.snippet). \(name)" : "Találat: \(hit.snippet). \(name), \(when)")
     }
 
     /// The snippet with every match bold and bright.

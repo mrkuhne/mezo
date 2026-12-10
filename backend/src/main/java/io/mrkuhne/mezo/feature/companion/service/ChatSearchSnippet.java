@@ -39,6 +39,8 @@ public final class ChatSearchSnippet {
             int space = text.lastIndexOf(' ', end);
             end = space > first + needle.length() ? space : end;
         }
+        start = notInsidePair(text, start, -1);
+        end = notInsidePair(text, end, +1);
         String prefix = start > 0 ? ELLIPSIS : "";
         String body = text.substring(start, end);
         List<List<Integer>> ranges = new ArrayList<>();
@@ -57,7 +59,17 @@ public final class ChatSearchSnippet {
             return new Snippet(text, List.of());
         }
         int space = text.lastIndexOf(' ', LEAD);
-        return new Snippet(text.substring(0, space > LEAD / 2 ? space : LEAD) + ELLIPSIS, List.of());
+        int cut = notInsidePair(text, space > LEAD / 2 ? space : LEAD, -1);
+        return new Snippet(text.substring(0, cut) + ELLIPSIS, List.of());
+    }
+
+    /** Moves a cut off the middle of a surrogate pair (an emoji), so the JSON never carries half a character. */
+    static int notInsidePair(String text, int at, int direction) {
+        if (at > 0 && at < text.length() && Character.isLowSurrogate(text.charAt(at))
+                && Character.isHighSurrogate(text.charAt(at - 1))) {
+            return direction < 0 ? at - 1 : at + 1;
+        }
+        return at;
     }
 
     /** Drops Markdown marks the chat renders and collapses whitespace. */

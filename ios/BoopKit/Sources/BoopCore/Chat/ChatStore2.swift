@@ -93,9 +93,17 @@ public final class ChatStore2 {
     /// Opens a conversation at one message (a search hit). `focus == nil` opens it at the end.
     public func open(_ id: String, focus: String?) async {
         focusMessageId = nil
+        pendingFocus = focus
         await open(id)
+        pendingFocus = nil
         focusMessageId = focus.flatMap { f in messages.contains { $0.id == f } ? f : nil }
     }
+
+    /// While a search hit's conversation loads: the list must not jump to its end first.
+    public private(set) var pendingFocus: String?
+
+    /// Whether the list may follow the conversation's end right now.
+    public var followsEnd: Bool { pendingFocus == nil && focusMessageId == nil }
 
     public func open(_ id: String) async {
         guard !busy else { return }

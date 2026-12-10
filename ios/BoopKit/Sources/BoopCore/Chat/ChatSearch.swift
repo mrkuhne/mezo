@@ -47,6 +47,7 @@ public final class ChatSearchModel {
     public enum Phase: Equatable, Sendable { case idle, searching, done, offline }
 
     public static let minLength = 2
+    public static let maxLength = 200
 
     public private(set) var phase: Phase = .idle
     public private(set) var words: [ChatSearchHit] = []
@@ -72,7 +73,11 @@ public final class ChatSearchModel {
 
     /// Call on every keystroke.
     public func update(_ text: String) {
-        let q = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var q = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if q.utf16.count > Self.maxLength {   // the server takes 200 UTF-16 units; never cut an emoji
+            var units = 0
+            q = String(q.prefix { ch in units += ch.utf16.count; return units <= Self.maxLength })
+        }
         generation += 1
         let mine = generation
         task?.cancel()

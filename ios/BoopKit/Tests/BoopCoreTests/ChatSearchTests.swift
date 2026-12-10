@@ -87,4 +87,14 @@ struct ChatSearchTests {
         await store.open("t", focus: "missing")
         #expect(store.focusMessageId == nil)
     }
+
+    @Test func testModel_capsQueryAt200UTF16() async {
+        final class Seen: @unchecked Sendable { var q = "" }
+        let seen = Seen()
+        let model = ChatSearchModel(search: { q in seen.q = q; return ChatSearchResult(hits: []) }, debounce: .zero)
+        model.update(String(repeating: "\u{1F600}", count: 150))
+        await model.settle()
+        #expect(seen.q.utf16.count == 200)
+        #expect(model.phase == .done)
+    }
 }

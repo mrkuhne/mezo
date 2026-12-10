@@ -48,4 +48,22 @@ class ChatSearchSnippetTest {
         assertThat(s.text()).endsWith("…");
         assertThat(s.text().length()).isLessThanOrEqualTo(ChatSearchSnippet.LEAD + 1);
     }
+
+    @Test
+    void testAround_shouldNeverCutAnEmojiInHalf() {
+        String emoji = "\uD83D\uDE00";
+        for (int pad = 0; pad < 4; pad++) {
+            String text = "x".repeat(pad) + emoji.repeat(60) + "fáj a térdem " + emoji.repeat(60);
+            var s = ChatSearchSnippet.around(text, "térdem");
+            assertThat(s.text().codePoints().allMatch(Character::isValidCodePoint)).isTrue();
+            for (int i = 0; i < s.text().length(); i++) {
+                char c = s.text().charAt(i);
+                if (Character.isHighSurrogate(c)) assertThat(Character.isLowSurrogate(s.text().charAt(i + 1))).isTrue();
+                if (Character.isLowSurrogate(c)) assertThat(Character.isHighSurrogate(s.text().charAt(i - 1))).isTrue();
+            }
+            assertThat(at(s, 0)).isEqualTo("térdem");
+            var lead = ChatSearchSnippet.lead("y".repeat(pad) + emoji.repeat(120));
+            assertThat(Character.isHighSurrogate(lead.text().charAt(lead.text().length() - 2))).isFalse();
+        }
+    }
 }

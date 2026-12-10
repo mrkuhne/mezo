@@ -187,4 +187,23 @@ class BoopChatSearchIT extends AbstractIntegrationTest {
         var plain = search.search(user, "teszt szöveg");
         assertThat(of(plain, ChatSearchHit.KindEnum.WORD)).extracting(ChatSearchHit::getMessageId).containsExactly(hit);
     }
+
+    @Test
+    void testSearch_shouldCutFarAndDeletedMeaningHits() {
+        UUID user = user();
+        UUID c = conversation(user, "Szál");
+        UUID far = message(user, c, "assistant", "Holnap esőt mondanak.");
+        turnMemory(user, far, axisVector(3));
+        UUID deletedAnswer = message(user, c, "assistant", "Ez a válasz törölve lett.");
+        turnMemory(user, deletedAnswer, axisVector(0));
+        jdbc.update("update ai_message set is_deleted = true where id = ?", deletedAnswer);
+        UUID gone = conversation(user, "Törölt");
+        UUID inGone = message(user, gone, "assistant", "Törölt beszélgetés válasza.");
+        turnMemory(user, inGone, axisVector(0));
+        jdbc.update("update ai_conversation set is_deleted = true where id = ?", gone);
+
+        var response = search.search(user, "[fake-embed:1] bármi");
+        assertThat(response.getMeaningSkipped()).isFalse();
+        assertThat(of(response, ChatSearchHit.KindEnum.MEANING)).isEmpty();
+    }
 }
