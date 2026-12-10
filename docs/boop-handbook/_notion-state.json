@@ -488,7 +488,7 @@
     },
     "kezikonyv:01-alapok/navigacio": {
       "page_id": "4168968e-752b-81f1-a428-f1eff627e50a",
-      "hash": "d732aa5aa1b8"
+      "hash": "bf69c5a4744e"
     },
     "kezikonyv:01-alapok/net-nelkul": {
       "page_id": "4168968e-752b-815c-bee7-c4032ca1468f",
@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "084b028924a5"
+      "hash": "266d56178773"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -5485,6 +5485,18 @@
     "kiadasok:8d0607fa3": {
       "page_id": "4328968e-752b-811a-ae84-c58dd8f9d779",
       "hash": "7b558153164c"
+    },
+    "jegyek:mezo-r36n9.367": {
+      "page_id": "4328968e-752b-81f0-bcf7-d3c56c4e6bba",
+      "hash": "ccfc5baa8fd1"
+    },
+    "jegyek:mezo-r36n9.360": {
+      "page_id": "4328968e-752b-8180-877d-c5390c3d4d5d",
+      "hash": "259aadc8a4c0"
+    },
+    "kiadasok:c453b2c1e": {
+      "page_id": "4328968e-752b-8132-89a7-cdc96409ab26",
+      "hash": "bc9882168e0c"
     }
   }
 }
