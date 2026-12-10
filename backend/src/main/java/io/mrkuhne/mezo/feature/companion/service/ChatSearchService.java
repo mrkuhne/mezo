@@ -45,8 +45,13 @@ public class ChatSearchService {
     static final int TITLE_LIMIT = 5;
     static final int MEANING_LIMIT = 8;
     static final int MEANING_CANDIDATES = 16;
-    /** Cosine distance above which a meaning hit is not about the topic (calibrated on production, mezo-r36n9.315). */
-    static final double MEANING_MAX_DISTANCE = 0.55;
+    /**
+     * Cosine distance above which a meaning hit is not about the topic: similarity 0.30. A two-word query sits further
+     * from a whole chat turn than one turn from another (production chat_turn pairs: nearest-neighbour median 0.10,
+     * all-pairs median 0.83), so it is looser than ambient recall's 0.55 similarity floor and a bit stricter than the
+     * recall tool's 0.25. Closest first, at most {@link #MEANING_LIMIT}.
+     */
+    static final double MEANING_MAX_DISTANCE = 0.70;
 
     private final ChatSearchQuery query;
     private final DenseMemoryQuery denseMemoryQuery;
