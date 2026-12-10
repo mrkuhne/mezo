@@ -38,15 +38,13 @@ enum ChatPreview {
                         ChatMemory(id: "p-m1", kind: "daily_summary", label: "napi összefoglaló", gist: "Rövid éjszaka után sűrű délelőtt, az esti edzésen korábban abbahagytad.", occurredOn: "2026-12-01", match: 86, runId: "r", resultId: "x1"),
                         ChatMemory(id: "p-m2", kind: "journal_entry", label: "napló", gist: "Ha délután nem eszel rendesen, az edzés végére elfogy az erőd.", occurredOn: "2026-11-24", match: 78, runId: "r", resultId: "x2"),
                     ],
-                    facts: ["Hetente négyszer edzel, este hat után", "Kevés alvás után gyengébb az esti edzésed",
-                            "A megbeszélések napján ritkán ebédelsz időben", "Kedden és csütörtökön röplabdázol",
-                            "A vállad hajlamos a túlterhelésre", "Reggel szívesebben edzel, ha előtte ettél",
-                            "A kávé délután rontja az alvásodat", "Hétvégén később fekszel", "A célod az erőnlét megtartása",
-                            "Laktózt kerülsz", "Futás után rosszabbul alszol", "Az ugrásoknál a térded érzékeny"],
+                    facts: ["Kevés alvás után gyengébb az esti edzésed", "A kávé délután rontja az alvásodat", "Futás után rosszabbul alszol", "Az ugrásoknál a térded érzékeny", "A vállad hajlamos a túlterhelésre", "Hétvégén később fekszel", "Sűrű napokon magasabb a nyugalmi pulzusod", "Késő esti képernyőzés után lassabban alszol el", "Hetente négyszer edzel, este hat után", "Kedden és csütörtökön röplabdázol", "A célod az erőnlét megtartása", "A vállból nyomásnál a hatodik ismétlés a legnehezebb", "Bemelegítés nélkül hamar fáradsz", "Laktózt kerülsz", "Reggel szívesebben edzel, ha előtte ettél", "A megbeszélések napján ritkán ebédelsz időben", "Edzés előtt banánt eszel", "Hétköznap nyolckor kezdesz dolgozni", "Szerdánként sok a megbeszélésed", "Hétvégén a családdal vagy", "Szereted, ha röviden válaszolok"],
+                    factTopics: ["health", "health", "health", "health", "health", "health", "health", "health", "train", "train", "train", "train", "train", "fuel", "fuel", "fuel", "fuel", "life", "life", "life", ""],
                     council: [
                         ChatCouncilLine(expert: "Alvásszakértő", verdict: "Hat óra alatti éjszaka után az esti edzésed rendre rövidebb lesz."),
                         ChatCouncilLine(expert: "Edző", verdict: "A sűrű napokon a tervezettnél egy-két sorozattal kevesebb is elég."),
                         ChatCouncilLine(expert: "Szkeptikus", verdict: "Két hasonló nap még kevés ahhoz, hogy biztosra mondjuk."),
+                        ChatCouncilLine(expert: "Edző", verdict: "A vállad terhelését a héten érdemes egy lépcsővel visszavenni."),
                     ],
                     followUps: ["Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet"],
                     turnUserMessageId: "p-q1")

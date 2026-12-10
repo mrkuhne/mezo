@@ -17,6 +17,10 @@ struct ChatDetailSheet: View {
     let onHide: (ChatMemory, Bool) -> Void
     let onClose: () -> Void
 
+    /// Which groups are open (mezo-r36n9.360). Everything starts closed unless the whole sheet is short.
+    @State private var open: Set<String> = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         ZStack {
             Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
@@ -25,9 +29,11 @@ struct ChatDetailSheet: View {
             VStack(spacing: 0) {
                 header
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 12) {
                         Text(intro).font(.subheadline).foregroundStyle(VK.ink2)
                             .fixedSize(horizontal: false, vertical: true)
+                        if detail == .facts { topicBar }
+                        if groupIds.count > 1 { allToggle }
                         switch detail {
                         case .sources: sources
                         case .memories: memories
@@ -41,6 +47,113 @@ struct ChatDetailSheet: View {
             }
             .background { VKGlass(radius: 32) }
             .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 12)
+        }
+        .onAppear {
+            // a short sheet (one group, or five lines at most) opens whole: nothing to fold away
+            if groupIds.count == 1 || lineCount <= 5 { open = Set(groupIds) }
+        }
+    }
+
+    // MARK: - Groups
+
+    private var factGroups: [ChatDetailGroup] { ChatDetailGroups.facts(message) }
+    private var councilGroups: [ChatDetailGroup] { ChatDetailGroups.council(message) }
+
+    private var groupIds: [String] {
+        switch detail {
+        case .sources: message.sources.indices.map { "src-\($0)" }
+        case .memories: []
+        case .facts: factGroups.map(\.id)
+        case .council: councilGroups.map(\.id)
+        }
+    }
+
+    private var lineCount: Int {
+        switch detail {
+        case .sources: message.sources.reduce(0) { $0 + ChatText.sections($1.got).reduce(0) { $0 + $1.items.count } }
+        case .memories: 0
+        case .facts: message.facts.count
+        case .council: message.council.count
+        }
+    }
+
+    private func toggle(_ id: String) {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) {
+            if open.contains(id) { open.remove(id) } else { open.insert(id) }
+        }
+    }
+
+    private var allToggle: some View {
+        let allOpen = Set(groupIds).isSubset(of: open)
+        return HStack {
+            Spacer()
+            Button {
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) { open = allOpen ? [] : Set(groupIds) }
+            } label: {
+                Text(allOpen ? "Mind összecsukom" : "Mind kinyitom").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                    .padding(.horizontal, 12).frame(minHeight: 36)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.vertical, -6)
+    }
+
+    /// One collapsible card: a tappable head (drawn icon, title, a line under it, the count, a chevron) and, open,
+    /// its content under a hairline.
+    private func fold<Content: View>(_ id: String, icon: String, hue: Color, title: String, subtitle: String?,
+                                     count: Int?, unit: String, @ViewBuilder content: () -> Content) -> some View {
+        let isOpen = open.contains(id)
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { toggle(id) } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    VKGlyphDisc(icon: icon, hue: hue, size: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.headline).foregroundStyle(VK.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let subtitle, !subtitle.isEmpty {
+                            Text(subtitle).font(.footnote).foregroundStyle(VK.ink3)
+                                .lineLimit(isOpen ? nil : 2)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    if let count {
+                        Text("\(count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink2)
+                    }
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .frame(minHeight: 60)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(count.map { "\(title), \($0) \(unit)" } ?? title)
+            .accessibilityValue(isOpen ? "kinyitva" : "összecsukva")
+            .accessibilityHint(isOpen ? "Összecsukja" : "Kinyitja")
+            .accessibilityAddTraits(.isButton)
+            if isOpen {
+                Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 14)
+                content()
+                    .padding(.horizontal, 14).padding(.bottom, 6)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// Lines under one another with hairlines between them.
+    private func lines(_ items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                Text(item).font(.body).foregroundStyle(VK.ink)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -95,27 +208,20 @@ struct ChatDetailSheet: View {
     // MARK: - Sources
 
     @ViewBuilder private var sources: some View {
-        ForEach(Array(message.sources.enumerated()), id: \.offset) { _, s in
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    VKGlyphDisc(icon: ChatAnswerView.symbol(s.domain), hue: ChatAnswerView.hue(s.domain), size: 34)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(s.title).font(.headline).foregroundStyle(VK.ink)
-                        if !s.why.isEmpty { Text(s.why).font(.footnote).foregroundStyle(VK.ink3) }
+        ForEach(Array(message.sources.enumerated()), id: \.offset) { i, s in
+            fold("src-\(i)", icon: ChatAnswerView.symbol(s.domain), hue: ChatAnswerView.hue(s.domain), title: s.title,
+                 subtitle: s.why, count: nil, unit: "") {
+                VStack(alignment: .leading, spacing: 12) {
+                    if s.failed {
+                        Text("Most nem sikerült elérni").font(.subheadline).foregroundStyle(VK.ink2)
+                    } else {
+                        ForEach(Array(ChatText.sections(s.got).enumerated()), id: \.offset) { _, section in
+                            group(section)
+                        }
                     }
                 }
-                .accessibilityElement(children: .combine)
-                if s.failed {
-                    Text("Most nem sikerült elérni").font(.subheadline).foregroundStyle(VK.ink2)
-                } else {
-                    ForEach(Array(ChatText.sections(s.got).enumerated()), id: \.offset) { _, section in
-                        group(section)
-                    }
-                }
+                .padding(.top, 10)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
         }
     }
 
@@ -170,38 +276,48 @@ struct ChatDetailSheet: View {
     // MARK: - Facts
 
     private var facts: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(message.facts.enumerated()), id: \.offset) { i, f in
-                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 34) }
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text("\(i + 1)").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(VK.regen)
-                        .frame(width: 22, alignment: .trailing)
-                    Text(f).font(.body).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+        ForEach(factGroups) { g in
+            fold(g.id, icon: Self.topicIcon(g.id), hue: Self.topicHue(g.id), title: g.title, subtitle: nil,
+                 count: g.items.count, unit: "tény") { lines(g.items) }
+        }
+    }
+
+    /// The shape of what Boop knows: one thin bar split by topic, in the groups' colours and order.
+    private var topicBar: some View {
+        let groups = factGroups
+        let total = max(1, groups.reduce(0) { $0 + $1.items.count })
+        return GeometryReader { geo in
+            HStack(spacing: 3) {
+                ForEach(groups) { g in
+                    Capsule().fill(Self.topicHue(g.id))
+                        .frame(width: max(6, (geo.size.width - CGFloat(groups.count - 1) * 3) * CGFloat(g.items.count) / CGFloat(total)))
                 }
-                .padding(.vertical, 11)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+
+    static func topicIcon(_ key: String) -> String {
+        switch key {
+        case "health": "heart.fill"; case "train": "dumbbell.fill"; case "fuel": "fork.knife"; case "life": "leaf.fill"
+        default: "sparkles"
+        }
+    }
+
+    static func topicHue(_ key: String) -> Color {
+        switch key {
+        case "health": VK.worse; case "train": VK.terheles; case "fuel": VKHue.kaja.strong; case "life": VK.regen
+        default: VK.alvas2
+        }
     }
 
     // MARK: - Council (decision #222)
 
     private var council: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(message.council.enumerated()), id: \.offset) { i, line in
-                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(line.expert).font(.subheadline.weight(.semibold)).foregroundStyle(VK.terheles2)
-                    Text(line.verdict).font(.body).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-            }
+        ForEach(councilGroups) { g in
+            fold(g.id, icon: "bubble.left.fill", hue: VK.terheles2, title: g.title, subtitle: nil,
+                 count: g.items.count, unit: "vélemény") { lines(g.items) }
         }
-        .padding(.horizontal, 16).padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
     }
 }
