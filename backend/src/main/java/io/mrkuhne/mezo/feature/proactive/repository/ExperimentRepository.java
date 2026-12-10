@@ -37,4 +37,11 @@ public interface ExperimentRepository extends JpaRepository<ExperimentEntity, UU
     /** Karakter round-4 read layer (CharacterMetaReads): window read, bounded above for catch-up honesty. */
     List<ExperimentEntity> findByCreatedByAndGeneratedAtGreaterThanEqualAndGeneratedAtLessThanAndDeletedFalse(
             UUID createdBy, Instant from, Instant toExclusive);
+
+    /** The propose cap of the legacy flow: open experiments, the council's own (Szakértők) not counted. */
+    long countByCreatedByAndStatusInAndSourceNot(UUID createdBy, Collection<String> statuses, String source);
+
+    /** Szakértők: the council experiments of one owner in the given states, newest first. */
+    List<ExperimentEntity> findByCreatedByAndSourceAndStatusInAndDeletedFalseOrderByGeneratedAtDesc(
+            UUID createdBy, String source, Collection<String> statuses);
 }

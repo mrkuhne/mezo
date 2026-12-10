@@ -41,8 +41,8 @@ public class ExperimentOutcomeService {
         int closed = 0;
         for (ExperimentEntity e : active) {
             LocalDate start = e.getStartDate();
-            if (start == null) {
-                continue;   // defensive — an active row always has a start
+            if (start == null || ExperimentEntity.SOURCE_COUNCIL.equals(e.getSource())) {
+                continue;   // defensive — an active row always has a start; the council's own are closed by Szakértők
             }
             LocalDate winTo = start.plusDays(e.getTotalDays() - 1);
             if (!today.isAfter(winTo)) {

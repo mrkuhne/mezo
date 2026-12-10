@@ -38,6 +38,16 @@ public class ExperimentEntity extends OwnedEntity {
 
     public static final String SOURCE_PROPOSAL = "proposal";
     public static final String SOURCE_DIAGNOSIS = "diagnosis";
+    /** Szakértők (mezo-r36n9.362): proposed by an expert of the council, ticked daily, closed by the result rule. */
+    public static final String SOURCE_COUNCIL = "council";
+
+    public static final String VERDICT_BETTER = "better";
+    public static final String VERDICT_WORSE = "worse";
+    public static final String VERDICT_SAME = "same";
+    public static final String VERDICT_INSUFFICIENT = "insufficient";
+
+    public static final String DECISION_KEPT = "kept";
+    public static final String DECISION_DROPPED = "dropped";
 
     @Id
     @GeneratedValue
@@ -89,11 +99,52 @@ public class ExperimentEntity extends OwnedEntity {
 
     /** Which origin produced this experiment (mezo-hqfi.3). Pre-existing rows are 'proposal'. */
     @NotNull
-    @Pattern(regexp = "proposal|diagnosis")
+    @Pattern(regexp = "proposal|diagnosis|council")
     @Column(nullable = false, length = 20)
     private String source = SOURCE_PROPOSAL;
 
     /** The diagnosis whose suspect probe this is (loose ref, ON DELETE SET NULL). */
     @Column(name = "source_diagnosis_id", columnDefinition = "uuid")
     private UUID sourceDiagnosisId;
+
+    // ---- Szakértők council experiments (mezo-r36n9.362); all null on the proposal / diagnosis rows ----
+
+    /** The expert who proposed it (a council expert key). */
+    @Column(name = "expert_key", length = 40)
+    private String expertKey;
+
+    /** The opinion it grew from (loose ref, no FK — the claim may be retired later). */
+    @Column(name = "source_claim_id", columnDefinition = "uuid")
+    private UUID sourceClaimId;
+
+    /** The one-line daily question, e.g. „Képernyő nélkül voltál 22:30 után tegnap?”. */
+    @Column(name = "ask_text", length = 80)
+    private String askText;
+
+    /** The result rule's verdict: better | worse | same | insufficient (null while running). */
+    @Column(length = 12)
+    private String verdict;
+
+    @Column(name = "yes_mean", precision = 6, scale = 2)
+    private java.math.BigDecimal yesMean;
+
+    @Column(name = "no_mean", precision = 6, scale = 2)
+    private java.math.BigDecimal noMean;
+
+    @Column(name = "yes_days")
+    private Short yesDays;
+
+    @Column(name = "no_days")
+    private Short noDays;
+
+    /** What he did with the result: kept | dropped (null until he decides). */
+    @Column(length = 8)
+    private String decision;
+
+    /** A „kevés adat” result can be extended by 7 days once. */
+    @Column(nullable = false)
+    private boolean extended;
+
+    @Column(name = "decided_at")
+    private Instant decidedAt;
 }

@@ -121,4 +121,19 @@ class ExperimentOutcomeIT extends AbstractIntegrationTest {
         assertThat(closed).isZero();
         assertThat(own(user).getStatus()).isEqualTo(ExperimentEntity.STATUS_ACTIVE);
     }
+
+    @Test
+    void testEvaluateClosed_shouldIgnoreCouncilRows() {
+        UUID user = userPopulator.createUser("eo-council@test.local").getId();
+        ExperimentEntity council = experimentPopulator.active(user, PredictionEntity.METRIC_SLEEP_AVG,
+                PredictionEntity.DIRECTION_UP, START, 7);
+        council.setSource(ExperimentEntity.SOURCE_COUNCIL);
+        repository.saveAndFlush(council);
+
+        int closed = service.evaluateClosed(user, AFTER);
+
+        assertThat(closed).isZero();
+        assertThat(own(user).getStatus()).isEqualTo(ExperimentEntity.STATUS_ACTIVE);
+        assertThat(appNotificationRepository.findByCreatedByAndReadAtIsNullAndDeletedFalse(user)).isEmpty();
+    }
 }
