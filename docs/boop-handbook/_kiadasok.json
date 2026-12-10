@@ -2730,19 +2730,31 @@
   "abef6c557": {
     "cim": "Szakértők: kéthetes kísérletek",
     "datum": "2026-12-10",
-    "verzio": "3.90.0",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
     "jegyek": [
       "mezo-r36n9.362"
     ],
-    "mit_kapsz": "Egy szakértő legfeljebb egy kéthetes kísérletet javasol (Belevágok / Most nem). Naponta egy koppintás: megcsináltad-e; ha hiányzik a mérés, ugyanott beírhatod. A végén Boop megmutatja az eredményt (Megtartom / Elengedem). Szünet alatt nem értékel és nem javasol."
+    "mi_valtozott": "Egy szakértő legfeljebb egy kéthetes kísérletet javasol (Belevágok / Most nem). Naponta egy koppintás: megcsináltad-e; ha hiányzik a mérés, ugyanott beírhatod. A végén Boop megmutatja az eredményt (Megtartom / Elengedem). Szünet alatt nem értékel és nem javasol.",
+    "verzio": "3.90.0"
   },
   "7753fedd8": {
     "cim": "Szakértők: jóslatok és a szakértők mérlege",
     "datum": "2026-12-10",
-    "verzio": "3.91.0",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
     "jegyek": [
       "mezo-r36n9.362"
     ],
-    "mit_kapsz": "A szakértők naponta legfeljebb egy ellenőrizhető jóslatot tesznek (például „ha 6 óránál kevesebbet alszol, gyengébb lesz az edzésed”). Hogy bejött-e, azt nem az AI, hanem a mért adat dönti el. Minden szakértőnél látszik a mérlege: az utolsó öt találat pöttyökkel, százalék csak 10 jóslat után."
+    "mi_valtozott": "A szakértők naponta legfeljebb egy ellenőrizhető jóslatot tesznek (például „ha 6 óránál kevesebbet alszol, gyengébb lesz az edzésed”). Hogy bejött-e, azt nem az AI, hanem a mért adat dönti el. Minden szakértőnél látszik a mérlege: az utolsó öt találat pöttyökkel, százalék csak 10 jóslat után.",
+    "verzio": "3.91.0"
   }
 }
