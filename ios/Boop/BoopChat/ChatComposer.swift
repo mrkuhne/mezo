@@ -40,6 +40,8 @@ struct ChatComposer: View {
     let onPlus: () -> Void
     var photos: [UIImage] = []
     var onRemovePhoto: (Int) -> Void = { _ in }
+    var file: ChatFileShown? = nil
+    var onRemoveFile: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -68,6 +70,7 @@ struct ChatComposer: View {
 
     private var field: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let file { ChatFileCard(file: file, onRemove: onRemoveFile).padding(.top, 12) }
             if !photos.isEmpty { ChatPhotoStrip(photos: photos, onRemove: onRemovePhoto) }
             TextField("", text: $input, prompt: Text(prompt).foregroundStyle(VK.fg.opacity(0.45)), axis: .vertical)
                 .lineLimit(1...5)
@@ -92,7 +95,7 @@ struct ChatComposer: View {
                 }
                 .buttonStyle(.plain).accessibilityLabel("Válaszmód: \(mode.title)")
                 Spacer()
-                if (input.trimmingCharacters(in: .whitespaces).isEmpty && photos.isEmpty) || recording {
+                if (input.trimmingCharacters(in: .whitespaces).isEmpty && photos.isEmpty && file == nil) || recording {
                     Button(action: onMic) {
                         Image(systemName: recording ? "stop.fill" : "mic.fill").font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(recording ? VK.ground : VK.ink2)
@@ -121,7 +124,7 @@ struct ChatComposer: View {
     }
 
     private var prompt: String {
-        recording ? "Hallgatlak…" : transcribing ? "Leírom…" : photos.isEmpty ? "Kérdezd Boopot…" : "Kérdezz a képről…"
+        recording ? "Hallgatlak…" : transcribing ? "Leírom…" : file != nil ? "Kérdezz a fájlról…" : photos.isEmpty ? "Kérdezd Boopot…" : "Kérdezz a képről…"
     }
 }
 

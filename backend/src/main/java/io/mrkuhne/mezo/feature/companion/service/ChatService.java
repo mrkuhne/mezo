@@ -233,6 +233,8 @@ public class ChatService {
     private final CouncilAttribution councilAttribution;
     /** mezo-r36n9.313 — the photos sent with a question. */
     private final ChatPhotoService chatPhotoService;
+    private final ChatFileService chatFileService;
+    private final FileNoteWriter fileNoteWriter;
     private final PhotoNoteWriter photoNoteWriter;
     private final ConversationHistory conversationHistory;
     private final PersonalContextAssembler personalContextAssembler;
@@ -281,6 +283,7 @@ public class ChatService {
     public PreparedTurn prepareTurn(UUID userId, UUID conversationId, SendMessageRequest request) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
+        UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
         LocalDate today = today(conversation);
         List<Turn> history = historyFor(userId, conversation);
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
@@ -290,6 +293,7 @@ public class ChatService {
         AiMessageEntity userRow = markForgetRow(persistMessage(conversation, userId, AiMessageEntity.ROLE_USER,
                 request.getContent(), null, null, null, false, null), forgotten);
         attachPhotos(userId, conversationId, userRow, photoIds, request.getContent());
+        attachFile(userId, conversationId, userRow, fileId);
         recordSeedReply(userId, conversation, request.getContent());
         touchConversation(conversation, request.getContent());
         return new PreparedTurn(conversationId, userRow.getId(), routed.systemPrompt(),
@@ -297,7 +301,25 @@ public class ChatService {
                 routed.memory().refs(),
                 RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
                 routed.gear(), today, AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue()),
-                new TurnImages(request.getContent(), chatPhotoService.load(userId, photoIds)));
+                turnBinding(userId, conversationId, request.getContent(), photoIds, fileId));
+    }
+
+    /**
+     * mezo-r36n9.314: the turn's photos plus the file that stays in view — the one this question carries, else the
+     * newest file an earlier question of this conversation carried.
+     */
+    private TurnImages turnBinding(UUID userId, UUID conversationId, String question, List<UUID> photoIds, UUID fileId) {
+        return new TurnImages(question, chatPhotoService.load(userId, photoIds),
+                chatFileService.documentInView(userId, conversationId, fileId).orElse(null));
+    }
+
+    /** mezo-r36n9.314: keeps the question's file id on its row and writes the file's short note once. */
+    private void attachFile(UUID userId, UUID conversationId, AiMessageEntity userRow, UUID fileId) {
+        if (fileId != null) {
+            userRow.setFileId(fileId);
+            messageRepository.save(userRow);
+            fileNoteWriter.writeLater(userId, conversationId, fileId);
+        }
     }
 
     /** mezo-r36n9.313: keeps the question's photo ids on its row (history, the bubble, the later note). */
@@ -356,12 +378,13 @@ public class ChatService {
         AnswerMode mode = AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue());
         // mezo-r36n9.313: the question's photos are checked first (ownership, at most four) and bound for the turn
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
-        TurnImages photos = new TurnImages(request.getContent(), chatPhotoService.load(userId, photoIds));
-        return photos.bind(() -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds)));
+        UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
+        TurnImages photos = turnBinding(userId, conversationId, request.getContent(), photoIds, fileId);
+        return photos.bind(() -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds, fileId)));
     }
 
     private MessageResponse sendMessageInMode(UUID userId, UUID conversationId, SendMessageRequest request,
-            AnswerMode mode, List<UUID> photoIds) {
+            AnswerMode mode, List<UUID> photoIds, UUID fileId) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
 
         // Prompt order: see assembleSystemPrompt. The history travels as real prior messages
@@ -381,6 +404,7 @@ public class ChatService {
         AiMessageEntity userRow = markForgetRow(persistMessage(conversation, userId, AiMessageEntity.ROLE_USER,
                 request.getContent(), null, null, null, false, null), forgotten);
         attachPhotos(userId, conversationId, userRow, photoIds, request.getContent());
+        attachFile(userId, conversationId, userRow, fileId);
         recordSeedReply(userId, conversation, request.getContent());
         // V0.5: tools registered on the turn; the audit lands in the assistant row's envelopes
         ToolCallAudit audit = toolRegistry.newTurnAudit();
@@ -1060,6 +1084,7 @@ public class ChatService {
             rows = rows.stream().filter(r -> r.getCreatedAt() != null && !r.getCreatedAt().isBefore(startOfToday))
                     .toList();
         }
+        chatFileService.markFiles(userId, rows); // mezo-r36n9.314: "[Fájl: name — note]" on rows that carried one
         return conversationProperties.enabled() ? conversationHistory.turns(rows) : toTurns(rows);
     }
 

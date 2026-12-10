@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+> **2026-12-10 — Boop chat files (`mezo-r36n9.314`).** New dependencies PDFBox 3.0.5 and POI 5.4.1 (`poi-ooxml`) for chat file reading; `spring.servlet.multipart.max-file-size: 21MB`; `PhotoEtagConfiguration` (techcore) also covers `/api/companion/file/*`; five new `COMPANION_*` error keys (incl. `COMPANION_OFFICE_TOO_LARGE`, the 10 MB Word/Excel cap) follow the usual `SystemMessage` pattern. Detail: [`companion.md`](companion.md).
+>
 > **2026-12-09 — reviewed after Boop chat photos (`mezo-r36n9.313`, no mechanism change).** `PhotoEtagConfiguration` (techcore) also covers the chat photo route; two new `COMPANION_*` error keys follow the usual `SystemMessage` pattern.
 >
 > **2026-12-09 — Rutin (`mezo-r36n9.317`, additive contract).** `season.yml` gains **`approveRutin`** (POST `/api/seasons/rutin`, body `RutinApprove`: draft + meals per day + sensitivity + nutrient-goal overrides; one transaction that writes the food settings and creates-and-activates or applies the season), `SeasonDraft.rutin` (`SeasonRutin`) and `SeasonNumbers.days` (seven `SeasonDayNumbers`); `biometrics` profile gains `stepsPerDay`. The user-visible word for a season is now **Rutin** in `messages_hu.properties`; error codes keep their `SEASON_*` names.

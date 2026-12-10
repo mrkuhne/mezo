@@ -45,6 +45,8 @@ public class ConversationService {
     private final OwnerToday ownerToday;
     /** mezo-r36n9.313 — the photos sent in a conversation are deleted with it. */
     private final io.mrkuhne.mezo.common.image.ImageStore imageStore;
+    private final io.mrkuhne.mezo.feature.companion.repository.ChatPhotoUploadRepository photoUploads;
+    private final io.mrkuhne.mezo.feature.companion.repository.ChatFileRepository chatFiles;
 
     /** "2026. november 12." — the title of the day's Boop conversation (spec §7.6). */
     static final DateTimeFormatter BOOP_TITLE = DateTimeFormatter.ofPattern("yyyy. MMMM d.", Locale.of("hu"));
@@ -139,17 +141,32 @@ public class ConversationService {
         List<UUID> photos = messageRepository.findPhotoIdsOfConversation(conversationId, userId).stream()
                 .map(UUID::fromString)
                 .toList();
-        imageStore.deleteAll(userId, photos);
+        // mezo-r36n9.329: only chat uploads — a meal or recipe photo id never goes with a conversation
+        List<UUID> tagged = photos.isEmpty() ? List.of() : photoUploads.findTagged(userId, photos);
+        imageStore.deleteAll(userId, tagged);
+        photoUploads.deleteAllById(tagged);
+        chatFiles.deleteAllOfConversation(userId, conversationId); // mezo-r36n9.314
         conversationRepository.delete(conversation);
     }
 
     public List<MessageResponse> listMessages(UUID userId, UUID conversationId) {
         getOwned(userId, conversationId);
-        return messageRepository
-                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversationId, userId)
-                .stream()
-                .map(mapper::toMessageResponse)
-                .toList();
+        var rows = messageRepository
+                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversationId, userId);
+        // mezo-r36n9.314: the file a question carried (name, pages) — one query, no bytes
+        var fileIds = rows.stream().map(io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity::getFileId)
+                .filter(java.util.Objects::nonNull).toList();
+        var refs = fileIds.isEmpty() ? java.util.Map.<UUID, io.mrkuhne.mezo.feature.companion.repository.ChatFileRepository.FileRef>of()
+                : chatFiles.findRefs(userId, fileIds).stream().collect(java.util.stream.Collectors.toMap(
+                        io.mrkuhne.mezo.feature.companion.repository.ChatFileRepository.FileRef::getId, r -> r));
+        return rows.stream().map(row -> {
+            MessageResponse response = mapper.toMessageResponse(row);
+            var ref = row.getFileId() == null ? null : refs.get(row.getFileId());
+            if (ref != null) {
+                response.setFile(io.mrkuhne.mezo.api.dto.ChatFileRef.builder().id(ref.getId()).name(ref.getName()).pages(ref.getPageCount()).build());
+            }
+            return response;
+        }).toList();
     }
 
     /** The title column (and the contract) cap at 120; a pattern title may be up to 200. */

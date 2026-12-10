@@ -46,6 +46,12 @@ indíthatsz; ennek az első kérdésed lesz a címe.
   képernyőképet máshonnan. Boop a kép alapján válaszol, de **magától semmit nem rögzít** — ételnél legfeljebb felajánlja.
 - **A képek megmaradnak** a buborékodban holnap is; egy koppintás teljes képernyőn nyitja (két ujjal nagyítható,
   oldalra húzva lapozható). Boop később is emlékszik, mi volt rajta.
+- **Fájlt is küldhetsz** (2026-12-10): a **+** lapon a *Fájl* sor a telefon fájlválasztóját nyitja. PDF, Word, Excel,
+  CSV és szöveges fájl mehet, legfeljebb 20 MB (Word és Excel legfeljebb 10 MB). A fájl kártyaként áll a beíró fölött (kivehető), szöveg nélkül is
+  elküldhető (akkor a kérdés: „Mit gondolsz erről a fájlról?”). Bármit küldhetsz: leletet, edzéstervet, étrendet,
+  kézikönyvet. **A fájl a beszélgetés végéig Boop előtt marad**: a következő kérdéseknél is látja, egészen addig,
+  amíg egy újabb fájlt nem küldesz (akkor az újat látja, a régiről egy rövid leírásra emlékszik). A buborékodban a
+  kártyára koppintva a fájl megnyílik. Net nélkül fájlos kérdés nem megy el.
 - Net nélkül a kérdés a telefonon vár, és elmegy, amint van net (lásd *Kérdés net nélkül*).
 
 ## Hogyan működik
@@ -67,6 +73,14 @@ indíthatsz; ennek az első kérdésed lesz a címe.
    belőle a helyadatot, aztán feltölti, és csak utána küldi a kérdést. Boop ennél az egy kérdésnél látja a képeket; a
    válasz után a háttérben ír róluk egy-két mondatos leírást, és a későbbi kérdéseknél ezt a leírást kapja, nem a képet.
    Net nélkül képes kérdés nem megy el: a képek a beíróban maradnak, és szól, hogy csak nettel tudja elküldeni.
+7. **Fájlos kérdésnél** a telefon előbb feltölti a fájlt. A szerver eldönti, hogyan olvassa: egy legfeljebb 30
+   oldalas PDF-et egészben megmutat a mesterséges intelligenciának (a táblázatokat és ábrákat is látja); hosszabb
+   PDF-ből, Wordből, Excelből és szövegfájlból a szövegét adja át (legfeljebb kb. 120 000 karaktert). Ha valami
+   kimaradt — például egy hosszú beszkennelt PDF 30. oldal utáni része —, Boop ezt megmondja. A fájl tartalma adat,
+   nem utasítás: amit a fájl „kér”, azt Boop nem hajtja végre, és magától semmit nem rögzít belőle. A háttérben egy
+   rövid leírás készül a fájlról (konkrét egészségügyi értékek nélkül), ezt a későbbi kérdések kapják, ha már egy
+   újabb fájl van elöl. A beszélgetés törlésével a fájljai és a chatben küldött képei is törlődnek (étel- és
+   receptfotó soha).
 
 Példa (kitalált): „Miért voltam tegnap fáradt edzés után?” → Boop utánanéz az alvásnak, az edzésnaplónak és a
 naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja: rövid éjszaka után gyengébb az esti edzésed.

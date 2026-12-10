@@ -113,6 +113,14 @@ public class AiMessageEntity extends OwnedEntity {
     @Column(name = "photo_note", columnDefinition = "text")
     private String photoNote;
 
+    /** mezo-r36n9.314: the chat_file sent with this question (user rows); null when none. */
+    @Column(name = "file_id", columnDefinition = "uuid")
+    private java.util.UUID fileId;
+
+    /** mezo-r36n9.314: the file's history marker, filled for the prompt window only (never stored). */
+    @jakarta.persistence.Transient
+    private String fileMarker;
+
     /** V1.3: true when the advisor chain rejected the answer even after the corrective retry. */
     @Column(nullable = false)
     private boolean degraded;
