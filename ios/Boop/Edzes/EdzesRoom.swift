@@ -680,7 +680,6 @@ struct EdzesRoom: View {
             logSport: { fulSportLog = true },
             customWorkout: { fulShow(.custom) },
             customSport: { fulSportLog = true },
-            weekPlan: { fulShow(.plan) },
             calendar: { fulCalendar = true },
             pickDay: { fulPick($0) },
             openSettings: { showGym = true },
@@ -694,9 +693,6 @@ struct EdzesRoom: View {
             NapiMozgasPage(date: date, marks: movementDays, train: train, cache: cache,
                            onBack: { fulShow(nil) }, onPick: { fulShow(.movement($0)) })
                 .id(date)
-        case .plan:
-            EdzesFulPlanLayer(onBack: { fulShow(nil) }, mezo: fulMezo,
-                              onBuild: { openBuild() }, onOpenMezo: fulActions.openMezo)
         case .custom:
             EdzesFulCustomLayer(onBack: { fulShow(nil) }, onStart: { id in
                 Task {

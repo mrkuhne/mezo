@@ -71,27 +71,6 @@ enum EdzesFulFixture {
                                           phases: ["Alap", "Alap", "Építés", "Építés", "Csúcs", "Pihenőhét"],
                                           dateText: "nov. 23 – jan. 3")
 
-    static let plan: EdzesFulWeekPlanModel = {
-        let names = ["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat", "Vasárnap"]
-        let items: [[EdzesFulPlanItem]] = [
-            [.init(id: "g1", kind: .gym, title: "Felsőtest A", detail: "17:30 · kb. 60 perc", source: "mezociklus", done: true)],
-            [.init(id: "s1", kind: .sport, title: "Röplabda", detail: "19:00 · 90 perc", source: "minden héten", done: true)],
-            [.init(id: "g2", kind: .gym, title: "Alsótest A", detail: "17:30 · kb. 55 perc", source: "mezociklus", done: true)],
-            [.init(id: "g3", kind: .gym, title: "Felsőtest B", detail: "17:30 · kb. 62 perc", source: "mezociklus", done: false),
-             .init(id: "s2", kind: .sport, title: "Futás", detail: "7:00 · 30 perc", source: "csak ezen a héten", done: false)],
-            [],
-            [.init(id: "g4", kind: .gym, title: "Alsótest B", detail: "10:00 · kb. 58 perc", source: "mezociklus", done: false)],
-            [],
-        ]
-        return EdzesFulWeekPlanModel(
-            weekTitle: "Ez a hét", weekRange: "dec. 7 – 13", mezo: fixtureMezo, gymTimes: "H, Sze, Cs 17:30 · Szo 10:00",
-            days: (0..<7).map { i in
-                EdzesFulPlanDay(date: "2026-12-\(7 + i)", title: "\(names[i]), dec. \(7 + i).", isToday: i == 3,
-                                isPast: i < 3, items: items[i])
-            },
-            summary: "4 edzőterem és 2 sport a héten — ebből 3 már megvan.")
-    }()
-
     static let customs: [EdzesFulCustomWorkout] = [
         .init(id: "c1", name: "Gyors felsőtest", detail: "5 gyakorlat · kb. 40 perc", muscles: "Mell, hát, váll"),
         .init(id: "c2", name: "Szállodai edzés", detail: "6 gyakorlat · kb. 35 perc · eszköz nélkül", muscles: "Egész test"),
@@ -109,17 +88,10 @@ struct EdzesFulFixtureTab: View {
         ZStack {
             EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
                 openMezo: {}, buildOrStart: {}, customWorkout: { show("custom") },
-                weekPlan: { show("plan") }, calendar: { calendar = true },
+                calendar: { calendar = true },
                 pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
             if let layer {
-                Group {
-                    switch layer {
-                    case "plan":
-                        EdzesFulWeekPlanPage(model: EdzesFulFixture.plan, onBack: { show(nil) })
-                    default:
-                        EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { show(nil) })
-                    }
-                }
+                EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { show(nil) })
                 .transition(.move(edge: .trailing))
                 .zIndex(2)
             }

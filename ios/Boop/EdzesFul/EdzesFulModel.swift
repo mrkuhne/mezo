@@ -129,7 +129,6 @@ struct EdzesFulActions {
     var logSport: () -> Void = {}
     var customWorkout: () -> Void = {}
     var customSport: () -> Void = {}
-    var weekPlan: () -> Void = {}
     var calendar: () -> Void = {}
     var pickDay: (String) -> Void = { _ in }
     var openSettings: () -> Void = {}
