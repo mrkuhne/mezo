@@ -194,7 +194,7 @@ Heti tanulás section shows a mini gauge or a sentence.
 - **The old weekly-card dismissal** stays on the server unused by Ma; the Heti tanulás page keeps reading its data.
 - **Offline:** decisions are not queued; buttons are disabled with „Döntéshez net kell”.
 
-## 12. After the simulator spike (rounds 1–6, owner OK 2026-12-10 „Jóváhagyom”, decisions #224–#226)
+## 12. After the simulator spike (rounds 1–6, owner OK 2026-12-10 „Jóváhagyom”, decisions #228–#230)
 
 Screens: `docs/superpowers/plans/assets/2026-12-10-a-heted-spike/` on `spike/boop-a-heted`. This section overrides §7
 where they differ.

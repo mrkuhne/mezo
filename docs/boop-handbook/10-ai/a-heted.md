@@ -44,11 +44,11 @@ A Napló tetején egész héten ott van „A heted” sor; onnan a korábbi hete
 5. A havi összefoglalót egy új, csak olvasó szerverhívás adja (hét vagy hónap első napja szerint).
 
 ## Miért így
-- „Kész a hetem” gomb zárja a hetet, a Napló tetején állandó sor (döntés #224).
+- „Kész a hetem” gomb zárja a hetet, a Napló tetején állandó sor (döntés #228).
 - Játékos végigvezetés: paklik, pecsétek, lépéscsík, sorozat, jutalomképernyő; a Heti tanulás átnézése kötelező a
-  zárás előtt (#225). Pontszám, XP vagy jelvény nincs.
+  zárás előtt (#229). Pontszám, XP vagy jelvény nincs.
 - Az életesemény-jelöltek eddig sehol nem kérdeződtek, és 30 nap után elvesztek; most a tényekkel együtt kérdezzük
-  őket (#226).
+  őket (#230).
 
 ## Beállítások
 Nincs külön beállítás. A minták és jelöltek a meglévő háttérfolyamatokból jönnek.
