@@ -309,4 +309,18 @@ class CouncilExperimentIT extends ApiIntegrationTest {
         assertThat(dropped.getDecision()).isEqualTo("dropped");
         assertThat(observations.findAll()).isEmpty();
     }
+
+    @Test
+    void testExpireOffers_shouldDismissSilently_afterThreeDays() {
+        UUID owner = owner();
+        ExperimentEntity stale = experimentPopulator.council(owner, "edzo", "energy", "up", null);
+        stale.setGeneratedAt(java.time.Instant.now().minus(4, java.time.temporal.ChronoUnit.DAYS));
+        experiments.saveAndFlush(stale);
+        ExperimentEntity fresh = experimentPopulator.council(owner, "szomnologus", "sleep_quality", "up", null);
+
+        assertThat(service.expireOffers(owner, TODAY)).isEqualTo(1);
+
+        assertThat(experiments.findById(stale.getId()).orElseThrow().getStatus()).isEqualTo("dismissed");
+        assertThat(experiments.findById(fresh.getId()).orElseThrow().getStatus()).isEqualTo("proposed");
+    }
 }
