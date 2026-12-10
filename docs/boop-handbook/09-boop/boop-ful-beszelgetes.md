@@ -22,9 +22,21 @@ indíthatsz; ennek az első kérdésed lesz a címe.
   (névjegy), és ha a válasz a szakértők véleményére épített, *Szakértők* (három alak, borostyán kártyán). A
   *Szakértők* lapja szakértőnként mutatja a rövid véleményt (például „Edző: este jobban bírod a terhelést”), amit
   Boop a válaszhoz felhasznált. Négy ikonnál a reakció-arcok a sor alá kerülnek. Egy koppintás egy majdnem teljes képernyős lapot nyit a homályosított
-  chat fölött, rendesen tagolva: minden forrás külön kártyán (az edzésterv gyakorlatonként, egy tétel egy sor), a tények
-  számozott listában. A *Kész* gomb vagy a homályos részre koppintás bezárja. Egy emléknél ott a *Nem ide illik* gomb: elrejti, és
-  Boop legközelebb ritkábban hozza elő.
+  chat fölött. A *Kész* gomb vagy a homályos részre koppintás bezárja.
+- **A négy lap (2026-12-10):** mindegyik egy saját grafikával nyit, alatta színezett kártyák — nem hosszú lista.
+  - *Tudom rólad:* felül egy színes gyűrű a tények számával és a témakörökkel (Egészség, Edzés, Táplálkozás, Élet,
+    Egyéb). Témakörönként egy kártya: rajzolt ikon, nagy szám, az első három tény; ötnél több ténynél a
+    *Mind a N tény* gomb a témakör saját oldalát nyitja, ahol minden tény külön, számozott csempe.
+  - *Utánanézett:* felül az „Így néztem utána” útvonal — a források ikonjai abban a sorrendben, ahogy Boop
+    utánanézett. Minden forrás kártyán, sorszámmal; egyetlen eredmény (például „Szénhidrát 142 g, a cél 260 g”) nagy
+    betűvel. Egy hosszú forrás (heti edzésterv, recept) a részeit kis címkéken mutatja, az első három sort és a
+    *Mind a N sor* gombot; a saját oldalán egy hét napjai oldalra lapozhatók (pöttyök alatta), egy recept hozzávalói és
+    lépései külön kártyán, a lépések számozva.
+  - *Szakértők:* felül a szakértők színes kezdőbetűs arcai, alatta szakértőnként egy kártya, a vélemények
+    idézetbuborékban.
+  - *Emlékek:* idővonal dátumokkal; minden emléknél egy kis sáv mutatja, mennyire illik a kérdéshez, és ott a
+    *Nem ide illik* gomb: elrejti, és Boop legközelebb ritkábban hozza elő.
+  A saját oldalról a *Vissza* gomb visz vissza a laphoz.
 - **Reakció jobbra:** három rajzolt arc (jó, semleges, rossz), szöveg nélkül. A kiválasztott megnő, a többi elhalványul;
   még egy koppintás visszavonja.
 - **Javasolt folytatások:** a legutóbbi válasz után legfeljebb három rövid kérdés áll a beíró mező fölött, jobbra

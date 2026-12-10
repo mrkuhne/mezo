@@ -66,6 +66,9 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     public var sources: [ChatSource]
     public var memories: [ChatMemory]
     public var facts: [String]
+    /// Each fact's topic (`health`, `train`, `fuel`, `life`, or empty), parallel to `facts` (mezo-r36n9.360) —
+    /// optional so older saved conversations still load.
+    public var factTopics: [String]?
     /// The experts' short verdicts the answer drew on (decision #222, mezo-r36n9.321) — optional so older saved
     /// conversations still load.
     public var councilLines: [ChatCouncilLine]?
@@ -80,12 +83,12 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     /// On a question: the file sent with it (mezo-r36n9.314); a `local-file-` id until it is uploaded.
     public var file: ChatFileRef?
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
-                facts: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
+                facts: [String] = [], factTopics: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
                 reaction: ChatReaction? = nil, degraded: Bool = false,
                 turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = [], file: ChatFileRef? = nil) {
         self.file = file
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
-        self.facts = facts; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
+        self.facts = facts; self.factTopics = factTopics.isEmpty ? nil : factTopics; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
         self.turnUserMessageId = turnUserMessageId; self.state = state; self.photoIds = photoIds.isEmpty ? nil : photoIds
     }
     /// The photos sent with this question (empty when none).
@@ -185,13 +188,15 @@ enum ChatMapping {
                               match: Int(((r.similarity ?? 0) * 100).rounded()),
                               runId: r.retrievalRunId, resultId: r.retrievalResultId)
         }
-        let facts = recalled.filter { $0.kind == "knowledge_fact" }.compactMap(\.gist)
+        let factItems = recalled.filter { $0.kind == "knowledge_fact" && $0.gist != nil }
+        let facts = factItems.compactMap(\.gist)
+        let factTopics = factItems.map { $0.label ?? "" }
         let council = recalled.filter { $0.kind == "council_claim" }.compactMap { r -> ChatCouncilLine? in
             guard let gist = r.gist, !gist.isEmpty else { return nil }
             return ChatCouncilLine(expert: r.label ?? "Szakértő", verdict: gist)
         }
         return ChatMessage(id: w.id, mine: w.role == "user", text: w.content ?? "",
-                           sources: (w.tools ?? []).map(source), memories: memories, facts: facts, council: council,
+                           sources: (w.tools ?? []).map(source), memories: memories, facts: facts, factTopics: factTopics, council: council,
                            followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
                            turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)),
                            file: w.file.map { ChatFileRef(id: $0.id, name: $0.name ?? "fájl", pages: $0.pages) })

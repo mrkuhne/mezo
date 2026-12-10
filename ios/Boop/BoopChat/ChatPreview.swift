@@ -30,7 +30,8 @@ enum ChatPreview {
                     sources: [
                         ChatSource(title: "Alvás és pulzus", why: "Mennyit aludtál az edzés előtti éjjel", got: "Tegnap 5 ó 40 p, a heti átlag 7 ó 05 p", domain: "sleep", failed: false),
                         ChatSource(title: "Edzésnapló", why: "Hogy ment maga az edzés", got: "Hát és váll, 14 sorozat a tervezett 16-ból", domain: "training", failed: false),
-                        ChatSource(title: "Edzésterv", why: "Mi van ma a tervben", got: "Edzésterv (ma, 2026-12-09):\ngym (Sze): Vállból nyomás 2×6-10, Ferde tárogatás 2×10-15, Csuklóhajlítás 2×12-20, Oldalsó plank 2×10-15, Szökdelés 2×5; sport: röplabda 18:00 edzés (120 perc)", domain: "training", failed: false),
+                        ChatSource(title: "Edzésterv", why: "Mi van a héten a tervben", got: "A heti edzésterv:\nHétfő (felsőtest): Fekvenyomás 3×6-8, Evezés kábelen 3×8-12, Vállból nyomás 2×6-10, Húzódzkodás 3×5-8, Tricepsz letolás 2×10-15\nKedd: röplabda 18:00 edzés (120 perc)\nSzerda (alsótest): Guggolás 3×5-8, Román felhúzás 3×8-10, Kitörés 2×10, Lábhajlítás gépen 2×12-15, Vádli 3×12-20\nCsütörtök: röplabda 18:00 edzés (120 perc)\nPéntek (teljes test): Felhúzás 3×5, Ferde fekvenyomás 3×8-10, Ferde tárogatás 2×10-15, Csuklóhajlítás 2×12-20, Oldalsó plank 2×10-15, Szökdelés 2×5\nSzombat: pihenő\nVasárnap: könnyű séta (40 perc)", domain: "training", failed: false),
+                        ChatSource(title: "Receptek", why: "Mi illik a mai vacsorához", got: "Lazac · bulgur · spenót (vacsora, 2 adag): 612 kcal, 41 g fehérje\nHozzávalók:\n250 g lazacfilé\n120 g bulgur\n200 g friss spenót\n1 gerezd fokhagyma\n1 citrom leve\n1 ek olívaolaj\nsó, bors\nElkészítés:\nA bulgurt a kétszeres mennyiségű sós vízben 12 percig főzd.\nA lazacot sózd, borsozd, és bőrös felével lefelé süsd 4 percig.\nFordítsd meg, és még 2 percig süsd.\nA fokhagymát az olajon futtasd meg, add hozzá a spenótot, és hagyd összeesni.\nTálald a bulgurral, a végén csepegtess rá citromlevet.", domain: "food", failed: false),
                         ChatSource(title: "Étkezés", why: "Volt-e elég energia az edzéshez", got: "Szénhidrát 142 g, a cél 260 g", domain: "food", failed: false),
                         ChatSource(title: "Naptár", why: "Mennyire volt sűrű a napod", got: "6 megbeszélés délelőtt", domain: "calendar", failed: false),
                     ],
@@ -38,15 +39,13 @@ enum ChatPreview {
                         ChatMemory(id: "p-m1", kind: "daily_summary", label: "napi összefoglaló", gist: "Rövid éjszaka után sűrű délelőtt, az esti edzésen korábban abbahagytad.", occurredOn: "2026-12-01", match: 86, runId: "r", resultId: "x1"),
                         ChatMemory(id: "p-m2", kind: "journal_entry", label: "napló", gist: "Ha délután nem eszel rendesen, az edzés végére elfogy az erőd.", occurredOn: "2026-11-24", match: 78, runId: "r", resultId: "x2"),
                     ],
-                    facts: ["Hetente négyszer edzel, este hat után", "Kevés alvás után gyengébb az esti edzésed",
-                            "A megbeszélések napján ritkán ebédelsz időben", "Kedden és csütörtökön röplabdázol",
-                            "A vállad hajlamos a túlterhelésre", "Reggel szívesebben edzel, ha előtte ettél",
-                            "A kávé délután rontja az alvásodat", "Hétvégén később fekszel", "A célod az erőnlét megtartása",
-                            "Laktózt kerülsz", "Futás után rosszabbul alszol", "Az ugrásoknál a térded érzékeny"],
+                    facts: ["Kevés alvás után gyengébb az esti edzésed", "A kávé délután rontja az alvásodat", "Futás után rosszabbul alszol", "Az ugrásoknál a térded érzékeny", "A vállad hajlamos a túlterhelésre", "Hétvégén később fekszel", "Sűrű napokon magasabb a nyugalmi pulzusod", "Késő esti képernyőzés után lassabban alszol el", "Hetente négyszer edzel, este hat után", "Kedden és csütörtökön röplabdázol", "A célod az erőnlét megtartása", "A vállból nyomásnál a hatodik ismétlés a legnehezebb", "Bemelegítés nélkül hamar fáradsz", "Laktózt kerülsz", "Reggel szívesebben edzel, ha előtte ettél", "A megbeszélések napján ritkán ebédelsz időben", "Edzés előtt banánt eszel", "Hétköznap nyolckor kezdesz dolgozni", "Szerdánként sok a megbeszélésed", "Hétvégén a családdal vagy", "Szereted, ha röviden válaszolok"],
+                    factTopics: ["health", "health", "health", "health", "health", "health", "health", "health", "train", "train", "train", "train", "train", "fuel", "fuel", "fuel", "fuel", "life", "life", "life", ""],
                     council: [
                         ChatCouncilLine(expert: "Alvásszakértő", verdict: "Hat óra alatti éjszaka után az esti edzésed rendre rövidebb lesz."),
                         ChatCouncilLine(expert: "Edző", verdict: "A sűrű napokon a tervezettnél egy-két sorozattal kevesebb is elég."),
                         ChatCouncilLine(expert: "Szkeptikus", verdict: "Két hasonló nap még kevés ahhoz, hogy biztosra mondjuk."),
+                        ChatCouncilLine(expert: "Edző", verdict: "A vállad terhelését a héten érdemes egy lépcsővel visszavenni."),
                     ],
                     followUps: ["Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet"],
                     turnUserMessageId: "p-q1")
