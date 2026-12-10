@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
+import io.mrkuhne.mezo.api.dto.DietSettingsResponse;
 
 /** Rutin (mezo-r36n9.317): the one-call approve, the nutrition mode and the weekday preview. */
 @Transactional
@@ -43,6 +44,7 @@ class RutinApproveIT extends AbstractIntegrationTest {
     @Autowired private FuelSettingsService fuelSettings;
     @Autowired private EntityManager em;
     @Autowired private SeasonService seasonService;
+    @Autowired private io.mrkuhne.mezo.feature.nutrition.service.DietSettingsService dietSettings;
 
     private static SeasonDraftJson rutin(int weeks, String mode, Integer sleepMinutes) {
         return new SeasonDraftJson("Téli Rutin", "cut", new BigDecimal("82.0"), null, null, LocalDate.now(), weeks,
@@ -51,6 +53,16 @@ class RutinApproveIT extends AbstractIntegrationTest {
             new SeasonDraftJson.Rutin("cut", mode, sleepMinutes, 75,
                 List.of(new SeasonDraftJson.GymTime(0, "17:30")),
                 List.of(new SeasonDraftJson.SportDetail(1, "hard", "match"))));
+    }
+
+    /** The same Rutin with a macro style picked (mezo-r36n9.339). */
+    private static SeasonDraftJson styled(String style, Integer gkgX10, Integer fatX10) {
+        SeasonDraftJson d = rutin(8, "by_day", null);
+        SeasonDraftJson.Rutin r = d.rutin();
+        return new SeasonDraftJson(d.title(), d.trajectory(), d.targetWeightKg(), d.ratePctPerWeek(), d.kgPerWeek(),
+            d.startDate(), d.weeks(), d.gymDays(), d.gymTime(), d.sport(), d.sleepAnchor(), d.allowedRecipeIds(),
+            d.block(), new SeasonDraftJson.Rutin(r.goalKind(), r.nutritionMode(), r.sleepMinutes(), r.sessionMinutes(),
+                r.gymTimes(), r.sportDetails(), style, gkgX10, fatX10));
     }
 
     private RutinApprove body(SeasonDraftJson d) {
@@ -100,6 +112,51 @@ class RutinApproveIT extends AbstractIntegrationTest {
 
         assertThat(again.getId()).isEqualTo(first.getId());
         assertThat(seasonRepository.findById(first.getId()).orElseThrow().getStatus()).isEqualTo("active");
+    }
+
+    @Test
+    void approveWritesTheChosenStyle() {
+        UUID owner = fixture.owner("rutin-style@test.local");
+        api.approveRutin(owner, body(styled("keto", 22, null)).mealsPerDay(4));
+        em.flush();
+
+        DietSettingsResponse s = dietSettings.getSettings(owner);
+        assertThat(s.getSplitPreset().getValue()).isEqualTo("keto");
+        assertThat(s.getProteinGkgX10()).isEqualTo(22);
+    }
+
+    @Test
+    void approveWithoutStyleLeavesDietSettings() {
+        UUID owner = fixture.owner("rutin-nostyle@test.local");
+        api.approveRutin(owner, body(rutin(8, "by_day", null)).mealsPerDay(4));
+        em.flush();
+
+        assertThat(dietSettings.getSettings(owner).getSplitPreset().getValue()).isEqualTo("balanced");
+        assertThat(dietSettings.getSettings(owner).getProteinGkgX10()).isNull();
+    }
+
+    @Test
+    void previewFollowsTheDraftStyle() {
+        UUID owner = fixture.owner("rutin-style-preview@test.local");
+
+        SeasonPreview bal = api.previewDraft(owner, mapper.toDto(styled("balanced", 18, null)));
+        SeasonPreview keto = api.previewDraft(owner, mapper.toDto(styled("keto", 18, null)));
+
+        assertThat(keto.getAfter().getDays()).allSatisfy(d -> assertThat(d.getCarbsG()).isLessThanOrEqualTo(50));
+        assertThat(bal.getAfter().getDays().get(0).getCarbsG()).isGreaterThan(50);
+        assertThat(keto.getAfter().getMacro().getStyles()).hasSize(6);
+    }
+
+    @Test
+    void previewRecommendsHighProteinForACutWithGym() {
+        UUID owner = fixture.owner("rutin-style-rec@test.local");
+
+        SeasonPreview p = api.previewDraft(owner, mapper.toDto(rutin(8, "by_day", null)));
+
+        assertThat(p.getAfter().getMacro().getRecommended().getValue()).isEqualTo("high_protein");
+        assertThat(p.getAfter().getMacro().getReasons()).contains("CUT_WITH_GYM");
+        assertThat(p.getAfter().getMacro().getStyles())
+            .anySatisfy(x -> assertThat(x.getStyle().getValue()).isEqualTo("keto"));
     }
 
     @Test

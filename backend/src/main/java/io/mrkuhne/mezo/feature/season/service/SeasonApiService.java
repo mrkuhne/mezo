@@ -120,6 +120,10 @@ public class SeasonApiService {
         if (body.getGoalOverrides() != null) {
             body.getGoalOverrides().forEach(o -> foodPort.goalOverride(owner, o.getKey(), o.getValue()));
         }
+        SeasonDraftJson.Rutin rutin = draft.rutin();
+        if (rutin != null && rutin.macroStyle() != null) {   // before the goal is evaluated (mezo-r36n9.339)
+            foodPort.dietStyle(owner, rutin.macroStyle(), rutin.proteinGkgX10(), rutin.fatPctX10());
+        }
         SeasonEntity season = body.getSeasonId() != null
             ? seasonService.apply(owner, body.getSeasonId(), draft, body.getFingerprint())
             : seasonService.activate(owner, seasonService.create(owner, draft).getId());

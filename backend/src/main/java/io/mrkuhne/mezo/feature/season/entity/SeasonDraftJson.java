@@ -43,7 +43,14 @@ public record SeasonDraftJson(
      * length. {@code gymTimes} / {@code sportDetails}: per-weekday detail the weekly slots do not carry.
      */
     public record Rutin(String goalKind, String nutritionMode, Integer sleepMinutes, Integer sessionMinutes,
-                        List<GymTime> gymTimes, List<SportDetail> sportDetails) {
+                        List<GymTime> gymTimes, List<SportDetail> sportDetails,
+                        // the diet-style step (mezo-r36n9.339); macroStyle null = not touched
+                        String macroStyle, Integer proteinGkgX10, Integer fatPctX10) {
+
+        public Rutin(String goalKind, String nutritionMode, Integer sleepMinutes, Integer sessionMinutes,
+                     List<GymTime> gymTimes, List<SportDetail> sportDetails) {
+            this(goalKind, nutritionMode, sleepMinutes, sessionMinutes, gymTimes, sportDetails, null, null, null);
+        }
     }
 
     public record GymTime(Integer dayOfWeek, String time) {

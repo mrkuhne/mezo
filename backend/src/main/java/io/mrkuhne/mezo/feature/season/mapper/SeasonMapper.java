@@ -25,6 +25,8 @@ import io.mrkuhne.mezo.api.dto.SeasonTodo;
 import io.mrkuhne.mezo.api.dto.SeasonWarning;
 import io.mrkuhne.mezo.api.dto.SeasonDayNumbers;
 import io.mrkuhne.mezo.api.dto.SeasonRutin;
+import io.mrkuhne.mezo.api.dto.SeasonMacro;
+import io.mrkuhne.mezo.api.dto.SeasonMacroStyle;
 import io.mrkuhne.mezo.api.dto.SeasonRutinGymTime;
 import io.mrkuhne.mezo.api.dto.SeasonRutinSportDetail;
 import io.mrkuhne.mezo.feature.season.entity.SeasonDraftJson;
@@ -73,7 +75,8 @@ public class SeasonMapper {
             r.getSportDetails() == null ? List.of() : r.getSportDetails().stream()
                 .map(x -> new SeasonDraftJson.SportDetail(x.getDayOfWeek(),
                     x.getIntensity() == null ? null : x.getIntensity().getValue(),
-                    x.getKind() == null ? null : x.getKind().getValue())).toList());
+                    x.getKind() == null ? null : x.getKind().getValue())).toList(),
+            r.getMacroStyle() == null ? null : r.getMacroStyle().getValue(), r.getProteinGkgX10(), r.getFatPctX10());
     }
 
     private static SeasonRutin rutin(SeasonDraftJson.Rutin r) {
@@ -92,6 +95,9 @@ public class SeasonMapper {
                 .map(x -> SeasonRutinSportDetail.builder().dayOfWeek(x.dayOfWeek())
                     .intensity(x.intensity() == null ? null : SeasonRutinSportDetail.IntensityEnum.fromValue(x.intensity()))
                     .kind(x.kind() == null ? null : SeasonRutinSportDetail.KindEnum.fromValue(x.kind())).build()).toList()))
+            .macroStyle(r.macroStyle() == null ? null : SeasonRutin.MacroStyleEnum.fromValue(r.macroStyle()))
+            .proteinGkgX10(r.proteinGkgX10())
+            .fatPctX10(r.fatPctX10())
             .build();
     }
 
@@ -145,6 +151,13 @@ public class SeasonMapper {
             .days(n.days() == null ? null : new ArrayList<>(n.days().stream().map(d -> SeasonDayNumbers.builder()
                 .kcal(d.kcal()).proteinG(d.proteinG()).carbsG(d.carbsG()).fatG(d.fatG())
                 .movementKcal(d.movementKcal()).build()).toList()))
+            .macro(n.macro() == null ? null : SeasonMacro.builder()
+                .recommended(SeasonMacro.RecommendedEnum.fromValue(n.macro().recommended()))
+                .reasons(new ArrayList<>(n.macro().reasons()))
+                .styles(new ArrayList<>(n.macro().styles().stream().map(x -> SeasonMacroStyle.builder()
+                    .style(SeasonMacroStyle.StyleEnum.fromValue(x.style())).proteinG(x.proteinG()).carbsG(x.carbsG())
+                    .fatG(x.fatG()).build()).toList()))
+                .build())
             .build();
     }
 

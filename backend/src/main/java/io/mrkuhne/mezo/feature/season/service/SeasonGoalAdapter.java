@@ -4,6 +4,9 @@ import io.mrkuhne.mezo.api.dto.FeasibilityPreviewRequest;
 import io.mrkuhne.mezo.api.dto.FeasibilityPreviewResponse;
 import io.mrkuhne.mezo.api.dto.GoalPlanAttachRequest;
 import io.mrkuhne.mezo.api.dto.GoalUpsertRequest;
+import io.mrkuhne.mezo.feature.goal.engine.service.DietPreferences;
+import io.mrkuhne.mezo.feature.goal.engine.service.DietPreferencesPort;
+import io.mrkuhne.mezo.feature.goal.engine.service.GoalEvaluationService;
 import io.mrkuhne.mezo.feature.goal.engine.service.GoalFeasibilityService;
 import io.mrkuhne.mezo.feature.goal.engine.service.GoalPrescriptionCalculator;
 import io.mrkuhne.mezo.feature.goal.entity.GoalEntity;
@@ -52,6 +55,8 @@ public class SeasonGoalAdapter implements SeasonGoalPort {
     private final GoalPlanLinkService linkService;
     private final GoalPlanLinkRepository linkRepository;
     private final NutritionTargetsProperties nutritionTargets;
+    private final DietPreferencesPort dietPreferences;
+    private final GoalEvaluationService evaluation;
 
     @Override
     public UUID createGoal(UUID owner, GoalFields f) {
@@ -105,7 +110,11 @@ public class SeasonGoalAdapter implements SeasonGoalPort {
             : goalRepository.findByIdAndCreatedByAndDeletedFalse(existingGoalId, owner).orElse(null);
         GoalEntity g = detached(owner, existing, draft);
         AtomicReference<BigDecimal> rest = new AtomicReference<>();
-        GoalPrescriptionCalculator.Calculation calc = calculator.calculate(owner, g, null, r -> {
+        SeasonGoalPort.StyleChoice picked = energy.macroStyle();
+        DietPreferences saved = picked == null && energy.styleCards().isEmpty() ? null : dietPreferences.resolve(owner);
+        DietPreferences prefs = picked == null ? null
+            : saved.withStyle(picked.style(), picked.proteinGkgX10(), picked.fatPctX10());
+        GoalPrescriptionCalculator.Calculation calc = calculator.calculate(owner, g, prefs, r -> {
             rest.set(r);
             return energy.weeklyEat(r);
         });
@@ -136,8 +145,14 @@ public class SeasonGoalAdapter implements SeasonGoalPort {
                 nutritionTargets, false, mode);
             weekDays.add(new WeekDay(d.kcal(), d.p(), d.c(), d.f(), m));
         }
+        int meanKcal = Math.round(weekKcal / 7f);
+        List<SeasonGoalPort.StyleGrams> styles = energy.styleCards().stream().map(c -> {
+            int[] m = evaluation.macros(meanKcal, draft.startWeightKg(), null,
+                saved.withStyle(c.style(), c.proteinGkgX10(), c.fatPctX10()));
+            return new SeasonGoalPort.StyleGrams(c.style(), m[0], m[1], m[2]);
+        }).toList();
         return Optional.of(new DraftTargets(dayTargets(train), dayTargets(restDay), both, weekKcal,
-            seg.kcal(), flags(calc.prescription().guardStatus()), weekDays));
+            seg.kcal(), flags(calc.prescription().guardStatus()), weekDays, styles));
     }
 
     private DailyTargets project(GoalPrescriptionJson.Segment seg, EnergyBase base, int movementKcal) {
