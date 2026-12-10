@@ -28,11 +28,11 @@ fordult”), hány gyors kérdés vár, és hány hete zárod le sorban a heteid
   Heti tanulás oldalra visz, ahol megjelölöd a napokat.
 
 Alul végig egy lebegő sáv mutatja, hol tartasz: egy élő gyűrű telik minden válasszal, a színei folyamatosan
-körbevándorolnak, a végén kis láng lobog, és minél közelebb vagy a végéhez, annál erősebben világít. A hetet a „Kész a hetem” gomb zárja; amíg a Heti tanulást nem nézted át, a gomb
+körbevándorolnak, és minél közelebb vagy a végéhez, annál erősebben világít. A hetet a „Kész a hetem” gomb zárja; amíg a Heti tanulást nem nézted át, a gomb
 helyén lakat van, és odagörget. Zárás után jutalomképernyő jön: konfetti, a sorozatod, három tárcsa (Minták · Rólad ·
 Heti tanulás) és a „Mostantól erre építek” lista.
 
-A Napló tetején egész héten ott van „A heted” sor; onnan a korábbi hetek is lapozhatók (csak olvasásra).
+A Naplóban, a napi bejelentkezések alatt egész héten ott van „A heted” sor; onnan a korábbi hetek is lapozhatók (csak olvasásra).
 
 ## Hogyan működik
 1. **Vasárnap este** a háttérrendszer megírja a hét történetét; **hétfő reggel** elkészül a heti áttekintés a két
@@ -46,7 +46,7 @@ A Napló tetején egész héten ott van „A heted” sor; onnan a korábbi hete
 5. A havi összefoglalót egy új, csak olvasó szerverhívás adja (hét vagy hónap első napja szerint).
 
 ## Miért így
-- „Kész a hetem” gomb zárja a hetet, a Napló tetején állandó sor (döntés #228).
+- „Kész a hetem” gomb zárja a hetet (döntés #228); a Naplóban a sor a bejelentkezések alatt áll, a gyűrűn nincs láng (#233).
 - Játékos végigvezetés: paklik, pecsétek, lépéscsík, sorozat, jutalomképernyő; a Heti tanulás átnézése kötelező a
   zárás előtt (#229). Pontszám, XP vagy jelvény nincs.
 - Az életesemény-jelöltek eddig sehol nem kérdeződtek, és 30 nap után elvesztek; most a tényekkel együtt kérdezzük

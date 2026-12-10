@@ -193,7 +193,7 @@ struct AHetedBelief: View {
 
 // MARK: - The floating dock
 
-/// Pinned at the bottom of the page the whole way down: the living flame ring that fills one step per answer, the
+/// Pinned at the bottom of the page the whole way down: the living glow ring that fills one step per answer, the
 /// steps left with a „+1" that floats up, and „Kész" — lit up once everything is answered.
 struct AHetedDock: View {
     let done: Int
@@ -207,7 +207,7 @@ struct AHetedDock: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            AHetedFlameRing(done: done, total: total)
+            AHetedGlowRing(done: done, total: total)
                 .frame(width: 70, height: 70)
                 .overlay(alignment: .topTrailing) { AHetedPlusOne(trigger: bump).offset(x: 6, y: -6) }
             VStack(alignment: .leading, spacing: 2) {
@@ -246,9 +246,9 @@ struct AHetedDock: View {
     }
 }
 
-/// The week's progress as a living ring: the arc's colours keep drifting round, a flame rides its tip and flickers,
-/// and the glow grows with every answer — at full the whole ring burns. Reduce Motion: still colours, still flame.
-struct AHetedFlameRing: View {
+/// The week's progress as a living ring: the arc's colours keep drifting round and the glow grows with every answer —
+/// at full the whole ring shines. Reduce Motion: still colours.
+struct AHetedGlowRing: View {
     let done: Int
     let total: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -264,7 +264,6 @@ struct AHetedFlameRing: View {
                 let r = (side - line) / 2 - 4
                 let base = (t * 0.08).truncatingRemainder(dividingBy: 1)
                 let colors = (0..<5).map { Color(hue: (base + Double($0) * 0.16).truncatingRemainder(dividingBy: 1), saturation: 0.72, brightness: 1) }
-                let tipAngle = Angle.degrees(-90 + 360 * f)
                 ZStack {
                     Circle().stroke(VK.fg.opacity(0.1), lineWidth: line).frame(width: r * 2, height: r * 2)
                     Circle().trim(from: 0, to: max(0.0001, f))
@@ -273,18 +272,6 @@ struct AHetedFlameRing: View {
                         .rotationEffect(.degrees(-90))
                         .frame(width: r * 2, height: r * 2)
                         .shadow(color: colors[2].opacity(0.25 + 0.55 * f), radius: 3 + 9 * f)
-                    if done > 0 || total == 0 {
-                        Image(systemName: "flame.fill")
-                            .font(.system(size: 15 + 7 * f, weight: .bold))
-                            .foregroundStyle(LinearGradient(colors: [Color(hue: 0.15, saturation: 0.6, brightness: 1),
-                                                                     Color(hue: 0.07, saturation: 0.9, brightness: 1),
-                                                                     Color(hue: 0.0, saturation: 0.85, brightness: 0.95)],
-                                                            startPoint: .top, endPoint: .bottom))
-                            .scaleEffect(1 + 0.09 * sin(t * 9) + 0.04 * sin(t * 23), anchor: .bottom)
-                            .rotationEffect(.degrees(6 * sin(t * 7)), anchor: .bottom)
-                            .shadow(color: .orange.opacity(0.5 + 0.4 * f), radius: 4 + 8 * f)
-                            .offset(x: r * cos(tipAngle.radians), y: r * sin(tipAngle.radians) - 4)
-                    }
                     HStack(alignment: .firstTextBaseline, spacing: 1) {
                         Text("\(done)").font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
                             .contentTransition(.numericText(value: Double(done)))

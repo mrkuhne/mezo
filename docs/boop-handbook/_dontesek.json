@@ -3487,5 +3487,18 @@
     "valasztas": "Ami kártyából nyílik, abból a kártyából nyílik ki és oda megy vissza. Ami sorból vagy gombból nyílik, jobbról csúszik be. Minden oldal visszahúzható ujjal. A rövid kitöltős lapok és a teljes képernyős folyamatok maradnak.",
     "miert": "A tulajdonos gördülékeny, Apple-ös élményt kért mindenhová. Három lehetőség közül ezt választotta, a szimulátoros minta után.",
     "kovetkezmeny": "Kb. 30 oldal, amely eddig alulról jött fel, mostantól lapozással nyílik. A főbb oldalak a fülek saját lapozási sorába kerülnek."
+  },
+  "d-2026-12-10-a-heted-hely": {
+    "cim": "A heted: a Napló-sor a bejelentkezések alá kerül, a gyűrűről lekerül a láng",
+    "datum": "2026-12-10",
+    "terulet": [
+      "AI és memória",
+      "Napló"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A Naplóban „A heted” sor a napi bejelentkezések alatt van, nem a lap tetején. Az alsó haladásgyűrű színei továbbra is mozognak és a végére erősödik a fénye, de láng nincs a végén.",
+    "miert": "A tulajdonos a telefonon végignézte: a láng nem tetszett, a sor a bejelentkezések mellé illik.",
+    "kovetkezmeny": "A korábbi „a Napló tetején állandó sor” döntés helye változik."
   }
 }
