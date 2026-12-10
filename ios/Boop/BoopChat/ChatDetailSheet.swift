@@ -9,17 +9,15 @@ enum ChatDetail: String, Identifiable {
 }
 
 /// What lies behind one icon of an answer (owner 2026-12-09, mezo-r36n9.318): a nearly full-screen card over the
-/// blurred chat instead of the small bubble — a training plan or 17 facts need room and structure. Tap the blur or
-/// *Kész* to close.
+/// blurred chat. Since mezo-r36n9.360 (owner 2026-12-10: „nagyon béna és lista az egész”) every sheet opens on a hero
+/// graphic — the topic donut, the look-up path, the experts' faces, the memory timeline — and tinted cards that show
+/// a few lines each; a long group (a week's plan, a recipe) opens on its own page inside the card.
 struct ChatDetailSheet: View {
     let detail: ChatDetail
     let message: ChatMessage
     let onHide: (ChatMemory, Bool) -> Void
     let onClose: () -> Void
 
-    /// Which groups are open (mezo-r36n9.360). Everything starts closed unless the whole sheet is short.
-    @State private var open: Set<String> = []
-    /// A long group read on its own page inside the card (owner 2026-12-10: a full training plan or recipe).
     @State private var page: ChatDetailPage?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -28,158 +26,38 @@ struct ChatDetailSheet: View {
             Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
                 .onTapGesture(perform: onClose)
                 .accessibilityHidden(true)
-            if let page {
-                ChatDetailPageView(page: page, group: group) { go(nil) }
-                    .background { VKGlass(radius: 32) }
-                    .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 12)
-                    .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
-            } else {
-            VStack(spacing: 0) {
-                header
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(intro).font(.subheadline).foregroundStyle(VK.ink2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if detail == .facts { topicBar }
-                        if groupIds.count > 1 { allToggle }
-                        switch detail {
-                        case .sources: sources
-                        case .memories: memories
-                        case .facts: facts
-                        case .council: council
+            Group {
+                if let page {
+                    ChatDetailPageView(page: page) { go(nil) }
+                        .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+                } else {
+                    VStack(spacing: 0) {
+                        header
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: VK.gap) {
+                                Text(intro).font(.subheadline).foregroundStyle(VK.ink2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                switch detail {
+                                case .sources: sources
+                                case .memories: memories
+                                case .facts: facts
+                                case .council: council
+                                }
+                            }
+                            .padding(.horizontal, 16).padding(.bottom, 24).padding(.top, 4)
                         }
+                        .scrollBounceBehavior(.basedOnSize)
                     }
-                    .padding(.horizontal, 18).padding(.bottom, 24).padding(.top, 4)
+                    .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
                 }
-                .scrollBounceBehavior(.basedOnSize)
             }
             .background { VKGlass(radius: 32) }
             .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 12)
-            .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
-            }
         }
-        .onAppear {
-            // a short sheet (one group, or five lines at most) opens whole: nothing to fold away
-            if groupIds.count == 1 || lineCount <= 5 { open = Set(groupIds) }
-        }
-    }
-
-    // MARK: - Groups
-
-    private var factGroups: [ChatDetailGroup] { ChatDetailGroups.facts(message) }
-    private var councilGroups: [ChatDetailGroup] { ChatDetailGroups.council(message) }
-
-    private var groupIds: [String] {
-        switch detail {
-        case .sources: message.sources.indices.map { "src-\($0)" }
-        case .memories: []
-        case .facts: factGroups.map(\.id)
-        case .council: councilGroups.map(\.id)
-        }
-    }
-
-    private var lineCount: Int {
-        switch detail {
-        case .sources: message.sources.reduce(0) { $0 + ChatText.sections($1.got).reduce(0) { $0 + $1.items.count } }
-        case .memories: 0
-        case .facts: message.facts.count
-        case .council: message.council.count
-        }
-    }
-
-    private func toggle(_ id: String) {
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) {
-            if open.contains(id) { open.remove(id) } else { open.insert(id) }
-        }
-    }
-
-    private var allToggle: some View {
-        let allOpen = Set(groupIds).isSubset(of: open)
-        return HStack {
-            Spacer()
-            Button {
-                withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) { open = allOpen ? [] : Set(groupIds) }
-            } label: {
-                Text(allOpen ? "Mind összecsukom" : "Mind kinyitom").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
-                    .padding(.horizontal, 12).frame(minHeight: 36)
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.vertical, -6)
-    }
-
-    /// One collapsible card: a tappable head (drawn icon, title, a line under it, the count, a chevron) and, open,
-    /// its content under a hairline.
-    private func fold<Content: View>(_ id: String, icon: String, hue: Color, title: String, subtitle: String?,
-                                     count: Int?, unit: String, @ViewBuilder content: () -> Content) -> some View {
-        let isOpen = open.contains(id)
-        return VStack(alignment: .leading, spacing: 0) {
-            Button { toggle(id) } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    VKGlyphDisc(icon: icon, hue: hue, size: 36)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.headline).foregroundStyle(VK.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let subtitle, !subtitle.isEmpty {
-                            Text(subtitle).font(.footnote).foregroundStyle(VK.ink3)
-                                .lineLimit(isOpen ? nil : 2)
-                        }
-                    }
-                    Spacer(minLength: 8)
-                    if let count {
-                        Text("\(count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink2)
-                    }
-                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
-                        .rotationEffect(.degrees(isOpen ? 180 : 0))
-                }
-                .padding(.horizontal, 14).padding(.vertical, 12)
-                .frame(minHeight: 60)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(count.map { "\(title), \($0) \(unit)" } ?? title)
-            .accessibilityValue(isOpen ? "kinyitva" : "összecsukva")
-            .accessibilityHint(isOpen ? "Összecsukja" : "Kinyitja")
-            .accessibilityAddTraits(.isButton)
-            if isOpen {
-                Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 14)
-                content()
-                    .padding(.horizontal, 14).padding(.bottom, 6)
-                    .transition(.opacity)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func go(_ p: ChatDetailPage?) {
         withAnimation(reduceMotion ? nil : .snappy(duration: 0.32)) { page = p }
-    }
-
-    /// A group's content: short → whole; long → its first lines and a button to its own page.
-    @ViewBuilder private func content(_ p: ChatDetailPage) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array(ChatDetailGroups.preview(p.sections).enumerated()), id: \.offset) { _, section in
-                group(section)
-            }
-            if ChatDetailGroups.isLong(p.sections) {
-                Button { go(p) } label: {
-                    HStack(spacing: 6) {
-                        Text("Mind a \(ChatDetailGroups.lineCount(p.sections)) sor").font(.subheadline.weight(.semibold))
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                    }
-                    .foregroundStyle(VK.ink)
-                    .padding(.horizontal, 16).frame(minHeight: 44)
-                    .background(Capsule().fill(VK.track))
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Külön oldalon mutatja az egészet")
-                .padding(.bottom, 6)
-            }
-        }
-        .padding(.top, 10)
     }
 
     // MARK: - Head
@@ -230,96 +108,85 @@ struct ChatDetailSheet: View {
         }
     }
 
-    // MARK: - Sources
+    // MARK: - Shared pieces
 
-    @ViewBuilder private var sources: some View {
-        ForEach(Array(message.sources.enumerated()), id: \.offset) { i, s in
-            fold("src-\(i)", icon: ChatAnswerView.symbol(s.domain), hue: ChatAnswerView.hue(s.domain), title: s.title,
-                 subtitle: s.why, count: nil, unit: "") {
-                if s.failed {
-                    Text("Most nem sikerült elérni").font(.subheadline).foregroundStyle(VK.ink2).padding(.vertical, 10)
-                } else {
-                    content(ChatDetailPage(id: "src-\(i)", icon: ChatAnswerView.symbol(s.domain), hue: ChatAnswerView.hue(s.domain),
-                                           title: s.title, subtitle: s.why, sections: ChatText.sections(s.got)))
-                }
+    /// „Mind a 20 sor →”: opens a long group on its own page.
+    private func moreButton(_ label: String, hue: Color, _ p: ChatDetailPage) -> some View {
+        Button { go(p) } label: {
+            HStack(spacing: 6) {
+                Text(label).font(.subheadline.weight(.semibold))
+                Image(systemName: "arrow.right").font(.footnote.weight(.bold))
             }
+            .foregroundStyle(VK.ink)
+            .padding(.horizontal, 16).frame(minHeight: 44)
+            .background(Capsule().fill(hue.opacity(0.28)))
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Külön oldalon mutatja az egészet")
     }
 
-    private func group(_ section: ChatTextSection) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let t = section.title {
-                Text(t.prefix(1).uppercased() + t.dropFirst()).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                    .padding(.bottom, 6).accessibilityAddTraits(.isHeader)
-            }
-            ForEach(Array(section.items.enumerated()), id: \.offset) { i, item in
-                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
-                Text(item).font(.body).foregroundStyle(VK.ink)
-                    .padding(.vertical, 9)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+    /// A short line with a dot in the group's colour.
+    private func dotLine(_ text: String, hue: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Circle().fill(hue).frame(width: 7, height: 7).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
+            Text(text.prefix(1).uppercased() + text.dropFirst()).font(.body).foregroundStyle(VK.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: - Memories
+    // MARK: - Facts: the topic donut, then one tinted card per topic
 
-    @ViewBuilder private var memories: some View {
-        ForEach(message.memories) { m in
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Text(ChatAnswerView.memoryLabel(m.kind, m.label)).font(.headline).foregroundStyle(VK.ink)
-                    Spacer()
-                    if let day = m.occurredOn {
-                        Text(ChatAnswerView.day(day)).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3)
-                    }
-                }
-                if !m.hidden {
-                    ChatRichText(text: m.gist)
-                }
-                HStack {
-                    Text(m.hidden ? "Elrejtve" : "\(m.match)% egyezés").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
-                    Spacer()
-                    if m.canHide {
-                        Button { onHide(m, m.hidden) } label: {
-                            Text(m.hidden ? "Visszahozom" : "Nem ide illik").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
-                                .padding(.horizontal, 12).frame(minHeight: 36).background(Capsule().fill(VK.track))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
-        }
-    }
+    private var factGroups: [ChatDetailGroup] { ChatDetailGroups.facts(message) }
 
-    // MARK: - Facts
-
-    private var facts: some View {
-        ForEach(factGroups) { g in
-            fold(g.id, icon: Self.topicIcon(g.id), hue: Self.topicHue(g.id), title: g.title, subtitle: nil,
-                 count: g.items.count, unit: "tény") {
-                content(ChatDetailPage(id: g.id, icon: Self.topicIcon(g.id), hue: Self.topicHue(g.id), title: g.title,
-                                       subtitle: "\(g.items.count) tény", sections: [ChatTextSection(title: nil, items: g.items)]))
-            }
-        }
-    }
-
-    /// The shape of what Boop knows: one thin bar split by topic, in the groups' colours and order.
-    private var topicBar: some View {
+    @ViewBuilder private var facts: some View {
         let groups = factGroups
-        let total = max(1, groups.reduce(0) { $0 + $1.items.count })
-        return GeometryReader { geo in
-            HStack(spacing: 3) {
-                ForEach(groups) { g in
-                    Capsule().fill(Self.topicHue(g.id))
-                        .frame(width: max(6, (geo.size.width - CGFloat(groups.count - 1) * 3) * CGFloat(g.items.count) / CGFloat(total)))
+        VKCard(padding: 18) {
+            HStack(spacing: 20) {
+                ChatDonut(parts: groups.map { (Double($0.items.count), Self.topicHue($0.id)) },
+                          total: message.facts.count, unit: "tény", size: 116)
+                VStack(alignment: .leading, spacing: 9) {
+                    ForEach(groups) { g in
+                        HStack(spacing: 8) {
+                            Circle().fill(Self.topicHue(g.id)).frame(width: 9, height: 9)
+                            Text(g.title).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text("\(g.items.count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+                        }
+                    }
                 }
             }
         }
-        .frame(height: 8)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(groups.map { "\($0.title) \($0.items.count)" }.joined(separator: ", "))
+        ForEach(groups) { g in topicCard(g) }
+    }
+
+    private func topicCard(_ g: ChatDetailGroup) -> some View {
+        let hue = Self.topicHue(g.id)
+        let shown = g.items.count <= 4 ? g.items.count : 3   // one hidden line is not worth a page
+        return VKTintCard(hue: hue, at: .topTrailing, strength: 0.42) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    VKGlyphDisc(icon: Self.topicIcon(g.id), hue: hue, size: 46)
+                    Text(g.title).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                    Spacer(minLength: 8)
+                    Text("\(g.items.count)").font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                        .foregroundStyle(hue)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array(g.items.prefix(shown).enumerated()), id: \.offset) { _, f in dotLine(f, hue: hue) }
+                }
+                if g.items.count > shown {
+                    moreButton("Mind a \(g.items.count) tény", hue: hue,
+                               ChatDetailPage(id: g.id, icon: Self.topicIcon(g.id), hue: hue, title: g.title,
+                                              subtitle: "\(g.items.count) tény", sections: [ChatTextSection(title: nil, items: g.items)],
+                                              dots: true))
+                }
+            }
+        }
     }
 
     static func topicIcon(_ key: String) -> String {
@@ -336,18 +203,160 @@ struct ChatDetailSheet: View {
         }
     }
 
-    // MARK: - Council (decision #222)
+    // MARK: - Sources: the look-up path, then one tinted card per look-up
 
-    private var council: some View {
-        ForEach(councilGroups) { g in
-            fold(g.id, icon: "bubble.left.fill", hue: VK.terheles2, title: g.title, subtitle: nil,
-                 count: g.items.count, unit: "vélemény") {
-                content(ChatDetailPage(id: g.id, icon: "bubble.left.fill", hue: VK.terheles2, title: g.title,
-                                       subtitle: "\(g.items.count) vélemény", sections: [ChatTextSection(title: nil, items: g.items)]))
+    @ViewBuilder private var sources: some View {
+        ChatLookupPath(steps: message.sources.map { (icon: ChatAnswerView.symbol($0.domain), hue: ChatAnswerView.hue($0.domain), title: $0.title) })
+        ForEach(Array(message.sources.enumerated()), id: \.offset) { i, s in sourceCard(i, s) }
+    }
+
+    private func sourceCard(_ i: Int, _ s: ChatSource) -> some View {
+        let hue = ChatAnswerView.hue(s.domain)
+        let sections = ChatText.sections(s.got)
+        let long = ChatDetailGroups.isLong(sections)
+        let p = ChatDetailPage(id: "src-\(i)", icon: ChatAnswerView.symbol(s.domain), hue: hue, title: s.title,
+                               subtitle: s.why, sections: sections, dots: false)
+        return VKTintCard(hue: hue, at: .topTrailing, strength: 0.38) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top, spacing: 12) {
+                    ZStack(alignment: .topLeading) {
+                        VKGlyphDisc(icon: ChatAnswerView.symbol(s.domain), hue: hue, size: 46)
+                        Text("\(i + 1)").font(.caption2.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
+                            .frame(width: 18, height: 18).background(Circle().fill(hue)).offset(x: -4, y: -4)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.title).font(.headline).foregroundStyle(VK.ink)
+                        if !s.why.isEmpty {
+                            Text(s.why).font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                if s.failed {
+                    Text("Most nem sikerült elérni").font(.subheadline).foregroundStyle(VK.ink2)
+                } else if long {
+                    // a week's plan or a recipe: what is in it, its first lines, and its own page
+                    let titled = sections.compactMap(\.title)
+                    if !titled.isEmpty { ChatChipRow(chips: titled, hue: hue) }
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(sections.flatMap(\.items).prefix(3).enumerated()), id: \.offset) { _, line in
+                            dotLine(line, hue: hue)
+                        }
+                    }
+                    moreButton("Mind a \(ChatDetailGroups.lineCount(sections)) sor", hue: hue, p)
+                } else if sections.count == 1, sections[0].title == nil, sections[0].items.count == 1 {
+                    // one finding („Tegnap 5 ó 40 p, a heti átlag 7 ó 05 p”): the card's big line
+                    Text(sections[0].items[0].prefix(1).uppercased() + sections[0].items[0].dropFirst())
+                        .font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+                        ChatSectionBlock(section: section, hue: hue)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Memories: a timeline
+
+    @ViewBuilder private var memories: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(message.memories.enumerated()), id: \.element.id) { i, m in
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(spacing: 0) {
+                        Circle().fill(VK.alvas2).frame(width: 12, height: 12).padding(.top, 22)
+                        if i < message.memories.count - 1 {
+                            Rectangle().fill(VK.alvas2.opacity(0.35)).frame(width: 2).frame(maxHeight: .infinity)
+                        }
+                    }
+                    .frame(width: 14)
+                    memoryCard(m).padding(.bottom, VK.gap)
+                }
+            }
+        }
+    }
+
+    private func memoryCard(_ m: ChatMemory) -> some View {
+        VKTintCard(hue: VK.alvas, at: .topTrailing, strength: 0.3, padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Text(ChatAnswerView.memoryLabel(m.kind, m.label)).font(.headline).foregroundStyle(VK.ink)
+                    Spacer()
+                    if let day = m.occurredOn {
+                        Text(ChatAnswerView.day(day)).font(.footnote.weight(.semibold)).foregroundStyle(VK.alvas2)
+                    }
+                }
+                if !m.hidden { ChatRichText(text: m.gist) }
+                HStack(spacing: 10) {
+                    if m.hidden {
+                        Text("Elrejtve").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
+                    } else {
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(VK.track)
+                                Capsule().fill(VK.alvas2).frame(width: geo.size.width * CGFloat(m.match) / 100)
+                            }
+                        }
+                        .frame(width: 64, height: 6)
+                        .accessibilityHidden(true)
+                        Text("\(m.match)% egyezés").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
+                    }
+                    Spacer()
+                    if m.canHide {
+                        Button { onHide(m, m.hidden) } label: {
+                            Text(m.hidden ? "Visszahozom" : "Nem ide illik").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                                .padding(.horizontal, 12).frame(minHeight: 36).background(Capsule().fill(VK.track))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Council: the experts' faces, then one quote card per expert (decision #222)
+
+    private var councilGroups: [ChatDetailGroup] { ChatDetailGroups.council(message) }
+
+    @ViewBuilder private var council: some View {
+        let groups = councilGroups
+        HStack(spacing: -12) {
+            ForEach(groups) { g in ChatExpertFace(name: g.title, size: 52) }
+        }
+        .padding(.leading, 4)
+        .accessibilityHidden(true)
+        ForEach(groups) { g in
+            let hue = ChatExpertFace.hue(g.title)
+            VKTintCard(hue: hue, at: .topTrailing, strength: 0.38) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        ChatExpertFace(name: g.title, size: 44)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(g.title).font(.headline).foregroundStyle(VK.ink)
+                            Text("\(g.items.count) vélemény").font(.footnote).foregroundStyle(VK.ink3)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                    ForEach(Array(g.items.enumerated()), id: \.offset) { _, verdict in
+                        HStack(alignment: .top, spacing: 8) {
+                            Text("\u{201C}").font(.system(size: 40, weight: .bold, design: .serif)).foregroundStyle(hue)
+                                .frame(height: 24, alignment: .top).offset(y: -2).accessibilityHidden(true)
+                            Text(verdict).font(.body).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.track))
+                    }
+                }
             }
         }
     }
 }
+
+// MARK: - Pieces
 
 /// What a long group's own page shows: its head and every section.
 struct ChatDetailPage: Equatable {
@@ -357,18 +366,24 @@ struct ChatDetailPage: Equatable {
     let title: String
     let subtitle: String
     let sections: [ChatTextSection]
+    /// Facts: one tile per line. Look-ups: one card per section (a carousel for a week's days).
+    let dots: Bool
 }
 
-/// A long group on its own page inside the detail card: *Vissza* returns to the groups. Each titled section (a day
-/// of a plan, a recipe's ingredients) is its own card; untitled lines share one.
-struct ChatDetailPageView<Group: View>: View {
+/// A long group on its own page inside the detail card: a tinted hero, then a week's days as a carousel, a recipe's
+/// parts as cards, a topic's facts as tiles. *Vissza* returns.
+struct ChatDetailPageView: View {
     let page: ChatDetailPage
-    let group: (ChatTextSection) -> Group
     let onBack: () -> Void
+
+    private var lines: Int { ChatDetailGroups.lineCount(page.sections) }
+    private var titled: [ChatTextSection] { page.sections.filter { $0.title != nil } }
+    /// Three or more short titled parts (a week's days) swipe; anything else stacks.
+    private var carousel: Bool { titled.count >= 3 && titled.allSatisfy { $0.items.count <= 8 } }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack {
                 Button(action: onBack) {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left").font(.subheadline.weight(.semibold))
@@ -383,30 +398,248 @@ struct ChatDetailPageView<Group: View>: View {
             }
             .padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 8)
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        VKGlyphDisc(icon: page.icon, hue: page.hue, size: 44)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(page.title).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                            if !page.subtitle.isEmpty {
-                                Text(page.subtitle).font(.footnote).foregroundStyle(VK.ink3)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                VStack(alignment: .leading, spacing: VK.gap) {
+                    hero
+                    if page.dots {
+                        ForEach(Array(page.sections.flatMap(\.items).enumerated()), id: \.offset) { i, line in
+                            factTile(i + 1, line)
                         }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, 4)
-                    ForEach(Array(page.sections.enumerated()), id: \.offset) { _, section in
-                        group(section)
-                            .padding(.horizontal, 14).padding(.vertical, 12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
+                    } else if carousel {
+                        let untitled = page.sections.filter { $0.title == nil }
+                        ForEach(Array(untitled.enumerated()), id: \.offset) { _, s in sectionCard(s) }
+                        Text("\(titled.count) rész · lapozd").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
+                        VKSceneCarousel(items: titled.enumerated().map { ChatIndexed(id: $0.offset, section: $0.element) },
+                                        widthFraction: 0.86) { item in
+                            sectionCard(item.section, fill: true)
+                        }
+                    } else {
+                        ForEach(Array(page.sections.enumerated()), id: \.offset) { _, s in sectionCard(s) }
                     }
                 }
-                .padding(.horizontal, 18).padding(.bottom, 24)
+                .padding(.horizontal, 16).padding(.bottom, 24)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+    }
+
+    private var hero: some View {
+        VKTintCard(hue: page.hue, at: .topTrailing, strength: 0.5) {
+            HStack(spacing: 14) {
+                VKGlyphDisc(icon: page.icon, hue: page.hue, size: 60)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(page.title).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                    if !page.subtitle.isEmpty {
+                        Text(page.subtitle).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !page.dots {
+                        Text(titled.isEmpty ? "\(lines) sor" : "\(titled.count) rész · \(lines) sor")
+                            .font(.caption.weight(.semibold)).foregroundStyle(page.hue).padding(.top, 2)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func factTile(_ n: Int, _ line: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text("\(n)").font(.footnote.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
+                .frame(width: 26, height: 26).background(Circle().fill(page.hue.opacity(0.35)))
+            Text(line.prefix(1).uppercased() + line.dropFirst()).font(.body).foregroundStyle(VK.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
+    }
+
+    private func sectionCard(_ s: ChatTextSection, fill: Bool = false) -> some View {
+        VKCard(padding: 16) { ChatSectionBlock(section: s, hue: page.hue, numbered: s.title.map(Self.isSteps) ?? false) }
+            .frame(maxHeight: fill ? .infinity : nil, alignment: .top)
+    }
+
+    /// „Elkészítés”, „Lépések”: the lines are steps, numbered.
+    static func isSteps(_ title: String) -> Bool {
+        let t = title.lowercased()
+        return t.contains("elkészítés") || t.contains("lépés")
+    }
+}
+
+private struct ChatIndexed: Identifiable {
+    let id: Int
+    let section: ChatTextSection
+}
+
+/// One titled part of a look-up: the title in the hue, the lines with dots (or step numbers) under it.
+struct ChatSectionBlock: View {
+    let section: ChatTextSection
+    let hue: Color
+    var numbered = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let t = section.title {
+                Text(t.prefix(1).uppercased() + t.dropFirst()).font(.subheadline.weight(.bold)).foregroundStyle(hue)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            ForEach(Array(section.items.enumerated()), id: \.offset) { i, item in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    if numbered {
+                        Text("\(i + 1).").font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(hue)
+                            .frame(minWidth: 20, alignment: .trailing)
+                    } else {
+                        Circle().fill(hue).frame(width: 6, height: 6)
+                            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
+                    }
+                    Text(item.prefix(1).uppercased() + item.dropFirst()).font(.body).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+/// The share of each topic as one ring with small gaps, the total in the middle.
+struct ChatDonut: View {
+    let parts: [(Double, Color)]
+    let total: Int
+    let unit: String
+    let size: CGFloat
+
+    var body: some View {
+        let sum = max(1, parts.reduce(0) { $0 + $1.0 })
+        let gap = parts.count > 1 ? 0.012 : 0
+        ZStack {
+            Circle().stroke(VK.track, lineWidth: size * 0.13)
+            ForEach(Array(parts.enumerated()), id: \.offset) { i, part in
+                let start = parts.prefix(i).reduce(0) { $0 + $1.0 } / sum
+                let end = start + part.0 / sum
+                Circle().trim(from: start + gap, to: max(start + gap, end - gap))
+                    .stroke(part.1, style: StrokeStyle(lineWidth: size * 0.13, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            VStack(spacing: 0) {
+                Text("\(total)").font(.system(size: size * 0.3, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(VK.ink)
+                Text(unit).font(.caption).foregroundStyle(VK.ink3)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The look-ups in the order Boop made them: numbered drawn icons on one line, their names under.
+struct ChatLookupPath: View {
+    let steps: [(icon: String, hue: Color, title: String)]
+
+    var body: some View {
+        VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Így néztem utána").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
+                            VStack(spacing: 8) {
+                                HStack(spacing: 0) {
+                                    Rectangle().fill(i == 0 ? .clear : VK.hairline).frame(height: 2)
+                                    VKGlyphDisc(icon: step.icon, hue: step.hue, size: 44)
+                                    Rectangle().fill(i == steps.count - 1 ? .clear : VK.hairline).frame(height: 2)
+                                }
+                                Text(step.title).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                                    .lineLimit(2).frame(width: 72)
+                            }
+                            .frame(width: 80)
+                        }
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Így néztem utána: " + steps.map(\.title).joined(separator: ", "))
+    }
+}
+
+/// The parts of a long look-up as small capsules („Hétfő (felsőtest)”, „Kedd”, …).
+struct ChatChipRow: View {
+    let chips: [String]
+    let hue: Color
+
+    var body: some View {
+        ChatFlow(spacing: 6) {
+            ForEach(Array(chips.prefix(8).enumerated()), id: \.offset) { _, c in
+                Text(c.prefix(1).uppercased() + c.dropFirst()).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Capsule().fill(hue.opacity(0.22)))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Lays its children left to right and wraps them.
+struct ChatFlow: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(proposal.width ?? .infinity, subviews)
+        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0,
+                      height: rows.reduce(0) { $0 + $1.height } + CGFloat(max(0, rows.count - 1)) * spacing)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in arrange(bounds.width, subviews) {
+            var x = bounds.minX
+            for i in row.items {
+                let s = subviews[i].sizeThatFits(.unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
+                x += s.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> [(items: [Int], width: CGFloat, height: CGFloat)] {
+        var rows: [(items: [Int], width: CGFloat, height: CGFloat)] = []
+        var current: (items: [Int], width: CGFloat, height: CGFloat) = ([], 0, 0)
+        for i in subviews.indices {
+            let s = subviews[i].sizeThatFits(.unspecified)
+            let w = min(s.width, width)
+            if !current.items.isEmpty && current.width + spacing + w > width {
+                rows.append(current); current = ([], 0, 0)
+            }
+            current.width += (current.items.isEmpty ? 0 : spacing) + w
+            current.height = max(current.height, s.height)
+            current.items.append(i)
+        }
+        if !current.items.isEmpty { rows.append(current) }
+        return rows
+    }
+}
+
+/// An expert's face: the first letter on the expert's own colour, picked from the name so it stays the same.
+struct ChatExpertFace: View {
+    let name: String
+    let size: CGFloat
+
+    static func hue(_ name: String) -> Color {
+        let palette = [VK.terheles, VK.alvas2, VK.regen, VK.worse, VKHue.kaja.strong, VK.terheles2]
+        let sum = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        return palette[sum % palette.count]
+    }
+
+    var body: some View {
+        Text(String(name.prefix(1)).uppercased())
+            .font(.system(size: size * 0.42, weight: .bold, design: .rounded)).foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(Circle().fill(LinearGradient(colors: [Self.hue(name), Self.hue(name).opacity(0.65)],
+                                                     startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .overlay(Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1.5))
+            .accessibilityHidden(true)
     }
 }
