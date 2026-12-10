@@ -241,11 +241,16 @@ struct ShellView: View {
         // The Sunday weekly review (`mezo-r36n9.196`): its notification, the Ma wall card, Évad › Most / Hét.
         .fullScreenCover(isPresented: Binding(get: { [r = router.review] in r && !HiddenAreas.isHidden(HiddenArea.evad) }, set: { router.review = $0 }),
                          onDismiss: { reviewWindow = nil; openCoverAfterSheet() }) {
-            // fallback: asked before the shell was up (a cold launch from the notification), so no onChange captured it
-            if let window = reviewWindow ?? evadReviewWindow(now: BoopClock.now()) ?? WeeklyReviewFlow.previewWindow {
-                WeeklyReviewFlow(window: window) { router.review = false }
-            } else {
-                WeeklyReviewClosed { router.review = false }
+            // The review hosts pushed pages (the menu, a proposal's effects), so the cover has a stack of its own.
+            NavigationStack {
+                // fallback: asked before the shell was up (a cold launch from the notification), so no onChange captured it
+                if let window = reviewWindow ?? evadReviewWindow(now: BoopClock.now()) ?? WeeklyReviewFlow.previewWindow {
+                    WeeklyReviewFlow(window: window) { router.review = false }
+                        .toolbar(.hidden, for: .navigationBar)
+                } else {
+                    WeeklyReviewClosed { router.review = false }
+                        .toolbar(.hidden, for: .navigationBar)
+                }
             }
         }
         // A notification tap while the "+" or account sheet is up: the sheet goes first, then the cover (two

@@ -70,11 +70,12 @@ struct MezoDetailPage: View {
         .mezoDeleteConfirm($deleting, model: model) { ok, text in
             if ok { onDeleted(text) }
         }
-        .fullScreenCover(isPresented: $showReport) {
-            if let id = card.blockId { MezoReportPage(blockId: id, plan: plan, hue: hue) { showReport = false } }
+        .navigationDestination(isPresented: $showReport) {
+            if let id = card.blockId { MezoReportPage(blockId: id, plan: plan, hue: hue) { showReport = false }.vkPage() }
         }
-        .fullScreenCover(item: $editor) { cover in
+        .navigationDestination(item: $editor) { cover in
             BlockBuilderPage(model: cover.model) { editor = nil; Task { await model.load() } }
+                .vkPage()
         }
     }
 
@@ -344,9 +345,11 @@ struct MezoDetailPage: View {
 
 /// The builder cover's item: the model rides on it (a model kept in separate state can be read as nil by a cover
 /// built in the same update).
-struct MezoEditorCover: Identifiable {
+struct MezoEditorCover: Identifiable, Hashable {
     let id = UUID()
     let model: BlockBuilderModel
+    static func == (a: MezoEditorCover, b: MezoEditorCover) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 private struct MezoDayItem: Identifiable {

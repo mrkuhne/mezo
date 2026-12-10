@@ -24,8 +24,6 @@ enum MezoHeroState: Equatable {
 struct MezoHero: View {
     let state: MezoHeroState
     let hue: Hue
-    /// The namespace the builder zooms out of (from the Szerkesztés capsule).
-    let zoom: Namespace.ID
     /// Set while the server cannot be reached: the actions that write say why they do nothing.
     var offlineReason: String?
     /// Whether a new mezociklus can be started from here.
@@ -89,7 +87,7 @@ struct MezoHero: View {
         .accessibilityElement(children: .combine)
         EdzesWeeksArc(weeks: edzesTimeline(b), hue: hue)
         MezoButton(title: "Szerkesztés", style: .secondary, action: onEdit)
-            .matchedTransitionSource(id: PlanZoom.builder, in: zoom)
+            .vkZoomSource(PlanZoom.builder, radius: 22)
         if let offlineReason {
             Text(offlineReason).font(.footnote).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -153,8 +151,8 @@ struct MezoTiles: View {
     var body: some View {
         VKGlassCard(padding: 6) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) { allTile; if showYear { Rectangle().fill(VK.hairline).frame(width: 1).padding(.vertical, 12); yearTile } }
-                VStack(spacing: 0) { allTile; if showYear { Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12); yearTile } }
+                HStack(spacing: 0) { allTile.vkZoomSource("mezo-all", radius: 16); if showYear { Rectangle().fill(VK.hairline).frame(width: 1).padding(.vertical, 12); yearTile.vkZoomSource("edzes-year", radius: 16) } }
+                VStack(spacing: 0) { allTile.vkZoomSource("mezo-all", radius: 16); if showYear { Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12); yearTile.vkZoomSource("edzes-year", radius: 16) } }
             }
         }
     }

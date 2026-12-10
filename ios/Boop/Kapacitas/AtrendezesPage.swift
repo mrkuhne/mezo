@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 /// Which proposal *Minden hatása* shows.
-struct KapDetailPick: Identifiable, Equatable { let id: String }
+struct KapDetailPick: Identifiable, Hashable { let id: String }
 
 /// **Átrendezés** (B7 K3, `mezo-r36n9.17`; spike `KapAtrendezes`, screens 02–04): the week's load against what he
 /// can carry, Boop's proposals with their cross-effects, and what was moved before. Every word and figure is the
@@ -46,10 +46,11 @@ struct AtrendezesPage: View {
             }
         }
         .task(id: monday) { await store?.loadWeek(monday: monday) }
-        .onDisappear { store?.notice = nil }
-        .fullScreenCover(item: $detail) { pick in
+        .onDisappear { if detail == nil { store?.notice = nil } }
+        .navigationDestination(item: $detail) { pick in
             MindenHatasaPage(proposalId: pick.id, monday: monday, close: { detail = nil })
                 .environment(store)
+                .vkPage()
         }
         .onAppear {
             #if DEBUG

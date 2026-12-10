@@ -3475,5 +3475,17 @@
     "valasztas": "Alapból ki van kapcsolva, csak prémium fióknál fut (ma a tulajdonosi fiók). A tanács a friss, 14 napon belüli megfigyelésekkel kezd; a 60 napja nem változott véleményeket éjszakánként kettesével újranézi, és a szakértő dönt, megtartja, gyengíti vagy visszavonja.",
     "miert": "A tulajdonos: kell egy kapu, hogy mivel foglalkozzon és mivel ne; ne fusson pénzért ott, ahol nincs miről beszélni.",
     "kovetkezmeny": "A másik két fióknál leáll az éjszakai tanács. A szeptemberi vélemények egy része pár éjszaka alatt gyengül vagy eltűnik."
+  },
+  "d-2026-12-10-egyseges-oldalvaltas": {
+    "cim": "Egységes oldalváltás: kinyílás a kártyából, lapozás, visszahúzás ujjal",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "Alapok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Ami kártyából nyílik, abból a kártyából nyílik ki és oda megy vissza. Ami sorból vagy gombból nyílik, jobbról csúszik be. Minden oldal visszahúzható ujjal. A rövid kitöltős lapok és a teljes képernyős folyamatok maradnak.",
+    "miert": "A tulajdonos gördülékeny, Apple-ös élményt kért mindenhová. Három lehetőség közül ezt választotta, a szimulátoros minta után.",
+    "kovetkezmeny": "Kb. 30 oldal, amely eddig alulról jött fel, mostantól lapozással nyílik. A főbb oldalak a fülek saját lapozási sorába kerülnek."
   }
 }

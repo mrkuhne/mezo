@@ -49,8 +49,9 @@ struct BlockLoadPage: View {
             VKNote(title: "Hogyan olvasd",
                    line: "A sáv azt mutatja, hol tartasz ahhoz képest, ameddig ebben a tervben elmész ezzel az izommal. A vonal benne az a szint, ami alatt már nem fejlődik. Koppints egy izomra, ha érdekel, mikor mennyit kap.")
         }
-        .fullScreenCover(item: $muscle) { band in
+        .navigationDestination(item: $muscle) { band in
             MuscleWeeksPage(band: band, block: block, hue: hue) { muscle = nil }
+                .vkPage()
         }
         #if DEBUG
         .task { if previewMuscle { muscle = bands.first } }
@@ -331,4 +332,9 @@ extension String {
         guard let first else { return self }
         return first.uppercased() + dropFirst()
     }
+}
+
+/// A muscle's page is pushed (mezo-r36n9.358); a band is identified by its id.
+extension MuscleBand: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }

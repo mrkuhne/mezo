@@ -1001,7 +1001,7 @@ enum RecipeSheet: Identifiable {
 }
 
 /// The recipe whose page is open.
-struct RecipePageRef: Identifiable { let id: UUID }
+struct RecipePageRef: Identifiable, Hashable { let id: UUID }
 
 /// What the Kamra tab's sheet shows: a food, one of the four add routes, or „Pontosítom" on a food through one reader.
 enum KamraSheet: Identifiable {
@@ -1113,7 +1113,7 @@ struct EtelRoom: View {
 
     var body: some View {
         page
-            .fullScreenCover(item: $hetSub) { sub in
+            .navigationDestination(item: $hetSub) { sub in
                 Group {
                     switch sub {
                     case .menu:
@@ -1127,15 +1127,20 @@ struct EtelRoom: View {
                     }
                 }
                 .environment(evad)
+                .vkPage()
             }
-            .fullScreenCover(item: Binding(get: { [p = recipePage] in p }, set: { recipePage = $0 })) { ref in
+            .navigationDestination(item: $recipePage) { ref in
                 RecipeDetailPage(recipeId: ref.id, store: store, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
+                    .vkPage()
+                    .vkZoomPage(ref)
             }
             .onAppear {
                 guard !tookEntry, let e = roomEntry, e.hue == .fuel else { return }
                 tookEntry = true
                 if let t = e.tab.flatMap(EtelTab.init(rawValue:)) { selected = t.rawValue }
-                if HiddenAreas.isHidden(.menu) {} else if e.sub == "menu" { hetSub = .menu } else if e.sub == "list" { hetSub = .list }
+                let sub: EtelHetSub? = HiddenAreas.isHidden(.menu) ? nil : (e.sub == "menu" ? .menu : e.sub == "list" ? .list : nil)
+                // a second push must wait for the room's own push to land (mezo-r36n9.358)
+                if let sub { Task { try? await Task.sleep(for: .milliseconds(450)); hetSub = sub } }
             }
             .environment(\.nkRoomLook, EtelLook.room)
     }
@@ -1190,7 +1195,8 @@ struct EtelRoom: View {
         }
         // A waiting delete never outlives the room or the app in the foreground. Only the background counts: the
         // inactive phase (Control Center, a Face ID prompt, a call banner) comes back with the toast still up.
-        .onDisappear { commitAllNow() }
+        // a page pushed over the room (recipe, Hét subpage) is not leaving it (mezo-r36n9.358)
+        .onDisappear { if recipePage == nil && hetSub == nil { commitAllNow() } }
         .onChange(of: scenePhase) { _, phase in if phase == .background { commitAllNow() } }
         // Read the flag here so the page re-renders when it flips (boop-ios.md §9).
         .sheet(item: Binding(get: { [d = dimension] in d }, set: { dimension = $0 })) { d in

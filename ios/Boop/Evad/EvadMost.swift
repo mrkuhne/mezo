@@ -35,6 +35,7 @@ struct EvadMost: View {
                     if a.excusedDays > 0 { EvadText(evadExcusedLine(a.excusedDays), size: 12.5, opacity: 0.55) }
                 }
             }
+            .vkZoomSource(EvadRoomSub.days)
             .nkStale(penzAgeText(store.weekAge).map { NKStale(age: $0) })
         }
         EvadCard("A hét napjai", glyph: "het-ink", trailing: evadDayNames[evadWeekdayIndex(today, monday: monday)]) {

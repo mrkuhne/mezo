@@ -26,7 +26,7 @@ struct MaNapCarousel: View {
     @ViewBuilder private func card(_ s: Slide) -> some View {
         Group {
             switch s {
-            case .kaja: MaKajaSlide(brief: brief, points: kajaPoints, onOpen: onKaja)
+            case .kaja: MaKajaSlide(brief: brief, points: kajaPoints, onOpen: onKaja).vkZoomSource(ShellPage.room(RoomEntry(.fuel)))
             case .sport: MaSportSlide(brief: brief, today: today, onOpen: onSport)
             case .health: MaHealthSlide(vitals: vitals, onOpen: onHealth)
             }

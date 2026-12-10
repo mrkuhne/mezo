@@ -2,7 +2,7 @@ import SwiftUI
 import BoopDesign
 
 /// A room the ring opens, with the tab (and sub-page) it should open on; nil = the room's own default.
-struct RoomEntry: Equatable {
+struct RoomEntry: Hashable {
     let hue: Hue
     var tab: String? = nil
     var sub: String? = nil

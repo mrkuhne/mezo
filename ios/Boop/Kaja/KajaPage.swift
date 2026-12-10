@@ -86,17 +86,19 @@ struct KajaRoot: View {
             }
         }
         .background(VK.ground.ignoresSafeArea())
-        .fullScreenCover(item: $detailMeal) { m in
+        .navigationDestination(item: $detailMeal) { m in
             MealDetailPage(store: etel, initial: m, label: etelSlotLabel(m.slot), onSaved: { Task { await reload() } },
                            onDelete: { meal, title in undo.delete(meal, title: title, in: etel) },
                            onClose: { detailMeal = nil })
                 .environment(\.nkRoomLook, EtelLook.kaja)
+                .vkPage()
         }
-        .fullScreenCover(item: $recipePage) { ref in
+        .navigationDestination(item: $recipePage) { ref in
             RecipeDetailPage(recipeId: ref.id, store: etel, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
                 .environment(\.nkRoomLook, EtelLook.kaja)
+                .vkPage()
         }
-        .fullScreenCover(item: $pantryPage) { ref in
+        .navigationDestination(item: $pantryPage) { ref in
             PantryItemDetailSheet(row: ref.row, store: etel, onEat: { facts in
                 pantryPage = nil
                 Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .serving, serving: facts) }
@@ -105,6 +107,7 @@ struct KajaRoot: View {
                 Task { try? await Task.sleep(for: .milliseconds(450)); kamraSheet = .refine(ref.row, route) }
             })
             .environment(\.nkRoomLook, EtelLook.kaja)
+            .vkPage()
         }
         .sheet(item: $kamraSheet) { sheet in
             Group {
@@ -963,4 +966,8 @@ struct KVDayGrid: View {
 struct KajaRecipeRef: Identifiable, Hashable { let id: UUID }
 
 /// A pantry food opened from Kaja's search as a full page.
-struct KajaPantryRef: Identifiable { let row: PantryRow; var id: String { row.rowKey } }
+struct KajaPantryRef: Identifiable, Hashable {
+    let row: PantryRow; var id: String { row.rowKey }
+    static func == (a: KajaPantryRef, b: KajaPantryRef) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}

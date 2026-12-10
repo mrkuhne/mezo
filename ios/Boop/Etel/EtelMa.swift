@@ -41,9 +41,10 @@ struct EtelMa: View {
         heroCard
         capture
         windowCards
-            .fullScreenCover(item: $detailMeal) { m in
+            .navigationDestination(item: $detailMeal) { m in
                 MealDetailPage(store: store, initial: m, label: label(of: m), onSaved: { onRetry() },
                                onDelete: onDelete, onClose: { detailMeal = nil })
+                    .vkPage()
             }
             #if DEBUG
             // Review hook (`-etelSheet meal`): opens the day's last meal, the same way its row does.
@@ -744,4 +745,9 @@ private struct MealRowActions: ViewModifier {
     private func animate(_ change: () -> Void) {
         withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86), change)
     }
+}
+
+/// A logged meal is a navigation value (its page is pushed, mezo-r36n9.358); equal meals share an id, so hashing the id is consistent.
+extension BoopCore.Meal: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }

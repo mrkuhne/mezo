@@ -81,13 +81,15 @@ struct WeeklyReviewFlow: View {
             }
         }
         .vkScheme()
-        .fullScreenCover(isPresented: $menuOpen) {
+        .navigationDestination(isPresented: $menuOpen) {
             EtelMenuPage(crumb: "Heti átnézés", close: { menuOpen = false })
                 .environment(store)
+                .vkPage()
         }
-        .fullScreenCover(item: $detail) { pick in
+        .navigationDestination(item: $detail) { pick in
             MindenHatasaPage(proposalId: pick.id, monday: window.nextMonday, close: { detail = nil })
                 .environment(kapacitas)
+                .vkPage()
         }
     }
 
