@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -17,6 +17,8 @@ related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 
 > **2026-12-08 — a paused block (`mezo-r36n9.288.28`).** `SeasonBlockPillar.paused` (optional boolean) is true when the season's current block is a paused mezociklus (`SeasonOverviewService.blockPillar`); `SeasonTrainAdapter.activeMesocycle` reads the current run (active or paused) through `MesocycleRepository.findCurrent`. Pause semantics: [`train.md`](train.md) §4 *Life cycle*.
 
+> **2026-12-10 — Rutin macro style (`mezo-r36n9.339`).** `SeasonRutin` gains `macroStyle` (`balanced` · `high_protein` · `high_carb` · `low_carb` · `keto` · `custom`), `proteinGkgX10` and `fatPctX10` (custom only). The preview carries `SeasonNumbers.macro` (`recommended`, `reasons`, `styles[]` with grams for the average day): the recommendation rule is ≥ 3 hard/match sport days or ≥ 5 sport days → `high_carb`; cut with gym → `high_protein`; lean_bulk/bulk with ≥ 4 gym days → `high_protein`; else `balanced` (keto / low_carb are never recommended). `POST /api/seasons/rutin` writes the style into diet settings through `SeasonFoodPort` (new nullable `diet_settings.protein_gkg_x10`, presets `keto` and `high_protein` added; a modify writes it only when the request carries one). The weekly menu planner prefers recipes whose carb share fits the window (`MenuPlanner.ratioFits`: it ranks, never filters). The split maths itself: [`goal-engine.md`](goal-engine.md); app side: [`boop-ios.md`](boop-ios.md) *Diet-style step*.
+
 > **2026-12-09 — Rutin (`mezo-r36n9.317`).** The season is called **Rutin** in everything he reads: the AI context
 > prefix is `[Rutin] `, the tool text, `messages_hu` and the todo / overview strings say Rutin (code, tables and paths
 > keep `season`). New on the server: `SeasonDraft.rutin` (`SeasonRutin`: `goalKind` cut · maintain · lean_bulk · bulk,
@@ -30,7 +32,7 @@ related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 > season's draft) and applied in `DayTargetProjector` — see `fuel.md`. `gymTimes`, `sportDetails` and `sessionMinutes`
 > are stored and returned but do not yet change slot times or session energy. Tests: `RutinApproveIT`.
 >
-> **App side (the Rutin, [`boop-ios.md`](boop-ios.md) §2 *The Rutin*).** The Ma card and the Rutin page read the season overview; the 20-step wizard approves through `POST /api/seasons/rutin`, then the phone writes the supplements and the first weekly menu best-effort. **„Rutin módosítása”** reopens the wizard prefilled from the running season (`RutinDraft.init(modifying:seasonId:)`): the running block and the season's start day are kept unless he picks a new programme. **„Rutin lezárása”** uses the existing close call (`closeSeason`): the season ends today, its running block keeps running until a new Rutin replaces it (`closeSeason` never ends the block), data stays. Goal, sleep-goal and block start / stop / restart / delete are no longer editable anywhere else in the app (Testadatok, Kaja goals, Étel rhythm sheet meals-per-day, Edzés); the year plan (Éves terv, Következik) is dropped — one Rutin = one block.
+> **App side (the Rutin, [`boop-ios.md`](boop-ios.md) §2 *The Rutin*).** The Ma card and the Rutin page read the season overview; the 21-step wizard approves through `POST /api/seasons/rutin`, then the phone writes the supplements and the first weekly menu best-effort. **„Rutin módosítása”** reopens the wizard prefilled from the running season (`RutinDraft.init(modifying:seasonId:)`): the running block and the season's start day are kept unless he picks a new programme. **„Rutin lezárása”** uses the existing close call (`closeSeason`): the season ends today, its running block keeps running until a new Rutin replaces it (`closeSeason` never ends the block), data stays. Goal, sleep-goal and block start / stop / restart / delete are no longer editable anywhere else in the app (Testadatok, Kaja goals, Étel rhythm sheet meals-per-day, Edzés); the year plan (Éves terv, Következik) is dropped — one Rutin = one block.
 
 # Évad — the season (Boop B6) — Feature Documentation
 

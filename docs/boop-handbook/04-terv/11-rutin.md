@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer]
 szulo: 00-attekintes
 szakasz: [B6, Újratervezés]
-osszefoglalo: A Rutin néhány hétre szóló terved: egy 20 lépéses, félbehagyható varázsló felépíti, és egyetlen jóváhagyással az egész appot ehhez állítja — a célt, a kalóriát, a hetet, az edzésblokkot, az étkezéseket, a kiegészítőket és az alvást.
+osszefoglalo: A Rutin néhány hétre szóló terved: egy 21 lépéses, félbehagyható varázsló felépíti, és egyetlen jóváhagyással az egész appot ehhez állítja — a célt, a kalóriát, a hetet, az edzésblokkot, az étkezéseket, a kiegészítőket és az alvást.
 ---
 
 ## Mit csinál
@@ -15,7 +15,7 @@ ugyanolyan hosszú, és a Rutinnal együtt indul. Éves terv nincs: egy Rutin, e
 
 **A Ma tetején egy Rutin kártya** mutatja, hol tartasz. Öt állapota van:
 - még nincs Rutinod: „Építsük fel a Rutinod”;
-- félbehagytad a varázslót: „Folytasd (N / 20)”;
+- félbehagytad a varázslót: „Folytasd (N / 21)”;
 - még nem indult el: „indul: <nap>” (például „indul: dec. 14.”);
 - fut: „N. hét / M”, mellette a mai kalóriád;
 - lejárt.
@@ -27,13 +27,25 @@ blokkról, az ételről és az alvásról. Két gomb van rajta:
   edzésblokk és az indulás napja megmarad, kivéve ha új programot választasz.
 - **„Rutin lezárása”** — megerősítés után még ma lezárja a Rutint. Az edzésblokkod fut tovább, amíg új Rutint nem építesz, és az adataid megmaradnak.
 
-**A varázsló** 20 számozott lépés, plusz a bevezető, a közbeszúrt kis lapok, az „Építem” és a „Kész”. Végigmész a
+**A varázsló** 21 számozott lépés, plusz a bevezető, a közbeszúrt kis lapok, az „Építem” és a „Kész”. Végigmész a
 testadataidon, a célodon (fogyás, tartás, lean bulk, izomépítés, mindegyiknél 2–3 tempóval), a napi mozgásodon, az
-edzés- és sportnapjaidon, a hét képén, az étkezéseid számán, az étkezési korlátaidon, a célokon és határokon, a
+edzés- és sportnapjaidon, az étkezési arányodon, a hét képén, az étkezéseid számán, az étkezési korlátaidon, a célokon és határokon, a
 kiegészítőkön, a kedvenc receptjeiden és a kamrádon, az első heted menüjén és az alvásodon. Bármelyik lépésnél
 kiléphetsz („Félbehagyod?”), és a Ma kártyáról ott folytatod, ahol abbahagytad. A végén **egyetlen jóváhagyás** menti az
 egészet; ha valami nem sikerül, semmi sem változik, a kitöltött lépéseid megmaradnak. Az új Rutin a következő
 hétfőn indul (vagy még ma, ha azt választod).
+
+**„Milyen arányban eszel?” lépés** (az „Izmok” után, „Így oszlik el a heted” előtt). Hat étrendstílus közül választasz:
+Kiegyensúlyozott, Magas fehérje, Sportolói, Kevesebb szénhidrát, Keto (napi szénhidrát legfeljebb 50 g) és Egyéni (itt a
+fehérjét és a zsír arányát te állítod). Mindegyik kártyán sáv és gramm látszik egy átlagos napodra (például „fehérje 150 g,
+szénhidrát 260 g, zsír 70 g”). Boop javasol egyet, és egy „miért” sorban elmondja az okát: sok kemény edzés vagy sportnap →
+Sportolói; fogyás edzéssel → Magas fehérje; tömegnövelés sok edzésnappal → Magas fehérje; egyébként Kiegyensúlyozott. Keto
+és Kevesebb szénhidrát javaslat nem lesz, de választhatod. Ha a szénhidrát szűkös, egy „szűk” sor szól. A sorrend: előbb a
+fehérje és a zsír alsó határa teljesül, a szénhidrát a maradék. A zsír alsó határa 0,5-ről 0,6 g/ttkg-ra nőtt, ez
+mindenkinél kicsit módosíthatja a célokat. Ha a kiválasztott receptek közül étkezésenként kevesebb mint 2 illik az
+arányhoz, Boop felajánlja, hogy ír hozzád recepteket (étkezésenként legfeljebb 2, összesen legfeljebb 6, varázslónként egyszer);
+amit megtartasz, az a szokásos receptátnézés után a Rutin receptjei közé kerül, a többi eldobódik. A heti menü is az arányhoz
+illő recepteket részesíti előnyben (rangsorol, de nem zár ki).
 
 ## Hogyan működik
 1. A telefon lépésenként tárolja a kitöltést, így félbehagyható és folytatható.
@@ -56,6 +68,7 @@ Nincs külön kapcsoló a használathoz; a funkció egy kiadási kapcsolóval ke
 |---|---|---|
 | Rutin hossza | A Rutin és a blokk hossza, 4–8 hét | a varázslóban választod |
 | Étkezési mód | Egyenletes · napfüggő · erős ciklus | napfüggő |
+| Étrendstílus | Kiegyensúlyozott · Magas fehérje · Sportolói · Kevesebb szénhidrát · Keto · Egyéni | Boop javaslata |
 
 ## Adattáblák
 | Tábla | Mit tárol |

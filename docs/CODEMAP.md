@@ -656,9 +656,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### goal
 
-*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-09, done) ·
+*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-09, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-09, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -1313,7 +1313,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-09, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1325,13 +1325,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `SeasonMenuWeekRepository`, `SeasonRepository`, `SeasonRevisionRepository`, `SeasonStapleRepository`,
     `ShoppingItemRepository`, `ShoppingListRepository`
   - **services:** `AdherenceService`, `ExperimentEvaluator`, `ExperimentProposalDetector`, `ExperimentService`,
-    `FirstSeasonAssembler`, `MenuContextRenderer`, `MenuJob`, `MenuPlanner`, `MenuService`, `SeasonApiService`,
-    `SeasonBlockLinkListener`, `SeasonContextAdapter`, `SeasonContextRenderer`, `SeasonDayKind`, `SeasonDraftMath`,
-    `SeasonExperimentJob`, `SeasonExperimentSourceAdapter`, `SeasonFingerprint`, `SeasonFoodAdapter`, `SeasonFormat`,
-    `SeasonGateAdapter`, `SeasonGoalAdapter`, `SeasonInsights`, `SeasonMealAdapter`, `SeasonMenuAdapter`,
-    `SeasonMenuSourceAdapter`, `SeasonMetricsAdapter`, `SeasonNutritionModeAdapter`, `SeasonOverviewService`,
-    `SeasonPreviewService`, `SeasonRecipeService`, `SeasonService`, `SeasonSleepAdapter`, `SeasonTodoRules`,
-    `SeasonTrainAdapter`, `ShoppingListBuilder`, `ShoppingListService`, `SleepNeedRule`
+    `FirstSeasonAssembler`, `MacroStyleRule`, `MenuContextRenderer`, `MenuJob`, `MenuPlanner`, `MenuService`,
+    `SeasonApiService`, `SeasonBlockLinkListener`, `SeasonContextAdapter`, `SeasonContextRenderer`, `SeasonDayKind`,
+    `SeasonDraftMath`, `SeasonExperimentJob`, `SeasonExperimentSourceAdapter`, `SeasonFingerprint`,
+    `SeasonFoodAdapter`, `SeasonFormat`, `SeasonGateAdapter`, `SeasonGoalAdapter`, `SeasonInsights`,
+    `SeasonMealAdapter`, `SeasonMenuAdapter`, `SeasonMenuSourceAdapter`, `SeasonMetricsAdapter`,
+    `SeasonNutritionModeAdapter`, `SeasonOverviewService`, `SeasonPreviewService`, `SeasonRecipeService`,
+    `SeasonService`, `SeasonSleepAdapter`, `SeasonTodoRules`, `SeasonTrainAdapter`, `ShoppingListBuilder`,
+    `ShoppingListService`, `SleepNeedRule`
   - **controllers→contract:** `SeasonController`→`SeasonApi`
   - **mappers:** `SeasonMapper`
   - **config:** `SeasonProperties`
@@ -1350,7 +1351,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/seasons/experiments · POST /api/seasons/experiments · POST /api/seasons/experiments/{id}/start ·
     PUT /api/seasons/experiments/{id}/days · POST /api/seasons/experiments/{id}/dismiss ·
     POST /api/seasons/experiments/{id}/keep
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 19 IT + 10 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/season` — 19 IT + 11 unit
   - **ITs:** `AdherenceServiceIT`, `ExperimentApiIT`, `ExperimentServiceIT`, `MenuServiceIT`, `MenuTrainingDayIT`,
     `MesocycleGateIT`, `MesocycleRestartGateIT`, `RutinApproveIT`, `SeasonApiIT`, `SeasonBlockRearrangeIT`,
     `SeasonBlockRelinkIT`, `SeasonContextExperimentFaultIT`, `SeasonInsightsIT`, `SeasonMenuApiIT`, `SeasonOverviewIT`,
@@ -1363,8 +1364,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### train
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done) ·
-  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-09, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-09, in-progress) ·
+  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-09, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`

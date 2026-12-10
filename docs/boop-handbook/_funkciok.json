@@ -1074,7 +1074,7 @@
     "terulet": "Étel",
     "app": "Kész",
     "mit_tud": "Makróarány, fehérjeszint, napi víz- és rostcél; mentés előtt megmutatja, milyen napi számok lennének belőle.",
-    "app_megjegyzes": "Az app beállításaiban szerkeszthető, élő előnézettel.",
+    "app_megjegyzes": "Az app beállításaiban élő előnézettel látszik; amíg a Rutin él, csak olvasható, a makróstílust a Rutin „Milyen arányban eszel?” lépésében állítod (2026-12-10).",
     "jegyek": [
       "mezo-r36n9.14"
     ],
@@ -2478,7 +2478,7 @@
     "terulet": "Célok és évad",
     "app": "Kész",
     "mit_tud": "A meglévő célodból, edzésblokkodból és heti napjaidból javaslatot állít össze az első évadra, előnézetet ad, majd elmenti és elindítja; egy új évad lezárja az előzőt.",
-    "app_megjegyzes": "A 20 lépéses Rutin-varázsló váltja (egy jóváhagyással ment mindent); félbehagyható, a Ma kártyáról folytatható.",
+    "app_megjegyzes": "A 21 lépéses Rutin-varázsló váltja (egy jóváhagyással ment mindent); félbehagyható, a Ma kártyáról folytatható.",
     "jegyek": [
       "mezo-r36n9.16",
       "mezo-r36n9.123"

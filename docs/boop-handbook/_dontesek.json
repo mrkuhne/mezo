@@ -3208,5 +3208,18 @@
     "valasztas": "Étkezési korlátozások (laktóz, glutén), mikrotápanyag-célok és -határok, kiegészítők (halolaj, kreatin), nem szerint igazítva; kedvenc receptek és kamra-tételek.",
     "miert": "A tulajdonos kérése: ezek is a Rutinban dőljenek el, csak megalapozott, hivatalos forrással bíró értékek szerepeljenek.",
     "kovetkezmeny": "A Kaja célok és az étkezések száma már csak a Rutinban módosítható."
+  },
+  "d-2026-12-10-rutin-etrend-arany": {
+    "cim": "A Rutin étrend-arány lépést kap, Boop javaslatával",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "Terv",
+      "Étel"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A Rutin varázslóban külön lépés választja az étrendstílust: reális, gyakori lehetőségek (nem csak keto), Boop javaslatával; ha kevés az illő recept, Boop ír hozzád. Az irány a Carbon / MacroFactor-féle megközelítés.",
+    "miert": "A makróarány is a Rutiné; a legtöbb ember nem keto-t eszik, és a recept is az arányhoz kell, hogy illjen.",
+    "kovetkezmeny": "Az Étrend-beállításban a makróprofil olvasható marad, a módosítás a Rutinban történik; a zsír alsó határa 0,6 g/ttkg lett."
   }
 }
