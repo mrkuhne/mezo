@@ -30,72 +30,120 @@ struct NaploCheckinSummary: Equatable {
     }
 }
 
-struct NaploCheckinCard: View {
-    let checkIn: NaploCheckinSummary?
+/// „Mai négy" (mezo-r36n9.340 spec §5.6, the approved spike): the day's four check-in moments side by side — done
+/// with its time and an energy ring (tap → its answers), missed with *Pótlom* inside the 7-day window, the open one
+/// with *Most kitöltöm*, the rest still ahead. At large type the four columns wrap 2 × 2.
+struct NaploFourStrip: View {
+    let moments: [DayFour.Moment]
     let calendar: Calendar
-    let evening: Bool
-    var isToday = true
-    let onCheckIn: () -> Void
-    let onClose: () -> Void
+    let checkIns: [LedgerCheckIn]
+    let detail: (LedgerCheckIn) -> AnyView
+    let onNow: (String) -> Void
+    let onCatchUp: (String) -> Void
+    /// Today with the open moment already done: a fresh check-in overwrites it (nil on other days).
+    var onNew: (() -> Void)? = nil
+    @State private var selected: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private static let hues: [String: Color] = [
+        "06:30": Color(red: 1.0, green: 0.80, blue: 0.35), "10:00": VK.terheles, "14:00": VK.fat, "20:00": VK.alvas,
+    ]
+
+    private var doneCount: Int { moments.filter { if case .done = $0.state { true } else { false } }.count }
 
     var body: some View {
-        VKTintCard(hue: VK.regen) {
-            VStack(alignment: .leading, spacing: 14) {
-                VKGlossCardHead(symbol: "checkmark.bubble.fill", art: "ikon-checkin", hue: VK.regen, title: "Bejelentkezés",
-                           trailing: checkIn.map { "\(naploTime($0.time, calendar: calendar))" }, arrow: false)
-                if let checkIn {
-                    VStack(spacing: 10) {
-                        ForEach(checkIn.items) { item in bar(item) }
-                    }
-                    .accessibilityElement(children: .combine)
-                } else {
-                    Text(isToday ? "Még nincs mai bejelentkezés. Fél perc, és Boop jobban érti a napodat."
-                                 : "Erre a napra nincs bejelentkezés.")
-                        .font(.body).foregroundStyle(VK.ink.opacity(0.88)).lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if isToday {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 10) { buttons }
-                        VStack(alignment: .leading, spacing: 10) { buttons }
-                    }
-                }
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("A nap négy bejelentkezése").font(.headline).foregroundStyle(VK.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text("\(doneCount) / 4 kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen)
+            }
+            let columns = typeSize >= .accessibility1 ? [GridItem(.flexible()), GridItem(.flexible())]
+                : Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
+            LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
+                ForEach(moments) { column($0) }
+            }
+            if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
+                detail(c).transition(.opacity)
+            } else if doneCount > 0 {
+                Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(.footnote).foregroundStyle(VK.ink3)
+            }
+            if let onNew, !moments.contains(where: { $0.state == .now }) {
+                NaploPillButton(title: "Új bejelentkezés", icon: "plus", prominent: false, action: onNew)
             }
         }
+        .padding(18).background { VKCardBackground() }
+        .vkTint(VK.regen, strength: 0.12)
+        .animation(.easeInOut(duration: 0.25), value: selected)
     }
 
-    @ViewBuilder private var buttons: some View {
-        NaploPillButton(title: checkIn == nil ? "Bejelentkezés" : "Új bejelentkezés", icon: "plus", prominent: checkIn == nil,
-                        action: onCheckIn)
-        if evening {
-            NaploPillButton(title: "Napzárás", icon: "moon.stars.fill", prominent: false, action: onClose)
-        }
-    }
-
-    private func bar(_ item: NaploCheckinSummary.Item) -> some View {
-        HStack(spacing: 10) {
-            Text(item.title).font(.subheadline).foregroundStyle(VK.ink2)
-                .frame(minWidth: 78, alignment: .leading)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(VK.track)
-                    if let v = item.value {
-                        Capsule().fill(color(item, v)).frame(width: geo.size.width * CGFloat(v) / 10)
+    @ViewBuilder private func column(_ m: DayFour.Moment) -> some View {
+        let hue = Self.hues[m.slot] ?? VK.regen
+        VStack(spacing: 8) {
+            Text(m.title.uppercased()).font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(VK.ink2)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            ZStack {
+                Circle().fill(VK.track)
+                switch m.state {
+                case .done(_, let energy):
+                    if let energy {
+                        Circle().trim(from: 0, to: CGFloat(energy) / 10).stroke(hue, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text("\(energy)").font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(VK.ink)
+                    } else {
+                        Circle().stroke(hue, lineWidth: 5)
                     }
+                    if selected == m.slot { Circle().strokeBorder(VK.fg.opacity(0.8), lineWidth: 1.5).padding(-4) }
+                case .missed:
+                    Circle().strokeBorder(VK.ink3, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
+                case .now:
+                    Circle().strokeBorder(hue, lineWidth: 2)
+                    Circle().fill(hue.opacity(0.25)).padding(8)
+                case .upcoming:
+                    Circle().strokeBorder(VK.hairline, lineWidth: 2)
                 }
             }
-            .frame(height: 6)
-            Text(item.value.map(String.init) ?? "–").font(.subheadline.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(item.value == nil ? VK.ink3 : VK.ink).frame(minWidth: 22, alignment: .trailing)
+            .frame(width: 54, height: 54)
+            switch m.state {
+            case .done(let time, _):
+                Text(naploTime(time, calendar: calendar)).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
+                Text("energia").font(.caption2).foregroundStyle(VK.ink3)
+            case .missed(let catchUp):
+                Text("kimaradt").font(.footnote).foregroundStyle(VK.ink2)
+                if catchUp { pill("Pótlom") { onCatchUp(m.slot) } }
+            case .now:
+                pill("Most kitöltöm") { onNow(m.slot) }
+            case .upcoming(let when):
+                Text(when).font(.footnote).foregroundStyle(VK.ink3).multilineTextAlignment(.center)
+            }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.value.map { "\(item.title): \($0) a tízből" } ?? "\(item.title): nincs válasz")
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if case .done = m.state { selected = selected == m.slot ? nil : m.slot }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(a11y(m))
+        .accessibilityAddTraits({ if case .done = m.state { return .isButton } else { return [] } }())
     }
 
-    private func color(_ item: NaploCheckinSummary.Item, _ v: Int) -> Color {
-        let good = item.higherIsWorse ? v <= 4 : v >= 7
-        let bad = item.higherIsWorse ? v >= 7 : v <= 3
-        return good ? VK.regen : (bad ? VK.worse : VK.fg.opacity(0.55))
+    private func pill(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.caption.weight(.bold)).foregroundStyle(VK.onHue).lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 10).padding(.vertical, 5).frame(minHeight: 32).background(Capsule().fill(Color.white))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func a11y(_ m: DayFour.Moment) -> String {
+        switch m.state {
+        case .done(let time, let energy):
+            "\(m.title): kész \(naploTime(time, calendar: calendar))-kor" + (energy.map { ", energia \($0)" } ?? "")
+        case .missed(let catchUp): "\(m.title): kimaradt" + (catchUp ? ", pótolható" : "")
+        case .now: "\(m.title): most kitölthető"
+        case .upcoming(let when): "\(m.title): \(when)"
+        }
     }
 }
 

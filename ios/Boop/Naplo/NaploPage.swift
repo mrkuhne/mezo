@@ -27,6 +27,8 @@ struct NaploPage: View {
     @State private var journalProblem: String?
     @FocusState private var typing: Bool
     @State private var calendarOpen = false
+    /// A missed moment of the shown day, caught up from the „Mai négy" strip.
+    @State private var catchUpCover: NaploFourCover?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -67,6 +69,17 @@ struct NaploPage: View {
         }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
+        .fullScreenCover(item: $catchUpCover) { c in
+            if let env {
+                if let moment = CheckInMoment.allCases.first(where: { $0.slotId == c.slot }) {
+                    CheckinView(env: env, catchUp: .init(date: c.date, moment: moment)) { catchUpCover = nil }
+                } else {
+                    EsteView(env: env, brief: c.date == env.today ? morning?.brief : pastBrief, date: c.date == env.today ? nil : c.date) {
+                        catchUpCover = nil
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $calendarOpen) {
             if let env {
                 let d = day(env)
@@ -198,9 +211,18 @@ struct NaploPage: View {
         if !isToday, let review = dayReviews?.review(for: d) {
             NapErtekelesCard(review: review)
         }
-        NaploCheckinCard(checkIn: NaploCheckinSummary(ledger.checkIns), calendar: env.calendar,
-                         evening: isToday && BoopClock.now().hourOf(env.calendar) >= 18, isToday: isToday,
-                         onCheckIn: { openPick(.cover(.checkin)) }, onClose: { openPick(.cover(.este)) })
+        NaploFourStrip(
+            moments: DayFour.build(date: d, today: env.today, checkIns: ledger.checkIns, closed: ledger.close != nil,
+                                   now: BoopClock.now(), calendar: env.calendar),
+            calendar: env.calendar, checkIns: ledger.checkIns,
+            detail: { c in
+                AnyView(VKCheckInDetail(heading: "\(CheckinDone.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
+                                        pending: env.showsPending(c, date: d), answers: CheckinDone.answers(c), note: c.note,
+                                        snapshot: CheckinDone.figures(c)))
+            },
+            onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
+            onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
+            onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
 
         VKSectionTitle(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual").padding(.top, 8)
         manualRows(env, day: d, isToday: isToday)
@@ -347,4 +369,11 @@ func naploTime(_ date: Date, calendar: Calendar) -> String {
 
 extension Date {
     func hourOf(_ calendar: Calendar) -> Int { calendar.component(.hour, from: self) }
+}
+
+/// The „Mai négy" strip's catch-up cover: the shown day and the missed moment's slot.
+struct NaploFourCover: Identifiable {
+    let date: String
+    let slot: String
+    var id: String { "\(date)-\(slot)" }
 }
