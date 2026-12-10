@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventPayloadEnvelope;
@@ -74,6 +75,7 @@ public class HypothesisEvaluationService {
     private final KnowledgeFactService knowledgeFactService;
     private final ReflectionProperties properties;
     private final PlatformTransactionManager transactionManager;
+    private final LearningPauseService learningPause;
 
     /**
      * Evaluates every open row that carries a test plan.
@@ -85,6 +87,10 @@ public class HypothesisEvaluationService {
      * @return how many rows this run actually evaluated.
      */
     public int evaluate(UUID userId, LocalDate today) {
+        if (learningPause.isPausedDay(userId, today.minusDays(1))) {
+            // mezo-rrjxe ("Most ne tanulj"): a paused day yields no persisted conclusion
+            return 0;
+        }
         List<PatternEntity> open = patternRepository.findByCreatedByAndStatusInAndDeletedFalse(userId,
                 List.of(PatternEntity.STATUS_PROPOSED, PatternEntity.STATUS_MONITORING,
                         PatternEntity.STATUS_DORMANT));

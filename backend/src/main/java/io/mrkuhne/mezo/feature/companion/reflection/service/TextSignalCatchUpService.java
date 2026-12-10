@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.reflection.config.ReflectionProperties;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.TextSignalEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.repository.TextSignalRepository;
@@ -46,6 +47,7 @@ public class TextSignalCatchUpService {
     private final TextSignalService textSignalService;
     private final ChatDaySignalService chatDaySignalService;
     private final ReflectionProperties properties;
+    private final LearningPauseService learningPause;
 
     /** @return how many signal rows this run wrote. */
     public int catchUp(UUID userId, LocalDate today) {
@@ -81,6 +83,9 @@ public class TextSignalCatchUpService {
      * to decide whether this counted as a WRITE, never whether to call.
      */
     private int offer(UUID userId, String sourceKind, UUID sourceId, LocalDate day, String text) {
+        if (learningPause.isPausedDay(userId, day)) {
+            return 0; // mezo-rrjxe: a paused day's notes are never read, however old the backlog
+        }
         try {
             boolean upToDate = textSignalService.isUpToDate(userId, sourceKind, sourceId, text);
             boolean recorded = textSignalService.record(userId, sourceKind, sourceId, day, text).isPresent();

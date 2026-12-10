@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
@@ -52,6 +53,7 @@ public class PatternDetectionService {
     private final CompanionProperties properties;
     private final AppNotificationEmitter appNotificationEmitter;
     private final NotificationFeedProperties feedProperties;
+    private final LearningPauseService learningPause;
 
     /**
      * Runs detection for one user over the finished-days window; returns pairs upserted.
@@ -61,6 +63,10 @@ public class PatternDetectionService {
      * catch below then isolates for real (review finding).
      */
     public int detect(UUID userId) {
+        if (learningPause.isPausedDay(userId, LocalDate.now().minusDays(1)) || learningPause.isPausedDay(userId, LocalDate.now())) {
+            // mezo-rrjxe ("Most ne tanulj"): a paused day yields no persisted conclusion
+            return 0;
+        }
         CompanionProperties.Patterns config = properties.patterns();
         LocalDate to = LocalDate.now().minusDays(1);
         LocalDate from = to.minusDays(config.lookbackDays() - 1L);

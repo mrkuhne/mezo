@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -108,6 +109,7 @@ public class KnowledgeRecheckService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
     private final PlatformTransactionManager transactionManager;
+    private final LearningPauseService learningPause;
 
     /**
      * One quarterly pass over ONE user's confirmed, plan-less, still-prompt-eligible facts.
@@ -117,6 +119,10 @@ public class KnowledgeRecheckService {
      * @return how many hedged drift rows were created (0..N — the job logs this count).
      */
     public int runFor(UUID userId) {
+        if (learningPause.isPausedDay(userId, java.time.LocalDate.now()) || learningPause.isPausedDay(userId, java.time.LocalDate.now().minusDays(1))) {
+            // mezo-rrjxe ("Most ne tanulj"): a paused day yields no persisted conclusion
+            return 0;
+        }
         List<PatternEntity> candidates = candidates(userId);
         int created = 0;
         for (PatternEntity row : candidates) {
