@@ -5332,7 +5332,7 @@
     },
     "kezikonyv:10-ai/mit-tud-rolam-boop": {
       "page_id": "4328968e-752b-813b-9d3b-c116b705faa4",
-      "hash": "6393a09d4760"
+      "hash": "2a276e0c74f4"
     },
     "kiadasok:942d3df87": {
       "page_id": "4328968e-752b-81f1-b9fb-ede169ab25eb",
@@ -5573,6 +5573,14 @@
     "kezikonyv:10-ai/szakertok": {
       "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
       "hash": "0218a9eeb061"
+    },
+    "kiadasok:0b77e50ff": {
+      "page_id": "4328968e-752b-81bf-ae75-dc8c95bded27",
+      "hash": "da222e921076"
+    },
+    "kiadasok:1cf78127a": {
+      "page_id": "4328968e-752b-81b1-84af-cad39fe069b9",
+      "hash": "pending-relations"
     }
   }
 }
