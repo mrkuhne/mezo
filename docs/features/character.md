@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -12,6 +12,8 @@ key_files:
   - backend/src/main/resources/db/changelog/1.1.0/script/202609262200_mezo-a9bo7.11_character_maturity_week.sql
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
+
+> **2026-12-10 — the dossier on every chat question + claims for attribution (`mezo-r36n9.321`).** The conversation-first chat now appends `CharacterPromptSource.render` to every question's context, and the new `CharacterPromptSource.claims(userId)` (implemented by `CharacterPromptAssembler`) lists the same qualifying ACTIVE claims with the expert's display name, for the companion's after-answer „Szakértők” attribution ([companion.md](companion.md)). No character rule changed.
 
 > **2026-12-09 — reviewed after `mezo-r36n9.312` (no character rule changed).** `CharacterSignalReads` takes the no-goal nutrition targets from the user's own profile (`PersonalNutritionFallback`) instead of a fixed 3100 kcal.
 >

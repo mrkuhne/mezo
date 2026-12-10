@@ -3323,5 +3323,18 @@
     "valasztas": "A Napló tetején teljes szélességű jelenet a négy bejelentkezéssel (kész, nyitott, később, kimaradt + Pótlom) és egy nagy „Most kitöltöm” gombbal; alatta lapozósor a napi átlagokkal (Energia, Hangulat, Feszültség, Test): felül rajz és nagy átlag a heti átlaghoz mérve, alul a négy bejelentkezés kis számlapja, mindegyik a saját színében.",
     "miert": "A tulajdonos a szimulátoros minta harmadik körénél: „minden más bomba és mehet”.",
     "kovetkezmeny": "A bejelentkezések újratervezése (mezo-r36n9.340) a kis „Mai négy” sáv helyett ezt építi meg."
+  },
+  "d-2026-12-10-melyebb-hatter-mindig": {
+    "cim": "A beszélgetés minden kérdésnél kapja a szakértők véleményét és az összefüggéseket",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Boop",
+      "AI"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Minden kérdés mellé bekerül a szakértői dosszié és a kapcsolati térkép kérdéshez illő szelete (A változat), nem csak akkor, ha Boop külön utánanéz. A válasz után egy olcsó AI-hívás dönti el, mely szakértői véleményekre épített a válasz. A pénz- és levéladatok most kimaradnak.",
+    "miert": "A tulajdonos jobb, személyesebb válaszokat akar: „mehet az A”; arról, mi számít: „Igen, AI döntse el”; a pénz és levél: „Igen, hagyjuk ki”.",
+    "kovetkezmeny": "Kérdésenként kb. 3–4 forinttal több; a pénz és levél bekötése külön jegyben jön később."
   }
 }

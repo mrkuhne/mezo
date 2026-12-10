@@ -4176,5 +4176,15 @@
     ],
     "mit_kapsz": "A szakértők újra rendszeresen észrevesznek rólad új dolgokat, a régi, már nem igaz véleményeiket pedig maguktól kidobják.",
     "munkamenet": ""
+  },
+  "mezo-r36n9.345": {
+    "cim": "Boop a beszélgetésben a pénzedet és a leveleidet is látja",
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "Ha a pénz és a levél területen már valódi adat van, Boop a kérdéseidre ezek alapján is tud válaszolni.",
+    "munkamenet": ""
   }
 }

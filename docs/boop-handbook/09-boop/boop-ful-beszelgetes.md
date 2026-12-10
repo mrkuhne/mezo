@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B2, B3, B8]
-osszefoglalo: Boop minden kérdés előtt utánanéz az adataidnak és az emlékeinek, a válasz szavanként érkezik, és megmutatja, minek nézett utána, mire emlékezett és mit tud rólad.
+osszefoglalo: Boop minden kérdés előtt utánanéz az adataidnak, az emlékeinek, a szakértői véleményének és az összefüggéseknek, a válasz szavanként érkezik, és megmutatja, minek nézett utána, mire emlékezett, mit tud rólad és mely szakértői véleményekre épített.
 ---
 
 ## Mit csinál
@@ -18,8 +18,10 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 - **A válasz tagolt:** vastag kiemelés, alcímek, felsorolás és számozott lista úgy látszik, ahogy Boop írja — nem
   csillagokkal.
 - **A válasz szavanként érkezik.** Előtte egy sor mutatja, minek néz éppen utána (például „Utánanéz: alvás, naptár…”).
-- **A válasz alatt egy sor:** három rajzolt ikon számmal — *Utánanézett* (nagyító), *Emlékek* (óra), *Tudom rólad*
-  (névjegy). Egy koppintás egy majdnem teljes képernyős lapot nyit a homályosított
+- **A válasz alatt egy sor:** rajzolt ikonok számmal — *Utánanézett* (nagyító), *Emlékek* (óra), *Tudom rólad*
+  (névjegy), és ha a válasz a szakértők véleményére épített, *Szakértők* (három alak, borostyán kártyán). A
+  *Szakértők* lapja szakértőnként mutatja a rövid véleményt (például „Edző: este jobban bírod a terhelést”), amit
+  Boop a válaszhoz felhasznált. Négy ikonnál a reakció-arcok a sor alá kerülnek. Egy koppintás egy majdnem teljes képernyős lapot nyit a homályosított
   chat fölött, rendesen tagolva: minden forrás külön kártyán (az edzésterv gyakorlatonként, egy tétel egy sor), a tények
   számozott listában. A *Kész* gomb vagy a homályos részre koppintás bezárja. Egy emléknél ott a *Nem ide illik* gomb: elrejti, és
   Boop legközelebb ritkábban hozza elő.
@@ -49,14 +51,19 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 ## Hogyan működik
 1. Minden kérdésnél a háttérrendszer először **keres Boop emlékei között** (napi összefoglalók, naplóbejegyzések,
    korábbi beszélgetések), és kikeresi a rólad tudott tényeket, amelyek a kérdéshez tartoznak — ahogy a webes appban.
+   Minden kérdés mellé megkapja **a szakértők véleményét rólad** (a karakter-dosszié, legfeljebb kb. 1800 karakter) és
+   **a kapcsolati térkép** kérdéshez illő szeletét (például „késői evés → kiváltja → rossz alvás”), ha van ilyen.
 2. Ezután a mesterséges intelligencia megnézi, milyen adatokra van szüksége (alvás, étkezés, edzés, naptár, napi
    terhelés…), és ezek alapján válaszol, Boop hangján, a választott személyiséggel.
 3. A válasz darabonként jön át a telefonra; a végén a telefon megkapja a teljes választ a forrásokkal, emlékekkel és
    tényekkel együtt.
 4. A válasz után, már a mentett válaszon, a háttérben keres három rövid folytatást (legfeljebb 15 másodpercig; Gyors
    módban nem). A válasz nem vár rá; az app pár másodperc múlva behozza őket.
-5. Néhány másodperccel később a telefon megkérdezi, mit tanult Boop ebből a kérdésből.
-6. **Képes kérdésnél** a telefon a képet előbb kicsinyíti (a hosszabbik oldala legfeljebb 2048 képpont), és kiszedi
+5. Ugyanekkor egy másik olcsó AI-hívás összeveti a választ a szakértői véleményekkel, és kiválasztja, melyekre
+   épített ténylegesen (legfeljebb hármat; Gyors módban nem). Ezek a válasz *Szakértők* ikonja mögé kerülnek; az app a
+   folytatásokkal együtt hozza be őket. Kérdésenként kb. 3–4 forint.
+6. Néhány másodperccel később a telefon megkérdezi, mit tanult Boop ebből a kérdésből.
+7. **Képes kérdésnél** a telefon a képet előbb kicsinyíti (a hosszabbik oldala legfeljebb 2048 képpont), és kiszedi
    belőle a helyadatot, aztán feltölti, és csak utána küldi a kérdést. Boop ennél az egy kérdésnél látja a képeket; a
    válasz után a háttérben ír róluk egy-két mondatos leírást, és a későbbi kérdéseknél ezt a leírást kapja, nem a képet.
    Net nélkül képes kérdés nem megy el: a képek a beíróban maradnak, és szól, hogy csak nettel tudja elküldeni.
@@ -72,6 +79,11 @@ naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja
 - **Bármilyen kép, a beszélgetésben marad** (tulajdonos, 2026-12-09): „milyen ez a kaja? hogy kell használni ezt a
   gépet? jó-e ez az edzésterv”; a kép maradjon meg, ne csak egy válaszig éljen. A kinézetet a szimulátoros próbán
   hagyta jóvá.
+- **Mélyebb háttér minden kérdésnél** (tulajdonos, 2026-12-10, „mehet az A”): a szakértők véleménye és a kapcsolati
+  térkép mindig a válasz mellett van, nem csak akkor, ha Boop külön utánanéz. A pénz- és levéladatok most kimaradnak
+  („Igen, hagyjuk ki”).
+- **Negyedik ikon a válasz alatt, az AI dönti el, mi került bele** (tulajdonos, 2026-12-10, #222: „Negyedik ikon a
+  válasz alatt”; „Igen, AI döntse el”): külön szakértői oldal nincs; a szimulátoros próbát jóváhagyta.
 - **Napszem arc, ikonsor buborékokkal, rajzolt reakció-arcok, folytatások a beíró fölött** (tulajdonos, a szimulátoros
   próba 2. és 3. köre, 2026-12-09); minden ikon az app rajzolt 3D ikonkészletéből.
 
@@ -87,7 +99,7 @@ naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja
 | Tábla | Mit tárol |
 |---|---|
 | `ai_conversation` | A beszélgetések; `daily` = a nap saját beszélgetése |
-| `ai_message` | Kérdések és válaszok; `answer_mode` = a válaszmód, `follow_ups` = a javasolt folytatások, `recalled_memories` = az emlékek és tények, `photo_ids` = a kérdéssel küldött képek, `photo_note` = Boop rövid leírása róluk |
+| `ai_message` | Kérdések és válaszok; `answer_mode` = a válaszmód, `follow_ups` = a javasolt folytatások, `recalled_memories` = az emlékek, a tények és a felhasznált szakértői vélemények, `photo_ids` = a kérdéssel küldött képek, `photo_note` = Boop rövid leírása róluk |
 | `stored_image` | A képek maguk (ugyanott, ahol az ételfotók); a beszélgetés törlésével törlődnek |
 | `companion_preferences` | Boop beállításai; új: `personality`, `steps_open`, `follow_ups` |
 | `message_feedback` | A reakciók (jó / semleges / rossz) |

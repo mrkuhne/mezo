@@ -2628,7 +2628,7 @@
     "terulet": "Boop és AI",
     "app": "Kész",
     "mit_tud": "A szerver fogadja a kérdésedet, Boop hangján magyarul válaszol, és a kérdést meg a választ is elmenti, így a beszélgetés folytatható.",
-    "app_megjegyzes": "A Boop fülön: napi beszélgetés és külön beszélgetések, szavanként érkező válasz, forrásokkal, emlékekkel, tényekkel, reakcióval, javasolt folytatásokkal és válaszmóddal (2026-12-09).",
+    "app_megjegyzes": "A Boop fülön: napi beszélgetés és külön beszélgetések, szavanként érkező válasz, forrásokkal, emlékekkel, tényekkel, reakcióval, javasolt folytatásokkal és válaszmóddal (2026-12-09); 2026-12-10 óta minden kérdésnél a szakértők véleményével és az összefüggésekkel, a felhasznált szakértői véleményekkel a „Szakértők” ikon mögött.",
     "jegyek": [
       "mezo-r36n9.13",
       "mezo-r36n9.18"
@@ -2921,10 +2921,11 @@
     "cim": "Minták és hipotézisek — „Boop észrevette”",
     "terulet": "Boop és AI",
     "app": "Kész",
-    "mit_tud": "Éjjel a szerver összefüggéseket keres az adataidban, AI-val hipotéziseket fogalmaz és kritizál, a további napokkal erősíti vagy gyengíti őket; az „Igaz” vagy „Nem rólam szól” döntésed visszamegy.",
+    "mit_tud": "Éjjel a szerver összefüggéseket keres az adataidban (2026-12-10 óta az óra adataiban és a nap telítettségében is), AI-val hipotéziseket fogalmaz és kritizál, a további napokkal erősíti vagy gyengíti őket; az „Igaz” vagy „Nem rólam szól” döntésed visszamegy.",
     "app_megjegyzes": "A kezdőlap „Boop észrevette” kártyái ebből jönnek, és a húzással adott döntést az app elküldi.",
     "jegyek": [
-      "mezo-r36n9.7"
+      "mezo-r36n9.7",
+      "mezo-r36n9.321"
     ],
     "kezikonyv": [
       "10-ai/mintak-es-hipotezisek",
