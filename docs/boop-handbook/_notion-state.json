@@ -560,7 +560,7 @@
     },
     "kezikonyv:03-naplo/check-in": {
       "page_id": "4168968e-752b-816e-88ae-dd50ce4569c1",
-      "hash": "cf9bcc0ec9d7"
+      "hash": "c8b8fc6313c4"
     },
     "kezikonyv:03-naplo/emlekeztetok": {
       "page_id": "4168968e-752b-8121-9d56-d4b82f42ea46",
@@ -572,7 +572,7 @@
     },
     "kezikonyv:03-naplo/esti-zaras": {
       "page_id": "4168968e-752b-8105-8771-e260f9a71c7e",
-      "hash": "4fdf57eea505"
+      "hash": "0ea5f5ab2e23"
     },
     "kezikonyv:03-naplo/hangnaplo": {
       "page_id": "4168968e-752b-81af-99f1-cf2997c051d9",
@@ -852,7 +852,7 @@
     },
     "kezikonyv:10-ai/00-attekintes": {
       "page_id": "4168968e-752b-81bd-be6e-f5cc9ab9e4cd",
-      "hash": "99ddafc1d731"
+      "hash": "196320d852a6"
     },
     "kezikonyv:10-ai/az-egy-ai-b8": {
       "page_id": "4168968e-752b-8167-bf3d-fc4cdb96fc7d",
@@ -896,15 +896,15 @@
     },
     "kezikonyv:10-ai/reggeli-osszefoglalo-szovege": {
       "page_id": "4168968e-752b-8156-9425-c9ec28064116",
-      "hash": "6e771a916980"
+      "hash": "08fbe3374685"
     },
     "kezikonyv:10-ai/riasztasok": {
       "page_id": "4168968e-752b-816f-b528-ded60d5a17d3",
-      "hash": "353902860b95"
+      "hash": "c512d2118abd"
     },
     "kezikonyv:10-ai/tenyek-rolad": {
       "page_id": "4168968e-752b-81f5-8d95-e721bb837b87",
-      "hash": "be1a3c8a051b"
+      "hash": "3806fd4cc1f9"
     },
     "kiadasok:01cc62c6b": {
       "page_id": "4178968e-752b-817f-89c5-ecfdafffe274",
@@ -2300,7 +2300,7 @@
     },
     "funkciok:companion-tenyek-kezelese": {
       "page_id": "41e8968e-752b-8182-8a14-fb82bd7098cb",
-      "hash": "676417d7a001"
+      "hash": "3c0cbfd262a6"
     },
     "funkciok:companion-elfelejtes": {
       "page_id": "41e8968e-752b-81ba-87f4-f8eaae77da9d",
@@ -4544,7 +4544,7 @@
     },
     "kezikonyv:03-naplo/naplo-ful": {
       "page_id": "42f8968e-752b-81bb-9adc-edcb99264d49",
-      "hash": "6e62948667f8"
+      "hash": "25df66a46412"
     },
     "funkciok:napi-jelolok": {
       "page_id": "42f8968e-752b-81de-8503-cbc7abfd52da",
@@ -4568,7 +4568,7 @@
     },
     "kezikonyv:08-adatok/12-test-ful": {
       "page_id": "42f8968e-752b-8138-96fe-cfa0c50d39a4",
-      "hash": "a01b73ac2cb4"
+      "hash": "0ee490a06333"
     },
     "jegyek:mezo-r36n9.288.9": {
       "page_id": "42f8968e-752b-81ec-8595-f781d22574eb",
@@ -4916,11 +4916,11 @@
     },
     "jegyek:mezo-r36n9.315": {
       "page_id": "4318968e-752b-810c-8df5-f52e26ff561e",
-      "hash": "63f2018b8d42"
+      "hash": "8c926a34af81"
     },
     "jegyek:mezo-r36n9.314": {
       "page_id": "4318968e-752b-81f1-bd06-eba26c1512ef",
-      "hash": "52710dfaab8b"
+      "hash": "0096dd4eb600"
     },
     "jegyek:mezo-r36n9.313": {
       "page_id": "4318968e-752b-8184-9591-f3df03844aa1",
@@ -5044,7 +5044,7 @@
     },
     "jegyek:mezo-r36n9.329": {
       "page_id": "4318968e-752b-8175-ba85-e426634cc48a",
-      "hash": "9e7b83a502e3"
+      "hash": "9314fa19a24b"
     },
     "kiadasok:cc76aa5ad": {
       "page_id": "4318968e-752b-81d1-a6ac-cc74962c61e7",
@@ -5232,7 +5232,7 @@
     },
     "jegyek:mezo-r36n9.340": {
       "page_id": "4328968e-752b-81d6-b4b6-d1bc25c81ae3",
-      "hash": "8f51a2bc564e"
+      "hash": "8889d087e1d6"
     },
     "jegyek:mezo-r36n9.343": {
       "page_id": "4328968e-752b-81f4-8983-e04217e660a4",
@@ -5288,11 +5288,51 @@
     },
     "jegyek:mezo-r36n9.348": {
       "page_id": "4328968e-752b-8139-9fb5-fab5b4a80090",
-      "hash": "4019b4d251c9"
+      "hash": "a7fb285b5be8"
     },
     "jegyek:mezo-r36n9.347": {
       "page_id": "4328968e-752b-812c-9929-cf21eeb5c4da",
       "hash": "d51e7a7a43be"
+    },
+    "jegyek:mezo-r36n9.349": {
+      "page_id": "4328968e-752b-812d-96ba-fa53a4d43565",
+      "hash": "c7a89b567499"
+    },
+    "jegyek:mezo-r36n9.350": {
+      "page_id": "4328968e-752b-81b4-b39a-cf8960de20f2",
+      "hash": "a21c49e6a622"
+    },
+    "dontesek:d-2026-12-10-test-napvalto": {
+      "page_id": "4328968e-752b-8175-a878-cc071ff20db5",
+      "hash": "5f6d7581face"
+    },
+    "dontesek:d-2026-12-10-negy-bejelentkezes-kerdesek": {
+      "page_id": "4328968e-752b-812a-b7b0-d959b619c812",
+      "hash": "62910d3c4b1a"
+    },
+    "dontesek:d-2026-12-10-kerdeskepernyok-minta": {
+      "page_id": "4328968e-752b-81bb-b87e-d1dc5c9073b3",
+      "hash": "325e3959dbe0"
+    },
+    "dontesek:d-2026-12-10-osszegzo-boop-hangulat": {
+      "page_id": "4328968e-752b-81af-b1e3-d7749766e896",
+      "hash": "58417fc157fd"
+    },
+    "dontesek:d-2026-12-10-nap-merlege": {
+      "page_id": "4328968e-752b-81a2-b723-f31aa24a5dcb",
+      "hash": "9f4b813db3b0"
+    },
+    "dontesek:d-2026-12-10-naplo-mai-negy": {
+      "page_id": "4328968e-752b-817b-9706-ec7ddf9d127f",
+      "hash": "dc3a23be63ac"
+    },
+    "kiadasok:09b914c88": {
+      "page_id": "4328968e-752b-8155-a131-c82484251609",
+      "hash": "9f0450dc32eb"
+    },
+    "kezikonyv:10-ai/mit-tud-rolam-boop": {
+      "page_id": "4328968e-752b-813b-9d3b-c116b705faa4",
+      "hash": "c9a22b757b3d"
     }
   }
 }
