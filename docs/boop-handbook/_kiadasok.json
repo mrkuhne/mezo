@@ -2547,5 +2547,18 @@
       "mezo-r36n9.357"
     ],
     "mi_valtozott": "Ha lezárod a Rutint, és közben fut edzésblokk, az app megkérdezi: a blokkal együtt zárod le, vagy csak a Rutint. Eddig a blokk észrevétlenül tovább futott, és az Edzés úgy mutatott mai edzést, mintha lenne terved. A tulajdonos futó blokkját ma le is állítottuk."
+  },
+  "3edcf0927": {
+    "cim": "Bejelentkezés: a tárcsa köre azonnal követi az ujjad",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.365"
+    ],
+    "mi_valtozott": "Húzás közben a tárcsa íve rögtön ott van, ahol az ujjad. Eddig minden lépésnél egy teljes másodpercig csúszott utána, ezért késve érkezett."
   }
 }
