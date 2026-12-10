@@ -168,3 +168,28 @@ Coverage thin (WHOOP page 403, TipKit page empty).
 ## 10. Left to the builder
 Every label's wording; the card's exact look; the shape graphic's drawing; cache formats; the undo window; whether the
 Heti tanulás section shows a mini gauge or a sentence.
+
+## 11. Builder calls after the builder check (2026-12-10)
+
+- **Week key and card window:** weeks are Monday–Sunday in the **phone's** calendar. The card appears from Monday as
+  soon as the reviewed week has at least one drawable section (the memoir exists from Sunday 19:00; the weekly
+  review and its candidates arrive Monday ~06:50 server time) and re-asks on every return to the app, so sections fill
+  in during the morning. Cache and done keys are the reviewed week's Monday (`yyyy-MM-dd`).
+- **„Kész a hetem” flag:** stored on the phone per account (the per-user storage folder, wiped on sign-out), keyed by
+  week. A reinstall shows the current week's card once more — accepted when the approach was chosen.
+- **A hónapod:** drawn on the page of the week whose card falls on a month's first Monday, wherever the page is opened
+  from (card, Napló row, paging). The month asked for is the month **before** that Monday's month (first Monday
+  2026-12-07 → November). 404 = no section.
+- **Pending definitions:** a pattern is waiting when its status is `proposed` or `monitoring` (user verdicts are
+  `confirmed` / `rejected`, so these two are never user-decided). Candidates come from `TudasClient.candidates()`
+  (`source`, `weekStart?`, `createdAt`). The page store is built on `.319`'s `TudasClient`; the build of the decision
+  section waits for its standalone merge (the spike uses invented data).
+- **Undo:** a decision is held for 4 seconds with „Visszavonom” on the collapsed card, then sent. If the app dies in
+  those seconds nothing is sent and the item stays waiting. No counter-calls (a decided candidate cannot be undone on
+  the server).
+- **Week shape data:** only what the phone already holds without new requests: Health's nights (last 31 days, by wake
+  day) as bars, and the day ledger (check-in, close, journal) as marks; a finished workout mark where the ledger or the
+  cached day brief has it. Older weeks draw what exists. The card on Ma uses the same cheap data — nothing heavy at
+  launch.
+- **The old weekly-card dismissal** stays on the server unused by Ma; the Heti tanulás page keeps reading its data.
+- **Offline:** decisions are not queued; buttons are disabled with „Döntéshez net kell”.
