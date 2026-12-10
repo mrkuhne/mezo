@@ -4273,5 +4273,16 @@
     "mit_kapsz": "Az egyedi edzésed szerkesztője ugyanaz lesz, mint a mezociklus-építő napszerkesztője: fent a színes fejlécben a név és az összesítő (perc, gyakorlat, technika, sorozat, izomsávok), alatta gyakorlatonként állítható sorozat, ismétlés, tartalék, és minden gyakorlatra tehetsz speciális technikát vagy kihívást. Edzés közben a lejátszó végre is hajtja.",
     "session": "Edzés — egyedi edzés összerakó",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.359": {
+    "cim": "Olvasható szervernapló, hamis hibák nélkül",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "A „még nincs évad / éves terv” esetek nem hibaként, hanem egysoros figyelmeztetésként kerülnek a naplóba, így nem okoznak téves hibariasztást. Az igazi hibáknál is csak a lényeges kb. 10 sor marad meg a több száz helyett. Egy rövid paranccsal a napló olvasható sorokban is megnézhető.",
+    "session": "Szervernapló rendrakás",
+    "szulo": "mezo-r36n9"
   }
 }

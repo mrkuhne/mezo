@@ -121,6 +121,14 @@ kubectl top pods -n mezo                        # CPU/RAM
 ```
 Or open the ArgoCD UI for a live topology + health view.
 
+**Readable logs (mezo-r36n9.359).** The pod writes ECS JSON (VictoriaLogs/Grafana and the
+`LogErrorBurst` alert read it), which is unreadable raw. `node scripts/logs.mjs` prints it as
+`time LEVEL logger  message` lines with stack traces indented — `-f` follows, `--since=1h` and other
+kubectl-logs flags pass through, `--level=WARN` hides INFO, `-` formats stdin. Log-level policy: an
+answered 4xx (`SystemRuntimeErrorException` with a 4xx status, e.g. "no active season yet") is one
+`WARN` line naming where it was raised, no stack trace; 5xx / unhandled stays `ERROR` with a stack
+trace cut to the leading frames + our own code (`techcore/logging/AppFramesStackTracePrinter`).
+
 ### Disk & image GC (mezo-ibxy)
 
 The node has ONE disk (74.8 GiB) shared by the OS, containerd image layers and every

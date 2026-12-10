@@ -31,7 +31,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SystemRuntimeErrorException.class)
     public ResponseEntity<List<SystemMessage>> handle(SystemRuntimeErrorException ex) {
         String traceId = UUID.randomUUID().toString();
-        log.error("Error [traceId={}]: {}", traceId, ex.getMessage(), ex);
+        if (ex.getStatus().is4xxClientError()) {
+            // mezo-r36n9.359: a 4xx is an answered state ("no active season yet", "not yours"), not a
+            // server fault — one WARN line naming where it was raised, no stack trace. Keeps the log
+            // readable and out of the LogErrorBurst alert (k8s/monitoring/vmrule-logs.yaml).
+            log.warn("{} {} [traceId={}] at {}", ex.getStatus().value(), ex.getMessage(), traceId, origin(ex));
+        } else {
+            log.error("Error [traceId={}]: {}", traceId, ex.getMessage(), ex);
+        }
         ex.getMessages().forEach(m -> {
             m.setExceptionTraceId(traceId);
             m.setMessage(resolve(m));
@@ -198,6 +205,17 @@ public class GlobalExceptionHandler {
         m.setExceptionTraceId(traceId);
         m.setMessage(resolve(m));
         return ResponseEntity.badRequest().body(List.of(m));
+    }
+
+    /** Where the exception was raised: the first frame, {@code SimpleClass.method:line}. */
+    static String origin(Throwable ex) {
+        StackTraceElement[] trace = ex.getStackTrace();
+        if (trace.length == 0) {
+            return "?";
+        }
+        StackTraceElement top = trace[0];
+        String cls = top.getClassName();
+        return cls.substring(cls.lastIndexOf('.') + 1) + "." + top.getMethodName() + ":" + top.getLineNumber();
     }
 
     /** The JSON path Jackson recorded ({@code a.b[2].c}); empty when none (e.g. broken syntax). */
