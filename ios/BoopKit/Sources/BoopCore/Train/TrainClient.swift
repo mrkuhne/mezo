@@ -309,7 +309,8 @@ public struct TrainClient: Sendable {
                         type: .init(wire: c._type.rawValue), stim: c.stim, fatigue: c.fatigue,
                         videoURL: c.videoUrl, imageStartURL: c.imageStartUrl, imageEndURL: c.imageEndUrl,
                         editable: c.editable, mediaEditable: c.mediaEditable,
-                        authoredByMe: c.authoredByMe, authorName: c.authorName, gear: c.gear)
+                        authoredByMe: c.authoredByMe, authorName: c.authorName, gear: c.gear,
+                        secondaryMuscles: c.secondaryMuscles)
     }
 
     static func map(_ r: Components.Schemas.ExerciseRecordResponse) -> ExerciseRecord {

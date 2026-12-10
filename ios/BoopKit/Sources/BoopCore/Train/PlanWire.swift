@@ -82,6 +82,11 @@ public struct WireCatalogItem: Decodable, Equatable, Sendable {
     public let challengeAllowed: Bool?
     /// The demo still (start position), a server path for `BoopConfig.mediaURL`; nil without a picture.
     public let imageStartUrl: String?
+    /// The finder's detail (mezo-r36n9.372): end still, technique video link, helper muscles, the server's cost score.
+    public var imageEndUrl: String? = nil
+    public var videoUrl: String? = nil
+    public var secondaryMuscles: [String]? = nil
+    public var fatigue: Double? = nil
 }
 
 // MARK: - The evaluator (POST /api/train/meso-plans/evaluate)
