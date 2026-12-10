@@ -106,3 +106,43 @@ struct TudasStoreTests {
         #expect(await s.edit(factID: "f1", text: "   ") == "Írj be valamit.")
     }
 }
+
+@MainActor
+struct TudasStoreRaceTests {
+    @Test func forgottenFactStaysGoneAfterAnOlderLoad() async {
+        let stub = StubTransport(); TudasStoreTests.stubbed(stub)
+        let s = TudasStoreTests.store(stub)
+        await s.load()
+        s.forget(factID: "f1")
+        stub.on("forgetFact", .status(204))
+        await s.commitPendingForgets()
+        // a load the server answered before the DELETE still lists f1
+        TudasStoreTests.stubbed(stub)
+        await s.load(force: true)
+        #expect(s.page?.factCount == 1)
+    }
+
+    @Test func personFactGoneAfterNotFound() async {
+        let stub = StubTransport()
+        stub.on("listFacts", .json(200, TudasStoreTests.facts))
+        stub.on("getPeopleBootstrap", .json(200, #"{"persons":[{"id":"p","name":"Anna","facts":[{"id":"x","personId":"p","factText":"Vega."}]}]}"#))
+        stub.on("getKnowledgePortrait", .json(200, #"{"text":null,"groups":[]}"#))
+        stub.on("getFactUsage", .json(200, "[]"))
+        let s = TudasStoreTests.store(stub)
+        await s.load()
+        s.forget(factID: "x", personID: "p")
+        stub.on("undoPersonFact", .status(404))
+        await s.commitPendingForgets()
+        #expect(s.page?.people.first?.facts.isEmpty == true)
+    }
+
+    @Test func serverErrorWithCacheKeepsWrites() async {
+        let stub = StubTransport(); TudasStoreTests.stubbed(stub)
+        let s = TudasStoreTests.store(stub)
+        await s.load()
+        for op in ["listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage"] { stub.on(op, .status(500)) }
+        await s.load(force: true)
+        #expect(s.canWrite)
+        #expect(s.state == .failed)
+    }
+}

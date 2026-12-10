@@ -16,6 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -74,7 +75,12 @@ public class KnowledgePortraitService {
         row.setInputDigest(digest);
         row.setFingerprint(fingerprint);
         row.setGeneratedAt(now);
-        return respond(portraitRepository.saveAndFlush(row));
+        try {
+            return respond(portraitRepository.saveAndFlush(row));
+        } catch (DataIntegrityViolationException e) {
+            // Two first reads at once: the other one stored the row first — serve that one.
+            return respond(portraitRepository.findById(userId).orElse(null));
+        }
     }
 
     private PortraitInput input(UUID userId) {

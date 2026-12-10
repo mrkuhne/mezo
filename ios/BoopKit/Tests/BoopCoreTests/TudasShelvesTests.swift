@@ -133,3 +133,16 @@ struct TudasShelvesTests {
         #expect(!p.isEmpty)
     }
 }
+
+struct TudasShelvesCollisionTests {
+    @Test func repeatedGroupNamesAndDuplicateIdsDoNotCollide() {
+        let a = TudasShelvesTests.f("1", "health"), b = TudasShelvesTests.f("2", "health")
+        let p = TudasShelvesTests.build([a, b, a],
+                                        groups: [.init(topic: "health", name: "Térd", art: "x", factIds: ["1"]),
+                                                 .init(topic: "health", name: "Térd", art: "x", factIds: ["2"]),
+                                                 .init(topic: "health", name: "Egyéb", art: "x", factIds: ["2"])])
+        let ids = p.topics[0].groups.map(\.id)
+        #expect(Set(ids).count == ids.count)
+        #expect(p.topics[0].groups.map(\.name) == ["Térd", "Egyéb"])
+    }
+}

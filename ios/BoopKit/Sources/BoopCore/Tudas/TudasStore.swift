@@ -27,6 +27,10 @@ public final class TudasStore {
 
     @ObservationIgnored private var snapshot = TudasSnapshot()
     @ObservationIgnored private var pending: [String: PendingForget] = [:]
+    /// Facts whose DELETE went out: a read the server answered earlier must not bring them back.
+    @ObservationIgnored private var forgotten: Set<String> = []
+    /// Bumped by `clear()`: work started for the previous account never writes the cache.
+    @ObservationIgnored private var generation = 0
     @ObservationIgnored private let client: TudasClient?
     @ObservationIgnored private let cache: ServerCache?
     @ObservationIgnored private let clock: @Sendable () -> Date
@@ -52,23 +56,28 @@ public final class TudasStore {
             rebuild()
         }
         guard let client else { if page == nil { state = .failed }; return }
+        let started = generation
         if page == nil { state = .loading }
         async let factsR = Self.result { () async throws(PlanFetchError) in try await client.facts() }
         async let peopleR = Self.result { () async throws(PlanFetchError) in try await client.people() }
         async let portraitR = Self.result { () async throws(PlanFetchError) in try await client.portrait() }
         async let usageR = Self.result { () async throws(PlanFetchError) in try await client.factUsage() }
         let (f, p, pt, u) = await (factsR, peopleR, portraitR, usageR)
+        guard started == generation else { return }
         switch f {
         case .success(let facts):
-            snapshot.facts = facts
-            if case .success(let people) = p { snapshot.people = people }
+            snapshot.facts = facts.filter { !forgotten.contains($0.id) }
+            if case .success(var people) = p {
+                for i in people.indices { people[i].facts.removeAll { forgotten.contains($0.id) } }
+                snapshot.people = people
+            }
             if case .success(let portrait) = pt { snapshot.portrait = portrait }
             if case .success(let usage) = u { snapshot.usage = usage }
             state = .ready
             rebuild()
             try? await cache?.put(snapshot, endpoint: Self.endpoint, date: Self.cacheKey)
         case .failure(let e):
-            state = e == .offline ? .offline : (page == nil ? .failed : .offline)
+            state = e == .offline ? .offline : .failed
         }
     }
 
@@ -141,22 +150,19 @@ public final class TudasStore {
     public func commitPendingForgets() async {
         guard let client else { return }
         let waiting = pending
+        let started = generation
         for (id, p) in waiting {
             do {
                 if let pid = p.personID { try await client.forgetPersonFact(personID: pid, factID: id) }
                 else { try await client.forgetFact(id: id) }
-                pending[id] = nil
-                snapshot.facts.removeAll { $0.id == id }
-                if let pid = p.personID, let i = snapshot.people.firstIndex(where: { $0.id == pid }) {
-                    snapshot.people[i].facts.removeAll { $0.id == id }
-                }
+                drop(id)
             } catch PlanFetchError.notFound {
-                pending[id] = nil
-                snapshot.facts.removeAll { $0.id == id }
+                drop(id)   // already gone on the server
             } catch {
-                pending[id] = nil
+                pending[id] = nil   // comes back into view
             }
         }
+        guard started == generation else { return }
         rebuild()
         try? await cache?.put(snapshot, endpoint: Self.endpoint, date: Self.cacheKey)
     }
@@ -168,7 +174,15 @@ public final class TudasStore {
     }
 
     public func clear() {
-        page = nil; state = .idle; evidence = [:]; evidenceFailed = []; snapshot = TudasSnapshot(); pending = [:]
+        generation += 1
+        page = nil; state = .idle; evidence = [:]; evidenceFailed = []; snapshot = TudasSnapshot(); pending = [:]; forgotten = []
+    }
+
+    private func drop(_ id: String) {
+        pending[id] = nil
+        forgotten.insert(id)
+        snapshot.facts.removeAll { $0.id == id }
+        for i in snapshot.people.indices { snapshot.people[i].facts.removeAll { $0.id == id } }
     }
 
     // MARK: Internals
@@ -179,7 +193,7 @@ public final class TudasStore {
     }
 
     private func rebuild() {
-        let hidden = Set(pending.keys)
+        let hidden = Set(pending.keys).union(forgotten)
         var people = snapshot.people
         for i in people.indices { people[i].facts.removeAll { hidden.contains($0.id) } }
         page = TudasShelves.build(facts: snapshot.facts.filter { !hidden.contains($0.id) }, people: people,

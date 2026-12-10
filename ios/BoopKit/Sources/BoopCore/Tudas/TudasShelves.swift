@@ -112,7 +112,7 @@ public enum TudasShelves {
                              usage: [FactUsage], now: Date) -> TudasPage {
         let useByID = Dictionary(usage.map { ($0.factId, $0) }, uniquingKeysWith: { a, _ in a })
         let visible = facts.filter { f in !(f.mutedReason.map(hiddenReasons.contains) ?? false) && !f.text.isEmpty }
-        let made: [String: TudasFact] = Dictionary(uniqueKeysWithValues: visible.map { ($0.id, fact($0, use: useByID[$0.id])) })
+        let made: [String: TudasFact] = Dictionary(visible.map { ($0.id, fact($0, use: useByID[$0.id])) }, uniquingKeysWith: { a, _ in a })
         let strength: (KnowledgeFact, KnowledgeFact) -> Bool = { a, b in
             if a.reinforcementCount != b.reinforcementCount { return a.reinforcementCount > b.reinforcementCount }
             return (a.createdAt ?? .distantPast) > (b.createdAt ?? .distantPast)
@@ -126,7 +126,10 @@ public enum TudasShelves {
             let mineIDs = Set(mine.map(\.id))
             var claimed = Set<String>()
             var groups: [TudasGroup] = []
+            var names = Set<String>([otherName])
             for g in portrait?.groups ?? [] where g.topic == key {
+                // a repeated name (or one called „Egyéb”) would collide with another group's id: its facts go to the rest
+                guard names.insert(g.name).inserted else { continue }
                 let ids = g.factIds.filter { mineIDs.contains($0) && !claimed.contains($0) }
                 guard !ids.isEmpty else { continue }
                 claimed.formUnion(ids)

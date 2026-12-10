@@ -55,7 +55,7 @@ public interface MemoryRetrievalResultRepository extends JpaRepository<MemoryRet
     @Query(value = """
             select r.candidate_ref_id as factId,
                    p.consumer_policy as consumerPolicy,
-                   starts_with(p.raw_query, 'NAPI ÖSSZEFOGLALÓ') as daySummary,
+                   starts_with(btrim(p.raw_query), 'NAPI ÖSSZEFOGLALÓ') as daySummary,
                    count(*) as picks,
                    max(p.created_at) as lastUsedAt
             from memory_retrieval_result r
@@ -68,7 +68,7 @@ public interface MemoryRetrievalResultRepository extends JpaRepository<MemoryRet
               and p.is_deleted = false
               and f.is_deleted = false
               and p.created_at >= :since
-            group by r.candidate_ref_id, p.consumer_policy, starts_with(p.raw_query, 'NAPI ÖSSZEFOGLALÓ')
+            group by r.candidate_ref_id, p.consumer_policy, starts_with(btrim(p.raw_query), 'NAPI ÖSSZEFOGLALÓ')
             """, nativeQuery = true)
     List<FactUsageCountRow> countFactUsage(
             @Param("createdBy") UUID createdBy, @Param("since") Instant since);

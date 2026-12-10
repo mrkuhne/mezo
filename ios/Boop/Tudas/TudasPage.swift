@@ -76,6 +76,7 @@ struct TudasScreen: View {
     @State private var reviewing = false
     @State private var toast: String?
     @State private var lastForgotten: String?
+    @State private var forgetCount = 0
     var initialDeck: TudasDeckTarget?
 
     var body: some View {
@@ -105,7 +106,9 @@ struct TudasScreen: View {
 
     private func forgot(_ factID: String) {
         lastForgotten = factID
-        toast = "Elfelejtettem."
+        forgetCount += 1
+        // a different text each time restarts the toast's timer, so a second forget gets its full undo window
+        toast = "Elfelejtettem." + (forgetCount.isMultiple(of: 2) ? "\u{200B}" : "")
     }
 
     private func commit() {

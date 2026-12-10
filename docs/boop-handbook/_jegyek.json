@@ -4206,5 +4206,15 @@
     "munkamenet": "",
     "cim": "Két ritkán elbukó app-teszt rendbetétele",
     "mit_kapsz": "Semmi látható: két teszt (reggeli összefoglaló, sport hét) néha tévesen hibát jelez; ezeket megbízhatóvá tesszük."
+  },
+  "mezo-r36n9.350": {
+    "cim": "Így ismerlek: ritkább újraírás, ha az AI hibázik",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "Ha az AI épp nem válaszol jól, Boop nem próbálkozik minden megnyitáskor; és egy szüneteltetett tény visszakapcsolása gyorsabban kerül a helyére.",
+    "munkamenet": "Boop — Mit tud rólam"
   }
 }
