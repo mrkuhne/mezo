@@ -2574,5 +2574,19 @@
       "mezo-r36n9.364"
     ],
     "mi_valtozott": "A heted oldalon a kérdéskártyák akkorák, amekkorát a szöveg kér, semmi nem vágódik le. A „Mire alapozom” csak olvasható bizonyítékot mutat, belső azonosítókat nem. A Heti tanulás akkor is ott van, ha a kártyát a Ma oldalon már elrejtetted. Alul a pálcikás sáv helyett élő gyűrű telik: a színei körbevándorolnak, a végén láng lobog, a végére egyre jobban világít."
+  },
+  "8a27f2e1c": {
+    "cim": "Egységes oldalváltás: kinyílás a kártyából, lapozás, visszahúzás ujjal",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.358"
+    ],
+    "mi_valtozott": "Minden oldal ugyanúgy nyílik, mint egy beépített iPhone-appban. Ami kártyából nyílik (a Ma pontszámai, a Rutin, A heted, a kaja, a Test csempéi, a receptek, az edzésblokkok, az Évad kártyái), az abból a kártyából nyílik ki, és oda megy vissza. Ami sorból vagy gombból nyílik, jobbról csúszik be. Minden oldalt vissza lehet húzni ujjal, a szélről vagy a közepéről. Kb. 30 oldal, amely eddig alulról jött fel, mostantól így nyílik; a rövid kitöltős lapok és a teljes képernyős folyamatok maradtak."
   }
 }
