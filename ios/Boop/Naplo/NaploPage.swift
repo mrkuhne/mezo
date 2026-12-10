@@ -39,11 +39,11 @@ struct NaploPage: View {
                 VStack(spacing: VK.gap) {
                     hero
                     VStack(spacing: 10) {
-                        if let aHeted { AHetedNaploRow(store: aHeted, onOpen: onHeted).id("heted") }
                         if let env {
                             content(env)
                         } else {
                             NaploPlaceholderCards()
+                            hetedRow
                         }
                     }
                     .padding(.horizontal, 16)
@@ -170,6 +170,10 @@ struct NaploPage: View {
 
     // MARK: - Hero
 
+    @ViewBuilder private var hetedRow: some View {
+        if let aHeted { AHetedNaploRow(store: aHeted, onOpen: onHeted).id("heted") }
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 20) {
             // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`): any older day;
@@ -232,6 +236,7 @@ struct NaploPage: View {
             day: ledger.checkIns,
             previous: NaploDayAverages.previousDays(d).map { env.ledger.ledger(for: $0).checkIns }))
             .padding(.horizontal, -16)
+        hetedRow   // „A heted” right under the day's check-ins (owner, 2026-12-10)
 
         VKSectionTitle(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual").padding(.top, 8)
         manualRows(env, day: d, isToday: isToday)
