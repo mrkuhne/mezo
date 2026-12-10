@@ -183,7 +183,7 @@ public final class BlockBuilderModel {
         let type = w.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Egyedi edzés" : w.name
         let rows = w.exercises.enumerated().map { i, e -> WireExercise in var e = e; e.id = "c0-\(i)"; return e }
         return WireBlock(id: w.id, title: w.name, shortTitle: nil, status: "custom", weeks: 1, currentWeek: 0,
-                         phaseCurve: ["Accumulation"], musclePriorities: nil, sportGroups: nil, trainingStyle: nil,
+                         phaseCurve: ["MAV"], musclePriorities: nil, sportGroups: nil, trainingStyle: nil,
                          techniquesEnabled: true, weeklyReviewMode: nil, startDate: nil,
                          days: [WireDay(id: "c0", day: "Hét", type: type, muscle: nil, muscleAccent: nil, note: nil, exercises: rows)])
     }

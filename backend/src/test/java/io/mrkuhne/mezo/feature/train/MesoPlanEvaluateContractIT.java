@@ -296,4 +296,26 @@ class MesoPlanEvaluateContractIT extends ApiIntegrationTest {
     }
 
     @Autowired private io.mrkuhne.mezo.feature.auth.OwnerProperties ownerProperties;
+
+    /** The Egyedi edzés editor's one-day request, as the app sends it (mezo-r36n9.352): an empty new one, and one row. */
+    @Test
+    void evaluatesTheCustomWorkoutEditorsOneDayDraft() {
+        java.util.Map<String, Object> empty = new java.util.HashMap<>(java.util.Map.of(
+            "weeks", 1, "phaseCurve", List.of("MAV"), "techniquesEnabled", true,
+            "days", List.of(java.util.Map.of("day", "Hét", "type", "Egyedi edzés", "muscle", "", "muscleAccent", false,
+                "exercises", List.of()))));
+        assertThat(postForBody(EVALUATE, empty, ownerAuthHeaders(), HttpStatus.OK, MesoPlanEvaluation.class)).isNotNull();
+
+        java.util.Map<String, Object> row = new java.util.HashMap<>(java.util.Map.of(
+            "name", "Kábeles tárogatás", "muscle", "chest-mid", "warmupSets", 0, "workingSets", 3, "repMin", 10,
+            "repMax", 12, "targetRIR", 1, "type", "isolation", "countsTowardVolume", true));
+        row.put("technique", "rest_drop");
+        row.put("techniqueSource", "owner");
+        row.put("challenge", false);
+        java.util.Map<String, Object> one = new java.util.HashMap<>(empty);
+        one.put("days", List.of(java.util.Map.of("day", "Hét", "type", "Gyors felsőtest", "muscle", "", "muscleAccent", false,
+            "exercises", List.of(row))));
+        MesoPlanEvaluation e = postForBody(EVALUATE, one, ownerAuthHeaders(), HttpStatus.OK, MesoPlanEvaluation.class);
+        assertThat(e.getDays()).hasSize(1);
+    }
 }

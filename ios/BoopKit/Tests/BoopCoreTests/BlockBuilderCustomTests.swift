@@ -174,5 +174,7 @@ struct BlockBuilderCustomTests {
         #expect(days.count == 1)
         #expect((days[0]["day"] as? String)?.isEmpty == false, "MesoDayInput.day has minLength 1")
         #expect((days[0]["type"] as? String)?.isEmpty == false, "MesoDayInput.type has minLength 1")
+        #expect(b["weeks"] as? Int == 1)
+        #expect(b["phaseCurve"] as? [String] == ["MAV"], "the enum is MEV · MAV · MRV · Deload")
     }
 }
