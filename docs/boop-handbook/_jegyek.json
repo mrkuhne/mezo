@@ -4228,5 +4228,17 @@
     "mit_kapsz": "A Test teteje olyan lesz, mint a Naplóé és az Edzésé: naptár gomb, a név, alatta a nap, és egy heti sáv, amin egy koppintással másik napra ugrasz, húzással hetet lapozol. A sávon azok a napok vannak megjelölve, amikor mérlegeltél.",
     "session": "Boop — Test napváltó",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.351": {
+    "cim": "Napi négy bejelentkezés: apró javítások az átnézés után",
+    "tipus": "Feladat",
+    "szakasz": "B3 Napi ritmus",
+    "terulet": [
+      "Napló",
+      "Ma"
+    ],
+    "mit_kapsz": "Apróságok az új bejelentkezésekben: egy újranyitott esti zárásnál a törölt sóvárgás-fajta is törlődik, a „Most csak ennyi” üres kitöltés nem talál ki hangulatot, a Napló esti oszlopa a zárás idejét mutatja, és a kis iPhone-on a választógombos kérdések is kiférnek.",
+    "session": "Daily check-in kérdések és UX",
+    "szulo": "mezo-r36n9"
   }
 }

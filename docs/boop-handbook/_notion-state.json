@@ -2020,7 +2020,7 @@
     },
     "funkciok:biometrics-checkin-kerdesek": {
       "page_id": "41e8968e-752b-819e-948c-e1cae17fdf93",
-      "hash": "0262bd1c13b7"
+      "hash": "2b21024dfba3"
     },
     "funkciok:journal-szabad-naplo": {
       "page_id": "41e8968e-752b-8104-a831-ef44574ae072",
@@ -2040,7 +2040,7 @@
     },
     "funkciok:dayclose-esti-zaras": {
       "page_id": "41e8968e-752b-8125-9d59-d32a340088a0",
-      "hash": "de779531ec90"
+      "hash": "d9754b070af0"
     },
     "funkciok:dayclose-napok-lista": {
       "page_id": "41e8968e-752b-81ce-9016-f5e0dd004b26",
@@ -5232,7 +5232,7 @@
     },
     "jegyek:mezo-r36n9.340": {
       "page_id": "4328968e-752b-81d6-b4b6-d1bc25c81ae3",
-      "hash": "8889d087e1d6"
+      "hash": "ae0e35c67a89"
     },
     "jegyek:mezo-r36n9.343": {
       "page_id": "4328968e-752b-81f4-8983-e04217e660a4",
@@ -5333,6 +5333,14 @@
     "kezikonyv:10-ai/mit-tud-rolam-boop": {
       "page_id": "4328968e-752b-813b-9d3b-c116b705faa4",
       "hash": "c9a22b757b3d"
+    },
+    "kiadasok:942d3df87": {
+      "page_id": "4328968e-752b-81f1-b9fb-ede169ab25eb",
+      "hash": "40bb7fd0e928"
+    },
+    "kiadasok:d1101a696": {
+      "page_id": "4328968e-752b-81cb-883d-d27cc25aa52e",
+      "hash": "ffd2f47b381c"
     }
   }
 }
