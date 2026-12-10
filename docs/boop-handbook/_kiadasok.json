@@ -2323,5 +2323,19 @@
       "mezo-r36n9.339"
     ],
     "mi_valtozott": "A Rutin varázslóban új lépés kérdezi meg, milyen arányban eszel: kiegyensúlyozott, magas fehérje, sportolói, kevesebb szénhidrát, keto vagy egyéni. Boop a sportjaid, az edzéseid és a célod alapján javasol egyet, és megmondja, miért; minden stílusnál látod, mennyi fehérje, szénhidrát és zsír jut egy átlagos napodra. A heti menü az arányhoz illő recepteket részesíti előnyben, és ha kevés az illő recept, Boop ír néhányat, amit átnézel, mielőtt elmented. Az Étrend-beállításban a makróprofil innentől csak látszik, a Rutinban módosítod. Változott a zsír alsó határa is (testsúlykilónként 0,5 helyett 0,6 g), ez mindenki napi célját kicsit módosítja."
+  },
+  "6726ece9e": {
+    "cim": "A súlytrend a naptárat követi, új súlykártya",
+    "datum": "2026-12-10",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app",
+      "Szerver"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.337"
+    ],
+    "mi_valtozott": "A súlytrend most a naptár szerint, egyhetes tempóval követ: ha 2–3 naponta mérsz, akkor sem marad le heteket, és egy hosszú szünet utáni mérés legfeljebb félútig húzza el. A Test fül súlykártyáján felül nagyban a célod látszik, alatta egymás mellett a Trend és a legutóbbi mérés („Ma mérve”, „Tegnap mérve”, „3 napja mérve”), az, hogy mennyivel van a mérés a trend fölött vagy alatt, és hogy mennyi van még hátra a célig. Ha már túl vagy a célon, „Elérted a célt” jelenik meg. A Rutinban a trend mellett a legutóbbi mérés is látszik, a Forma nyila pedig a mérést hasonlítja a trendhez."
   }
 }
