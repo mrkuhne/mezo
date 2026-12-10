@@ -443,7 +443,8 @@ final class RitmusEnvironment {
         let taken = SupplementTakenStore(fileURL: userRoot(for: userId).appendingPathComponent("supplements-taken.json"))
         let ritmus = RitmusClient(client: client, audioDirectory: dirs.outbox, train: train,
                                   penz: raw.map(PenzOutboxSender.init(raw:)),
-                                  kapacitas: raw.map(KapacitasOutboxSender.init(raw:)), supplementTaken: taken)
+                                  kapacitas: raw.map(KapacitasOutboxSender.init(raw:)), supplementTaken: taken,
+                                  szakertok: raw.map(SzakertokSender.init(raw:)))
         let snapshots = SnapshotBuilder(reader: health)
         let calendarReader = CalendarKitReader()
         let env = RitmusEnvironment(

@@ -31,6 +31,8 @@ struct RootView: View {
     /// „Mit tud rólam Boop” (`mezo-r36n9.319`): facts, people, the portrait, use.
     @State private var tudas: TudasStore?
     @State private var aHeted: AHetedStore?
+    /// Boop szakértői (`mezo-r36n9.362`): the Ma row's cards and the page.
+    @State private var szakertok: SzakertokStore?
     /// The Sport area's data (`mezo-r36n9.203`): the week of gym + sport, tonight's sport, the hints.
     @State private var sport: SportStore?
     /// The vital readings of the new Ma page and score pages (`mezo-r36n9.288.3`).
@@ -110,6 +112,7 @@ struct RootView: View {
         .environment(dayReviews)
         .environment(tudas)
         .environment(aHeted)
+        .environment(szakertok)
         .environment(sport)
         .environment(\.kapacitasClient, kapacitas)
         .environment(kapacitasStore)
@@ -157,7 +160,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; aHeted = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; szakertok?.clear(); szakertok = nil; aHeted = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -199,6 +202,7 @@ struct RootView: View {
                 testadatok = TestadatokStore(client: TestadatokClient(raw: tdRaw), evad: EvadPreviewFixtures.client, cache: cache)
                 dayReviews = DayReviewStore(client: DayReviewClient(raw: tdRaw), cache: cache)
                 tudas = TudasStore(client: TudasClient(raw: tdRaw), cache: cache)
+                szakertok = SzakertokStore(client: SzakertokClient(raw: tdRaw), cache: cache, outbox: ritmus?.outbox)
                 aHeted = UserDefaults.standard.string(forKey: "previewAHeted") == nil ? nil : AHetedPreview.store(flagsURL: nil)
                 Task { await SulyPreview.primeCache(previewCache) }
                 sport = SportPreview.store(cache: cache)
@@ -235,6 +239,7 @@ struct RootView: View {
             testadatok = TestadatokStore(client: TestadatokClient(raw: session.raw), evad: EvadClient(raw: session.raw), cache: cache)
             dayReviews = DayReviewStore(client: DayReviewClient(raw: session.raw), cache: cache)
             tudas = TudasStore(client: TudasClient(raw: session.raw), cache: cache)
+            szakertok = SzakertokStore(client: SzakertokClient(raw: session.raw), cache: cache, outbox: ritmus?.outbox)
             aHeted = AHetedStore(client: AHetedClient(raw: session.raw), tudas: TudasClient(raw: session.raw), cache: cache,
                                  flagsURL: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent()
                                      .appendingPathComponent("aheted-flags.json"))

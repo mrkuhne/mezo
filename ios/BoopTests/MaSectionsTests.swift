@@ -34,6 +34,26 @@ struct MaSectionsTests {
     }
 }
 
+/// The Szakértők row (mezo-r36n9.362): right under Boop's message, today only, only when the server has experts.
+struct MaSzakertokSectionTests {
+    @Test func testSections_insertsSzakertokAfterBoop_whenTodayAndAvailable() {
+        #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: true, rutin: nil, hasProblem: false, hasSzakertok: true)
+                == [.boop, .szakertok, .tanulas, .napCarousel, .timeline])
+    }
+    @Test func testSections_noSzakertok_onPastDay() {
+        #expect(maSections(isToday: false, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false, hasSzakertok: true)
+                == [.boop, .napCarousel, .timeline])
+    }
+    @Test func testSections_noSzakertok_whenUnavailable() {
+        #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false, hasSzakertok: false)
+                == [.boop, .napCarousel, .timeline])
+    }
+    @Test func testSections_szakertokShowsWithoutBrief() {
+        #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: false, rutin: nil, hasProblem: false, hasSzakertok: true)
+                == [.szakertok])
+    }
+}
+
 struct MaHeadDateTests {
     @Test func monthAndDayCapitalised() {
         var c = DateComponents(); c.year = 2026; c.month = 12; c.day = 10; c.hour = 12

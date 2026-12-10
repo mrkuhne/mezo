@@ -12,7 +12,8 @@ private extension KeyedDecodingContainer {
 }
 
 /// The experts Boop names. `boop` is Boop's own voice (the quiet fallback, an unknown key).
-public enum SzExpertKey: String, CaseIterable, Sendable, Codable {
+public enum SzExpertKey: String, CaseIterable, Sendable, Codable, Identifiable {
+    public var id: String { rawValue }
     case edzo, szomnologus, taplalkozo, pszichologus, doki, drill, antropologus, boop
 
     public init(wire: String?) { self = wire.flatMap(SzExpertKey.init(rawValue:)) ?? .boop }
