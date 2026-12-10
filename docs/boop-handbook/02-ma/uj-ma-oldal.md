@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, Apple Health]
 szulo: 00-attekintes
 szakasz: [Világos S1, Kaja-minta C]
-osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyűrűje, alatta Boop üzenete, a kaja, a sport, az egészségfigyelő és a nap idővonala; minden gyűrű a saját részletes lapjára visz.
+osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyűrűje, alatta Boop üzenete teljes szélességben, a Heti tanulás, a futó Rutin jelenete, „A mai napod” lapozósor és a nap idővonala.
 ---
 
 ## Mit csinál
@@ -14,9 +14,14 @@ osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyű
   napra” gomb hozza vissza a mát), a dátum, köszönés, a fiók gombja, és a három pontszám számlapon (ugyanaz a
   számlap, mint a Kaja és az Edzés oldalon): **Terhelés**, **Regeneráció**, **Alvás**. A Terhelés számlapjának
   szélén a mai célsáv világít, például „Mai cél 20–40 %”; 100 % fölött egy fényes vonás a skála végén.
-- **Kártyák:** Boop mai üzenete; **Kaja** (kalória és a három fő tápanyag a napi célhoz képest); **Sport** (a mai
-  edzés, „Indítás” az Edzés fülre visz); **Egészség** (az Egészségfigyelő: az éjszakai értékek, az alvás és a
-  friss mérleg- és VO₂max-értékek a saját normál sávodban vannak-e, és ha nem, melyik tér el; a Test fülre visz); **Idővonal** (alvás, check-in, étkezések, edzés, sport, lefekvés időrendben).
+- **Sorrend (2026-12-10):** **Boop mai üzenete** teljes szélességű, keret nélküli jelenetként (nagy arc, nagy cím,
+  a szöveg, „Beszéljük meg”, alatta a „Boop a tegnapodról” sor); a **Heti tanulás** nagy kártyája; a futó **Rutin**
+  teljes szélességű jelenete (hányadik hét, a hetek sávja, a súly a célhoz képest görbével, napi kalória, alvás,
+  edzések száma); **„A mai napod”** lapozósor három nagy lappal — **Kaja** (kalória és a három fő tápanyag),
+  **Sport** (a mai edzés, „Indítás”), **Egészség** (az Egészségfigyelő számlapja) —, pöttyök alatta; végül az
+  **Idővonal** (alvás, check-in, étkezések, edzés, sport, lefekvés időrendben). Ha a Rutin még nem indult el vagy
+  véget ért, a Rutin kártyája áll legfelül. Korábbi napon csak Boop, a lapozósor és az Idővonal látszik.
+- **A teljes szélességű jelenetek** fent és lent lágyan beleolvadnak a háttérbe; csak rajzok, fotó nincs.
 - **Kinézet (Kaja-minta, 2026-12-08):** minden kártya fényes üveg, a saját színével halványan színezve (Kaja zöld,
   Sport narancs, Egészségfigyelő zöldeskék), a fejében rajzolt, térbeli ikon. A Kaja kártyán a láng a kalóriát, a
   csirkecomb a fehérjét, a kenyér a szénhidrátot, az avokádó a zsírt jelöli, mindegyik alatt egy vékony fénylő csík

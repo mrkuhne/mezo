@@ -17,15 +17,17 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
   tempót azon a napon (a négy héttel korábbi trendhez képest). „Vissza a mai napra” hozza vissza a mát.
 - **Fejrész:** egy mondat arról, hogy minden a megszokott tartományban van-e, vagy mi tér el („Nyugalmi pulzus
   magasabb, HRV alacsonyabb a szokásosnál”), mellette egy számlap („7/9 normál”, ugyanaz a számlap, mint a pontszámoknál) és piros címkék az eltérőkről.
-- **Alvás:** a tegnap éjszaka hossza, lefekvés–ébredés, az Alvás pontszám, és 14 éjszaka oszlopokban a szokásos
-  sávod előtt. „Éjszaka részletei” az alvás lapját nyitja, „Kézi rögzítés” egy éjszaka kézi beírását.
-- **Súly:** felül nagyban a célod („Cél: 78 kg · fogyás”, például), alatta két egyforma mező: a **Trend** (kiemelve, a heti
-  tempóval és nyíllal — zöld, ha a célod felé haladsz, piros, ha távolodsz, szürke súlytartásnál vagy évad nélkül) és
-  a **Ma mérve** (vagy „Tegnap mérve”, „3 napja mérve”: a legutóbbi mérés napjának súlya, és mennyivel van a trend
-  fölött vagy alatt). Alattuk: „Még 2,1 kg a célig” (vagy „Elérted a célt”). Évad nélkül a cél és a hátralévő sor
-  elmarad. Nagy betűméretnél a két mező egymás alá kerül. „Súly részletei” a Súly oldalt nyitja, „Mérés rögzítése”
-  egy mérés kézi beírását.
-- **Csoportok:** Testösszetétel (testzsír, izomtömeg) · Szív és légzés (nyugalmi pulzus, HRV, légzésszám,
+- **Három jelenet egy lapozósorban (2026-12-10):** a fejrész alatt három egyforma, teljes szélességű, keret nélküli
+  jelenet, egy húzással mindig egy egészet lapoz, pöttyök alatta; fent és lent lágyan beleolvadnak a háttérbe.
+  - **Alvás:** a tegnap éjszaka hossza nagy számmal, lefekvés–ébredés, hogy a szokásos sávban van-e, 14 éjszaka
+    oszlopokban; **Részletek** és **Rögzítés**.
+  - **Súly:** felül a célod („Cél: 78 kg · fogyás”, például), alatta nagyban a **trend** a heti tempóval és nyíllal
+    (zöld, ha a célod felé haladsz, piros, ha távolodsz, szürke súlytartásnál vagy évad nélkül), mellette a
+    legutóbbi mérés („Ma mérve”, „Tegnap mérve”, „3 napja mérve”) és mennyivel van a trend fölött vagy alatt;
+    alatta „Még 2,1 kg a célig” (vagy „Elérted a célt”). Grafikon nincs. **Részletek** és **Mérés**.
+  - **Testadatok és célok:** a napi alap kalória, a célod iránya, tanult alap vagy képlet és a mai keret, egy kis
+    görbe a heti alapokról; **Megnyitom**, vagy ha adat hiányzik, **Kitöltöm lépésről lépésre**.
+- **Csoportok (lapozósorban):** Testösszetétel (testzsír, izomtömeg) · Szív és légzés (nyugalmi pulzus, HRV, légzésszám,
   véroxigén) · Erőnlét és hőmérséklet (csuklóhőmérséklet, VO₂max). Minden kártyán a mai (vagy utolsó) érték, egy
   görbe a szokásos sávval, és egy állapot: „Normál tartomány”, „A szokásosnál jobb”, „Magasabb/Alacsonyabb a
   szokásosnál”, „Még tanulom · 3/7 nap”, „9 napja mérve”, „Ma nincs mérés”.

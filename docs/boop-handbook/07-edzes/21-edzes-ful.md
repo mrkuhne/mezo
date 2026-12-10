@@ -22,23 +22,25 @@ kapta. A működés nem változott.
   Egy napra koppintva a mai kártya azt a napot mutatja (múlt: mi volt / mi maradt ki; jövő: mi lesz). **Bal fent a
   naptár gomb** egy havi naptárt nyit, abból bármelyik nap kiválasztható (a mezociklus vége utáni napok zárva).
   Edzéses napon a kártyán az **Aznapi mozgás** gomb a nap teljes oldalát nyitja (lásd: Aznapi mozgás).
-- **Mai edzés kártya** — fejében „3. hét · 2. nap” (például), a nap neve, a dolgoztatott izmok, három kis mező
-  (kezdés · kb. hossz · gyakorlatok száma), alatta **Indítás** és **Másik nap**. Futó edzésnél „Folytatom”, kész
-  edzésnél az eredmény. Az Indítástól minden ugyanúgy megy, mint eddig (eligazítás, lejátszó, ünneplés, eredmény).
+- **Mai edzés plakát (2026-12-10)** — edzésnapon teljes szélességű, keret nélküli jelenet: „Mai edzés” és
+  „3. hét · 2. nap” (például), nagy betűvel a nap neve, a dolgoztatott izmok, három nagy szám (kezdés · kb. hossz ·
+  gyakorlatok száma), egy nagy **Indítás** (futó edzésnél „Folytatom”, kész edzésnél „Megnézem a mai eredményt”),
+  alatta **Másik nap**, „Aznapi mozgás” és „Mégis a mai napot csinálom”, ha van értelme; a sarokban egy nagy súlyzó
+  rajza. Pihenőnapon és üres napon a korábbi kártya marad. Az Indítástól minden ugyanúgy megy, mint eddig.
 - **Mezociklus kártya** — a futó mezociklus neve, hol tartasz („3. hét / 8”), a hetek oszlopai; koppintásra a
   mezociklus részletes oldala. Ha nincs futó mezociklus: „Mezociklus építése / indítása” kártya → a kezdőoldal
   (Új építése · Tervezett · Sablonok · Korábbiak, újra).
 - **Heti terv készítése · Egyedi edzés · Egyedi sport** gombok (lent részletezve).
-- **Terhelés a héten** — két narancs számlap (az app közös számlapja): **Kardió** (a hét sportterhelése) és **Izom** (a hét edzőtermi
-  terhelése). A sáv az előző négy, terheléssel rendelkező hét átlagának 0,8–1,3-szorosa: alatta „Alacsony”, benne
-  „Optimális”, fölötte „Magas”. Ha még nincs három ilyen hét, „Tanulom”.
+- **„A heted” lapozósor (2026-12-10)** — három nagy lap, pöttyök alatta: **Kardió terhelés** és **Izom terhelés**
+  egy-egy nagy számlappal (az app közös számlapja), és **Sport a héten** (megvolt / tervezett, legfeljebb három sport,
+  alul **Részletek** és **Rögzítés**). A sáv az előző négy, terheléssel rendelkező hét átlagának 0,8–1,3-szorosa:
+  alatta „Alacsony”, benne „Optimális”, fölötte „Magas”. Ha még nincs három ilyen hét, „Tanulom”.
 - **Izmok terhelése** — nyolc csoport (Mell, Hát, Váll, Bicepsz, Tricepsz, Comb, Far, Törzs), mindegyik egy kis,
   a csoportra vágott testtérképpel, „NN % terhelés” felirattal és egy tízpöttyös sávval: narancs = edzőterem,
   kék = sport, a szürke maradék a kipihent rész. A szám azt mutatja, **mennyire fáradt most** az izom: az elmúlt hét
   minden edzése és sportja hozzáad, és idővel lecseng (edzőterem 48 óra, sport 36 óra alatt feleződik); 100 % nagyjából
   egy kemény alkalom friss terhelése (például egy edzés után közvetlenül), két nappal később kb. a fele. Ha a szerver
   épp nem érhető el, a kártya a hét összesített terhelését mutatja.
-- **Sport kártya** — a hét sportjai (megvolt / tervezett / kimaradt), alul **Sport rögzítése**.
 
 ### Heti terv készítése
 
