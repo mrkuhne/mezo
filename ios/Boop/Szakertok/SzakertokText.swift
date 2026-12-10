@@ -10,3 +10,16 @@ func szBol(_ n: Int) -> String {
     else { suffix = backTens.contains((n / 10) % 10) ? "ból" : "ből" }
     return "\(n)-\(suffix)"
 }
+
+/// „az utolsó 5 jóslatból 4 bejött” — a row of hit dots read as one sentence (VoiceOver).
+func szRecordLabel(_ recent: [Bool]) -> String {
+    "az utolsó \(recent.count) jóslatból \(recent.filter { $0 }.count) bejött"
+}
+
+/// „az utolsó 5-ből 4” — the short line beside the dots.
+func szRecordLine(_ recent: [Bool]) -> String {
+    "az utolsó \(szBol(recent.count)) \(recent.filter { $0 }.count)"
+}
+
+/// The same line starting a sentence: „Az utolsó 5 jóslatból 4 bejött”.
+func szSentence(_ line: String) -> String { line.prefix(1).uppercased() + line.dropFirst() }
