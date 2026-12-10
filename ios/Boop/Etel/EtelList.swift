@@ -285,7 +285,7 @@ struct EtelListPage: View {
                 EtelListBody(menu: store.menu, openPast: { sub = .past }, openStaples: { sub = .staples }, openMenu: openMenu)
             }
         }
-        .fullScreenCover(item: $sub) { s in
+        .navigationDestination(item: $sub) { s in
             Group {
                 switch s {
                 case .past: EvadPastListsPage(close: { sub = nil })
@@ -293,6 +293,7 @@ struct EtelListPage: View {
                 }
             }
             .environment(store)
+            .vkPage()
         }
     }
 }

@@ -1001,7 +1001,7 @@ enum RecipeSheet: Identifiable {
 }
 
 /// The recipe whose page is open.
-struct RecipePageRef: Identifiable { let id: UUID }
+struct RecipePageRef: Identifiable, Hashable { let id: UUID }
 
 /// What the Kamra tab's sheet shows: a food, one of the four add routes, or „Pontosítom" on a food through one reader.
 enum KamraSheet: Identifiable {
@@ -1113,7 +1113,7 @@ struct EtelRoom: View {
 
     var body: some View {
         page
-            .fullScreenCover(item: $hetSub) { sub in
+            .navigationDestination(item: $hetSub) { sub in
                 Group {
                     switch sub {
                     case .menu:
@@ -1127,9 +1127,12 @@ struct EtelRoom: View {
                     }
                 }
                 .environment(evad)
+                .vkPage()
             }
-            .fullScreenCover(item: Binding(get: { [p = recipePage] in p }, set: { recipePage = $0 })) { ref in
+            .navigationDestination(item: $recipePage) { ref in
                 RecipeDetailPage(recipeId: ref.id, store: store, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
+                    .vkPage()
+                    .vkZoomPage(ref)
             }
             .onAppear {
                 guard !tookEntry, let e = roomEntry, e.hue == .fuel else { return }

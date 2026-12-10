@@ -278,6 +278,7 @@ struct EtelReceptek: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .vkZoomSource(RecipePageRef(id: r.id), radius: 22)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(r.name), \(etelSlotLabel(r.category)), \(huInt(Int(s.kcal.rounded()))) kilokalória, \(Int(s.p.rounded())) gramm fehérje adagonként"
                             + (etelPoints(r.fit).map { ", \($0) pont" } ?? ""))
