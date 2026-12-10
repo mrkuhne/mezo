@@ -41591,8 +41591,10 @@ components:
       required:
         - capturedAt
         - clientRef
-        - dayRating
         - planGoals
+      description: >-
+        Exactly one of dayRating (old phones, 1-5) or dayBalance (1-10,
+        mezo-r36n9.340) is required.
       properties:
         capturedAt:
           type: string
@@ -41609,6 +41611,20 @@ components:
           type: integer
           minimum: 1
           maximum: 5
+          nullable: true
+          description: Old phones; 1-5
+        dayBalance:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+          description: >-
+            "A nap mérlege" 1-10; stored as-is in the 20:00 check-in, the close
+            keeps ceil(dayBalance/2)
+        eveningCheckIn:
+          allOf:
+            - $ref: '#/components/schemas/DayCloseEveningCheckIn'
+          nullable: true
         goalText:
           type: string
           nullable: true
@@ -41630,6 +41646,94 @@ components:
           description: >-
             Client ref of the journal entry holding the evening transcript;
             resolved server-side.
+    DayCloseEveningCheckIn:
+      type: object
+      description: >-
+        The evening check-in answered in the close (mezo-r36n9.340). Merged into
+        the 20:00 slot; a field left out (null) keeps what the slot already
+        holds. Energy travels in eveningEnergy.
+      properties:
+        mood:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        stress:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        body:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        mental:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        motivation:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        hunger:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        craving:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        cravingKinds:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CravingKind'
+        digestion:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        connection:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        soreness:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        rested:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        pain:
+          type: boolean
+          nullable: true
+        painRegions:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/PainRegion'
+        painIntensity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        askedItems:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CheckInItemId'
+        quickExit:
+          type: boolean
+          nullable: true
     DayCloseResponse:
       type: object
       required:

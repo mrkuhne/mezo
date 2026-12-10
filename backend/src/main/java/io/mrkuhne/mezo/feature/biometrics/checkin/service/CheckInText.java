@@ -37,6 +37,32 @@ public final class CheckInText {
     private CheckInText() {
     }
 
+    /** {@link #render(CheckInEntity)} for a check-in read through the service (other features' view). */
+    public static String render(io.mrkuhne.mezo.api.dto.CheckInResponse r) {
+        CheckInEntity c = new CheckInEntity();
+        c.setEnergy(r.getEnergy());
+        c.setMood(r.getMood());
+        c.setStress(r.getStress());
+        c.setBody(r.getBody());
+        c.setMental(r.getMental());
+        c.setRested(r.getRested());
+        c.setSoreness(r.getSoreness());
+        c.setPain(r.getPain());
+        c.setPainRegions(r.getPainRegions() == null ? null
+            : r.getPainRegions().stream().map(x -> PainRegion.valueOf(x.name())).toList());
+        c.setPainIntensity(r.getPainIntensity());
+        c.setMotivation(r.getMotivation());
+        c.setHunger(r.getHunger());
+        c.setCraving(r.getCraving());
+        c.setCravingKinds(r.getCravingKinds() == null ? null
+            : r.getCravingKinds().stream().map(x -> CravingKind.valueOf(x.name())).toList());
+        c.setDigestion(r.getDigestion());
+        c.setConnection(r.getConnection());
+        c.setDayRating(r.getDayRating());
+        c.setQuickExit(Boolean.TRUE.equals(r.getQuickExit()));
+        return render(c);
+    }
+
     /** Every answered item, comma-separated; {@code ""} when nothing was answered. */
     public static String render(CheckInEntity c) {
         List<String> parts = new ArrayList<>();

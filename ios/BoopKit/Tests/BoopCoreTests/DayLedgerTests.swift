@@ -107,6 +107,16 @@ final class DayLedgerTests {
         #expect(reopened.ledger(for: "2026-11-09") == DayLedger(date: "2026-11-09"))
     }
 
+    @Test func lastCachedPlanForSlotLooksBackward() throws {
+        let store = LedgerStore(directory: dir)
+        store.cachePlans([CheckInPlanLite(slot: "10:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["energy"])], date: "2026-11-07")
+        store.cachePlans([CheckInPlanLite(slot: "10:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["mood"])], date: "2026-11-08")
+        store.cachePlans([CheckInPlanLite(slot: "14:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["pain"])], date: "2026-11-09")
+        store.cachePlans([CheckInPlanLite(slot: "10:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["hunger"])], date: "2026-11-12")
+        #expect(store.lastCachedPlan(slot: "10:00", before: "2026-11-10")?.items == ["mood"])
+        #expect(store.lastCachedPlan(slot: "06:30", before: "2026-11-10") == nil)
+    }
+
     @Test func sentCheckInNewerThanTheFetchStays() throws {
         let store = LedgerStore(directory: dir)
         let early = checkIn("06:30", 8, 0, energy: 5, pending: true)
@@ -189,5 +199,24 @@ final class DayLedgerTests {
         server.close?.journalText = "Jó nap volt."
         store.merge(server: server, fetchedAt: at(22, 5))
         #expect(store.ledger(for: date).close?.journalText == "Jó nap volt.")
+    }
+
+    /// Final review #1 (mezo-r36n9.340): the server's close knows only the 1–5 rating; after a refresh the balance
+    /// must come back from the evening check-in, or a later journal relink would send the rating and move it.
+    @Test func serverCloseGetsTheBalanceFromTheEveningCheckIn() {
+        let closeId = UUID(), journalId = UUID()
+        var local = DayLedger(date: date)
+        local.close = LedgerClose(id: closeId, capturedAt: at(21, 0), eveningEnergy: 6, dayRating: 4, journalId: journalId,
+                                  dayBalance: 7)
+        var server = DayLedger(date: date)
+        server.close = LedgerClose(id: closeId, capturedAt: at(21, 0), eveningEnergy: 6, dayRating: 4)
+        server.checkIns = [LedgerCheckIn(id: closeId, slot: "20:00", capturedAt: at(21, 0), values: ["energy": 6, "day": 7])]
+        let out = local.merged(with: server, fetchedAt: at(22, 0))
+        #expect(out.close?.dayBalance == 7)
+        #expect(out.close?.journalId == journalId)
+
+        var web = DayLedger(date: date)
+        web.close = LedgerClose(id: UUID(), capturedAt: at(21, 0), eveningEnergy: nil, dayRating: 3, web: true)
+        #expect(DayLedger(date: date).merged(with: web, fetchedAt: at(22, 0)).close?.dayBalance == nil)
     }
 }

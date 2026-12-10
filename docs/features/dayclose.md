@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -64,7 +64,7 @@ Contract fragment [`api/feature/dayclose/dayclose.yml`](../../api/feature/dayclo
 
 | Operation | Endpoint | Notes |
 |---|---|---|
-| `putDayClose` | `PUT /api/day-close/{date}` | body `DayCloseRequest` (`capturedAt`, `clientRef`, `dayRating` 1–5, `eveningEnergy` 1–10 nullable, `goalText`, `goalOutcome`, `planGoals[]`, `journalClientRef`); 400 outside the window |
+| `putDayClose` | `PUT /api/day-close/{date}` | body `DayCloseRequest` (`capturedAt`, `clientRef`, exactly one of `dayRating` 1–5 (old phones) or `dayBalance` 1–10 (`mezo-r36n9.340`), `eveningEnergy` 1–10 nullable, `eveningCheckIn` nullable (`DayCloseEveningCheckIn`: the evening items, pain + regions + intensity, craving kinds, `askedItems`, `quickExit`, merged into the 20:00 slot — a null field keeps what the slot holds), `goalText`, `goalOutcome`, `planGoals[]`, `journalClientRef`); 400 outside the window |
 | `getDayClose` | `GET /api/day-close/{date}` | 404 `DAY_CLOSE_NOT_FOUND` when not closed; web fallback |
 | `listDayCloses` | `GET /api/day-close?from&to` | newest first, Boop closes + web-only days; range ≤ `max-range-days` (92) else 400 |
 | `generateDayCloseLine` | `POST /api/day-close/{date}/line` | Boop's sentence about the closed day; 404 not closed, 503 model unavailable |
@@ -97,6 +97,7 @@ Contract first (`api/feature/dayclose/dayclose.yml`, `scripts/gen` regenerates D
 
 - **Dual-write is a bridge.** Readers of the evening (ritual recap, insights, proactive) still read the legacy stores; **`mezo-r36n9.26`** migrates them to `day_close` and retires the legacy writes. Until then `day_close` and the legacy rows must never disagree — the PUT writes both in one transaction.
 - **Transcript only in `journal_entry`** (`source = boop`); the web's `reflection_text` is never touched.
+- **„A nap mérlege” (`mezo-r36n9.340`).** A `dayBalance` close stores the balance as-is in the 20:00 check-in (`day` item) and `day_rating = ceil(dayBalance / 2)` on `day_close`, so every 1–5 reader keeps working; a request with neither or both is 400. Old phones still send `dayRating` (its ×2 goes to the check-in, as before).
 - **`dayRating` nullable** for web-closed days: Boop must not cite a rating the owner never gave.
 - **Window + 1 day ahead** accepted for a phone east of the owner zone (travel); a deliberately mis-dated tomorrow entry would be accepted, the `capturedAt` check still blocks a real-future capture.
 - Deferred minors: the 503 path has no companion-off test; the line is truncated mid-word; a soft-deleted row holding the unique key could 500 (pre-existing pattern).

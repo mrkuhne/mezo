@@ -33,7 +33,7 @@ class AdaptiveItemChooserTest {
     private final AdaptiveItemChooser chooser = new AdaptiveItemChooser(new CheckInPlanProperties(
         Map.of(), new CheckInPlanProperties.Adaptive(0.2, 14, Map.of(RESTED, "06:30", DAY, "20:00"),
             "Most azt figyeljük, hogyan alakul {item} — erről van a legkevesebb válaszod.",
-            "Ma ez a véletlen kérdés — így marad kiegyensúlyozott, amit rólad tanulunk.")));
+            "Ma ez a véletlen kérdés — így marad kiegyensúlyozott, amit rólad tanulunk.", true)));
 
     @Test
     void testChoose_shouldRespectPoolConstraints_whenDrawnManyTimesPerSlot() {

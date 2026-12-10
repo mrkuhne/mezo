@@ -57,6 +57,12 @@ final class RitmusEnvironment {
     @ObservationIgnored let dayMarks: DayMarksStore
     private(set) var marksTick = 0
     @ObservationIgnored var dayMarkersSource: (@Sendable (_ from: String, _ to: String) async throws -> [DayMarkerPayload])?
+    /// The check-in summary's server extras (mezo-r36n9.340): today's training readiness and Boop's live hypotheses.
+    @ObservationIgnored var readinessSource: (@Sendable () async throws -> ReadinessLite)?
+    @ObservationIgnored var readinessChoice: (@Sendable (_ choice: String) async throws -> ReadinessLite)?
+    @ObservationIgnored var patternsSource: (@Sendable () async throws -> [PatternLite])?
+    /// The last good extras per date, so a failed refresh still shows what was there.
+    @ObservationIgnored private var extrasCache: [String: SummaryExtras] = [:]
     func dayMarksChanged() { marksTick += 1 }
     /// Every local mark write bumps the generation and stamps its day/kind key, so a server read that started before the
     /// write never undoes it (`refreshDayMarks`).
@@ -374,13 +380,16 @@ final class RitmusEnvironment {
     static func relinkIfNeeded(_ item: OutboxItem, ledger: LedgerStore, outbox: Outbox) async {
         guard item.kind == .journal || item.kind == .voice else { return }
         if item.kind == .voice, RitmusPayload.decodeVoice(item.payload)?.target != .journal { return }
-        guard let close = ledger.ledger(for: item.date).close, close.journalId == item.id, let rating = close.dayRating else { return }
+        guard let close = ledger.ledger(for: item.date).close, close.journalId == item.id,
+              close.dayBalance != nil || close.dayRating != nil else { return }
         let waiting = await outbox.queue.contains { queued in
             queued.kind == .dayClose && queued.date == item.date
                 && RitmusPayload.decodeClose(queued.payload)?.journalClientRef == item.id
         }
         guard !waiting else { return }
-        let relink = DayClosePayload(clientRef: close.id, eveningEnergy: close.eveningEnergy, dayRating: rating,
+        // A phone close since mezo-r36n9.340 carries the 1–10 balance; an older one only its 1–5 rating.
+        let relink = DayClosePayload(clientRef: close.id, eveningEnergy: close.eveningEnergy,
+                                     dayRating: close.dayBalance == nil ? close.dayRating : nil, dayBalance: close.dayBalance,
                                      goalText: close.goalText, goalOutcome: close.goalOutcome,
                                      planGoals: close.planGoals ?? [], journalClientRef: item.id)
         try? await outbox.enqueue(OutboxItem(kind: .dayClose, date: item.date, capturedAt: close.capturedAt,
@@ -451,6 +460,12 @@ final class RitmusEnvironment {
             journal: { date in try await ritmus.journalLines(on: date) },
             supplementTaken: taken)
         env.dayMarkersSource = { from, to in try await ritmus.fetchDayMarkers(from: from, to: to) }
+        if let raw {
+            let extras = CheckinExtrasClient(raw: raw)
+            env.readinessSource = { try await extras.readiness() }
+            env.readinessChoice = { choice in try await extras.choose(choice) }
+            env.patternsSource = { try await extras.patterns() }
+        }
         SupplementTickHub.bind(env)
         env.attachChat(client: client)
         if let raw { env.attachChat2(api: .live(raw), stream: ChatStreamClient(raw: raw)) }
@@ -475,6 +490,13 @@ final class RitmusEnvironment {
     }
 
     var today: String { day(of: clock()) }
+
+    /// Noon of a `yyyy-MM-dd` day in the device zone (nil when it does not parse).
+    func dayDate(_ key: String) -> Date? {
+        let p = key.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12))
+    }
 
     /// Writes the check-in to the day (pending) and queues it. Throws when the phone could not keep it (disk).
     /// `kind` is `.checkInNote` for the follow-up carrying the sentence; it keeps the check-in's id and moment.
@@ -523,6 +545,36 @@ final class RitmusEnvironment {
     func isWaiting(_ id: UUID) async -> Bool { await outbox.pending.contains { $0.id == id } }
 
     func checkInLine(date: String, slot: String) async throws -> String { try await lineSource(date, slot) }
+
+    /// Readiness and hypotheses for the summary; a part that fails keeps its last good value for the date (or is
+    /// empty). Readiness is only today's, so another day gets none. Never throws.
+    func summaryExtras(date: String) async -> SummaryExtras {
+        var out = extrasCache[date] ?? SummaryExtras()
+        if date == today, let readinessSource, let r = try? await readinessSource() { out.readiness = r }
+        if let patternsSource, let p = try? await patternsSource() { out.patterns = p }
+        extrasCache[date] = out
+        return out
+    }
+
+    /// The summary's „Könnyebb edzés ma": `LIGHTEN` or `KEEP`, stored by the training's own day choice.
+    func chooseReadiness(_ choice: String, date: String) async -> ReadinessLite? {
+        guard let readinessChoice, let r = try? await readinessChoice(choice) else { return nil }
+        extrasCache[date, default: SummaryExtras()].readiness = r
+        return r
+    }
+
+    /// The seven days before `date`, each day's check-ins from the phone's ledger (days without one are left out).
+    func weekCheckIns(endingBefore date: String) -> [String: [LedgerCheckIn]] {
+        guard let end = dayDate(date) else { return [:] }
+        var out: [String: [LedgerCheckIn]] = [:]
+        for k in 1...7 {
+            guard let d = calendar.date(byAdding: .day, value: -k, to: end) else { continue }
+            let key = day(of: d)
+            let checkIns = ledger.ledger(for: key).checkIns
+            if !checkIns.isEmpty { out[key] = checkIns }
+        }
+        return out
+    }
 
     func snapshot(at date: Date) async -> CheckInSnapshotValue { await snapshotSource(date) }
 

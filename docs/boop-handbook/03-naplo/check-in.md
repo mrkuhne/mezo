@@ -6,36 +6,56 @@ allapot: Ellenőrzés
 hol: [iPhone app, Háttérrendszer, Apple Health]
 szulo: 00-attekintes
 szakasz: [B3]
-osszefoglalo: Fél perc, öt kérdés és egy napi kérdés — egy gyűrű húzásával válaszolsz, és net nélkül is menthető.
+osszefoglalo: Napszakhoz illő kérdések teljes képernyőn, mindegyikhez saját mozgó rajz és egy nagy tárcsa; a végén Boop hangulata, grafikonok és amit Boop tanult — net nélkül is menthető.
 ---
 
 ## Mit csinál
-Teljes képernyős kitöltés: minden kérdésnek saját színű, világító fejléce van a sötét alapon (az új sötét
-kinézet, 2026-12-07). Öt alapkérdés minden alkalommal: **energia, hangulat,
-feszültség, test, fejtisztaság**, majd **a nap kérdése** (lásd külön oldal).
+Négy bejelentkezés van egy nap: **reggel, délben, délután és este** (az esti a napzárás része, lásd ott). 2026-12-10
+óta mindegyik ugyanígy néz ki:
 
-- A válasz 1–10: **a nagy gyűrűt felfelé vagy lefelé húzod**, lépésenként egy finom rezgéssel; a gyűrű telítődése és a
-  közepén a szám mutatja az értéket (2026-12-07 óta; előtte egy gömb volt). Alatta: „Húzd fel vagy le · legutóbb 6 volt” (például).
-- Minden kérdés a mai utolsó válaszodról indul, így ami nem változott, az egyetlen „Tovább” koppintás.
+- **Minden kérdés egy teljes képernyő**: lassan úszó színes háttér a kérdés saját színeiben, fölötte a kérdés neve és
+  maga a kérdés, alatta **egy saját, kicsit mozgó rajz** (például egy telítődő elem az energiánál, egy nap és felhő a
+  hangulatnál, egy süti a sóvárgásnál), és **egy nagy tárcsa**: húzod vagy koppintasz, lépésenként egy finom rezgéssel.
+  A tárcsa két végén a két szélsőség („Üres” … „Tele”).
+- **Napszakhoz illő kérdések.** Mindig: energia, hangulat, feszültség, testi fáradtság, fejtisztaság, motiváció, éhség,
+  sóvárgás. Reggel még: kipihentség, izomláz, fájdalom. Délben: emésztés. Délután: emésztés, fájdalom.
+- **Fájdalom**: előbb „Fáj valami?” — *Nem* / *Igen*; igennél a testtájak és az erősség.
+  **Sóvárgás**: a fajtája is (Édes, Sós, Zsíros, Bármit).
+- Minden kérdés a mai utolsó válaszodról indul, így ami nem változott, az egy „Tovább”.
+- **Vissza**: a második kérdéstől bal felül egy nyíl visz az előző kérdésre (vagy húzd jobbra a képernyő bal széléről).
 - **Kihagyom** átugrik egy kérdést; a második kérdéstől jobb felül **„Most csak ennyi”** menti, amit eddig megadtál.
-- Mentés után: „MENTVE · 16:02 / Ráesett a görbére”, az energiagörbe az új pöttyel, a válaszok, „AZ ÓRÁD EKKOR”
-  (pulzus, HRV, lépés, alvás), egy opcionális mondat hanggal vagy írva, és Boop egy mondata.
 
-Megnyitható: az idővonal „Kitöltöm” gombjáról, a Forma gombról, a „+” lapról vagy egy értesítésből.
+**A végén** (a kitöltés jutalma):
+- **Boop hangulata**: Boop kis animált arca 15 hangulat egyikében (például „Nasira vágysz”, „Feszült vagy”,
+  „Lendületes vagy”), alatta egy mondat, miért — ha a heti átlagodtól eltér, azt is mondja (például: „8-as feszültség,
+  magasabb a heti 5-ös átlagodnál.”). Fölötte a nap négy pillanata kis csíkokkal; ha mind a négy kész, felragyog.
+- **Boop mondata** a mostani állapotodról.
+- **Grafikonok, képernyőről képernyőre lapozva** (az energiánál nyit, a szomszédok kilátszanak): a mai pöttyök, a várható
+  energiagörbe és a heti átlag szaggatott vonallal. Egy pöttyre koppintva látod, mit válaszoltál akkor.
+- **Kártyák**: amit most kiszámoltunk (terhelés, forma, mi változott a héten a legtöbbet), amit Boop épp tanul rólad
+  (milyen közel van egy megállapításhoz), és ha van, egy javaslat mára (könnyítsünk az edzésen? / a nap átrendezése),
+  amit egy koppintással elfogadsz vagy elutasítasz.
+- Egy opcionális mondat hanggal vagy írva, és *Kész*.
+
+Megnyitható: az idővonal „Kitöltöm” gombjáról, a Forma gombról, a „+” lapról, a Napló „Mai négy” sávjáról vagy egy
+értesítésből.
 
 ## Hogyan működik
 1. A telefon dönti el a napszakot a saját órája szerint: 10 előtt reggel, 10:00–14:30 dél, utána délután.
-2. Ha az adott napszak már ki van töltve, egy csendes sor kérdez: „A délit már kitöltötted 12:40-kor — felülírod?”.
+2. A kérdések listáját a szerver adja napszakonként; ha nincs net, a telefon az utoljára kapott listát használja.
+3. Ha az adott napszak már ki van töltve, egy csendes sor kérdez: „A délit már kitöltötted 12:40-kor — felülírod?”.
    Egy kitöltés sosem csúszik át másik napszakba.
-3. Mentéskor a telefon kiszámolja a **biomarker-pillanatképet** (lásd külön oldal), és mindent a kimenő sorba tesz.
-4. A szerver a meglévő check-in rendszerbe ír (napszakonként egy sor, felülírva), a rögzítés idejével. Legfeljebb 7
+4. Mentéskor a telefon kiszámolja a **biomarker-pillanatképet** (lásd külön oldal), és mindent a kimenő sorba tesz.
+5. A szerver a meglévő check-in rendszerbe ír (napszakonként egy sor, felülírva), a rögzítés idejével. Legfeljebb 7
    nappal korábbi nap fogadható el; jövőbeli nem.
-5. Az utólagos mondat a kitöltés megjegyzéseként kerül mellé.
+6. Boop hangulatát és a mondatát a telefon számolja a válaszokból (a fájdalom és a sóvárgás előbbre való, mint a
+   jó közérzet); a javaslat a meglévő edzéskönnyítő és naprendező rendszerből jön, új számítás nincs.
 
 ## Miért így
-- Öt állandó kérdés + egy változó (a tulajdonos választotta a 3 kérdéses forgatás helyett): folytonos görbék, kb. 30 mp.
-  Augusztus–októberben is mindig kitöltötte az alapkérdéseket.
-- Húzás koppintás helyett: a Napkelte gömb mozdulata, a tulajdonos a mintán választotta.
+- Több kérdés, de napszakhoz illesztve (tulajdonos, 2026-12-10): így minden napszakból teljes görbék lesznek, és
+  Boop tanulni tud belőlük; a mai utolsó válasz miatt mégis gyors.
+- A rajzok és a nagy tárcsa a szimulátoros mintán dőltek el („nagyon tetszenek … legyen mindegyiknek saját”).
+- A „nap kérdése” megszűnt: minden napszak a teljes saját listáját kérdezi.
 - A webes app és minden meglévő olvasó tovább működik, mert ugyanabba a táblába írunk.
 
 ## Beállítások
@@ -59,4 +79,5 @@ a fejléc „PÓTLÁS · TEGNAP · DÉL”, a kérdések fölött „Ahogy akkor
 legyen. A mai elfelejtett reggeli check-in is pótolható a Napló „Ma” sorából, 10 óra után. Egy hétre visszamenőleg.
 
 ## Mi marad ki
-A napszakok kézi kiválasztása a mai kitöltésnél — a telefon órája dönt; a pótlásnál a Napló napja és pillanata.
+- A terhelés és a regeneráció számítása nem változott ezzel (tulajdonos, 2026-12-10).
+- A napszakok kézi kiválasztása a mai kitöltésnél — a telefon órája dönt; a pótlásnál a Napló napja és pillanata.

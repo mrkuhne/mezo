@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.biometrics.checkin.service;
 
 import io.mrkuhne.mezo.api.dto.CheckInItemId;
+import io.mrkuhne.mezo.api.dto.DayCloseEveningCheckIn;
 import io.mrkuhne.mezo.api.dto.CheckInResponse;
 import io.mrkuhne.mezo.api.dto.CheckInSnapshot;
 import io.mrkuhne.mezo.api.dto.SaveCheckInRequest;
@@ -106,6 +107,16 @@ public class CheckInService {
      */
     public CheckInResponse mergeEvening(UUID owner, LocalDate date, Integer energy, Integer dayRating10,
                                         Instant capturedAt) {
+        return mergeEvening(owner, date, energy, dayRating10, capturedAt, null);
+    }
+
+    /**
+     * As above, plus the evening check-in answered in the close (mezo-r36n9.340): every non-null answer of
+     * {@code set} is written to the slot, a null leaves the slot's value as it is; {@code askedItems} = the set's
+     * plus {@code day}.
+     */
+    public CheckInResponse mergeEvening(UUID owner, LocalDate date, Integer energy, Integer dayRating10,
+                                        Instant capturedAt, DayCloseEveningCheckIn set) {
         requireInWindow(date);
         Instant savedAt = capturedAt == null ? clock().instant() : capturedAt;
         requireNotAhead(savedAt);
@@ -120,11 +131,46 @@ public class CheckInService {
             e.setState(STATE_DONE);
             e.setEnergy(energy);
             e.setDayRating(dayRating10);
+            if (set != null) {
+                applyEveningSet(e, set);
+            }
             e.setSavedAt(savedAt);
             CheckInEntity saved = repository.saveAndFlush(e);
             eventPublisher.publishEvent(new CheckInSavedEvent(owner, date));
             return toResponse(saved, snapshotRepository.findByCheckInId(saved.getId()).orElse(null));
         });
+    }
+
+    private void applyEveningSet(CheckInEntity e, DayCloseEveningCheckIn set) {
+        setIfGiven(set.getMood(), e::setMood);
+        setIfGiven(set.getStress(), e::setStress);
+        setIfGiven(set.getBody(), e::setBody);
+        setIfGiven(set.getMental(), e::setMental);
+        setIfGiven(set.getMotivation(), e::setMotivation);
+        setIfGiven(set.getHunger(), e::setHunger);
+        setIfGiven(set.getCraving(), e::setCraving);
+        setIfGiven(mapper.toCravingKinds(set.getCravingKinds()), e::setCravingKinds);
+        setIfGiven(set.getDigestion(), e::setDigestion);
+        setIfGiven(set.getConnection(), e::setConnection);
+        setIfGiven(set.getSoreness(), e::setSoreness);
+        setIfGiven(set.getRested(), e::setRested);
+        setIfGiven(set.getPain(), e::setPain);
+        setIfGiven(mapper.toPainRegions(set.getPainRegions()), e::setPainRegions);
+        setIfGiven(set.getPainIntensity(), e::setPainIntensity);
+        if (set.getAskedItems() != null) {
+            java.util.LinkedHashSet<String> asked = new java.util.LinkedHashSet<>(mapper.toItemIds(set.getAskedItems()));
+            asked.add(CheckInItemId.DAY.getValue());
+            e.setAskedItems(List.copyOf(asked));
+        }
+        if (set.getQuickExit() != null) {
+            e.setQuickExit(set.getQuickExit());
+        }
+    }
+
+    private static <T> void setIfGiven(T value, java.util.function.Consumer<T> setter) {
+        if (value != null) {
+            setter.accept(value);
+        }
     }
 
     private CheckInResponse write(UUID createdBy, SaveCheckInRequest req, Instant savedAt,

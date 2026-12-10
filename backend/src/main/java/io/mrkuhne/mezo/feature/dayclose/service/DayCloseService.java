@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.dayclose.service;
 
 import io.mrkuhne.mezo.api.dto.CheckInResponse;
+import io.mrkuhne.mezo.api.dto.DayCloseEveningCheckIn;
 import io.mrkuhne.mezo.api.dto.DayCloseRequest;
 import io.mrkuhne.mezo.api.dto.DayCloseResponse;
 import io.mrkuhne.mezo.api.dto.IntentionDayResponse;
@@ -124,10 +125,20 @@ public class DayCloseService {
         if (closedAt.isAfter(clock().instant().plus(MAX_CAPTURED_AHEAD))) {
             throw fieldError("capturedAt");
         }
-        Integer rating = req.getDayRating();
-        if (rating == null || rating < 1 || rating > 5) {
+        // mezo-r36n9.340: exactly one of the old 1–5 rating or the 1–10 day balance; the close keeps 1–5.
+        Integer balance = req.getDayBalance();
+        Integer given = req.getDayRating();
+        if ((balance == null) == (given == null)) {
             throw fieldError("dayRating");
         }
+        if (balance != null && (balance < 1 || balance > 10)) {
+            throw fieldError("dayBalance");
+        }
+        if (given != null && (given < 1 || given > 5)) {
+            throw fieldError("dayRating");
+        }
+        int rating = balance != null ? (balance + 1) / 2 : given;
+        int rating10 = balance != null ? balance : given * 2;
         Integer energy = req.getEveningEnergy();
         if (energy != null && (energy < 1 || energy > 10)) {
             throw fieldError("eveningEnergy");
@@ -152,7 +163,7 @@ public class DayCloseService {
         row.setUpdatedAt(clock().instant().truncatedTo(ChronoUnit.MICROS));
         DayCloseEntity saved = repository.saveAndFlush(row);
 
-        writeLegacy(owner, date, closedAt, rating, energy, outcome);
+        writeLegacy(owner, date, closedAt, rating10, energy, outcome, req.getEveningCheckIn());
         eventPublisher.publishEvent(new DayClosedEvent(owner, date));
         return mapper.toResponse(saved, journalText(owner, saved.getJournalEntryId()));
     }
@@ -234,7 +245,12 @@ public class DayCloseService {
             .filter(c -> STATE_DONE.equals(c.getState()) && c.getSlotTime().compareTo(slot) < 0)
             .sorted(Comparator.comparing(CheckInResponse::getSlotTime))
             .toList();
-        return cachedLine(owner, lineWriter.checkInPrompt(current, earlier));
+        List<CheckInResponse> week = new java.util.ArrayList<>();
+        for (int d = 1; d <= 7; d++) {
+            checkIns.listForDay(owner, date.minusDays(d)).stream()
+                .filter(c -> STATE_DONE.equals(c.getState())).forEach(week::add);
+        }
+        return cachedLine(owner, lineWriter.checkInPrompt(current, earlier, week));
     }
 
     private String cachedLine(UUID owner, Prompt prompt) {
@@ -252,8 +268,8 @@ public class DayCloseService {
             row.getGoalText(), row.getGoalOutcome(), mapper.readPlanGoals(row.getPlanGoals())));
     }
 
-    private void writeLegacy(UUID owner, LocalDate date, Instant closedAt, int rating, Integer energy,
-                             String outcome) {
+    private void writeLegacy(UUID owner, LocalDate date, Instant closedAt, int rating10, Integer energy,
+                             String outcome, DayCloseEveningCheckIn eveningSet) {
         IntentionService intentionService = intention.getIfAvailable();
         if (outcome != null && intentionService != null) {
             intentionService.reflect(owner, date, toReflection(outcome));
@@ -264,7 +280,7 @@ public class DayCloseService {
         }
         Integer eveningEnergy = energy != null ? energy : eveningCheckIn(owner, date)
             .map(CheckInResponse::getEnergy).orElse(null);
-        checkIns.mergeEvening(owner, date, eveningEnergy, rating * 2, closedAt);
+        checkIns.mergeEvening(owner, date, eveningEnergy, rating10, closedAt, eveningSet);
     }
 
     /** A day closed on the web: the ritual row says closed; the rest comes from the legacy evening stores. */

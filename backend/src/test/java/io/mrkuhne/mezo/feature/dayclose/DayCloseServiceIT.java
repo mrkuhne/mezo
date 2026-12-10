@@ -3,10 +3,13 @@ package io.mrkuhne.mezo.feature.dayclose;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.mrkuhne.mezo.api.dto.CheckInItemId;
 import io.mrkuhne.mezo.api.dto.CreateJournalEntryRequest;
+import io.mrkuhne.mezo.api.dto.DayCloseEveningCheckIn;
 import io.mrkuhne.mezo.api.dto.DayClosePlanGoal;
 import io.mrkuhne.mezo.api.dto.DayCloseRequest;
 import io.mrkuhne.mezo.api.dto.DayCloseResponse;
+import io.mrkuhne.mezo.api.dto.PainRegion;
 import io.mrkuhne.mezo.feature.biometrics.checkin.config.OwnerZoneProperties;
 import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInService;
 import io.mrkuhne.mezo.feature.dayclose.service.DayCloseService;
@@ -288,5 +291,72 @@ class DayCloseServiceIT extends AbstractIntegrationTest {
         assertThat(list).extracting(DayCloseResponse::getDate).containsExactly(today, today.minusDays(2));
         assertThat(list).extracting(DayCloseResponse::getSource)
             .containsExactly(DayCloseResponse.SourceEnum.BOOP, DayCloseResponse.SourceEnum.WEB);
+    }
+
+    // --- mezo-r36n9.340: the full evening set and the 1–10 day balance -----------------------------------
+
+    private DayCloseRequest balanceRequest(int balance, Integer energy, DayCloseEveningCheckIn set) {
+        return request(1, energy, null).dayRating(null).dayBalance(balance).eveningCheckIn(set);
+    }
+
+    @Test
+    void closeWithDayBalanceDerivesRating() {
+        assertThat(service.put(user, today, balanceRequest(7, 6, null)).getDayRating()).isEqualTo(4);
+        assertThat(row("select day_rating from check_in where created_by = ? and date = ? and slot_time = '20:00'",
+            user, today).get("day_rating")).isEqualTo(7);
+        assertThat(service.put(user, today, balanceRequest(10, 6, null)).getDayRating()).isEqualTo(5);
+        assertThat(service.put(user, today, balanceRequest(1, 6, null)).getDayRating()).isEqualTo(1);
+    }
+
+    @Test
+    void eveningSetLandsInEveningSlot() {
+        DayCloseEveningCheckIn set = new DayCloseEveningCheckIn().mood(6).digestion(4).connection(8)
+            .pain(true).painRegions(List.of(PainRegion.TERD)).painIntensity(3)
+            .askedItems(List.of(CheckInItemId.ENERGY, CheckInItemId.MOOD, CheckInItemId.DIGESTION,
+                CheckInItemId.CONNECTION, CheckInItemId.PAIN))
+            .quickExit(false);
+
+        service.put(user, today, balanceRequest(8, 5, set));
+
+        Map<String, Object> evening = row("select energy, mood, digestion, connection, pain, pain_intensity, day_rating,"
+            + " asked_items::text as asked from check_in where created_by = ? and date = ? and slot_time = '20:00'",
+            user, today);
+        assertThat(evening.get("energy")).isEqualTo(5);
+        assertThat(evening.get("mood")).isEqualTo(6);
+        assertThat(evening.get("digestion")).isEqualTo(4);
+        assertThat(evening.get("connection")).isEqualTo(8);
+        assertThat(evening.get("pain")).isEqualTo(true);
+        assertThat(evening.get("pain_intensity")).isEqualTo(3);
+        assertThat(evening.get("day_rating")).isEqualTo(8);
+        assertThat(evening.get("asked").toString()).contains("connection", "day");
+    }
+
+    @Test
+    void quickExitKeepsEarlierSlotFields() {
+        service.put(user, today, balanceRequest(6, 5, new DayCloseEveningCheckIn().mood(6).stress(3)));
+        service.put(user, today, balanceRequest(6, 4, new DayCloseEveningCheckIn().quickExit(true)
+            .askedItems(List.of(CheckInItemId.ENERGY))));
+
+        Map<String, Object> evening = row("select energy, mood, stress, quick_exit from check_in where created_by = ?"
+            + " and date = ? and slot_time = '20:00'", user, today);
+        assertThat(evening.get("energy")).isEqualTo(4);
+        assertThat(evening.get("mood")).isEqualTo(6);
+        assertThat(evening.get("stress")).isEqualTo(3);
+        assertThat(evening.get("quick_exit")).isEqualTo(true);
+    }
+
+    @Test
+    void oldPhoneDayRatingStillWorks() {
+        service.put(user, today, request(4, 7, null));
+        assertThat(row("select day_rating from check_in where created_by = ? and date = ? and slot_time = '20:00'",
+            user, today).get("day_rating")).isEqualTo(8);
+    }
+
+    @Test
+    void bothOrNeitherRatingIs400() {
+        assertThatThrownBy(() -> service.put(user, today, request(4, 7, null).dayBalance(8)))
+            .isInstanceOf(SystemRuntimeErrorException.class);
+        assertThatThrownBy(() -> service.put(user, today, request(4, 7, null).dayRating(null)))
+            .isInstanceOf(SystemRuntimeErrorException.class);
     }
 }

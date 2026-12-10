@@ -426,22 +426,24 @@ final class RitmusClientTests {
         await #expect(throws: RitmusFetchError.offline) { try await ritmus.fetchDay(date) }
     }
 
-    @Test func fetchPlansCoversAllThreeSlots() async throws {
-        stub.on("getCheckInPlan", .json(200, #"{"items":[],"adaptive":{"id":"rested","label":"Kipihentség","question":"?","kind":"SCALE","why":"Rég kérdeztem.","reason":"NEED"}}"#))
+    @Test func fetchPlansCoversAllFourSlotsWithTheirItems() async throws {
+        stub.on("getCheckInPlan", .json(200, #"{"items":[{"id":"energy","label":"x","question":"?","low":"a","high":"b","kind":"SCALE"},{"id":"rested","label":"x","question":"?","low":"a","high":"b","kind":"SCALE"}]}"#))
+        stub.on("getCheckInPlan", .json(200, #"{"items":[{"id":"digestion","label":"x","question":"?","low":"a","high":"b","kind":"SCALE"}]}"#))
         stub.on("getCheckInPlan", .json(200, #"{"items":[]}"#))
-        stub.on("getCheckInPlan", .json(200, #"{"items":[],"adaptive":{"id":"hunger","label":"Éhség","question":"?","kind":"SCALE","why":"Délután éhes vagy.","reason":"RANDOM"}}"#))
+        stub.on("getCheckInPlan", .json(200, #"{"items":[{"id":"day","label":"x","question":"?","low":"a","high":"b","kind":"SCALE"}]}"#))
         let plans = try await ritmus.fetchPlans(date)
-        #expect(plans["06:30"] == CheckInPlanLite(slot: "06:30", adaptiveItem: "rested", adaptiveWhy: "Rég kérdeztem."))
-        #expect(plans["10:00"] == CheckInPlanLite(slot: "10:00", adaptiveItem: nil, adaptiveWhy: nil))
-        #expect(plans["14:00"]?.adaptiveItem == "hunger")
+        #expect(plans["06:30"] == CheckInPlanLite(slot: "06:30", adaptiveItem: nil, adaptiveWhy: nil, items: ["energy", "rested"]))
+        #expect(plans["10:00"]?.items == ["digestion"])
+        #expect(plans["14:00"]?.items == [])
+        #expect(plans["20:00"]?.items == ["day"])
         #expect(stub.sent.map(\.path).allSatisfy { $0.contains("slotTime=") && $0.contains("date=2026-11-10") })
     }
 
     @Test @MainActor func refreshPlansCachesInTheLedgerStore() async throws {
-        for _ in 0..<3 { stub.on("getCheckInPlan", .json(200, #"{"items":[]}"#)) }
+        for _ in 0..<4 { stub.on("getCheckInPlan", .json(200, #"{"items":[]}"#)) }
         let store = LedgerStore(directory: dir.appendingPathComponent("ledger"))
         try await ritmus.refreshPlans(date, into: store)
-        #expect(Set(store.ledger(for: date).plans.keys) == ["06:30", "10:00", "14:00"])
+        #expect(Set(store.ledger(for: date).plans.keys) == ["06:30", "10:00", "14:00", "20:00"])
     }
 
     @Test func lineReturnsTheSentenceAnd503IsUnavailable() async throws {

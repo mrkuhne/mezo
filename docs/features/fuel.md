@@ -705,6 +705,8 @@ When Slice C lands, add MSW handlers so real-mode hook tests exercise `fuelApi`,
 
 ## 9. Decisions, gotchas & deferred
 
+- **Even nutrition mode on a kímélő maintenance day** (`mezo-r36n9.317`): `DayTargetProjector.even` adds a negative daily energy balance back to the week's kcal (a surplus stays), so the served target is maintenance, still floored at BMR.
+
 - **Photo drafts use OpenAI (2026-11-24, `mezo-h38eq`).** `MealAiDraftService` still sends the ephemeral image through its `MealDraftLlm` port and runs the same deterministic validation and pantry matching. The companion's shared `VISION` route now serves it with `gpt-5.6-luna` in production ([ADR 0059](../decisions/0059-route-vision-to-openai.md)); this also covers recipe and pantry-label extraction. It replaces the exhausted Gemini route, which answered `402` before the draft could be built. The iPhone and meal API did not change.
 - **Web screens retired 2026-11-19 (#52, mezo-r36n9.97.3).** The web app was switched off; the frontend paths this doc used to list are in git history.
 - **Folyadék F5 (`mezo-n4wf5.5`, 2026-10-12) — gotchas paid for in this slice** (lessons F5.1–F5.17 in the [style bible](../design_2.0/2026-10-09-folyadek-style-bible.md) appendix):

@@ -36,7 +36,7 @@ class CheckInPlanServiceFallbackTest {
             CheckInItem.STRESS, CheckInItem.BODY, CheckInItem.MENTAL, CheckInItem.SORENESS, CheckInItem.PAIN,
             CheckInItem.CRAVING, CheckInItem.DIGESTION, CheckInItem.CONNECTION, CheckInItem.DAY))),
         new CheckInPlanProperties.Adaptive(0.0, 14, Map.of(CheckInItem.RESTED, "06:30", CheckInItem.DAY, "20:00"),
-            GENERIC, RANDOM));
+            GENERIC, RANDOM, true));
 
     @Test
     void testPlan_shouldUseSpecificSourcesOnly_whenAnyWantsSomething() {

@@ -4122,15 +4122,16 @@
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.340": {
-    "tipus": "Funkció",
-    "szakasz": "Újratervezés",
-    "szulo": "mezo-r36n9",
     "cim": "A napi négy bejelentkezés újratervezése",
+    "tipus": "Funkció",
+    "szakasz": "B3 Napi ritmus",
     "terulet": [
+      "Ma",
       "Napló"
     ],
-    "mit_kapsz": "Új kérdéssor és kinézet a napi négy bejelentkezéshez, összegzővel és a Naplóban.",
-    "session": "Boop — napi bejelentkezések"
+    "mit_kapsz": "Mind a négy bejelentkezés több, napszakhoz illő kérdést tesz fel, szép animált képernyőkön; utána egy jutalmazó összegző oldal Boop reakciójával és azzal, mit számoltunk belőle; a Naplóban látod, melyik kész és melyik maradt ki.",
+    "session": "Daily check-in kérdések és UX",
+    "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.333": {
     "tipus": "Feladat",

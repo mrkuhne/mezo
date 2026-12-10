@@ -71,10 +71,13 @@ public struct LedgerClose: Codable, Equatable, Identifiable, Sendable {
     public var boopLine: String?
     /// Closed in the web app (the server's `source: web` — read from the legacy stores; may lack a rating).
     public var web: Bool?
+    /// „A nap mérlege" 1–10 as given on this phone (mezo-r36n9.340); a server close has it in its `20:00` check-in.
+    public var dayBalance: Int?
 
     public init(id: UUID, capturedAt: Date, eveningEnergy: Int?, dayRating: Int?, goalText: String? = nil,
                 goalOutcome: String? = nil, journalId: UUID? = nil, pending: Bool = false, planGoals: [PlanGoalPayload]? = nil,
-                journalText: String? = nil, boopLine: String? = nil, web: Bool? = nil) {
+                journalText: String? = nil, boopLine: String? = nil, web: Bool? = nil, dayBalance: Int? = nil) {
+        self.dayBalance = dayBalance
         self.id = id; self.capturedAt = capturedAt; self.eveningEnergy = eveningEnergy; self.dayRating = dayRating
         self.goalText = goalText; self.goalOutcome = goalOutcome; self.journalId = journalId; self.pending = pending
         self.planGoals = planGoals; self.journalText = journalText; self.boopLine = boopLine; self.web = web
@@ -150,6 +153,12 @@ public struct DayLedger: Codable, Equatable, Sendable {
             fresh.journalId = linked
             out.close = fresh
         }
+        // The server's close carries only the 1–5 rating; „A nap mérlege" 1–10 lives in the evening check-in's `day`
+        // (mezo-r36n9.340). Without it a later journal relink would resend the rating and move the balance.
+        if !keepLocalClose, out.close?.dayBalance == nil, out.close?.web != true,
+           let day = out.checkIns.last(where: { $0.slot == "20:00" })?.values["day"] {
+            out.close?.dayBalance = day
+        }
         let linkedJournal = (out.close?.journalText ?? "").isEmpty ? out.close?.journalId : nil
         let keptJournal = journal.filter {
             $0.pending || $0.id == linkedJournal || (!serverJournalIds.contains($0.id) && $0.capturedAt > fetchedAt)
@@ -221,6 +230,11 @@ public final class LedgerStore {
         }
     }
 
+    /// Takes a slot's check-in back out (an evening close the phone could not keep is undone).
+    public func removeCheckIn(slot: String, date: String) throws {
+        try update(date) { $0.checkIns.removeAll { $0.slot == slot } }
+    }
+
     public func setGoal(_ goal: LedgerGoal?, date: String) throws { try update(date) { $0.goal = goal } }
 
     public func setClose(_ close: LedgerClose?, date: String) throws { try update(date) { $0.close = close } }
@@ -240,6 +254,12 @@ public final class LedgerStore {
     }
 
     // Background updates: nobody can react to a write failure here; it is logged and the state stays in memory.
+
+    /// The most recent plan cached for `slot` on a day before `date` (the second fallback of the question set).
+    public func lastCachedPlan(slot: String, before date: String) -> CheckInPlanLite? {
+        days.keys.filter { $0 < date }.sorted(by: >).lazy.compactMap { self.days[$0]?.plans[slot] }
+            .first { $0.items != nil }
+    }
 
     public func cachePlans(_ plans: [CheckInPlanLite], date: String) {
         try? update(date) { day in for plan in plans { day.plans[plan.slot] = plan } }

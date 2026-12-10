@@ -78,7 +78,7 @@ final class CheckinFlowTests {
         let flow = CheckinFlow(env: environment())
         #expect(flow.current.key == "energy")
         #expect(!flow.canQuickExit)                 // "Most csak ennyi" only from the second item
-        flow.beginSwipe(); _ = flow.swipe(dy: -26); flow.endSwipe()   // one step up: 6
+        flow.setValue(6)
         await flow.next()                           // Tovább
         #expect(flow.current.key == "mood")
         #expect(flow.canQuickExit)
@@ -91,6 +91,7 @@ final class CheckinFlowTests {
         #expect(p.askedItems == ["energy", "mood"])
         #expect(p.quickExit)
         #expect(p.slot == "14:00")
+        #expect(p.adaptiveItem == nil)
         #expect(p.snapshot?.hrBpm == 78)
         #expect(flow.saved != nil)
     }
@@ -115,7 +116,7 @@ final class CheckinFlowTests {
         #expect(env.ledger.ledger(for: "2026-11-12").checkIns.isEmpty)
     }
 
-    @Test func unchangedItemNeedsNoSwipe() async throws {
+    @Test func unchangedItemNeedsNoTouch() async throws {
         let env = environment()
         try env.ledger.saveCheckIn(LedgerCheckIn(id: UUID(), slot: "10:00", capturedAt: Self.at(12, 40),
                                                  values: ["energy": 6, "mood": 7]), date: "2026-11-12")
@@ -134,10 +135,12 @@ final class CheckinFlowTests {
     @Test func skippedItemNotSent() async throws {
         let flow = CheckinFlow(env: environment())
         await flow.next()                           // energy 5
-        flow.beginSwipe(); _ = flow.swipe(dy: 52); flow.endSwipe()    // mood swiped to 3 …
+        flow.setValue(3)                            // mood set to 3 …
         #expect(flow.value == 3)
         await flow.skip()                           // … then Kihagyom
-        while flow.saved == nil { await flow.next() }
+        while flow.saved == nil {
+            if flow.painStage == .gate && flow.current.kind == .pain { await flow.answerPain(false) } else { await flow.next() }
+        }
         let p = try #require(await payloads().first)
         #expect(p.values["mood"] == nil)
         #expect(p.values["energy"] == 5)
@@ -145,17 +148,32 @@ final class CheckinFlowTests {
         #expect(!p.quickExit)
     }
 
-    @Test func swipeIsClampedAndCountsSteps() {
+    /// mezo-r36n9.340: the back arrow returns to the previous item with the answer given there.
+    @Test func backRestoresTheAnswerGiven() async throws {
         let flow = CheckinFlow(env: environment())
-        flow.beginSwipe()
-        #expect(flow.swipe(dy: -12) == false)       // under half a step: no change, no haptic
-        #expect(flow.swipe(dy: -40) == true)        // 1.5 steps rounds to 2: 7
-        #expect(flow.value == 7)
-        _ = flow.swipe(dy: -400)
+        #expect(!flow.canGoBack)
+        flow.setValue(8)
+        await flow.next()
+        flow.setValue(3)
+        flow.back()
+        #expect(flow.current.key == "energy" && flow.value == 8)
+        await flow.next()
+        #expect(flow.current.key == "mood" && flow.value == 3)   // the unconfirmed mood comes back too
+    }
+
+    @Test func setValueIsClamped() {
+        let flow = CheckinFlow(env: environment())
+        flow.setValue(14)
         #expect(flow.value == 10)
-        _ = flow.swipe(dy: 400)
+        flow.setValue(-2)
         #expect(flow.value == 1)
-        flow.endSwipe()
+    }
+
+    /// The slot's items follow the server's plan (spec §5.1): délután asks the eight plus digestion and pain.
+    @Test func afternoonAsksTheServerSet() {
+        let flow = CheckinFlow(env: environment())
+        #expect(flow.questions.map(\.key) == ["energy", "mood", "stress", "body", "mental", "motivation", "hunger", "craving",
+                                              "digestion", "pain"])
     }
 
     // MARK: - Slots (spec §7.2)
@@ -170,7 +188,7 @@ final class CheckinFlowTests {
         clock.set(Self.at(13, 10))
         let second = CheckinFlow(env: env)
         #expect(second.overwriteNotice == "A délit már kitöltötted 12:40-kor — felülírod?")
-        second.beginSwipe(); _ = second.swipe(dy: 78); second.endSwipe()  // 5 → 2
+        second.setValue(2)
         await second.next(); await second.quickExit()
 
         let day = env.ledger.ledger(for: "2026-11-12")
@@ -181,20 +199,21 @@ final class CheckinFlowTests {
 
     // MARK: - Item kinds (spec §5.2)
 
+    private func toPain(_ flow: CheckinFlow) async {
+        while flow.current.key != "pain" { await flow.next() }
+    }
+
     @Test func painQuestionShowsGateThenRegions() async throws {
-        let env = environment()
-        env.ledger.cachePlans([CheckInPlanLite(slot: "14:00", adaptiveItem: "pain", adaptiveWhy: "Tegnap fájt a térded.")],
-                              date: "2026-11-12")
-        let flow = CheckinFlow(env: env)
-        for _ in 0..<5 { await flow.next() }
-        #expect(flow.current.key == "pain")
-        #expect(flow.current.why == "Tegnap fájt a térded.")
+        let flow = CheckinFlow(env: environment())
+        await toPain(flow)
         #expect(flow.painStage == .gate)
+        await flow.next()                                             // Tovább does nothing at the gate
+        #expect(flow.current.key == "pain" && flow.saved == nil)
         await flow.answerPain(true)
         #expect(flow.painStage == .details)
         #expect(flow.current.options.map(\.id).contains("TERD"))
         flow.toggleOption("TERD")
-        flow.beginSwipe(); _ = flow.swipe(dy: -52); flow.endSwipe()   // intensity 7
+        flow.setValue(7)                                              // intensity 7
         #expect(flow.isLast)
         await flow.next()                                             // Kész
 
@@ -203,15 +222,12 @@ final class CheckinFlowTests {
         #expect(p.painRegions == ["TERD"])
         #expect(p.painIntensity == 7)
         #expect(p.values["pain"] == nil)
-        #expect(p.adaptiveItem == "pain")
         #expect(p.askedItems.last == "pain")
     }
 
     @Test func painNoMovesOnWithoutDetails() async throws {
-        let env = environment()
-        env.ledger.cachePlans([CheckInPlanLite(slot: "14:00", adaptiveItem: "pain", adaptiveWhy: nil)], date: "2026-11-12")
-        let flow = CheckinFlow(env: env)
-        for _ in 0..<5 { await flow.next() }
+        let flow = CheckinFlow(env: environment())
+        await toPain(flow)
         await flow.answerPain(false)                // last item: "Nem" saves
         let p = try #require(await payloads().first)
         #expect(p.pain == false)
@@ -220,13 +236,12 @@ final class CheckinFlowTests {
     }
 
     @Test func cravingKeepsScaleAndKinds() async throws {
-        let env = environment()
-        env.ledger.cachePlans([CheckInPlanLite(slot: "14:00", adaptiveItem: "craving", adaptiveWhy: nil)], date: "2026-11-12")
-        let flow = CheckinFlow(env: env)
-        for _ in 0..<5 { await flow.next() }
+        let flow = CheckinFlow(env: environment())
+        while flow.current.key != "craving" { await flow.next() }
         #expect(flow.current.kind == .craving)
         flow.toggleOption("EDES"); flow.toggleOption("SOS"); flow.toggleOption("SOS")
         await flow.next()
+        await flow.quickExit()
         let p = try #require(await payloads().first)
         #expect(p.values["craving"] == 5)
         #expect(p.cravingKinds == ["EDES"])
@@ -332,10 +347,10 @@ final class CheckinFlowTests {
     @Test func detailShowsCravingKindsAndPainRegions() {
         let craving = LedgerCheckIn(id: UUID(), slot: "14:00", capturedAt: Self.at(16), values: ["energy": 5, "craving": 7],
                                     cravingKinds: ["EDES", "SOS"], askedItems: ["energy", "craving"])
-        #expect(CheckinDone.answers(craving).last == CheckInDetailAnswer(label: "A nap kérdése", value: "7", detail: "Édes, Sós"))
+        #expect(CheckinDone.answers(craving).last == CheckInDetailAnswer(label: "Sóvárgás", value: "7", detail: "Édes, Sós"))
         let pain = LedgerCheckIn(id: UUID(), slot: "14:00", capturedAt: Self.at(16), values: ["energy": 5], pain: true,
                                  painRegions: ["TERD"], painIntensity: 6, askedItems: ["energy", "pain"])
-        #expect(CheckinDone.answers(pain).last == CheckInDetailAnswer(label: "A nap kérdése", value: "6", detail: "Térd"))
+        #expect(CheckinDone.answers(pain).last == CheckInDetailAnswer(label: "Fájdalom", value: "6", detail: "Térd"))
         #expect(CheckinDone.answers(pain).first?.detail == nil)
     }
 

@@ -98,8 +98,8 @@ final class EsteFlowTests {
         let f = EsteFlow(env: env, brief: nil, date: "2026-11-11")
         #expect(f.isCatchUp)
         #expect(f.date == "2026-11-11")
-        f.pickEnergy(3)
-        f.pickRating(4)
+        f.answerEnergy(3)
+        f.pickBalance(8)
         _ = f.typed("Elmaradt a zárás, most pótolom.")
         await f.closeDay()
         let nine = Self.budapest.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 21, minute: 0))
@@ -114,12 +114,12 @@ final class EsteFlowTests {
     @Test func closeDisabledUntilRating() async throws {
         let f = try await flow(environment())
         #expect(!f.canClose)
-        f.pickEnergy(4)
+        f.answerEnergy(4)
         f.pickOutcome("done")
         #expect(!f.canClose)                      // energy and goal are optional; the rating closes the day
         await f.closeDay()
         #expect(await closes().isEmpty)
-        f.pickRating(4)
+        f.pickBalance(8)
         #expect(f.canClose)
         #expect(f.stepsDone == [true, true, true, false])
     }
@@ -127,9 +127,9 @@ final class EsteFlowTests {
     @Test func fiveTapsCloseTheDay() async throws {
         let env = environment()
         let f = try await flow(env)               // tap 1: the door opens the close
-        f.pickEnergy(4)                           // tap 2
+        f.answerEnergy(4)                           // tap 2
         f.pickOutcome("done")                     // tap 3
-        f.pickRating(4)                           // tap 4
+        f.pickBalance(8)                           // tap 4
         await f.closeDay()                        // tap 5
         #expect(f.showsSummary)
         #expect(env.ledger.ledger(for: date).close?.dayRating == 4)
@@ -140,7 +140,7 @@ final class EsteFlowTests {
     @Test func closeSendsDayCloseThenJournalRelink() async throws {
         let env = environment()
         let f = try await flow(env)
-        f.pickEnergy(4); f.pickOutcome("done"); f.pickRating(4)
+        f.answerEnergy(4); f.pickOutcome("done"); f.pickBalance(8)
         f.typed("Jól ment a prezentáció.")
         await f.closeDay()
 
@@ -149,7 +149,7 @@ final class EsteFlowTests {
         let first = try JSONDecoder.isoDates.decode(DayClosePayload.self, from: sent[0].payload)
         let relink = try JSONDecoder.isoDates.decode(DayClosePayload.self, from: sent[2].payload)
         #expect(first.journalClientRef == nil && first.clientRef == nil)
-        #expect(first.eveningEnergy == 4 && first.dayRating == 4 && first.goalOutcome == "done")
+        #expect(first.eveningEnergy == 4 && first.dayBalance == 8 && first.dayRating == nil && first.goalOutcome == "done")
         #expect(first.goalText == "Ügyfélprezentáció 14:00")
         #expect(relink.clientRef == sent[0].id && relink.journalClientRef == sent[1].id)
         #expect(sent.allSatisfy { $0.date == date && $0.capturedAt == Self.at(21, 32) })
@@ -164,7 +164,7 @@ final class EsteFlowTests {
         let env = environment()
         let f = try await flow(env, goal: nil)
         await sender.set(offline: true)
-        f.pickRating(3)
+        f.pickBalance(6)
         await f.closeDay()
         #expect(f.showsSummary)
         #expect(f.offline)
@@ -181,7 +181,7 @@ final class EsteFlowTests {
 
     @Test func planGoalsCopiedWithMet() async throws {
         let f = try await flow(environment(), brief: try brief(session: Self.doneSession, protein: 146))
-        f.pickRating(5)
+        f.pickBalance(10)
         await f.closeDay()
         let goals = try #require(await closes().first).planGoals
         #expect(goals == [
@@ -195,7 +195,7 @@ final class EsteFlowTests {
     @Test func typedJournalSentWithoutTranscription() async throws {
         let env = environment()
         let f = try await flow(env)
-        f.pickRating(4)
+        f.pickBalance(8)
         f.typed("  Este fáradt voltam.  ")
         #expect(f.stepsDone[3])
         await f.closeDay()
@@ -208,7 +208,7 @@ final class EsteFlowTests {
 
     @Test func heardOnThePhoneIsSentAsText() async throws {
         let f = try await flow(environment())
-        f.pickRating(4)
+        f.pickBalance(8)
         f.recorded(.transcript("Jól ment a nap."))
         await f.closeDay()
         #expect(await sender.sent.filter { $0.kind != .goal }.map(\.kind) == [.dayClose, .journal, .dayClose])
@@ -218,7 +218,7 @@ final class EsteFlowTests {
         let env = environment()
         let f = try await flow(env)
         await sender.set(offline: true)
-        f.pickRating(4)
+        f.pickBalance(8)
         f.recorded(.recording(fileName: "voice-1.m4a"))
         await f.closeDay()
         let queued = await env.outbox.pending.filter { $0.kind != .goal }
@@ -242,7 +242,7 @@ final class EsteFlowTests {
         #expect(f.summaryRows.map(\.value).prefix(3) == ["Jó", "Részben", "4"])
         f.reopen()
         #expect(!f.showsSummary)
-        #expect(f.energy == 4 && f.outcome == "partial" && f.rating == 4 && f.canClose)
+        #expect(f.energy == 4 && f.outcome == "partial" && f.balance == 8 && f.canClose)
         await f.closeDay()
         let item = try #require(await sender.sent.first { $0.kind == .dayClose })
         #expect(item.id == closeId)               // the same close, upserted
@@ -254,7 +254,7 @@ final class EsteFlowTests {
                                             journalText: "Fáradt vagyok.", web: true), date: date)
         let f = EsteFlow(env: env, brief: nil)
         #expect(f.showsSummary)
-        #expect(f.summaryRows.first?.label == "Értékelés" && f.summaryRows.first?.value == "–")
+        #expect(f.summaryRows.first?.label == "A nap mérlege" && f.summaryRows.first?.value == "–")
         #expect(f.journalQuote == .text("Fáradt vagyok."))
     }
 
@@ -265,7 +265,7 @@ final class EsteFlowTests {
         let env = environment(now: late)
         let f = EsteFlow(env: env, brief: nil)
         #expect(f.date == "2026-11-12")
-        f.pickRating(3)
+        f.pickBalance(6)
         await f.closeDay()
         #expect(env.ledger.ledger(for: "2026-11-12").close != nil)
         #expect(await sender.sent.first { $0.kind == .dayClose }?.date == "2026-11-12")
@@ -278,7 +278,7 @@ final class EsteFlowTests {
         try FileManager.default.createDirectory(at: root.appendingPathComponent("outbox/queue.json"), withIntermediateDirectories: true)
         let env = environment()
         let f = EsteFlow(env: env, brief: nil)
-        f.pickRating(4)
+        f.pickBalance(8)
         f.typed("Fáradt vagyok.")
         await f.closeDay()
         let day = env.ledger.ledger(for: date)
@@ -286,18 +286,18 @@ final class EsteFlowTests {
         #expect(f.saveProblem != nil)
         #expect(!f.showsSummary)
         #expect(await env.outbox.pending.isEmpty)
-        #expect(f.journal == .typed("Fáradt vagyok.") && f.rating == 4)   // the answers stay for another try
+        #expect(f.journal == .typed("Fáradt vagyok.") && f.balance == 8)   // the answers stay for another try
     }
 
     @Test func reCloseForgetsTheOldSentenceEvenOffline() async throws {
         let env = environment()
         let f = try await flow(env, goal: nil)
-        f.pickRating(4)
+        f.pickBalance(8)
         await f.closeDay()
         #expect(env.closeLines[date] != nil)
         f.reopen()
         await sender.set(offline: true)
-        f.pickRating(2)
+        f.pickBalance(4)
         await f.closeDay()
         #expect(env.closeLines[date] == nil)
         #expect(f.boopText == EsteFlow.offlineLine)
@@ -305,7 +305,7 @@ final class EsteFlowTests {
 
     @Test func waitingLineIsBoopsOwn() async throws {
         let f = try await flow(environment(line: nil), goal: nil)
-        f.pickRating(4)
+        f.pickBalance(8)
         await f.closeDay()
         #expect(f.boopText == "Mindjárt írok egy mondatot a napodról.")
     }
@@ -323,7 +323,7 @@ final class EsteFlowTests {
         f.abandon()                                    // the cover closed without closing the day
         #expect(recorder.discarded == ["a.m4a", "b.m4a", "c.m4a"])
         f.recorded(.recording(fileName: "d.m4a"))
-        f.pickRating(4)
+        f.pickBalance(8)
         await f.closeDay()
         f.abandon()                                    // now the queue owns it
         #expect(!recorder.discarded.contains("d.m4a"))
@@ -333,7 +333,7 @@ final class EsteFlowTests {
         let env = environment()
         let f = EsteFlow(env: env, brief: nil)
         await sender.set(voiceFails: true)
-        f.pickRating(4)
+        f.pickBalance(8)
         f.recorded(.recording(fileName: "v.m4a"))
         await f.closeDay()
         #expect(f.journalQuote == .transcriptFailed)
@@ -352,8 +352,68 @@ final class EsteFlowTests {
         #expect(EsteFlow(env: environment(), brief: try brief(bedtime: #""22:45""#)).bedtimeLine == "22:15-kor szólok a lefekvés miatt")
         #expect(EsteFlow(env: environment(), brief: try brief(bedtime: "null")).bedtimeLine == nil)
     }
+
+    // MARK: - mezo-r36n9.340: the evening check-in and the 1–10 day balance
+
+    @Test func eveningStartsWithCheckInEnergyFirst() async throws {
+        let f = try await flow(environment())
+        #expect(f.phase == .questions)
+        #expect(f.run.current?.key == "energy")
+        #expect(!f.run.questions.contains { $0.key == "day" })
+        #expect(f.run.questions.map(\.key).suffix(2) == ["digestion", "connection"])
+    }
+
+    @Test func quickExitJumpsToGoalKeepingAnswers() async throws {
+        let f = try await flow(environment())
+        f.setValue(6); f.next()
+        f.setValue(7); f.next()           // mood
+        f.quickExit()
+        #expect(f.phase == .page && f.energy == 6)
+        #expect(f.eveningSet?.values == ["mood": 7] && f.eveningSet?.quickExit == true)
+        #expect(f.eveningSet?.askedItems == ["energy", "mood", "stress"])
+    }
+
+    @Test func dayBalanceRequired() async throws {
+        let f = try await flow(environment())
+        f.answerEnergy(5)
+        #expect(!f.canClose)
+        await f.closeDay()
+        #expect(await closes().isEmpty)
+        f.pickBalance(7)
+        #expect(f.canClose)
+    }
+
+    @Test func payloadCarriesDayBalanceNotRating() async throws {
+        let env = environment()
+        let f = try await flow(env)
+        f.answerEnergy(5); f.pickBalance(7)
+        await f.closeDay()
+        let sent = try #require(await sender.sent.first { $0.kind == .dayClose })
+        let p = try JSONDecoder.isoDates.decode(DayClosePayload.self, from: sent.payload)
+        #expect(p.dayBalance == 7 && p.dayRating == nil && p.eveningEnergy == 5)
+        let day = env.ledger.ledger(for: date)
+        #expect(day.close?.dayRating == 4 && day.close?.dayBalance == 7)
+        let evening = try #require(day.checkIns.first { $0.slot == "20:00" })
+        #expect(evening.values["energy"] == 5 && evening.values["day"] == 7)
+    }
+
+    @Test func quickExitPayloadOnlyAnswered() async throws {
+        let f = try await flow(environment())
+        f.setValue(5); f.next(); f.skip(); f.quickExit()   // energy 5, mood skipped
+        f.pickBalance(6)
+        await f.closeDay()
+        let sent = try #require(await sender.sent.first { $0.kind == .dayClose })
+        let p = try JSONDecoder.isoDates.decode(DayClosePayload.self, from: sent.payload)
+        #expect(p.eveningCheckIn?.values == [:] && p.eveningCheckIn?.askedItems == ["energy", "mood", "stress"])
+        #expect(p.eveningCheckIn?.quickExit == true)
+    }
 }
 
 private extension JSONDecoder {
     static var isoDates: JSONDecoder { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }
+}
+
+extension EsteFlow {
+    /// The evening energy through the check-in's first screen, then „Most csak ennyi".
+    func answerEnergy(_ v: Int) { setValue(v); next(); quickExit() }
 }

@@ -9183,6 +9183,99 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/companion/portrait:
+    get:
+      tags:
+        - Companion
+      operationId: getKnowledgePortrait
+      summary: >-
+        mezo-r36n9.319 — „Mit tud rólam Boop": a short Boop-voice portrait of
+        the owner plus the topic groups the facts are shelved into. Regenerated
+        on read when the facts changed (stored per user); fewer than 3 usable
+        facts → null text and no groups, no model call. A model failure keeps
+        the stored portrait (or null / empty) — never a 5xx.
+      responses:
+        '200':
+          description: The portrait
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgePortraitResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/fact/{factId}/confirm':
+    post:
+      tags:
+        - Companion
+      operationId: confirmFact
+      summary: >-
+        mezo-r36n9.319 — „Így van": the owner confirms a fact is still true.
+        Adds one to the reinforcement count and stamps lastReinforcedAt and
+        ownerConfirmedAt. Not gated by the learning pause (it is the owner's own
+        act).
+      parameters:
+        - name: factId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The confirmed fact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeFactResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Fact not found (or owned by someone else)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/companion/fact/usage:
+    get:
+      tags:
+        - Companion
+      operationId: getFactUsage
+      summary: >-
+        mezo-r36n9.319 — „Legutóbb ehhez kellett": how often and where Boop
+        actually used each of the owner's facts in the last N days (only picks
+        that reached a prompt). Facts never used in the window are absent.
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+            default: 30
+      responses:
+        '200':
+          description: One entry per used fact
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FactUsageResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/companion/fact/candidate:
     get:
       tags:
@@ -33042,8 +33135,124 @@ components:
           format: uuid
           nullable: true
           description: 'S6 — a tény, ami felülírta (drift-megerősítés).'
+        ownerConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            mezo-r36n9.319 — when the owner last tapped „Így van”; null if
+            never.
         provenance:
           $ref: '#/components/schemas/KnowledgeFactProvenance'
+    KnowledgePortraitResponse:
+      type: object
+      required:
+        - groups
+      properties:
+        text:
+          type: string
+          nullable: true
+          description: >-
+            3-4 Hungarian sentences in Boop's voice; null when there are fewer
+            than 3 usable facts or nothing was ever generated.
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortraitGroupResponse'
+        generatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    PortraitGroupResponse:
+      type: object
+      required:
+        - topic
+        - name
+        - art
+        - factIds
+      properties:
+        topic:
+          type: string
+          description: '''health'' | ''train'' | ''fuel'' | ''life'''
+        name:
+          type: string
+          description: Short everyday group name (1-24 chars).
+        art:
+          type: string
+          description: >-
+            A drawn-asset name from the allow-list; unknown names come back as
+            ikon-facts.
+        factIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    FactUsageResponse:
+      type: object
+      required:
+        - factId
+        - total
+        - places
+        - recent
+      properties:
+        factId:
+          type: string
+          format: uuid
+        total:
+          type: integer
+        places:
+          $ref: '#/components/schemas/FactUsagePlaceCounts'
+        lastUsedAt:
+          type: string
+          format: date-time
+          nullable: true
+        recent:
+          type: array
+          description: 'The 3 newest picks, newest first.'
+          items:
+            $ref: '#/components/schemas/FactUsagePick'
+    FactUsagePlaceCounts:
+      type: object
+      required:
+        - morning
+        - chat
+        - weekly
+        - learning
+        - background
+        - daySummary
+      properties:
+        morning:
+          type: integer
+        chat:
+          type: integer
+        weekly:
+          type: integer
+        learning:
+          type: integer
+        background:
+          type: integer
+        daySummary:
+          type: integer
+    FactUsagePick:
+      type: object
+      required:
+        - date
+        - place
+      properties:
+        date:
+          type: string
+          format: date
+        place:
+          type: string
+          description: >-
+            'morning' | 'chat' | 'weekly' | 'learning' | 'background' |
+            'daySummary'
+        question:
+          type: string
+          nullable: true
+          description: >-
+            Chat only: the owner's own question (at most 120 chars); null
+            otherwise.
     KnowledgeFactProvenance:
       type: object
       description: >-
@@ -41387,8 +41596,10 @@ components:
       required:
         - capturedAt
         - clientRef
-        - dayRating
         - planGoals
+      description: >-
+        Exactly one of dayRating (old phones, 1-5) or dayBalance (1-10,
+        mezo-r36n9.340) is required.
       properties:
         capturedAt:
           type: string
@@ -41405,6 +41616,20 @@ components:
           type: integer
           minimum: 1
           maximum: 5
+          nullable: true
+          description: Old phones; 1-5
+        dayBalance:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+          description: >-
+            "A nap mérlege" 1-10; stored as-is in the 20:00 check-in, the close
+            keeps ceil(dayBalance/2)
+        eveningCheckIn:
+          allOf:
+            - $ref: '#/components/schemas/DayCloseEveningCheckIn'
+          nullable: true
         goalText:
           type: string
           nullable: true
@@ -41426,6 +41651,94 @@ components:
           description: >-
             Client ref of the journal entry holding the evening transcript;
             resolved server-side.
+    DayCloseEveningCheckIn:
+      type: object
+      description: >-
+        The evening check-in answered in the close (mezo-r36n9.340). Merged into
+        the 20:00 slot; a field left out (null) keeps what the slot already
+        holds. Energy travels in eveningEnergy.
+      properties:
+        mood:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        stress:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        body:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        mental:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        motivation:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        hunger:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        craving:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        cravingKinds:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CravingKind'
+        digestion:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        connection:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        soreness:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        rested:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        pain:
+          type: boolean
+          nullable: true
+        painRegions:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/PainRegion'
+        painIntensity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        askedItems:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CheckInItemId'
+        quickExit:
+          type: boolean
+          nullable: true
     DayCloseResponse:
       type: object
       required:
