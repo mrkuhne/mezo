@@ -472,7 +472,7 @@
     },
     "kezikonyv:01-alapok/gyors-rogzites": {
       "page_id": "4168968e-752b-81eb-833a-d4a89c813fb9",
-      "hash": "7432760d4807"
+      "hash": "e5aebc8e5d1a"
     },
     "kezikonyv:01-alapok/kepek": {
       "page_id": "4178968e-752b-8106-9d11-eeb4865798e8",
@@ -5040,7 +5040,7 @@
     },
     "jegyek:mezo-r36n9.326": {
       "page_id": "4318968e-752b-816d-8c8c-dc8771e02766",
-      "hash": "51102844e020"
+      "hash": "f9128e45d74e"
     },
     "jegyek:mezo-r36n9.329": {
       "page_id": "4318968e-752b-8175-ba85-e426634cc48a",
@@ -5064,7 +5064,7 @@
     },
     "jegyek:mezo-r36n9.317": {
       "page_id": "4318968e-752b-81c6-9c14-c2353c646809",
-      "hash": "ea914fdde466"
+      "hash": "7a7cb6ea2112"
     },
     "jegyek:mezo-r36n9.331": {
       "page_id": "4318968e-752b-818b-9b44-f287a6bb7c5a",
@@ -5137,6 +5137,14 @@
     "kezikonyv:04-terv/11-rutin": {
       "page_id": "4318968e-752b-815e-b532-ccf9637acb17",
       "hash": "f8335b08cb0a"
+    },
+    "jegyek:mezo-r36n9.334": {
+      "page_id": "4328968e-752b-81ab-9bcb-fe9b53da7069",
+      "hash": "32456992ef04"
+    },
+    "kiadasok:08a336db6": {
+      "page_id": "4328968e-752b-8144-aba5-f0d29f73a4a2",
+      "hash": "b3dce546d686"
     }
   }
 }
