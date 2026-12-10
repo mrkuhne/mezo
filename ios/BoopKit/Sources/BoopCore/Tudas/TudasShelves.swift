@@ -1,0 +1,270 @@
+import Foundation
+
+// „Mit tud rólam Boop” (mezo-r36n9.319) — the pure builder: server facts, people, portrait groups and use → the shelves
+// page. Rules: spec 2026-12-10-boop-mit-tud-rolam-design.md §5, §7, §8, §9 and the plan's Global Constraints.
+
+public enum TudasCertainty: String, Codable, Sendable, Equatable {
+    case strong, confirmed, once
+    public var word: String {
+        switch self { case .strong: "erős"; case .confirmed: "megerősödött"; case .once: "egyszer hallottam" }
+    }
+    public var bars: Int { switch self { case .strong: 3; case .confirmed: 2; case .once: 1 } }
+}
+
+public struct TudasUseRow: Equatable, Sendable, Identifiable {
+    public var id: String { place }
+    public let place: String, label: String, art: String, count: Int
+}
+
+public struct TudasRecentLine: Equatable, Sendable, Identifiable {
+    public var id: String { "\(dateText)|\(label)|\(question ?? "")" }
+    public let dateText: String, label: String, question: String?
+}
+
+public struct TudasFactUse: Equatable, Sendable {
+    public let total: Int
+    public let rows: [TudasUseRow]
+    public let lastUsedAt: Date?
+    public let recent: [TudasRecentLine]
+}
+
+public struct TudasFact: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let text: String
+    public let topic: String
+    public let sourceWord: String
+    public let sourceArt: String
+    public let createdAt: Date?
+    public let muted: Bool
+    public let certainty: TudasCertainty
+    public let confirmations: Int
+    public let ownerConfirmed: Bool
+    public let patternTitle: String?
+    public let use: TudasFactUse?
+    /// A person's fact: the person's id (person facts have no certainty or use).
+    public let personID: String?
+}
+
+public struct TudasGroup: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let name: String
+    public let art: String
+    public let topic: String
+    public let facts: [TudasFact]
+}
+
+public struct TudasTopic: Identifiable, Equatable, Sendable {
+    public var id: String { key }
+    public let key: String, name: String
+    public let groups: [TudasGroup]
+    public var count: Int { groups.reduce(0) { $0 + $1.facts.count } }
+    public var usedCount: Int { groups.reduce(0) { $0 + $1.facts.filter { !$0.muted }.count } }
+}
+
+public struct TudasFactRef: Identifiable, Equatable, Sendable {
+    public var id: String { fact.id }
+    public let fact: TudasFact
+    public let groupID: String
+}
+
+public struct TudasPerson: Identifiable, Equatable, Sendable {
+    public let id: String, name: String, initial: String, relationship: String?
+    public let facts: [TudasFact]
+    /// The person as a deck: one group of their facts.
+    public var group: TudasGroup { TudasGroup(id: "person|\(id)", name: name, art: "ikon-chat", topic: "people", facts: facts) }
+}
+
+public struct TudasPage: Equatable, Sendable {
+    public let portrait: String?
+    public let generatedAt: Date?
+    public let topics: [TudasTopic]
+    public let fresh: [TudasFactRef]
+    public let mostUsed: [TudasFactRef]
+    public let unused: [TudasFactRef]
+    public let reviewQueue: [TudasFactRef]
+    public let people: [TudasPerson]
+    public var factCount: Int { topics.reduce(0) { $0 + $1.count } }
+    public var isEmpty: Bool { factCount == 0 && people.isEmpty }
+    public var hasUsage: Bool { topics.contains { $0.groups.contains { $0.facts.contains { $0.use != nil } } } }
+
+    public func group(_ id: String) -> TudasGroup? {
+        if let g = topics.lazy.flatMap(\.groups).first(where: { $0.id == id }) { return g }
+        return people.first { "person|\($0.id)" == id }?.group
+    }
+}
+
+public enum DeckIndicator: Equatable, Sendable {
+    case dots(count: Int, index: Int)
+    case text(String)
+}
+
+public enum TudasShelves {
+    public static let topicOrder: [(key: String, name: String)] = [
+        ("health", "Egészség"), ("train", "Edzés"), ("fuel", "Étkezés"), ("life", "Életmód"),
+    ]
+    static let hiddenReasons: Set<String> = ["refuted", "superseded", "merged"]
+    public static let freshDays = 14
+    public static let shelfMax = 6
+    public static let reviewMax = 10
+    public static let otherName = "Egyéb"
+
+    public static func build(facts: [KnowledgeFact], people: [PersonSummary], portrait: KnowledgePortrait?,
+                             usage: [FactUsage], now: Date) -> TudasPage {
+        let useByID = Dictionary(usage.map { ($0.factId, $0) }, uniquingKeysWith: { a, _ in a })
+        let visible = facts.filter { f in !(f.mutedReason.map(hiddenReasons.contains) ?? false) && !f.text.isEmpty }
+        let made: [String: TudasFact] = Dictionary(uniqueKeysWithValues: visible.map { ($0.id, fact($0, use: useByID[$0.id])) })
+        let strength: (KnowledgeFact, KnowledgeFact) -> Bool = { a, b in
+            if a.reinforcementCount != b.reinforcementCount { return a.reinforcementCount > b.reinforcementCount }
+            return (a.createdAt ?? .distantPast) > (b.createdAt ?? .distantPast)
+        }
+
+        var groupOf: [String: String] = [:]
+        var topics: [TudasTopic] = []
+        for (key, name) in topicOrder {
+            let mine = visible.filter { normalizedTopic($0.category) == key }.sorted(by: strength)
+            guard !mine.isEmpty else { continue }
+            let mineIDs = Set(mine.map(\.id))
+            var claimed = Set<String>()
+            var groups: [TudasGroup] = []
+            for g in portrait?.groups ?? [] where g.topic == key {
+                let ids = g.factIds.filter { mineIDs.contains($0) && !claimed.contains($0) }
+                guard !ids.isEmpty else { continue }
+                claimed.formUnion(ids)
+                let ordered = mine.filter { ids.contains($0.id) }
+                groups.append(group(id: "\(key)|\(g.name)", name: g.name, art: g.art, topic: key, ordered, made))
+            }
+            let rest = mine.filter { !claimed.contains($0.id) }
+            if !rest.isEmpty {
+                groups.append(group(id: "\(key)|\(otherName)", name: otherName, art: "ikon-facts", topic: key, rest, made))
+            }
+            for g in groups { for f in g.facts { groupOf[f.id] = g.id } }
+            topics.append(TudasTopic(key: key, name: name, groups: groups))
+        }
+
+        func ref(_ f: KnowledgeFact) -> TudasFactRef? {
+            guard let made = made[f.id], let gid = groupOf[f.id] else { return nil }
+            return TudasFactRef(fact: made, groupID: gid)
+        }
+        let cutoff = now.addingTimeInterval(-Double(freshDays) * 86_400)
+        let newestFirst = visible.sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
+        let fresh = newestFirst.filter { ($0.createdAt ?? .distantPast) >= cutoff }.prefix(shelfMax).compactMap(ref)
+        let used = visible.filter { (useByID[$0.id]?.total ?? 0) > 0 }
+            .sorted { (useByID[$0.id]?.total ?? 0) > (useByID[$1.id]?.total ?? 0) }
+        let mostUsed = used.prefix(shelfMax).compactMap(ref)
+        let unused = usage.isEmpty ? [] : visible.filter { (useByID[$0.id]?.total ?? 0) == 0 && $0.includeInPrompt }
+            .sorted(by: strength).prefix(shelfMax).compactMap(ref)
+        let review = newestFirst.filter { $0.reinforcementCount == 0 && $0.ownerConfirmedAt == nil && $0.includeInPrompt }
+            .prefix(reviewMax).compactMap(ref)
+
+        let persons = people.compactMap { p -> TudasPerson? in
+            let fs = p.facts.filter(\.active).map { personFact($0) }
+            guard !p.name.isEmpty else { return nil }
+            return TudasPerson(id: p.id, name: p.name, initial: p.initial, relationship: p.relationshipHu, facts: fs)
+        }
+
+        return TudasPage(portrait: portrait?.text, generatedAt: portrait?.generatedAt, topics: topics, fresh: fresh,
+                         mostUsed: mostUsed, unused: unused, reviewQueue: review, people: persons)
+    }
+
+    static func normalizedTopic(_ category: String) -> String {
+        topicOrder.contains { $0.key == category } ? category : "life"
+    }
+
+    private static func group(id: String, name: String, art: String, topic: String, _ facts: [KnowledgeFact],
+                              _ made: [String: TudasFact]) -> TudasGroup {
+        let fs = facts.compactMap { made[$0.id] }
+        // Owner-muted facts sit at the end of their group, dimmed.
+        return TudasGroup(id: id, name: name, art: art, topic: topic, facts: fs.filter { !$0.muted } + fs.filter(\.muted))
+    }
+
+    static func fact(_ f: KnowledgeFact, use: FactUsage?) -> TudasFact {
+        TudasFact(id: f.id, text: f.text, topic: normalizedTopic(f.category), sourceWord: sourceWord(f.source),
+                  sourceArt: sourceArt(f.source), createdAt: f.createdAt, muted: !f.includeInPrompt,
+                  certainty: certainty(f), confirmations: f.reinforcementCount, ownerConfirmed: f.ownerConfirmedAt != nil,
+                  patternTitle: f.patternTitle, use: use.map(factUse), personID: nil)
+    }
+
+    static func personFact(_ f: PersonFact) -> TudasFact {
+        TudasFact(id: f.id, text: f.text, topic: "people", sourceWord: "beszélgetésből", sourceArt: "ikon-chat",
+                  createdAt: f.createdAt, muted: !f.includeInPrompt, certainty: .once, confirmations: 0,
+                  ownerConfirmed: false, patternTitle: nil, use: nil, personID: f.personId)
+    }
+
+    public static func certainty(_ f: KnowledgeFact) -> TudasCertainty {
+        if f.ownerConfirmedAt != nil || f.source == "manual" || f.source == "question" || f.reinforcementCount >= 3 { return .strong }
+        return f.reinforcementCount >= 1 ? .confirmed : .once
+    }
+
+    public static func sourceWord(_ source: String) -> String {
+        switch source {
+        case "chat", "team_chat": "beszélgetésből"
+        case "pattern": "egy észrevételből"
+        case "manual": "te írtad"
+        case "weekly_review": "heti átnézésből"
+        case "question": "egy kérdésre válaszoltad"
+        case "person_fact": "egy emberről szóló beszélgetésből"
+        case "merge": "összevont tény"
+        default: "Boop tanulta"
+        }
+    }
+
+    public static func sourceArt(_ source: String) -> String {
+        switch source {
+        case "chat", "team_chat", "person_fact": "ikon-chat"
+        case "pattern": "ikon-trend"
+        case "manual": "ikon-text"
+        case "weekly_review": "ikon-journal"
+        case "question": "ikon-question"
+        default: "ikon-facts"
+        }
+    }
+
+    public static let places: [(key: String, label: String, art: String)] = [
+        ("morning", "reggeli üzenet", "ikon-morning"), ("chat", "beszélgetés", "ikon-chat"),
+        ("weekly", "heti összefoglaló", "ikon-journal"), ("learning", "új dolgok felismerése", "ikon-search"),
+        ("daySummary", "a napod összefoglalása", "ikon-evening"), ("background", "háttérelemzés", "ikon-trend"),
+    ]
+
+    public static func placeLabel(_ key: String) -> String { places.first { $0.key == key }?.label ?? "háttérelemzés" }
+
+    static func factUse(_ u: FactUsage) -> TudasFactUse {
+        let rows = places.compactMap { p -> TudasUseRow? in
+            let n = u.places[p.key] ?? 0
+            return n > 0 ? TudasUseRow(place: p.key, label: p.label, art: p.art, count: n) : nil
+        }.sorted { $0.count > $1.count }
+        let recent = u.recent.prefix(3).map { r in
+            TudasRecentLine(dateText: shortDate(r.date), label: placeLabel(r.place),
+                            question: r.place == "chat" ? r.question.flatMap { $0.isEmpty ? nil : $0 } : nil)
+        }
+        return TudasFactUse(total: u.total, rows: rows, lastUsedAt: u.lastUsedAt, recent: Array(recent))
+    }
+
+    static let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
+
+    /// „dec. 9.” from `yyyy-MM-dd` (or the text itself when it is not a date).
+    public static func shortDate(_ day: String) -> String {
+        let p = day.prefix(10).split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3, (1...12).contains(p[1]) else { return day }
+        return "\(months[p[1] - 1]) \(p[2])."
+    }
+
+    public static func shortDate(_ date: Date?, calendar: Calendar = .current) -> String? {
+        guard let date else { return nil }
+        let c = calendar.dateComponents([.month, .day], from: date)
+        guard let m = c.month, let d = c.day else { return nil }
+        return "\(months[m - 1]) \(d)."
+    }
+
+    /// „ma”, „tegnap”, otherwise the short date.
+    public static func relativeDay(_ date: Date?, now: Date, calendar: Calendar = .current) -> String? {
+        guard let date else { return nil }
+        if calendar.isDate(date, inSameDayAs: now) { return "ma" }
+        if let y = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: y) { return "tegnap" }
+        return shortDate(date, calendar: calendar)
+    }
+
+    /// Dots up to twelve facts; above that a „7 / 41” counter (Review Focus 1).
+    public static func deckIndicator(count: Int, index: Int) -> DeckIndicator {
+        count <= 12 ? .dots(count: count, index: index) : .text("\(index + 1) / \(count)")
+    }
+}
