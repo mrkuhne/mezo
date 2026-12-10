@@ -2231,5 +2231,18 @@
       "mezo-r36n9.317"
     ],
     "mi_valtozott": "A Ma tetején ott a Rutin kártya: innen építed fel 20 lépésben az új Rutinodat (cél, energia, edzés, sport, hét, mezociklus, étkezések, ételszabályok, kiegészítők, heti menü, alvás), és egy jóváhagyással beáll az egész app. A futó Rutin oldalán módosíthatod vagy lezárhatod. A cél, az alvásigény, az étkezésszám és a blokk indítása/lezárása máshol már nem állítható, csak a Rutinban. A javítások: a jövő hétfőn induló Rutin nem állítja le a futó edzésblokkot a jóváhagyáskor, a már szedett étrend-kiegészítőket nem veszi fel újra, módosításkor megtartja az étkezésszámodat, és nem írja felül az érzékenységeidet, ha nem tudta betölteni őket."
+  },
+  "08a336db6": {
+    "cim": "A kézzel rögzített alvás azonnal megjelenik",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.334"
+    ],
+    "mi_valtozott": "Ha kézzel írod be az éjszakádat, a Ma és a Test oldalon pár másodpercen belül megjelenik, amint a telefon elküldte. Eddig sokáig „Nincs éjszaka” állt ott, egészen addig, amíg az appot háttérbe nem tetted és újra meg nem nyitottad."
   }
 }
