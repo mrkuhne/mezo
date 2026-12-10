@@ -93,7 +93,10 @@ struct TestSceneCarousel: View {
                         VKEyebrow("Alvás · tegnap éjjel", VK.alvas2)
                         big(s.lastNight ?? "Nincs éjszaka")
                         if let t = s.times { Text(t).font(.title3).foregroundStyle(VK.ink2) }
-                        if let st = s.status { VKStatus(st.text, color: st.color, icon: st.icon) }
+                        HStack(spacing: 10) {
+                            if let st = s.status { VKStatus(st.text, color: st.color, icon: st.icon) }
+                            if let sc = s.score { Text("\(sc) pont").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2) }
+                        }
                         Spacer(minLength: 0)
                         if !s.nights.compactMap({ $0 }).isEmpty {
                             TestNightBars(nights: s.nights, band: s.band, hue: VK.alvas, light: VK.alvas2).frame(height: 120)
@@ -102,6 +105,7 @@ struct TestSceneCarousel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityElement(children: .combine)
+                .accessibilityHint("Megnyitja az éjszaka részleteit")
                 TestActionRow(primary: "Részletek", onPrimary: onSleep, secondary: "Rögzítés", onSecondary: onSleepLog)
             }
         }
@@ -117,6 +121,7 @@ struct TestSceneCarousel: View {
                         if let kg = w.kg { big(kg, "kg") } else { big("–") }
                         if let p = w.pace { Text(p).font(.title3.weight(.semibold)).foregroundStyle(w.paceColor) }
                         if let g = w.goal { Text(g).font(.subheadline).foregroundStyle(VK.ink2) }
+                        if let n = w.note { Text(n).font(.footnote).foregroundStyle(VK.ink3) }
                         Spacer(minLength: 0)
                         if w.series.count > 1 {
                             VKGlowLine(values: w.series.map { Optional($0) }, band: nil, hue: VK.terheles2).frame(height: 120)
@@ -125,6 +130,7 @@ struct TestSceneCarousel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityElement(children: .combine)
+                .accessibilityHint("Megnyitja a Súly részleteit")
                 TestActionRow(primary: "Részletek", onPrimary: onWeight, secondary: "Mérés", onSecondary: onWeightLog)
             }
         }
@@ -157,7 +163,7 @@ struct TestSceneCarousel: View {
                         }
                         Spacer(minLength: 0)
                         if series.count > 1 { TDSpark(values: series, hue: VK.regen).frame(height: 90) }
-                        if let f = m.footnote { Text(f).font(.footnote).foregroundStyle(VK.ink2).lineLimit(2) }
+                        if hasData, let f = m.footnote { Text(f).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
                     }
                     .contentShape(Rectangle())
                 }
@@ -169,6 +175,7 @@ struct TestSceneCarousel: View {
                         .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg))
                 }
                 .buttonStyle(.plain)
+                .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
             }
         }
     }

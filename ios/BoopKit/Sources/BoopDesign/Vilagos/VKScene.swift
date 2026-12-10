@@ -30,7 +30,9 @@ public struct VKSceneCarousel<Item: Identifiable, Page: View>: View {
                     HStack(alignment: .top, spacing: fullBleed ? 0 : 12) {
                         ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                             page(item)
-                                .frame(height: height)
+                                // fixed height only at default-ish sizes; bigger text grows the page instead of clipping
+                                .frame(height: typeSize > .large ? nil : height)
+                                .frame(minHeight: typeSize > .large ? height : nil, alignment: .top)
                                 .containerRelativeFrame(.horizontal) { w, _ in fullBleed ? w : max(140, (w - 32) * widthFraction) }
                                 .id(item.id)
                                 .accessibilityElement(children: .contain)
@@ -56,6 +58,7 @@ public struct VKSceneCarousel<Item: Identifiable, Page: View>: View {
                 }
             }
             .onAppear { if current == nil { current = items.first?.id } }
+            .onChange(of: items.map(\.id)) { _, ids in if let c = current, !ids.contains(c) { current = ids.first } }
         }
     }
 }

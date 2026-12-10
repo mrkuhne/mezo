@@ -13,9 +13,9 @@ func maSections(isToday: Bool, hasBrief: Bool, hasTanulasCard: Bool, rutin: Ruti
     if isToday, rutin != nil, !running { out.append(.rutinCard) }
     if hasProblem { out.append(.problem) }
     if hasBrief { out.append(.boop) }
-    if isToday, hasTanulasCard { out.append(.tanulas) }   // the weekly card does not wait for the morning brief
-    guard hasBrief else { return out }
+    if isToday, hasTanulasCard { out.append(.tanulas) }   // the weekly card and the Rutin do not wait for the brief
     if isToday, running { out.append(.rutinScene) }
+    guard hasBrief else { return out }
     out += [.napCarousel, .timeline]
     return out
 }

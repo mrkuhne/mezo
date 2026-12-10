@@ -153,7 +153,7 @@ struct TestPage: View {
         }
         .scrollIndicators(.hidden)
         #if DEBUG
-        // Simulator review: `-testScroll sleep|weight|comp|heart|other`.
+        // Simulator review: `-testScroll sleep|comp|heart|other`.
         .task {
             guard let to = UserDefaults.standard.string(forKey: "testScroll") else { return }
             try? await Task.sleep(for: .milliseconds(900))

@@ -23,6 +23,10 @@ struct MaSectionsTests {
     @Test func noBrief() {
         #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: true, rutin: RutinCardState.none, hasProblem: false) == [.rutinCard, .tanulas])
     }
+    @Test func runningRutinShowsWithoutBrief() {
+        #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: false, rutin: .active(week: 7, weeks: 12), hasProblem: false)
+                == [.rutinScene])
+    }
     @Test func problemNoteRightBeforeBoop() {
         #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: false, rutin: .ended, hasProblem: true)
                 == [.rutinCard, .problem, .boop, .napCarousel, .timeline])

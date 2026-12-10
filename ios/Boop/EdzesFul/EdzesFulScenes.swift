@@ -19,7 +19,7 @@ struct EdzesPosterScene: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(today.title).font(.system(size: 42, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.trailing, 110)
-                if let f = today.focus { Text(f).font(.title3).foregroundStyle(VK.ink2) }
+                if let f = today.focus ?? today.line { Text(f).font(.title3).foregroundStyle(VK.ink2) }
             }
             if !today.facts.isEmpty {
                 HStack(alignment: .top, spacing: 0) {
@@ -30,11 +30,16 @@ struct EdzesPosterScene: View {
                             Text(f.label).font(.caption).foregroundStyle(VK.ink2)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
             if let p = today.progress {
-                ProgressView(value: p).tint(EdzesFulHue.gym.light)
+                VStack(alignment: .leading, spacing: 6) {
+                    ProgressView(value: p).tint(EdzesFulHue.gym.light)
+                    Text("\(Int((p * 100).rounded())) % megvan").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                }
+                .accessibilityElement(children: .combine)
             }
             if today.primary != .none {
                 Button(action: today.primary == .result ? actions.result : actions.start) {
@@ -142,7 +147,7 @@ struct EdzesWeekCarousel: View {
                 }
                 .padding(.top, 8)
                 Spacer(minLength: 0)
-                Text(l.status == .calibrating ? "Optimális sáv: még nincs" : "Optimális sáv: \(l.low)–\(l.high)")
+                Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
                     .font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2).frame(maxWidth: .infinity)
             }
         }
@@ -158,7 +163,7 @@ struct EdzesWeekCarousel: View {
                         VKEyebrow("Sport a héten", VK.ink)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text("\(sport.done)").font(.system(size: 56, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
-                            Text("/ \(sport.planned) alkalom").font(.title3).foregroundStyle(VK.ink2)
+                            Text(sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom").font(.title3).foregroundStyle(VK.ink2)
                         }
                         Spacer(minLength: 0)
                         ForEach(sport.rows.prefix(3)) { r in

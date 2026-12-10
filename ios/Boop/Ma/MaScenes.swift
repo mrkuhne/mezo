@@ -37,7 +37,7 @@ struct MaBoopScene: View {
                     .font(.title3).lineSpacing(4)
                     .foregroundStyle(VK.ink.opacity(0.82))
                     .multilineTextAlignment(.leading)
-                    .lineLimit(4)
+                    .lineLimit(5)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     Text("Beszéljük meg").font(.subheadline.weight(.semibold))
@@ -117,7 +117,7 @@ struct MaRutinScene: View {
                 weightCurve
                 HStack(alignment: .top, spacing: 0) {
                     figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "kaja-macro-kcal")
-                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", "alvás · \(p.sleep.bedtime ?? "")", art: "kaja-ikon-bed")
+                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "kaja-ikon-bed")
                     figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell")
                 }
             }
@@ -262,7 +262,16 @@ struct MaTanulasScene: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityHint("Megnyitja a heti tanulást")
-            HStack(spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { tanulasButtons }
+                VStack(spacing: 10) { tanulasButtons }
+            }
+        }
+        .padding(20)
+        .tanulasRest()
+    }
+
+    @ViewBuilder private var tanulasButtons: some View {
                 Button(action: onOpen) {
                     Label("Megnézem", systemImage: "arrow.right").font(.subheadline.weight(.semibold))
                         .foregroundStyle(VK.ground).frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg))
@@ -273,9 +282,12 @@ struct MaTanulasScene: View {
                         .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(.black.opacity(0.22)))
                 }
                 .buttonStyle(.plain)
-            }
-        }
-        .padding(20)
+                .accessibilityHint("Elrejti a kártyát")
+    }
+}
+
+private extension View {
+    func tanulasRest() -> some View { self
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack(alignment: .topTrailing) {
@@ -290,7 +302,9 @@ struct MaTanulasScene: View {
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
     }
+}
 
+extension MaTanulasScene {
     private var week: some View {
         HStack(spacing: 8) {
             ForEach(Array(["H", "K", "Sz", "Cs", "P", "Sz", "V"].enumerated()), id: \.offset) { i, d in

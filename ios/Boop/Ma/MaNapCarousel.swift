@@ -27,7 +27,7 @@ struct MaNapCarousel: View {
         Group {
             switch s {
             case .kaja: MaKajaSlide(brief: brief, points: kajaPoints, onOpen: onKaja)
-            case .sport: MaSportSlide(brief: brief, onOpen: onSport)
+            case .sport: MaSportSlide(brief: brief, today: today, onOpen: onSport)
             case .health: MaHealthSlide(vitals: vitals, onOpen: onHealth)
             }
         }
@@ -99,7 +99,8 @@ private struct MaKajaSlide: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kaja: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából")
+        .accessibilityLabel("Kaja: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából. Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(points.map { ". \($0) pont" } ?? "")")
+        .accessibilityHint("Megnyitja a Kaja oldalt")
         .accessibilityAddTraits(.isButton)
     }
 
@@ -112,17 +113,37 @@ private struct MaKajaSlide: View {
     }
 }
 
-/// Sport: no photo — a big drawn dumbbell bleeding off the top corner, the workout's name big, „Indítás” at hand.
+/// Sport: a big drawn dumbbell (or the running figure for a sport) bleeding off the top corner, today's workout — or,
+/// with no gym session, the first sport — big, „Indítás" at hand on today's view, „Kész" when done.
 private struct MaSportSlide: View {
     let brief: Brief
+    let today: Bool
     let onOpen: () -> Void
+
+    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
+
+    private var item: Item? {
+        let d = brief.day
+        if let s = d.session {
+            let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
+            let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
+                .compactMap { $0 }.joined(separator: " · ")
+            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
+        }
+        if let sp = d.sport.first {
+            let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
+            return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
+                        done: sp.done, gym: false)
+        }
+        return nil
+    }
 
     var body: some View {
         let d = brief.day
-        let s = d.session
+        let it = item
         Button(action: onOpen) {
             MaSlideShell(hue: VK.terheles, hue2: VK.terheles2) {
-                Image(s == nil ? "kaja-ikon-steps" : "kaja-edzes-dumbbell").resizable().scaledToFit()
+                Image(it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps").resizable().scaledToFit()
                     .frame(width: 190, height: 190)
                     .rotationEffect(.degrees(-14))
                     .shadow(color: VK.terheles.opacity(0.5), radius: 30)
@@ -132,20 +153,21 @@ private struct MaSportSlide: View {
                     .overlay(alignment: .topLeading) {
                         HStack(spacing: 8) {
                             slideLabel("SPORT")
-                            if let t = s?.time ?? s?.plannedTime { slidePill(t) }
+                            if let t = it?.time { slidePill(t) }
                         }
                         .padding(16)
                     }
             } content: {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(s?.title ?? "Pihenőnap").font(.system(.title, design: .serif).weight(.semibold))
+                    Text(it?.title ?? "Ma pihenőnap").font(.system(.title, design: .serif).weight(.semibold))
                         .foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
-                    if let s {
-                        Text(["\(s.exercises.count) gyakorlat", s.minutes.map { "kb. \($0) perc" }].compactMap { $0 }
-                            .joined(separator: " · ")).font(.subheadline).foregroundStyle(VK.ink2)
+                    if let it, !it.detail.isEmpty {
+                        Text(it.detail).font(.subheadline).foregroundStyle(VK.ink2)
                     }
                     HStack(spacing: 12) {
-                        if s != nil, s?.done == false {
+                        if let it, it.done {
+                            Label("Kész", systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(VK.better)
+                        } else if it != nil, today {
                             Text("Indítás").font(.headline).foregroundStyle(VK.onHue)
                                 .padding(.horizontal, 20).frame(minHeight: 44).background(.white, in: .capsule)
                         }
@@ -162,8 +184,18 @@ private struct MaSportSlide: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Sport: \(s?.title ?? "pihenőnap")")
+        .accessibilityLabel(accessibility)
+        .accessibilityHint("Megnyitja az Edzés fület")
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var accessibility: String {
+        let d = brief.day
+        var parts = ["Sport"]
+        if let it = item { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
+        else { parts.append("ma pihenőnap") }
+        if let steps = d.steps { parts.append("\(steps) lépés a \(d.stepsGoal)-ből") }
+        return parts.joined(separator: ". ")
     }
 }
 
@@ -178,7 +210,8 @@ private struct MaHealthSlide: View {
         let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
         let summary = maHealthSummary(bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief, today: today),
                                       load: testLoad(vitals))
-        let headline = summary.map { bodySummaryText($0).headline } ?? "Betöltöm…"
+        let headline = summary.map { bodySummaryText($0).headline } ?? gapHeadline
+        let sub = summary.map(maHealthSub) ?? gapSub
         Button(action: onOpen) {
             MaSlideShell(hue: VK.regen, hue2: VK.alvas) {
                 ZStack(alignment: .topTrailing) {
@@ -197,15 +230,52 @@ private struct MaHealthSlide: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(headline).font(.title2.weight(.semibold)).foregroundStyle(VK.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(summary.map(maHealthSub) ?? "").font(.subheadline).foregroundStyle(VK.ink2).lineLimit(2)
+                    Text(sub).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(3)
                 }
                 .padding(.trailing, 40)
             }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Egészségfigyelő: \(headline)")
+        .accessibilityLabel("Egészségfigyelő: \(headline). \(sub)")
+        .accessibilityHint("Megnyitja a Test fület")
         .accessibilityAddTraits(.isButton)
+        // the scale's values count too: read the Súly snapshot once, after the page has settled (never at launch itself)
+        .task(id: suly != nil) {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            await suly?.load()
+        }
+    }
+
+    /// Why there is no summary: still loading, no Health data, no measurement from last night yet, or still learning.
+    private enum Gap { case loading, unavailable, noMeasurement, learning(have: Int) }
+
+    private var gap: Gap {
+        guard let vitals, vitals.loaded else { return .loading }
+        if vitals.unavailable { return .unavailable }
+        let watched = VitalKind.watched.compactMap { vitals.readings[$0] }
+        if watched.contains(where: { $0.normal != nil }) { return .noMeasurement }
+        if let have = watched.compactMap(\.calibrating?.have).max() { return .learning(have: have) }
+        return .unavailable
+    }
+
+    private var gapHeadline: String {
+        switch gap {
+        case .loading: "Betöltöm…"
+        case .unavailable: "Nem látom az Egészség adataidat"
+        case .noMeasurement: "Az éjszakáról még nincs mérés"
+        case .learning: "Még tanulom a szokásodat"
+        }
+    }
+
+    private var gapSub: String {
+        switch gap {
+        case .loading: "Az Egészség adataidat olvasom."
+        case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."
+        case .noMeasurement: "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."
+        case .learning(let have): "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
+        }
     }
 }
 

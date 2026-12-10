@@ -41,6 +41,7 @@ struct EdzesFulView: View {
                     }
                     EdzesWeekCarousel(loads: model.loads, sport: model.sport, actions: actions).id("loads")
                     EdzesFulMuscles(muscles: model.muscles).id("muscles")
+                    Color.clear.frame(height: 1).id("bottom")
                         .edzesTint(EdzesFulHue.gym.strong, at: .topLeading, strength: 0.12)
                         .edzesTint(EdzesFulHue.sport.strong, at: .bottomTrailing, strength: 0.16)
                 }
