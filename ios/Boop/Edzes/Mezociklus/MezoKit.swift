@@ -132,7 +132,7 @@ func mezoLine(_ m: MezoCard) -> String {
 // MARK: - Routes
 
 /// A full page opened from the tab.
-enum MezoCover: Identifiable {
+enum MezoCover: Identifiable, Hashable {
     case list
     case detail(MezoCard)
     /// A closed run's zárójelentés (`blockId`).
@@ -145,6 +145,14 @@ enum MezoCover: Identifiable {
         case .report(let id): "report-\(id)"
         }
     }
+
+    static func == (a: MezoCover, b: MezoCover) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}
+
+/// A card is a navigation value (its page is pushed, mezo-r36n9.358); it is identified by its id.
+extension MezoCard: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 /// A sheet over the tab, about the running one.
@@ -236,8 +244,8 @@ private struct MezoFlowModifier: ViewModifier {
                 .presentationDetents([.large])
                 .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
             }
-            .fullScreenCover(item: $state.cover) { cover in
-                if let model, let plan {
+            .navigationDestination(item: $state.cover) { cover in
+                Group { if let model, let plan {
                     switch cover {
                     case .list:
                         MezoHomePage(model: model, plan: plan, hue: hue, canCreate: onNewBlock != nil,
@@ -246,6 +254,7 @@ private struct MezoFlowModifier: ViewModifier {
                                      onChanged: onChanged,
                                      onNewBlock: { afterCover(onNewBlock) },
                                      onYear: { afterCover(onYear) })
+                            .vkZoomPage("mezo-all")
                     case .detail(let card):
                         MezoDetailPage(card: card, model: model, plan: plan, hue: hue,
                                        onBack: { state.cover = nil },
@@ -254,7 +263,8 @@ private struct MezoFlowModifier: ViewModifier {
                     case .report(let id):
                         MezoReportPage(blockId: id, plan: plan, hue: hue) { state.cover = nil }
                     }
-                }
+                } }
+                .vkPage()
             }
             .confirmationDialog("Felülírod a sablont?", isPresented: Binding(
                 get: { state.saveRunning != nil }, set: { if !$0 { state.saveRunning = nil } }), titleVisibility: .visible,

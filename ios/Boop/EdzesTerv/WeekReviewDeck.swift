@@ -532,8 +532,6 @@ enum PlanZoom: String { case builder, review }
 struct WeekReviewEntrance: View {
     let model: WeekReviewModel
     let hue: Hue
-    /// The namespace the builder and the deck zoom out of.
-    let zoom: Namespace.ID
     let openReview: @MainActor @Sendable () -> Void
     @State private var accepting = false
 
@@ -551,14 +549,14 @@ struct WeekReviewEntrance: View {
                                                 accepting = true
                                                 Task { await model.acceptEverything(); accepting = false }
                                             })])
-                    .matchedTransitionSource(id: PlanZoom.review, in: zoom)
+                    .vkZoomSource(PlanZoom.review)
                     if let e = model.sendError { Text(planErrorText(e)).planFont(13).foregroundStyle(PlanInk.warn) }
                 } else if review.status == "applied" || review.status == "auto_applied" {
                     PlanHighlight(label: "A \(review.week). hét",
                                   text: review.status == "auto_applied" ? "Magától életbe lépett" : "Indulhat, a hét számai élnek",
                                   sub: "\(review.lines.filter { review.decision($0.id) != .kept }.count) változás lépett életbe.",
                                   actions: [("Megnézem", false, openReview)])
-                    .matchedTransitionSource(id: PlanZoom.review, in: zoom)
+                    .vkZoomSource(PlanZoom.review)
                 }
             }
         }

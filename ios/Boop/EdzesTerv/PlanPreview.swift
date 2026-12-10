@@ -89,11 +89,15 @@ struct MezoPreviewRoot: View {
     }
 
     var body: some View {
+        NavigationStack { content.toolbar(.hidden, for: .navigationBar) }.vkZoomScope(zoom)
+    }
+
+    private var content: some View {
         ZStack {
             VK.ground.ignoresSafeArea()
             NKAreaSubPage(hue: planHue, crumb: "Edzés", eyebrow: "Mezociklus", title: model.groups.running?.title ?? "Edzés",
                           sentence: "", onBack: nil) {
-                MezoHero(state: previewHeroState, hue: planHue, zoom: zoom, offlineReason: nil,
+                MezoHero(state: previewHeroState, hue: planHue, offlineReason: nil,
                          onEdit: { toast = "Szerkesztés" },
                          onRestart: { if let r = model.groups.running { flow.sheet = .restart(r) } },
                          onClose: { if let r = model.groups.running { flow.sheet = .close(r) } },
@@ -106,8 +110,9 @@ struct MezoPreviewRoot: View {
         .nkToast($toast)
         .mezoFlow($flow, model: model, plan: PlanPreview.client, hue: planHue, toast: $toast,
                    onNewBlock: { toast = "Új mezociklus" }, onYear: { toast = "Éves terv" }) {}
-        .fullScreenCover(item: $loadBlock) { b in
+        .navigationDestination(item: $loadBlock) { b in
             BlockLoadPage(block: b, hue: planHue, age: nil, onBack: { loadBlock = nil })
+                .vkPage()
         }
         .task {
             if state == "load" || state == "muscle" {
@@ -163,6 +168,10 @@ struct PlanPreviewRoot: View {
     @Namespace private var zoom
 
     var body: some View {
+        NavigationStack { content.toolbar(.hidden, for: .navigationBar) }.vkZoomScope(zoom)
+    }
+
+    private var content: some View {
         ZStack {
             VK.ground.ignoresSafeArea()
             ScrollView {
@@ -175,15 +184,15 @@ struct PlanPreviewRoot: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 22).padding(.top, 58).padding(.bottom, 24)
                     .background { VKHeroPanel(tone: .terheles) }
-                    WeekReviewEntrance(model: review, hue: planHue, zoom: zoom, openReview: { page = .review })
+                    WeekReviewEntrance(model: review, hue: planHue, openReview: { page = .review })
                         .padding(.horizontal, 16)
                 }
             }
             .scrollIndicators(.hidden)
         }
         .task { async let b: Void = builder.load(); await review.load(); await b }
-        .fullScreenCover(item: $page) { p in
-            switch p {
+        .navigationDestination(item: $page) { p in
+            Group { switch p {
             case .builder:
                 BlockBuilderPage(model: builder,
                                  initialMode: BlockBuilderPage.Mode(rawValue: (UserDefaults.standard.string(forKey: "previewBlokkTab") ?? "").capitalized) ?? .izmok,
@@ -192,13 +201,13 @@ struct PlanPreviewRoot: View {
                     builder = BlockBuilderModel(client: PlanPreview.client)
                     Task { await builder.load() }
                 }
-                .navigationTransition(.zoom(sourceID: PlanZoom.builder, in: zoom))
+                .vkZoomPage(PlanZoom.builder)
                 // The exercise settings' Technika row (mezo-r36n9.234). The review's catalog ids are not real ids, so
                 // its exercises show the „nem menthető videó" state.
                 .environment(PlanPreview.videos)
             case .review:
                 WeekReviewDeck(model: review) { page = nil; Task { await review.load() } }
-                    .navigationTransition(.zoom(sourceID: PlanZoom.review, in: zoom))
+                    .vkZoomPage(PlanZoom.review)
             case .newBlock(let cover):
                 UjBlokkFlow(model: cover.model, step: PlanPreview.initialStep, blocked: PlanPreview.initialBlocked,
                             onClose: { page = nil },
@@ -212,7 +221,8 @@ struct PlanPreviewRoot: View {
                             onOpenSeason: { _ in page = nil })
             case .blockLoad:
                 EmptyView()
-            }
+            } }
+            .vkPage()
         }
         .vkScheme()
     }
@@ -973,3 +983,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
     }
 }
 #endif
+
+/// The preview pushes the terhelés page for a block (mezo-r36n9.358); a block is identified by its id.
+extension BlockPlan: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}

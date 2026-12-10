@@ -28,7 +28,7 @@ enum EdzesTab: String, CaseIterable {
 }
 
 /// A sub-page of the room, opened from a card.
-enum EdzesPage: Identifiable, Equatable {
+enum EdzesPage: Identifiable, Hashable {
     case blockLoad
     /// The block builder and the weekly review (mezo-r36n9.83, `ios/Boop/EdzesTerv/`).
     case builder, review
@@ -46,6 +46,7 @@ enum EdzesPage: Identifiable, Equatable {
     }
 
     static func == (a: EdzesPage, b: EdzesPage) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 /// Edzés as its own app, the way Étel is: its own data, on the shared page.
@@ -85,8 +86,6 @@ struct EdzesRoom: View {
     @State private var rutinLaunch: RutinLaunch?
     /// The year plan behind the Ma tab's Következik card; the card reads only a freshly loaded plan (`freshPlan`).
     @State private var year: YearPlanModel?
-    /// The builder and the review zoom out of the button / card that opened them.
-    @Namespace private var planZoom
     /// Which of the workout's own surfaces is up. The session itself lives in the store, so
     /// closing the player („kis méretre") leaves the workout running.
     @State private var phase: WorkoutPhase = .hidden
@@ -192,10 +191,10 @@ struct EdzesRoom: View {
         .onChange(of: covered) { _, now in if !now { resumeAsked() } }
         // The ceremony is gone, and its workout with it: an ask that waited behind its note sheet is spent (as on edzesTick).
         .onChange(of: closingNotes == nil) { _, gone in if gone, store?.session == nil { _ = router?.takeWorkout() } }
-        // The sub-page is presented at page level (boop-ios.md §9) and over a room the ring
-        // opened with no navigation stack under it.
-        .fullScreenCover(item: $page) { p in
-            switch p {
+        // The sub-page is pushed onto the tab's navigation stack (mezo-r36n9.358); the builder and the review zoom
+        // out of the button / card that opened them.
+        .navigationDestination(item: $page) { p in
+            Group { switch p {
             case .blockLoad:
                 if let block { BlockLoadPage(block: block, hue: hue, age: store?.blockAgeText) { page = nil } }
             case .builder:
@@ -206,7 +205,7 @@ struct EdzesRoom: View {
                         // Today's plan first: a day he just edited must reach the started workout (owner, 2026-11-23).
                         Task { await store?.load(force: true); await store?.loadBlock(); await weekReview?.load(); await prepareBuilder(fresh: true) }
                     }
-                    .navigationTransition(.zoom(sourceID: PlanZoom.builder, in: planZoom))
+                    .vkZoomPage(PlanZoom.builder)
                 }
             case .newBlock(let cover):
                 if let plan {
@@ -231,15 +230,18 @@ struct EdzesRoom: View {
             case .review:
                 if let weekReview {
                     WeekReviewDeck(model: weekReview) { page = nil; Task { await weekReview.load() } }
-                        .navigationTransition(.zoom(sourceID: PlanZoom.review, in: planZoom))
+                        .vkZoomPage(PlanZoom.review)
                 }
-            }
+            } }
+            .vkPage()
         }
         .fullScreenCover(item: $rutinLaunch) { l in
             if let rutinHub { RutinWizardCover(launch: l, hub: rutinHub) { Task { await refreshAfterMezo() } } }
         }
-        .fullScreenCover(item: $yearPlan) { cover in
+        .navigationDestination(item: $yearPlan) { cover in
             EvesTervPage(model: cover.model) { yearPlan = nil }
+                .vkPage()
+                .vkZoomPage("edzes-year")
         }
         .mezoFlow($mezoFlow, model: mezo, plan: plan, hue: hue, toast: $toast,
                    onNewBlock: { openNewBlock() }, onYear: { openYearPlan() }) { Task { await refreshAfterMezo() } }
@@ -1284,7 +1286,7 @@ struct EdzesRoom: View {
     /// The Mezociklus tab in the redesign's rank (spec 2026-11-27 §5.2, mezo-r36n9.197.2): the hero, the week's
     /// review entrance, then one glass card per unit — the week, the muscles — the two tiles and the ask row.
     @ViewBuilder private var blokk: some View {
-        MezoHero(state: mezoHeroState, hue: hue, zoom: planZoom, offlineReason: mezoOfflineReason,
+        MezoHero(state: mezoHeroState, hue: hue, offlineReason: mezoOfflineReason,
                  canCreate: plan != nil,
                  onEdit: { page = .builder },
                  onRestart: { withRunning { mezoFlow.sheet = .restart($0) } },
@@ -1294,7 +1296,7 @@ struct EdzesRoom: View {
                  onOpenPlanned: { mezoFlow.cover = .detail($0) })
         if let b = block {
             if let weekReview, plan != nil {
-                WeekReviewEntrance(model: weekReview, hue: hue, zoom: planZoom, openReview: { page = .review })
+                WeekReviewEntrance(model: weekReview, hue: hue, openReview: { page = .review })
             }
             weekCarousel(b)
             musclesCard(b)
@@ -1494,9 +1496,11 @@ private struct DayCard: View {
 }
 
 /// The Éves terv cover's item: a fresh model per opening.
-struct YearPlanCover: Identifiable {
+struct YearPlanCover: Identifiable, Hashable {
     let id = UUID()
     let model: YearPlanModel
+    static func == (a: YearPlanCover, b: YearPlanCover) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 /// The new-block flow's item (`EdzesPage.newBlock`): a fresh model per opening, carried by the page itself.

@@ -144,17 +144,20 @@ struct MezoHomePage: View {
             show(text)
             if ok { onChanged() }
         }
-        .fullScreenCover(item: $open) { card in
+        .navigationDestination(item: $open) { card in
             MezoDetailPage(card: card, model: model, plan: plan, hue: hue,
                            onBack: { open = nil },
                            onStarted: { message in open = nil; onStarted(message) },
                            onDeleted: { text in open = nil; show(text); onChanged() })
+                .vkPage()
         }
-        .fullScreenCover(item: $editor) { cover in
+        .navigationDestination(item: $editor) { cover in
             BlockBuilderPage(model: cover.model) { editor = nil; Task { await model.load(); onChanged() } }
+                .vkPage()
         }
-        .fullScreenCover(item: Binding(get: { reportId.map(MezoReportRoute.init) }, set: { reportId = $0?.id })) { r in
+        .navigationDestination(item: Binding(get: { reportId.map(MezoReportRoute.init) }, set: { reportId = $0?.id })) { r in
             MezoReportPage(blockId: r.id, plan: plan, hue: hue) { reportId = nil }
+                .vkPage()
         }
     }
 
@@ -621,7 +624,7 @@ private func mezoSuffix(_ iso: String) -> String {
     return back ? "ra" : "re"
 }
 
-private struct MezoReportRoute: Identifiable {
+private struct MezoReportRoute: Identifiable, Hashable {
     let id: String
 }
 
