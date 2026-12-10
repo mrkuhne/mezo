@@ -6,6 +6,17 @@ import BoopDesign
 /// the state the answers add up to (`CheckinMood.pick`).
 
 extension CheckinMood {
+    /// The hero band's tone (the Ma page's top band, owner: „mint a Ma oldalon").
+    var heroTone: VKHeroTone {
+        switch self {
+        case .ragyogo, .lenduletes, .elegedett, .izomlazas: .terheles
+        case .nyugodt, .kapcsolodo, .kiegyensulyozott: .regeneracio
+        case .kimerult, .almos, .kodos, .lehangolt: .alvas
+        case .feszult, .fajos: .naplo
+        case .ehes, .sovargo: .kaja
+        }
+    }
+
     var tint: (Color, Color) {
         switch self {
         case .fajos: (Color(red: 1, green: 0.78, blue: 0.7), Color(red: 0.93, green: 0.42, blue: 0.36))

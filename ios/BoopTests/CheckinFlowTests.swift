@@ -347,10 +347,10 @@ final class CheckinFlowTests {
     @Test func detailShowsCravingKindsAndPainRegions() {
         let craving = LedgerCheckIn(id: UUID(), slot: "14:00", capturedAt: Self.at(16), values: ["energy": 5, "craving": 7],
                                     cravingKinds: ["EDES", "SOS"], askedItems: ["energy", "craving"])
-        #expect(CheckinDone.answers(craving).last == CheckInDetailAnswer(label: "A nap kérdése", value: "7", detail: "Édes, Sós"))
+        #expect(CheckinDone.answers(craving).last == CheckInDetailAnswer(label: "Sóvárgás", value: "7", detail: "Édes, Sós"))
         let pain = LedgerCheckIn(id: UUID(), slot: "14:00", capturedAt: Self.at(16), values: ["energy": 5], pain: true,
                                  painRegions: ["TERD"], painIntensity: 6, askedItems: ["energy", "pain"])
-        #expect(CheckinDone.answers(pain).last == CheckInDetailAnswer(label: "A nap kérdése", value: "6", detail: "Térd"))
+        #expect(CheckinDone.answers(pain).last == CheckInDetailAnswer(label: "Fájdalom", value: "6", detail: "Térd"))
         #expect(CheckinDone.answers(pain).first?.detail == nil)
     }
 
