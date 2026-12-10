@@ -57,6 +57,9 @@ const GRANDFATHERED = {
   // mezo-r36n9.288.28: released (deployed, v3.65.0) with a ux_ unique index; 202612082030_mezo-r36n9.288.28_mesocycle_index_naming.sql
   // renames it in the live schema.
   '202612081400_mezo-r36n9.288.28_mesocycle_paused.sql': new Set(['index-prefix']),
+  // mezo-r36n9.314: released (deployed, v3.83.0) with inline PK/FKs and an ix_ index;
+  // 202612101900_mezo-r36n9.314_chat_files_naming.sql renames them in the live schema.
+  '202612101500_mezo-r36n9.314_chat_files.sql': new Set(['inline-primary-key', 'inline-foreign-key', 'index-prefix']),
   // mezo-r36n9.2: released (deployed) with unnamed inline CHECKs on daily_metric / wearable_workout;
   // 202611100100_mezo-r36n9.2_wearable_check_naming.sql renames them in the live schema.
   '202611092310_mezo-r36n9.2_wearable_tables.sql': new Set(['inline-check']),
