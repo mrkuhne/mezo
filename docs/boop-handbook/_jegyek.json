@@ -4049,5 +4049,16 @@
     "mit_kapsz": "Ha a csevegésben visszagörgetsz, a beíró mező fölötti javasolt kérdések elhalványulnak és nem takarják a szöveget; lefelé görgetve visszajönnek.",
     "session": "Boop — csevegés javaslatok görgetéskor",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.338": {
+    "cim": "Rutin nélkül is a tanult fogyasztásodból számol, és a beállítás ugyanazt mutatja",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Étel"
+    ],
+    "mit_kapsz": "Amíg nincs Rutinod, a napi kereted abból jön, amit az app megtanult a fogyasztásodról (nem a magasabb képletből), és az Étrend-beállítás előnézete ugyanazt a számot mutatja, mint a napi oldal — nem a régi 3100-at.",
+    "session": "Napi kalóriacél ellenőrzése",
+    "szulo": "mezo-r36n9"
   }
 }
