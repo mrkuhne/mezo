@@ -194,7 +194,7 @@ private struct TudasDeckPreview: View {
     @Environment(TudasStore.self) private var store: TudasStore?
     var body: some View {
         if let g = store?.page?.topics.first?.groups.dropFirst().first {
-            TudasDeck(target: .init(groupID: g.id, startFactID: UserDefaults.standard.string(forKey: "tudasFact")), onClose: {}, onForget: { _ in })
+            TudasScreen(initialDeck: .init(groupID: g.id, startFactID: UserDefaults.standard.string(forKey: "tudasFact")))
         }
     }
 }

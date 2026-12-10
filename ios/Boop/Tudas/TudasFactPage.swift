@@ -89,6 +89,8 @@ struct TudasFactPage: View {
     @State private var editing = false
     @State private var busy = false
     @State private var note: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
 
     private var isPerson: Bool { fact.personID != nil }
     private var canWrite: Bool { store?.canWrite ?? false }
@@ -115,13 +117,15 @@ struct TudasFactPage: View {
 
     private var head: some View {
         ZStack(alignment: .bottomLeading) {
-            LinearGradient(colors: [hue.strong, hue.strong.opacity(0.75), hue.strong.opacity(0.0)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [hue.strong, hue.strong.opacity(0.75), hue.strong.opacity(scheme == .light ? 0.55 : 0.0)], startPoint: .top, endPoint: .bottom)
             Circle().fill(.white.opacity(0.16)).frame(width: 260).offset(x: 190, y: -150).accessibilityHidden(true)
             Circle().fill(.white.opacity(0.10)).frame(width: 140).offset(x: -40, y: -40).accessibilityHidden(true)
-            VKGlossIcon(symbol: "circle", hue: .white, size: 110, art: art)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(.top, 90).padding(.trailing, 26)
-                .opacity(fact.muted ? 0.5 : 1)
+            if !typeSize.isAccessibilitySize {
+                VKGlossIcon(symbol: "circle", hue: .white, size: 110, art: art)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(.top, 90).padding(.trailing, 26)
+                    .opacity(fact.muted ? 0.5 : 1)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 Text("\(groupName.uppercased()) · \(index + 1) / \(count)").font(.caption.weight(.heavy)).tracking(1.2)
                     .foregroundStyle(.white.opacity(0.85)).accessibilityHidden(true)
@@ -130,6 +134,7 @@ struct TudasFactPage: View {
                     .accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, 22).padding(.bottom, 8)
+            .padding(.top, 120)   // clear of the close button: a long text grows the head downwards
         }
         .frame(minHeight: 380)
     }
@@ -202,9 +207,10 @@ struct TudasFactPage: View {
                         Image(systemName: mine ? "checkmark.circle.fill" : "hand.thumbsup.fill").accessibilityHidden(true)
                         Text(mine ? "Megerősítetted" : "Igaz, megerősítem")
                     }
-                    .font(.headline).foregroundStyle(mine ? VK.ink : Color.black.opacity(0.85))
+                    .font(.headline).foregroundStyle(mine ? VK.ink : VK.onHue)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Capsule().fill(mine ? VK.track : Color.white.opacity(0.95)))
+                    .background(Capsule().fill(mine ? AnyShapeStyle(VK.track)
+                                               : AnyShapeStyle(LinearGradient(colors: [hue.strong, hue.strong.opacity(0.8)], startPoint: .top, endPoint: .bottom))))
                 }
                 .buttonStyle(.plain)
                 .disabled(mine || busy || !canWrite)

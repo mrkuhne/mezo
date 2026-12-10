@@ -76,6 +76,7 @@ struct TudasScreen: View {
     @State private var reviewing = false
     @State private var toast: String?
     @State private var lastForgotten: String?
+    var initialDeck: TudasDeckTarget?
 
     var body: some View {
         ZStack {
@@ -98,6 +99,7 @@ struct TudasScreen: View {
         .onDisappear { commit() }
         .fullScreenCover(isPresented: $reviewing) { TudasReview(queue: store?.page?.reviewQueue ?? []) }
         .task { await store?.load() }
+        .onAppear { if deck == nil, let initialDeck { deck = initialDeck } }
         .vkScheme()
     }
 
