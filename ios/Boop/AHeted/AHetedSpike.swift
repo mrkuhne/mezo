@@ -203,7 +203,7 @@ struct AHetedSpikeCard: View {
                 Text(SpikeWeek.storyTitle).font(.system(size: 30, weight: .bold)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.trailing, 70)
                 HStack(spacing: 16) {
-                    SpikeProgressRing(done: 0, total: SpikeWeek.total, size: 64)
+                    VKDialRing(value: 0, max: Double(SpikeWeek.total), word: nil, hue: .alvas, size: 72, endLabels: false, valueText: "0/\(SpikeWeek.total)", accessibilityName: "A heted")
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\(SpikeWeek.total) gyors kérdés vár").font(.headline).foregroundStyle(VK.ink)
                         Text("3 minta · 5 dolog rólad · kb. 2 perc").font(.subheadline).foregroundStyle(VK.ink2)
@@ -248,7 +248,7 @@ struct AHetedSpikeNaploRow: View {
                     Text(SpikeWeek.storyTitle).font(.footnote).foregroundStyle(VK.ink2).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                SpikeProgressRing(done: 6, total: 8, size: 38)
+                VKDialRing(value: 6, max: 9, word: nil, hue: .alvas, size: 44, endLabels: false, valueText: "6/9", accessibilityName: "A heted")
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
             }
             .padding(14).background { VKGlass() }.vkTint(VK.alvas, strength: 0.2)
@@ -862,24 +862,23 @@ struct SpikeRewardScreen: View {
             SpikeConfetti().ignoresSafeArea().allowsHitTesting(false)
             ScrollView {
                 VStack(spacing: 22) {
-                    ZStack {
-                        SpikeProgressRing(done: show ? verdicts.count : 0, total: SpikeWeek.total, size: 150)
-                            .animation(reduceMotion ? nil : .spring(duration: 1.1, bounce: 0.3).delay(0.2), value: show)
-                    }
-                    .padding(.top, 50)
                     VStack(spacing: 8) {
                         Text("Megvan a heted!").font(.system(size: 34, weight: .bold)).foregroundStyle(VK.ink)
                         Text("Köszönöm, ezzel sokat tanultam rólad.").font(.body).foregroundStyle(VK.ink2)
                         SpikeStreakChip(weeks: SpikeWeek.streak + 1).padding(.top, 4)
                     }
+                    .padding(.top, 56)
                     .opacity(show ? 1 : 0).offset(y: show ? 0 : 16)
 
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        tile("kaja-ikon-react-good", "\(count(.pattern, .yes))", "minta igaz", VK.better, 0)
-                        tile("kaja-ikon-search", "\(count(.pattern, .watch))", "figyeljük tovább", VK.terheles2, 1)
-                        tile("kaja-ikon-memory", "\(count(nil, .yes, .refined) - count(.pattern, .yes))", "dolgot megjegyeztem", VK.alvas2, 2)
-                        tile("kaja-ikon-react-bad", "\(count(nil, .no))", "elvetve", VK.worse, 3)
+                    // the Ma page's three dials, one per part of the week (#coherent with Terhelés · Regeneráció · Alvás)
+                    HStack(alignment: .top, spacing: 8) {
+                        dial(count(.pattern, .yes, .watch, .no), SpikeWeek.patterns.count, .alvas, "Minták",
+                             "\(count(.pattern, .yes)) igaz · \(count(.pattern, .watch)) figyeljük", 0)
+                        dial(count(nil, .yes, .no, .refined) - count(.pattern, .yes, .no), SpikeWeek.facts.count, .regeneracio, "Rólad",
+                             "\(count(nil, .yes, .refined) - count(.pattern, .yes)) megjegyezve", 1)
+                        dial(1, 1, .terheles, "Heti tanulás", "átnézve", 2)
                     }
+                    .padding(.top, 6)
 
                     let kept = all.filter { verdicts[$0.id] == .yes || verdicts[$0.id] == .refined }
                     if !kept.isEmpty {
@@ -907,6 +906,18 @@ struct SpikeRewardScreen: View {
         }
         .sensoryFeedback(.success, trigger: show)
         .onAppear { withAnimation(reduceMotion ? .easeIn(duration: 0.2) : .spring(duration: 0.7).delay(0.15)) { show = true } }
+    }
+
+    private func dial(_ n: Int, _ of: Int, _ hue: VKHue, _ label: String, _ sub: String, _ i: Int) -> some View {
+        VStack(spacing: 8) {
+            VKDialRing(value: show ? Double(n) : 0, max: Double(max(of, 1)), word: nil, hue: hue, size: 100,
+                       endLabels: false, valueText: "\(n)/\(of)", accessibilityName: label)
+                .animation(reduceMotion ? nil : .spring(duration: 1.0, bounce: 0.25).delay(0.3 + Double(i) * 0.15), value: show)
+            Text(label).font(.headline).foregroundStyle(VK.ink)
+            Text(sub).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     private func tile(_ icon: String, _ n: String, _ label: String, _ hue: Color, _ i: Int) -> some View {
