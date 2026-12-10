@@ -41,11 +41,11 @@ struct TestTab: View {
 
     var body: some View {
         let selected = pastDay ?? today
-        TestPage(state: state, pastDay: pastDay.flatMap(testNoon), onCalendar: { calendarOpen = true },
+        TestPage(state: state, onCalendar: { calendarOpen = true },
                  dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
                  onPickDay: { pick(testNoon($0)) },
                  onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
-                 onToday: { pick(nil) }, onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                 onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
                  onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
                  testadatok: testadatok, showNudge: showNudge,
                  onTestadatok: onTestadatok, onWizard: { wizard = true },
@@ -122,15 +122,12 @@ struct TestTab: View {
 /// then Alvás and Súly first (owner), then every other body value as a trend card against your own usual range.
 struct TestPage: View {
     let state: TestState
-    /// The picked past day (nil = today): the head names it and offers the way back.
-    var pastDay: Date? = nil
     var onCalendar: () -> Void = {}
     /// The shown day in the Edzés head's wording („december 10., csütörtök"), and its Mon–Sun week (`.349`).
     var dateLine: String = ""
     var week: [NaploWeekDay] = []
     var onPickDay: (String) -> Void = { _ in }
     var onWeek: (Int) -> Void = { _ in }
-    var onToday: () -> Void = {}
     let onSleep: () -> Void
     let onSleepLog: () -> Void
     let onWeight: () -> Void
@@ -153,6 +150,7 @@ struct TestPage: View {
                     TestSceneCarousel(state: state, testadatok: testadatok, onSleep: onSleep, onSleepLog: onSleepLog,
                                       onWeight: onWeight, onWeightLog: onWeightLog, onTestadatok: onTestadatok,
                                       onWizard: onWizard).id("sleep")
+                    summaryCard.id("summary")
                     if showNudge {
                         TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
                             .transition(.opacity.combined(with: .scale(scale: 0.97)))
@@ -176,11 +174,10 @@ struct TestPage: View {
         .background(VK.ground.ignoresSafeArea())
     }
 
+    /// The head (owner 2026-12-10, `.349`): only the calendar button, the name with the day, and the week strip —
+    /// the same height as Napló's and Edzés's. The Egészségfigyelő summary sits under the Alvás scenes.
     private var hero: some View {
-        let h = state.hero
-        return VStack(alignment: .leading, spacing: 16) {
-            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`); the same head as
-            // Napló and Edzés — the name, the day under it, the week strip (owner 2026-12-10, `.349`)
+        VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .center, spacing: 12) {
                 VKCalendarButton(action: onCalendar)
                 VStack(alignment: .leading, spacing: 0) {
@@ -195,53 +192,56 @@ struct TestPage: View {
                 NaploWeekStrip(days: week, onPick: onPickDay, onWeek: onWeek, hue: .regeneracio,
                                markWords: ("Volt mérlegelés.", "Nem volt mérlegelés."))
             }
-            // the way back only when today is off the strip (an earlier week); otherwise today is one tap on it
-            if pastDay != nil, !week.contains(where: \.isToday) {
-                Button("Vissza a mai napra", action: onToday)
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .glassEffect(.regular.interactive(), in: .capsule)
-            }
-            // at the accessibility sizes the dial goes under the words instead of squeezing them
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-                                                      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-            layout {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 24)
+        .background { VKHeroPanel(tone: state.hero.tone) }
+    }
+
+    /// The Egészségfigyelő summary as its own card under the Alvás scenes (owner 2026-12-10, `.349`).
+    private var summaryCard: some View {
+        let h = state.hero
+        return VKGlassCard(padding: 20) {
+            VStack(alignment: .leading, spacing: 16) {
+                // at the accessibility sizes the dial goes under the words instead of squeezing them
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                                                          : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+                layout {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("EGÉSZSÉGFIGYELŐ").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(VKHue.regeneracio.light)
+                        Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
+                    if let d = h.dial {
+                        VKDialRing(value: Double(d.normal), max: Double(max(d.checked, 1)), word: "normál", hue: .regeneracio,
+                                   size: 96, endLabels: false, valueText: "\(d.normal)/\(d.checked)",
+                                   accessibilityName: "Egészségfigyelő")
+                    }
                 }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-                if let d = h.dial {
-                    VKDialRing(value: Double(d.normal), max: Double(max(d.checked, 1)), word: "normál", hue: .regeneracio,
-                               size: 108, endLabels: false, valueText: "\(d.normal)/\(d.checked)",
-                               accessibilityName: "Egészségfigyelő")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
+                                    + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
+                if !h.off.isEmpty {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { chips(h.off) }
+                        VStack(alignment: .leading, spacing: 8) { chips(h.off) }
+                    }
+                    .accessibilityHidden(true)
                 }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(h.headline + ". " + h.sentence + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
-            if !h.off.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { chips(h.off) }
-                    VStack(alignment: .leading, spacing: 8) { chips(h.off) }
+                if h.connect {
+                    Button(action: onConnect) {
+                        Text("Kapcsold össze").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ground)
+                            .padding(.horizontal, 18).frame(minHeight: 44)
+                            .background(Capsule().fill(VK.ink))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
                 }
-                .accessibilityHidden(true)
-            }
-            if h.connect {
-                Button(action: onConnect) {
-                    Text("Kapcsold össze").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ground)
-                        .padding(.horizontal, 18).frame(minHeight: 44)
-                        .background(Capsule().fill(VK.ink))
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 26)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKHeroPanel(tone: h.tone) }
     }
 
     @ViewBuilder private func chips(_ names: [String]) -> some View {
