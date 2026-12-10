@@ -5,7 +5,9 @@ import io.mrkuhne.mezo.api.dto.DietSettingsResponse;
 import io.mrkuhne.mezo.api.dto.SetDietSettingsRequest;
 import io.mrkuhne.mezo.feature.goal.engine.service.DietPreferences;
 import io.mrkuhne.mezo.feature.goal.engine.service.GoalEngineService;
+import io.mrkuhne.mezo.feature.goal.entity.GoalPrescriptionJson;
 import io.mrkuhne.mezo.feature.nutrition.config.NutritionTargetsProperties;
+import io.mrkuhne.mezo.feature.nutrition.port.NutritionModePort;
 import io.mrkuhne.mezo.feature.nutrition.entity.DietSettingsEntity;
 import io.mrkuhne.mezo.feature.nutrition.repository.DietSettingsRepository;
 import io.mrkuhne.mezo.feature.train.service.WorkoutWindowQueryService;
@@ -42,6 +44,8 @@ public class DietSettingsService {
     private final GoalEngineService goalEngineService;
     private final NutritionTargetsProperties nutritionTargets;
     private final WorkoutWindowQueryService workoutWindowQueryService;
+    private final PersonalNutritionFallback personalFallback;
+    private final NutritionModePort nutritionModes;
 
     /** Config-default ghost when unset — never 404: the split always resolves. */
     public DietSettingsResponse getSettings(UUID userId) {
@@ -90,7 +94,8 @@ public class DietSettingsService {
      * draft's {@link EnergyBase} (base + BMR floor) and today's logged movement bound in — so the
      * previewed kcal is the served day target (base + logged movement + balance, BMR floor) that
      * Mentés will make real (mezo-tb3s2). No active goal / no biometric profile / no covering
-     * segment → the static config targets, flagged {@code source=config}.
+     * segment → the user's own maintenance ({@link PersonalNutritionFallback}, the static config only
+     * as its last resort), flagged {@code source=config}.
      *
      * <p>The draft is validated like a save: an incoherent custom split is a 400, not a silently
      * balanced projection.
@@ -101,10 +106,15 @@ public class DietSettingsService {
         LocalDate today = LocalDate.now();
         GoalEngineService.SegmentPreview preview =
             goalEngineService.previewActiveGoalSegment(userId, toPreferences(userId, req), today);
+        GoalPrescriptionJson.Segment seg = preview == null ? null : preview.segment();
+        // Same fallback and nutrition mode as the day page (mezo-r36n9.338): no covering segment →
+        // the user's own maintenance, never the owner's static config numbers.
         DailyTargets t = DayTargetProjector.project(
-            preview == null ? null : preview.segment(),
+            seg,
             preview == null ? null : EnergyBase.of(preview.bootstrap()),
-            () -> workoutWindowQueryService.movementOn(userId, today), nutritionTargets);
+            () -> workoutWindowQueryService.movementOn(userId, today),
+            seg == null ? personalFallback.forUser(userId) : nutritionTargets,
+            false, nutritionModes.modeOf(userId));
         return DietSettingsPreviewResponse.builder()
             .kcal(t.kcal())
             .proteinG(t.p())

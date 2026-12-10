@@ -1005,7 +1005,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **ITs:** `DietPreferencesResolverIT`, `DietSettingsApiIT`, `DietSettingsDayTypeShiftIT`, `FuelPlanIT`,
     `SensitivityProfileIT`, `UsualMealsIT`
   - **populators:** `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`, `GoalSuggestionPopulator`,
-    `MealPopulator`, `PlannedSkipPopulator`, `RecoveryPeriodPopulator`, `SleepGoalPopulator`, `TrainPopulator`
+    `MealPopulator`, `PlannedSkipPopulator`, `RecoveryPeriodPopulator`, `SleepGoalPopulator`, `TrainPopulator`,
+    `WeightLogPopulator`
 
 ### pantry
 
