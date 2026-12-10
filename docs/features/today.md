@@ -533,6 +533,7 @@ The orb's **height** (how many of the day's signals are recorded) and its **tone
   - **No `?vulnerable` / `?niggle` surface** — both switches are parsed and inert.
   - **Unrendered logic modules** — `itemIcon` and the unused `todayItems` exports were deleted in `mezo-8slef`; `seenMessages` is live again (§9 above).
   - Older deferreds, still open: **focus management on the header popovers** — the `mezo-atry` fix wave gave both menus Escape, outside-click, `aria-haspopup`, `menuitemradio`/`aria-checked` and a real `<header>` landmark, but deliberately NOT a focus trap or roving tabindex (arrow-key traversal, focus return to the trigger); the weekly-load fact; the weekly-load fact; HRV (no source); real predictions/vulnerable/anchor signals (proactive epic); `questAction`'s unmapped `intention_focus_set`.
+- **Learning pause (mezo-rrjxe).** `DayReviewWarmupJob` does not pre-write the review of a day a "Most ne tanulj" pause touched; opening that day explicitly still assembles it. Test: `DayReviewWarmupJobTest`.
 
 ## 10. Key files
 
