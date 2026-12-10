@@ -41,7 +41,7 @@ struct LearningPauseTests {
         let store = LearningPauseStore(client: LearningPauseClient(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "t" })))
         await store.start(.today)
         #expect(store.isPaused)
-        try await Task.sleep(for: .seconds(2))
+        for _ in 0..<100 where store.expiredTick == 0 { try await Task.sleep(for: .milliseconds(100)) }   // ≤ 10 s under load
         #expect(!store.isPaused)
         #expect(store.expiredTick == 1)
     }
