@@ -76,18 +76,19 @@ struct ChatAnswerView: View {
     }
 
     private var pillCount: Int {
-        [!message.sources.isEmpty, !message.visibleMemories.isEmpty || message.memories.contains(where: \.hidden),
-         !message.facts.isEmpty, !message.council.isEmpty].filter { $0 }.count
+        [!message.sources.isEmpty, message.showsMemories, message.showsFacts, !message.council.isEmpty].filter { $0 }.count
     }
 
     @ViewBuilder private var pills: some View {
         if !message.sources.isEmpty {
             pill(.sources, icon: "search", count: message.sources.count, label: "Utánanézett", unit: "forrás")
         }
-        if !message.visibleMemories.isEmpty || message.memories.contains(where: \.hidden) {
-            pill(.memories, icon: "memory", count: message.visibleMemories.count, label: "Emlékek", unit: "emlék")
+        // mezo-r36n9.371: the counts show what the answer built on once the server's check is done
+        if message.showsMemories {
+            pill(.memories, icon: "memory", count: message.memoryCount, label: "Emlékek",
+                 unit: message.isAttributed ? "emlékre építettem" : "emlék")
         }
-        if !message.facts.isEmpty {
+        if message.showsFacts {
             pill(.facts, icon: "facts", count: message.facts.count, label: "Tudom rólad", unit: "tény")
         }
         if !message.council.isEmpty {

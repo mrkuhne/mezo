@@ -40,10 +40,13 @@ public struct ChatMemory: Equatable, Identifiable, Sendable, Codable {
     public let runId: String?
     public let resultId: String?
     public var hidden: Bool
+    /// Whether the answer built on it (mezo-r36n9.371): true / false once the server's check is done, nil before
+    /// (and on older answers) — optional so older saved conversations still load.
+    public var used: Bool?
     public init(id: String, kind: String, label: String, gist: String, occurredOn: String?, match: Int,
-                runId: String?, resultId: String?, hidden: Bool = false) {
+                runId: String?, resultId: String?, hidden: Bool = false, used: Bool? = nil) {
         self.id = id; self.kind = kind; self.label = label; self.gist = gist; self.occurredOn = occurredOn
-        self.match = match; self.runId = runId; self.resultId = resultId; self.hidden = hidden
+        self.match = match; self.runId = runId; self.resultId = resultId; self.hidden = hidden; self.used = used
     }
     /// „Nem ide illik” can be sent only for a memory the memory platform served (it has a run and a result).
     public var canHide: Bool { runId != nil && resultId != nil }
@@ -82,11 +85,15 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     public var photoIds: [String]?
     /// On a question: the file sent with it (mezo-r36n9.314); a `local-file-` id until it is uploaded.
     public var file: ChatFileRef?
+    /// The server's after-answer check of what the answer built on (mezo-r36n9.371): `pending`, `done`, `failed`,
+    /// `skipped`, or nil on older answers.
+    public var attribution: String?
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
                 facts: [String] = [], factTopics: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
                 reaction: ChatReaction? = nil, degraded: Bool = false,
-                turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = [], file: ChatFileRef? = nil) {
-        self.file = file
+                turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = [], file: ChatFileRef? = nil,
+                attribution: String? = nil) {
+        self.file = file; self.attribution = attribution
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
         self.facts = facts; self.factTopics = factTopics.isEmpty ? nil : factTopics; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
         self.turnUserMessageId = turnUserMessageId; self.state = state; self.photoIds = photoIds.isEmpty ? nil : photoIds
@@ -96,6 +103,22 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     /// The experts' verdicts behind this answer (empty when none).
     public var council: [ChatCouncilLine] { councilLines ?? [] }
     public var visibleMemories: [ChatMemory] { memories.filter { !$0.hidden } }
+    /// An answer from before the check existed: shown as it always was (one list, today's caption).
+    public var isLegacy: Bool { attribution == nil }
+    /// The check is done: the memories split into „Erre építettem” and „Ezeket is megkaptam”.
+    public var isAttributed: Bool { attribution == "done" }
+    /// The check still runs: the app keeps asking for the answer.
+    public var attributionPending: Bool { attribution == "pending" }
+    /// „Erre építettem”: the memories the answer built on.
+    public var builtOnMemories: [ChatMemory] { visibleMemories.filter { $0.used == true } }
+    /// „Ezeket is megkaptam”: the memories Boop was given but did not build on (every one until the check is done).
+    public var receivedMemories: [ChatMemory] { visibleMemories.filter { $0.used != true } }
+    /// The „Tudom rólad” facts appear only when they are the ones the answer used (or on an older answer).
+    public var showsFacts: Bool { !facts.isEmpty && (isAttributed || isLegacy) }
+    /// The „Emlékek” bubble: not while the check still runs (it arrives with the poll, like „Szakértők”).
+    public var showsMemories: Bool { !attributionPending && (!visibleMemories.isEmpty || memories.contains(where: \.hidden)) }
+    /// The „Emlékek” bubble's count: what the answer built on once the check is done, else every offered memory.
+    public var memoryCount: Int { isAttributed ? builtOnMemories.count : visibleMemories.count }
 }
 
 /// One expert's short verdict behind an answer (decision #222): who says it and what.
@@ -127,6 +150,7 @@ struct ChatWireMessage: Decodable, Sendable {
     struct Recalled: Decodable, Sendable {
         let occurredOn: String?; let kind: String?; let label: String?; let gist: String?; let similarity: Double?
         let retrievalRunId: String?; let retrievalResultId: String?; let memoryItemId: String?
+        let used: Bool?
     }
     let id: String
     let role: String?
@@ -137,6 +161,7 @@ struct ChatWireMessage: Decodable, Sendable {
     let degraded: Bool?
     let turnUserMessageId: String?
     let photoIds: [String]?
+    let attribution: String?
     struct File: Decodable, Sendable { let id: String; let name: String?; let pages: Int? }
     let file: File?
 }
@@ -186,7 +211,7 @@ enum ChatMapping {
             return ChatMemory(id: r.retrievalResultId ?? r.memoryItemId ?? "\(w.id)-\(i)", kind: kind,
                               label: r.label ?? "Emlék", gist: r.gist ?? "", occurredOn: r.occurredOn,
                               match: Int(((r.similarity ?? 0) * 100).rounded()),
-                              runId: r.retrievalRunId, resultId: r.retrievalResultId)
+                              runId: r.retrievalRunId, resultId: r.retrievalResultId, used: r.used)
         }
         let factItems = recalled.filter { $0.kind == "knowledge_fact" && $0.gist != nil }
         let facts = factItems.compactMap(\.gist)
@@ -199,7 +224,8 @@ enum ChatMapping {
                            sources: (w.tools ?? []).map(source), memories: memories, facts: facts, factTopics: factTopics, council: council,
                            followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
                            turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)),
-                           file: w.file.map { ChatFileRef(id: $0.id, name: $0.name ?? "fájl", pages: $0.pages) })
+                           file: w.file.map { ChatFileRef(id: $0.id, name: $0.name ?? "fájl", pages: $0.pages) },
+                           attribution: w.attribution)
     }
 
     static func thread(_ c: ChatWireConversation) -> ChatThread {

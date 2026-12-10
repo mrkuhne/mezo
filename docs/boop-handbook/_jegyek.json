@@ -4437,5 +4437,16 @@
     "mit_kapsz": "A Terhelés, Regeneráció és Alvás karika újra látszik a Ma oldal tetején, és koppintásra kinyílik a saját oldalára.",
     "session": "Boop — egységes oldalváltás",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.371": {
+    "cim": "Boop valódi emlékekre épít, és megmutatja, mire",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Boop minden kérdésnél a témához illő emlékeit és korábbi beszélgetéseit is előveszi (kb. 45 emlékig, nem csak tényeket), a válasz alatt pedig az Emlékek és a Tudom rólad lap azt mutatja, amire a válasz ténylegesen épült; a többi összecsukva látszik.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
   }
 }

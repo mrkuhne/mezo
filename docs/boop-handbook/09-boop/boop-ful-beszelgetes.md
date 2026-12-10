@@ -24,8 +24,9 @@ indíthatsz; ennek az első kérdésed lesz a címe.
   Boop a válaszhoz felhasznált. Négy ikonnál a reakció-arcok a sor alá kerülnek. Egy koppintás egy majdnem teljes képernyős lapot nyit a homályosított
   chat fölött. A *Kész* gomb vagy a homályos részre koppintás bezárja.
 - **A négy lap (2026-12-10):** mindegyik egy saját grafikával nyit, alatta színezett kártyák — nem hosszú lista.
-  - *Tudom rólad:* felül egy színes gyűrű a tények számával és a témakörökkel (Egészség, Edzés, Táplálkozás, Élet,
-    Egyéb). Témakörönként egy kártya: rajzolt ikon, nagy szám, az első három tény; ötnél több ténynél a
+  - *Tudom rólad:* csak azok a tények, amelyeket Boop ténylegesen felhasznált a válaszhoz (2026-12-10; minden
+    tényedet megkapja, de csak a felhasználtak látszanak). Felül egy színes gyűrű a tények számával és a témakörökkel
+    (Egészség, Edzés, Táplálkozás, Élet, Egyéb). Témakörönként egy kártya: rajzolt ikon, nagy szám, az első három tény; ötnél több ténynél a
     *Mind a N tény* gomb a témakör saját oldalát nyitja, ahol minden tény külön, számozott csempe.
   - *Utánanézett:* felül az „Így néztem utána” útvonal — a források ikonjai abban a sorrendben, ahogy Boop
     utánanézett. Minden forrás kártyán, sorszámmal; egyetlen eredmény (például „Szénhidrát 142 g, a cél 260 g”) nagy
@@ -34,8 +35,15 @@ indíthatsz; ennek az első kérdésed lesz a címe.
     lépései külön kártyán, a lépések számozva.
   - *Szakértők:* felül a szakértők színes kezdőbetűs arcai, alatta szakértőnként egy kártya, a vélemények
     idézetbuborékban.
-  - *Emlékek:* idővonal dátumokkal; minden emléknél egy kis sáv mutatja, mennyire illik a kérdéshez, és ott a
-    *Nem ide illik* gomb: elrejti, és Boop legközelebb ritkábban hozza elő.
+  - *Emlékek:* két rész (2026-12-10). Fent **Erre építettem** — az emlékek, amelyekre a válasz ténylegesen épült;
+    alatta, összecsukva, **Ezeket is megkaptam** — amit Boop még megkapott, de nem használt. Idővonal dátumokkal;
+    minden emléknél egy kis sáv mutatja, mennyire illik a kérdéshez, és ott a *Nem ide illik* gomb: elrejti, és Boop
+    legközelebb ritkábban hozza elő. Az ikon száma azt mutatja, hány emlékre épített.
+  - **Honnan tudja, mire épített?** A válasz után egy olcsó, gyors ellenőrzés összeveti a választ azzal, amit Boop
+    kapott, és megjelöli, mit használt fel. Ez egy-két másodperc; addig az *Emlékek* és a *Tudom rólad* ikon nem
+    látszik, utána magától megjelenik. Ha az ellenőrzés nem sikerül, az *Emlékek* lapon csak az *Ezeket is megkaptam*
+    rész látszik, a *Tudom rólad* ikon pedig elmarad. *Gyors* módban nincs ellenőrzés. A korábbi válaszok a régi
+    módon látszanak.
   A saját oldalról a *Vissza* gomb visz vissza a laphoz.
 - **Reakció jobbra:** három rajzolt arc (jó, semleges, rossz), szöveg nélkül. A kiválasztott megnő, a többi elhalványul;
   még egy koppintás visszavonja.
@@ -77,7 +85,12 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 
 ## Hogyan működik
 1. Minden kérdésnél a háttérrendszer először **keres Boop emlékei között** (napi összefoglalók, naplóbejegyzések,
-   korábbi beszélgetések), és kikeresi a rólad tudott tényeket, amelyek a kérdéshez tartoznak — ahogy a webes appban.
+   korábbi beszélgetések), ahogy a webes appban. 2026-12-10 óta jelentés szerint keres, nem szóegyezés szerint:
+   egy határ alatti, csak lazán kapcsolódó emlék nem kerül be akkor sem, ha volna hely; legfeljebb kb. 45 emlék fér be
+   (a korábbi kb. 6 helyett), arányosan elosztva: korábbi beszélgetések 40 %, napok 25 %, a saját írásaid 20 %,
+   hetek-hónapok 15 % — ami egy fajtából nem kell, azt a többi kapja. Egy korábbi beszélgetésből legfeljebb három
+   részlet jön. A rólad tudott tényeket mind megkapja (eddig is így volt), ezért azokat már nem keresi külön, és nem
+   szorítják ki az emlékeket.
    Minden kérdés mellé megkapja **a szakértők véleményét rólad** (a karakter-dosszié, legfeljebb kb. 1800 karakter) és
    **a kapcsolati térkép** kérdéshez illő szeletét (például „késői evés → kiváltja → rossz alvás”), ha van ilyen.
 2. Ezután a mesterséges intelligencia megnézi, milyen adatokra van szüksége (alvás, étkezés, edzés, naptár, napi
