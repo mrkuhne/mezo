@@ -2296,5 +2296,18 @@
       "mezo-r36n9.323"
     ],
     "mi_valtozott": "Ha az éjszakai átnézésben elfogy a közös adatbetekintési keret, a szkeptikus szakértő a már látott adatokból írja meg a véleményét, ahelyett hogy az egész véleménye elveszne. Eddig a hívásai kétharmada így bukott el."
+  },
+  "d43430195": {
+    "cim": "Testadatok: ami a Rutinhoz tartozik, az ott csak látszik",
+    "datum": "2026-12-10",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.341"
+    ],
+    "mi_valtozott": "A Testadatok és célok oldalon a Cél és az Alvás kártya már nem gomb: csak mutatja a célodat és az alvásodat, alattuk egy kis „A Rutinban módosítod” gomb visz a Rutinhoz. A napi étkezések száma is csak látszik (a Rutinból jön), a koffein-stopot viszont továbbra is itt írod át. A testadataid ugyanúgy szerkeszthetők."
   }
 }
