@@ -86,4 +86,11 @@ struct FinderItemTests {
         #expect(out.video == "https://youtu.be/x")
         #expect(out.secondary == ["biceps-long"])
     }
+
+    @Test func gearWordPrefersTheMainKit() {
+        #expect(finderGearWord(["bench", "barbell"]) == "rúd")
+        #expect(finderGearWord(["bench"]) == "pad")
+        #expect(finderGearWord([]) == "saját testsúly")
+        #expect(finderGearWord(nil) == nil)
+    }
 }

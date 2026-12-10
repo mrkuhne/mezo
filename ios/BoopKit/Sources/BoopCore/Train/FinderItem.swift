@@ -127,3 +127,17 @@ public struct FinderHistory: Sendable {
     public func of(_ id: UUID) -> FinderRecord? { byItem[id] }
     public var isEmpty: Bool { byItem.isEmpty }
 }
+
+/// The kit in one short word for a row („rúd", „kábel", „gép"); the bench only when it is all the exercise needs.
+/// Nil without a kit list (a user-authored row); an empty list is „saját testsúly".
+public func finderGearWord(_ gear: [String]?) -> String? {
+    guard let gear else { return nil }
+    let words: [String: String] = [
+        "barbell": "rúd", "dumbbell": "kézisúlyzó", "kettlebell": "kettlebell", "cable": "kábel", "machine": "gép",
+        "smith": "Smith-keret", "bench": "pad", "pullup-bar": "állvány", "specialty": "speciális eszköz",
+        "bodyweight": "saját testsúly",
+    ]
+    let main = gear.first { $0 != "bench" } ?? gear.first
+    guard let main else { return "saját testsúly" }
+    return words[main] ?? main
+}

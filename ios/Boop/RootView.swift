@@ -62,6 +62,9 @@ struct RootView: View {
             } else if UserDefaults.standard.bool(forKey: "previewKapacitas") {
                 // The Átrendezés page and Minden hatása on fixtures (B7 K3): `-kapOpen atrendezes|hatas`.
                 KapacitasPreviewRoot()
+            } else if let kereso = UserDefaults.standard.string(forKey: "previewKereso") {
+                // The shared exercise finder on fixtures (mezo-r36n9.372).
+                FinderPreviewRoot(variant: kereso)
             } else if UserDefaults.standard.string(forKey: "previewMezo") != nil {
                 // The Mezociklus tab, its pages and sheets on fixtures (mezo-r36n9.177).
                 MezoPreviewRoot()
