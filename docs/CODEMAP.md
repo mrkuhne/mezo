@@ -348,7 +348,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PatternEventEntity`→`pattern_event`, `PeriodSummaryEntity`→`period_summary`, `TextSignalEntity`→`text_signal`,
     `WeeklyScoreEntity`→`weekly_score`
   - **repositories:** `AiConversationRepository`, `AiMessageRepository`, `ChatFileRepository`,
-    `ChatPhotoUploadRepository`, `CompanionFlagLogRepository`, `CompanionFlagTraceRepository`,
+    `ChatPhotoUploadRepository`, `ChatSearchQuery`, `CompanionFlagLogRepository`, `CompanionFlagTraceRepository`,
     `CompanionPreferencesRepository`, `DailySummaryRepository`, `DayReviewRepository`, `DenseMemoryQuery`,
     `EffectLinkRepository`, `EffectMuteRepository`, `FactMergeLedgerRepository`, `FactUsageCountRow`,
     `FactUsagePickRow`, `FeedbackRollupRepository`, `GraphEdgeRepository`, `GraphNodeRepository`,
@@ -362,21 +362,22 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PersonalRecordQuery`, `PersonalRecordSource`, `TextSignalRepository`, `WeeklyScoreRepository`
   - **services:** `AboutMeService`, `AboutMeUndoListener`, `AdviceRankPort`, `BoopDayContext`, `CandidateSnooze`,
     `ChatDaySignalService`, `ChatFileReader`, `ChatFileService`, `ChatForgetService`, `ChatMemoryBlocks`,
-    `ChatMemoryContextAdapter`, `ChatMentionListener`, `ChatPhotoService`, `ChatService`, `ChatStreamService`,
-    `ChatTurnCompleted`, `CompanionPreferencesService`, `ConsolidationJob`, `ContextSnapshotAssembler`,
-    `ConversationHistory`, `ConversationService`, `ConversationTurnService`, `CouncilAttribution`, `DailyCardPort`,
-    `DailySummaryJob`, `DailySummaryService`, `DayEvaluationEngine`, `DayFigures`, `DayReviewLlm`, `DayReviewService`,
-    `DayReviewWarmupJob`, `DayScoreService`, `DecisionContextAssemblerAdapter`, `DenseMemoryRetriever`,
-    `DerivedSeriesService`, `EffectLinkCalculator`, `EffectLinkService`, `EffectMuteService`, `FactCandidateService`,
-    `FactExtractionListener`, `FactExtractionService`, `FactMemoryRetriever`, `FactTextBackfillRunner`,
-    `FactTextBackfillService`, `FactTextComposer`, `FactUsagePlaces`, `FactUsageService`, `FeedMessageKindSource`,
-    `FeedbackLearningJob`, `FeedbackLearningService`, `FileNoteWriter`, `FlagCatalog`, `FlagClearedEvent`,
-    `FlagEvaluationListener`, `FlagEvaluator`, `FlagFactRenderer`, `FlagKey`, `FlagOutcome`, `FlagRaisedEvent`,
-    `FlagRule`, `FlagService`, `FlagSweepJob`, `FlagTraceCopy`, `FlagTraceReadService`, `FlagTraceWriter`,
-    `FlagVerdict`, `FollowUpStore`, `FollowUpSuggester`, `ForgetIntent`, `ForgetService`, `GearClassifier`,
-    `GraphEdgeLineRenderer`, `GraphEdgeStructurer`, `GraphEdgeSuggestion`, `GraphMaintenanceJob`,
-    `GraphMaintenanceResult`, `GraphMaintenanceService`, `GraphMemoryRetriever`, `GraphPromotionListener`,
-    `GraphPromotionService`, `GraphPromptAssembler`, `GraphReconcileResult`, `GraphService`, `GraphTraversalService`,
+    `ChatMemoryContextAdapter`, `ChatMentionListener`, `ChatPhotoService`, `ChatSearchService`, `ChatSearchSnippet`,
+    `ChatService`, `ChatStreamService`, `ChatTurnCompleted`, `CompanionPreferencesService`, `ConsolidationJob`,
+    `ContextSnapshotAssembler`, `ConversationHistory`, `ConversationService`, `ConversationTurnService`,
+    `CouncilAttribution`, `DailyCardPort`, `DailySummaryJob`, `DailySummaryService`, `DayEvaluationEngine`,
+    `DayFigures`, `DayReviewLlm`, `DayReviewService`, `DayReviewWarmupJob`, `DayScoreService`,
+    `DecisionContextAssemblerAdapter`, `DenseMemoryRetriever`, `DerivedSeriesService`, `EffectLinkCalculator`,
+    `EffectLinkService`, `EffectMuteService`, `FactCandidateService`, `FactExtractionListener`,
+    `FactExtractionService`, `FactMemoryRetriever`, `FactTextBackfillRunner`, `FactTextBackfillService`,
+    `FactTextComposer`, `FactUsagePlaces`, `FactUsageService`, `FeedMessageKindSource`, `FeedbackLearningJob`,
+    `FeedbackLearningService`, `FileNoteWriter`, `FlagCatalog`, `FlagClearedEvent`, `FlagEvaluationListener`,
+    `FlagEvaluator`, `FlagFactRenderer`, `FlagKey`, `FlagOutcome`, `FlagRaisedEvent`, `FlagRule`, `FlagService`,
+    `FlagSweepJob`, `FlagTraceCopy`, `FlagTraceReadService`, `FlagTraceWriter`, `FlagVerdict`, `FollowUpStore`,
+    `FollowUpSuggester`, `ForgetIntent`, `ForgetService`, `GearClassifier`, `GraphEdgeLineRenderer`,
+    `GraphEdgeStructurer`, `GraphEdgeSuggestion`, `GraphMaintenanceJob`, `GraphMaintenanceResult`,
+    `GraphMaintenanceService`, `GraphMemoryRetriever`, `GraphPromotionListener`, `GraphPromotionService`,
+    `GraphPromptAssembler`, `GraphReconcileResult`, `GraphService`, `GraphTraversalService`,
     `GroundedHypothesisPublisher`, `HypothesisCheckInNeedSource`, `HypothesisEvaluationService`, `HypothesisLifecycle`,
     `HypothesisPipelineService`, `KnowledgeFactChangedEvent`, `KnowledgeFactPromotedEvent`, `KnowledgeFactService`,
     `KnowledgeObservationService`, `KnowledgeRecheckJob`, `KnowledgeRecheckService`, `LexicalMemoryRetriever`,
@@ -459,7 +460,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/companion-feedback/companion-feedback.yml` — 3 operations
   - **endpoints:** GET /api/companion/feedback · PUT /api/companion/feedback ·
     DELETE /api/companion/feedback/{artifactKind}/{artifactId}
-- **Contract** `api/feature/companion/companion.yml` — 51 operations
+- **Contract** `api/feature/companion/companion.yml` — 52 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/flags/trace · GET /api/companion/day-context ·
     GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -467,9 +468,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/companion/conversation/{conversationId}/messages ·
     POST /api/companion/conversation/{conversationId}/message ·
     POST /api/companion/conversation/{conversationId}/photo · GET /api/companion/photo/{photoId} ·
-    POST /api/companion/conversation/{conversationId}/file · GET /api/companion/file/{fileId} ·
-    DELETE /api/companion/file/{fileId} · DELETE /api/companion/photo/{photoId}/upload ·
-    GET /api/companion/conversation/{conversationId}/turn-memory ·
+    POST /api/companion/conversation/{conversationId}/file · GET /api/companion/search ·
+    GET /api/companion/file/{fileId} · DELETE /api/companion/file/{fileId} ·
+    DELETE /api/companion/photo/{photoId}/upload · GET /api/companion/conversation/{conversationId}/turn-memory ·
     POST /api/companion/turn-memory/person-fact/{personFactId}/about-me ·
     DELETE /api/companion/turn-memory/person-fact/{personFactId}/about-me ·
     GET /api/companion/conversation/{conversationId}/forget-learned ·
@@ -496,10 +497,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 329 IT + 118 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 330 IT + 119 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AmbientRecallEvalIT`, `AmbientRecallTuningIT`,
-    `AnchoredConversationIT`, `BoopChannelChatIT`, `BoopChatFilesIT`, `BoopChatPhotosIT`, `BoopChatSlice1IT`,
-    `BoopDayContextIT`, `BoopFollowUpsAfterCommitIT`, `CapacityToolsIT`, `ChatExtractionFlowIT`,
+    `AnchoredConversationIT`, `BoopChannelChatIT`, `BoopChatFilesIT`, `BoopChatPhotosIT`, `BoopChatSearchIT`,
+    `BoopChatSlice1IT`, `BoopDayContextIT`, `BoopFollowUpsAfterCommitIT`, `CapacityToolsIT`, `ChatExtractionFlowIT`,
     `ChatExtractionSwitchOffIT`, `ChatForgetRecallIT`, `ChatForgetServiceIT`, `ChatForgetTurnIT`,
     `ChatMemoryBlocksFailOpenIT`, `ChatMemoryBlocksIT`, `ChatMemoryRolloutIT`, `ChatMemoryShadowRolloutIT`,
     `ChatMentionListenerIT`, `ChatModelQualifierIT`, `ChatReflectionBlockIT`, `ChatSeedReplyFailureIT`,
