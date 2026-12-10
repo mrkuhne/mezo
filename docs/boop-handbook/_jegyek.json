@@ -4038,5 +4038,16 @@
     "mit_kapsz": "Ha kézzel beírod az éjszakát, a Ma és a Test oldalon pár másodpercen belül megjelenik, nem kell hozzá kilépni az appból.",
     "session": "Boop — kézi alvás frissítés",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.335": {
+    "cim": "A javasolt kérdések görgetéskor félreállnak",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Ha a csevegésben visszagörgetsz, a beíró mező fölötti javasolt kérdések elhalványulnak és nem takarják a szöveget; lefelé görgetve visszajönnek.",
+    "session": "Boop — csevegés javaslatok görgetéskor",
+    "szulo": "mezo-r36n9"
   }
 }

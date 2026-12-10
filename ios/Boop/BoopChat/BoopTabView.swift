@@ -73,6 +73,8 @@ struct BoopTabView: View {
     @State private var drawer = false
     @State private var modeOpen = false
     @State private var settings = false
+    // mezo-r36n9.335: the suggestions step aside while he scrolls back
+    @State private var followUpScroll = FollowUpVisibility()
     // mezo-r36n9.313: photos with a question
     @State private var attachOpen = false
     @State private var cameraOpen = false
@@ -102,6 +104,16 @@ struct BoopTabView: View {
                 .defaultScrollAnchor(.bottom)
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
+                .onScrollGeometryChange(for: ChatScroll.self) { geo in
+                    ChatScroll(offset: geo.contentOffset.y,
+                               toBottom: geo.contentSize.height + geo.contentInsets.bottom
+                                   - geo.contentOffset.y - geo.containerSize.height)
+                } action: { _, now in
+                    var next = followUpScroll
+                    next.scrolled(offset: now.offset, distanceToBottom: now.toBottom)
+                    guard next != followUpScroll else { return }
+                    withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.28)) { followUpScroll = next }
+                }
                 .refreshable { await chat?.refresh() }
                 .background(VK.ground.ignoresSafeArea())
                 .overlay(alignment: .top) { topBar }
@@ -111,7 +123,7 @@ struct BoopTabView: View {
             VStack(spacing: 8) {
                 if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
                 ChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
-                             busy: chat?.answering == true, recording: recording, transcribing: transcribing,
+                             followUpsShown: followUpScroll.shown, busy: chat?.answering == true, recording: recording, transcribing: transcribing,
                              micAvailable: micAvailable, micUsable: ritmus?.recorder != nil, typing: $typing,
                              onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: { attachOpen = true },
                              photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) })
@@ -186,6 +198,9 @@ struct BoopTabView: View {
     }
 
     private var composerRoom: CGFloat { 190 + CGFloat(followUps.count) * 52 }
+
+    /// Where the chat is scrolled: the offset and how far it is from resting on the newest line.
+    private struct ChatScroll: Equatable { let offset: Double, toBottom: Double }
 
     /// The newest answer's suggestions, when he wants them and nothing is arriving.
     private var followUps: [String] {
