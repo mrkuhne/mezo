@@ -22,7 +22,7 @@ class MemoryPlatformPropertiesIT {
     private static final String[] VALID = {
         PREFIX + "serving-embedding-version=v1", PREFIX + "embedding-provider=google",
         PREFIX + "embedding-model=model", PREFIX + "schema-version=1", PREFIX + "serving-mode=shadow",
-        PREFIX + "serving.candidate-limit=30", PREFIX + "serving.chat-max-tokens=1200",
+        PREFIX + "serving.candidate-limit=30", PREFIX + "serving.chat-max-tokens=1200", PREFIX + "serving.chat-min-similarity=0.45",
         PREFIX + "serving.item-max-chars=600", PREFIX + "reembedding.enabled=false",
         PREFIX + "reembedding.target-version=v1", PREFIX + "reembedding.batch-size=100",
         PREFIX + "reembedding.cron=0 10 4 * * *", PREFIX + "audit.retention-days=30",

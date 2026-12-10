@@ -107,7 +107,7 @@ class MemoryCandidateFusionTest {
     static MemoryPlatformProperties properties() {
         return new MemoryPlatformProperties(
                 "v1", "google", "model", 1, RetrievalServingMode.SHADOW,
-                new MemoryPlatformProperties.Retrieval(30, 1200, 600),
+                new MemoryPlatformProperties.Retrieval(30, 1200, 600, 0.45),
                 new MemoryPlatformProperties.Reembedding(false, "v1", 100, "0 10 4 * * *"),
                 new MemoryPlatformProperties.Audit(30, "0 50 3 * * *"),
                 new MemoryPlatformProperties.Fusion(

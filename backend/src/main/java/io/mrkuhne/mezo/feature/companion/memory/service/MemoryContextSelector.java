@@ -32,43 +32,107 @@ public class MemoryContextSelector {
 
     public List<FusedCandidate> select(
             List<FusedCandidate> ranked, int maxTokenBudget, LocalDate asOf) {
-        int maxChars = Math.max(0, maxTokenBudget) * CHARS_PER_TOKEN;
-        int usedChars = MemoryContextRenderer.headerLength();
-        List<FusedCandidate> selected = new ArrayList<>();
-        Map<Object, Integer> chatSourceCounts = new HashMap<>();
+        return select(ranked, maxTokenBudget, asOf, Map.of(), MAX_ITEMS_PER_CHAT_SOURCE);
+    }
 
-        for (int index = 0; index < ranked.size(); index++) {
-            FusedCandidate candidate = ranked.get(index);
-            if (selected.contains(candidate)) {
-                continue;
-            }
-            if (candidate.candidate().conflictingWithId() != null) {
-                List<FusedCandidate> pair = conflictPair(ranked, index, selected);
-                int pairChars = pair.stream().mapToInt(item -> renderer.candidateLineLength(item, asOf)).sum();
-                if (!pair.isEmpty() && usedChars + pairChars <= maxChars) {
-                    for (FusedCandidate member : pair) {
-                        if (!selected.contains(member)) {
-                            selected.add(member);
-                            usedChars += renderer.candidateLineLength(member, asOf);
-                            incrementChatSource(member, chatSourceCounts);
+    /**
+     * mezo-r36n9.371: the quota-shaped selection of the chat recall. With quotas, a first pass gives every group
+     * ({@link #quotaGroup}) at most its share of the character budget, in rank order; a second pass spills whatever
+     * budget is left to the remaining candidates, again in rank order. The result keeps the ranked order. Empty
+     * quotas = the single greedy pass every other policy has always had.
+     */
+    public List<FusedCandidate> select(List<FusedCandidate> ranked, int maxTokenBudget, LocalDate asOf,
+            Map<String, Double> kindQuotas, int maxItemsPerChatSource) {
+        int maxChars = Math.max(0, maxTokenBudget) * CHARS_PER_TOKEN;
+        Selection selection = new Selection(maxChars, maxItemsPerChatSource, asOf);
+        if (!kindQuotas.isEmpty()) {
+            Map<String, Integer> groupBudget = new HashMap<>();
+            kindQuotas.forEach((group, share) -> groupBudget.put(group, (int) Math.floor(maxChars * share)));
+            selection.pass(ranked, groupBudget);
+        }
+        selection.pass(ranked, null);
+        if (kindQuotas.isEmpty()) {
+            return List.copyOf(selection.selected);
+        }
+        return selection.selected.stream()
+                .sorted(java.util.Comparator.comparingInt(ranked::indexOf))
+                .toList();
+    }
+
+    /** The quota group of a memory kind; unknown future kinds count as the user's own writing. */
+    public static String quotaGroup(String sourceKind) {
+        if (sourceKind == null) {
+            return "own";
+        }
+        return switch (sourceKind) {
+            case "chat_turn" -> "chat";
+            case "daily_summary" -> "days";
+            case "weekly_summary", "monthly_summary" -> "periods";
+            default -> "own";
+        };
+    }
+
+    /** One selection's running state, shared by the quota pass and the spill-over pass. */
+    private final class Selection {
+        private final int maxChars;
+        private final int maxItemsPerChatSource;
+        private final LocalDate asOf;
+        private final List<FusedCandidate> selected = new ArrayList<>();
+        private final Map<Object, Integer> chatSourceCounts = new HashMap<>();
+        private final Map<String, Integer> groupUsed = new HashMap<>();
+        private int usedChars = MemoryContextRenderer.headerLength();
+
+        private Selection(int maxChars, int maxItemsPerChatSource, LocalDate asOf) {
+            this.maxChars = maxChars;
+            this.maxItemsPerChatSource = maxItemsPerChatSource;
+            this.asOf = asOf;
+        }
+
+        /** @param groupBudget null = no per-group cap (the spill-over / plain pass) */
+        private void pass(List<FusedCandidate> ranked, Map<String, Integer> groupBudget) {
+            for (int index = 0; index < ranked.size(); index++) {
+                FusedCandidate candidate = ranked.get(index);
+                if (selected.contains(candidate)) {
+                    continue;
+                }
+                if (candidate.candidate().conflictingWithId() != null) {
+                    List<FusedCandidate> pair = conflictPair(ranked, index, selected);
+                    int pairChars = pair.stream().mapToInt(item -> renderer.candidateLineLength(item, asOf)).sum();
+                    if (!pair.isEmpty() && usedChars + pairChars <= maxChars && fitsGroup(pair, pairChars, groupBudget)) {
+                        for (FusedCandidate member : pair) {
+                            if (!selected.contains(member)) {
+                                take(member, renderer.candidateLineLength(member, asOf));
+                            }
                         }
                     }
+                    continue;
                 }
-                continue;
+                if ((!candidate.candidate().conflicting() && isNearDuplicate(candidate, selected))
+                        || exceedsChatSourceCap(candidate, chatSourceCounts, maxItemsPerChatSource)) {
+                    continue;
+                }
+                int lineChars = renderer.candidateLineLength(candidate, asOf);
+                if (usedChars + lineChars > maxChars || !fitsGroup(List.of(candidate), lineChars, groupBudget)) {
+                    continue;
+                }
+                take(candidate, lineChars);
             }
-            if ((!candidate.candidate().conflicting() && isNearDuplicate(candidate, selected))
-                    || exceedsChatSourceCap(candidate, chatSourceCounts)) {
-                continue;
+        }
+
+        private boolean fitsGroup(List<FusedCandidate> items, int chars, Map<String, Integer> groupBudget) {
+            if (groupBudget == null) {
+                return true;
             }
-            int lineChars = renderer.candidateLineLength(candidate, asOf);
-            if (usedChars + lineChars > maxChars) {
-                continue;
-            }
+            String group = quotaGroup(items.getFirst().candidate().sourceKind());
+            return groupUsed.getOrDefault(group, 0) + chars <= groupBudget.getOrDefault(group, 0);
+        }
+
+        private void take(FusedCandidate candidate, int chars) {
             selected.add(candidate);
-            usedChars += lineChars;
+            usedChars += chars;
+            groupUsed.merge(quotaGroup(candidate.candidate().sourceKind()), chars, Integer::sum);
             incrementChatSource(candidate, chatSourceCounts);
         }
-        return List.copyOf(selected);
     }
 
     private static List<FusedCandidate> conflictPair(
@@ -107,9 +171,9 @@ public class MemoryContextSelector {
         return normalized.isBlank() ? Set.of() : new HashSet<>(Arrays.asList(normalized.split(" +")));
     }
 
-    private static boolean exceedsChatSourceCap(FusedCandidate candidate, Map<Object, Integer> counts) {
+    private static boolean exceedsChatSourceCap(FusedCandidate candidate, Map<Object, Integer> counts, int cap) {
         return "chat_turn".equals(candidate.candidate().sourceKind())
-                && counts.getOrDefault(diversityKey(candidate), 0) >= MAX_ITEMS_PER_CHAT_SOURCE;
+                && counts.getOrDefault(diversityKey(candidate), 0) >= cap;
     }
 
     private static void incrementChatSource(FusedCandidate candidate, Map<Object, Integer> counts) {

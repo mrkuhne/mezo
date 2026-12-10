@@ -119,6 +119,81 @@ class MemoryContextSelectorTest {
         assertThat(renderer.render(List.of(oldItem), budgetThatFitsOnlyWithoutIndicator)).isEmpty();
     }
 
+    /** mezo-r36n9.371: the chat quota shares the 6000-token budget across memory groups. */
+    private static final Map<String, Double> CHAT_QUOTAS = Map.of("chat", 0.40, "days", 0.25, "own", 0.20, "periods", 0.15);
+
+    private List<FusedCandidate> ranked(String sourceKind, int count, double topScore) {
+        List<FusedCandidate> out = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            out.add(fused(sourceKind + " egyedi" + i + " tartalom szo" + (i * 7) + " masik" + (i * 13) + " harmadik" + (i * 17),
+                    sourceKind, UUID.randomUUID(), false, topScore - i * 0.0001));
+        }
+        return out;
+    }
+
+    private int budgetFor(List<FusedCandidate> sample, int items) {
+        int line = renderer.candidateLineLength(sample.getFirst(), null);
+        return (MemoryContextRenderer.headerLength() + line * items) / 3 + 1;
+    }
+
+    @Test
+    void quotaGivesEachGroupItsShareThenSpills() {
+        List<FusedCandidate> days = ranked("daily_summary", 20, 0.9);
+        List<FusedCandidate> chats = ranked("chat_turn", 10, 0.5);
+        List<FusedCandidate> all = new java.util.ArrayList<>(days);
+        all.addAll(chats);
+        int budget = budgetFor(days, 10);
+
+        List<FusedCandidate> selected = selector.select(all, budget, null, CHAT_QUOTAS, 3);
+
+        long chatCount = selected.stream().filter(c -> "chat_turn".equals(c.candidate().sourceKind())).count();
+        assertThat(chatCount).isGreaterThanOrEqualTo(3);
+        assertThat(selected).hasSizeGreaterThanOrEqualTo(9);
+    }
+
+    @Test
+    void unusedShareSpillsToOthers() {
+        List<FusedCandidate> days = ranked("daily_summary", 20, 0.9);
+        int budget = budgetFor(days, 10);
+
+        assertThat(selector.select(days, budget, null, CHAT_QUOTAS, 3)).hasSizeGreaterThanOrEqualTo(9);
+    }
+
+    @Test
+    void chatSourceCapThreeForChatAmbient() {
+        UUID conversation = UUID.randomUUID();
+        List<FusedCandidate> turns = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            turns.add(fused("chat egyedi" + i + " szo" + (i * 7) + " masik" + (i * 13), "chat_turn", UUID.randomUUID(),
+                    conversation, false, null, 0.9 - i * 0.01));
+        }
+
+        assertThat(selector.select(turns, 6000, null, CHAT_QUOTAS, 3)).hasSize(3);
+        assertThat(selector.select(turns, 6000, null)).hasSize(2);
+    }
+
+    @Test
+    void selectedKeepRankOrder() {
+        List<FusedCandidate> days = ranked("daily_summary", 6, 0.9);
+        List<FusedCandidate> chats = ranked("chat_turn", 6, 0.5);
+        List<FusedCandidate> all = new java.util.ArrayList<>(days);
+        all.addAll(chats);
+
+        List<FusedCandidate> selected = selector.select(all, budgetFor(days, 6), null, CHAT_QUOTAS, 3);
+
+        assertThat(selected).isSortedAccordingTo(java.util.Comparator.comparingInt(all::indexOf));
+    }
+
+    @Test
+    void quotaGroupsCoverEveryKind() {
+        assertThat(MemoryContextSelector.quotaGroup("chat_turn")).isEqualTo("chat");
+        assertThat(MemoryContextSelector.quotaGroup("daily_summary")).isEqualTo("days");
+        assertThat(MemoryContextSelector.quotaGroup("weekly_summary")).isEqualTo("periods");
+        assertThat(MemoryContextSelector.quotaGroup("monthly_summary")).isEqualTo("periods");
+        assertThat(MemoryContextSelector.quotaGroup("journal_entry")).isEqualTo("own");
+        assertThat(MemoryContextSelector.quotaGroup("something_new")).isEqualTo("own");
+    }
+
     private FusedCandidate fused(
             String content, String sourceKind, UUID sourceId, boolean conflicting, double finalScore) {
         return fused(content, sourceKind, sourceId, null, conflicting, null, finalScore);

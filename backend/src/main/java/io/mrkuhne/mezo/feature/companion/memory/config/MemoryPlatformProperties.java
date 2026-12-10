@@ -12,6 +12,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Positive;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -61,6 +62,34 @@ public record MemoryPlatformProperties(
      * the top-level record (not on {@link Policies}) because {@code CHAT_AMBIENT} needs
      * {@link #serving()}, which {@link Policies} cannot see.
      */
+    /** mezo-r36n9.371: the chat recall's memory groups and their shares of the budget (owner decision 2026-12-10). */
+    public static final Map<String, Double> CHAT_QUOTAS =
+            Map.of("chat", 0.40, "days", 0.25, "own", 0.20, "periods", 0.15);
+
+    /**
+     * mezo-r36n9.371: how one policy shapes its selection beyond {@link PolicyLimits} — a separate record because
+     * {@link PolicyLimits} is bound from YAML for five policies and must not gain components they would silently
+     * bind to null. Only {@code CHAT_AMBIENT} differs from {@link RecallShape#DEFAULT}: no facts retriever (all
+     * confirmed facts already ride in every chat prompt), a dense-cosine floor, per-group quotas and up to three
+     * turns of one past conversation.
+     */
+    public RecallShape recallShapeFor(ConsumerPolicy policy) {
+        return policy == ConsumerPolicy.CHAT_AMBIENT
+                ? new RecallShape(serving.chatMinSimilarity(), CHAT_QUOTAS, 3, Set.of("facts"))
+                : RecallShape.DEFAULT;
+    }
+
+    /**
+     * @param minDenseSimilarity raw cosine floor on the dense retriever's candidates; null = no floor
+     * @param kindQuotas         group (see {@code MemoryContextSelector.quotaGroup}) → share of the budget; empty = none
+     * @param maxItemsPerChatSource turns kept from one past conversation
+     * @param skippedRetrievers  retrievers that do not apply to the policy
+     */
+    public record RecallShape(Double minDenseSimilarity, Map<String, Double> kindQuotas, int maxItemsPerChatSource,
+                              Set<String> skippedRetrievers) {
+        public static final RecallShape DEFAULT = new RecallShape(null, Map.of(), 2, Set.of());
+    }
+
     public PolicyLimits limitsFor(ConsumerPolicy policy) {
         return switch (policy) {
             case REFLECTION -> new PolicyLimits(true, policies.reflection().candidateLimit(),
@@ -81,9 +110,12 @@ public record MemoryPlatformProperties(
             /** Candidates requested from each retriever before fusion. */
             @Min(1) @Max(100) int candidateLimit,
             /** Maximum memory-context budget for chat, in estimated tokens. */
-            @Min(60) @Max(6000) int chatMaxTokens,
+            @Min(60) @Max(8000) int chatMaxTokens,
             /** Maximum characters retained from one projected item. */
-            @Min(1) @Max(2000) int itemMaxChars) {
+            @Min(1) @Max(2000) int itemMaxChars,
+            /** mezo-r36n9.371: raw dense-cosine floor of the chat recall — below it a memory does not bear on the
+             *  question and stays out, even when the budget has room. */
+            @DecimalMin("0.0") @DecimalMax("1.0") double chatMinSimilarity) {
     }
 
     public record Reembedding(
@@ -196,7 +228,7 @@ public record MemoryPlatformProperties(
             /** Candidates requested from each retriever before fusion. */
             @Min(1) @Max(100) int candidateLimit,
             /** Maximum memory-context budget for this consumer, in estimated tokens. */
-            @Min(60) @Max(6000) int maxTokens,
+            @Min(60) @Max(8000) int maxTokens,
             /** Allows the LLM reranker for this consumer (still gated by the global switch). */
             boolean rerank,
             /** Whether this consumer typically requests the deep-query variant. */

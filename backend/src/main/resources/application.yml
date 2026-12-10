@@ -1143,8 +1143,12 @@ mezo:
       serving:
         # Candidates requested from each retriever before fusion.
         candidate-limit: 30
-        # Maximum chat memory-context budget in estimated tokens.
-        chat-max-tokens: 1200
+        # Maximum chat memory-context budget in estimated tokens. mezo-r36n9.371 (owner 2026-12-10, "Bőkezű,
+        # ~45 emlék"): 6000 ≈ 40–45 memories, shared by quota (MemoryPlatformProperties.CHAT_QUOTAS).
+        chat-max-tokens: 6000
+        # mezo-r36n9.371: raw dense-cosine floor of the chat recall — below it a memory stays out even when the
+        # budget has room (see chat-min-similarity measurement in the issue).
+        chat-min-similarity: 0.45
         # Maximum characters retained from one projected item.
         item-max-chars: 600
       reembedding:

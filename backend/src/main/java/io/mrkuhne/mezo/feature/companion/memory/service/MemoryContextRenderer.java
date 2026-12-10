@@ -55,11 +55,11 @@ public class MemoryContextRenderer {
         return String.join("+", indicators);
     }
 
-    static int headerLength() {
+    public static int headerLength() {
         return HEADER.length();
     }
 
-    int candidateLineLength(FusedCandidate candidate, LocalDate asOf) {
+    public int candidateLineLength(FusedCandidate candidate, LocalDate asOf) {
         MemoryCandidate item = candidate.candidate();
         return line(item.label(), item.occurredOn(), indicator(item, asOf), item.content(), item.sourceKind(), item.sourceId(), item.memoryItemId()).length();
     }
