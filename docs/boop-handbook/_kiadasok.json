@@ -2521,5 +2521,18 @@
       "mezo-r36n9.315"
     ],
     "mi_valtozott": "A beszélgetéslista keresője mostantól a kérdések és válaszok szövegében is keres: szóra és szórészletre (ékezet és kis-nagybetű nélkül is), és témára is, ha csak arra emlékszel, miről volt szó. A találat az üzenet részletét mutatja kiemelve, a beszélgetés nevével és dátumával; koppintásra a beszélgetés annál az üzenetnél nyílik meg. Net nélkül a címekben keres."
+  },
+  "4d40c572d": {
+    "cim": "Olvasható szervernapló, hamis hibák nélkül",
+    "datum": "2026-12-10",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.359"
+    ],
+    "mi_valtozott": "Ha még nincs évadod vagy éves terved, a szervernapló ezt már nem súlyos hibaként írja ki több száz sorban, hanem egyetlen figyelmeztető sorban. Így ezek az esetek téves hibariasztást sem okoznak. Az igazi hibáknál csak a lényeges kb. 10 sor marad meg, és egy rövid paranccsal a napló olvasható sorokban is megnézhető."
   }
 }
