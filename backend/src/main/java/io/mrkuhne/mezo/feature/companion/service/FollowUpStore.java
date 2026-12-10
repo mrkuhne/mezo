@@ -32,14 +32,43 @@ public class FollowUpStore {
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void storeCouncil(UUID messageId, List<RecalledMemoriesEnvelope.Item> council) {
-        messageRepository.findById(messageId).ifPresent(row -> {
+        messageRepository.findForUpdate(messageId).ifPresent(row -> {
             List<RecalledMemoriesEnvelope.Item> items = new java.util.ArrayList<>();
             if (row.getRecalledMemories() != null && row.getRecalledMemories().items() != null) {
                 row.getRecalledMemories().items().stream()
                         .filter(i -> !CouncilAttribution.KIND.equals(i.kind())).forEach(items::add);
             }
             items.addAll(council);
-            messageRepository.updateRecalledMemories(messageId, new RecalledMemoriesEnvelope(items));
+            // mezo-r36n9.371: keep the answer attribution's status (its used flags ride on the items above)
+            String attribution = row.getRecalledMemories() == null ? null : row.getRecalledMemories().attribution();
+            messageRepository.updateRecalledMemories(messageId, new RecalledMemoriesEnvelope(items, attribution));
+        });
+    }
+
+    /**
+     * mezo-r36n9.371: the answer attribution's result, onto the answer row — every offered memory gets its used flag
+     * (on {@code done}), the used facts replace any earlier {@code knowledge_fact} items, the status is set; the
+     * experts' views and everything else on the row stay as they are.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void storeAttribution(UUID messageId, String status, java.util.Set<String> usedMemoryKeys,
+            List<RecalledMemoriesEnvelope.Item> usedFacts) {
+        messageRepository.findForUpdate(messageId).ifPresent(row -> {
+            boolean done = RecalledMemoriesEnvelope.ATTRIBUTION_DONE.equals(status);
+            List<RecalledMemoriesEnvelope.Item> items = new java.util.ArrayList<>();
+            List<RecalledMemoriesEnvelope.Item> offered = AnswerAttribution.offeredMemories(row.getRecalledMemories());
+            if (row.getRecalledMemories() != null && row.getRecalledMemories().items() != null) {
+                for (RecalledMemoriesEnvelope.Item item : row.getRecalledMemories().items()) {
+                    if (RecalledMemoriesEnvelope.KIND_KNOWLEDGE_FACT.equals(item.kind())) {
+                        continue;
+                    }
+                    items.add(done && offered.contains(item) ? item.withUsed(usedMemoryKeys.contains(item.usageKey())) : item);
+                }
+            }
+            if (done) {
+                items.addAll(usedFacts);
+            }
+            messageRepository.updateRecalledMemories(messageId, new RecalledMemoriesEnvelope(items, status));
         });
     }
 

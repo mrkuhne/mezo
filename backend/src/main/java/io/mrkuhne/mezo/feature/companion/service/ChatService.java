@@ -227,10 +227,10 @@ public class ChatService {
     private final ConversationTurnService conversationTurnService;
     private final io.mrkuhne.mezo.feature.companion.config.ConversationProperties conversationProperties;
     private final io.mrkuhne.mezo.feature.companion.config.ConversationRecallProperties conversationRecall;
-    private final RelevantFacts relevantFacts;
     private final FollowUpSuggester followUpSuggester;
     private final FollowUpStore followUpStore;
     private final CouncilAttribution councilAttribution;
+    private final AnswerAttribution answerAttribution;
     /** mezo-r36n9.313 — the photos sent with a question. */
     private final ChatPhotoService chatPhotoService;
     private final ChatFileService chatFileService;
@@ -601,18 +601,12 @@ public class ChatService {
      * @param turnContext the VOLATILE half: lightened on CHAT, the full snapshot otherwise
      */
     private record RoutedContext(TurnGear gear, ChatMemoryPayload memory, String systemPrompt,
-                                 String turnContext, PeopleRecall.Result people,
-                                 List<RecalledMemoriesEnvelope.Item> facts) {
-        RoutedContext(TurnGear gear, ChatMemoryPayload memory, String systemPrompt, String turnContext,
-                      PeopleRecall.Result people) {
-            this(gear, memory, systemPrompt, turnContext, people, List.of());
-        }
+                                 String turnContext, PeopleRecall.Result people) {
 
-        /** The disclosure items a tool recall must not drop: people (S8) + relevant facts (mezo-r36n9.18). */
+        /** The disclosure items a tool recall must not drop: people (S8). mezo-r36n9.371: facts no longer ride
+         *  here — the used ones arrive after the answer from AnswerAttribution. */
         List<RecalledMemoriesEnvelope.Item> extra() {
-            List<RecalledMemoriesEnvelope.Item> all = new java.util.ArrayList<>(people.items());
-            all.addAll(facts);
-            return List.copyOf(all);
+            return List.copyOf(people.items());
         }
     }
 
@@ -635,13 +629,12 @@ public class ChatService {
         if (conversationProperties.enabled()) {
             // mezo-r36n9.18: Boop searches memory before every question again ("mindig keres, mint régen").
             // Only the [Emlékek] block and (mezo-r36n9.321) the question's [Összefüggések] graph slice join the
-            // context — facts are rendered whole by conversationContext.
+            // context — facts are rendered whole by conversationContext. mezo-r36n9.371: which facts the answer
+            // used is decided after the answer by AnswerAttribution, no longer by text similarity here.
             ChatMemoryPayload memory = conversationRecall(userId, conversation, userContent, history, today);
-            List<RecalledMemoriesEnvelope.Item> facts = relevantFacts.forTurn(userId, userContent, today,
-                    memory.recalled() == null ? List.of() : memory.recalled().items());
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation),
                     conversationContext(userId, conversation, today,
-                            memory.memoriesBlock() + memory.graphBlock() + blocks), people, facts);
+                            memory.memoriesBlock() + memory.graphBlock() + blocks), people);
         }
         TurnGear gear = turnGearRouter.route(userContent);
         ChatMemoryPayload memory = gear == TurnGear.CHAT
@@ -659,6 +652,10 @@ public class ChatService {
     private void finishAnswer(UUID userId, UUID conversationId, AiMessageEntity assistant, AnswerMode mode,
             String question, String answer) {
         assistant.setAnswerMode(mode.wire());
+        // mezo-r36n9.371: the app waits for the post-hoc check while it is pending
+        assistant.setRecalledMemories(RecalledMemoriesEnvelope.withAttribution(assistant.getRecalledMemories(),
+                AnswerAttribution.applies(mode, answer)
+                        ? RecalledMemoriesEnvelope.ATTRIBUTION_PENDING : RecalledMemoriesEnvelope.ATTRIBUTION_SKIPPED));
         messageRepository.save(assistant);
         // after commit, in the background — the app picks them up with its after-answer poll
         UUID messageId = assistant.getId();
@@ -667,6 +664,8 @@ public class ChatService {
         // mezo-r36n9.321: which experts' views the answer built on („Szakértők” under the answer)
         councilAttribution.attributeLater(userId, conversationId, mode, question, answer,
                 used -> followUpStore.storeCouncil(messageId, used));
+        // mezo-r36n9.371: which memories and facts the answer built on („Erre építettem”)
+        answerAttribution.attributeLater(userId, conversationId, messageId, mode, question, answer);
     }
 
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */

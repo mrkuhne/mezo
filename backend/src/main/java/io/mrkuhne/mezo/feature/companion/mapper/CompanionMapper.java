@@ -66,6 +66,8 @@ public interface CompanionMapper {
                 .tools(toTools(entity.getToolCalls(), entity.getToolOutcomes()))
                 .refs(toRefs(entity.getRefs()))
                 .recalled(toRecalled(entity.getRecalledMemories()))
+                // mezo-r36n9.371: the post-hoc check of what the answer built on
+                .attribution(toAttribution(entity, Instant.now()))
                 // mezo-r36n9.18: the answer mode and the suggested next questions
                 .mode(entity.getAnswerMode() == null ? null
                         : MessageResponse.ModeEnum.fromValue(entity.getAnswerMode()))
@@ -285,8 +287,26 @@ public interface CompanionMapper {
                         .retrievalResultId(item.retrievalResultId())
                         .memoryItemId(item.memoryItemId())
                         .indicator(item.indicator())
+                        .refId(item.refId())
+                        .used(item.used())
                         .build())
                 .toList();
+    }
+
+    /** mezo-r36n9.371: a check still pending after {@code 2 minutes} died with its pod — it reads as failed. */
+    java.time.Duration STALE_ATTRIBUTION = java.time.Duration.ofMinutes(2);
+
+    /** mezo-r36n9.371: the attribution status of an answer row; null when the row was never checked. */
+    default MessageResponse.AttributionEnum toAttribution(AiMessageEntity entity, Instant now) {
+        String status = entity.getRecalledMemories() == null ? null : entity.getRecalledMemories().attribution();
+        if (status == null) {
+            return null;
+        }
+        if (RecalledMemoriesEnvelope.ATTRIBUTION_PENDING.equals(status) && entity.getCreatedAt() != null
+                && entity.getCreatedAt().plus(STALE_ATTRIBUTION).isBefore(now)) {
+            status = RecalledMemoriesEnvelope.ATTRIBUTION_FAILED;
+        }
+        return MessageResponse.AttributionEnum.fromValue(status);
     }
 
     /** S8 (mezo-d6ivw.12): one chat memory item (turn-memory forgotten list, forget-all preview). */
