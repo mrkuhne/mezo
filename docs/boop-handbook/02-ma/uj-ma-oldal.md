@@ -11,7 +11,7 @@ osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyű
 
 ## Mit csinál
 - **Fejrész:** bal felső sarokban a **naptár gomb** (bármelyik korábbi nap választható; ilyenkor „Vissza a mai
-  napra” gomb hozza vissza a mát), a dátum, köszönés, a fiók gombja, és a három pontszám számlapon (ugyanaz a
+  napra” gomb hozza vissza a mát), csak a dátum nagy kezdőbetűkkel („Dec. 10., Csütörtök”, például; köszönés és „Ma” felirat nélkül, 2026-12-10), a fiók gombja, és a három pontszám számlapon (ugyanaz a
   számlap, mint a Kaja és az Edzés oldalon): **Terhelés**, **Regeneráció**, **Alvás**. A Terhelés számlapjának
   szélén a mai célsáv világít, például „Mai cél 20–40 %”; 100 % fölött egy fényes vonás a skála végén.
 - **Sorrend (2026-12-10):** **Boop mai üzenete** teljes szélességű, keret nélküli jelenetként (nagy arc, nagy cím,

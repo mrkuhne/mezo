@@ -4153,5 +4153,18 @@
     ],
     "mit_kapsz": "A Boop-csevegés javaslatait ellenőrző teszt újra zöld lesz; neked nem látszik.",
     "session": "Boop — Ma ritmus"
+  },
+  "mezo-r36n9.346": {
+    "cim": "Egyforma naptár-fejléc a Naplón és az Edzésen, a Ma oldalon csak a dátum",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Napló",
+      "Edzés"
+    ],
+    "mit_kapsz": "A Napló fejléce olyan lesz, mint az Edzésé (név, alatta a nap, ugyanakkora heti sáv); a Ma oldal tetején köszönés helyett csak a dátum áll, nagy kezdőbetűkkel.",
+    "session": "Boop — Ma ritmus",
+    "szulo": "mezo-r36n9"
   }
 }

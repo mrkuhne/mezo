@@ -3297,5 +3297,31 @@
     "valasztas": "Ha Boop egy válaszban szakértői véleményt is felhasznált, a válasz alatti sorban megjelenik egy negyedik ikon („Szakértők”); koppintásra a szakértők rövid ítéletei látszanak. A teljes éjszakai vita nem, és külön szakértői oldal sincs.",
     "miert": "A tulajdonos látni akarja, mit beszéltek a szakértők és mi került belőle a chatbe: „Negyedik ikon a válasz alatt”.",
     "kovetkezmeny": "A Mélyebb kontextus munka (amely a szakértői véleményt a chatbe hozza) építi meg; a december 9-i döntés (nincs látható szakértői csapat, nincs külön oldal) érvényes marad."
+  },
+  "d-2026-12-10-egyforma-fejlec": {
+    "cim": "Egyforma naptár-fejléc a Naplón és az Edzésen; a Ma oldalon csak a dátum",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Ma",
+      "Napló",
+      "Edzés"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A Napló fejléce olyan, mint az Edzésé: naptárgomb, mellette nagy betűvel a név, alatta a nap ugyanazzal a szöveggel, a heti sáv ugyanakkora. A Ma oldalon nincs köszönés és „Ma” felirat, csak a dátum nagy kezdőbetűkkel: „Dec. 10., Csütörtök”.",
+    "miert": "A tulajdonos: „egységesítsük kérlek a Napló és az Edzés oldal naptár kinézetét”, „Ma oldalon szerintem nem kell a Ma, elég a dátum, de a hónap legyen nagy betű”.",
+    "kovetkezmeny": "A Napló fejlécéből kikerül a „Még nincs mai bejegyzés” sor."
+  },
+  "d-2026-12-10-naplo-hero": {
+    "cim": "Napló: teljes szélességű „Mai négy” jelenet és „A napod átlaga” lapozósor",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Napló"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "A Napló tetején teljes szélességű jelenet a négy bejelentkezéssel (kész, nyitott, később, kimaradt + Pótlom) és egy nagy „Most kitöltöm” gombbal; alatta lapozósor a napi átlagokkal (Energia, Hangulat, Feszültség, Test): felül rajz és nagy átlag a heti átlaghoz mérve, alul a négy bejelentkezés kis számlapja, mindegyik a saját színében.",
+    "miert": "A tulajdonos a szimulátoros minta harmadik körénél: „minden más bomba és mehet”.",
+    "kovetkezmeny": "A bejelentkezések újratervezése (mezo-r36n9.340) a kis „Mai négy” sáv helyett ezt építi meg."
   }
 }

@@ -26,14 +26,6 @@ struct NaploPageTests {
         #expect(s.items.map(\.value) == [4, 7, 8, 6, 5])
         #expect(s.items.first { $0.id == "stress" }?.higherIsWorse == true)
     }
-
-    @Test func dayLineSaysWhatIsThere() {
-        #expect(naploDaySoFar(DayLedger(date: "2026-12-07"), calendar: cal) == "Még nincs mai bejegyzés")
-        let day = DayLedger(date: "2026-12-07", checkIns: [checkIn(8, 0, ["energy": 6]), checkIn(14, 10, ["energy": 5])],
-                            journal: [LedgerJournal(id: UUID(), capturedAt: at(15, 0), text: "Séta"),
-                                      LedgerJournal(id: UUID(), capturedAt: at(15, 5), text: "")])
-        #expect(naploDaySoFar(day, calendar: cal) == "2 bejelentkezés · utolsó 14:10 · 1 napló-sor")
-    }
 }
 
 /// The Napló's week strip (`mezo-r36n9.288.9`): the week of the chosen day, marks, and moving by weeks.

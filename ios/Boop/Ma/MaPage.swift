@@ -138,15 +138,11 @@ struct MaPage: View {
             // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`) — replaces the 14-day menu
             VKCalendarButton { calendarOpen = true }
             VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(pastDay == nil ? "Ma" : "Korábbi nap").font(.subheadline).foregroundStyle(VK.ink2)
-                    Text(maDateLabel(pastDay ?? Date())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(pastDay == nil ? "Ma, \(maDateLabel(Date()))" : maDateLabel(pastDay!))
-                if pastDay == nil {
-                    Text("\(greeting())!").font(.title.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
-                } else {
+                // only the date, capitalised (owner 2026-12-10, `.346`): no „Ma" label, no greeting
+                Text(maHeadDate(pastDay ?? Date())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityLabel(pastDay == nil ? "Ma, \(maDateLabel(Date()))" : maDateLabel(pastDay!))
+                if pastDay != nil {
                     Button("Vissza a mai napra") { pick(nil) }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                         .padding(.horizontal, 14).padding(.vertical, 8)
@@ -354,6 +350,11 @@ func maDateLabel(_ date: Date) -> String {
     f.locale = Locale(identifier: "hu_HU")
     f.dateFormat = "MMM d., EEEE"
     return f.string(from: date)
+}
+
+/// The Ma head's date, every word capitalised: „Dec. 7., Hétfő" (owner 2026-12-10, `.346`).
+func maHeadDate(_ date: Date) -> String {
+    maDateLabel(date).split(separator: " ").map { w in w.prefix(1).uppercased() + w.dropFirst() }.joined(separator: " ")
 }
 
 /// "yyyy-MM-dd" in the device's zone, Gregorian (the wire's day).

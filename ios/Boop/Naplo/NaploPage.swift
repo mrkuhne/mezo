@@ -154,35 +154,37 @@ struct NaploPage: View {
     // MARK: - Hero
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`): any older day
+        VStack(alignment: .leading, spacing: 20) {
+            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`): any older day;
+            // the same head as Edzés — the page's name, the day under it, the same strip (owner 2026-12-10, `.346`)
             HStack(alignment: .center, spacing: 12) {
                 VKCalendarButton { calendarOpen = true }
                     .disabled(env == nil)
-                Text("Napló").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Napló").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(headDate).font(.subheadline).foregroundStyle(VK.ink2)
+                }
                 Spacer(minLength: 0)
             }
+            .padding(.top, 6)
             if let env {
                 let d = day(env)
-                Text(d == env.today ? "Ma · \(maDateLabel(BoopClock.now()))"
-                     : maDateLabel(NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now()))
-                    .font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)
-                Text(naploDaySoFar(env.ledger.ledger(for: d), calendar: env.calendar, today: d == env.today))
-                    .font(.subheadline).foregroundStyle(VK.ink2)
                 NaploWeekStrip(days: NaploWeek.days(today: env.today, selected: d) {
                     NaploWeek.hasEntry(env.ledger.ledger(for: $0))
                 }, onPick: pick, onWeek: { weeks in pick(NaploWeek.shift(d, weeks: weeks, today: env.today)) })
-                .padding(.top, 10)
-            } else {
-                Text(maDateLabel(BoopClock.now())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
-        .padding(.top, 18)
-        .padding(.bottom, 22)
+        .padding(.bottom, 24)
         .background { VKHeroPanel(tone: .naplo) }
+    }
+
+    /// The day in the Edzés head's wording: „december 10., csütörtök".
+    private var headDate: String {
+        guard let env else { return "" }
+        return EdzesFulBuild.dateLine(day(env))
     }
 
     // MARK: - Sections
@@ -336,17 +338,6 @@ struct NaploPage: View {
     }
 }
 
-/// The hero's one line on the day so far: „2 bejelentkezés · utolsó 14:10 · 1 napló-sor", or nothing yet.
-func naploDaySoFar(_ day: DayLedger, calendar: Calendar, today: Bool = true) -> String {
-    var parts: [String] = []
-    if let last = day.checkIns.max(by: { $0.capturedAt < $1.capturedAt }) {
-        parts.append("\(day.checkIns.count) bejelentkezés · utolsó \(naploTime(last.capturedAt, calendar: calendar))")
-    }
-    let lines = day.journal.filter { !($0.text ?? "").isEmpty }.count
-    if lines > 0 { parts.append("\(lines) napló-sor") }
-    if day.close != nil { parts.append("a nap lezárva") }
-    return parts.isEmpty ? (today ? "Még nincs mai bejegyzés" : "Nincs bejegyzés") : parts.joined(separator: " · ")
-}
 
 /// „14:10" in the phone's calendar.
 func naploTime(_ date: Date, calendar: Calendar) -> String {
