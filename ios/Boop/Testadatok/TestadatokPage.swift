@@ -137,7 +137,7 @@ struct TestadatokPage: View {
                         VKButton(RutinFeature.enabled ? "Megnyitom a Rutint" : "Végigmegyek a beállításon", primary: false,
                                  icon: "arrow.triangle.2.circlepath", action: onWizard)
                             .padding(.top, 4)
-                        Text(RutinFeature.enabled ? "A célod, az alvásod, a napi étkezéseid és a kalóriád a Rutinból jön. Itt a testadataidat, a kaja-beállításokat és a koffein-stopot írod át."
+                        Text(RutinFeature.enabled ? "A célod, az alvásod, a napi étkezéseid és a kalóriád a Rutinból jön. Itt a testadataidat, a kaja beállításaidat és a koffein-stopot írod át."
                              : "Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
                             .font(.footnote).foregroundStyle(VK.ink3).multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -561,7 +561,7 @@ struct TestadatokPage: View {
                 VKGlossIcon(symbol: "fork.knife", hue: VKHue.kaja.strong, size: 18, art: "meal-main").frame(width: 38, height: 38)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Napi étkezések").font(.headline).foregroundStyle(VK.ink)
-                    Text(fuel.map { rhythmSummary($0.mealsPerDay) } ?? "A Rutinodból").font(.footnote).foregroundStyle(VK.ink2)
+                    Text(fuel.map { rhythmSummary($0.mealsPerDay) } ?? "Még nincs megadva").font(.footnote).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -722,7 +722,7 @@ struct TDRutinLink: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text("A Rutinban módosítod").font(.footnote.weight(.semibold))
+                Text("A Rutinban módosítod").font(.footnote.weight(.semibold)).multilineTextAlignment(.leading)
                 Image(systemName: "arrow.right").font(.caption.weight(.bold)).accessibilityHidden(true)
             }
             .foregroundStyle(VK.ink2)
