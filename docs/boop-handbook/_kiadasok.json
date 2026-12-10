@@ -2480,5 +2480,19 @@
       "mezo-r36n9.356"
     ],
     "mi_valtozott": "Ahogy a bejelentkezés tárcsáján (és az esti „A nap mérlegén”) húzod az ujjad, minden lépésnél határozott kattanást érzel a telefonban. Eddig a rezgés olyan halk volt, hogy egyáltalán nem érződött."
+  },
+  "f9c5c30cb": {
+    "cim": "Az Egyedi edzés szerkesztője olyan lett, mint a mezociklus-építőé — technikákkal",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Szerver"
+    ],
+    "szakasz": "Edzés",
+    "jegyek": [
+      "mezo-r36n9.352"
+    ],
+    "mi_valtozott": "Az egyedi edzésed szerkesztője most egy teljes oldal: fent a színes fejlécben a név (átírható) és az összesítő — kb. perc, gyakorlat, technika, sorozat és izomsávok —, alatta gyakorlatonként állítható sorozat, ismétlés és tartalék, húzással átrendezhető sorrend, csere, törlés. Minden gyakorlatra tehetsz speciális technikát vagy kihívást ugyanazzal a választóval, mint a mezociklus-építőben, és edzés közben a lejátszó végre is hajtja — akkor is, ha nincs futó mezociklusod."
   }
 }
