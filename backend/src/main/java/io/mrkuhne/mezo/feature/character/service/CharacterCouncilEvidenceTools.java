@@ -17,8 +17,6 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallQuota;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.metadata.ToolMetadata;
-import io.mrkuhne.mezo.techcore.exception.SystemMessage;
-import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
@@ -76,10 +74,11 @@ public class CharacterCouncilEvidenceTools {
             @Override public String call(String input, ToolContext context) {
                 // One critical section covers check + execution/recording, including parallel tool batches.
                 synchronized (audit) {
-                    if (audit.budgetExhausted()) {
-                        if (quota != null) quota.refuse();
-                        throw new SystemRuntimeErrorException(SystemMessage.error("CHARACTER_COUNCIL_TOOL_BUDGET_EXHAUSTED").build());
-                    }
+                    // mezo-r36n9.323: refuse the extra read softly. Throwing here aborted the whole
+                    // LLM call (the Szkeptikus failed 28 of 42 times once cross-talk had spent the
+                    // shared reads) and refused the cycle quota for the integrator too. The model
+                    // now gets the "answer from what you already read" result instead.
+                    if (audit.budgetExhausted()) return RecordingToolCallback.BUDGET_EXHAUSTED;
                     if (quota != null) quota.charge(false);
                     return recording.call(input, context);
                 }
