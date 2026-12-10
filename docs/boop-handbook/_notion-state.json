@@ -684,7 +684,7 @@
     },
     "kezikonyv:06-etel/04-napi-keret": {
       "page_id": "4168968e-752b-8109-800f-e787a78acfe6",
-      "hash": "6c19a1eacba0"
+      "hash": "bf75917bb6e4"
     },
     "kezikonyv:06-etel/05-receptek": {
       "page_id": "4168968e-752b-816b-af92-d893e20f59e2",
@@ -1800,7 +1800,7 @@
     },
     "funkciok:nutrition-etrendi-beallitasok": {
       "page_id": "41e8968e-752b-8116-9127-f1333a507481",
-      "hash": "e06234a2870c"
+      "hash": "9739d67590b4"
     },
     "funkciok:nutrition-erzekenyseg-profil": {
       "page_id": "41e8968e-752b-81ba-acb2-c93543c5e3f4",
@@ -2208,7 +2208,7 @@
     },
     "funkciok:season-uj-evad": {
       "page_id": "41e8968e-752b-8101-8c12-dc1e587ab600",
-      "hash": "81abdeb45e48"
+      "hash": "00accb6c1d3f"
     },
     "funkciok:season-modositas": {
       "page_id": "41e8968e-752b-8175-a2c4-d66824bd8ed8",
@@ -5136,7 +5136,7 @@
     },
     "kezikonyv:04-terv/11-rutin": {
       "page_id": "4318968e-752b-815e-b532-ccf9637acb17",
-      "hash": "f8335b08cb0a"
+      "hash": "792bb089ed99"
     },
     "jegyek:mezo-r36n9.334": {
       "page_id": "4328968e-752b-81ab-9bcb-fe9b53da7069",
@@ -5177,6 +5177,18 @@
     "kiadasok:d43430195": {
       "page_id": "4328968e-752b-81d9-b8e3-eea1f2687dd8",
       "hash": "61a1f6ef6ac5"
+    },
+    "jegyek:mezo-r36n9.339": {
+      "page_id": "4328968e-752b-8146-8385-f07a489cca27",
+      "hash": "15e954a0eb0b"
+    },
+    "dontesek:d-2026-12-10-rutin-etrend-arany": {
+      "page_id": "4328968e-752b-81f5-bc0f-f711d624c60e",
+      "hash": "66f09a004a80"
+    },
+    "kiadasok:4cec82a22": {
+      "page_id": "4328968e-752b-8195-bac4-e14d58bc61e6",
+      "hash": "171d51c99d6e"
     }
   }
 }
