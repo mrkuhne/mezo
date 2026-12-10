@@ -109,8 +109,12 @@ public class AnswerAttribution {
                 }
             });
             WATCHDOG.schedule(() -> {
-                call.cancel(true);
-                settle(settled, messageId, RecalledMemoriesEnvelope.ATTRIBUTION_FAILED, Set.of(), List.of());
+                // only a check that has not settled is stopped — never interrupt a result that is being written
+                if (settled.compareAndSet(false, true)) {
+                    call.cancel(true);
+                    POOL.submit(() -> storeQuietly(messageId, RecalledMemoriesEnvelope.ATTRIBUTION_FAILED, Set.of(),
+                            List.of()));
+                }
             }, TIME_BOX_MS, TimeUnit.MILLISECONDS);
         };
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -157,11 +161,16 @@ public class AnswerAttribution {
     private void settle(AtomicBoolean settled, UUID messageId, String status, Set<String> usedKeys,
             List<RecalledMemoriesEnvelope.Item> usedFacts) {
         if (settled.compareAndSet(false, true)) {
-            try {
-                store.storeAttribution(messageId, status, usedKeys, usedFacts);
-            } catch (RuntimeException e) {
-                log.warn("Answer attribution could not be stored for message {}", messageId, e);
-            }
+            storeQuietly(messageId, status, usedKeys, usedFacts);
+        }
+    }
+
+    private void storeQuietly(UUID messageId, String status, Set<String> usedKeys,
+            List<RecalledMemoriesEnvelope.Item> usedFacts) {
+        try {
+            store.storeAttribution(messageId, status, usedKeys, usedFacts);
+        } catch (RuntimeException e) {
+            log.warn("Answer attribution could not be stored for message {}", messageId, e);
         }
     }
 

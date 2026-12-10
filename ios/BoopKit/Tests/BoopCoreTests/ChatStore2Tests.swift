@@ -369,7 +369,7 @@ struct ChatTurnMemoryTests {
         #expect(a?.attribution == "done")
         #expect(a?.builtOnMemories.map(\.id) == ["r1"])
         #expect(a?.facts == ["Hetente háromszor röplabdázom."])
-        #expect(await tries.log.count - before == 2)  // stopped as soon as it settled
+        #expect(await tries.log.count - before <= 4)  // stops once settled (open may poll alongside)
     }
 
     @Test func testPollFollowUps_givesUpOnAForeverPendingCheck() async {
@@ -388,7 +388,27 @@ struct ChatTurnMemoryTests {
         await s.openDaily()
         let before = await tries.log.count
         await s.pollFollowUps(threadId: "t1", answerId: "a1")
-        #expect(await tries.log.count - before == 4)
+        #expect(await tries.log.count - before >= 4)
+        // review fix: a check that never settles reads as failed on the phone, so the offered memories show
+        #expect(s.messages.first(where: { $0.id == "a1" })?.attribution == "failed")
+    }
+
+    @Test func testOpen_pollsAnAnswerWhoseCheckIsStillPending() async {
+        let todayTitle = ChatStore2.title(of: .now, .current)
+        let tries = ChatCalls()
+        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: todayTitle, daily: true, web: false, lastAt: .now)] },
+                          create: { _ in throw PlanFetchError.server },
+                          messages: { _ in
+                              await tries.add("read")
+                              let ready = await tries.log.count >= 2
+                              return [ChatMessage(id: "a1", mine: false, text: "Válasz", followUps: ["És holnap?"],
+                                                  attribution: ready ? "done" : "pending")]
+                          },
+                          send: { _, _, _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.openDaily()
+        for _ in 0..<50 where s.messages.first?.attribution != "done" { await Task.yield() }
+        #expect(s.messages.first(where: { $0.id == "a1" })?.attribution == "done")
     }
 
     @Test func testMessage_splitsTheExpertsViewsFromTheMemories() throws {

@@ -122,6 +122,11 @@ public final class ChatStore2 {
                 .filter { m in !loaded.contains { $0.id == m.id } }
             await addWaiting(threadId: id)
             saveCache()
+            // mezo-r36n9.371: an answer reopened while its check still runs keeps being asked for
+            if let last = loaded.last(where: { !$0.mine }), last.attributionPending {
+                let answerId = last.id
+                Task { await self.pollFollowUps(threadId: id, answerId: answerId) }
+            }
             // what the newest answer taught Boop, read once (a fresh answer polls in `append`)
             if let last = loaded.last(where: { !$0.mine }), let q = last.turnUserMessageId, turnMemory[last.id] == nil,
                let memory = try? await api.turnMemory(id, q), !memory.isEmpty {
@@ -363,6 +368,11 @@ public final class ChatStore2 {
             if changed { saveCache() }
             let settled = !messages[i].attributionPending
             if settled && (!wantsFollowUps || !messages[i].followUps.isEmpty) && !messages[i].council.isEmpty { return }
+        }
+        // a check that never settled (the server lost it) reads as failed here too, so the offered memories show
+        if thread?.id == threadId, let i = messages.firstIndex(where: { $0.id == answerId }), messages[i].attributionPending {
+            messages[i].attribution = "failed"
+            saveCache()
         }
     }
 
