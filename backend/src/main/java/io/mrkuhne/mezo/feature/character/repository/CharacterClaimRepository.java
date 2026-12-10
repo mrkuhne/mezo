@@ -37,7 +37,9 @@ public interface CharacterClaimRepository extends JpaRepository<CharacterClaimEn
 
     /** Stamps the review without touching {@code updated_at} — a review that keeps a claim is not a
      *  change of the claim, and the council's publish guard compares {@code updated_at}. */
-    @org.springframework.data.jpa.repository.Modifying
+    // flushAutomatically: pending entity changes (which now map reviewed_at) are written BEFORE the stamp,
+    // so a dirty claim in the same transaction can never overwrite it afterwards.
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
     @org.springframework.data.jpa.repository.Query(value =
             "update character_claim set reviewed_at = :at where created_by = :owner and id in (:ids)",
             nativeQuery = true)
