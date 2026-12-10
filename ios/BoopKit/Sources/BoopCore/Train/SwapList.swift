@@ -42,19 +42,6 @@ extension GymProfile {
     }
 }
 
-/// The full list under *Minden gyakorlat*: the catalogue without anything already in today's workout (matched by
-/// name — today's rows carry the workout's own ids, never the catalogue's), filtered by the search text, the
-/// outgoing exercise's muscle first and the rest after it, each part in catalogue order.
-public func swapList(catalog: [CatalogExercise], muscle: String, today: [String], query: String) -> [CatalogExercise] {
-    let taken = Set(today.map { $0.lowercased() })
-    let q = query.trimmingCharacters(in: .whitespaces)
-    let open = catalog.filter { c in
-        !taken.contains(c.name.lowercased())
-            && (q.isEmpty || c.name.range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) != nil)
-    }
-    return open.filter { $0.muscle == muscle } + open.filter { $0.muscle != muscle }
-}
-
 /// The catalogue row of a workout exercise, found by name the way the technique sheet finds its pictures.
 public func catalogRow(named name: String?, in catalog: [CatalogExercise]) -> CatalogExercise? {
     guard let name else { return nil }

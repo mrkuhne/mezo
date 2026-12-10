@@ -11,6 +11,7 @@ struct FinderDetail: View {
     let mode: FinderMode
     let selected: Bool
     let disabled: Bool
+    var notice: String? = nil
     let onPrimary: () -> Void
 
     @State private var playing = false
@@ -242,13 +243,19 @@ struct FinderDetail: View {
     private var actionBar: some View {
         let title = mode.isMulti ? (selected ? "Kijelölés törlése" : "Kijelölöm") : "Ezt választom"
         let quiet = mode.isMulti && selected
-        return Button(action: onPrimary) {
+        return VStack(alignment: .leading, spacing: 8) {
+            if let notice {
+                Text(notice).font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button(action: onPrimary) {
             Text(title).font(.headline).foregroundStyle(quiet ? VK.ink : VK.ground)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .background(Capsule().fill(quiet ? VK.fg.opacity(0.14) : VK.fg))
         }
-        .buttonStyle(.plain)
-        .disabled(disabled)
+            .buttonStyle(.plain)
+            .disabled(disabled)
+        }
         .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
         .background(VK.ground.ignoresSafeArea())
         .overlay(alignment: .top) { Rectangle().fill(VK.hairline).frame(height: 0.5) }

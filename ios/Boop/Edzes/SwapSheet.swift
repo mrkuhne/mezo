@@ -43,6 +43,7 @@ struct SwapSheet: View {
     @State private var load: Load = .loading
     @State private var filters = FinderFilters()
     @State private var records: [ExerciseRecord] = []
+    @State private var started = false
     @State private var note: String?
     /// The undo of the last change; the sentence when it could not be undone, nil when it was.
     @State private var undo: (@MainActor () async -> String?)?
@@ -56,6 +57,8 @@ struct SwapSheet: View {
 
     private var outRow: CatalogExercise? { catalogRow(named: outgoing?.name, in: catalog) }
     private var failed: Bool { if case .failed = load { true } else { false } }
+    /// The suggestions read has finished one way or the other: an empty catalogue after it is not „still loading".
+    private var answered: Bool { if case .loading = load { false } else { true } }
 
     var body: some View {
         let items = catalog.map(FinderItem.init)
@@ -72,11 +75,22 @@ struct SwapSheet: View {
                                             title: wholeBlock ? "Mire cseréljük a mezociklus végéig?" : "Mit csinálsz ma helyette?",
                                             outgoing: out, outgoingLine: line.isEmpty ? nil : line),
                        items: items, history: history,
-                       suggestions: (ready?.suggestions ?? []).prefix(5).map { FinderSuggestion(id: $0.exercise.id, reason: $0.reason, label: nil) },
-                       suggestionsFailed: failed, loading: catalog.isEmpty, excludedIds: [out.id], excludedNames: Set(today),
+                       suggestions: (ready?.suggestions ?? []).prefix(5).map { s in
+                           let label: String? = switch ready?.labels[s.exercise.id] {
+                           case .noEquipment?: "nincs hozzá eszközöd"
+                           case .hurtBefore?: "legutóbb fájt"
+                           default: nil
+                           }
+                           return FinderSuggestion(id: s.exercise.id, reason: s.reason, label: label)
+                       },
+                       suggestionsFailed: failed, loading: catalog.isEmpty && !answered,
+                       excludedIds: [out.id], excludedNames: Set(today),
                        lacks: { item in
                            ready?.labels[item.id] == .noEquipment || byId[item.id].map { actions.gym().lacks($0) } == true
                        },
+                       hurt: { ready?.labels[$0.id] == .hurtBefore },
+                       unreachable: answered && catalog.isEmpty,
+                       notice: swapping ? "Cserélem…" : problem,
                        filters: $filters, busy: swapping,
                        onPick: { ids in if let id = ids.first, let c = byId[id] { onPick(c) } }) {
             VStack(alignment: .leading, spacing: 10) {
@@ -85,11 +99,6 @@ struct SwapSheet: View {
                 if let outRow { chips(outRow) }
                 if let asking { askPick(asking) }
                 if let note { noteLine(note) }
-                if swapping {
-                    Text("Cserélem…").font(.footnote).foregroundStyle(VK.ink2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if let problem { problemBox(problem) }
                 Text(wholeBlock ? "A csere a mezociklus végéig szól: a nap minden további alkalmán ez lesz."
                                 : "A csere csak a mai edzésre szól, a mezociklusod nem változik.")
                     .font(.caption).foregroundStyle(VK.ink2)
@@ -103,7 +112,10 @@ struct SwapSheet: View {
             }
         }
         .task {
-            if filters.groups.isEmpty, !out.muscle.isEmpty { filters = FinderFilters(groups: [out.group]) }
+            if !started {
+                started = true
+                if !out.muscle.isEmpty { filters = FinderFilters(groups: [out.group]) }
+            }
             await refresh()
         }
         .task { records = await actions.records() }
@@ -265,17 +277,6 @@ struct SwapSheet: View {
             .foregroundStyle(VK.ink).underline()
             .frame(minHeight: 28)
         }
-    }
-
-    private func problemBox(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 9) {
-            VKWGlyph("bolt-peach", VK.terheles2, size: 16)
-            Text(text).font(.footnote).foregroundStyle(VK.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
     }
 
     /// „60 kg × 10"; a bodyweight set (no weight) is „12 ismétlés" — never „0 kg".

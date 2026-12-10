@@ -95,6 +95,7 @@ struct FinderRowView: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
+            .accessibilityValue(mode.isMulti && selected ? "kijelölve" : "")
             .accessibilityHint("Megnyitja az adatlapot")
 
             Button(action: pick) {
@@ -102,7 +103,7 @@ struct FinderRowView: View {
                     FinderCheck(on: selected).frame(width: 44, height: 44)
                 } else {
                     Text("Ezt").font(.footnote.weight(.semibold)).foregroundStyle(VK.ground)
-                        .padding(.horizontal, 14).frame(minHeight: 36).background(Capsule().fill(VK.fg))
+                        .padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(VK.fg))
                 }
             }
             .buttonStyle(.plain)

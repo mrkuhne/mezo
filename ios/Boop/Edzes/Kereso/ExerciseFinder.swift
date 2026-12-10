@@ -32,6 +32,12 @@ struct ExerciseFinder<Top: View>: View {
     let excludedIds: Set<UUID>
     let excludedNames: Set<String>
     let lacks: (FinderItem) -> Bool
+    /// The server said it hurt last time: a quiet „legutóbb fájt" on the row (never hidden).
+    let hurt: (FinderItem) -> Bool
+    /// The catalogue could not be read (offline, server error): a note instead of the endless spinner.
+    let unreachable: Bool
+    /// A line that must stay in sight while a pick is being saved or after it failed („Cserélem…", the problem).
+    let notice: String?
     @Binding var filters: FinderFilters
     let busy: Bool
     /// Single modes: one id. Add mode: the selection in pick order.
@@ -46,11 +52,13 @@ struct ExerciseFinder<Top: View>: View {
 
     init(config: FinderConfig, items: [FinderItem], history: FinderHistory, suggestions: [FinderSuggestion],
          suggestionsFailed: Bool, loading: Bool = false, excludedIds: Set<UUID> = [], excludedNames: Set<String> = [],
-         lacks: @escaping (FinderItem) -> Bool = { _ in false }, filters: Binding<FinderFilters>, busy: Bool = false,
+         lacks: @escaping (FinderItem) -> Bool = { _ in false }, hurt: @escaping (FinderItem) -> Bool = { _ in false },
+         unreachable: Bool = false, notice: String? = nil, filters: Binding<FinderFilters>, busy: Bool = false,
          initialSelection: [UUID] = [], onPick: @escaping ([UUID]) -> Void, @ViewBuilder top: () -> Top) {
         self.config = config; self.items = items; self.history = history; self.suggestions = suggestions
         self.suggestionsFailed = suggestionsFailed; self.loading = loading; self.excludedIds = excludedIds
-        self.excludedNames = excludedNames; self.lacks = lacks; _filters = filters; self.busy = busy
+        self.excludedNames = excludedNames; self.lacks = lacks; self.hurt = hurt; self.unreachable = unreachable
+        self.notice = notice; _filters = filters; self.busy = busy
         self.onPick = onPick; self.top = top()
         _selection = State(initialValue: FinderSelection(initialSelection))
     }
@@ -74,19 +82,22 @@ struct ExerciseFinder<Top: View>: View {
                         Section {
                             VStack(alignment: .leading, spacing: 0) { content(r) }
                                 .padding(.horizontal, 16)
-                                .padding(.bottom, config.mode.isMulti && !selection.isEmpty ? 120 : 40)
+                                .padding(.bottom, (config.mode.isMulti && !selection.isEmpty ? 120 : 40) + (notice == nil ? 0 : 60))
                         } header: {
                             filterBar(r)
                         }
                     }
                 }
                 .scrollDismissesKeyboard(.immediately)
-                if config.mode.isMulti && !selection.isEmpty { selectionBar }
+                VStack(spacing: 0) {
+                    if let notice { noticeBar(notice) }
+                    if config.mode.isMulti && !selection.isEmpty { selectionBar }
+                }
             }
             .navigationDestination(for: UUID.self) { id in
                 if let item = byId[id] {
                     FinderDetail(item: item, record: history.of(id), mode: config.mode,
-                                 selected: selection.contains(id), disabled: busy) {
+                                 selected: selection.contains(id), disabled: busy, notice: notice) {
                         if config.mode.isMulti { toggle(id); path.removeLast() } else { onPick([id]) }
                     }
                 }
@@ -153,7 +164,7 @@ struct ExerciseFinder<Top: View>: View {
                     .accessibilityLabel("Keresés")
                 if !filters.query.isEmpty {
                     Button { filters.query = "" } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(VK.ink3).frame(width: 32, height: 32)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(VK.ink3).frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Keresés törlése")
@@ -219,7 +230,7 @@ struct ExerciseFinder<Top: View>: View {
                     filters.query = ""; filters.groups = []; filters.parts = []; filters.doneOnly = false
                 }
                 .font(.caption.weight(.semibold)).foregroundStyle(VK.terheles2)
-                .frame(minHeight: 32)
+                .frame(minHeight: 44).contentShape(Rectangle())
             }
         }
         .accessibilityElement(children: .contain)
@@ -247,7 +258,7 @@ struct ExerciseFinder<Top: View>: View {
         Button(action: action) {
             Text(title).font(.footnote.weight(.medium)).lineLimit(1)
                 .foregroundStyle(on ? VK.ground : VK.ink2)
-                .padding(.horizontal, 12).frame(minHeight: 36)
+                .padding(.horizontal, 12).frame(minHeight: 44)
                 .background(Capsule().fill(on ? VK.terheles2 : VK.fg.opacity(0.06)))
         }
         .buttonStyle(.plain)
@@ -262,7 +273,7 @@ struct ExerciseFinder<Top: View>: View {
                 Text(title).font(.footnote.weight(.medium)).foregroundStyle(VK.fg)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 12).frame(minHeight: 40)
+            .padding(.horizontal, 12).frame(minHeight: 44)
             .background(Capsule().fill(VK.fg.opacity(on.wrappedValue ? 0.12 : 0.05)))
         }
         .buttonStyle(.plain)
@@ -284,12 +295,16 @@ struct ExerciseFinder<Top: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
 
-        if loading && items.isEmpty {
+        if items.isEmpty && (loading || !unreachable) {
             HStack(spacing: 10) {
                 ProgressView().tint(VK.ink2)
                 Text("Betöltöm a gyakorlatokat…").font(.subheadline).foregroundStyle(VK.ink2)
             }
             .padding(.top, 28)
+        } else if items.isEmpty {
+            Text("A gyakorlatlistát most nem érem el. Próbáld újra, ha lesz internet.")
+                .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 28)
         } else if r.sections.isEmpty {
             emptyState(r).padding(.top, 16)
         } else {
@@ -346,7 +361,7 @@ struct ExerciseFinder<Top: View>: View {
 
     private func row(_ item: FinderItem) -> some View {
         FinderRowView(item: item, record: history.of(item.id), mode: config.mode, selected: selection.contains(item.id),
-                      quiet: lacks(item) ? "nincs hozzá eszközöd" : nil, disabled: busy,
+                      quiet: lacks(item) ? "nincs hozzá eszközöd" : hurt(item) ? "legutóbb fájt" : nil, disabled: busy,
                       open: { path.append(item.id) },
                       pick: { config.mode.isMulti ? toggle(item.id) : onPick([item.id]) })
     }
@@ -404,7 +419,7 @@ struct ExerciseFinder<Top: View>: View {
     private func pill(_ t: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(t).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
-                .padding(.horizontal, 14).frame(minHeight: 40).background(Capsule().fill(VK.fg.opacity(0.12)))
+                .padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(VK.fg.opacity(0.12)))
         }
         .buttonStyle(.plain)
     }
@@ -432,6 +447,16 @@ struct ExerciseFinder<Top: View>: View {
         .overlay(alignment: .top) { Rectangle().fill(VK.hairline).frame(height: 0.5) }
     }
 
+    private func noticeBar(_ text: String) -> some View {
+        Text(text).font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .background(VK.ground.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { Rectangle().fill(VK.hairline).frame(height: 0.5) }
+            .accessibilityAddTraits(.updatesFrequently)
+    }
+
     private func toggle(_ id: UUID) { withMotion { selection.toggle(id) } }
 
     private func withMotion(_ change: () -> Void) {
@@ -442,11 +467,13 @@ struct ExerciseFinder<Top: View>: View {
 extension ExerciseFinder where Top == EmptyView {
     init(config: FinderConfig, items: [FinderItem], history: FinderHistory, suggestions: [FinderSuggestion],
          suggestionsFailed: Bool, loading: Bool = false, excludedIds: Set<UUID> = [], excludedNames: Set<String> = [],
-         lacks: @escaping (FinderItem) -> Bool = { _ in false }, filters: Binding<FinderFilters>, busy: Bool = false,
+         lacks: @escaping (FinderItem) -> Bool = { _ in false }, hurt: @escaping (FinderItem) -> Bool = { _ in false },
+         unreachable: Bool = false, notice: String? = nil, filters: Binding<FinderFilters>, busy: Bool = false,
          initialSelection: [UUID] = [], onPick: @escaping ([UUID]) -> Void) {
         self.init(config: config, items: items, history: history, suggestions: suggestions,
                   suggestionsFailed: suggestionsFailed, loading: loading, excludedIds: excludedIds,
-                  excludedNames: excludedNames, lacks: lacks, filters: filters, busy: busy,
+                  excludedNames: excludedNames, lacks: lacks, hurt: hurt, unreachable: unreachable, notice: notice,
+                  filters: filters, busy: busy,
                   initialSelection: initialSelection, onPick: onPick) { EmptyView() }
     }
 }

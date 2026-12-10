@@ -217,10 +217,10 @@ private func dayEditExcluded(_ day: DraftDay?) -> (ids: Set<UUID>, names: Set<St
 }
 
 /// The labels the suggestion read sent for the whole catalogue: „NO_EQUIPMENT" quiets a row.
-private func dayEditLacks(_ s: WireSuggestions?) -> (FinderItem) -> Bool {
+private func dayEditLacks(_ s: WireSuggestions?, _ label: String = "NO_EQUIPMENT") -> (FinderItem) -> Bool {
     guard let labels = s?.labels, !labels.isEmpty else { return { _ in false } }
-    let lacking = Set(labels.filter { $0.value == "NO_EQUIPMENT" }.keys.compactMap(UUID.init(uuidString:)))
-    return { lacking.contains($0.id) }
+    let marked = Set(labels.filter { $0.value == label }.keys.compactMap(UUID.init(uuidString:)))
+    return { marked.contains($0.id) }
 }
 
 struct DayEditAddSheet: View {
@@ -231,6 +231,8 @@ struct DayEditAddSheet: View {
     @State private var filters: FinderFilters
     @State private var answer: WireSuggestions?
     @State private var failed = false
+    /// Every prescription the server sent while the sheet was open: a card ticked before a chip change keeps its own.
+    @State private var known: [UUID: Prescription] = [:]
     @Environment(\.dismiss) private var dismiss
 
     init(model: BlockBuilderModel, day: Int, muscles: Set<String> = [],
@@ -249,9 +251,13 @@ struct DayEditAddSheet: View {
                                             suggestedHeader: tokens.isEmpty ? "Ajánlom · a hét kevés izmaira" : "Ajánlom"),
                        items: model.finderItems, history: model.finderHistory,
                        suggestions: answer.map { finderSuggestions($0) } ?? [], suggestionsFailed: failed,
-                       loading: model.catalogList.isEmpty, excludedIds: ex.ids, excludedNames: ex.names,
-                       lacks: dayEditLacks(answer), filters: $filters) { ids in
-            onAdd(finderPlanPicks(ids, catalog: model.catalogList, suggestions: answer).map { ($0.item, $0.prescription) })
+                       loading: model.catalogList.isEmpty && answer == nil && !failed,
+                       excludedIds: ex.ids, excludedNames: ex.names,
+                       lacks: dayEditLacks(answer), hurt: dayEditLacks(answer, "HURT_BEFORE"),
+                       unreachable: model.catalogList.isEmpty, filters: $filters) { ids in
+            onAdd(finderPlanPicks(ids, catalog: model.catalogList, suggestions: answer).map { pick in
+                (pick.item, pick.prescription ?? UUID(uuidString: pick.item.id).flatMap { known[$0] })
+            })
             dismiss()
         }
         .task { await model.loadFinderHistory() }
@@ -265,6 +271,9 @@ struct DayEditAddSheet: View {
                 let a = try await model.suggest(mode: "add", day: day, muscles: tokens)
                 guard !Task.isCancelled else { return }
                 answer = a; failed = false
+                for x in a.suggestions {
+                    if let id = UUID(uuidString: x.exercise.id), let rx = x.prescription { known[id] = rx }
+                }
             } catch {
                 if Task.isCancelled { return }
                 failed = true
@@ -298,8 +307,10 @@ struct DayEditSwapSheet: View {
                                                 outgoingLine: last.map { "legutóbb \($0)" }),
                            items: model.finderItems, history: model.finderHistory,
                            suggestions: answer.map { finderSuggestions($0) } ?? [], suggestionsFailed: failed,
-                           loading: model.catalogList.isEmpty, excludedIds: ex.ids, excludedNames: ex.names,
-                           lacks: dayEditLacks(answer), filters: $filters) { ids in
+                           loading: model.catalogList.isEmpty && answer == nil && !failed,
+                           excludedIds: ex.ids, excludedNames: ex.names,
+                           lacks: dayEditLacks(answer), hurt: dayEditLacks(answer, "HURT_BEFORE"),
+                           unreachable: model.catalogList.isEmpty, filters: $filters) { ids in
                 guard let pick = finderPlanPicks(ids, catalog: model.catalogList, suggestions: answer).first else { return }
                 onPick(pick.item, pick.prescription)
                 dismiss()
