@@ -185,6 +185,8 @@ struct RTMaPreview: View {
 struct RutinPage: View {
     let hub: RutinHub
     @Environment(EvadStore.self) private var store: EvadStore?
+    /// The Súly snapshot: the latest weigh-in shown beside the trend (mezo-r36n9.337).
+    @Environment(SulyStore.self) private var suly: SulyStore?
     @Environment(\.dismiss) private var dismiss
     @State private var ring = 0.0
     @State private var launch: RutinLaunch?
@@ -212,8 +214,16 @@ struct RutinPage: View {
             Button("Lezárom", role: .destructive) { Task { await close() } }
             Button("Mégse", role: .cancel) {}
         } message: { Text("A Rutin ma véget ér. Az edzésblokkod fut tovább, amíg új Rutint nem építesz. Az adataid megmaradnak.") }
-        .task { await store?.load() }
+        .task { await store?.load(); await suly?.load() }
         .vkScheme()
+    }
+
+    /// „Ma mérve 81,6 kg" / „3 napja mérve 81,6 kg" from the Súly snapshot; nil before it loads or with no weigh-in.
+    private var latestLine: String? {
+        let r = weightReading(suly?.snapshot, today: testDay(Date()))
+        guard let kg = r.latestKg, let days = r.lastWeighInDaysAgo else { return nil }
+        let when = days <= 0 ? "Ma mérve" : (days == 1 ? "Tegnap mérve" : "\(days) napja mérve")
+        return "\(when) \(rtDec(kg)) kg"
     }
 
     func close() async {
@@ -240,7 +250,7 @@ struct RutinPage: View {
                 }
                 .frame(width: 140, height: 140).accessibilityElement(children: .combine).accessibilityLabel("\(o.head.week). hét a \(o.head.weeks)-ból")
                 Text(o.head.title).font(.largeTitle.weight(.bold)).foregroundStyle(.white).multilineTextAlignment(.center)
-                Text("\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))" + (w.trendKg.map { " · most \(rtDec($0)) kg" } ?? ""))
+                Text("\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))" + (w.trendKg.map { " · trend \(rtDec($0)) kg" } ?? ""))
                     .font(.subheadline).foregroundStyle(.white.opacity(0.85))
                 Text(Self.pace(o.head.status)).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                     .padding(.horizontal, 14).padding(.vertical, 7).background(Capsule().fill(Color.white.opacity(0.2)))
@@ -252,7 +262,11 @@ struct RutinPage: View {
                     RTCard {
                         HStack {
                             Text("Súlyod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2); Spacer()
-                            Text(w.trendKg.map { "\(rtDec($0)) kg" } ?? "nincs mérés").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(w.trendKg.map { "Trend \(rtDec($0)) kg" } ?? "nincs mérés").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
+                                if let l = latestLine { Text(l).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2) }
+                            }
+                            .accessibilityElement(children: .combine)
                         }
                         RTCurveChart(weekKg: kg, weeks: o.head.weeks, hue: VK.regen).frame(height: 110)
                     }

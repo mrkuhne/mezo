@@ -308,7 +308,7 @@ The single FE↔data boundary is **`frontend/src/data/hooks.ts`**. Each hook bra
 ```
 WeightPage ─ useWeight() ┬─ mock:  initialWeightLog + mockWeightTrends (initialData, sync)
 (weightHooks.ts)         └─ real:  weightApi.list  ──► GET  /api/biometrics/weight
-                                   weightApi.trend ──► GET  /api/biometrics/weight/trend (EWMA, G5)
+                                   weightApi.trend ──► GET  /api/biometrics/weight/trend (EWMA, G5; time-based 7-day half-life since 2026-12-10)
                                    weightApi.log   ──► POST /api/biometrics/weight ──► weight_log
 GoalsPage ─┬─ useGoal() ──► active goal id only (planned is not an active fallback)
            └─ useGoalOverview(goalId)

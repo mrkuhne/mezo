@@ -131,7 +131,8 @@ mezo:
     strength:
       e1rm-breach-pct: -5.0
     ewma:
-      half-life-days: 10           # band 10–14
+      half-life-days: 7            # calendar days, band 5–14 (mezo-r36n9.337)
+      max-step-weight: 0.5         # cap on one reading's pull after a long gap
     diet:
       # Preset fat energy-shares (fraction of segment kcal). balanced = the pre-slice-1 FE
       # FAT_KCAL_SHARE (0.275) so an unset diet_settings row changes nothing on deploy.

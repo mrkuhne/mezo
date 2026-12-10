@@ -48,7 +48,8 @@ class GoalEnginePropertiesIT extends AbstractIntegrationTest {
 
         assertThat(props.strength().e1rmBreachPct()).isEqualTo(-5.0);
 
-        assertThat(props.ewma().halfLifeDays()).isEqualTo(10);
+        assertThat(props.ewma().halfLifeDays()).isEqualTo(7);
+        assertThat(props.ewma().maxStepWeight()).isEqualTo(0.5);
     }
 
     @Test

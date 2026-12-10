@@ -51,13 +51,18 @@ nyilak a számok mellett csak az irányt mutatják (fel vagy le), nem jót vagy 
 1. A terület egyszerre olvassa az évad áttekintését (a cél, a tervezett ütem, a görbe), a szerver súlytrendjét
    (a kisimított vonal és a heti ütemek), a súlynaplót és — a telefonon — az Apple Egészség testzsír- és
    izomtömeg-méréseit az elmúlt 90 napból, és a profilod magasságát a BMI-hez.
+   **A trend** a mérések kisimított vonala, és a naptárat követi, nem a mérések számát: egy mérés hatása egy hét
+   alatt feleződik, akár naponta mérsz, akár hetente — így mindenkinél ugyanolyan frissen mutat. Egyetlen mérés
+   hosszú kihagyás után legfeljebb félútig húzza el (nehogy egy kiugró nap megrántsa a tervet). Egy napon belül több
+   mérés átlaga számít.
 2. Mindezt egyben elmenti a telefonra: **net nélkül** az utolsó képet mutatja a korával („5 órás adat”); ha még
    nincs elmentett kép, őszintén megmondja.
 3. Egy új mérés (a gyors rögzítés *Súly* lapja, vagy a mérleg az Egészségen át) után a gömb és az oldal újraolvas.
 4. A *Súly rögzítése* ugyanazt a lapot nyitja, mint a „+” Súly ajtaja; a mérés net nélkül is rögzül, és magától elmegy.
 
 ## Miért így
-A tulajdonos döntései (2026-11-24): a kilencedik gömb, a Pénz-minta saját színben, a szám az ütem tartása (nem a
+A tulajdonos döntése (2026-12-10): a trend korábban mérésenként lépett (10 mért nap feleződés), ami 2–3 naponta
+mérve kb. három hét késést jelentett; most naptár szerint, egyhetes tempóval követ. A tulajdonos döntései (2026-11-24): a kilencedik gömb, a Pénz-minta saját színben, a szám az ütem tartása (nem a
 célig megtett út, ami hónapokig alig mozdulna), és a Test oldal a régi „Testösszetétel” terv helyett.
 
 ## Beállítások

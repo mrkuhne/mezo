@@ -36,7 +36,7 @@ class AdaptiveCorrectionServiceTest {
             new GoalEngineProperties.Rate(0.7, 1.0, 0.5, 1.0),
             new GoalEngineProperties.Volume(8, 6),
             new GoalEngineProperties.Strength(-5.0),
-            new GoalEngineProperties.Ewma(10),
+            new GoalEngineProperties.Ewma(7, 0.5),
             new GoalEngineProperties.Diet(0.275, 0.20, 0.40, 0.22, 0.6, 0.25, 50, 0.3, 1.6),
             0,
             300,

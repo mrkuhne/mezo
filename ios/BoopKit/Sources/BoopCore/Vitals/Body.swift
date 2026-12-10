@@ -175,11 +175,14 @@ public struct WeightReading: Sendable, Equatable {
     /// The trend of the last 30 days, oldest first.
     public let series: [Double]
     public let lastWeighInDaysAgo: Int?
+    /// What the scale said on the latest weigh-in day (that day's mean) — not the trend.
+    public let latestKg: Double?
 
     public init(trendKg: Double?, kgPerWeek: Double?, verdict: WeightVerdict, course: SulyCourse, hasSeason: Bool,
-                targetKg: Double?, series: [Double], lastWeighInDaysAgo: Int?) {
+                targetKg: Double?, series: [Double], lastWeighInDaysAgo: Int?, latestKg: Double? = nil) {
         self.trendKg = trendKg; self.kgPerWeek = kgPerWeek; self.verdict = verdict; self.course = course
         self.hasSeason = hasSeason; self.targetKg = targetKg; self.series = series; self.lastWeighInDaysAgo = lastWeighInDaysAgo
+        self.latestKg = latestKg
     }
 }
 
@@ -192,9 +195,11 @@ public func weightReading(_ snapshot: SulySnapshot?, today: String) -> WeightRea
     let series = (trend?.ewmaSeries ?? []).filter { (vitalsDayNumber($0.date) ?? .min) > todayNo - 30 }
         .sorted { $0.date < $1.date }.map(\.trendKg)
     let lastLog = snapshot?.logs.compactMap { vitalsDayNumber($0.date) }.max()
+    let lastDayKgs = lastLog.map { day in (snapshot?.logs ?? []).filter { vitalsDayNumber($0.date) == day }.map(\.kg) } ?? []
+    let latestKg = lastDayKgs.isEmpty ? nil : lastDayKgs.reduce(0, +) / Double(lastDayKgs.count)
     return WeightReading(trendKg: trend?.latestTrendKg ?? season?.weight.trendKg, kgPerWeek: rate,
                          verdict: weightVerdict(course: course, kgPerWeek: rate), course: course, hasSeason: season != nil,
-                         targetKg: season?.weight.targetKg, series: series, lastWeighInDaysAgo: lastLog.map { todayNo - $0 })
+                         targetKg: season?.weight.targetKg, series: series, lastWeighInDaysAgo: lastLog.map { todayNo - $0 }, latestKg: latestKg)
 }
 
 // MARK: - The summary (Test hero and Ma's Egészségfigyelő)

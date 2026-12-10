@@ -32,11 +32,13 @@ import org.springframework.stereotype.Service;
  * <h2>Algorithm (all thresholds documented, none hardcoded beyond the rules below)</h2>
  * <ol>
  *   <li><b>Daily collapse:</b> multiple weigh-ins on the same calendar date are averaged into
- *       one observation, so the EWMA advances exactly one step per day (the filter assumes one
- *       observation per time step).</li>
- *   <li><b>EWMA:</b> {@code α = 1 − 0.5^(1/halfLifeDays)} (half-life from
- *       {@code props.ewma().halfLifeDays()}; default 10 → α ≈ 0.0670). Seeded with the first
- *       observation: {@code ewma[0] = w[0]}; {@code ewma[i] = α·w[i] + (1−α)·ewma[i−1]}.</li>
+ *       one observation per day.</li>
+ *   <li><b>EWMA, time-based:</b> the step weight follows the calendar days since the previous
+ *       weigh-in, {@code α_i = min(maxStepWeight, 1 − 0.5^(Δdays_i/halfLifeDays))} (from
+ *       {@code props.ewma()}; default half-life 7 days, cap 0.5), so the trend lags the same
+ *       real time whether someone weighs daily or weekly, and one reading after a long gap moves
+ *       it at most halfway (owner decision 2026-12-10, mezo-r36n9.337). Seeded with the first
+ *       observation: {@code ewma[0] = w[0]}; {@code ewma[i] = α_i·w[i] + (1−α_i)·ewma[i−1]}.</li>
  *   <li><b>Weekly rate:</b> ordinary-least-squares slope of {@code trendKg} over time-in-days
  *       (a robust whole-window measure that resists single-point noise), expressed per week
  *       (slope × 7). {@code last4wRateKgPerWeek} is the same OLS slope over only the points
@@ -85,13 +87,22 @@ public class WeightTrendService implements WeightTrendQuery {
         List<LocalDate> dates = new ArrayList<>(dailyMean.keySet());
         int n = dates.size();
 
-        // 2. EWMA over the daily series, in date order.
-        double alpha = 1.0 - Math.pow(0.5, 1.0 / props.ewma().halfLifeDays());
+        // 2. EWMA over the daily series, in date order. The step weight follows the calendar days
+        //    since the previous weigh-in (time-based decay), capped so one reading after a long gap
+        //    moves the trend at most maxStepWeight of the way.
+        double halfLife = props.ewma().halfLifeDays();
+        double maxStep = props.ewma().maxStepWeight();
         double[] ewma = new double[n];
         List<WeightTrendPoint> series = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             double w = dailyMean.get(dates.get(i)).doubleValue();
-            ewma[i] = (i == 0) ? w : alpha * w + (1 - alpha) * ewma[i - 1];
+            if (i == 0) {
+                ewma[i] = w;
+            } else {
+                long gap = ChronoUnit.DAYS.between(dates.get(i - 1), dates.get(i));
+                double alpha = Math.min(maxStep, 1.0 - Math.pow(0.5, gap / halfLife));
+                ewma[i] = alpha * w + (1 - alpha) * ewma[i - 1];
+            }
             series.add(new WeightTrendPoint(dates.get(i), scaled(ewma[i])));
         }
 

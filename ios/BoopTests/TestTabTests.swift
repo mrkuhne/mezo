@@ -90,6 +90,44 @@ struct TestTabTests {
         #expect(s.weight.lastWeighIn == "ma")
     }
 
+    static func state(_ w: WeightReading) -> TestState {
+        testState(inputs(weight: w), load: .ready, brief: nil, today: "2026-12-07", sulyProblem: false, sulyAge: nil)
+    }
+
+    @Test func weightCardShowsTheLatestWeighInAgainstTheTrend() {
+        let w = WeightReading(trendKg: 80.25, kgPerWeek: 0.5, verdict: .worse, course: .cut, hasSeason: true, targetKg: 75,
+                              series: [], lastWeighInDaysAgo: 0, latestKg: 81.55)
+        let s = Self.state(w)
+        #expect(s.weight.latestWhen == "Ma mérve")
+        #expect(s.weight.latestKg == "81,6")
+        #expect(s.weight.latestDelta == "+1,3 kg a trendhez")
+        #expect(s.weight.toGoal == "Még 5,3 kg a célig")
+        #expect(s.weight.paceUp == true)
+    }
+
+    @Test func weightCardSaysReached_whenTheTrendIsPastTheGoal() {
+        let cut = WeightReading(trendKg: 76.6, kgPerWeek: -0.3, verdict: .better, course: .cut, hasSeason: true, targetKg: 78,
+                                series: [], lastWeighInDaysAgo: 3, latestKg: 76.6)
+        #expect(Self.state(cut).weight.toGoal == "Elérted a célt")
+        #expect(Self.state(cut).weight.latestWhen == "3 napja mérve")
+        #expect(Self.state(cut).weight.latestDelta == "pont a trenden")
+        let bulk = WeightReading(trendKg: 76.0, kgPerWeek: 0.2, verdict: .better, course: .bulk, hasSeason: true, targetKg: 75,
+                                 series: [], lastWeighInDaysAgo: 1, latestKg: 75.5)
+        #expect(Self.state(bulk).weight.toGoal == "Elérted a célt")
+        #expect(Self.state(bulk).weight.latestWhen == "Tegnap mérve")
+        #expect(Self.state(bulk).weight.latestDelta == "−0,5 kg a trendhez")
+    }
+
+    @Test func weightCardHasNoGoalLines_withoutASeason() {
+        let w = WeightReading(trendKg: 84.0, kgPerWeek: nil, verdict: .neutral, course: .maintain, hasSeason: false, targetKg: nil,
+                              series: [], lastWeighInDaysAgo: 0, latestKg: 84.2)
+        let s = Self.state(w)
+        #expect(s.weight.goal == nil)
+        #expect(s.weight.toGoal == nil)
+        #expect(s.weight.latestKg == "84,2")
+        #expect(s.weight.paceUp == nil)
+    }
+
     @Test func maCardWaitsForHealthBeforeSayingAllIsNormal() {
         let fat = SparseReading(kind: .bodyFat, latest: 22, ageDays: 1, series: [22, 22, 22, 22, 22, 22], normal: 21...23, calibrating: nil)
         let i = Self.inputs(sparse: [.bodyFat: fat])
