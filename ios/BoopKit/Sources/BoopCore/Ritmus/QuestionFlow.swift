@@ -109,6 +109,11 @@ public struct QuestionFlow: Equatable, Sendable {
 
     /// The keys shown so far, in ask order (asked + no answer = skipped; not reached = not asked).
     public var askedItems: [String] { questions.map(\.key).filter { answers[$0] != nil } }
+    /// What a „Most csak ennyi" sends as asked: every answered or skipped item plus the one on screen (it was shown).
+    public var shownItems: [String] {
+        let here = current?.key
+        return questions.map(\.key).filter { answers[$0] != nil || $0 == here }
+    }
 
     /// Scale values by item id (pain's intensity is separate).
     public var values: [String: Int] {

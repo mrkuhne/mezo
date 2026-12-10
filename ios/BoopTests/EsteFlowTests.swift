@@ -370,7 +370,7 @@ final class EsteFlowTests {
         f.quickExit()
         #expect(f.phase == .page && f.energy == 6)
         #expect(f.eveningSet?.values == ["mood": 7] && f.eveningSet?.quickExit == true)
-        #expect(f.eveningSet?.askedItems == ["energy", "mood"])
+        #expect(f.eveningSet?.askedItems == ["energy", "mood", "stress"])
     }
 
     @Test func dayBalanceRequired() async throws {
@@ -404,7 +404,7 @@ final class EsteFlowTests {
         await f.closeDay()
         let sent = try #require(await sender.sent.first { $0.kind == .dayClose })
         let p = try JSONDecoder.isoDates.decode(DayClosePayload.self, from: sent.payload)
-        #expect(p.eveningCheckIn?.values == [:] && p.eveningCheckIn?.askedItems == ["energy", "mood"])
+        #expect(p.eveningCheckIn?.values == [:] && p.eveningCheckIn?.askedItems == ["energy", "mood", "stress"])
         #expect(p.eveningCheckIn?.quickExit == true)
     }
 }

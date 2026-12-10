@@ -1,55 +1,11 @@
-#if DEBUG
 import SwiftUI
+import BoopCore
 import BoopDesign
 
-// THROWAWAY SPIKE (mezo-r36n9.340) — Boop's mood after a check-in: the sun-with-eyes face („Napszem”) acting out
-// the state the answers add up to. 15 states, picked by priority rules over the check-in (see `SpikeMood.pick`).
+/// Boop's mood after a check-in (mezo-r36n9.340 spec §5.7, from the approved spike): the sun-with-eyes face acting out
+/// the state the answers add up to (`CheckinMood.pick`).
 
-enum SpikeMood: String, CaseIterable {
-    case fajos, feszult, kimerult, kodos, lehangolt, ehes, sovargo, izomlazas, almos,
-         ragyogo, lendületes, nyugodt, elegedett, kapcsolodo, kiegyensulyozott
-
-    var title: String {
-        switch self {
-        case .fajos: "Fájós nap"
-        case .feszult: "Feszült vagy"
-        case .kimerult: "Lemerültél"
-        case .kodos: "Ködös a fejed"
-        case .lehangolt: "Borús hangulat"
-        case .ehes: "Korog a gyomrod"
-        case .sovargo: "Nasira vágysz"
-        case .izomlazas: "Izomlázas vagy"
-        case .almos: "Álmos vagy"
-        case .ragyogo: "Ragyogó formában"
-        case .lendületes: "Lendületben vagy"
-        case .nyugodt: "Nyugodt vagy"
-        case .elegedett: "Jó napod volt"
-        case .kapcsolodo: "Jó volt emberek közt"
-        case .kiegyensulyozott: "Kiegyensúlyozott"
-        }
-    }
-
-    /// The one line under the title: what in the answers made it this state (spike sample copy).
-    var why: String {
-        switch self {
-        case .fajos: "Fáj a derekad (6) — a mai edzést ehhez igazítanám."
-        case .feszult: "8-as feszültség, magasabb a heti 5-ös átlagodnál."
-        case .kimerult: "3-as energia és fáradt test — ma kíméld magad."
-        case .kodos: "3-as fejtisztaság; reggel még 6 volt."
-        case .lehangolt: "3-as hangulat. Nem kell ma mindent megoldani."
-        case .ehes: "9-es éhség — régóta nem ettél."
-        case .sovargo: "Édesre vágysz (8). Délután ez nálad gyakori."
-        case .izomlazas: "7-es izomláz a tegnapi lábnap után."
-        case .almos: "4-es kipihentség — rövid volt az éjszaka."
-        case .ragyogo: "8-as energia, 9-es hangulat, alig feszültség."
-        case .lendületes: "7-es energia és 8-as motiváció — jó pillanat a nehéz dolgokra."
-        case .nyugodt: "2-es feszültség, jó hangulat — ritka nyugodt délelőtt."
-        case .elegedett: "A nap mérlege 8 — a héten a legjobb."
-        case .kapcsolodo: "9-es kapcsolódás — ez nálad a jobb alvással jár együtt."
-        case .kiegyensulyozott: "Minden válaszod a szokásos sávodban van."
-        }
-    }
-
+extension CheckinMood {
     var tint: (Color, Color) {
         switch self {
         case .fajos: (Color(red: 1, green: 0.78, blue: 0.7), Color(red: 0.93, green: 0.42, blue: 0.36))
@@ -61,29 +17,10 @@ enum SpikeMood: String, CaseIterable {
         }
     }
 
-    /// Sample answers → the state, highest priority first (spike: the real rules live in the spec).
-    static func pick(_ a: [String: Int], moment: String) -> SpikeMood {
-        func v(_ k: String) -> Int? { a[k] }
-        if let p = v("pain"), p >= 5 { return .fajos }
-        if let s = v("stress"), s >= 7 { return .feszult }
-        if let e = v("energy"), let b = v("body"), e <= 3, b <= 4 { return .kimerult }
-        if let m = v("mental"), m <= 3 { return .kodos }
-        if let m = v("mood"), m <= 3 { return .lehangolt }
-        if let h = v("hunger"), h >= 8 { return .ehes }
-        if let c = v("craving"), c >= 7 { return .sovargo }
-        if moment == "reggel", let s = v("soreness"), s >= 6 { return .izomlazas }
-        if let r = v("rested"), r <= 3 { return .almos }
-        if let e = v("energy"), let m = v("mood"), let s = v("stress"), e >= 8, m >= 8, s <= 3 { return .ragyogo }
-        if let e = v("energy"), let mo = v("motivation"), e >= 7, mo >= 7 { return .lendületes }
-        if moment == "este", let d = v("day"), d >= 8 { return .elegedett }
-        if moment == "este", let c = v("connection"), c >= 8 { return .kapcsolodo }
-        if let s = v("stress"), let m = v("mood"), s <= 3, m >= 6 { return .nyugodt }
-        return .kiegyensulyozott
-    }
 }
 
-struct SpikeBoopMood: View {
-    let mood: SpikeMood
+struct BoopMoodView: View {
+    let mood: CheckinMood
     let size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -108,7 +45,7 @@ struct SpikeBoopMood: View {
     private func motion(_ t: Double) -> (x: CGFloat, y: CGFloat, r: Double, s: CGFloat) {
         switch mood {
         case .ragyogo: (0, -CGFloat(abs(sin(t * 3.2))) * size * 0.16, 0, 1 + 0.03 * CGFloat(sin(t * 6.4)))
-        case .lendületes: (CGFloat(sin(t * 2.4)) * size * 0.06, -CGFloat(abs(sin(t * 4.8))) * size * 0.08, sin(t * 2.4) * 6, 1)
+        case .lenduletes: (CGFloat(sin(t * 2.4)) * size * 0.06, -CGFloat(abs(sin(t * 4.8))) * size * 0.08, sin(t * 2.4) * 6, 1)
         case .feszult: (CGFloat(sin(t * 31)) * 1.6, 0, 0, 0.94)
         case .kimerult, .almos: (0, size * 0.06, sin(t * 0.7) * 4, 0.97 + 0.02 * CGFloat(sin(t * 0.9)))
         case .lehangolt: (0, size * 0.05 + CGFloat(sin(t * 0.8)) * 2, -4, 0.96)
@@ -131,7 +68,7 @@ struct SpikeBoopMood: View {
                 .frame(width: size, height: size)
             eyes(t).offset(y: -size * 0.04)
             mouth.offset(y: size * 0.2)
-            if [.ragyogo, .lendületes, .elegedett, .kapcsolodo].contains(mood) {
+            if [.ragyogo, .lenduletes, .elegedett, .kapcsolodo].contains(mood) {
                 HStack(spacing: size * 0.5) {
                     Circle().fill(Color(red: 1, green: 0.5, blue: 0.5).opacity(0.45))
                     Circle().fill(Color(red: 1, green: 0.5, blue: 0.5).opacity(0.45))
@@ -184,7 +121,7 @@ struct SpikeBoopMood: View {
 
     @ViewBuilder private var mouth: some View {
         switch mood {
-        case .ragyogo, .lendületes, .elegedett, .kapcsolodo:
+        case .ragyogo, .lenduletes, .elegedett, .kapcsolodo:
             Arc(up: false).fill(ink).frame(width: size * 0.3, height: size * 0.14)
         case .nyugodt, .kiegyensulyozott:
             Arc(up: false).stroke(ink, style: StrokeStyle(lineWidth: size * 0.04, lineCap: .round)).frame(width: size * 0.22, height: size * 0.07)
@@ -214,7 +151,7 @@ struct SpikeBoopMood: View {
                     .offset(x: CGFloat([-0.75, 0.78, -0.6, 0.66][k]) * size, y: CGFloat([-0.45, -0.55, 0.42, 0.36][k]) * size)
                     .scaleEffect(0.6 + 0.4 * abs(sin(t * 2.2 + Double(k))))
             }
-        case (.lendületes, false):
+        case (.lenduletes, false):
             ForEach(0..<3, id: \.self) { k in
                 Capsule().fill(.white.opacity(0.7)).frame(width: size * (0.3 - CGFloat(k) * 0.06), height: size * 0.04)
                     .offset(x: -size * 0.85 - CGFloat(sin(t * 6 + Double(k))) * 6, y: CGFloat(k - 1) * size * 0.18)
@@ -354,4 +291,3 @@ struct SpiralEye: Shape {
         return p
     }
 }
-#endif

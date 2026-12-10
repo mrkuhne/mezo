@@ -263,7 +263,7 @@ final class RitmusSyncTests {
         let first = await checkInFlow(env)                                // energy 5
         #expect(await first.addVoiceNote(fileName: "note.m4a") == .waiting)
         let redo = CheckinFlow(env: env)
-        redo.beginSwipe(); _ = redo.swipe(dy: -52); redo.endSwipe()       // energy 7
+        redo.setValue(7)                                                  // energy 7
         await redo.next(); await redo.quickExit()
         await sender.set(offline: false)
         await env.outbox.flush(ignoringBackoff: true)

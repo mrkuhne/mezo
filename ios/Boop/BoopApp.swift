@@ -37,8 +37,6 @@ struct BoopApp: App {
             #if DEBUG
             if let technique = UserDefaults.standard.string(forKey: "previewTechnique") {
                 TechniquePreviewRoot(state: technique)
-            } else if let spike = UserDefaults.standard.string(forKey: "checkinSpike") {
-                CheckinSpikeRoot(screen: spike)   // throwaway spike, mezo-r36n9.340
             } else { root }
             #else
             root

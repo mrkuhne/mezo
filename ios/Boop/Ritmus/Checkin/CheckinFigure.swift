@@ -1,11 +1,11 @@
-#if DEBUG
 import SwiftUI
 import BoopDesign
 
-// THROWAWAY SPIKE (mezo-r36n9.340) — one drawn, moving figure per check-in item; the value (1–10) changes its state,
-// a time loop keeps it gently alive. Reduce Motion → the value state only.
+/// One drawn, moving figure per check-in item (mezo-r36n9.340 spec §5.7, from the approved spike): the value (1–10)
+/// changes its state, a time loop keeps it gently alive. Reduce Motion → the value state only. Decorative: hidden from
+/// VoiceOver (the dial says the value).
 
-struct SpikeFigure: View {
+struct CheckinFigure: View {
     enum Kind: CaseIterable {
         case battery, cloud, spring, body, lens, bolt, plate, cookie, moon, muscle, pain, stomach, connect, scale, bulb, dumbbell
     }
@@ -491,4 +491,3 @@ struct BoltShape: Shape {
         return p
     }
 }
-#endif

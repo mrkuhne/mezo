@@ -192,7 +192,11 @@ final class EsteFlow {
         finishQuestions(quick: true)
     }
 
+    /// The items shown when „Most csak ennyi" was tapped (the one on screen included).
+    private var shownAtExit: [String] = []
+
     private func finishQuestions(quick: Bool) {
+        if quick { shownAtExit = run.shownItems }
         askedThisTime = true
         quickExited = quick
         if let e = run.values["energy"] { energy = e }
@@ -206,7 +210,7 @@ final class EsteFlow {
         values["energy"] = nil
         return EveningCheckInPayload(values: values, pain: run.pain, painRegions: run.painRegions,
                                      painIntensity: run.painIntensity, cravingKinds: run.cravingKinds,
-                                     askedItems: run.askedItems, quickExit: quickExited)
+                                     askedItems: quickExited ? shownAtExit : run.askedItems, quickExit: quickExited)
     }
 
     /// False for an empty line (nothing is kept, *Mesélj* stays open).

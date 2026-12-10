@@ -2,17 +2,17 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The full-screen check-in (spec §5.2; new look S6 `mezo-r36n9.288.10`, spec §11): a lit head in the item's tone, the
-/// label and the question, and a large ring whose arc is the answer — swipe up or down on it (26 pt a step,
-/// a soft haptic each), *Tovább* keeps it, *Kihagyom* leaves it out, "Most csak ennyi" (from the second item) saves
-/// what is answered. After saving it turns into the payoff (`CheckinDone`). Presented as a full-screen cover at page
-/// level (boop-ios.md §9).
+/// The full-screen check-in (spec §5.2; mezo-r36n9.340 spec §5.7, the approved spike): a moving gradient ground in the
+/// item's hues, the label and the question, a drawn figure acting the value out, and a big dial (drag or tap);
+/// *Tovább* keeps it, *Kihagyom* leaves it out, the back arrow (or a swipe from the left edge) returns to the previous
+/// answer, "Most csak ennyi" (from the second item) saves what is answered. Pain asks Nem / Igen first; Igen opens the
+/// regions and the intensity. After saving it turns into the payoff (`CheckinDone`). Presented as a full-screen cover
+/// at page level (boop-ios.md §9).
 struct CheckinView: View {
     let env: RitmusEnvironment
     let onClose: () -> Void
     @State private var flow: CheckinFlow
     @State private var motion = OrbMotion()
-    @State private var swiping = false
 
     init(env: RitmusEnvironment, catchUp: CheckinFlow.CatchUp? = nil, onClose: @escaping () -> Void) {
         self.env = env; self.onClose = onClose
@@ -39,187 +39,150 @@ struct CheckinView: View {
     // MARK: - The question
 
     private var q: CheckInQuestion { flow.current }
-    private var look: (tone: VKHeroTone, ring: VKHue) { Self.look(for: q) }
+    private var look: CheckinLook { CheckinPalette.look(q.key) }
+    private var painGate: Bool { q.kind == .pain && flow.painStage == .gate }
+    private var showsChips: Bool { q.kind == .craving || (q.kind == .pain && !painGate) }
 
     private var question: some View {
-        ZStack(alignment: .top) {
-            VK.ground.ignoresSafeArea()
-            VStack(spacing: 0) {
+        GeometryReader { geo in
+            let dial = min(geo.size.width * 0.62, 290)
+            ZStack {
+                CheckinMeshGround(look: look)
+                    .animation(.easeInOut(duration: 0.6), value: flow.index)
                 VStack(spacing: 0) {
                     topBar
                     header
+                        .id(flow.index).transition(.opacity)
+                    CheckinFigure(kind: look.figure, value: painGate ? 1 : flow.value, hue: look.strong, variant: flow.picked.last)
+                        .padding(.top, 8)
+                        .id("fig\(flow.index)").transition(.scale(scale: 0.8).combined(with: .opacity))
+                    Spacer(minLength: 0)
+                    if painGate { gate } else { answerArea(dial: showsChips ? dial * 0.72 : dial) }
+                    if let problem = flow.saveProblem {
+                        Text(problem).font(.footnote).foregroundStyle(.white).multilineTextAlignment(.center)
+                            .padding(.horizontal, 24).padding(.bottom, 6)
+                    }
                 }
-                .padding(.bottom, 26)
-                .background { VKHeroPanel(tone: look.tone).animation(.easeInOut(duration: 0.6), value: flow.index) }
-                Spacer(minLength: 12)
-                answerArea
-                Spacer(minLength: 12)
-                if let problem = flow.saveProblem {
-                    Text(problem).font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
-                        .padding(.horizontal, 24).padding(.bottom, 10)
-                }
-                buttons
+                .animation(.easeInOut(duration: 0.45), value: flow.index)
+                .animation(.easeInOut(duration: 0.35), value: flow.painStage)
             }
+        }
+        .environment(\.colorScheme, .dark)
+        .overlay(alignment: .leading) {
+            // a swipe to the right from the screen's left edge = back (as everywhere on iPhone)
+            Color.clear.frame(width: 24).contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 20).onEnded { g in
+                    if g.translation.width > 60 { withAnimation(.easeInOut(duration: 0.45)) { flow.back() } }
+                })
+                .accessibilityHidden(true)
         }
     }
 
     private var topBar: some View {
         HStack {
-            VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
-            Spacer()
-            HStack(spacing: 6) {
+            Group {
+                if flow.canGoBack {
+                    VKCloseButton(symbol: "chevron.left", label: "Vissza az előző kérdésre") {
+                        withAnimation(.easeInOut(duration: 0.45)) { flow.back() }
+                    }
+                } else {
+                    VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
+                }
+            }
+            .frame(width: 110, alignment: .leading)
+            Spacer(minLength: 4)
+            HStack(spacing: 5) {
                 ForEach(flow.questions.indices, id: \.self) { k in
-                    Capsule().fill(k <= flow.index ? VK.ink : VK.ink3).frame(width: k == flow.index ? 22 : 7, height: 7)
+                    Capsule().fill(k <= flow.index ? Color.white : Color.white.opacity(0.35))
+                        .frame(width: k == flow.index ? 16 : 5, height: 5)
                 }
             }
             .animation(.easeInOut(duration: 0.3), value: flow.index)
             .accessibilityElement()
             .accessibilityLabel("\(flow.index + 1). kérdés a \(flow.questions.count)-ból")
-            Spacer()
+            Spacer(minLength: 4)
             Group {
                 if flow.isCatchUp {
-                    Text(flow.momentLabel).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(flow.momentLabel).font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.85))
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 } else if flow.canQuickExit {
                     Button { Task { await flow.quickExit() } } label: {
-                        Text("Most csak ennyi").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
+                        Text("Most csak ennyi").font(.footnote.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
                             .padding(.horizontal, 12).frame(minHeight: 36).glassEffect(.regular.interactive(), in: .capsule)
                     }
                     .buttonStyle(.plain)
                     .disabled(flow.saving)
                 } else {
-                    Text(flow.momentLabel).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).fixedSize()
+                    Text(flow.momentLabel).font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.85)).fixedSize()
                 }
             }
-            .frame(width: 130, alignment: .trailing)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .frame(width: 110, alignment: .trailing)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, 16).padding(.top, 8)
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
-            Text(q.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-            if flow.isCatchUp { Text("Ahogy akkor voltál.").font(.subheadline).foregroundStyle(VK.ink2) }
-            Text(q.question).font(.title.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+        VStack(spacing: 8) {
+            Text(q.label.uppercased()).font(.subheadline.weight(.semibold)).tracking(1.2).foregroundStyle(.white.opacity(0.8))
+            if flow.isCatchUp { Text("Ahogy akkor voltál.").font(.subheadline).foregroundStyle(.white.opacity(0.8)) }
+            Text(q.question).font(.title.weight(.bold)).foregroundStyle(.white).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if let why = q.why {
-                HStack(alignment: .top, spacing: 8) {
-                    VKBoopDot(size: 16).padding(.top, 2)
-                    Text(why).font(.subheadline).foregroundStyle(VK.ink.opacity(0.82)).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 6)
-            }
             if flow.index == 0, let notice = flow.overwriteNotice {
-                Text(notice).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                Text(notice).font(.subheadline).foregroundStyle(.white).multilineTextAlignment(.center)
                     .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Capsule().fill(VK.fg.opacity(0.08)))
+                    .background(Capsule().fill(.white.opacity(0.14)))
             }
         }
-        .padding(.horizontal, 28).padding(.top, 26)
-        .id(flow.index).transition(.opacity)
+        .padding(.horizontal, 28).padding(.top, 16)
     }
 
-    @ViewBuilder private var answerArea: some View {
-        switch q.kind {
-        case .pain where flow.painStage == .gate:
+    /// Pain first asks whether anything hurts.
+    private var gate: some View {
+        VStack(spacing: 8) {
             HStack(spacing: 12) {
                 VKButton("Nem", primary: false) { Task { await flow.answerPain(false) } }
-                VKButton("Igen") { Task { await flow.answerPain(true) } }
+                VKButton("Igen") { withAnimation(.easeInOut(duration: 0.35)) { Task { await flow.answerPain(true) } } }
             }
             .padding(.horizontal, 28)
-        case .pain:
-            VStack(spacing: 14) {
-                chips
-                dial(size: 150)
-                hint("Mennyire fáj? · húzd fel vagy le")
-            }
-        case .craving:
-            VStack(spacing: 14) {
-                dial(size: 170)
-                hint(hintText)
-                chips
-            }
-        case .scale:
-            VStack(spacing: 8) {
-                dial(size: 200)
-                hint(hintText)
-            }
+            Spacer(minLength: 8)
+            VKButton("Kihagyom", primary: false) { Task { await flow.skip() } }.frame(width: 160).padding(.bottom, 12)
         }
+        .disabled(flow.saving)
     }
 
-    private var hintText: String {
-        flow.previous.map { "Húzd fel vagy le · legutóbb \($0) volt" } ?? "Húzd fel vagy le"
-    }
-
-    private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(VK.ink3).padding(.top, 4)
-    }
-
-    /// The ring is the answer: swipe up or down on it, the arc follows (26 pt a step, a soft haptic each).
-    private func dial(size: CGFloat) -> some View {
-        let v = flow.value
-        return ZStack {
-            VKDialRing(value: Double(v), max: 10, word: "a 10-ből", hue: look.ring, size: size,
-                       accessibilityName: q.label)
-                .allowsHitTesting(false)
-        }
-        .frame(width: size * 1.36, height: size * 1.2)
-        .contentShape(Circle())
-        .gesture(
-            DragGesture(minimumDistance: 2)
-                .onChanged { g in
-                    if !swiping { swiping = true; flow.beginSwipe() }
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { _ = flow.swipe(dy: g.translation.height) }
+    private func answerArea(dial: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            if showsChips {
+                ChipFlow(spacing: 8) {
+                    ForEach(q.options, id: \.id) { option in
+                        VKChip(option.label, on: flow.isSelected(option.id)) {
+                            withAnimation(.spring(response: 0.3)) { flow.toggleOption(option.id) }
+                        }
+                    }
                 }
-                .onEnded { _ in swiping = false; flow.endSwipe() }
-        )
-        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.45), trigger: v)
-        .accessibilityElement()
-        .accessibilityLabel("\(q.label): \(v) a 10-ből")
-        .accessibilityAdjustableAction { direction in
-            flow.beginSwipe()
-            _ = flow.swipe(dy: direction == .increment ? -CheckinFlow.stepHeight : CheckinFlow.stepHeight)
-            flow.endSwipe()
-        }
-    }
-
-    /// Pain regions / craving kinds: one tap toggles.
-    private var chips: some View {
-        ChipFlow(spacing: 8) {
-            ForEach(q.options, id: \.id) { option in
-                VKChip(option.label, on: flow.isSelected(option.id)) { flow.toggleOption(option.id) }
+                .padding(.horizontal, 20).padding(.bottom, 6)
+                .sensoryFeedback(.selection, trigger: flow.picked)
+                if q.kind == .pain {
+                    Text("Hol fáj? Aztán: mennyire?").font(.footnote).foregroundStyle(.white.opacity(0.75))
+                }
             }
-        }
-        .padding(.horizontal, 24)
-        .sensoryFeedback(.selection, trigger: flow.painRegions + flow.cravingKinds)
-    }
-
-    @ViewBuilder private var buttons: some View {
-        HStack(spacing: 10) {
-            if q.kind == .pain && flow.painStage == .gate {
-                VKButton("Kihagyom", primary: false) { Task { await flow.skip() } }
-            } else {
+            CheckinDial(value: flow.value, label: q.label, hue: look.hue, size: dial) { flow.setValue($0) }
+            HStack { Text(q.low); Spacer(); Text(q.high) }
+                .font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.8))
+                .padding(.horizontal, 40).padding(.top, -6)
+                .accessibilityHidden(true)
+            Spacer(minLength: 8)
+            HStack(spacing: 10) {
                 VKButton("Kihagyom", primary: false) { Task { await flow.skip() } }.frame(width: 140)
                 VKButton(flow.isLast ? "Kész" : "Tovább") { Task { await flow.next() } }
             }
+            .disabled(flow.saving)
+            .padding(.horizontal, 20).padding(.bottom, 12)
         }
-        .disabled(flow.saving)
-        .padding(.horizontal, 20).padding(.bottom, 20)
     }
 
-    /// The item's light and ring in the new look (S6): energia the load's orange, test the recovery green,
-    /// fejtisztaság the sleep violet; hangulat, feszültség and the question of the day Ma's warm lighting.
-    static func look(for q: CheckInQuestion) -> (tone: VKHeroTone, ring: VKHue) {
-        switch q.key {
-        case "energy": (.terheles, .terheles)
-        case "body": (.regeneracio, .regeneracio)
-        case "mental": (.alvas, .alvas)
-        case "stress": (.naplo, VKHue(strong: VK.fat, light: Color(red: 0.70, green: 0.82, blue: 1.0)))
-        default: (.ma, VKHue(strong: VK.protein, light: Color(red: 1.0, green: 0.70, blue: 0.78)))
-        }
-    }
 }
 
 /// Lays chips out in rows, wrapping to the width, each row centred.
