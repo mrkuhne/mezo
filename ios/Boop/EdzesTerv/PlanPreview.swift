@@ -222,6 +222,13 @@ struct PlanPreviewRoot: View {
 final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
     private let lock = NSLock()
     private var block: [String: Any] = PlanPreviewTransport.initialBlock()
+    static let customId = "c5000000-0000-4000-8000-0000000000aa"
+    private var custom: [String: Any]?
+    private func customWorkout() -> [String: Any] {
+        if let custom { return custom }
+        let first = (block["days"] as? [[String: Any]])?.first?["exercises"] ?? []
+        return ["id": Self.customId, "name": "Gyors felsőtest", "exercises": first]
+    }
     private var proposalStatus = UserDefaults.standard.string(forKey: "previewBlokkState") == "applied" ? "auto_applied" : "pending"
     private var decisions: [String: String] = [:]
 
@@ -250,6 +257,15 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             if let mezoState, let answer = mezoAnswer(operationID, path: request.path, sent: sent, state: mezoState) { return answer }
             switch operationID {
             case "listMesocycles": return state == "empty" ? [] : [block]
+            // The Egyedi edzés editor (mezo-r36n9.352): one saved workout made of the block's first day.
+            case "listCustomWorkouts": return [customWorkout()]
+            case "createCustomWorkout", "updateCustomWorkout":
+                var w = sent ?? [:]
+                w["id"] = PlanPreviewTransport.customId
+                w["exercises"] = (w["exercises"] as? [[String: Any]] ?? []).enumerated().map { n, e in var r = e; r["id"] = "cw-\(n)"; return r }
+                custom = w
+                return w
+            case "deleteCustomWorkout": return [String: Any]()
             case "getExerciseCatalog": return Self.catalog
             // The technique video save (mezo-r36n9.234): the row as saved, editable.
             case "setExerciseVideo":

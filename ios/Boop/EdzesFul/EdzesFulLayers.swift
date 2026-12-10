@@ -372,28 +372,14 @@ struct EdzesFulCustomLayer: View {
             }
         }
         .task { await load() }
-        .sheet(item: $editing) { e in
-            EdzesFulCustomEditor(workout: e.workout,
-                                 save: { name, exercises in
-                                     guard let plan else { throw PlanFetchError.offline }
-                                     let body = WireCustomWorkoutUpsert(name: name, exercises: exercises)
-                                     if let id = e.workout?.id {
-                                         _ = try await plan.updateCustomWorkout(id: id, body)
-                                     } else {
-                                         _ = try await plan.createCustomWorkout(body)
-                                     }
-                                     editing = nil
-                                     toast = "Elmentve"
-                                     await load()
-                                 },
-                                 delete: e.workout.map { w in {
-                                     guard let plan else { throw PlanFetchError.offline }
-                                     try await plan.deleteCustomWorkout(id: w.id)
-                                     editing = nil
-                                     toast = "Törölve"
-                                     await load()
-                                 } })
-                .presentationBackground(VK.ground)
+        .fullScreenCover(item: $editing) { e in
+            if let plan {
+                BlockBuilderPage(model: BlockBuilderModel(client: plan, source: .custom(id: e.workout?.id)), initialMode: .napok,
+                                 custom: .init(back: { editing = nil },
+                                               onSaved: { editing = nil; toast = "Elmentve"; Task { await load() } },
+                                               onDeleted: { editing = nil; toast = "Törölve"; Task { await load() } }),
+                                 onClose: { editing = nil })
+            }
         }
         .overlay(alignment: .bottom) { EdzesFulToast(text: $toast) }
     }
@@ -403,134 +389,6 @@ struct EdzesFulCustomLayer: View {
         do { workouts = try await plan.customWorkouts(); problem = nil }
         catch .offline { problem = workouts == nil ? "Nincs net — a saját edzéseid akkor jönnek, ha újra elérem a szervert." : nil }
         catch { problem = workouts == nil ? "A szerver most nem adta oda a saját edzéseidet." : nil }
-    }
-}
-
-/// Name + exercises of one own workout; exercises come from the catalogue (3 × 8–12 working sets each).
-struct EdzesFulCustomEditor: View {
-    let save: (String, [WireExerciseInput]) async throws -> Void
-    let delete: (() async throws -> Void)?
-    @State private var name: String
-    @State private var exercises: [WireExerciseInput]
-    @State private var picking = false
-    @State private var busy = false
-    @State private var problem: String?
-    @Environment(\.dismiss) private var dismiss
-
-    init(workout: WireCustomWorkout?, save: @escaping (String, [WireExerciseInput]) async throws -> Void,
-         delete: (() async throws -> Void)?) {
-        self.save = save; self.delete = delete
-        _name = State(initialValue: workout?.name ?? "")
-        _exercises = State(initialValue: workout?.exercises.map(\.asInput) ?? [])
-    }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section("Név") {
-                    TextField("Például: Gyors felsőtest", text: $name)
-                }
-                Section("Gyakorlatok") {
-                    ForEach(Array(exercises.enumerated()), id: \.offset) { _, e in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(e.name).font(.body)
-                            Text("\(e.workingSets) × \(e.repMin)–\(e.repMax)").font(.footnote).foregroundStyle(VK.ink3)
-                        }
-                    }
-                    .onDelete { exercises.remove(atOffsets: $0) }
-                    Button { picking = true } label: { Label("Gyakorlat hozzáadása", systemImage: "plus") }
-                        .tint(VKHue.terheles.light)
-                }
-                if let delete {
-                    Section {
-                        Button("Edzés törlése", role: .destructive) {
-                            busy = true
-                            Task {
-                                do { try await delete() } catch { problem = "Most nem sikerült törölni." }
-                                busy = false
-                            }
-                        }
-                    }
-                }
-                if let problem { Section { Text(problem).foregroundStyle(VK.worse) } }
-            }
-            .scrollContentBackground(.hidden)
-            .background(VK.ground)
-            .navigationTitle(delete == nil ? "Új saját edzés" : "Saját edzés")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Mégse") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Mentés") {
-                        busy = true; problem = nil
-                        let trimmed = name.trimmingCharacters(in: .whitespaces)
-                        Task {
-                            do { try await save(trimmed, exercises) } catch { problem = "Most nem sikerült elmenteni." }
-                            busy = false
-                        }
-                    }
-                    .disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty || exercises.isEmpty)
-                }
-            }
-            .sheet(isPresented: $picking) {
-                EdzesFulCatalogPicker(taken: Set(exercises.map { $0.name.lowercased() })) { item in
-                    exercises.append(.own(name: item.name, muscle: item.muscle ?? "", type: item.type, catalogId: item.id))
-                    picking = false
-                }
-                .presentationBackground(VK.ground)
-            }
-        }
-        .vkScheme()
-    }
-}
-
-/// A searchable list of the exercise catalogue.
-struct EdzesFulCatalogPicker: View {
-    let taken: Set<String>
-    let onPick: (WireCatalogItem) -> Void
-    @Environment(\.planClient) private var plan
-    @State private var items: [WireCatalogItem]?
-    @State private var query = ""
-    @State private var failed = false
-
-    private var shown: [WireCatalogItem] {
-        let all = (items ?? []).filter { !taken.contains($0.name.lowercased()) }
-        let q = query.trimmingCharacters(in: .whitespaces)
-        return q.isEmpty ? all : all.filter { $0.name.localizedCaseInsensitiveContains(q) || ($0.muscle ?? "").localizedCaseInsensitiveContains(q) }
-    }
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if items == nil && !failed {
-                    ProgressView().tint(VK.ink2).frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if failed {
-                    Text("A gyakorlatlistát most nem érem el.").foregroundStyle(VK.ink2)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    List(shown, id: \.id) { item in
-                        Button { onPick(item) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.name).foregroundStyle(VK.ink)
-                                if let m = EdzesFulBuild.focus([item.muscle ?? ""]) {
-                                    Text(m).font(.footnote).foregroundStyle(VK.ink3)
-                                }
-                            }
-                        }
-                    }
-                    .scrollContentBackground(.hidden)
-                    .searchable(text: $query, prompt: "Keresés")
-                }
-            }
-            .background(VK.ground)
-            .navigationTitle("Gyakorlat")
-            .navigationBarTitleDisplayMode(.inline)
-        }
-        .vkScheme()
-        .task {
-            guard let plan else { failed = true; return }
-            do { items = try await plan.catalog().sorted { $0.name < $1.name } } catch { failed = true }
-        }
     }
 }
 

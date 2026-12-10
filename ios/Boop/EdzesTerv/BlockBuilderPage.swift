@@ -37,11 +37,18 @@ struct BlockBuilderPage: View {
     /// Rutin wizard (mezo-r36n9.317): one tab shown as a step of the Rutin wizard — its own head and button, no tabs.
     struct WizardChrome { let step: Int, eyebrow: String, title: String, sub: String, weeks: Int; let back: () -> Void, next: () -> Void }
     var wizard: WizardChrome?
+    /// The Egyedi edzés editor (mezo-r36n9.352): the model's one custom day, the head and summary on the hero panel, no
+    /// tabs, no day pager, „Mentés" at the bottom. `onSaved` / `onDeleted` let the list re-read and say so.
+    struct CustomChrome { let back: () -> Void; let onSaved: () -> Void; let onDeleted: () -> Void }
+    var custom: CustomChrome?
+    @State private var confirmDelete = false
+    @State private var deleting = false
 
     init(model: BlockBuilderModel, initialMode: Mode = .izmok, lockedDay: BlockBuilderModel.LockedDay? = nil,
-         wizard: WizardChrome? = nil,
+         wizard: WizardChrome? = nil, custom: CustomChrome? = nil,
          onNewBlock: (() -> Void)? = nil, onClose: @escaping () -> Void) {
         self.wizard = wizard
+        self.custom = custom
         _model = State(initialValue: model)
         _mode = State(initialValue: initialMode)
         self.lockedDay = lockedDay
@@ -109,18 +116,21 @@ struct BlockBuilderPage: View {
                     .frame(maxWidth: .infinity)
                     .background { RTLivingHero(tone: .terheles) }
                     .padding(.bottom, 12)
+                } else if custom != nil {
+                    EmptyView()
                 } else {
                     head
                     tabs
                 }
-                if let data = budgetData, wizard == nil || mode != .blokk { PlanBudgetCard(data: data, compact: true, card: false).padding(.horizontal, 20).padding(.bottom, 8) }
+                if let data = budgetData, custom == nil, wizard == nil || mode != .blokk { PlanBudgetCard(data: data, compact: true, card: false).padding(.horizontal, 20).padding(.bottom, 8) }
                 if model.evaluation == nil {
                     evaluationMissing
                 } else {
                     Group {
                         switch mode {
                         case .izmok: BuilderMusclesView(model: model, ui: edit, selected: $muscle) { whyMuscle = $0 }
-                        case .napok: BuilderDaysView(model: model, ui: edit, day: $day) { picking = $0 }
+                        case .napok: BuilderDaysView(model: model, ui: edit, day: $day, pager: custom == nil,
+                                                     hero: custom == nil ? nil : AnyView(customHead)) { picking = $0 }
                         case .blokk: BuilderBlockView(model: model, lockedWeeks: wizard?.weeks) { whyMuscle = $0 }
                         }
                     }
@@ -160,7 +170,7 @@ struct BlockBuilderPage: View {
                 VKButton("Tovább") { if model.hasChanges { save() }; wizard.next() }
                     .padding(.horizontal, 16).padding(.top, 30).padding(.bottom, 8)
                     .background { LinearGradient(colors: [VK.ground.opacity(0), VK.ground, VK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
-            } else { bar }
+            } else if custom != nil { customBar } else { bar }
         }
         .overlay(alignment: .top) { saveBanner }
         .sensoryFeedback(.selection, trigger: mode)
@@ -194,8 +204,20 @@ struct BlockBuilderPage: View {
         } message: {
             Text("A terv törlődik.")
         }
+        .confirmationDialog("Törlöd az edzést?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Törlöm", role: .destructive) {
+                deleting = true
+                Task {
+                    if await model.deleteCustom() { custom?.onDeleted() }
+                    deleting = false
+                }
+            }
+            Button("Mégsem", role: .cancel) {}
+        } message: {
+            Text("A súlyaid és a rekordjaid megmaradnak, csak ez az összeállítás tűnik el.")
+        }
         .confirmationDialog("Elveted a változtatásokat?", isPresented: $confirmLeave, titleVisibility: .visible) {
-            Button("Elvetem", role: .destructive, action: onClose)
+            Button("Elvetem", role: .destructive) { if let custom { custom.back() } else { onClose() } }
             Button("Maradok", role: .cancel) {}
         } message: {
             Text("Amit itt állítottál, még nincs elmentve.")
@@ -322,6 +344,73 @@ struct BlockBuilderPage: View {
         .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 18)
         .background { VKHeroPanel(tone: .terheles) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// The Egyedi edzés head — back, the ⋯ with „Edzés törlése" (a saved one), the eyebrow, the name he types, one line.
+    private var customHead: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                VKCloseButton(symbol: "chevron.left", label: "Vissza") {
+                    if model.hasChanges { confirmLeave = true } else { custom?.back() }
+                }
+                Spacer()
+                if model.source != .custom(id: nil) {
+                    Menu {
+                        Button("Edzés törlése", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                    } label: {
+                        HStack(spacing: 3) {
+                            ForEach(0..<3, id: \.self) { _ in Circle().fill(VK.ink).frame(width: 4, height: 4) }
+                        }
+                        .frame(width: 44, height: 44)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                    }
+                    .disabled(deleting)
+                    .accessibilityLabel("További lehetőségek")
+                }
+            }
+            Text("Egyedi edzés").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+            HStack(spacing: 8) {
+                TextField("Az edzés neve", text: Binding(get: { model.customName }, set: { model.customName = $0 }))
+                    .font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                    .submitLabel(.done)
+                    .accessibilityLabel("Az edzés neve")
+                Image(systemName: "pencil").font(.headline).foregroundStyle(VK.ink3).accessibilityHidden(true)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            Text("A mezociklustól függetlenül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem.")
+                .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// „Mentés" of the Egyedi edzés: a name, an exercise and a change; the progress while it saves, the failure under it.
+    private var customBar: some View {
+        VStack(spacing: 6) {
+            if model.saveState == .saving {
+                ProgressView().tint(VK.ground).frame(maxWidth: .infinity, minHeight: 54).background(Capsule().fill(VK.fg))
+                    .accessibilityLabel("Mentés folyamatban")
+            } else {
+                VKButton("Mentés") {
+                    edit.menuRow = nil
+                    Task {
+                        await model.save()
+                        if model.saveState == .saved { edit.deleted = nil; custom?.onSaved() }
+                    }
+                }
+                .disabled(!model.canSaveCustom)
+            }
+            if model.discardError != nil {
+                Text("Most nem sikerült törölni. Próbáld újra egy kicsit később.")
+                    .font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
+            }
+            if case .failed = model.saveState {
+                Text("Most nem sikerült elmenteni. A változtatásaid itt maradtak, próbáld újra.")
+                    .font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
+            }
+        }
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .background(LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.95)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
     }
 
     /// Izmok · Napok · Mezociklus, under the head.
@@ -918,6 +1007,8 @@ private struct BuilderDaysView: View {
     let model: BlockBuilderModel
     let ui: DayEditUI
     @Binding var day: Int
+    var pager = true
+    var hero: AnyView? = nil
     let pick: (TechniquePick) -> Void
     /// The screen's width, measured outside the day (a wide row must not stretch the page).
     @State private var pageWidth: CGFloat = 0
@@ -930,18 +1021,19 @@ private struct BuilderDaysView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
                 // Edge to edge: the day in the middle, its neighbours faint on both sides.
-                DayPager(days: days,
+                if pager { DayPager(days: days,
                          minutes: { i in days[safe: i].map { $0.exercises.isEmpty ? 0 : (model.day(i)?.minutesEstimate ?? 0) } ?? 0 },
                          runningIndex: model.lockedDayIndex, todayIndex: todayIndex, selected: $day,
                          rename: { i, name in
                              guard var d = model.draft, d.renameDay(i, to: name) else { return false }
                              model.draft = d
                              return true
-                         })
-                BuilderDayCard(model: model, ui: ui, index: min(day, max(0, days.count - 1)), pageWidth: pageWidth, pick: pick)
+                         }) }
+                BuilderDayCard(model: model, ui: ui, index: min(day, max(0, days.count - 1)), pageWidth: pageWidth, hero: hero, pick: pick)
             }
             .padding(.bottom, 24)
         }
+        .scrollClipDisabled(hero != nil)
         .scrollIndicators(.hidden)
         .scrollDisabled(ui.dragging != nil)
         // A tap beside the card, too, closes an open ⋯ menu.
@@ -960,6 +1052,7 @@ private struct BuilderDayCard: View {
     let ui: DayEditUI
     let index: Int
     let pageWidth: CGFloat
+    var hero: AnyView? = nil
     let pick: (TechniquePick) -> Void
     @State private var heights: [String: CGFloat] = [:]
     @State private var dragBase: CGFloat = 0
@@ -976,8 +1069,21 @@ private struct BuilderDayCard: View {
             let evaluation = model.day(index)
             let locked = model.lockedDayIndex == index
             VStack(alignment: .leading, spacing: VK.gap) {
+                if let hero {
+                    // The Egyedi edzés hero (mezo-r36n9.352) — head and the day's summary on the page's hero panel, no card.
+                    VStack(alignment: .leading, spacing: 22) {
+                        hero
+                        summaryBody(draft, day, evaluation, locked: locked, inHero: true)
+                    }
+                    .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 26)
+                    .background { VKHeroPanel(tone: .terheles) }
+                    .padding(.horizontal, -Self.margin)
+                    .padding(.bottom, 8)
+                    .modifier(DayEditMenuBackdrop(ui: ui))
+                } else {
                 summary(draft, day, evaluation, locked: locked)
                     .modifier(DayEditMenuBackdrop(ui: ui))
+                }
                 if !day.exercises.isEmpty {
                     Text("Gyakorlatok · \(day.exercises.count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         .padding(.top, 4).accessibilityAddTraits(.isHeader)
@@ -991,11 +1097,18 @@ private struct BuilderDayCard: View {
     // MARK: summary
 
     private func summary(_ draft: BlockDraft, _ day: DraftDay, _ evaluation: WireDayEvaluation?, locked: Bool) -> some View {
+        summaryBody(draft, day, evaluation, locked: locked, inHero: false)
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background { VKGlass(radius: VK.cardRadius) }
+    }
+
+    private func summaryBody(_ draft: BlockDraft, _ day: DraftDay, _ evaluation: WireDayEvaluation?, locked: Bool, inHero: Bool) -> some View {
         let sets = EditorRules.daySets(day)
         let warnings = EditorRules.warnings(day).count
         return VStack(alignment: .leading, spacing: 14) {
             if day.exercises.isEmpty {
-                Text("Pihenőnap — ha gyakorlatot teszel rá, edzésnap lesz.")
+                Text(inHero ? "Adj hozzá gyakorlatokat — a sorozatot, az ismétlést és a technikát gyakorlatonként állítod."
+                            : "Pihenőnap — ha gyakorlatot teszel rá, edzésnap lesz.")
                     .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 // Always the four facts, with the drawn icons; the sorozat turns amber above 22 a day.
@@ -1005,9 +1118,9 @@ private struct BuilderDayCard: View {
                     fact("bolt.fill", "\(model.draft?.techniqueCount(index) ?? 0)", "technika")
                     fact("chart.bar.fill", "\(sets)", "sorozat", warn: EditorRules.dayTooHeavy(day))
                 }
-                if evaluation?.sportSameDay == true || warnings > 0 {
+                if (evaluation?.sportSameDay == true && !inHero) || warnings > 0 {
                     HStack(spacing: 6) {
-                        if evaluation?.sportSameDay == true { PlanPill("aznap sport is", mark: .spark) }
+                        if evaluation?.sportSameDay == true, !inHero { PlanPill("aznap sport is", mark: .spark) }
                         if warnings > 0 {
                             Text("\(warnings) túl sok beállítás").font(.caption.weight(.semibold)).foregroundStyle(PlanInk.warn)
                                 .padding(.horizontal, 9).frame(minHeight: 24).background(Capsule().fill(PlanInk.fill.opacity(0.18)))
@@ -1024,8 +1137,7 @@ private struct BuilderDayCard: View {
                     .font(.caption).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKGlass(radius: VK.cardRadius) }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func fact(_ symbol: String, _ value: String, _ label: String, warn: Bool = false) -> some View {
