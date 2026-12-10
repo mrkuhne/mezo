@@ -2,7 +2,7 @@
 title: Proactive layer (companion feed, weekly prose, predictions, experiments, workout challenges)
 type: feature-domain
 status: complete
-updated: 2026-11-19
+updated: 2026-12-11
 tags: [proactive, companion-feed, ai, llm, backend, phase-4]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/proactive
@@ -11,6 +11,8 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 ---
 
 # Proactive layer (companion feed, weekly prose, predictions) — Feature Documentation
+
+> **2026-12-11 — council experiments reuse `experiment` (`mezo-r36n9.362`, S2).** `experiment` gained `source = 'council'` plus `expert_key`, `claim_id`, `hypothesis`, `metric`, `expected_direction`, `start_date`, `total_days`, `extended`, `verdict`, `decision`, `decided_at`, `outcome_*`, and the child table **`experiment_day`** (one Igen/Nem row per day). Liquibase `202612111000_mezo-r36n9.362_council_experiment.sql`. The proactive generators (`ProactiveExperimentService`, `ExperimentProposalGenerator`, `ExperimentOutcomeService`) **ignore council rows** (`source <> 'council'`), so the old weekly proposal flow is unchanged. New `DailyMetricReader` (`sleep_avg`, `sleep_quality`, `energy`; per-day value, covered-day count) is the only reader of those metrics. The council logic lives in [`character.md`](character.md) (`CouncilExperimentService`, `ExperimentResultRule`).
 
 > **2026-11-19 — the XP world left the server (`mezo-r36n9.97.5`, #52).** The weekly suggestion and memoir prompts no longer carry the `NÖVEKEDÉS` growth digest — `GrowthDigestBlock` is deleted. See [`growth.md`](growth.md) §9.
 
