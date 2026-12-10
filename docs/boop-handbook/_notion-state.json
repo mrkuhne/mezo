@@ -4512,7 +4512,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "4d306e3af789"
+      "hash": "f2ce437180b7"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -4568,7 +4568,7 @@
     },
     "kezikonyv:08-adatok/12-test-ful": {
       "page_id": "42f8968e-752b-8138-96fe-cfa0c50d39a4",
-      "hash": "6424bd4c1f1a"
+      "hash": "a01b73ac2cb4"
     },
     "jegyek:mezo-r36n9.288.9": {
       "page_id": "42f8968e-752b-81ec-8595-f781d22574eb",
@@ -4592,7 +4592,7 @@
     },
     "kezikonyv:07-edzes/21-edzes-ful": {
       "page_id": "42f8968e-752b-81ec-b4e8-c379c77e6d0e",
-      "hash": "89cd5d25fc8a"
+      "hash": "402b310c43d4"
     },
     "funkciok:sport-izom-faradtsag": {
       "page_id": "42f8968e-752b-8161-bdfb-efc91ce4228b",
@@ -5200,11 +5200,47 @@
     },
     "jegyek:mezo-r36n9.337": {
       "page_id": "4328968e-752b-819c-bb2b-f2be835fa544",
-      "hash": "4218b8e69880"
+      "hash": "d361c4c39dcb"
     },
     "kiadasok:6726ece9e": {
       "page_id": "4328968e-752b-81c1-9a2d-f1ea61b377fa",
       "hash": "cf074a18784e"
+    },
+    "jegyek:mezo-r36n9.342": {
+      "page_id": "4328968e-752b-81d8-8cbf-f8f13d97d087",
+      "hash": "3c6885ca79c2"
+    },
+    "jegyek:mezo-r36n9.336": {
+      "page_id": "4328968e-752b-81f5-8175-c228d76b3f4b",
+      "hash": "aaa5a5a5f48d"
+    },
+    "dontesek:d-2026-12-10-oldal-ritmus": {
+      "page_id": "4328968e-752b-813f-b62c-f3e73fa73f73",
+      "hash": "9ffbddfe1287"
+    },
+    "dontesek:d-2026-12-10-ma-sorrend": {
+      "page_id": "4328968e-752b-810a-934b-d5c048a9dc0b",
+      "hash": "c20cf3a61af8"
+    },
+    "dontesek:d-2026-12-10-test-harom-jelenet": {
+      "page_id": "4328968e-752b-8173-8031-c669e6ca1ba5",
+      "hash": "000aa6458b90"
+    },
+    "kiadasok:0be721f59": {
+      "page_id": "4328968e-752b-8155-a985-ef6496b18956",
+      "hash": "af1b63a1306d"
+    },
+    "jegyek:mezo-r36n9.340": {
+      "page_id": "4328968e-752b-81d6-b4b6-d1bc25c81ae3",
+      "hash": "8f51a2bc564e"
+    },
+    "jegyek:mezo-r36n9.343": {
+      "page_id": "4328968e-752b-81f4-8983-e04217e660a4",
+      "hash": "f50740bb06c3"
+    },
+    "jegyek:mezo-r36n9.333": {
+      "page_id": "4328968e-752b-8129-b434-f4e320f287df",
+      "hash": "af7253c9557d"
     }
   }
 }

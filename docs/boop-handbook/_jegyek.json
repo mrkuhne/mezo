@@ -4120,5 +4120,38 @@
     "mit_kapsz": "Kipróbálható minta a kevésbé kártyás oldalakról; ebből lett a beépítés.",
     "session": "Boop — Ma ritmus",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.340": {
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "szulo": "mezo-r36n9",
+    "cim": "A napi négy bejelentkezés újratervezése",
+    "terulet": [
+      "Napló"
+    ],
+    "mit_kapsz": "Új kérdéssor és kinézet a napi négy bejelentkezéshez, összegzővel és a Naplóban.",
+    "session": "Boop — napi bejelentkezések"
+  },
+  "mezo-r36n9.333": {
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "szulo": "mezo-r36n9",
+    "cim": "Rutin: apró utómunkák a végső ellenőrzésből",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A Rutin végső ellenőrzésén talált apró javítások.",
+    "session": "Boop — Rutin"
+  },
+  "mezo-r36n9.343": {
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "szulo": "mezo-r36n9",
+    "cim": "Egy csevegés-teszt hibásan bukik",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "A Boop-csevegés javaslatait ellenőrző teszt újra zöld lesz; neked nem látszik.",
+    "session": "Boop — Ma ritmus"
   }
 }
