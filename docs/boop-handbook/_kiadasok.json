@@ -2726,5 +2726,14 @@
       "mezo-r36n9.371"
     ],
     "mi_valtozott": "Boop minden kérdésnél a témához illő emlékeit és korábbi beszélgetéseit is előveszi: jelentés szerint keres, kb. 45 emlékig, arányosan (korábbi beszélgetések, napok, saját írásaid, hetek), és a lazán kapcsolódókat kiszűri. A rólad tudott tények már nem szorítják ki az emlékeket. A válasz után egy gyors ellenőrzés megjelöli, mire épített: az Emlékek lapon fent az Erre építettem, alatta összecsukva az Ezeket is megkaptam; a Tudom rólad lap csak a ténylegesen felhasznált tényeket mutatja. A szókeresés gyorsabb lett (kb. 350 ms helyett 70 ms)."
+  },
+  "abef6c557": {
+    "cim": "Szakértők: kéthetes kísérletek",
+    "datum": "2026-12-10",
+    "verzio": "3.90.0",
+    "jegyek": [
+      "mezo-r36n9.362"
+    ],
+    "mit_kapsz": "Egy szakértő legfeljebb egy kéthetes kísérletet javasol (Belevágok / Most nem). Naponta egy koppintás: megcsináltad-e; ha hiányzik a mérés, ugyanott beírhatod. A végén Boop megmutatja az eredményt (Megtartom / Elengedem). Szünet alatt nem értékel és nem javasol."
   }
 }
