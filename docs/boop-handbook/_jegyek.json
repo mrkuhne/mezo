@@ -4094,5 +4094,31 @@
     "mit_kapsz": "A súlytrend egyhetes tempóval, naptár szerint követ, így 2–3 naponta mérve sem késik heteket. A Test fül súlykártyáján felül a célod, alatta a Trend és a „Ma mérve” egymás mellett, és hogy mennyi van még hátra; a Rutinban is ott a mai mérés, a Forma oldal nyila pedig helyesen mutat.",
     "session": "Súlytrend és mai mérés",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.342": {
+    "cim": "Ma, Edzés, Test: teljes szélességű jelenetek és lapozósorok",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Edzés",
+      "Apple Health és adatok"
+    ],
+    "mit_kapsz": "A három főoldal kevésbé kártyás: Boop üzenete, a futó Rutin, a mai edzés és a Test három jelenete teljes szélességben, lágyan beleolvadva a háttérbe; a rokon dolgok lapozósorban, pöttyökkel alatta.",
+    "session": "Boop — Ma ritmus",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.336": {
+    "cim": "Ma, Edzés, Test ritmus — szimulátoros minta",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Edzés",
+      "Apple Health és adatok"
+    ],
+    "mit_kapsz": "Kipróbálható minta a kevésbé kártyás oldalakról; ebből lett a beépítés.",
+    "session": "Boop — Ma ritmus",
+    "szulo": "mezo-r36n9"
   }
 }

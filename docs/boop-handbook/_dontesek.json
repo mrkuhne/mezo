@@ -3247,5 +3247,43 @@
     "valasztas": "Felül nagyban a cél, alatta két egyforma mező (Trend, Ma mérve), alatta a még hátralévő kilók, végül a gombok; a grafikon kikerült.",
     "miert": "A tulajdonos három próbaváltozat után így döntött: lássa egyszerre a trendet és a mai mérést, és hogy jó irányba megy-e a célhoz képest.",
     "kovetkezmeny": "A Rutinban is a trend és a mai mérés áll a „most X kg” helyett."
+  },
+  "d-2026-12-10-oldal-ritmus": {
+    "cim": "Kártyák helyett ritmus: teljes szélességű jelenetek és lapozósorok a Ma, Edzés és Test oldalon",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Ma",
+      "Edzés",
+      "Apple Health és adatok"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "Egy-egy erős elem teljes szélességű, keret nélküli jelenetként áll, amely fent és lent beleolvad a háttérbe (Boop üzenete, a futó Rutin, a mai edzés, a Test három jelenete); a rokon dolgok lapozósorba kerülnek pöttyökkel alatta; kártya csak ott marad, ahol sok adatot kell egyszerre látni. Csak rajzok, fotó nincs.",
+    "miert": "A tulajdonos: „nagyon card based lett” — a szimulátoros mintából: „az Edzés tetszik nagyon”, „rajzokkal maradunk, a képek nem tetszenek”, „átmenetesen összeolvadjon a háttérrel … mindegyik főoldalra”.",
+    "kovetkezmeny": "A régi Kaja / Sport / Egészség kártyák a Ma oldalon, a terhelés- és sportkártya az Edzésen, az Alvás / Súly / Testadatok kártya a Teszten lecserélődik."
+  },
+  "d-2026-12-10-ma-sorrend": {
+    "cim": "A Ma oldal sorrendje: Boop, Heti tanulás, Rutin, A mai napod",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Ma"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "Boop üzenete → Heti tanulás → a futó Rutin jelenete → „A mai napod” lapozósor → Idővonal. A még nem futó Rutin kártyája fent marad.",
+    "miert": "A tulajdonos: „először Boop utána heti tanulás kártya utána a Rutin és utána a mai napod”.",
+    "kovetkezmeny": "Korábbi napon csak Boop, a lapozósor és az Idővonal látszik."
+  },
+  "d-2026-12-10-test-harom-jelenet": {
+    "cim": "Test: az Alvás, a Súly és a Testadatok egyenrangú, egy lapozósorban",
+    "datum": "2026-12-10",
+    "terulet": [
+      "Apple Health és adatok"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A Test tetején három egyforma, teljes szélességű jelenet egy lapozósorban, kártyakeret nélkül; alattuk a mérőszám-csoportok is lapozhatók.",
+    "miert": "A tulajdonos: „az alvás lett a fő fókusz és a súly és a testadatok kevésbé fontosnak tűnik” → „ez a három legyen a carousel”, „ne tegyük kártyába őket”.",
+    "kovetkezmeny": "A Súly jelenet a súlykártya új tartalmát mutatja (trend, mai mérés, mennyi van hátra), grafikon nélkül."
   }
 }

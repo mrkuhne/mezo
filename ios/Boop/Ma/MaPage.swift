@@ -49,35 +49,13 @@ struct MaPage: View {
             VStack(spacing: VK.gap) {
                 hero.id("top")
                 VStack(spacing: VK.gap) {
-                    if pastDay == nil, RutinFeature.enabled, let rutin {
-                        let state = RutinCardState.of(season: evadStore?.overview?.season, week: evadStore?.overview?.head.week,
-                                                      saved: rutin.saved, today: RutinHub.today())
-                        RutinMaCard(state: state, overview: evadStore?.overview) {
-                            switch state {
-                            case .planned, .active: rutinPage = true
-                            default: rutinLaunch = rutin.startLaunch()
-                            }
+                    ForEach(sections, id: \.self) { section($0) }
+                    if brief == nil {
+                        if morning?.loading ?? false || (pastDay != nil && !pastFailed) {
+                            MaPlaceholderCards()
+                        } else if pastDay == nil, problemNote == nil {
+                            emptyCard(napEmptyState(link))
                         }
-                    }
-                    if pastDay == nil, let card = testadatok?.card {
-                        MaTanulasCard(card: card, onOpen: onHeti, onDismiss: {
-                            Task { await testadatok?.dismissCard() }
-                        })
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
-                    }
-                    if let note = problemNote { problemCard(note) }
-                    if let brief {
-                        boopCard(brief)
-                        MaKajaCard(brief: brief, points: pastDay == nil ? kaja?.score : nil) { onRoom(RoomEntry(.fuel)) }
-                        MaSportCard(brief: brief, today: pastDay == nil) { onTab(.edzes) }.id("mid")
-                        if pastDay == nil {
-                            MaHealthCard(vitals: vitals) { onTab(.test) }
-                        }
-                        MaTimeline(entries: dayTimeline(brief), brief: brief).id("bottom")
-                    } else if morning?.loading ?? false || (pastDay != nil && !pastFailed) {
-                        MaPlaceholderCards()
-                    } else if pastDay == nil, problemNote == nil {
-                        emptyCard(napEmptyState(link))
                     }
                 }
                 .padding(.horizontal, 16)
@@ -209,20 +187,65 @@ struct MaPage: View {
 
     // MARK: - Cards
 
-    private func boopCard(_ brief: Brief) -> some View {
+    private var rutinState: RutinCardState? {
+        guard pastDay == nil, RutinFeature.enabled, let rutin else { return nil }
+        return RutinCardState.of(season: evadStore?.overview?.season, week: evadStore?.overview?.head.week,
+                                 saved: rutin.saved, today: RutinHub.today())
+    }
+
+    private var sections: [MaSection] {
+        maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil,
+                   rutin: rutinState, hasProblem: problemNote != nil)
+    }
+
+    @ViewBuilder private func section(_ s: MaSection) -> some View {
+        switch s {
+        case .rutinCard:
+            if let state = rutinState {
+                RutinMaCard(state: state, overview: evadStore?.overview) {
+                    switch state {
+                    case .planned, .active: rutinPage = true
+                    default: rutinLaunch = rutin?.startLaunch()
+                    }
+                }
+            }
+        case .problem:
+            if let note = problemNote { problemCard(note) }
+        case .boop:
+            if let brief { boopScene(brief) }
+        case .tanulas:
+            if let card = testadatok?.card {
+                MaTanulasScene(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            }
+        case .rutinScene:
+            if let o = evadStore?.overview { MaRutinScene(overview: o) { rutinPage = true }.padding(.horizontal, -16).id("rutin") }
+        case .napCarousel:
+            if let brief {
+                MaNapCarousel(brief: brief, kajaPoints: pastDay == nil ? kaja?.score : nil, today: pastDay == nil,
+                              vitals: pastDay == nil ? vitals : nil, onKaja: { onRoom(RoomEntry(.fuel)) },
+                              onSport: { onTab(.edzes) }, onHealth: { onTab(.test) }).id("mid")
+            }
+        case .timeline:
+            if let brief { MaTimeline(entries: dayTimeline(brief), brief: brief).id("bottom") }
+        }
+    }
+
+    /// Boop's message as the page's first full-width scene, with the „Boop a tegnapodról" row under it.
+    private func boopScene(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
-        // „Boop a tegnapodról” (`mezo-r36n9.327`): a quiet row at the card's bottom, only on today's view and only
-        // when yesterday's text exists — nothing is promised before it does.
         let row = yesterdayReview.map {
             VKBoopCardRow(title: "Boop a tegnapodról", subtitle: $0.preview,
                           hint: "Megnyitja Boop rövid értékelését a tegnapi napról")
         }
-        return VKBoopMessageCard(title: head.isEmpty ? "Boop üzenete" : head,
-                                 text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
-                                 time: maClock(brief.generatedAt), row: row, onRow: { yesterdayOpen = yesterdayReview },
-                                 onOpen: onChat)
+        return MaBoopScene(title: head.isEmpty ? "Boop üzenete" : head,
+                           text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
+                           time: maClock(brief.generatedAt), today: pastDay == nil, row: row,
+                           onRow: { yesterdayOpen = yesterdayReview }, onOpen: onChat)
+            .padding(.horizontal, -16).id("scene")
     }
+
 
     private var yesterdayReview: DayReview? {
         guard pastDay == nil, let dayReviews else { return nil }

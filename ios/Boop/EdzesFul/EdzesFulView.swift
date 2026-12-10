@@ -24,7 +24,9 @@ struct EdzesFulView: View {
                     // today and the block
                     VStack(spacing: 18) {
                         // With no mezociklus and nothing today the build card says it all — no second „nincs edzés" card.
-                        if model.mezo != nil || model.today.kind != .none {
+                        if model.today.showsPoster {
+                            EdzesPosterScene(today: model.today, ageText: model.ageText, actions: actions).padding(.horizontal, -16)
+                        } else if model.mezo != nil || model.today.kind != .none {
                             EdzesFulTodayCard(today: model.today, ageText: model.ageText, actions: actions)
                                 .edzesTint(EdzesFulHue.gym.strong, at: .topLeading, strength: 0.26)
                         }
@@ -37,12 +39,11 @@ struct EdzesFulView: View {
                         }
                         EdzesFulPlanButtons(actions: actions)
                     }
-                    EdzesFulLoads(loads: model.loads).id("loads")
+                    EdzesWeekCarousel(loads: model.loads, sport: model.sport, actions: actions).id("loads")
                     EdzesFulMuscles(muscles: model.muscles).id("muscles")
+                    Color.clear.frame(height: 1).id("bottom")
                         .edzesTint(EdzesFulHue.gym.strong, at: .topLeading, strength: 0.12)
                         .edzesTint(EdzesFulHue.sport.strong, at: .bottomTrailing, strength: 0.16)
-                    EdzesFulSportCard(sport: model.sport, onOpen: actions.openSport, onLog: actions.logSport).id("bottom")
-                        .edzesTint(EdzesFulHue.sport.strong, at: .topTrailing, strength: 0.24)
                 }
                 .padding(.horizontal, 16)
             }
@@ -561,122 +562,5 @@ private struct EdzesFulSegmentBar: View {
             }
         }
         .frame(maxWidth: 140)
-    }
-}
-
-// MARK: - Training load
-
-private struct EdzesFulLoads: View {
-    let loads: [EdzesFulLoad]
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Terhelés a héten").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
-                .accessibilityAddTraits(.isHeader).padding(.horizontal, 4).padding(.bottom, 4)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: VK.gap),
-                                     count: typeSize.isAccessibilitySize ? 1 : 2), spacing: VK.gap) {
-                ForEach(loads) { l in
-                    EdzesFulLoadCard(load: l)
-                        .edzesTint(l.status == .high ? VK.worse : l.status == .optimal ? EdzesFulHue.gym.strong : .white,
-                                   at: .top, strength: l.status == .calibrating || l.status == .low ? 0.05 : 0.2)
-                }
-            }
-        }
-    }
-}
-
-private struct EdzesFulLoadCard: View {
-    let load: EdzesFulLoad
-
-    private var statusText: String {
-        switch load.status {
-        case .calibrating: "Tanulom"
-        case .low: "Alacsony"
-        case .optimal: "Optimális"
-        case .high: "Magas"
-        }
-    }
-    private var statusColor: Color {
-        switch load.status {
-        case .calibrating, .low: VK.ink3
-        case .optimal: EdzesFulHue.gym.light
-        case .high: VK.worse
-        }
-    }
-
-    var body: some View {
-        VKGlassCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(load.title).font(.headline).foregroundStyle(VK.ink)
-                    Spacer()
-                    Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
-                }
-                Text(statusText).font(.title3.weight(.semibold)).foregroundStyle(statusColor)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                // The app's one dial (owner 2026-12-07, Kaja's `VKDialRing`): ticks lit up to this week's load, the
-                // optimal band marked, „0" and the scale's top at the ends. Learning = no band yet.
-                VKDialRing(value: Double(load.value), max: Double(max(1, load.top)), word: nil, hue: .terheles,
-                           band: load.status == .calibrating ? nil : Double(load.low)...Double(load.high),
-                           size: 150, valueText: "\(load.value)", accessibilityName: load.title)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 14).padding(.bottom, 10)
-                HStack(spacing: 5) {
-                    Capsule().fill(EdzesFulHue.gym.light).frame(width: 14, height: 4)
-                    Text("Optimális:").foregroundStyle(VK.ink3)
-                    Text(load.status == .calibrating ? "még nincs" : "\(load.low)–\(load.high)")
-                        .foregroundStyle(VK.ink).monospacedDigit()
-                }
-                .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(load.status == .calibrating ? "\(load.title) terhelés: még tanulom, kell néhány hét adat" : load.accessibility)
-    }
-}
-
-
-// MARK: - Sport
-
-private struct EdzesFulSportCard: View {
-    let sport: EdzesFulSport
-    let onOpen: () -> Void
-    let onLog: () -> Void
-
-    var body: some View {
-        VKGlassCard {
-            VStack(alignment: .leading, spacing: 16) {
-                Button(action: onOpen) {
-                    EdzesCardHead(icon: "figure.volleyball", title: "Sport",
-                               trailing: sport.planned > 0 ? "\(sport.done)/\(sport.planned) a héten" : nil)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Sport megnyitása")
-                if sport.rows.isEmpty {
-                    Text("Ezen a héten nincs sportod. Röplabda, futás, bármi — rögzítsd, és beleszámít a terhelésbe.")
-                        .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                } else {
-                    ForEach(sport.rows) { row in
-                        HStack(spacing: 12) {
-                            Image(systemName: row.done ? "checkmark.circle.fill" : "circle.dashed")
-                                .font(.title3)
-                                .foregroundStyle(row.done ? EdzesFulHue.sport.strong : VK.ink3)
-                                .shadow(color: row.done ? EdzesFulHue.sport.strong.opacity(0.6) : .clear, radius: 6)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(row.name).font(.body.weight(.medium)).foregroundStyle(VK.ink)
-                                Text([row.when, row.detail].compactMap { $0 }.joined(separator: " · "))
-                                    .font(.footnote).foregroundStyle(VK.ink3)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                EdzesFulBigButton(title: "Sport rögzítése", icon: "plus", filled: false, hue: EdzesFulHue.sport, action: onLog)
-            }
-        }
     }
 }
