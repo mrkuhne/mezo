@@ -40,6 +40,12 @@ public record CheckInPlanProperties(
         /** "Why" sentence of a need-driven pick; {@code {item}} = the item's phrase ("az éhséged"). */
         @NotBlank String whyNeed,
         /** "Why" sentence of a random pick. */
-        @NotBlank String whyRandom
-    ) {}
+        @NotBlank String whyRandom,
+        /** False = no question of the day at all (mezo-r36n9.340: every moment asks its full set). Null = on. */
+        Boolean enabled
+    ) {
+        public boolean isEnabled() {
+            return enabled == null || enabled;
+        }
+    }
 }

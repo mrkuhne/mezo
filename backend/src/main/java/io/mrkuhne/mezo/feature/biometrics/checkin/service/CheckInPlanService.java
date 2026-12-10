@@ -54,10 +54,13 @@ public class CheckInPlanService {
             throw new SystemRuntimeErrorException(
                 SystemMessage.field("VALIDATION_INVALID_VALUE", "slotTime").build());
         }
-        Map<CheckInItem, String> wanted = wanted(userId);
-        Optional<Choice> choice = storedChoice(userId, date, slotTime, wanted)
-            .or(() -> chooser.choose(slotTime, slot.items(), answerCounts(userId, date),
-                wanted, new Random(seed(userId, date, slotTime))));
+        Optional<Choice> choice = Optional.empty();
+        if (properties.adaptive().isEnabled()) {
+            Map<CheckInItem, String> wanted = wanted(userId);
+            choice = storedChoice(userId, date, slotTime, wanted)
+                .or(() -> chooser.choose(slotTime, slot.items(), answerCounts(userId, date),
+                    wanted, new Random(seed(userId, date, slotTime))));
+        }
         return CheckInPlanResponse.builder()
             .items(slot.items().stream().map(CheckInPlanService::toPlanItem).toList())
             .adaptive(choice.map(this::toAdaptiveItem).orElse(null))

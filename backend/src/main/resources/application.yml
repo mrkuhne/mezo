@@ -3036,16 +3036,19 @@ mezo:
       # Slot time → items asked in that slot, in ask order. Keys are bracketed so the ":" survives
       # Spring's map-key binding. The four slot times are the app's fixed ones.
       slots:
+        # mezo-r36n9.340 spec §5.1: the eight always-items in every moment, then the moment's extras.
         "[06:30]":
-          items: [energy, mood, stress, body, mental, rested, soreness, pain, motivation]
+          items: [energy, mood, stress, body, mental, motivation, hunger, craving, rested, soreness, pain]
         "[10:00]":
-          items: [energy, mood, stress, body, mental, motivation, hunger]
+          items: [energy, mood, stress, body, mental, motivation, hunger, craving, digestion]
         "[14:00]":
-          items: [energy, mood, stress, body, mental, hunger, craving, digestion]
+          items: [energy, mood, stress, body, mental, motivation, hunger, craving, digestion, pain]
         "[20:00]":
-          items: [energy, mood, stress, body, mental, soreness, pain, craving, digestion, connection, day]
+          items: [energy, mood, stress, body, mental, motivation, hunger, craving, digestion, connection, day]
       # The question of the day: one extra non-core item per check-in, not already in the slot.
       adaptive:
+        # Off since mezo-r36n9.340: every moment asks its full set, the plan returns adaptive: null.
+        enabled: false
         # Share drawn uniformly at random (planned-missingness guard, so rotating series stay
         # unbiased); the rest goes to the thinnest series some consumer is waiting on.
         random-share: 0.2

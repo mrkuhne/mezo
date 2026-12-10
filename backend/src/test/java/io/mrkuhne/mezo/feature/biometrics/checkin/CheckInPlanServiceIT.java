@@ -3,7 +3,6 @@ package io.mrkuhne.mezo.feature.biometrics.checkin;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.mrkuhne.mezo.api.dto.AdaptiveReason;
 import io.mrkuhne.mezo.api.dto.CheckInItemId;
 import io.mrkuhne.mezo.api.dto.CheckInItemKind;
 import io.mrkuhne.mezo.api.dto.CheckInPlanItem;
@@ -26,8 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 class CheckInPlanServiceIT extends AbstractIntegrationTest {
 
     private static final LocalDate DAY = LocalDate.parse("2026-06-15");
-    private static final List<CheckInItemId> CORE = List.of(CheckInItemId.ENERGY, CheckInItemId.MOOD,
-        CheckInItemId.STRESS, CheckInItemId.BODY, CheckInItemId.MENTAL);
+    private static final List<CheckInItemId> ALWAYS = List.of(CheckInItemId.ENERGY, CheckInItemId.MOOD,
+        CheckInItemId.STRESS, CheckInItemId.BODY, CheckInItemId.MENTAL, CheckInItemId.MOTIVATION,
+        CheckInItemId.HUNGER, CheckInItemId.CRAVING);
 
     @Autowired private CheckInPlanService planService;
     @Autowired private CheckInPopulator checkInPopulator;
@@ -37,15 +37,44 @@ class CheckInPlanServiceIT extends AbstractIntegrationTest {
     void testPlan_shouldMatchSpecSlotPlans_whenEachSlotRequested() {
         UUID user = databasePopulator.populateUser("plan@test.local");
 
-        assertThat(ids(planService.plan(user, DAY, "06:30"))).containsExactlyElementsOf(withCore(
-            CheckInItemId.RESTED, CheckInItemId.SORENESS, CheckInItemId.PAIN, CheckInItemId.MOTIVATION)).hasSize(9);
-        assertThat(ids(planService.plan(user, DAY, "10:00"))).containsExactlyElementsOf(withCore(
-            CheckInItemId.MOTIVATION, CheckInItemId.HUNGER)).hasSize(7);
-        assertThat(ids(planService.plan(user, DAY, "14:00"))).containsExactlyElementsOf(withCore(
-            CheckInItemId.HUNGER, CheckInItemId.CRAVING, CheckInItemId.DIGESTION)).hasSize(8);
-        assertThat(ids(planService.plan(user, DAY, "20:00"))).containsExactlyElementsOf(withCore(
-            CheckInItemId.SORENESS, CheckInItemId.PAIN, CheckInItemId.CRAVING, CheckInItemId.DIGESTION,
-            CheckInItemId.CONNECTION, CheckInItemId.DAY)).hasSize(11);
+        // mezo-r36n9.340 spec §5.1: the eight always-items, then each moment's extras.
+        assertThat(ids(planService.plan(user, DAY, "06:30"))).containsExactlyElementsOf(withAlways(
+            CheckInItemId.RESTED, CheckInItemId.SORENESS, CheckInItemId.PAIN)).hasSize(11);
+        assertThat(ids(planService.plan(user, DAY, "10:00"))).containsExactlyElementsOf(withAlways(
+            CheckInItemId.DIGESTION)).hasSize(9);
+        assertThat(ids(planService.plan(user, DAY, "14:00"))).containsExactlyElementsOf(withAlways(
+            CheckInItemId.DIGESTION, CheckInItemId.PAIN)).hasSize(10);
+        assertThat(ids(planService.plan(user, DAY, "20:00"))).containsExactlyElementsOf(withAlways(
+            CheckInItemId.DIGESTION, CheckInItemId.CONNECTION, CheckInItemId.DAY)).hasSize(11);
+    }
+
+    @Test
+    void testPlan_shouldOfferNoAdaptiveItem_whenAnySlot() {
+        UUID user = databasePopulator.populateUser("plan@test.local");
+        for (String slot : List.of("06:30", "10:00", "14:00", "20:00")) {
+            assertThat(planService.plan(user, DAY, slot).getAdaptive()).as(slot).isNull();
+        }
+    }
+
+    @Test
+    void testPlan_shouldOfferNoAdaptiveItem_whenSlotSavedWithOne() {
+        UUID user = databasePopulator.populateUser("plan@test.local");
+        checkInPopulator.createCheckIn(user, DAY, "06:30", e -> {
+            e.setAdaptiveItem("connection");
+            e.setAdaptiveReason("NEED");
+        });
+        assertThat(planService.plan(user, DAY, "06:30").getAdaptive()).isNull();
+    }
+
+    @Test
+    void testPlan_shouldCarryFatigueCopy_whenBodyRendered() {
+        UUID user = databasePopulator.populateUser("plan@test.local");
+        CheckInPlanItem body = planService.plan(user, DAY, "10:00").getItems().stream()
+            .filter(i -> i.getId() == CheckInItemId.BODY).findFirst().orElseThrow();
+        assertThat(body.getLabel()).isEqualTo("Fizikai fáradtság");
+        assertThat(body.getQuestion()).isEqualTo("Mennyire fáradt a tested?");
+        assertThat(body.getLow()).isEqualTo("Nagyon fáradt");
+        assertThat(body.getHigh()).isEqualTo("Egyáltalán nem");
     }
 
     @Test
@@ -74,79 +103,6 @@ class CheckInPlanServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testPlan_shouldOfferValidAdaptiveItem_whenAnySlot() {
-        UUID user = databasePopulator.populateUser("plan@test.local");
-        for (int d = 0; d < 10; d++) {
-            for (String slot : List.of("06:30", "10:00", "14:00", "20:00")) {
-                CheckInPlanResponse plan = planService.plan(user, DAY.plusDays(d), slot);
-                CheckInItemId adaptive = plan.getAdaptive().getId();
-                assertThat(CORE).doesNotContain(adaptive);
-                assertThat(ids(plan)).doesNotContain(adaptive);
-                if (adaptive == CheckInItemId.RESTED) assertThat(slot).isEqualTo("06:30");
-                if (adaptive == CheckInItemId.DAY) assertThat(slot).isEqualTo("20:00");
-                assertThat(plan.getAdaptive().getWhy()).isNotBlank();
-            }
-        }
-    }
-
-    @Test
-    void testPlan_shouldStayStable_whenReopenedAfterSavingToday() {
-        UUID user = databasePopulator.populateUser("plan@test.local");
-        CheckInPlanResponse first = planService.plan(user, DAY, "14:00");
-
-        // Answers saved today (other slots) never reshuffle today's pick.
-        checkInPopulator.createCheckIn(user, DAY, "06:30", e -> {
-            e.setSoreness(4);
-            e.setPain(false);
-            e.setMotivation(7);
-            e.setConnection(6);
-        });
-
-        assertThat(planService.plan(user, DAY, "14:00").getAdaptive()).isEqualTo(first.getAdaptive());
-    }
-
-    @Test
-    void testPlan_shouldReturnStoredAdaptiveItem_whenSlotAlreadySaved() {
-        UUID user = databasePopulator.populateUser("plan@test.local");
-        checkInPopulator.createCheckIn(user, DAY, "06:30", e -> {
-            e.setAdaptiveItem("connection");
-            e.setAdaptiveReason("NEED");
-        });
-
-        var adaptive = planService.plan(user, DAY, "06:30").getAdaptive();
-        assertThat(adaptive.getId()).isEqualTo(CheckInItemId.CONNECTION);
-        assertThat(adaptive.getReason()).isEqualTo(AdaptiveReason.NEED);
-        // The stored pick re-reads its specific "why": the social-mentions~checkin-connection pair.
-        assertThat(adaptive.getWhy())
-            .isEqualTo("Most azt figyeljük: kapcsolódottabbnak érzed magad a társas napokon?");
-    }
-
-    @Test
-    void testPlan_shouldAskThinnestSeries_whenNeedDraw() {
-        UUID user = databasePopulator.populateUser("plan@test.local");
-        // 14:00 pool = soreness, pain, motivation, connection; motivation is never answered.
-        for (int d = 1; d <= 3; d++) {
-            checkInPopulator.createCheckIn(user, DAY.minusDays(d), "20:00", e -> {
-                e.setSoreness(3);
-                e.setPain(false);
-                e.setConnection(7);
-            });
-        }
-        int needDraws = 0;
-        for (int d = 0; d < 11; d++) {
-            var adaptive = planService.plan(user, DAY.plusDays(d), "14:00").getAdaptive();
-            if (adaptive.getReason() == AdaptiveReason.NEED) {
-                needDraws++;
-                assertThat(adaptive.getId()).isEqualTo(CheckInItemId.MOTIVATION);
-                // The first catalog pair waiting on motivation names what is being investigated.
-                assertThat(adaptive.getWhy())
-                    .isEqualTo("Most azt figyeljük: csökken a kedved az egyhangú edzésterheléstől?");
-            }
-        }
-        assertThat(needDraws).isPositive();
-    }
-
-    @Test
     void testPlan_shouldThrow_whenSlotUnknown() {
         UUID user = databasePopulator.populateUser("plan@test.local");
         assertThatThrownBy(() -> planService.plan(user, DAY, "09:00"))
@@ -157,7 +113,7 @@ class CheckInPlanServiceIT extends AbstractIntegrationTest {
         return plan.getItems().stream().map(CheckInPlanItem::getId).toList();
     }
 
-    private static List<CheckInItemId> withCore(CheckInItemId... rest) {
-        return java.util.stream.Stream.concat(CORE.stream(), java.util.Arrays.stream(rest)).toList();
+    private static List<CheckInItemId> withAlways(CheckInItemId... rest) {
+        return java.util.stream.Stream.concat(ALWAYS.stream(), java.util.Arrays.stream(rest)).toList();
     }
 }
