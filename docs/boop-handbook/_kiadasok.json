@@ -2337,5 +2337,19 @@
       "mezo-r36n9.337"
     ],
     "mi_valtozott": "A súlytrend most a naptár szerint, egyhetes tempóval követ: ha 2–3 naponta mérsz, akkor sem marad le heteket, és egy hosszú szünet utáni mérés legfeljebb félútig húzza el. A Test fül súlykártyáján felül nagyban a célod látszik, alatta egymás mellett a Trend és a legutóbbi mérés („Ma mérve”, „Tegnap mérve”, „3 napja mérve”), az, hogy mennyivel van a mérés a trend fölött vagy alatt, és hogy mennyi van még hátra a célig. Ha már túl vagy a célon, „Elérted a célt” jelenik meg. A Rutinban a trend mellett a legutóbbi mérés is látszik, a Forma nyila pedig a mérést hasonlítja a trendhez."
+  },
+  "0be721f59": {
+    "cim": "Ma, Edzés, Test: kevesebb kártya, teljes szélességű jelenetek és lapozósorok",
+    "datum": "2026-12-10",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.342",
+      "mezo-r36n9.336"
+    ],
+    "mi_valtozott": "A Ma oldalon sorban Boop üzenete teljes szélességben, a Heti tanulás, a futó Rutin jelenete és „A mai napod” lapozósor (Kaja, Sport, Egészség). Az Edzésen a mai edzés nagy plakátként áll, alatta „A heted” lapozósor a két terhelés-számlappal és a heti sporttal. A Teszten az Alvás, a Súly és a Testadatok három egyforma, teljes szélességű jelenet egy lapozósorban, a mérőszám-csoportok is lapozhatók. A jelenetek színe fent és lent lágyan beleolvad a háttérbe."
   }
 }
