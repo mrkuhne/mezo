@@ -193,8 +193,16 @@ struct MaPage: View {
                                  saved: rutin.saved, today: RutinHub.today())
     }
 
+    private var spikeHeted: Bool {
+        #if DEBUG
+        AHetedSpikeNav.shared.mode != nil
+        #else
+        false
+        #endif
+    }
+
     private var sections: [MaSection] {
-        maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil,
+        maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || spikeHeted,
                    rutin: rutinState, hasProblem: problemNote != nil)
     }
 
@@ -214,7 +222,9 @@ struct MaPage: View {
         case .boop:
             if let brief { boopScene(brief) }
         case .tanulas:
-            if let card = testadatok?.card {
+            if spikeHeted {
+                AHetedSpikeCard { AHetedSpikeNav.shared.open = true }.id("heted")
+            } else if let card = testadatok?.card {
                 MaTanulasScene(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }

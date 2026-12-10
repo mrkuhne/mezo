@@ -181,7 +181,7 @@ struct VilagosShell: View {
     private func applyPreview() {
         let d = UserDefaults.standard
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
-        switch d.string(forKey: "spikeAHeted") { case "page", "sheet": AHetedSpikeNav.shared.open = true; case "naplo": select(.naplo); default: break }
+        switch d.string(forKey: "spikeAHeted") { case "page", "sheet", "reward": AHetedSpikeNav.shared.open = true; case "naplo": select(.naplo); default: break }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { score = k }
         if d.string(forKey: "previewLayer") == "chat" { chat = true }
         // `-previewTestadatok page|wizard|het` opens the Testadatok layer over Test; `macard` / `empty` show Ma / Test
