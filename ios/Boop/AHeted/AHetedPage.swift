@@ -30,7 +30,7 @@ struct AHetedPage: View {
     private var week: AHetedWeek? { store.weeks[monday] }
     private var hasHeti: Bool { ahHasHeti(store, testadatok) || hetiCard != nil }
     /// The week's learning card: live while it is there, the copy kept here once it was dismissed.
-    private var shownCard: TDWeeklyCard? { testadatok?.card ?? hetiCard }
+    private var shownCard: TDWeeklyCard? { ahHetiCard(store, testadatok) ?? hetiCard }
 
     var body: some View {
         ZStack {
@@ -100,7 +100,8 @@ struct AHetedPage: View {
     private var showsDock: Bool { isReviewed && !store.isDone && reward == nil && week?.hasContent == true }
 
     private func loadHeti() async {
-        if let c = testadatok?.card { hetiCard = c }
+        if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() }
+        if let c = ahHetiCard(store, testadatok) { hetiCard = c }
         if let td = testadatok, hasHeti { hetiDays = await td.days(weekStart: store.reviewed) }
     }
 
@@ -292,7 +293,7 @@ struct AHetedPage: View {
         VStack(alignment: .leading, spacing: 14) {
             AHetedSceneHead(eyebrow: "Új minták", title: "Igaz ez rád?", color: VK.alvas2,
                             trailing: "\(list.filter { store.verdicts[$0.id] != nil }.count) / \(list.count)")
-            AHetedDeck(items: list, current: $patternPos, height: 330) { p in
+            AHetedDeck(items: list, current: $patternPos) { p in
                 itemCard(p, choices: [("Igaz", .yes), ("Figyeljük", .watch), ("Nem rólam szól", .no)]) {
                     next(after: p, in: list, pos: $patternPos)
                 }
@@ -304,7 +305,7 @@ struct AHetedPage: View {
         VStack(alignment: .leading, spacing: 14) {
             AHetedSceneHead(eyebrow: "Ezt tanultam rólad", title: "Jól tudom?", color: VK.regen2,
                             trailing: "\(list.filter { store.verdicts[$0.id] != nil }.count) / \(list.count)")
-            AHetedDeck(items: list, current: $factPos, height: 250) { f in
+            AHetedDeck(items: list, current: $factPos) { f in
                 itemCard(f, choices: [("Igen", .yes), ("Nem", .no), ("Pontosítom", .refined(""))]) {
                     next(after: f, in: list, pos: $factPos)
                 }
@@ -337,7 +338,7 @@ struct AHetedPage: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(it.title).font(.title3.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     if let d = it.detail, !d.isEmpty {
-                        Text(d).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                        Text(d).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
@@ -532,9 +533,13 @@ struct AHetedPage: View {
                             .accessibilityHidden(true)
                         }
                         if let d = p.detail { Text(d).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
-                        if !p.evidence.isEmpty {
-                            Text(p.evidence.joined(separator: " · ")).font(.footnote).foregroundStyle(VK.ink3)
-                                .fixedSize(horizontal: false, vertical: true)
+                        ForEach(p.evidence, id: \.self) { e in
+                            Label { Text(e).fixedSize(horizontal: false, vertical: true) } icon: { Circle().fill(VK.better).frame(width: 6, height: 6) }
+                                .font(.footnote).foregroundStyle(VK.ink2)
+                        }
+                        if p.hits + p.misses == 0 && p.evidence.isEmpty {
+                            Text("Ezt még kevés alkalom mutatja, ezért kérdezlek: ha figyeljük, a következő hetekben megnézem, igaz-e.")
+                                .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }

@@ -114,7 +114,18 @@ public func aHetedPatternAsks(_ patterns: [AHetedPattern], now: Date) -> [AHeted
         }
         .prefix(AHetedCaps.patterns)
         .map { AHetedAsk(id: $0.id, kind: .pattern, eyebrow: $0.categoryLabel ?? "Minta", title: $0.title,
-                         detail: $0.mechanism, hits: $0.hits, misses: $0.misses, evidence: $0.evidence) }
+                         detail: $0.mechanism, hits: $0.hits, misses: $0.misses, evidence: aHetedReadableEvidence($0.evidence)) }
+}
+
+/// Only the evidence a person can read: the server also lists internal references („observation-topic:…”,
+/// „exercise:<id>”) that mean nothing on screen.
+public func aHetedReadableEvidence(_ raw: [String]) -> [String] {
+    raw.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { e in
+        guard !e.isEmpty else { return false }
+        if e.range(of: #"^[A-Za-z0-9_\-]+:\S"#, options: .regularExpression) != nil { return false }
+        if e.range(of: #"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-"#, options: .regularExpression) != nil { return false }
+        return e.contains(" ")
+    }
 }
 
 /// „Ezt tanultam rólad”: the reviewed week's weekly-review candidates first, then everything else (chat, merge,

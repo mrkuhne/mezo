@@ -18,15 +18,17 @@ fordult”), hány gyors kérdés vár, és hány hete zárod le sorban a heteid
 - **A hónapod** — csak a hónap első hétfőjén: az előző hónap összefoglalója.
 - **A hét története** — Boop vasárnap esti írása a hetedről, „Tovább olvasom” gombbal.
 - **Tanulságok** — „Ami jól ment” és „Erre figyelj”.
-- **Új minták** (legfeljebb 3) — Igaz · Figyeljük · Nem rólam szól, a „Mire alapozom” alatt hogy hányszor volt igaz.
+- **Új minták** (legfeljebb 3) — Igaz · Figyeljük · Nem rólam szól, a „Mire alapozom” alatt hogy hányszor volt igaz
+  és a szöveges bizonyíték (a belső azonosítók nem látszanak).
+- A kártyák olyan magasak, amennyit a leghosszabb szöveg kér, így semmi nem vágódik le.
 - **Ezt tanultam rólad** (legfeljebb 5) — tények és életesemények (például költözés, új munkahely): Igen · Nem ·
   Pontosítom.
 - **Megtartott minták** — amiket már igaznak jelöltél.
-- **Heti tanulás** — mennyit változott a napi alapod, a hét napjai teljes / hiányos / még jelöletlen színnel; a gomb a
+- **Heti tanulás** — akkor is itt van, ha a Ma oldalon már elrejtetted a kártyát: mennyit változott a napi alapod, a hét napjai teljes / hiányos / még jelöletlen színnel; a gomb a
   Heti tanulás oldalra visz, ahol megjelölöd a napokat.
 
-Alul végig egy lebegő sáv mutatja, hol tartasz: a Ma oldal lépéscsíkjához hasonló pálcikák telnek minden válasszal,
-a végére egyre erősebben világítanak. A hetet a „Kész a hetem” gomb zárja; amíg a Heti tanulást nem nézted át, a gomb
+Alul végig egy lebegő sáv mutatja, hol tartasz: egy élő gyűrű telik minden válasszal, a színei folyamatosan
+körbevándorolnak, a végén kis láng lobog, és minél közelebb vagy a végéhez, annál erősebben világít. A hetet a „Kész a hetem” gomb zárja; amíg a Heti tanulást nem nézted át, a gomb
 helyén lakat van, és odagörget. Zárás után jutalomképernyő jön: konfetti, a sorozatod, három tárcsa (Minták · Rólad ·
 Heti tanulás) és a „Mostantól erre építek” lista.
 

@@ -98,4 +98,11 @@ struct AHetedLogicTests {
         #expect(r.builtOn == ["P1", "F1 pontosan"])
         #expect(r.waiting == 1)
     }
+
+    @Test func evidenceKeepsOnlyReadableLines() {
+        let raw = ["observation-topic:hyp-0ff5921e", "observation-topic-key:calibration-pullover-target-training",
+                   "exercise_set:92adccf9-36ac-4aad-a852-59fa8f7c85d2", "exercise:369a2f7e-6f0c-4b89-ab4c-e9fca4cfc2bf",
+                   "Három héten át RIR 1 mellett túlteljesítetted a célt.", "  "]
+        #expect(aHetedReadableEvidence(raw) == ["Három héten át RIR 1 mellett túlteljesítetted a célt."])
+    }
 }
