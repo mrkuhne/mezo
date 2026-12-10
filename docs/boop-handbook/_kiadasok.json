@@ -2309,5 +2309,19 @@
       "mezo-r36n9.341"
     ],
     "mi_valtozott": "A Testadatok és célok oldalon a Cél és az Alvás kártya már nem gomb: csak mutatja a célodat és az alvásodat, alattuk egy kis „A Rutinban módosítod” gomb visz a Rutinhoz. A napi étkezések száma is csak látszik (a Rutinból jön), a koffein-stopot viszont továbbra is itt írod át. A testadataid ugyanúgy szerkeszthetők."
+  },
+  "4cec82a22": {
+    "cim": "Rutin: új lépés az étrend arányáról",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Szerver"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.339"
+    ],
+    "mi_valtozott": "A Rutin varázslóban új lépés kérdezi meg, milyen arányban eszel: kiegyensúlyozott, magas fehérje, sportolói, kevesebb szénhidrát, keto vagy egyéni. Boop a sportjaid, az edzéseid és a célod alapján javasol egyet, és megmondja, miért; minden stílusnál látod, mennyi fehérje, szénhidrát és zsír jut egy átlagos napodra. A heti menü az arányhoz illő recepteket részesíti előnyben, és ha kevés az illő recept, Boop ír néhányat, amit átnézel, mielőtt elmented. Az Étrend-beállításban a makróprofil innentől csak látszik, a Rutinban módosítod. Változott a zsír alsó határa is (testsúlykilónként 0,5 helyett 0,6 g), ez mindenki napi célját kicsit módosítja."
   }
 }
