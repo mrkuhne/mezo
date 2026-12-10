@@ -756,25 +756,18 @@ private struct SpikeDock: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(done)").font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
-                        .foregroundStyle(VK.ink).contentTransition(.numericText(value: Double(done)))
-                    Text("/ \(total)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                    Text(all ? "kész!" : "válasz").font(.footnote.weight(.medium)).foregroundStyle(all ? VK.regen2 : VK.ink3)
-                        .padding(.leading, 4)
-                }
-                .overlay(alignment: .topTrailing) { SpikePlusOne(trigger: bump).offset(x: 26, y: -6) }
-                HStack(spacing: 4) {
-                    ForEach(0..<total, id: \.self) { i in
-                        Capsule()
-                            .fill(i < done ? AnyShapeStyle(LinearGradient(colors: [VK.regen2, VK.alvas2], startPoint: .leading, endPoint: .trailing))
-                                           : AnyShapeStyle(VK.fg.opacity(0.14)))
-                            .frame(height: i == done - 1 && !reduceMotion ? 9 : 7)
-                            .shadow(color: i < done ? VK.regen2.opacity(0.5) : .clear, radius: 4)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("A heted").font(.subheadline).foregroundStyle(VK.ink2)
+                    Spacer(minLength: 6)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text("\(done)").font(.headline.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
+                            .contentTransition(.numericText(value: Double(done)))
+                        Text("/ \(total)").font(.headline).foregroundStyle(VK.ink3)
                     }
+                    .overlay(alignment: .topLeading) { SpikePlusOne(trigger: bump).offset(x: -4, y: -8) }
                 }
-                .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.5), value: done)
+                SpikeGlowTicks(fraction: Double(done) / Double(max(1, total)), count: 30).frame(height: 26)
             }
             Button(action: locked ? onLocked : onDone) {
                 HStack(spacing: 6) {
@@ -791,14 +784,44 @@ private struct SpikeDock: View {
             .buttonStyle(.plain)
             .accessibilityHint(locked ? "A hét zárása előtt nézd át a heti tanulást. Odagörget." : "Lezárja a hetet. Amire nem válaszoltál, jövő héten visszajön.")
         }
-        .padding(.leading, 20).padding(.trailing, 8).padding(.vertical, 10)
-        .background { Capsule().fill(.ultraThinMaterial).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
+        .padding(.leading, 18).padding(.trailing, 10).padding(.vertical, 12)
+        .background {
+            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.ultraThinMaterial)
+                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(VK.fg.opacity(0.12)))
+        }
         .shadow(color: .black.opacity(0.3), radius: 20, y: 8)
         .padding(.horizontal, 16).padding(.bottom, 8)
         .animation(reduceMotion ? nil : .smooth, value: all)
         .onChange(of: done) { old, new in if new > old { bump += 1 } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(total) kérdésből \(done) megválaszolva")
+    }
+}
+
+/// The Ma page's step bar (`VKTickBar`) for the week: lit ticks in the page hue, and the glow grows towards the end —
+/// faint at the start, full and breathing once everything is done.
+private struct SpikeGlowTicks: View {
+    let fraction: Double
+    let count: Int
+    @State private var breathe = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        let on = vkTicksOn(count: count, fraction: fraction)
+        let full = fraction >= 1
+        HStack(spacing: 0) {
+            ForEach(0..<count, id: \.self) { i in
+                let lit = i < on
+                let t = Double(i) / Double(max(1, count - 1))
+                Capsule().fill(lit ? Color(hue: 0.72 - t * 0.28, saturation: 0.55, brightness: 1) : VK.track)
+                    .frame(width: 2.6)
+                    .frame(maxWidth: .infinity)
+                    .shadow(color: lit ? Color(hue: 0.72 - t * 0.28, saturation: 0.6, brightness: 1).opacity(0.35 + fraction * 0.65) : .clear,
+                            radius: lit ? 1.5 + fraction * (full && breathe ? 9 : 6) : 0)
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.3), value: on)
+        .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 1.4).repeatForever()) { breathe = true } } }
+        .accessibilityHidden(true)
     }
 }
 
