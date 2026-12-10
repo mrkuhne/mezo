@@ -2439,5 +2439,18 @@
       "mezo-r36n9.340"
     ],
     "mi_valtozott": "Mind a négy bejelentkezés több, napszakhoz illő kérdést tesz fel, teljes képernyőn: minden kérdésnek saját, kicsit mozgó rajza és egy nagy tárcsa van, a második kérdéstől vissza is léphetsz. A végén Boop animált hangulata és egy mondat, miért; lapozható grafikonok a mai pöttyeiddel és a heti átlaggal; kártyák arról, amit kiszámoltunk, amit Boop tanul, és ha van, egy javaslat mára. Az esti zárás az esti kérdésekkel indul, és „A nap mérlege” 1–10 zárja. A Naplóban egymás mellett látod a nap négy bejelentkezését, a kimaradtat egy hétig pótolhatod."
+  },
+  "0b7f02820": {
+    "cim": "Napló: nagy „négy bejelentkezés” jelenet és a napod átlaga",
+    "datum": "2026-12-10",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.353"
+    ],
+    "mi_valtozott": "A Napló tetején most a jóváhagyott teljes szélességű jelenet áll: hány bejelentkezés kész a négyből, a négy pillanat rajzzal, Pótlom a kimaradtakra és nagy „Most kitöltöm” gomb. Alatta lapozósor a nap átlagaival (energia, hangulat, feszültség, test), összevetve a heti átlaggal, alul a négy bejelentkezés színes számlapjával."
   }
 }
