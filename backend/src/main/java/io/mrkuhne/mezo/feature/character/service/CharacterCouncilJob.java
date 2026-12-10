@@ -37,7 +37,7 @@ public class CharacterCouncilJob {
         if (now.toLocalTime().isBefore(LocalTime.parse(properties.readyAt()))) return;
         boolean deadlinePassed = !now.toLocalTime().isBefore(LocalTime.parse(properties.editionDeadline()));
         var today = now.toLocalDate();
-        users.forEachActiveUser("Daily character council", user -> {
+        users.forEachPremiumUser("Daily character council", user -> {
             for (int offset = properties.catchUpDays() - 1; offset >= 0; offset--) {
                 var day = today.minusDays(offset);
                 try {

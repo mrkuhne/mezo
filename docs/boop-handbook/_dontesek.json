@@ -3463,5 +3463,17 @@
     "valasztas": "Az egyedi edzést ugyanazzal a szerkesztővel állítod össze, mint a mezociklus egy napját; a speciális technikák ugyanazokkal a szabályokkal választhatók, mint az építőben (a nem ajánlottak halványak, indoklással); az összesítő nem kártya, hanem a színes fejlécben van, mint a főoldalakon.",
     "miert": "A régi szerkesztő egy egyszerű lista volt fix 3 × 8–12-vel, technika nélkül. A tulajdonos: „ugyanolyan legyen mint az edzés összerakója a mezo buildernek és legyen benne speciális technika minden”; a technikáknál „Mint az építőben”; a mintán „felül az összesítő ne legyen kártya hanem hero legyen kis háttérrel mint a főoldalakon”.",
     "kovetkezmeny": "A szerver egyedi edzésnél is átadja a technikát a lejátszónak (kímélő módban és könnyítős napon kimarad). A két szerkesztő ugyanazokból a darabokból áll, nem csúszhat szét."
+  },
+  "d-2026-12-10-szakertok-premium": {
+    "cim": "A szakértők éjszakai tanácsa prémium funkció",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Alapból ki van kapcsolva, csak prémium fióknál fut (ma a tulajdonosi fiók). A tanács a friss, 14 napon belüli megfigyelésekkel kezd; a 60 napja nem változott véleményeket éjszakánként kettesével újranézi, és a szakértő dönt, megtartja, gyengíti vagy visszavonja.",
+    "miert": "A tulajdonos: kell egy kapu, hogy mivel foglalkozzon és mivel ne; ne fusson pénzért ott, ahol nincs miről beszélni.",
+    "kovetkezmeny": "A másik két fióknál leáll az éjszakai tanács. A szeptemberi vélemények egy része pár éjszaka alatt gyengül vagy eltűnik."
   }
 }

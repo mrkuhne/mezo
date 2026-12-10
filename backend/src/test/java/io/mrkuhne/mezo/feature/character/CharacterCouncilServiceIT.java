@@ -22,6 +22,8 @@ class CharacterCouncilServiceIT extends AbstractIntegrationTest {
     @Autowired private CharacterObservationRepository observations;
     @Autowired private CharacterConferenceRepository conferences;
     @Autowired private CharacterService character;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired private StaleClaimReview staleClaims;
 
     @Test
     void testRun_shouldPublishDailyDiscussionAndConsumeOnce_whenInputsReady() {
@@ -73,4 +75,54 @@ class CharacterCouncilServiceIT extends AbstractIntegrationTest {
         assertThat(conferences.findByCreatedByOrderByGeneratedAtDesc(owner)).hasSize(1);
     }
 
+    @Test
+    void testRun_shouldLeaveObservationBehind_whenOlderThanFreshWindow() {
+        var owner = users.createUser().getId();
+        character.overview(owner);
+        var day = LocalDate.now();
+        var observation = data.observation(owner);
+        observation.setDay(day.minusDays(20)); // mezo-r36n9.344: outside the 14-day fresh window
+        observations.saveAndFlush(observation);
+        runs.record(owner, "NIGHTLY", day.minusDays(1), 0, 0, List.of(), List.of(), null);
+        council.run(owner, day);
+        assertThat(processing.status(owner, day).getStatus().getValue()).isEqualTo("QUIET");
+        assertThat(observations.findById(observation.getId()).orElseThrow().getConsumedByConferenceId()).isNull();
+        assertThat(conferences.findByCreatedByOrderByGeneratedAtDesc(owner)).isEmpty();
+    }
+
+    @Test
+    void testRun_shouldReviewLongUntouchedClaim_whenNoNewObservation() {
+        var owner = users.createUser().getId();
+        character.overview(owner);
+        var day = LocalDate.now();
+        var stale = data.claim(owner);
+        var fresh = data.claim(owner);
+        jdbc.update("update character_claim set updated_at = now() - interval '90 days' where id = ?", stale.getId());
+        runs.record(owner, "NIGHTLY", day.minusDays(1), 0, 0, List.of(), List.of(), null);
+
+        council.run(owner, day);
+
+        // the night is not skipped as quiet-without-input: the stale claim went to the experts
+        assertThat(processing.status(owner, day).getStatus().getValue()).isIn("COMPLETED", "QUIET");
+        assertThat(jdbc.queryForObject("select reviewed_at is not null from character_claim where id = ?",
+                Boolean.class, stale.getId())).isTrue();
+        assertThat(jdbc.queryForObject("select reviewed_at is null from character_claim where id = ?",
+                Boolean.class, fresh.getId())).isTrue();
+    }
+
+    @Test
+    void testMarkReviewed_shouldKeepUpdatedAt_andTakeClaimOutOfTheStaleQueue() {
+        var owner = users.createUser().getId();
+        character.overview(owner);
+        var stale = data.claim(owner);
+        jdbc.update("update character_claim set updated_at = now() - interval '90 days' where id = ?", stale.getId());
+        assertThat(staleClaims.due(owner, java.time.Instant.now())).extracting(c -> c.getId()).containsExactly(stale.getId());
+
+        staleClaims.markReviewed(owner, List.of(stale.getId()), java.time.Instant.now());
+
+        // a review that keeps a claim must not make it look freshly changed
+        assertThat(jdbc.queryForObject("select updated_at < now() - interval '60 days' from character_claim where id = ?",
+                Boolean.class, stale.getId())).isTrue();
+        assertThat(staleClaims.due(owner, java.time.Instant.now())).isEmpty();
+    }
 }

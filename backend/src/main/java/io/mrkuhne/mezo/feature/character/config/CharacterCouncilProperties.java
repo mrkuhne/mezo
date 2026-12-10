@@ -13,4 +13,11 @@ public record CharacterCouncilProperties(
         @Min(5) @Max(180) int leaseMinutes,
         @Min(1) @Max(5) int maxAttempts,
         // Esti kiadás publish-anyway határ (mezo-a9bo7.17): eddig vár a konzílium lezárulására.
-        @NotBlank String editionDeadline) {}
+        @NotBlank String editionDeadline,
+        // mezo-r36n9.344: the council debates only observations from the last freshDays days,
+        // newest first; older unprocessed ones are left behind (they are no longer "now").
+        @Min(1) @Max(60) int freshDays,
+        // mezo-r36n9.344: an ACTIVE claim not confirmed or re-examined for staleClaimDays days is fed
+        // back to its expert for review, at most staleClaimsPerNight per night (0 switches it off).
+        @Min(7) @Max(365) int staleClaimDays,
+        @Min(0) @Max(6) int staleClaimsPerNight) {}

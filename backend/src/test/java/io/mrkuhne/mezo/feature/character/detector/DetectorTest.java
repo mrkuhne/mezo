@@ -189,6 +189,9 @@ class DetectorTest {
                 .singleElement().satisfies(s -> assertThat(s.expertKey()).isEqualTo("drill"));
         assertThat(silence.detect(input(Set.of(), Map.of(), List.of(),
                 Map.of(DAY.minusDays(2), List.of("x"))))).isEmpty();
+        // mezo-r36n9.344: a Boop check-in in the window is not silence; a zero-count day still is
+        assertThat(silence.detect(input(Set.of(), Map.of(DAY.minusDays(3), 1), List.of(), Map.of()))).isEmpty();
+        assertThat(silence.detect(input(Set.of(), Map.of(DAY.minusDays(3), 0), List.of(), Map.of()))).hasSize(1);
     }
 
     @Test

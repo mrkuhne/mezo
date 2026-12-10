@@ -23,4 +23,23 @@ public interface CharacterClaimRepository extends JpaRepository<CharacterClaimEn
      *  "no such claim" (404) apart from "already retired" (409), unlike the ACTIVE-only finder
      *  above. */
     Optional<CharacterClaimEntity> findByIdAndCreatedBy(UUID id, UUID createdBy);
+
+    /** ACTIVE claims neither moved nor re-examined since {@code cutoff}, the longest-untouched first
+     *  (mezo-r36n9.344): the nightly council feeds a few of them back to their expert for review. */
+    @org.springframework.data.jpa.repository.Query(value = """
+            select * from character_claim
+            where created_by = :owner and is_deleted = false and status = 'ACTIVE'
+              and coalesce(reviewed_at, updated_at) < :cutoff
+            order by coalesce(reviewed_at, updated_at) asc, id asc
+            limit :limit
+            """, nativeQuery = true)
+    List<CharacterClaimEntity> findStaleForReview(UUID owner, java.time.Instant cutoff, int limit);
+
+    /** Stamps the review without touching {@code updated_at} — a review that keeps a claim is not a
+     *  change of the claim, and the council's publish guard compares {@code updated_at}. */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query(value =
+            "update character_claim set reviewed_at = :at where created_by = :owner and id in (:ids)",
+            nativeQuery = true)
+    int markReviewed(UUID owner, java.util.Collection<UUID> ids, java.time.Instant at);
 }

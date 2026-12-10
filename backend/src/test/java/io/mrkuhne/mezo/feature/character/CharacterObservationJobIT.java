@@ -41,7 +41,8 @@ class CharacterObservationJobIT {
 
         @Test
         void testRun_shouldWriteObservationsForYesterdayAndCatchUpWindow_whenSignalsFire() {
-            UUID owner = userPopulator.createUser().getId();
+            UUID owner = userPopulator.createPremiumUser().getId();
+            UUID free = userPopulator.createUser().getId();
             LocalDate yesterday = LocalDate.now().minusDays(1);
             // nothing seeded for the owner -> logging-gap + journal-silence fire (drill) for
             // every finished day in the window, including the catch-up days before yesterday
@@ -57,6 +58,9 @@ class CharacterObservationJobIT {
             assertThat(observationRepository.findByCreatedByOrderByDayDescCreatedAtDesc(owner, Pageable.unpaged()))
                     .extracting(CharacterObservationEntity::getDay)
                     .containsExactlyInAnyOrder(yesterday, yesterday.minusDays(1), yesterday.minusDays(2));
+            // the council is a premium feature: a non-premium account gets no nightly observations
+            assertThat(observationRepository.findByCreatedByOrderByDayDescCreatedAtDesc(free, Pageable.unpaged()))
+                    .isEmpty();
         }
     }
 

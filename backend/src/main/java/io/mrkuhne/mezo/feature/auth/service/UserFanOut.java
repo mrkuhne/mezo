@@ -29,7 +29,18 @@ public class UserFanOut {
     }
 
     public void forEachActiveUser(String jobName, Consumer<AppUserEntity> body) {
-        List<AppUserEntity> users = activeUsers();
+        fanOut(jobName, activeUsers(), body);
+    }
+
+    /**
+     * Like {@link #forEachActiveUser} but only over PREMIUM accounts (mezo-r36n9.344): for the
+     * costly AI jobs that are a premium feature (the expert council and its observations).
+     */
+    public void forEachPremiumUser(String jobName, Consumer<AppUserEntity> body) {
+        fanOut(jobName, activeUsers().stream().filter(AppUserEntity::isPremium).toList(), body);
+    }
+
+    private void fanOut(String jobName, List<AppUserEntity> users, Consumer<AppUserEntity> body) {
         for (AppUserEntity user : users) {
             try {
                 LlmActorContext.runAs(user.getId(), () -> body.accept(user));

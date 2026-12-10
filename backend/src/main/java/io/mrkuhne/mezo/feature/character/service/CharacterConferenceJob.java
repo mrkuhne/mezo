@@ -36,7 +36,7 @@ public class CharacterConferenceJob {
     public void run() {
         LocalDate latestWeekStart = latestWeekStart(LocalDate.now());
         LocalDate earliestWeekStart = latestWeekStart.minusWeeks(properties.conference().catchUpWeeks() - 1L);
-        userFanOut.forEachActiveUser("Character conference", user -> {
+        userFanOut.forEachPremiumUser("Character conference", user -> {
             int held = 0;
             for (LocalDate weekStart = earliestWeekStart; !weekStart.isAfter(latestWeekStart);
                     weekStart = weekStart.plusWeeks(1)) {

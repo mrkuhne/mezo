@@ -36,6 +36,7 @@ public class CharacterCouncilService {
     private final KonziliumChapterResolver chapters;
     private final ClaimLifecycle lifecycle;
     private final CharacterCouncilEvidenceTools tools;
+    private final StaleClaimReview staleClaims;
     private final ObjectProvider<CharacterCouncilService> self;
 
     public void run(UUID owner, LocalDate day) {
@@ -52,14 +53,18 @@ public class CharacterCouncilService {
     private void prepare(CharacterCouncilProcessing.Lease lease) {
             UUID owner = lease.owner();
             LocalDate day = lease.day();
-            var input = observations.findPending(owner, day.minusDays(1),
+            var input = observations.findPending(owner, day.minusDays(properties.freshDays()), day.minusDays(1),
                     org.springframework.data.domain.PageRequest.of(0, properties.maxTopics()));
             var due = followups.due(owner, day);
-            if (input.isEmpty()) { self.getObject().quiet(lease, due); return; }
+            // mezo-r36n9.344: long-untouched claims are reviewed even on a night with no new observation
+            var stale = staleClaims.due(owner, Instant.now());
+            if (input.isEmpty() && stale.isEmpty()) { self.getObject().quiet(lease, due); return; }
+            var supplemental = new ArrayList<>(followups.evidence(due));
+            supplemental.addAll(staleClaims.evidence(owner, stale));
             var expected = new TreeMap<UUID, Instant>();
             claims.findByCreatedByAndStatusOrderByConfidenceDesc(owner, "ACTIVE")
                     .forEach(c -> expected.put(c.getId(), c.getUpdatedAt()));
-            var proposed = proposals.runDaily(owner, day, input, followups.evidence(due));
+            var proposed = proposals.runDaily(owner, day, input, supplemental);
             if (proposed.proposals().isEmpty()) {
                 var checked = proposed.turns().stream().flatMap(turn -> turn.refIds().stream())
                         .collect(java.util.stream.Collectors.toSet());
@@ -71,13 +76,14 @@ public class CharacterCouncilService {
                 self.getObject().publish(lease, input, expected, proposed.turns(),
                         new ConferenceDeliberationEnvelope(List.of()),
                         new KonziliumVerdictRound.Result(List.of(), List.of(), List.of(), List.of(), true), due);
+                staleClaims.markReviewed(owner, StaleClaimReview.ids(stale), Instant.now());
                 return;
             }
             var selected = proposed.proposals().stream().limit(properties.maxTopics()).toList();
             var session = tools.open(owner);
             String period = "Megfigyelési időszak: " + input.stream().map(CharacterObservationEntity::getDay)
-                    .min(LocalDate::compareTo).orElseThrow() + " – "
-                    + input.stream().map(CharacterObservationEntity::getDay).max(LocalDate::compareTo).orElseThrow();
+                    .min(LocalDate::compareTo).orElse(day) + " – "
+                    + input.stream().map(CharacterObservationEntity::getDay).max(LocalDate::compareTo).orElse(day);
             var discussed = discussion.runForPeriod(owner, period, selected, session);
             var result = verdicts.runForPeriod(owner, period, selected, discussed.reactions(), session);
             if (result.shownRulings().isEmpty()) { processing.failed(lease); return; }
@@ -86,6 +92,7 @@ public class CharacterCouncilService {
                     result.shownRulings(), chapters.resolve(owner, selected));
             io.mrkuhne.mezo.feature.llmlog.context.LlmCallQuota.capture().verify();
             self.getObject().publish(lease, input, expected, turns, deliberation, result, due);
+            staleClaims.markReviewed(owner, StaleClaimReview.ids(stale), Instant.now());
     }
 
     @Transactional

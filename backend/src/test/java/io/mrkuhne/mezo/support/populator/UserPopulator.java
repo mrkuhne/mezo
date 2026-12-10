@@ -42,6 +42,13 @@ public class UserPopulator {
         });
     }
 
+    /** A fresh onboarded PREMIUM user — the expert council's nightly jobs run only for these (mezo-r36n9.344). */
+    public AppUserEntity createPremiumUser() {
+        AppUserEntity user = createUser();
+        user.setPremium(true);
+        return appUserRepository.saveAndFlush(user);
+    }
+
     /** Persists edits made on a populated user (name, status, onboardedAt). */
     public AppUserEntity save(AppUserEntity user) {
         return appUserRepository.saveAndFlush(user);
