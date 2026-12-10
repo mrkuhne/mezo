@@ -15,7 +15,7 @@ Négy bejelentkezés van egy nap: **reggel, délben, délután és este** (az es
 
 - **Minden kérdés egy teljes képernyő**: lassan úszó színes háttér a kérdés saját színeiben, fölötte a kérdés neve és
   maga a kérdés, alatta **egy saját, kicsit mozgó rajz** (például egy telítődő elem az energiánál, egy nap és felhő a
-  hangulatnál, egy süti a sóvárgásnál), és **egy nagy tárcsa**: húzod vagy koppintasz, lépésenként egy finom rezgéssel.
+  hangulatnál, egy süti a sóvárgásnál), és **egy nagy tárcsa**: húzod vagy koppintasz, lépésenként egy jól érezhető kattanással (a telefon rezgőmotorja; hangja nincs).
   A tárcsa két végén a két szélsőség („Üres” … „Tele”).
 - **Napszakhoz illő kérdések.** Mindig: energia, hangulat, feszültség, testi fáradtság, fejtisztaság, motiváció, éhség,
   sóvárgás. Reggel még: kipihentség, izomláz, fájdalom. Délben: emésztés. Délután: emésztés, fájdalom.
