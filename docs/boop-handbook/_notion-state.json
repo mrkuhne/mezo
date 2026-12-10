@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "a5dded8df0c8"
+      "hash": "084b028924a5"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -872,7 +872,7 @@
     },
     "kezikonyv:10-ai/ejszakai-konzilium": {
       "page_id": "4168968e-752b-8153-a6f8-fded87d845ce",
-      "hash": "9a34f35e75bc"
+      "hash": "3afafb78c14f"
     },
     "kezikonyv:10-ai/emlekezet": {
       "page_id": "4168968e-752b-81e2-93c5-c28f35524cc0",
@@ -4916,7 +4916,7 @@
     },
     "jegyek:mezo-r36n9.315": {
       "page_id": "4318968e-752b-810c-8df5-f52e26ff561e",
-      "hash": "8c926a34af81"
+      "hash": "f3bef4f695f4"
     },
     "jegyek:mezo-r36n9.314": {
       "page_id": "4318968e-752b-81f1-bd06-eba26c1512ef",
@@ -5136,7 +5136,7 @@
     },
     "kezikonyv:04-terv/11-rutin": {
       "page_id": "4318968e-752b-815e-b532-ccf9637acb17",
-      "hash": "792bb089ed99"
+      "hash": "d86e1226b9d2"
     },
     "jegyek:mezo-r36n9.334": {
       "page_id": "4328968e-752b-81ab-9bcb-fe9b53da7069",
@@ -5248,7 +5248,7 @@
     },
     "jegyek:mezo-r36n9.344": {
       "page_id": "4328968e-752b-81d4-a1cf-e478ff1cf711",
-      "hash": "affa4b6a5fca"
+      "hash": "26f3314ebdea"
     },
     "jegyek:mezo-r36n9.345": {
       "page_id": "4328968e-752b-8133-99b5-f9bcafea18fe",
@@ -5380,7 +5380,7 @@
     },
     "jegyek:mezo-r36n9.352": {
       "page_id": "4328968e-752b-81b5-a8da-cfa461b16152",
-      "hash": "f9108c7179c2"
+      "hash": "5fdc7de9ccec"
     },
     "jegyek:mezo-r36n9.355": {
       "page_id": "4328968e-752b-81c2-9d13-cfe08aa1dad0",
@@ -5393,6 +5393,26 @@
     "kiadasok:33cc44cfc": {
       "page_id": "4328968e-752b-81c9-a687-c18c1384c212",
       "hash": "856b5a56b174"
+    },
+    "jegyek:mezo-r36n9.359": {
+      "page_id": "4328968e-752b-81d1-a5d8-d3ebbdf0e7ec",
+      "hash": "c47b3f001aa8"
+    },
+    "jegyek:mezo-r36n9.357": {
+      "page_id": "4328968e-752b-8109-94eb-e5330323dc81",
+      "hash": "316afe84bd34"
+    },
+    "dontesek:d-2026-12-10-szakertok-premium": {
+      "page_id": "4328968e-752b-8137-a876-ed897ae45bd5",
+      "hash": "8e9461a8db2f"
+    },
+    "kiadasok:f9c5c30cb": {
+      "page_id": "4328968e-752b-81ba-9f76-dfde75da9744",
+      "hash": "1ea42fef7584"
+    },
+    "funkciok:companion-kereses": {
+      "page_id": "4328968e-752b-8118-a784-ef87b4761e3f",
+      "hash": "c49199d42cf1"
     }
   }
 }
