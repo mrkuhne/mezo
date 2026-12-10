@@ -2615,5 +2615,18 @@
       "mezo-r36n9.367"
     ],
     "mi_valtozott": "Ha a „Kérdezd Boopot” gombbal nyitod meg a beszélgetést, alul már csak a beszélgetés saját beíró mezője látszik, nem marad ott alatta egy második „Kérdezd Boopot” sor. Visszalépés után (gombbal vagy ujjal visszahúzva) újra ott a négy fül, a „+” és a „Kérdezd Boopot”. Ugyanez igaz minden más megnyitott oldalra is."
+  },
+  "4fa6c5bad": {
+    "cim": "A chat részlet-lapjai: grafikák, témakörök, saját oldal a hosszú tartalomnak",
+    "datum": "2026-12-10",
+    "tipus": "Kinézet",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.360"
+    ],
+    "mi_valtozott": "A válasz alatti ikonok lapja (Tudom rólad, Utánanézett, Szakértők, Emlékek) egy grafikával nyit: témakör-gyűrű a tényekhez, „Így néztem utána” útvonal a forrásokhoz, a szakértők színes arcai, idővonal az emlékekhez. Alatta színezett kártyák, mindegyikben az első néhány sor; a hosszú tartalom (egy heti edzésterv, egy recept) saját oldalon nyílik, ahol a hét napjai lapozhatók. A tények témakörönként jönnek (Egészség, Edzés, Táplálkozás, Élet)."
   }
 }
