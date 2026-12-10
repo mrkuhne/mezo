@@ -19,7 +19,7 @@ Boop tényeket gyűjt rólad, például: „Hétköznap reggel 7 előtt edz.” 
 2. **Megerősítés:** jelöltből csak megerősítés után lesz tény.
 3. **Rendrakás:** hétfőnként 07:30-kor egy AI összefésüli az ismétlődő tényeket. Ez 2026-11-11 előtt minden alkalommal
    hibára futott (üres kérdést küldött); a B0 megjavította.
-4. Egy tény elnémítható vagy elfelejthető.
+4. Egy tény elnémítható vagy elfelejthető, és meg is erősítheted: mindez a [Mit tud rólam Boop](mit-tud-rolam-boop.md) oldalon (2026-12-10).
 
 ## Miért így
 A kutatás szerint a chat „emlékezete” valójában főleg ezekből a tényekből állt — olcsó és megbízható módja annak, hogy

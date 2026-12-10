@@ -2847,12 +2847,15 @@
   "companion-tenyek-kezelese": {
     "cim": "Tények megnézése, javítása, jóváhagyása",
     "terulet": "Boop és AI",
-    "app": "Nincs még",
+    "app": "Kész",
     "mit_tud": "A szerver listázza a rólad tudott tényeket és a jóváhagyásra váró jelölteket, és bármelyiket fel lehet venni, javítani, elfelejteni vagy a bizonyítékát megnézni.",
-    "app_megjegyzes": "Az appban nincs tény-lista vagy jelölt-jóváhagyás; a kézikönyv szerint ez még nincs szakaszhoz rendelve.",
-    "jegyek": [],
+    "app_megjegyzes": "2026-12-10 óta a „Mit tud rólam Boop” oldalon: tények témánként, javítás, szüneteltetés, felejtés, megerősítés, hol használta. A jelöltek jóváhagyása az „A heted” oldalra kerül.",
+    "jegyek": [
+      "mezo-r36n9.319"
+    ],
     "kezikonyv": [
-      "10-ai/tenyek-rolad"
+      "10-ai/tenyek-rolad",
+      "10-ai/mit-tud-rolam-boop"
     ],
     "csomag": "companion"
   },
