@@ -2,7 +2,7 @@
 cim: Szakértők a Ma oldalon
 szint: Funkció
 terulet: AI és memória
-allapot: Kész
+allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B8]
