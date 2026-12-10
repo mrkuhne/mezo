@@ -258,6 +258,33 @@ public final class BlockBuilderModel {
     /// The block's exercise catalogue, as loaded with the block (the add/swap sheets' full list).
     public var catalogList: [WireCatalogItem] { catalog }
 
+    // MARK: the shared exercise finder (mezo-r36n9.372)
+
+    /// The catalogue as finder items (uuid rows only, as the day editors always offered).
+    public var finderItems: [FinderItem] { catalog.compactMap(FinderItem.init) }
+
+    /// The owner's history joined onto `finderItems`; empty until `loadFinderHistory()` succeeds.
+    public private(set) var finderHistory: FinderHistory = .empty
+    private var finderRecords: [FinderRecord]?
+    private var finderHistoryTask: Task<Void, Never>?
+
+    /// Fetched when a finder opens, not with the block (no extra work on the builder's first paint). Once loaded it
+    /// stays; a failure leaves the rows without a history line and the next opening asks again.
+    public func loadFinderHistory() async {
+        if let finderRecords { finderHistory = FinderHistory(finderRecords, items: finderItems); return }
+        if let finderHistoryTask { return await finderHistoryTask.value }
+        let client = self.client
+        let task = Task {
+            if let records = try? await client.records() {
+                finderRecords = records
+                finderHistory = FinderHistory(records, items: finderItems)
+            }
+            finderHistoryTask = nil
+        }
+        finderHistoryTask = task
+        await task.value
+    }
+
     /// The index of the locked day in the draft (today's open workout), nil when none.
     public var lockedDayIndex: Int? {
         guard let lockedDay, let days = draft?.days else { return nil }

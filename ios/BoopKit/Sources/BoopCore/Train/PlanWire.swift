@@ -790,3 +790,19 @@ public struct WireRenameDayRequest: Encodable, Equatable, Sendable {
     public let type: String
     public init(type: String) { self.type = type }
 }
+
+// MARK: - The finder's history (GET /api/train/exercise-records, mezo-r36n9.372)
+
+/// One exercise's records, only the fields the finder shows.
+public struct WireRecordSummary: Decodable, Sendable {
+    public let catalogId: String?
+    public let name: String
+    public let sessionCount: Int
+    public let recentTopSets: [RecordSet]
+    public let bestSet: RecordSet?
+
+    var record: FinderRecord {
+        FinderRecord(catalogId: catalogId.flatMap(UUID.init(uuidString:)), name: name, sessionCount: sessionCount,
+                     recent: recentTopSets, best: bestSet)
+    }
+}

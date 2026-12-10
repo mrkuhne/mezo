@@ -17,6 +17,12 @@ public struct PlanClient: Sendable {
         try await raw.get("/api/train/exercises", operationID: "getExerciseCatalog")
     }
 
+    /// The owner's per-exercise history, as much as the finder shows (mezo-r36n9.372).
+    public func records() async throws(PlanFetchError) -> [FinderRecord] {
+        let wire: [WireRecordSummary] = try await raw.get("/api/train/exercise-records", operationID: "getExerciseRecords")
+        return wire.map(\.record)
+    }
+
     /// Read-only: where a draft stands against the bands. Nothing is saved.
     public func evaluate(_ request: WireEvaluateRequest) async throws(PlanFetchError) -> WireEvaluation {
         try await raw.send(.post, "/api/train/meso-plans/evaluate", operationID: "evaluateMesoPlan", body: request)
