@@ -51,6 +51,7 @@ class PatternDetectionServiceIT extends AbstractIntegrationTest {
     @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private CheckInPopulator checkInPopulator;
     @Autowired private MealPopulator mealPopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.DailyMetricPopulator dailyMetricPopulator;
 
     /** Stress i ↔ quality inversely — a clean negative correlation over 10 finished days. */
     private void seedAntiCorrelatedDays(UUID owner, int days) {
@@ -106,6 +107,25 @@ class PatternDetectionServiceIT extends AbstractIntegrationTest {
         assertThat(pattern.getConfidence()).isNull(); // honest small-n — never fabricated
         assertThat(pattern.getMechanism()).contains("negatív");
         assertThat(pattern.getEvidence().items()).anyMatch(e -> e.startsWith("n=10"));
+    }
+
+    @Test
+    void testDetect_shouldFindAWatchPattern_whenStepsTrackTheNextNightsSleep() {
+        UUID owner = userPopulator.createUser().getId();
+        // mezo-r36n9.321: day X's steps ↔ the night after X (sleep_log.date = the wake-up morning → lag 1)
+        for (int i = 0; i < 10; i++) {
+            LocalDate day = LocalDate.now().minusDays(2L + i);
+            int level = (i % 5) + 1;
+            dailyMetricPopulator.createDay(owner, day, 2_000 * level, 55);
+            sleepLogPopulator.createSleepLog(owner, day.plusDays(1), new BigDecimal("7.0"), level);
+        }
+
+        patternDetectionService.detect(owner);
+
+        PatternEntity row = patternRepository.findByCreatedByAndKindAndPairKeyAndDeletedFalse(
+                owner, PatternEntity.KIND_STATISTICAL, "steps~next-sleep-quality").orElseThrow();
+        assertThat(row.getR().doubleValue()).isGreaterThan(0.9);
+        assertThat(row.getN()).isEqualTo(10);
     }
 
     @Test
