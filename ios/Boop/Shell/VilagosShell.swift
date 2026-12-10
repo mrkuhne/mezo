@@ -17,6 +17,9 @@ struct VilagosShell: View {
     @State private var chat = false
     /// The Testadatok és célok layer (`mezo-r36n9.288.29`): the page, or the Heti tanulás page from Ma's Monday card.
     @State private var testadatok: TDLayerStart?
+    /// „A heted” (mezo-r36n9.320): the weekly page, from Ma's Monday scene or the Napló row; its Heti tanulás opens above it.
+    @State private var aHeted = false
+    @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -61,6 +64,12 @@ struct VilagosShell: View {
                     .zIndex(2)
                 VKFloatingPlus(raised: true) { openCapture() }.accessibilityHidden(score != nil || chat).zIndex(3)
             }
+            if aHeted, let aHetedStore {
+                AHetedPage(store: aHetedStore, onClose: { close { aHeted = false } }, onHeti: { openTestadatok(.het) })
+                    .accessibilityHidden(testadatok != nil || score != nil || chat)
+                    .transition(layerTransition)
+                    .zIndex(3.4)
+            }
             if let testadatok {
                 TestadatokRoot(start: testadatok, onClose: { close { self.testadatok = nil } })
                     .accessibilityHidden(score != nil || chat)
@@ -94,16 +103,16 @@ struct VilagosShell: View {
         if #available(iOS 27.0, *) { .prominent } else { .search }
     }
 
-    private var overlayUp: Bool { room != nil || score != nil || chat || testadatok != nil }
+    private var overlayUp: Bool { room != nil || score != nil || chat || testadatok != nil || aHeted }
     private var layerTransition: AnyTransition { reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity) }
 
     @ViewBuilder private func tabPage(_ t: VKTab) -> some View {
         switch t {
         case .ma:
             MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
-                   onChat: { open(.chat) }, onHeti: { openTestadatok(.het) })
+                   onChat: { open(.chat) }, onHeti: { openTestadatok(.het) }, onHeted: openAHeted)
         case .naplo:
-            NaploPage(onTab: select)   // S3 (`mezo-r36n9.288.5`)
+            NaploPage(onTab: select, onHeted: openAHeted)   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
             #if DEBUG
             if let v = EdzesFulFixture.asked { EdzesFulFixtureTab(variant: v) } else { edzesTab }
@@ -162,6 +171,10 @@ struct VilagosShell: View {
         }
     }
 
+    private func openAHeted() {
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.35)) { aHeted = true }
+    }
+
     private func openTestadatok(_ start: TDLayerStart) {
         withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.35)) { testadatok = start }
     }
@@ -177,6 +190,12 @@ struct VilagosShell: View {
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { score = k }
         if d.string(forKey: "previewLayer") == "chat" { chat = true }
+        // `-previewAHeted page|reward|empty|offline` opens „A heted” over Ma; `card` / `naplo` show the entry points
+        switch d.string(forKey: "previewAHeted") {
+        case "page", "reward", "empty", "offline": select(.ma); aHeted = true
+        case "naplo": select(.naplo)
+        default: break
+        }
         // `-previewTestadatok page|wizard|het` opens the Testadatok layer over Test; `macard` / `empty` show Ma / Test
         switch d.string(forKey: "previewTestadatok") {
         case "page": select(.test); testadatok = .page

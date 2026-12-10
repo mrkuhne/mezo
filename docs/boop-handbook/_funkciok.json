@@ -2811,12 +2811,14 @@
     "terulet": "Boop és AI",
     "app": "Kész",
     "mit_tud": "Minden éjjel összefoglalja a tegnapi napodat, hétfőnként a hetet, hó elején a hónapot, és ezek is az emlékezetbe kerülnek.",
-    "app_megjegyzes": "Háttérben fut, Boop ezekből emlékszik a múltra; külön képernyőn nem látszanak.",
+    "app_megjegyzes": "A havi összefoglaló „A heted” oldalon, a hónap első hétfőjén látszik.",
     "jegyek": [
-      "mezo-r36n9.10"
+      "mezo-r36n9.10",
+      "mezo-r36n9.320"
     ],
     "kezikonyv": [
-      "10-ai/emlekezet"
+      "10-ai/emlekezet",
+      "10-ai/a-heted"
     ],
     "csomag": "companion"
   },
@@ -2930,11 +2932,15 @@
   "companion-eletesemenyek-kapcsolatok": {
     "cim": "Életesemények és kapcsolatok kezelése",
     "terulet": "Boop és AI",
-    "app": "Nincs még",
+    "app": "Részben kész",
     "mit_tud": "A szerver felismert életesemény-jelölteket ad jóváhagyásra, és a kapcsolati háló elemeit listázni, archiválni és visszaállítani lehet.",
-    "app_megjegyzes": "Az appban nincs jóváhagyó vagy kapcsolat-nézet, így az új életesemény-jelöltek nem kerülnek elfogadásra.",
-    "jegyek": [],
-    "kezikonyv": [],
+    "app_megjegyzes": "Az életesemény-jelöltek „A heted” „Ezt tanultam rólad” paklijában jönnek; kapcsolat-nézet még nincs.",
+    "jegyek": [
+      "mezo-r36n9.320"
+    ],
+    "kezikonyv": [
+      "10-ai/a-heted"
+    ],
     "csomag": "companion"
   },
   "companion-mintak-boop-eszrevette": {
@@ -2942,14 +2948,16 @@
     "terulet": "Boop és AI",
     "app": "Kész",
     "mit_tud": "Éjjel a szerver összefüggéseket keres az adataidban (2026-12-10 óta az óra adataiban és a nap telítettségében is), AI-val hipotéziseket fogalmaz és kritizál, a további napokkal erősíti vagy gyengíti őket; az „Igaz” vagy „Nem rólam szól” döntésed visszamegy.",
-    "app_megjegyzes": "A kezdőlap „Boop észrevette” kártyái ebből jönnek, és a húzással adott döntést az app elküldi.",
+    "app_megjegyzes": "Az új mintákat „A heted” oldalon igaznak, figyelendőnek vagy elvetendőnek jelölöd.",
     "jegyek": [
       "mezo-r36n9.7",
-      "mezo-r36n9.321"
+      "mezo-r36n9.321",
+      "mezo-r36n9.320"
     ],
     "kezikonyv": [
       "10-ai/mintak-es-hipotezisek",
-      "02-ma/boop-eszrevette"
+      "02-ma/boop-eszrevette",
+      "10-ai/a-heted"
     ],
     "csomag": "companion"
   },
@@ -3269,25 +3277,31 @@
   "proactive-het-tanulsagai": {
     "cim": "A hét tanulságai",
     "terulet": "Boop és AI",
-    "app": "Nincs még",
+    "app": "Kész",
     "mit_tud": "A heti áttekintésből tényjelölteket emel ki rólad, amelyek megerősítés után Boop tudásába kerülnek.",
-    "app_megjegyzes": "Az appban nincs hely a tényjelöltek megerősítésére, így ezek most várakoznak.",
-    "jegyek": [],
+    "app_megjegyzes": "„A heted” oldalon az „Ezt tanultam rólad” pakliban erősíted meg őket.",
+    "jegyek": [
+      "mezo-r36n9.320"
+    ],
     "kezikonyv": [
-      "10-ai/tenyek-rolad"
+      "10-ai/tenyek-rolad",
+      "10-ai/a-heted"
     ],
     "csomag": "proactive"
   },
   "proactive-heti-memoar": {
     "cim": "Heti memoár és archívum",
     "terulet": "Boop és AI",
-    "app": "Nincs még",
+    "app": "Kész",
     "mit_tud": "Vasárnaponként rövid, irodalmi hangú történetet ír a hetedről, emlék-hivatkozásokkal, és a korábbiakat archívumban tartja.",
-    "app_megjegyzes": "Az appban nem látszik; a háttérben fut, mert a heti áttekintés alapanyaga.",
+    "app_megjegyzes": "„A heted” oldalon a hét története, a Napló sorából a korábbi hetek is.",
     "jegyek": [
-      "mezo-r36n9.97"
+      "mezo-r36n9.97",
+      "mezo-r36n9.320"
     ],
-    "kezikonyv": [],
+    "kezikonyv": [
+      "10-ai/a-heted"
+    ],
     "csomag": "proactive"
   },
   "proactive-elorejelzesek": {

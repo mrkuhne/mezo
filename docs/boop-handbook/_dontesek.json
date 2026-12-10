@@ -3413,5 +3413,43 @@
     "valasztas": "Kész (időpont, energia), kimaradt (egy hétig pótolható), most nyitott, vagy még előtted (mikortól); koppintásra a válaszok.",
     "miert": "A tulajdonos: lássa, melyik kész és melyik maradt ki.",
     "kovetkezmeny": "A régi öt sávos bejelentkezés kártya megszűnik a Naplóban."
+  },
+  "d-2026-12-10-a-heted-zaras": {
+    "cim": "A heted: a hét lezárása „Kész a hetem” gombbal, az oldal a Napló tetejéről is elérhető",
+    "datum": "2026-12-10",
+    "terulet": [
+      "AI és memória",
+      "Ma",
+      "Napló"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "A hétfői kártya addig marad a Ma oldalon, amíg a „Kész a hetem” gombot meg nem nyomod (legkésőbb vasárnap estig); a megválaszolatlan minták és tények nem akadályozzák, jövő héten visszajönnek. Az oldal egész héten elérhető a Napló tetején álló „A heted” sorból.",
+    "miert": "A tulajdonos: „kész a hetem gomb szerintem is”, a Napló sorra: „mehet oda”.",
+    "kovetkezmeny": "A régi Heti tanulás kártya „Rendben” gombja megszűnik a Ma oldalon."
+  },
+  "d-2026-12-10-a-heted-jatekos": {
+    "cim": "A heted: játékos végigvezetés — paklik, pecsétek, lépéscsík-dokk, sorozat és jutalomképernyő",
+    "datum": "2026-12-10",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "—",
+    "suly": "Közepes",
+    "valasztas": "A minták és a tények lapozható pakliként jönnek, a válasz pecsétet tesz a kártyára és továbblapoz; alul lebegő dokk a Ma oldal lépéscsíkjával, amely válaszonként telik és a végére egyre jobban világít; „A heted röviden” ikonos számcsempék a béna grafikon helyett; a hetek sorozata számlálódik; a zárás után jutalomképernyő a Ma oldal három tárcsájának stílusában (Minták · Rólad · Heti tanulás) és a „Mostantól erre építek” listával. A Heti tanulás átnézése kötelező a zárás előtt.",
+    "miert": "A tulajdonos a szimulátoros minta köreiben: „nagyon egyhangú és unalmas, kell carousel… ikonok, animációk és valami kis gamification reward”, „olyasmit szeretnék ahogy töltődik mint a Ma oldalon a lépés”, „legyen olyan mint a Ma oldalon a három fő karika”, a Heti tanulásra: „muszáj lenne megnézni ahhoz, hogy zárhassam a hetet”. Jóváhagyva: „Jóváhagyom”.",
+    "kovetkezmeny": "A heti sorozat a telefonon számolódik; pontszám, XP vagy jelvénygyűjtés nincs."
+  },
+  "d-2026-12-10-a-heted-eletesemenyek": {
+    "cim": "Az életesemények is az „Ezt tanultam rólad” paklikba kerülnek",
+    "datum": "2026-12-10",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "—",
+    "suly": "Kicsi",
+    "valasztas": "Az éjszaka kiszűrt életesemény-jelöltek (például költözés, új munkahely) ugyanott jelennek meg, mint a tények, közös legfeljebb 5-ös korláttal, Igen · Nem · Pontosítom gombbal.",
+    "miert": "Eddig sehol nem kérdezte meg őket az app, és 30 nap után maguktól törlődtek (kárba ment AI-munka). A tulajdonos: „kerüljön be az ezt tanultam rólad részbe a kérdés”.",
+    "kovetkezmeny": "A tudásháló és a chat háttere újra nő a jóváhagyott eseményekből."
   }
 }

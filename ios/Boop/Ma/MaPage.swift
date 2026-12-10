@@ -13,6 +13,9 @@ struct MaPage: View {
     let onChat: () -> Void
     /// Opens the Heti tanulás page from the Monday card (`mezo-r36n9.288.29`).
     var onHeti: () -> Void = {}
+    /// „A heted” (mezo-r36n9.320): the Monday scene opens the weekly page.
+    var onHeted: () -> Void = {}
+    @Environment(AHetedStore.self) private var aHeted: AHetedStore?
 
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
@@ -76,11 +79,12 @@ struct MaPage: View {
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
+        .task(id: aHeted != nil) { await aHeted?.load() }
         .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .fullScreenCover(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin) } }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
-        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard()
+        .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load()
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
@@ -190,7 +194,7 @@ struct MaPage: View {
     }
 
     private var sections: [MaSection] {
-        maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil,
+        maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
                    rutin: rutinState, hasProblem: problemNote != nil)
     }
 
@@ -210,7 +214,10 @@ struct MaPage: View {
         case .boop:
             if let brief { boopScene(brief) }
         case .tanulas:
-            if let card = testadatok?.card {
+            if let aHeted, aHeted.cardOpen {
+                AHetedMaScene(store: aHeted, onOpen: onHeted).id("heted")
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            } else if let card = testadatok?.card {
                 MaTanulasScene(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
