@@ -239,4 +239,42 @@ class MenuPlannerTest {
             assertThat(p.recipeId()).isNotEqualTo(current.id());
         });
     }
+
+    // ── Macro style (mezo-r36n9.339): the window's own carb share steers the pick ───────────────
+
+    private static RecipeCandidate shaped(String name, SlotKey slot, int kcal, int p, int c, int f) {
+        return new RecipeCandidate(UUID.nameUUIDFromBytes(name.getBytes()), name, slot, new Macros4(kcal, p, c, f),
+            false, 1, Map.of(), null);
+    }
+
+    private static Window ketoLunch() {
+        return new Window(SlotKey.LUNCH, 1, "Ebéd", new Macros4(800, 55, 15, 60), 750, false);
+    }
+
+    @Test
+    void testChoose_shouldPreferRatioFit_whenKcalTies() {
+        RecipeCandidate pasta = shaped("pasta", SlotKey.LUNCH, 800, 30, 120, 20);
+        RecipeCandidate salmon = shaped("salmon", SlotKey.LUNCH, 800, 55, 12, 60);
+        DayBudget day = new DayBudget(MONDAY, MenuPlanner.KIND_REST, null, null, List.of(ketoLunch()));
+
+        MenuWeek m = MenuPlanner.plan(List.of(day), List.of(pasta, salmon), NONE, 4, 0);
+
+        assertThat(m.meals()).singleElement().satisfies(p -> assertThat(p.name()).isEqualTo("salmon"));
+    }
+
+    @Test
+    void testRatioFits_shouldRejectCarbHeavyRecipe_inAKetoWindow() {
+        assertThat(MenuPlanner.ratioFits(shaped("pasta", SlotKey.LUNCH, 800, 30, 120, 20), ketoLunch())).isFalse();
+        assertThat(MenuPlanner.ratioFits(shaped("salmon", SlotKey.LUNCH, 800, 55, 12, 60), ketoLunch())).isTrue();
+    }
+
+    @Test
+    void testChoose_shouldStillFillSlot_whenNothingFits() {
+        RecipeCandidate pasta = shaped("pasta", SlotKey.LUNCH, 800, 30, 120, 20);
+        DayBudget day = new DayBudget(MONDAY, MenuPlanner.KIND_REST, null, null, List.of(ketoLunch()));
+
+        MenuWeek m = MenuPlanner.plan(List.of(day), List.of(pasta), NONE, 4, 0);
+
+        assertThat(m.meals()).singleElement().satisfies(p -> assertThat(p.name()).isEqualTo("pasta"));
+    }
 }
