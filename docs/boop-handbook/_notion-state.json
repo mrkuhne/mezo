@@ -4876,7 +4876,7 @@
     },
     "kezikonyv:08-adatok/13-testadatok-celok": {
       "page_id": "4308968e-752b-8199-a48c-dab6c2db42c5",
-      "hash": "ae1101d8247f"
+      "hash": "f6e77b2614b2"
     },
     "funkciok:train-mezociklus-eletut": {
       "page_id": "4308968e-752b-81fd-9904-fa911f4c61a1",
@@ -5169,6 +5169,14 @@
     "kiadasok:e0de8556d": {
       "page_id": "4328968e-752b-8197-98fd-dc506ad477de",
       "hash": "8d031b5e6ce2"
+    },
+    "jegyek:mezo-r36n9.341": {
+      "page_id": "4328968e-752b-81f4-9726-fd42a53a1bd4",
+      "hash": "f96204eb8b7f"
+    },
+    "kiadasok:d43430195": {
+      "page_id": "4328968e-752b-81d9-b8e3-eea1f2687dd8",
+      "hash": "61a1f6ef6ac5"
     }
   }
 }
