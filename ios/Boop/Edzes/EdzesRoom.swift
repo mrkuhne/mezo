@@ -288,7 +288,11 @@ struct EdzesRoom: View {
                                   substitutes: { await store.substitutes(for: $0) },
                                   markMissing: { await store.markMissing($0) },
                                   undoMissing: { await store.undoMissing($0) },
-                                  setDiscomfort: { on, id in await store.setDiscomfort(on, exerciseId: id) }),
+                                  setDiscomfort: { on, id in await store.setDiscomfort(on, exerciseId: id) },
+                                  records: {
+                                      await store.loadRecords()
+                                      if case .loaded(let r) = store.recordsLoad { return r } else { return [] }
+                                  }),
                               gymSheet: { AnyView(GymSheet(store: store, hue: hue)) })
             }
         }
