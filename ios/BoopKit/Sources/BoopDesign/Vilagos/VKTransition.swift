@@ -25,6 +25,8 @@ public extension View {
     func vkZoomScope(_ ns: Namespace.ID) -> some View { environment(\.vkZoom, ns) }
 
     /// Marks a card as the place its page zooms out of (and back into). `id` must equal the page's `vkZoomPage` id.
+    /// The clip shape stays on the card while it is on screen: keep `radius` at most half the card's shorter side
+    /// (a larger radius degenerates the rounded rectangle and hides the card — mezo-r36n9.358 follow-up).
     func vkZoomSource<ID: Hashable>(_ id: ID, radius: CGFloat = VK.cardRadius) -> some View {
         modifier(VKZoomSource(id: AnyHashable(id), radius: radius))
     }
