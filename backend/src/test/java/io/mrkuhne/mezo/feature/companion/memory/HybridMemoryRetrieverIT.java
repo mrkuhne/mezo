@@ -236,6 +236,21 @@ class HybridMemoryRetrieverIT extends AbstractIntegrationTest {
                 .first().isEqualTo(hit);
     }
 
+    /** mezo-r36n9.371: a chat sentence of 10+ words used to score EVERY active item with trigram
+     *  similarity (score > 0 lets almost anything through, 348 ms in production). The query now prunes
+     *  by OR-ed content keywords or word similarity before scoring: unrelated memories stay out. */
+    @Test
+    void testLexicalRetrieve_shouldPruneToKeywordOrWordMatches_whenAChatSentenceIsLong() {
+        UUID owner = databasePopulator.populateUser("hybrid-lexical-prune@test.local");
+        UUID hit = item(owner, "journal_entry", "Rosszul aludtam a héten, fáradt voltam edzés előtt.", AS_OF.minusDays(2), 1);
+        item(owner, "journal_entry", "Napsütéses délután a parkban sétáltam a kutyával.", AS_OF.minusDays(1), 0);
+
+        assertThat(lexical.retrieve(input(owner, null,
+                "hogyan aludtam az utóbbi hetekben és mit csináljak hogy jobban pihenjek edzés előtt")))
+                .extracting(MemoryCandidate::sourceId)
+                .containsExactly(hit);
+    }
+
     /** The same shaping on the facts retriever (same FTS + trigram scoring, same dump queries). */
     @Test
     void testFactRetrieve_shouldStillMatch_whenTheQueryIsALongContextDump() {
