@@ -675,3 +675,13 @@ Ezzel a jóváhagyással a terv végig lefut, közben nem kérdezek:
    napi „Igen/Nem” mellett egy koppintással kérdezze meg az értéket is (például alvásminőség 1–10). Ez egy plusz sor a
    kártyán, de így lesz eredmény. Ha nem kéred, Boop csak olyan értékre javasol kísérletet, amire elég adatod van, és
    ritkábban fog javasolni.
+
+## Owner answers (2026-12-10, plan OK)
+
+Owner: „Mehet, mindkét ajánlással” — the plan, the „Amire most adsz engedélyt” list and both recommendations:
+1. **All seven experts are visible** (Drill and Antropológus included), each with its own sky and glossy object; the page
+   header says „Hét szakértő figyel rád”. Applies to S1 Task 5 (expert table) and every card.
+2. **The experiment card asks for the missing measurement**: when day d+1 has no value for the experiment's measured
+   value, the tick card shows one extra one-tap row for it (e.g. alvásminőség 1–10, energia 1–10; sleep hours as a
+   stepper) and stores it through the normal check-in/measurement path. Applies to S2 Task 5 (and the S2 server task
+   that accepts the tick: accept an optional value). This overrides the plan's earlier default „no”.
