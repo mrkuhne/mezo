@@ -169,8 +169,24 @@ private func testWeight(_ w: WeightReading, problem: Bool, age: String?) -> Test
         return w.targetKg.map { "Cél: \(testKg($0)) kg · \(word)" } ?? "Rutin: \(word)"
     }() : nil
     let note: String? = problem && w.trendKg == nil ? "A súlyodat most nem érem el." : age.map { "\($0) adat, nincs net" }
+    let delta: String? = {
+        guard let kg = w.latestKg, let t = w.trendKg else { return nil }
+        let d = ((kg - t) * 10).rounded() / 10
+        if d == 0 { return "pont a trenden" }
+        return (d > 0 ? "+" : "−") + testNum(abs(d)) + " kg a trendhez"
+    }()
+    let when: String? = w.latestKg == nil ? nil : w.lastWeighInDaysAgo.map { $0 <= 0 ? "Ma mérve" : ($0 == 1 ? "Tegnap mérve" : "\($0) napja mérve") }
+    let toGoal: String? = {
+        guard w.hasSeason, let target = w.targetKg, let k = w.trendKg else { return nil }
+        // Signed by the course: past the goal (under it on a cut, over it on a bulk) counts as reached.
+        let left = switch w.course { case .cut: k - target; case .bulk: target - k; case .maintain: abs(k - target) }
+        let r = (left * 10).rounded() / 10
+        return r < 0.1 ? "Elérted a célt" : "Még \(testNum(r)) kg a célig"
+    }()
+    let up: Bool? = w.kgPerWeek.flatMap { abs($0) < 0.05 ? nil : $0 > 0 }
     return .init(kg: w.trendKg.map { testNum($0) }, pace: pace, paceColor: color, goal: goal, series: w.series,
-                 lastWeighIn: w.lastWeighInDaysAgo.map(testAge), note: note)
+                 lastWeighIn: w.lastWeighInDaysAgo.map(testAge), paceUp: up, latestKg: w.latestKg.map { testNum($0) },
+                 latestWhen: when, latestDelta: delta, toGoal: toGoal, note: note)
 }
 
 private func testGroups(_ i: BodyInputs, load: TestLoad) -> [TestState.Group] {

@@ -3221,5 +3221,31 @@
     "valasztas": "A Rutin varázslóban külön lépés választja az étrendstílust: reális, gyakori lehetőségek (nem csak keto), Boop javaslatával; ha kevés az illő recept, Boop ír hozzád. Az irány a Carbon / MacroFactor-féle megközelítés.",
     "miert": "A makróarány is a Rutiné; a legtöbb ember nem keto-t eszik, és a recept is az arányhoz kell, hogy illjen.",
     "kovetkezmeny": "Az Étrend-beállításban a makróprofil olvasható marad, a módosítás a Rutinban történik; a zsír alsó határa 0,6 g/ttkg lett."
+  },
+  "d-2026-12-10-suly-trend-naptar": {
+    "cim": "A súlytrend a naptárat követi, egyhetes tempóval",
+    "datum": "2026-12-10",
+    "suly": "Közepes",
+    "terulet": [
+      "Súly",
+      "Terv"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A trend minden mérésnél az előző óta eltelt napok szerint lép, egy hét alatt feleződik; egy mérés legfeljebb félútig húzza el (hosszú kihagyás után).",
+    "miert": "A tulajdonos mérése és az app által mutatott szám között kb. 2,5 kg volt a különbség: a régi trend mérésenként lépett, 2–3 naponta mérve kb. három hetet késett. A gyors, egyhetes tempót választotta (a lassabb 10 és 14 napos változat helyett).",
+    "kovetkezmeny": "Az ütemterv, a heti tempó és a gyors fogyás jelzése is gyorsabban reagál."
+  },
+  "d-2026-12-10-suly-kartya": {
+    "cim": "A súlykártyán a cél, a trend és a mai mérés — grafikon nélkül",
+    "datum": "2026-12-10",
+    "suly": "Kicsi",
+    "terulet": [
+      "Súly",
+      "Apple Health és adatok"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Felül nagyban a cél, alatta két egyforma mező (Trend, Ma mérve), alatta a még hátralévő kilók, végül a gombok; a grafikon kikerült.",
+    "miert": "A tulajdonos három próbaváltozat után így döntött: lássa egyszerre a trendet és a mai mérést, és hogy jó irányba megy-e a célhoz képest.",
+    "kovetkezmeny": "A Rutinban is a trend és a mai mérés áll a „most X kg” helyett."
   }
 }

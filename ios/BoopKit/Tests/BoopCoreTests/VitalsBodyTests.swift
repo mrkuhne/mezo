@@ -126,6 +126,29 @@ struct VitalsBodyTests {
         #expect(r.verdict == .neutral)   // no season = holding
     }
 
+    @Test func weightReadingLatestIsTheDayMean_whenTwoWeighInsSameDay() {
+        let logs = [SulyLog(id: "a", date: Self.day(5), kg: 78.0), SulyLog(id: "b", date: Self.day(0), kg: 81.0),
+                    SulyLog(id: "c", date: Self.day(0), kg: 82.0)]
+        let snap = SulySnapshot(season: nil, trend: nil, logs: logs, fatPct: [], leanKg: [], fetchedAt: Date())
+        let r = weightReading(snap, today: "2026-12-07")
+        #expect(r.latestKg == 81.5)
+        #expect(r.lastWeighInDaysAgo == 0)
+    }
+
+    @Test func weightReadingLatestIsThreeDaysBack_whenNoNewerWeighIn() {
+        let snap = SulySnapshot(season: nil, trend: nil, logs: [SulyLog(id: "a", date: Self.day(3), kg: 82.1)],
+                                fatPct: [], leanKg: [], fetchedAt: Date())
+        let r = weightReading(snap, today: "2026-12-07")
+        #expect(r.latestKg == 82.1)
+        #expect(r.lastWeighInDaysAgo == 3)
+    }
+
+    @Test func weightReadingLatestIsNil_whenNoLogs() {
+        let snap = SulySnapshot(season: nil, trend: nil, logs: [], fatPct: [], leanKg: [], fetchedAt: Date())
+        #expect(weightReading(snap, today: "2026-12-07").latestKg == nil)
+        #expect(weightReading(nil, today: "2026-12-07").latestKg == nil)
+    }
+
     // MARK: summary
 
     static func reading(_ kind: VitalKind, today: Double?, normal: ClosedRange<Double>?) -> VitalReading {

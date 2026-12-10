@@ -65,11 +65,11 @@ class WeightTrendServiceIT extends AbstractIntegrationTest {
         // Perfectly linear input: 84.0 → 82.5 over 22 daily weigh-ins (days 0..21, span 21d).
         // Input slope = -1.5 kg / 21 d × 7 = -0.5 kg/week.
         //
-        // A 10-day-half-life EWMA lags hard over a window this short: roughly half the window is
-        // warm-up where the trend has not yet caught the true slope, so the OLS slope of the EWMA
-        // is attenuated to ~half the input rate. The deterministic, hand-reproducible answer for
-        // this exact series is -0.253 kg/week (α = 1 − 0.5^(1/10) ≈ 0.066967, EWMA seeded at the
-        // first point, OLS over all 22 trend points). We assert that exact value (tight band) — it
+        // A 7-day-half-life EWMA still lags over a window this short: the first part of the window
+        // is warm-up where the trend has not yet caught the true slope, so the OLS slope of the EWMA
+        // is attenuated. The deterministic, hand-reproducible answer for this exact daily series is
+        // -0.311 kg/week (α = 1 − 0.5^(1/7) ≈ 0.094276 per one-day gap, EWMA seeded at the first
+        // point, OLS over all 22 trend points). We assert that exact value (tight band) — it
         // is the engine's ground truth, and the attenuation vs the -0.5 input is itself the point:
         // the rate the engine reports is the trend's own slope, never the raw input slope.
         double perDay = -1.5 / 21.0;
@@ -83,11 +83,11 @@ class WeightTrendServiceIT extends AbstractIntegrationTest {
         assertThat(trend.getEwmaSeries()).hasSize(22);
         // EWMA lags a falling series, so the latest trend sits ABOVE the raw last weigh-in (82.5).
         assertThat(trend.getLatestTrendKg().doubleValue()).isGreaterThan(82.5).isLessThan(83.5);
-        // Hand-computed EWMA-OLS slope for this series: -0.253 kg/week (attenuated from the -0.5
-        // input by the 10-day-half-life lag). Negative, attenuated, deterministic.
-        assertThat(trend.getWeeklyRateKgPerWeek().doubleValue()).isCloseTo(-0.253, within(0.02));
+        // Hand-computed EWMA-OLS slope for this series: -0.311 kg/week (attenuated from the -0.5
+        // input by the 7-day-half-life lag). Negative, attenuated, deterministic.
+        assertThat(trend.getWeeklyRateKgPerWeek().doubleValue()).isCloseTo(-0.311, within(0.02));
         assertThat(trend.getWeeklyRateKgPerWeek().doubleValue()).isNegative().isGreaterThan(-0.5);
-        // weeklyRatePct = weeklyRate / latestTrend × 100; ~-0.253 / ~83 → roughly -0.3 %.
+        // weeklyRatePct = weeklyRate / latestTrend × 100; ~-0.311 / ~83 → roughly -0.3 %.
         assertThat(trend.getWeeklyRatePctPerWeek().doubleValue()).isNegative().isGreaterThan(-1.0);
         // 22 logs over a 21-day span at 7/week → full sufficiency.
         assertThat(trend.getDataSufficiency()).isEqualTo(DataSufficiencyEnum.FULL);
@@ -105,11 +105,47 @@ class WeightTrendServiceIT extends AbstractIntegrationTest {
         WeightTrendResponse trend = service.computeTrend(user);
 
         double latestEwma = trend.getLatestTrendKg().doubleValue();
-        // Raw last weigh-in is 90.0; EWMA on the spike day ≈ 0.067·90 + 0.933·80.67 ≈ 81.3.
+        // Raw last weigh-in is 90.0; EWMA on the spike day ≈ 0.094·90 + 0.906·80 ≈ 80.94.
         // Smoothing must strongly attenuate the spike: the EWMA is far below the raw value …
         assertThat(90.0 - latestEwma).isGreaterThan(5.0);
         // … and stays anchored near the 80.0 baseline rather than chasing the outlier.
         assertThat(latestEwma).isLessThan(82.0).isGreaterThan(80.0);
+    }
+
+    @Test
+    void testComputeTrend_shouldStepByElapsedDays_whenWeighInsTwoDaysApart() {
+        UUID user = databasePopulator.populateUser("gap2@test.local");
+        weightLogPopulator.createWeightLog(user, START, new BigDecimal("80.00"));
+        weightLogPopulator.createWeightLog(user, START.plusDays(2), new BigDecimal("82.00"));
+
+        WeightTrendResponse trend = service.computeTrend(user);
+
+        // α = 1 − 0.5^(2/7) ≈ 0.1796 → 80 + 0.1796·2 ≈ 80.359: the gap counts as two days, not one step.
+        assertThat(trend.getLatestTrendKg().doubleValue()).isCloseTo(80.359, within(0.01));
+    }
+
+    @Test
+    void testComputeTrend_shouldEqualOneDayStep_whenDailyWeighIns() {
+        UUID user = databasePopulator.populateUser("daily@test.local");
+        weightLogPopulator.createWeightLog(user, START, new BigDecimal("80.00"));
+        weightLogPopulator.createWeightLog(user, START.plusDays(1), new BigDecimal("81.00"));
+
+        WeightTrendResponse trend = service.computeTrend(user);
+
+        // α = 1 − 0.5^(1/7) ≈ 0.0943 → 80.094.
+        assertThat(trend.getLatestTrendKg().doubleValue()).isCloseTo(80.094, within(0.01));
+    }
+
+    @Test
+    void testComputeTrend_shouldCapStepAtHalf_whenLongGap() {
+        UUID user = databasePopulator.populateUser("gap30@test.local");
+        weightLogPopulator.createWeightLog(user, START, new BigDecimal("80.00"));
+        weightLogPopulator.createWeightLog(user, START.plusDays(30), new BigDecimal("90.00"));
+
+        WeightTrendResponse trend = service.computeTrend(user);
+
+        // Uncapped α would be 1 − 0.5^(30/7) ≈ 0.95; the 0.5 cap moves the trend exactly halfway.
+        assertThat(trend.getLatestTrendKg().doubleValue()).isCloseTo(85.0, within(0.001));
     }
 
     @Test

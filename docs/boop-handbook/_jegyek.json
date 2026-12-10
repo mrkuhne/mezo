@@ -4082,5 +4082,17 @@
     ],
     "mit_kapsz": "A Rutin varázslóba új lépés került, „Milyen arányban eszel?”: hat étrendstílus (kiegyensúlyozott, magas fehérje, sportolói, kevesebb szénhidrát, keto, egyéni), Boop javaslatával és „miért” sorral, grammokkal egy átlagos napodra. A heti menü az arányhoz illő recepteket részesíti előnyben, és ha kevés a megfelelő recept, Boop ír hozzád néhányat. Az Étrend-beállításban a makróprofil innentől csak olvasható, a Rutinban módosítod.",
     "munkamenet": "quizzical-pasteur-fabb87"
+  },
+  "mezo-r36n9.337": {
+    "cim": "A trend a naptárat követi, és a súlykártyán a mai mérés is látszik",
+    "tipus": "Fejlesztés",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Súly",
+      "Apple Health és adatok"
+    ],
+    "mit_kapsz": "A súlytrend egyhetes tempóval, naptár szerint követ, így 2–3 naponta mérve sem késik heteket. A Test fül súlykártyáján felül a célod, alatta a Trend és a „Ma mérve” egymás mellett, és hogy mennyi van még hátra; a Rutinban is ott a mai mérés, a Forma oldal nyila pedig helyesen mutat.",
+    "session": "Súlytrend és mai mérés",
+    "szulo": "mezo-r36n9"
   }
 }

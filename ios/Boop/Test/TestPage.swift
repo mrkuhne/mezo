@@ -310,7 +310,8 @@ struct TestSleepCard: View {
     }
 }
 
-/// The Súly lead card: trend weight, the weekly pace against the season's goal, thirty days of weigh-ins.
+/// The Súly lead card (owner-approved spike v3, mezo-r36n9.337): the goal on top, the trend and the latest weigh-in
+/// side by side, how far the goal still is, the two actions. No chart.
 struct TestWeightCard: View {
     let weight: TestState.Weight
     let onOpen: () -> Void
@@ -318,35 +319,46 @@ struct TestWeightCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var label: String {
-        var parts: [String] = ["Súly: " + (weight.kg.map { "\($0) kilogramm" } ?? "nincs mérés")]
-        if let p = weight.pace { parts.append(p) }
-        if let l = weight.lastWeighIn { parts.append("utolsó mérés \(l)") }
+        var parts: [String] = []
         if let g = weight.goal { parts.append(g) }
+        parts.append("trend " + (weight.kg.map { "\($0) kilogramm" } ?? "nincs még"))
+        if let p = weight.pace { parts.append(p) }
+        if let w = weight.latestWhen, let kg = weight.latestKg { parts.append("\(w) \(kg) kilogramm") }
+        if let d = weight.latestDelta { parts.append(d) }
+        if let t = weight.toGoal { parts.append(t) }
         if let n = weight.note { parts.append(n) }
-        return parts.joined(separator: ", ")
+        return "Súly. " + parts.joined(separator: ", ")
     }
-
-    private var trailing: String? { typeSize.isAccessibilitySize ? nil : weight.lastWeighIn }
 
     var body: some View {
         VKTintCard(hue: VK.terheles2) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
                 Button(action: onOpen) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        VKGlossCardHead(symbol: "scalemass.fill", art: "ikon-weight", hue: VK.terheles2, title: "Súly", trailing: trailing)
-                        TestFiguresAndChart {
-                            VStack(alignment: .leading, spacing: 6) {
-                                if let kg = weight.kg { VKNumber(kg, unit: "kg") }
-                                else { Text("Nincs mérés").font(.title2.weight(.semibold)).foregroundStyle(VK.ink3) }
-                                if let p = weight.pace { Text(p).font(.subheadline.weight(.semibold)).foregroundStyle(weight.paceColor) }
-                                if let g = weight.goal { Text(g).font(.footnote).foregroundStyle(VK.ink3) }
-                                if let n = weight.note { Text(n).font(.footnote).foregroundStyle(VK.ink3) }
-                            }
-                        } chart: {
-                            if weight.series.count > 1 {
-                                VKGlowLine(values: weight.series.map { Optional($0) }, band: nil, hue: VK.terheles2)
+                    VStack(alignment: .leading, spacing: 16) {
+                        VKGlossCardHead(symbol: "scalemass.fill", art: "ikon-weight", hue: VK.terheles2, title: "Súly", trailing: nil)
+                        if let g = weight.goal {
+                            Text(g).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if weight.kg == nil && weight.latestKg == nil {
+                            Text("Nincs mérés").font(.title2.weight(.semibold)).foregroundStyle(VK.ink3)
+                        } else {
+                            if typeSize.isAccessibilitySize {
+                                VStack(spacing: 10) { trendTile; scaleTile }
+                            } else {
+                                ViewThatFits(in: .horizontal) {
+                                    HStack(alignment: .top, spacing: 10) { trendTile; scaleTile }
+                                    VStack(spacing: 10) { trendTile; scaleTile }
+                                }
                             }
                         }
+                        if let t = weight.toGoal {
+                            HStack(spacing: 8) {
+                                Image(systemName: "flag.checkered").font(.headline).foregroundStyle(VK.terheles2).accessibilityHidden(true)
+                                Text(t).font(.headline).foregroundStyle(VK.ink)
+                            }
+                        }
+                        if let n = weight.note { Text(n).font(.footnote).foregroundStyle(VK.ink3) }
                     }
                     .contentShape(Rectangle())
                 }
@@ -358,6 +370,42 @@ struct TestWeightCard: View {
                 TestActionRow(primary: "Súly részletei", onPrimary: onOpen, secondary: "Mérés rögzítése", onSecondary: onLog)
             }
         }
+    }
+
+    /// The trend: what the plan reads, lit in the card's hue.
+    private var trendTile: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Trend").font(.caption.weight(.bold)).textCase(.uppercase).tracking(1).foregroundStyle(VK.terheles2)
+            if let kg = weight.kg { VKNumber(kg, unit: "kg", font: .system(.title, design: .rounded).weight(.semibold)) }
+            else { Text("még tanul").font(.title3.weight(.semibold)).foregroundStyle(VK.ink3) }
+            if let p = weight.pace {
+                HStack(spacing: 4) {
+                    if let up = weight.paceUp {
+                        Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.caption.weight(.heavy)).accessibilityHidden(true)
+                    }
+                    Text(p).font(.footnote.weight(.semibold))
+                }
+                .foregroundStyle(weight.paceColor)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.terheles2.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(VK.terheles2.opacity(0.35), lineWidth: 1))
+    }
+
+    /// The scale: the latest weigh-in, quiet, with how far it sits from the trend.
+    private var scaleTile: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(weight.latestWhen ?? "Mérleg").font(.caption.weight(.bold)).textCase(.uppercase).tracking(1).foregroundStyle(VK.ink3)
+            if let kg = weight.latestKg { VKNumber(kg, unit: "kg", font: .system(.title, design: .rounded).weight(.semibold)) }
+            else { Text("nincs mérés").font(.title3.weight(.semibold)).foregroundStyle(VK.ink3) }
+            if let d = weight.latestDelta { Text(d).font(.footnote).foregroundStyle(VK.ink2) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(0.05)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(VK.fg.opacity(0.10), lineWidth: 1))
     }
 }
 

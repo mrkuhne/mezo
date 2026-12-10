@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.goal.engine;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -161,7 +162,10 @@ public record GoalEngineProperties(
 
     /** EWMA smoothing tunables for the weight-trend engine. */
     public record Ewma(
-        @NotNull @Min(10) @Max(14) Integer halfLifeDays // 10 — research band 10–14
+        // 7 — calendar-day half-life (owner 2026-12-10: Hacker's Diet 10 %/day ≈ 6.6 d)
+        @NotNull @Min(5) @Max(14) Integer halfLifeDays,
+        // 0.5 — one reading after a long gap moves the trend at most halfway
+        @NotNull @Positive @DecimalMax("1.0") Double maxStepWeight
     ) {
     }
 

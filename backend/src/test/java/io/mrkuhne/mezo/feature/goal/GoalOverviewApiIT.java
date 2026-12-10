@@ -132,8 +132,10 @@ class GoalOverviewApiIT extends ApiIntegrationTest {
         UUID owner = ownerId();
         GoalEntity goal = goalPopulator.createGoalFull(
             owner, today.minusWeeks(2), today.plusWeeks(6), prescription(), 4, "06:30", "22:30");
+        // A week apart, 0.1 kg down: with the time-based trend (7-day half-life, mezo-r36n9.337) that is a slow
+        // cut, so the course is off track (a 1 kg drop now reads as the planned pace).
         weightLogPopulator.createWeightLog(owner, today.minusDays(7), new BigDecimal("84.20"));
-        weightLogPopulator.createWeightLog(owner, today, new BigDecimal("83.20"));
+        weightLogPopulator.createWeightLog(owner, today, new BigDecimal("84.10"));
         MesocycleEntity meso = trainPopulator.createMesocycle(owner, "Shoulder & Back", "active");
         linkPopulator.createLink(owner, goal.getId(), "mesocycle", meso.getId(), 1, 6);
         trainPopulator.createScheduleSlot(

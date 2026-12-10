@@ -387,7 +387,8 @@ struct AreaRoom: View {
         NKStatRow([
             NKStat(value: c.score.map { "\($0)" }, target: "100", label: "ma", hot: true),
             NKStat(value: brief.day.weight.map { String(format: "%.1f", $0.kg) }, unit: "kg", label: "testsúly",
-                   trend: brief.day.weight.map { $0.trendKg > 0.05 ? 1 : ($0.trendKg < -0.05 ? -1 : 0) } ?? 0),
+                   // The scale against the trend (mezo-r36n9.337; it compared the trend's kilograms to ±0,05 and always pointed up).
+                   trend: brief.day.weight.map { w in let d = w.kg - w.trendKg; return d > 0.1 ? 1 : (d < -0.1 ? -1 : 0) } ?? 0),
             NKStat(value: brief.nightsKnown > 0 ? "\(brief.nightsKnown)" : nil, unit: "éjszaka", label: "amit már ismerek"),
         ], hue: hue)
         NKBare("MI HAT RÁ MA", hue: hue) { NKRowList(otherAreas, hue: hue) }

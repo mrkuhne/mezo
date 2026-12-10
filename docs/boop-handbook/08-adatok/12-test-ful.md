@@ -19,9 +19,12 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
   magasabb, HRV alacsonyabb a szokásosnál”), mellette egy számlap („7/9 normál”, ugyanaz a számlap, mint a pontszámoknál) és piros címkék az eltérőkről.
 - **Alvás:** a tegnap éjszaka hossza, lefekvés–ébredés, az Alvás pontszám, és 14 éjszaka oszlopokban a szokásos
   sávod előtt. „Éjszaka részletei” az alvás lapját nyitja, „Kézi rögzítés” egy éjszaka kézi beírását.
-- **Súly:** a súlytrend, a heti tempó és az évad célja. A tempó zöld, ha a célod felé haladsz (fogyásnál lefelé,
-  izomépítésnél felfelé), piros, ha távolodsz tőle, szürke súlytartásnál vagy évad nélkül. „Súly részletei” a Súly
-  oldalt nyitja, „Mérés rögzítése” egy mérés kézi beírását.
+- **Súly:** felül nagyban a célod („Cél: 78 kg · fogyás”, például), alatta két egyforma mező: a **Trend** (kiemelve, a heti
+  tempóval és nyíllal — zöld, ha a célod felé haladsz, piros, ha távolodsz, szürke súlytartásnál vagy évad nélkül) és
+  a **Ma mérve** (vagy „Tegnap mérve”, „3 napja mérve”: a legutóbbi mérés napjának súlya, és mennyivel van a trend
+  fölött vagy alatt). Alattuk: „Még 2,1 kg a célig” (vagy „Elérted a célt”). Évad nélkül a cél és a hátralévő sor
+  elmarad. Nagy betűméretnél a két mező egymás alá kerül. „Súly részletei” a Súly oldalt nyitja, „Mérés rögzítése”
+  egy mérés kézi beírását.
 - **Csoportok:** Testösszetétel (testzsír, izomtömeg) · Szív és légzés (nyugalmi pulzus, HRV, légzésszám,
   véroxigén) · Erőnlét és hőmérséklet (csuklóhőmérséklet, VO₂max). Minden kártyán a mai (vagy utolsó) érték, egy
   görbe a szokásos sávval, és egy állapot: „Normál tartomány”, „A szokásosnál jobb”, „Magasabb/Alacsonyabb a
@@ -45,6 +48,8 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
 - Egészség-engedély nélkül a fejrész „Kapcsold össze” gombbal az összekapcsolást kínálja.
 
 ## Miért így
+- A tulajdonos döntése (2026-12-10): a súlykártyán a trend mellett a mai mérés is látszik, felül a cél, grafikon
+  nélkül — a trend egyedül félrevezető volt (például 80,0 kg mérés mellett 77,5 kg-ot mutatott).
 - A tulajdonos döntése (2026-12-07): elöl az alvás és a súly; a súly színe a célhoz igazodik; a szokásos sáv
   30 napos, mint a Ma oldal pontszámainál, hogy a két oldal ne mondjon ellent egymásnak.
 - Az Apple, a Whoop és a Bevel is a saját sávodhoz méri az értékeket; a „két jel együtt” szabály az Apple Vitals

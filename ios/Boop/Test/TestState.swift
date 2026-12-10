@@ -29,6 +29,11 @@ struct TestState {
         let goal: String?               // „Cél: 78 kg · fogyás"
         let series: [Double]            // the trend, 30 days
         let lastWeighIn: String?        // „ma" / „3 napja"
+        var paceUp: Bool? = nil         // the trend's direction, for the arrow; nil = flat
+        var latestKg: String? = nil     // the scale on the latest weigh-in day „81,6"
+        var latestWhen: String? = nil   // „Ma mérve" / „Tegnap mérve" / „3 napja mérve"
+        var latestDelta: String? = nil  // „+1,3 kg a trendhez" / „pont a trenden"
+        var toGoal: String? = nil       // „Még 2,1 kg a célig" / „Elérted a célt" (season only)
         let note: String?               // offline age / unreachable
     }
     struct Metric: Identifiable {
