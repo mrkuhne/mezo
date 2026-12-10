@@ -27,6 +27,7 @@ struct ChatAttachSheet: View {
     /// nil where the phone has no camera (the row is not shown).
     let onCamera: (() -> Void)?
     let onGallery: () -> Void
+    var onFile: () -> Void = {}
     let onMeal: () -> Void
 
     var body: some View {
@@ -35,10 +36,11 @@ struct ChatAttachSheet: View {
                 .accessibilityAddTraits(.isHeader)
             if let onCamera { row("kaja-ikon-photo", "Fotó", onCamera) }
             row("kaja-ikon-gallery", "Galéria", onGallery)
+            row("kaja-ikon-file", "Fájl", onFile)
             row("kaja-meal-main", "Étel rögzítése", onMeal)
         }
         .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 8)
-        .presentationDetents([.height(300)])
+        .presentationDetents([.height(370)])
         .presentationDragIndicator(.visible)
     }
 

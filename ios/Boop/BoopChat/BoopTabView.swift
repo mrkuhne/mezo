@@ -82,6 +82,10 @@ struct BoopTabView: View {
     @State private var galleryOpen = false
     @State private var photos: [ChatPickedPhoto] = []
     @State private var viewer: PhotoViewing?
+    // mezo-r36n9.314: a file with a question
+    @State private var file: ChatPickedFile?
+    @State private var fileImporterOpen = false
+    @State private var fileViewer: FileViewing?
     @FocusState private var typing: Bool
 
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
@@ -128,7 +132,8 @@ struct BoopTabView: View {
                              followUpsShown: followUpScroll.shown, busy: chat?.answering == true, recording: recording, transcribing: transcribing,
                              micAvailable: micAvailable, micUsable: ritmus?.recorder != nil, typing: $typing,
                              onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: { attachOpen = true },
-                             photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) })
+                             photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) },
+                             file: file.map(ChatFileShown.init), onRemoveFile: { file = nil })
             }
             .keepsKeyboard()
             .padding(.bottom, typing ? 8 : 20)
@@ -153,6 +158,7 @@ struct BoopTabView: View {
                 onCamera: PhotoCapture.cameraAvailable && photos.count < ChatPhotoPrep.maxPerQuestion
                     ? { attachOpen = false; cameraOpen = true } : nil,
                 onGallery: { attachOpen = false; if roomForPhotos > 0 { galleryOpen = true } else { toast = Self.photoLimitLine } },
+                onFile: { attachOpen = false; fileImporterOpen = true },
                 onMeal: { attachOpen = false; openCapture() })
         }
         .fullScreenCover(isPresented: $cameraOpen) {
@@ -160,6 +166,16 @@ struct BoopTabView: View {
                 .ignoresSafeArea()
         }
         .photoLibrary(isPresented: $galleryOpen, limit: roomForPhotos) { picked in addPhotos(picked) }
+        .fileImporter(isPresented: $fileImporterOpen, allowedContentTypes: ChatFileTypes.all) { result in
+            switch result {
+            case .success(let url):
+                do { file = try ChatPickedFile.make(url: url) } catch { toast = ChatFileTypes.line(for: error) }
+            case .failure: toast = ChatFileTypes.line(for: ChatFileError.unreadable)
+            }
+        }
+        .sheet(item: $fileViewer) { v in
+            ChatFilePreview(url: v.url) { fileViewer = nil }.ignoresSafeArea()
+        }
         .fullScreenCover(item: $viewer) { v in
             ChatPhotoViewer(photos: v.photos, index: v.index) { viewer = nil }
         }
@@ -177,6 +193,8 @@ struct BoopTabView: View {
             }
             switch UserDefaults.standard.string(forKey: "previewDetail") {
             case "chatAttach": attachOpen = true
+            case "chatFilePick": file = ChatFileSamples.lelet; input = "Mit gondolsz erről a leletről?"
+            case "chatFileSent": file = ChatFileSamples.lelet; input = "Mit gondolsz erről a leletről?"; send()
             case "chatPhotoPick": addSamples(3); input = "Jó ez így edzés előtt?"
             case "chatPhotoSent":
                 for data in ChatPhotoSamples.all.prefix(2).compactMap({ $0.jpegData(compressionQuality: 0.9) }) {
@@ -325,6 +343,9 @@ struct BoopTabView: View {
 
     private func mine(_ m: ChatMessage, _ chat: ChatStore2) -> some View {
         VStack(alignment: .trailing, spacing: 6) {
+            if let sent = m.file {
+                HStack { Spacer(minLength: 50); ChatFileCard(file: ChatFileShown(sent), onOpen: { openFile(sent, chat) }) }
+            }
             if !m.photos.isEmpty {
                 HStack {
                     Spacer(minLength: 50)
@@ -376,17 +397,34 @@ struct BoopTabView: View {
     private func send() {
         let text = input
         let shots = photos
+        let picked = file
         guard let chat, let ritmus, !chat.answering,
-              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !shots.isEmpty else { return }
-        // a photo question never waits for the net: the photos stay in the field
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !shots.isEmpty || picked != nil else { return }
+        // a photo or file question never waits for the net: they stay in the field
+        if picked != nil, !ritmus.online { toast = Self.fileOfflineLine; return }
         if !shots.isEmpty, !ritmus.online { toast = Self.photoOfflineLine; return }
         input = ""
         photos = []
+        file = nil
         Task {
-            if !(await chat.ask(text, photos: shots.map(\.jpeg), online: ritmus.online)) {
+            if !(await chat.ask(text, photos: shots.map(\.jpeg), file: picked, online: ritmus.online)) {
                 if input.isEmpty { input = text }
                 if photos.isEmpty { photos = shots }
+                if file == nil { file = picked }
             }
+        }
+    }
+
+    static let fileOfflineLine = "Fájlt csak nettel tudok elküldeni"
+
+    /// Opens a sent file in the preview (from the phone's copy, else downloaded once).
+    private func openFile(_ ref: ChatFileRef, _ chat: ChatStore2) {
+        Task {
+            guard let data = try? await chat.files.load(ref.id),
+                  let url = ChatFilePreview.temporaryURL(name: ref.name, data: data) else {
+                toast = "Most nem tudom megnyitni a fájlt"; return
+            }
+            fileViewer = FileViewing(url: url)
         }
     }
 

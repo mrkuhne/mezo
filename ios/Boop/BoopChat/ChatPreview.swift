@@ -102,6 +102,7 @@ extension ChatAPI {
     func withPreviewPhotos() -> ChatAPI {
         var api = self
         api.uploadPhoto = { _, _ in UUID().uuidString.lowercased() }
+        api.uploadFile = { _, f in ChatFileRef(id: UUID().uuidString.lowercased(), name: f.name, pages: 4) }
         return api
     }
 }
