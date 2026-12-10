@@ -4382,5 +4382,16 @@
     "mit_kapsz": "Az automatikus ellenőrzés nem bukik el véletlenül, ha a gép éppen terhelt.",
     "session": "—",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.367": {
+    "cim": "Kérdezd Boopot: ne legyen dupla a beszélgetésben, és jöjjön vissza a menüsáv",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "A „Kérdezd Boopot” gombbal nyitott beszélgetésben csak egy beíró mező van, és visszalépés után újra ott a négy fül, a „+” és a „Kérdezd Boopot”.",
+    "session": "Boop · Kérdezd Boopot javítás",
+    "szulo": "mezo-r36n9"
   }
 }

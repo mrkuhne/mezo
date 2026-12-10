@@ -22,6 +22,8 @@ osszefoglalo: Az app alján négy fül van (Ma · Napló · Edzés · Test), mel
 A sáv mellett, külön gombon a **„+”** a gyors rögzítést nyitja. A sáv fölött minden fülön ott a **„Kérdezd Boopot”**
 sor: a beszélgetést nyitja, az új, sötét kinézetben. Egy szoba (Alvás, Súly, Étel, Sport) a fülön belül nyílik meg: kártyából kinyílva, sorból jobbról
 becsúszva, és visszagombbal vagy ujjal visszahúzva zárul (lásd: [Oldalváltás](oldalvaltas)); ilyenkor a lebegő „+” följebb ül.
+Amíg egy oldal (szoba, pontszám, beszélgetés) nyitva van, az alsó sáv és a „Kérdezd Boopot” sor együtt eltűnik, és
+visszalépéskor együtt jön vissza (2026-12-10) — a beszélgetésben így csak a saját beíró mezője látszik.
 
 **Összecsukódó sáv** (2026-12-08). Ha bármelyik fülön lefelé görgetsz, az alsó sáv és a „Kérdezd Boopot” sor
 egyetlen keskeny sorrá húzódik össze: **balra annak a fülnek az ikonja, ahol vagy**, **középen a „Kérdezd
