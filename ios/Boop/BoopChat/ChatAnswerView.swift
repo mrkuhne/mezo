@@ -48,6 +48,7 @@ struct ChatAnswerView: View {
             case "chatSources": detail = .sources
             case "chatFacts": detail = .facts
             case "chatMemories": detail = .memories
+            case "chatCouncil": detail = .council
             default: break
             }
         }
@@ -59,7 +60,8 @@ struct ChatAnswerView: View {
     }
 
     @ViewBuilder private var row: some View {
-        if typeSize.isAccessibilitySize {
+        // four icons and the three reactions do not fit one line on the smaller iPhones (decision #222)
+        if typeSize.isAccessibilitySize || pillCount > 3 {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) { pills }
                 HStack(spacing: 4) { reactions }
@@ -73,6 +75,11 @@ struct ChatAnswerView: View {
         }
     }
 
+    private var pillCount: Int {
+        [!message.sources.isEmpty, !message.visibleMemories.isEmpty || message.memories.contains(where: \.hidden),
+         !message.facts.isEmpty, !message.council.isEmpty].filter { $0 }.count
+    }
+
     @ViewBuilder private var pills: some View {
         if !message.sources.isEmpty {
             pill(.sources, icon: "search", count: message.sources.count, label: "Utánanézett", unit: "forrás")
@@ -82,6 +89,9 @@ struct ChatAnswerView: View {
         }
         if !message.facts.isEmpty {
             pill(.facts, icon: "facts", count: message.facts.count, label: "Tudom rólad", unit: "tény")
+        }
+        if !message.council.isEmpty {
+            pill(.council, icon: "experts", count: message.council.count, label: "Szakértők", unit: "vélemény")
         }
     }
 

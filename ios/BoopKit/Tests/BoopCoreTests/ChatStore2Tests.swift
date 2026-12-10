@@ -279,8 +279,9 @@ struct ChatTurnMemoryTests {
     }
 
     @Test func testPollFollowUps_bringsTheBackgroundSuggestionsOntoTheAnswer() async {
+        let todayTitle = ChatStore2.title(of: .now, .current)  // openDaily looks for today's title
         let tries = ChatCalls()
-        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: "2026. december 9.", daily: true, web: false, lastAt: .now)] },
+        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: todayTitle, daily: true, web: false, lastAt: .now)] },
                           create: { _ in throw PlanFetchError.server },
                           messages: { _ in
                               await tries.add("read")
@@ -294,6 +295,33 @@ struct ChatTurnMemoryTests {
         await s.pollFollowUps(threadId: "t1", answerId: "a1")
         #expect(s.messages.first(where: { $0.id == "a1" })?.followUps == ["És holnap?"])
         #expect(await tries.log.count - before <= 3)
+    }
+
+    @Test func testPollFollowUps_bringsTheExpertsViewsOntoTheAnswer() async {
+        let todayTitle = ChatStore2.title(of: .now, .current)  // openDaily looks for today's title
+        let tries = ChatCalls()
+        let line = ChatCouncilLine(expert: "Edző", verdict: "Este jobban bírja.")
+        let api = ChatAPI(threads: { [ChatThread(id: "t1", title: todayTitle, daily: true, web: false, lastAt: .now)] },
+                          create: { _ in throw PlanFetchError.server },
+                          messages: { _ in
+                              await tries.add("read")
+                              let ready = await tries.log.count >= 2
+                              return [ChatMessage(id: "a1", mine: false, text: "Válasz", council: ready ? [line] : [])]
+                          },
+                          send: { _, _, _ in throw PlanFetchError.server })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.openDaily()
+        #expect(s.messages.first(where: { $0.id == "a1" })?.council.isEmpty == true)
+        await s.pollFollowUps(threadId: "t1", answerId: "a1")
+        #expect(s.messages.first(where: { $0.id == "a1" })?.council == [line])
+    }
+
+    @Test func testMessage_splitsTheExpertsViewsFromTheMemories() throws {
+        let json = #"{"id":"a1","role":"assistant","content":"Válasz","recalled":[{"kind":"council_claim","label":"Edző","gist":"Este jobban bírja.","similarity":0},{"kind":"journal_entry","label":"Napló","gist":"Fáradt voltam.","similarity":0.8,"occurredOn":"2026-12-01"}]}"#
+        let wire = try JSONDecoder().decode(ChatWireMessage.self, from: Data(json.utf8))
+        let m = ChatMapping.message(wire)
+        #expect(m.council == [ChatCouncilLine(expert: "Edző", verdict: "Este jobban bírja.")])
+        #expect(m.memories.count == 1)
     }
 
     @Test func testUndo_forgetsTheAcceptedFact() async {

@@ -2,9 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// Which of an answer's three icons was opened.
+/// Which of an answer's icons was opened (the fourth, „Szakértők”, decision #222).
 enum ChatDetail: String, Identifiable {
-    case sources, memories, facts
+    case sources, memories, facts, council
     var id: String { rawValue }
 }
 
@@ -32,6 +32,7 @@ struct ChatDetailSheet: View {
                         case .sources: sources
                         case .memories: memories
                         case .facts: facts
+                        case .council: council
                         }
                     }
                     .padding(.horizontal, 18).padding(.bottom, 24).padding(.top, 4)
@@ -66,11 +67,11 @@ struct ChatDetailSheet: View {
     }
 
     private var icon: String {
-        switch detail { case .sources: "search"; case .memories: "memory"; case .facts: "facts" }
+        switch detail { case .sources: "search"; case .memories: "memory"; case .facts: "facts"; case .council: "experts" }
     }
 
     private var title: String {
-        switch detail { case .sources: "Utánanézett"; case .memories: "Emlékek"; case .facts: "Tudom rólad" }
+        switch detail { case .sources: "Utánanézett"; case .memories: "Emlékek"; case .facts: "Tudom rólad"; case .council: "Szakértők" }
     }
 
     private var countLine: String {
@@ -78,6 +79,7 @@ struct ChatDetailSheet: View {
         case .sources: "\(message.sources.count) forrás"
         case .memories: "\(message.visibleMemories.count) emlék"
         case .facts: "\(message.facts.count) tény"
+        case .council: "\(message.council.count) vélemény"
         }
     }
 
@@ -86,6 +88,7 @@ struct ChatDetailSheet: View {
         case .sources: "Ezeknek néztem utána, mielőtt válaszoltam."
         case .memories: "Ezek jutottak eszembe a kérdésedről. Ami nem ide illik, azt elrejtheted."
         case .facts: "Ezt tudom rólad, és ezt vettem figyelembe a válasznál."
+        case .council: "A szakértőim ezt gondolják rólad. Ezt is figyelembe vettem a válasznál."
         }
     }
 
@@ -180,6 +183,25 @@ struct ChatDetailSheet: View {
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
+    }
+
+    // MARK: - Council (decision #222)
+
+    private var council: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(message.council.enumerated()), id: \.offset) { i, line in
+                if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(line.expert).font(.subheadline.weight(.semibold)).foregroundStyle(VK.terheles2)
+                    Text(line.verdict).font(.body).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(VK.track))
     }
 }
