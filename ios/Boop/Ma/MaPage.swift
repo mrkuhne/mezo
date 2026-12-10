@@ -129,7 +129,7 @@ struct MaPage: View {
                         MaDialScore(ring: ring)
                     }
                     .buttonStyle(.plain)
-                    .vkZoomSource(ShellPage.score(ring.kind), radius: 200)
+                    .vkZoomSource(ShellPage.score(ring.kind))
                     .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
                     .disabled(pastDay != nil)
                 }
