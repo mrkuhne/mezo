@@ -11,11 +11,17 @@ public struct EvadRutin: Codable, Equatable, Hashable, Sendable {
     public var sessionMinutes: Int?
     public var gymTimes: [EvadRutinGymTime]
     public var sportDetails: [EvadRutinSportDetail]
+    /// The diet style (mezo-r36n9.339); nil = not touched — approve leaves his diet settings as they are.
+    public var macroStyle: String?
+    public var proteinGkgX10: Int?
+    public var fatPctX10: Int?
 
     public init(goalKind: String? = nil, nutritionMode: String? = nil, sleepMinutes: Int? = nil, sessionMinutes: Int? = nil,
-                gymTimes: [EvadRutinGymTime] = [], sportDetails: [EvadRutinSportDetail] = []) {
+                gymTimes: [EvadRutinGymTime] = [], sportDetails: [EvadRutinSportDetail] = [],
+                macroStyle: String? = nil, proteinGkgX10: Int? = nil, fatPctX10: Int? = nil) {
         self.goalKind = goalKind; self.nutritionMode = nutritionMode; self.sleepMinutes = sleepMinutes
         self.sessionMinutes = sessionMinutes; self.gymTimes = gymTimes; self.sportDetails = sportDetails
+        self.macroStyle = macroStyle; self.proteinGkgX10 = proteinGkgX10; self.fatPctX10 = fatPctX10
     }
 
     public init(from decoder: Decoder) throws {
@@ -26,6 +32,9 @@ public struct EvadRutin: Codable, Equatable, Hashable, Sendable {
         sessionMinutes = try c.decodeIfPresent(Int.self, forKey: .sessionMinutes)
         gymTimes = try c.decodeIfPresent([EvadRutinGymTime].self, forKey: .gymTimes) ?? []
         sportDetails = try c.decodeIfPresent([EvadRutinSportDetail].self, forKey: .sportDetails) ?? []
+        macroStyle = try c.decodeIfPresent(String.self, forKey: .macroStyle)
+        proteinGkgX10 = try c.decodeIfPresent(Int.self, forKey: .proteinGkgX10)
+        fatPctX10 = try c.decodeIfPresent(Int.self, forKey: .fatPctX10)
     }
 }
 
