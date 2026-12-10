@@ -127,6 +127,8 @@ struct SpikeQuestionFlow: View {
     @State private var dragBase: Int?
     @State private var painYes = false
     @State private var picked: [String] = []
+    /// Answers so far, so stepping back shows what was given.
+    @State private var answers: [Int: (value: Int, painYes: Bool, picked: [String])] = [:]
 
     static let cravingKinds = [("EDES", "Édes"), ("SOS", "Sós"), ("ZSIROS", "Zsíros"), ("BARMIT", "Bármit")]
     static let painRegions = [("FEJ", "Fej"), ("NYAK", "Nyak"), ("VALL", "Váll"), ("KONYOK", "Könyök"), ("CSUKLO_KEZ", "Csukló, kéz"),
@@ -210,11 +212,20 @@ struct SpikeQuestionFlow: View {
             }
         }
         .environment(\.colorScheme, .dark)
+        .overlay(alignment: .leading) {
+            // a swipe to the right from the screen's left edge = back (as everywhere on iPhone)
+            Color.clear.frame(width: 24).contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 20).onEnded { g in if g.translation.width > 60 { back() } })
+        }
     }
 
     private var topBar: some View {
         HStack {
-            VKCloseButton(symbol: "chevron.down", label: "Bezárom") {}
+            if index > 0 {
+                VKCloseButton(symbol: "chevron.left", label: "Vissza az előző kérdésre") { back() }
+            } else {
+                VKCloseButton(symbol: "chevron.down", label: "Bezárom") {}
+            }
             Spacer()
             HStack(spacing: 5) {
                 ForEach(items.indices, id: \.self) { k in
@@ -262,13 +273,28 @@ struct SpikeQuestionFlow: View {
     }
 
     private func advance() {
+        answers[index] = (value, painYes, picked)
         if index == items.count - 1 { onDone(); return }
         withAnimation(.easeInOut(duration: 0.45)) {
             index += 1
-            value = items[index].start
-            painYes = false
-            picked = []
+            restore()
         }
+    }
+
+    private func back() {
+        guard index > 0 else { return }
+        answers[index] = (value, painYes, picked)
+        withAnimation(.easeInOut(duration: 0.45)) {
+            index -= 1
+            restore()
+        }
+    }
+
+    private func restore() {
+        let a = answers[index]
+        value = a?.value ?? items[index].start
+        painYes = a?.painYes ?? false
+        picked = a?.picked ?? []
     }
 }
 
