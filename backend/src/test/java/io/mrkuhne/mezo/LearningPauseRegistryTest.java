@@ -126,6 +126,7 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.companion.quarterly.service.QuarterlyReviewJob", Entry.learns("LearningPauseReviewsIT")),
             Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterObservationJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterObservationService")),
             Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterCouncilJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterCouncilService")),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokDailyJob", Entry.learns("SzakertokDailyJobPauseTest")),
             Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterConferenceJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterConferenceService")),
             Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterMonthlyJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterMonthlyService")),
             // MAINTAINS: FeedbackLearningJob learns from the owner's EXPLICIT feedback acts (thumbs, answers) - an
