@@ -2395,5 +2395,19 @@
       "mezo-r36n9.329"
     ],
     "mi_valtozott": "A chat + gombja alatt új Fájl sor: PDF-et, Wordöt, Excelt, CSV-t vagy szövegfájlt küldhetsz (legfeljebb 20 MB, Word és Excel 10 MB). Boop a tartalma alapján válaszol, és a fájl a beszélgetés végéig előtte marad, amíg újat nem küldesz; a buborékban a kártyára koppintva megnyílik. Egy legfeljebb 30 oldalas PDF-et egészben lát (táblázatokkal együtt), a hosszabbaknál a szövegét olvassa, és megmondja, ha valami kimaradt. A képküldés is erősebb lett: csak a chatben küldött kép mehet egy kérdéssel, és beszélgetés törlésekor étel- vagy receptfotó soha nem törlődik."
+  },
+  "09b914c88": {
+    "cim": "A Test oldal is megkapta a napváltó fejlécet",
+    "datum": "2026-12-10",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.349"
+    ],
+    "mi_valtozott": "A Test teteje olyan, mint a Naplóé és az Edzésé: naptár gomb, „Test”, alatta a nap, és egy heti sáv. Egy napra koppintva a fül arra a napra vált, oldalra húzva hetet lapozol, a jövőbeli napok nem választhatók; a sávon pipa jelöli a mérlegeléses napokat. Az Egészségfigyelő összefoglaló (a „7/9 normál” számlap és a mondat) saját kártyaként az Alvás lapozó alá került, a „Vissza a mai napra” gomb megszűnt."
   }
 }
