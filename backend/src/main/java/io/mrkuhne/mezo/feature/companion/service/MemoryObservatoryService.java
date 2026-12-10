@@ -92,7 +92,8 @@ public class MemoryObservatoryService {
         // uniójába keverve mindig a teljes ablakot mutatnák.
         Set<LocalDate> daysWithData = new HashSet<>();
         for (MetricKey metric : MetricKey.values()) {
-            if (metric == MetricKey.WEEKEND || metric == MetricKey.COMBINED_LOAD_MIN) {
+            if (metric == MetricKey.WEEKEND || metric == MetricKey.COMBINED_LOAD_MIN
+                    || metric == MetricKey.DAY_CAPACITY_LOAD) { // r36n9.321: planned days fill it too
                 continue;
             }
             daysWithData.addAll(PatternGate.window(

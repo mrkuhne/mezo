@@ -66,6 +66,9 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     public var sources: [ChatSource]
     public var memories: [ChatMemory]
     public var facts: [String]
+    /// The experts' short verdicts the answer drew on (decision #222, mezo-r36n9.321) — optional so older saved
+    /// conversations still load.
+    public var councilLines: [ChatCouncilLine]?
     public var followUps: [String]
     public var reaction: ChatReaction?
     public var degraded: Bool
@@ -75,15 +78,25 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     /// On a question: the server ids of the photos sent with it (optional so older saved conversations still load).
     public var photoIds: [String]?
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
-                facts: [String] = [], followUps: [String] = [], reaction: ChatReaction? = nil, degraded: Bool = false,
+                facts: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
+                reaction: ChatReaction? = nil, degraded: Bool = false,
                 turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = []) {
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
-        self.facts = facts; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
+        self.facts = facts; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
         self.turnUserMessageId = turnUserMessageId; self.state = state; self.photoIds = photoIds.isEmpty ? nil : photoIds
     }
     /// The photos sent with this question (empty when none).
     public var photos: [String] { photoIds ?? [] }
+    /// The experts' verdicts behind this answer (empty when none).
+    public var council: [ChatCouncilLine] { councilLines ?? [] }
     public var visibleMemories: [ChatMemory] { memories.filter { !$0.hidden } }
+}
+
+/// One expert's short verdict behind an answer (decision #222): who says it and what.
+public struct ChatCouncilLine: Equatable, Sendable, Codable {
+    public let expert: String
+    public let verdict: String
+    public init(expert: String, verdict: String) { self.expert = expert; self.verdict = verdict }
 }
 
 /// One conversation in the list.
@@ -161,15 +174,19 @@ enum ChatMapping {
         let recalled = w.recalled ?? []
         let memories = recalled.enumerated().compactMap { i, r -> ChatMemory? in
             let kind = r.kind ?? ""
-            guard kind != "knowledge_fact", kind != "person" else { return nil }
+            guard kind != "knowledge_fact", kind != "person", kind != "council_claim" else { return nil }
             return ChatMemory(id: r.retrievalResultId ?? r.memoryItemId ?? "\(w.id)-\(i)", kind: kind,
                               label: r.label ?? "Emlék", gist: r.gist ?? "", occurredOn: r.occurredOn,
                               match: Int(((r.similarity ?? 0) * 100).rounded()),
                               runId: r.retrievalRunId, resultId: r.retrievalResultId)
         }
         let facts = recalled.filter { $0.kind == "knowledge_fact" }.compactMap(\.gist)
+        let council = recalled.filter { $0.kind == "council_claim" }.compactMap { r -> ChatCouncilLine? in
+            guard let gist = r.gist, !gist.isEmpty else { return nil }
+            return ChatCouncilLine(expert: r.label ?? "Szakértő", verdict: gist)
+        }
         return ChatMessage(id: w.id, mine: w.role == "user", text: w.content ?? "",
-                           sources: (w.tools ?? []).map(source), memories: memories, facts: facts,
+                           sources: (w.tools ?? []).map(source), memories: memories, facts: facts, council: council,
                            followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
                            turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)))
     }

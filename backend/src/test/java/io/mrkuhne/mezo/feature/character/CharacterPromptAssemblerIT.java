@@ -161,6 +161,34 @@ class CharacterPromptAssemblerIT extends ApiIntegrationTest {
         assertNoHeaderWithoutAFollowingLine(cappedBlock);
     }
 
+    /** mezo-r36n9.321: the attribution is offered exactly the expert claims the answer saw. */
+    @Test
+    void claims_matchWhatRenderInjects_withoutSensitiveOnes() {
+        UUID owner = ownerId();
+        CharacterDimensionEntity mental = seedDimension(owner, "mental", "Mentális & érzelmi", "CORE",
+                "pszichologus", "", 0);
+        seedClaim(owner, mental.getId(), "Este nyugodtabb, ha sétált.", "0.80", false, Instant.now());
+        seedClaim(owner, mental.getId(), "Hajlamos felfelé kerekíteni az energiáját.", "0.70", true, Instant.now());
+        String padding = "x".repeat(250);
+        String[] keys = {"athletic", "nutrition", "recovery", "discipline", "life", "physical"};
+        String[] experts = {"edzo", "taplalkozo", "szomnologus", "drill", "antropologus", "doki"};
+        for (int i = 0; i < keys.length; i++) {
+            CharacterDimensionEntity d = seedDimension(owner, keys[i], keys[i], "CORE", experts[i], "", 0);
+            seedClaim(owner, d.getId(), "Hosszú állítás " + keys[i] + ": " + padding, "0.90", false, Instant.now());
+        }
+
+        String block = promptSource.render(owner);
+        List<CharacterPromptSource.Claim> claims = promptSource.claims(owner);
+
+        assertThat(claims).isNotEmpty().allSatisfy(c -> assertThat(block).contains(c.text()));
+        assertThat(claims).extracting(CharacterPromptSource.Claim::text)
+                .contains("Este nyugodtabb, ha sétált.")
+                .doesNotContain("Hajlamos felfelé kerekíteni az energiáját.");
+        long rendered = java.util.Arrays.stream(keys).filter(k -> block.contains("Hosszú állítás " + k)).count();
+        assertThat(claims.stream().filter(c -> c.text().startsWith("Hosszú állítás")).count()).isEqualTo(rendered);
+        assertThat(rendered).isLessThan(keys.length); // the budget really cut some
+    }
+
     @Test
     void render_digestOnlyDimension_rendersHeaderWithoutBulletLines() {
         UUID owner = ownerId();

@@ -277,25 +277,35 @@ public final class ChatStore2 {
             let answerId = answer.id
             Task { await self.pollTurnMemory(threadId: t.id, userMessageId: q, answerId: answerId) }
         }
-        if let t = thread, answer.followUps.isEmpty, mode != .fast, preferences.followUps {
+        // the follow-ups (when asked for) and the experts' views (mezo-r36n9.321) are both written after the answer
+        if let t = thread, mode != .fast, answer.followUps.isEmpty || answer.council.isEmpty {
             let answerId = answer.id
             Task { await self.pollFollowUps(threadId: t.id, answerId: answerId) }
         }
     }
 
-    /// The suggested next questions are written in the background after the answer (mezo-r36n9.318): read the
-    /// conversation back a few times until they are on the answer.
+    /// The suggested next questions (mezo-r36n9.318) and the experts' views the answer used (mezo-r36n9.321) are
+    /// written in the background after the answer: read the conversation back a few times and bring over whatever has
+    /// arrived; stop early once both are there (either may legitimately never come).
     func pollFollowUps(threadId: String, answerId: String) async {
+        let wantsFollowUps = preferences.followUps
         for delay in [3.0, 4.0, 6.0] {
             await sleep(delay)
             guard thread?.id == threadId, messages.contains(where: { $0.id == answerId }) else { return }
-            if let loaded = try? await api.messages(threadId),
-               let fresh = loaded.first(where: { $0.id == answerId }), !fresh.followUps.isEmpty,
-               let i = messages.firstIndex(where: { $0.id == answerId }) {
+            guard let loaded = try? await api.messages(threadId),
+                  let fresh = loaded.first(where: { $0.id == answerId }),
+                  let i = messages.firstIndex(where: { $0.id == answerId }) else { continue }
+            var changed = false
+            if !fresh.followUps.isEmpty, messages[i].followUps != fresh.followUps {
                 messages[i].followUps = fresh.followUps
-                saveCache()
-                return
+                changed = true
             }
+            if !fresh.council.isEmpty, messages[i].council != fresh.council {
+                messages[i].councilLines = fresh.council
+                changed = true
+            }
+            if changed { saveCache() }
+            if (!wantsFollowUps || !messages[i].followUps.isEmpty) && !messages[i].council.isEmpty { return }
         }
     }
 

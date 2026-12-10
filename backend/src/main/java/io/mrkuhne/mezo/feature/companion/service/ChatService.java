@@ -230,6 +230,7 @@ public class ChatService {
     private final RelevantFacts relevantFacts;
     private final FollowUpSuggester followUpSuggester;
     private final FollowUpStore followUpStore;
+    private final CouncilAttribution councilAttribution;
     /** mezo-r36n9.313 — the photos sent with a question. */
     private final ChatPhotoService chatPhotoService;
     private final PhotoNoteWriter photoNoteWriter;
@@ -609,12 +610,14 @@ public class ChatService {
         String blocks = memoryBlocks(userId, conversation, forgotten, people.block());
         if (conversationProperties.enabled()) {
             // mezo-r36n9.18: Boop searches memory before every question again ("mindig keres, mint régen").
-            // Only the [Emlékek] block joins the context — facts are rendered whole by conversationContext.
+            // Only the [Emlékek] block and (mezo-r36n9.321) the question's [Összefüggések] graph slice join the
+            // context — facts are rendered whole by conversationContext.
             ChatMemoryPayload memory = conversationRecall(userId, conversation, userContent, history, today);
             List<RecalledMemoriesEnvelope.Item> facts = relevantFacts.forTurn(userId, userContent, today,
                     memory.recalled() == null ? List.of() : memory.recalled().items());
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation),
-                    conversationContext(userId, conversation, today, memory.memoriesBlock() + blocks), people, facts);
+                    conversationContext(userId, conversation, today,
+                            memory.memoriesBlock() + memory.graphBlock() + blocks), people, facts);
         }
         TurnGear gear = turnGearRouter.route(userContent);
         ChatMemoryPayload memory = gear == TurnGear.CHAT
@@ -637,6 +640,9 @@ public class ChatService {
         UUID messageId = assistant.getId();
         followUpSuggester.suggestLater(userId, conversationId, mode, question, answer,
                 found -> followUpStore.store(messageId, found));
+        // mezo-r36n9.321: which experts' views the answer built on („Szakértők” under the answer)
+        councilAttribution.attributeLater(userId, conversationId, mode, question, answer,
+                used -> followUpStore.storeCouncil(messageId, used));
     }
 
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */
@@ -665,6 +671,8 @@ public class ChatService {
                 // they join date/preferences as initial background (ADR 0043 amendment); the
                 // model uses them passively (preamble in FACTS_HEADER), tools stay for the rest
                 + knowledgeFactService.renderPromptBlock(userId)
+                // mezo-r36n9.321: the experts' [Karakter] dossier on every question ("" when empty or switched off)
+                + characterBlock(userId)
                 // S8 (mezo-d6ivw.12): per-turn memory honesty — "" on an ordinary turn
                 + memoryBlocks;
     }

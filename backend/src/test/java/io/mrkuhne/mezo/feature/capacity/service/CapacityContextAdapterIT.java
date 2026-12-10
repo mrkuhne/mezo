@@ -62,4 +62,43 @@ class CapacityContextAdapterIT extends AbstractIntegrationTest {
             assertThat(status.isRollbackOnly()).isFalse();
         });
     }
+
+    private static CapacityDayService.DayRead read(LocalDate date, double capacityUnits, double ratio) {
+        return read(date, capacityUnits, ratio, true);
+    }
+
+    private static CapacityDayService.DayRead read(LocalDate date, double capacityUnits, double ratio,
+            boolean calendarKnown) {
+        CapacityDay day = new CapacityDay(date, "rendben", ratio, false, 14, 0, calendarKnown,
+            new DemandCalculator.Demand(ratio * capacityUnits, 0, 0, 0, java.util.List.of(), new double[19]),
+            new CapacityCalculator.Capacity(capacityUnits, java.util.List.of()), "");
+        return new CapacityDayService.DayRead(day, capacityUnits, null, null, null, null);
+    }
+
+    @Test
+    void theLoadSeriesKeepsOnlyRealPastReadings() {
+        UUID owner = databasePopulator.populateUser("capacity-load-series@test.local");
+        LocalDate d = LocalDate.of(2026, 11, 23);
+        LocalDate future = LocalDate.now().plusDays(2);
+        org.mockito.Mockito.doReturn(java.util.List.of(
+                read(d, 10, 0.6),
+                read(d.plusDays(1), 0, 0),            // no capacity
+                read(d.plusDays(2), 10, 0),           // asked nothing — no reading, not a 0
+                read(d.plusDays(3), 10, 0.5, false),  // calendar unknown
+                read(future, 10, 0.7)))               // planned
+            .when(days).history(owner, d, future);
+
+        assertThat(port.loadSeries(owner, d, future)).containsExactly(java.util.Map.entry(d, 0.6));
+    }
+
+    @Test
+    void aFaultInTheLoadSeriesLeavesTheCallersTransactionCommittable() {
+        UUID owner = databasePopulator.populateUser("capacity-load-fault@test.local");
+        historyFailsInsideATransaction();
+
+        new TransactionTemplate(txManager).executeWithoutResult(status -> {
+            assertThat(port.loadSeries(owner, LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 29))).isEmpty();
+            assertThat(status.isRollbackOnly()).isFalse();
+        });
+    }
 }

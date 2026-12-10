@@ -61,6 +61,7 @@ class ChatServiceCapToRemainingBudgetTest {
         mock(RelevantFacts.class),
         mock(FollowUpSuggester.class),
         mock(FollowUpStore.class),
+        mock(CouncilAttribution.class),
         mock(ChatPhotoService.class),
         mock(PhotoNoteWriter.class),
         mock(ConversationHistory.class),

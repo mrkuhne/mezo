@@ -17,4 +17,16 @@ public interface CharacterPromptSource {
 
     /** The deterministic [Karakter] block, or "" when the dossier has nothing worth injecting. */
     String render(UUID userId);
+
+    /**
+     * mezo-r36n9.321: the expert claims {@link #render} injects (same qualifying rule and size budget; the self-audit
+     * and sensitive claims left out), with the expert who holds each — what the after-answer attribution matches the answer against („Szakértők” under the answer).
+     */
+    default java.util.List<Claim> claims(UUID userId) {
+        return java.util.List.of();
+    }
+
+    /** One expert's claim: {@code expert} = the expert's display name (or the dimension title as a fallback). */
+    record Claim(UUID id, String expert, String text) {
+    }
 }

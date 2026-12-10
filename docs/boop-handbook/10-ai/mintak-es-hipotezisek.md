@@ -16,6 +16,10 @@ A **Ma › Boop észrevette** kártyák (jobbra húzás „Igaz”, balra „Nem
 ## Hogyan működik
 1. **Statisztikai minták (éjjel, AI nélkül):** a háttérrendszer kb. 60 mért sor (alvás, edzés, evés, víz, kitöltések…)
    párjai között keres összefüggést, időeltolással is, minimális mintaszám- és egyensúly-feltételekkel.
+   2026-12-10 óta az **óra adatai** (lépésszám, nyugalmi pulzus, aktív energia, mozgásperc, szívritmus-változékonyság)
+   és **a nap telítettsége** (a napi kapacitás: mennyit kért a nap ahhoz képest, amit elbírtál) is benne vannak, nyolc új
+   párral — például „a többlépéses napok után jobban alszol?”, „zsúfolt napon nehezebbnek érzed az edzést?”. Ahol egy
+   napon nincs óraadat, az nem nulla, hanem kimarad.
 2. **AI-hipotézisek (éjjel, okos modell):** egy AI javasol, egy második lépés kritizálja, egy harmadik javít — csak a
    kritikán átment hipotézis lesz minta.
 3. **Életút:** egy minta „javasolt” → „figyelt” → „megerősített” vagy „elvetett”; a további napok adatai erősítik vagy

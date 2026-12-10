@@ -3888,7 +3888,7 @@
       "Boop"
     ],
     "mit_kapsz": "Boop a válaszaiban a kapcsolati térképet, a szakértői véleményeket, a pénzt és a leveleket is figyelembe veszi.",
-    "munkamenet": ""
+    "munkamenet": "Boop · mélyebb háttér a beszélgetésben"
   },
   "mezo-r36n9.322": {
     "cim": "A kapcsolati térkép nem bővül",
@@ -4166,5 +4166,25 @@
     "mit_kapsz": "A Napló fejléce olyan lesz, mint az Edzésé (név, alatta a nap, ugyanakkora heti sáv); a Ma oldal tetején köszönés helyett csak a dátum áll, nagy kezdőbetűkkel.",
     "session": "Boop — Ma ritmus",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.344": {
+    "cim": "A szakértők alig hoznak új véleményt",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "A szakértők újra rendszeresen észrevesznek rólad új dolgokat, a régi, már nem igaz véleményeiket pedig maguktól kidobják.",
+    "munkamenet": ""
+  },
+  "mezo-r36n9.345": {
+    "cim": "Boop a beszélgetésben a pénzedet és a leveleidet is látja",
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "Ha a pénz és a levél területen már valódi adat van, Boop a kérdéseidre ezek alapján is tud válaszolni.",
+    "munkamenet": ""
   }
 }

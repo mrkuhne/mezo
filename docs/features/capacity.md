@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -15,6 +15,8 @@ key_files:
   - ios/Boop/Nap/DayCapacity.swift
 related: [boop-ios, companion, _platform-language, train]
 ---
+
+> **2026-12-10 — load series for the pattern search (`mezo-r36n9.321`).** `CapacityContextAdapter.loadSeries(owner, from, to)` (new `CapacityContextPort` method) returns each day's demand ÷ capacity from `CapacityDayService.history` (stored or rule scores, `NOT_SUPPORTED` read-only, failures → empty; planned future days, days with an unknown calendar or zero demand are absent) for the companion's `DAY_CAPACITY_LOAD` metric. No capacity rule changed.
 
 > **2026-12-09 — reviewed after Rutin (`mezo-r36n9.317`, wording only) and `mezo-r36n9.325`.** `ProposalWordingWriter` says „Rutin” where it said „évad”. `.325` (another change): the day's burned kcal falls back to the day's Health workouts when no day total arrives. No capacity rule changed.
 >

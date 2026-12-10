@@ -2423,6 +2423,103 @@ mezo:
           metric-a: social-mentions
           metric-b: checkin-connection
           lag-days: 0
+        - key: steps~next-sleep-quality
+          category: trigger
+          label: Kiváltó ok
+          title: "Lépésszám ↔ rákövetkező alvásminőség"
+          mechanism: "A többet mozgó napok után mélyebb lehet az éjszaka."
+          question: "Jobban alszol a sokat gyalogolós napok után?"
+          expected-direction: positive
+          when-positive-hu: "a többlépéses napok után {erősség} jobban aludtál"
+          when-negative-hu: "a többlépéses napok után {erősség} rosszabbul aludtál"
+          metric-a: steps
+          metric-b: sleep-quality
+          lag-days: 1
+        - key: steps~checkin-mood
+          category: response
+          label: Reakció
+          title: "Lépésszám ↔ hangulat"
+          mechanism: "A mozgalmasabb napokon jobb lehet a kedved."
+          question: "Jobb a kedved, amikor többet mozogsz?"
+          expected-direction: positive
+          when-positive-hu: "a többlépéses napokon {erősség} jobb volt a hangulatod"
+          when-negative-hu: "a többlépéses napokon {erősség} rosszabb volt a hangulatod"
+          metric-a: steps
+          metric-b: checkin-mood
+          lag-days: 0
+        - key: resting-hr~checkin-energy
+          category: physiology
+          label: Fiziológia
+          title: "Nyugalmi pulzus ↔ energia"
+          mechanism: "A szokottnál magasabb nyugalmi pulzus fáradtságot vagy terhelést jelezhet."
+          question: "Kevesebb az energiád, amikor magasabb a nyugalmi pulzusod?"
+          expected-direction: negative
+          when-positive-hu: "a magasabb nyugalmi pulzusú napokon {erősség} több energiád volt"
+          when-negative-hu: "a magasabb nyugalmi pulzusú napokon {erősség} kevesebb energiád volt"
+          metric-a: resting-hr
+          metric-b: checkin-energy
+          lag-days: 0
+        - key: combined-load~next-day-resting-hr
+          category: physiology
+          label: Fiziológia
+          title: "Kombinált terhelés ↔ másnapi nyugalmi pulzus"
+          mechanism: "A nagy edzésterhelés másnapra megemelheti a nyugalmi pulzust."
+          question: "Megemeli a kemény edzés a másnapi nyugalmi pulzusodat?"
+          expected-direction: positive
+          when-positive-hu: "a terhelősebb napok után {erősség} magasabb volt a nyugalmi pulzusod"
+          when-negative-hu: "a terhelősebb napok után {erősség} alacsonyabb volt a nyugalmi pulzusod"
+          metric-a: combined-load-min
+          metric-b: resting-hr
+          lag-days: 1
+        - key: active-kcal~daily-kcal
+          category: response
+          label: Reakció
+          title: "Aktív energia ↔ napi kalória"
+          mechanism: "A mozgással elégetett energia után többet ehetsz."
+          question: "Többet eszel azokon a napokon, amikor többet égetsz?"
+          expected-direction: positive
+          when-positive-hu: "a mozgalmasabb napokon {erősség} többet ettél"
+          when-negative-hu: "a mozgalmasabb napokon {erősség} kevesebbet ettél"
+          metric-a: active-kcal
+          metric-b: daily-kcal
+          lag-days: 0
+        - key: hrv-ms~checkin-energy
+          category: physiology
+          label: Fiziológia
+          title: "Szívritmus-változékonyság ↔ energia"
+          mechanism: "A magasabb szívritmus-változékonyság jobb regenerációt és több energiát jelezhet."
+          question: "Több az energiád, amikor magasabb a szívritmus-változékonyságod?"
+          expected-direction: positive
+          when-positive-hu: "a magasabb változékonyságú napokon {erősség} több energiád volt"
+          when-negative-hu: "a magasabb változékonyságú napokon {erősség} kevesebb energiád volt"
+          metric-a: hrv-ms
+          metric-b: checkin-energy
+          lag-days: 0
+        # not ~checkin-energy: the day's capacity itself scales with the morning energy (circular, review)
+        - key: day-capacity-load~checkin-stress
+          category: response
+          label: Reakció
+          title: "A nap telítettsége ↔ feszültség"
+          mechanism: "A teherbírásodhoz képest zsúfolt nap feszültebbé tehet."
+          question: "Feszültebb vagy a zsúfolt napokon?"
+          expected-direction: positive
+          when-positive-hu: "a zsúfoltabb napokon {erősség} feszültebb voltál"
+          when-negative-hu: "a zsúfoltabb napokon {erősség} nyugodtabb voltál"
+          metric-a: day-capacity-load
+          metric-b: checkin-stress
+          lag-days: 0
+        - key: day-capacity-load~training-rpe
+          category: response
+          label: Reakció
+          title: "A nap telítettsége ↔ edzés-RPE"
+          mechanism: "Egy zsúfolt nap után nehezebbnek érződhet ugyanaz az edzés."
+          question: "Nehezebbnek érzed az edzést a zsúfolt napokon?"
+          expected-direction: positive
+          when-positive-hu: "a zsúfoltabb napokon {erősség} nehezebbnek érződött az edzés"
+          when-negative-hu: "a zsúfoltabb napokon {erősség} könnyebbnek érződött az edzés"
+          metric-a: day-capacity-load
+          metric-b: training-rpe
+          lag-days: 0
     advisors:
       # V1.3 post-response advisor chain. S9.8 (mezo-rj214.7, mezo-rj214.5) dropped the LLM
       # verdict from the live path — the chain is now two deterministic checks only: the

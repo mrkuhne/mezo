@@ -111,6 +111,17 @@ public interface AiMessageRepository extends JpaRepository<AiMessageEntity, UUID
     @Query("update AiMessageEntity m set m.photoNote = :note where m.id = :id")
     int updatePhotoNote(@Param("id") UUID id, @Param("note") String note);
 
+    /** mezo-r36n9.318/.321: the background follow-ups, written without touching the rest of the row. */
+    @Modifying
+    @Query("update AiMessageEntity m set m.followUps = :followUps where m.id = :id")
+    int updateFollowUps(@Param("id") UUID id, @Param("followUps") java.util.List<String> followUps);
+
+    /** mezo-r36n9.321: the recall disclosure with the experts' used views, written without touching the rest. */
+    @Modifying
+    @Query("update AiMessageEntity m set m.recalledMemories = :recalled where m.id = :id")
+    int updateRecalledMemories(@Param("id") UUID id,
+            @Param("recalled") io.mrkuhne.mezo.feature.companion.entity.RecalledMemoriesEnvelope recalled);
+
     /** mezo-r36n9.313: the photo ids of a conversation, read without loading the rows into the session. */
     @Query(value = "select jsonb_array_elements_text(photo_ids) from ai_message "
             + "where conversation_id = :conversationId and created_by = :userId and photo_ids is not null",

@@ -72,6 +72,31 @@ public class CapacityContextAdapter implements CapacityContextPort {
         }
     }
 
+    @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED, readOnly = true)
+    public java.util.Map<LocalDate, Double> loadSeries(UUID owner, LocalDate from, LocalDate to) {
+        if (!props.enabled() || from.isAfter(to)) {
+            return java.util.Map.of();
+        }
+        try {
+            java.util.Map<LocalDate, Double> out = new java.util.TreeMap<>();
+            LocalDate today = LocalDate.now(); // only to drop planned days; a few hours of zone drift is harmless
+            for (CapacityDayService.DayRead read : days.history(owner, from, to)) {
+                CapacityDay day = read.day();
+                // a planned future day, an unknown calendar or a day that asked nothing is no reading, not a 0
+                if (day.date().isAfter(today) || !day.calendarKnown() || day.demand() == null
+                        || day.demand().units() <= 0 || day.capacity() == null || day.capacity().units() <= 0) {
+                    continue;
+                }
+                out.put(day.date(), day.ratio());
+            }
+            return out;
+        } catch (RuntimeException e) {
+            log.warn("Capacity load series skipped: {}", e.toString());
+            return java.util.Map.of();
+        }
+    }
+
     /** Monday of {@code "2026-W47"} or of the week holding an ISO date; null when neither parses. */
     static LocalDate monday(String week) {
         if (week == null || week.isBlank()) {
