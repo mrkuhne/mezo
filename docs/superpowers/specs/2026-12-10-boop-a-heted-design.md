@@ -193,3 +193,43 @@ Heti tanulás section shows a mini gauge or a sentence.
   launch.
 - **The old weekly-card dismissal** stays on the server unused by Ma; the Heti tanulás page keeps reading its data.
 - **Offline:** decisions are not queued; buttons are disabled with „Döntéshez net kell”.
+
+## 12. After the simulator spike (rounds 1–6, owner OK 2026-12-10 „Jóváhagyom”, decisions #224–#226)
+
+Screens: `docs/superpowers/plans/assets/2026-12-10-a-heted-spike/` on `spike/boop-a-heted`. This section overrides §7
+where they differ.
+
+- **Look:** the page rhythm (#219–#221) — full-width scenes melting into the page, carousels with dots under bare
+  heads, 3D icons (`kaja-ikon-*`), cards only for the decks. Both looks.
+- **Ma:** on Monday the „A heted” scene takes the Heti tanulás slot (Boop → A heted → Rutin → A mai napod): eyebrow +
+  range, the memoir title, a small Ma dial (`VKDialRing`) „0/N”, „N gyors kérdés vár · kb. 2 perc”, the streak chip,
+  „Kezdjük”. Outside the open window the existing Heti tanulás scene stays as today.
+- **Napló:** a row at the top with the 3D icon, „A heted · <range>”, the memoir title, a small dial of progress.
+- **Page:** head (back, ‹ range ›), eyebrow, memoir title, „N gyors kérdés vár”, streak chip → **A heted röviden**
+  (number tiles carousel replacing the shape graph: workouts with the days marked, average sleep, best day, hardest
+  day, check-in days) → A hónapod scene → A hét története scene → Tanulságok carousel (Ami jól ment · Erre figyelj) →
+  **Új minták deck** (≤ 3) → **Ezt tanultam rólad deck** (≤ 5, fact candidates **and life-event graph candidates**)
+  → Megtartott minták carousel → **Heti tanulás scene** (big: kcal step, before → after, one sentence how it learns,
+  the week's 7 days as teljes / hiányos / jelöletlen, „N napot még jelölj meg →” opening the existing page) →
+  footnote.
+- **Decks:** a card per item with eyebrow (source), title, detail, 3D icon (pattern: how often it held as a small
+  ring); answering stamps the card („Igaz — beépítem”, „Figyeljük tovább”, „Nem rólad szól”, „Megjegyeztem”,
+  „Elfelejtettem”, „Pontosítva megjegyeztem”) with Visszavonom, sparks + haptic, and the deck steps to the next
+  open card.
+- **Dock:** floating at the bottom all the way down — „A heted” + „done / N” over Ma's step tick bar (`VKTickBar`
+  look) filling per answer, „+1” floating up, glow growing towards the end and breathing when full; the right button
+  is „Kész” → „Kész a hetem” when full, or a locked „Heti tanulás” that scrolls to that scene until it was reviewed.
+  N = patterns + candidates shown + 1 when the week has a Heti tanulás.
+- **Heti tanulás required:** the week cannot be closed until the Heti tanulás of that week was reviewed — opened and
+  returned from its page (which calls the existing per-week server dismissal). Weeks without one have no such step.
+- **Reward screen** after „Kész a hetem”: confetti, „Megvan a heted!”, the streak +1, three Ma dials (Minták n/3 ·
+  Rólad n/5 · Heti tanulás 1/1) with one-line captions, „Mostantól erre építek” (what he accepted), „N kérdés jövő
+  héten visszajön”, „Bezárom”.
+- **Streak:** consecutive weeks closed with „Kész a hetem”, counted on the phone from the per-week done flags (per
+  account). No points, XP or badges.
+- **„A heted röviden” data (builder call):** `GET /api/me/week/{monday}` (exists; per-day dimensions incl. training
+  and logging) for workouts / check-in days / best and hardest day (by the day's internal score, never shown), sleep
+  average from Health's nights on the phone; a tile without data is not drawn.
+- **Life-event candidates:** `GET /api/companion/graph/node/candidate` (kind `LIFE_EVENT` only) +
+  `POST /api/companion/graph/node/{id}/decision` (accept · reject · accept with `refinedTitle` for Pontosítom).
+  Ranking with the fact candidates: newest first after the reviewed week's weekly-review candidates.
