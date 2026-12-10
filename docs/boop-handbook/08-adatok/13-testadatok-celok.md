@@ -9,7 +9,7 @@ szakasz: [Test]
 osszefoglalo: A Test fülön egy helyen adod meg és javítod a testadataidat, a súlycélodat három tempóval és az alvásod időpontját, egy rövid vezetett beállítással; látod, honnan jön a napi kalóriád, és hétfőnként egy kártya megmutatja, mit tanult az app a múlt héten.
 ---
 
-> **Rutin (2026-12-09).** A súlycél és az alvásigény/időpont kártyái már nem szerkeszthetők itt: megnyitják a Rutint, szövegük „A Rutinban módosítod”. A régi vezetett beállítás (itt és a Test fülön) a Rutin varázslót nyitja. Részletek: [Rutin](../04-terv/11-rutin.md).
+> **Rutin (2026-12-09, rendbetéve 2026-12-10).** Ami a Rutinhoz tartozik, az itt csak látszik, nem szerkeszthető: a **Cél** kártya (célsúly, tempó, útvonal), az **Alvás** kártya (alvásigény, kelési vagy fekvési idő) és a **napi étkezések száma**. Ezek a kártyák nem gombok többé; alattuk egy kis „A Rutinban módosítod” gomb nyitja a Rutint. A Kaja részben a régi „Napi ritmus” sorból **Koffein-stop** lett — itt csak az utolsó koffein idejét írod át, az étkezések számát a Rutin adja. Az alján a „Megnyitom a Rutint” gomb. Szerkeszthető marad: a testadatok (nem, születési dátum, magasság, súlymérés, testzsír, életmód), a kaja-beállítások (makróarány, fehérjeszint) és a koffein-stop. A lefekvés-emlékeztető kapcsolója a helyén marad. Részletek: [Rutin](../04-terv/11-rutin.md).
 
 ## Mit csinál
 
@@ -25,7 +25,7 @@ osszefoglalo: A Test fülön egy helyen adod meg és javítod a testadataidat, a
   - **Testem**: nem, születési dátum, magasság, súly, testzsír, életmód (Ülő · Vegyes · Fizikai) — mindegyik
     egyenként javítható;
   - **Alvás**: az alvásigényed (az edzésből számolva) és a kelési vagy fekvési időd;
-  - **Kaja beállítások**: egy koppintással a makróarány és az étkezési ritmus.
+  - **Kaja beállítások**: egy koppintással a makróarány és a koffein-stop; a napi étkezések száma itt csak látszik (a Rutinból jön).
 - **Vezetett beállítás** nyolc rövid lépésben: üdv → alapadatok → mai súly és testzsír → életmód → cél és célsúly →
   tempó (Kíméletes · Közepes · Gyors, mindegyiken a heti kg, a napi kalória és a céldátum) → alvás → összegzés.
   Bármikor újraindítható, mindig a mostani értékekkel kitöltve.

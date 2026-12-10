@@ -4060,5 +4060,16 @@
     "mit_kapsz": "Amíg nincs Rutinod, a napi kereted abból jön, amit az app megtanult a fogyasztásodról (nem a magasabb képletből), és az Étrend-beállítás előnézete ugyanazt a számot mutatja, mint a napi oldal — nem a régi 3100-at.",
     "session": "Napi kalóriacél ellenőrzése",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.341": {
+    "cim": "Testadatok: ami a Rutinhoz tartozik, az csak látszik",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Apple Health és adatok"
+    ],
+    "mit_kapsz": "A Testadatok és célok oldalon a cél, az alvás és a napi étkezések száma már nem tűnik szerkeszthetőnek: csak látszanak, alattuk egy kis „A Rutinban módosítod” gomb visz a Rutinhoz. A koffein-stopot és a testadataidat továbbra is itt írod át.",
+    "session": "Boop — Testadatok a Rutinhoz igazítva",
+    "szulo": "mezo-r36n9"
   }
 }

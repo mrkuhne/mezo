@@ -134,10 +134,10 @@ struct TestadatokPage: View {
                         bodyCard.id("body")
                         sleepCard.id("sleep")
                         kajaCard.id("kaja")
-                        VKButton(RutinFeature.enabled ? "A Rutinban módosítod" : "Végigmegyek a beállításon", primary: false,
+                        VKButton(RutinFeature.enabled ? "Megnyitom a Rutint" : "Végigmegyek a beállításon", primary: false,
                                  icon: "arrow.triangle.2.circlepath", action: onWizard)
                             .padding(.top, 4)
-                        Text(RutinFeature.enabled ? "A célod, az alvásod és a kalóriád a Rutinból jön. Itt csak a testadataidat írod át."
+                        Text(RutinFeature.enabled ? "A célod, az alvásod, a napi étkezéseid és a kalóriád a Rutinból jön. Itt a testadataidat, a kaja-beállításokat és a koffein-stopot írod át."
                              : "Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
                             .font(.footnote).foregroundStyle(VK.ink3).multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -278,9 +278,11 @@ struct TestadatokPage: View {
     // MARK: Cél
 
     private var goalCard: some View {
-        Button { if RutinFeature.enabled { onWizard() } else { sheet = .goal } } label: {
+        TDRutinOwned(rutin: RutinFeature.enabled, tint: VK.terheles2, tintStrength: 0.2,
+                     editHint: goal == nil ? "Megnyitja a cél beállítását" : "Megnyitja a cél szerkesztését",
+                     onEdit: { sheet = .goal }, onRutin: onWizard) {
             VStack(alignment: .leading, spacing: 14) {
-                VKGlossCardHead(symbol: "target", art: "ikon-target", hue: VK.terheles2, title: "Cél")
+                VKGlossCardHead(symbol: "target", art: "ikon-target", hue: VK.terheles2, title: "Cél", arrow: !RutinFeature.enabled)
                 if let g = goal {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         TDPill(text: g.trajectory.title, color: VK.terheles, icon: g.trajectory.symbol)
@@ -302,18 +304,12 @@ struct TestadatokPage: View {
                     }
                 } else {
                     Text("Még nincs célod").font(.headline).foregroundStyle(VK.ink)
-                    Text("Merre szeretnél menni a súlyoddal, és milyen tempóban? Ebből jön a napi kereted.")
+                    Text(RutinFeature.enabled ? "A célodat a Rutinban állítod be, abból jön a napi kereted."
+                         : "Merre szeretnél menni a súlyoddal, és milyen tempóban? Ebből jön a napi kereted.")
                         .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKGlass() }
-        .vkTint(VK.terheles2, strength: 0.2)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(goal == nil ? "Megnyitja a cél beállítását" : "Megnyitja a cél szerkesztését")
     }
 
     @ViewBuilder private func goalFacts(_ g: TDGoalSummary) -> some View {
@@ -504,9 +500,11 @@ struct TestadatokPage: View {
         let wake = (store.sleep?.anchor ?? sa?.anchor ?? "WAKE") != "BED"
         let anchor = tdClock(store.sleep?.anchorTime ?? sa?.time)
         let other = anchor.flatMap { a in need.flatMap { Calendar.current.date(byAdding: .minute, value: wake ? -$0 : $0, to: a) } }
-        return Button { if RutinFeature.enabled { onWizard() } else { sheet = .edit(.anchor) } } label: {
+        return TDRutinOwned(rutin: RutinFeature.enabled, tint: VK.alvas, tintStrength: 0.22,
+                            editHint: "Megnyitja az ébredési idő beállítását",
+                            onEdit: { sheet = .edit(.anchor) }, onRutin: onWizard) {
             VStack(alignment: .leading, spacing: 14) {
-                VKGlossCardHead(symbol: "moon.fill", art: "ikon-sleep-time", hue: VK.alvas, title: "Alvás")
+                VKGlossCardHead(symbol: "moon.fill", art: "ikon-sleep-time", hue: VK.alvas, title: "Alvás", arrow: !RutinFeature.enabled)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) { sleepNeed(need); Spacer(minLength: 0); sleepAnchor(wake, anchor, other, trailing: true) }
                     VStack(alignment: .leading, spacing: 12) { sleepNeed(need); sleepAnchor(wake, anchor, other, trailing: false) }
@@ -515,14 +513,7 @@ struct TestadatokPage: View {
                     TDNightBar(bed: wake ? other : anchor, wake: wake ? anchor : other)
                 }
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKGlass() }
-        .vkTint(VK.alvas, strength: 0.22)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(RutinFeature.enabled ? "A Rutinban módosítod" : "Megnyitja az ébredési idő beállítását")
     }
 
     private func sleepNeed(_ need: Int?) -> some View {
@@ -535,7 +526,7 @@ struct TestadatokPage: View {
 
     private func sleepAnchor(_ wake: Bool, _ anchor: Date?, _ other: Date?, trailing: Bool) -> some View {
         VStack(alignment: trailing ? .trailing : .leading, spacing: 2) {
-            Text(wake ? "Ébredés (te adod meg)" : "Lefekvés (te adod meg)").font(.caption).foregroundStyle(VK.ink3)
+            Text(RutinFeature.enabled ? (wake ? "Ébredés" : "Lefekvés") : (wake ? "Ébredés (te adod meg)" : "Lefekvés (te adod meg)")).font(.caption).foregroundStyle(VK.ink3)
             Text(anchor.map(tdTime) ?? "Nincs megadva").font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VKHue.alvas.text)
             if let other { Text("\(wake ? "lefekvés" : "ébredés") \(tdTime(other))").font(.caption).foregroundStyle(VK.ink3) }
         }
@@ -547,12 +538,37 @@ struct TestadatokPage: View {
         VStack(alignment: .leading, spacing: 0) {
             kajaRow(icon: "fork.knife", art: "macro-balance", title: "Kaja beállítások", line: dietLine) { sheet = .diet }
             Divider().overlay(VK.hairline).padding(.vertical, 6)
-            kajaRow(icon: "clock", art: "edzes-calendar", title: "Napi ritmus",
-                    line: fuel.map { "Napi \($0.mealsPerDay) étkezés · koffein \($0.caffeineCutoff)-ig" } ?? "Étkezések száma, koffein-stop") { sheet = .rhythm }
+            if RutinFeature.enabled {
+                // meals per day belongs to the Rutin (spec §7); only the caffeine cutoff is edited here
+                kajaRow(icon: "mug.fill", art: "meal-drink", title: "Koffein-stop",
+                        line: fuel.map { "Az utolsó koffein \($0.caffeineCutoff)-kor" } ?? "Az utolsó koffein ideje") { sheet = .rhythm }
+                Divider().overlay(VK.hairline).padding(.vertical, 6)
+                mealsRow
+            } else {
+                kajaRow(icon: "clock", art: "edzes-calendar", title: "Napi ritmus",
+                        line: fuel.map { "Napi \($0.mealsPerDay) étkezés · koffein \($0.caffeineCutoff)-ig" } ?? "Étkezések száma, koffein-stop") { sheet = .rhythm }
+            }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .background { VKGlass(radius: 20) }
         .vkTint(VKHue.kaja.strong, at: .leading, strength: 0.14, radius: 20)
+    }
+
+    /// Rutin on: meals per day, read-only, with the way to the Rutin.
+    private var mealsRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 14) {
+                VKGlossIcon(symbol: "fork.knife", hue: VKHue.kaja.strong, size: 18, art: "meal-main").frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Napi étkezések").font(.headline).foregroundStyle(VK.ink)
+                    Text(fuel.map { rhythmSummary($0.mealsPerDay) } ?? "A Rutinodból").font(.footnote).foregroundStyle(VK.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            TDRutinLink(action: onWizard).padding(.leading, 52)
+        }
     }
 
     private var dietLine: String {
@@ -666,5 +682,55 @@ struct TDBuildBar: View {
             while x < r.maxX { p.move(to: CGPoint(x: x, y: r.maxY)); p.addLine(to: CGPoint(x: x + r.height, y: r.minY)); x += 5 }
             return p
         }
+    }
+}
+
+/// A card whose content the Rutin owns (spec §7). Rutin on: plain display, no tap-to-edit look, with a
+/// „A Rutinban módosítod" link under it. Rutin off: the whole card is the button to its own editor, as before.
+struct TDRutinOwned<Content: View>: View {
+    let rutin: Bool
+    let tint: Color
+    let tintStrength: Double
+    let editHint: String
+    let onEdit: () -> Void
+    let onRutin: () -> Void
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Group {
+            if rutin {
+                VStack(alignment: .leading, spacing: 14) {
+                    content().accessibilityElement(children: .combine)
+                    TDRutinLink(action: onRutin)
+                }
+            } else {
+                Button(action: onEdit) { content().contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(editHint)
+            }
+        }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .background { VKGlass() }
+        .vkTint(tint, strength: tintStrength)
+    }
+}
+
+/// The small way to the Rutin under a read-only value: „A Rutinban módosítod →".
+struct TDRutinLink: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Text("A Rutinban módosítod").font(.footnote.weight(.semibold))
+                Image(systemName: "arrow.right").font(.caption.weight(.bold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(VK.ink2)
+            .padding(.horizontal, 12).frame(minHeight: 44)
+            .background(Capsule().fill(VK.fg.opacity(0.06)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.14))))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Megnyitja a Rutint")
     }
 }
