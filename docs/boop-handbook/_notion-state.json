@@ -3124,7 +3124,7 @@
     },
     "kezikonyv:13-suly/01-terulet": {
       "page_id": "4238968e-752b-81d6-8a52-e97ad5502a0a",
-      "hash": "df4911807a12"
+      "hash": "2100eba23cd5"
     },
     "funkciok:train-edzes-potlas": {
       "page_id": "4238968e-752b-819f-bab8-f96899472c87",
@@ -4568,7 +4568,7 @@
     },
     "kezikonyv:08-adatok/12-test-ful": {
       "page_id": "42f8968e-752b-8138-96fe-cfa0c50d39a4",
-      "hash": "95bdffa296f6"
+      "hash": "6424bd4c1f1a"
     },
     "jegyek:mezo-r36n9.288.9": {
       "page_id": "42f8968e-752b-81ec-8595-f781d22574eb",
@@ -5197,6 +5197,14 @@
     "dontesek:d-2026-12-10-suly-kartya": {
       "page_id": "4328968e-752b-8112-827a-c33403d1c78c",
       "hash": "68971c7d6e83"
+    },
+    "jegyek:mezo-r36n9.337": {
+      "page_id": "4328968e-752b-819c-bb2b-f2be835fa544",
+      "hash": "4218b8e69880"
+    },
+    "kiadasok:6726ece9e": {
+      "page_id": "4328968e-752b-81c1-9a2d-f1ea61b377fa",
+      "hash": "cf074a18784e"
     }
   }
 }
