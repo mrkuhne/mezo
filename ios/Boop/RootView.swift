@@ -28,6 +28,8 @@ struct RootView: View {
     @State private var rutin: RutinHub?
     /// „Boop a napról” texts by day (`mezo-r36n9.327`).
     @State private var dayReviews: DayReviewStore?
+    /// „Mit tud rólam Boop” (`mezo-r36n9.319`): facts, people, the portrait, use.
+    @State private var tudas: TudasStore?
     /// The Sport area's data (`mezo-r36n9.203`): the week of gym + sport, tonight's sport, the hints.
     @State private var sport: SportStore?
     /// The vital readings of the new Ma page and score pages (`mezo-r36n9.288.3`).
@@ -41,7 +43,10 @@ struct RootView: View {
         Group {
             #if DEBUG
             // Simulator review of the shared area-page kit: every block on one page, no sign-in needed.
-            if UserDefaults.standard.string(forKey: "previewRutin") != nil {
+            if let t = UserDefaults.standard.string(forKey: "previewTudas") {
+                // „Mit tud rólam Boop” on fixtures (mezo-r36n9.319): `-previewTudas page|deck|review` (+ `-tudas empty|offline|error`).
+                TudasPreviewRoot(state: t)
+            } else if UserDefaults.standard.string(forKey: "previewRutin") != nil {
                 RutinPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
@@ -97,6 +102,7 @@ struct RootView: View {
         .environment(testadatok)
         .environment(rutin)
         .environment(dayReviews)
+        .environment(tudas)
         .environment(sport)
         .environment(\.kapacitasClient, kapacitas)
         .environment(kapacitasStore)
@@ -144,7 +150,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -185,6 +191,7 @@ struct RootView: View {
                                           token: { "preview" })
                 testadatok = TestadatokStore(client: TestadatokClient(raw: tdRaw), evad: EvadPreviewFixtures.client, cache: cache)
                 dayReviews = DayReviewStore(client: DayReviewClient(raw: tdRaw), cache: cache)
+                tudas = TudasStore(client: TudasClient(raw: tdRaw), cache: cache)
                 Task { await SulyPreview.primeCache(previewCache) }
                 sport = SportPreview.store(cache: cache)
                 vitals = VitalsStore(reader: PreviewVitalsReader())
@@ -219,6 +226,7 @@ struct RootView: View {
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)
             testadatok = TestadatokStore(client: TestadatokClient(raw: session.raw), evad: EvadClient(raw: session.raw), cache: cache)
             dayReviews = DayReviewStore(client: DayReviewClient(raw: session.raw), cache: cache)
+            tudas = TudasStore(client: TudasClient(raw: session.raw), cache: cache)
             let rutinDrafts = RutinDraftStore(directory: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent())
             let raw = session.raw, body = testadatok, liveFood = food
             rutin = RutinHub(drafts: rutinDrafts, evad: EvadClient(raw: raw)) { draft in

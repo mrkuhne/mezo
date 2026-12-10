@@ -33,6 +33,8 @@ struct ChatSettingsSheet: View {
                     Text("A társad, aki ismeri a napjaidat.").font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 .frame(maxWidth: .infinity)
+                section("Amit tudok rólad")
+                TudasEntryRow()
                 section("Személyiség")
                 VStack(spacing: 0) {
                     ForEach(ChatPreferences.Personality.allCases, id: \.self) { p in
