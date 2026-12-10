@@ -170,6 +170,40 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/character/szakertok/today:
+    get:
+      tags: [Character]
+      operationId: getSzakertokToday
+      summary: >-
+        The Ma „Szakértők” row (mezo-r36n9.362): today's ordered cards — at most one of the kinds 2–6 per day, the
+        running experiment's tick first. available=false (non-premium, or the council never ran) hides the row.
+      responses:
+        '200':
+          description: Today's cards for the current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SzakertokToday' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/character/szakertok:
+    get:
+      tags: [Character]
+      operationId: getSzakertokPage
+      summary: The „Boop szakértői” page — experiments, per-expert records, the current opinions about the owner
+      responses:
+        '200':
+          description: The page for the current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SzakertokPage' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
   /api/character/runs:
     get:
       tags: [Character]
@@ -809,6 +843,94 @@ components:
           type: string
           maxLength: 500
           description: Required for PONTOSITOM (the correction), forbidden otherwise
+    SzakertokToday:
+      type: object
+      required: [available, day, cards]
+      properties:
+        available: { type: boolean, description: 'false = hide the row (non-premium, or the council never ran)' }
+        day: { type: string, format: date }
+        cards:
+          type: array
+          items: { $ref: '#/components/schemas/SzakertokCard' }
+    SzakertokCard:
+      type: object
+      required: [kind, expertKey, answered]
+      properties:
+        kind: { type: string, enum: [TICK, EXPERIMENT_RESULT, PREDICTION_RESULT, EXPERIMENT_OFFER, PREDICTION_NEW, CONFIRM, RECORD] }
+        expertKey: { type: string }
+        answered: { type: boolean, description: 'the owner already answered this card today' }
+        claimId: { type: string, format: uuid }
+        experimentId: { type: string, format: uuid }
+        predictionId: { type: string, format: uuid }
+        title: { type: string }
+        body: { type: string }
+        value: { type: string }
+        metricLabel: { type: string }
+        days:
+          type: array
+          items: { type: string, enum: [done, missed, pending, future, open] }
+        dayIndex: { type: integer }
+        totalDays: { type: integer }
+        recent:
+          type: array
+          items: { type: boolean }
+        total: { type: integer }
+        hits: { type: integer }
+        verdict: { type: string }
+        canExtend: { type: boolean }
+    SzakertokPage:
+      type: object
+      required: [available, experts, opinionCount, closed, records, opinions]
+      properties:
+        available: { type: boolean }
+        experts:
+          type: array
+          items: { type: string }
+        opinionCount: { type: integer }
+        running: { $ref: '#/components/schemas/SzakertokExperiment' }
+        closed:
+          type: array
+          items: { $ref: '#/components/schemas/SzakertokExperiment' }
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/SzakertokRecord' }
+        opinions:
+          type: array
+          items: { $ref: '#/components/schemas/SzakertokOpinion' }
+    SzakertokOpinion:
+      type: object
+      required: [claimId, expertKey, text]
+      properties:
+        claimId: { type: string, format: uuid }
+        expertKey: { type: string }
+        text: { type: string }
+    SzakertokRecord:
+      type: object
+      required: [expertKey, total, hits, recent]
+      properties:
+        expertKey: { type: string }
+        total: { type: integer }
+        hits: { type: integer }
+        percent: { type: integer, description: 'only present from 10 resolved predictions' }
+        recent:
+          type: array
+          items: { type: boolean }
+    SzakertokExperiment:
+      type: object
+      required: [id, expertKey, title, totalDays]
+      properties:
+        id: { type: string, format: uuid }
+        expertKey: { type: string }
+        title: { type: string }
+        metricLabel: { type: string }
+        status: { type: string }
+        dayIndex: { type: integer }
+        totalDays: { type: integer }
+        days:
+          type: array
+          items: { type: string, enum: [done, missed, pending, future, open] }
+        verdict: { type: string }
+        decision: { type: string }
     CharacterDimensionSummary:
       type: object
       required: [key, title, kind, maturity, portrait, topClaims]
