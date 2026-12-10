@@ -19,6 +19,7 @@ struct ChatDetailSheet: View {
     let onClose: () -> Void
 
     @State private var page: ChatDetailPage?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -141,8 +142,10 @@ struct ChatDetailSheet: View {
 
     @ViewBuilder private var facts: some View {
         let groups = factGroups
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                                                  : AnyLayout(HStackLayout(spacing: 20))
         VKCard(padding: 18) {
-            HStack(spacing: 20) {
+            layout {
                 ChatDonut(parts: groups.map { (Double($0.items.count), Self.topicHue($0.id)) },
                           total: message.facts.count, unit: "tény", size: 116)
                 VStack(alignment: .leading, spacing: 9) {
@@ -158,7 +161,7 @@ struct ChatDetailSheet: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(groups.map { "\($0.title) \($0.items.count)" }.joined(separator: ", "))
+        .accessibilityLabel("\(message.facts.count) tény: " + groups.map { "\($0.title) \($0.items.count)" }.joined(separator: ", "))
         ForEach(groups) { g in topicCard(g) }
     }
 
@@ -222,7 +225,7 @@ struct ChatDetailSheet: View {
                     ZStack(alignment: .topLeading) {
                         VKGlyphDisc(icon: ChatAnswerView.symbol(s.domain), hue: hue, size: 46)
                         Text("\(i + 1)").font(.caption2.weight(.bold)).monospacedDigit().foregroundStyle(VK.ink)
-                            .frame(width: 18, height: 18).background(Circle().fill(hue)).offset(x: -4, y: -4)
+                            .padding(4).frame(minWidth: 18, minHeight: 18).background(Circle().fill(hue)).offset(x: -4, y: -4)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.title).font(.headline).foregroundStyle(VK.ink)
@@ -511,20 +514,21 @@ struct ChatDonut: View {
 
     var body: some View {
         let sum = max(1, parts.reduce(0) { $0 + $1.0 })
-        let gap = parts.count > 1 ? 0.012 : 0
+        let line = size * 0.13
+        let gap = parts.count > 1 ? 0.008 : 0
         ZStack {
-            Circle().stroke(VK.track, lineWidth: size * 0.13)
+            Circle().inset(by: line / 2).stroke(VK.track, lineWidth: line)
             ForEach(Array(parts.enumerated()), id: \.offset) { i, part in
                 let start = parts.prefix(i).reduce(0) { $0 + $1.0 } / sum
                 let end = start + part.0 / sum
-                Circle().trim(from: start + gap, to: max(start + gap, end - gap))
-                    .stroke(part.1, style: StrokeStyle(lineWidth: size * 0.13, lineCap: .round))
+                Circle().inset(by: line / 2).trim(from: start + gap, to: max(start + gap, end - gap))
+                    .stroke(part.1, style: StrokeStyle(lineWidth: line, lineCap: .butt))
                     .rotationEffect(.degrees(-90))
             }
             VStack(spacing: 0) {
                 Text("\(total)").font(.system(size: size * 0.3, weight: .bold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(VK.ink)
-                Text(unit).font(.caption).foregroundStyle(VK.ink3)
+                Text(unit).font(.system(size: size * 0.11)).foregroundStyle(VK.ink3)
             }
         }
         .frame(width: size, height: size)
@@ -535,6 +539,7 @@ struct ChatDonut: View {
 /// The look-ups in the order Boop made them: numbered drawn icons on one line, their names under.
 struct ChatLookupPath: View {
     let steps: [(icon: String, hue: Color, title: String)]
+    @ScaledMetric(relativeTo: .caption) private var column: CGFloat = 80
 
     var body: some View {
         VKCard(padding: 16) {
@@ -550,9 +555,9 @@ struct ChatLookupPath: View {
                                     Rectangle().fill(i == steps.count - 1 ? .clear : VK.hairline).frame(height: 2)
                                 }
                                 Text(step.title).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                                    .lineLimit(2).frame(width: 72)
+                                    .lineLimit(3).frame(width: column - 8)
                             }
-                            .frame(width: 80)
+                            .frame(width: column)
                         }
                     }
                 }
@@ -570,7 +575,7 @@ struct ChatChipRow: View {
 
     var body: some View {
         ChatFlow(spacing: 6) {
-            ForEach(Array(chips.prefix(8).enumerated()), id: \.offset) { _, c in
+            ForEach(Array((chips.prefix(8) + (chips.count > 8 ? ["+\(chips.count - 8)"] : [])).enumerated()), id: \.offset) { _, c in
                 Text(c.prefix(1).uppercased() + c.dropFirst()).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
                     .lineLimit(1)
                     .padding(.horizontal, 10).padding(.vertical, 6)
@@ -596,20 +601,27 @@ struct ChatFlow: Layout {
         for row in arrange(bounds.width, subviews) {
             var x = bounds.minX
             for i in row.items {
-                let s = subviews[i].sizeThatFits(.unspecified)
-                subviews[i].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
+                let s = Self.measure(subviews[i], bounds.width)
+                subviews[i].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: s.width, height: nil))
                 x += s.width + spacing
             }
             y += row.height + spacing
         }
     }
 
+    /// A chip wider than the row is offered the row's width, so its own line limit truncates it.
+    static func measure(_ v: LayoutSubview, _ width: CGFloat) -> CGSize {
+        let natural = v.sizeThatFits(.unspecified)
+        guard width.isFinite, natural.width > width else { return natural }
+        return v.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
     private func arrange(_ width: CGFloat, _ subviews: Subviews) -> [(items: [Int], width: CGFloat, height: CGFloat)] {
         var rows: [(items: [Int], width: CGFloat, height: CGFloat)] = []
         var current: (items: [Int], width: CGFloat, height: CGFloat) = ([], 0, 0)
         for i in subviews.indices {
-            let s = subviews[i].sizeThatFits(.unspecified)
-            let w = min(s.width, width)
+            let s = Self.measure(subviews[i], width)
+            let w = s.width
             if !current.items.isEmpty && current.width + spacing + w > width {
                 rows.append(current); current = ([], 0, 0)
             }

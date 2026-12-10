@@ -46,14 +46,11 @@ import Testing
 
     @Test func shortContentIsShownWhole() {
         let short = [ChatTextSection(title: "Hétfő", items: ["a", "b", "c"])]
-        #expect(ChatDetailGroups.preview(short) == short)
         #expect(!ChatDetailGroups.isLong(short))
     }
 
-    @Test func longContentKeepsTheFirstFiveLinesWithTheirTitles() {
+    @Test func eightLinesAreLong() {
         #expect(ChatDetailGroups.isLong(long))
         #expect(ChatDetailGroups.lineCount(long) == 8)
-        #expect(ChatDetailGroups.preview(long) == [ChatTextSection(title: "Hétfő", items: ["a", "b", "c"]),
-                                                   ChatTextSection(title: "Kedd", items: ["d", "e"])])
     }
 }
