@@ -5376,7 +5376,7 @@
     },
     "kezikonyv:10-ai/a-heted": {
       "page_id": "4328968e-752b-810b-90d4-c8199dc01a4d",
-      "hash": "ce68ce896ee7"
+      "hash": "27fe4cb2b5a5"
     },
     "jegyek:mezo-r36n9.352": {
       "page_id": "4328968e-752b-81b5-a8da-cfa461b16152",
@@ -5456,7 +5456,7 @@
     },
     "jegyek:mezo-r36n9.358": {
       "page_id": "4328968e-752b-8125-b7fb-c109d080c9f2",
-      "hash": "f613ede9cfc8"
+      "hash": "a00a4f8b3b77"
     },
     "dontesek:d-2026-12-10-egyseges-oldalvaltas": {
       "page_id": "4328968e-752b-8134-8a53-f7ed3cde7cd4",
@@ -5465,6 +5465,22 @@
     "kezikonyv:01-alapok/oldalvaltas": {
       "page_id": "4328968e-752b-8168-8897-f48e6396ac12",
       "hash": "78b498b405ea"
+    },
+    "dontesek:d-2026-12-10-a-heted-hely": {
+      "page_id": "4328968e-752b-81da-b570-eca84b8b25fa",
+      "hash": "166cdb42a037"
+    },
+    "kiadasok:8a27f2e1c": {
+      "page_id": "4328968e-752b-818b-abb5-c9f4bede0d13",
+      "hash": "c98a53c02a7f"
+    },
+    "jegyek:mezo-r36n9.366": {
+      "page_id": "4328968e-752b-81d4-a2f7-cfeb1ff3814a",
+      "hash": "c8d6a8b19ede"
+    },
+    "jegyek:mezo-r36n9.354": {
+      "page_id": "4328968e-752b-81a7-90c9-da20083a71c3",
+      "hash": "226e92e97cd2"
     }
   }
 }

@@ -4360,5 +4360,27 @@
     "mit_kapsz": "Minden oldal ugyanúgy nyílik, mint egy beépített iPhone-appban: a kártyából kinyílik, a sorból jobbról becsúszik, és mindenhol ujjal vissza lehet húzni.",
     "session": "Boop — egységes oldalváltás",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.354": {
+    "cim": "Néha ok nélkül elbukó automatikus teszt (reggeli adatok betöltése)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Az automatikus ellenőrzés nem bukik el véletlenül, ha a gép éppen terhelt.",
+    "session": "—",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.366": {
+    "cim": "Néha ok nélkül elbukó automatikus teszt (Sport heti adatai)",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Az automatikus ellenőrzés nem bukik el véletlenül, ha a gép éppen terhelt.",
+    "session": "—",
+    "szulo": "mezo-r36n9"
   }
 }
