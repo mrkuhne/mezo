@@ -25,7 +25,7 @@ Ha a Rutinod tervezett vagy fut, a kártya a **Rutin oldalt** nyitja, különben
 blokkról, az ételről és az alvásról. Két gomb van rajta:
 - **„Rutin módosítása”** — ugyanaz a varázsló nyílik meg az összegző lépésnél, a mostani Rutinoddal kitöltve. A futó
   edzésblokk és az indulás napja megmarad, kivéve ha új programot választasz.
-- **„Rutin lezárása”** — megerősítés után még ma lezárja a Rutint. Az edzésblokkod fut tovább, amíg új Rutint nem építesz, és az adataid megmaradnak.
+- **„Rutin lezárása”** — még ma lezárja a Rutint, az adataid megmaradnak. Ha közben fut edzésblokk, a kérdés két utat kínál: **„Lezárom az edzésblokkal együtt”** (a blokk is ma véget ér, az Edzés nem mutat több napot) vagy **„Csak a Rutint zárom le”** (a blokk fut tovább, az Edzés továbbra is mutatja a napjait). Ha a blokk leállítása nem sikerül, a Rutin oldal kiírja, és ott egy **„Leállítom az edzésblokkot”** gombbal újra lehet próbálni (2026-12-10, mezo-r36n9.357 — miért: a Rutin lezárása után a blokk észrevétlenül tovább futott, és az Edzés úgy mutatott mai edzést, mintha lenne terved).
 
 **A varázsló** 21 számozott lépés, plusz a bevezető, a közbeszúrt kis lapok, az „Építem” és a „Kész”. Végigmész a
 testadataidon, a célodon (fogyás, tartás, lean bulk, izomépítés, mindegyiknél 2–3 tempóval), a napi mozgásodon, az
