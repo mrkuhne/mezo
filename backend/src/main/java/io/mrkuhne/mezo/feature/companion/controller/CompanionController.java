@@ -240,6 +240,11 @@ public class CompanionController implements CompanionApi {
     }
 
     @Override
+    public io.mrkuhne.mezo.api.dto.PeriodSummaryResponse getPeriodSummary(String granularity, LocalDate start) {
+        return memoryObservatoryService.periodSummary(currentUserId.get(), granularity, start);
+    }
+
+    @Override
     public SimilarDaysResponse searchSimilarDays(String q, Integer k) {
         return memoryObservatoryService.similarDays(currentUserId.get(), q, k);
     }

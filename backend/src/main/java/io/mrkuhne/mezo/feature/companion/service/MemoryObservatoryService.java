@@ -63,6 +63,7 @@ public class MemoryObservatoryService {
 
     private final MetricSeriesService metricSeriesService;
     private final DailySummaryRepository dailySummaryRepository;
+    private final io.mrkuhne.mezo.feature.companion.repository.PeriodSummaryRepository periodSummaryRepository;
     private final MemoryItemRepository memoryItemRepository;
     private final PatternRepository patternRepository;
     private final LearnedFactRepository learnedFactRepository;
@@ -175,6 +176,20 @@ public class MemoryObservatoryService {
                         .lastDetectedAt(lastDetectedAt == null ? null : lastDetectedAt.atOffset(ZoneOffset.UTC))
                         .build())
                 .build();
+    }
+
+    /** One consolidation-ladder rung (week / month) of the user by its first day — Boop „A heted" (mezo-r36n9.320). */
+    @Transactional(readOnly = true)
+    public io.mrkuhne.mezo.api.dto.PeriodSummaryResponse periodSummary(UUID userId, String granularity, LocalDate start) {
+        return periodSummaryRepository.findByCreatedByAndGranularityAndPeriodStart(userId, granularity, start)
+                .map(row -> io.mrkuhne.mezo.api.dto.PeriodSummaryResponse.builder()
+                        .granularity(row.getGranularity())
+                        .periodStart(row.getPeriodStart())
+                        .text(row.getSummaryText())
+                        .build())
+                .orElseThrow(() -> new io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException(
+                        io.mrkuhne.mezo.techcore.exception.SystemMessage.error("RESOURCE_NOT_FOUND").build(),
+                        org.springframework.http.HttpStatus.NOT_FOUND));
     }
 
     /** A napló listája — a hiányzó határok tág defaultra esnek, így egyetlen query-ág van. */

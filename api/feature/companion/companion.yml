@@ -1398,6 +1398,44 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/memory/period-summary:
+    get:
+      tags: [Companion]
+      operationId: getPeriodSummary
+      summary: >-
+        One consolidation-ladder rung (W3.2) of the current user — the week or month summary text by its first day.
+        Boop „A heted" reads the month before the month's first Monday (mezo-r36n9.320).
+      parameters:
+        - name: granularity
+          in: query
+          required: true
+          schema: { type: string, pattern: '^(week|month)$' }
+        - name: start
+          in: query
+          required: true
+          description: The period's first day (a Monday for week, the 1st for month)
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PeriodSummaryResponse' }
+        '400':
+          description: Validation error (unknown granularity, bad date)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: RESOURCE_NOT_FOUND — no summary for that period (or companion switched off)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
   /api/companion/memory/similar-days:
     get:
       tags: [Companion]
@@ -2416,6 +2454,13 @@ components:
         hypothesisCron: { type: string }
         lastSummaryDate: { type: string, format: date, nullable: true, description: 'max(summary_date) — az utolsó megírt napló-nap.' }
         lastDetectedAt: { type: string, format: date-time, nullable: true, description: 'max(lastDetectedAt) a user statisztikai során — az utolsó FELISMERÉS, nem az utolsó futás (a pattern/monitor lastRunAt szemantikája).' }
+    PeriodSummaryResponse:
+      type: object
+      required: [granularity, periodStart, text]
+      properties:
+        granularity: { type: string, description: week|month }
+        periodStart: { type: string, format: date }
+        text: { type: string }
     MemorySummaryListResponse:
       type: object
       required: [items]
