@@ -20,6 +20,7 @@ import org.springframework.test.context.ActiveProfiles;
  * "Most ne tanulj" (mezo-rrjxe, T14): a partly paused week still gets its review, minus the paused day's notes; only a week paused end to end is skipped.
  * Driven on the lesson writer and the weekly-review generator (the choke points the Monday jobs call); the
  * control week right next to the paused one is processed normally.
+ * Gated classes covered here: DayReviewWarmupJob, MemoirJob, PredictionJob, ProfileAssemblerJob, QuarterlyReviewJob, WeeklySuggestionJob.
  */
 @ActiveProfiles("companion-fake")
 class LearningPauseReviewsIT extends AbstractIntegrationTest {

@@ -40,7 +40,7 @@ public class ReflectionMentionListener {
         try {
             RitualDayEntity day = ritualDayRepository.findById(event.ritualDayId()).orElse(null);
             // mezo-rrjxe: the reflection is written at close time - judged by "now"
-            if (day == null || learningPause.isPausedRecord(day.getCreatedBy(), null)) {
+            if (day == null || learningPause.isPausedRecord(day.getCreatedBy(), day.getClosedAt())) {
                 return;
             }
             mentionDetectionService.detect(day.getCreatedBy(), day.getReflectionText(),

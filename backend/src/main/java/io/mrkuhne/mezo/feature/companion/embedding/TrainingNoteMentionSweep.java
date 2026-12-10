@@ -64,14 +64,16 @@ public class TrainingNoteMentionSweep {
         int written = 0;
         for (WorkoutSessionEntity workout
                 : workoutSessionRepository.findByCreatedByAndDateOrderByCreatedAtAsc(userId, day)) {
-            if (learningPause.isPausedNote(userId, workout.getCreatedAt(), day)) {
+            if (learningPause.isPausedDay(userId, day)
+                    || learningPause.isPausedNote(userId, "workout_session", workout.getId(), workout.getCreatedAt(), day)) {
                 continue; // mezo-rrjxe: a note written inside a pause is never read
             }
             written += detect(userId, workoutText(workout), WORKOUT_NOTE, workout.getId(), day);
         }
         for (SportSessionEntity sport
                 : sportSessionRepository.findByCreatedByAndDeletedFalseAndDateOrderByTimeAsc(userId, day)) {
-            if (learningPause.isPausedNote(userId, sport.getCreatedAt(), day)) {
+            if (learningPause.isPausedDay(userId, day)
+                    || learningPause.isPausedNote(userId, "sport_session", sport.getId(), sport.getCreatedAt(), day)) {
                 continue;
             }
             written += detect(userId, sport.getNotes(), SPORT_NOTE, sport.getId(), day);

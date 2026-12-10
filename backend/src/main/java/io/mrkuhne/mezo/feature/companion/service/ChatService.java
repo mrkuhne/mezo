@@ -195,6 +195,13 @@ public class ChatService {
     static final String MEZO_IDENTITY = "Te vagy a mezo,";
     static final String BOOP_IDENTITY = "Te vagy Boop,";
 
+    /** A turn is paused if the question OR the finished answer falls inside a pause: a pause that ends while the
+     *  answer is generated must not let the turn be learned from. */
+    private boolean turnPaused(UUID userId, Instant askedAt) {
+        return learningPause.isPausedAt(userId, Instant.now())
+                || (askedAt != null && learningPause.isPausedAt(userId, askedAt));
+    }
+
     private final AiConversationRepository conversationRepository;
     private final AiMessageRepository messageRepository;
     private final ConversationService conversationService;
@@ -367,9 +374,11 @@ public class ChatService {
         conversation.setLastMessageAt(Instant.now());
         conversationRepository.save(conversation);
         // S8 (mezo-d6ivw.12): a forget request is never learned from — the listeners skip it
-        boolean blocked = messageRepository.findById(userMessageId).map(AiMessageEntity::isExtractionBlocked).orElse(false);
+        AiMessageEntity askedRow = messageRepository.findById(userMessageId).orElse(null);
+        boolean blocked = askedRow != null && askedRow.isExtractionBlocked();
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userMessageId, userContent,
-                assistant.getId(), answer, blocked, learningPause.isPausedAt(userId, Instant.now())));
+                assistant.getId(), answer, blocked,
+                turnPaused(userId, askedRow == null ? null : askedRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, userContent, answer);
         return mapper.toMessageResponse(assistant, userMessageId);
     }
@@ -509,7 +518,7 @@ public class ChatService {
         // V1.2: post-turn extraction trigger — the async listener runs AFTER this turn commits
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userRow.getId(), request.getContent(),
                 assistant.getId(), answer, userRow.isExtractionBlocked(),
-                learningPause.isPausedAt(userId, Instant.now())));
+                turnPaused(userId, userRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, request.getContent(), answer);
         return mapper.toMessageResponse(assistant, userRow.getId());
     }

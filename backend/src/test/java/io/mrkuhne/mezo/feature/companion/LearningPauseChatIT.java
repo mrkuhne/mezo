@@ -32,8 +32,9 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * "Most ne tanulj" (mezo-rrjxe), the chat-turn half of the online gate: a turn made while learning is
  * paused feeds none of the four post-turn learners (fact candidates, person facts, mentions, the memory
- * embedding), while the very same turn after resume does. The negative side is proven with a control
+ * embedding - the TurnEmbeddingListener, asserted on the chat-turn vectors), while the very same turn after resume does. The negative side is proven with a control
  * turn: once the control's rows exist, the paused turn's listeners have long finished.
+ * Gated classes covered here: ChatMentionListener, FactExtractionListener, PersonFactExtractionListener.
  */
 @ActiveProfiles("companion-fake")
 class LearningPauseChatIT extends ApiIntegrationTest {

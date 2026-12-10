@@ -33,6 +33,7 @@ import io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository;
  * entry written while learning is paused leaves no text signal, no memory embedding and no mention;
  * the same entry written after resume does. Driven through the real services so the domain events
  * fire. The negative side is proven with a control entry (its rows exist => the listeners ran).
+ * Gated classes covered here: DecisionEmbeddingListener, GratitudeEmbeddingListener, JournalEmbeddingListener, MentionDetectionListener, ReflectionEmbeddingListener, ReflectionMentionListener, TextSignalListener.
  */
 @ActiveProfiles("companion-fake")
 class LearningPauseNotesIT extends AbstractIntegrationTest {

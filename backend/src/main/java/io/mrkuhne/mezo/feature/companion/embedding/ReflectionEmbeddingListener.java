@@ -52,7 +52,7 @@ public class ReflectionEmbeddingListener {
             // here covers "the day was soft-deleted" too.
             RitualDayEntity day = ritualDayRepository.findById(event.ritualDayId()).orElse(null);
             // mezo-rrjxe: the reflection is written at close time - judged by "now", not the day row's age
-            if (day == null || learningPause.isPausedRecord(day.getCreatedBy(), null)) {
+            if (day == null || learningPause.isPausedRecord(day.getCreatedBy(), day.getClosedAt())) {
                 return;
             }
             memoryEmbeddingWriter.writeReflection(day);

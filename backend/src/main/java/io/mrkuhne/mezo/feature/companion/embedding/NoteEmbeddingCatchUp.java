@@ -55,6 +55,7 @@ public class NoteEmbeddingCatchUp {
     private final MemoryEmbeddingWriter memoryEmbeddingWriter;
     private final CompanionProperties properties;
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemorySourceRepairService sourceRepair;
+    private final io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
 
     /**
      * Embeds this user's still-unembedded notes up to and including {@code through}, newest run
@@ -149,6 +150,9 @@ public class NoteEmbeddingCatchUp {
         for (Note note : candidates) {
             if (note.text() == null || note.text().isBlank()) {
                 continue;
+            }
+            if (learningPause.isPausedDay(userId, note.occurredOn())) {
+                continue; // mezo-rrjxe: the nightly sweep never reads a day a pause touched
             }
             if (written >= budget) {
                 log.info("Note-embedding budget reached for user {} kind {} — the rest waits for the next run",

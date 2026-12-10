@@ -48,100 +48,100 @@ class LearningPauseRegistryTest {
     private static Entry neutral() { return Entry.of(Kind.NEUTRAL); }
     private static Entry pending() { return Entry.of(Kind.PENDING); }
 
-    /** Simple class name to classification. */
+    /** Fully qualified class name to classification. */
     static final Map<String, Entry> REGISTRY = Map.ofEntries(
             // ---- online learners, gated in B1
-            Map.entry("FactExtractionListener", Entry.learns("LearningPauseChatIT")),
-            Map.entry("PersonFactExtractionListener", Entry.learns("LearningPauseChatIT")),
-            Map.entry("ChatMentionListener", Entry.learns("LearningPauseChatIT")),
-            Map.entry("TurnEmbeddingListener", Entry.learns("LearningPauseChatIT")),
-            Map.entry("TextSignalListener", Entry.learns("LearningPauseNotesIT")),
-            Map.entry("JournalEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
-            Map.entry("GratitudeEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
-            Map.entry("DecisionEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
-            Map.entry("ReflectionEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
-            Map.entry("MentionDetectionListener", Entry.learns("LearningPauseNotesIT")),
-            Map.entry("ReflectionMentionListener", Entry.learns("LearningPauseNotesIT")),
-            Map.entry("CharacterReplyWorker", Entry.learns("LearningPauseCharacterReplyIT")),
-            Map.entry("TeamChatReplyListener", Entry.learns("TeamChatReplyIT", "TeamChatReplyService")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.FactExtractionListener", Entry.learns("LearningPauseChatIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.PersonFactExtractionListener", Entry.learns("LearningPauseChatIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.ChatMentionListener", Entry.learns("LearningPauseChatIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.embedding.TurnEmbeddingListener", Entry.learns("LearningPauseChatIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.reflection.service.TextSignalListener", Entry.learns("LearningPauseNotesIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.embedding.JournalEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.embedding.GratitudeEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.embedding.DecisionEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.embedding.ReflectionEmbeddingListener", Entry.learns("LearningPauseNotesIT")),
+            Map.entry("io.mrkuhne.mezo.feature.people.service.MentionDetectionListener", Entry.learns("LearningPauseNotesIT")),
+            Map.entry("io.mrkuhne.mezo.feature.people.service.ReflectionMentionListener", Entry.learns("LearningPauseNotesIT")),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterReplyWorker", Entry.learns("LearningPauseCharacterReplyIT")),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.chat.TeamChatReplyListener", Entry.learns("TeamChatReplyIT", "io.mrkuhne.mezo.feature.character.service.chat.TeamChatReplyService")),
             // ---- MAINTAINS: keeps existing knowledge healthy; must run during a pause, never learns from it
-            Map.entry("CharacterReplyRecoveryJob", maintains()),
-            Map.entry("FactMergeJob", maintains()),
-            Map.entry("GraphPromotionListener", maintains()),
-            Map.entry("MemoryProjectionListener", maintains()),
-            Map.entry("MemoryReembeddingJob", maintains()),
-            Map.entry("TeamChatFactMirrorListener", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterReplyRecoveryJob", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.merge.FactMergeJob", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.graph.service.GraphPromotionListener", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryProjectionListener", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryReembeddingJob", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.chat.TeamChatFactMirrorListener", maintains()),
             // ---- NEUTRAL: creates no knowledge (notifications, plans, reactions to logged numbers, metrics, retention,
             //      explicit user acts such as a question answer or an undo - owner decision D4)
-            Map.entry("AboutMeUndoListener", neutral()),
-            Map.entry("CalendarTodoWatcher", neutral()),
-            Map.entry("CompanionMessageEventListener", neutral()),
-            Map.entry("EventScoringRunner", neutral()),
-            Map.entry("ExpenditureWeekNotificationListener", neutral()),
-            Map.entry("FlagEvaluationListener", neutral()),
-            Map.entry("FlagSweepJob", neutral()),
-            Map.entry("GoalSuggestionNotificationListener", neutral()),
-            Map.entry("HabitJob", neutral()),
-            Map.entry("InterventionEventListener", neutral()),
-            Map.entry("LifeGoalEvalJob", neutral()),
-            Map.entry("LifeGoalTriggerListener", neutral()),
-            Map.entry("LiveReplanListener", neutral()),
-            Map.entry("LlmLogRetentionJob", neutral()),
-            Map.entry("LlmLogWriter", neutral()),
-            Map.entry("MailHealth", neutral()),
-            Map.entry("MailJob", neutral()),
-            Map.entry("MealCoachEagerListener", neutral()),
-            Map.entry("MealDraftJobRetentionJob", neutral()),
-            Map.entry("MealDraftJobService", neutral()),
-            Map.entry("MealDraftReadyPushAdapter", neutral()),
-            Map.entry("MemoryRetrievalRetentionJob", neutral()),
-            Map.entry("MenuJob", neutral()),
-            Map.entry("MesoLifecycleSuggestionListener", neutral()),
-            Map.entry("NewBlockListener", neutral()),
-            Map.entry("PenzNewsJob", neutral()),
-            Map.entry("PenzProviderHealth", neutral()),
-            Map.entry("ProvenanceRetentionJob", neutral()),
-            Map.entry("QuestionAnswerListener", neutral()),
-            Map.entry("RecipeSnapshotRefresher", neutral()),
-            Map.entry("SeasonBlockLinkListener", neutral()),
-            Map.entry("SetupCheckJob", neutral()),
-            Map.entry("SundayPreviewJob", neutral()),
-            Map.entry("TeamChatEventListener", neutral()),
-            Map.entry("TeamChatExpiryJob", neutral()),
-            Map.entry("TechniqueAiRefiner", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.AboutMeUndoListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.capacity.service.CalendarTodoWatcher", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.CompanionMessageEventListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.capacity.service.EventScoringRunner", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.goal.service.ExpenditureWeekNotificationListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.flags.service.FlagEvaluationListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.flags.service.FlagSweepJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.goal.service.GoalSuggestionNotificationListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.habit.service.HabitJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.InterventionEventListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalEvalJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.lifegoal.service.LifeGoalTriggerListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.capacity.service.LiveReplanListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.llmlog.service.LlmLogRetentionJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.llmlog.service.LlmLogWriter", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.mail.service.MailHealth", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.mail.service.MailJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.meal.service.MealCoachEagerListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.meal.service.MealDraftJobRetentionJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.meal.service.MealDraftJobService", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.notification.service.MealDraftReadyPushAdapter", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryRetrievalRetentionJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.season.service.MenuJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.goal.service.MesoLifecycleSuggestionListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.capacity.service.NewBlockListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.penz.service.PenzNewsJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.penz.service.PenzProviderHealth", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.ProvenanceRetentionJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.QuestionAnswerListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.recipe.service.RecipeSnapshotRefresher", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.season.service.SeasonBlockLinkListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.SetupCheckJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.capacity.service.SundayPreviewJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.chat.TeamChatEventListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.chat.TeamChatExpiryJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.train.service.TechniqueAiRefiner", neutral()),
             // ---- B2 batch gates (mezo-rrjxe "Most ne tanulj"): per paused day / per paused record, at the
             // job or at the service it calls. A job with `gatedBy` is gated in that service, so every caller is.
-            Map.entry("DailySummaryJob", Entry.learns("LearningPauseNightlyIT", "DailySummaryService")),
-            Map.entry("ConsolidationJob", Entry.learns("LearningPauseNightlyIT", "PeriodSummaryService")),
-            Map.entry("ReflectionJob", Entry.learns("LearningPauseReflectionIT", "ChatDaySignalService")),
-            Map.entry("PatternDetectionJob", Entry.learns("LearningPauseReflectionIT", "PatternDetectionService")),
-            Map.entry("KnowledgeRecheckJob", Entry.learns("LearningPauseReflectionIT", "KnowledgeRecheckService")),
-            Map.entry("GraphMaintenanceJob", Entry.learns("LearningPauseGraphIT", "LifeEventExtractionService")),
-            Map.entry("WeeklyReviewJob", Entry.learns("LearningPauseReviewsIT", "WeeklyReviewGenerator")),
-            Map.entry("MemoirJob", Entry.learns("LearningPauseReviewsIT")),
-            Map.entry("WeeklySuggestionJob", Entry.learns("LearningPauseReviewsIT")),
-            Map.entry("PredictionJob", Entry.learns("LearningPauseReviewsIT")),
-            Map.entry("DayReviewWarmupJob", Entry.learns("LearningPauseReviewsIT")),
-            Map.entry("ProfileAssemblerJob", Entry.learns("LearningPauseReviewsIT")),
-            Map.entry("QuarterlyReviewJob", Entry.learns("LearningPauseReviewsIT")),
-            Map.entry("CharacterObservationJob", Entry.learns("LearningPauseCharacterIT", "CharacterObservationService")),
-            Map.entry("CharacterCouncilJob", Entry.learns("LearningPauseCharacterIT", "CharacterCouncilService")),
-            Map.entry("CharacterConferenceJob", Entry.learns("LearningPauseCharacterIT", "CharacterConferenceService")),
-            Map.entry("CharacterMonthlyJob", Entry.learns("LearningPauseCharacterIT", "CharacterMonthlyService")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.DailySummaryJob", Entry.learns("LearningPauseNightlyIT", "io.mrkuhne.mezo.feature.companion.service.DailySummaryService")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.ConsolidationJob", Entry.learns("LearningPauseNightlyIT", "io.mrkuhne.mezo.feature.companion.service.PeriodSummaryService")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionJob", Entry.learns("LearningPauseReflectionIT", "io.mrkuhne.mezo.feature.companion.reflection.service.ChatDaySignalService")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.PatternDetectionJob", Entry.learns("LearningPauseReflectionIT", "io.mrkuhne.mezo.feature.companion.service.PatternDetectionService")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.reflection.service.KnowledgeRecheckJob", Entry.learns("LearningPauseReflectionIT", "io.mrkuhne.mezo.feature.companion.reflection.service.KnowledgeRecheckService")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.graph.service.GraphMaintenanceJob", Entry.learns("LearningPauseGraphIT", "io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService")),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewJob", Entry.learns("LearningPauseReviewsIT", "io.mrkuhne.mezo.feature.proactive.service.WeeklyReviewGenerator")),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.MemoirJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.PredictionJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.DayReviewWarmupJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssemblerJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("io.mrkuhne.mezo.feature.companion.quarterly.service.QuarterlyReviewJob", Entry.learns("LearningPauseReviewsIT")),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterObservationJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterObservationService")),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterCouncilJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterCouncilService")),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterConferenceJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterConferenceService")),
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterMonthlyJob", Entry.learns("LearningPauseCharacterIT", "io.mrkuhne.mezo.feature.character.service.CharacterMonthlyService")),
             // MAINTAINS: FeedbackLearningJob learns from the owner's EXPLICIT feedback acts (thumbs, answers) - an
             // explicit act is allowed during a pause; it never reads recorded text.
-            Map.entry("FeedbackLearningJob", maintains()),
-            Map.entry("LearningPauseExpiryJob", maintains()),   // ends/reminds pauses; touches no material
+            Map.entry("io.mrkuhne.mezo.feature.companion.feedback.service.FeedbackLearningJob", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.auth.service.LearningPauseExpiryJob", maintains()),   // ends/reminds pauses; touches no material
             // NEUTRAL, reasons: numbers only (no text record is read, "the numbers stay") or no recorded text.
-            Map.entry("AdaptiveReviewJob", neutral()),      // weekly expenditure/diet maths from weights + food
-            Map.entry("ChallengeJob", neutral()),           // workout challenges from planned sets + results
-            Map.entry("CompanionMessageJob", neutral()),    // feed messages are a reaction shown now, kept nowhere as knowledge
-            Map.entry("ExperimentJob", neutral()),          // proactive experiments over metric series (switched off by spec)
-            Map.entry("MesoReviewListener", neutral()),     // review of a closed mesocycle report (numbers)
-            Map.entry("OutcomeJob", neutral()),             // move-log outcomes from scored calendar events (numbers)
-            Map.entry("SeasonExperimentJob", neutral()),    // season experiments over wearable metrics (numbers)
-            Map.entry("TimingProfileListener", neutral()),  // workout start-time profile (numbers: timestamps of a workout)
-            Map.entry("CharacterMaturityJob", neutral())    // counts existing claims per week; reads no new material
+            Map.entry("io.mrkuhne.mezo.feature.goal.engine.service.AdaptiveReviewJob", neutral()),      // weekly expenditure/diet maths from weights + food
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.ChallengeJob", neutral()),           // workout challenges from planned sets + results
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.CompanionMessageJob", neutral()),    // feed messages are a reaction shown now, kept nowhere as knowledge
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.ExperimentJob", neutral()),          // proactive experiments over metric series (switched off by spec)
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.MesoReviewListener", neutral()),     // review of a closed mesocycle report (numbers)
+            Map.entry("io.mrkuhne.mezo.feature.capacity.service.OutcomeJob", neutral()),             // move-log outcomes from scored calendar events (numbers)
+            Map.entry("io.mrkuhne.mezo.feature.season.service.SeasonExperimentJob", neutral()),    // season experiments over wearable metrics (numbers)
+            Map.entry("io.mrkuhne.mezo.feature.train.service.TimingProfileListener", neutral()),  // workout start-time profile (numbers: timestamps of a workout)
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterMaturityJob", neutral())    // counts existing claims per week; reads no new material
     );
 
     private static final JavaClasses APP = new ClassFileImporter()
@@ -149,7 +149,7 @@ class LearningPauseRegistryTest {
 
     private static Set<String> annotated(Class<? extends java.lang.annotation.Annotation> a) {
         return APP.stream().filter(c -> c.getMethods().stream().anyMatch(m -> m.isAnnotatedWith(a)))
-                .map(JavaClass::getSimpleName).collect(Collectors.toCollection(TreeSet::new));
+                .map(JavaClass::getName).collect(Collectors.toCollection(TreeSet::new));
     }
 
     private static Set<String> found() {
@@ -170,21 +170,55 @@ class LearningPauseRegistryTest {
 
     @Test
     void everyLearnsPathNamesItsGateTest_andReallyDependsOnThePauseGate() {
+        List<String> unmentioned = new ArrayList<>();
         REGISTRY.forEach((name, e) -> {
             if (e.kind() != Kind.LEARNS) {
                 return;
             }
             assertThat(e.gateTest()).as(name + " gate test").isNotBlank();
             assertThat(testSourceExists(e.gateTest())).as(name + ": gate test " + e.gateTest() + " exists").isTrue();
-            JavaClass gated = APP.stream().filter(c -> c.getSimpleName().equals(
-                    e.gatedBy() == null ? name : e.gatedBy())).findFirst().orElseThrow();
-            boolean gate = gated.getDirectDependenciesFromSelf().stream().anyMatch(d ->
-                            d.getTargetClass().getSimpleName().equals("LearningPauseService"))
-                    || gated.getMethodCallsFromSelf().stream().anyMatch(c ->
-                            c.getTarget().getName().equals("learningPaused"));
-            assertThat(gate).as(name + " must consult LearningPauseService / ChatTurnCompleted.learningPaused")
+            JavaClass job = classNamed(name);
+            JavaClass gated = classNamed(e.gatedBy() == null ? name : e.gatedBy());
+            // the job must really reach the class that holds the gate
+            if (e.gatedBy() != null) {
+                assertThat(job.getDirectDependenciesFromSelf().stream()
+                        .anyMatch(d -> d.getTargetClass().getName().equals(e.gatedBy())))
+                        .as(name + " must call its gatedBy class " + e.gatedBy()).isTrue();
+            }
+            // the gate must be an actual call: a LearningPauseService method, or the ChatTurnCompleted accessor
+            boolean gate = gated.getMethodCallsFromSelf().stream().anyMatch(c ->
+                    (c.getTargetOwner().getName().equals(LEARNING_PAUSE_SERVICE) && !c.getTarget().getName().equals("<init>"))
+                            || (c.getTargetOwner().getSimpleName().equals("ChatTurnCompleted")
+                                    && c.getTarget().getName().equals("learningPaused")));
+            assertThat(gate).as(gated.getName() + " must CALL LearningPauseService / ChatTurnCompleted.learningPaused")
                     .isTrue();
+            // the gate test must be about this class
+            String simple = gated.getSimpleName();
+            String jobSimple = job.getSimpleName();
+            String source = testSource(e.gateTest());
+            if (!(source.contains(simple) || source.contains(jobSimple))) {
+                unmentioned.add(e.gateTest() + " must mention " + simple
+                        + (simple.equals(jobSimple) ? "" : " or " + jobSimple));
+            }
         });
+        assertThat(unmentioned).as("gate tests that never name the class they gate").isEmpty();
+    }
+
+    private static final String LEARNING_PAUSE_SERVICE = "io.mrkuhne.mezo.feature.auth.service.LearningPauseService";
+
+    private static JavaClass classNamed(String fqn) {
+        return APP.stream().filter(c -> c.getName().equals(fqn)).findFirst()
+                .orElseThrow(() -> new AssertionError("no such class " + fqn));
+    }
+
+    private static String testSource(String simpleName) {
+        try (var files = java.nio.file.Files.walk(java.nio.file.Path.of("src/test/java"))) {
+            var path = files.filter(p -> p.getFileName().toString().equals(simpleName + ".java")).findFirst()
+                    .orElseThrow(() -> new AssertionError("no test source " + simpleName));
+            return java.nio.file.Files.readString(path);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     @Test

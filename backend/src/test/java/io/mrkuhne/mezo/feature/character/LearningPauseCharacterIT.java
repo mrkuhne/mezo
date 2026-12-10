@@ -22,6 +22,7 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * "Most ne tanulj" (mezo-rrjxe, T15): the character team derives no observation for a paused day, and a feedback
  * answer given during a pause still moves the claim (an explicit act) but writes no observation.
+ * Gated classes covered here: CharacterConferenceService, CharacterCouncilService, CharacterMonthlyService.
  */
 @ActiveProfiles("companion-fake")
 class LearningPauseCharacterIT extends AbstractIntegrationTest {

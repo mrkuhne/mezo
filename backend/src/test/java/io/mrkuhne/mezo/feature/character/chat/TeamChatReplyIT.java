@@ -54,6 +54,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * unanswered USER line of the ügy with ONE REPLY line, and a concrete explanation closes the ügy
  * ({@code closeReason=REPLY}) and is remembered as an exception + a {@code team_chat} knowledge
  * fact. No class-level {@code @Transactional}: the AFTER_COMMIT listener needs real commits.
+ * Gated classes covered here: TeamChatReplyService.
  */
 @ActiveProfiles("companion-fake")
 class TeamChatReplyIT extends AbstractIntegrationTest {

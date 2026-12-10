@@ -53,13 +53,13 @@ public class MemorySourceRepairQuery {
     // mezo-rrjxe ("Most ne tanulj"): a source written inside a pause is not a live source - the repair never
     // (re)projects it, and an item that somehow exists for it is handed to the suppress as orphaned.
     private static final String SOURCES = SOURCES_RAW
-            .replace("{NP_journal_entry}", LearningPauseSql.notPaused("journal_entry"))
-            .replace("{NP_gratitude_entry}", LearningPauseSql.notPaused("gratitude_entry"))
-            .replace("{NP_decision_entry}", LearningPauseSql.notPaused("decision_entry"))
-            .replace("{NP_activity_log}", LearningPauseSql.notPaused("activity_log"))
-            .replace("{NP_check_in}", LearningPauseSql.notPaused("check_in"))
-            .replace("{NP_ritual}", "not " + LearningPauseSql.paused("ritual_day", "ritual_day.closed_at"))
-            .replace("{NP_a}", LearningPauseSql.notPaused("a"));
+            .replace("{NP_journal_entry}", LearningPauseSql.notPaused("journal_entry", "journal_entry"))
+            .replace("{NP_gratitude_entry}", LearningPauseSql.notPaused("gratitude_entry", "gratitude_entry"))
+            .replace("{NP_decision_entry}", LearningPauseSql.notPaused("decision_entry", "decision_entry"))
+            .replace("{NP_activity_log}", LearningPauseSql.notPaused("activity_log", "activity_log"))
+            .replace("{NP_check_in}", LearningPauseSql.notPaused("check_in", "check_in"))
+            .replace("{NP_ritual}", "not " + LearningPauseSql.pausedOrTainted("ritual_day", "ritual_day", "ritual_day.closed_at"))
+            .replace("{NP_a}", " not " + LearningPauseSql.turnPaused("a") + " ");
 
     public List<Source> changed(UUID owner, LocalDate through, String version, int limit) {
         String sql = SOURCES + """

@@ -55,8 +55,10 @@ public class PersonalRecordQuery {
     }
 
     /** The narrative text sources: a row created inside a pause is invisible here. */
-    private static final java.util.Set<String> PAUSE_HIDDEN = java.util.Set.of("ai_message", "journal_entry",
-            "gratitude_entry", "decision_entry", "activity_log", "check_in");
+    private static final java.util.Set<String> PAUSE_HIDDEN = java.util.Set.of("journal_entry",
+            "gratitude_entry", "decision_entry", "activity_log", "check_in", "sleep_log", "weight_log",
+            "workout_session", "exercise", "exercise_set", "sport_session", "run_session_log", "daily_intention",
+            "intention_focus");
 
     private String visible(PersonalRecordSource source, String alias, int depth) {
         String predicate = alias + ".is_deleted = false"
@@ -86,11 +88,14 @@ public class PersonalRecordQuery {
         if (PAUSE_HIDDEN.contains(source.name())) {
             // mezo-rrjxe ("Most ne tanulj"): text written inside a pause is paused material - no learning or
             // recall path may read it (this catalogue feeds the personal-record tool and the reflection evidence)
-            predicate += " and " + LearningPauseSql.notPaused(alias);
+            predicate += " and " + LearningPauseSql.notPaused(alias, source.name());
+        }
+        if (source.name().equals("ai_message")) {
+            predicate += " and not " + LearningPauseSql.turnPaused(alias);
         }
         if (source.name().equals("ritual_day")) {
             // the reflection text is written when the day closes - judged by closed_at
-            predicate += " and not " + LearningPauseSql.paused(alias, alias + ".closed_at");
+            predicate += " and not " + LearningPauseSql.pausedOrTainted(alias, "ritual_day", alias + ".closed_at");
         }
         if (source.name().equals("memory_item")) {
             predicate += " and " + alias + ".state = 'active' and " + MemorySourceVisibilitySql.predicate(alias, "user");

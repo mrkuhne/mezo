@@ -50,7 +50,8 @@ public class NoteMentionCatchUp {
         for (NarrativeNoteSource source : noteSources.orderedStream().toList()) {
             String kind = source.kind();
             for (NarrativeNoteSource.Note note : source.notesToEmbed(userId, through, 1)) {
-                if (learningPause.isPausedNote(userId, note.createdAt(), note.occurredOn())) {
+                if (learningPause.isPausedDay(userId, note.occurredOn())
+                        || learningPause.isPausedNote(userId, noteTable(kind), note.id(), note.createdAt(), note.occurredOn())) {
                     continue; // mezo-rrjxe: written inside a pause - never read, however old the backlog
                 }
                 try {
@@ -62,5 +63,14 @@ public class NoteMentionCatchUp {
             }
         }
         return written;
+    }
+
+    /** The table a note kind lives in - the key of {@code learning_pause_taint}. */
+    public static String noteTable(String noteKind) {
+        return switch (noteKind) {
+            case NarrativeNoteSource.CHECKIN_NOTE -> "check_in";
+            case "character_reply" -> "character_reply";
+            default -> "activity_log";
+        };
     }
 }

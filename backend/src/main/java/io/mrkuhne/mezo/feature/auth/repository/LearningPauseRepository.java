@@ -30,4 +30,14 @@ public interface LearningPauseRepository extends JpaRepository<LearningPauseEnti
     @Query("select p from LearningPauseEntity p where p.endedAt is null and p.plannedEndAt is null"
             + " and p.remindedAt is null and p.startedAt <= :before")
     List<LearningPauseEntity> openEndedOlderThan(Instant before);
+
+    /** Source kinds are table names; see {@code learning_pause_taint} (filled by database triggers). */
+    @Query(value = "select count(*) > 0 from learning_pause_taint where source_kind = :kind and source_id = :id",
+            nativeQuery = true)
+    boolean isTainted(String kind, UUID id);
+
+    /** The tainted ids among {@code ids} of one kind (one query for a whole batch). */
+    @Query(value = "select source_id from learning_pause_taint where source_kind = :kind and source_id in (:ids)",
+            nativeQuery = true)
+    java.util.Set<UUID> taintedAmong(String kind, java.util.Collection<UUID> ids);
 }

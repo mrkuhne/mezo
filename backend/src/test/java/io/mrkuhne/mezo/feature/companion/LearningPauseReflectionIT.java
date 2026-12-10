@@ -27,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * "Most ne tanulj" (mezo-rrjxe, T12): the reflection pass reads nothing from a paused local day - the text-signal
  * catch-up skips its notes, the chat-day signal is never extracted - while the control day right next to it is.
+ * Gated classes covered here: KnowledgeRecheckService, PatternDetectionService.
  */
 @ActiveProfiles("companion-fake")
 class LearningPauseReflectionIT extends AbstractIntegrationTest {

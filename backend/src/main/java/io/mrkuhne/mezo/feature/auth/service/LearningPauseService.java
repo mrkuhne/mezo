@@ -53,7 +53,8 @@ public class LearningPauseService {
     }
 
     /** Starts a pause. Already paused: the running pause is returned unchanged. */
-    @Transactional
+    // Deliberately NOT @Transactional: a concurrent start trips the one-open-pause unique index, and a rollback-only
+    // transaction could not return the winner's pause (every repository call is its own short transaction).
     public Status start(UUID userId, String duration) {
         Instant now = Instant.now();
         Optional<LearningPauseEntity> open = pauses.findOpen(userId);
@@ -70,7 +71,11 @@ public class LearningPauseService {
         p.setDurationChoice(duration);
         p.setPlannedEndAt(plannedEnd(duration, now, ZONE, MORNING));
         log.info("Learning paused for user {} ({})", userId, duration);
-        return status(pauses.saveAndFlush(p));
+        try {
+            return status(pauses.saveAndFlush(p));
+        } catch (org.springframework.dao.DataIntegrityViolationException raced) {
+            return current(userId); // another request started a pause first: it is the running one
+        }
     }
 
     /** Ends the running pause, if any. Idempotent. */
@@ -114,6 +119,25 @@ public class LearningPauseService {
             return isPausedAt(userId, createdAt);
         }
         return day != null && isPausedDay(userId, day);
+    }
+
+    /** {@link #isPausedNote(UUID, Instant, LocalDate)} plus the edit mark: a row whose prose was written during a
+     *  pause (after it was created) is paused material for ever ({@code learning_pause_taint}). */
+    @Transactional(readOnly = true)
+    public boolean isPausedNote(UUID userId, String kind, UUID id, Instant createdAt, LocalDate day) {
+        return isPausedNote(userId, createdAt, day) || (id != null && pauses.isTainted(kind, id));
+    }
+
+    /** True when the row's text was written during a pause after it was created. */
+    @Transactional(readOnly = true)
+    public boolean isTainted(String kind, UUID id) {
+        return id != null && pauses.isTainted(kind, id);
+    }
+
+    /** The tainted ids among {@code ids} (one query), for batch readers. */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> taintedAmong(String kind, java.util.Collection<UUID> ids) {
+        return ids.isEmpty() ? java.util.Set.of() : pauses.taintedAmong(kind, ids);
     }
 
     /**
@@ -167,8 +191,11 @@ public class LearningPauseService {
         ZonedDateTime local = now.atZone(zone);
         return switch (duration) {
             case LearningPauseEntity.TODAY -> local.toLocalDate().plusDays(1).atStartOfDay(zone).toInstant();
-            case LearningPauseEntity.UNTIL_MORNING ->
-                    local.toLocalDate().plusDays(1).atTime(morning).atZone(zone).toInstant();
+            case LearningPauseEntity.UNTIL_MORNING -> {
+                // "until the morning" asked between 00:00 and the morning time ends THIS morning, not tomorrow's
+                LocalDate day = local.toLocalTime().isBefore(morning) ? local.toLocalDate() : local.toLocalDate().plusDays(1);
+                yield day.atTime(morning).atZone(zone).toInstant();
+            }
             case LearningPauseEntity.UNTIL_RESUMED -> null;
             default -> throw new SystemRuntimeErrorException(
                     SystemMessage.field("VALIDATION_INVALID_VALUE", "duration").build(), HttpStatus.BAD_REQUEST);

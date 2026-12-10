@@ -118,6 +118,10 @@ public class MemoryEmbeddingWriter {
         if (user.map(AiMessageEntity::isExtractionBlocked).orElse(false)) {
             return;
         }
+        // the question was asked inside a pause that ended while the answer was generated: still paused material
+        if (user.map(u -> learningPause.isPausedAt(u.getCreatedBy(), u.getCreatedAt())).orElse(false)) {
+            return;
+        }
         String userContent = user.map(AiMessageEntity::getContent).orElse("");
         String fullContent = PromptPersona.USER_TURN_LABEL + userContent + "\nMezo: " + assistant.getContent();
         if (existing.isPresent()) {
@@ -134,6 +138,14 @@ public class MemoryEmbeddingWriter {
      * their turn vector. Read-only — the caller embeds each id in its OWN transaction
      * ({@link #embedTurnByMessageId}), so one failing/racing unit cannot abort the rest.
      */
+    private boolean pairedQuestionPaused(AiMessageEntity assistant,
+            java.util.function.Predicate<Instant> paused) {
+        return aiMessageRepository
+                .findFirstByConversationIdAndRoleAndDeletedFalseAndCreatedAtLessThanEqualOrderByCreatedAtDesc(
+                        assistant.getConversation().getId(), AiMessageEntity.ROLE_USER, assistant.getCreatedAt())
+                .map(u -> paused.test(u.getCreatedAt())).orElse(false);
+    }
+
     @Transactional(readOnly = true)
     public List<UUID> findUnembeddedTurnIds(UUID userId, Instant since) {
         var paused = learningPause.pausedPredicate(userId, since, Instant.now().plusSeconds(60));
@@ -142,6 +154,7 @@ public class MemoryEmbeddingWriter {
                         userId, AiMessageEntity.ROLE_ASSISTANT, since)
                 .stream()
                 .filter(m -> !paused.test(m.getCreatedAt())) // mezo-rrjxe: paused turns are never "missing"
+                .filter(m -> !pairedQuestionPaused(m, paused))
                 .map(AiMessageEntity::getId)
                 .filter(id -> !memoryEmbeddingRepository.existsByKindAndRefId(
                         MemoryEmbeddingEntity.KIND_CHAT_TURN, id))
@@ -272,7 +285,8 @@ public class MemoryEmbeddingWriter {
      */
     @Transactional
     public boolean syncNote(String kind, NarrativeNoteSource.Note note) {
-        if (learningPause.isPausedNote(note.createdBy(), note.createdAt(), note.occurredOn())) {
+        if (learningPause.isPausedNote(note.createdBy(), NoteMentionCatchUp.noteTable(kind), note.id(),
+                        note.createdAt(), note.occurredOn())) {
             return false; // mezo-rrjxe: written inside a pause - never embedded (nightly sweeps included)
         }
         String capped = cap(note.text());

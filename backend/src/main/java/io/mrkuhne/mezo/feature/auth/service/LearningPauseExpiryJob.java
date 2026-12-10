@@ -50,12 +50,13 @@ public class LearningPauseExpiryJob {
         }
         for (LearningPauseEntity p : pauses.openEndedOlderThan(now.minus(REMINDER_AFTER))) {
             try {
-                if (notifications.tryEmit(p.getCreatedBy(), AppNotificationKind.LEARNING_PAUSE_REMINDER,
+                // stamp first: a crash between the two steps must never produce a second reminder (the dedup key
+                // on the notification is the second line of defence)
+                service.markReminded(p, now);
+                notifications.tryEmit(p.getCreatedBy(), AppNotificationKind.LEARNING_PAUSE_REMINDER,
                         "Még szünetel a tanulás", "Három napja nem tanulok belőled. Ha készen állsz, bekapcsolhatod újra.",
                         AppNotificationKind.LEARNING_PAUSE_REMINDER.deeplink(), p.getId(),
-                        "learning_pause_reminder:" + p.getId())) {
-                    service.markReminded(p, now);
-                }
+                        "learning_pause_reminder:" + p.getId());
             } catch (Exception e) {
                 log.warn("Learning-pause reminder failed for pause {}", p.getId(), e);
             }

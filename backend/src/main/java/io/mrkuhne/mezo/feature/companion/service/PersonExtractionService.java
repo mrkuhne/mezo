@@ -40,7 +40,6 @@ import io.mrkuhne.mezo.techcore.text.SafeTruncate;
 import io.mrkuhne.mezo.techcore.text.TextFold;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -223,8 +222,8 @@ public class PersonExtractionService {
             log.info("Paused day {} for user {} - no person extraction", day, userId);
             return new PersonExtractionResult(0, 0, 0);   // mezo-rrjxe: a paused day enriches no one
         }
-        Instant from = day.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant to = day.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant from = day.atStartOfDay(LearningPauseService.ZONE).toInstant();
+        Instant to = day.plusDays(1).atStartOfDay(LearningPauseService.ZONE).toInstant();
         // A teljes napi mention-lista mellékterméke a lekérdezésnek — a tone-szűrés itt, Java
         // oldalon fut, ezért NEM kell egy második lekérdezés az él-passz számára (lásd
         // linkPersonEdges hívásai lent): a `dayMentions` és a `toneless` ugyanabból a listából ered.
@@ -464,33 +463,53 @@ public class PersonExtractionService {
         StringBuilder sb = new StringBuilder();
         for (JournalEntryEntity entry : journalEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(userId, day, day)) {
+            if (recordPaused(userId, "journal_entry", entry.getId(), entry.getCreatedAt())) {
+                continue;
+            }
             append(sb, "NAPLÓ", entry.getText());
         }
         for (GratitudeEntryEntity entry : gratitudeEntryRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnDescCreatedAtDesc(userId, day, day)) {
+            if (recordPaused(userId, "gratitude_entry", entry.getId(), entry.getCreatedAt())) {
+                continue;
+            }
             append(sb, "HÁLA", entry.getText());
         }
         for (DecisionEntryEntity decision : decisionEntryRepository
                 .findByCreatedByAndDecidedOnBetweenAndDeletedFalseOrderByDecidedOnAsc(userId, day, day)) {
+            if (recordPaused(userId, "decision_entry", decision.getId(), decision.getCreatedAt())) {
+                continue;
+            }
             append(sb, "DÖNTÉS", decision.getOutcomeText() == null
                 ? decision.getDecisionText()
                 : decision.getDecisionText() + "\n" + decision.getOutcomeText());
         }
         ritualDayRepository.findByCreatedByAndRitualDate(userId, day)
+            .filter(r -> !recordPaused(userId, "ritual_day", r.getId(), r.getClosedAt()))
             .ifPresent(r -> append(sb, "ESTI REFLEXIÓ", r.getReflectionText()));
         for (NarrativeNoteSource source : noteSources.orderedStream().toList()) {
             String label = NarrativeNoteSource.CHECKIN_NOTE.equals(source.kind())
                 ? "CHECK-IN JEGYZET" : "AKTIVITÁS";
             for (NarrativeNoteSource.Note note : source.notesOn(userId, day)) {
+                if (recordPaused(userId, io.mrkuhne.mezo.feature.companion.embedding.NoteMentionCatchUp
+                        .noteTable(source.kind()), note.id(), note.createdAt())) {
+                    continue;
+                }
                 append(sb, label, note.text());
             }
         }
         for (WorkoutSessionEntity workout
                 : workoutSessionRepository.findByCreatedByAndDateOrderByCreatedAtAsc(userId, day)) {
+            if (recordPaused(userId, "workout_session", workout.getId(), workout.getCreatedAt())) {
+                continue;
+            }
             append(sb, "EDZÉS-JEGYZET", TrainingNoteMentionSweep.workoutText(workout));
         }
         for (SportSessionEntity sport
                 : sportSessionRepository.findByCreatedByAndDeletedFalseAndDateOrderByTimeAsc(userId, day)) {
+            if (recordPaused(userId, "sport_session", sport.getId(), sport.getCreatedAt())) {
+                continue;
+            }
             append(sb, "SPORT-JEGYZET", sport.getNotes());
         }
         // S8 (mezo-d6ivw.12): a message "ezt ne jegyezd meg" blocked stays out — otherwise the night
@@ -499,8 +518,11 @@ public class PersonExtractionService {
         for (AiMessageEntity message : aiMessageRepository
                 .findByCreatedByAndRoleAndDeletedFalseAndExtractionBlockedFalseAndCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtAsc(
                     userId, AiMessageEntity.ROLE_USER,
-                    day.atStartOfDay(ZoneOffset.UTC).toInstant(),
-                    day.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant())) {
+                    day.atStartOfDay(LearningPauseService.ZONE).toInstant(),
+                    day.plusDays(1).atStartOfDay(LearningPauseService.ZONE).toInstant())) {
+            if (learningPause.isPausedAt(userId, message.getCreatedAt())) {
+                continue;
+            }
             append(sb, "CHAT", message.getContent());
         }
         dailySummaryRepository.findByCreatedByAndSummaryDate(userId, day)
@@ -509,6 +531,11 @@ public class PersonExtractionService {
         return narrative.length() <= NARRATIVE_MAX_CHARS
             ? narrative
             : SafeTruncate.truncate(narrative, NARRATIVE_MAX_CHARS);
+    }
+
+    /** The record rule (created_at inside a pause, or the prose edited during one) for one source row. */
+    private boolean recordPaused(UUID userId, String table, UUID id, java.time.Instant at) {
+        return learningPause.isPausedNote(userId, table, id, at, null);
     }
 
     private static void append(StringBuilder sb, String label, String text) {

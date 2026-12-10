@@ -28,11 +28,18 @@ class LearningPauseWindowTest {
     }
 
     @Test
-    void untilMorning_afterMidnightBeforeTheMorning_stillMeansTheNextCalendarDay() {
-        // 01:00 on the 9th -> the morning of the 10th: "holnap reggelig" never ends within hours.
+    void untilMorning_afterMidnightBeforeTheMorning_endsThisMorning() {
+        // 01:00 on the 9th -> 07:00 the SAME day: "until the morning" must not mean ~30 hours.
         Instant now = Instant.parse("2026-10-08T23:00:00Z");
         assertThat(LearningPauseService.plannedEnd("UNTIL_MORNING", now, ZONE, MORNING))
-                .isEqualTo(Instant.parse("2026-10-10T05:00:00Z"));
+                .isEqualTo(Instant.parse("2026-10-09T05:00:00Z"));
+    }
+
+    @Test
+    void untilMorning_exactlyAtTheMorning_meansTomorrowsMorning() {
+        Instant now = Instant.parse("2026-10-08T05:00:00Z"); // 07:00 local
+        assertThat(LearningPauseService.plannedEnd("UNTIL_MORNING", now, ZONE, MORNING))
+                .isEqualTo(Instant.parse("2026-10-09T05:00:00Z"));
     }
 
     @Test

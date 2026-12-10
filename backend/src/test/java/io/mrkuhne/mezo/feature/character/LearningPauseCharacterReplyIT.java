@@ -23,6 +23,7 @@ import org.springframework.test.context.ActiveProfiles;
  * "Most ne tanulj" (mezo-rrjxe): the user's reply to a character claim is an explicit act and is still
  * processed, but the text written during a pause is never turned into a memory vector; the same reply
  * after resume is. The control reply proves the worker ran.
+ * Gated classes covered here: CharacterReplyWorker.
  */
 @ActiveProfiles("companion-fake")
 @Import(CharacterReplyPopulator.class)
