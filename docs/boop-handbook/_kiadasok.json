@@ -2368,11 +2368,11 @@
   "58cf3dd5b": {
     "cim": "Boop mélyebb háttérrel válaszol, és megmutatja a szakértők véleményét",
     "datum": "2026-12-10",
-    "tipus": "Funkció",
+    "tipus": "Új funkció",
     "hova": [
       "iPhone app",
       "Háttérrendszer",
-      "AI"
+      "Telefonra telepítve"
     ],
     "szakasz": "B8 Az egy AI",
     "jegyek": [
