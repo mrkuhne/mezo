@@ -117,15 +117,36 @@ struct TestSceneCarousel: View {
             VStack(alignment: .leading, spacing: 12) {
                 Button(action: onWeight) {
                     VStack(alignment: .leading, spacing: 12) {
-                        VKEyebrow("Súly" + (w.lastWeighIn.map { " · \($0)" } ?? ""), VK.terheles2)
-                        if let kg = w.kg { big(kg, "kg") } else { big("–") }
-                        if let p = w.pace { Text(p).font(.title3.weight(.semibold)).foregroundStyle(w.paceColor) }
-                        if let g = w.goal { Text(g).font(.subheadline).foregroundStyle(VK.ink2) }
+                        VKEyebrow("Súly", VK.terheles2)
+                        if let g = w.goal { Text(g).font(.title3.weight(.semibold)).foregroundStyle(VK.ink) }
+                        // the trend is the hero; the scale's latest weigh-in sits beside it
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            if let kg = w.kg { big(kg, "kg") } else { big("–") }
+                        }
+                        if let p = w.pace {
+                            HStack(spacing: 6) {
+                                if let up = w.paceUp {
+                                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
+                                        .font(.subheadline.weight(.heavy)).accessibilityHidden(true)
+                                }
+                                Text("Trend · \(p)")
+                            }
+                            .font(.title3.weight(.semibold)).foregroundStyle(w.paceColor)
+                        }
+                        if let when = w.latestWhen, let kg = w.latestKg {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(when): \(kg) kg").font(.headline).foregroundStyle(VK.ink)
+                                if let d = w.latestDelta { Text(d).font(.subheadline).foregroundStyle(VK.ink2) }
+                            }
+                        }
+                        if let t = w.toGoal {
+                            HStack(spacing: 8) {
+                                Image(systemName: "flag.checkered").font(.headline).foregroundStyle(VK.terheles2).accessibilityHidden(true)
+                                Text(t).font(.headline).foregroundStyle(VK.ink)
+                            }
+                        }
                         if let n = w.note { Text(n).font(.footnote).foregroundStyle(VK.ink3) }
                         Spacer(minLength: 0)
-                        if w.series.count > 1 {
-                            VKGlowLine(values: w.series.map { Optional($0) }, band: nil, hue: VK.terheles2).frame(height: 120)
-                        }
                     }
                     .contentShape(Rectangle())
                 }
