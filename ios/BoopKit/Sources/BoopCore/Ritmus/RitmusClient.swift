@@ -515,16 +515,16 @@ public struct RitmusClient: OutboxSender {
         return out
     }
 
-    /// The question of the day for each of the three slots (the plan's adaptive item and its "why").
+    /// The item list of each of the four slots (the three moments and the evening close's `20:00`).
     public func fetchPlans(_ date: String) async throws -> [String: CheckInPlanLite] {
         var plans: [String: CheckInPlanLite] = [:]
         do {
-            for moment in CheckInMoment.allCases {
-                switch try await client.getCheckInPlan(query: .init(date: date, slotTime: moment.slotId)) {
+            for slot in CheckInMoment.allCases.map(\.slotId) + ["20:00"] {
+                switch try await client.getCheckInPlan(query: .init(date: date, slotTime: slot)) {
                 case .ok(let ok):
-                    let adaptive = try ok.body.json.adaptive
-                    plans[moment.slotId] = CheckInPlanLite(slot: moment.slotId, adaptiveItem: adaptive?.id.rawValue,
-                                                           adaptiveWhy: adaptive?.why)
+                    let body = try ok.body.json
+                    plans[slot] = CheckInPlanLite(slot: slot, adaptiveItem: body.adaptive?.id.rawValue,
+                                                  adaptiveWhy: body.adaptive?.why, items: body.items.map(\.id.rawValue))
                 case .unauthorized: throw RitmusFetchError.unauthorized
                 case .badRequest, .undocumented: throw RitmusFetchError.server
                 }

@@ -5,53 +5,72 @@ import Testing
 struct CheckInQuestionsTests {
     let core = ["energy", "mood", "stress", "body", "mental"]
 
-    @Test func coreFiveAlwaysFirst() {
-        let qs = CheckInQuestions.questions(plan: CheckInPlanLite(slot: "10:00", adaptiveItem: "hunger",
-                                                                  adaptiveWhy: "Az éhséged ritkán látszik."))
-        #expect(qs.prefix(5).map(\.key) == core)
-        #expect(qs.prefix(5).allSatisfy { !$0.isQuestionOfDay && $0.kind == .scale && $0.why == nil })
-        #expect(qs[0].label == "Energia")
-        #expect(qs[0].question == "Mennyi energia van benned most?")
-        #expect(qs.count == 6)
-        #expect(qs[5].key == "hunger")
-        #expect(qs[5].isQuestionOfDay)
-        #expect(qs[5].label == "A nap kérdése")
-        #expect(qs[5].question == "Mennyire vagy éhes most?")
-        #expect(qs[5].why == "Az éhséged ritkán látszik.")
-        #expect(qs[5].low == "Egyáltalán nem" && qs[5].high == "Nagyon")
+    let always = ["energy", "mood", "stress", "body", "mental", "motivation", "hunger", "craving"]
+
+    private func plan(_ slot: String, _ items: [String]?) -> CheckInPlanLite {
+        CheckInPlanLite(slot: slot, adaptiveItem: nil, adaptiveWhy: nil, items: items)
     }
 
-    @Test func noCachedPlanSkipsQuestionOfDay() {
-        #expect(CheckInQuestions.questions(plan: nil).map(\.key) == core)
-        #expect(CheckInQuestions.questions(plan: CheckInPlanLite(slot: "06:30", adaptiveItem: nil, adaptiveWhy: nil))
-            .map(\.key) == core)
+    @Test func todayPlanOrderWins() {
+        let qs = CheckInQuestions.questions(slot: "10:00", today: plan("10:00", ["mood", "energy", "digestion"]),
+                                            lastForSlot: plan("10:00", ["energy"]))
+        #expect(qs.map(\.key) == ["mood", "energy", "digestion"])
+        #expect(qs.allSatisfy { !$0.isQuestionOfDay && $0.why == nil })
+        #expect(qs[1].label == "Energia" && qs[1].question == "Mennyi energia van benned most?")
     }
 
-    @Test func questionOfDayKinds() {
-        let pain = CheckInQuestions.questions(plan: CheckInPlanLite(slot: "14:00", adaptiveItem: "pain", adaptiveWhy: nil))
-        #expect(pain.last?.kind == .pain)
-        #expect(pain.last?.options.map(\.id).first == "FEJ")
-        #expect(pain.last?.options.count == 12)
+    @Test func fallsBackToLastPlanForSlot() {
+        let qs = CheckInQuestions.questions(slot: "14:00", today: plan("14:00", nil), lastForSlot: plan("14:00", ["energy", "pain"]))
+        #expect(qs.map(\.key) == ["energy", "pain"])
+    }
 
-        let craving = CheckInQuestions.questions(plan: CheckInPlanLite(slot: "14:00", adaptiveItem: "craving", adaptiveWhy: nil))
-        #expect(craving.last?.kind == .craving)
-        #expect(craving.last?.options.map(\.label) == ["Édes", "Sós", "Zsíros", "Bármit"])
+    @Test func fallsBackToBuiltIn() {
+        #expect(CheckInQuestions.questions(slot: "06:30", today: nil, lastForSlot: nil).map(\.key)
+                == always + ["rested", "soreness", "pain"])
+        #expect(CheckInQuestions.questions(slot: "10:00", today: nil, lastForSlot: nil).map(\.key) == always + ["digestion"])
+        #expect(CheckInQuestions.questions(slot: "14:00", today: nil, lastForSlot: nil).map(\.key) == always + ["digestion", "pain"])
+        #expect(CheckInQuestions.questions(slot: "20:00", today: nil, lastForSlot: nil).map(\.key)
+                == always + ["digestion", "connection"])
+        #expect(CheckInQuestions.builtIn["20:00"]?.last == "day")
+    }
 
-        let unknown = CheckInQuestions.questions(plan: CheckInPlanLite(slot: "14:00", adaptiveItem: "telepathy", adaptiveWhy: "?"))
-        #expect(unknown.map(\.key) == core)
+    @Test func unknownIdSkipped() {
+        let qs = CheckInQuestions.questions(slot: "10:00", today: plan("10:00", ["energy", "telepathy", "mood"]), lastForSlot: nil)
+        #expect(qs.map(\.key) == ["energy", "mood"])
+    }
 
-        // A core item named as the question of the day is not asked twice.
-        let dup = CheckInQuestions.questions(plan: CheckInPlanLite(slot: "14:00", adaptiveItem: "mood", adaptiveWhy: nil))
-        #expect(dup.map(\.key) == core)
+    @Test func eveningExcludesDay() {
+        let qs = CheckInQuestions.questions(slot: "20:00", today: plan("20:00", ["energy", "connection", "day"]), lastForSlot: nil)
+        #expect(qs.map(\.key) == ["energy", "connection"])
+    }
+
+    @Test func kindsAndOptions() {
+        let qs = CheckInQuestions.questions(slot: "14:00", today: nil, lastForSlot: nil)
+        let pain = qs.first { $0.key == "pain" }
+        #expect(pain?.kind == .pain && pain?.options.count == 12 && pain?.options.first?.id == "FEJ")
+        let craving = qs.first { $0.key == "craving" }
+        #expect(craving?.kind == .craving && craving?.options.map(\.label) == ["Édes", "Sós", "Zsíros", "Bármit"])
+        #expect(craving?.label == "Sóvárgás")
+    }
+
+    @Test func bodyCopyIsFizikaiFaradtsag() {
+        let body = CheckInQuestions.questions(slot: "10:00", today: nil, lastForSlot: nil).first { $0.key == "body" }
+        #expect(body?.label == "Fizikai fáradtság")
+        #expect(body?.question == "Mennyire fáradt a tested?")
+        #expect(body?.low == "Nagyon fáradt" && body?.high == "Egyáltalán nem")
     }
 
     @Test func everyBackendItemIsKnown() {
         let ids = ["energy", "mood", "stress", "body", "mental", "rested", "soreness", "pain", "motivation",
                    "hunger", "craving", "digestion", "connection", "day"]
-        for id in ids {
-            let qs = CheckInQuestions.questions(plan: CheckInPlanLite(slot: "10:00", adaptiveItem: id, adaptiveWhy: nil))
-            #expect(qs.contains { $0.key == id }, "\(id)")
-        }
+        let qs = CheckInQuestions.questions(slot: "10:00", today: plan("10:00", ids), lastForSlot: nil)
+        #expect(qs.map(\.key) == ids)
+    }
+
+    @Test func oldDayFileDecodesWithoutItems() throws {
+        let json = #"{"slot":"10:00","adaptiveItem":"hunger","adaptiveWhy":"Miért"}"#.data(using: .utf8)!
+        let lite = try JSONDecoder().decode(CheckInPlanLite.self, from: json)
+        #expect(lite.items == nil && lite.adaptiveItem == "hunger")
     }
 
     @Test func startsFromLastAnswerOfDayElseFive() {

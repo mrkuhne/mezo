@@ -193,8 +193,7 @@ struct CheckinDone: View {
 
     /// The Hungarian labels of an item's chips (pain regions, craving kinds).
     private static func optionLabels(_ key: String) -> [String: String] {
-        let q = CheckInQuestions.questions(plan: CheckInPlanLite(slot: "", adaptiveItem: key, adaptiveWhy: nil)).last
-        guard let q, q.key == key else { return [:] }
+        guard let q = CheckInQuestions.question(for: key) else { return [:] }
         return Dictionary(uniqueKeysWithValues: q.options.map { ($0.id, $0.label) })
     }
 

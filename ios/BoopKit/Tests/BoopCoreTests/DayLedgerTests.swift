@@ -107,6 +107,16 @@ final class DayLedgerTests {
         #expect(reopened.ledger(for: "2026-11-09") == DayLedger(date: "2026-11-09"))
     }
 
+    @Test func lastCachedPlanForSlotLooksBackward() throws {
+        let store = LedgerStore(directory: dir)
+        store.cachePlans([CheckInPlanLite(slot: "10:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["energy"])], date: "2026-11-07")
+        store.cachePlans([CheckInPlanLite(slot: "10:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["mood"])], date: "2026-11-08")
+        store.cachePlans([CheckInPlanLite(slot: "14:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["pain"])], date: "2026-11-09")
+        store.cachePlans([CheckInPlanLite(slot: "10:00", adaptiveItem: nil, adaptiveWhy: nil, items: ["hunger"])], date: "2026-11-12")
+        #expect(store.lastCachedPlan(slot: "10:00", before: "2026-11-10")?.items == ["mood"])
+        #expect(store.lastCachedPlan(slot: "06:30", before: "2026-11-10") == nil)
+    }
+
     @Test func sentCheckInNewerThanTheFetchStays() throws {
         let store = LedgerStore(directory: dir)
         let early = checkIn("06:30", 8, 0, energy: 5, pending: true)

@@ -241,6 +241,12 @@ public final class LedgerStore {
 
     // Background updates: nobody can react to a write failure here; it is logged and the state stays in memory.
 
+    /// The most recent plan cached for `slot` on a day before `date` (the second fallback of the question set).
+    public func lastCachedPlan(slot: String, before date: String) -> CheckInPlanLite? {
+        days.keys.filter { $0 < date }.sorted(by: >).lazy.compactMap { self.days[$0]?.plans[slot] }
+            .first { $0.items != nil }
+    }
+
     public func cachePlans(_ plans: [CheckInPlanLite], date: String) {
         try? update(date) { day in for plan in plans { day.plans[plan.slot] = plan } }
     }

@@ -79,7 +79,7 @@ final class CheckinFlow {
         let moment = catchUp?.moment ?? CheckInMoment.moment(at: now, calendar: env.calendar)
         self.moment = moment
         let day = env.ledger.ledger(for: dayKey)
-        questions = CheckInQuestions.questions(plan: day.plans[moment.slotId])
+        questions = Self.questions(env: env, date: dayKey, slot: moment.slotId)
         if let done = day.checkIns.first(where: { $0.slot == moment.slotId }) {
             overwriteNotice = "A \(Self.doneWord(moment)) már kitöltötted \(Self.clock(done.capturedAt, env.calendar))-kor — felülírod?"
         } else {
@@ -192,12 +192,20 @@ final class CheckinFlow {
         await save(quickExit: true)
     }
 
-    /// The plan arrived after opening: the question of the day joins the end (the core five stay as they are).
+    /// The server's set for the slot (mezo-r36n9.340 spec §5.2): today's cached plan → the last cached one for the slot
+    /// → the built-in copy.
+    static func questions(env: RitmusEnvironment, date: String, slot: String) -> [CheckInQuestion] {
+        CheckInQuestions.questions(slot: slot, today: env.ledger.ledger(for: date).plans[slot],
+                                   lastForSlot: env.ledger.lastCachedPlan(slot: slot, before: date))
+    }
+
+    /// The plan arrived after opening: its set replaces the fallback one while nothing is answered yet.
     func refreshQuestions() {
-        guard saved == nil, !questions.contains(where: \.isQuestionOfDay) else { return }
-        let fresh = CheckInQuestions.questions(plan: env.ledger.ledger(for: date).plans[moment.slotId])
-        guard fresh.count > questions.count, let qod = fresh.last else { return }
-        remember(qod.key, from: env.ledger.ledger(for: date).checkIns)
+        guard saved == nil, answers.isEmpty else { return }
+        let fresh = Self.questions(env: env, date: date, slot: moment.slotId)
+        guard fresh.map(\.key) != questions.map(\.key) else { return }
+        let checkIns = env.ledger.ledger(for: date).checkIns
+        for q in fresh { remember(q.key, from: checkIns) }
         questions = fresh
     }
 
