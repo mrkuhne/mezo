@@ -162,6 +162,9 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(byKey.get("combined-load~next-day-resting-hr").metricB()).isEqualTo(MetricKey.RESTING_HR);
         assertThat(byKey.get("hrv-ms~checkin-energy").metricA()).isEqualTo(MetricKey.HRV_MS);
         assertThat(byKey.get("day-capacity-load~training-rpe").metricA()).isEqualTo(MetricKey.DAY_CAPACITY_LOAD);
+        // the capacity scales with the morning energy, so load ~ energy would be circular
+        assertThat(byKey).containsKey("day-capacity-load~checkin-stress")
+                .doesNotContainKey("day-capacity-load~checkin-energy");
         assertThat(byKey).containsKeys("sleep-quality~checkin-rested", "checkin-stress~checkin-craving",
                 "daily-protein~checkin-hunger", "meal-score~checkin-craving",
                 "training-monotony~checkin-motivation", "sleep-quality~checkin-motivation",

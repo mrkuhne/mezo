@@ -21,8 +21,8 @@ public interface CapacityContextPort {
 
     /**
      * mezo-r36n9.321: how full each day of {@code from..to} was against what he could carry (demand ÷ capacity, the
-     * verdict's own ratio) for the pattern search. Stored or rule scores only; days without a capacity, days after
-     * today and failures are simply absent; empty when capacity is off. Never throws.
+     * verdict's own ratio) for the pattern search. Stored or rule scores only; days after today, days with an unknown
+     * calendar or no demand at all, and failures are simply absent; empty when capacity is off. Never throws.
      */
     java.util.Map<LocalDate, Double> loadSeries(UUID owner, LocalDate from, LocalDate to);
 }

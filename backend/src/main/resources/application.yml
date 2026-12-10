@@ -2495,17 +2495,18 @@ mezo:
           metric-a: hrv-ms
           metric-b: checkin-energy
           lag-days: 0
-        - key: day-capacity-load~checkin-energy
+        # not ~checkin-energy: the day's capacity itself scales with the morning energy (circular, review)
+        - key: day-capacity-load~checkin-stress
           category: response
           label: Reakció
-          title: "A nap telítettsége ↔ energia"
-          mechanism: "A teherbírásodhoz képest zsúfolt nap leszívhatja az energiádat."
-          question: "Kevesebb az energiád a zsúfolt napokon?"
-          expected-direction: negative
-          when-positive-hu: "a zsúfoltabb napokon {erősség} több energiád volt"
-          when-negative-hu: "a zsúfoltabb napokon {erősség} kevesebb energiád volt"
+          title: "A nap telítettsége ↔ feszültség"
+          mechanism: "A teherbírásodhoz képest zsúfolt nap feszültebbé tehet."
+          question: "Feszültebb vagy a zsúfolt napokon?"
+          expected-direction: positive
+          when-positive-hu: "a zsúfoltabb napokon {erősség} feszültebb voltál"
+          when-negative-hu: "a zsúfoltabb napokon {erősség} nyugodtabb voltál"
           metric-a: day-capacity-load
-          metric-b: checkin-energy
+          metric-b: checkin-stress
           lag-days: 0
         - key: day-capacity-load~training-rpe
           category: response

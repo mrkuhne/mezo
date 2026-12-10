@@ -116,12 +116,25 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
         Instant now = Instant.now();
         LocalDate today = now.atZone(ZoneId.of(councilProperties.zone())).toLocalDate();
         List<Claim> out = new ArrayList<>();
+        // the same budget walk as render(): a dimension block render() skips is not offered either
+        int length = promptPersona.render(userId, HEADER).length();
         for (CharacterDimensionEntity dimension : orderedDimensions(userId)) {
+            String block = renderDimensionBlock(userId, dimension, config, now);
+            if (block == null || length + block.length() > config.maxTotalChars()) {
+                continue;
+            }
+            length += block.length();
+            // the self-audit is not an expert's view of him; sensitive claims are never quoted back verbatim
+            if (CharacterCoreCatalog.KIND_META.equals(dimension.getKind())) {
+                continue;
+            }
             var active = claimRepository.findByCreatedByAndDimensionIdAndStatusOrderByConfidenceDesc(
                     userId, dimension.getId(), ACTIVE_STATUS);
             String expert = expertName(dimension);
             for (CharacterClaimEntity claim : qualifyingClaims(active, config, now, today)) {
-                out.add(new Claim(claim.getId(), expert, oneLine(claim.getText(), CLAIM_TEXT_MAX_CHARS)));
+                if (!Boolean.TRUE.equals(claim.getSensitive())) {
+                    out.add(new Claim(claim.getId(), expert, oneLine(claim.getText(), CLAIM_TEXT_MAX_CHARS)));
+                }
             }
         }
         return out;

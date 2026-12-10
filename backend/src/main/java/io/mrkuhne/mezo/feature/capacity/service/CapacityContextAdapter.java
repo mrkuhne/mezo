@@ -80,11 +80,15 @@ public class CapacityContextAdapter implements CapacityContextPort {
         }
         try {
             java.util.Map<LocalDate, Double> out = new java.util.TreeMap<>();
+            LocalDate today = LocalDate.now(); // only to drop planned days; a few hours of zone drift is harmless
             for (CapacityDayService.DayRead read : days.history(owner, from, to)) {
                 CapacityDay day = read.day();
-                if (day.capacity() != null && day.capacity().units() > 0) {
-                    out.put(day.date(), day.ratio());
+                // a planned future day, an unknown calendar or a day that asked nothing is no reading, not a 0
+                if (day.date().isAfter(today) || !day.calendarKnown() || day.demand() == null
+                        || day.demand().units() <= 0 || day.capacity() == null || day.capacity().units() <= 0) {
+                    continue;
                 }
+                out.put(day.date(), day.ratio());
             }
             return out;
         } catch (RuntimeException e) {

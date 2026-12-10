@@ -64,20 +64,31 @@ class CapacityContextAdapterIT extends AbstractIntegrationTest {
     }
 
     private static CapacityDayService.DayRead read(LocalDate date, double capacityUnits, double ratio) {
-        CapacityDay day = new CapacityDay(date, "rendben", ratio, false, 14, 0, true,
+        return read(date, capacityUnits, ratio, true);
+    }
+
+    private static CapacityDayService.DayRead read(LocalDate date, double capacityUnits, double ratio,
+            boolean calendarKnown) {
+        CapacityDay day = new CapacityDay(date, "rendben", ratio, false, 14, 0, calendarKnown,
             new DemandCalculator.Demand(ratio * capacityUnits, 0, 0, 0, java.util.List.of(), new double[19]),
             new CapacityCalculator.Capacity(capacityUnits, java.util.List.of()), "");
         return new CapacityDayService.DayRead(day, capacityUnits, null, null, null, null);
     }
 
     @Test
-    void theLoadSeriesKeepsDaysWithACapacityOnly() {
+    void theLoadSeriesKeepsOnlyRealPastReadings() {
         UUID owner = databasePopulator.populateUser("capacity-load-series@test.local");
         LocalDate d = LocalDate.of(2026, 11, 23);
-        org.mockito.Mockito.doReturn(java.util.List.of(read(d, 10, 0.6), read(d.plusDays(1), 0, 0)))
-            .when(days).history(owner, d, d.plusDays(1));
+        LocalDate future = LocalDate.now().plusDays(2);
+        org.mockito.Mockito.doReturn(java.util.List.of(
+                read(d, 10, 0.6),
+                read(d.plusDays(1), 0, 0),            // no capacity
+                read(d.plusDays(2), 10, 0),           // asked nothing — no reading, not a 0
+                read(d.plusDays(3), 10, 0.5, false),  // calendar unknown
+                read(future, 10, 0.7)))               // planned
+            .when(days).history(owner, d, future);
 
-        assertThat(port.loadSeries(owner, d, d.plusDays(1))).containsExactly(java.util.Map.entry(d, 0.6));
+        assertThat(port.loadSeries(owner, d, future)).containsExactly(java.util.Map.entry(d, 0.6));
     }
 
     @Test
