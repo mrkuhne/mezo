@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import jakarta.persistence.LockModeType;
 
 import jakarta.persistence.EntityManager;
@@ -113,6 +114,7 @@ public class CharacterFeedbackService {
     private final EntityManager entityManager;
     private final CharacterDimensionRepository dimensionRepository;
     private final CharacterObservationRepository observationRepository;
+    private final LearningPauseService learningPause;
 
     /**
      * Applies one feedback answer to one claim, owner-scoped: 404 for an unknown or foreign
@@ -243,6 +245,9 @@ public class CharacterFeedbackService {
     }
 
     private void writeObservation(UUID owner, CharacterClaimEntity claim, String text, short salience, Instant now) {
+        if (learningPause.isPausedAt(owner, now)) {
+            return; // mezo-rrjxe: the answer on the claim stands (an explicit act); no observation is derived during a pause
+        }
         String dimensionKey = dimensionRepository.findByIdAndCreatedBy(claim.getDimensionId(), owner)
                 .map(CharacterDimensionEntity::getKey)
                 .orElse(null);

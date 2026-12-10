@@ -39,6 +39,13 @@ public class PausePopulator {
         return pauses.saveAndFlush(p);
     }
 
+    /** Ends an open pause right now (the owner resumed). */
+    public LearningPauseEntity closeNow(LearningPauseEntity p) {
+        p.setEndedAt(Instant.now());
+        p.setEndReason(LearningPauseEntity.END_USER);
+        return pauses.saveAndFlush(p);
+    }
+
     private static LearningPauseEntity base(UUID owner, Instant start) {
         LearningPauseEntity p = new LearningPauseEntity();
         p.setCreatedBy(owner);

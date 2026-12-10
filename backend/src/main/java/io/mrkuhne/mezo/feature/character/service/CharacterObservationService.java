@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.detector.DetectorRegistry;
 import io.mrkuhne.mezo.feature.character.detector.DetectorSignal;
@@ -63,6 +64,7 @@ public class CharacterObservationService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final CharacterRunLog runLog;
     private final PromptPersona promptPersona;
+    private final LearningPauseService learningPause;
 
     /** One drafted observation as the LLM returns it, before validation/clamping. */
     record Draft(String text, Integer salience, List<String> dimensionKeys) {}
@@ -72,6 +74,10 @@ public class CharacterObservationService {
     /** Runs the nightly pass for one owner/day; returns the number of observation rows written. */
     @Transactional
     public int generateForDay(UUID owner, LocalDate day) {
+        if (learningPause.isPausedDay(owner, day)) {
+            // mezo-rrjxe ("Most ne tanulj"): a paused day/period yields no persisted observation
+            return 0;
+        }
         return budget.run(owner, false, () -> generateForDayWithinBudget(owner, day));
     }
 

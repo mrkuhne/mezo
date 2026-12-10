@@ -49,7 +49,8 @@ class TeamEditionRaceTest {
         ObjectProvider<TeamEditionService> self = mock(ObjectProvider.class);
         when(self.getObject()).thenReturn(proxy);
         service = new TeamEditionService(editions, mock(TeamEditionPostRepository.class), mock(TeamEditionReads.class),
-                mock(EditionCandidateCollector.class), runLog, emitter, mock(EditionVoiceWriter.class), self);
+                mock(EditionCandidateCollector.class), runLog, emitter, mock(EditionVoiceWriter.class), self,
+                mock(io.mrkuhne.mezo.feature.auth.service.LearningPauseService.class));
         when(proxy.publish(eq(OWNER), eq(DAY), any(), anyList(), anyList()))
                 .thenThrow(new DataIntegrityViolationException("uq_team_edition_day"));
     }

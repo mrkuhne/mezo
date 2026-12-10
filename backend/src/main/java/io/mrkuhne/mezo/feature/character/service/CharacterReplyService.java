@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.CharacterReplyCreateRequest;
 import io.mrkuhne.mezo.api.dto.CharacterReplyResponse;
 import io.mrkuhne.mezo.api.dto.ConferencePeerReaction;
@@ -41,6 +42,7 @@ public class CharacterReplyService {
     private final CharacterReplyRepository replies;
     private final CharacterReplySourceResolver sources;
     private final CharacterObservationRepository observations;
+    private final LearningPauseService learningPause;
     private final AppUserRepository users;
     private final ApplicationEventPublisher events;
     private final EntityManager entityManager;
@@ -112,7 +114,9 @@ public class CharacterReplyService {
                                         "contextual-reply",
                                         o.getText(),
                                         List.of(r.getId().toString())))));
-        observations.save(o);
+        if (!learningPause.isPausedAt(owner, java.time.Instant.now())) {
+            observations.save(o); // mezo-rrjxe ("Most ne tanulj"): the reply is stored, no observation is derived while paused
+        }
         events.publishEvent(new Requested(owner, r.getId()));
         return dto(r);
     }
