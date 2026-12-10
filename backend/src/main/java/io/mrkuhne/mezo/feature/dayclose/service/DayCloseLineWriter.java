@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.dayclose.service;
 import io.mrkuhne.mezo.api.dto.CheckInResponse;
 import io.mrkuhne.mezo.api.dto.CheckInSnapshot;
 import io.mrkuhne.mezo.api.dto.DayClosePlanGoal;
+import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInText;
 import io.mrkuhne.mezo.feature.dayclose.config.DayCloseProperties;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -11,6 +12,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.util.HexFormat;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
@@ -107,17 +111,29 @@ public class DayCloseLineWriter {
         return prompt(DAY_SYSTEM_PROMPT, sb.toString(), "day_line");
     }
 
-    /** {@code earlier} = the day's other done check-ins before {@code current}'s slot, in slot order. */
-    public Prompt checkInPrompt(CheckInResponse current, List<CheckInResponse> earlier) {
+    /** The scales the 7-day context averages (the label the prompt uses, how to read it). */
+    private static final List<Map.Entry<String, Function<CheckInResponse, Integer>>> WEEK_ITEMS = List.of(
+        Map.entry("energia", CheckInResponse::getEnergy), Map.entry("hangulat", CheckInResponse::getMood),
+        Map.entry("stressz", CheckInResponse::getStress), Map.entry("testi érzés", CheckInResponse::getBody),
+        Map.entry("fejtisztaság", CheckInResponse::getMental), Map.entry("motiváció", CheckInResponse::getMotivation),
+        Map.entry("éhség", CheckInResponse::getHunger), Map.entry("sóvárgás", CheckInResponse::getCraving),
+        Map.entry("kipihentség", CheckInResponse::getRested), Map.entry("izomláz", CheckInResponse::getSoreness),
+        Map.entry("emésztés", CheckInResponse::getDigestion), Map.entry("kapcsolódás", CheckInResponse::getConnection),
+        Map.entry("a nap", CheckInResponse::getDayRating));
+
+    /** Days an item needs in the last 7 before it gets a week average (mezo-r36n9.340). */
+    static final int WEEK_MIN_DAYS = 3;
+
+    /**
+     * {@code earlier} = the day's other done check-ins before {@code current}'s slot, in slot order;
+     * {@code lastSevenDays} = done check-ins of the 7 days before {@code current}'s date (any order).
+     * Every answered item is rendered through {@link CheckInText} (mezo-r36n9.340 spec §5.4).
+     */
+    public Prompt checkInPrompt(CheckInResponse current, List<CheckInResponse> earlier,
+                                List<CheckInResponse> lastSevenDays) {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(current.getDate()).append(", kitöltés: ").append(current.getSlotTime()).append('\n');
-        sb.append("Most:");
-        appendScale(sb, "energia", current.getEnergy());
-        appendScale(sb, "hangulat", current.getMood());
-        appendScale(sb, "feszültség", current.getStress());
-        appendScale(sb, "test", current.getBody());
-        appendScale(sb, "fejtisztaság", current.getMental());
-        sb.append('\n');
+        sb.append("Most: ").append(CheckInText.render(current)).append('\n');
         if (current.getNote() != null && !current.getNote().isBlank()) {
             sb.append("Megjegyzése: ").append(current.getNote().strip()).append('\n');
         }
@@ -126,10 +142,12 @@ public class DayCloseLineWriter {
         } else {
             sb.append("Korábban ma:\n");
             for (CheckInResponse e : earlier) {
-                sb.append("- ").append(e.getSlotTime()).append(": energia ")
-                    .append(e.getEnergy() == null ? "nincs" : e.getEnergy()).append('\n');
+                String rendered = CheckInText.render(e);
+                sb.append("- ").append(e.getSlotTime()).append(": ").append(rendered.isEmpty() ? "nincs válasz" : rendered)
+                    .append('\n');
             }
         }
+        appendWeek(sb, current, lastSevenDays);
         CheckInSnapshot s = current.getSnapshot();
         if (s != null && (s.getHrBpm() != null || s.getHrvMs() != null || s.getSteps() != null
                 || s.getSleepMinutes() != null)) {
@@ -155,6 +173,42 @@ public class DayCloseLineWriter {
             sb.append('\n');
         }
         return prompt(CHECKIN_SYSTEM_PROMPT, sb.toString(), "checkin_line");
+    }
+
+    private static void appendWeek(StringBuilder sb, CheckInResponse current, List<CheckInResponse> week) {
+        List<String> lines = new ArrayList<>();
+        String biggestLabel = null;
+        double biggestGap = 0;
+        int biggestNow = 0;
+        double biggestAvg = 0;
+        for (Map.Entry<String, Function<CheckInResponse, Integer>> item : WEEK_ITEMS) {
+            List<CheckInResponse> answered = week.stream().filter(c -> item.getValue().apply(c) != null).toList();
+            long days = answered.stream().map(CheckInResponse::getDate).distinct().count();
+            if (days < WEEK_MIN_DAYS) {
+                continue;
+            }
+            double avg = answered.stream().mapToInt(c -> item.getValue().apply(c)).average().orElse(0);
+            lines.add(item.getKey() + " átlag " + oneDecimal(avg));
+            Integer now = item.getValue().apply(current);
+            if (now != null && Math.abs(now - avg) >= 1 && Math.abs(now - avg) > biggestGap) {
+                biggestGap = Math.abs(now - avg);
+                biggestLabel = item.getKey();
+                biggestNow = now;
+                biggestAvg = avg;
+            }
+        }
+        if (lines.isEmpty()) {
+            return;
+        }
+        sb.append("Az elmúlt 7 nap: ").append(String.join("; ", lines)).append('\n');
+        if (biggestLabel != null) {
+            sb.append("Legnagyobb eltérés a heti átlagtól: ").append(biggestLabel).append(" (most ").append(biggestNow)
+                .append(", átlag ").append(oneDecimal(biggestAvg)).append(")\n");
+        }
+    }
+
+    private static String oneDecimal(double v) {
+        return String.format(java.util.Locale.of("hu"), "%.1f", v);
     }
 
     /** Boop's sentence, or empty when the model is not there, failed or answered nothing usable. */
@@ -192,11 +246,6 @@ public class DayCloseLineWriter {
         return new Prompt(system, user, sha256(system + "\n\n" + user), operation);
     }
 
-    private static void appendScale(StringBuilder sb, String label, Integer value) {
-        if (value != null) {
-            sb.append(' ').append(label).append(' ').append(value).append("/10;");
-        }
-    }
 
     private static String outcomeWords(String outcome) {
         if (outcome == null) {

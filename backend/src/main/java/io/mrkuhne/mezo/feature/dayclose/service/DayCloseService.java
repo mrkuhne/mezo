@@ -245,7 +245,12 @@ public class DayCloseService {
             .filter(c -> STATE_DONE.equals(c.getState()) && c.getSlotTime().compareTo(slot) < 0)
             .sorted(Comparator.comparing(CheckInResponse::getSlotTime))
             .toList();
-        return cachedLine(owner, lineWriter.checkInPrompt(current, earlier));
+        List<CheckInResponse> week = new java.util.ArrayList<>();
+        for (int d = 1; d <= 7; d++) {
+            checkIns.listForDay(owner, date.minusDays(d)).stream()
+                .filter(c -> STATE_DONE.equals(c.getState())).forEach(week::add);
+        }
+        return cachedLine(owner, lineWriter.checkInPrompt(current, earlier, week));
     }
 
     private String cachedLine(UUID owner, Prompt prompt) {
