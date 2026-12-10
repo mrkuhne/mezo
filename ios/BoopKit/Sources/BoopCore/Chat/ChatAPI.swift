@@ -32,6 +32,14 @@ public struct ChatAPI: Sendable {
     public var uploadPhoto: @Sendable (_ threadId: String, _ jpeg: Data) async throws -> String = { _, _ in throw PlanFetchError.server }
     /// The bytes of one chat photo (never changes under its id).
     public var photo: @Sendable (_ photoId: String) async throws -> Data = { _ in throw PlanFetchError.notFound }
+    /// mezo-r36n9.314: uploads one file to a conversation; returns its server reference (with the page count).
+    public var uploadFile: @Sendable (_ threadId: String, _ file: ChatPickedFile) async throws -> ChatFileRef = { _, _ in throw PlanFetchError.server }
+    /// The bytes of one chat file (never changes under its id).
+    public var file: @Sendable (_ fileId: String) async throws -> Data = { _ in throw PlanFetchError.notFound }
+    /// mezo-r36n9.329: deletes an upload no question carried (a dropped question); a sent one is refused server-side.
+    public var deleteUpload: @Sendable (_ id: String, _ isFile: Bool) async throws -> Void = { _, _ in }
+    /// The no-stream path with the question's photos and file (mezo-r36n9.329: the plain `send` dropped them).
+    public var sendWith: (@Sendable (_ threadId: String, _ text: String, _ mode: ChatMode, _ photoIds: [String], _ fileId: String?) async throws -> ChatMessage)?
 
     public init(threads: @escaping @Sendable () async throws -> [ChatThread],
                 create: @escaping @Sendable (String?) async throws -> ChatThread,
@@ -240,6 +248,35 @@ extension ChatAPI {
                 operationID: "uploadChatPhoto", body: body, contentType: "multipart/form-data; boundary=\(boundary)"))
             guard let photoId = made.photoId else { throw PlanFetchError.server }
             return photoId
+        }
+        api.sendWith = { id, text, mode, photoIds, fileId in
+            struct Send: Encodable { let content: String; let mode: String; let photoIds: [String]?; let fileId: String? }
+            let wire: ChatWireMessage = try ChatWireIO.decode(try await raw.sendRaw(.post, "\(base)/conversation/\(id)/message",
+                operationID: "sendMessage", body: try ChatWireIO.body(Send(content: text, mode: mode.rawValue,
+                    photoIds: photoIds.isEmpty ? nil : photoIds, fileId: fileId))))
+            return ChatMapping.message(wire)
+        }
+        api.uploadFile = { id, file in
+            let boundary = "boop-\(UUID().uuidString)"
+            let safeName = file.name.replacingOccurrences(of: "\"", with: "'").replacingOccurrences(of: "\r", with: "")
+                .replacingOccurrences(of: "\n", with: "")
+            var body = Data()
+            body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(safeName)\"\r\n".utf8))
+            body.append(Data("Content-Type: \(file.kind.mimeType)\r\n\r\n".utf8))
+            body.append(file.data)
+            body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+            struct Made: Decodable { let fileId: String?; let name: String?; let pages: Int? }
+            let made: Made = try ChatWireIO.decode(try await raw.sendRaw(.post, "\(base)/conversation/\(id)/file",
+                operationID: "uploadChatFile", body: body, contentType: "multipart/form-data; boundary=\(boundary)"))
+            guard let fileId = made.fileId else { throw PlanFetchError.server }
+            return ChatFileRef(id: fileId, name: made.name ?? file.name, pages: made.pages)
+        }
+        api.file = { fileId in
+            try await raw.sendRaw(.get, "\(base)/file/\(fileId)", operationID: "getChatFile", accept: "*/*")
+        }
+        api.deleteUpload = { id, isFile in
+            _ = try await raw.sendRaw(.delete, isFile ? "\(base)/file/\(id)" : "\(base)/photo/\(id)/upload",
+                operationID: isFile ? "deleteChatFile" : "deleteChatPhotoUpload")
         }
         api.photo = { photoId in
             try await raw.sendRaw(.get, "\(base)/photo/\(photoId)", operationID: "getChatPhoto", accept: "image/*")

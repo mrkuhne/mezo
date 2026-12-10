@@ -77,10 +77,13 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     public var state: State
     /// On a question: the server ids of the photos sent with it (optional so older saved conversations still load).
     public var photoIds: [String]?
+    /// On a question: the file sent with it (mezo-r36n9.314); a `local-file-` id until it is uploaded.
+    public var file: ChatFileRef?
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
                 facts: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
                 reaction: ChatReaction? = nil, degraded: Bool = false,
-                turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = []) {
+                turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = [], file: ChatFileRef? = nil) {
+        self.file = file
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
         self.facts = facts; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
         self.turnUserMessageId = turnUserMessageId; self.state = state; self.photoIds = photoIds.isEmpty ? nil : photoIds
@@ -131,6 +134,8 @@ struct ChatWireMessage: Decodable, Sendable {
     let degraded: Bool?
     let turnUserMessageId: String?
     let photoIds: [String]?
+    struct File: Decodable, Sendable { let id: String; let name: String?; let pages: Int? }
+    let file: File?
 }
 
 /// `ConversationResponse`, lenient.
@@ -188,7 +193,8 @@ enum ChatMapping {
         return ChatMessage(id: w.id, mine: w.role == "user", text: w.content ?? "",
                            sources: (w.tools ?? []).map(source), memories: memories, facts: facts, council: council,
                            followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
-                           turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)))
+                           turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)),
+                           file: w.file.map { ChatFileRef(id: $0.id, name: $0.name ?? "fájl", pages: $0.pages) })
     }
 
     static func thread(_ c: ChatWireConversation) -> ChatThread {

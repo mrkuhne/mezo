@@ -35,8 +35,8 @@ public final class ChatPhotoCache: @unchecked Sendable {
     private let directory: URL?
     private let fetch: @Sendable (String) async throws -> Data
 
-    public init(directory: URL?, fetch: @escaping @Sendable (String) async throws -> Data) {
-        self.directory = directory?.appendingPathComponent("chat-photos", isDirectory: true)
+    public init(directory: URL?, folder: String = "chat-photos", fetch: @escaping @Sendable (String) async throws -> Data) {
+        self.directory = directory?.appendingPathComponent(folder, isDirectory: true)
         self.fetch = fetch
         memory.totalCostLimit = 40 << 20
         if let dir = self.directory { try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }

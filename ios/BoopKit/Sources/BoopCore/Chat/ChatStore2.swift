@@ -42,6 +42,10 @@ public final class ChatStore2 {
     @ObservationIgnored public let photos: ChatPhotoCache
     /// Prepared photos of a question not uploaded yet, by question id (dropped once they are on the server).
     @ObservationIgnored private var pendingPhotos: [String: [Data]] = [:]
+    /// The bytes of chat files (mezo-r36n9.314) — opened in the preview; kept like photos.
+    @ObservationIgnored public let files: ChatPhotoCache
+    /// A picked file of a question not uploaded yet, by question id.
+    @ObservationIgnored private var pendingFiles: [String: ChatPickedFile] = [:]
 
     public init(api: ChatAPI, stream: ChatStreamClient?, outbox: Outbox?, directory: URL?,
                 clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current,
@@ -49,6 +53,8 @@ public final class ChatStore2 {
         self.api = api; self.stream = stream; self.outbox = outbox; self.clock = clock; self.sleep = sleep
         let fetch = api.photo
         self.photos = ChatPhotoCache(directory: directory, fetch: { try await fetch($0) })
+        let fetchFile = api.file
+        self.files = ChatPhotoCache(directory: directory, folder: "chat-files", fetch: { try await fetchFile($0) })
         var greg = Calendar(identifier: .gregorian)
         greg.timeZone = calendar.timeZone
         self.calendar = greg
@@ -135,11 +141,13 @@ public final class ChatStore2 {
     /// question never waits in the outbox) — the composer keeps the text and the photos.
     /// `photos` are prepared JPEGs (`ChatPhotoPrep`), at most four; with photos the text may be empty.
     @discardableResult
-    public func ask(_ raw: String, photos prepared: [Data] = [], online: Bool) async -> Bool {
+    public func ask(_ raw: String, photos prepared: [Data] = [], file: ChatPickedFile? = nil, online: Bool) async -> Bool {
         let shots = Array(prepared.prefix(ChatPhotoPrep.maxPerQuestion))
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty, file != nil { text = Self.fileOnlyQuestion }
         if text.isEmpty, !shots.isEmpty { text = Self.photoOnlyQuestion }
-        guard !text.isEmpty, !busy, shots.isEmpty || online else { return false }
+        // a question with photos or a file never waits in the outbox
+        guard !text.isEmpty, !busy, (shots.isEmpty && file == nil) || online else { return false }
         busy = true
         let id = "local-\(UUID().uuidString)"
         let keys = shots.map { data -> String in
@@ -148,7 +156,14 @@ public final class ChatStore2 {
             return key
         }
         if !shots.isEmpty { pendingPhotos[id] = shots }
-        let mine = ChatMessage(id: id, mine: true, text: text, state: online ? .shown : .queued, photoIds: keys)
+        var ref: ChatFileRef?
+        if let file {
+            let key = "local-file-\(UUID().uuidString)"
+            files.put(file.data, for: key)
+            pendingFiles[id] = file
+            ref = ChatFileRef(id: key, name: file.name, pages: nil)
+        }
+        let mine = ChatMessage(id: id, mine: true, text: text, state: online ? .shown : .queued, photoIds: keys, file: ref)
         messages.append(mine)
         await deliver(mine, online: online)
         await settle()
@@ -195,7 +210,7 @@ public final class ChatStore2 {
     }
 
     private func deliver(_ question: ChatMessage, online: Bool) async {
-        let withPhotos = !question.photos.isEmpty
+        let withPhotos = !question.photos.isEmpty || question.file != nil
         guard online else {
             if withPhotos { mark(question.id, .failed) } else { await enqueue(question) }
             return
@@ -209,9 +224,18 @@ public final class ChatStore2 {
         guard let photoIds = await uploadPhotos(of: question.id, to: threadId) else {
             mark(question.id, .failed); saveCache(); return
         }
+        guard let fileId = await uploadFile(of: question.id, to: threadId) else {
+            mark(question.id, .failed); saveCache(); return
+        }
+        let sentFile = fileId.isEmpty ? nil : fileId
         guard let stream else {
             do {
-                append(answer: try await api.send(threadId, question.text, mode), for: question.id)
+                let answer = if let sendWith = api.sendWith, !photoIds.isEmpty || sentFile != nil {
+                    try await sendWith(threadId, question.text, mode, photoIds, sentFile)
+                } else {
+                    try await api.send(threadId, question.text, mode)
+                }
+                append(answer: answer, for: question.id)
             } catch {
                 if case PlanFetchError.offline = error { await enqueue(question) } else { mark(question.id, .failed) }
             }
@@ -221,7 +245,7 @@ public final class ChatStore2 {
         var started = false
         var heard = false   // any frame arrived: the server has the question, so never queue it again
         do {
-            for try await event in stream.stream(conversationId: threadId, text: question.text, mode: mode, photoIds: photoIds) {
+            for try await event in stream.stream(conversationId: threadId, text: question.text, mode: mode, photoIds: photoIds, fileId: sentFile) {
                 heard = true
                 switch event {
                 case .phase: break
@@ -266,7 +290,7 @@ public final class ChatStore2 {
         answer.state = .shown
         if let real = answer.turnUserMessageId, let i = messages.firstIndex(where: { $0.id == questionId }) {
             let q = messages[i]
-            messages[i] = ChatMessage(id: real, mine: true, text: q.text, photoIds: q.photos)
+            messages[i] = ChatMessage(id: real, mine: true, text: q.text, photoIds: q.photos, file: q.file)
         } else {
             mark(questionId, .shown)
         }
@@ -346,6 +370,34 @@ public final class ChatStore2 {
 
     /// What a photo sent without words asks.
     public static let photoOnlyQuestion = "Mit látsz a képen?"
+    /// What a file sent without words asks.
+    public static let fileOnlyQuestion = "Mit gondolsz erről a fájlról?"
+
+    /// The question's file on the server: uploads it if it is still only on the phone. "" when the question has
+    /// none, nil when the upload failed (*Újra* uploads it again; after a relaunch the bytes come from the cache).
+    private func uploadFile(of questionId: String, to threadId: String) async -> String? {
+        guard let i = messages.firstIndex(where: { $0.id == questionId }), let ref = messages[i].file else { return "" }
+        guard ref.id.hasPrefix("local-") else { return ref.id }
+        let picked: ChatPickedFile
+        if let kept = pendingFiles[questionId] {
+            picked = kept
+        } else if let data = files.cached(ref.id), let restored = try? ChatPickedFile(name: ref.name, data: data) {
+            picked = restored
+        } else {
+            return nil
+        }
+        do {
+            let made = try await api.uploadFile(threadId, picked)
+            files.put(picked.data, for: made.id)
+            pendingFiles[questionId] = nil
+            files.remove(ref.id)
+            if let j = messages.firstIndex(where: { $0.id == questionId }) { messages[j].file = made }
+            return made.id
+        } catch {
+            log.info("chat file upload failed: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
 
     private func ensureThread(firstQuestion: String) async -> String? {
         if let thread { return thread.id }
