@@ -1831,13 +1831,14 @@
     "csomag": "biometrics"
   },
   "biometrics-checkin-kerdesek": {
-    "cim": "Check-in kérdései és a nap kérdése",
+    "cim": "Check-in kérdései napszakonként",
     "terulet": "Napló és napi ritmus",
     "app": "Kész",
-    "mit_tud": "Összeállítja egy check-in kérdéseit, és naponta egy változó, a te helyzetedhez illő plusz kérdést választ.",
+    "mit_tud": "Napszakonként összeállítja egy check-in kérdéseit (mindig nyolc kérdés, plusz a napszakhoz illők). A „nap kérdése” 2026-12-10 óta ki van kapcsolva.",
     "app_megjegyzes": "A telefon ebből építi fel a kitöltést.",
     "jegyek": [
-      "mezo-r36n9.13"
+      "mezo-r36n9.13",
+      "mezo-r36n9.340"
     ],
     "kezikonyv": [
       "03-naplo/check-in",
@@ -1898,10 +1899,11 @@
     "cim": "Esti zárás",
     "terulet": "Napló és napi ritmus",
     "app": "Kész",
-    "mit_tud": "Naponta egy zárási rekordot ment: a nap értékelése, esti energia, a nap célja és sikerült-e, Boop céljai és a napló hivatkozása; legfeljebb 7 nappal visszamenőleg.",
+    "mit_tud": "Naponta egy zárási rekordot ment: a nap mérlege 1–10 (régi telefonról 1–5 értékelés), esti energia és az esti kérdések válaszai a 20:00-s kitöltésbe, a nap célja és sikerült-e, Boop céljai és a napló hivatkozása; legfeljebb 7 nappal visszamenőleg.",
     "app_megjegyzes": "Az esti zárás internet nélkül is működik, a kimenő sorból megy fel.",
     "jegyek": [
-      "mezo-r36n9.13"
+      "mezo-r36n9.13",
+      "mezo-r36n9.340"
     ],
     "kezikonyv": [
       "03-naplo/esti-zaras"

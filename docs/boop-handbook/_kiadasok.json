@@ -2424,5 +2424,20 @@
       "mezo-r36n9.319"
     ],
     "mi_valtozott": "A fiók lapon és a Boop beállításaiban új sor: Mit tud rólam Boop. Felül Boop pár mondatban leírja, hogyan ismer; alatta polcokon a frissen tanult, a legtöbbet használt és a témánként csoportosított tények, meg az emberek, akikről meséltél. Egy csoportot megnyitva tényenként lapozható oldal mutatja, honnan és mikor tudja, mennyire biztos benne, hányszor és hol használta az elmúlt hónapban, és mire kellett legutóbb. Megerősítheted, kijavíthatod, szüneteltetheted vagy elfelejtetheted (6 másodpercig visszavonható). Az „Igaz még?” gyors átnézéssel kártyánként jóváhagyhatod azokat, amiket csak egyszer hallott. A „Most ne tanulj” kapcsoló a következő kiadással jön."
+  },
+  "d1101a696": {
+    "cim": "Új napi négy bejelentkezés: szép kérdésképernyők, Boop hangulata, a nap mérlege",
+    "datum": "2026-12-10",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B3 Napi ritmus",
+    "jegyek": [
+      "mezo-r36n9.340"
+    ],
+    "mi_valtozott": "Mind a négy bejelentkezés több, napszakhoz illő kérdést tesz fel, teljes képernyőn: minden kérdésnek saját, kicsit mozgó rajza és egy nagy tárcsa van, a második kérdéstől vissza is léphetsz. A végén Boop animált hangulata és egy mondat, miért; lapozható grafikonok a mai pöttyeiddel és a heti átlaggal; kártyák arról, amit kiszámoltunk, amit Boop tanul, és ha van, egy javaslat mára. Az esti zárás az esti kérdésekkel indul, és „A nap mérlege” 1–10 zárja. A Naplóban egymás mellett látod a nap négy bejelentkezését, a kimaradtat egy hétig pótolhatod."
   }
 }
