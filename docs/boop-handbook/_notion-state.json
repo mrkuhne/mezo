@@ -4544,7 +4544,7 @@
     },
     "kezikonyv:03-naplo/naplo-ful": {
       "page_id": "42f8968e-752b-81bb-9adc-edcb99264d49",
-      "hash": "25df66a46412"
+      "hash": "d6a5489a4b47"
     },
     "funkciok:napi-jelolok": {
       "page_id": "42f8968e-752b-81de-8503-cbc7abfd52da",
@@ -5345,6 +5345,14 @@
     "jegyek:mezo-r36n9.351": {
       "page_id": "4328968e-752b-8136-bc6a-dffa08e33fb5",
       "hash": "9a2b22e44bd7"
+    },
+    "jegyek:mezo-r36n9.353": {
+      "page_id": "4328968e-752b-8174-b9e7-cafb4a7be3e6",
+      "hash": "30d3d783674c"
+    },
+    "kiadasok:0b7f02820": {
+      "page_id": "4328968e-752b-811c-826a-fd835d4f1775",
+      "hash": "92f1bd581bdf"
     }
   }
 }
