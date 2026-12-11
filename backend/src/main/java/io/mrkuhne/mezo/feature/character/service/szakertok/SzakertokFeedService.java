@@ -70,6 +70,7 @@ public class SzakertokFeedService {
     private final CharacterSzakertokDayRepository days;
     private final SzakertokRecordService records;
     private final PredictionRepository predictions;
+    private final io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
     private final io.mrkuhne.mezo.feature.character.config.SzakertokProperties properties;
     /** Absent when the companion or proactive switch is off — then there are no experiments, only opinions. */
     private final ObjectProvider<CouncilExperimentService> experimentService;
@@ -193,7 +194,9 @@ public class SzakertokFeedService {
         Optional<CouncilExperimentService> c = experiments();
         if (c.isEmpty() || c.get().active(owner).isPresent() || c.get().offer(owner).isPresent()
                 || c.get().undecidedResult(owner).isPresent()
-                || predictions.existsByCreatedByAndExpertKeyIsNotNullAndStatus(owner, PredictionEntity.STATUS_PENDING)) {
+                || predictions.existsByCreatedByAndExpertKeyIsNotNullAndStatus(owner, PredictionEntity.STATUS_PENDING)
+                // „Most ne tanulj”: the daily job proposes nothing during a pause, so the card promises nothing either
+                || learningPause.current(owner).paused()) {
             return Optional.empty();
         }
         return dataStatus(owner, day).map(s -> {
