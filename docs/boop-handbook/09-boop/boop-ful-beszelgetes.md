@@ -32,15 +32,20 @@ indíthatsz; ennek az első kérdésed lesz a címe.
     utánanézett. Minden forrás kártyán, sorszámmal; egyetlen eredmény (például „Szénhidrát 142 g, a cél 260 g”) nagy
     betűvel. Egy hosszú forrás (heti edzésterv, recept) a részeit kis címkéken mutatja, az első három sort és a
     *Mind a N sor* gombot; a saját oldalán egy hét napjai oldalra lapozhatók (pöttyök alatta), egy recept hozzávalói és
-    lépései külön kártyán, a lépések számozva.
+    lépései külön kártyán, a lépések számozva. Ha Boop az emlékei között keresett (*Emlékeim*), a találatok
+    dátumos emlékkártyákon jönnek (első három, a többi a *Mind a N emlék* gombra), belső azonosítók nélkül
+    (2026-12-11).
   - *Szakértők:* felül a szakértők színes kezdőbetűs arcai, alatta szakértőnként egy kártya, a vélemények
     idézetbuborékban.
   - *Emlékek:* két rész (2026-12-10). Fent **Erre építettem** — az emlékek, amelyekre a válasz ténylegesen épült;
     alatta, összecsukva, **Ezeket is megkaptam** — amit Boop még megkapott, de nem használt. Idővonal dátumokkal;
     minden emléknél egy kis sáv mutatja, mennyire illik a kérdéshez, és ott a *Nem ide illik* gomb: elrejti, és Boop
-    legközelebb ritkábban hozza elő. Az ikon száma azt mutatja, hány emlékre épített.
+    legközelebb ritkábban hozza elő. Az ikon száma azt mutatja, hány emlékre épített. Egy korábbi beszélgetés
+    párbeszédként látszik: **Te** és **Boop** a saját soraik fölött (2026-12-11). Az emlékfajták magyar nevet kapnak
+    (napi bejegyzés, összefüggés, karakter-elemzés stb.).
   - **Honnan tudja, mire épített?** A válasz után egy olcsó, gyors ellenőrzés összeveti a választ azzal, amit Boop
-    kapott, és megjelöli, mit használt fel. Ez egy-két másodperc; addig az *Emlékek* és a *Tudom rólad* ikon nem
+    kapott, és megjelöli, mit használt fel — 2026-12-11 óta minden emléket, amiből a válasz bármely része jön
+    (legfeljebb 20-at). Ez egy-két másodperc; addig az *Emlékek* és a *Tudom rólad* ikon nem
     látszik, utána magától megjelenik. Ha az ellenőrzés nem sikerül, az *Emlékek* lapon csak az *Ezeket is megkaptam*
     rész látszik, a *Tudom rólad* ikon pedig elmarad. *Gyors* módban nincs ellenőrzés. A korábbi válaszok a régi
     módon látszanak.
@@ -87,7 +92,9 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 1. Minden kérdésnél a háttérrendszer először **keres Boop emlékei között** (napi összefoglalók, naplóbejegyzések,
    korábbi beszélgetések), ahogy a webes appban. 2026-12-10 óta jelentés szerint keres, nem szóegyezés szerint:
    egy határ alatti, csak lazán kapcsolódó emlék nem kerül be akkor sem, ha volna hely; legfeljebb kb. 45 emlék fér be
-   (a korábbi kb. 6 helyett), arányosan elosztva: korábbi beszélgetések 40 %, napok 25 %, a saját írásaid 20 %,
+   (a korábbi kb. 6 helyett; 2026-12-11 óta tényleg ennyi: a valódi emlékek hosszabbak a vártnál, ezért a keret a
+   duplájára nőtt, kérdésenként kb. 50 Ft). Ha a jelentés szerinti keresés lassan indul (az első kérdésnél), Boop
+   most kivárja, nem marad ki, arányosan elosztva: korábbi beszélgetések 40 %, napok 25 %, a saját írásaid 20 %,
    hetek-hónapok 15 % — ami egy fajtából nem kell, azt a többi kapja. Egy korábbi beszélgetésből legfeljebb három
    részlet jön. A rólad tudott tényeket mind megkapja (eddig is így volt), ezért azokat már nem keresi külön, és nem
    szorítják ki az emlékeket.
