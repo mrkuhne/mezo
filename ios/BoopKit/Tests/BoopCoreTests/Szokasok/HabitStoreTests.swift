@@ -157,6 +157,31 @@ extension HabitStoreTests {
         #expect(stub.sent.first { $0.op == "updateHabitDef" }?.body?.contains(#""isActive":false"#) == true)
         #expect(drafts.load() == nil)
     }
+
+    @Test func lancaidCreatesMissingChainAndHabits_andAFailureKeepsItPending() async {
+        let stub = StubTransport()
+        let catalog = Self.fullCatalogJSON()   // only the morning chain exists
+        stub.on("getHabitCatalog", .json(200, catalog))
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        let drafts = HabitDraftStore(directory: Self.tempDir("lancaid"))
+        let store = HabitStore(client: Self.client(stub), cache: nil, drafts: drafts, clock: { Self.local(2026, 12, 11, 9) })
+        await store.refresh()
+        stub.on("createHabitChain", .json(201, #"{"id":"c2","chainKey":"esti","title":"Esti lánc","daypart":"EVENING","position":1,"isActive":true,"defs":[]}"#))
+        stub.on("createHabitDef", .json(201, #"{"id":"d10","habitKey":"k10","chainKey":"esti","position":0,"title":"Koffein-határ","mode":"DERIVED","metric":"no_stim_after","isActive":true}"#))
+        stub.on("createHabitDef", .status(500))
+        stub.on("getHabitCatalog", .json(200, catalog))          // the refresh after the failure
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        let plan = LancaidPlan(morning: [], evening: [SzProposedHabit(metric: "no_stim_after", title: "Koffein-határ", isNew: true),
+                                                     SzProposedHabit(metric: "bedtime_next_day", title: "Lefekvés időben", isNew: true)])
+        #expect(await store.applyLancaid(plan) == false)
+        #expect(stub.ops.contains("createHabitChain"))
+        let second = stub.sent.filter { $0.op == "createHabitDef" }.last?.body ?? ""
+        #expect(second.contains(#""anchorHabitKey":"k10""#) && second.contains(#""mode":"DERIVED""#))
+        #expect(store.lancaidPending != nil)                       // „Fejezd be a láncaid"
+        #expect(drafts.loadLancaid() != nil)
+    }
 }
 
 struct HabitSenderTests {

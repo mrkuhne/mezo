@@ -59,6 +59,47 @@ public final class HabitStore {
                 clock: @escaping @Sendable () -> Date = { Date() }) {
         self.client = client; self.cache = cache; self.outbox = outbox; self.drafts = drafts; self.clock = clock
         self.reminders = drafts?.loadReminders() ?? SzReminderSettings()
+        self.lancaidPending = drafts?.loadLancaid()
+    }
+
+    /// The Rutin's chains that could not all be created yet (Ma shows „Fejezd be a láncaid").
+    public private(set) var lancaidPending: LancaidPlan?
+
+    /// Creates what the Rutin's „Láncaid" step accepted: a missing Reggeli/Esti chain first, then each new habit after the
+    /// one before it. Safe to repeat — a habit whose reading is already in the chain is skipped. A failure keeps the plan
+    /// pending; true when everything is in place.
+    public func applyLancaid(_ plan: LancaidPlan) async -> Bool {
+        lancaidPending = plan; drafts?.saveLancaid(plan)
+        guard let client else { return false }
+        do throws(PlanFetchError) {
+            for (daypart, habits) in [("MORNING", plan.morning), ("EVENING", plan.evening)] where habits.contains(where: \.isNew) {
+                let evening = daypart == "EVENING"
+                let have = chains.first { $0.daypart == daypart }
+                let chainKey: String
+                if let have { chainKey = have.key }
+                else { chainKey = try await client.createChain(title: evening ? "Esti lánc" : "Reggeli lánc", daypart: daypart).chainKey }
+                let existing = have?.habits ?? []
+                var last: String?
+                var position = (existing.map(\.position).max() ?? -1) + 1
+                for h in habits {
+                    if let found = existing.first(where: { $0.title == h.title || ($0.derived && $0.metric == h.metric) }) {
+                        last = found.key; continue
+                    }
+                    guard h.isNew else { continue }
+                    let tick = SzDraftTick.derived(h.metric)
+                    let def = try await client.createDef(SzDefCreate(chainKey: chainKey, title: h.title, mode: "DERIVED", metric: h.metric,
+                                                                     skillKey: tick.skill(evening: evening), xp: 10, framework: "FOGG",
+                                                                     anchorHabitKey: last, position: position))
+                    last = def.habitKey; position += 1
+                }
+            }
+        } catch {
+            await refresh()
+            return false
+        }
+        lancaidPending = nil; drafts?.saveLancaid(nil)
+        await refresh()
+        return true
     }
 
     /// Today's calendar day on the phone, `yyyy-MM-dd` — it moves at midnight even with the app open.

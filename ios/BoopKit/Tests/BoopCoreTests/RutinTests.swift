@@ -61,11 +61,12 @@ struct RutinTests {
 
     // MARK: flow
 
-    @Test func flowHasTwentyOneNumberedSteps() {
+    @Test func lancaidIsNumberedAfterAlvas() {
         let numbered = RutinStep.flow.compactMap { s in s.number.map { ($0, s) } }
-        #expect(numbered.map(\.0) == Array(1...21))
+        #expect(numbered.map(\.0) == Array(1...22))
         #expect(numbered.map(\.1) == [.rolad, .cel, .eletmod, .edzes, .sport, .het, .hangsuly, .program, .mezo, .napok,
-                                      .izmok, .arany, .hatas, .etkezes, .celok, .kiegeszitok, .receptek, .kamra, .menu, .alvas, .jovahagy])
+                                      .izmok, .arany, .hatas, .etkezes, .celok, .kiegeszitok, .receptek, .kamra, .menu, .alvas,
+                                      .lancaid, .jovahagy])
         #expect(RutinStep.flow.first == .intro && RutinStep.flow.last == .kesz)
         #expect(RutinStep.intro.number == nil && RutinStep.etelKoz.number == nil)
         #expect(RutinStep.resume(index: 99) == RutinStep.flow.firstIndex(of: .jovahagy), "never resumes past the approve step")
@@ -338,6 +339,30 @@ struct RutinTests {
         json["step"] = 12                                       // before the new step: unchanged
         try JSONSerialization.data(withJSONObject: json).write(to: dir.appendingPathComponent("rutin-draft.json"))
         #expect(store.load().map { RutinStep.flow[$0.step] } == .izmok)
+        json["step"] = 23                                       // v1 „Jóváhagyás": both inserts apply
+        try JSONSerialization.data(withJSONObject: json).write(to: dir.appendingPathComponent("rutin-draft.json"))
+        #expect(store.load().map { RutinStep.flow[$0.step] } == .jovahagy)
+    }
+
+    /// A version-2 draft (before „Láncaid") written at `step`, read back by today's store.
+    private func reopenV2(step: Int) throws -> RutinStep? {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("rutin-\(UUID().uuidString)")
+        var d = RutinDraft(); d.step = step
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(d)) as? [String: Any])
+        json["version"] = 2
+        json.removeValue(forKey: "lancaid")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: json).write(to: dir.appendingPathComponent("rutin-draft.json"))
+        return RutinDraftStore(directory: dir).load().map { RutinStep.flow[$0.step] }
+    }
+
+    @Test func migratesV2DraftPastAlvas() throws {
+        #expect(try reopenV2(step: 24) == .jovahagy)            // v2's approve page reopens on the approve page
+    }
+
+    @Test func migratesV2DraftBeforeAlvasUnchanged() throws {
+        #expect(try reopenV2(step: 23) == .alvas)
+        #expect(try reopenV2(step: 16) == .etkezes)
     }
 
     @Test func modifySendsStyleOnlyWhenTouched() throws {

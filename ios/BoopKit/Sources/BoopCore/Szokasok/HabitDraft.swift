@@ -119,6 +119,18 @@ public struct HabitDraftStore: Sendable {
 
     public func clear() { try? FileManager.default.removeItem(at: file) }
 
+    private var lancaidFile: URL { file.deletingLastPathComponent().appendingPathComponent("szokas-lancaid.json") }
+
+    public func loadLancaid() -> LancaidPlan? {
+        (try? Data(contentsOf: lancaidFile)).flatMap { try? JSONDecoder().decode(LancaidPlan.self, from: $0) }
+    }
+
+    public func saveLancaid(_ p: LancaidPlan?) {
+        guard let p else { try? FileManager.default.removeItem(at: lancaidFile); return }
+        try? FileManager.default.createDirectory(at: lancaidFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(p).write(to: lancaidFile, options: .atomic)
+    }
+
     private var remindersFile: URL { file.deletingLastPathComponent().appendingPathComponent("szokas-emlekezteto.json") }
 
     public func loadReminders() -> SzReminderSettings? {

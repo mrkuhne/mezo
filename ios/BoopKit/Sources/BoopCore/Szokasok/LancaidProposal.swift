@@ -36,3 +36,11 @@ public enum LancaidProposal {
         SzDraftTick.derivedNames.first { $0.metric == metric }?.name ?? metric
     }
 }
+
+/// The chains the Rutin's „Láncaid" step asks for, as they are created after the approve (and kept until done).
+public struct LancaidPlan: Codable, Equatable, Sendable {
+    public var morning: [SzProposedHabit]
+    public var evening: [SzProposedHabit]
+    public init(morning: [SzProposedHabit], evening: [SzProposedHabit]) { self.morning = morning; self.evening = evening }
+    public var hasNew: Bool { (morning + evening).contains(where: \.isNew) }
+}
