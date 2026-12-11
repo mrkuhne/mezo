@@ -327,7 +327,7 @@ class ChatServiceIT extends AbstractIntegrationTest {
 
         String history = answer.getContent()
                 .substring(answer.getContent().indexOf("history=["), answer.getContent().indexOf("] user=["));
-        assertThat(history).contains("Felhasználó: korábbi kérdés").doesNotContain("Mezo: ");
+        assertThat(history).contains("Felhasználó: korábbi kérdés").doesNotContain("Boop: ");
     }
 
     @Test
@@ -342,7 +342,7 @@ class ChatServiceIT extends AbstractIntegrationTest {
 
         assertThat(answer.getContent()).contains("Eddigi beszélgetés");
         assertThat(answer.getContent()).contains("Felhasználó: korábbi kérdés");
-        assertThat(answer.getContent()).contains("Mezo: korábbi válasz");
+        assertThat(answer.getContent()).contains("Boop: korábbi válasz");
         // The current message is the user param, not part of the rendered history block.
         assertThat(answer.getContent()).doesNotContain("Felhasználó: és most, mi volt ma?");
         assertThat(answer.getContent()).contains("user=[és most, mi volt ma?]");
@@ -418,9 +418,9 @@ class ChatServiceIT extends AbstractIntegrationTest {
         // Ez a teszt bukik el, ha valaki visszacsempészi a transcriptet a system promptba.
         assertThat(systemBlock).doesNotContain("Eddigi beszélgetés");
         assertThat(systemBlock).doesNotContain("Felhasználó: korábbi kérdés");
-        assertThat(systemBlock).doesNotContain("Mezo: korábbi válasz");
+        assertThat(systemBlock).doesNotContain("Boop: korábbi válasz");
         assertThat(historyBlock).contains("Felhasználó: korábbi kérdés");
-        assertThat(historyBlock).contains("Mezo: korábbi válasz");
+        assertThat(historyBlock).contains("Boop: korábbi válasz");
         // Az aktuális üzenet a user-paraméter, nem a history része.
         assertThat(historyBlock).doesNotContain("Felhasználó: és most, mi volt ma?");
         assertThat(echoed).contains("user=[és most, mi volt ma?]");

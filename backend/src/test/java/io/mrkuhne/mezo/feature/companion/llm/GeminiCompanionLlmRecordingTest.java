@@ -108,7 +108,7 @@ class GeminiCompanionLlmRecordingTest {
 
         LlmCallRecord record = recorder.last();
         assertThat(record.conversationHistory()).contains("Felhasználó: korábbi kérdés");
-        assertThat(record.conversationHistory()).contains("Mezo: korábbi válasz");
+        assertThat(record.conversationHistory()).contains("Boop: korábbi válasz");
         assertThat(record.systemPrompt()).isEqualTo("sys");
         assertThat(record.systemPrompt()).doesNotContain("Felhasználó: korábbi kérdés");
     }
