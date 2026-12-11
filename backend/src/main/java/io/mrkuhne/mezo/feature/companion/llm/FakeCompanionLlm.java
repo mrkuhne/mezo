@@ -747,7 +747,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     /** Mirrors {@code CouncilAttribution.MARKER}. */
     public static final String COUNCIL_MARKER_MIRROR = "BOOP_COUNCIL_ATTRIBUTION_V1";
     /** Mirrors {@code AnswerAttribution.MARKER}. */
-    public static final String ANSWER_ATTRIBUTION_MARKER_MIRROR = "BOOP_ANSWER_ATTRIBUTION_V1";
+    public static final String ANSWER_ATTRIBUTION_MARKER_MIRROR = "BOOP_ANSWER_ATTRIBUTION_V2";
     /** Scripts a mail answer: {@code [fake-mail:<base64 of the answer>]} anywhere in the user message. */
     private static final Pattern MAIL_SCRIPT = Pattern.compile("\\[fake-mail:([A-Za-z0-9+/=]+)]");
     /** Mirrors ScorePrompt's candidate fence header {@code <<<MAIL id=<uuid>}. */

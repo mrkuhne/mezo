@@ -22,12 +22,12 @@ class AnswerAttributionTest {
     }
 
     @Test
-    void capsAtTwelveEach() {
-        String reply = IntStream.rangeClosed(1, 20).mapToObj(i -> "e" + i + ", t" + i).collect(Collectors.joining(", "));
+    void capsAtTwentyMemoriesAndTwelveFacts() {
+        String reply = IntStream.rangeClosed(1, 30).mapToObj(i -> "e" + i + ", t" + i).collect(Collectors.joining(", "));
 
-        AnswerAttribution.Handles handles = AnswerAttribution.parse(reply, 20, 20);
+        AnswerAttribution.Handles handles = AnswerAttribution.parse(reply, 30, 30);
 
-        assertThat(handles.memories()).hasSize(12).startsWith(1, 2, 3);
+        assertThat(handles.memories()).hasSize(20).startsWith(1, 2, 3);
         assertThat(handles.facts()).hasSize(12);
     }
 

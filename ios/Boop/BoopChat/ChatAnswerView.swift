@@ -142,6 +142,7 @@ struct ChatAnswerView: View {
         switch domain {
         case "sleep": "moon.fill"; case "food": "fork.knife"; case "training": "dumbbell.fill"
         case "calendar": "calendar"; case "body": "figure"; case "plan": "flag.fill"
+        case "memory": "clock.arrow.circlepath"
         default: "chart.bar.fill"
         }
     }
@@ -149,18 +150,12 @@ struct ChatAnswerView: View {
     static func hue(_ domain: String) -> Color {
         switch domain {
         case "sleep": VK.alvas2; case "food": VKHue.kaja.strong; case "training": VK.terheles
-        case "calendar": VK.regen; case "body": VK.worse; case "plan": VK.terheles2
+        case "calendar": VK.regen; case "body": VK.worse; case "plan": VK.terheles2; case "memory": VK.alvas2
         default: VK.ink2
         }
     }
 
-    static func memoryLabel(_ kind: String, _ label: String) -> String {
-        switch kind {
-        case "daily_summary": "Napi összefoglaló"; case "journal_entry": "Naplóbejegyzés"
-        case "conversation_summary", "chat_turn": "Korábbi beszélgetés"; case "insight": "Felismerés"
-        default: label.prefix(1).uppercased() + label.dropFirst()
-        }
-    }
+    static func memoryLabel(_ kind: String, _ label: String) -> String { ChatMemoryText.label(kind, label) }
 
     /// `2026-12-01` → „dec. 1.”
     static func day(_ iso: String) -> String {

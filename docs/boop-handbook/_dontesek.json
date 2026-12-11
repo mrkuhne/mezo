@@ -3523,5 +3523,18 @@
     "valasztas": "Boop beszél és megnevezi a szakértőt; állandó, teljes szélességű Szakértők sor a Ma oldalon a hero stílusában; Boop szakértői lap. Mind a hét szakértő látszik. A kísérlet napi kártyája rákérdez a hiányzó mérésre. Értesítés nincs, egyszerre egy kísérlet; százalék csak 10 jóslat után.",
     "miert": "A tulajdonos: „hogy jobban bízzak bennük és változtassak is”; a minta után „Tetszik, mehet tovább”; a tervre „Mehet, mindkét ajánlással”.",
     "kovetkezmeny": "Három szeletben épül (kérdés, kísérlet, jóslat), mindegyik után telepítés a telefonra."
+  },
+  "d-2026-12-11-emlekkeret-45": {
+    "cim": "Boop emlékkerete kb. 45 emlék, kb. 50 Ft kérdésenként",
+    "datum": "2026-12-11",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Az emlékek kerete a duplájára nő, hogy tényleg kb. 45 emlék férjen be (eddig kb. 20 fért); kérdésenként kb. 33 Ft helyett kb. 50 Ft.",
+    "miert": "Az élő ellenőrzésnél kiderült, hogy a valódi emlékek (főleg a korábbi beszélgetések) hosszabbak a vártnál. A tulajdonos: „vegyük pontosabbra és kevésbé szűkre a filtert”, majd a három lehetőségből: „Kb. 45 emlék, ~50 Ft”.",
+    "kovetkezmeny": "A szerver beszélgetéses emlékkerete 12000 egységre nő (mezo-r36n9.379); a pontos szám a fogyasztásban látszik."
   }
 }

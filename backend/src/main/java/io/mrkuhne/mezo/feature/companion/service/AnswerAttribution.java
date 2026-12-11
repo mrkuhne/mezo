@@ -44,8 +44,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class AnswerAttribution {
 
-    public static final String MARKER = "BOOP_ANSWER_ATTRIBUTION_V1";
-    static final int MAX_MEMORIES = 12;
+    public static final String MARKER = "BOOP_ANSWER_ATTRIBUTION_V2";
+    static final int MAX_MEMORIES = 20;
     static final int MAX_FACTS = 12;
     static final int MAX_OFFERED_FACTS = 200;
     static final long TIME_BOX_MS = 15_000;
@@ -57,10 +57,12 @@ public class AnswerAttribution {
     private static final String PROMPT = MARKER + """
 
             Egy egészség- és életmód-coach (Boop) épp válaszolt a felhasználónak. Válasz előtt megkapta az alábbi
-            számozott emlékeket (e…) és tényeket (t…). Döntsd el, melyikre épít a válasz TÉNYLEGESEN: a tartalma, a
-            tanácsa vagy az érvelése felhasználja. Ha csak hasonló témáról szól, az nem számít. Csak a jelöléseket add
-            vissza vesszővel elválasztva (például: e3, t12), a legfontosabbal kezdve, semmi mást. Ha egyikre sem épít,
-            írd azt: nincs.
+            számozott emlékeket (e…) és tényeket (t…). Menj végig a válasz MINDEN állításán, példáján, részletén és
+            tanácsán, és jelöld meg az összes emléket és tényt, amelyből bármelyik származik — akkor is, ha a válasz
+            csak egy mondatban, átfogalmazva vagy összefoglalva használja, és akkor is, ha több emlék ugyanazt
+            támasztja alá. Ami csak hasonló témáról szól, de a válaszban semmi nem jön belőle, az nem számít. Csak a
+            jelöléseket add vissza vesszővel elválasztva (például: e3, e7, t12), a legfontosabbal kezdve, semmi mást.
+            Ha egyikre sem épít, írd azt: nincs.
             """;
 
     private static final ExecutorService POOL = Executors.newFixedThreadPool(2, r -> {

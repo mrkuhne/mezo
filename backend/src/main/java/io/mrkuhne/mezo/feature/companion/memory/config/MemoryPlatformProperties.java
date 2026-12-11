@@ -110,7 +110,7 @@ public record MemoryPlatformProperties(
             /** Candidates requested from each retriever before fusion. */
             @Min(1) @Max(100) int candidateLimit,
             /** Maximum memory-context budget for chat, in estimated tokens. */
-            @Min(60) @Max(8000) int chatMaxTokens,
+            @Min(60) @Max(16000) int chatMaxTokens,
             /** Maximum characters retained from one projected item. */
             @Min(1) @Max(2000) int itemMaxChars,
             /** mezo-r36n9.371: raw dense-cosine floor of the chat recall — below it a memory does not bear on the

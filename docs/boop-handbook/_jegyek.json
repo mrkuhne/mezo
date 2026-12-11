@@ -4534,10 +4534,50 @@
     "mit_kapsz": "A fegyelem-szakértő csak valódi, rögzített adatból jelez kihagyást: ha valamit nem használsz, arról nem állítja, hogy elhagytad.",
     "tipus": "Hiba",
     "szakasz": "B8 Az egy AI",
-    "terulet": ["AI és memória"],
+    "terulet": [
+      "AI és memória"
+    ],
     "munkamenet": "Drill — téves hiányjelzések"
   },
-  "mezo-r36n9.370": {"cim": "A Notion-frissítés egyik hibája", "mit_kapsz": "A döntések listája gond nélkül átkerül a Notionbe.", "tipus": "Hiba", "szakasz": "B8 Az egy AI", "terulet": ["AI és memória"], "munkamenet": "Egyéb nyitott feladatok"},
-  "mezo-r36n9.376": {"cim": "Gyorsabb gyakorlatkereső és info gomb", "mit_kapsz": "A gyakorlatkereső gördülékenyebb lesz, és az ajánlott gyakorlat leírása egy gombbal megnyitható.", "tipus": "Feladat", "szakasz": "B8 Az egy AI", "terulet": ["Edzés"], "munkamenet": "Egyéb nyitott feladatok"},
-  "mezo-r36n9.377": {"cim": "Notion pótfrissítés: beszélgetés-emlékek", "mit_kapsz": "A beszélgetés-emlékekről szóló rész is megjelenik a Notionben.", "tipus": "Feladat", "szakasz": "B8 Az egy AI", "terulet": ["AI és memória"], "munkamenet": "Egyéb nyitott feladatok"}
+  "mezo-r36n9.370": {
+    "cim": "A Notion-frissítés egyik hibája",
+    "mit_kapsz": "A döntések listája gond nélkül átkerül a Notionbe.",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "munkamenet": "Egyéb nyitott feladatok"
+  },
+  "mezo-r36n9.376": {
+    "cim": "Gyorsabb gyakorlatkereső és info gomb",
+    "mit_kapsz": "A gyakorlatkereső gördülékenyebb lesz, és az ajánlott gyakorlat leírása egy gombbal megnyitható.",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Egyéb nyitott feladatok"
+  },
+  "mezo-r36n9.377": {
+    "cim": "Notion pótfrissítés: beszélgetés-emlékek",
+    "mit_kapsz": "A beszélgetés-emlékekről szóló rész is megjelenik a Notionben.",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "munkamenet": "Egyéb nyitott feladatok"
+  },
+  "mezo-r36n9.379": {
+    "cim": "Boop több emléket kap, és olvashatóan mutatja",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Boop tényleg kb. 45 emléket kap, az első kérdésnél sem marad ki a keresés; az utólagos ellenőrzés minden felhasznált emléket megjelöl; a korábbi beszélgetések Te/Boop párbeszédként látszanak, az Utánanézett lapon az emlékkeresés dátumos kártyákon.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
+  }
 }

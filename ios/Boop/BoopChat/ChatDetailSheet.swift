@@ -21,6 +21,7 @@ struct ChatDetailSheet: View {
     @State private var page: ChatDetailPage?
     /// „Ezeket is megkaptam” starts folded when there is an „Erre építettem” part above it (mezo-r36n9.371).
     @State private var showReceived = false
+    @State private var openHits: Set<Int> = []
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -250,6 +251,8 @@ struct ChatDetailSheet: View {
                 .accessibilityAddTraits(.isHeader)
                 if s.failed {
                     Text("Most nem sikerült elérni").font(.subheadline).foregroundStyle(VK.ink2)
+                } else if let hits = ChatMemoryText.searchHits(s.got) {
+                    memoryHits(hits, index: i)
                 } else if long {
                     // a week's plan or a recipe: what is in it, its first lines, and its own page
                     let titled = sections.compactMap(\.title)
@@ -270,6 +273,40 @@ struct ChatDetailSheet: View {
                         ChatSectionBlock(section: section, hue: hue)
                     }
                 }
+            }
+        }
+    }
+
+    /// mezo-r36n9.379: what the memory search found, as dated memories — the first three, the rest on a tap.
+    @ViewBuilder private func memoryHits(_ hits: [ChatMemoryText.Hit], index: Int) -> some View {
+        let open = openHits.contains(index)
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array((open ? hits : Array(hits.prefix(3))).enumerated()), id: \.offset) { _, hit in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text(ChatMemoryText.label(hit.kind, hit.kind)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                        Spacer()
+                        Text(ChatAnswerView.day(hit.day)).font(.footnote.weight(.semibold)).foregroundStyle(VK.alvas2)
+                    }
+                    .accessibilityElement(children: .combine)
+                    MemoryGistView(kind: hit.kind, gist: hit.text)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.track.opacity(0.6)))
+            }
+            if hits.count > 3 {
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                        if open { openHits.remove(index) } else { openHits.insert(index) }
+                    }
+                } label: {
+                    Text(open ? "Kevesebb" : "Mind a \(hits.count) emlék")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
+                        .padding(.horizontal, 14).frame(minHeight: 40).background(Capsule().fill(VK.track))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(open ? "Összecsukja" : "Kibontja")
             }
         }
     }
@@ -345,7 +382,7 @@ struct ChatDetailSheet: View {
                         Text(ChatAnswerView.day(day)).font(.footnote.weight(.semibold)).foregroundStyle(VK.alvas2)
                     }
                 }
-                if !m.hidden { ChatRichText(text: m.gist) }
+                if !m.hidden { MemoryGistView(kind: m.kind, gist: m.gist) }
                 HStack(spacing: 10) {
                     if m.hidden {
                         Text("Elrejtve").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
