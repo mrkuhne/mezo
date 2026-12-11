@@ -12,7 +12,7 @@ osszefoglalo: Két szokáslánc — reggel és este — pici, egymásra fűzött
 ## Mit csinál
 A **Szokások** két láncot ad: a **Reggeli láncot** és az **Esti láncot**. Egy lánc pici szokásokból áll, mindegyik az
 előző után jön („Miután megittam a vizet, mérlegelek”) — ezt hívják szokás-halmozásnak. A legtöbb szokás magától
-pipálódik az adataidból (ébredés, mérlegelés, fehérjés reggeli, koffein-határ, lefekvés); a többit egy koppintással
+pipálódik az adataidból (mérlegelés, fehérjés reggeli, koffein-határ, a konyha zárása); a többit egy koppintással
 pipálod.
 
 **A Ma kártya** két kis kört mutat, láncanként egyet: hány szokás van meg ma. Mellettük a **sorozat**: hány napja van

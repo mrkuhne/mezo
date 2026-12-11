@@ -38,8 +38,8 @@ egészet; ha valami nem sikerül, semmi sem változik, a kitöltött lépéseid 
 hétfőn indul (vagy még ma, ha azt választod).
 
 **„A láncaid” lépés** (az „Alvás” után, a jóváhagyás előtt; 2026-12-11, mezo-r36n9.380). A célodhoz illő reggeli és esti
-szokásláncot mutatja, mint egy gyöngysort. Reggel: ébredés időben, mérlegelés, fehérjés reggeli; este: koffein-határ, a
-konyha zárása és lefekvés időben (lean bulk és izomépítés esetén a konyha zárása kimarad, mert ott többet kell enni). A már
+szokásláncot mutatja, mint egy gyöngysort. Reggel: mérlegelés, fehérjés reggeli; este: koffein-határ és a
+konyha zárása (az ébredést és a lefekvést nem javasolja, azok az Alvás részei; lean bulk és izomépítés esetén a konyha zárása kimarad, mert ott többet kell enni). A már
 meglévő szokásaid maradnak, elöl állnak, és csak a hiányzók jönnek mellé „új” jellel, egy láncban legfeljebb öt. Mind az
 adataidból pipálódik. Három gomb: **„Így jó”**, **„Átírom”** (koppints egy új szokásra, ha most nem kéred — áthúzva
 „kimarad”) és **„Most kihagyom”**. A jóváhagyó oldalon egy „Szokásláncok: N új szokás” sor mutatja, mi jön létre.
