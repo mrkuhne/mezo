@@ -18,12 +18,20 @@ fordult”), hány gyors kérdés vár, és hány hete zárod le sorban a heteid
 - **A hónapod** — csak a hónap első hétfőjén: az előző hónap összefoglalója.
 - **A hét története** — Boop vasárnap esti írása a hetedről, „Tovább olvasom” gombbal.
 - **Tanulságok** — „Ami jól ment” és „Erre figyelj”.
-- **Új minták** (legfeljebb 3) — Igaz · Figyeljük · Nem rólam szól, a „Mire alapozom” alatt hogy hányszor volt igaz
-  és a szöveges bizonyíték (a belső azonosítók nem látszanak).
+- **Új minták** (hetente 3) — Igaz · Figyeljük · Nem rólam szól, a „Mire alapozom” alatt hogy hányszor volt igaz
+  és a szöveges bizonyíték (a belső azonosítók nem látszanak). Ha több minta vár, a pakli alatt „Még N minta vár”
+  gomb hoz még hármat — csak ha kéred; a többi nem vész el, jövő héten újra sorra kerül.
+  - **Igaz** — a minta tartós tudás lesz rólad: Boop mindenhol épít rá (beszélgetés, a hét története, fáradtság,
+    szakértők, jóslatok, kihívások).
+  - **Figyeljük** — „lehet benne valami”: Boop minden éjjel tovább teszteli, és ha elég sokszor igaznak bizonyul,
+    magától megtartja. Nem kérdez rá újra.
+  - **Nem rólam szól** — lezárja; Boop nem épít rá, és a statisztika sem hozza vissza.
 - A kártyák olyan magasak, amennyit a leghosszabb szöveg kér, így semmi nem vágódik le.
 - **Ezt tanultam rólad** (legfeljebb 5) — tények és életesemények (például költözés, új munkahely): Igen · Nem ·
   Pontosítom.
-- **Megtartott minták** — amiket már igaznak jelöltél.
+- **Megtartott minták** — amiket már igaznak jelöltél (vagy Boop a figyelés után megtartott).
+- **Figyelem** — amikre „Figyeljük”-öt mondtál: hányszor igazolódtak eddig. Csak olvasható; ha egy elég sokszor
+  igazolódik, átkerül a Megtartott minták közé.
 - **Heti tanulás** — akkor is itt van, ha a Ma oldalon már elrejtetted a kártyát: mennyit változott a napi alapod, a hét napjai teljes / hiányos / még jelöletlen színnel; a gomb a
   Heti tanulás oldalra visz, ahol megjelölöd a napokat.
 
@@ -49,6 +57,9 @@ A Naplóban, a napi bejelentkezések alatt egész héten ott van „A heted” s
 - „Kész a hetem” gomb zárja a hetet (döntés #228); a Naplóban a sor a bejelentkezések alatt áll, a gyűrűn nincs láng (#233).
 - Játékos végigvezetés: paklik, pecsétek, lépéscsík, sorozat, jutalomképernyő; a Heti tanulás átnézése kötelező a
   zárás előtt (#229). Pontszám, XP vagy jelvény nincs.
+- A „Figyeljük” eddig nem jutott el Boophoz, ezért 30-szor igazolódott minták is beragadtak és hetente visszajöttek;
+  most pozitív jelzés, és a figyelt minták a polcra kerülnek (2026-12-11).
+- Hetente 3 kérdés, hogy ne legyen fárasztó, de semmi nem vész el: a „Még N minta vár” gomb hozza a többit.
 - Az életesemény-jelöltek eddig sehol nem kérdeződtek, és 30 nap után elvesztek; most a tényekkel együtt kérdezzük
   őket (#230).
 

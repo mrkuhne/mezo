@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.reflection;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.PatternDecisionRequest;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
@@ -79,6 +80,22 @@ class HypothesisEvaluationServiceIT extends AbstractIntegrationTest {
         assertThat(events.get(0).getPayload().verdict()).isEqualTo("LIVE");
         assertThat(events.get(0).getPayload().n()).isEqualTo(10);
         assertThat(events.get(0).getPayload().r()).isNotNull();
+    }
+
+    /** mezo-r36n9.401: the iPhone "Figyeljük" (L2 decide=monitor) is the positive word the engine needs. */
+    @Test
+    void testEvaluate_shouldConfirm_afterThreeHits_whenUserSaidFigyeljukOnThePhone() {
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity row = patternPopulator.reflection(owner, PLAN, PatternEntity.STATUS_PROPOSED);
+        patternService.decide(owner, row.getId(), new PatternDecisionRequest().decision("monitor"));
+        seedAnnaSleepDays(owner, 10);
+
+        for (int night = 0; night < 3; night++) {
+            assertThat(evaluationService.evaluate(owner, TODAY.plusDays(night))).isEqualTo(1);
+        }
+
+        assertThat(patternRepository.findById(row.getId()).orElseThrow().getStatus())
+                .isEqualTo(PatternEntity.STATUS_CONFIRMED);
     }
 
     @Test

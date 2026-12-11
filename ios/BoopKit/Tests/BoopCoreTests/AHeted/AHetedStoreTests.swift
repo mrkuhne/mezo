@@ -151,4 +151,21 @@ struct AHetedStoreTests {
         s.undo("p1")
         #expect(s.verdicts["p1"] == .yes)
     }
+
+    /// mezo-r36n9.401: three by default, the next three only on request, answered cards never dropped.
+    @Test func morePatternsBringsTheNextThreeOnRequest() async throws {
+        let stub = StubTransport()   // the first scripted answer wins: the patterns go before `script`
+        let rows = (1...5).map { #"{"id":"m\#($0)","title":"Minta \#($0)","status":"proposed","belief":0.\#($0),"lastDetectedAt":"2026-12-09T03:00:00Z"}"# }
+        stub.on("listPatterns", .json(200, "[" + rows.joined(separator: ",") + "]"))
+        stub.on("decidePattern", .json(200, #"{"id":"m5"}"#))
+        Self.script(stub)
+        let s = Self.store(stub, hold: .seconds(30))
+        await s.load()
+        #expect(s.current?.patterns.map(\.id) == ["m5", "m4", "m3"])
+        #expect(s.morePatternsWaiting == 2)
+        s.answer(try #require(s.current?.patterns.first), .yes)
+        s.morePatterns()
+        #expect(s.current?.patterns.map(\.id) == ["m5", "m4", "m3", "m2", "m1"])
+        #expect(s.morePatternsWaiting == 0)
+    }
 }

@@ -102,19 +102,31 @@ public func aHetedRange(_ monday: String, calendar: Calendar = .current) -> Stri
 
 // MARK: Decks
 
-/// „Új minták”: open patterns (proposed / monitoring) seen in the last 30 days, the most believed first, at most 3.
-public func aHetedPatternAsks(_ patterns: [AHetedPattern], now: Date) -> [AHetedAsk] {
+/// „Új minták”: every pattern still waiting for his word (`proposed`, seen in the last 30 days), the best supported
+/// first — Boop's own belief, then how many nights proved it, then the newest. A „Figyeljük” pattern (`monitoring`)
+/// is not asked again: Boop keeps testing it and it sits on the „Figyelem” shelf (mezo-r36n9.401).
+public func aHetedPatternPool(_ patterns: [AHetedPattern], now: Date) -> [AHetedAsk] {
     patterns
-        .filter { ["proposed", "monitoring"].contains($0.status) }
+        .filter { $0.status == "proposed" }
         .filter { p in p.lastDetectedAt.map { now.timeIntervalSince($0) <= AHetedCaps.patternStaleDays * 86_400 } ?? true }
         .sorted { a, b in
             let ba = a.belief ?? a.confidence ?? 0, bb = b.belief ?? b.confidence ?? 0
             if ba != bb { return ba > bb }
+            if a.hits != b.hits { return a.hits > b.hits }
             return (a.lastDetectedAt ?? .distantPast) > (b.lastDetectedAt ?? .distantPast)
         }
-        .prefix(AHetedCaps.patterns)
         .map { AHetedAsk(id: $0.id, kind: .pattern, eyebrow: $0.categoryLabel ?? "Minta", title: $0.title,
                          detail: $0.mechanism, hits: $0.hits, misses: $0.misses, evidence: aHetedReadableEvidence($0.evidence)) }
+}
+
+/// The deck itself: the first three of the pool (more only when he asks for them — `AHetedStore.morePatterns`).
+public func aHetedPatternAsks(_ patterns: [AHetedPattern], now: Date) -> [AHetedAsk] {
+    Array(aHetedPatternPool(patterns, now: now).prefix(AHetedCaps.patterns))
+}
+
+/// „Figyelem”: the patterns he said „Figyeljük” to (or Boop already saw hold once), the most proven first.
+public func aHetedWatched(_ patterns: [AHetedPattern]) -> [AHetedPattern] {
+    Array(patterns.filter { $0.status == "monitoring" }.sorted { $0.hits > $1.hits }.prefix(6))
 }
 
 /// Only the evidence a person can read: the server also lists internal references („observation-topic:…”,

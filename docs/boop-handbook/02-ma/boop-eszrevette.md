@@ -16,6 +16,8 @@ többet nassolsz”). **Jobbra húzás = Igaz**, **balra = Nem rólam szól**. A
 ## Hogyan működik
 - A kártyák a háttérrendszer AI-jának javasolt mintáiból jönnek (a legújabb három, ami döntésre vár).
 - A döntés a meglévő memóriamotorba kerül: a megerősített minta bekerül Boop tudásába, az elutasított nem.
+- Itt csak két irány van; a harmadik válasz, a „Figyeljük” (Boop tovább teszteli, és elég igazolás után magától
+  megtartja) „A heted” oldalon érhető el.
 - Egy már eldöntött kártyát a telefon megjegyez, így egy régebbi összefoglaló sem hozza vissza.
 
 ## Miért így

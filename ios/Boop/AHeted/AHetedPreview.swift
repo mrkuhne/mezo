@@ -3,7 +3,7 @@ import Foundation
 import BoopCore
 
 /// Review launches for „A heted” (`-previewAHeted card|page|reward|empty|offline|naplo`, `-hetedAnswered N`,
-/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|heti`). Invented content —
+/// `-hetedHetiDone YES`, `-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti`). Invented content —
 /// never his own data.
 @MainActor enum AHetedPreview {
     static func store(flagsURL: URL?) -> AHetedStore {
@@ -20,6 +20,20 @@ import BoopCore
     }
 
     static func week(_ monday: String) -> AHetedWeek {
+        var w = baseWeek(monday)
+        let extra = (4...8).map { i in
+            AHetedAsk(id: "p\(i)", kind: .pattern, eyebrow: "Alvás", title: "Példa minta \(i): a hétvégi alvás és a hétfői energia",
+                      detail: "Kitalált példa a további várakozó mintákhoz.")
+        }
+        w.patternPool = w.patterns + extra
+        w.watched = [
+            AHetedPattern(id: "w1", title: "A későbbi lefekvés rövidebb alvással jár", status: "monitoring", hits: 30),
+            AHetedPattern(id: "w2", title: "Nagy edzésvolumen után másnap kevesebb fehérje", status: "monitoring", hits: 16),
+        ]
+        return w
+    }
+
+    static func baseWeek(_ monday: String) -> AHetedWeek {
         AHetedWeek(
             monday: monday,
             memoir: AHetedMemoir(weekStart: monday, title: "A hét, ami szerdán fordult", paragraphs: [

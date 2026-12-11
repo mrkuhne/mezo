@@ -118,6 +118,7 @@ struct AHetedPage: View {
             if isReviewed && !week.patterns.isEmpty { patterns(week.patterns).id("patterns") }
             if isReviewed && !week.candidates.isEmpty { facts(week.candidates).id("facts") }
             if !week.kept.isEmpty { kept(week.kept).id("kept") }
+            if !week.watched.isEmpty { watched(week.watched).id("watched") }
             if isReviewed && hasHeti { hetiTanulas.id("heti") }
             if isReviewed && !week.asks.isEmpty {
                 Text("Amire most nem válaszoltál, jövő héten visszajön.").font(.footnote).foregroundStyle(VK.ink3)
@@ -298,7 +299,32 @@ struct AHetedPage: View {
                     next(after: p, in: list, pos: $patternPos)
                 }
             }
+            if store.morePatternsWaiting > 0 && !store.offline { morePatternsButton(list) }
         }
+    }
+
+    /// „Mutass még hármat” (mezo-r36n9.401): the deck stays three by default; the rest waits, never dropped.
+    private func morePatternsButton(_ list: [AHetedAsk]) -> some View {
+        let waiting = store.morePatternsWaiting
+        return Button {
+            let firstNew = list.count
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.45)) { store.morePatterns() }
+            if let w = store.current, w.patterns.indices.contains(firstNew) { patternPos = w.patterns[firstNew].id }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "plus.circle").accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Még \(waiting) minta vár").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text(waiting > 3 ? "Mutass még hármat" : "Mutasd őket").font(.footnote).foregroundStyle(VK.ink2)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background { VKGlass() }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Még \(waiting) minta vár")
+        .accessibilityHint(waiting > 3 ? "Még három mintát hoz a paklira" : "A maradék mintákat hozza a paklira")
     }
 
     private func facts(_ list: [AHetedAsk]) -> some View {
@@ -415,6 +441,32 @@ struct AHetedPage: View {
                 .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background { VKGlass() }
                 .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    // MARK: watched shelf
+
+    /// „Figyelem” (mezo-r36n9.401): what he said „Figyeljük” to — Boop keeps testing it every night and takes it as
+    /// true on its own once it holds often enough; it is not asked again.
+    private func watched(_ list: [AHetedPattern]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            AHetedSceneHead(eyebrow: "Figyelem", title: "Ezeket tesztelem tovább", color: VK.alvas2, trailing: "\(list.count)")
+            VKSceneCarousel(items: list, widthFraction: 0.56, height: 168) { k in
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        ahIcon("kaja-ikon-target", 44)
+                        Spacer()
+                        TDPill(text: k.hits > 0 ? "\(k.hits)× igaz" : "Figyelem", color: VK.terheles2, icon: "eye")
+                    }
+                    Text(k.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                        .lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background { VKGlass() }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(k.title). \(k.hits > 0 ? "Eddig \(k.hits) alkalommal igazolódott." : "Még teszteli.")")
             }
         }
     }

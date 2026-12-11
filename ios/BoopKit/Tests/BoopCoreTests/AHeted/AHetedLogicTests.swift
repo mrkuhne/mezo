@@ -28,20 +28,39 @@ struct AHetedLogicTests {
         #expect(aHetedAddWeeks("2026-12-28", 1, calendar: Self.cal) == "2027-01-04")
     }
 
-    static func p(_ id: String, _ status: String, belief: Double? = nil, days: Int = 1) -> AHetedPattern {
-        AHetedPattern(id: id, title: id, status: status, belief: belief,
+    static func p(_ id: String, _ status: String, belief: Double? = nil, hits: Int = 0, days: Int = 1) -> AHetedPattern {
+        AHetedPattern(id: id, title: id, status: status, belief: belief, hits: hits,
                       lastDetectedAt: at("2026-12-10 12:00").addingTimeInterval(-Double(days) * 86_400))
     }
 
     @Test func patternAsksCapOrderAndSkipStale() {
         let now = Self.at("2026-12-10 12:00")
         let asks = aHetedPatternAsks([
-            Self.p("low", "proposed", belief: 0.2), Self.p("high", "monitoring", belief: 0.9),
+            Self.p("low", "proposed", belief: 0.2), Self.p("top", "proposed", belief: 0.9),
             Self.p("mid", "proposed", belief: 0.5), Self.p("nil", "proposed"),
             Self.p("stale", "proposed", belief: 0.99, days: 31), Self.p("done", "confirmed", belief: 1),
         ], now: now)
-        #expect(asks.map(\.id) == ["high", "mid", "low"])
+        #expect(asks.map(\.id) == ["top", "mid", "low"])
         #expect(asks.allSatisfy { $0.kind == .pattern })
+    }
+
+    /// mezo-r36n9.401: „Figyeljük” patterns are not asked again; they wait on the „Figyelem” shelf.
+    @Test func watchedPatternsLeaveTheDeckForTheShelf() {
+        let now = Self.at("2026-12-10 12:00")
+        let list = [Self.p("watch-a", "monitoring", belief: 0.9, hits: 30), Self.p("watch-b", "monitoring", hits: 2),
+                    Self.p("new", "proposed", belief: 0.1)]
+        #expect(aHetedPatternAsks(list, now: now).map(\.id) == ["new"])
+        #expect(aHetedWatched(list).map(\.id) == ["watch-a", "watch-b"])
+    }
+
+    /// The pool keeps every waiting pattern (none is dropped); equal belief → the better proven first.
+    @Test func poolKeepsEveryWaitingPatternBestProvenFirst() {
+        let now = Self.at("2026-12-10 12:00")
+        let list = (1...7).map { Self.p("p\($0)", "proposed", belief: 0, hits: $0) }
+        let pool = aHetedPatternPool(list, now: now)
+        #expect(pool.count == 7)
+        #expect(pool.first?.id == "p7")
+        #expect(aHetedPatternAsks(list, now: now).count == 3)
     }
 
     @Test func candidateAsksPutTheReviewedWeekFirstThenNewestAndCapAtFive() throws {

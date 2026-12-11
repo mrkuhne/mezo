@@ -713,7 +713,11 @@ Three rules this wiring depends on, each learned the hard way in an earlier slic
   `POST …/pattern/{id}/decision` (confirm/monitor/reject — REPEATABLE transitions, a pattern is
   a standing judgement); FE `usePatterns`/`usePatternActions` dual-mode (the knowledge recipe),
   PatternCard's decision buttons persist, critique bars render only when present (V3.2),
-  degraded card on switch-off 404.
+  degraded card on switch-off 404. **2026-12-11 (`mezo-r36n9.401`):** `monitor` on a tested
+  reflection-owned row also appends ONE `user_reply` (`channel=decision`, `choice=watch`) — the
+  positive reply `HypothesisLifecycle` requires before it may confirm a monitoring row; without it
+  the phone's „Figyeljük” left 30-hit rows stuck. Backfill changeset
+  `202612111800_mezo-r36n9.401_pattern_watch_backfill` (`channel=decision_backfill`).
 
 **The gate extracted into `PatternGate` + a live monitor (`mezo-viqs`, group-balance extension
 `mezo-0469`):** the
