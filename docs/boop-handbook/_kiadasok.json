@@ -2918,5 +2918,19 @@
       "mezo-r36n9.387"
     ],
     "mi_valtozott": "Nem kell túlhúzni a csevegés alját: amint az utolsó sor újra látszik, az ajánlott kérdések visszajönnek, és elengedéskor a csevegés finoman a legaljára csúszik, így nem takarnak el semmit."
+  },
+  "8cff01884": {
+    "cim": "Az Emlékek és a Tudom rólad jel már a válasszal együtt megjelenik",
+    "datum": "2026-12-11",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.388"
+    ],
+    "mi_valtozott": "A válasz alatt rögtön látszik az Emlékek és a Tudom rólad jel. Amíg Boop ellenőrzi, mire épített, a szám helyén egy kis forgó karika van; utána a pontos szám kerül a helyére. Ha egyetlen tényre sem épült a válasz, a Tudom rólad jel eltűnik."
   }
 }
