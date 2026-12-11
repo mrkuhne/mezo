@@ -168,7 +168,7 @@ public class ChatStreamService {
                             : PipelineResult.legacy();
 
                     ConversationTurnService.Prepared conversational = conversationProperties.enabled()
-                            ? conversationTurnService.prepare(userId, conversationId, turn.turnContext(),
+                            ? conversationTurnService.prepare(userId, conversationId, turn.stableContext(), turn.turnContext(),
                                     turn.history(), turn.userContent(), audit, onPhase) : null;
                     Flux<String> rawDeltas = conversational != null
                             ? companionLlm.streamSmart(turn.systemPrompt(), conversational.context(),

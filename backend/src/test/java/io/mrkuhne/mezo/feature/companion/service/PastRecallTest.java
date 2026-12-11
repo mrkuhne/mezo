@@ -18,7 +18,8 @@ class PastRecallTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Mi a fővárosa Franciaországnak?", "Írj egy verset a tavaszról", "Hogy aludtam ma?",
-        "Mennyi fehérjét egyek ma?", ""})
+        "Mennyi fehérjét egyek ma?", "",
+        "A tegnapi kajám meg a legutóbbi edzésem alapján jó úton vagyok?", "A korábbi blokkhoz képest erősebb vagyok?"})
     void testOtherQuestionsAreLeftToThePlanner(String question) {
         assertThat(PastRecall.asksAboutPast(question)).isFalse();
     }

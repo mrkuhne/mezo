@@ -4656,5 +4656,16 @@
     "mit_kapsz": "A válasz alatt rögtön látszik az Emlékek és a Tudom rólad jel, a szám helyén egy forgó karikával, amíg Boop ellenőrzi, mire épített; utána a karika helyére a pontos szám kerül.",
     "session": "Boop chat — jelölések rögtön a válasszal",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.391": {
+    "cim": "Olcsóbb Boop-válaszok: gyorsítótár és rövidebb előkészítés",
+    "tipus": "Javítás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Ugyanolyan válaszok kevesebb pénzért: a ritkán változó háttér a kérés elejére került, ahol a szolgáltató kedvezményt ad rá, és az előkészítő lépés rövidített emlékeket kap.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
   }
 }

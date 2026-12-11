@@ -17,7 +17,7 @@ final class PastRecall {
 
     private static final Pattern PAST = Pattern.compile(
         "besz[eé]lt[uü]nk|besz[eé]lgett[uü]nk|eml[eé]kszel|eml[eé]keid|eml[eé]keim"
-            + "|mondtam|mes[eé]ltem|eml[ií]tettem|[ií]rtam|korábban|kor[aá]bban|m[uú]ltkor|legut[oó]bb");
+            + "|mondtam|mes[eé]ltem|eml[ií]tettem|[ií]rtam|kor[aá]bban|m[uú]ltkor|legut[oó]bb(?![a-záéíóöőúüű])");
 
     private PastRecall() {}
 
