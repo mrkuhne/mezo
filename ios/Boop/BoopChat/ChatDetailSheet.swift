@@ -20,8 +20,6 @@ struct ChatDetailSheet: View {
 
     @State private var page: ChatDetailPage?
     /// „Ezeket is megkaptam” starts folded when there is an „Erre építettem” part above it (mezo-r36n9.371).
-    @State private var showReceived = false
-    @State private var openHits: Set<Int> = []
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -277,37 +275,13 @@ struct ChatDetailSheet: View {
         }
     }
 
-    /// mezo-r36n9.379: what the memory search found, as dated memories — the first three, the rest on a tap.
+    /// mezo-r36n9.379 / .383: what the memory search found — folded by family, a line opens to the whole memory.
     @ViewBuilder private func memoryHits(_ hits: [ChatMemoryText.Hit], index: Int) -> some View {
-        let open = openHits.contains(index)
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array((open ? hits : Array(hits.prefix(3))).enumerated()), id: \.offset) { _, hit in
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Text(ChatMemoryText.label(hit.kind, hit.kind)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        Spacer()
-                        Text(ChatAnswerView.day(hit.day)).font(.footnote.weight(.semibold)).foregroundStyle(VK.alvas2)
-                    }
-                    .accessibilityElement(children: .combine)
-                    MemoryGistView(kind: hit.kind, gist: hit.text)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.track.opacity(0.6)))
-            }
-            if hits.count > 3 {
-                Button {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                        if open { openHits.remove(index) } else { openHits.insert(index) }
-                    }
-                } label: {
-                    Text(open ? "Kevesebb" : "Mind a \(hits.count) emlék")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
-                        .padding(.horizontal, 14).frame(minHeight: 40).background(Capsule().fill(VK.track))
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(open ? "Összecsukja" : "Kibontja")
-            }
+        let rows = Array(hits.enumerated())
+        MemoryGroupsView(items: rows, id: { "hit-\(index)-\($0.offset)" }, kind: { $0.element.kind },
+                         label: { ChatMemoryText.label($0.element.kind, $0.element.kind) },
+                         day: { $0.element.day.isEmpty ? nil : $0.element.day }, gist: { $0.element.text }) { row in
+            MemoryGistView(kind: row.element.kind, gist: row.element.text)
         }
     }
 
@@ -321,32 +295,25 @@ struct ChatDetailSheet: View {
             let rest = message.memories.filter { !($0.used == true && !$0.hidden) }
             if !built.isEmpty { memoryTimeline(built) }
             if !rest.isEmpty {
-                if built.isEmpty {
-                    memorySectionTitle("Ezeket is megkaptam")
-                    memoryTimeline(rest)
-                } else {
-                    Button {
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { showReceived.toggle() }
-                    } label: {
-                        HStack(spacing: 8) {
-                            Text("Ezeket is megkaptam").font(.headline).foregroundStyle(VK.ink)
-                            Text("\(rest.count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
-                            Spacer()
-                            Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
-                                .rotationEffect(.degrees(showReceived ? 180 : 0))
-                        }
-                        .frame(minHeight: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Ezeket is megkaptam, \(rest.count) emlék")
-                    .accessibilityHint(showReceived ? "Összecsukja" : "Kibontja")
-                    .accessibilityAddTraits(.isHeader)
-                    if showReceived { memoryTimeline(rest) }
-                }
+                memorySectionTitle(built.isEmpty ? "Ezeket kaptam meg" : "Ezeket is megkaptam · \(rest.count)")
+                memoryGroups(rest)
             }
-        } else {
-            if !message.isLegacy { memorySectionTitle("Ezeket is megkaptam") }
+        } else if message.isLegacy && message.memories.count <= 5 {
             memoryTimeline(message.memories)
+        } else {
+            if !message.isLegacy { memorySectionTitle("Ezeket kaptam meg · \(message.memories.count)") }
+            memoryGroups(message.memories)
+        }
+    }
+
+    /// mezo-r36n9.383: the memories the answer did not build on, folded by family (no endless page).
+    private func memoryGroups(_ items: [ChatMemory]) -> some View {
+        MemoryGroupsView(items: items, id: \.id, kind: \.kind, label: { ChatAnswerView.memoryLabel($0.kind, $0.label) },
+                         day: \.occurredOn, gist: \.gist) { m in
+            VStack(alignment: .leading, spacing: 10) {
+                if !m.hidden { MemoryGistView(kind: m.kind, gist: m.gist) }
+                memoryFooter(m)
+            }
         }
     }
 
@@ -383,29 +350,34 @@ struct ChatDetailSheet: View {
                     }
                 }
                 if !m.hidden { MemoryGistView(kind: m.kind, gist: m.gist) }
-                HStack(spacing: 10) {
-                    if m.hidden {
-                        Text("Elrejtve").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
-                    } else {
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(VK.track)
-                                Capsule().fill(VK.alvas2).frame(width: geo.size.width * CGFloat(m.match) / 100)
-                            }
-                        }
-                        .frame(width: 64, height: 6)
-                        .accessibilityHidden(true)
-                        Text("\(m.match)% egyezés").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
-                    }
-                    Spacer()
-                    if m.canHide {
-                        Button { onHide(m, m.hidden) } label: {
-                            Text(m.hidden ? "Visszahozom" : "Nem ide illik").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
-                                .padding(.horizontal, 12).frame(minHeight: 36).background(Capsule().fill(VK.track))
-                        }
-                        .buttonStyle(.plain)
+                memoryFooter(m)
+            }
+        }
+    }
+
+    /// How close the memory was, and „Nem ide illik” / „Visszahozom”.
+    private func memoryFooter(_ m: ChatMemory) -> some View {
+        HStack(spacing: 10) {
+            if m.hidden {
+                Text("Elrejtve").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
+            } else {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(VK.track)
+                        Capsule().fill(VK.alvas2).frame(width: geo.size.width * CGFloat(m.match) / 100)
                     }
                 }
+                .frame(width: 64, height: 6)
+                .accessibilityHidden(true)
+                Text("\(m.match)% egyezés").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
+            }
+            Spacer()
+            if m.canHide {
+                Button { onHide(m, m.hidden) } label: {
+                    Text(m.hidden ? "Visszahozom" : "Nem ide illik").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                        .padding(.horizontal, 12).frame(minHeight: 36).background(Capsule().fill(VK.track))
+                }
+                .buttonStyle(.plain)
             }
         }
     }
