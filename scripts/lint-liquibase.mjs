@@ -54,6 +54,9 @@ const GRANDFATHERED = {
   // mezo-r36n9.66: released (deployed, v3.15.0) with an ix_ index; 202611191900_mezo-r36n9.66_discomfort_index_naming.sql
   // renames it in the live schema.
   '202611171020_mezo-r36n9.66_exercise_discomfort.sql': new Set(['index-prefix']),
+  // mezo-r36n9.401: a genuine one-shot backfill (exact rollback in the changeset) released and run
+  // in production without the allow-insert marker; adding it now would change the checksum.
+  '202612111800_mezo-r36n9.401_pattern_watch_backfill.sql': new Set(['insert']),
   // mezo-r36n9.288.28: released (deployed, v3.65.0) with a ux_ unique index; 202612082030_mezo-r36n9.288.28_mesocycle_index_naming.sql
   // renames it in the live schema.
   '202612081400_mezo-r36n9.288.28_mesocycle_paused.sql': new Set(['index-prefix']),
@@ -158,7 +161,7 @@ function lintSql(file, absPath) {
   // A dollar-quoted body ($fn$ ... $fn$, $$ ... $$) is a function or trigger definition, not seed data: an INSERT
   // inside it runs per triggering row at runtime (mezo-r36n9.369 — the learning-pause taint trigger).
   const sqlOutsideBodies = sql.replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, ' ');
-  if (/\bINSERT\s+INTO\b/i.test(sqlOutsideBodies) && !allowInsert) {
+  if (/\bINSERT\s+INTO\b/i.test(sqlOutsideBodies) && !allowInsert && !allow.has('insert')) {
     report(file, 'INSERT INTO found — seed data belongs in Java @Profile("demodata"); for a genuine backfill add `-- lint-liquibase: allow-insert`');
   }
 
