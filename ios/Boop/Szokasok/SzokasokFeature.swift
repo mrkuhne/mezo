@@ -11,3 +11,22 @@ enum SzokasokFeature {
     /// Until the reminders arrive (S2) the evening chain leads Ma from this time.
     static let eveningFrom = DateComponents(hour: 18, minute: 0)
 }
+
+import BoopCore
+
+/// One wizard launch: a resumed, a fresh or an editing draft.
+struct SzWizardLaunch: Identifiable {
+    let id = UUID()
+    let draft: HabitDraft
+
+    /// The half-done draft if there is one, else a fresh one in the given (or the morning) chain.
+    @MainActor static func new(_ store: HabitStore, chainKey: String? = nil) -> SzWizardLaunch {
+        if let d = store.drafts?.load(), d.editingDefId == nil, chainKey == nil || d.chainKey == chainKey {
+            return SzWizardLaunch(draft: d)
+        }
+        let key = chainKey ?? store.chains.first { $0.hue == .morning && $0.isActive }?.key ?? store.chains.first?.key ?? "MORNING"
+        var d = HabitDraft(chainKey: key)
+        d.step = chainKey == nil ? 1 : 2
+        return SzWizardLaunch(draft: d)
+    }
+}

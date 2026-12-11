@@ -5,7 +5,7 @@ import BoopDesign
 /// One picture choice of the wizard.
 struct SzOption: Identifiable {
     var id: String { key }
-    let key: String
+    var key: String
     let title: String
     var line: String? = nil
     let art: String
@@ -144,12 +144,12 @@ enum SzChoices {
                      why: "Biztosan megtörténik, de nincs éles vége. Működik, csak kicsit lazább jel, mint egy konkrét mozdulat."),
             SzOption(key: "m-coffee", title: "Megittam a kávét", line: "minden reggel", art: "ikon-caffeine",
                      why: "Erős jel, mert pontosan érzed, mikor ér véget. Hétvégén is iszol kávét? Ha nem, válassz mást."),
-            SzOption(key: "m-teeth", title: "Fogat mostam", line: "minden reggel", art: "ikon-recovery",
+            SzOption(key: "m-teeth", title: "Fogat mostam", line: "minden reggel", art: "water",
                      why: "Ugyanott, ugyanúgy, minden nap — ennél megbízhatóbb jel kevés van."),
         ] : [
             SzOption(key: "e-dinner", title: "Megvacsoráztam", line: "minden este", art: "meal-breakfast",
                      why: "A vacsora vége jól érezhető pont: innen indulhat a lassulás."),
-            SzOption(key: "e-teeth", title: "Fogat mostam", line: "minden este", art: "ikon-recovery",
+            SzOption(key: "e-teeth", title: "Fogat mostam", line: "minden este", art: "water",
                      why: "Ugyanott, ugyanúgy, minden este — ennél megbízhatóbb jel kevés van."),
             SzOption(key: "e-bed", title: "Ágyba bújtam", line: "minden este", art: "ikon-bed",
                      why: "Az utolsó pont a napban. Ide pici, nyugodt tett illik."),

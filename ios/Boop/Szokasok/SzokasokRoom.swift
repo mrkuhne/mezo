@@ -10,6 +10,7 @@ struct SzokasokRoom: View {
     @Environment(\.dismiss) private var dismiss
     @State private var habit: SzHabitView?
     @State private var habitHue: SzHue = .morning
+    @State private var wizard: SzWizardLaunch?
 
     var body: some View {
         ScrollView {
@@ -20,6 +21,10 @@ struct SzokasokRoom: View {
                         status
                     }
                     ForEach(store.chains) { c in chain(c) }
+                    VKSectionTitle("Építs újat")
+                    HStack(spacing: 12) {
+                        build("Új szokás", "a varázslóval, 3 perc", "ikon-target", VK.regen) { wizard = SzWizardLaunch.new(store) }
+                    }
                     if let line = store.errorLine {
                         Text(line).font(.footnote).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -38,6 +43,7 @@ struct SzokasokRoom: View {
         .navigationBarBackButtonHidden()
         .task { await store.refresh(); await store.loadYesterday() }
         .refreshable { await store.refresh(); await store.loadYesterday() }
+        .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
         .navigationDestination(item: $habit) { h in SzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
         .vkScheme()
     }
@@ -192,6 +198,20 @@ struct SzokasokRoom: View {
         if let a = h.anchorCopy, !a.isEmpty { return a }
         if let k = h.anchorKey, let anchor = c.habits.first(where: { $0.key == k }) { return "miután: \(anchor.title.lowercased())" }
         return i == 0 ? "a lánc eleje" : "miután: \(c.habits[i - 1].title.lowercased())"
+    }
+
+    private func build(_ t: String, _ l: String, _ art: String, _ hue: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
+                VKGlossIcon(symbol: "circle", hue: hue, size: 16, art: art).frame(width: 40, height: 40).accessibilityHidden(true)
+                Text(t).font(.headline).foregroundStyle(VK.ink)
+                Text(l).font(.footnote).foregroundStyle(VK.ink2)
+            }
+            .padding(16).frame(maxWidth: .infinity, alignment: .leading).background { VKGlass() }.vkTint(hue, strength: 0.12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private func tap(_ h: SzHabitView) {

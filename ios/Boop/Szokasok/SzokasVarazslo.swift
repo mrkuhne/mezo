@@ -210,10 +210,11 @@ struct SzokasVarazslo: View {
     private var sentence: some View {
         let actArt = SzChoices.ideas(szHue).first { $0.title == draft.act }?.art ?? "ikon-steps"
         let cheerArt = cheerOptions.first { $0.key == cheerKey }?.art ?? "ikon-react-good"
+        let anchorArt = anchors.first { $0.key == anchorKey }?.art ?? "ikon-bell"
         return VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { Text("Miután").font(.headline).foregroundStyle(VK.ink2); slot(step >= 2 ? anchorText : nil, "ikon-bell") }
-                VStack(spacing: 6) { Text("Miután").font(.headline).foregroundStyle(VK.ink2); slot(step >= 2 ? anchorText : nil, "ikon-bell") }
+                HStack(spacing: 6) { Text("Miután").font(.headline).foregroundStyle(VK.ink2); slot(step >= 2 ? anchorText : nil, anchorArt) }
+                VStack(spacing: 6) { Text("Miután").font(.headline).foregroundStyle(VK.ink2); slot(step >= 2 ? anchorText : nil, anchorArt) }
             }
             slot(step >= 3 && !draft.act.isEmpty ? draft.act : nil, actArt)
             ViewThatFits(in: .horizontal) {
