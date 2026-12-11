@@ -152,7 +152,7 @@ struct SzokasVarazslo: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 if step == 4 { floatingGauge.transition(.move(edge: .bottom).combined(with: .opacity)) }
-                VKButton(step == count ? (saving ? "Mentem…" : "Vállalom") : "Tovább") { go(1) }
+                VKButton(step == count ? (saving ? "Mentem…" : editing ? "Mentem" : "Vállalom") : "Tovább") { go(1) }
                     .disabled(!canGo)
                     .opacity(canGo ? 1 : 0.5)
             }
@@ -580,27 +580,37 @@ struct SzokasVarazslo: View {
     }
 
     private var vowStep: some View {
-        let habits = (chain?.habits ?? []).filter { $0.defId != draft.editingDefId }
+        let all = chain?.habits ?? []
+        let habits = all.filter { $0.defId != draft.editingDefId }
         let park = chain.map { draft.needsPark(chain: $0) } ?? false
         let newArt = SzChoices.ideas(szHue).first { $0.title == draft.act }?.art ?? "ikon-steps"
+        let mine = draft.act.isEmpty ? "Új szokás" : draft.act
         return VStack(spacing: 16) {
             if park {
                 SzWhy(title: "Melyik pihenjen?", line: "A lánc tele van. Koppints arra, amelyiket egy időre pihenteted — bármikor visszakapcsolhatod.", hue: hue)
             }
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(habits) { h in
-                    let resting = draft.parkDefId == h.defId
-                    Button { if park { draft.parkDefId = resting ? nil : h.defId } } label: {
-                        bead(h.title, h.art(szHue), state: resting ? 1 : 0, last: false)
+                if editing {
+                    // his habit stays in its place; only its words change
+                    ForEach(Array(all.enumerated()), id: \.element.key) { i, h in
+                        let me = h.defId == draft.editingDefId
+                        bead(me ? mine : h.title, me ? newArt : h.art(szHue), state: me ? 3 : 0, last: i == all.count - 1)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(!park)
-                    .accessibilityLabel(resting ? "\(h.title), pihen" : h.title)
-                    .accessibilityHint(park ? "koppints, ha ez pihenjen" : "")
+                } else {
+                    ForEach(habits) { h in
+                        let resting = draft.parkDefId == h.defId
+                        Button { if park { draft.parkDefId = resting ? nil : h.defId } } label: {
+                            bead(h.title, h.art(szHue), state: resting ? 1 : 0, last: false)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!park)
+                        .accessibilityLabel(resting ? "\(h.title), pihen" : h.title)
+                        .accessibilityHint(park ? "koppints, ha ez pihenjen" : "")
+                    }
+                    bead(mine, newArt, state: 2, last: true)
+                        .offset(y: landed || reduceMotion ? 0 : -40).opacity(landed || reduceMotion ? 1 : 0)
+                        .scaleEffect(landed || reduceMotion ? 1 : 0.6, anchor: .leading)
                 }
-                bead(draft.act.isEmpty ? "Új szokás" : draft.act, newArt, state: 2, last: true)
-                    .offset(y: landed || reduceMotion ? 0 : -40).opacity(landed || reduceMotion ? 1 : 0)
-                    .scaleEffect(landed || reduceMotion ? 1 : 0.6, anchor: .leading)
             }
             .padding(16).background { VKGlass() }
             .onAppear { withAnimation(.spring(duration: 0.7, bounce: 0.5).delay(0.35)) { landed = true } }
@@ -630,29 +640,29 @@ struct SzokasVarazslo: View {
                 .accessibilityAddTraits(vowed ? [.isButton, .isSelected] : .isButton)
             }
             SzWhy(title: "Mi történik ezután?",
-                  line: "A Ma oldalon a \(habits.count - (park && draft.parkDefId != nil ? 1 : 0) + 1). helyen vár. Az első 5 pipa után megmutatom, mennyire megy már magától — és szólok, ha a horgony nem működik.",
+                  line: editing ? "A helye a láncban nem változik — a sorrendet a lánc szerkesztőjében állíthatod. A sorozatod és az eddigi pipáid megmaradnak." : "A Ma oldalon a \(habits.count - (park && draft.parkDefId != nil ? 1 : 0) + 1). helyen vár. Az első 5 pipa után megmutatom, mennyire megy már magától — és szólok, ha a horgony nem működik.",
                   hue: hue)
         }
     }
 
-    /// state: 0 = in the chain, 1 = resting, 2 = the new one.
+    /// state: 0 = in the chain, 1 = resting, 2 = the new one, 3 = the one being edited.
     private func bead(_ title: String, _ art: String, state: Int, last: Bool) -> some View {
         HStack(alignment: .center, spacing: 12) {
             ZStack {
                 if !last { Rectangle().fill(state == 1 ? VK.track : hue.opacity(0.45)).frame(width: 3).offset(y: 26) }
-                Circle().fill(state == 2 ? AnyShapeStyle(LinearGradient(colors: [hue, hue2], startPoint: .top, endPoint: .bottom))
+                Circle().fill(state >= 2 ? AnyShapeStyle(LinearGradient(colors: [hue, hue2], startPoint: .top, endPoint: .bottom))
                                          : AnyShapeStyle(state == 1 ? VK.track : hue.opacity(0.18)))
                     .frame(width: 40, height: 40)
-                    .shadow(color: state == 2 ? hue.opacity(0.55) : .clear, radius: 10)
+                    .shadow(color: state >= 2 ? hue.opacity(0.55) : .clear, radius: 10)
                 VKGlossIcon(symbol: "circle", hue: hue, size: 11, art: art).frame(width: 26, height: 26)
                     .saturation(state == 1 ? 0 : 1).opacity(state == 1 ? 0.5 : 1)
             }
             .frame(width: 40, height: 52)
-            Text(title).font(state == 2 ? .headline : .subheadline).foregroundStyle(state == 1 ? VK.ink3 : VK.ink)
+            Text(title).font(state >= 2 ? .headline : .subheadline).foregroundStyle(state == 1 ? VK.ink3 : VK.ink)
                 .strikethrough(state == 1).multilineTextAlignment(.leading)
             Spacer()
             if state > 0 {
-                Text(state == 1 ? "pihen" : "új").font(.caption.weight(.bold)).foregroundStyle(state == 1 ? VK.ink2 : VK.onHue)
+                Text(state == 1 ? "pihen" : state == 3 ? "ezt írod át" : "új").font(.caption.weight(.bold)).foregroundStyle(state == 1 ? VK.ink2 : VK.onHue)
                     .padding(.horizontal, 9).padding(.vertical, 4).background(Capsule().fill(state == 1 ? VK.track : hue))
             }
         }
@@ -662,10 +672,11 @@ struct SzokasVarazslo: View {
 
 extension HabitDraft {
     /// A draft that edits an existing habit: opens at „Vállalom" with its fields.
-    static func editing(_ h: SzHabitView, chainKey: String) -> HabitDraft {
+    static func editing(_ h: SzHabitView, chainKey: String, chain: SzChainView? = nil) -> HabitDraft {
         var d = HabitDraft(chainKey: chainKey)
         d.step = 7; d.editingDefId = h.defId; d.act = h.title; d.celebration = h.celebration ?? ""
         if let k = h.anchorKey { d.anchor = .habit(k) } else if let a = h.anchorCopy, !a.isEmpty { d.anchor = .own(a) }
+        else if let c = chain, let i = c.habits.firstIndex(of: h), i > 0 { d.anchor = .habit(c.habits[i - 1].key) }
         d.tick = h.derived ? .derived(h.metric) : .manual
         return d
     }

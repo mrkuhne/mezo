@@ -11,6 +11,7 @@ struct SzokasokRoom: View {
     @State private var habit: SzHabitView?
     @State private var habitHue: SzHue = .morning
     @State private var wizard: SzWizardLaunch?
+    @State private var editChain: String?
 
     var body: some View {
         ScrollView {
@@ -44,6 +45,7 @@ struct SzokasokRoom: View {
         .task { await store.refresh(); await store.loadYesterday() }
         .refreshable { await store.refresh(); await store.loadYesterday() }
         .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
+        .navigationDestination(item: $editChain) { k in LancSzerkeszto(store: store, chainKey: k).vkPage() }
         .navigationDestination(item: $habit) { h in SzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
         .vkScheme()
     }
@@ -108,6 +110,11 @@ struct SzokasokRoom: View {
                 }
                 Spacer()
                 SzStreakView(streak: c.streak, hue: c.hue.color)
+                Button { editChain = c.key } label: {
+                    Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink2)
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain).accessibilityLabel("\(c.title) szerkesztése")
             }
             if c.habits.isEmpty {
                 Text("Még nincs benne szokás.").font(.subheadline).foregroundStyle(VK.ink2)

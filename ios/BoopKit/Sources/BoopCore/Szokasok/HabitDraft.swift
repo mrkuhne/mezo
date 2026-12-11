@@ -92,7 +92,7 @@ public struct HabitDraft: Codable, Equatable, Sendable {
                            celebration: celebration)
         switch anchor {
         case .habit(let k)?: p.anchorHabitKey = k
-        case .moment(let s)?, .own(let s)?: p.anchorCopy = s
+        case .moment(let s)?, .own(let s)?: p.anchorCopy = s; p.anchorHabitKey = ""   // "" clears the old link
         case nil: break
         }
         if case .derived(let m) = tick { p.mode = "DERIVED"; p.metric = m } else { p.mode = "MANUAL" }

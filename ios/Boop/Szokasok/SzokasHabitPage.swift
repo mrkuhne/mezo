@@ -11,6 +11,7 @@ struct SzokasHabitPage: View {
     @Environment(\.dismiss) private var dismiss
     @State private var formation: SzFormation?
     @State private var loaded = false
+    @State private var wizard: SzWizardLaunch?
 
     static let stages = ["még tudatos", "épül", "kezd magától menni", "magától megy"]
 
@@ -50,6 +51,9 @@ struct SzokasHabitPage: View {
                             ForEach(signals, id: \.0) { s in signal(s.0, Double(s.1) / 100) }
                         }
                     }
+                    if let c = chain, let current = c.habits.first(where: { $0.key == habit.key }) {
+                        VKButton("Szerkesztem") { wizard = SzWizardLaunch(draft: .editing(current, chainKey: c.key, chain: c)) }
+                    }
                 }
                 .padding(.horizontal, 16)
             }
@@ -61,6 +65,7 @@ struct SzokasHabitPage: View {
         }
         .navigationBarBackButtonHidden()
         .task { formation = await store.formation(habit.key); loaded = true }
+        .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
         .vkScheme()
     }
 
