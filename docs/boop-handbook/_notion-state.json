@@ -5378,7 +5378,7 @@
     },
     "kezikonyv:10-ai/a-heted": {
       "page_id": "4328968e-752b-810b-90d4-c8199dc01a4d",
-      "hash": "012faf36fee8"
+      "hash": "749c5843ed18"
     },
     "jegyek:mezo-r36n9.352": {
       "page_id": "4328968e-752b-81b5-a8da-cfa461b16152",
@@ -5774,7 +5774,7 @@
     },
     "jegyek:mezo-r36n9.398": {
       "page_id": "4338968e-752b-81f3-9aa9-cefb008f045f",
-      "hash": "389e40b849c1"
+      "hash": "c5360ddcf101"
     },
     "jegyek:mezo-r36n9.392": {
       "page_id": "4338968e-752b-8185-8f7f-e29e4209a081",
@@ -5830,7 +5830,19 @@
     },
     "jegyek:mezo-r36n9.402": {
       "page_id": "4338968e-752b-8135-b8fb-fe8bcc8565e4",
-      "hash": "af647dd36cb1"
+      "hash": "a2939206c042"
+    },
+    "dontesek:d-2026-12-11-mintak-trivialis": {
+      "page_id": "4338968e-752b-812b-9cdb-e29b460d7940",
+      "hash": "9738522efa30"
+    },
+    "kiadasok:e0292e575": {
+      "page_id": "4338968e-752b-81e9-a51f-c58107998ffc",
+      "hash": "9c36fb7fa50d"
+    },
+    "kiadasok:1dc969d8d": {
+      "page_id": "4338968e-752b-8165-bc61-f22ad5fb3e96",
+      "hash": "0fe56c455a64"
     }
   }
 }
