@@ -80,7 +80,7 @@ public class ConversationTurnService {
     private final CompanionProperties properties;
     private final LlmCallContextHolder callContext;
 
-    public Prepared prepare(UUID user, UUID conversation, String context, List<CompanionLlm.Turn> history,
+    public Prepared prepare(UUID user, UUID conversation, String stable, String context, List<CompanionLlm.Turn> history,
             String message, ToolCallAudit audit, Consumer<TurnPhase> phase) {
         var callbacks = registry.conversationCallbacks(audit);
         Map<String, Object> toolContext = new HashMap<>(registry.toolContext(user, audit));
@@ -94,11 +94,12 @@ public class ConversationTurnService {
         int maxRounds = io.mrkuhne.mezo.feature.companion.llm.AnswerMode.current()
                 == io.mrkuhne.mezo.feature.companion.llm.AnswerMode.FAST ? 1 : conversationProperties.maxReadRounds();
         for (int round = 0; round <= maxRounds; round++) {
-            String current = context + "\n\n" + digest(outcomes);
+            // mezo-r36n9.391: the planner decides WHETHER to look things up — each memory's first lines are enough
+            String current = PlannerContext.trimMemories(context, PlannerContext.MEMORY_CHARS) + "\n\n" + digest(outcomes);
             java.util.Optional<ValidatedPlan> plan;
             try {
                 plan = callContext.runWith(new LlmCallContext("companion_chat", "conversation_plan",
-                        "conversation", conversation), () -> planner.planConversation(current, history, message, callbacks));
+                        "conversation", conversation), () -> planner.planConversation(stable, current, history, message, callbacks));
             } catch (SystemRuntimeErrorException e) {
                 throw e; // Budget/account failures must retain their existing refusal semantics.
             } catch (RuntimeException e) {

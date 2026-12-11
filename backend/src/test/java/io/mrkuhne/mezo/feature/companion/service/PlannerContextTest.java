@@ -1,0 +1,38 @@
+package io.mrkuhne.mezo.feature.companion.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+/** mezo-r36n9.391: the planner reads each memory's first lines only; everything else passes through untouched. */
+class PlannerContextTest {
+
+    private static final String LONG = "Felhasználó: Mit beszéltünk a röpiről?\nMezo: A röpi nálad:\n- feltölt\n- "
+        + "x".repeat(600);
+
+    @Test
+    void testTrimMemories_capsEachItemAndKeepsItsReference() {
+        String context = "[Ma — Boop látja]\nma: hétfő\n\n[Hosszú távú memória]\n"
+            + "- beszélgetés|2026-12-01|" + LONG + " [source=ai_message;id=a1;memory_item=b1]\n"
+            + "- napi összefoglaló|2026-11-30|Rövid nap. [source=daily;id=a2]\n"
+            + "\n\n[Elfelejtve]\nsemmi";
+
+        String trimmed = PlannerContext.trimMemories(context, 120);
+
+        assertThat(trimmed).startsWith("[Ma — Boop látja]\nma: hétfő\n\n[Hosszú távú memória]\n");
+        assertThat(trimmed).contains("- beszélgetés|2026-12-01|Felhasználó: Mit beszéltünk a röpiről?")
+            .contains("… [source=ai_message;id=a1;memory_item=b1]")
+            .doesNotContain("x".repeat(200));
+        // the markdown bullets inside a past answer are not taken for new memories
+        assertThat(trimmed).contains("- napi összefoglaló|2026-11-30|Rövid nap. [source=daily;id=a2]");
+        assertThat(trimmed).endsWith("[Elfelejtve]\nsemmi");
+        assertThat(trimmed.length()).isLessThan(context.length() - 400);
+    }
+
+    @Test
+    void testTrimMemories_leavesAContextWithoutMemoriesAlone() {
+        String context = "[Ma — Boop látja]\nma: hétfő";
+        assertThat(PlannerContext.trimMemories(context, 120)).isEqualTo(context);
+        assertThat(PlannerContext.trimMemories(null, 120)).isNull();
+    }
+}

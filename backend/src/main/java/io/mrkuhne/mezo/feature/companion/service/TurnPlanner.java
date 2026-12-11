@@ -73,7 +73,7 @@ public class TurnPlanner {
     }
 
     /** History and previous results are visible on every decision, including general conversation. */
-    public Optional<ValidatedPlan> planConversation(String context, List<CompanionLlm.Turn> history,
+    public Optional<ValidatedPlan> planConversation(String stable, String context, List<CompanionLlm.Turn> history,
             String message, List<ToolCallback> callbacks) {
         String system = PROMPT_MARKER + """
              Egy szabad, bármilyen témájú beszélgetés következő válaszát készíted elő.
@@ -97,7 +97,9 @@ public class TurnPlanner {
             Ne ismételj már végrehajtott lekérdezést. Ha elegendő az adat, needsData=false.
             Válaszolj kizárólag JSON-nal:
             {"needsData":true|false,"steps":[{"tool":"név","args":{},"why":"rövid indok"}]}
-            """ + catalogue.render(callbacks);
+            """ + catalogue.render(callbacks)
+            // mezo-r36n9.391: the rarely-changing facts close the stable half — the provider caches it as one prefix
+            + (stable == null ? "" : stable);
         return plan(system, "[Beszélgetési adat-előkészítés]\n" + context, history, message, callbacks);
     }
 

@@ -4667,5 +4667,16 @@
     "mit_kapsz": "Ha gyorsan felfelé lendíted a csevegést, az ajánlott kérdések ugyanúgy eltűnnek, mint lassú görgetésnél, és nem takarják a szöveget.",
     "session": "Boop chat — ajánlott kérdések görgetéskor",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.391": {
+    "cim": "Olcsóbb Boop-válaszok: gyorsítótár és rövidebb előkészítés",
+    "tipus": "Javítás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Ugyanolyan válaszok kevesebb pénzért: a ritkán változó háttér a kérés elejére került, ahol a szolgáltató kedvezményt ad rá, és az előkészítő lépés rövidített emlékeket kap.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
   }
 }

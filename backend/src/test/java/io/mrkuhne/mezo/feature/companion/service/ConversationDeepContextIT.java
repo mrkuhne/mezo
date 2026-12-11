@@ -88,9 +88,11 @@ class ConversationDeepContextIT extends AbstractIntegrationTest {
 
         assertThat(answer.getContent()).contains("[Karakter").contains("Rövid éjszaka után az esti edzés rendre rövidebb.");
         var turn = chatService.prepareTurn(owner, conversation.getId(), request("és ma?"));
-        assertThat(turn.turnContext()).contains("Rövid éjszaka után az esti edzés rendre rövidebb.");
-        // volatile content stays out of the cacheable voice prompt
-        assertThat(turn.systemPrompt()).doesNotContain("[Karakter");
+        // mezo-r36n9.391: the dossier changes at most nightly, so it rides the cached stable prompt (after the
+        // voice), and the planner gets it too — never the per-question volatile half
+        assertThat(turn.systemPrompt()).contains("[Karakter").contains("Rövid éjszaka után az esti edzés rendre rövidebb.");
+        assertThat(turn.stableContext()).contains("Rövid éjszaka után az esti edzés rendre rövidebb.");
+        assertThat(turn.turnContext()).doesNotContain("[Karakter");
     }
 
     @Test

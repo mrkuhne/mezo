@@ -108,6 +108,11 @@ indíthatsz; ennek az első kérdésed lesz a címe.
    vonatkozik („Mit beszéltünk…”, „Emlékszel…”, „Korábban meséltem…”), Boop mindig lefuttatja az emlékkeresést —
    akkor is, ha a háttérben kapott emlékek, köztük a saját korábbi válasza, már tartalmaznának választ. Így a nagyító
    és az *Utánanézett* lap ilyenkor mindig ott van, és a válasz nem a régi összefoglaló újramondása.
+   **Olcsóbb válaszok** (2026-12-11): a rólad tanult tények és a karakterleírás ritkán változnak, ezért a kérés
+   elejére kerültek, ahol a szolgáltató ismétlési kedvezményt (gyorsítótár) ad rájuk; a változó részek (a mai nap, az
+   emlékek) a végén jönnek. Az előkészítő lépés, amely csak azt dönti el, kell-e utánanézni, az emlékekből csak az
+   első pár sort kapja; a válasz maga továbbra is mindet egészben. A „legutóbbi edzésem” típusú kérdést már nem veszi
+   múltra vonatkozó beszélgetés-kérdésnek.
    Minden kérdés mellé megkapja **a szakértők véleményét rólad** (a karakter-dosszié, legfeljebb kb. 1800 karakter) és
    **a kapcsolati térkép** kérdéshez illő szeletét (például „késői evés → kiváltja → rossz alvás”), ha van ilyen.
 2. Ezután a mesterséges intelligencia megnézi, milyen adatokra van szüksége (alvás, étkezés, edzés, naptár, napi

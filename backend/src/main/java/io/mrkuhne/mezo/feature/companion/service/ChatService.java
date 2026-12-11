@@ -272,12 +272,13 @@ public class ChatService {
     public record PreparedTurn(UUID conversationId, UUID userMessageId, String systemPrompt,
                                String turnContext, List<Turn> history, String userContent,
                                List<RefsEnvelope.Ref> recalledRefs, RecalledMemoriesEnvelope recalled,
-                               TurnGear gear, LocalDate today, AnswerMode mode, TurnImages photos) {
+                               TurnGear gear, LocalDate today, AnswerMode mode, TurnImages photos,
+                               String stableContext) {
         public PreparedTurn(UUID conversationId, UUID userMessageId, String systemPrompt, String turnContext,
                             List<Turn> history, String userContent, List<RefsEnvelope.Ref> recalledRefs,
                             RecalledMemoriesEnvelope recalled, TurnGear gear, LocalDate today) {
             this(conversationId, userMessageId, systemPrompt, turnContext, history, userContent, recalledRefs,
-                    recalled, gear, today, AnswerMode.ADAPTIVE, TurnImages.NONE);
+                    recalled, gear, today, AnswerMode.ADAPTIVE, TurnImages.NONE, "");
         }
     }
 
@@ -310,7 +311,8 @@ public class ChatService {
                 routed.memory().refs(),
                 RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
                 routed.gear(), today, AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue()),
-                turnBinding(userId, conversationId, request.getContent(), photoIds, fileId));
+                turnBinding(userId, conversationId, request.getContent(), photoIds, fileId),
+                routed.stableContext());
     }
 
     /**
@@ -433,7 +435,7 @@ public class ChatService {
         CompanionAdvisorChain chain = advisorChain.getIfAvailable();
         if (conversationProperties.enabled()) {
             ConversationTurnService.Prepared prepared = llmCallContextHolder.runWith(turnContext,
-                    () -> conversationTurnService.prepare(userId, conversationId, turnCtx, history,
+                    () -> conversationTurnService.prepare(userId, conversationId, routed.stableContext(), turnCtx, history,
                             request.getContent(), audit, phase -> {}));
             String initial = llmCallContextHolder.runWith(turnContext,
                     () -> companionLlm.completeSmart(systemPrompt, prepared.context(), history, request.getContent()));
@@ -613,7 +615,7 @@ public class ChatService {
      * @param turnContext the VOLATILE half: lightened on CHAT, the full snapshot otherwise
      */
     private record RoutedContext(TurnGear gear, ChatMemoryPayload memory, String systemPrompt,
-                                 String turnContext, PeopleRecall.Result people) {
+                                 String turnContext, PeopleRecall.Result people, String stableContext) {
 
         /** The disclosure items a tool recall must not drop: people (S8). mezo-r36n9.371: facts no longer ride
          *  here — the used ones arrive after the answer from AnswerAttribution. */
@@ -644,9 +646,12 @@ public class ChatService {
             // context — facts are rendered whole by conversationContext. mezo-r36n9.371: which facts the answer
             // used is decided after the answer by AnswerAttribution, no longer by text similarity here.
             ChatMemoryPayload memory = conversationRecall(userId, conversation, userContent, history, today);
-            return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation),
+            // mezo-r36n9.391: facts + the experts' dossier change rarely, so they ride the STABLE system prompt
+            // (the provider's cached prefix) instead of the volatile context after „Ma” and the memories
+            String stable = stableContext(userId);
+            return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
                     conversationContext(userId, conversation, today,
-                            memory.memoriesBlock() + memory.graphBlock() + blocks), people);
+                            memory.memoriesBlock() + memory.graphBlock() + blocks), people, stable);
         }
         TurnGear gear = turnGearRouter.route(userContent);
         ChatMemoryPayload memory = gear == TurnGear.CHAT
@@ -657,7 +662,7 @@ public class ChatService {
                 ? chatGearContext(userId, conversation, today, blocks)
                 : turnContext(userId, conversation, today, memory.factsBlock(),
                         memory.memoriesBlock(), memory.graphBlock(), blocks);
-        return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people);
+        return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "");
     }
 
     /** mezo-r36n9.18: stamps the answer mode on the answer row; the follow-ups arrive later (mezo-r36n9.318). */
@@ -702,14 +707,19 @@ public class ChatService {
                 // Boop B3 (mezo-r36n9.13): the "Ma" block — planner and answerer both read this context
                 + dayBlock(userId, conversation, today)
                 + personalContextAssembler.render(userId, today)
-                // facts-always (mezo-d6ivw.8): confirmed facts are identity, not data lookup —
-                // they join date/preferences as initial background (ADR 0043 amendment); the
-                // model uses them passively (preamble in FACTS_HEADER), tools stay for the rest
-                + knowledgeFactService.renderPromptBlock(userId)
-                // mezo-r36n9.321: the experts' [Karakter] dossier on every question ("" when empty or switched off)
-                + characterBlock(userId)
+                // facts + [Karakter]: in the stable half since mezo-r36n9.391 (stableContext)
                 // S8 (mezo-d6ivw.12): per-turn memory honesty — "" on an ordinary turn
                 + memoryBlocks;
+    }
+
+    /**
+     * mezo-r36n9.391 — the conversation path's rarely-changing background, sent at the front of the prompt so the
+     * provider's prompt cache can reuse it from question to question: facts-always (mezo-d6ivw.8: confirmed facts
+     * are identity, not data lookup; preamble in FACTS_HEADER) and the experts' [Karakter] dossier (mezo-r36n9.321,
+     * "" when empty or switched off). The planner gets the same text at the end of its own stable prompt.
+     */
+    private String stableContext(UUID userId) {
+        return knowledgeFactService.renderPromptBlock(userId) + characterBlock(userId);
     }
 
     /** S8 (mezo-d6ivw.12): the deterministic forget pre-screen — null when the message is not a

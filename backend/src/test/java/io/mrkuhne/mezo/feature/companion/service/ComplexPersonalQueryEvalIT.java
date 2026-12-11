@@ -81,7 +81,7 @@ class ComplexPersonalQueryEvalIT extends AbstractIntegrationTest {
                 Súlytartás. Hosszú simított ütem -0,08 kg/hét; friss nyers mérésközi eltérés +0,8 kg öt nap alatt.
                 Tegnap 85,2 kg, ma 85,6 kg; napi eltérés +0,4 kg, nem bizonyított testzsírváltozás.
                 """.formatted(today, today.minusDays(1));
-        var plan = planner.planConversation(context, List.of(), QUESTION,
+        var plan = planner.planConversation("", context, List.of(), QUESTION,
                 registry.conversationCallbacks(registry.newTurnAudit())).orElseThrow();
         assertThat(plan.steps()).anySatisfy(step -> {
             assertThat(step.tool()).isEqualTo("get_fuel_log");
