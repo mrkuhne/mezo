@@ -12,6 +12,7 @@ struct SzokasokRoom: View {
     @State private var habitHue: SzHue = .morning
     @State private var wizard: SzWizardLaunch?
     @State private var editChain: String?
+    @State private var javasol = false
 
     var body: some View {
         ScrollView {
@@ -26,6 +27,7 @@ struct SzokasokRoom: View {
                     VKSectionTitle("Építs újat")
                     HStack(spacing: 12) {
                         build("Új szokás", "a varázslóval, 3 perc", "ikon-target", VK.regen) { wizard = SzWizardLaunch.new(store) }
+                        build("Boop javasol", "pár ötlet a láncodhoz", "ikon-experts", VK.alvas) { javasol = true }
                     }
                     if let line = store.errorLine {
                         Text(line).font(.footnote).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)
@@ -46,6 +48,11 @@ struct SzokasokRoom: View {
         .task { await store.refresh(); await store.loadYesterday() }
         .refreshable { await store.refresh(); await store.loadYesterday() }
         .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
+        .sheet(isPresented: $javasol) {
+            BoopJavasolSheet(store: store) { l in
+                Task { try? await Task.sleep(for: .milliseconds(450)); wizard = l }   // after the sheet is gone
+            }
+        }
         .navigationDestination(item: $editChain) { k in LancSzerkeszto(store: store, chainKey: k).vkPage() }
         .navigationDestination(item: $habit) { h in SzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
         .vkScheme()

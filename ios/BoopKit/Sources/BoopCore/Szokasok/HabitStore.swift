@@ -148,6 +148,12 @@ public final class HabitStore {
         try? await client?.formation(key: key)
     }
 
+    /// „Boop javasol": up to a few habit ideas from the AI. nil = it could not answer (offline, AI off or failed).
+    public func suggest(chainKey: String?, hint: String? = nil) async -> [SzSuggestion]? {
+        guard let client else { return nil }
+        return try? await client.suggest(chainKey: chainKey, hint: hint)
+    }
+
     // MARK: Writing habits (needs the net)
 
     /// The wizard's „Vállalom": rests the chosen habit first when the chain is full, then creates (or, editing,
