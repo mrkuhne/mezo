@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Budapest")
 OWNER = "6b3e5efd-d3d5-458a-95b7-a98b1ca16401"
 ENV = dict(os.environ, KUBECONFIG=os.path.expanduser("~/.kube/mezo-k3s.yaml"))
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+REPO = os.environ.get("NAPI_REPO") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 # ---------------------------------------------------------------- helpers
 

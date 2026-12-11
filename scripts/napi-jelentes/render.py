@@ -495,7 +495,7 @@ table.small { font-size: 8pt; } .muted { color: #6e6e73; } .q { color: #333; fon
 .sig { margin: 1.2mm 0; } .sig b { font-weight: 600; }
 .dot-red, .bad { color: #d70015; } .dot-yellow, .warn { color: #b25000; } .dot-green, .ok { color: #1a7f37; }
 .dot-info { color: #6e6e73; } .chat { margin: 2mm 0; padding: 2mm 3mm; background: #f7f7f9; border-radius: 2mm;
-page-break-inside: avoid; } .chat ol { margin: 1mm 0 0 4mm; padding: 0; } .summary { margin: 2mm 0 3mm; }
+page-break-inside: avoid; } .chat ol { margin: 1mm 0 0 4mm; padding: 0; } .summary { margin: 2mm 0 3mm; padding: 2.5mm 4mm; background: #f2f7fe; border-left: 3px solid #257de0; border-radius: 1.5mm; font-size: 9.6pt; } .summary p { margin: 1mm 0; }
 .err { color: #d70015; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 3mm 0; }
 .tile { border: 0.5px solid #e2e2e6; border-top: 3px solid; border-radius: 2.5mm; padding: 2.2mm 2.8mm;
@@ -522,7 +522,7 @@ def render(d, summary_md=None):
     summ = ""
     if summary_md:
         paras = [p.strip() for p in summary_md.strip().split("\n\n") if p.strip()]
-        summ = "<div class='summary'>" + "".join(f"<p>{e(p)}</p>" for p in paras) + "</div>"
+        summ = "<h3>Összefoglaló</h3><div class='summary'>" + "".join(f"<p>{e(p)}</p>" for p in paras) + "</div>"
     body = f"""
     <h1>Napi állapot — {e(d['day'])}</h1>
     <div class='muted'>A Boop és az AI előző napja és elmúlt hete, az éles rendszerből (csak olvasás).
