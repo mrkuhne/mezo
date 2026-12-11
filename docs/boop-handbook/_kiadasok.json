@@ -2872,5 +2872,23 @@
       "mezo-r36n9.383"
     ],
     "mi_valtozott": "Ha a csevegésben visszagörgetsz, a beíró mező fölötti ajánlott kérdések eltűnnek, és lefelé görgetve sem jönnek elő a szöveg fölött. Csak akkor bukkannak fel újra, amikor a beszélgetés aljára értél."
+  },
+  "b2b357e04": {
+    "cim": "Boop chat: apró javítások a képküldésben, a keresésben és a háttérszövegekben",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.316",
+      "mezo-r36n9.324",
+      "mezo-r36n9.347",
+      "mezo-r36n9.355",
+      "mezo-r36n9.361"
+    ],
+    "mi_valtozott": "Egy el nem küldhető fotós vagy fájlos kérdést most az „Újra” mellett az „Elvetem” gombbal el is dobhatsz, és a félig feltöltött kép ilyenkor a szerverről is eltűnik. Ha egy régi kérdést másnap próbálsz újra, a kép magától újra feltöltődik, nem akad el. A net nélkül egy új beszélgetésbe írt több kérdés egy beszélgetésbe kerül, nem külön-külön. A keresés megtalálja a kiemelt szavakat is, és éjfél körül is látja a legfrissebb üzeneteket. Boop háttérszövegeiben a régi „Mezo” név helyett már „Boop” áll. „A heted” betöltésjelzője nem tűnik el túl korán."
   }
 }
