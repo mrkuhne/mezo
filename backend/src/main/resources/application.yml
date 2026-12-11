@@ -1901,7 +1901,7 @@ mezo:
         - key: sleep-quality~next-day-training-rpe
           category: physiology
           label: Fiziológia
-          title: "Alvásminőség ↔ másnapi edzés-RPE"
+          title: "Könnyebb az edzés, ha jól aludtál?"
           mechanism: "A rosszabb alvás másnap nehezebbnek érződő edzést hozhat."
           question: "Könnyebb az edzés, ha jól aludtál?"
           expected-direction: negative
@@ -1913,8 +1913,8 @@ mezo:
         - key: sleep-duration~next-day-training-rpe
           category: physiology
           label: Fiziológia
-          title: "Alváshossz ↔ másnapi edzés-RPE"
-          mechanism: "A rövidebb alvás másnap magasabb erőkifejtés-érzetet hozhat."
+          title: "Könnyebb az edzés hosszabb alvás után?"
+          mechanism: "A rövidebb alvás után másnap megerőltetőbbnek érződhet az edzés."
           question: "Könnyebb az edzés hosszabb alvás után?"
           expected-direction: negative
           when-positive-hu: "a hosszabb alvás után {erősség} nehezebbnek érződött az edzés"
@@ -1925,7 +1925,7 @@ mezo:
         - key: late-meal~next-sleep-quality
           category: trigger
           label: Kiváltó ok
-          title: "Késői étkezés ↔ rákövetkező alvásminőség"
+          title: "Rosszabbul alszol, ha későn eszel?"
           mechanism: "A késői étkezés ronthatja a rákövetkező éjszaka minőségét."
           question: "Rosszabbul alszol, ha későn eszel?"
           expected-direction: negative
@@ -1937,7 +1937,7 @@ mezo:
         - key: medication-cycle-day~daily-kcal
           category: physiology
           label: Fiziológia
-          title: "Gyógyszer-ciklusnap ↔ napi kalória"
+          title: "A ciklus vége felé nő az étvágyad?"
           mechanism: "A ciklus fázisa befolyásolhatja az étvágyat és a bevitelt."
           question: "A ciklus vége felé nő az étvágyad?"
           expected-direction: positive
@@ -1949,7 +1949,7 @@ mezo:
         - key: sport-load~next-day-gym-volume
           category: response
           label: Reakció
-          title: "Sportterhelés ↔ másnapi gym-volumen"
+          title: "Elveszi a sport a másnapi gym-erőt?"
           mechanism: "A sportterhelés másnapra elvehet a gym-teljesítményből."
           question: "Elveszi a sport a másnapi gym-erőt?"
           expected-direction: negative
@@ -1961,7 +1961,7 @@ mezo:
         - key: daily-kcal~next-morning-weight-delta
           category: response
           label: Reakció
-          title: "Napi kalória ↔ másnap reggeli súlyváltozás"
+          title: "Meglátszik a napi kalória a reggeli súlyon?"
           mechanism: "A napi bevitel a másnap reggeli súlyban csapódhat le."
           question: "Meglátszik a napi kalória a reggeli súlyon?"
           expected-direction: positive
@@ -1973,7 +1973,7 @@ mezo:
         - key: checkin-stress~sleep-quality
           category: trigger
           label: Kiváltó ok
-          title: "Stressz-szint ↔ az utána következő éjszaka"
+          title: "Elrontja az alvásod a stresszes nap?"
           mechanism: "A stresszes nap ronthatja az utána következő éjszaka minőségét."
           question: "Elrontja az alvásod a stresszes nap?"
           expected-direction: negative
@@ -1985,7 +1985,7 @@ mezo:
         - key: daily-water~checkin-energy
           category: physiology
           label: Fiziológia
-          title: "Vízbevitel ↔ energia-szint"
+          title: "Több energiád van, ha többet iszol?"
           mechanism: "A hidratáltság az energia-szintben érződhet."
           question: "Több energiád van, ha többet iszol?"
           expected-direction: positive
@@ -1998,8 +1998,8 @@ mezo:
         - key: sleep-quality~next-day-gym-workload
           category: physiology
           label: Fiziológia
-          title: "Alvásminőség ↔ másnapi gym-terhelésérzet"
-          mechanism: "A rosszabb alvás másnap nehezebbnek érződő szetteket hozhat — a gym-RPE proxyja."
+          title: "Nehezebbek a szettek, ha rosszul aludtál?"
+          mechanism: "A rosszabb alvás után másnap nehezebbnek érződhetnek a szettek."
           question: "Nehezebbek a szettek, ha rosszul aludtál?"
           expected-direction: negative
           when-positive-hu: "a jobb alvás után {erősség} nehezebbnek érződtek a szettek"
@@ -2010,8 +2010,8 @@ mezo:
         - key: gym-volume~next-day-joint-pain
           category: response
           label: Reakció
-          title: "Gym-volumen ↔ másnapi ízületi fájdalom"
-          mechanism: "A nagy volumen másnap ízületi panaszként üthet vissza — túlterhelés-jel."
+          title: "Beszólnak az ízületek a nagy volumen után?"
+          mechanism: "A sok sorozat és súly másnap ízületi panaszként üthet vissza."
           question: "Beszólnak az ízületek a nagy volumen után?"
           expected-direction: positive
           when-positive-hu: "a nagy volumenű edzések után {erősség} több volt az ízületi panasz"
@@ -2022,7 +2022,7 @@ mezo:
         - key: checkin-body~gym-joint-pain
           category: physiology
           label: Fiziológia
-          title: "Testérzet ↔ aznapi ízületi fájdalom"
+          title: "Együtt jár a rossz testérzet és az ízületi fájdalom?"
           mechanism: "A rosszabb testérzet és az edzés közbeni ízületi fájdalom együtt járhat."
           question: "Együtt jár a rossz testérzet és az ízületi fájdalom?"
           expected-direction: negative
@@ -2034,7 +2034,7 @@ mezo:
         - key: gym-workload~next-day-checkin-body
           category: response
           label: Reakció
-          title: "Gym-terhelésérzet ↔ másnapi testérzet"
+          title: "Megérzi másnap a tested a nehéz edzést?"
           mechanism: "A nehéznek érzett edzés a másnapi testérzetben csapódhat le."
           question: "Megérzi másnap a tested a nehéz edzést?"
           expected-direction: negative
@@ -2046,8 +2046,8 @@ mezo:
         - key: bedtime-hour~sleep-quality
           category: trigger
           label: Kiváltó ok
-          title: "Lefekvés ideje ↔ aznapi alvásminőség"
-          mechanism: "Alvás-higiénia: a késői lefekvés ronthatja az alvás minőségét."
+          title: "Rosszabbul alszol, ha későn fekszel?"
+          mechanism: "A késői lefekvés ronthatja az alvás minőségét."
           question: "Rosszabbul alszol, ha későn fekszel?"
           expected-direction: negative
           when-positive-hu: "a későbbi lefekvések után {erősség} jobban aludtál"
@@ -2058,8 +2058,8 @@ mezo:
         - key: late-meal~next-sleep-awakenings
           category: trigger
           label: Kiváltó ok
-          title: "Késői étkezés ↔ rákövetkező éjszakai ébredések"
-          mechanism: "A késői étkezés szétdarabolhatja az éjszakát — több ébredés."
+          title: "Többször ébredsz fel, ha későn eszel?"
+          mechanism: "A késői étkezés szétdarabolhatja az éjszakát, többször felébredhetsz."
           question: "Többször ébredsz fel, ha későn eszel?"
           expected-direction: positive
           when-positive-hu: "a későbbi vacsorák után {erősség} többször ébredtél fel éjjel"
@@ -2070,8 +2070,8 @@ mezo:
         - key: checkin-stress~late-meal-hour
           category: trigger
           label: Kiváltó ok
-          title: "Stressz-szint ↔ aznapi késői étkezés"
-          mechanism: "Stressz-evés: a feszült nap kitolhatja az utolsó étkezést."
+          title: "Kitolja a stressz az utolsó étkezést?"
+          mechanism: "A feszült nap kitolhatja az utolsó étkezést."
           question: "Kitolja a stressz az utolsó étkezést?"
           expected-direction: positive
           when-positive-hu: "a stresszesebb napokon {erősség} később ettél utoljára"
@@ -2082,7 +2082,7 @@ mezo:
         - key: habits-done~checkin-mental
           category: response
           label: Reakció
-          title: "Kész szokások ↔ mentális állapot"
+          title: "Jobb a hangulatod, ha kipipálod a szokásaid?"
           mechanism: "A kipipált szokások jobb mentális állapottal járhatnak."
           question: "Jobb a hangulatod, ha kipipálod a szokásaid?"
           expected-direction: positive
@@ -2094,8 +2094,8 @@ mezo:
         - key: ritual-closed~next-sleep-quality
           category: trigger
           label: Kiváltó ok
-          title: "Esti lezárás ↔ rákövetkező alvásminőség"
-          mechanism: "Az esti lezárás lecsendesítheti az elalvást — jobb alvásminőség."
+          title: "Jobban alszol, ha este lezárod a napot?"
+          mechanism: "Az esti lezárás lecsendesítheti az elalvást, így jobban alhatsz."
           question: "Jobban alszol, ha este lezárod a napot?"
           expected-direction: positive
           when-positive-hu: "a lezárt esték után {erősség} jobban aludtál"
@@ -2106,7 +2106,7 @@ mezo:
         - key: daily-protein~next-day-checkin-energy
           category: physiology
           label: Fiziológia
-          title: "Napi fehérje ↔ másnapi energia-szint"
+          title: "Több energiát ad másnapra a fehérje?"
           mechanism: "A fehérjebevitel a másnapi energia-szintben érződhet."
           question: "Több energiát ad másnapra a fehérje?"
           expected-direction: positive
@@ -2118,7 +2118,7 @@ mezo:
         - key: daily-xp~checkin-mental
           category: response
           label: Reakció
-          title: "Napi XP ↔ mentális állapot"
+          title: "Jobb a hangulatod az aktív, pontszerző napokon?"
           mechanism: "Az aktív, pontszerző nap jobb hangulattal járhat."
           question: "Jobb a hangulatod az aktív, pontszerző napokon?"
           expected-direction: positive
@@ -2130,7 +2130,7 @@ mezo:
         - key: meal-score~next-day-checkin-energy
           category: physiology
           label: Fiziológia
-          title: "Étkezés-pontszám ↔ másnapi energia-szint"
+          title: "Több energiát ad a jobb minőségű étkezés?"
           mechanism: "A jobb minőségű étkezés másnap több energiát adhat."
           question: "Több energiát ad a jobb minőségű étkezés?"
           expected-direction: positive
@@ -2142,8 +2142,8 @@ mezo:
         - key: medication-dose~daily-kcal
           category: physiology
           label: Fiziológia
-          title: "Gyógyszer-dózis ↔ napi kalória"
-          mechanism: "Az étvágy-elnyomás dózisfüggő lehet — magasabb dózis, kevesebb kalória."
+          title: "Kevesebbet eszel magasabb dózison?"
+          mechanism: "A gyógyszer magasabb adagja jobban visszafoghatja az étvágyat."
           question: "Kevesebbet eszel magasabb dózison?"
           expected-direction: negative
           when-positive-hu: "a magasabb dózisú napokon {erősség} többet ettél"
@@ -2154,7 +2154,7 @@ mezo:
         - key: sport-load~next-sleep-quality
           category: physiology
           label: Fiziológia
-          title: "Sportterhelés ↔ rákövetkező alvásminőség"
+          title: "Jobban alszol az edzős napok után?"
           mechanism: "Az edzésterhelés kihathat a rákövetkező éjszaka minőségére."
           question: "Jobban alszol az edzős napok után?"
           expected-direction: positive
@@ -2166,7 +2166,7 @@ mezo:
         - key: wakeup-hour~checkin-energy
           category: trigger
           label: Kiváltó ok
-          title: "Ébredés ideje ↔ energia-szint"
+          title: "Több energiád van, ha korábban kelsz?"
           mechanism: "A korábbi vagy későbbi ébredés az aznapi energiában érződhet."
           question: "Több energiád van, ha korábban kelsz?"
           expected-direction: negative
@@ -2178,8 +2178,8 @@ mezo:
         - key: sleep-quality~next-day-hr-recovery
           category: physiology
           label: Fiziológia
-          title: "Alvásminőség ↔ másnapi pulzus-visszaállás"
-          mechanism: "A jó alvás gyorsabb pulzus-visszaállást hozhat — regeneráció-jel."
+          title: "Gyorsabban nyugszik meg a pulzusod, ha jól aludtál?"
+          mechanism: "Jó alvás után edzés közben gyorsabban megnyugodhat a pulzusod."
           question: "Gyorsabban nyugszik meg a pulzusod, ha jól aludtál?"
           expected-direction: negative
           when-positive-hu: "a jobb alvás után {erősség} lassabban nyugodott meg a pulzusod"
@@ -2190,7 +2190,7 @@ mezo:
         - key: social-mentions~checkin-mental
           category: response
           label: Reakció
-          title: "Társas említések ↔ mentális állapot"
+          title: "Jobb a hangulatod a társas napokon?"
           mechanism: "A társas nap jobb hangulattal járhat."
           question: "Jobb a hangulatod a társas napokon?"
           expected-direction: positive
@@ -2202,8 +2202,8 @@ mezo:
         - key: acwr~next-day-joint-pain
           category: response
           label: Reakció
-          title: "ACWR ↔ másnapi ízületi fájdalom"
-          mechanism: "A hirtelen terhelés-ugrás (magas ACWR) a sérülés-kockázat klasszikus jele."
+          title: "Beszólnak az ízületek, ha hirtelen megugrik a terhelés?"
+          mechanism: "Ha az edzésterhelés hirtelen megugrik a megszokotthoz képest, nő a sérülés esélye."
           question: "Beszólnak az ízületek, ha hirtelen megugrik a terhelés?"
           expected-direction: positive
           when-positive-hu: "a terhelés-ugrások után {erősség} több volt az ízületi panasz"
@@ -2214,8 +2214,8 @@ mezo:
         - key: training-monotony~checkin-energy
           category: physiology
           label: Fiziológia
-          title: "Edzés-monotónia ↔ energia-szint"
-          mechanism: "Az egyhangú terhelés (Foster-monotónia) fáradtság-jel lehet."
+          title: "Fáraszt az egyhangú edzésterhelés?"
+          mechanism: "Ha napról napra ugyanannyit terhelsz, az fárasztó lehet."
           question: "Fáraszt az egyhangú edzésterhelés?"
           expected-direction: negative
           when-positive-hu: "az egyhangúbb terhelésű időszakokban {erősség} több energiád volt"
@@ -2226,8 +2226,8 @@ mezo:
         - key: bedtime-variability~checkin-mental
           category: trigger
           label: Kiváltó ok
-          title: "Lefekvés-szórás ↔ mentális állapot"
-          mechanism: "Social jetlag: a szórt lefekvés a hangulatban érződhet."
+          title: "Megérzi a hangulatod a szórt lefekvési időket?"
+          mechanism: "Ha mindig máskor fekszel le, az a hangulatodon is meglátszhat."
           question: "Megérzi a hangulatod a szórt lefekvési időket?"
           expected-direction: negative
           when-positive-hu: "a szórtabb lefekvésű időszakokban {erősség} jobb volt a mentális állapotod"
@@ -2238,8 +2238,8 @@ mezo:
         - key: weekend~late-meal-hour
           category: trigger
           label: Kiváltó ok
-          title: "Hétvége ↔ késői étkezés"
-          mechanism: "Hétvége-hatás: lazább napokon később csúszhat az utolsó étkezés."
+          title: "Hétvégén később csúszik az utolsó étkezés?"
+          mechanism: "A lazább hétvégi napokon később csúszhat az utolsó étkezés."
           question: "Hétvégén később csúszik az utolsó étkezés?"
           expected-direction: positive
           when-positive-hu: "hétvégén {erősség} később ettél utoljára"
@@ -2254,7 +2254,7 @@ mezo:
         - key: sleep-duration~checkin-rested
           category: physiology
           label: Fiziológia
-          title: "Alváshossz ↔ kipihentség"
+          title: "Kipihentebb vagy, ha tovább alszol?"
           mechanism: "A hosszabb éjszaka után kipihentebbnek érezheted magad reggel."
           question: "Kipihentebb vagy, ha tovább alszol?"
           expected-direction: positive
@@ -2266,7 +2266,7 @@ mezo:
         - key: sleep-quality~checkin-rested
           category: physiology
           label: Fiziológia
-          title: "Alvásminőség ↔ kipihentség"
+          title: "Kipihentebb vagy, ha jobban aludtál?"
           mechanism: "A jobb minőségű alvás után kipihentebbnek érezheted magad — azt is mutatja, mennyire egyezik az érzeted a naplóddal."
           question: "Kipihentebb vagy, ha jobban aludtál?"
           expected-direction: positive
@@ -2280,7 +2280,7 @@ mezo:
         - key: sleep-duration~checkin-craving
           category: physiology
           label: Fiziológia
-          title: "Alváshossz ↔ sóvárgás az éjszaka utáni napon"
+          title: "Többet kívánsz valamit a rövid éjszakák után?"
           mechanism: "A rövid alvás felhangolhatja az étvágyat — az utána következő napon erősebb sóvárgás jöhet."
           question: "Többet kívánsz valamit a rövid éjszakák után?"
           expected-direction: negative
@@ -2292,7 +2292,7 @@ mezo:
         - key: checkin-stress~checkin-craving
           category: trigger
           label: Kiváltó ok
-          title: "Stressz ↔ sóvárgás"
+          title: "Jobban kívánsz valamit, ha feszült vagy?"
           mechanism: "A feszültség gyakran vált ki evési kedvet — édes, sós vagy bármi."
           question: "Jobban kívánsz valamit, ha feszült vagy?"
           expected-direction: positive
@@ -2304,7 +2304,7 @@ mezo:
         - key: daily-protein~checkin-hunger
           category: physiology
           label: Fiziológia
-          title: "Napi fehérje ↔ éhség"
+          title: "Kevésbé vagy éhes a fehérjedús napokon?"
           mechanism: "A fehérje jól laktat — a fehérjedúsabb napokon kisebb lehet az éhség."
           question: "Kevésbé vagy éhes a fehérjedús napokon?"
           expected-direction: negative
@@ -2316,7 +2316,7 @@ mezo:
         - key: meal-score~checkin-craving
           category: physiology
           label: Fiziológia
-          title: "Étkezés-pontszám ↔ sóvárgás"
+          title: "Kevesebbet kívánsz, ha jól eszel?"
           mechanism: "A kiegyensúlyozott étkezés kisimíthatja a vércukrot — kevesebb sóvárgás jöhet."
           question: "Kevesebbet kívánsz, ha jól eszel?"
           expected-direction: negative
@@ -2328,8 +2328,8 @@ mezo:
         - key: gym-workload~next-day-checkin-soreness
           category: physiology
           label: Fiziológia
-          title: "Gym-terhelésérzet ↔ másnapi izomláz"
-          mechanism: "A megterhelő edzés másnapra izomlázat hozhat — ez a klasszikus késleltetett izomfájdalom."
+          title: "Nagyobb az izomláz a kemény edzések után?"
+          mechanism: "A megterhelő edzés másnapra izomlázat hozhat."
           question: "Nagyobb az izomláz a kemény edzések után?"
           expected-direction: positive
           when-positive-hu: "a keményebb edzések után {erősség} erősebb volt az izomláz"
@@ -2340,7 +2340,7 @@ mezo:
         - key: training-monotony~checkin-motivation
           category: response
           label: Reakció
-          title: "Edzés-monotónia ↔ motiváció"
+          title: "Csökken a kedved az egyhangú edzésterheléstől?"
           mechanism: "Az egyhangú terhelés kiolthatja a kedvet — a változatosság frissen tart."
           question: "Csökken a kedved az egyhangú edzésterheléstől?"
           expected-direction: negative
@@ -2352,7 +2352,7 @@ mezo:
         - key: sleep-quality~checkin-motivation
           category: physiology
           label: Fiziológia
-          title: "Alvásminőség ↔ motiváció"
+          title: "Több kedved van a dolgaidhoz, ha jól aludtál?"
           mechanism: "A jó alvás a lendületben is érződhet — több kedv a napi dolgokhoz."
           question: "Több kedved van a dolgaidhoz, ha jól aludtál?"
           expected-direction: positive
@@ -2364,7 +2364,7 @@ mezo:
         - key: social-mentions~checkin-mood
           category: response
           label: Reakció
-          title: "Társas említések ↔ hangulat"
+          title: "Jobb a hangulatod a társas napokon?"
           mechanism: "A társas nap jobb hangulattal járhat."
           question: "Jobb a hangulatod a társas napokon?"
           expected-direction: positive
@@ -2376,7 +2376,7 @@ mezo:
         - key: habits-done~checkin-mood
           category: response
           label: Reakció
-          title: "Kész szokások ↔ hangulat"
+          title: "Jobb a hangulatod, ha kipipálod a szokásaid?"
           mechanism: "A kipipált szokások jobb hangulattal járhatnak."
           question: "Jobb a hangulatod, ha kipipálod a szokásaid?"
           expected-direction: positive
@@ -2388,7 +2388,7 @@ mezo:
         - key: daily-xp~checkin-mood
           category: response
           label: Reakció
-          title: "Napi XP ↔ hangulat"
+          title: "Jobb a hangulatod az aktív, pontszerző napokon?"
           mechanism: "Az aktív, pontszerző nap jobb hangulattal járhat."
           question: "Jobb a hangulatod az aktív, pontszerző napokon?"
           expected-direction: positive
@@ -2400,7 +2400,7 @@ mezo:
         - key: checkin-mood~checkin-day
           category: response
           label: Reakció
-          title: "Hangulat ↔ a nap mérlege"
+          title: "Jobbnak látod a napot, ha közben jó a hangulatod?"
           mechanism: "A pillanatnyi hangulat előre jelezheti, milyennek látod este az egész napot."
           question: "Jobbnak látod a napot, ha közben jó a hangulatod?"
           expected-direction: positive
@@ -2412,8 +2412,8 @@ mezo:
         - key: nova4-kcal~checkin-digestion
           category: physiology
           label: Fiziológia
-          title: "Ultrafeldolgozott arány ↔ emésztés"
-          mechanism: "Az ultrafeldolgozott (NOVA 4) ételekben gazdag napokon nehezebb, puffadtabb lehet a gyomor."
+          title: "Nehezebb a gyomrod a sok feldolgozott étel után?"
+          mechanism: "A sok erősen feldolgozott étellel teli napokon nehezebb, puffadtabb lehet a gyomor."
           question: "Nehezebb a gyomrod a sok feldolgozott étel után?"
           expected-direction: negative
           when-positive-hu: "a feldolgozottabb étrendű napokon {erősség} könnyebb volt a gyomrod"
@@ -2424,19 +2424,19 @@ mezo:
         - key: day-score~checkin-day
           category: response
           label: Reakció
-          title: "Az app napi pontszáma ↔ a nap mérlege"
+          title: "Egyezik az app pontszáma azzal, ahogy te értékeled a napot?"
           mechanism: "Az app a naplóidból pontozza a napot, te este a saját érzésed szerint — kiderül, mennyire egyezik a kettő."
           question: "Egyezik az app pontszáma azzal, ahogy te értékeled a napot?"
           expected-direction: positive
-          when-positive-hu: "a magasabb app-pontszámú napokat {erősség} te is jobbnak értékelted"
-          when-negative-hu: "a magasabb app-pontszámú napokat {erősség} te rosszabbnak értékelted"
+          when-positive-hu: "a magasabb app-pontszámú napokat te is {erősség} jobbnak értékelted"
+          when-negative-hu: "a magasabb app-pontszámú napokat te {erősség} rosszabbnak értékelted"
           metric-a: day-score
           metric-b: checkin-day
           lag-days: 0
         - key: social-mentions~checkin-connection
           category: response
           label: Reakció
-          title: "Társas említések ↔ kapcsolódás"
+          title: "Kapcsolódottabbnak érzed magad a társas napokon?"
           mechanism: "Ahol több ember szerepel a napodban, ott kapcsolódottabbnak érezheted magad."
           question: "Kapcsolódottabbnak érzed magad a társas napokon?"
           expected-direction: positive
@@ -2448,7 +2448,7 @@ mezo:
         - key: steps~next-sleep-quality
           category: trigger
           label: Kiváltó ok
-          title: "Lépésszám ↔ rákövetkező alvásminőség"
+          title: "Jobban alszol a sokat gyalogolós napok után?"
           mechanism: "A többet mozgó napok után mélyebb lehet az éjszaka."
           question: "Jobban alszol a sokat gyalogolós napok után?"
           expected-direction: positive
@@ -2460,7 +2460,7 @@ mezo:
         - key: steps~checkin-mood
           category: response
           label: Reakció
-          title: "Lépésszám ↔ hangulat"
+          title: "Jobb a kedved, amikor többet mozogsz?"
           mechanism: "A mozgalmasabb napokon jobb lehet a kedved."
           question: "Jobb a kedved, amikor többet mozogsz?"
           expected-direction: positive
@@ -2472,7 +2472,7 @@ mezo:
         - key: resting-hr~checkin-energy
           category: physiology
           label: Fiziológia
-          title: "Nyugalmi pulzus ↔ energia"
+          title: "Kevesebb az energiád, amikor magasabb a nyugalmi pulzusod?"
           mechanism: "A szokottnál magasabb nyugalmi pulzus fáradtságot vagy terhelést jelezhet."
           question: "Kevesebb az energiád, amikor magasabb a nyugalmi pulzusod?"
           expected-direction: negative
@@ -2484,7 +2484,7 @@ mezo:
         - key: combined-load~next-day-resting-hr
           category: physiology
           label: Fiziológia
-          title: "Kombinált terhelés ↔ másnapi nyugalmi pulzus"
+          title: "Megemeli a kemény edzés a másnapi nyugalmi pulzusodat?"
           mechanism: "A nagy edzésterhelés másnapra megemelheti a nyugalmi pulzust."
           question: "Megemeli a kemény edzés a másnapi nyugalmi pulzusodat?"
           expected-direction: positive
@@ -2496,7 +2496,7 @@ mezo:
         - key: active-kcal~daily-kcal
           category: response
           label: Reakció
-          title: "Aktív energia ↔ napi kalória"
+          title: "Többet eszel azokon a napokon, amikor többet égetsz?"
           mechanism: "A mozgással elégetett energia után többet ehetsz."
           question: "Többet eszel azokon a napokon, amikor többet égetsz?"
           expected-direction: positive
@@ -2508,7 +2508,7 @@ mezo:
         - key: hrv-ms~checkin-energy
           category: physiology
           label: Fiziológia
-          title: "Szívritmus-változékonyság ↔ energia"
+          title: "Több az energiád, amikor magasabb a szívritmus-változékonyságod?"
           mechanism: "A magasabb szívritmus-változékonyság jobb regenerációt és több energiát jelezhet."
           question: "Több az energiád, amikor magasabb a szívritmus-változékonyságod?"
           expected-direction: positive
@@ -2521,7 +2521,7 @@ mezo:
         - key: day-capacity-load~checkin-stress
           category: response
           label: Reakció
-          title: "A nap telítettsége ↔ feszültség"
+          title: "Feszültebb vagy a zsúfolt napokon?"
           mechanism: "A teherbírásodhoz képest zsúfolt nap feszültebbé tehet."
           question: "Feszültebb vagy a zsúfolt napokon?"
           expected-direction: positive
@@ -2533,7 +2533,7 @@ mezo:
         - key: day-capacity-load~training-rpe
           category: response
           label: Reakció
-          title: "A nap telítettsége ↔ edzés-RPE"
+          title: "Nehezebbnek érzed az edzést a zsúfolt napokon?"
           mechanism: "Egy zsúfolt nap után nehezebbnek érződhet ugyanaz az edzés."
           question: "Nehezebbnek érzed az edzést a zsúfolt napokon?"
           expected-direction: positive

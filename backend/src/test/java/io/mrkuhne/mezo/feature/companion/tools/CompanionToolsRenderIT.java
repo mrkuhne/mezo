@@ -1673,10 +1673,10 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         // real rendered content: title (statement) + the deterministic mechanism prose (carries
         // direction/strength) + the evidence chips (r/n) — not just a status/count placeholder.
         assertThat(out).startsWith("Minták (megerősített):")
-                .contains("Alvásminőség ↔ másnapi edzés-RPE — Közepes erősségű negatív együttjárás")
+                .contains(PatternPopulator.PLAIN_TITLE + " — A rosszabb alvás másnap")
                 .contains("(r=-0.55, n=12 nap)");
         assertThat(audit.toRefsEnvelope().refs())
-                .containsExactly(new RefsEnvelope.Ref("Insight", "Alvásminőség ↔ másnapi edzés-RPE"));
+                .containsExactly(new RefsEnvelope.Ref("Insight", PatternPopulator.PLAIN_TITLE));
     }
 
     @Test

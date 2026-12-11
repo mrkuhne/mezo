@@ -139,8 +139,9 @@ public class PatternDetectionService {
         }
         pattern.setCategory(pair.category());
         pattern.setCategoryLabel(pair.label());
-        pattern.setTitle(pair.title());
-        pattern.setMechanism(mechanism(pair, result));
+        pattern.setTitle(PatternWording.title(pair, result.r()));
+        pattern.setMechanism(PatternWording.mechanism(pair, result.r(), result.n(),
+                properties.patterns().lookbackDays()));
         pattern.setEvidence(new PatternEvidenceEnvelope(evidence(result, from, to)));
         pattern.setR(BigDecimal.valueOf(result.r()).setScale(4, RoundingMode.HALF_UP));
         pattern.setN(result.n());
@@ -154,7 +155,7 @@ public class PatternDetectionService {
         if (isNew && passesInboxGate(result)) {
             appNotificationEmitter.emit(userId, AppNotificationKind.PATTERN_INBOX,
                     "Új minta vár döntésre",
-                    "„" + pair.title() + "” — erős jel rajzolódik ki. Döntsd el, figyeljük-e.",
+                    "„" + pattern.getTitle() + "” — erős jel rajzolódik ki. Döntsd el, figyeljük-e.",
                     AppNotificationKind.PATTERN_INBOX.deeplink() + pair.key(),
                     pattern.getId(), "pattern_inbox:" + pair.key());
         }
@@ -267,17 +268,6 @@ public class PatternDetectionService {
                     AppNotificationKind.FACT_REINFORCED.deeplink(), fact.getId(),
                     "fact_reinforced:" + fact.getId() + ":" + fact.getReinforcementCount());
         });
-    }
-
-    /** Deterministic Hungarian description — strength + direction + the two metric labels. */
-    private String mechanism(CompanionProperties.PatternPair pair, PearsonCorrelation.Result result) {
-        double abs = Math.abs(result.r());
-        String strength = abs >= 0.6 ? "Erős" : abs >= 0.3 ? "Közepes erősségű" : "Gyenge";
-        String direction = result.r() >= 0 ? "pozitív" : "negatív";
-        String lag = pair.lagDays() > 0 ? " (" + pair.lagDays() + " napos eltolással)" : "";
-        return strength + " " + direction + " együttjárás a(z) " + pair.metricA().labelHu()
-                + " és a(z) " + pair.metricB().labelHu() + " között" + lag
-                + " az elmúlt " + properties.patterns().lookbackDays() + " napban.";
     }
 
     private List<String> evidence(PearsonCorrelation.Result result, LocalDate from, LocalDate to) {
