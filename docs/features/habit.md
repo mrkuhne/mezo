@@ -24,8 +24,12 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 > streaks:** `GET /api/habit/streaks` (`getHabitStreaks`) returns, per chain, `streakDays`, `bestStreakDays`,
 > `forgivenThisWeek`, `lastCountedDate` and this week's seven days (Monday first: `done|missed|forgiven|skipped|ahead`).
 > A chain day counts when every active habit of it is done; **one missed day in any 7 is forgiven** (holds the run, adds
-> nothing); a second ends it. A paused chain and a kímélő day (`RecoveryPeriodService.fuelDays`) are `skipped` — they
-> neither count nor break. Today is `ahead` until it counts. Pure rule: `HabitStreakCalculator`; reader:
+> nothing); a second ends it. A paused day and a kímélő day (`RecoveryPeriodService.fuelDays`) are `skipped` — they
+> neither count nor break. Paused days come from **`habit_chain_pause`** (mezo-r36n9.397: `chain_id`, `paused_on`,
+> `resumed_on` null while it runs; `[paused_on, resumed_on)` is skipped; one open period per chain), written by
+> `HabitAdminService.updateChain` on an `isActive` flip. The streak reads every active def, also a paused chain's, so a
+> paused chain keeps the run it had and resuming continues it. A chain paused before the log existed counts as paused
+> on every day (the old rule). Today is `ahead` until it counts. Pure rule: `HabitStreakCalculator`; reader:
 > `HabitStreakService` (365-day window, `activeOrderedWithoutBootstrap`). (2) **An unopened day is a real miss:**
 > `HabitJob.runClose` first calls `HabitService.materializeDay(user, yesterday)`, which creates the missing rows of every
 > active habit in an active chain for that day — only for a user with any `habit_day` row in the last 30 days, idempotent

@@ -4,9 +4,12 @@ import io.mrkuhne.mezo.api.dto.HabitChainStreak;
 import io.mrkuhne.mezo.api.dto.HabitStreakDay;
 import io.mrkuhne.mezo.api.dto.HabitStreaksResponse;
 import io.mrkuhne.mezo.feature.habit.entity.HabitChainEntity;
+import io.mrkuhne.mezo.feature.habit.entity.HabitChainPauseEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
+import io.mrkuhne.mezo.feature.habit.repository.HabitChainPauseRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitChainRepository;
+import io.mrkuhne.mezo.feature.habit.repository.HabitDefRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitDayRepository;
 import io.mrkuhne.mezo.feature.habit.service.HabitStreakCalculator.DayOutcome;
 import io.mrkuhne.mezo.feature.habit.service.HabitStreakCalculator.Kind;
@@ -33,7 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code habit_day} over the last 365 days — no table of its own, and {@code summary()} (read on every chat turn) stays
  * untouched.
  *
- * <p>A chain's day: SKIPPED when the chain is paused, the day is a kímélő day, or it lies before the chain's first row;
+ * <p>A chain's day: SKIPPED when it lies in one of the chain's pause periods ({@code habit_chain_pause}, so a pause
+ * never ends a run and a paused chain keeps the streak it had), the day is a kímélő day, or it lies before the chain's
+ * first row;
  * COUNTED when every row of the chain's active habits is done; otherwise MISSED (a day without rows after the first
  * one is an unopened day — the nightly job materialises those, so it is a real miss).
  */
@@ -46,7 +51,8 @@ public class HabitStreakService {
 
     private final HabitChainRepository chainRepository;
     private final HabitDayRepository dayRepository;
-    private final HabitCatalogService catalogService;
+    private final HabitDefRepository defRepository;
+    private final HabitChainPauseRepository pauseRepository;
     private final RecoveryPeriodService recoveryPeriodService;
 
     @Transactional(readOnly = true)
@@ -57,7 +63,11 @@ public class HabitStreakService {
     @Transactional(readOnly = true)
     public HabitStreaksResponse streaks(UUID userId, LocalDate today) {
         LocalDate from = today.minusDays(WINDOW_DAYS);
-        List<HabitDefEntity> defs = catalogService.activeOrderedWithoutBootstrap(userId);
+        // a paused chain's habits count too: its days before the pause still make its streak
+        List<HabitDefEntity> defs = defRepository.findByCreatedByAndDeletedFalseOrderByPositionAsc(userId).stream()
+            .filter(d -> Boolean.TRUE.equals(d.getActive())).toList();
+        Map<UUID, List<HabitChainPauseEntity>> pausesByChain = pauseRepository.findByCreatedBy(userId).stream()
+            .collect(Collectors.groupingBy(HabitChainPauseEntity::getChainId));
         Map<UUID, Set<String>> keysByChain = defs.stream().collect(Collectors.groupingBy(
             HabitDefEntity::getChainId, Collectors.mapping(HabitDefEntity::getHabitKey, Collectors.toSet())));
         Map<String, Map<LocalDate, List<HabitDayEntity>>> rowsByKey = dayRepository
@@ -70,7 +80,8 @@ public class HabitStreakService {
         for (HabitChainEntity chain : chainRepository.findByCreatedByAndDeletedFalseOrderByPositionAsc(userId)) {
             Set<String> keys = keysByChain.getOrDefault(chain.getId(), Set.of());
             Result r = HabitStreakCalculator.compute(
-                outcomes(chain, keys, rowsByKey, kimelo, from, today), today);
+                outcomes(chain, keys, pausesByChain.getOrDefault(chain.getId(), List.of()), rowsByKey, kimelo, from,
+                    today), today);
             out.add(HabitChainStreak.builder()
                 .chainKey(chain.getChainKey())
                 .daypart(HabitChainStreak.DaypartEnum.fromValue(chain.getDaypart()))
@@ -85,6 +96,7 @@ public class HabitStreakService {
     }
 
     private static List<DayOutcome> outcomes(HabitChainEntity chain, Set<String> keys,
+                                             List<HabitChainPauseEntity> pauses,
                                              Map<String, Map<LocalDate, List<HabitDayEntity>>> rowsByKey,
                                              Set<LocalDate> kimelo, LocalDate from, LocalDate today) {
         Map<LocalDate, List<HabitDayEntity>> byDate = new HashMap<>();
@@ -100,7 +112,7 @@ public class HabitStreakService {
         for (LocalDate d = first.isBefore(from) ? from : first; !d.isAfter(today); d = d.plusDays(1)) {
             Kind kind;
             List<HabitDayEntity> rows = byDate.get(d);
-            if (!Boolean.TRUE.equals(chain.getActive()) || kimelo.contains(d)) {
+            if (paused(chain, pauses, d) || kimelo.contains(d)) {
                 kind = Kind.SKIPPED;
             } else if (rows == null || rows.isEmpty()) {
                 kind = Kind.MISSED;
@@ -111,6 +123,18 @@ public class HabitStreakService {
             out.add(new DayOutcome(d, kind));
         }
         return out;
+    }
+
+    /**
+     * True when {@code d} lies in a pause period ({@code [pausedOn, resumedOn)}, open-ended while it runs). A chain
+     * paused before pause periods were logged has none: it counts as paused on every day, as it did before.
+     */
+    static boolean paused(HabitChainEntity chain, List<HabitChainPauseEntity> pauses, LocalDate d) {
+        boolean inPeriod = pauses.stream().anyMatch(p -> !d.isBefore(p.getPausedOn())
+            && (p.getResumedOn() == null || d.isBefore(p.getResumedOn())));
+        boolean legacyPause = !Boolean.TRUE.equals(chain.getActive())
+            && pauses.stream().noneMatch(p -> p.getResumedOn() == null);
+        return inPeriod || legacyPause;
     }
 
     private static List<HabitStreakDay> week(Result r, LocalDate today) {

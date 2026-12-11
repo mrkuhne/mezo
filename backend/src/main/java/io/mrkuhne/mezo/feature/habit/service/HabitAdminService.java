@@ -12,6 +12,8 @@ import io.mrkuhne.mezo.feature.habit.HabitCatalog;
 import io.mrkuhne.mezo.feature.habit.entity.HabitChainEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
 import io.mrkuhne.mezo.feature.habit.mapper.HabitMapper;
+import io.mrkuhne.mezo.feature.habit.entity.HabitChainPauseEntity;
+import io.mrkuhne.mezo.feature.habit.repository.HabitChainPauseRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitChainRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitDefRepository;
 import io.mrkuhne.mezo.feature.habit.SkillTaxonomy;
@@ -23,6 +25,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -47,6 +51,7 @@ public class HabitAdminService {
     private final HabitCatalogService catalogService;
     private final HabitChainRepository chainRepository;
     private final HabitDefRepository defRepository;
+    private final HabitChainPauseRepository pauseRepository;
     private final HabitMapper mapper;
     private final HabitFrameworkValidator frameworkValidator;
 
@@ -87,10 +92,30 @@ public class HabitAdminService {
             chain.setPosition(request.getPosition());
         }
         if (request.getIsActive() != null) {
+            logPause(chain, request.getIsActive());
             chain.setActive(request.getIsActive());
         }
         HabitChainEntity saved = chainRepository.save(chain);
         return mapper.toChainAdmin(saved, defsForChain(saved));
+    }
+
+    /** Opens a pause period when a running chain is paused and closes it on resume (mezo-r36n9.397). */
+    private void logPause(HabitChainEntity chain, boolean active) {
+        LocalDate today = LocalDate.now();
+        Optional<HabitChainPauseEntity> open = pauseRepository.findByChainIdOrderByPausedOnAsc(chain.getId()).stream()
+            .filter(p -> p.getResumedOn() == null).findFirst();
+        if (!active && open.isEmpty()) {
+            HabitChainPauseEntity p = new HabitChainPauseEntity();
+            p.setCreatedBy(chain.getCreatedBy());
+            p.setChainId(chain.getId());
+            p.setPausedOn(today);
+            pauseRepository.save(p);
+        } else if (active) {
+            open.ifPresent(p -> {
+                p.setResumedOn(today);
+                pauseRepository.save(p);
+            });
+        }
     }
 
     @Transactional
