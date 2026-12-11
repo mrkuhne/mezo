@@ -2,12 +2,47 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// „Szakértők” — Boop speaks, each card names the expert it speaks for. One full-width card per swipe, dots under
-/// (mezo-r36n9.362). The title with its chevron opens „Boop szakértői”.
+/// „Szakértők” on Ma: the compact card (mezo-r36n9.400, replacing the full-width carousel of mezo-r36n9.362). The
+/// card's head opens „Boop szakértői”; „Most jön” and „+N további ma” open today's cards in a sheet.
 struct SzakertokRow: View {
     let store: SzakertokStore
     @State private var pageOpen = false
+    @State private var todayOpen = false
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
+
+    var body: some View {
+        Group {
+            if let today = store.today {
+                SzakertokMaCard(cards: today.cards, errorLine: store.errorLine,
+                                onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
+                                onTick: { did in Task { await store.tick(did: did) } },
+                                onCheckin: router.map { r in { r.open(.checkin) } })
+            } else if let line = store.errorLine {
+                Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)
+            }
+        }
+        .fullScreenCover(isPresented: $pageOpen) { SzakertokPage(store: store, onClose: { pageOpen = false }) }
+        .sheet(isPresented: $todayOpen) {
+            SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
+                                onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
+                .presentationDetents([.large]).presentationDragIndicator(.visible)
+                .presentationBackground(VK.ground)
+        }
+        .task { await store.load() }
+        #if DEBUG
+        .task { if UserDefaults.standard.bool(forKey: "szakertokPage") { pageOpen = true } }
+        .task { if UserDefaults.standard.bool(forKey: "szakertokToday") { todayOpen = true } }
+        #endif
+    }
+}
+
+/// „Ma a szakértőktől” — today's cards, one full-width card per swipe with the dots under it, every answer and
+/// decision as before (mezo-r36n9.362).
+struct SzakertokTodaySheet: View {
+    let store: SzakertokStore
+    let onAll: () -> Void
+    var onCheckin: (() -> Void)? = nil
+    @Environment(\.dismiss) private var dismiss
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     /// „Megtartom" opens the habit wizard pre-filled (spec §4.10); the experiments that made it into a chain.
     @State private var keepWizard: SzWizardLaunch?
@@ -23,19 +58,14 @@ struct SzakertokRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button { pageOpen = true } label: {
-                HStack(spacing: 6) {
-                    Text("Szakértők").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
-                    Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink3)
-                    Spacer(minLength: 0)
-                }
-                .padding(.top, 14).padding(.horizontal, 4)
-                .contentShape(Rectangle())
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("Ma a szakértőktől").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("Kész") { dismiss() }.font(.headline).foregroundStyle(VK.ink)
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
+            .padding(.horizontal, 20).padding(.top, 22)
             if let today = store.today {
                 VKSceneCarousel(items: today.cards, height: height(of: today.cards), fullBleed: true) { card in
                     SzCardView(card: card,
@@ -55,16 +85,16 @@ struct SzakertokRow: View {
                                                                    keepsDraft: szokasok.drafts?.load() == nil)
                                    }
                                },
-                               onAll: { pageOpen = true },
-                               onCheckin: router.map { r in { r.open(.checkin) } })
+                               onAll: onAll,
+                               onCheckin: onCheckin)
                         .padding(.horizontal, 16)
                 }
             }
             if let line = store.errorLine {
-                Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)
+                Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 20)
             }
+            Spacer(minLength: 0)
         }
-        .fullScreenCover(isPresented: $pageOpen) { SzakertokPage(store: store, onClose: { pageOpen = false }) }
         .fullScreenCover(item: $keepWizard) { l in
             if let szokasok {
                 SzokasVarazslo(store: szokasok, draft: l.draft, onClose: { keepWizard = nil },
@@ -72,9 +102,5 @@ struct SzakertokRow: View {
                                keepsDraft: l.keepsDraft)
             }
         }
-        .task { await store.load() }
-        #if DEBUG
-        .task { if UserDefaults.standard.bool(forKey: "szakertokPage") { pageOpen = true } }
-        #endif
     }
 }
