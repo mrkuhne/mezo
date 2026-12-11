@@ -3586,5 +3586,17 @@
     "levaltotta": "—",
     "valasztas": "A „Figyeljük” azt jelenti: lehet benne valami — Boop tovább teszteli, és elég igazolás után magától megtartja. A figyelt minták nem jönnek vissza kérdésként, egy „Figyelem” polcon látszanak. Hetente 3 új mintát kérdez; a többi nem vész el, egy gombbal kérhető még három.",
     "miert": "A „Figyeljük” eddig nem jutott el Boophoz, így 30-szor igazolódott minták is beragadtak, és hetente ugyanazok jöttek vissza. Hetente 4–8 új minta születik, 3 kérdéssel a sor nőtt. A tulajdonos: „az jó, hogy legfeljebb hármat jelenítünk meg? mi van ha több készül és relevánsak?”"
+  },
+  "d-2026-12-11-ma-sorrend": {
+    "cim": "Ma oldal: kompakt Szakértők kártya és napi fontossági sorrend",
+    "datum": "2026-12-11",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A Szakértők lapozósor helyett a Szokások mintájú kompakt kártya (egy „Most jön” sor, a többi egy lapon). A Ma sorrendje: Boop üzenete, Heti tanulás, A mai napod, Szokások, Rutin, Szakértők, Idővonal.",
+    "miert": "A tulajdonos: „a szakértők kártya túl sok helyet foglal… le kéne cserélni valami olyasmire mint a Szokásokat”; a sorrendről: „szerintem így van prio sorrendben amit minden nap látni akarsz”.",
+    "kovetkezmeny": "A Szakértők kártya kb. a felére zsugorodik; a mai összes kártya egy koppintással elérhető. A még el nem indult Rutin kártyája is a Szokások alá kerül (eddig legfelül állt)."
   }
 }

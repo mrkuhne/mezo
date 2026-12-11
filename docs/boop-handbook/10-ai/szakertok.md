@@ -6,16 +6,22 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B8]
-osszefoglalo: A Ma oldalon egy Szakértők sor kérdez a rólad szóló véleményekről és kéthetes kísérletet javasol napi pipával — a jóslat még hátravan.
+osszefoglalo: A Ma oldalon egy kompakt Szakértők kártya kérdez a rólad szóló véleményekről és kéthetes kísérletet javasol napi pipával — a jóslat még hátravan.
 ---
 
 ## Mit csinál
-A Ma oldalon, Boop reggeli üzenete alatt van a **Szakértők** sor. Boop beszél, és megnevezi, melyik szakértő szerint igaz
-valami rólad („Boop · a Táplálkozód szerint”). Mind a **hét szakértőnek** saját festett égboltja és saját fényes tárgya van.
+A Ma oldalon, a Rutin alatt egy kompakt **Szakértők** kártya áll (2026-12-11, a Szokások kártya mintájára; előtte egy
+nagy, lapozós kártyasor volt). Felül a futó kísérlet gyűrűje („6. nap a 14-ből”) és, ha van, a jóslatok találati
+pöttyei; erre koppintva nyílik Boop szakértői oldala. Alatta egy **„Most jön”** sor a nap legfontosabb kártyájával:
+előbb a tegnap esti kísérleti kérdés (**Igen / Nem** ott helyben), aztán egy lezárult kísérlet döntése, egy vélemény
+megerősítése, egy új próba ajánlata; ha mindenre válaszoltál, a legfrissebb hír. A **„+N további ma”** sor egy lapot
+nyit a mai összes kártyával, ugyanazokkal a gombokkal, mint eddig. Boop beszél, és megnevezi, melyik szakértő szerint
+igaz valami rólad („Boop · a Táplálkozód szerint”). Mind a **hét szakértőnek** saját festett égboltja és saját fényes
+tárgya van.
 - **Napi egy kérdés:** egy vélemény, amit a szakértők írtak rólad, három gombbal: **Így van · Már nem igaz · Nem tudom**.
   Utána „Rögzítve” látszik. Egy vélemény legfeljebb 60 naponta kerül elő újra, érzékeny vélemény sosem.
 - **Ha nincs új hír:** ha már van kiértékelt jóslat, a legtöbbet jósló szakértő mérlege („Edző mérlege: 4/5 bejött”, az utolsó 5 pöttyel); különben „Hét szakértő figyel rád”. Innen a teljes oldal egy gombnyomás.
-- **Boop szakértői oldal:** a sor címére nyomva nyílik. Nem lista, hanem egy történet (2026-12-11 áttervezve): fent festett égbolt a hét szakértő fényes gömbjével és egy összegző sorral (például „1 futó kísérlet · 2 jóslat vár · 20 vélemény”). Alatta négy lapozható, teljes szélességű kártyasor, ugyanolyan kártyákkal, mint a Ma soron: **Kísérlet** (a futó kísérlet 6/14 nappal és pöttyökkel, vagy az állapotkártya, utána minden lezárt kísérlet „7,4 vs 6,6”-tal és Megtartottad / Elengedted jelzéssel), **Jóslatok** (a függő jóslatok határidővel, a kiértékeltek Bejött / Nem jött be felirattal), **Mérleg** (szakértőnként egy kártya: „9/12 bejött”, az utolsó 10 pötty, százalék csak 10 jóslattól) és **Véleményeik rólad** (szakértőnként sorban, mindegyiken Így van / Már nem igaz / Nem tudom). Ahol még nincs semmi, egy nyugodt kártya mondja meg, mi jön ide.
+- **Boop szakértői oldal:** a kártya fejére nyomva nyílik. Nem lista, hanem egy történet (2026-12-11 áttervezve): fent festett égbolt a hét szakértő fényes gömbjével és egy összegző sorral (például „1 futó kísérlet · 2 jóslat vár · 20 vélemény”). Alatta négy lapozható, teljes szélességű kártyasor, ugyanolyan kártyákkal, mint a Ma soron: **Kísérlet** (a futó kísérlet 6/14 nappal és pöttyökkel, vagy az állapotkártya, utána minden lezárt kísérlet „7,4 vs 6,6”-tal és Megtartottad / Elengedted jelzéssel), **Jóslatok** (a függő jóslatok határidővel, a kiértékeltek Bejött / Nem jött be felirattal), **Mérleg** (szakértőnként egy kártya: „9/12 bejött”, az utolsó 10 pötty, százalék csak 10 jóslattól) és **Véleményeik rólad** (szakértőnként sorban, mindegyiken Így van / Már nem igaz / Nem tudom). Ahol még nincs semmi, egy nyugodt kártya mondja meg, mi jön ide.
 - Ha nincs prémium fiók, vagy a szakértők még nem írtak semmit, a sor el van rejtve.
 - Kapcsolat nélkül is megnyomhatod: a válasz a telefonon marad, és később elmegy.
 
