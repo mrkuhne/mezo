@@ -18,10 +18,13 @@ osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyű
   (nagy arc, nagy cím, a szöveg, „Beszéljük meg”, alatta a „Boop a tegnapodról” sor); a **Heti tanulás** nagy kártyája;
   **„A mai napod”** lapozósor három nagy lappal — **Kaja** (kalória és a három fő tápanyag), **Sport** (a mai edzés,
   „Indítás”), **Egészség** (az Egészségfigyelő számlapja) —, pöttyök alatta; a **Szokások** kártya (a két lánc és a
-  következő szokás); a **Rutin** (futás közben a teljes szélességű jelenete — hányadik hét, a hetek sávja, a súly a
+  következő szokás); a **Rutin** (futás közben a zöld kártyája — hányadik hét, a hetek sávja, a súly a
   célhoz képest görbével, napi kalória, alvás, edzések száma —, ha még nem indult el vagy véget ért, a kártyája); a
-  kompakt **Szakértők** kártya; végül az **Idővonal** (alvás, check-in, étkezések, edzés, sport, lefekvés
+  **Szakértők** kártya; végül az **Idővonal** (alvás, check-in, étkezések, edzés, sport, lefekvés
   időrendben). Korábbi napon csak Boop, a lapozósor és az Idővonal látszik.
+- **Egy forma (2026-12-11):** Boop üzenete az egyetlen nyitott, keret nélküli jelenet. Alatta minden blokk festett
+  kártya: lekerekített, a saját színével festve, bal felül sötét címke („SZOKÁSOK”, „RUTIN · 7. HÉT / 12”,
+  „SZAKÉRTŐK · SZOMNOLÓGUS”), jobb felül a saját fényes ikonja — mint a Heti tanulás. Az Idővonal üveglista marad.
 - **A teljes szélességű jelenetek** fent és lent lágyan beleolvadnak a háttérbe; csak rajzok, fotó nincs.
 - **Kinézet (Kaja-minta, 2026-12-08):** minden kártya fényes üveg, a saját színével halványan színezve (Kaja zöld,
   Sport narancs, Egészségfigyelő zöldeskék), a fejében rajzolt, térbeli ikon. A Kaja kártyán a láng a kalóriát, a
