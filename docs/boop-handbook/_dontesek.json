@@ -3523,5 +3523,18 @@
     "valasztas": "Boop beszél és megnevezi a szakértőt; állandó, teljes szélességű Szakértők sor a Ma oldalon a hero stílusában; Boop szakértői lap. Mind a hét szakértő látszik. A kísérlet napi kártyája rákérdez a hiányzó mérésre. Értesítés nincs, egyszerre egy kísérlet; százalék csak 10 jóslat után.",
     "miert": "A tulajdonos: „hogy jobban bízzak bennük és változtassak is”; a minta után „Tetszik, mehet tovább”; a tervre „Mehet, mindkét ajánlással”.",
     "kovetkezmeny": "Három szeletben épül (kérdés, kísérlet, jóslat), mindegyik után telepítés a telefonra."
+  },
+  "d-2026-12-11-szokasok": {
+    "cim": "A szokások visszajönnek: Reggeli lánc és Esti lánc, saját szobával, a Rutinhoz kötve",
+    "datum": "2026-12-11",
+    "suly": "Nagy",
+    "terulet": [
+      "Ma",
+      "Terv"
+    ],
+    "levaltotta": "A szokások elrejtése (2026-11-11) és a szokások kivezetésre jelölése (#52 ellenőrzési pont).",
+    "valasztas": "Saját Szokások szoba, a Ma oldalon a két lánc telő köre és megbocsátó sorozata (hetente egy kihagyás elengedve), szokás-láncolás varázsló (Miután… pici tett… ünneplés), lánconként legfeljebb 5 szokás, emlékeztető lánconként, a Rutin-varázslóban „Láncaid” lépés, a „Megtartom” kísérletből szokás lesz. Pontok és szintek nincsenek.",
+    "miert": "A tulajdonos: „nekem a habit stacking tetszik nagyon”, „reggeli rutin és esti rutin szerintem a két fő”, ez „együtt tud működni a Rutin résszel”; játékosság: „telő kör és sorozat számláló”; hely: „C, mehet”; a tervre: „Igen, mehet”.",
+    "kovetkezmeny": "Három szeletben épül; előbb szimulátoros minta. A régi 16 webes szokást egyenként átnézzük, a törlés csak a jóváhagyásával."
   }
 }
