@@ -1,0 +1,40 @@
+import Foundation
+import Testing
+@testable import BoopCore
+
+private func hv(_ key: String, metric: String, derived: Bool = true) -> SzHabitView {
+    SzHabitView(key: key, defId: "d-\(key)", title: key, position: 1, derived: derived, metric: metric, status: .pending,
+                hint: nil, anchorKey: nil, anchorCopy: nil, celebration: nil, strengthPct: nil, timing: .now)
+}
+private func chain(_ daypart: String, _ habits: [SzHabitView]) -> SzChainView {
+    SzChainView(key: daypart, chainId: "c", daypart: daypart, title: daypart, hue: daypart == "EVENING" ? .evening : .morning,
+                isActive: true, habits: habits, streak: nil)
+}
+
+@Suite struct LancaidProposalTests {
+    @Test func fogyasGetsBothCores() {
+        let p = LancaidProposal.make(goal: .cut, existing: [])
+        #expect(p.morning.map(\.metric) == ["sleep_wake_window", "weight_logged_today", "breakfast_protein"])
+        #expect(p.evening.map(\.metric) == ["no_stim_after", "last_meal_before", "bedtime_next_day"])
+        #expect(p.morning.allSatisfy(\.isNew) && p.evening.allSatisfy(\.isNew))
+    }
+
+    @Test func bulkDropsKitchenClosed() {
+        #expect(!LancaidProposal.make(goal: .leanBulk, existing: []).evening.contains { $0.metric == "last_meal_before" })
+        #expect(!LancaidProposal.make(goal: .bulk, existing: []).evening.contains { $0.metric == "last_meal_before" })
+    }
+
+    @Test func keepsExistingAddsMissing() {
+        let morning = chain("MORNING", [hv("viz", metric: "manual", derived: false), hv("w", metric: "weight_logged_today")])
+        let p = LancaidProposal.make(goal: .maintain, existing: [morning])
+        #expect(p.morning.map(\.title) == ["viz", "w", "Ébredés időben", "Fehérjés reggeli"])
+        #expect(p.morning.map(\.isNew) == [false, false, true, true])
+    }
+
+    @Test func neverOverFive() {
+        let full = chain("MORNING", (1...4).map { hv("m\($0)", metric: "manual", derived: false) })
+        let p = LancaidProposal.make(goal: .cut, existing: [full])
+        #expect(p.morning.count == 5)
+        #expect(p.morning.filter(\.isNew).count == 1)
+    }
+}

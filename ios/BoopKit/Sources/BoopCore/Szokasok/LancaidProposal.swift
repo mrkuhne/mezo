@@ -1,0 +1,38 @@
+import Foundation
+
+/// One habit in the Rutin's „Láncaid" proposal: one he already has (`isNew == false`) or a core one to add.
+public struct SzProposedHabit: Codable, Equatable, Hashable, Sendable, Identifiable {
+    public var id: String { metric + "|" + title }
+    public var metric: String
+    public var title: String
+    public var isNew: Bool
+    public init(metric: String, title: String, isNew: Bool) { self.metric = metric; self.title = title; self.isNew = isNew }
+}
+
+/// The Rutin's „Láncaid" step (spec §4.8): the two chains the goal asks for. His own habits stay, only the missing core
+/// ones are added, never past five a chain. All core habits tick themselves from his data.
+public enum LancaidProposal {
+    static let morningCore = ["sleep_wake_window", "weight_logged_today", "breakfast_protein"]
+    static let eveningCore = ["no_stim_after", "last_meal_before", "bedtime_next_day"]
+
+    public static func make(goal: RutinGoal, existing: [SzChainView]) -> (morning: [SzProposedHabit], evening: [SzProposedHabit]) {
+        let gaining = goal == .leanBulk || goal == .bulk          // the kitchen does not close on a surplus
+        let evening = gaining ? eveningCore.filter { $0 != "last_meal_before" } : eveningCore
+        return (merge(existing.first { $0.daypart == "MORNING" }, core: morningCore),
+                merge(existing.first { $0.daypart == "EVENING" }, core: evening))
+    }
+
+    private static func merge(_ chain: SzChainView?, core: [String]) -> [SzProposedHabit] {
+        let have = chain?.habits ?? []
+        var out = have.map { SzProposedHabit(metric: $0.derived ? $0.metric : "manual", title: $0.title, isNew: false) }
+        let present = Set(have.filter(\.derived).map(\.metric))
+        for m in core where !present.contains(m) && out.count < HabitChains.cap {
+            out.append(SzProposedHabit(metric: m, title: name(m), isNew: true))
+        }
+        return out
+    }
+
+    static func name(_ metric: String) -> String {
+        SzDraftTick.derivedNames.first { $0.metric == metric }?.name ?? metric
+    }
+}
