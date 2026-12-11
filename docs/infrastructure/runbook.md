@@ -208,6 +208,11 @@ kubectl port-forward -n monitoring svc/vmalert-vm 8080:8080
 curl -s http://localhost:8080/api/v1/rules | jq .
 ```
 
+**Daily health report (mezo-r36n9.385):** `scripts/napi-jelentes/` builds the 09:00 „Napi állapot” PDF from
+read-only DB queries and LogsQL through the service proxy
+(`kubectl get --raw /api/v1/namespaces/monitoring/services/vlsingle-vm:9428/proxy/select/logsql/query?query=…`) —
+handy for ad-hoc LogsQL without a port-forward. See its README.
+
 **Query logs (Grafana Explore, datasource "VictoriaLogs (DS)"):** vlagent ships the ECS
 JSON body as `_msg`, so every LogsQL query needs `| unpack_json` before filtering on a JSON
 field, e.g.:

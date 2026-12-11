@@ -3562,5 +3562,18 @@
     "valasztas": "Saját Szokások szoba, a Ma oldalon a két lánc telő köre és megbocsátó sorozata (hetente egy kihagyás elengedve), szokás-láncolás varázsló (Miután… pici tett… ünneplés), lánconként legfeljebb 5 szokás, emlékeztető lánconként, a Rutin-varázslóban „Láncaid” lépés, a „Megtartom” kísérletből szokás lesz. Pontok és szintek nincsenek.",
     "miert": "A tulajdonos: „nekem a habit stacking tetszik nagyon”, „reggeli rutin és esti rutin szerintem a két fő”, ez „együtt tud működni a Rutin résszel”; játékosság: „telő kör és sorozat számláló”; hely: „C, mehet”; a tervre: „Igen, mehet”.",
     "kovetkezmeny": "Három szeletben épül; előbb szimulátoros minta. A régi 16 webes szokást egyenként átnézzük, a törlés csak a jóváhagyásával."
+  },
+  "d-2026-12-11-napi-allapot": {
+    "cim": "Napi állapotjelentés: ezen a Macen készül, PDF a Notionbe",
+    "datum": "2026-12-11",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Minden reggel 9-kor a Mac ütemezett feladata elkészít egy színes, részletes PDF-et az éles adatokból (csak olvasás), példákkal minden részben; a Notion „Napi állapot” táblájába kerül egy sor a nappal, a PDF-fel és Claude rövid összefoglalójával.",
+    "miert": "A tulajdonos látni akarja, hogy a Boop és az AI működik-e és mennyibe kerül. A felhő nem éri el az éles adatbázist; a szerveres változat sokkal több munka lett volna. A tulajdonos: „Mac + Notion mehet”, „pdf-et kérek… példák kellenek mindenhova”, „tegyünk az elejére egy szép színes részletes összesítőt”.",
+    "kovetkezmeny": "Új költség nincs (előfizetés). Csak akkor fut, ha a Mac ébren van és a Claude app nyitva; különben a következő indításkor pótolja. A példaszövegekben minden szám takarva, egészségadat nem kerül a jelentésbe."
   }
 }
