@@ -2830,5 +2830,20 @@
     ],
     "mi_valtozott": "A Boop szakértői lap festett éggel, a hét szakértő ikonjával és lapozható, teljes szélességű kártyákkal mutatja a kísérletet, a jóslatokat, a mérleget és a véleményeket. A Ma oldalon a Szakértők sor végén mindig látszik, hol tart a dolog: adatra vár, vagy holnap reggel érkezik az első kísérlet és jóslat. Tanulási szünet alatt nem ígér semmit.",
     "verzio": "3.94.0"
+  },
+  "abb0db988": {
+    "cim": "A belépés használat közben magától megújul",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.381"
+    ],
+    "mi_valtozott": "Aktív használat mellett a belépés soha nem jár le: a szerver naponta egyszer friss, újabb 30 napos belépőjegyet ad, a telefon eltárolja. Ha mégis lejár, az app a belépő képernyőt hozza „Lejárt a belépésed” üzenettel — eddig ilyenkor tévesen „Nem érem el a szervert” jött, és nem lehetett újra belépni."
   }
 }
