@@ -5572,7 +5572,7 @@
     },
     "kezikonyv:10-ai/szakertok": {
       "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
-      "hash": "06f3ed629c81"
+      "hash": "7024dee3d8af"
     },
     "kiadasok:0b77e50ff": {
       "page_id": "4328968e-752b-81bf-ae75-dc8c95bded27",
@@ -5620,7 +5620,7 @@
     },
     "jegyek:mezo-r36n9.377": {
       "page_id": "4338968e-752b-810d-ae3e-c8f9c4c5d20d",
-      "hash": "fee3bb3984f4"
+      "hash": "d43c88f97fc6"
     },
     "jegyek:mezo-r36n9.376": {
       "page_id": "4338968e-752b-8178-bc9f-e2927499118d",
@@ -5644,7 +5644,11 @@
     },
     "kiadasok:ef2256f50": {
       "page_id": "4338968e-752b-81b9-ac5a-f750d87b5ed3",
-      "hash": "479305d58bfd"
+      "hash": "0167a4154075"
+    },
+    "kiadasok:35a9ccf63": {
+      "page_id": "4338968e-752b-81d8-a033-f775cf69f324",
+      "hash": "f3c7d0fafdf6"
     }
   }
 }
