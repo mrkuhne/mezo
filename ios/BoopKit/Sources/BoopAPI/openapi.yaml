@@ -39523,6 +39523,14 @@ components:
           $ref: '#/components/schemas/SzakertokAsk'
         dataStatus:
           $ref: '#/components/schemas/SzakertokDataStatus'
+        ready:
+          type: boolean
+          description: >-
+            WAITING only: true = enough data, the daily job proposes the first
+            experiment and prediction at its next run (title „Boop · holnap
+            reggel érkezik” / „Boop · ma reggel érkezik”, value = the headline);
+            false = still waiting for data (value „2/4”). Older apps treat it as
+            the waiting card.
     SzakertokDataStatus:
       type: object
       description: >-
@@ -39626,6 +39634,45 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SzakertokOpinion'
+        predictions:
+          type: array
+          description: >-
+            The experts' pending predictions (soonest deadline first), then the
+            last resolved ones (newest first).
+          items:
+            $ref: '#/components/schemas/SzakertokPrediction'
+    SzakertokPrediction:
+      type: object
+      required:
+        - id
+        - expertKey
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        expertKey:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - hit
+            - miss
+        sentence:
+          type: string
+          description: the prediction in one sentence
+        value:
+          type: string
+          description: 'the threshold, e.g. „< 6,5”'
+        metricLabel:
+          type: string
+          description: 'what the threshold counts, e.g. „óra alvás”'
+        note:
+          type: string
+          description: >-
+            pending: when it turns out („Holnapután reggel kiderül.”); resolved:
+            what was measured
     SzakertokOpinion:
       type: object
       required:

@@ -90,4 +90,19 @@ struct SzakertokWireTests {
         #expect(page.dataStatus?.needed == 4)
         #expect(try JSONDecoder().decode(SzakertokPageData.self, from: Data(#"{"available":true}"#.utf8)).dataStatus == nil)
     }
+
+    @Test func testDecode_readyCard_pagePredictionsAndClosedMeans() throws {
+        let today = try JSONDecoder().decode(SzakertokToday.self, from: Data(#"{"available":true,"day":"2026-12-11","cards":[{"kind":"WAITING","expertKey":"boop","answered":false,"ready":true,"value":"Az első kísérlet és jóslat úton van"},{"kind":"WAITING","expertKey":"boop"}]}"#.utf8))
+        #expect(today.cards.map(\.ready) == [true, false])
+        let json = """
+        {"available":true,"closed":[{"id":"e1","expertKey":"edzo","title":"Séta","totalDays":14,"yesMean":7.4,"noMean":6.6}],
+         "predictions":[{"id":"p1","expertKey":"edzo","status":"pending","value":"< 6","metricLabel":"óra alvás","note":"Holnap reggel kiderül."},
+                        {"id":"p2","expertKey":"doki","status":"hit"},{"id":"p3","expertKey":"doki","status":"maybe"},{"expertKey":"doki","status":"miss"}]}
+        """
+        let page = try JSONDecoder().decode(SzakertokPageData.self, from: Data(json.utf8))
+        #expect(page.closed.first?.yesMean == 7.4 && page.closed.first?.noMean == 6.6)
+        #expect(page.predictions.map(\.id) == ["p1", "p2"])
+        #expect(page.predictions.first?.status == .pending && page.predictions.first?.value == "< 6")
+        #expect(try JSONDecoder().decode(SzakertokPageData.self, from: Data(#"{"available":true}"#.utf8)).predictions.isEmpty)
+    }
 }

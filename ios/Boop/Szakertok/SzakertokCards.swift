@@ -186,18 +186,27 @@ struct SzHitDots: View {
 struct SzDataBars: View {
     let status: SzDataStatus
     let expert: SzExpertKey
+    /// The ready card: only the values that reached the need, each full with a check (an unreached value is left out
+    /// rather than drawn full).
+    var readyOnly = false
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var shown: [SzDataMetric] { readyOnly ? status.metrics.filter { $0.covered >= status.needed } : status.metrics }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(status.metrics) { m in
+            ForEach(shown) { m in
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                           : AnyLayout(HStackLayout(spacing: 10))
                 layout {
                     Text(m.label).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
                         .frame(minWidth: typeSize.isAccessibilitySize ? 0 : 92, alignment: .leading)
                     bar(m)
-                    Text("\(m.covered)/\(status.needed)").font(.footnote.weight(.medium)).monospacedDigit().foregroundStyle(VK.ink2)
+                    if m.covered >= status.needed {
+                        Image(systemName: "checkmark.circle.fill").font(.footnote.weight(.bold)).foregroundStyle(expert.light)
+                    } else {
+                        Text("\(m.covered)/\(status.needed)").font(.footnote.weight(.medium)).monospacedDigit().foregroundStyle(VK.ink2)
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(m.spoken(needed: status.needed))
@@ -214,6 +223,68 @@ struct SzDataBars: View {
             }
         }
         .frame(height: 8).frame(maxWidth: .infinity)
+    }
+}
+
+/// The frame every Szakértők scene shares (the Ma row and the page): the expert's painted sky with its glossy object
+/// top right, placed like the Heti tanulás target, rounded and hairlined.
+struct SzSceneCard<Content: View>: View {
+    let expert: SzExpertKey
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) { content() }
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background { SzSky(expert: expert) }
+            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
+            .accessibilityElement(children: .contain)
+    }
+}
+
+/// The expert's painted sky: its 3 × 3 mesh, a glow and the glossy object in the top right corner.
+struct SzSky: View {
+    let expert: SzExpertKey
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            MeshGradient(width: 3, height: 3, points: [
+                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
+            ], colors: expert.sky)
+            Circle().fill(expert.hue.opacity(0.35)).frame(width: 220).blur(radius: 60).offset(x: 60, y: -20)
+            Image(expert.art).resizable().scaledToFit().frame(width: 130, height: 130)
+                .rotationEffect(.degrees(-8)).shadow(color: expert.hue.opacity(0.5), radius: 30)
+                .offset(x: 30, y: 26)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A scene's second line under the big value, clear of the object's corner.
+struct SzSubtitle: View {
+    let text: String
+    var body: some View {
+        Text(text).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).minimumScaleFactor(0.6)
+            .padding(.trailing, 64).layoutPriority(-1)
+    }
+}
+
+/// A scene's quiet sentence.
+struct SzNote: View {
+    let text: String
+    var body: some View {
+        Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// A big headline in place of a number („Az első kísérlet és jóslat úton van”).
+struct SzHeadline: View {
+    let text: String
+    var body: some View {
+        Text(text).font(.system(.title, design: .rounded).weight(.bold)).foregroundStyle(VK.ink)
+            .minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4).padding(.trailing, 64)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -235,33 +306,11 @@ struct SzCardView: View {
     private var expert: SzExpertKey { card.expert }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) { content }
-            .padding(20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background { sky }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
-            .accessibilityElement(children: .contain)
+        SzSceneCard(expert: expert) { content }
             .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2), value: card.answered)
     }
 
-    /// The expert's painted sky with its glossy object top right, placed like the Heti tanulás target.
-    private var sky: some View {
-        ZStack(alignment: .topTrailing) {
-            MeshGradient(width: 3, height: 3, points: [
-                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
-            ], colors: expert.sky)
-            Circle().fill(expert.hue.opacity(0.35)).frame(width: 220).blur(radius: 60).offset(x: 60, y: -20)
-            Image(expert.art).resizable().scaledToFit().frame(width: 130, height: 130)
-                .rotationEffect(.degrees(-8)).shadow(color: expert.hue.opacity(0.5), radius: 30)
-                .offset(x: 30, y: 26)
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func note(_ t: String) -> some View {
-        Text(t).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-    }
+    private func note(_ t: String) -> some View { SzNote(text: t) }
 
     @ViewBuilder private var content: some View {
         switch card.kind {
@@ -278,10 +327,7 @@ struct SzCardView: View {
 
     // MARK: Experiment kinds
 
-    private func subtitle(_ t: String) -> some View {
-        Text(t).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).minimumScaleFactor(0.6)
-            .padding(.trailing, 64).layoutPriority(-1)
-    }
+    private func subtitle(_ t: String) -> some View { SzSubtitle(text: t) }
 
     /// Two answers: a white and a dark button side by side when they fit, stacked when they do not.
     @ViewBuilder private func pair(_ first: (String, String, () -> Void), _ second: (String, String, () -> Void)) -> some View {
@@ -415,8 +461,22 @@ struct SzCardView: View {
 
     // MARK: Waiting
 
-    /// „Boop · a kísérlet és a jóslat adatra vár” + the big „2/4 nap”, one sentence and a bar per measured value.
+    /// „Boop · a kísérlet és a jóslat adatra vár” + the big „2/4 nap”, one sentence and a bar per measured value. Once
+    /// the data is enough (`ready`): „Boop · holnap reggel érkezik”, the headline, when it comes, the values that are
+    /// ready (all full, checked) and no button.
     @ViewBuilder private var waiting: some View {
+        if card.ready {
+            SzHeader(labels: [card.title ?? "Boop · holnap reggel érkezik"])
+            SzHeadline(text: card.value ?? "Az első kísérlet és jóslat úton van")
+            if let body = card.body { note(body) }
+            Spacer(minLength: 0)
+            if let status = card.dataStatus { SzDataBars(status: status, expert: expert, readyOnly: true) }
+        } else {
+            waitingForData
+        }
+    }
+
+    @ViewBuilder private var waitingForData: some View {
         SzHeader(labels: [card.title ?? "Boop · a kísérlet és a jóslat adatra vár"])
         SzBig(value: card.value ?? "", unit: "nap")
         if let body = card.body { note(body) }

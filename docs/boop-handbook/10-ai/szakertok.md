@@ -15,7 +15,7 @@ valami rólad („Boop · a Táplálkozód szerint”). Mind a **hét szakértő
 - **Napi egy kérdés:** egy vélemény, amit a szakértők írtak rólad, három gombbal: **Így van · Már nem igaz · Nem tudom**.
   Utána „Rögzítve” látszik. Egy vélemény legfeljebb 60 naponta kerül elő újra, érzékeny vélemény sosem.
 - **Ha nincs új hír:** ha már van kiértékelt jóslat, a legtöbbet jósló szakértő mérlege („Edző mérlege: 4/5 bejött”, az utolsó 5 pöttyel); különben „Hét szakértő figyel rád”. Innen a teljes oldal egy gombnyomás.
-- **Boop szakértői oldal:** a sor címére nyomva nyílik. Fent a hét szakértő, alatta a mérleg szakértőnként (pöttyök, „12-ből 9”), majd a **mostani véleményeik rólad**, mindegyiken Így van / Már nem igaz.
+- **Boop szakértői oldal:** a sor címére nyomva nyílik. Nem lista, hanem egy történet (2026-12-11 áttervezve): fent festett égbolt a hét szakértő fényes gömbjével és egy összegző sorral (például „1 futó kísérlet · 2 jóslat vár · 20 vélemény”). Alatta négy lapozható, teljes szélességű kártyasor, ugyanolyan kártyákkal, mint a Ma soron: **Kísérlet** (a futó kísérlet 6/14 nappal és pöttyökkel, vagy az állapotkártya, utána minden lezárt kísérlet „7,4 vs 6,6”-tal és Megtartottad / Elengedted jelzéssel), **Jóslatok** (a függő jóslatok határidővel, a kiértékeltek Bejött / Nem jött be felirattal), **Mérleg** (szakértőnként egy kártya: „9/12 bejött”, az utolsó 10 pötty, százalék csak 10 jóslattól) és **Véleményeik rólad** (szakértőnként sorban, mindegyiken Így van / Már nem igaz / Nem tudom). Ahol még nincs semmi, egy nyugodt kártya mondja meg, mi jön ide.
 - Ha nincs prémium fiók, vagy a szakértők még nem írtak semmit, a sor el van rejtve.
 - Kapcsolat nélkül is megnyomhatod: a válasz a telefonon marad, és később elmegy.
 
@@ -61,4 +61,4 @@ Egyelőre nincs tervezve több.
 Értesítés semmiről, ami itt születik; egyszerre több kísérlet; a Szkeptikus külön megjelenése.
 
 ## Amikor még kevés az adat
-Kísérlet és jóslat csak akkor indul, ha az alvás, az alvásminőség vagy az energia két hétből legalább 4 napra megvan. Amíg ez nincs meg, a Szakértők sor utolsó kártyája megmondja: „a kísérlet és a jóslat adatra vár”, mutatja a legtöbb napot (például 2/4), és a reggeli kérdés kitöltésére visz. Az oldalon is áll egy rövid sor erről.
+Kísérlet és jóslat csak akkor indul, ha az alvás, az alvásminőség vagy az energia két hétből legalább 4 napra megvan. Amíg ez nincs meg, a Szakértők sor utolsó kártyája megmondja: „a kísérlet és a jóslat adatra vár”, mutatja a legtöbb napot (például 2/4), és a reggeli kérdés kitöltésére visz. Amint megvan, ugyanez a kártya átvált: „Boop · holnap reggel érkezik — Az első kísérlet és jóslat úton van”, és megmondja, hogy reggel 6 óra körül egy szakértő javasol egy kéthetes kísérletet és tesz egy jóslatot (hajnali 5:40 előtt „ma reggel”). Így sosem marad üresen a sor, amíg nem fut kísérlet és nincs függő jóslat. Az oldal Kísérlet sorában ugyanez a kártya áll.

@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.SzakertokDataMetric;
 import io.mrkuhne.mezo.api.dto.SzakertokDataStatus;
 import io.mrkuhne.mezo.api.dto.SzakertokOpinion;
 import io.mrkuhne.mezo.api.dto.SzakertokPage;
+import io.mrkuhne.mezo.api.dto.SzakertokPrediction;
 import io.mrkuhne.mezo.api.dto.SzakertokRecord;
 import io.mrkuhne.mezo.api.dto.SzakertokToday;
 import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
@@ -57,6 +58,8 @@ public class SzakertokFeedService {
     static final int REASK_GAP_DAYS = 60;
     private static final int PAGE_OPINIONS = 20;
     private static final int PAGE_CLOSED = 10;
+    /** The page lists this many resolved predictions (newest first) after the pending ones. */
+    private static final int PAGE_RESOLVED = 10;
     /** A resolved prediction is told on Ma for this many days after it resolved. */
     private static final int RESULT_WINDOW_DAYS = 7;
     /** The expert key of cards no single expert owns (the quiet fallback) — the client draws Boop's own sky for it. */
@@ -67,6 +70,7 @@ public class SzakertokFeedService {
     private final CharacterSzakertokDayRepository days;
     private final SzakertokRecordService records;
     private final PredictionRepository predictions;
+    private final io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
     private final io.mrkuhne.mezo.feature.character.config.SzakertokProperties properties;
     /** Absent when the companion or proactive switch is off — then there are no experiments, only opinions. */
     private final ObjectProvider<CouncilExperimentService> experimentService;
@@ -102,7 +106,7 @@ public class SzakertokFeedService {
         if (cards.isEmpty()) {
             cards.add(recordCard(owner, active.size()));
         }
-        waitingCard(owner, day).ifPresent(cards::add);
+        statusCard(owner, day, now).ifPresent(cards::add);
         return SzakertokToday.builder().available(true).day(day).cards(cards).build();
     }
 
@@ -120,7 +124,43 @@ public class SzakertokFeedService {
                 .records(records.records(owner).stream().map(SzakertokFeedService::toRecordDto).toList())
                 .opinions(opinions.stream().limit(PAGE_OPINIONS).map(c -> SzakertokOpinion.builder()
                         .claimId(c.getId()).expertKey(c.getProposedBy()).text(c.getText()).build()).toList())
+                .predictions(available ? pagePredictions(owner, LocalDate.now(ZONE)) : List.of())
                 .build();
+    }
+
+    /** The experts' pending predictions (soonest deadline first), then the last resolved ones (newest first). */
+    private List<SzakertokPrediction> pagePredictions(UUID owner, LocalDate today) {
+        List<SzakertokPrediction> out = new ArrayList<>();
+        predictions.findByCreatedByAndExpertKeyIsNotNullAndStatusInOrderByResolvedAtAsc(owner,
+                        List.of(PredictionEntity.STATUS_PENDING)).stream()
+                .filter(p -> SzakertokCatalog.shown(p.getExpertKey()) && p.getValidTo() != null)
+                .sorted(Comparator.comparing(PredictionEntity::getValidTo))
+                .forEach(p -> out.add(predictionDto(p, SzakertokPrediction.StatusEnum.PENDING, deadline(p.getValidTo(), today))));
+        List<PredictionEntity> resolved = records.resolved(owner).stream()
+                .filter(p -> SzakertokCatalog.shown(p.getExpertKey())).toList();
+        for (int i = resolved.size() - 1; i >= Math.max(0, resolved.size() - PAGE_RESOLVED); i--) {
+            PredictionEntity p = resolved.get(i);
+            boolean hit = PredictionEntity.STATUS_VALIDATED.equals(p.getStatus());
+            out.add(predictionDto(p, hit ? SzakertokPrediction.StatusEnum.HIT : SzakertokPrediction.StatusEnum.MISS, p.getActual()));
+        }
+        return out;
+    }
+
+    private static SzakertokPrediction predictionDto(PredictionEntity p, SzakertokPrediction.StatusEnum status, String note) {
+        return SzakertokPrediction.builder()
+                .id(p.getId())
+                .expertKey(p.getExpertKey())
+                .status(status)
+                .sentence(p.getBasis())
+                .value(p.getTargetValue() == null ? null : threshold(p))
+                .metricLabel(p.getMetricKey() == null ? null : unitLabel(p.getMetricKey()))
+                .note(note)
+                .build();
+    }
+
+    /** „< 6,5” — the comparison and the threshold. */
+    private static String threshold(PredictionEntity p) {
+        return (PredictionEntity.OP_LT.equals(p.getTargetOp()) ? "<" : ">") + " " + plain(p.getTargetValue());
     }
 
     private Optional<SzakertokProposer.DataStatus> dataStatus(UUID owner, LocalDate day) {
@@ -145,29 +185,55 @@ public class SzakertokFeedService {
     }
 
     /**
-     * The last card, never stored and not part of the one-card pick: nothing can start (no value has enough data), no
-     * experiment runs, is offered or waits for a decision, and no expert prediction is pending — so the owner can see why.
+     * The last card, never stored and not part of the one-card pick. Shown while no experiment runs, is offered or waits
+     * for a decision, and no expert prediction is pending — so the owner always sees what comes next (owner feedback
+     * 2026-12-11): WAITING while no measured value has enough data, and the same kind with {@code ready} once one has —
+     * the daily job proposes at its next run („holnap reggel”, or „ma reggel” before the job time).
      */
-    private Optional<SzakertokCard> waitingCard(UUID owner, LocalDate day) {
+    private Optional<SzakertokCard> statusCard(UUID owner, LocalDate day, Instant now) {
         Optional<CouncilExperimentService> c = experiments();
         if (c.isEmpty() || c.get().active(owner).isPresent() || c.get().offer(owner).isPresent()
                 || c.get().undecidedResult(owner).isPresent()
-                || predictions.existsByCreatedByAndExpertKeyIsNotNullAndStatus(owner, PredictionEntity.STATUS_PENDING)) {
+                || predictions.existsByCreatedByAndExpertKeyIsNotNullAndStatus(owner, PredictionEntity.STATUS_PENDING)
+                // „Most ne tanulj”: the daily job proposes nothing during a pause, so the card promises nothing either
+                || learningPause.current(owner).paused()) {
             return Optional.empty();
         }
-        return dataStatus(owner, day).filter(SzakertokProposer.DataStatus::waiting).map(s -> {
-            SzakertokDataMetric best = toDto(s).getMetrics().stream()
+        return dataStatus(owner, day).map(s -> {
+            SzakertokDataStatus dto = toDto(s);
+            if (!s.waiting()) {
+                boolean first = c.get().closed(owner, 1).isEmpty() && records.resolved(owner).isEmpty();
+                boolean thisMorning = now.isBefore(day.atTime(jobTime()).atZone(ZONE).toInstant());
+                return SzakertokCard.builder()
+                        .kind(SzakertokCard.KindEnum.WAITING)
+                        .ready(true)
+                        .expertKey(BOOP)
+                        .answered(false)
+                        .title("Boop · " + (thisMorning ? "ma" : "holnap") + " reggel érkezik")
+                        .value(first ? "Az első kísérlet és jóslat úton van" : "Új kísérlet és jóslat úton van")
+                        .body(readyText(thisMorning))
+                        .dataStatus(dto)
+                        .build();
+            }
+            SzakertokDataMetric best = dto.getMetrics().stream()
                     .max(Comparator.comparingInt(SzakertokDataMetric::getCovered)).orElseThrow();
             return SzakertokCard.builder()
                     .kind(SzakertokCard.KindEnum.WAITING)
+                    .ready(false)
                     .expertKey(BOOP)
                     .answered(false)
                     .title("Boop · a kísérlet és a jóslat adatra vár")
                     .value(s.best() + "/" + s.needed())
                     .body(waitingText(s.needed(), s.best(), best.getLabel()))
-                    .dataStatus(toDto(s))
+                    .dataStatus(dto)
                     .build();
         });
+    }
+
+    /** „Holnap reggel 6 óra körül egy szakértő javasol egy kéthetes kísérletet, és tesz egy jóslatot.” */
+    static String readyText(boolean thisMorning) {
+        return (thisMorning ? "Ma" : "Holnap") + " reggel 6 óra körül egy szakértő javasol egy kéthetes kísérletet, "
+                + "és tesz egy jóslatot.";
     }
 
     /** „Két hétből legalább 4 napnyi alvás vagy reggeli kérdés kell. Most a legtöbb: 2 nap alvás.” */

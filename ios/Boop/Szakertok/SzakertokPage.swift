@@ -2,12 +2,14 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// „Boop szakértői” (mezo-r36n9.362): who watches him, the running and closed experiments, each expert's record, what
-/// they think of him now. S2 fills the experiment sections; the records stay empty until the first prediction resolves.
+/// „Boop szakértői” (mezo-r36n9.362), redesigned after the owner's phone walk 2026-12-11 („a dumped list”): one screen of
+/// story in the Napkelte canon instead of grey rows. A painted-sky hero with the seven glossy experts and one summary
+/// line, then four full-width scene carousels built from the Ma row's own scene frame — Kísérlet (the running one or
+/// the status card, then each closed one), Jóslatok, Mérleg (one scene per expert) and Véleményeik rólad (the Ma
+/// confirm card, ordered by expert). Every carousel folds to a stack at the accessibility sizes (VKSceneCarousel).
 struct SzakertokPage: View {
     let store: SzakertokStore
     let onClose: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var page: SzakertokPageData? { store.page }
@@ -15,38 +17,50 @@ struct SzakertokPage: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 28) {
+                VStack(spacing: 30) {
                     hero.id("top")
-                    VStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: 30) {
                         if page == nil && store.pageState == .failed {
                             retryRow
                         } else if let page, page.available {
-                            if let running = page.running {
-                                section("Futó kísérlet") { runningCard(running) }.id("futo")
-                            } else if let status = page.dataStatus, status.waiting {
-                                section("Futó kísérlet") { waitingLine(status) }.id("futo")
+                            section("Kísérlet", eyebrow: "Két hétig próbáljuk, utána mérjük") {
+                                VKSceneCarousel(items: experimentScenes(page), height: 380, fullBleed: true) { scene($0) }
                             }
-                            if !page.closed.isEmpty {
-                                section("Lezárt kísérletek") {
-                                    VStack(spacing: 10) { ForEach(page.closed) { closedRow($0) } }
-                                }
-                                .id("lezart")
+                            .id("futo")
+                            section("Jóslatok", eyebrow: "Amit mondanak, azt megmérjük") {
+                                VKSceneCarousel(items: predictionScenes(page), height: height(predictions: page.predictions),
+                                                fullBleed: true) { scene($0) }
                             }
-                            section("Mérleg szakértőnként") {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    if page.records.isEmpty, let status = page.dataStatus, status.waiting { waitingLine(status) }
-                                    records(page.records)
+                            .id("joslat")
+                            section("Mérleg", eyebrow: "Ki hányszor talált") {
+                                VKSceneCarousel(items: recordScenes(page), height: 290, fullBleed: true) { scene($0) }
+                                if !page.records.isEmpty {
+                                    Text("Százalékot csak 10 jóslat után mutatok — addig túl kevés, hogy számítson.")
+                                        .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+                                        .padding(.horizontal, 4)
                                 }
-                            }.id("merleg")
-                            section("Mostani véleményeik rólad") { opinions(page.opinions) }.id("velemeny")
+                            }
+                            .id("merleg")
+                            section("Véleményeik rólad", eyebrow: "\(page.opinions.count) vélemény") {
+                                opinions(page.opinions)
+                            }
+                            .id("velemeny")
                             if store.pageState == .failed || store.pageState == .offline { retryRow }
                         } else if page != nil {
-                            Text("A szakértők még nem írtak rólad.").font(.body).foregroundStyle(VK.ink2).padding(.horizontal, 4)
+                            SzSceneCard(expert: .boop) {
+                                calm(label: "Boop · még csendben figyelnek",
+                                     headline: "A szakértők még nem írtak rólad",
+                                     body: "Ha Boop elég mindent lát a napjaidból, a hét szakértő itt mondja el, mit gondol rólad, és kísérleteket javasol.")
+                            }
+                            .frame(minHeight: 300)
+                            .id("ures")
+                        } else {
+                            loadingScenes
                         }
                     }
                     .padding(.horizontal, 16)
                 }
-                .padding(.bottom, 40)
+                .padding(.bottom, 48)
             }
             .scrollIndicators(.hidden)
             #if DEBUG
@@ -61,6 +75,19 @@ struct SzakertokPage: View {
         .task { await store.loadPage() }
     }
 
+    // MARK: Hero
+
+    private var summary: String? {
+        guard let page, page.available else { return nil }
+        var parts: [String] = []
+        if page.running != nil { parts.append("1 futó kísérlet") }
+        else if statusCard(page)?.ready == true { parts.append("kísérlet úton") }
+        let pending = page.predictions.filter { $0.status == .pending }.count
+        if pending > 0 { parts.append("\(pending) jóslat vár") }
+        if !page.opinions.isEmpty { parts.append("\(page.opinions.count) vélemény") }
+        return parts.isEmpty ? "Még csendben figyelnek" : parts.joined(separator: " · ")
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
             KVBackButton(onClose: onClose)
@@ -68,18 +95,14 @@ struct SzakertokPage: View {
             Text("Hét szakértő figyel rád").font(.system(size: 34, weight: .bold)).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text("Boop velük gondolkodik. Amit jósolnak, azt utána meg is mérjük.")
-                .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-            NKFlowRow(spacing: 10, rowSpacing: 10) {
-                ForEach(SzExpertKey.council) { e in
-                    HStack(spacing: 6) {
-                        SzExpertOrb(expert: e, size: 30)
-                        Text(e.name).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
-                    }
-                    .padding(.trailing, 10).padding(4)
-                    .background(Color.white.opacity(0.08), in: .capsule)
-                    .accessibilityElement(children: .combine)
+            SzCouncilArc()
+                .padding(.vertical, 6)
+            VStack(alignment: .leading, spacing: 6) {
+                if let summary {
+                    Text(summary).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                 }
+                Text("Boop velük gondolkodik. Amit jósolnak, azt utána meg is mérjük.")
+                    .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 28)
@@ -87,131 +110,237 @@ struct SzakertokPage: View {
         .background { VKHeroPanel(tone: .alvas) }
     }
 
-    private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+    private func section<C: View>(_ title: String, eyebrow: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.title3.weight(.bold)).foregroundStyle(VK.ink).padding(.horizontal, 4)
-                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.title3.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                Text(eyebrow).font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 4)
             content()
         }
     }
 
-    // MARK: Experiments
+    // MARK: Scenes
 
-    /// One calm line: nothing starts until a measured value has enough days (the same fact the Ma card draws).
-    private func waitingLine(_ status: SzDataStatus) -> some View {
-        Label(status.line, systemImage: "hourglass").font(.subheadline).foregroundStyle(VK.ink2)
-            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
-            .accessibilityElement(children: .combine)
-    }
+    /// One page scene: a Ma card (status, opinion) or a page-only scene in the same frame.
+    private enum Scene: Identifiable {
+        case card(SzCardData)
+        case running(SzExperimentData)
+        case closed(SzExperimentData)
+        case prediction(SzPredictionData)
+        case record(SzRecordData)
+        case calm(id: String, label: String, headline: String, body: String)
 
-    /// The running experiment: whose it is, what it measures, the 14 dots. Answered on Ma, so nothing to tap here.
-    private func runningCard(_ e: SzExperimentData) -> some View {
-        let x = e.expert
-        return VKCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 14) {
-                    SzExpertOrb(expert: x, size: 40)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(e.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                        Text("\(x.name) · \(e.dayIndex ?? 0). nap a \(e.totalDays)-ból")
-                            .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                        if let m = e.metricLabel {
-                            Label("Mérjük: \(m)", systemImage: "chart.line.uptrend.xyaxis").font(.footnote.weight(.medium))
-                                .foregroundStyle(VK.ink3)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                SzDayDots(days: e.days, expert: x)
+        var id: String {
+            switch self {
+            case .card(let c): "card|\(c.id)"
+            case .running(let e): "run|\(e.id)"
+            case .closed(let e): "closed|\(e.id)"
+            case .prediction(let p): "pred|\(p.id)"
+            case .record(let r): "rec|\(r.id)"
+            case .calm(let id, _, _, _): "calm|\(id)"
             }
         }
-        .accessibilityElement(children: .contain)
     }
 
-    private func closedRow(_ e: SzExperimentData) -> some View {
+    /// The status card of Ma (waiting / ready) when the row has it; else one drawn from the page's data status.
+    private func statusCard(_ page: SzakertokPageData) -> SzCardData? {
+        guard page.running == nil else { return nil }
+        if let c = store.today?.cards.first(where: { $0.kind == .waiting }) { return c }
+        guard let s = page.dataStatus, s.waiting else { return nil }
+        let best = s.metrics.max { $0.covered < $1.covered }
+        return SzCardData(kind: .waiting, expertKey: "boop", title: "Boop · a kísérlet és a jóslat adatra vár",
+                          body: s.line, value: "\(best?.covered ?? 0)/\(s.needed)", dataStatus: s)
+    }
+
+    private func experimentScenes(_ page: SzakertokPageData) -> [Scene] {
+        var out: [Scene] = []
+        if let r = page.running { out.append(.running(r)) }
+        else if let c = statusCard(page) { out.append(.card(c)) }
+        out += page.closed.map { .closed($0) }
+        if out.isEmpty {
+            out.append(.calm(id: "kiserlet", label: "Boop · még nincs kísérlet",
+                             headline: "Még nem próbáltunk ki semmit",
+                             body: "Ha egy szakértő javasol egy kéthetes kísérletet, a Ma oldalon kérdezlek, és itt követed."))
+        }
+        return out
+    }
+
+    private func predictionScenes(_ page: SzakertokPageData) -> [Scene] {
+        if page.predictions.isEmpty {
+            return [.calm(id: "joslat", label: "Boop · még nincs jóslat", headline: "Még senki nem jósolt",
+                          body: "Ha egy szakértő megjósol valamit a napjaidról, itt látod, és amikor kiderül, megmérjük, bejött-e.")]
+        }
+        return page.predictions.map { .prediction($0) }
+    }
+
+    private func recordScenes(_ page: SzakertokPageData) -> [Scene] {
+        if page.records.isEmpty {
+            return [.calm(id: "merleg", label: "Boop · mérleg", headline: "Még nincs kiértékelt jóslat",
+                          body: "Ha lesz, itt látod, melyik szakértő hányszor talált.")]
+        }
+        return page.records.map { .record($0) }
+    }
+
+    private func height(predictions: [SzPredictionData]) -> CGFloat {
+        predictions.contains { ($0.sentence?.count ?? 0) > 90 } ? 400 : 350
+    }
+
+    @ViewBuilder private func scene(_ s: Scene) -> some View {
+        Group {
+            switch s {
+            case .card(let c): SzCardView(card: c)
+            case .running(let e): SzSceneCard(expert: e.expert) { running(e) }
+            case .closed(let e): SzSceneCard(expert: e.expert) { closed(e) }
+            case .prediction(let p): SzSceneCard(expert: p.expert) { prediction(p) }
+            case .record(let r): SzSceneCard(expert: r.expert) { record(r) }
+            case .calm(_, let label, let headline, let body):
+                SzSceneCard(expert: .boop) { calm(label: label, headline: headline, body: body) }
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder private func calm(label: String, headline: String, body: String) -> some View {
+        SzHeader(labels: [label])
+        SzHeadline(text: headline)
+        SzNote(text: body)
+        Spacer(minLength: 0)
+        HStack(spacing: -8) { ForEach(SzExpertKey.council) { SzExpertOrb(expert: $0, size: 30) } }
+            .accessibilityHidden(true)
+    }
+
+    /// The running experiment: whose it is, the big „6/14 nap”, what it measures, the 14 dots. Answered on Ma.
+    @ViewBuilder private func running(_ e: SzExperimentData) -> some View {
+        let x = e.expert
+        SzHeader(labels: ["Futó kísérlet · \(x.name)"])
+        SzBig(value: "\(e.dayIndex ?? 0)/\(e.totalDays)", unit: "nap")
+            .accessibilityLabel("\(e.dayIndex ?? 0). nap a \(e.totalDays)-ból")
+        SzSubtitle(text: e.title)
+        SzDayDots(days: e.days, expert: x)
+        Spacer(minLength: 0)
+        if let m = e.metricLabel {
+            Label("Mérjük: \(m)", systemImage: "chart.line.uptrend.xyaxis").font(.subheadline.weight(.medium))
+                .foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        Label("A napi kérdést a Ma oldalon kapod.", systemImage: "sun.horizon").font(.subheadline)
+            .foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// A closed experiment: the big „7,4 vs 6,6”, the title, the outcome sentence and what he decided.
+    @ViewBuilder private func closed(_ e: SzExperimentData) -> some View {
         let x = e.expert
         let kept = e.decision == "kept"
-        return VKCard(padding: 16) {
-            HStack(alignment: .top, spacing: 14) {
-                SzExpertOrb(expert: x, size: 40)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(e.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                    if let outcome = e.outcome {
-                        Text(outcome).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Label(kept ? "Megtartottad" : "Elengedted", systemImage: kept ? "checkmark.circle" : "xmark.circle")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(kept ? x.light : VK.ink3)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(e.title), \(x.name). \(e.outcome ?? "") \(kept ? "Megtartottad" : "Elengedted").")
-    }
-
-    // MARK: Records
-
-    @ViewBuilder private func records(_ records: [SzRecordData]) -> some View {
-        if records.isEmpty {
-            Text("Még nem volt kiértékelt jóslat. Ha lesz, itt látod, melyik szakértő hányszor talált.")
-                .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+        SzHeader(labels: ["Lezárt kísérlet · \(x.name)", "\(e.totalDays) nap"])
+        if let yes = e.yesMean, let no = e.noMean {
+            SzBig(value: szHours(yes), unit: "vs \(szHours(no))")
+                .accessibilityLabel("Igen napokon \(szHours(yes)), Nem napokon \(szHours(no))")
         } else {
-            VKCard(padding: 0) {
-                VStack(spacing: 0) {
-                    ForEach(Array(records.enumerated()), id: \.element.id) { i, r in
-                        if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 66) }
-                        recordRow(r)
-                    }
-                }
-            }
-            Text("Százalékot csak 10 jóslat után mutatok — addig túl kevés, hogy számítson.")
-                .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            Text("Kevés adat").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
+                .minimumScaleFactor(0.6).lineLimit(1).padding(.trailing, 76)
+        }
+        SzSubtitle(text: e.title)
+        if let outcome = e.outcome { SzNote(text: outcome) }
+        Spacer(minLength: 0)
+        if e.decision != nil {
+            Label(kept ? "Megtartottad" : "Elengedted", systemImage: kept ? "checkmark.circle.fill" : "xmark.circle")
+                .font(.subheadline.weight(.semibold)).foregroundStyle(kept ? VK.onHue : VK.ink)
+                .padding(.horizontal, 14).frame(minHeight: 40)
+                .background(Capsule().fill(kept ? AnyShapeStyle(x.light) : AnyShapeStyle(Color.black.opacity(0.22))))
         }
     }
 
-    private func recordRow(_ r: SzRecordData) -> some View {
-        // at the accessibility sizes the count goes under the name, so no word is ever broken
-        let stacked = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
-        let e = r.expert
-        return layout {
-            if !stacked { SzExpertOrb(expert: e, size: 38) }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(e.name).font(.headline).foregroundStyle(VK.ink)
-                SzHitDots(recent: r.recent, expert: e, size: 10)
+    /// A pending prediction (the threshold, the sentence, the deadline) or a resolved one (Bejött / Nem jött be).
+    @ViewBuilder private func prediction(_ p: SzPredictionData) -> some View {
+        let x = p.expert
+        switch p.status {
+        case .pending:
+            SzHeader(labels: ["Boop · \(x.yours) jósol"])
+            SzBig(value: p.value ?? "", unit: p.metricLabel)
+            if let s = p.sentence { SzSubtitle(text: "„\(s)”") }
+            Spacer(minLength: 0)
+            if let note = p.note {
+                Label(note, systemImage: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if !stacked { Spacer(minLength: 8) }
-            VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
-                Text("\(szBol(r.total)) \(r.hits)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
-                if let p = r.percent {
-                    Text("\(p) %").font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(e.light)
-                }
+        case .hit, .miss:
+            let hit = p.status == .hit
+            SzHeader(labels: ["Boop · \(x.yours) jóslata"])
+            SzBig(value: hit ? "Bejött" : "Nem jött be")
+            if let s = p.sentence { SzSubtitle(text: "„\(s)”") }
+            Spacer(minLength: 0)
+            if let note = p.note {
+                Label(note, systemImage: hit ? "checkmark.circle.fill" : "xmark.circle")
+                    .font(.subheadline.weight(.medium)).foregroundStyle(hit ? x.light : VK.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14).padding(.vertical, 12)
+    }
+
+    /// One expert's record: the big „9/12”, the last ten as dots, the percentage only from ten.
+    @ViewBuilder private func record(_ r: SzRecordData) -> some View {
+        let x = r.expert
+        SzHeader(labels: ["Mérleg · \(x.name)"])
+        SzBig(value: "\(r.hits)/\(r.total)", unit: "bejött")
+        if let p = r.percent {
+            Text("\(p) % találat").font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(x.light)
+        } else {
+            SzNote(text: "\(r.total) jóslatból \(r.hits) jött be")
+        }
+        Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Utolsó \(r.recent.count)").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+            SzHitDots(recent: r.recent, expert: x, size: 16)
+        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(e.name): \(r.total) jóslatból \(r.hits) jött be\(r.percent.map { ", \($0) százalék" } ?? ""). \(szSentence(szRecordLabel(r.recent))).")
+        .accessibilityLabel("\(x.name): \(r.total) jóslatból \(r.hits) jött be\(r.percent.map { ", \($0) százalék" } ?? ""). \(szSentence(szRecordLabel(r.recent))).")
     }
 
     // MARK: Opinions
 
+    /// The opinions as the Ma confirm card, ordered by expert (the council's order), each answerable here.
     @ViewBuilder private func opinions(_ list: [SzOpinionData]) -> some View {
         if list.isEmpty {
-            Text("A szakértők még nem írtak rólad.").font(.subheadline).foregroundStyle(VK.ink2).padding(.horizontal, 4)
+            SzSceneCard(expert: .boop) {
+                calm(label: "Boop · vélemények", headline: "Most nincs nyitott vélemény",
+                     body: "Amit a szakértők gondolnak rólad, itt jelenik meg, és megmondhatod, igaz-e.")
+            }
+            .frame(minHeight: 280)
         } else {
-            VStack(spacing: 10) {
-                ForEach(list) { opinion in
-                    SzOpinionRow(opinion: opinion, picked: store.answers[opinion.claimId]) { answer in
-                        Task { await store.answer(claimID: opinion.claimId, kind: answer) }
-                    }
-                }
+            let order = SzExpertKey.council
+            let sorted = list.enumerated().sorted { a, b in
+                let ia = order.firstIndex(of: a.element.expert) ?? order.count
+                let ib = order.firstIndex(of: b.element.expert) ?? order.count
+                return ia == ib ? a.offset < b.offset : ia < ib
+            }.map(\.element)
+            let cards = sorted.map { o in
+                SzCardData(kind: .confirm, expertKey: o.expertKey, answered: store.answers[o.claimId] != nil,
+                           claimId: o.claimId, title: "Boop · \(o.expert.yours) szerint", body: o.text)
+            }
+            VKSceneCarousel(items: cards, height: cards.contains { ($0.body?.count ?? 0) > 110 } ? 420 : 360,
+                            fullBleed: true) { card in
+                SzCardView(card: card, onAnswer: { answer in
+                    if let id = card.claimId { Task { await store.answer(claimID: id, kind: answer) } }
+                })
+                .padding(.horizontal, 16)
             }
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: list.map(\.claimId))
             if let line = store.errorLine {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)
             }
         }
+    }
+
+    // MARK: Loading / error
+
+    private var loadingScenes: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            RoundedRectangle(cornerRadius: 8).fill(VK.track).frame(width: 120, height: 22)
+            RoundedRectangle(cornerRadius: 28, style: .continuous).fill(VK.track).frame(height: 340)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Betöltés")
     }
 
     private var retryRow: some View {
@@ -228,45 +357,28 @@ struct SzakertokPage: View {
     }
 }
 
-/// One expert's current view of him, with „Így van” / „Már nem igaz”.
-struct SzOpinionRow: View {
-    let opinion: SzOpinionData
-    let picked: SzAnswer?
-    let onAnswer: (SzAnswer) -> Void
-
+/// The seven experts as glossy orbs on a gentle arc — the council rising like the morning sun over the hero. Names
+/// under it in one quiet line; VoiceOver reads them as one sentence.
+struct SzCouncilArc: View {
     var body: some View {
-        let e = opinion.expert
-        VKCard(padding: 16) {
-            HStack(alignment: .top, spacing: 14) {
-                SzExpertOrb(expert: e, size: 40)
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(e.name).font(.footnote.weight(.semibold)).foregroundStyle(e.light)
-                    Text("„\(opinion.text)”").font(.body).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                    NKFlowRow(spacing: 8, rowSpacing: 8) {
-                        chip("Így van", .talal)
-                        chip("Már nem igaz", .nemIgaz)
-                    }
+        let experts = SzExpertKey.council
+        let mid = Double(experts.count - 1) / 2
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 0) {
+                ForEach(Array(experts.enumerated()), id: \.element) { i, e in
+                    let d = (Double(i) - mid) / mid
+                    SzExpertOrb(expert: e, size: 46)
+                        .shadow(color: e.hue.opacity(0.55), radius: 10)
+                        .offset(y: 18 * d * d)
+                        .frame(maxWidth: .infinity)
                 }
-                Spacer(minLength: 0)
             }
+            .frame(height: 70, alignment: .top)
+            Text(experts.map(\.name).joined(separator: " · "))
+                .font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func chip(_ title: String, _ answer: SzAnswer) -> some View {
-        let on = picked == answer
-        return Button { onAnswer(answer) } label: {
-            HStack(spacing: 6) {
-                if on { Image(systemName: "checkmark").font(.footnote.weight(.bold)) }
-                Text(title).font(.subheadline.weight(.semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(on ? VK.onHue : VK.ink)
-            .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(on ? AnyShapeStyle(opinion.expert.light) : AnyShapeStyle(VK.fg.opacity(0.10)), in: .capsule)
-            .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-        .accessibilityLabel(title)
-        .accessibilityHint("\(opinion.expert.name) véleménye: \(opinion.text)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("A hét szakértő: " + experts.map(\.name).joined(separator: ", "))
     }
 }
