@@ -4790,5 +4790,16 @@
     "mit_kapsz": "Kapsz egy értesítést, amikor Boop szerint egy szokásod beérett, és ráépíthetsz egy újat. A fizetős fejlesztői fiók push-értesítéseivel jön.",
     "session": "Szokások a Boopba",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.399": {
+    "cim": "Olcsóbb hosszú beszélgetések: az előzmény is kedvezményes",
+    "tipus": "Javítás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Egy hosszú beszélgetés késői kérdései is olcsók maradnak: az eddig elhangzottakat a szolgáltató kedvezményesen számolja.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
   }
 }

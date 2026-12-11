@@ -474,42 +474,55 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
                                                      ModelTier tier,
                                                      LlmRoundUsage tally) {
         List<Message> messages = new ArrayList<>(toMessages(history));
-        if (turnContext != null && !turnContext.isBlank()) {
-            // FULLY QUALIFIED: this file already imports the app's own SystemMessage (the error
-            // envelope) — two unrelated types, one simple name.
+        boolean hasContext = turnContext != null && !turnContext.isBlank();
+        // FULLY QUALIFIED: this file already imports the app's own SystemMessage (the error envelope) — two
+        // unrelated types, one simple name.
+        if (hasContext && history.isEmpty()) {
+            // mezo-renhu: no history — the context closes the leading system block, a reusable cache boundary
+            messages.add(new org.springframework.ai.chat.messages.SystemMessage(turnContext));
+        }
+        messages.add(userMessage(userMessage));
+        if (hasContext && !history.isEmpty()) {
+            // mezo-r36n9.391: with history the volatile half goes AFTER the user's message. GPT-5.6 writes the
+            // cache at the end of the last user message, so this request's [system + history + question] is
+            // exactly the prefix of the next question's request — the whole conversation reads from cache.
+            // Before, the context sat between history and question and the history never matched.
             messages.add(new org.springframework.ai.chat.messages.SystemMessage(turnContext));
         }
         ChatClient.ChatClientRequestSpec spec = chatClient.prompt()
             .options(optionsFor(model, tier, !tools.isEmpty()))
             .system(systemPrompt)
             .messages(messages)
-            .user(u -> {
-                // mezo-r36n9.313: the photos sent with this turn's question ride its user message
-                List<InlineImage> turnPhotos = TurnImages.current().imagesFor(userMessage);
-                // mezo-r36n9.314: the conversation's newest file rides every answering call (PDF part or text)
-                TurnImages.TurnDocument document = TurnImages.current().documentFor(userMessage);
-                String text = turnPhotos.isEmpty() ? userMessage : TurnImages.instruction(turnPhotos.size()) + userMessage;
-                u.text(document == null ? text : document.prefix() + text);
-                if (document != null && document.pdf() != null) {
-                    u.media(Media.builder()
-                        .mimeType(MimeTypeUtils.parseMimeType("application/pdf"))
-                        .data(new ByteArrayResource(document.pdf()))
-                        .name(document.name())
-                        .build());
-                }
-                for (InlineImage img : turnPhotos) {
-                    u.media(Media.builder()
-                        .mimeType(MimeTypeUtils.parseMimeType(img.mimeType()))
-                        .data(new ByteArrayResource(img.bytes()))
-                        .build());
-                }
-            })
             .advisors(a -> a.param(LlmRoundUsage.CONTEXT_KEY, tally));
         if (!tools.isEmpty()) {
             // tools(Object...) is the unified 2.0 registration API (toolCallbacks(..) is deprecated)
             spec = spec.tools((Object[]) tools.toArray(ToolCallback[]::new)).toolContext(toolContext);
         }
         return spec;
+    }
+
+    /** The user's turn: its text plus the photos and the newest file of the conversation riding it. */
+    private static UserMessage userMessage(String userMessage) {
+        // mezo-r36n9.313: the photos sent with this turn's question ride its user message
+        List<InlineImage> turnPhotos = TurnImages.current().imagesFor(userMessage);
+        // mezo-r36n9.314: the conversation's newest file rides every answering call (PDF part or text)
+        TurnImages.TurnDocument document = TurnImages.current().documentFor(userMessage);
+        String text = turnPhotos.isEmpty() ? userMessage : TurnImages.instruction(turnPhotos.size()) + userMessage;
+        List<Media> media = new ArrayList<>();
+        if (document != null && document.pdf() != null) {
+            media.add(Media.builder()
+                .mimeType(MimeTypeUtils.parseMimeType("application/pdf"))
+                .data(new ByteArrayResource(document.pdf()))
+                .name(document.name())
+                .build());
+        }
+        for (InlineImage img : turnPhotos) {
+            media.add(Media.builder()
+                .mimeType(MimeTypeUtils.parseMimeType(img.mimeType()))
+                .data(new ByteArrayResource(img.bytes()))
+                .build());
+        }
+        return UserMessage.builder().text(document == null ? text : document.prefix() + text).media(media).build();
     }
 
     /** A port provider-független Turn-jei -> spring-ai üzenetek. Üres history -> üres lista. */

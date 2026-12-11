@@ -95,12 +95,12 @@ class GeminiCompanionLlmPromptOrderTest {
     }
 
     /**
-     * mezo-ozri.5: the volatile half of the instructions must land AFTER the history and
-     * immediately before the user's turn — behind the provider's cacheable prefix (stable system
-     * message + tool definitions + closed history), never inside it.
+     * mezo-ozri.5 + mezo-r36n9.391: the volatile half never sits inside the cacheable prefix, and with
+     * history it comes AFTER the user's turn — GPT-5.6 writes the cache at the end of the last user
+     * message, so [system + history + question] must be the exact prefix of the next question's request.
      */
     @Test
-    void testComplete_shouldPlaceTurnContextAfterHistoryAndBeforeUser_whenTurnContextIsGiven() {
+    void testComplete_shouldPlaceTurnContextAfterUser_whenHistoryIsGiven() {
         CapturingChatModel chatModel = new CapturingChatModel();
         LlmCallContextHolder contextHolder = new LlmCallContextHolder();
         GeminiCompanionLlm adapter = adapter(chatModel, contextHolder, new NoOpLlmCallRecorder());
@@ -112,10 +112,30 @@ class GeminiCompanionLlmPromptOrderTest {
         List<Message> sent = chatModel.captured.get().getInstructions();
         assertThat(sent).extracting(Message::getMessageType).containsExactly(
                 MessageType.SYSTEM, MessageType.USER, MessageType.ASSISTANT,
-                MessageType.SYSTEM, MessageType.USER);
+                MessageType.USER, MessageType.SYSTEM);
         assertThat(sent.get(0).getText()).isEqualTo("RENDSZER");
-        assertThat(sent.get(3).getText()).isEqualTo("[Ma] friss adat");
-        assertThat(sent.get(4).getText()).isEqualTo("mostani kérdés");
+        assertThat(sent.get(3).getText()).isEqualTo("mostani kérdés");
+        assertThat(sent.get(4).getText()).isEqualTo("[Ma] friss adat");
+    }
+
+    /** mezo-r36n9.391: the turn's photos still ride the user's message when the context follows it. */
+    @Test
+    void testComplete_shouldKeepThePhotosOnTheUserMessage_whenTheContextFollowsIt() {
+        CapturingChatModel chatModel = new CapturingChatModel();
+        LlmCallContextHolder contextHolder = new LlmCallContextHolder();
+        GeminiCompanionLlm adapter = adapter(chatModel, contextHolder, new NoOpLlmCallRecorder());
+        TurnImages photos = new TurnImages("mi ez?", List.of(
+                new io.mrkuhne.mezo.feature.companion.CompanionLlm.InlineImage(new byte[] {1, 2, 3}, "image/jpeg")));
+
+        photos.bind(() -> adapter.complete("RENDSZER", "[Ma] friss adat", List.of(
+                new Turn(Role.USER, "korábbi kérdés"),
+                new Turn(Role.ASSISTANT, "korábbi válasz")), "mi ez?", List.of(), Map.of()));
+
+        List<Message> sent = chatModel.captured.get().getInstructions();
+        assertThat(sent.get(3)).isInstanceOf(org.springframework.ai.chat.messages.UserMessage.class);
+        assertThat(((org.springframework.ai.chat.messages.UserMessage) sent.get(3)).getMedia()).hasSize(1);
+        assertThat(sent.get(3).getText()).endsWith("mi ez?");
+        assertThat(sent.get(4).getText()).isEqualTo("[Ma] friss adat");
     }
 
     /**
