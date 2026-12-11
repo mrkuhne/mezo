@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.api.dto.HabitDefCreateRequest;
 import io.mrkuhne.mezo.api.dto.HabitDefUpdateRequest;
 import io.mrkuhne.mezo.api.dto.HabitFormationResponse;
 import io.mrkuhne.mezo.api.dto.HabitReorderRequest;
+import io.mrkuhne.mezo.api.dto.HabitStreaksResponse;
 import io.mrkuhne.mezo.api.dto.HabitResponse;
 import io.mrkuhne.mezo.api.dto.HabitSuggestRequest;
 import io.mrkuhne.mezo.api.dto.HabitSuggestResponse;
@@ -20,6 +21,7 @@ import io.mrkuhne.mezo.api.dto.HabitWriteResponse;
 import io.mrkuhne.mezo.feature.habit.service.HabitAdminService;
 import io.mrkuhne.mezo.feature.habit.service.HabitAiService;
 import io.mrkuhne.mezo.feature.habit.service.HabitService;
+import io.mrkuhne.mezo.feature.habit.service.HabitStreakService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.security.CurrentUserId;
 import java.time.LocalDate;
@@ -39,6 +41,7 @@ public class HabitController implements HabitApi {
     private final HabitService habitService;
     private final HabitAdminService habitAdminService;
     private final HabitAiService habitAiService;
+    private final HabitStreakService habitStreakService;
     private final CurrentUserId currentUserId;
 
     @Override
@@ -59,6 +62,11 @@ public class HabitController implements HabitApi {
     @Override
     public HabitSummaryResponse getHabitSummary() {
         return habitService.summary(currentUserId.get());
+    }
+
+    @Override
+    public HabitStreaksResponse getHabitStreaks() {
+        return habitStreakService.streaks(currentUserId.get());
     }
 
     @Override
