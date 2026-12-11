@@ -134,7 +134,7 @@ class CompanionPatternMonitorApiIT extends ApiIntegrationTest {
         assertThat(response.getWindowTo()).isIn(dayBefore.minusDays(1), dayAfter.minusDays(1));
         assertThat(response.getWindowFrom()).isEqualTo(response.getWindowTo().minusDays(59));
         assertThat(response.getLastRunAt()).isNull();
-        assertThat(response.getPairs()).hasSize(45); // V3.4 katalógus (8 eredeti + 21 új) + 16 check-in 2.0 (mezo-ck2 + follow-up B)
+        assertThat(response.getPairs()).hasSize(53); // V3.4 katalógus (8 eredeti + 21 új) + 16 check-in 2.0 (mezo-ck2 + follow-up B) + 8 óra/kapacitás (mezo-r36n9.321)
         // A teljes V3.4 katalógus a NEM korrelálható kulcsok nélkül (mezo-dqzm: a TEXT_SOCIAL_CONTACT
         // belső jellé lépett vissza, a „társas nap" sorra a SOCIAL_MENTIONS felel).
         long correlatable = Arrays.stream(MetricKey.values()).filter(MetricKey::correlatable).count();
@@ -310,7 +310,7 @@ class CompanionPatternMonitorApiIT extends ApiIntegrationTest {
         assertThat(stress.getCoveredDays()).isEqualTo(6);
         assertThat(stress.getWindowDays()).isEqualTo(60);
         assertThat(stress.getLastDayWithData()).isEqualTo(today.minusDays(2)); // lag-1 seed: stress the day before each night
-        assertThat(stress.getPairCount()).isEqualTo(3); // V3.4: + checkin-stress~late-meal-hour; mezo-ck2: + checkin-stress~checkin-craving
+        assertThat(stress.getPairCount()).isEqualTo(4); // V3.4: + checkin-stress~late-meal-hour; mezo-ck2: + checkin-stress~checkin-craving; mezo-r36n9.321: + day-capacity-load~checkin-stress
         assertThat(metric(response, "daily-kcal").getCoveredDays()).isZero();
         assertThat(metric(response, "daily-kcal").getLastDayWithData()).isNull();
     }

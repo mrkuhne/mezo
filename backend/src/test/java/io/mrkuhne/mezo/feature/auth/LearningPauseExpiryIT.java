@@ -46,7 +46,9 @@ class LearningPauseExpiryIT extends AbstractIntegrationTest {
         job.sweep(now.plusSeconds(60));
 
         LearningPauseEntity after = pauses.findById(p.getId()).orElseThrow();
-        assertThat(after.getEndedAt()).isEqualTo(p.getPlannedEndAt());
+        // Postgres keeps micros; the populated entity carries the JVM clock's nanos (Linux CI).
+        assertThat(after.getEndedAt().truncatedTo(ChronoUnit.MICROS))
+                .isEqualTo(p.getPlannedEndAt().truncatedTo(ChronoUnit.MICROS));
         assertThat(after.getEndReason()).isEqualTo(LearningPauseEntity.END_EXPIRED);
         assertThat(count(owner, "learning_resumed")).isEqualTo(1);
     }

@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -106,7 +107,9 @@ class KnowledgePortraitApiIT extends ApiIntegrationTest {
 
         assertThat(fakeLlm.portraitCallCount()).isEqualTo(before + 1);
         assertThat(second.getText()).isEqualTo(first.getText());
-        assertThat(second.getGeneratedAt()).isEqualTo(first.getGeneratedAt());
+        // Postgres keeps micros; a freshly generated portrait carries the JVM clock's nanos (Linux CI).
+        assertThat(second.getGeneratedAt().truncatedTo(ChronoUnit.MICROS))
+                .isEqualTo(first.getGeneratedAt().truncatedTo(ChronoUnit.MICROS));
     }
 
     @Test
@@ -162,7 +165,8 @@ class KnowledgePortraitApiIT extends ApiIntegrationTest {
         KnowledgePortraitResponse after = read();
 
         assertThat(after.getText()).isEqualTo(stored.getText());
-        assertThat(after.getGeneratedAt()).isEqualTo(stored.getGeneratedAt());
+        assertThat(after.getGeneratedAt().truncatedTo(ChronoUnit.MICROS))
+                .isEqualTo(stored.getGeneratedAt().truncatedTo(ChronoUnit.MICROS));
     }
 
     @Test
