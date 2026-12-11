@@ -4623,5 +4623,16 @@
     ],
     "mit_kapsz": "Az edzés-zárás és az étel-előnézet tesztjei megbízhatóan futnak; neked nem látszik.",
     "session": "Boop — AI apróságok"
+  },
+  "mezo-r36n9.387": {
+    "cim": "Az ajánlott kérdések már az utolsó sor látszásakor visszajönnek",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Nem kell túlhúzni a csevegés alját: amint az utolsó sor látszik, az ajánlott kérdések visszajönnek, és elengedéskor a csevegés a legaljára csúszik, hogy ne takarjanak semmit.",
+    "session": "Boop chat — ajánlott kérdések görgetéskor",
+    "szulo": "mezo-r36n9"
   }
 }

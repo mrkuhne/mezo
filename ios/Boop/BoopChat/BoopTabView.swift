@@ -78,6 +78,8 @@ struct BoopTabView: View {
     // mezo-r36n9.335: the suggestions step aside while he scrolls back
     @State private var followUpScroll = FollowUpVisibility()
     @State private var dragging = false
+    /// mezo-r36n9.387: they came back short of the bottom; the chat glides down once his finger lifts.
+    @State private var settleToBottom = false
     // mezo-r36n9.313: photos with a question
     @State private var attachOpen = false
     @State private var cameraOpen = false
@@ -122,11 +124,21 @@ struct BoopTabView: View {
                                    - geo.contentOffset.y - geo.containerSize.height)
                 } action: { _, now in
                     var next = followUpScroll
-                    next.scrolled(offset: now.offset, distanceToBottom: now.toBottom, dragging: dragging)
+                    next.scrolled(offset: now.offset, distanceToBottom: now.toBottom, dragging: dragging,
+                                  nearBottom: FollowUpVisibility.nearBottom + followUpRoom)
                     guard next != followUpScroll else { return }
+                    settleToBottom = next.shown && !followUpScroll.shown && now.toBottom > FollowUpVisibility.nearBottom
                     withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.28)) { followUpScroll = next }
                 }
-                .onScrollPhaseChange { _, phase in dragging = phase == .interacting }
+                .onScrollPhaseChange { _, phase in
+                    dragging = phase == .interacting
+                    // Back near the end: rest on the newest line so the returning suggestions cover nothing.
+                    guard phase == .idle, settleToBottom else { return }
+                    settleToBottom = false
+                    if followUpScroll.shown {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("end", anchor: .bottom) }
+                    }
+                }
                 .refreshable { await chat?.refresh() }
                 .background(VK.ground.ignoresSafeArea())
                 .overlay(alignment: .top) {
@@ -250,7 +262,9 @@ struct BoopTabView: View {
         then()
     }
 
-    private var composerRoom: CGFloat { 190 + CGFloat(followUps.count) * 52 }
+    private var composerRoom: CGFloat { 190 + followUpRoom }
+    /// The height the suggested questions take above the composer.
+    private var followUpRoom: CGFloat { CGFloat(followUps.count) * 52 }
 
     /// Where the chat is scrolled: the offset and how far it is from resting on the newest line.
     private struct ChatScroll: Equatable { let offset: Double, toBottom: Double }
