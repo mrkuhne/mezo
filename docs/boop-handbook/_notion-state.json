@@ -460,7 +460,7 @@
     },
     "kezikonyv:01-alapok/fiok-es-belepes": {
       "page_id": "4168968e-752b-813a-8bb9-cbce770f5a64",
-      "hash": "8859135847bf"
+      "hash": "04b72be3b9e4"
     },
     "kezikonyv:01-alapok/fiok-lap": {
       "page_id": "4168968e-752b-819b-b550-d0428e95081e",
@@ -5636,7 +5636,7 @@
     },
     "jegyek:mezo-r36n9.379": {
       "page_id": "4338968e-752b-8162-87f4-d3658bbd5a16",
-      "hash": "8930231d10f4"
+      "hash": "565d6072003b"
     },
     "dontesek:d-2026-12-11-emlekkeret-45": {
       "page_id": "4338968e-752b-81f5-bf5b-df49d79b4252",
@@ -5649,6 +5649,14 @@
     "kiadasok:35a9ccf63": {
       "page_id": "4338968e-752b-81d8-a033-f775cf69f324",
       "hash": "f3c7d0fafdf6"
+    },
+    "jegyek:mezo-r36n9.381": {
+      "page_id": "4338968e-752b-810d-9ac4-f8b5d7254178",
+      "hash": "52ed0d5be62b"
+    },
+    "kiadasok:abb0db988": {
+      "page_id": "4338968e-752b-8154-9a2f-d4d29644f54b",
+      "hash": "e5137e1a1fb7"
     }
   }
 }
