@@ -177,18 +177,25 @@ public class AuthService {
     }
 
     public TokenResponse issueToken(AppUserEntity user) {
+        return new TokenResponse(issueToken(user.getId().toString(), user.getEmail()));
+    }
+
+    /**
+     * A fresh 30-day token for an account. mezo-r36n9.381: also called by {@code TokenRenewalFilter} on every
+     * authenticated request whose token is older than a day, so a login in use never runs out.
+     */
+    public String issueToken(String subject, String email) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .subject(user.getId().toString())
+            .subject(subject)
             .issuedAt(now)
             .expiresAt(now.plus(30, ChronoUnit.DAYS))
-            .claim("email", user.getEmail())
+            .claim("email", email)
             .build();
         // NimbusJwtEncoder cannot infer the JWS algorithm from a symmetric ImmutableSecret,
         // so the HS256 header must be set explicitly (else "Failed to select a JWK signing key").
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-        return new TokenResponse(token);
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
     private static String normalizeEmail(String email) {
