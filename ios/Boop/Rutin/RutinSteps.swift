@@ -18,6 +18,7 @@ func rtDec(_ v: Double, _ digits: Int = 1) -> String { String(format: "%.\(digit
 
 struct RTWizard: View {
     @State private var draft: RTModel
+    @Environment(HabitStore.self) private var szokasok: HabitStore?
     let plan: PlanClient
     var videos: TechniqueVideoModel?
     /// He leaves half-way: the draft is already saved, the caller only dismisses.
@@ -101,6 +102,7 @@ struct RTWizard: View {
         if page == .arany { draft.commitStyle() }
         problem = nil
         if index < rtFlow.count - 1 { index += 1 }
+        if page == .lancaid, !SzokasokFeature.enabled, index < rtFlow.count - 1 { index += 1 }
     }
 
     /// Step 9 → 10: the picked programme becomes a template (nothing starts) and the builder opens on it.
@@ -120,16 +122,26 @@ struct RTWizard: View {
             index += 1
         }
     }
-    func back() { if index > 0 { index -= 1 } }
+    func back() {
+        if index > 0 { index -= 1 }
+        if page == .lancaid, !SzokasokFeature.enabled, index > 0 { index -= 1 }
+    }
 
     /// „Jóváhagyom": the loader plays while the one server call runs; the finale only after both are done.
     func approve() {
         problem = nil; approved = false; built = false
         index = rtFlow.firstIndex(of: .epitem) ?? index
+        let lancaid = SzokasokFeature.enabled
+            ? LancaidProposal.plan(choice: draft.draft.lancaid, goal: draft.draft.goal, existing: szokasok?.chains ?? [],
+                                 resting: szokasok?.restingMetrics ?? []) : nil
         Task {
             if draft.client == nil { approved = true }          // a review launch: nothing to send
             else {
-                do throws(PlanFetchError) { _ = try await draft.approve(); approved = true }
+                do throws(PlanFetchError) {
+                    _ = try await draft.approve(); approved = true
+                    // the chains follow the Rutin, best effort: a failure leaves „Fejezd be a láncaid" on Ma
+                    if let lancaid, let szokasok { Task { _ = await szokasok.applyLancaid(lancaid) } }
+                }
                 catch {
                     problem = evadErrorText(error)
                     index = rtFlow.firstIndex(of: .jovahagy) ?? index
@@ -171,6 +183,7 @@ struct RTWizard: View {
         case .hatas: RTHatasHero()
         case .etkezes: RTEtkezesHero()
         case .alvas: RTAlvasHero()
+        case .lancaid: RTLancaidHero()
         default: EmptyView()
         }
     }
@@ -194,6 +207,7 @@ struct RTWizard: View {
         case .kamra: RTKamra()
         case .menu: RTMenu()
         case .alvas: RTAlvas()
+        case .lancaid: RTLancaid()
         case .jovahagy: RTJovahagy(go: { step in if let i = rtFlow.firstIndex(of: step) { index = i } })
         default: EmptyView()
         }
@@ -252,6 +266,7 @@ struct RTStepFrame<H: View, C: View>: View {
         case .kamra: ("Étel", "Főzzünk a kamrádból", "Jelöld be, miből főznél, és írok belőle recepteket.", .kaja, "Tovább")
         case .menu: ("Étel", "Az első heted menüje", "A kiválasztott receptekből beosztottam minden étkezést.", .kaja, "Tovább")
         case .alvas: ("Alvás", "Mennyit aludj?", "A heti terhelésedből számoltam, de te döntesz.", .alvas, "Tovább")
+        case .lancaid: ("Szokások", "A láncaid", "Reggel és este pár pici szokás, ami a célodat viszi.", .alvas, "Tovább")
         default: ("Jóváhagyás", "Így néz ki a Rutinod", "Koppints bármelyik sorra, ha változtatnál.", .regeneracio,
                   d.draft.seasonId != nil ? "Jóváhagyom a változást" : d.draft.startToday ? "Jóváhagyom — ma indul" : "Jóváhagyom — hétfőn indul")
         }
@@ -1410,6 +1425,7 @@ struct RTDayStrip: View {
 
 struct RTJovahagy: View {
     @Environment(RTModel.self) private var d
+    @Environment(HabitStore.self) private var szokasok: HabitStore?
     var go: (RutinStep) -> Void = { _ in }
     static func date(_ day: Date) -> String {
         let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "MMM d., EEEE"
@@ -1458,6 +1474,11 @@ struct RTJovahagy: View {
             sum("ikon-supplements", VKHue.kaja.strong, supps.isEmpty ? "Nincs kiegészítő" : "\(supps.count) kiegészítő", supps.joined(separator: ", "), .kiegeszitok)
             RTLine()
             sum("ikon-sleep-time", VK.alvas, "\(d.sleepText) alvás", "\(d.bedtime) – \(rtTime(d.wake))", .alvas)
+            if SzokasokFeature.enabled {
+                RTLine()
+                let l = Self.lancaidLine(d.draft, store: szokasok)
+                sum("ikon-morning", VK.terheles, l.0, l.1, .lancaid)
+            }
         }
         Text(d.draft.seasonId != nil ? "Jóváhagyás után a változás azonnal él." : "Jóváhagyás után minden egyszerre áll be. Addig semmi nem változik az appban.")
             .font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.center)

@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer]
 szulo: 00-attekintes
 szakasz: [B6, Újratervezés]
-osszefoglalo: A Rutin néhány hétre szóló terved: egy 21 lépéses, félbehagyható varázsló felépíti, és egyetlen jóváhagyással az egész appot ehhez állítja — a célt, a kalóriát, a hetet, az edzésblokkot, az étkezéseket, a kiegészítőket és az alvást.
+osszefoglalo: A Rutin néhány hétre szóló terved: egy 22 lépéses, félbehagyható varázsló felépíti, és egyetlen jóváhagyással az egész appot ehhez állítja — a célt, a kalóriát, a hetet, az edzésblokkot, az étkezéseket, a kiegészítőket és az alvást.
 ---
 
 ## Mit csinál
@@ -15,25 +15,37 @@ ugyanolyan hosszú, és a Rutinnal együtt indul. Éves terv nincs: egy Rutin, e
 
 **A Ma tetején egy Rutin kártya** mutatja, hol tartasz. Öt állapota van:
 - még nincs Rutinod: „Építsük fel a Rutinod”;
-- félbehagytad a varázslót: „Folytasd (N / 21)”;
+- félbehagytad a varázslót: „Folytasd (N / 22)”;
 - még nem indult el: „indul: <nap>” (például „indul: dec. 14.”);
 - fut: „N. hét / M”, mellette a mai kalóriád;
 - lejárt.
 Ha a Rutinod tervezett vagy fut, a kártya a **Rutin oldalt** nyitja, különben a varázslót.
 
 **A Rutin oldal:** hétgyűrű, a Rutin neve és időszaka, a mai súlyod, egy tempó-jelzés, a súlygörbe, és három csempe a
-blokkról, az ételről és az alvásról. Két gomb van rajta:
+blokkról, az ételről és az alvásról, alattuk a **Szokások** csempe: a reggeli és az esti láncod egy-egy kis körrel
+(hány szokás van meg ma) és a sorozatod napjaival; koppintásra a Szokások szoba nyílik (2026-12-11, mezo-r36n9.380). Két
+gomb van rajta:
 - **„Rutin módosítása”** — ugyanaz a varázsló nyílik meg az összegző lépésnél, a mostani Rutinoddal kitöltve. A futó
   edzésblokk és az indulás napja megmarad, kivéve ha új programot választasz.
 - **„Rutin lezárása”** — még ma lezárja a Rutint, az adataid megmaradnak. Ha közben fut edzésblokk, a kérdés két utat kínál: **„Lezárom az edzésblokkal együtt”** (a blokk is ma véget ér, az Edzés nem mutat több napot) vagy **„Csak a Rutint zárom le”** (a blokk fut tovább, az Edzés továbbra is mutatja a napjait). Ha a blokk leállítása nem sikerül, a Rutin oldal kiírja, és ott egy **„Leállítom az edzésblokkot”** gombbal újra lehet próbálni (2026-12-10, mezo-r36n9.357 — miért: a Rutin lezárása után a blokk észrevétlenül tovább futott, és az Edzés úgy mutatott mai edzést, mintha lenne terved).
 
-**A varázsló** 21 számozott lépés, plusz a bevezető, a közbeszúrt kis lapok, az „Építem” és a „Kész”. Végigmész a
+**A varázsló** 22 számozott lépés, plusz a bevezető, a közbeszúrt kis lapok, az „Építem” és a „Kész”. Végigmész a
 testadataidon, a célodon (fogyás, tartás, lean bulk, izomépítés, mindegyiknél 2–3 tempóval), a napi mozgásodon, az
 edzés- és sportnapjaidon, az étkezési arányodon, a hét képén, az étkezéseid számán, az étkezési korlátaidon, a célokon és határokon, a
-kiegészítőkön, a kedvenc receptjeiden és a kamrádon, az első heted menüjén és az alvásodon. Bármelyik lépésnél
+kiegészítőkön, a kedvenc receptjeiden és a kamrádon, az első heted menüjén, az alvásodon és a láncaidon. Bármelyik lépésnél
 kiléphetsz („Félbehagyod?”), és a Ma kártyáról ott folytatod, ahol abbahagytad. A végén **egyetlen jóváhagyás** menti az
 egészet; ha valami nem sikerül, semmi sem változik, a kitöltött lépéseid megmaradnak. Az új Rutin a következő
 hétfőn indul (vagy még ma, ha azt választod).
+
+**„A láncaid” lépés** (az „Alvás” után, a jóváhagyás előtt; 2026-12-11, mezo-r36n9.380). A célodhoz illő reggeli és esti
+szokásláncot mutatja, mint egy gyöngysort. Reggel: ébredés időben, mérlegelés, fehérjés reggeli; este: koffein-határ, a
+konyha zárása és lefekvés időben (lean bulk és izomépítés esetén a konyha zárása kimarad, mert ott többet kell enni). A már
+meglévő szokásaid maradnak, elöl állnak, és csak a hiányzók jönnek mellé „új” jellel, egy láncban legfeljebb öt. Mind az
+adataidból pipálódik. Három gomb: **„Így jó”**, **„Átírom”** (koppints egy új szokásra, ha most nem kéred — áthúzva
+„kimarad”) és **„Most kihagyom”**. A jóváhagyó oldalon egy „Szokásláncok: N új szokás” sor mutatja, mi jön létre.
+A láncok a jóváhagyás **után** készülnek el; ha ez nem sikerül (például nincs net), a Rutin akkor is él, és a Ma
+Szokások kártyája fölött egy **„Fejezd be a láncaid”** sor jelenik meg egy „Befejezem” gombbal. Ha a Szokások ki van
+kapcsolva, a lépés kimarad.
 
 **„Milyen arányban eszel?” lépés** (az „Izmok” után, „Így oszlik el a heted” előtt). Hat étrendstílus közül választasz:
 Kiegyensúlyozott, Magas fehérje, Sportolói, Kevesebb szénhidrát, Keto (napi szénhidrát legfeljebb 50 g) és Egyéni (itt a

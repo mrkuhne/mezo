@@ -294,6 +294,8 @@ struct SzCardView: View {
     let card: SzCardData
     /// What he decided in this run about the card's experiment, for the „Rögzítve” line.
     var decision: SzDecision? = nil
+    /// For a kept experiment while Szokások is on: true once it is saved into a chain, false if not (yet); nil = Szokások off.
+    var builtIn: Bool? = nil
     var onAnswer: (SzAnswer) -> Void = { _ in }
     var onTick: (Bool) -> Void = { _ in }
     var onMeasure: (Double) -> Void = { _ in }
@@ -419,7 +421,7 @@ struct SzCardView: View {
 
     private var resultRecorded: String {
         switch decision {
-        case .keep: "Rögzítve · beépül a rutinodba"
+        case .keep: builtIn == true ? "Rögzítve · beépült a láncodba" : builtIn == false ? "Rögzítve" : "Rögzítve · beépül a rutinodba"
         case .drop: "Rögzítve · elengedtük"
         case .extend: "Rögzítve · még 7 napig mérünk"
         default: "Rögzítve"

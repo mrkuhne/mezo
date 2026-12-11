@@ -197,6 +197,8 @@ struct RutinPage: View {
     @State private var confirmStopBlock = false
     @State private var closing = false
     @State private var problem: String?
+    @Environment(HabitStore.self) private var szokasok: HabitStore?
+    @State private var szokasokRoom = false
 
     var body: some View {
         ScrollView {
@@ -222,6 +224,7 @@ struct RutinPage: View {
         .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
         .overlay(alignment: .topLeading) { VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8) }
         .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
+        .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokRoom(store: szokasok).vkPage() } }
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
             if let block = runningBlock {
                 Button("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
@@ -340,6 +343,7 @@ struct RutinPage: View {
                      [p.sleep.needMin.map { "\($0 / 60) ó \(String(format: "%02d", $0 % 60))" }, p.sleep.bedtime.map { "lefekvés \($0)" }]
                         .compactMap { $0 }.joined(separator: " · "),
                      p.sleep.avgMin.flatMap { a in p.sleep.needMin.map { min(1, Double(a) / Double(max($0, 1))) } })
+                if SzokasokFeature.enabled, let szokasok { szokasokTile(szokasok) }
                 if let problem { Text(problem).font(.footnote.weight(.medium)).foregroundStyle(VK.worse) }
                 VKButton("Rutin módosítása") { launch = hub.modifyLaunch(o.season) }
                 VKButton(closing ? "Lezárom…" : "Rutin lezárása", primary: false) { confirmClose = true }.disabled(closing)
@@ -357,6 +361,46 @@ struct RutinPage: View {
         case "out_of_band": "Kiléptél a sávodból"
         default: "Még kevés a mérés a tempóhoz"
         }
+    }
+
+    /// The two chains at a glance (spec §4.9): a small ring and the streak each; a tap opens the Szokások room.
+    func szokasokTile(_ store: HabitStore) -> some View {
+        let chains = store.chains.filter(\.isActive).prefix(2)
+        return Button { szokasokRoom = true } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Szokások").font(.headline).foregroundStyle(VK.ink)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
+                }
+                if chains.allSatisfy({ $0.habits.isEmpty }) {
+                    Text("Még nincs láncod. Építs egyet a reggeledre vagy az estédre.").font(.footnote).foregroundStyle(VK.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { ForEach(Array(chains), id: \.key) { szokasHalf($0) } }
+                        VStack(alignment: .leading, spacing: 12) { ForEach(Array(chains), id: \.key) { szokasHalf($0) } }
+                    }
+                }
+            }
+            .padding(16).background { VKGlass() }.vkTint(VK.terheles, strength: 0.10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Megnyitja a Szokások szobát")
+    }
+
+    private func szokasHalf(_ c: SzChainView) -> some View {
+        HStack(spacing: 10) {
+            SzRing(total: c.total, done: c.done, hue: c.hue.color, size: 44, line: 5, label: "\(c.done)/\(c.total)")
+            VStack(alignment: .leading, spacing: 3) {
+                Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
+                SzStreakView(streak: c.streak, hue: c.hue.color, compact: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     func tile(_ art: String, _ hue: Color, _ t: String, _ l: String, _ f: Double?) -> some View {

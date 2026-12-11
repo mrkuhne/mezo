@@ -32,7 +32,8 @@ public struct RutinSupplement: Codable, Equatable, Hashable, Sendable {
 /// Nothing here is on the server until „Jóváhagyom", except the body profile and the supplement stack (ruling R3).
 public struct RutinDraft: Codable, Equatable, Sendable {
     /// 2 = the diet-style step was inserted before „Így oszlik el a heted" (mezo-r36n9.339); a version-1 draft migrates.
-    public static let currentVersion = 2
+    /// 3 = „Láncaid" was inserted after the sleep step (mezo-r36n9.380); version-1 and -2 drafts migrate.
+    public static let currentVersion = 3
     public var version = RutinDraft.currentVersion
     /// Index into `RutinStep.flow` — where he left off.
     public var step = 0
@@ -85,6 +86,8 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     /// The diet style (mezo-r36n9.339): `balanced` · `high_protein` · `high_carb` · `low_carb` · `keto` · `custom`
     /// (· `low_fat` read back from an older setting); nil = the recommendation. Optional so a version-1 draft decodes.
     public var macroStyle: String?
+    /// The „Láncaid" step's answer; nil = he has not been there (the proposal as it stands).
+    public var lancaid: LancaidChoice?
     /// Protein g/kg ×10 the style writes.
     public var proteinGkgX10: Int?
     /// custom only: fat share of kcal ×10.
@@ -127,6 +130,7 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public init(modifying d: EvadDraft, seasonId: String) {
         self.init()
         self.seasonId = seasonId
+        self.lancaid = .skip                                     // a change of Rutin leaves his chains alone
         fixedStart = d.startDate
         step = RutinStep.resume(index: .max)
         let r = d.rutin
@@ -224,9 +228,14 @@ public struct RutinDraft: Codable, Equatable, Sendable {
 
     /// A version-1 draft (before the diet-style step) moved one page on from „Így oszlik el a heted".
     mutating func migrate() {
-        guard version == 1 else { return }
-        if step >= 13 { step += 1 }
-        version = RutinDraft.currentVersion
+        if version == 1 {
+            if step >= 13 { step += 1 }
+            version = 2
+        }
+        if version == 2 {
+            if step > 23 { step += 1 }                            // v2's „Alvás" was page 23
+            version = RutinDraft.currentVersion
+        }
     }
 
     /// The approve body: the season draft plus the food settings written in the same transaction.
@@ -247,7 +256,7 @@ public struct RutinDraftStore: Sendable {
     /// The saved draft; nil when there is none, it is unreadable, or it was written by an older shape.
     public func load() -> RutinDraft? {
         guard let data = try? Data(contentsOf: file), var d = try? JSONDecoder().decode(RutinDraft.self, from: data),
-              d.version == 1 || d.version == RutinDraft.currentVersion else { return nil }
+              (1...RutinDraft.currentVersion).contains(d.version) else { return nil }
         d.migrate()
         return d
     }
@@ -258,4 +267,14 @@ public struct RutinDraftStore: Sendable {
     }
 
     public func clear() { try? FileManager.default.removeItem(at: file) }
+}
+
+/// What he said on the Rutin's „Láncaid" step.
+public enum LancaidChoice: Codable, Equatable, Hashable, Sendable {
+    /// The proposal as shown.
+    case accept
+    /// The proposal with some new habits dropped.
+    case edited(morning: [SzProposedHabit], evening: [SzProposedHabit])
+    /// No chains from the Rutin this time.
+    case skip
 }

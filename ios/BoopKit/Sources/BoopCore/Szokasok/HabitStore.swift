@@ -59,6 +59,59 @@ public final class HabitStore {
                 clock: @escaping @Sendable () -> Date = { Date() }) {
         self.client = client; self.cache = cache; self.outbox = outbox; self.drafts = drafts; self.clock = clock
         self.reminders = drafts?.loadReminders() ?? SzReminderSettings()
+        self.lancaidPending = drafts?.loadLancaid()
+    }
+
+    /// The Rutin's chains that could not all be created yet (Ma shows „Fejezd be a láncaid").
+    public private(set) var lancaidPending: LancaidPlan?
+    /// A Láncaid run is in flight.
+    public private(set) var lancaidRunning = false
+
+    /// Readings of habits he paused, in any chain — the Láncaid proposal never offers them again.
+    public var restingMetrics: Set<String> {
+        Set((snapshot?.catalog.chains ?? []).flatMap(\.defs).filter { !$0.isActive && $0.metric != "manual" }.map(\.metric))
+    }
+
+    /// Creates what the Rutin's „Láncaid" step accepted: a missing Reggeli/Esti chain first, then each new habit after the
+    /// one before it. Safe to repeat — a habit whose reading is already in the chain is skipped. A failure keeps the plan
+    /// pending; true when everything is in place.
+    public func applyLancaid(_ plan: LancaidPlan) async -> Bool {
+        guard !lancaidRunning else { return false }               // one run at a time (approve + „Befejezem")
+        lancaidRunning = true
+        defer { lancaidRunning = false }
+        lancaidPending = plan; drafts?.saveLancaid(plan)
+        guard let client else { return false }
+        await refresh()                                          // never build on chains that were not loaded
+        guard phase == .fresh else { return false }
+        do throws(PlanFetchError) {
+            for (daypart, habits) in [("MORNING", plan.morning), ("EVENING", plan.evening)] where habits.contains(where: \.isNew) {
+                let evening = daypart == "EVENING"
+                let have = chains.first { $0.daypart == daypart }
+                let chainKey: String
+                if let have { chainKey = have.key }
+                else { chainKey = try await client.createChain(title: evening ? "Esti lánc" : "Reggeli lánc", daypart: daypart).chainKey }
+                let existing = have?.habits ?? []
+                var last: String?
+                var position = (existing.map(\.position).max() ?? -1) + 1
+                for h in habits {
+                    if let found = existing.first(where: { h.isNew ? ($0.derived && $0.metric == h.metric) : $0.title == h.title }) {
+                        last = found.key; continue
+                    }
+                    guard h.isNew, !restingMetrics.contains(h.metric) else { continue }
+                    let tick = SzDraftTick.derived(h.metric)
+                    let def = try await client.createDef(SzDefCreate(chainKey: chainKey, title: h.title, mode: "DERIVED", metric: h.metric,
+                                                                     skillKey: tick.skill(evening: evening), xp: 10, framework: "FOGG",
+                                                                     anchorHabitKey: last, position: position))
+                    last = def.habitKey; position += 1
+                }
+            }
+        } catch {
+            await refresh()
+            return false
+        }
+        lancaidPending = nil; drafts?.saveLancaid(nil)
+        await refresh()
+        return true
     }
 
     /// Today's calendar day on the phone, `yyyy-MM-dd` — it moves at midnight even with the app open.
@@ -158,13 +211,31 @@ public final class HabitStore {
 
     /// The wizard's „Vállalom": rests the chosen habit first when the chain is full, then creates (or, editing,
     /// updates) the habit, clears the draft and refreshes. Returns false with a Hungarian line when it did not go out.
-    public func save(_ draft: HabitDraft) async -> Bool {
+    public func save(_ draft: HabitDraft, clearingDraft: Bool = true) async -> Bool {
         errorLine = nil
-        guard let client, let chain = chains.first(where: { $0.key == draft.chainKey }) else {
+        guard let client else {
             errorLine = "Most nem tudom elmenteni — nincs kapcsolat."
             return false
         }
+        if chains.first(where: { $0.key == draft.chainKey }) == nil { await refresh() }   // unloaded? read first
         do throws(PlanFetchError) {
+            let chain: SzChainView
+            if let have = chains.first(where: { $0.key == draft.chainKey })
+                ?? chains.first(where: { $0.daypart == draft.chainKey && $0.isActive }) {
+                chain = have
+            } else if phase != .fresh {
+                errorLine = "Most nem tudom elmenteni — nincs kapcsolat."
+                return false
+            } else if draft.chainKey == "MORNING" || draft.chainKey == "EVENING" {
+                // no such chain yet (a first habit, or the evening one never built): make it, then add to it
+                let evening = draft.chainKey == "EVENING"
+                let made = try await client.createChain(title: evening ? "Esti lánc" : "Reggeli lánc", daypart: draft.chainKey)
+                chain = SzChainView(key: made.chainKey, chainId: made.id, daypart: draft.chainKey, title: made.title,
+                                    hue: evening ? .evening : .morning, isActive: true, habits: [], streak: nil)
+            } else {
+                errorLine = "Ez a lánc már nincs meg — válassz egy másikat."
+                return false
+            }
             if let park = draft.parkDefId, draft.needsPark(chain: chain) {
                 _ = try await client.updateDef(id: park, SzDefPatch(isActive: false))
             }
@@ -176,9 +247,10 @@ public final class HabitStore {
         } catch {
             errorLine = error == .offline ? "Most nincs net — a varázsló megőrzi, amit beírtál."
                                           : "Ezt most nem tudtam elmenteni, próbáld újra."
+            await refresh()                                      // a chain made before the failure is seen next time
             return false
         }
-        drafts?.clear()
+        if clearingDraft { drafts?.clear() }
         await refresh()
         return true
     }

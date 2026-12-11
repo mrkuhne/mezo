@@ -3,7 +3,7 @@ import Foundation
 /// The Szokások release switch (spec 2026-12-11 §8): the Ma card, the room and the wizard hide behind it until the
 /// release flips `defaultOn`. `-szokasokEnabled YES|NO` overrides it on a test launch.
 enum SzokasokFeature {
-    static let defaultOn = false
+    static let defaultOn = true
     static var enabled: Bool {
         let d = UserDefaults.standard
         return d.object(forKey: "szokasokEnabled") == nil ? defaultOn : d.bool(forKey: "szokasokEnabled")
@@ -17,6 +17,10 @@ import BoopCore
 struct SzWizardLaunch: Identifiable {
     let id = UUID()
     let draft: HabitDraft
+    /// A kept Szakértők experiment this launch builds into a chain.
+    var experimentId: String? = nil
+    /// false when he already has a half-done habit draft this launch must not replace.
+    var keepsDraft = true
 
     /// The half-done draft if there is one, else a fresh one in the given (or the morning) chain.
     @MainActor static func new(_ store: HabitStore, chainKey: String? = nil) -> SzWizardLaunch {

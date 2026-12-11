@@ -2970,5 +2970,32 @@
       "mezo-r36n9.385"
     ],
     "mi_valtozott": "Minden reggel 9-kor a Notion „Napi állapot” táblájába kerül egy sor az előző napról: színes PDF az AI költségéről, sebességéről, hibáiról, az emlékezetről és a chatben felhasznált emlékekről, az éjszakai munkákról és a szerver hibáiról — példákkal, egészségadat nélkül, Claude rövid összefoglalójával."
+  },
+  "fc6604dbc": {
+    "cim": "Visszajöttek a szokások: Reggeli és Esti lánc a Ma oldalon",
+    "datum": "2026-12-11",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Szokások",
+    "jegyek": [
+      "mezo-r36n9.380"
+    ],
+    "mi_valtozott": "A szerver megbocsátó sorozatot számol lánconként (hetente egy kihagyott nap elengedve), és éjszaka a meg sem nyitott napot is lezárja. Az appba bekerült a Ma kártya (két telő kör, „Most jön”, sorozat), a Szokások szoba és a szokás oldala — egyelőre kikapcsolva, a kiadásig."
+  },
+  "89e5195ea": {
+    "cim": "Szokásépítő varázsló, lánc-szerkesztő, emlékeztetők és Boop javaslatai",
+    "datum": "2026-12-11",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Szokások",
+    "jegyek": [
+      "mezo-r36n9.380"
+    ],
+    "mi_valtozott": "Hétlépéses varázsló új szokáshoz (mi után jön, pici tett, nehézség, pipálás, ünneplés, Vállalom), ugyanez szerkesztéshez; lánc-szerkesztő (átnevezés, szünet, sorrend, törlés); reggeli és esti emlékeztető a Rutinod ébredéséhez és lefekvéséhez igazítva; „Boop javasol” a szobában — egyelőre kikapcsolva, a kiadásig."
   }
 }

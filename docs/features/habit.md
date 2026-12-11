@@ -13,6 +13,13 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 
 # Habit — Morning & Evening Routine Engine
 
+> **2026-12-11 — the iPhone app builds and runs the chains (Boop Szokások S2–S3, `mezo-r36n9.380`).** The habit
+> engine is now driven from the iPhone: the Ma card, the Szokások room, a seven-step stacking wizard (create + edit via
+> `POST/PATCH /api/habit/def`), the chain editor (rename, pause, reorder with re-anchoring, delete), chain reminders on the
+> phone, „Boop javasol” (`suggestHabits`), the Rutin's „A láncaid” step (creates chains and derived habits after the
+> approve) and the Szakértők „Megtartom” → habit. No server change in S2–S3; the app's side is in
+> [`boop-ios.md`](boop-ios.md) §2 *Szokások*. The web routes below are retired with the web app (#52).
+
 > **2026-12-11 — Boop Szokások S1 (`mezo-r36n9.380`).** Two server changes for the Boop habit chains. (1) **Forgiving
 > streaks:** `GET /api/habit/streaks` (`getHabitStreaks`) returns, per chain, `streakDays`, `bestStreakDays`,
 > `forgivenThisWeek`, `lastCountedDate` and this week's seven days (Monday first: `done|missed|forgiven|skipped|ahead`).

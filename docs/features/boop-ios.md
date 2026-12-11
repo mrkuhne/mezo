@@ -1461,7 +1461,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   re-sends yesterday … today + 8 (B7 K1). **B1:** the code also wakes on new Health data in the background (`HKObserverQuery` +
   background delivery) — present but **unverified on a device** (the free team accepts the entitlement; verification is the paid-team follow-up `mezo-r36n9.19`).
 
-### Szokások — the two habit chains (`mezo-r36n9.380`, S1+S2 2026-12-11, behind `SzokasokFeature`, default off)
+### Szokások — the two habit chains (`mezo-r36n9.380`, S1–S3 2026-12-11, `SzokasokFeature` on by default; `-szokasokEnabled NO` hides it)
 
 The **Reggeli lánc** and the **Esti lánc** (habit stacking: each habit „miután" the one before). **Ma** shows a card
 right under the Szakértők row (`MaSection.szokasok`, today only): the two chains side by side, each with a filling ring
@@ -1500,6 +1500,23 @@ seven days ahead, rebuilt after every tick, on app open and in the background), 
 hidden Emlékeztetők family; today's is left out once the chain has nothing left to do now; a tap opens the room.
 **„Boop javasol"** (`BoopJavasolSheet`, the room's second tile): a few AI ideas per chain (`suggestHabits`); a tap opens
 the wizard filled in at step 2; no answer → „Most nem érek rá javasolni".
+
+**S3 — the Rutin and the Szakértők build chains too.** The Rutin wizard has a 22nd numbered step **„A láncaid”**
+(`RutinStep.lancaid`, after `.alvas`; `RutinLancaid.swift`): `LancaidProposal.make(goal:existing:)` (BoopCore) keeps his
+habits first and adds only the missing core ones — morning `sleep_wake_window`, `weight_logged_today`,
+`breakfast_protein`; evening `no_stim_after`, `last_meal_before` (not for lean bulk / bulk), `bedtime_next_day` — never
+past five; „Így jó” · „Átírom” (tap a new bead to leave it out) · „Most kihagyom” land in `RutinDraft.lancaid`
+(`LancaidChoice`; draft **version 3**: a v2 draft past the old „Alvás” page moves one step on, a v1 draft takes both
+shifts). With the feature off, `next`/`back` step over it. The approve page gets a „Szokásláncok: N új szokás” row; after
+a successful approve `HabitStore.applyLancaid(LancaidPlan)` creates a missing Reggeli/Esti chain and each new habit
+anchored on the one before (idempotent: a habit whose title or reading is already in the chain is skipped). A failure
+leaves the plan in `szokas-lancaid.json` and Ma's Szokások card shows „Fejezd be a láncaid” with „Befejezem”. The
+**Rutin page** gets a Szokások tile (two small rings + streaks) that pushes the room. The **Szakértők „Megtartom”**
+opens the wizard pre-filled (`HabitDraft.kept(title:hints:chains:)`: evening chain when the experiment's title, metric
+label or body names the night — bed, screen, phone, caffeine, dinner, reading, „este” — else morning; anchored after the
+chain's last habit; opens on „Vállalom”); the card then says „Rögzítve · beépült a láncodba” if it was saved, else
+„Rögzítve”. `HabitStore.save` now creates a missing MORNING/EVENING chain before the habit (a first habit or a never-built
+evening chain used to fail with a wrong „no connection” line).
 
 ## 3. Architecture & data flow
 
