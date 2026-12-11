@@ -4656,5 +4656,16 @@
     "mit_kapsz": "A válasz alatt rögtön látszik az Emlékek és a Tudom rólad jel, a szám helyén egy forgó karikával, amíg Boop ellenőrzi, mire épített; utána a karika helyére a pontos szám kerül.",
     "session": "Boop chat — jelölések rögtön a válasszal",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.390": {
+    "cim": "Gyors felfelé lendítésnél is eltűnnek az ajánlott kérdések",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Ha gyorsan felfelé lendíted a csevegést, az ajánlott kérdések ugyanúgy eltűnnek, mint lassú görgetésnél, és nem takarják a szöveget.",
+    "session": "Boop chat — ajánlott kérdések görgetéskor",
+    "szulo": "mezo-r36n9"
   }
 }

@@ -131,7 +131,8 @@ struct BoopTabView: View {
                     withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.28)) { followUpScroll = next }
                 }
                 .onScrollPhaseChange { _, phase in
-                    dragging = phase == .interacting
+                    // His finger, or the coast of his fling (mezo-r36n9.390: a fast flick is mostly coast).
+                    dragging = phase == .interacting || phase == .decelerating
                     // Back near the end: rest on the newest line so the returning suggestions cover nothing.
                     guard phase == .idle, settleToBottom else { return }
                     settleToBottom = false

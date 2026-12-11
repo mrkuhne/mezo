@@ -4,7 +4,9 @@ import Foundation
 /// the chat up through older lines with his finger makes them step aside so they never cover the text he is reading;
 /// they come back only when the chat is back at its newest line (mezo-r36n9.383: scrolling down mid-conversation used
 /// to bring them back over the text). They hide only while his finger drags and only after `hideAfter` points, so a
-/// fling's rubber-band bounce or its coasting never makes them vanish.
+/// rubber-band bounce or a programmatic scroll never makes them vanish. The caller counts a fling's coast as his motion
+/// (mezo-r36n9.390: a fast flick up is mostly coast, so it has to hide them too); the bottom bounce stays inside the
+/// near-bottom zone, where they always show.
 public struct FollowUpVisibility: Equatable, Sendable {
     public private(set) var shown = true
     private var anchor: Double?
@@ -18,7 +20,7 @@ public struct FollowUpVisibility: Equatable, Sendable {
     public init() {}
 
     /// `offset` grows as he scrolls down; `distanceToBottom` is how far the view is from resting on the newest line;
-    /// `dragging` is true while his finger is on the chat; `nearBottom` is how close to the bottom counts as there.
+    /// `dragging` is true while he moves the chat (finger down, or his fling coasting); `nearBottom` is how close to the bottom counts as there.
     public mutating func scrolled(offset: Double, distanceToBottom: Double, dragging: Bool = true,
                                   nearBottom: Double = Self.nearBottom) {
         if distanceToBottom <= nearBottom {

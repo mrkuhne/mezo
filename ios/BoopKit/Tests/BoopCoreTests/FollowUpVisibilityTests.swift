@@ -99,4 +99,15 @@ struct FollowUpVisibilityTests {
         v.scrolled(offset: bottom - 200, distanceToBottom: 200, nearBottom: 216)
         #expect(v.shown)
     }
+
+    /// mezo-r36n9.390: a fast flick up — a short touch, then the coast (counted as his motion) — hides them.
+    @Test func aFastFlickUpHidesThem() {
+        var v = FollowUpVisibility()
+        scroll(&v, to: bottom - 300)
+        scroll(&v, to: bottom - 330) // the finger leaves after 30 points
+        for offset in stride(from: bottom - 400, through: bottom - 1_200, by: -100) {
+            scroll(&v, to: offset)   // the coast
+        }
+        #expect(!v.shown)
+    }
 }
