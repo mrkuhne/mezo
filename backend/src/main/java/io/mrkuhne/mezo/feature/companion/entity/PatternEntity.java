@@ -65,6 +65,10 @@ public class PatternEntity extends OwnedEntity {
      *  re-published (the publisher keeps any non-open live row closed) and never re-promoted. */
     public static final String STATUS_FORGOTTEN = "forgotten";
 
+    /** mezo-r36n9.402: the test plan is true by construction ({@link TestPlanEnvelope#isTrivial})
+     *  — retired by the nightly pass, terminal, never a card and never re-proposed (its key stays). */
+    public static final String STATUS_TRIVIAL = "trivial";
+
     /** S2 delta (mezo-d6ivw.2, final-review adjudications 2026-09-25): the quarterly knowledge
      *  re-check's drift row identity ({@code drift-<sourcePatternId>}) — shared between
      *  {@code companion.service} ({@link io.mrkuhne.mezo.feature.companion.service.PatternService})
@@ -149,7 +153,7 @@ public class PatternEntity extends OwnedEntity {
     /** Mirrors ck_pattern_status — proposed until Daniel judges it (L2 surface). */
     @NotNull
     @Size(max = 16)
-    @Pattern(regexp = "proposed|monitoring|confirmed|rejected|refuted|dormant|forgotten")
+    @Pattern(regexp = "proposed|monitoring|confirmed|rejected|refuted|dormant|forgotten|trivial")
     @Column(nullable = false, length = 16)
     private String status = STATUS_PROPOSED;
 

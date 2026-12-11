@@ -37,7 +37,8 @@ public class PairCheckInNeedSource implements CheckInNeedSource {
 
     /** A pair whose row reached one of these is answered — it no longer needs data. */
     private static final Set<String> SETTLED = Set.of(PatternEntity.STATUS_CONFIRMED,
-        PatternEntity.STATUS_REJECTED, PatternEntity.STATUS_REFUTED, PatternEntity.STATUS_FORGOTTEN);
+        PatternEntity.STATUS_REJECTED, PatternEntity.STATUS_REFUTED, PatternEntity.STATUS_FORGOTTEN,
+        PatternEntity.STATUS_TRIVIAL);
 
     private final CompanionProperties properties;
     private final PatternRepository patternRepository;

@@ -111,6 +111,9 @@ public class HypothesisPipelineService {
             megváltoztatni, akkor REVÍZIÓT javasolj: a revisesHypothesisKey a nyitott sor kulcsa
             (kulcs: ref-…), a revisedTestPlan pedig az ÚJ teszt-terv ugyanabban a formában. A régi
             sor ilyenkor is fut tovább — a revízió új, párhuzamos sejtés, nem felülírás.
+            Ne javasolj magától értetődő, definíció szerint igaz párt (például ugyanazon éjszaka
+            lefekvés ↔ ébredés ↔ alváshossz, kalória ↔ makrók, egy sorozat ↔ a belőle számolt
+            sorozat): ezek mindig „igazolódnak”, de semmit nem tanítanak.
             ELÉRHETŐ SOROZATOK: %s
             Ha nincs értelmes hipotézis: []""";
 
@@ -478,7 +481,7 @@ public class HypothesisPipelineService {
         return patternRepository
                 .findByCreatedByAndStatusInAndDeletedFalse(userId,
                         Set.of(PatternEntity.STATUS_REFUTED, PatternEntity.STATUS_REJECTED,
-                                PatternEntity.STATUS_FORGOTTEN))
+                                PatternEntity.STATUS_FORGOTTEN, PatternEntity.STATUS_TRIVIAL))
                 .stream()
                 .filter(p -> !PatternEntity.KIND_STATISTICAL.equals(p.getKind()))
                 .map(p -> "- " + p.getTitle()
@@ -772,6 +775,11 @@ public class HypothesisPipelineService {
                 ? hypothesis.title().substring(0, 200) : hypothesis.title();
         PatternEntity revisedRow = null;
         Optional<TestPlanEnvelope> plan;
+        // mezo-r36n9.402: a plan true by construction drops the hypothesis whole (no qualitative degrade)
+        if (TestPlanValidator.isTrivial(hypothesis.testPlan()) || TestPlanValidator.isTrivial(hypothesis.revisedTestPlan())) {
+            log.info("Hypothesis '{}' of user {} tests a pair that is true by construction — dropped", title, userId);
+            return false;
+        }
         if (hypothesis.revisesHypothesisKey() != null
                 && !hypothesis.revisesHypothesisKey().isBlank()) {
             revisedRow = revisableRow(userId, hypothesis.revisesHypothesisKey());

@@ -78,6 +78,8 @@ public class PatternService {
         return patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(userId)
                 .stream()
                 .filter(pattern -> !pattern.isForgotten())
+                // mezo-r36n9.402: a retired true-by-construction row is not his to judge any more
+                .filter(pattern -> !PatternEntity.STATUS_TRIVIAL.equals(pattern.getStatus()))
                 .map(pattern -> mapper.toPatternResponse(pattern, citedWeeksOf(cited, pattern.getId()),
                         testPlanMapper.toWire(pattern.getTestPlan())))
                 .toList();

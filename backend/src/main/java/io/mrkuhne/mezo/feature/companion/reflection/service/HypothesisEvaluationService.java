@@ -99,6 +99,10 @@ public class HypothesisEvaluationService {
             if (row.getTestPlan() == null || PatternEntity.KIND_STATISTICAL.equals(row.getKind())) {
                 continue;
             }
+            if (TestPlanEnvelope.isTrivial(row.getTestPlan())) {
+                retireTrivial(userId, row.getId());
+                continue;
+            }
             try {
                 evaluateOne(userId, row.getId(), today);
                 evaluated++;
@@ -107,6 +111,29 @@ public class HypothesisEvaluationService {
             }
         }
         return evaluated;
+    }
+
+    /**
+     * mezo-r36n9.402: an OPEN row whose plan is true by construction ("later to bed, later up") is
+     * retired instead of tested — it would always "confirm" and teach nothing. Terminal status and an
+     * event for the row's story. A fact the user's word already minted is left alone: it is true,
+     * and it is his knowledge now (the un-confirm rule). User-confirmed rows are never in the open
+     * list, so they stay untouched.
+     */
+    private void retireTrivial(UUID userId, UUID patternId) {
+        try {
+            TransactionTemplate own = new TransactionTemplate(transactionManager);
+            own.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            own.executeWithoutResult(status -> {
+                PatternEntity row = patternRepository.findByIdAndCreatedByAndDeletedFalse(patternId, userId).orElseThrow();
+                row.setStatus(PatternEntity.STATUS_TRIVIAL);
+                record(row, PatternEventEntity.KIND_TRIVIAL, PatternEventPayloadEnvelope.empty());
+                patternRepository.saveAndFlush(row);
+            });
+            log.info("Retired trivial hypothesis {} of user {}", patternId, userId);
+        } catch (Exception e) {
+            log.warn("Retiring trivial hypothesis {} of user {} failed", patternId, userId, e);
+        }
     }
 
     /**

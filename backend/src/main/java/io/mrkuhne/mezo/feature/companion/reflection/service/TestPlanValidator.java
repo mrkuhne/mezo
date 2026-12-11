@@ -54,6 +54,10 @@ public class TestPlanValidator {
             log.debug("Test plan names the same series on both sides ({}) — not falsifiable", seriesA);
             return Optional.empty();
         }
+        if (isTrivial(raw)) {
+            log.debug("Test plan {} ~ {} (lag {}) is true by construction — dropped", seriesA, seriesB, raw.lagDays());
+            return Optional.empty();
+        }
         if (!derivedSeriesService.isKnown(userId, seriesA) || !derivedSeriesService.isKnown(userId, seriesB)) {
             log.debug("Test plan names a series unknown for user {} ({} / {}) — dropped",
                     userId, seriesA, seriesB);
@@ -63,6 +67,15 @@ public class TestPlanValidator {
         return Optional.of(new TestPlanEnvelope(seriesA, seriesB, lag(raw.lagDays()),
                 direction(raw.expectedDirection()), gates.minN(), gates.minGroupN(),
                 gates.lookbackDays()));
+    }
+
+    /**
+     * mezo-r36n9.402: a plan that is true by construction ({@link TestPlanEnvelope#isTrivial}).
+     * Callers DROP the whole proposal on it — degrading it to a qualitative row would still put
+     * "later to bed, later up" in front of the user as a question.
+     */
+    public static boolean isTrivial(RawTestPlan raw) {
+        return raw != null && TestPlanEnvelope.isTrivial(raw.seriesA(), raw.seriesB(), lag(raw.lagDays()));
     }
 
     /** The series menu the proposal prompt may offer — see {@link DerivedSeriesService#availableSeries}. */

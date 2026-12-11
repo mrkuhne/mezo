@@ -63,6 +63,8 @@ public class GroundedHypothesisPublisher {
         var h = candidate.hypothesis();
         var c = candidate.critique();
         PatternEntity revised = null;
+        // mezo-r36n9.402: true by construction → not a hypothesis at all, not even a qualitative one
+        if (TestPlanValidator.isTrivial(h.testPlan()) || TestPlanValidator.isTrivial(h.revisedTestPlan())) return false;
         var plan = validator.validate(owner, h.testPlan());
         if (h.revisesHypothesisKey() != null && !h.revisesHypothesisKey().isBlank()) {
             revised = patterns.findByCreatedByAndHypothesisKeyAndDeletedFalse(owner, h.revisesHypothesisKey().trim())

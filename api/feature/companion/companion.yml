@@ -2127,7 +2127,7 @@ components:
           description: 'Deterministic evidence chips (r=…, n=… nap, p=…, window).'
         confidence: { type: number, format: double, nullable: true, description: 'NULL for statistical rows (honest small-n — the FE renders "tanulom"); the 4-factor critique score for V3.2 hypotheses.' }
         critique: { $ref: '#/components/schemas/PatternCritique' }
-        status: { type: string, pattern: '^(proposed|monitoring|confirmed|rejected|refuted|dormant)$', description: 'proposed/monitoring are engine states, confirmed/rejected the USER''s verdict (the engine never overrides them); refuted = the engine disproved it, dormant = parked for lack of data (Reflexió S2).' }
+        status: { type: string, pattern: '^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$', description: 'proposed/monitoring are engine states, confirmed/rejected the USER''s verdict (the engine never overrides them); refuted = the engine disproved it, dormant = parked for lack of data (Reflexió S2), trivial = retired because its test is true by construction (mezo-r36n9.402).' }
         lastDetectedAt: { type: string, format: date-time, description: 'When the nightly job last computed/refreshed the stats.' }
         thinking: { type: string, nullable: true, description: "The V3.2 critic's prose reasoning — the card's 'AI gondolatmenete'; null on statistical rows." }
         hypothesisKey: { type: string, nullable: true, description: 'Stabil identitás a teszt-tervből (ref-…), a statisztikai sorokon pair:<key>.' }
@@ -2270,7 +2270,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/ObservationEvidenceItem' }
           description: 'Az észrevétel ellenőrzött forrásai strukturáltan (mezo-d6ivw.1) — watching/confirmed kártyán a sor saját bizonyítékai.'
-        status: { type: string, pattern: '^(proposed|monitoring|confirmed|rejected|refuted|dormant)$', description: 'A sor státusza a kártya kiadásának pillanatában.' }
+        status: { type: string, pattern: '^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$', description: 'A sor státusza a kártya kiadásának pillanatában.' }
         evidenceHits: { type: integer, description: 'Hány éjszaka igazolta a teszt-terv jóslatát.' }
         evidenceMisses: { type: integer, description: 'Hány ÉLŐ éjszaka mondott ellent neki.' }
         minN: { type: integer, nullable: true, description: 'A teszt-terv minimum-mintaszáma — null, ha a sor nem hordoz teszt-tervet.' }
@@ -2402,7 +2402,7 @@ components:
       type: object
       required: [kind, occurredAt]
       properties:
-        kind: { type: string, pattern: '^(snapshot|confirmed|monitoring|rejected|reinforced|promoted|observation|evidence|user_reply|revised|refuted|dormant)$' }
+        kind: { type: string, pattern: '^(snapshot|confirmed|monitoring|rejected|reinforced|promoted|observation|evidence|user_reply|revised|refuted|dormant|trivial)$' }
         occurredAt: { type: string, format: date-time }
         r: { type: number, format: double, nullable: true }
         n: { type: integer, nullable: true }
@@ -2497,7 +2497,7 @@ components:
       required: [kind, status, count]
       properties:
         kind: { type: string, pattern: '^(statistical|ai_hypothesis|reflection)$' }
-        status: { type: string, pattern: '^(proposed|monitoring|confirmed|rejected|refuted|dormant)$', description: 'proposed/monitoring are engine states, confirmed/rejected the USER''s verdict (the engine never overrides them); refuted = the engine disproved it, dormant = parked for lack of data (Reflexió S2).' }
+        status: { type: string, pattern: '^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$', description: 'proposed/monitoring are engine states, confirmed/rejected the USER''s verdict (the engine never overrides them); refuted = the engine disproved it, dormant = parked for lack of data (Reflexió S2), trivial = retired because its test is true by construction (mezo-r36n9.402).' }
         count: { type: integer }
     MemoryOverviewL3:
       type: object

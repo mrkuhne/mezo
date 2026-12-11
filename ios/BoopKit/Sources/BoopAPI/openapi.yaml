@@ -11411,6 +11411,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/habit/streaks:
+    get:
+      tags:
+        - Habit
+      operationId: getHabitStreaks
+      summary: >-
+        Forgiving per-chain streaks — one missed day per rolling 7 days is
+        forgiven; paused-chain and kímélő days are skipped (Habits)
+      responses:
+        '200':
+          description: One entry per chain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HabitStreaksResponse'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   '/api/habit/formation/{key}':
     get:
       tags:
@@ -34116,11 +34137,13 @@ components:
           $ref: '#/components/schemas/PatternCritique'
         status:
           type: string
-          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant)$
+          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$
           description: >-
             proposed/monitoring are engine states, confirmed/rejected the USER's
             verdict (the engine never overrides them); refuted = the engine
-            disproved it, dormant = parked for lack of data (Reflexió S2).
+            disproved it, dormant = parked for lack of data (Reflexió S2),
+            trivial = retired because its test is true by construction
+            (mezo-r36n9.402).
         lastDetectedAt:
           type: string
           format: date-time
@@ -34517,7 +34540,7 @@ components:
             watching/confirmed kártyán a sor saját bizonyítékai.
         status:
           type: string
-          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant)$
+          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$
           description: A sor státusza a kártya kiadásának pillanatában.
         evidenceHits:
           type: integer
@@ -34905,7 +34928,7 @@ components:
         kind:
           type: string
           pattern: >-
-            ^(snapshot|confirmed|monitoring|rejected|reinforced|promoted|observation|evidence|user_reply|revised|refuted|dormant)$
+            ^(snapshot|confirmed|monitoring|rejected|reinforced|promoted|observation|evidence|user_reply|revised|refuted|dormant|trivial)$
         occurredAt:
           type: string
           format: date-time
@@ -35120,11 +35143,13 @@ components:
           pattern: ^(statistical|ai_hypothesis|reflection)$
         status:
           type: string
-          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant)$
+          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$
           description: >-
             proposed/monitoring are engine states, confirmed/rejected the USER's
             verdict (the engine never overrides them); refuted = the engine
-            disproved it, dormant = parked for lack of data (Reflexió S2).
+            disproved it, dormant = parked for lack of data (Reflexió S2),
+            trivial = retired because its test is true by construction
+            (mezo-r36n9.402).
         count:
           type: integer
     MemoryOverviewL3:
@@ -36803,6 +36828,66 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/HabitFormationDay'
+    HabitStreakDay:
+      type: object
+      required:
+        - date
+        - state
+      properties:
+        date:
+          type: string
+          format: date
+        state:
+          type: string
+          enum:
+            - done
+            - missed
+            - forgiven
+            - skipped
+            - ahead
+    HabitChainStreak:
+      type: object
+      required:
+        - chainKey
+        - daypart
+        - streakDays
+        - bestStreakDays
+        - forgivenThisWeek
+        - week
+      properties:
+        chainKey:
+          type: string
+        daypart:
+          type: string
+          enum:
+            - MORNING
+            - DAY
+            - EVENING
+        streakDays:
+          type: integer
+        bestStreakDays:
+          type: integer
+        forgivenThisWeek:
+          type: boolean
+          description: a miss in the last 7 days is being forgiven right now
+        lastCountedDate:
+          type: string
+          format: date
+          nullable: true
+        week:
+          type: array
+          description: 'Current ISO week, Monday first (7 entries)'
+          items:
+            $ref: '#/components/schemas/HabitStreakDay'
+    HabitStreaksResponse:
+      type: object
+      required:
+        - chains
+      properties:
+        chains:
+          type: array
+          items:
+            $ref: '#/components/schemas/HabitChainStreak'
     HabitSummaryResponse:
       type: object
       required:

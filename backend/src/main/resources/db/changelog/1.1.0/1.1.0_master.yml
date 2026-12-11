@@ -907,3 +907,13 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: delete from pattern_event where kind = 'user_reply' and payload ->> 'channel' = 'decision_backfill';
+  - changeSet:
+      id: "1.1.0:202612111900_mezo-r36n9.402_pattern_trivial_status"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612111900_mezo-r36n9.402_pattern_trivial_status.sql
+      rollback:
+        - sql:
+            sql: update pattern set status = 'proposed' where status = 'trivial'; delete from pattern_event where kind = 'trivial'; alter table pattern drop constraint ck_pattern_status; alter table pattern add constraint ck_pattern_status check (status in ('proposed', 'monitoring', 'confirmed', 'rejected', 'refuted', 'dormant', 'forgotten')); alter table pattern_event drop constraint ck_pattern_event_kind; alter table pattern_event add constraint ck_pattern_event_kind check (kind in ('snapshot', 'confirmed', 'monitoring', 'rejected', 'reinforced', 'promoted', 'observation', 'evidence', 'user_reply', 'revised', 'refuted', 'dormant'));

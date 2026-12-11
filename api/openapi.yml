@@ -34132,11 +34132,13 @@ components:
           $ref: '#/components/schemas/PatternCritique'
         status:
           type: string
-          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant)$
+          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$
           description: >-
             proposed/monitoring are engine states, confirmed/rejected the USER's
             verdict (the engine never overrides them); refuted = the engine
-            disproved it, dormant = parked for lack of data (Reflexió S2).
+            disproved it, dormant = parked for lack of data (Reflexió S2),
+            trivial = retired because its test is true by construction
+            (mezo-r36n9.402).
         lastDetectedAt:
           type: string
           format: date-time
@@ -34533,7 +34535,7 @@ components:
             watching/confirmed kártyán a sor saját bizonyítékai.
         status:
           type: string
-          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant)$
+          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$
           description: A sor státusza a kártya kiadásának pillanatában.
         evidenceHits:
           type: integer
@@ -34921,7 +34923,7 @@ components:
         kind:
           type: string
           pattern: >-
-            ^(snapshot|confirmed|monitoring|rejected|reinforced|promoted|observation|evidence|user_reply|revised|refuted|dormant)$
+            ^(snapshot|confirmed|monitoring|rejected|reinforced|promoted|observation|evidence|user_reply|revised|refuted|dormant|trivial)$
         occurredAt:
           type: string
           format: date-time
@@ -35136,11 +35138,13 @@ components:
           pattern: ^(statistical|ai_hypothesis|reflection)$
         status:
           type: string
-          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant)$
+          pattern: ^(proposed|monitoring|confirmed|rejected|refuted|dormant|trivial)$
           description: >-
             proposed/monitoring are engine states, confirmed/rejected the USER's
             verdict (the engine never overrides them); refuted = the engine
-            disproved it, dormant = parked for lack of data (Reflexió S2).
+            disproved it, dormant = parked for lack of data (Reflexió S2),
+            trivial = retired because its test is true by construction
+            (mezo-r36n9.402).
         count:
           type: integer
     MemoryOverviewL3:

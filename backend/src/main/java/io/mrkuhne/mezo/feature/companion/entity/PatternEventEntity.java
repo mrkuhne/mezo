@@ -52,6 +52,8 @@ public class PatternEventEntity extends OwnedEntity {
     public static final String KIND_REFUTED = "refuted";
     /** S2: parked for lack of data. */
     public static final String KIND_DORMANT = "dormant";
+    /** mezo-r36n9.402: retired because its test is true by construction. */
+    public static final String KIND_TRIVIAL = "trivial";
 
     @Id
     @GeneratedValue
@@ -66,7 +68,7 @@ public class PatternEventEntity extends OwnedEntity {
     @NotNull
     @Size(max = 16)
     @Pattern(regexp = "snapshot|confirmed|monitoring|rejected|reinforced|promoted"
-            + "|observation|evidence|user_reply|revised|refuted|dormant")
+            + "|observation|evidence|user_reply|revised|refuted|dormant|trivial")
     @Column(nullable = false, length = 16)
     private String kind;
 
