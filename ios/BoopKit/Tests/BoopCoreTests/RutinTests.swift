@@ -356,6 +356,11 @@ struct RutinTests {
         return RutinDraftStore(directory: dir).load().map { RutinStep.flow[$0.step] }
     }
 
+    @Test func modifyingARutinLeavesTheChainsAlone() {
+        let server = RutinDraft().serverDraft(today: Date(), calendar: Calendar(identifier: .gregorian))
+        #expect(RutinDraft(modifying: server, seasonId: "s1").lancaid == .skip)
+    }
+
     @Test func migratesV2DraftPastAlvas() throws {
         #expect(try reopenV2(step: 24) == .jovahagy)            // v2's approve page reopens on the approve page
     }

@@ -19,7 +19,7 @@ struct SzokasokMaCard: View {
     var body: some View {
         let chains = store.chains.filter(\.isActive)
         VStack(spacing: 10) {
-            if let pending = store.lancaidPending { unfinished(pending) }
+            if let pending = store.lancaidPending, !store.lancaidRunning { unfinished(pending) }
             if chains.allSatisfy({ $0.habits.isEmpty }) {
                 empty
             } else {

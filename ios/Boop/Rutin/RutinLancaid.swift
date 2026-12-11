@@ -21,7 +21,7 @@ struct RTLancaid: View {
     @State private var editing = false
 
     private var proposal: (morning: [SzProposedHabit], evening: [SzProposedHabit]) {
-        LancaidProposal.make(goal: d.draft.goal, existing: store?.chains ?? [])
+        LancaidProposal.make(goal: d.draft.goal, existing: store?.chains ?? [], resting: store?.restingMetrics ?? [])
     }
 
     /// What is on now: the proposal, or his edited copy.
@@ -44,6 +44,7 @@ struct RTLancaid: View {
                  : "Ezek az adataidból pipálódnak — neked csak csinálnod kell. Később a Szokások szobában bármit átírhatsz.")
                 .font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
+        .task { await store?.refresh() }                          // propose against the chains as they are now
     }
 
     @ViewBuilder private var choices: some View {
@@ -110,8 +111,9 @@ struct RTLancaid: View {
 
 extension RTJovahagy {
     /// The recap line for „Láncaid".
-    static func lancaidLine(_ draft: RutinDraft, chains: [SzChainView]) -> (String, String) {
-        guard let plan = LancaidProposal.plan(choice: draft.lancaid, goal: draft.goal, existing: chains) else {
+    static func lancaidLine(_ draft: RutinDraft, store: HabitStore?) -> (String, String) {
+        guard let plan = LancaidProposal.plan(choice: draft.lancaid, goal: draft.goal, existing: store?.chains ?? [],
+                                              resting: store?.restingMetrics ?? []) else {
             return ("Szokásláncok: most nem", draft.lancaid == .skip ? "kihagytad, a Szokások szobában bármikor" : "minden megvan bennük")
         }
         let n = (plan.morning + plan.evening).filter(\.isNew).count

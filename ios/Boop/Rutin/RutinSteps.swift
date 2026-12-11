@@ -132,7 +132,8 @@ struct RTWizard: View {
         problem = nil; approved = false; built = false
         index = rtFlow.firstIndex(of: .epitem) ?? index
         let lancaid = SzokasokFeature.enabled
-            ? LancaidProposal.plan(choice: draft.draft.lancaid, goal: draft.draft.goal, existing: szokasok?.chains ?? []) : nil
+            ? LancaidProposal.plan(choice: draft.draft.lancaid, goal: draft.draft.goal, existing: szokasok?.chains ?? [],
+                                 resting: szokasok?.restingMetrics ?? []) : nil
         Task {
             if draft.client == nil { approved = true }          // a review launch: nothing to send
             else {
@@ -1475,7 +1476,7 @@ struct RTJovahagy: View {
             sum("ikon-sleep-time", VK.alvas, "\(d.sleepText) alvás", "\(d.bedtime) – \(rtTime(d.wake))", .alvas)
             if SzokasokFeature.enabled {
                 RTLine()
-                let l = Self.lancaidLine(d.draft, chains: szokasok?.chains ?? [])
+                let l = Self.lancaidLine(d.draft, store: szokasok)
                 sum("ikon-morning", VK.terheles, l.0, l.1, .lancaid)
             }
         }

@@ -130,6 +130,7 @@ public struct RutinDraft: Codable, Equatable, Sendable {
     public init(modifying d: EvadDraft, seasonId: String) {
         self.init()
         self.seasonId = seasonId
+        self.lancaid = .skip                                     // a change of Rutin leaves his chains alone
         fixedStart = d.startDate
         step = RutinStep.resume(index: .max)
         let r = d.rutin

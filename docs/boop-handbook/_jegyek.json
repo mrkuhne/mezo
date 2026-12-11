@@ -4690,5 +4690,27 @@
     "mit_kapsz": "Két szokáslánc a Ma oldalon telő körrel és megbocsátó sorozattal, saját Szokások szoba, hétlépéses szokásépítő varázsló, lánc-szerkesztő, reggeli és esti emlékeztető, Boop javaslatai, a Rutin „A láncaid” lépése, és a Szakértők „Megtartom” gombjából is szokás lesz.",
     "session": "Szokások a Boopba",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.397": {
+    "cim": "Szokások: a lánc szüneteltetése ne nullázza a sorozatot",
+    "tipus": "Javítás",
+    "szakasz": "Szokások",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "Ha egy láncot szüneteltetsz (például utazás miatt), a sorozata megáll, de nem vész el; folytatáskor onnan megy tovább.",
+    "session": "Szokások a Boopba",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.398": {
+    "cim": "Szokások: apró csiszolások az átnézés után",
+    "tipus": "Javítás",
+    "szakasz": "Szokások",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "Apróságok: alapértelmezett ünneplés a megtartott kísérletnél, a „beépült a láncodba” felirat újraindítás után is, pontos szám a „Fejezd be a láncaid” sorban, és az emlékeztető engedélykérése az első lánc után.",
+    "session": "Szokások a Boopba",
+    "szulo": "mezo-r36n9"
   }
 }

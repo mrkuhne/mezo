@@ -10,6 +10,8 @@ struct SzokasVarazslo: View {
     var onClose: () -> Void
     /// Called once the habit is saved (before the cover closes).
     var onSaved: () -> Void = {}
+    /// false: closing leaves the saved half-done draft alone (a kept experiment must not overwrite his own draft).
+    var keepsDraft = true
 
     @State private var ownAnchor = ""
     @State private var ownCheer = ""
@@ -163,7 +165,7 @@ struct SzokasVarazslo: View {
         }
         .sensoryFeedback(.success, trigger: saved)
         .onAppear(perform: seedOwn)
-        .onChange(of: draft) { _, d in if !saving { store.drafts?.save(d) } }
+        .onChange(of: draft) { _, d in if !saving, keepsDraft { store.drafts?.save(d) } }
         .vkScheme()
     }
 
@@ -183,13 +185,13 @@ struct SzokasVarazslo: View {
     }
 
     private func close(keep: Bool) {
-        if keep, !editing { store.drafts?.save(draft) } else { store.drafts?.clear() }
+        if keepsDraft { if keep, !editing { store.drafts?.save(draft) } else { store.drafts?.clear() } }
         onClose()
     }
 
     private func save() async {
         saving = true
-        let ok = await store.save(draft)
+        let ok = await store.save(draft, clearingDraft: keepsDraft)
         saving = false
         if ok { saved += 1; onSaved(); try? await Task.sleep(for: .milliseconds(450)); onClose() }
     }

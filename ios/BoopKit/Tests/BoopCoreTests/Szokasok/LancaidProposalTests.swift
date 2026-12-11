@@ -31,6 +31,11 @@ private func chain(_ daypart: String, _ habits: [SzHabitView]) -> SzChainView {
         #expect(p.morning.map(\.isNew) == [false, false, true, true])
     }
 
+    @Test func restingHabitsCountAsPresent() {
+        let p = LancaidProposal.make(goal: .cut, existing: [], resting: ["bedtime_next_day"])
+        #expect(!p.evening.contains { $0.metric == "bedtime_next_day" })
+    }
+
     @Test func neverOverFive() {
         let full = chain("MORNING", (1...4).map { hv("m\($0)", metric: "manual", derived: false) })
         let p = LancaidProposal.make(goal: .cut, existing: [full])

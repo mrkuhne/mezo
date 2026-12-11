@@ -166,6 +166,9 @@ extension HabitStoreTests {
         let store = HabitStore(client: Self.client(stub), cache: nil, drafts: HabitDraftStore(directory: Self.tempDir("nochain")),
                                clock: { Self.local(2026, 12, 11, 9) })
         await store.refresh()
+        stub.on("getHabitCatalog", .json(200, #"{"chains":[]}"#))   // save reads the server before making a chain
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
         stub.on("createHabitChain", .json(201, #"{"id":"c2","chainKey":"esti","title":"Esti lánc","daypart":"EVENING","position":0,"isActive":true,"defs":[]}"#))
         stub.on("createHabitDef", .json(201, #"{"id":"d1","habitKey":"k1","chainKey":"esti","position":0,"title":"Olvasás","mode":"MANUAL","metric":"manual","isActive":true}"#))
         stub.on("getHabitCatalog", .json(200, #"{"chains":[]}"#))
@@ -177,6 +180,52 @@ extension HabitStoreTests {
         #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""chainKey":"esti""#) == true)
     }
 
+    /// The server seeds MORNING/EVENING chains; an evening chain with a resting (paused) bedtime habit.
+    static let seededJSON = #"{"chains":[{"id":"cm","chainKey":"MORNING","title":"Reggeli rutin","daypart":"MORNING","position":1,"isActive":true,"defs":[]},{"id":"ce","chainKey":"EVENING","title":"Esti rutin","daypart":"EVENING","position":2,"isActive":true,"defs":[{"id":"d7","habitKey":"bed","chainKey":"EVENING","position":0,"title":"Lefekvés","mode":"DERIVED","metric":"bedtime_next_day","isActive":false}]}]}"#
+
+    static func seededStore(_ stub: StubTransport, refreshes: Int) -> HabitStore {
+        for _ in 0..<refreshes {
+            stub.on("getHabitCatalog", .json(200, seededJSON))
+            stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+            stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        }
+        return HabitStore(client: client(stub), cache: nil, drafts: HabitDraftStore(directory: tempDir("seed")),
+                          clock: { local(2026, 12, 11, 9) })
+    }
+
+    @Test func lancaidReadsTheServerFirst_neverDuplicatesSeededChainsOrRestingHabits() async {
+        let stub = StubTransport()
+        let store = Self.seededStore(stub, refreshes: 2)       // never refreshed before: chains == []
+        stub.on("createHabitDef", .json(201, #"{"id":"d1","habitKey":"k1","chainKey":"EVENING","position":1,"title":"Koffein-határ","mode":"DERIVED","metric":"no_stim_after","isActive":true}"#))
+        let plan = LancaidPlan(morning: [], evening: [SzProposedHabit(metric: "no_stim_after", title: "Koffein-határ", isNew: true),
+                                                     SzProposedHabit(metric: "bedtime_next_day", title: "Lefekvés időben", isNew: true)])
+        #expect(await store.applyLancaid(plan))
+        #expect(!stub.ops.contains("createHabitChain"))
+        #expect(stub.ops.filter { $0 == "createHabitDef" }.count == 1)
+        #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""chainKey":"EVENING""#) == true)
+    }
+
+    @Test func lancaidRunsOnceAtATime() async {
+        let stub = StubTransport()
+        let store = Self.seededStore(stub, refreshes: 2)
+        stub.on("createHabitDef", .json(201, #"{"id":"d1","habitKey":"k1","chainKey":"EVENING","position":1,"title":"Koffein-határ","mode":"DERIVED","metric":"no_stim_after","isActive":true}"#))
+        let plan = LancaidPlan(morning: [], evening: [SzProposedHabit(metric: "no_stim_after", title: "Koffein-határ", isNew: true)])
+        async let a = store.applyLancaid(plan)
+        async let b = store.applyLancaid(plan)
+        let (ra, rb) = await (a, b)
+        #expect(ra != rb)                                       // one ran, the other stepped aside
+        #expect(stub.ops.filter { $0 == "createHabitDef" }.count == 1)
+    }
+
+    @Test func saveIntoAnUnloadedSeededChainUsesIt() async {
+        let stub = StubTransport()
+        let store = Self.seededStore(stub, refreshes: 2)        // not refreshed: chains == []
+        stub.on("createHabitDef", .json(201, #"{"id":"d1","habitKey":"k1","chainKey":"MORNING","position":0,"title":"Víz","mode":"MANUAL","metric":"manual","isActive":true}"#))
+        var d = HabitDraft(chainKey: "MORNING"); d.act = "Víz"
+        #expect(await store.save(d))
+        #expect(!stub.ops.contains("createHabitChain"))
+    }
+
     @Test func lancaidCreatesMissingChainAndHabits_andAFailureKeepsItPending() async {
         let stub = StubTransport()
         let catalog = Self.fullCatalogJSON()   // only the morning chain exists
@@ -186,6 +235,9 @@ extension HabitStoreTests {
         let drafts = HabitDraftStore(directory: Self.tempDir("lancaid"))
         let store = HabitStore(client: Self.client(stub), cache: nil, drafts: drafts, clock: { Self.local(2026, 12, 11, 9) })
         await store.refresh()
+        stub.on("getHabitCatalog", .json(200, catalog))          // applyLancaid reads the server first
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
         stub.on("createHabitChain", .json(201, #"{"id":"c2","chainKey":"esti","title":"Esti lánc","daypart":"EVENING","position":1,"isActive":true,"defs":[]}"#))
         stub.on("createHabitDef", .json(201, #"{"id":"d10","habitKey":"k10","chainKey":"esti","position":0,"title":"Koffein-határ","mode":"DERIVED","metric":"no_stim_after","isActive":true}"#))
         stub.on("createHabitDef", .status(500))

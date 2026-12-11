@@ -15,17 +15,19 @@ public enum LancaidProposal {
     static let morningCore = ["sleep_wake_window", "weight_logged_today", "breakfast_protein"]
     static let eveningCore = ["no_stim_after", "last_meal_before", "bedtime_next_day"]
 
-    public static func make(goal: RutinGoal, existing: [SzChainView]) -> (morning: [SzProposedHabit], evening: [SzProposedHabit]) {
+    /// `resting`: readings of habits he paused — never offered again as new.
+    public static func make(goal: RutinGoal, existing: [SzChainView], resting: Set<String> = [])
+        -> (morning: [SzProposedHabit], evening: [SzProposedHabit]) {
         let gaining = goal == .leanBulk || goal == .bulk          // the kitchen does not close on a surplus
         let evening = gaining ? eveningCore.filter { $0 != "last_meal_before" } : eveningCore
-        return (merge(existing.first { $0.daypart == "MORNING" }, core: morningCore),
-                merge(existing.first { $0.daypart == "EVENING" }, core: evening))
+        return (merge(existing.first { $0.daypart == "MORNING" }, core: morningCore, resting: resting),
+                merge(existing.first { $0.daypart == "EVENING" }, core: evening, resting: resting))
     }
 
-    private static func merge(_ chain: SzChainView?, core: [String]) -> [SzProposedHabit] {
+    private static func merge(_ chain: SzChainView?, core: [String], resting: Set<String>) -> [SzProposedHabit] {
         let have = chain?.habits ?? []
         var out = have.map { SzProposedHabit(metric: $0.derived ? $0.metric : "manual", title: $0.title, isNew: false) }
-        let present = Set(have.filter(\.derived).map(\.metric))
+        let present = Set(have.filter(\.derived).map(\.metric)).union(resting)
         for m in core where !present.contains(m) && out.count < HabitChains.cap {
             out.append(SzProposedHabit(metric: m, title: name(m), isNew: true))
         }
@@ -33,13 +35,13 @@ public enum LancaidProposal {
     }
 
     /// What the approve creates from his answer; nil when he skipped or nothing is new.
-    public static func plan(choice: LancaidChoice?, goal: RutinGoal, existing: [SzChainView]) -> LancaidPlan? {
+    public static func plan(choice: LancaidChoice?, goal: RutinGoal, existing: [SzChainView], resting: Set<String> = []) -> LancaidPlan? {
         let p: LancaidPlan
         switch choice {
         case .skip?: return nil
         case .edited(let m, let e)?: p = LancaidPlan(morning: m, evening: e)
         case .accept?, nil:
-            let made = make(goal: goal, existing: existing)
+            let made = make(goal: goal, existing: existing, resting: resting)
             p = LancaidPlan(morning: made.morning, evening: made.evening)
         }
         return p.hasNew ? p : nil

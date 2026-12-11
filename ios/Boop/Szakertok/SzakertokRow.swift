@@ -51,7 +51,8 @@ struct SzakertokRow: View {
                                    if decision == .keep, SzokasokFeature.enabled, let szokasok, let title = card.title {
                                        let d = HabitDraft.kept(title: title, hints: [card.metricLabel, card.body].compactMap { $0 },
                                                                chains: szokasok.chains)
-                                       keepWizard = SzWizardLaunch(draft: d, experimentId: card.experimentId)
+                                       keepWizard = SzWizardLaunch(draft: d, experimentId: card.experimentId,
+                                                                   keepsDraft: szokasok.drafts?.load() == nil)
                                    }
                                },
                                onAll: { pageOpen = true },
@@ -67,7 +68,8 @@ struct SzakertokRow: View {
         .fullScreenCover(item: $keepWizard) { l in
             if let szokasok {
                 SzokasVarazslo(store: szokasok, draft: l.draft, onClose: { keepWizard = nil },
-                               onSaved: { if let id = l.experimentId { builtIn.insert(id) } })
+                               onSaved: { if let id = l.experimentId { builtIn.insert(id) } },
+                               keepsDraft: l.keepsDraft)
             }
         }
         .task { await store.load() }
