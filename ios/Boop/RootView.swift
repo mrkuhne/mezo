@@ -50,6 +50,9 @@ struct RootView: View {
             if let t = UserDefaults.standard.string(forKey: "previewTudas") {
                 // „Mit tud rólam Boop” on fixtures (mezo-r36n9.319): `-previewTudas page|deck|review` (+ `-tudas empty|offline|error`).
                 TudasPreviewRoot(state: t)
+            } else if UserDefaults.standard.string(forKey: "previewSzokasok") != nil {
+                // THROWAWAY spike (mezo-r36n9.380): `-previewSzokasok ma|szoba|szokas|varazslo`.
+                SzokasokPreviewRoot()
             } else if UserDefaults.standard.string(forKey: "previewRutin") != nil {
                 RutinPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
