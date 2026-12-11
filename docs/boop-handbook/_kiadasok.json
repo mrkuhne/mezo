@@ -2800,5 +2800,21 @@
     ],
     "mi_valtozott": "Ha még kevés a mérés egy kísérlethez vagy jóslathoz, a Szakértők sor végén egy kártya mutatja, hány nap van meg a szükséges négyből (alvás, alvásminőség, energia külön sávval), és egy gombbal kitöltheted a reggeli kérdést. A Boop szakértői lapon is látszik egy sorban.",
     "verzio": "3.92.0"
+  },
+  "ef2256f50": {
+    "cim": "Boop több emléket kap, és olvashatóan mutatja",
+    "datum": "2026-12-11",
+    "tipus": "Funkció és javítás",
+    "hova": [
+      "Háttérrendszer",
+      "AI",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.379"
+    ],
+    "mi_valtozott": "Boop tényleg kb. 45 emléket kap kérdésenként (eddig kb. 20 fért be), és az első kérdésnél sem marad ki a jelentés szerinti keresés. A válasz utáni ellenőrzés minden emléket megjelöl, amiből a válasz bármely része jön. A korábbi beszélgetések Te/Boop párbeszédként látszanak, az Utánanézett lapon az emlékkeresés dátumos kártyákon, belső azonosítók nélkül. Egy kérdés ára kb. 33 Ft-ról kb. 50 Ft-ra nő."
   }
 }
