@@ -444,7 +444,7 @@ final class RitmusEnvironment {
         let ritmus = RitmusClient(client: client, audioDirectory: dirs.outbox, train: train,
                                   penz: raw.map(PenzOutboxSender.init(raw:)),
                                   kapacitas: raw.map(KapacitasOutboxSender.init(raw:)), supplementTaken: taken,
-                                  szakertok: raw.map(SzakertokSender.init(raw:)))
+                                  szakertok: raw.map(SzakertokSender.init(raw:)), habit: raw.map(HabitSender.init(raw:)))
         let snapshots = SnapshotBuilder(reader: health)
         let calendarReader = CalendarKitReader()
         let env = RitmusEnvironment(

@@ -41,6 +41,7 @@ public struct RitmusClient: OutboxSender {
     private let kapacitas: KapacitasOutboxSender?
     /// Sends the answers to an expert's opinion queued offline (Szakértők, mezo-r36n9.362); nil = such an item waits.
     private let szakertok: SzakertokSender?
+    private let habit: HabitSender?
     /// Where a delivered supplement tick writes the intake ids it got back (the room's undo reads them); nil = tests
     /// that do not look.
     private let supplementTaken: SupplementTakenStore?
@@ -52,13 +53,14 @@ public struct RitmusClient: OutboxSender {
     /// instances the queue learns the workout id and the player never sees it.
     public init(client: Client, audioDirectory: URL = Outbox.defaultDirectory(), train: TrainClient? = nil,
                 penz: PenzOutboxSender? = nil, kapacitas: KapacitasOutboxSender? = nil,
-                supplementTaken: SupplementTakenStore? = nil, szakertok: SzakertokSender? = nil) {
+                supplementTaken: SupplementTakenStore? = nil, szakertok: SzakertokSender? = nil, habit: HabitSender? = nil) {
         self.client = client; self.audioDirectory = audioDirectory
         self.supplementTaken = supplementTaken
         self.train = train ?? TrainClient(client: client)
         self.penz = penz
         self.kapacitas = kapacitas
         self.szakertok = szakertok
+        self.habit = habit
     }
 
     /// Work a retry must not repeat while the app runs: a transcript already paid for, a conversation already created.
@@ -97,6 +99,7 @@ public struct RitmusClient: OutboxSender {
             case .supplementTick: return try await sendSupplementTick(item)
             case .dayMarker: return try await sendDayMarker(item)
             case .szakertokAnswer: return await szakertok?.send(item) ?? .retryLater
+            case .habitTick, .habitUntick: return await habit?.send(item) ?? .retryLater
             }
         } catch {
             // An answer whose body would not decode still carries its status; otherwise (no network, a timeout) the

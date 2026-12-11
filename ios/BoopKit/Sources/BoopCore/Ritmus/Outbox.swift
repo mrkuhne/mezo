@@ -30,6 +30,9 @@ public enum OutboxKind: String, Codable, CaseIterable, Sendable {
     /// An answer to an expert's opinion on Ma / Boop szakértői (`mezo-r36n9.362`): payload `{action, ref, value, day?}`,
     /// `POST /api/character/claim/{id}/feedback` for `claim`. **Never rename.**
     case szakertokAnswer
+    /// A Szokások tick / untick (`mezo-r36n9.380`): payload `{key, day}`, `POST|DELETE /api/habit/{key}/check`.
+    /// **Never rename.**
+    case habitTick, habitUntick
 }
 
 /// One pending write. `id` is the client ref the server keys idempotency on, so a resend never duplicates.
@@ -271,6 +274,13 @@ public actor Outbox {
                 ("daymark|\(p.day)|\(p.kind.rawValue)", true)
             } else {
                 ("daymark|\(item.id.uuidString)", false)
+            }
+        // One habit of one day is one chain, in tap order: a tick then an untick must reach the server in that order.
+        case .habitTick, .habitUntick:
+            if let p = RitmusPayload.decode(HabitTickPayload.self, from: item.payload) {
+                ("habit|\(p.day)|\(p.key)", true)
+            } else {
+                ("habit|\(item.id.uuidString)", false)
             }
         }
     }

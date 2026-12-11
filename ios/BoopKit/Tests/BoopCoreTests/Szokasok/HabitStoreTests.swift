@@ -1,0 +1,136 @@
+import Foundation
+import Testing
+@testable import BoopCore
+
+final class SzClock: @unchecked Sendable {
+    var now: Date
+    init(_ now: Date) { self.now = now }
+}
+
+@MainActor
+struct HabitStoreTests {
+    static let catalogJSON = """
+    {"chains":[{"id":"c1","chainKey":"reggeli","title":"Reggeli lánc","daypart":"MORNING","position":0,"isActive":true,
+      "defs":[{"id":"d1","habitKey":"feny","chainKey":"reggeli","position":0,"title":"Reggeli napfény","mode":"MANUAL",
+               "metric":"manual","skillKey":"recovery","xp":8,"isActive":true},
+              {"id":"d2","habitKey":"ebredes","chainKey":"reggeli","position":1,"title":"Ébredés időben","mode":"DERIVED",
+               "metric":"sleep_wake_window","skillKey":"recovery","xp":8,"isActive":true}]}]}
+    """
+    static func dayJSON(_ date: String, feny: String = "pending") -> String {
+        """
+        {"date":"\(date)","habits":[{"id":"d1","key":"feny","chain":"reggeli","position":0,"title":"Reggeli napfény",
+          "mode":"MANUAL","status":"\(feny)"},{"id":"d2","key":"ebredes","chain":"reggeli","position":1,
+          "title":"Ébredés időben","mode":"DERIVED","status":"pending"}]}
+        """
+    }
+    static let streaksJSON = #"{"chains":[{"chainKey":"reggeli","daypart":"MORNING","streakDays":3,"bestStreakDays":5,"forgivenThisWeek":false,"week":[]}]}"#
+
+    static func client(_ stub: StubTransport) -> HabitClient {
+        HabitClient(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "tok" }))
+    }
+    static func tempDir(_ name: String) -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("szokasok-\(name)-\(UUID().uuidString)")
+    }
+    nonisolated static func local(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> Date {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = .current
+        return cal.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+    static func script(_ stub: StubTransport, day: String, feny: String = "pending") {
+        stub.on("getHabitCatalog", .json(200, catalogJSON))
+        stub.on("getHabitDay", .json(200, dayJSON(day, feny: feny)))
+        stub.on("getHabitStreaks", .json(200, streaksJSON))
+    }
+
+    final class OfflineSender: OutboxSender { func send(_ item: OutboxItem) async -> OutboxSendResult { .offline } }
+
+    @Test func refreshShowsCacheFirst_thenFresh() async {
+        let cache = ServerCache(directory: Self.tempDir("cache"))
+        let now = Self.local(2026, 12, 11, 8)
+        let online = StubTransport(); Self.script(online, day: "2026-12-11")
+        let first = HabitStore(client: Self.client(online), cache: cache, clock: { now })
+        await first.refresh()
+        #expect(first.phase == .fresh && first.chains.first?.habits.count == 2)
+        #expect(first.chains.first?.streak?.streakDays == 3)
+
+        let offline = StubTransport()
+        for op in ["getHabitCatalog", "getHabitDay", "getHabitStreaks"] { offline.on(op, .fail(URLError(.notConnectedToInternet))) }
+        let second = HabitStore(client: Self.client(offline), cache: cache, clock: { now })
+        await second.refresh()
+        #expect(second.chains.first?.habits.first?.key == "feny")
+        #expect(second.phase == .offline)
+    }
+
+    @Test func tickShowsAtOnce_andGoesOut() async {
+        let stub = StubTransport(); Self.script(stub, day: "2026-12-11")
+        stub.on("checkHabit", .status(204))
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { Self.local(2026, 12, 11, 8) })
+        await store.refresh()
+        await store.tick("feny")
+        #expect(store.chain("reggeli")?.done == 1)
+        #expect(store.lastTicked == "feny")
+        #expect(stub.sent.last?.path == "/api/habit/feny/check")
+        #expect(stub.sent.last?.body?.contains("2026-12-11") == true)
+    }
+
+    @Test func untickRollsBackOn409() async {
+        let stub = StubTransport(); Self.script(stub, day: "2026-12-11", feny: "done")
+        stub.on("uncheckHabit", .json(409, #"{"messages":[{"code":"HABIT_NOT_MANUAL"}]}"#))
+        let outbox = Outbox(directory: Self.tempDir("outbox"), sender: OfflineSender())
+        let store = HabitStore(client: Self.client(stub), cache: nil, outbox: outbox, clock: { Self.local(2026, 12, 11, 8) })
+        await store.refresh()
+        await store.untick("feny")
+        #expect(store.chain("reggeli")?.habits.first?.status == .done)  // back to what the server holds
+        #expect(store.errorLine != nil)
+        #expect(await outbox.pending.isEmpty)  // a refusal is not queued to loop
+    }
+
+    @Test func offlineTickWaitsInTheOutbox() async {
+        let stub = StubTransport(); Self.script(stub, day: "2026-12-11")
+        stub.on("checkHabit", .fail(URLError(.notConnectedToInternet)))
+        let outbox = Outbox(directory: Self.tempDir("outbox-off"), sender: OfflineSender())
+        let store = HabitStore(client: Self.client(stub), cache: nil, outbox: outbox, clock: { Self.local(2026, 12, 11, 8) })
+        await store.refresh()
+        await store.tick("feny")
+        #expect(store.chain("reggeli")?.done == 1 && store.errorLine == nil)
+        let queued = await outbox.pending
+        #expect(queued.count == 1 && queued.first?.kind == .habitTick)
+        #expect(RitmusPayload.decode(HabitTickPayload.self, from: queued.first!.payload) == HabitTickPayload(key: "feny", day: "2026-12-11"))
+    }
+
+    @Test func todayKeyFollowsClock() async {
+        let clock = SzClock(Self.local(2026, 12, 11, 23, 50))
+        let stub = StubTransport()
+        Self.script(stub, day: "2026-12-11"); Self.script(stub, day: "2026-12-12")
+        stub.on("checkHabit", .status(204))
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { clock.now })
+        await store.refresh()
+        #expect(store.todayKey == "2026-12-11")
+        clock.now = Self.local(2026, 12, 12, 0, 5)
+        #expect(store.todayKey == "2026-12-12" && store.isStale)
+        await store.tick("feny")  // refreshes first, then ticks the new day's row
+        #expect(stub.sent.contains { $0.path == "/api/habit/day/2026-12-12" })
+        #expect(stub.sent.last?.body?.contains("2026-12-12") == true)
+    }
+}
+
+struct HabitSenderTests {
+    static func item(_ kind: OutboxKind) -> OutboxItem {
+        OutboxItem(kind: kind, date: "2026-12-11", capturedAt: Date(),
+                   payload: RitmusPayload.encode(HabitTickPayload(key: "feny", day: "2026-12-11")))
+    }
+    static func sender(_ stub: StubTransport) -> HabitSender {
+        HabitSender(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "t" }))
+    }
+
+    @Test func mapsStatuses() async {
+        let stub = StubTransport()
+        stub.on("checkHabit", .status(204))
+        stub.on("checkHabit", .json(409, #"{"messages":[{"code":"HABIT_NOT_MANUAL"}]}"#))
+        stub.on("uncheckHabit", .status(500))
+        let s = Self.sender(stub)
+        #expect(await s.send(Self.item(.habitTick)) == .sent(nil))
+        #expect(await s.send(Self.item(.habitTick)) == .sent(nil))  // refused: nothing left to do, the refresh shows truth
+        #expect(await s.send(Self.item(.habitUntick)) == .retryLater)
+        #expect(stub.sent.last?.path == "/api/habit/feny/check?date=2026-12-11")
+    }
+}
