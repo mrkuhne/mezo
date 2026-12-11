@@ -734,7 +734,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### habit
 
-*BE + API* · read next: [docs/features/habit.md](features/habit.md) (updated 2026-11-19, done)
+*BE + API* · read next: [docs/features/habit.md](features/habit.md) (updated 2026-12-11, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/habit`
   - **entities→tables:** `HabitChainEntity`→`habit_chain`, `HabitDayEntity`→`habit_day`, `HabitDefEntity`→`habit_def`
