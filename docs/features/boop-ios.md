@@ -1461,17 +1461,17 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   re-sends yesterday … today + 8 (B7 K1). **B1:** the code also wakes on new Health data in the background (`HKObserverQuery` +
   background delivery) — present but **unverified on a device** (the free team accepts the entitlement; verification is the paid-team follow-up `mezo-r36n9.19`).
 
-### Szokások — the two habit chains (`mezo-r36n9.380`, S1 2026-12-11, behind `SzokasokFeature`, default off)
+### Szokások — the two habit chains (`mezo-r36n9.380`, S1+S2 2026-12-11, behind `SzokasokFeature`, default off)
 
 The **Reggeli lánc** and the **Esti lánc** (habit stacking: each habit „miután" the one before). **Ma** shows a card
 right under the Szakértők row (`MaSection.szokasok`, today only): the two chains side by side, each with a filling ring
 (one segment per habit) and its forgiving streak („N nap" or „Kezdjük újra", this week's seven dots, a hollow dot = the
-forgiven miss), and below them the habit that comes next in the leading chain — the morning until 18:00 (S2: the Esti
-reminder time), then the evening. A manual habit gets **„Megvan"** (ticks at once, offline into the outbox as
+forgiven miss), and below them the habit that comes next in the leading chain — the morning until 18:00 (or until the
+Esti reminder when that is earlier), then the evening. A manual habit gets **„Megvan"** (ticks at once, offline into the outbox as
 `OutboxKind.habitTick`), a derived one **„Rögzítem"** (opens the room that records it: Súly, Étel, Mozgás, Alvás), and an
 end-of-day or next-morning one no button („este dől el", „holnap reggel az alvásodból derül ki"). After a tick a habit
 anchored to it comes next. A complete chain shows „Tökéletes reggel/este" with his celebration line and a success haptic.
-No chains yet → „Építsd fel a reggeli láncod" (until the S2 wizard it opens the room). The card opens the **Szokások
+No chains yet → „Építsd fel a reggeli láncod", which opens the **wizard**. The card opens the **Szokások
 room**: a hero with both rings and best streaks, then each chain as a rope of its habits (tick circle — manual ones tap to
 tick or undo — „adatból" badge, what it follows, strength %), „Tegnap is megvolt?" on yesterday's manual habits, and a
 note when a chain holds more than five. A habit opens its **page**: the recipe sentence, „Mennyire megy már magától"
@@ -1480,6 +1480,26 @@ note when a chain holds more than five. A habit opens its **page**: the recipe s
 regularity). State: `HabitStore` (`BoopCore/Szokasok/`, cache `szokasok/day`, cache first, fresh behind; a refused tick
 rolls back with a quiet line; after midnight the next tick refreshes the new day first). Code `ios/Boop/Szokasok/`.
 DEBUG: `-preview shell -szokasokEnabled YES [-szokasokPreview empty|complete]`.
+
+**S2 — build, edit, remind, suggest.** The **wizard** (`SzokasVarazslo` + `SzokasWizardParts`, look = the approved spike
+round 3) runs seven steps — lánc · horgony · pici tett · nehézség · pipálás · ünneplés · vállalom — over a `HabitDraft`
+(`BoopCore/Szokasok/HabitDraft.swift`) saved to `szokas-draft.json` in the account folder after every change, so closing
+it („Félbehagyom") keeps what he chose and the next open resumes. The recipe sentence fills live; every choice has a
+„miért?" line with reserved height (nothing jumps); the effort step's gauge floats above „Tovább" and shrinks while the
+page scrolls; a full chain (5) makes him pick which habit rests (`updateDef(isActive:false)` before the create).
+„Vállalom" → `HabitStore.save` (park → create or patch → clear the draft → refresh) and a success haptic. Opens from
+Ma's empty card, the room's „Új szokás" tile and „Új szokás ebbe a láncba". **Editing** a habit is the same wizard in
+edit mode (opens at the last step, back walks every field, „Mentem"; the habit keeps its place, streak and ticks). The
+**chain editor** (`LancSzerkeszto`, the chevron on a chain in the room): rename, pause (a paused chain is out of the day
+and does not break the streak), reorder with up/down buttons — `ChainEdit.move` re-hangs every habit that followed its
+old predecessor (and the old head) on its new one, so the „Miután …" lines stay true — and delete with two taps.
+**Reminders** (`SzokasReminders`, `HabitReminders`): „Indul a reggeli láncod" at the Rutin wake + 10 min and „Jön az
+esti láncod" at bed − 60 min (06:30 / 22:30 without a Rutin), each switchable and with his own time in the room's
+Emlékeztetők group (`szokas-emlekezteto.json`). They are their own one-time notification family (`boop.szokas.*`,
+seven days ahead, rebuilt after every tick, on app open and in the background), like the check-in nudges — not the
+hidden Emlékeztetők family; today's is left out once the chain has nothing left to do now; a tap opens the room.
+**„Boop javasol"** (`BoopJavasolSheet`, the room's second tile): a few AI ideas per chain (`suggestHabits`); a tap opens
+the wizard filled in at step 2; no answer → „Most nem érek rá javasolni".
 
 ## 3. Architecture & data flow
 
