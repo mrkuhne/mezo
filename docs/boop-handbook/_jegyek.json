@@ -4612,5 +4612,16 @@
     "mit_kapsz": "Ha visszagörgetsz a csevegésben, a beíró mező fölötti ajánlott kérdések eltűnnek, és lefelé görgetve sem bukkannak fel újra a szöveg fölött — csak akkor jönnek vissza, amikor a beszélgetés aljára értél.",
     "session": "Boop chat — ajánlott kérdések görgetéskor",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.386": {
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "szulo": "mezo-r36n9",
+    "cim": "Néhány iPhone-képernyőteszt időnként magától bukik",
+    "terulet": [
+      "Minőség"
+    ],
+    "mit_kapsz": "Az edzés-zárás és az étel-előnézet tesztjei megbízhatóan futnak; neked nem látszik.",
+    "session": "Boop — AI apróságok"
   }
 }
