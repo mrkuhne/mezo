@@ -4634,5 +4634,16 @@
     "mit_kapsz": "Felül az, amire Boop épített; a többi emlék fajtánként összecsukott sorban, koppintásra rövid sorok, egy sorra a teljes emlék — nem kell végtelenül görgetni.",
     "session": "Boop chat — emlékek és források",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.387": {
+    "cim": "Az ajánlott kérdések már az utolsó sor látszásakor visszajönnek",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Nem kell túlhúzni a csevegés alját: amint az utolsó sor látszik, az ajánlott kérdések visszajönnek, és elengedéskor a csevegés a legaljára csúszik, hogy ne takarjanak semmit.",
+    "session": "Boop chat — ajánlott kérdések görgetéskor",
+    "szulo": "mezo-r36n9"
   }
 }

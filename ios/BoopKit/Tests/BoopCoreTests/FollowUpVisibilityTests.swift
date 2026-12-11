@@ -87,4 +87,16 @@ struct FollowUpVisibilityTests {
         scroll(&v, to: bottom - 50)
         #expect(v.shown)
     }
+
+    /// mezo-r36n9.387: the caller widens "near the bottom" by the suggestions' room, so they return once the last line shows.
+    @Test func aWiderBottomBringsThemBackEarlier() {
+        var v = FollowUpVisibility()
+        scroll(&v, to: bottom - 300)
+        scroll(&v, to: bottom - 800)
+        #expect(!v.shown)
+        v.scrolled(offset: bottom - 300, distanceToBottom: 300, nearBottom: 216)
+        #expect(!v.shown)
+        v.scrolled(offset: bottom - 200, distanceToBottom: 200, nearBottom: 216)
+        #expect(v.shown)
+    }
 }
