@@ -523,7 +523,6 @@ struct SZTile: View {
                 RTTick(color: hue, size: 24).padding(10).scaleEffect(on ? 1 : 0.01).opacity(on ? 1 : 0)
             }
             .overlay { SZBurst(trigger: pop, hue: hue) }
-            .scaleEffect(on ? 1.0 : 0.97)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -537,12 +536,18 @@ struct SZTile: View {
 /// Boop's "why" bubble: swaps in with a little lift whenever the reason changes.
 struct SZWhy: View {
     let title: String, line: String, hue: Color
+    /// Every line this bubble may show: the tallest one sets the height, so swapping never pushes the page.
+    var reserve: [String] = []
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VKGlossIcon(symbol: "circle", hue: hue, size: 15, art: "ikon-chat").frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                ZStack(alignment: .topLeading) {
+                    ForEach(reserve, id: \.self) { Text($0).font(.subheadline).fixedSize(horizontal: false, vertical: true).hidden() }
+                    Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        .id(line).transition(.opacity)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -551,8 +556,7 @@ struct SZWhy: View {
             RoundedRectangle(cornerRadius: 22, style: .continuous).fill(hue.opacity(0.13))
             RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(hue.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
         }
-        .id(line)
-        .transition(.asymmetric(insertion: .offset(y: 14).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
+        .animation(.easeInOut(duration: 0.25), value: line)
         .accessibilityElement(children: .combine)
     }
 }
@@ -568,6 +572,7 @@ struct SZWizard: View {
     @State private var vowed = false
     @State private var vowBurst = 0
     @State private var landed = false
+    @State private var scrolling = UserDefaults.standard.bool(forKey: "szokasScroll")
     let count = 7
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -637,13 +642,17 @@ struct SZWizard: View {
                 Color.clear.frame(height: 24)
             }
         }
+        .onScrollPhaseChange { _, phase in scrolling = phase.isScrolling || UserDefaults.standard.bool(forKey: "szokasScroll") }
         .animation(.spring(duration: 0.5, bounce: 0.2), value: step)
         .animation(.spring(duration: 0.45, bounce: 0.3), value: chainPick)
         .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            VKButton(step == count ? "Vállalom" : "Tovább") { go(1) }
-                .disabled(step == count && !vowed)
-                .padding(.horizontal, 20).padding(.bottom, 8)
+            VStack(spacing: 10) {
+                if step == 4 { floatingGauge.transition(.move(edge: .bottom).combined(with: .opacity)) }
+                VKButton(step == count ? "Vállalom" : "Tovább") { go(1) }
+                    .disabled(step == count && !vowed)
+            }
+                .padding(.horizontal, 20).padding(.bottom, 8).padding(.top, 12)
                 .background(LinearGradient(colors: [VK.ground.opacity(0), VK.ground], startPoint: .top, endPoint: .center).ignoresSafeArea())
         }
         .vkScheme()
@@ -690,7 +699,7 @@ struct SZWizard: View {
             }
             .padding(.leading, 6).padding(.trailing, 12).padding(.vertical, 5)
             .background(Capsule().fill(LinearGradient(colors: [hue.opacity(0.35), hue2.opacity(0.22)], startPoint: .leading, endPoint: .trailing)))
-            .id(v).transition(.scale(scale: 0.4).combined(with: .opacity))
+            .transition(.scale(scale: 0.4).combined(with: .opacity))
         } else {
             Capsule().strokeBorder(VK.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])).frame(width: 120, height: 30)
                 .transition(.opacity)
@@ -703,7 +712,7 @@ struct SZWizard: View {
         switch step {
         case 1: chainStep
         case 2:
-            SZWhy(title: "Miért jó ez horgonynak?", line: anchors[anchor].why, hue: hue)
+            SZWhy(title: "Miért jó ez horgonynak?", line: anchors[anchor].why, hue: hue, reserve: anchors.map(\.why))
                 .animation(.spring(duration: 0.45), value: anchor)
             LazyVGrid(columns: grid, spacing: 12) {
                 ForEach(anchors.indices, id: \.self) { i in SZTile(o: anchors[i], hue: hue, on: anchor == i) { anchor = i } }
@@ -712,7 +721,7 @@ struct SZWizard: View {
         case 4: effortStep
         case 5: howStep
         case 6:
-            SZWhy(title: "Miért ünnepelj?", line: cheers[cheer].why, hue: hue)
+            SZWhy(title: "Miért ünnepelj?", line: cheers[cheer].why, hue: hue, reserve: cheers.map(\.why))
                 .animation(.spring(duration: 0.45), value: cheer)
             LazyVGrid(columns: grid, spacing: 12) {
                 ForEach(cheers.indices, id: \.self) { i in SZTile(o: cheers[i], hue: hue, on: cheer == i) { cheer = i } }
@@ -823,35 +832,64 @@ struct SZWizard: View {
         let level = total <= 2 ? 0 : (total <= 5 ? 1 : 2)
         let gaugeHue = [VK.regen, VK.terheles, VK.worse][level]
         return VStack(spacing: 14) {
-            gauge(total: total, color: gaugeHue, label: ["Könnyű", "Közepes", "Nehéz"][level])
-            effortCard(0, "Mennyi idő?", "ikon-sleep-time", ["2 perc alatt", "2–15 perc", "több"])
-            effortCard(1, "Mennyire fárasztó?", "ikon-load", ["alig", "érezhetően", "nagyon"])
-            effortCard(2, "Mennyi figyelem kell?", "ikon-memory", ["magától megy", "oda kell figyelni", "sok"])
-            effortCard(3, "Belefér a reggeledbe?", "ikon-target", ["már belefér", "át kell rendezni", "teljesen új"])
+            VStack(spacing: 0) {
+                effortCard(0, "Mennyi idő?", "ikon-sleep-time", ["2 perc alatt", "2–15 perc", "több"])
+                RTLine()
+                effortCard(1, "Mennyire fárasztó?", "ikon-load", ["alig", "érezhetően", "nagyon"])
+                RTLine()
+                effortCard(2, "Mennyi figyelem kell?", "ikon-memory", ["magától megy", "oda kell figyelni", "sok"])
+                RTLine()
+                effortCard(3, "Belefér a reggeledbe?", "ikon-target", ["már belefér", "át kell rendezni", "teljesen új"])
+            }
+            .background { VKGlass() }
             SZWhy(title: "Miért kérdezem?", line: [
                 "Könnyű — pont ilyennel érdemes kezdeni. Az első hetekben a rendszeresség számít, nem a méret.",
                 "Közepes. Megy, de a fáradt napokon ez fog először kimaradni. Kezdhetnénk a felével?",
                 "Ez most nehéz. Javaslom, az első két hétben csak az első lépést csináld — utána én szólok, mikor jöhet több.",
-            ][level], hue: gaugeHue)
-                .animation(.spring(duration: 0.45), value: level)
+            ][level], hue: gaugeHue, reserve: [
+                "Könnyű — pont ilyennel érdemes kezdeni. Az első hetekben a rendszeresség számít, nem a méret.",
+                "Közepes. Megy, de a fáradt napokon ez fog először kimaradni. Kezdhetnénk a felével?",
+                "Ez most nehéz. Javaslom, az első két hétben csak az első lépést csináld — utána én szólok, mikor jöhet több.",
+            ])
         }
     }
-    func gauge(total: Int, color: Color, label: String) -> some View {
+    /// The floating meter above "Tovább": big while the page rests, a slim pill while it scrolls.
+    var floatingGauge: some View {
+        let total = effort.reduce(0, +)
+        let level = total <= 2 ? 0 : (total <= 5 ? 1 : 2)
+        let color = [VK.regen, VK.terheles, VK.worse][level]
+        let label = ["Könnyű", "Közepes", "Nehéz"][level]
         let f = Double(total) / 8
-        return ZStack {
-            Circle().trim(from: 0.5, to: 1).stroke(VK.track, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-            Circle().trim(from: 0.5, to: 0.5 + 0.5 * max(0.04, f))
-                .stroke(AngularGradient(colors: [VK.regen, VK.terheles, VK.worse], center: .center, startAngle: .degrees(180), endAngle: .degrees(360)),
-                        style: StrokeStyle(lineWidth: 14, lineCap: .round))
-            Capsule().fill(VK.ink).frame(width: 4, height: 62).offset(y: -31)
-                .rotationEffect(.degrees(-90 + 180 * f))
-            Circle().fill(VK.ink).frame(width: 14, height: 14)
-            VStack(spacing: 0) {
-                Text(label).font(.title2.weight(.bold)).foregroundStyle(color).contentTransition(.interpolate)
-                Text("ennyibe kerül most").font(.caption).foregroundStyle(VK.ink2)
-            }.offset(y: 34)
+        let d: CGFloat = scrolling ? 34 : 92
+        let lw: CGFloat = scrolling ? 6 : 11
+        return HStack(spacing: scrolling ? 10 : 16) {
+            ZStack {
+                Circle().trim(from: 0.5, to: 1).stroke(VK.track, style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                Circle().trim(from: 0.5, to: 0.5 + 0.5 * max(0.04, f))
+                    .stroke(AngularGradient(colors: [VK.regen, VK.terheles, VK.worse], center: .center, startAngle: .degrees(180), endAngle: .degrees(360)),
+                            style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                Capsule().fill(VK.ink).frame(width: scrolling ? 2.5 : 3.5, height: d * 0.36).offset(y: -d * 0.18)
+                    .rotationEffect(.degrees(-90 + 180 * f))
+                Circle().fill(VK.ink).frame(width: scrolling ? 6 : 10)
+            }
+            .frame(width: d, height: d).frame(height: d * 0.58, alignment: .top).offset(y: d * 0.08)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(label).font(scrolling ? .headline : .title2.weight(.bold)).foregroundStyle(color).contentTransition(.interpolate)
+                if !scrolling {
+                    Text("ennyibe kerül most a szokás").font(.caption).foregroundStyle(VK.ink2).transition(.opacity)
+                }
+            }
+            Spacer(minLength: 0)
         }
-        .frame(width: 180, height: 180).frame(height: 130, alignment: .top).padding(.top, 6)
+        .padding(.horizontal, scrolling ? 14 : 18).padding(.vertical, scrolling ? 8 : 14)
+        .background {
+            RoundedRectangle(cornerRadius: scrolling ? 22 : 28, style: .continuous).fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: scrolling ? 22 : 28, style: .continuous).fill(color.opacity(0.14))
+            RoundedRectangle(cornerRadius: scrolling ? 22 : 28, style: .continuous).strokeBorder(color.opacity(0.5), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.3), radius: 16, y: 6)
+        .frame(maxWidth: scrolling ? 220 : .infinity)
+        .animation(.spring(duration: 0.45, bounce: 0.3), value: scrolling)
         .animation(.spring(duration: 0.6, bounce: 0.35), value: total)
         .accessibilityElement().accessibilityLabel("Nehézség: \(label)")
     }
@@ -885,7 +923,7 @@ struct SZWizard: View {
                 }
             }
         }
-        .padding(14).background { VKGlass() }
+        .padding(14)
     }
 
     // Step 5 — two tall tiles, each acting out how the tick will happen.
