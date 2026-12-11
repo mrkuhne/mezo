@@ -113,6 +113,23 @@ struct HabitStoreTests {
     }
 }
 
+extension HabitStoreTests {
+    @Test func yesterdayToggleTicksAndRollsBackOnRefusal() async {
+        let stub = StubTransport()
+        stub.on("getHabitDay", .json(200, Self.dayJSON("2026-12-10", feny: "missed")))
+        stub.on("checkHabit", .status(204))
+        stub.on("uncheckHabit", .json(409, #"{"messages":[{"code":"HABIT_BACKFILL_WINDOW"}]}"#))
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { Self.local(2026, 12, 11, 9) })
+        await store.loadYesterday()
+        #expect(store.yesterday == ["feny": .missed])  // the derived one is left out
+        await store.toggleYesterday("feny")
+        #expect(store.yesterday["feny"] == .done)
+        #expect(stub.sent.last?.body?.contains("2026-12-10") == true)
+        await store.toggleYesterday("feny")
+        #expect(store.yesterday["feny"] == .done && store.errorLine != nil)
+    }
+}
+
 struct HabitSenderTests {
     static func item(_ kind: OutboxKind) -> OutboxItem {
         OutboxItem(kind: kind, date: "2026-12-11", capturedAt: Date(),

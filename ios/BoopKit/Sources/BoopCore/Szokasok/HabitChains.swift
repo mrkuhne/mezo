@@ -1,6 +1,6 @@
 import Foundation
 
-public enum SzTiming: String, Codable, Sendable {
+public enum SzTiming: String, Codable, Hashable, Sendable {
     /// Decided as soon as it happens (a tick, a weight, a breakfast).
     case now
     /// Decided at night (koffein-határ, konyha zárva) — never blocks „Most jön".
@@ -20,7 +20,7 @@ public enum SzTiming: String, Codable, Sendable {
 public enum SzHue: String, Codable, Sendable { case morning, evening }
 
 /// One habit as Ma, the room and the reminders show it: the definition and today's state together.
-public struct SzHabitView: Codable, Equatable, Sendable, Identifiable {
+public struct SzHabitView: Codable, Hashable, Sendable, Identifiable {
     public var id: String { key }
     public var key: String
     public var defId: String

@@ -7,6 +7,9 @@ public struct SzSnapshot: Codable, Equatable, Sendable {
     public var catalog: SzCatalog
     public var rows: SzDay?
     public var streaks: [SzStreak]
+    public init(day: String, catalog: SzCatalog, rows: SzDay?, streaks: [SzStreak]) {
+        self.day = day; self.catalog = catalog; self.rows = rows; self.streaks = streaks
+    }
 }
 
 /// The state behind Ma's Szokások card, the room and the habit page (mezo-r36n9.380): cache first, fresh behind; a
@@ -22,6 +25,8 @@ public final class HabitStore {
     public private(set) var errorLine: String?
     /// The habit ticked last in this run — „Most jön" follows its anchor.
     public private(set) var lastTicked: String?
+    /// Yesterday's manual habits as the server holds them (the room's „Tegnap" toggle); empty until loaded.
+    public private(set) var yesterday: [String: SzStatus] = [:]
 
     @ObservationIgnored private let client: HabitClient?
     @ObservationIgnored private let cache: ServerCache?
@@ -119,9 +124,53 @@ public final class HabitStore {
         }
     }
 
+    /// „Mennyire megy már magától" for one habit; nil without the net or for a habit the server does not know.
+    public func formation(_ key: String) async -> SzFormation? {
+        try? await client?.formation(key: key)
+    }
+
+    // MARK: Yesterday
+
+    public var yesterdayKey: String { Self.dayString(clock().addingTimeInterval(-86_400)) }
+
+    /// Yesterday's rows, for a forgotten tick. A failed read leaves the toggle hidden.
+    public func loadYesterday() async {
+        guard let client else { return }
+        let day = yesterdayKey
+        guard let rows = try? await client.day(day) else { return }
+        yesterday = Dictionary(rows.habits.filter { $0.mode != "DERIVED" }.map { ($0.key, $0.status) },
+                               uniquingKeysWith: { a, _ in a })
+    }
+
+    /// Flips a manual habit of yesterday: missed / pending → done, done → back. A refusal rolls back.
+    public func toggleYesterday(_ key: String) async {
+        guard let client, let before = yesterday[key] else { return }
+        errorLine = nil
+        let day = yesterdayKey
+        let tick = before != .done
+        yesterday[key] = tick ? .done : .missed
+        do throws(PlanFetchError) {
+            if tick { try await client.check(key: key, date: day) } else { try await client.uncheck(key: key, date: day) }
+        } catch {
+            switch error {
+            case .offline, .unauthorized, .server:
+                if let outbox {
+                    let item = OutboxItem(kind: tick ? .habitTick : .habitUntick, date: day, capturedAt: clock(),
+                                          payload: RitmusPayload.encode(HabitTickPayload(key: key, day: day)))
+                    if (try? await outbox.enqueue(item)) != nil { return }
+                }
+                yesterday[key] = before
+                errorLine = "Most nincs kapcsolat, később próbáld újra."
+            case .notFound, .conflict, .rejected, .dayWorkoutRunning:
+                yesterday[key] = before
+                errorLine = "A tegnapot már nem lehet módosítani."
+            }
+        }
+    }
+
     public func clear() {
         generation += 1
-        snapshot = nil; chains = []; phase = .idle; errorLine = nil; lastTicked = nil
+        snapshot = nil; chains = []; phase = .idle; errorLine = nil; lastTicked = nil; yesterday = [:]
     }
 
     // MARK: Internals
@@ -154,7 +203,7 @@ public final class HabitStore {
         try? await cache?.put(s, endpoint: Self.endpoint, date: s.day)
     }
 
-    static func dayString(_ date: Date) -> String {
+    public nonisolated static func dayString(_ date: Date) -> String {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = .current
         let c = cal.dateComponents([.year, .month, .day], from: date)
