@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "306290bddc7e"
+      "hash": "b18df05726f4"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -4912,7 +4912,7 @@
     },
     "jegyek:mezo-r36n9.316": {
       "page_id": "4318968e-752b-8188-88b1-e8fe1eeb5db4",
-      "hash": "b1a0af301b66"
+      "hash": "849df27254c6"
     },
     "jegyek:mezo-r36n9.315": {
       "page_id": "4318968e-752b-810c-8df5-f52e26ff561e",
@@ -4976,7 +4976,7 @@
     },
     "jegyek:mezo-r36n9.324": {
       "page_id": "4318968e-752b-815a-b59c-ef31d61326cc",
-      "hash": "acc60d2c8394"
+      "hash": "89dda5ea61ea"
     },
     "jegyek:mezo-r36n9.321": {
       "page_id": "4318968e-752b-8104-9e17-d70815cfcf70",
@@ -5236,7 +5236,7 @@
     },
     "jegyek:mezo-r36n9.343": {
       "page_id": "4328968e-752b-81f4-8983-e04217e660a4",
-      "hash": "f50740bb06c3"
+      "hash": "f6306fc8611a"
     },
     "jegyek:mezo-r36n9.333": {
       "page_id": "4328968e-752b-8129-b434-f4e320f287df",
@@ -5292,7 +5292,7 @@
     },
     "jegyek:mezo-r36n9.347": {
       "page_id": "4328968e-752b-812c-9929-cf21eeb5c4da",
-      "hash": "d51e7a7a43be"
+      "hash": "c135361d36aa"
     },
     "jegyek:mezo-r36n9.349": {
       "page_id": "4328968e-752b-812d-96ba-fa53a4d43565",
@@ -5384,7 +5384,7 @@
     },
     "jegyek:mezo-r36n9.355": {
       "page_id": "4328968e-752b-81c2-9d13-cfe08aa1dad0",
-      "hash": "ee36b1da2745"
+      "hash": "802bbe8764b2"
     },
     "dontesek:d-2026-12-10-egyedi-edzes-epito": {
       "page_id": "4328968e-752b-814a-97da-f470a9b78145",
@@ -5444,7 +5444,7 @@
     },
     "jegyek:mezo-r36n9.361": {
       "page_id": "4328968e-752b-81f2-926a-cf63d750e43f",
-      "hash": "f3a51069a678"
+      "hash": "2081d84b3c24"
     },
     "kiadasok:3edcf0927": {
       "page_id": "4328968e-752b-8135-8c1e-e82ec1bfe0a4",
@@ -5657,6 +5657,26 @@
     "kiadasok:abb0db988": {
       "page_id": "4338968e-752b-8154-9a2f-d4d29644f54b",
       "hash": "e5137e1a1fb7"
+    },
+    "jegyek:mezo-r36n9.383": {
+      "page_id": "4338968e-752b-81f4-b6bc-de0b08104560",
+      "hash": "daf99742baec"
+    },
+    "jegyek:mezo-r36n9.382": {
+      "page_id": "4338968e-752b-8190-8023-c7f8ecac383c",
+      "hash": "a7730faa0422"
+    },
+    "dontesek:d-2026-12-11-mult-mindig-keres": {
+      "page_id": "4338968e-752b-8137-89db-d876f668cd2e",
+      "hash": "aa2b1f06c5a4"
+    },
+    "kiadasok:460864f11": {
+      "page_id": "4338968e-752b-81bc-afbb-e5924bbadd12",
+      "hash": "361841c34388"
+    },
+    "kiadasok:3ede14a03": {
+      "page_id": "4338968e-752b-81aa-ad07-cdbd8fe74d6b",
+      "hash": "4ca2e010ec7d"
     }
   }
 }
