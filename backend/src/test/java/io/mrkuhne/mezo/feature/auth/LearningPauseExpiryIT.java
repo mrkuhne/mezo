@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import io.mrkuhne.mezo.feature.appnotification.repository.AppNotificationRepository;
 import io.mrkuhne.mezo.feature.auth.entity.LearningPauseEntity;
@@ -46,9 +47,8 @@ class LearningPauseExpiryIT extends AbstractIntegrationTest {
         job.sweep(now.plusSeconds(60));
 
         LearningPauseEntity after = pauses.findById(p.getId()).orElseThrow();
-        // Postgres keeps micros; the populated entity carries the JVM clock's nanos (Linux CI).
-        assertThat(after.getEndedAt().truncatedTo(ChronoUnit.MICROS))
-                .isEqualTo(p.getPlannedEndAt().truncatedTo(ChronoUnit.MICROS));
+        // Postgres rounds to micros; the populated entity carries the JVM clock's nanos (Linux CI).
+        assertThat(after.getEndedAt()).isCloseTo(p.getPlannedEndAt(), within(1, ChronoUnit.MICROS));
         assertThat(after.getEndReason()).isEqualTo(LearningPauseEntity.END_EXPIRED);
         assertThat(count(owner, "learning_resumed")).isEqualTo(1);
     }
