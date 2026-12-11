@@ -514,7 +514,7 @@
     },
     "kezikonyv:02-ma/boop-eszrevette": {
       "page_id": "4168968e-752b-818b-be8d-c0965f768985",
-      "hash": "052dcd6e964f"
+      "hash": "d3a1e25692c5"
     },
     "kezikonyv:02-ma/elo-fal": {
       "page_id": "41a8968e-752b-8171-9ec2-f9a141185bf9",
@@ -4514,7 +4514,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "a4b29c0e2508"
+      "hash": "2e2db33fe63a"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -5378,7 +5378,7 @@
     },
     "kezikonyv:10-ai/a-heted": {
       "page_id": "4328968e-752b-810b-90d4-c8199dc01a4d",
-      "hash": "27fe4cb2b5a5"
+      "hash": "012faf36fee8"
     },
     "jegyek:mezo-r36n9.352": {
       "page_id": "4328968e-752b-81b5-a8da-cfa461b16152",
@@ -5574,7 +5574,7 @@
     },
     "kezikonyv:10-ai/szakertok": {
       "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
-      "hash": "7024dee3d8af"
+      "hash": "ba6eef090cca"
     },
     "kiadasok:0b77e50ff": {
       "page_id": "4328968e-752b-81bf-ae75-dc8c95bded27",
@@ -5714,7 +5714,7 @@
     },
     "jegyek:mezo-r36n9.391": {
       "page_id": "4338968e-752b-8107-a08a-cc467f2a09e0",
-      "hash": "188bef8aab4e"
+      "hash": "1e63f8a5739c"
     },
     "jegyek:mezo-r36n9.390": {
       "page_id": "4338968e-752b-81b7-b67d-e4631b470f10",
@@ -5774,7 +5774,7 @@
     },
     "jegyek:mezo-r36n9.398": {
       "page_id": "4338968e-752b-81f3-9aa9-cefb008f045f",
-      "hash": "95e05acbf0a5"
+      "hash": "389e40b849c1"
     },
     "jegyek:mezo-r36n9.392": {
       "page_id": "4338968e-752b-8185-8f7f-e29e4209a081",
@@ -5794,11 +5794,43 @@
     },
     "kiadasok:9f674e8a9": {
       "page_id": "4338968e-752b-81f2-910e-d3784d19b40e",
-      "hash": "pending-relations"
+      "hash": "387afc83e228"
     },
     "kiadasok:21943b356": {
       "page_id": "4338968e-752b-81ad-8098-e1995224185b",
       "hash": "c3b99d9c8658"
+    },
+    "jegyek:mezo-r36n9.401": {
+      "page_id": "4338968e-752b-81c5-8450-d5dbef1c0fd5",
+      "hash": "113428e1349d"
+    },
+    "jegyek:mezo-r36n9.400": {
+      "page_id": "4338968e-752b-810f-8a9d-ed1bd1663c46",
+      "hash": "12d488dbb6aa"
+    },
+    "jegyek:mezo-r36n9.399": {
+      "page_id": "4338968e-752b-813e-9442-f1f7b8df6baf",
+      "hash": "fc352b2ceadc"
+    },
+    "dontesek:d-2026-12-11-mintak-figyeljuk": {
+      "page_id": "4338968e-752b-81b1-b99e-d51f827b72dd",
+      "hash": "8cedda086358"
+    },
+    "dontesek:d-2026-12-11-ma-sorrend": {
+      "page_id": "4338968e-752b-81a3-a980-e49a103e03a1",
+      "hash": "2d72d8703e39"
+    },
+    "kiadasok:b92430f90": {
+      "page_id": "4338968e-752b-81cd-9547-e1c8c377c86e",
+      "hash": "0d1cff65f9ad"
+    },
+    "kiadasok:2b662393f": {
+      "page_id": "4338968e-752b-8132-b371-dbbfbd6d39d0",
+      "hash": "5f9b88a9c8ce"
+    },
+    "jegyek:mezo-r36n9.402": {
+      "page_id": "4338968e-752b-8135-b8fb-fe8bcc8565e4",
+      "hash": "af647dd36cb1"
     }
   }
 }

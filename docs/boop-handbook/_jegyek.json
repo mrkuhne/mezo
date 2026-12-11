@@ -4823,5 +4823,16 @@
     "mit_kapsz": "A Szakértők a Szokásokhoz hasonló kis kártya lett egy „Most jön” sorral; a Ma oldal napi fontossági sorrendben jön: Boop, Heti tanulás, A mai napod, Szokások, Rutin, Szakértők, Idővonal.",
     "session": "Ma oldal — kompakt Szakértők",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.402": {
+    "cim": "Minták: a magától értetődő minták kiszűrése",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "Boop nem kérdez rá olyan mintákra, amelyek maguktól igazak (például: ha később fekszel, később kelsz), így a hetente kérdezett helyekre érdekesebb minták jutnak.",
+    "session": "Minták — Figyeljük javítása",
+    "szulo": "mezo-r36n9"
   }
 }
