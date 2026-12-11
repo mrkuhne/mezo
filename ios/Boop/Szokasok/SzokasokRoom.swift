@@ -118,11 +118,6 @@ struct SzokasokRoom: View {
                 }
                 Spacer()
                 SzStreakView(streak: c.streak, hue: c.hue.color)
-                Button { editChain = c.key } label: {
-                    Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink2)
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain).accessibilityLabel("\(c.title) szerkesztése")
             }
             if c.habits.isEmpty {
                 Text("Még nincs benne szokás.").font(.subheadline).foregroundStyle(VK.ink2)
@@ -136,6 +131,21 @@ struct SzokasokRoom: View {
                 Text("Ebben a láncban több mint \(HabitChains.cap) szokás van — egyet érdemes pihentetni.")
                     .font(.footnote).foregroundStyle(VK.ink2)
             }
+            // a visible way in (owner 2026-12-11: the small arrow was not found)
+            Button { editChain = c.key } label: {
+                HStack(spacing: 8) {
+                    Text("Lánc szerkesztése").font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(VK.ink3)
+                }
+                .foregroundStyle(VK.ink)
+                .padding(.horizontal, 14).frame(minHeight: 44)
+                .background(Capsule().fill(VK.track))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(c.title) szerkesztése")
+            .accessibilityHint("Átnevezés, szünet, sorrend, szokások törlése")
         }
         .padding(16).background { VKGlass() }.vkTint(c.hue.color, strength: 0.10)
         .opacity(c.isActive ? 1 : 0.7)

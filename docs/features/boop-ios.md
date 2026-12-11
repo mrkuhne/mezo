@@ -1490,7 +1490,7 @@ page scrolls; a full chain (5) makes him pick which habit rests (`updateDef(isAc
 „Vállalom" → `HabitStore.save` (park → create or patch → clear the draft → refresh) and a success haptic. Opens from
 Ma's empty card, the room's „Új szokás" tile and „Új szokás ebbe a láncba". **Editing** a habit is the same wizard in
 edit mode (opens at the last step, back walks every field, „Mentem"; the habit keeps its place, streak and ticks). The
-**chain editor** (`LancSzerkeszto`, the chevron on a chain in the room): rename, pause (a paused chain is out of the day
+**chain editor** (`LancSzerkeszto`, the „Lánc szerkesztése" button at the bottom of each chain in the room): rename, pause (a paused chain is out of the day
 and does not break the streak), reorder with up/down buttons — `ChainEdit.move` re-hangs every habit that followed its
 old predecessor (and the old head) on its new one, so the „Miután …" lines stay true — and delete with two taps.
 **Reminders** (`SzokasReminders`, `HabitReminders`): „Indul a reggeli láncod" at the Rutin wake + 10 min and „Jön az

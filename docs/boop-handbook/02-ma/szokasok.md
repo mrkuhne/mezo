@@ -34,7 +34,7 @@ kihagyott napnak számít — éjszaka a szerver lezárja.
 gomb felett lebeg) · hogyan pipálódik · hogyan ünnepled · „Vállalom”. Félbehagyhatod, ott folytatod. Egy szokás
 szerkesztése ugyanez a varázsló a „Vállalom” lépésen nyitva, „Mentem” gombbal.
 
-**A lánc szerkesztője** (a szobában a lánc fejlécére koppintva): átnevezés, szüneteltetés, sorrend fel/le nyilakkal,
+**A lánc szerkesztője** (a szobában minden lánc kártyájának alján a „Lánc szerkesztése” gomb): átnevezés, szüneteltetés, sorrend fel/le nyilakkal,
 szokás szerkesztése, törlése (két koppintással), új szokás ebbe a láncba.
 
 **Honnan jönnek még szokások:**
