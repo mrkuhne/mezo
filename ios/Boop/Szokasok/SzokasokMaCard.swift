@@ -14,13 +14,38 @@ struct SzokasokMaCard: View {
     @State private var celebrate = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var finishing = false
+
     var body: some View {
         let chains = store.chains.filter(\.isActive)
-        if chains.allSatisfy({ $0.habits.isEmpty }) {
-            empty
-        } else {
-            filled(chains)
+        VStack(spacing: 10) {
+            if let pending = store.lancaidPending { unfinished(pending) }
+            if chains.allSatisfy({ $0.habits.isEmpty }) {
+                empty
+            } else {
+                filled(chains)
+            }
         }
+    }
+
+    /// The Rutin's chains could not all be created: one quiet line and a retry.
+    private func unfinished(_ plan: LancaidPlan) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Fejezd be a láncaid").font(.headline).foregroundStyle(VK.ink)
+                Text("A Rutinodból \((plan.morning + plan.evening).filter(\.isNew).count) szokás még nem került be.")
+                    .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Button(finishing ? "…" : "Befejezem") {
+                finishing = true
+                Task { _ = await store.applyLancaid(plan); finishing = false }
+            }
+            .font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
+            .padding(.horizontal, 14).padding(.vertical, 9).background(Capsule().fill(VK.regen))
+            .disabled(finishing)
+        }
+        .padding(14).background { VKGlass() }
     }
 
     // MARK: Filled

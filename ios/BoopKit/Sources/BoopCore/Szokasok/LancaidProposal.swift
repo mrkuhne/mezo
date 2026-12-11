@@ -32,6 +32,19 @@ public enum LancaidProposal {
         return out
     }
 
+    /// What the approve creates from his answer; nil when he skipped or nothing is new.
+    public static func plan(choice: LancaidChoice?, goal: RutinGoal, existing: [SzChainView]) -> LancaidPlan? {
+        let p: LancaidPlan
+        switch choice {
+        case .skip?: return nil
+        case .edited(let m, let e)?: p = LancaidPlan(morning: m, evening: e)
+        case .accept?, nil:
+            let made = make(goal: goal, existing: existing)
+            p = LancaidPlan(morning: made.morning, evening: made.evening)
+        }
+        return p.hasNew ? p : nil
+    }
+
     static func name(_ metric: String) -> String {
         SzDraftTick.derivedNames.first { $0.metric == metric }?.name ?? metric
     }
