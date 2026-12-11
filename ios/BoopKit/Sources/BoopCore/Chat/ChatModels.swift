@@ -188,7 +188,7 @@ enum ChatMapping {
         "get_protocol": ("Protokoll", "plan"), "get_daily_practice": ("Napi gyakorlat", "plan"),
         "get_insights": ("Felismerések", "data"), "get_medication": ("Étrend-kiegészítők", "body"),
         "get_conversation_history": ("Korábbi beszélgetés", "data"), "get_personal_context": ("Rólad", "data"),
-        "get_life_goals": ("Életcélok", "plan"),
+        "get_life_goals": ("Életcélok", "plan"), "search_personal_memory": ("Emlékeim", "memory"),
     ]
 
     /// `get_wearable(days=7)` → `get_wearable`.
