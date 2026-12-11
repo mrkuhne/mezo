@@ -11,6 +11,13 @@ public struct AHetedWeek: Codable, Equatable, Sendable {
     public var patterns: [AHetedAsk]
     public var candidates: [AHetedAsk]
     public var kept: [AHetedPattern]
+    /// Optional on disk so a week cached before mezo-r36n9.401 still decodes.
+    private var watchedStore: [AHetedPattern]?
+    private var poolStore: [AHetedAsk]?
+    /// „Figyelem”: patterns Boop keeps testing after „Figyeljük”.
+    public var watched: [AHetedPattern] { get { watchedStore ?? [] } set { watchedStore = newValue } }
+    /// Every pattern still waiting for his word, in deck order — the deck shows the first three of it.
+    public var patternPool: [AHetedAsk] { get { poolStore ?? [] } set { poolStore = newValue } }
     public init(monday: String, memoir: AHetedMemoir? = nil, review: AHetedReview? = nil, month: String? = nil,
                 numbers: [AHetedNumber] = [], patterns: [AHetedAsk] = [], candidates: [AHetedAsk] = [], kept: [AHetedPattern] = []) {
         self.monday = monday; self.memoir = memoir; self.review = review; self.month = month; self.numbers = numbers
@@ -155,7 +162,11 @@ public final class AHetedStore {
         if let m = month.value { w.month = m }
         if let p = patterns.value {
             w.kept = aHetedKept(p)
-            if isReviewed { w.patterns = merge(old: w.patterns, fresh: aHetedPatternAsks(p, now: now), cap: AHetedCaps.patterns) }
+            w.watched = aHetedWatched(p)
+            if isReviewed {
+                w.patternPool = aHetedPatternPool(p, now: now)
+                w.patterns = merge(old: w.patterns, fresh: w.patternPool, cap: max(AHetedCaps.patterns, w.patterns.count))
+            }
         }
         if isReviewed, let f = facts.value, let e = events.value {
             w.candidates = merge(old: w.candidates, fresh: aHetedCandidateAsks(facts: f, events: e, reviewed: week),
@@ -170,7 +181,27 @@ public final class AHetedStore {
     private func merge(old: [AHetedAsk], fresh: [AHetedAsk], cap: Int) -> [AHetedAsk] {
         let kept = old.filter { verdicts[$0.id] != nil }
         let keptIDs = Set(kept.map(\.id))
-        return Array((kept + fresh.filter { !keptIDs.contains($0.id) }).prefix(cap))
+        // answered cards always stay, even past the cap; fresh ones only fill the free places
+        return kept + fresh.filter { !keptIDs.contains($0.id) }.prefix(max(0, cap - kept.count))
+    }
+
+    /// Patterns still waiting beyond the deck on the reviewed week — what „Mutass még hármat” would bring.
+    public var morePatternsWaiting: Int {
+        guard let w = current else { return 0 }
+        let shown = Set(w.patterns.map(\.id))
+        return w.patternPool.filter { !shown.contains($0.id) && verdicts[$0.id] == nil }.count
+    }
+
+    /// „Mutass még hármat”: the next three waiting patterns join the deck (only when he asks — never by default).
+    public func morePatterns() {
+        guard var w = weeks[reviewed] else { return }
+        let shown = Set(w.patterns.map(\.id))
+        let next = w.patternPool.filter { !shown.contains($0.id) && verdicts[$0.id] == nil }.prefix(AHetedCaps.patterns)
+        guard !next.isEmpty else { return }
+        w.patterns += next
+        weeks[reviewed] = w
+        let week = reviewed
+        Task { try? await cache?.put(w, endpoint: Self.endpoint, date: week) }
     }
 
     private struct Outcome<T: Sendable>: Sendable {

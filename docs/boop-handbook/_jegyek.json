@@ -4801,5 +4801,16 @@
     "mit_kapsz": "Egy hosszú beszélgetés késői kérdései is olcsók maradnak: az eddig elhangzottakat a szolgáltató kedvezményesen számolja.",
     "session": "Boop chat — emlékek és források",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.401": {
+    "cim": "Minták: a „Figyeljük” tényleg figyeljen, és ne kérdezze újra hetente",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "Ha egy mintára azt mondod, „Figyeljük”, Boop tovább teszteli, és ha elég sokszor igaznak bizonyul, magától megtartja. A figyelt minták nem jönnek vissza kérdésként, hanem a „Figyelem” polcon látod, hányszor igazolódtak. Hetente 3 új minta jön, de ha van kedved, „Még N minta vár” gombbal kérhetsz még hármat.",
+    "session": "Minták — Figyeljük javítása",
+    "szulo": "mezo-r36n9"
   }
 }

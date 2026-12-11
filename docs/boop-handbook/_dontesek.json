@@ -3575,5 +3575,16 @@
     "valasztas": "Minden reggel 9-kor a Mac ütemezett feladata elkészít egy színes, részletes PDF-et az éles adatokból (csak olvasás), példákkal minden részben; a Notion „Napi állapot” táblájába kerül egy sor a nappal, a PDF-fel és Claude rövid összefoglalójával.",
     "miert": "A tulajdonos látni akarja, hogy a Boop és az AI működik-e és mennyibe kerül. A felhő nem éri el az éles adatbázist; a szerveres változat sokkal több munka lett volna. A tulajdonos: „Mac + Notion mehet”, „pdf-et kérek… példák kellenek mindenhova”, „tegyünk az elejére egy szép színes részletes összesítőt”.",
     "kovetkezmeny": "Új költség nincs (előfizetés). Csak akkor fut, ha a Mac ébren van és a Claude app nyitva; különben a következő indításkor pótolja. A példaszövegekben minden szám takarva, egészségadat nem kerül a jelentésbe."
+  },
+  "d-2026-12-11-mintak-figyeljuk": {
+    "cim": "Minták: a „Figyeljük” pozitív jelzés, hetente 3 kérdés + „mutass még”",
+    "datum": "2026-12-11",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A „Figyeljük” azt jelenti: lehet benne valami — Boop tovább teszteli, és elég igazolás után magától megtartja. A figyelt minták nem jönnek vissza kérdésként, egy „Figyelem” polcon látszanak. Hetente 3 új mintát kérdez; a többi nem vész el, egy gombbal kérhető még három.",
+    "miert": "A „Figyeljük” eddig nem jutott el Boophoz, így 30-szor igazolódott minták is beragadtak, és hetente ugyanazok jöttek vissza. Hetente 4–8 új minta születik, 3 kérdéssel a sor nőtt. A tulajdonos: „az jó, hogy legfeljebb hármat jelenítünk meg? mi van ha több készül és relevánsak?”"
   }
 }

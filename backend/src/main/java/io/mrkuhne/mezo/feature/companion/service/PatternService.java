@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
+import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventPayloadEnvelope;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
@@ -30,6 +31,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -53,11 +55,17 @@ public class PatternService {
     public static final String CONFIRM_SOURCE_ENGINE = "engine";
     public static final String CONFIRM_SOURCE_USER = "user";
 
+    /** mezo-r36n9.401: the {@code user_reply} channel of an L2 "Figyeljük" verdict (iPhone decks). */
+    public static final String CHANNEL_DECISION = "decision";
+    /** The reply choice the nightly lifecycle counts as positive ({@code HypothesisLifecycle.POSITIVE_CHOICES}). */
+    static final String CHOICE_WATCH = "watch";
+
     private final PatternRepository patternRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
     private final MemoryForgetVetoRepository vetoRepository;
     /** S4 (mezo-eq85.4): the shared event-append helper — see PatternEventAppender. */
     private final PatternEventAppender patternEventAppender;
+    private final PatternEventRepository patternEventRepository;
     private final CompanionMapper mapper;
     /** S2 (mezo-eq85.2): the test plan's series labels need a bean — see PatternTestPlanMapper. */
     private final PatternTestPlanMapper testPlanMapper;
@@ -118,6 +126,9 @@ public class PatternService {
             // S1 (mezo-tk88.1): every transition is part of the pattern's durable story — the
             // decision-status event fires on EVERY decide(), not just the first confirm.
             recordEvent(pattern, status, PatternEventPayloadEnvelope.empty());
+            if (PatternEntity.STATUS_MONITORING.equals(status)) {
+                recordWatchReply(userId, pattern);
+            }
             // mezo-b3pp.31: the mirror. An un-confirmed pattern must stop asserting itself in the
             // graph — the consumer re-reads the status, so publishing on every non-confirm branch
             // (including a reject that was never confirmed) is safe and keeps the rule simple.
@@ -235,6 +246,25 @@ public class PatternService {
         fact.setSource(KnowledgeFactEntity.SOURCE_PATTERN);
         fact.setProvenance(MemoryProvenanceEnvelope.patternPromotion(pattern.getId(), source));
         return knowledgeFactRepository.saveAndFlush(fact).getId();
+    }
+
+    /**
+     * mezo-r36n9.401: "Figyeljük" on a tested reflection hypothesis is the user's positive word.
+     * The nightly lifecycle confirms a monitoring row only after a hit streak AND at least one
+     * positive {@code user_reply} — the bare status move never counted, so rows with 30 straight
+     * hits stayed "figyeljük" forever. One reply per row: a repeated tap must not inflate belief.
+     * Statistical rows (the Pearson job's property) and plan-less rows have nothing to re-test.
+     */
+    private void recordWatchReply(UUID userId, PatternEntity pattern) {
+        if (!pattern.isReflectionOwned() || pattern.getTestPlan() == null) return;
+        boolean alreadyPositive = patternEventRepository
+                .findByCreatedByAndPatternIdAndDeletedFalseOrderByOccurredAtAsc(userId, pattern.getId()).stream()
+                .anyMatch(e -> PatternEventEntity.KIND_USER_REPLY.equals(e.getKind())
+                        && e.getPayload() != null && e.getPayload().choice() != null
+                        && Set.of(CHOICE_WATCH, "confirm").contains(e.getPayload().choice()));
+        if (alreadyPositive) return;
+        recordEvent(pattern, PatternEventEntity.KIND_USER_REPLY,
+                PatternEventPayloadEnvelope.userReply(CHANNEL_DECISION, CHOICE_WATCH, null));
     }
 
     /** S1 (mezo-tk88.1): the L2 decisions are part of the pattern's durable story. */

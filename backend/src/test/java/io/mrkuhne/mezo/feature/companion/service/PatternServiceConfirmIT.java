@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.api.dto.PatternDecisionRequest;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
@@ -136,5 +137,49 @@ class PatternServiceConfirmIT extends AbstractIntegrationTest {
         KnowledgeFactEntity fact = knowledgeFactRepository
                 .findById(patternRepository.findById(row.getId()).orElseThrow().getPromotedFactId()).orElseThrow();
         assertThat(fact.getFactText()).isEqualTo("Statisztikai cím");
+    }
+
+    // mezo-r36n9.401: "Figyeljük" must count as the user's positive word for the nightly lifecycle
+
+    private long watchReplies(UUID owner, UUID patternId) {
+        return patternEventRepository.findByCreatedByAndPatternIdAndDeletedFalseOrderByOccurredAtAsc(owner, patternId)
+                .stream()
+                .filter(e -> PatternEventEntity.KIND_USER_REPLY.equals(e.getKind()))
+                .filter(e -> "watch".equals(e.getPayload().choice()))
+                .count();
+    }
+
+    @Test
+    void testDecideMonitor_shouldWriteOneWatchReply_whenRowIsATestedReflection() {
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity row = patternPopulator.reflection(owner, plan(), PatternEntity.STATUS_PROPOSED);
+
+        patternService.decide(owner, row.getId(), new PatternDecisionRequest().decision("monitor"));
+        patternService.decide(owner, row.getId(), new PatternDecisionRequest().decision("monitor"));
+
+        assertThat(patternRepository.findById(row.getId()).orElseThrow().getStatus())
+                .isEqualTo(PatternEntity.STATUS_MONITORING);
+        assertThat(watchReplies(owner, row.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void testDecideMonitor_shouldWriteNoReply_whenRowIsStatistical() {
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity row = patternPopulator.statistical(owner, "pair-stat-" + UUID.randomUUID(),
+                PatternEntity.STATUS_PROPOSED);
+
+        patternService.decide(owner, row.getId(), new PatternDecisionRequest().decision("monitor"));
+
+        assertThat(watchReplies(owner, row.getId())).isZero();
+    }
+
+    @Test
+    void testDecideReject_shouldWriteNoWatchReply() {
+        UUID owner = userPopulator.createUser().getId();
+        PatternEntity row = patternPopulator.reflection(owner, plan(), PatternEntity.STATUS_PROPOSED);
+
+        patternService.decide(owner, row.getId(), new PatternDecisionRequest().decision("reject"));
+
+        assertThat(watchReplies(owner, row.getId())).isZero();
     }
 }
