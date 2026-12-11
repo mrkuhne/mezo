@@ -39,6 +39,45 @@ struct SessionTests {
         #expect(store.read() == nil)
     }
 
+    /// mezo-r36n9.381: the real server answers an expired token with a bare 401 (no body) — that used to read as
+    /// „Nem érem el a szervert” with no way to sign in again.
+    @Test func bootstrapWithBare401SignsOutAsExpired() async throws {
+        try store.write("old"); stub.on("me", .status(401))
+        let s = session()
+        await s.bootstrap()
+        #expect(s.state == .signedOut)
+        #expect(s.loginExpired)
+        #expect(store.read() == nil)
+    }
+
+    @Test func freshTokenFromTheServerReplacesTheStoredOne() async throws {
+        try store.write("t0"); stub.on("me", .jsonHeaders(200, meJSON(true), ["X-Mezo-Token": "t9"]))
+        let s = session()
+        await s.bootstrap()
+        guard case .ready = s.state else { Issue.record("state \(s.state)"); return }
+        #expect(store.read() == "t9")
+    }
+
+    @Test func a401OnAnyLaterCallEndsTheSession() async throws {
+        try store.write("t0"); stub.on("me", .json(200, meJSON(true))); stub.on("x", .status(401))
+        let s = session()
+        await s.bootstrap()
+        _ = try? await s.raw.sendRaw(.get, "/api/x", operationID: "x")
+        for _ in 0..<20 where s.state != .signedOut { await Task.yield() }
+        #expect(s.state == .signedOut)
+        #expect(s.loginExpired)
+    }
+
+    @Test func signingInClearsTheExpiredNotice() async throws {
+        try store.write("old"); stub.on("me", .status(401))
+        let s = session()
+        await s.bootstrap()
+        stub.on("login", .json(200, #"{"token":"t1"}"#)); stub.on("me", .json(200, meJSON(true)))
+        try await s.signIn(email: "teszt@pelda.hu", password: "titkos123")
+        #expect(!s.loginExpired)
+        guard case .ready = s.state else { Issue.record("state \(s.state)"); return }
+    }
+
     @Test func bootstrapOfflineKeepsToken() async throws {
         try store.write("t0"); stub.on("me", .fail(URLError(.notConnectedToInternet)))
         let s = session()

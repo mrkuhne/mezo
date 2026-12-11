@@ -26,6 +26,8 @@ public final class Session {
     public enum State: Equatable { case loading, signedOut, offline, needsOnboarding(Me), ready(Me) }
 
     public private(set) var state: State = .loading
+    /// mezo-r36n9.381: the last sign-out happened because the login ran out — the sign-in screen says so.
+    public private(set) var loginExpired = false
     /// The authenticated client (token middleware attached); screens share it.
     public let client: Client
     /// The food pictures kept on the phone, one folder per account (`storePhotos(in:)`).
@@ -34,13 +36,29 @@ public final class Session {
     @ObservationIgnored let tokens: TokenStore
     /// The same transport, base URL and token for the calls decoded by hand (the block builder, mezo-r36n9.83).
     public let raw: RawJSONClient
+    @ObservationIgnored let expiry = LoginExpiry()
 
     public init(tokens: TokenStore = KeychainTokenStore(), transport: any ClientTransport = makeTransport(), baseURL: URL = BoopConfig.apiBaseURL) {
         self.tokens = tokens
         let photos = FoodPhotoStore()
         self.photos = photos
-        self.client = makeClient(baseURL: baseURL, tokens: tokens, transport: transport, photos: photos)
-        self.raw = RawJSONClient(transport: transport, baseURL: baseURL, token: { tokens.read() })
+        let watched = SessionTransport(base: transport, tokens: tokens, expiry: expiry)
+        self.client = makeClient(baseURL: baseURL, tokens: tokens, transport: watched, photos: photos)
+        self.raw = RawJSONClient(transport: watched, baseURL: baseURL, token: { tokens.read() })
+        expiry.onRefused { [weak self] in
+            Task { @MainActor in self?.loginRanOut() }
+        }
+    }
+
+    /// The transport saw the stored login refused — now, or already handled by `loginRanOut` while this call ran.
+    private func refusedLogin() -> Bool { expiry.take() || (loginExpired && tokens.read() == nil) }
+
+    /// Any call was refused with the stored login: back to sign-in, with the reason shown there.
+    private func loginRanOut() {
+        _ = expiry.take()
+        guard state != .signedOut, tokens.read() != nil else { return }
+        loginExpired = true
+        signOut()
     }
 
     /// The signed-in account's picture folder, nil when signed out. Each call waits for the one before it, so a quick
@@ -99,6 +117,7 @@ public final class Session {
             }
         } catch let e as AuthError { throw e } catch { throw isNetworkFailure(error) ? .offline : .server }
         try store(token)
+        loginExpired = false
         await loadMe()
     }
 
@@ -130,12 +149,14 @@ public final class Session {
                 state = me.onboarded ? .ready(me) : .needsOnboarding(me)
                 NotificationCenter.default.post(name: .boopSignedIn, object: nil, userInfo: ["userId": me.id])
             case .unauthorized:
+                loginExpired = true
                 signOut()
             default:
-                state = .offline
+                if refusedLogin() { loginExpired = true; signOut() } else { state = .offline }
             }
         } catch {
-            state = .offline
+            // the server's bare 401 does not decode as `.unauthorized`; the transport saw it all the same
+            if refusedLogin() { loginExpired = true; signOut() } else { state = .offline }
         }
     }
 }

@@ -20,8 +20,13 @@ korábbi check-injeid mind itt vannak.
 ## Hogyan működik
 1. A telefon elküldi az e-mailt és a jelszót a háttérrendszernek, ami egy belépőjegyet ad vissza.
 2. A belépőjegyet a telefon biztonságos tárolója (kulcskarika) őrzi; 30 napig érvényes.
-3. Ha lejár vagy a szerver elutasítja, a Boop kilépteti a felhasználót, és újra a belépő képernyő jön.
-4. Az app induláskor eldönti, hol tartasz: betölt · nincs belépve · nincs net · hiányzik a bemutatkozás · kész.
+3. **Használat közben magától megújul** (2026-12-11): ha a jegy már egy napnál régebbi, a szerver bármelyik válasszal
+   friss, újabb 30 napos jegyet küld, és a telefon eltárolja. Aki legalább havonta egyszer megnyitja az appot, soha
+   nem lép ki.
+4. Ha mégis lejár vagy a szerver elutasítja, a Boop kilépteti a felhasználót, és a belépő képernyőn ezt írja:
+   „Lejárt a belépésed. Lépj be újra – minden adatod megvan.” (Korábban ilyenkor tévesen „Nem érem el a szervert”
+   jelent meg, és nem lehetett újra belépni.)
+5. Az app induláskor eldönti, hol tartasz: betölt · nincs belépve · nincs net · hiányzik a bemutatkozás · kész.
 
 ## Miért így
 Eredetileg a Boop külön, új fiókot kapott. A 2026-11-11-i döntés (Döntések napló, 2. pont): **egy fiók, egy
@@ -44,5 +49,5 @@ A régi Boop-fiók megmaradt, de nem használjuk.
 Nincs külön tervezett bővítés.
 
 ## Mi marad ki
-- Nincs automatikus megújítás: 30 nap után újra be kell lépni.
+- Aki 30 napig egyszer sem nyitja meg az appot, annak újra be kell lépnie.
 - Nincs „Belépés Apple-lel” — szándékosan egyszerű marad.

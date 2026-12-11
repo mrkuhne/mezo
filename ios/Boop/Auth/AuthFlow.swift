@@ -50,6 +50,7 @@ struct SignInView: View {
                 AuthHead(eyebrow: AuthCopy.signInEyebrow, title: AuthCopy.signInTitle, sub: AuthCopy.signInSub, orb: 130)
                 VStack(alignment: .leading, spacing: 14) {
                     if let serverError { ServerErrorCard(error: serverError) }
+                    else if session.loginExpired { LoginExpiredNote() }
                     VKField("E-mail cím", text: $form.email, kind: .email, content: .username, problem: shown[.email])
                     VKField("Jelszó", text: $form.password, kind: .password, content: .password, problem: shown[.password])
                     VKButton(busy ? "Pillanat…" : AuthCopy.signIn) { if !busy { submit() } }.padding(.top, 10)
@@ -145,6 +146,21 @@ struct RegisterView: View {
             do { try await session.register(invite: form.trimmedInvite, email: form.trimmedEmail, password: form.password, name: form.trimmedName) }
             catch let e as AuthError { serverError = e } catch { serverError = .server }
         }
+    }
+}
+
+/// mezo-r36n9.381: why the app is back at sign-in — the login ran out, nothing was lost.
+private struct LoginExpiredNote: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "clock.arrow.circlepath").font(.body).foregroundStyle(VK.ink2).accessibilityHidden(true)
+            Text("Lejárt a belépésed. Lépj be újra – minden adatod megvan.")
+                .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.track))
+        .accessibilityElement(children: .combine)
     }
 }
 
