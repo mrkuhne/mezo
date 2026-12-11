@@ -25,7 +25,7 @@ public final class ChatHistory {
         }
         StringBuilder rendered = new StringBuilder(HEADER);
         for (Turn turn : history) {
-            rendered.append(turn.role() == Role.USER ? PromptPersona.USER_TURN_LABEL : "Mezo: ")
+            rendered.append(turn.role() == Role.USER ? PromptPersona.USER_TURN_LABEL : "Boop: ")
                     .append(turn.content())
                     .append('\n');
         }

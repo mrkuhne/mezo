@@ -36,7 +36,9 @@ public final class AHetedStore {
     public private(set) var verdicts: [String: AHetedVerdict] = [:]
     public private(set) var pending: Set<String> = []
     public private(set) var offline = false
-    public private(set) var loading = false
+    /// True while any load runs: a counter, so Ma and the page loading the same week at once do not turn it off early.
+    public var loading: Bool { loadsInFlight > 0 }
+    private var loadsInFlight = 0
     public private(set) var flags: AHetedFlagSet
     /// The memoir weeks the server has, newest first — what ‹ › pages through.
     public private(set) var archive: [String] = []
@@ -111,8 +113,8 @@ public final class AHetedStore {
         }
         guard let client else { return }
         let tudas = self.tudas
-        loading = true
-        defer { loading = false }
+        loadsInFlight += 1
+        defer { loadsInFlight -= 1 }
 
         async let memoirsR = Self.run { try await client.memoirs() }
         async let reviewR = Self.run { try await client.review(monday: week) }

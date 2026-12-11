@@ -37,6 +37,8 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 class OpenAiCompanionLlmOptionsTest {
 
     private final LlmCallContextHolder contextHolder = new LlmCallContextHolder();
+    /** What the router resolved for the last request the adapter built (the streamed-path test reads it). */
+    private String lastEffort;
 
     @Test
     void testOptionsFor_shouldRequestStreamingUsage_always() {
@@ -133,6 +135,43 @@ class OpenAiCompanionLlmOptionsTest {
             .isEqualTo(OpenAiChatOptions.builder().build().getTimeout());
     }
 
+    /**
+     * mezo-r36n9.316 (c): the streamed request is built inside {@code Flux.defer}, i.e. on SUBSCRIBE, after the
+     * caller's {@code AnswerMode.bind} has unwound. The mode must be captured when the Flux is assembled and
+     * re-bound at subscribe time, or thinking/fast lose their reasoning level on the streamed chat path.
+     */
+    @Test
+    void testStream_shouldSendTheAnswerModesEffort_whenSubscribedAfterTheBindingUnwound() {
+        assertThat(streamedEffort(AnswerMode.FAST, false)).isEqualTo("low");
+        assertThat(streamedEffort(AnswerMode.THINKING, true)).isEqualTo("xhigh");
+        assertThat(streamedEffort(AnswerMode.ADAPTIVE, false)).isEqualTo("low");
+        assertThat(streamedEffort(AnswerMode.ADAPTIVE, true)).isEqualTo("medium");
+    }
+
+    private String streamedEffort(AnswerMode mode, boolean smart) {
+        lastEffort = null;
+        ChatModel capturing = new ChatModel() {
+            @Override
+            public ChatResponse call(Prompt prompt) {
+                throw new UnsupportedOperationException("streamed only");
+            }
+
+            @Override
+            public reactor.core.publisher.Flux<ChatResponse> stream(Prompt prompt) {
+                return reactor.core.publisher.Flux.empty();
+            }
+        };
+        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)), null, capturing);
+        // Assembled under the mode's binding (as ChatStreamService does) ...
+        reactor.core.publisher.Flux<String> flux = mode.bind(() -> smart
+            ? llm.streamSmart("sys", "ctx", java.util.List.of(), "hi")
+            : llm.stream("sys", java.util.List.of(), "hi", java.util.List.of(), Map.of()));
+        // ... subscribed after it has unwound.
+        assertThat(AnswerMode.current()).isEqualTo(AnswerMode.ADAPTIVE);
+        flux.collectList().block();
+        return lastEffort;
+    }
+
     private Duration timeoutFor(OpenAiCompanionLlm llm, String feature) {
         return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
             () -> ((OpenAiChatOptions) llm.optionsFor("gpt-5.6-luna", ModelTier.CHEAP, false).build())
@@ -155,11 +194,21 @@ class OpenAiCompanionLlmOptionsTest {
     }
 
     private OpenAiCompanionLlm adapter(Tier openai, UUID actor) {
+        return adapter(openai, actor, null);
+    }
+
+    private OpenAiCompanionLlm adapter(Tier openai, UUID actor, ChatModel override) {
         Tier gemini = new Tier("gemini-2.5-flash", "gemini-2.5-pro", null, Map.of(), Map.of(),
             new Tier.ReasoningEffort(null, null, null), null);
-        LlmModelRouter router = new LlmModelRouter(gemini, openai, contextHolder);
+        LlmModelRouter router = new LlmModelRouter(gemini, openai, contextHolder) {
+            @Override
+            public String reasoningEffortFor(LlmProvider provider, ModelTier tier) {
+                lastEffort = super.reasoningEffortFor(provider, tier);
+                return lastEffort;
+            }
+        };
         // Neither the ChatModel nor the recorder is ever reached: only the options hook is exercised.
-        ChatModel chatModel = new ChatModel() {
+        ChatModel chatModel = override != null ? override : new ChatModel() {
             @Override
             public ChatResponse call(Prompt prompt) {
                 throw new UnsupportedOperationException("no call is made in this test");

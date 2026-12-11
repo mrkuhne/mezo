@@ -58,7 +58,7 @@ public class FactExtractionService {
     static final String EXTRACTION_PROMPT = """
             TÉNYKINYERÉS. A következő beszélgetés-fordulóból gyűjtsd ki a felhasználóra ({{NÉV}}) vonatkozó ÚJ, tartós tényeket
             (preferencia, szokás, egészségi jellemző, cél) — kizárólag azt, amit {{NÉV}} maga állított vagy megerősített.
-            Ne vegyél fel egyszeri eseményt, kérdést, feltételezést, sem a Mezo saját javaslatait.
+            Ne vegyél fel egyszeri eseményt, kérdést, feltételezést, sem a Boop saját javaslatait.
             Ne vegyél fel olyan tényt, ami egy néven nevezett másik emberről szól — azt a személy-emlékezet külön megjegyzi.
             Minden tényt {{NÉV}} saját, egyes szám első személyű mondataként írj ("Szeretek…", "Nekem…", "Reggel edzek…"), soha ne harmadik személyben.
             Az owner a csapat azon tagja, akihez a tény tartozik: szunya = alvás, mocor = mozgás/edzés, falat = étkezés, deru = közérzet és test, mezo = élet és minden más.
@@ -88,7 +88,7 @@ public class FactExtractionService {
     /** Runs the whole extraction for one committed turn; returns the number of persisted candidates. */
     @Transactional
     public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent) {
-        String transcript = PromptPersona.USER_TURN_LABEL + userContent + "\nMezo: " + assistantContent;
+        String transcript = PromptPersona.USER_TURN_LABEL + userContent + "\nBoop: " + assistantContent;
         String raw;
         try {
             raw = llmCallContextHolder.runWith(

@@ -51,7 +51,7 @@ class ChatReflectionBlockIT extends AbstractIntegrationTest {
         MessageResponse answer = chatService.sendMessage(owner, conversation.getId(),
                 SendMessageRequest.builder().content("Hogy aludtam az éjjel?").build());
 
-        assertThat(answer.getContent()).contains("[Észrevételek — amit Mezo most figyel]");
+        assertThat(answer.getContent()).contains("[Észrevételek — amit Boop most figyel]");
         assertThat(answer.getContent())
                 .contains("- Anna után jobban alszol (figyeljük · 4 bejött / 1 nem · bizonyosság 38%)");
     }

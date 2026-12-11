@@ -85,6 +85,19 @@ class BoopChatSearchIT extends AbstractIntegrationTest {
                 .extracting(ChatSearchHit::getMessageId).containsExactly(sugar);
     }
 
+    /** mezo-r36n9.361: the SQL matches the Markdown-cleaned text the snippet shows, not the raw marks. */
+    @Test
+    void testSearch_shouldFindWordInsideMarkdownEmphasis() {
+        UUID user = user();
+        UUID c = conversation(user, "Jelölések");
+        UUID bold = message(user, c, "assistant", "A **térd**em terhelése `ma` legyen kisebb.");
+
+        var words = of(search.search(user, "térdem"), ChatSearchHit.KindEnum.WORD);
+        assertThat(words).extracting(ChatSearchHit::getMessageId).containsExactly(bold);
+        var range = words.getFirst().getHighlights().getFirst();
+        assertThat(words.getFirst().getSnippet().substring(range.get(0), range.get(1))).isEqualTo("térdem");
+    }
+
     @Test
     void testSearch_shouldReturnConversationHit_whenOnlyTitleMatches() {
         UUID user = user();

@@ -16,7 +16,9 @@ struct ChatDrawer: View {
     let onClose: () -> Void
     @State private var search = ""
     /// mezo-r36n9.315: words + meaning from the server; offline falls back to the title filter below.
-    @State private var finder: ChatSearchModel
+    /// Built on the first typed letter, not on every parent render (mezo-r36n9.361).
+    @State private var finder: ChatSearchModel?
+    private let searchFn: @Sendable (String) async throws -> ChatSearchResult
 
     init(threads: [ChatThread], openId: String?, search: @escaping @Sendable (String) async throws -> ChatSearchResult,
          onOpen: @escaping (ChatThread) -> Void, onOpenHit: @escaping (ChatSearchHit) -> Void, onNew: @escaping () -> Void,
@@ -24,11 +26,11 @@ struct ChatDrawer: View {
          onSettings: @escaping () -> Void, onClose: @escaping () -> Void) {
         self.threads = threads; self.openId = openId; self.onOpen = onOpen; self.onOpenHit = onOpenHit; self.onNew = onNew
         self.onRename = onRename; self.onDelete = onDelete; self.onSettings = onSettings; self.onClose = onClose
-        _finder = State(initialValue: ChatSearchModel(search: search))
+        self.searchFn = search
     }
 
     /// The server's results replace the groups (not while offline).
-    private var showsResults: Bool { ChatSearchModel.isActive(search) && finder.phase != .offline }
+    private var showsResults: Bool { ChatSearchModel.isActive(search) && finder?.phase != .offline }
     @State private var renaming: ChatThread?
     @State private var newTitle = ""
     @State private var deleting: ChatThread?
@@ -49,7 +51,7 @@ struct ChatDrawer: View {
                         TextField("", text: $search, prompt: Text("Keresés").foregroundStyle(VK.ink3))
                             .foregroundStyle(VK.ink)
                             .autocorrectionDisabled()
-                        if finder.phase == .searching {
+                        if finder?.phase == .searching {
                             ProgressView().controlSize(.small).tint(VK.ink3).accessibilityLabel("Keresés folyamatban")
                         }
                     }
@@ -62,10 +64,10 @@ struct ChatDrawer: View {
                 }
                 ScrollView {
                     if showsResults {
-                        ChatSearchResults(model: finder, title: title(of:), onOpen: onOpenHit)
+                        if let finder { ChatSearchResults(model: finder, title: title(of:), onOpen: onOpenHit) }
                     } else {
                     VStack(alignment: .leading, spacing: 14) {
-                        if finder.phase == .offline && ChatSearchModel.isActive(search) {
+                        if finder?.phase == .offline && ChatSearchModel.isActive(search) {
                             Text("Net nélkül csak a címekben keresek").font(.footnote).foregroundStyle(VK.ink3)
                         }
                         group("Napok", shown.filter { $0.daily && !$0.web })
@@ -80,7 +82,10 @@ struct ChatDrawer: View {
                     }
                 }
                 .scrollIndicators(.hidden)
-                .onChange(of: search) { _, now in finder.update(now) }
+                .onChange(of: search) { _, now in
+                    if finder == nil { finder = ChatSearchModel(search: searchFn) }
+                    finder?.update(now)
+                }
                 #if DEBUG
                 .onAppear {   // `-previewSearch <text>` opens the drawer already searching
                     if let q = UserDefaults.standard.string(forKey: "previewSearch"), search.isEmpty { search = q }

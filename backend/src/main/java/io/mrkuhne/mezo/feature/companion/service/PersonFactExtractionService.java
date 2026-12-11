@@ -81,7 +81,7 @@ public class PersonFactExtractionService {
         }
         String names = known.stream().map(PersonFactService.KnownPerson::name)
                 .collect(Collectors.joining(", "));
-        String transcript = PromptPersona.USER_TURN_LABEL + userContent + "\nMezo: " + assistantContent
+        String transcript = PromptPersona.USER_TURN_LABEL + userContent + "\nBoop: " + assistantContent
                 + "\n\nISMERT SZEMÉLYEK: " + names;
         String raw;
         try {

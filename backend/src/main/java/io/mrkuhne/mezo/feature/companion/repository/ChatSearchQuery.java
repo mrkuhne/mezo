@@ -39,12 +39,18 @@ public class ChatSearchQuery {
             rs.getString("conversation_title"), rs.getString("role"),
             rs.getObject("created_at", OffsetDateTime.class), rs.getString("content"));
 
+    /**
+     * The message text as the snippet sees it: the Markdown marks {@code ChatSearchSnippet.clean} drops
+     * ({@code * ` # >}) removed, so {@code **térd**em} is found by {@code térdem}.
+     */
+    private static final String CLEAN_CONTENT = "regexp_replace(m.content, '[*`#>]', '', 'g')";
+
     private final NamedParameterJdbcTemplate jdbc;
 
     /** Newest first. {@code pattern} is already LIKE-escaped with {@code \}. */
     public List<MessageRow> messagesContaining(UUID user, String pattern, int limit) {
-        return jdbc.query(SELECT + VISIBLE + """
-                  and lower(unaccent(m.content)) like '%' || lower(unaccent(:pattern)) || '%' escape '\\'
+        return jdbc.query(SELECT + VISIBLE + "  and lower(unaccent(" + CLEAN_CONTENT + """
+                )) like '%' || lower(unaccent(:pattern)) || '%' escape '\\'
                 order by m.created_at desc
                 limit :limit
                 """, new MapSqlParameterSource("user", user).addValue("pattern", pattern).addValue("limit", limit),

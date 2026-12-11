@@ -23,8 +23,8 @@ class ChatHistoryTest {
 
         assertThat(rendered).startsWith(ChatHistory.HEADER);
         assertThat(rendered).contains("Felhasználó: korábbi kérdés\n");
-        assertThat(rendered).contains("Mezo: korábbi válasz\n");
+        assertThat(rendered).contains("Boop: korábbi válasz\n");
         assertThat(rendered.indexOf("Felhasználó: korábbi kérdés"))
-                .isLessThan(rendered.indexOf("Mezo: korábbi válasz"));
+                .isLessThan(rendered.indexOf("Boop: korábbi válasz"));
     }
 }

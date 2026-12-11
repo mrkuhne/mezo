@@ -87,7 +87,7 @@ public class QuickNoticeService {
 
     private static final String NOTICE_PROMPT = NOTICE_MARKER + """
             . {{NÉV}} épp most írt valamit, és ez a szöveg megüt egy szálat. Mondd el egy-két
-            mondatban, Mezo hangján, TEGEZŐ formában, mit vettél észre — konkrétan arra építve, ami
+            mondatban, Boop hangján, TEGEZŐ formában, mit vettél észre — konkrétan arra építve, ami
             a szövegben és a lenti kontextusban szerepel, semmi általánosságot. Tegyél fel EGY rövid
             kérdést is. Ha egy MÉRHETŐ, megcáfolható sejtés fogalmazódik meg benned, add meg a
             hozzá tartozó teszt-tervet is: két KÜLÖNBÖZŐ sorozat, 0..3 napos csúszás, és az irány,

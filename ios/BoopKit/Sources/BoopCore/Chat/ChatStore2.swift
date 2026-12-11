@@ -67,7 +67,7 @@ public final class ChatStore2 {
     /// Opens today's own conversation (or the empty start of it), then refreshes the list and the ready questions.
     public func openDaily() async {
         guard !busy else { return }   // never under an answer that is arriving
-        await refreshThreads()
+        await refreshThreads()   // keeps the cached list when the fetch fails, so today's daily is still found
         let today = Self.title(of: clock(), calendar)
         if let daily = threads.first(where: { $0.daily && $0.title == today }) {
             await open(daily.id)
@@ -217,7 +217,11 @@ public final class ChatStore2 {
             return
         }
         busy = true
-        defer { busy = false }
+        await retryLocked(at: i, online: online)
+        await settle()   // a delivery that arrived during the retried answer is read back (mezo-r36n9.316 d)
+    }
+
+    private func retryLocked(at i: Int, online: Bool) async {
         var question = messages[i]
         if !question.mine {
             // a broken answer: re-read the conversation first — the answer may have been stored after all

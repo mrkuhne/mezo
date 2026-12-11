@@ -10,7 +10,6 @@ import io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -57,6 +56,7 @@ public class ChatSearchService {
     private final DenseMemoryQuery denseMemoryQuery;
     private final ObjectProvider<MemoryQueryEmbedder> embedder;
     private final MemoryPlatformProperties memoryProperties;
+    private final OwnerToday ownerToday;
 
     public ChatSearchResponse search(UUID user, String raw) {
         String q = raw == null ? "" : raw.strip();
@@ -106,7 +106,7 @@ public class ChatSearchService {
         List<DenseMemoryQuery.Hit> near;
         try {
             near = denseMemoryQuery.nearest(user, MemoryEmbeddingRepository.toVectorLiteral(vector.get()),
-                    memoryProperties.servingEmbeddingVersion(), LocalDate.now(), null, MEANING_CANDIDATES, "chat_turn");
+                    memoryProperties.servingEmbeddingVersion(), ownerToday.today(), null, MEANING_CANDIDATES, "chat_turn");
         } catch (RuntimeException e) {
             log.warn("chat search: meaning lookup failed: {}", e.getMessage());
             return Optional.empty();

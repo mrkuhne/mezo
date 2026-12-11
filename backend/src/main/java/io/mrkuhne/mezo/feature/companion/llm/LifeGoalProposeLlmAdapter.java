@@ -57,7 +57,7 @@ public class LifeGoalProposeLlmAdapter implements LifeGoalProposePort {
                opcionális másodlagossal.
             2) Ítéld meg a keretet: ha a „miért” külső (kinézet, pénz, státusz) → frame="extrinsic", és adj
                egy belső (egészség/képesség/kapcsolat) átfogalmazást reframedWhy-ban; különben frame="intrinsic",
-               reframedWhy=null. frameNote: egy magyar mondat Mezo hangján.
+               reframedWhy=null. frameNote: egy magyar mondat Boop hangján.
             3) Javasolj legfeljebb %d pillért KIZÁRÓLAG a [Jelek] listából (catalogId), a listában engedett
                fajtával (kind) és skill-lel (skillKey a [Skillek] listából). threshold/comparator az átlag és
                szokás fajtához, daysPerWeek a szokáshoz, startValue/targetValue a cél-értékhez.

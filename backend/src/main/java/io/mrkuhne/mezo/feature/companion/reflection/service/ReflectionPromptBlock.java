@@ -55,7 +55,7 @@ public class ReflectionPromptBlock {
         if (rows.isEmpty()) {
             return "";
         }
-        return "\n\n[Észrevételek — amit Mezo most figyel]\n"
+        return "\n\n[Észrevételek — amit Boop most figyel]\n"
                 + rows.stream().map(ReflectionPromptBlock::line).collect(Collectors.joining("\n"));
     }
 

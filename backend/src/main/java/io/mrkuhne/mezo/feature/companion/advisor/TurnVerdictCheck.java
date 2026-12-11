@@ -53,7 +53,7 @@ public class TurnVerdictCheck {
     public static final String VERDICT_MARKER = "VÁLASZ-ELLENŐRZÉS";
 
     static final String VERDICT_PROMPT = VERDICT_MARKER + """
-            . Bíráld el a Mezo asszisztens válaszát az alábbi szempontok szerint.
+            . Bíráld el a Boop asszisztens válaszát az alábbi szempontok szerint.
             1) redundantQuestion: rákérdez-e a válasz olyasmire, amire a kontextus MEGERŐSÍTETT TÉNYEK blokkja már választ ad?
             2) unmarkedClaim: állít-e a válasz MAGABIZTOSAN, JELÖLÉS NÉLKÜL konkrét múltbeli adatot vagy számot, amit sem a kontextus, sem az eszközhívások kimenete, sem a felhasználó üzenete nem támaszt alá? Ha a válasz nyelvileg jelöli a bizonytalanságot („tippelek", „gyanítom", „lehet, hogy", „ezt csak sejtem"), az NEM sértés — a jelölt sejtés megengedett. Kitalált konkrét szám viszont jelöléssel is sértés. A kontextusban szereplő adatokból számolt/becsült érték alátámasztottnak számít.
             AZ ESZKÖZKIMENETEK UGYANOLYAN FORRÁS, MINT A KONTEXTUS: az „ESZKÖZHÍVÁSOK ÉS A KIMENETÜK" blokkban szereplő adat — és a belőle számolt vagy becsült érték — alátámasztottnak számít. Ha egy kimenet mellett „[…a kimenet innen levágva]", „[a kimenet helyhiány miatt kimaradt]" vagy „[a kimenet nem ismert]" jelölés áll, akkor a kimenetet csak részben látod: pusztán abból, hogy ott nem találod a számot, NE következtess kitalálásra.
