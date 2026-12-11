@@ -33,13 +33,17 @@ indíthatsz; ennek az első kérdésed lesz a címe.
     betűvel. Egy hosszú forrás (heti edzésterv, recept) a részeit kis címkéken mutatja, az első három sort és a
     *Mind a N sor* gombot; a saját oldalán egy hét napjai oldalra lapozhatók (pöttyök alatta), egy recept hozzávalói és
     lépései külön kártyán, a lépések számozva. Ha Boop az emlékei között keresett (*Emlékeim*), a találatok
-    dátumos emlékkártyákon jönnek (első három, a többi a *Mind a N emlék* gombra), belső azonosítók nélkül
+    fajtánként összecsukva jönnek („Korábbi beszélgetések · 9”, „Napok · 8” …): koppintásra rövid sorok (fajta,
+    dátum, az első szavak), egy sorra koppintva a teljes emlék — egyszerre egy, így a lap nem nyúlik végtelenre
     (2026-12-11).
   - *Szakértők:* felül a szakértők színes kezdőbetűs arcai, alatta szakértőnként egy kártya, a vélemények
     idézetbuborékban.
   - *Emlékek:* két rész (2026-12-10). Fent **Erre építettem** — az emlékek, amelyekre a válasz ténylegesen épült;
-    alatta, összecsukva, **Ezeket is megkaptam** — amit Boop még megkapott, de nem használt. Idővonal dátumokkal;
-    minden emléknél egy kis sáv mutatja, mennyire illik a kérdéshez, és ott a *Nem ide illik* gomb: elrejti, és Boop
+    alatta **Ezeket is megkaptam · N** — amit Boop még megkapott, de nem használt —, fajtánként egy-egy összecsukott
+    sorban: *Korábbi beszélgetések*, *Napok*, *Saját írásaid*, *Hetek, hónapok*, *Felismerések, összefüggések*,
+    *Egyéb*. Egy csoport lenyitva rövid sorokat mutat (fajta, dátum, az első szavak — beszélgetésnél amit kérdeztél);
+    egy sorra koppintva kinyílik a teljes emlék, egyszerre csak egy (2026-12-11; előtte egy végtelen idővonal volt).
+    Az *Erre építettem* emlékek idővonalon, dátumokkal; minden emléknél egy kis sáv mutatja, mennyire illik a kérdéshez, és ott a *Nem ide illik* gomb: elrejti, és Boop
     legközelebb ritkábban hozza elő. Az ikon száma azt mutatja, hány emlékre épített. Egy korábbi beszélgetés
     párbeszédként látszik: **Te** és **Boop** a saját soraik fölött (2026-12-11). Az emlékfajták magyar nevet kapnak
     (napi bejegyzés, összefüggés, karakter-elemzés stb.).

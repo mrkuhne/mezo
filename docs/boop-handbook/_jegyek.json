@@ -4623,5 +4623,16 @@
     ],
     "mit_kapsz": "Az edzés-zárás és az étel-előnézet tesztjei megbízhatóan futnak; neked nem látszik.",
     "session": "Boop — AI apróságok"
+  },
+  "mezo-r36n9.384": {
+    "cim": "Emlékek és Utánanézett: összecsukva, végtelen görgetés nélkül",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Felül az, amire Boop épített; a többi emlék fajtánként összecsukott sorban, koppintásra rövid sorok, egy sorra a teljes emlék — nem kell végtelenül görgetni.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
   }
 }
