@@ -166,6 +166,8 @@ struct ReminderPresentationTests {
     }
 
     @Test func pageTickOfALinkedReminderAlsoTakesTheSupplement() async {
+        // a date-relative key: the done set keeps only the last 14 days, a fixed date ages out (failed 2026-12-11)
+        let day = { let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date()) }()
         let store = ReminderStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("rpt-\(UUID().uuidString)/r.json"))
         let r = Reminder(title: "Reggel", hour: 8, minute: 0, repeats: .daily, strength: .alarm, link: .supplement(daypart: "breakfast"))
         store.upsert(r)
@@ -173,14 +175,14 @@ struct ReminderPresentationTests {
         var taken: [String] = []
         var refreshed = 0
         // the page's tick runs `ReminderActions.done` (the alarm button's path): tick + supplement + snooze cancel + re-arm
-        await ReminderActions.done(key: "\(r.id.uuidString)|2026-11-26", store: store, supplement: { taken.append($0.daypart) },
+        await ReminderActions.done(key: "\(r.id.uuidString)|\(day)", store: store, supplement: { taken.append($0.daypart) },
                                    center: center, refresh: { refreshed += 1 })
-        #expect(store.file.done.contains("\(r.id.uuidString)|2026-11-26"))
+        #expect(store.file.done.contains("\(r.id.uuidString)|\(day)"))
         #expect(taken == ["breakfast"])
         #expect(center.cancelled == ["\(ReminderActions.snoozePrefix)\(r.id.uuidString)"])
         #expect(refreshed == 1)
         // an open-again tap stays reminder-only
-        let row = TodayRow(reminder: r, key: "\(r.id.uuidString)|2026-11-26", done: true)
+        let row = TodayRow(reminder: r, key: "\(r.id.uuidString)|\(day)", done: true)
         ReminderActions.toggleTick(row, store: store)
         #expect(store.file.done.isEmpty && taken.count == 1)
     }

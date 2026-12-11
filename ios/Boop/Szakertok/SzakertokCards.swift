@@ -240,8 +240,8 @@ struct SzCardView: View {
     // MARK: Experiment kinds
 
     private func subtitle(_ t: String) -> some View {
-        Text(t).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-            .padding(.trailing, 64)
+        Text(t).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).minimumScaleFactor(0.6)
+            .padding(.trailing, 64).layoutPriority(-1)
     }
 
     /// Two answers: a white and a dark button side by side when they fit, stacked when they do not.
@@ -379,10 +379,13 @@ struct SzCardView: View {
     /// „Boop · a Táplálkozód szerint” + the opinion + three answers.
     @ViewBuilder private var confirm: some View {
         SzHeader(labels: [card.title ?? "Boop · \(expert.yours) szerint"])
+        // Real opinions run to 150+ characters: the size follows the length, and the quote shrinks to fit the card
+        // instead of pushing the header and the answers out of it (phone walk 2026-12-11).
         Text("„\(card.body ?? "")”")
-            .font(.system(.title, design: .rounded).weight(.bold)).foregroundStyle(VK.ink)
-            .minimumScaleFactor(0.8)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.trailing, 64)
+            .font(szQuoteFont(card.body ?? "")).foregroundStyle(VK.ink)
+            .minimumScaleFactor(0.55)
+            .padding(.top, 4).padding(.trailing, 64)
+            .layoutPriority(-1)
         Spacer(minLength: 0)
         if card.answered {
             SzRecorded(text: "Rögzítve", expert: expert).transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
@@ -434,5 +437,14 @@ struct SzCardView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityHint(hint)
+    }
+}
+
+/// The opinion quote's size by its length: short ones stay hero-big, long ones drop a step or two.
+func szQuoteFont(_ text: String) -> Font {
+    switch text.count {
+    case ..<70: .system(.title, design: .rounded).weight(.bold)
+    case ..<120: .system(.title2, design: .rounded).weight(.bold)
+    default: .system(.title3, design: .rounded).weight(.bold)
     }
 }

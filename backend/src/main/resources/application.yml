@@ -2625,7 +2625,7 @@ mezo:
       cron: "0 40 5 * * *"
       zone: Europe/Budapest
       # a value is proposed for an experiment only when it has data on this many of the last 14 days
-      min-covered-days: 10
+      min-covered-days: 4
       # means closer than this count as "ugyanaz": hours for sleep, points of the 1-10 scales for the others
       epsilon:
         sleep-avg: 0.25
