@@ -16,7 +16,9 @@ public enum RutinStep: String, CaseIterable, Sendable {
     public var number: Int? { Self.numbered.firstIndex(of: self).map { $0 + 1 } }
 
     /// Where a saved draft reopens: its own page, never past the approve step (the loader and finale are not places).
-    public static func resume(index: Int) -> Int {
-        min(max(index, 0), flow.firstIndex(of: .jovahagy) ?? 0)
+    /// With the Szokások feature off the Láncaid step is hidden, so a draft saved on it reopens on the next page.
+    public static func resume(index: Int, lancaidOn: Bool = true) -> Int {
+        let i = min(max(index, 0), flow.firstIndex(of: .jovahagy) ?? 0)
+        return !lancaidOn && flow[i] == .lancaid ? i + 1 : i
     }
 }

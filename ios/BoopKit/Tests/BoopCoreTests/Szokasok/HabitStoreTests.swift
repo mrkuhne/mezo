@@ -180,6 +180,33 @@ extension HabitStoreTests {
         #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""chainKey":"esti""#) == true)
     }
 
+    @Test func aBuiltInExperimentIsRememberedAcrossLaunches() {
+        let dir = Self.tempDir("builtin")
+        let first = HabitStore(client: nil, cache: nil, drafts: HabitDraftStore(directory: dir))
+        first.markBuiltIn("exp-1")
+        let second = HabitStore(client: nil, cache: nil, drafts: HabitDraftStore(directory: dir))
+        #expect(second.builtInExperiments == ["exp-1"])
+    }
+
+    @Test func theUnfinishedLancaidCountsOnlyHabitsStillMissing() async {
+        let stub = StubTransport()
+        let morningWithWake = #"{"chains":[{"id":"cm","chainKey":"MORNING","title":"Reggeli","daypart":"MORNING","position":1,"isActive":true,"defs":[{"id":"d1","habitKey":"wake","chainKey":"MORNING","position":0,"title":"Ébredés","mode":"DERIVED","metric":"sleep_wake_window","isActive":true}]},{"id":"ce","chainKey":"EVENING","title":"Esti","daypart":"EVENING","position":2,"isActive":true,"defs":[{"id":"d7","habitKey":"bed","chainKey":"EVENING","position":0,"title":"Lefekvés","mode":"DERIVED","metric":"bedtime_next_day","isActive":false}]}]}"#
+        stub.on("getHabitCatalog", .json(200, morningWithWake))
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        let drafts = HabitDraftStore(directory: Self.tempDir("partial"))
+        // a half-done run: the wake habit was created, the weight and caffeine ones were not; bedtime rests
+        drafts.saveLancaid(LancaidPlan(
+            morning: [SzProposedHabit(metric: "sleep_wake_window", title: "Ébredés", isNew: true),
+                      SzProposedHabit(metric: "weight_logged_today", title: "Mérlegelés", isNew: true)],
+            evening: [SzProposedHabit(metric: "no_stim_after", title: "Koffein-határ", isNew: true),
+                      SzProposedHabit(metric: "bedtime_next_day", title: "Lefekvés", isNew: true),
+                      SzProposedHabit(metric: "manual", title: "Olvasás", isNew: false)]))
+        let store = HabitStore(client: Self.client(stub), cache: nil, drafts: drafts, clock: { Self.local(2026, 12, 11, 9) })
+        await store.refresh()
+        #expect(store.lancaidRemaining == 2)
+    }
+
     /// The server seeds MORNING/EVENING chains; an evening chain with a resting (paused) bedtime habit.
     static let seededJSON = #"{"chains":[{"id":"cm","chainKey":"MORNING","title":"Reggeli rutin","daypart":"MORNING","position":1,"isActive":true,"defs":[]},{"id":"ce","chainKey":"EVENING","title":"Esti rutin","daypart":"EVENING","position":2,"isActive":true,"defs":[{"id":"d7","habitKey":"bed","chainKey":"EVENING","position":0,"title":"Lefekvés","mode":"DERIVED","metric":"bedtime_next_day","isActive":false}]}]}"#
 

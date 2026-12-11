@@ -41,7 +41,7 @@ struct RTWizard: View {
          close: @escaping () -> Void = {}, done: @escaping () -> Void = {}) {
         _draft = State(initialValue: model)
         self.plan = plan; self.videos = videos; self.close = close; self.done = done
-        _index = State(initialValue: startAt ?? RutinStep.resume(index: model.draft.step))
+        _index = State(initialValue: startAt ?? RutinStep.resume(index: model.draft.step, lancaidOn: SzokasokFeature.enabled))
         _builder = State(initialValue: BlockBuilderModel(client: plan, source: model.draft.blockTemplateId.map { .template(id: $0) } ?? .running))
     }
 
@@ -140,7 +140,11 @@ struct RTWizard: View {
                 do throws(PlanFetchError) {
                     _ = try await draft.approve(); approved = true
                     // the chains follow the Rutin, best effort: a failure leaves „Fejezd be a láncaid" on Ma
-                    if let lancaid, let szokasok { Task { _ = await szokasok.applyLancaid(lancaid) } }
+                    if let lancaid, let szokasok {
+                        Task {
+                            if await szokasok.applyLancaid(lancaid) { await SzokasReminders.refresh(szokasok, askPermission: true) }
+                        }
+                    }
                 }
                 catch {
                     problem = evadErrorText(error)

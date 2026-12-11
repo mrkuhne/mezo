@@ -60,6 +60,23 @@ public final class HabitStore {
         self.client = client; self.cache = cache; self.outbox = outbox; self.drafts = drafts; self.clock = clock
         self.reminders = drafts?.loadReminders() ?? SzReminderSettings()
         self.lancaidPending = drafts?.loadLancaid()
+        self.builtInExperiments = drafts?.loadBuiltIn() ?? []
+    }
+
+    /// Szakértők experiments he kept into a chain; kept across launches.
+    public private(set) var builtInExperiments: Set<String>
+
+    public func markBuiltIn(_ experimentId: String) {
+        guard builtInExperiments.insert(experimentId).inserted else { return }
+        drafts?.saveBuiltIn(builtInExperiments)
+    }
+
+    /// How many of the unfinished Láncaid plan's new habits are still missing: a habit an earlier, partial run already
+    /// created (same reading) or one he rests is not counted.
+    public var lancaidRemaining: Int {
+        guard let plan = lancaidPending else { return 0 }
+        let present = Set(chains.flatMap(\.habits).filter(\.derived).map(\.metric)).union(restingMetrics)
+        return (plan.morning + plan.evening).filter { $0.isNew && !present.contains($0.metric) }.count
     }
 
     /// The Rutin's chains that could not all be created yet (Ma shows „Fejezd be a láncaid").

@@ -33,7 +33,8 @@ struct SzokasokMaCard: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Fejezd be a láncaid").font(.headline).foregroundStyle(VK.ink)
-                Text("A Rutinodból \((plan.morning + plan.evening).filter(\.isNew).count) szokás még nem került be.")
+                Text(store.lancaidRemaining > 0 ? "A Rutinodból \(store.lancaidRemaining) szokás még nem került be."
+                                                : "Minden szokás bent van, egy koppintás, és kész.")
                     .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)

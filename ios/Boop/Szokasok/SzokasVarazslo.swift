@@ -193,7 +193,12 @@ struct SzokasVarazslo: View {
         saving = true
         let ok = await store.save(draft, clearingDraft: keepsDraft)
         saving = false
-        if ok { saved += 1; onSaved(); try? await Task.sleep(for: .milliseconds(450)); onClose() }
+        if ok {
+            saved += 1; onSaved()
+            // the first vow is when the chain reminders are worth asking for (once; the system remembers the answer)
+            Task { await SzokasReminders.refresh(store, askPermission: true) }
+            try? await Task.sleep(for: .milliseconds(450)); onClose()
+        }
     }
 
     // MARK: Head
