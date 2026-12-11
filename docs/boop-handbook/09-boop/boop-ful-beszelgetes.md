@@ -55,7 +55,7 @@ indíthatsz; ennek az első kérdésed lesz a címe.
 - **Javasolt folytatások:** a legutóbbi válasz után legfeljebb három rövid kérdés áll a beíró mező fölött, jobbra
   igazítva. Egy koppintással elküldhető. Ha az ujjaddal visszahúzod a beszélgetést a korábbi sorokhoz, egy rövid út után a
   kérdések finoman elhalványulnak, hogy ne takarják a szöveget; egy gyors lendítés visszapattanása nem tünteti el
-  őket. Lefelé görgetve, és a beszélgetés alján mindig, újra megjelennek.
+  őket. Csak akkor jönnek vissza, amikor visszaérsz a beszélgetés aljára; közben lefelé görgetve sem takarják a szöveget.
 - **Válaszmód** a beíró mezőben: *Magától vált* (alap), *Alapos* (tovább gondolkodik, többnek néz utána), *Gyors*
   (rövid, azonnali válasz).
 - **Mit tanult Boop:** ha a kérdésedből megjegyzett valamit, a válasz alatt látszik („Megjegyeztem” — *Visszavonom*),

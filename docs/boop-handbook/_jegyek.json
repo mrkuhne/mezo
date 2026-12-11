@@ -4601,5 +4601,16 @@
     "mit_kapsz": "„Mit beszéltünk…”, „Emlékszel…” típusú kérdésnél Boop mindig keres az emlékeid között, a nagyító és az Utánanézett lap mindig megjelenik, és nem a saját régi válaszát mondja vissza.",
     "session": "Boop chat — emlékek és források",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.383": {
+    "cim": "Az ajánlott kérdések csak a beszélgetés alján jönnek vissza",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Ha visszagörgetsz a csevegésben, a beíró mező fölötti ajánlott kérdések eltűnnek, és lefelé görgetve sem bukkannak fel újra a szöveg fölött — csak akkor jönnek vissza, amikor a beszélgetés aljára értél.",
+    "session": "Boop chat — ajánlott kérdések görgetéskor",
+    "szulo": "mezo-r36n9"
   }
 }
