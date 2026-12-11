@@ -320,6 +320,19 @@ public class HabitService {
      * {@code staleRows}/{@code closeStaleRows} pair instead, since it has already ensured the
      * catalog itself (mezo-n5e9.1 review finding 1 — avoids a second bootstrap call per request).
      */
+    /**
+     * Creates the missing rows of {@code date} for every active habit of an active chain, so a day the app was never
+     * opened on is closed as a real miss instead of vanishing from the streak (spec 2026-12-11 §4.10). Only for a user
+     * who used habits in the 30 days before {@code date}; a never-user gets zero writes. Idempotent.
+     */
+    @Transactional
+    public void materializeDay(UUID userId, LocalDate date) {
+        if (!repository.existsByCreatedByAndHabitDateBetween(userId, date.minusDays(30), date)) {
+            return;
+        }
+        ensureRows(userId, date, catalogService.activeOrderedWithoutBootstrap(userId));
+    }
+
     @Transactional
     public void closePast(UUID userId, LocalDate today) {
         List<HabitDayEntity> stale = staleRows(userId, today);

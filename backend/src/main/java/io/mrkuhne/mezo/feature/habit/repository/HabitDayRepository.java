@@ -37,5 +37,7 @@ public interface HabitDayRepository extends JpaRepository<HabitDayEntity, UUID> 
      *  USER touched the surface. */
     long countByCreatedByAndStatus(UUID createdBy, String status);
 
+    boolean existsByCreatedByAndHabitDateBetween(UUID createdBy, LocalDate from, LocalDate to);
+
     boolean existsByCreatedByAndStatusAndCreatedAtAfter(UUID createdBy, String status, Instant createdAt);
 }
