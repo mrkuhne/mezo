@@ -2082,23 +2082,23 @@
     },
     "funkciok:habit-napi-rutin": {
       "page_id": "41e8968e-752b-8157-890f-dc70ebcb4e77",
-      "hash": "5b7e02e646cf"
+      "hash": "c4f1f9f3c537"
     },
     "funkciok:habit-automatikus": {
       "page_id": "41e8968e-752b-81b6-8b7a-e883e2be63d1",
-      "hash": "1f4b18697ddd"
+      "hash": "7d545b0c55ff"
     },
     "funkciok:habit-erosseg": {
       "page_id": "41e8968e-752b-81ab-b580-f86e9a08bea4",
-      "hash": "dc193dd8421f"
+      "hash": "98d82fd15092"
     },
     "funkciok:habit-rutinepito": {
       "page_id": "41e8968e-752b-81cf-9877-f33ac3823801",
-      "hash": "67c2c5413ab0"
+      "hash": "3f89ac44e598"
     },
     "funkciok:habit-ai-javaslat": {
       "page_id": "41e8968e-752b-81fe-9cd3-fce2fa5f6c2f",
-      "hash": "b208e618080a"
+      "hash": "27faf5f6204c"
     },
     "funkciok:needs-zaras-pillanatkep": {
       "page_id": "41e8968e-752b-8178-9c96-f1c36588acac",
@@ -3410,7 +3410,7 @@
     },
     "kezikonyv:02-ma/widgetek": {
       "page_id": "4258968e-752b-81b0-a626-d2f5b937dfc9",
-      "hash": "083faeee5d56"
+      "hash": "c1e264243d87"
     },
     "jegyek:mezo-r36n9.194": {
       "page_id": "4258968e-752b-811b-a3f1-fb9748757c9e",
@@ -4338,7 +4338,7 @@
     },
     "kezikonyv:02-ma/terheles-pontszam": {
       "page_id": "42f8968e-752b-81a0-ae75-c15ce7c34367",
-      "hash": "672193c0a101"
+      "hash": "b932614bdc56"
     },
     "funkciok:boop-terheles-pontszam": {
       "page_id": "42f8968e-752b-810e-80e7-d324323fa996",
@@ -4514,7 +4514,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "49295256508a"
+      "hash": "a4b29c0e2508"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -4966,7 +4966,7 @@
     },
     "jegyek:mezo-r36n9.322": {
       "page_id": "4318968e-752b-814d-b63e-f81a079da99a",
-      "hash": "c2695f17343b"
+      "hash": "7c8e3edd6bfb"
     },
     "jegyek:mezo-r36n9.320": {
       "page_id": "4318968e-752b-8135-99c0-ddb15c08c91c",
@@ -5138,7 +5138,7 @@
     },
     "kezikonyv:04-terv/11-rutin": {
       "page_id": "4318968e-752b-815e-b532-ccf9637acb17",
-      "hash": "d86e1226b9d2"
+      "hash": "190999c0957f"
     },
     "jegyek:mezo-r36n9.334": {
       "page_id": "4328968e-752b-81ab-9bcb-fe9b53da7069",
@@ -5759,6 +5759,38 @@
     "kiadasok:ea39cee12": {
       "page_id": "4338968e-752b-81cf-9cd5-ed8cb8519901",
       "hash": "78fcd79387d7"
+    },
+    "jegyek:mezo-r36n9.397": {
+      "page_id": "4338968e-752b-81fd-beaa-dd93ec41e3e3",
+      "hash": "df284b7167a3"
+    },
+    "jegyek:mezo-r36n9.380": {
+      "page_id": "4338968e-752b-819a-a130-c4b9beb30dfe",
+      "hash": "c09dcac9ad7a"
+    },
+    "jegyek:mezo-r36n9.389": {
+      "page_id": "4338968e-752b-815c-8453-d24311cfa860",
+      "hash": "ba18859d4662"
+    },
+    "jegyek:mezo-r36n9.398": {
+      "page_id": "4338968e-752b-81f3-9aa9-cefb008f045f",
+      "hash": "95e05acbf0a5"
+    },
+    "jegyek:mezo-r36n9.392": {
+      "page_id": "4338968e-752b-8185-8f7f-e29e4209a081",
+      "hash": "592427d26947"
+    },
+    "kezikonyv:02-ma/szokasok": {
+      "page_id": "4338968e-752b-8116-9b74-ff3aa70dbbb0",
+      "hash": "04a8aaf41c83"
+    },
+    "kiadasok:fc6604dbc": {
+      "page_id": "4338968e-752b-81a4-b5f7-c30ea716c8b0",
+      "hash": "92ee0d82cc62"
+    },
+    "kiadasok:89e5195ea": {
+      "page_id": "4338968e-752b-81b9-bac9-e4035d371188",
+      "hash": "421e30c3a5c1"
     }
   }
 }
