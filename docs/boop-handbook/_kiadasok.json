@@ -3064,5 +3064,18 @@
       "mezo-r36n9.398"
     ],
     "mi_valtozott": "A Szakértőktől megtartott szokás ünnepléssel indul; a „beépült a láncodba” felirat újraindítás után is megmarad; a „Fejezd be a láncaid” sor csak a még hiányzó szokásokat számolja; a lánc-emlékeztetők engedélyét az első elmentett szokás után is kéri az app."
+  },
+  "1dc969d8d": {
+    "cim": "Minták: magától értetődő minta nem kerül eléd",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.402"
+    ],
+    "mi_valtozott": "Boop nem javasol többé olyan mintát, ami definíció szerint igaz (például: ha később fekszel, később kelsz). A már nyitott ilyen mintákat éjjel félreteszi, így „A heted” oldalon a kérdések helye az érdekes mintáké."
   }
 }
