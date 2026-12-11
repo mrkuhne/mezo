@@ -3585,7 +3585,8 @@
     ],
     "levaltotta": "—",
     "valasztas": "A „Figyeljük” azt jelenti: lehet benne valami — Boop tovább teszteli, és elég igazolás után magától megtartja. A figyelt minták nem jönnek vissza kérdésként, egy „Figyelem” polcon látszanak. Hetente 3 új mintát kérdez; a többi nem vész el, egy gombbal kérhető még három.",
-    "miert": "A „Figyeljük” eddig nem jutott el Boophoz, így 30-szor igazolódott minták is beragadtak, és hetente ugyanazok jöttek vissza. Hetente 4–8 új minta születik, 3 kérdéssel a sor nőtt. A tulajdonos: „az jó, hogy legfeljebb hármat jelenítünk meg? mi van ha több készül és relevánsak?”"
+    "miert": "A „Figyeljük” eddig nem jutott el Boophoz, így 30-szor igazolódott minták is beragadtak, és hetente ugyanazok jöttek vissza. Hetente 4–8 új minta születik, 3 kérdéssel a sor nőtt. A tulajdonos: „az jó, hogy legfeljebb hármat jelenítünk meg? mi van ha több készül és relevánsak?”",
+    "kovetkezmeny": "A „Figyeljük” mintákat Boop magától megtartja, ha elég sokszor igazolódnak; „A heted” oldalon új Figyelem polc és „Még N minta vár” gomb van. A beragadt figyelt minták egyszeri pótlást kaptak."
   },
   "d-2026-12-11-ma-sorrend": {
     "cim": "Ma oldal: kompakt Szakértők kártya és napi fontossági sorrend",
