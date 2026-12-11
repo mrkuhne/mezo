@@ -2959,5 +2959,16 @@
       "mezo-r36n9.390"
     ],
     "mi_valtozott": "Ha gyorsan felfelé lendíted a csevegést, az ajánlott kérdések ugyanúgy eltűnnek, mint lassú görgetésnél, így nem takarják a régebbi sorokat."
+  },
+  "ea39cee12": {
+    "cim": "Reggeli napi állapotjelentés a Notionben",
+    "datum": "2026-12-11",
+    "tipus": "Új funkció",
+    "hova": [],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.385"
+    ],
+    "mi_valtozott": "Minden reggel 9-kor a Notion „Napi állapot” táblájába kerül egy sor az előző napról: színes PDF az AI költségéről, sebességéről, hibáiról, az emlékezetről és a chatben felhasznált emlékekről, az éjszakai munkákról és a szerver hibáiról — példákkal, egészségadat nélkül, Claude rövid összefoglalójával."
   }
 }

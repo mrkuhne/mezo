@@ -4682,7 +4682,7 @@
   "mezo-r36n9.385": {
     "cim": "Napi reggeli állapotjelentés a Boopról és az AI-ról",
     "tipus": "Feladat",
-    "szakasz": "Üzemeltetés",
+    "szakasz": "Újratervezés",
     "terulet": [
       "AI és memória",
       "Boop"
@@ -4716,7 +4716,7 @@
   "mezo-r36n9.395": {
     "cim": "A „nem található” válaszok ne hibaként kerüljenek a naplóba",
     "tipus": "Feladat",
-    "szakasz": "Üzemeltetés",
+    "szakasz": "Újratervezés",
     "terulet": [
       "Boop"
     ],
@@ -4727,7 +4727,7 @@
   "mezo-r36n9.396": {
     "cim": "A telefon jelentse az app verzióját a szervernek",
     "tipus": "Feladat",
-    "szakasz": "Üzemeltetés",
+    "szakasz": "Újratervezés",
     "terulet": [
       "Boop"
     ],
