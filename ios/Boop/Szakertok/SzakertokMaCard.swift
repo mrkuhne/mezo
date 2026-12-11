@@ -32,9 +32,8 @@ struct SzMaDigest {
     }
 }
 
-/// Ma's Szakértők scene (mezo-r36n9.400, owner 2026-12-11: „full screen width és saját ikonok”): an open, edge-to-edge
-/// scene like Boop's message and the Rutin — the leading expert's painted sky fading into the page, its glossy object
-/// in the corner, the day's one card as a big headline with its mini graphic (the experiment's 14 days, or the
+/// Ma's Szakértők card (mezo-r36n9.400, owner 2026-12-11): a painted card (`MaPaintedCard`) in the leading expert's
+/// sky with its glossy object in the corner, the day's one card as a big headline with its mini graphic (the experiment's 14 days, or the
 /// prediction record, or the council) and its button. The arrow opens the experts' page; „+N további ma” opens all of
 /// today's cards.
 struct SzakertokMaCard: View {
@@ -48,19 +47,19 @@ struct SzakertokMaCard: View {
     var body: some View {
         let d = SzMaDigest(cards)
         let e = (d.lead ?? d.experiment)?.expert ?? .boop
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text(e == .boop ? "SZAKÉRTŐK" : "SZAKÉRTŐK · \(e.name.uppercased())").font(.caption.weight(.bold)).tracking(1.6)
-                    .foregroundStyle(e.light)
-                Spacer()
-                Button(action: onOpenPage) {
-                    Image(systemName: "arrow.right").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                        .frame(width: 40, height: 40).background(VK.fg.opacity(0.10), in: .circle)
+        MaPaintedCard(art: e.art, glow: e.hue, ground: { sky(e) }) {
+            Button(action: onOpenPage) {
+                HStack(spacing: 8) {
+                    MaChip(text: "Szakértők")
+                    if e != .boop { MaChip(text: e.name, tint: e.light) }
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                    Spacer(minLength: 0)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Boop szakértői")
-                .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
+            .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
             if let lead = d.lead {
                 let t = Self.copy(lead, allAnswered: d.allAnswered)
                 Button(action: onOpenToday) {
@@ -69,7 +68,7 @@ struct SzakertokMaCard: View {
                         Text(t.text).font(.system(size: 30, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
                     }
-                    .padding(.trailing, 104)   // clear of the glossy object
+                    .padding(.trailing, 92)   // clear of the glossy object
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
@@ -94,26 +93,16 @@ struct SzakertokMaCard: View {
             }
             if let errorLine { Text(errorLine).font(.footnote).foregroundStyle(VK.ink2) }
         }
-        .padding(.horizontal, 24).padding(.vertical, 30)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { sky(e) }
     }
 
-    /// The expert's mesh sky as a band that melts into the page, a glow and the glossy object top right.
+    /// The expert's painted mesh sky with a glow under the glossy object.
     private func sky(_ e: SzExpertKey) -> some View {
         ZStack(alignment: .topTrailing) {
             MeshGradient(width: 3, height: 3, points: [
                 [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
             ], colors: e.sky)
-            .opacity(0.85)
-            Circle().fill(e.hue.opacity(0.30)).frame(width: 260).blur(radius: 70).offset(x: 80, y: 40)
-            Image(e.art).resizable().scaledToFit().frame(width: 120, height: 120)
-                .rotationEffect(.degrees(-8)).shadow(color: e.hue.opacity(0.55), radius: 28)
-                .offset(x: -6, y: 86)
+            Circle().fill(e.hue.opacity(0.35)).frame(width: 220).blur(radius: 60).offset(x: 60, y: -20)
         }
-        .padding(.vertical, -20)
-        .vkSceneFade()
-        .accessibilityHidden(true)
     }
 
     /// The scene's mini graphic: the running experiment's days, else the prediction record, else the council.

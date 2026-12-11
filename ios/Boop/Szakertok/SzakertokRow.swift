@@ -17,7 +17,6 @@ struct SzakertokRow: View {
                                 onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
                                 onTick: { did in Task { await store.tick(did: did) } },
                                 onCheckin: router.map { r in { r.open(.checkin) } })
-                    .padding(.horizontal, -16)   // edge to edge, like the Rutin scene
             } else if let line = store.errorLine {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)
             }
