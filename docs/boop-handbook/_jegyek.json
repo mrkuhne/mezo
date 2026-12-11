@@ -4590,5 +4590,16 @@
     "mit_kapsz": "Aktív használat mellett soha nem jár le a belépésed; ha mégis lejár, az app a belépő képernyőt hozza „Lejárt a belépésed” üzenettel a félrevezető „Nem érem el a szervert” helyett.",
     "session": "Boop chat — emlékek és források",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.382": {
+    "cim": "Múltra vonatkozó kérdésnél Boop mindig utánanéz",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "„Mit beszéltünk…”, „Emlékszel…” típusú kérdésnél Boop mindig keres az emlékeid között, a nagyító és az Utánanézett lap mindig megjelenik, és nem a saját régi válaszát mondja vissza.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
   }
 }

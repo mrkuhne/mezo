@@ -109,6 +109,14 @@ public class ConversationTurnService {
                 notice = "A személyes adatlekérés előkészítése most nem sikerült; ez nem az adatok hiánya.";
                 break;
             }
+            if (round == 0 && PastRecall.asksAboutPast(message)
+                    && plan.get().steps().stream().noneMatch(step -> PastRecall.TOOL.equals(step.tool()))) {
+                // mezo-r36n9.382: a question about the past always searches memory, even when the planner thought
+                // the ambient recall (often Boop's own earlier answer) was enough
+                var forced = new ArrayList<>(plan.get().steps());
+                forced.add(0, PastRecall.step(message));
+                plan = java.util.Optional.of(new ValidatedPlan(List.copyOf(forced), plan.get().rejections()));
+            }
             if (plan.get().isEmpty()) {
                 break;
             }

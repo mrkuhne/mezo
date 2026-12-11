@@ -98,6 +98,10 @@ indíthatsz; ennek az első kérdésed lesz a címe.
    hetek-hónapok 15 % — ami egy fajtából nem kell, azt a többi kapja. Egy korábbi beszélgetésből legfeljebb három
    részlet jön. A rólad tudott tényeket mind megkapja (eddig is így volt), ezért azokat már nem keresi külön, és nem
    szorítják ki az emlékeket.
+   **Múltra vonatkozó kérdésnél mindig utánanéz** (2026-12-11): ha a kérdés korábbi beszélgetésre vagy emlékre
+   vonatkozik („Mit beszéltünk…”, „Emlékszel…”, „Korábban meséltem…”), Boop mindig lefuttatja az emlékkeresést —
+   akkor is, ha a háttérben kapott emlékek, köztük a saját korábbi válasza, már tartalmaznának választ. Így a nagyító
+   és az *Utánanézett* lap ilyenkor mindig ott van, és a válasz nem a régi összefoglaló újramondása.
    Minden kérdés mellé megkapja **a szakértők véleményét rólad** (a karakter-dosszié, legfeljebb kb. 1800 karakter) és
    **a kapcsolati térkép** kérdéshez illő szeletét (például „késői evés → kiváltja → rossz alvás”), ha van ilyen.
 2. Ezután a mesterséges intelligencia megnézi, milyen adatokra van szüksége (alvás, étkezés, edzés, naptár, napi
