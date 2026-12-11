@@ -740,21 +740,22 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **entities→tables:** `HabitChainEntity`→`habit_chain`, `HabitDayEntity`→`habit_day`, `HabitDefEntity`→`habit_def`
   - **repositories:** `HabitChainRepository`, `HabitDayRepository`, `HabitDefRepository`
   - **services:** `HabitAdminService`, `HabitAiService`, `HabitCatalogService`, `HabitEvaluator`,
-    `HabitFormationEstimator`, `HabitFrameworkValidator`, `HabitJob`, `HabitService`, `HabitSuggestPort`,
-    `HabitTargets`
+    `HabitFormationEstimator`, `HabitFrameworkValidator`, `HabitJob`, `HabitService`, `HabitStreakCalculator`,
+    `HabitStreakService`, `HabitSuggestPort`, `HabitTargets`
   - **controllers→contract:** `HabitController`→`HabitApi`
   - **mappers:** `HabitMapper`
   - **config:** `HabitProperties`
   - **other:** `HabitCatalog`, `SkillTaxonomy`
-- **Contract** `api/feature/habit/habit.yml` — 14 operations
+- **Contract** `api/feature/habit/habit.yml` — 15 operations
   - **endpoints:** GET /api/habit/day/{date} · POST /api/habit/{key}/check · DELETE /api/habit/{key}/check ·
-    GET /api/habit/summary · GET /api/habit/formation/{key} · GET /api/habit/catalog · POST /api/habit/chain ·
-    PATCH /api/habit/chain/{id} · DELETE /api/habit/chain/{id} · PUT /api/habit/chain/{id}/order · POST /api/habit/def ·
-    PATCH /api/habit/def/{id} · DELETE /api/habit/def/{id} · POST /api/habit/ai/suggest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/habit` — 12 IT + 1 unit
+    GET /api/habit/summary · GET /api/habit/streaks · GET /api/habit/formation/{key} · GET /api/habit/catalog ·
+    POST /api/habit/chain · PATCH /api/habit/chain/{id} · DELETE /api/habit/chain/{id} ·
+    PUT /api/habit/chain/{id}/order · POST /api/habit/def · PATCH /api/habit/def/{id} · DELETE /api/habit/def/{id} ·
+    POST /api/habit/ai/suggest
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/habit` — 14 IT + 2 unit
   - **ITs:** `HabitAdminApiIT`, `HabitAiSuggestApiIT`, `HabitAiSuggestSwitchOffIT`, `HabitApiIT`,
     `HabitCatalogBootstrapIT`, `HabitCatalogIT`, `HabitChainDefEntityIT`, `HabitDayEntityIT`, `HabitEvaluatorIT`,
-    `HabitJobIT`, `HabitServiceIT`, `HabitTargetsSleepIT`
+    `HabitJobIT`, `HabitJobMaterializeIT`, `HabitServiceIT`, `HabitStreakApiIT`, `HabitTargetsSleepIT`
   - **populators:** `DatabasePopulator`, `FuelSettingsPopulator`, `HabitPopulator`, `MealPopulator`,
     `PantryItemPopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `RunningPopulator`, `SleepGoalPopulator`,
     `SleepLogPopulator`, `SupplementIntakePopulator`, `TrainPopulator`, `UserPopulator`, `WeightLogPopulator`
