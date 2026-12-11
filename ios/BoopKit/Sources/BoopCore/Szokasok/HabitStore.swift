@@ -37,9 +37,12 @@ public final class HabitStore {
     static let endpoint = "szokasok/day"
     static let maxAge: TimeInterval = 2 * 86_400
 
-    public init(client: HabitClient?, cache: ServerCache?, outbox: Outbox? = nil,
+    /// The one half-done wizard (nil in previews and tests that do not need it).
+    public let drafts: HabitDraftStore?
+
+    public init(client: HabitClient?, cache: ServerCache?, outbox: Outbox? = nil, drafts: HabitDraftStore? = nil,
                 clock: @escaping @Sendable () -> Date = { Date() }) {
-        self.client = client; self.cache = cache; self.outbox = outbox; self.clock = clock
+        self.client = client; self.cache = cache; self.outbox = outbox; self.drafts = drafts; self.clock = clock
     }
 
     /// Today's calendar day on the phone, `yyyy-MM-dd` — it moves at midnight even with the app open.
@@ -127,6 +130,49 @@ public final class HabitStore {
     /// „Mennyire megy már magától" for one habit; nil without the net or for a habit the server does not know.
     public func formation(_ key: String) async -> SzFormation? {
         try? await client?.formation(key: key)
+    }
+
+    // MARK: Writing habits (needs the net)
+
+    /// The wizard's „Vállalom": rests the chosen habit first when the chain is full, then creates (or, editing,
+    /// updates) the habit, clears the draft and refreshes. Returns false with a Hungarian line when it did not go out.
+    public func save(_ draft: HabitDraft) async -> Bool {
+        errorLine = nil
+        guard let client, let chain = chains.first(where: { $0.key == draft.chainKey }) else {
+            errorLine = "Most nem tudom elmenteni — nincs kapcsolat."
+            return false
+        }
+        do throws(PlanFetchError) {
+            if let park = draft.parkDefId, draft.needsPark(chain: chain) {
+                _ = try await client.updateDef(id: park, SzDefPatch(isActive: false))
+            }
+            if let id = draft.editingDefId {
+                _ = try await client.updateDef(id: id, draft.patch())
+            } else {
+                _ = try await client.createDef(draft.createRequest(chain: chain))
+            }
+        } catch {
+            errorLine = error == .offline ? "Most nincs net — a varázsló megőrzi, amit beírtál."
+                                          : "Ezt most nem tudtam elmenteni, próbáld újra."
+            return false
+        }
+        drafts?.clear()
+        await refresh()
+        return true
+    }
+
+    /// Any single change to a habit or a chain from the editors; refreshes after.
+    public func apply(_ change: (HabitClient) async throws(PlanFetchError) -> Void) async -> Bool {
+        errorLine = nil
+        guard let client else { errorLine = "Most nem tudom elmenteni — nincs kapcsolat."; return false }
+        do throws(PlanFetchError) {
+            try await change(client)
+        } catch {
+            errorLine = error == .offline ? "Most nincs net, később próbáld újra." : "Ezt most nem tudtam elmenteni, próbáld újra."
+            return false
+        }
+        await refresh()
+        return true
     }
 
     // MARK: Yesterday

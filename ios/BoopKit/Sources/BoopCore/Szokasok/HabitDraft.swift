@@ -1,0 +1,121 @@
+import Foundation
+
+/// What a new habit is stacked after.
+public enum SzAnchor: Codable, Equatable, Sendable {
+    /// A habit of the chain (`anchorHabitKey`).
+    case habit(String)
+    /// A moment of the day from the offered list („Miután kávét főztem").
+    case moment(String)
+    /// His own words.
+    case own(String)
+}
+
+/// How the habit gets ticked: by him, or from data the app already has.
+public enum SzDraftTick: Codable, Equatable, Sendable {
+    case manual
+    case derived(String)
+
+    /// The derived habits offered in plain words (`HabitEvaluator`'s supported metrics).
+    public static let derivedNames: [(metric: String, name: String)] = [
+        ("weight_logged_today", "Mérlegelés"), ("training_done_today", "Edzés"),
+        ("breakfast_protein", "Fehérjés reggeli"), ("sleep_wake_window", "Ébredés időben"),
+        ("bedtime_next_day", "Lefekvés időben"), ("no_stim_after", "Koffein-határ"),
+        ("last_meal_before", "Konyha zárva"), ("ritual_closed", "Napzárás"),
+        ("intention_focus_set", "Napi szándék"), ("intention_reflected", "Esti visszanézés"),
+        ("stim_intake_today", "Koffein rögzítve"),
+    ]
+
+    /// The server's LIFE categories (`SkillTaxonomy.LIFE`).
+    public static let lifeSkills: Set<String> = ["mindfulness", "mindset", "cooking", "financial", "productivity",
+                                                 "learning", "connection", "recovery"]
+
+    /// The category a habit is filed under: by what it is read from, else „recovery" for the evening, „mindset" for the morning.
+    func skill(evening: Bool) -> String {
+        switch self {
+        case .derived(let m):
+            switch m {
+            case "breakfast_protein", "last_meal_before": return "cooking"
+            case "intention_focus_set", "intention_reflected", "ritual_closed": return "mindfulness"
+            default: return "recovery"
+            }
+        case .manual: return evening ? "recovery" : "mindset"
+        }
+    }
+}
+
+/// The wizard's state (spec 2026-12-11 §4.4): saved after every step so a closed wizard resumes where he left it.
+public struct HabitDraft: Codable, Equatable, Sendable {
+    public static let currentVersion = 1
+
+    public var version = HabitDraft.currentVersion
+    public var step = 0
+    public var chainKey: String
+    public var anchor: SzAnchor?
+    public var act = ""
+    /// Four questions (time, effort, money, fit), each 0…2.
+    public var effort = [0, 0, 0, 0]
+    public var tick: SzDraftTick = .manual
+    public var celebration = ""
+    /// Editing an existing habit: its definition id (the wizard opens at „Vállalom").
+    public var editingDefId: String?
+    /// The habit he chose to rest when the chain is full.
+    public var parkDefId: String?
+
+    public init(chainKey: String) { self.chainKey = chainKey }
+
+    /// 5 for the smallest step, 15 for the hardest.
+    public var xp: Int { 5 + Int((Double(effort.reduce(0, +)) / 8 * 10).rounded()) }
+
+    /// A new habit would exceed the five-a-chain cap.
+    public func needsPark(chain: SzChainView) -> Bool {
+        editingDefId == nil && chain.habits.count >= HabitChains.cap
+    }
+
+    public func createRequest(chain: SzChainView) -> SzDefCreate {
+        var anchorKey: String?, anchorCopy: String?
+        switch anchor {
+        case .habit(let k)?: anchorKey = k
+        case .moment(let s)?, .own(let s)?: anchorCopy = s.isEmpty ? nil : s
+        case nil: break
+        }
+        let (mode, metric): (String, String?) = { if case .derived(let m) = tick { return ("DERIVED", m) } else { return ("MANUAL", nil) } }()
+        return SzDefCreate(chainKey: chain.key, title: act.trimmingCharacters(in: .whitespacesAndNewlines),
+                           anchorCopy: anchorCopy, mode: mode, metric: metric,
+                           skillKey: tick.skill(evening: chain.hue == .evening), xp: xp, framework: "FOGG",
+                           anchorHabitKey: anchorKey, celebration: celebration.isEmpty ? nil : celebration,
+                           position: (chain.habits.map(\.position).max() ?? -1) + 1)
+    }
+
+    /// The same fields as a partial update, for editing.
+    public func patch() -> SzDefPatch {
+        var p = SzDefPatch(title: act.trimmingCharacters(in: .whitespacesAndNewlines), xp: xp,
+                           celebration: celebration)
+        switch anchor {
+        case .habit(let k)?: p.anchorHabitKey = k
+        case .moment(let s)?, .own(let s)?: p.anchorCopy = s
+        case nil: break
+        }
+        if case .derived(let m) = tick { p.mode = "DERIVED"; p.metric = m } else { p.mode = "MANUAL" }
+        return p
+    }
+}
+
+/// The one half-done wizard, beside the user's other drafts (`szokas-draft.json`).
+public struct HabitDraftStore: Sendable {
+    let file: URL
+
+    public init(directory: URL) { file = directory.appendingPathComponent("szokas-draft.json") }
+
+    public func load() -> HabitDraft? {
+        guard let data = try? Data(contentsOf: file), let d = try? JSONDecoder().decode(HabitDraft.self, from: data),
+              d.version == HabitDraft.currentVersion else { return nil }
+        return d
+    }
+
+    public func save(_ draft: HabitDraft) {
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(draft).write(to: file, options: .atomic)
+    }
+
+    public func clear() { try? FileManager.default.removeItem(at: file) }
+}
