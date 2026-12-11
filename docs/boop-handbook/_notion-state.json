@@ -5138,7 +5138,7 @@
     },
     "kezikonyv:04-terv/11-rutin": {
       "page_id": "4318968e-752b-815e-b532-ccf9637acb17",
-      "hash": "190999c0957f"
+      "hash": "6490c2f778c2"
     },
     "jegyek:mezo-r36n9.334": {
       "page_id": "4328968e-752b-81ab-9bcb-fe9b53da7069",
@@ -5782,7 +5782,7 @@
     },
     "kezikonyv:02-ma/szokasok": {
       "page_id": "4338968e-752b-8116-9b74-ff3aa70dbbb0",
-      "hash": "e33ee6c6bc53"
+      "hash": "68460c937625"
     },
     "kiadasok:fc6604dbc": {
       "page_id": "4338968e-752b-81a4-b5f7-c30ea716c8b0",
@@ -5846,7 +5846,7 @@
     },
     "jegyek:mezo-r36n9.403": {
       "page_id": "4338968e-752b-8132-b0f2-e9447154de93",
-      "hash": "87348355fca0"
+      "hash": "20f36fd6da17"
     },
     "dontesek:d-2026-12-11-mintak-mondatok": {
       "page_id": "4338968e-752b-81e1-893b-cbebe81fb2dc",
@@ -5862,7 +5862,15 @@
     },
     "jegyek:mezo-r36n9.404": {
       "page_id": "4338968e-752b-8196-957b-d9ad13e4ead6",
-      "hash": "bc611b42d903"
+      "hash": "8426c089bac4"
+    },
+    "dontesek:d-2026-12-11-szokasok-alvas-ki": {
+      "page_id": "4338968e-752b-81c0-bdbf-c9e8ab4d2cc6",
+      "hash": "e9bbbe61db12"
+    },
+    "kiadasok:1ba86fe9b": {
+      "page_id": "4338968e-752b-8115-9199-eb49be9397d9",
+      "hash": "196924df9ec1"
     }
   }
 }
