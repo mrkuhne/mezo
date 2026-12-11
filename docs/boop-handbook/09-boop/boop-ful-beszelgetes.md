@@ -49,8 +49,10 @@ indíthatsz; ennek az első kérdésed lesz a címe.
     (napi bejegyzés, összefüggés, karakter-elemzés stb.).
   - **Honnan tudja, mire épített?** A válasz után egy olcsó, gyors ellenőrzés összeveti a választ azzal, amit Boop
     kapott, és megjelöli, mit használt fel — 2026-12-11 óta minden emléket, amiből a válasz bármely része jön
-    (legfeljebb 20-at). Ez egy-két másodperc; addig az *Emlékek* és a *Tudom rólad* ikon nem
-    látszik, utána magától megjelenik. Ha az ellenőrzés nem sikerül, az *Emlékek* lapon csak az *Ezeket is megkaptam*
+    (legfeljebb 20-at). Ez néhány másodperc; 2026-12-11 óta az *Emlékek* és a *Tudom rólad* ikon már a válasszal
+    együtt megjelenik, a szám helyén egy kis forgó karikával (ilyenkor még nem nyitható meg), és a karika helyére
+    magától kerül a szám, amikor az ellenőrzés kész. Ha a válasz egyetlen tényre sem épült, a *Tudom rólad* ikon
+    ekkor eltűnik. Ha az ellenőrzés nem sikerül, az *Emlékek* lapon csak az *Ezeket is megkaptam*
     rész látszik, a *Tudom rólad* ikon pedig elmarad. *Gyors* módban nincs ellenőrzés. A korábbi válaszok a régi
     módon látszanak.
   A saját oldalról a *Vissza* gomb visz vissza a laphoz.

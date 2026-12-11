@@ -113,10 +113,13 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     public var builtOnMemories: [ChatMemory] { visibleMemories.filter { $0.used == true } }
     /// „Ezeket is megkaptam”: the memories Boop was given but did not build on (every one until the check is done).
     public var receivedMemories: [ChatMemory] { visibleMemories.filter { $0.used != true } }
-    /// The „Tudom rólad” facts appear only when they are the ones the answer used (or on an older answer).
-    public var showsFacts: Bool { !facts.isEmpty && (isAttributed || isLegacy) }
-    /// The „Emlékek” bubble: not while the check still runs (it arrives with the poll, like „Szakértők”).
-    public var showsMemories: Bool { !attributionPending && (!visibleMemories.isEmpty || memories.contains(where: \.hidden)) }
+    /// mezo-r36n9.388: while the check runs both bubbles show with the answer, a spinner standing for the count.
+    public var countsPending: Bool { attributionPending }
+    /// The „Tudom rólad” facts: counting while the check runs (which facts it will name is not known yet, so the
+    /// bubble leaves again when none was used), then only the ones the answer used (or every one on an older answer).
+    public var showsFacts: Bool { attributionPending || (!facts.isEmpty && (isAttributed || isLegacy)) }
+    /// The „Emlékek” bubble: whenever Boop was given memories — counting while the check runs.
+    public var showsMemories: Bool { !visibleMemories.isEmpty || memories.contains(where: \.hidden) }
     /// The „Emlékek” bubble's count: what the answer built on once the check is done, else every offered memory.
     public var memoryCount: Int { isAttributed ? builtOnMemories.count : visibleMemories.count }
 }

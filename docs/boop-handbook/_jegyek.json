@@ -4645,5 +4645,16 @@
     "mit_kapsz": "Nem kell túlhúzni a csevegés alját: amint az utolsó sor látszik, az ajánlott kérdések visszajönnek, és elengedéskor a csevegés a legaljára csúszik, hogy ne takarjanak semmit.",
     "session": "Boop chat — ajánlott kérdések görgetéskor",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.388": {
+    "cim": "Az Emlékek és a Tudom rólad jel már a válasszal együtt megjelenik",
+    "tipus": "Fejlesztés",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A válasz alatt rögtön látszik az Emlékek és a Tudom rólad jel, a szám helyén egy forgó karikával, amíg Boop ellenőrzi, mire épített; utána a karika helyére a pontos szám kerül.",
+    "session": "Boop chat — jelölések rögtön a válasszal",
+    "szulo": "mezo-r36n9"
   }
 }
