@@ -2890,5 +2890,19 @@
       "mezo-r36n9.361"
     ],
     "mi_valtozott": "Egy el nem küldhető fotós vagy fájlos kérdést most az „Újra” mellett az „Elvetem” gombbal el is dobhatsz, és a félig feltöltött kép ilyenkor a szerverről is eltűnik. Ha egy régi kérdést másnap próbálsz újra, a kép magától újra feltöltődik, nem akad el. A net nélkül egy új beszélgetésbe írt több kérdés egy beszélgetésbe kerül, nem külön-külön. A keresés megtalálja a kiemelt szavakat is, és éjfél körül is látja a legfrissebb üzeneteket. Boop háttérszövegeiben a régi „Mezo” név helyett már „Boop” áll. „A heted” betöltésjelzője nem tűnik el túl korán."
+  },
+  "7710a4a68": {
+    "cim": "Emlékek és Utánanézett: összecsukva, végtelen görgetés nélkül",
+    "datum": "2026-12-11",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.384"
+    ],
+    "mi_valtozott": "Az Emlékek lapon felül az, amire Boop épített; a többi emlék fajtánként egy-egy összecsukott sorban (Korábbi beszélgetések, Napok, Saját írásaid …). Lenyitva rövid sorok, egy sorra koppintva a teljes emlék. Az Utánanézett lap emlékkeresése ugyanígy. Nem kell többé végtelenül görgetni."
   }
 }
