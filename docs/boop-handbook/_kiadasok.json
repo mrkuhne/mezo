@@ -3010,5 +3010,18 @@
       "mezo-r36n9.399"
     ],
     "mi_valtozott": "A beszélgetés eddigi részét a szolgáltató most kedvezményesen számolja, mert a változó háttér a kérdés után megy ki. A hosszú beszélgetések késői kérdései olcsóbbak."
+  },
+  "21943b356": {
+    "cim": "A szüneteltetett lánc megtartja a sorozatát",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.397"
+    ],
+    "mi_valtozott": "Ha egy láncot szüneteltetsz, a sorozata nem vész el: a szünet napjai nem számítanak, és újraindítás után onnan folytatod, ahol abbahagytad."
   }
 }
