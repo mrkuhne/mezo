@@ -4845,5 +4845,16 @@
     "mit_kapsz": "A minták és a belőlük lett tények nem „A ↔ B” formában jelennek meg, hanem rendes mondatként, ami kimondja, mit mutatott az adat és mennyire (például: „A jobb alvás után érezhetően könnyebbnek érződött az edzés.”).",
     "session": "Minták — nyilas címek mondatra cserélése",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.404": {
+    "cim": "Notion frissítése: a Szokások apró javításai",
+    "tipus": "Karbantartás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A Notion kézikönyv a Szokások legutóbbi apró javításait is mutatja.",
+    "session": "Ma oldal — kompakt Szakértők",
+    "szulo": "mezo-r36n9"
   }
 }

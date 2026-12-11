@@ -894,7 +894,7 @@
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
-      "hash": "95478476e4df"
+      "hash": "0a496552da2a"
     },
     "kezikonyv:10-ai/reggeli-osszefoglalo-szovege": {
       "page_id": "4168968e-752b-8156-9425-c9ec28064116",
@@ -4514,7 +4514,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "2e2db33fe63a"
+      "hash": "e94cb11ba172"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -5574,7 +5574,7 @@
     },
     "kezikonyv:10-ai/szakertok": {
       "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
-      "hash": "ba6eef090cca"
+      "hash": "aaf9955240df"
     },
     "kiadasok:0b77e50ff": {
       "page_id": "4328968e-752b-81bf-ae75-dc8c95bded27",
@@ -5782,7 +5782,7 @@
     },
     "kezikonyv:02-ma/szokasok": {
       "page_id": "4338968e-752b-8116-9b74-ff3aa70dbbb0",
-      "hash": "68be70aee2b6"
+      "hash": "e33ee6c6bc53"
     },
     "kiadasok:fc6604dbc": {
       "page_id": "4338968e-752b-81a4-b5f7-c30ea716c8b0",
@@ -5806,7 +5806,7 @@
     },
     "jegyek:mezo-r36n9.400": {
       "page_id": "4338968e-752b-810f-8a9d-ed1bd1663c46",
-      "hash": "bc309f4bd86e"
+      "hash": "12d488dbb6aa"
     },
     "jegyek:mezo-r36n9.399": {
       "page_id": "4338968e-752b-813e-9442-f1f7b8df6baf",
@@ -5830,7 +5830,7 @@
     },
     "jegyek:mezo-r36n9.402": {
       "page_id": "4338968e-752b-8135-b8fb-fe8bcc8565e4",
-      "hash": "a2939206c042"
+      "hash": "fdfc513aa538"
     },
     "dontesek:d-2026-12-11-mintak-trivialis": {
       "page_id": "4338968e-752b-812b-9cdb-e29b460d7940",
@@ -5843,6 +5843,26 @@
     "kiadasok:1dc969d8d": {
       "page_id": "4338968e-752b-8165-bc61-f22ad5fb3e96",
       "hash": "0fe56c455a64"
+    },
+    "jegyek:mezo-r36n9.403": {
+      "page_id": "4338968e-752b-8132-b0f2-e9447154de93",
+      "hash": "87348355fca0"
+    },
+    "dontesek:d-2026-12-11-mintak-mondatok": {
+      "page_id": "4338968e-752b-81e1-893b-cbebe81fb2dc",
+      "hash": "4f294e779375"
+    },
+    "dontesek:d-2026-12-11-ma-festett-kartyak": {
+      "page_id": "4338968e-752b-816b-a4eb-c066c33137eb",
+      "hash": "24e7b883ff54"
+    },
+    "kiadasok:d27a54bce": {
+      "page_id": "4338968e-752b-8130-91a6-e04078fa5561",
+      "hash": "77469b4a6c78"
+    },
+    "jegyek:mezo-r36n9.404": {
+      "page_id": "4338968e-752b-8196-957b-d9ad13e4ead6",
+      "hash": "bc611b42d903"
     }
   }
 }
