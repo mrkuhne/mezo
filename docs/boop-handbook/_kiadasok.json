@@ -3050,5 +3050,19 @@
       "mezo-r36n9.400"
     ],
     "mi_valtozott": "A Szakértők a Szokásokhoz hasonló kis kártya lett: felül a futó kísérlet gyűrűje, alatta egy „Most jön” sor a nap legfontosabb teendőjével (a tegnap esti kérdésre ott helyben Igen / Nem), a többi kártya a „+N további ma” mögött. A Ma oldal napi fontossági sorrendben jön: Boop, Heti tanulás, A mai napod, Szokások, Rutin, Szakértők, Idővonal."
+  },
+  "e0292e575": {
+    "cim": "Szokások: apró javítások",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.398"
+    ],
+    "mi_valtozott": "A Szakértőktől megtartott szokás ünnepléssel indul; a „beépült a láncodba” felirat újraindítás után is megmarad; a „Fejezd be a láncaid” sor csak a még hiányzó szokásokat számolja; a lánc-emlékeztetők engedélyét az első elmentett szokás után is kéri az app."
   }
 }
