@@ -7,10 +7,12 @@ import BoopDesign
 struct SzakertokRow: View {
     let store: SzakertokStore
     @State private var pageOpen = false
+    @Environment(RitmusRouter.self) private var router: RitmusRouter?
 
     /// One height for the carousel: a tick card with its extra measurement row needs more room than the others.
     private func height(of cards: [SzCardData]) -> CGFloat {
         if cards.contains(where: { $0.kind == .tick && $0.ask != nil }) { return 470 }
+        if cards.contains(where: { $0.kind == .waiting }) { return 440 }
         // a long opinion or prediction sentence gets a taller card rather than a cramped one
         if cards.contains(where: { ($0.body?.count ?? 0) > 110 }) { return 420 }
         return 360
@@ -42,7 +44,8 @@ struct SzakertokRow: View {
                                onDecide: { decision in
                                    if let id = card.experimentId { Task { await store.decide(experimentID: id, decision) } }
                                },
-                               onAll: { pageOpen = true })
+                               onAll: { pageOpen = true },
+                               onCheckin: router.map { r in { r.open(.checkin) } })
                         .padding(.horizontal, 16)
                 }
             }

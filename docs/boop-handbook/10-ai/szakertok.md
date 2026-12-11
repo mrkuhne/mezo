@@ -59,3 +59,6 @@ Egyelőre nincs tervezve több.
 
 ## Mi marad ki
 Értesítés semmiről, ami itt születik; egyszerre több kísérlet; a Szkeptikus külön megjelenése.
+
+## Amikor még kevés az adat
+Kísérlet és jóslat csak akkor indul, ha az alvás, az alvásminőség vagy az energia két hétből legalább 4 napra megvan. Amíg ez nincs meg, a Szakértők sor utolsó kártyája megmondja: „a kísérlet és a jóslat adatra vár”, mutatja a legtöbb napot (például 2/4), és a reggeli kérdés kitöltésére visz. Az oldalon is áll egy rövid sor erről.

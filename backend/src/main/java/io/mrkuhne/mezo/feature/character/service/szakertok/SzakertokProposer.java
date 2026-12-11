@@ -295,13 +295,35 @@ public class SzakertokProposer {
         return values;
     }
 
+    /** One measured value and on how many of the last 14 (unpaused) days it has data. */
+    public record MetricCoverage(String key, int covered) {}
+
+    /** The coverage of every measured value, the needed count, and whether none reaches it (nothing can start). */
+    public record DataStatus(int needed, List<MetricCoverage> metrics) {
+        public boolean waiting() {
+            return metrics.stream().noneMatch(m -> m.covered() >= needed);
+        }
+
+        public int best() {
+            return metrics.stream().mapToInt(MetricCoverage::covered).max().orElse(0);
+        }
+    }
+
+    /** Covered days per measured value — the single counting rule behind both the proposals and the „adatra vár” signal. */
+    public DataStatus dataStatus(UUID owner, LocalDate today) {
+        List<MetricCoverage> out = new java.util.ArrayList<>();
+        for (String metric : DailyMetricReader.METRICS) {
+            out.add(new MetricCoverage(metric, unpausedValues(owner, metric, today).size()));
+        }
+        return new DataStatus(properties.minCoveredDays(), out);
+    }
+
     /** Measured values with enough data in the last 14 days, with how many days. */
     private Map<String, Integer> coverage(UUID owner, LocalDate today) {
         Map<String, Integer> out = new LinkedHashMap<>();
-        for (String metric : DailyMetricReader.METRICS) {
-            int covered = unpausedValues(owner, metric, today).size();
-            if (covered >= properties.minCoveredDays()) {
-                out.put(metric, covered);
+        for (MetricCoverage m : dataStatus(owner, today).metrics()) {
+            if (m.covered() >= properties.minCoveredDays()) {
+                out.put(m.key(), m.covered());
             }
         }
         return out;

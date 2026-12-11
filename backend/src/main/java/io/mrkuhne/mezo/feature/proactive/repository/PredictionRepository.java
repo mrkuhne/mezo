@@ -40,6 +40,9 @@ public interface PredictionRepository extends JpaRepository<PredictionEntity, UU
     List<PredictionEntity> findByCreatedByAndExpertKeyIsNotNullAndStatusInOrderByResolvedAtAsc(
             UUID createdBy, List<String> statuses);
 
+    /** Szakértők: is any expert prediction still pending? */
+    boolean existsByCreatedByAndExpertKeyIsNotNullAndStatus(UUID createdBy, String status);
+
     /** S2 (mezo-tk88.2): the pattern-detail page's impact list — predictions grounded on one pattern. */
     List<PredictionEntity> findByCreatedByAndSourcePatternIdAndDeletedFalse(UUID createdBy, UUID sourcePatternId);
 

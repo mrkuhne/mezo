@@ -181,6 +181,42 @@ struct SzHitDots: View {
     }
 }
 
+/// One small bar per measured value: filled = days with data, out of the days needed. Stacks label above bar at the
+/// accessibility sizes; each row reads as one sentence („alvás: 14 napból 2, 4 kell”).
+struct SzDataBars: View {
+    let status: SzDataStatus
+    let expert: SzExpertKey
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(status.metrics) { m in
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                          : AnyLayout(HStackLayout(spacing: 10))
+                layout {
+                    Text(m.label).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
+                        .frame(minWidth: typeSize.isAccessibilitySize ? 0 : 92, alignment: .leading)
+                    bar(m)
+                    Text("\(m.covered)/\(status.needed)").font(.footnote.weight(.medium)).monospacedDigit().foregroundStyle(VK.ink2)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(m.spoken(needed: status.needed))
+            }
+        }
+    }
+
+    private func bar(_ m: SzDataMetric) -> some View {
+        let fraction = status.needed > 0 ? min(1, Double(m.covered) / Double(status.needed)) : 0
+        return GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.black.opacity(0.28))
+                Capsule().fill(expert.light).frame(width: max(fraction > 0 ? 8 : 0, geo.size.width * fraction))
+            }
+        }
+        .frame(height: 8).frame(maxWidth: .infinity)
+    }
+}
+
 // MARK: - The card
 
 struct SzCardView: View {
@@ -192,6 +228,8 @@ struct SzCardView: View {
     var onMeasure: (Double) -> Void = { _ in }
     var onDecide: (SzDecision) -> Void = { _ in }
     var onAll: () -> Void = {}
+    /// Opens the morning check-in (nil = no button).
+    var onCheckin: (() -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var expert: SzExpertKey { card.expert }
@@ -234,6 +272,7 @@ struct SzCardView: View {
         case .experimentResult: result
         case .predictionNew: predictionNew
         case .predictionResult: predictionResult
+        case .waiting: waiting
         }
     }
 
@@ -371,6 +410,25 @@ struct SzCardView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(szRecordLabel(recent))
+        }
+    }
+
+    // MARK: Waiting
+
+    /// „Boop · a kísérlet és a jóslat adatra vár” + the big „2/4 nap”, one sentence and a bar per measured value.
+    @ViewBuilder private var waiting: some View {
+        SzHeader(labels: [card.title ?? "Boop · a kísérlet és a jóslat adatra vár"])
+        SzBig(value: card.value ?? "", unit: "nap")
+        if let body = card.body { note(body) }
+        if let status = card.dataStatus { SzDataBars(status: status, expert: expert) }
+        Spacer(minLength: 0)
+        if let onCheckin {
+            Button(action: onCheckin) {
+                Label("Reggeli kérdés kitöltése", systemImage: "arrow.right").font(.subheadline.weight(.semibold))
+                    .foregroundStyle(VK.ground).frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Megnyitja a reggeli kérdéseket")
         }
     }
 

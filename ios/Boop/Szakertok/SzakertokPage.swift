@@ -23,6 +23,8 @@ struct SzakertokPage: View {
                         } else if let page, page.available {
                             if let running = page.running {
                                 section("Futó kísérlet") { runningCard(running) }.id("futo")
+                            } else if let status = page.dataStatus, status.waiting {
+                                section("Futó kísérlet") { waitingLine(status) }.id("futo")
                             }
                             if !page.closed.isEmpty {
                                 section("Lezárt kísérletek") {
@@ -30,7 +32,12 @@ struct SzakertokPage: View {
                                 }
                                 .id("lezart")
                             }
-                            section("Mérleg szakértőnként") { records(page.records) }.id("merleg")
+                            section("Mérleg szakértőnként") {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    if page.records.isEmpty, let status = page.dataStatus, status.waiting { waitingLine(status) }
+                                    records(page.records)
+                                }
+                            }.id("merleg")
                             section("Mostani véleményeik rólad") { opinions(page.opinions) }.id("velemeny")
                             if store.pageState == .failed || store.pageState == .offline { retryRow }
                         } else if page != nil {
@@ -89,6 +96,13 @@ struct SzakertokPage: View {
     }
 
     // MARK: Experiments
+
+    /// One calm line: nothing starts until a measured value has enough days (the same fact the Ma card draws).
+    private func waitingLine(_ status: SzDataStatus) -> some View {
+        Label(status.line, systemImage: "hourglass").font(.subheadline).foregroundStyle(VK.ink2)
+            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            .accessibilityElement(children: .combine)
+    }
 
     /// The running experiment: whose it is, what it measures, the 14 dots. Answered on Ma, so nothing to tap here.
     private func runningCard(_ e: SzExperimentData) -> some View {
