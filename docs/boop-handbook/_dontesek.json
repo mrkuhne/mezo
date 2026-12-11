@@ -3635,5 +3635,18 @@
     "valasztas": "Boop üzenete az egyetlen nyitott jelenet; a Szokások, a Rutin és a Szakértők a Heti tanulás formáját kapja (festett kártya, sötét címke, saját fényes ikon). Az Idővonal üveglista marad.",
     "miert": "A tulajdonos: „nem zavaró, hogy nagyon eltérő kártya designok vannak most a Ma oldalon?” — három különböző forma volt, a Rutin és a Szakértők jelenet összefolyt. Választása: „legyen az A”.",
     "kovetkezmeny": "Egységes, nyugodt oldal; minden blokk a saját színéről ismerhető fel. A Rutin már nem teljes szélességű jelenet."
+  },
+  "d-2026-12-11-szokasok-alvas-ki": {
+    "cim": "Az ébredés és a lefekvés nem lánc-szokás",
+    "datum": "2026-12-11",
+    "suly": "Közepes",
+    "terulet": [
+      "Ma",
+      "Terv"
+    ],
+    "levaltotta": "A Szokások első javaslata, amelyben az ébredés és a lefekvés is a láncok része volt.",
+    "valasztas": "A reggeli és az esti láncból kikerült az „Ébredés időben” és a „Lefekvés időben”, és a Rutin „A láncaid” lépése sem javasolja őket többé.",
+    "miert": "A tulajdonos szerint nem kell oda: az alvás az Alvás terület és a Rutin alvásidői dolga, a láncokban a napi apró tettek maradnak.",
+    "kovetkezmeny": "A reggeli lánc: napfény, mérlegelés, fehérjés reggeli; az esti: koffein-határ, napzárás, képernyő le. A régi napjaik megmaradnak, visszahozhatók."
   }
 }

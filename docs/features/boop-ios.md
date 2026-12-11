@@ -1508,8 +1508,8 @@ the wizard filled in at step 2; no answer → „Most nem érek rá javasolni".
 
 **S3 — the Rutin and the Szakértők build chains too.** The Rutin wizard has a 22nd numbered step **„A láncaid”**
 (`RutinStep.lancaid`, after `.alvas`; `RutinLancaid.swift`): `LancaidProposal.make(goal:existing:)` (BoopCore) keeps his
-habits first and adds only the missing core ones — morning `sleep_wake_window`, `weight_logged_today`,
-`breakfast_protein`; evening `no_stim_after`, `last_meal_before` (not for lean bulk / bulk), `bedtime_next_day` — never
+habits first and adds only the missing core ones — morning `weight_logged_today`, `breakfast_protein`; evening
+`no_stim_after`, `last_meal_before` (not for lean bulk / bulk); waking and bedtime are not proposed (owner 2026-12-11) — never
 past five; „Így jó” · „Átírom” (tap a new bead to leave it out) · „Most kihagyom” land in `RutinDraft.lancaid`
 (`LancaidChoice`; draft **version 3**: a v2 draft past the old „Alvás” page moves one step on, a v1 draft takes both
 shifts). With the feature off, `next`/`back` step over it. The approve page gets a „Szokásláncok: N új szokás” row; after

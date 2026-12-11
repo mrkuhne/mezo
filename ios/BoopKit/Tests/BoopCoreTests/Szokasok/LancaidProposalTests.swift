@@ -14,8 +14,8 @@ private func chain(_ daypart: String, _ habits: [SzHabitView]) -> SzChainView {
 @Suite struct LancaidProposalTests {
     @Test func fogyasGetsBothCores() {
         let p = LancaidProposal.make(goal: .cut, existing: [])
-        #expect(p.morning.map(\.metric) == ["sleep_wake_window", "weight_logged_today", "breakfast_protein"])
-        #expect(p.evening.map(\.metric) == ["no_stim_after", "last_meal_before", "bedtime_next_day"])
+        #expect(p.morning.map(\.metric) == ["weight_logged_today", "breakfast_protein"])
+        #expect(p.evening.map(\.metric) == ["no_stim_after", "last_meal_before"])
         #expect(p.morning.allSatisfy(\.isNew) && p.evening.allSatisfy(\.isNew))
     }
 
@@ -27,13 +27,21 @@ private func chain(_ daypart: String, _ habits: [SzHabitView]) -> SzChainView {
     @Test func keepsExistingAddsMissing() {
         let morning = chain("MORNING", [hv("viz", metric: "manual", derived: false), hv("w", metric: "weight_logged_today")])
         let p = LancaidProposal.make(goal: .maintain, existing: [morning])
-        #expect(p.morning.map(\.title) == ["viz", "w", "Ébredés időben", "Fehérjés reggeli"])
-        #expect(p.morning.map(\.isNew) == [false, false, true, true])
+        #expect(p.morning.map(\.title) == ["viz", "w", "Fehérjés reggeli"])
+        #expect(p.morning.map(\.isNew) == [false, false, true])
     }
 
     @Test func restingHabitsCountAsPresent() {
-        let p = LancaidProposal.make(goal: .cut, existing: [], resting: ["bedtime_next_day"])
-        #expect(!p.evening.contains { $0.metric == "bedtime_next_day" })
+        let p = LancaidProposal.make(goal: .cut, existing: [], resting: ["no_stim_after"])
+        #expect(!p.evening.contains { $0.metric == "no_stim_after" })
+    }
+
+    @Test func neverProposesWakeOrBedtime() {
+        // owner 2026-12-11: waking and going to bed are not chain habits
+        for goal in [RutinGoal.cut, .maintain, .leanBulk, .bulk] {
+            let p = LancaidProposal.make(goal: goal, existing: [])
+            #expect(!(p.morning + p.evening).contains { $0.metric == "sleep_wake_window" || $0.metric == "bedtime_next_day" })
+        }
     }
 
     @Test func neverOverFive() {

@@ -12,8 +12,9 @@ public struct SzProposedHabit: Codable, Equatable, Hashable, Sendable, Identifia
 /// The Rutin's „Láncaid" step (spec §4.8): the two chains the goal asks for. His own habits stay, only the missing core
 /// ones are added, never past five a chain. All core habits tick themselves from his data.
 public enum LancaidProposal {
-    static let morningCore = ["sleep_wake_window", "weight_logged_today", "breakfast_protein"]
-    static let eveningCore = ["no_stim_after", "last_meal_before", "bedtime_next_day"]
+    /// Waking and going to bed are not chain habits (owner 2026-12-11): the Alvás room and the Rutin's sleep times own them.
+    static let morningCore = ["weight_logged_today", "breakfast_protein"]
+    static let eveningCore = ["no_stim_after", "last_meal_before"]
 
     /// `resting`: readings of habits he paused — never offered again as new.
     public static func make(goal: RutinGoal, existing: [SzChainView], resting: Set<String> = [])
