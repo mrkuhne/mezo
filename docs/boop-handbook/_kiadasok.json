@@ -2858,5 +2858,19 @@
       "mezo-r36n9.382"
     ],
     "mi_valtozott": "Ha korábbi beszélgetésről vagy emlékről kérdezel („Mit beszéltünk…”, „Emlékszel…”), Boop mindig keres az emlékeid között, így a nagyító és az Utánanézett lap mindig ott van, és nem a saját régi válaszát mondja vissza."
+  },
+  "3ede14a03": {
+    "cim": "Az ajánlott kérdések csak a beszélgetés alján jönnek vissza",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.383"
+    ],
+    "mi_valtozott": "Ha a csevegésben visszagörgetsz, a beíró mező fölötti ajánlott kérdések eltűnnek, és lefelé görgetve sem jönnek elő a szöveg fölött. Csak akkor bukkannak fel újra, amikor a beszélgetés aljára értél."
   }
 }
