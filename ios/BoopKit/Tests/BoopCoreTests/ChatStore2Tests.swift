@@ -343,6 +343,31 @@ struct ChatTurnMemoryTests {
         #expect(m.builtOnMemories.isEmpty)
     }
 
+    // mezo-r36n9.388 — the pills come with the answer; a spinner stands for the count while the check runs
+    @Test func testMessage_pendingShowsBothPillsAsCounting() throws {
+        let json = #"{"id":"a1","role":"assistant","content":"Válasz","attribution":"pending","recalled":[{"kind":"journal_entry","label":"Napló","gist":"Fáradt voltam.","similarity":0.8}]}"#
+        let m = ChatMapping.message(try JSONDecoder().decode(ChatWireMessage.self, from: Data(json.utf8)))
+        #expect(m.showsMemories)
+        #expect(m.showsFacts)
+        #expect(m.countsPending)
+    }
+
+    @Test func testMessage_pendingWithNoMemoriesShowsOnlyTheFactsPill() throws {
+        let json = #"{"id":"a1","role":"assistant","content":"Válasz","attribution":"pending","recalled":[]}"#
+        let m = ChatMapping.message(try JSONDecoder().decode(ChatWireMessage.self, from: Data(json.utf8)))
+        #expect(!m.showsMemories)
+        #expect(m.showsFacts)
+    }
+
+    @Test func testMessage_doneWithNoUsedFactHidesTheFactsPill() throws {
+        let json = #"{"id":"a1","role":"assistant","content":"Válasz","attribution":"done","recalled":[{"kind":"journal_entry","label":"Napló","gist":"Fáradt voltam.","similarity":0.8,"used":false,"retrievalResultId":"r1"}]}"#
+        let m = ChatMapping.message(try JSONDecoder().decode(ChatWireMessage.self, from: Data(json.utf8)))
+        #expect(!m.countsPending)
+        #expect(m.showsMemories)
+        #expect(m.memoryCount == 0)
+        #expect(!m.showsFacts)
+    }
+
     @Test func testPollFollowUps_bringsTheAttributionOntoTheAnswerAndStops() async {
         let todayTitle = ChatStore2.title(of: .now, .current)
         let tries = ChatCalls()

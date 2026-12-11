@@ -18,6 +18,7 @@ struct ChatAnswerView: View {
     let onRetry: () -> Void
     @State private var detail: ChatDetail?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -86,10 +87,11 @@ struct ChatAnswerView: View {
         // mezo-r36n9.371: the counts show what the answer built on once the server's check is done
         if message.showsMemories {
             pill(.memories, icon: "memory", count: message.memoryCount, label: "Emlékek",
-                 unit: message.isAttributed ? "emlékre építettem" : "emlék")
+                 unit: message.isAttributed ? "emlékre építettem" : "emlék", pending: message.countsPending)
         }
         if message.showsFacts {
-            pill(.facts, icon: "facts", count: message.facts.count, label: "Tudom rólad", unit: "tény")
+            pill(.facts, icon: "facts", count: message.facts.count, label: "Tudom rólad", unit: "tény",
+                 pending: message.countsPending)
         }
         if !message.council.isEmpty {
             pill(.council, icon: "experts", count: message.council.count, label: "Szakértők", unit: "vélemény")
@@ -123,19 +125,28 @@ struct ChatAnswerView: View {
         switch r { case .up: "Jó válasz"; case .neutral: "Semleges"; case .down: "Rossz válasz" }
     }
 
-    private func pill(_ key: ChatDetail, icon: String, count: Int, label: String, unit: String) -> some View {
+    /// mezo-r36n9.388: `pending` — the server still checks what the answer built on: a spinner stands for the count
+    /// and the bubble does not open yet (its list would still change).
+    private func pill(_ key: ChatDetail, icon: String, count: Int, label: String, unit: String,
+                      pending: Bool = false) -> some View {
         Button { detail = key } label: {
             HStack(spacing: 5) {
                 Image("kaja-ikon-" + icon).resizable().scaledToFit().frame(width: 26, height: 26)
-                Text("\(count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                if pending {
+                    ProgressView().controlSize(.small).tint(VK.ink2)
+                } else {
+                    Text("\(count)").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                }
             }
             .padding(.leading, 7).padding(.trailing, 12).frame(minHeight: 44)
             .background(Capsule().fill(VK.track))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(label), \(count) \(unit)")
-        .accessibilityHint("Megnyitja a részleteket")
+        .disabled(pending)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: pending)
+        .accessibilityLabel(pending ? "\(label), számolom" : "\(label), \(count) \(unit)")
+        .accessibilityHint(pending ? "" : "Megnyitja a részleteket")
     }
 
     static func symbol(_ domain: String) -> String {
