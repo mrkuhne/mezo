@@ -74,6 +74,21 @@ class ConversationAmbientRecallIT extends AbstractIntegrationTest {
         assertThat(turn.turnContext()).contains("futás után jobban aludtam");
     }
 
+    /** mezo-r36n9.382: a question about earlier talks searches memory even when the planner says no data needed. */
+    @Test
+    void testSendMessage_shouldAlwaysSearchMemory_whenAskedAboutThePast() {
+        UUID userId = databasePopulator.populateUser("conv-past@test.local");
+        AiConversationEntity conversation = conversationPopulator.conversation(userId);
+        memoryEmbeddingPopulator.embedding(userId, MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, UUID.randomUUID(),
+                "a röpi feltölt", LocalDate.now().minusDays(2), MemoryEmbeddingPopulator.axisVector(0));
+
+        chatService.sendMessage(userId, conversation.getId(), request("[fake-embed:1] Mit beszéltünk a röpiről?"));
+
+        var calls = lastAssistantRow(conversation.getId(), userId).getToolCalls();
+        assertThat(calls).isNotNull();
+        assertThat(calls.calls()).anySatisfy(call -> assertThat(call.name()).isEqualTo("search_personal_memory"));
+    }
+
     @Test
     void testSendMessage_shouldAnswerWithoutMemories_whenRecallFails() {
         UUID userId = databasePopulator.populateUser("conv-recall-fail@test.local");

@@ -82,6 +82,8 @@ public class TurnPlanner {
             Egy időpont vagy egészséggel kapcsolatos szó önmagában nem adatlekérési igény.
             Rövid folytatásnál ("és ez?", "miért?") az előzményben keresd a jelentést.
             Ha a válasz személyes múltbeli tényt igényel, keresd ki; ne kérdezd meg újra, ami elérhető.
+            Ha a kérdés korábbi beszélgetésre vagy emlékre vonatkozik, mindig futtasd a search_personal_memory
+            keresést, akkor is, ha a háttérben kapott emlékek vagy a saját korábbi válaszod már tartalmaznak választ.
             Összetett kérdésnél minden kért döntéshez külön ellenőrizd, megvan-e a szükséges adat.
             A múlt értékelése még nem alapozza meg a mai személyre szabott változtatást:
             mai étkezési vagy edzési javaslathoz a mai tényleges bevitel és a mai tervezett terhelés
