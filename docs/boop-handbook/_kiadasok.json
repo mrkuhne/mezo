@@ -3077,5 +3077,18 @@
       "mezo-r36n9.402"
     ],
     "mi_valtozott": "Boop nem javasol többé olyan mintát, ami definíció szerint igaz (például: ha később fekszel, később kelsz). A már nyitott ilyen mintákat éjjel félreteszi, így „A heted” oldalon a kérdések helye az érdekes mintáké."
+  },
+  "d27a54bce": {
+    "cim": "Egységes Ma oldal: festett kártyák, Szakértők saját égbolttal",
+    "datum": "2026-12-11",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.400"
+    ],
+    "mi_valtozott": "Boop üzenete az egyetlen nyitott jelenet a Ma oldal tetején; alatta a Szokások, a Rutin és a Szakértők ugyanolyan festett kártya lett, mint a Heti tanulás: saját szín, sötét címke, saját fényes ikon. A Szakértők a soros szakértő égboltjával, nagy betűs napi kérdéssel és Igen / Nem gombbal jön."
   }
 }
