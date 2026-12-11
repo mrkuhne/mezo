@@ -737,8 +737,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 *BE + API* · read next: [docs/features/habit.md](features/habit.md) (updated 2026-12-11, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/habit`
-  - **entities→tables:** `HabitChainEntity`→`habit_chain`, `HabitDayEntity`→`habit_day`, `HabitDefEntity`→`habit_def`
-  - **repositories:** `HabitChainRepository`, `HabitDayRepository`, `HabitDefRepository`
+  - **entities→tables:** `HabitChainEntity`→`habit_chain`, `HabitChainPauseEntity`→`habit_chain_pause`,
+    `HabitDayEntity`→`habit_day`, `HabitDefEntity`→`habit_def`
+  - **repositories:** `HabitChainPauseRepository`, `HabitChainRepository`, `HabitDayRepository`, `HabitDefRepository`
   - **services:** `HabitAdminService`, `HabitAiService`, `HabitCatalogService`, `HabitEvaluator`,
     `HabitFormationEstimator`, `HabitFrameworkValidator`, `HabitJob`, `HabitService`, `HabitStreakCalculator`,
     `HabitStreakService`, `HabitSuggestPort`, `HabitTargets`

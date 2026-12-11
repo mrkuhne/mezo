@@ -7,10 +7,14 @@ import io.mrkuhne.mezo.api.dto.HabitStreakDay;
 import io.mrkuhne.mezo.api.dto.HabitStreaksResponse;
 import io.mrkuhne.mezo.feature.habit.entity.HabitChainEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
+import io.mrkuhne.mezo.feature.habit.entity.HabitChainPauseEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
+import io.mrkuhne.mezo.api.dto.HabitChainUpdateRequest;
+import io.mrkuhne.mezo.feature.habit.repository.HabitChainPauseRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitChainRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitDayRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitDefRepository;
+import io.mrkuhne.mezo.feature.habit.service.HabitAdminService;
 import io.mrkuhne.mezo.feature.habit.service.HabitStreakService;
 import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Reason;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
@@ -34,6 +38,8 @@ class HabitStreakApiIT extends ApiIntegrationTest {
     @Autowired private HabitDayRepository days;
     @Autowired private RecoveryPeriodPopulator recovery;
     @Autowired private HabitStreakService service;
+    @Autowired private HabitChainPauseRepository pauses;
+    @Autowired private HabitAdminService admin;
 
     @Test
     void streaks_forgiveOneMiss_skipKimeloDay_skipPausedChain() {
@@ -71,6 +77,60 @@ class HabitStreakApiIT extends ApiIntegrationTest {
         HabitChainStreak e = byKey(r, "EVENING");
         assertThat(e.getStreakDays()).isZero();
         assertThat(e.getWeek().get(1).getState()).isEqualTo(HabitStreakDay.StateEnum.SKIPPED);
+    }
+
+    @Test
+    void pausedDays_areSkipped_soTheStreakSurvivesTheResume() {
+        UUID u = userPopulator.createUser("habit-pause-resume@test.hu").getId();
+        HabitChainEntity morning = chain(u, "MORNING", "MORNING", true);
+        def(u, morning, "m_water", 1);
+        // −10..−6 done, paused −5..−3 (no rows: the nightly job skips a paused chain), resumed −2, −2..−1 done
+        for (int back = 10; back >= 6; back--) {
+            row(u, "m_water", TODAY.minusDays(back), true);
+        }
+        pause(u, morning, TODAY.minusDays(5), TODAY.minusDays(2));
+        row(u, "m_water", TODAY.minusDays(2), true);
+        row(u, "m_water", TODAY.minusDays(1), true);
+
+        HabitChainStreak m = byKey(service.streaks(u, TODAY), "MORNING");
+
+        assertThat(m.getStreakDays()).isEqualTo(7);
+        assertThat(m.getForgivenThisWeek()).isFalse();
+        assertThat(m.getLastCountedDate()).isEqualTo(TODAY.minusDays(1));
+    }
+
+    @Test
+    void whilePaused_theStreakKeepsTheValueItHadWhenPaused() {
+        UUID u = userPopulator.createUser("habit-pause-open@test.hu").getId();
+        HabitChainEntity evening = chain(u, "EVENING", "EVENING", false);
+        def(u, evening, "e_screen", 1);
+        for (int back = 8; back >= 4; back--) {
+            row(u, "e_screen", TODAY.minusDays(back), true);
+        }
+        pause(u, evening, TODAY.minusDays(3), null);
+
+        HabitChainStreak e = byKey(service.streaks(u, TODAY), "EVENING");
+
+        assertThat(e.getStreakDays()).isEqualTo(5);
+        assertThat(e.getLastCountedDate()).isEqualTo(TODAY.minusDays(4));
+    }
+
+    @Test
+    void pausingAndResumingAChain_logsOnePausePeriod() {
+        UUID u = userPopulator.createUser("habit-pause-log@test.hu").getId();
+        HabitChainEntity morning = chain(u, "MORNING", "MORNING", true);
+
+        admin.updateChain(u, morning.getId(), new HabitChainUpdateRequest().isActive(false));
+        admin.updateChain(u, morning.getId(), new HabitChainUpdateRequest().isActive(false)); // no second period
+        assertThat(pauses.findByChainIdOrderByPausedOnAsc(morning.getId()))
+            .singleElement().satisfies(p -> assertThat(p.getResumedOn()).isNull());
+
+        admin.updateChain(u, morning.getId(), new HabitChainUpdateRequest().isActive(true));
+        assertThat(pauses.findByChainIdOrderByPausedOnAsc(morning.getId()))
+            .singleElement().satisfies(p -> {
+                assertThat(p.getPausedOn()).isEqualTo(LocalDate.now());
+                assertThat(p.getResumedOn()).isEqualTo(LocalDate.now());
+            });
     }
 
     @Test
@@ -112,6 +172,15 @@ class HabitStreakApiIT extends ApiIntegrationTest {
         e.setHabitDate(d);
         e.setStatus(done ? HabitDayEntity.STATUS_DONE : HabitDayEntity.STATUS_MISSED);
         days.saveAndFlush(e);
+    }
+
+    private void pause(UUID u, HabitChainEntity c, LocalDate from, LocalDate resumed) {
+        HabitChainPauseEntity p = new HabitChainPauseEntity();
+        p.setCreatedBy(u);
+        p.setChainId(c.getId());
+        p.setPausedOn(from);
+        p.setResumedOn(resumed);
+        pauses.saveAndFlush(p);
     }
 
     private static HabitChainStreak byKey(HabitStreaksResponse r, String key) {

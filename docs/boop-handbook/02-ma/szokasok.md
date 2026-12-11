@@ -22,7 +22,8 @@ idejétől, ha az korábbi) az esti lánc kerül előre. Ha még nincs láncod, 
 indítja a varázslót.
 
 **A sorozat megbocsátó:** egy kihagyott nap hét napon belül nem töri meg (megtartja, de nem ad hozzá), a második igen.
-A szünetelő lánc és a kímélő mód napjai nem számítanak, és nem is törnek. Egy nap, amikor meg sem nyitottad az appot,
+A szünetelő lánc és a kímélő mód napjai nem számítanak, és nem is törnek. Szüneteltetés alatt a lánc megtartja a
+sorozatát, és ha újraindítod, onnan folytatódik, ahol abbahagytad. Egy nap, amikor meg sem nyitottad az appot,
 kihagyott napnak számít — éjszaka a szerver lezárja.
 
 **A Szokások szoba** (a kártyáról vagy a Rutin oldal Szokások csempéjéről): nagy körök, a két lánc minden szokása a
