@@ -671,16 +671,70 @@ class SzakertokFeedIT extends ApiIntegrationTest {
     }
 
     @Test
-    void testToday_noWaitingCard_whenCoverageReached() {
+    void testToday_readyCard_whenCoverageReached_tellsWhenTheJobProposes() {
         UUID owner = owner(true);
         claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
         for (int d = 1; d <= 10; d++) {
             sleepLogPopulator.createSleepLog(owner, NOW.minusDays(d), new BigDecimal("7.0"), 6);
         }
+        java.time.ZoneId zone = java.time.ZoneId.of("Europe/Budapest");
 
-        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
-                .noneMatch(c -> c.getKind() == SzakertokCard.KindEnum.WAITING);
+        // after the job time (05:40): it proposes tomorrow morning
+        SzakertokCard ready = feed.today(owner, NOW, NOW.atTime(9, 0).atZone(zone).toInstant()).getCards().getLast();
+        assertThat(ready.getKind()).isEqualTo(SzakertokCard.KindEnum.WAITING);
+        assertThat(ready.getReady()).isTrue();
+        assertThat(ready.getTitle()).isEqualTo("Boop · holnap reggel érkezik");
+        assertThat(ready.getValue()).isEqualTo("Az első kísérlet és jóslat úton van");
+        assertThat(ready.getBody()).isEqualTo(
+                "Holnap reggel 6 óra körül egy szakértő javasol egy kéthetes kísérletet, és tesz egy jóslatot.");
+        assertThat(ready.getDataStatus().getWaiting()).isFalse();
+        // before the job time: this morning
+        SzakertokCard early = feed.today(owner, NOW, NOW.atTime(5, 0).atZone(zone).toInstant()).getCards().getLast();
+        assertThat(early.getTitle()).isEqualTo("Boop · ma reggel érkezik");
+        assertThat(early.getBody()).startsWith("Ma reggel 6 óra körül");
+        // over HTTP it is the last card too, and the page says the data is enough
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards().getLast())
+                .satisfies(c -> assertThat(c.getReady()).isTrue());
         var status = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getDataStatus();
         assertThat(status.getWaiting()).isFalse();
+    }
+
+    @Test
+    void testToday_waitingCardIsNotReady_andNoStatusCard_whenAPredictionIsPending() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        sleepLogPopulator.createSleepLog(owner, NOW.minusDays(1), new BigDecimal("7.0"), 6);
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards().getLast())
+                .satisfies(c -> {
+                    assertThat(c.getKind()).isEqualTo(SzakertokCard.KindEnum.WAITING);
+                    assertThat(c.getReady()).isFalse();
+                });
+
+        predictionPopulator.expert(owner, "szomnologus", "sleep_avg", "lt", "6.5", NOW.plusDays(1));
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+                .noneMatch(c -> c.getKind() == SzakertokCard.KindEnum.WAITING);
+    }
+
+    @Test
+    void testPage_listsPendingThenResolvedPredictions() {
+        UUID owner = ownerWithQuietCouncil();
+        var pending = predictionPopulator.expert(owner, "szomnologus", "sleep_avg", "lt", "6.5", NOW.plusDays(1));
+        var older = predictionPopulator.resolved(owner, "edzo", true, daysAgo(3));
+        var newer = predictionPopulator.resolved(owner, "doki", false, daysAgo(1));
+
+        var list = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getPredictions();
+
+        assertThat(list).extracting("id").containsExactly(pending.getId(), newer.getId(), older.getId());
+        assertThat(list.get(0)).satisfies(p -> {
+            assertThat(p.getStatus()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokPrediction.StatusEnum.PENDING);
+            assertThat(p.getExpertKey()).isEqualTo("szomnologus");
+            assertThat(p.getSentence()).isEqualTo("Holnap kevesebbet alszol.");
+            assertThat(p.getValue()).isEqualTo("< 6,5");
+            assertThat(p.getMetricLabel()).isEqualTo("óra alvás");
+            assertThat(p.getNote()).isEqualTo("Holnapután reggel kiderül.");
+        });
+        assertThat(list.get(1).getStatus()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokPrediction.StatusEnum.MISS);
+        assertThat(list.get(1).getNote()).isEqualTo("mért: 6,1 óra");
+        assertThat(list.get(2).getStatus()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokPrediction.StatusEnum.HIT);
     }
 }
