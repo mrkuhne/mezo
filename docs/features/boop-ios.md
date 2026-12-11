@@ -1517,6 +1517,12 @@ label or body names the night — bed, screen, phone, caffeine, dinner, reading,
 chain's last habit; opens on „Vállalom”); the card then says „Rögzítve · beépült a láncodba” if it was saved, else
 „Rögzítve”. `HabitStore.save` now creates a missing MORNING/EVENING chain before the habit (a first habit or a never-built
 evening chain used to fail with a wrong „no connection” line).
+Both `applyLancaid` and `save` read the server first when the chain is not loaded — the server always seeds `MORNING`/
+`EVENING` chains, so building on an empty `chains` would duplicate them — and `applyLancaid` runs one at a time
+(`lancaidRunning`; Ma hides „Befejezem" meanwhile). Paused habits' readings (`HabitStore.restingMetrics`) are never
+proposed again; changing a running Rutin (`RutinDraft(modifying:)`) sets `lancaid = .skip`, so it leaves his chains alone.
+A „Megtartom" wizard opened while he has a half-done habit draft never saves over or clears it (`keepsDraft`,
+`save(_:clearingDraft:)`). Pausing a chain still resets its streak on the server: follow-up `mezo-r36n9.397`.
 
 ## 3. Architecture & data flow
 
