@@ -2771,5 +2771,15 @@
     ],
     "mi_valtozott": "A hosszú szakértői vélemény már nem csúszik ki a kártyáról: a betű a szöveg hosszához igazodik, a fejléc és a három gomb mindig látszik. A kísérletek és jóslatok már akkor is elindulnak, ha két hétből csak négy napon van mérés (eddig tíz kellett, így semmi nem indult).",
     "verzio": "3.91.1"
+  },
+  "c1321701c": {
+    "cim": "A Drill nem mond többé alaptalan hiányt",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": ["Háttérrendszer"],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": ["mezo-r36n9.378"],
+    "mi_valtozott": "A fegyelem-szakértő csak akkor jelez kihagyott étkezést vagy naplót, ha korábban volt ilyen, a kímélő napokon felírt étkezést is látja, kiegészítőt pedig csak olyan napon számol kihagyottnak, amikor legalább egyet kipipáltál.",
+    "verzio": "3.91.2"
   }
 }
