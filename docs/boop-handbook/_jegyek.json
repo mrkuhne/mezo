@@ -4737,8 +4737,8 @@
   },
   "mezo-r36n9.380": {
     "cim": "Szokások: Reggeli és Esti lánc, varázsló, sorozat",
-    "tipus": "Új funkció",
-    "szakasz": "Szokások",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
     "terulet": [
       "Ma",
       "Terv"
@@ -4749,8 +4749,8 @@
   },
   "mezo-r36n9.397": {
     "cim": "Szokások: a lánc szüneteltetése ne nullázza a sorozatot",
-    "tipus": "Javítás",
-    "szakasz": "Szokások",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
     "terulet": [
       "Ma"
     ],
@@ -4760,12 +4760,34 @@
   },
   "mezo-r36n9.398": {
     "cim": "Szokások: apró csiszolások az átnézés után",
-    "tipus": "Javítás",
-    "szakasz": "Szokások",
+    "tipus": "Apróságok",
+    "szakasz": "Újratervezés",
     "terulet": [
       "Ma"
     ],
     "mit_kapsz": "Apróságok: alapértelmezett ünneplés a megtartott kísérletnél, a „beépült a láncodba” felirat újraindítás után is, pontos szám a „Fejezd be a láncaid” sorban, és az emlékeztető engedélykérése az első lánc után.",
+    "session": "Szokások a Boopba",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.389": {
+    "cim": "Az alvásod csak ritkán jut el a szerverre az Egészség appból",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alvás"
+    ],
+    "mit_kapsz": "Az éjszakáid az Egészség appból minden nap megérkeznek, így az ébredés és a lefekvés szokás is magától kipipálódik.",
+    "session": "Szokások a Boopba",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.392": {
+    "cim": "Értesítés, amikor egy szokás már magától megy",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "Kapsz egy értesítést, amikor Boop szerint egy szokásod beérett, és ráépíthetsz egy újat. A fizetős fejlesztői fiók push-értesítéseivel jön.",
     "session": "Szokások a Boopba",
     "szulo": "mezo-r36n9"
   }
