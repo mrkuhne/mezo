@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "b18df05726f4"
+      "hash": "87d0c4a48a58"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -4912,7 +4912,7 @@
     },
     "jegyek:mezo-r36n9.316": {
       "page_id": "4318968e-752b-8188-88b1-e8fe1eeb5db4",
-      "hash": "849df27254c6"
+      "hash": "b3825ac04cd9"
     },
     "jegyek:mezo-r36n9.315": {
       "page_id": "4318968e-752b-810c-8df5-f52e26ff561e",
@@ -4976,7 +4976,7 @@
     },
     "jegyek:mezo-r36n9.324": {
       "page_id": "4318968e-752b-815a-b59c-ef31d61326cc",
-      "hash": "89dda5ea61ea"
+      "hash": "786fd6450611"
     },
     "jegyek:mezo-r36n9.321": {
       "page_id": "4318968e-752b-8104-9e17-d70815cfcf70",
@@ -5292,7 +5292,7 @@
     },
     "jegyek:mezo-r36n9.347": {
       "page_id": "4328968e-752b-812c-9929-cf21eeb5c4da",
-      "hash": "c135361d36aa"
+      "hash": "985b249772e7"
     },
     "jegyek:mezo-r36n9.349": {
       "page_id": "4328968e-752b-812d-96ba-fa53a4d43565",
@@ -5384,7 +5384,7 @@
     },
     "jegyek:mezo-r36n9.355": {
       "page_id": "4328968e-752b-81c2-9d13-cfe08aa1dad0",
-      "hash": "802bbe8764b2"
+      "hash": "31c3b00676fe"
     },
     "dontesek:d-2026-12-10-egyedi-edzes-epito": {
       "page_id": "4328968e-752b-814a-97da-f470a9b78145",
@@ -5444,7 +5444,7 @@
     },
     "jegyek:mezo-r36n9.361": {
       "page_id": "4328968e-752b-81f2-926a-cf63d750e43f",
-      "hash": "2081d84b3c24"
+      "hash": "7d329a513081"
     },
     "kiadasok:3edcf0927": {
       "page_id": "4328968e-752b-8135-8c1e-e82ec1bfe0a4",
@@ -5664,7 +5664,7 @@
     },
     "jegyek:mezo-r36n9.382": {
       "page_id": "4338968e-752b-8190-8023-c7f8ecac383c",
-      "hash": "a7730faa0422"
+      "hash": "ee21044c9750"
     },
     "dontesek:d-2026-12-11-mult-mindig-keres": {
       "page_id": "4338968e-752b-8137-89db-d876f668cd2e",
@@ -5677,6 +5677,22 @@
     "kiadasok:3ede14a03": {
       "page_id": "4338968e-752b-81aa-ad07-cdbd8fe74d6b",
       "hash": "4ca2e010ec7d"
+    },
+    "jegyek:mezo-r36n9.387": {
+      "page_id": "4338968e-752b-81cc-b200-ee15e3507f55",
+      "hash": "0130f56b3dfc"
+    },
+    "jegyek:mezo-r36n9.384": {
+      "page_id": "4338968e-752b-813a-b818-dd16567faaff",
+      "hash": "1cf7485a5f28"
+    },
+    "kiadasok:b2b357e04": {
+      "page_id": "4338968e-752b-81d1-812b-d5a00a16397a",
+      "hash": "8a3b663a32b1"
+    },
+    "jegyek:mezo-r36n9.386": {
+      "page_id": "4338968e-752b-810e-bbc6-e87693cc9961",
+      "hash": "f903cff1599f"
     }
   }
 }
