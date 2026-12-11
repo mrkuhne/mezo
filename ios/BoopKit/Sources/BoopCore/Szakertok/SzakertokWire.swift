@@ -9,6 +9,7 @@ private extension KeyedDecodingContainer {
     func bool(_ k: Key) -> Bool? { (try? decodeIfPresent(Bool.self, forKey: k)) ?? nil }
     func strings(_ k: Key) -> [String]? { (try? decodeIfPresent([String].self, forKey: k)) ?? nil }
     func bools(_ k: Key) -> [Bool]? { (try? decodeIfPresent([Bool].self, forKey: k)) ?? nil }
+    func dbl(_ k: Key) -> Double? { (try? decodeIfPresent(Double.self, forKey: k)) ?? nil }
 }
 
 /// The experts Boop names. `boop` is Boop's own voice (the quiet fallback, an unknown key).
@@ -133,12 +134,16 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
     public var ask: SzAskData?
     /// A waiting card's per-value coverage.
     public var dataStatus: SzDataStatus?
+    /// WAITING only: enough data — the first experiment and prediction arrive with the next morning job (`value` is the
+    /// headline then). An older server leaves it out (false).
+    public var ready: Bool
 
     public init(kind: SzKind, expertKey: String, answered: Bool = false, claimId: String? = nil, experimentId: String? = nil,
                 predictionId: String? = nil, title: String? = nil, body: String? = nil, value: String? = nil,
                 metricLabel: String? = nil, days: [SzDayState]? = nil, dayIndex: Int? = nil, totalDays: Int? = nil,
                 recent: [Bool]? = nil, total: Int? = nil, hits: Int? = nil, verdict: String? = nil, canExtend: Bool? = nil,
-                ask: SzAskData? = nil, note: String? = nil, dataStatus: SzDataStatus? = nil) {
+                ask: SzAskData? = nil, note: String? = nil, dataStatus: SzDataStatus? = nil, ready: Bool = false) {
+        self.ready = ready
         self.kind = kind; self.expertKey = expertKey; self.answered = answered; self.claimId = claimId
         self.experimentId = experimentId; self.predictionId = predictionId; self.title = title; self.body = body
         self.value = value; self.metricLabel = metricLabel; self.days = days; self.dayIndex = dayIndex
@@ -151,7 +156,7 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
 
     enum Keys: String, CodingKey {
         case kind, expertKey, answered, claimId, experimentId, predictionId, title, body, value, metricLabel, days
-        case dayIndex, totalDays, recent, total, hits, verdict, canExtend, ask, note, dataStatus
+        case dayIndex, totalDays, recent, total, hits, verdict, canExtend, ask, note, dataStatus, ready
     }
 
     /// Throws for a kind this build does not know, so the list reader drops the card.
@@ -167,7 +172,8 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
                   totalDays: c.int(.totalDays), recent: c.bools(.recent), total: c.int(.total), hits: c.int(.hits),
                   verdict: c.str(.verdict), canExtend: c.bool(.canExtend),
                   ask: (try? c.decodeIfPresent(SzAskData.self, forKey: .ask)) ?? nil, note: c.str(.note),
-                  dataStatus: (try? c.decodeIfPresent(SzDataStatus.self, forKey: .dataStatus)) ?? nil)
+                  dataStatus: (try? c.decodeIfPresent(SzDataStatus.self, forKey: .dataStatus)) ?? nil,
+                  ready: c.bool(.ready) ?? false)
     }
 }
 
@@ -245,10 +251,13 @@ public struct SzExperimentData: Codable, Equatable, Sendable, Identifiable {
     public var outcome: String?
     public var decision: String?
     public var canExtend: Bool
+    /// The measured mean on the Igen / Nem days of a closed experiment (nil when too few days were measured).
+    public var yesMean: Double?
+    public var noMean: Double?
     public var expert: SzExpertKey { SzExpertKey(wire: expertKey) }
     enum Keys: String, CodingKey {
         case id, expertKey, title, hypothesis, askText, metricLabel, status, dayIndex, totalDays, days, verdict, outcome
-        case decision, canExtend
+        case decision, canExtend, yesMean, noMean
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -262,13 +271,47 @@ public struct SzExperimentData: Codable, Equatable, Sendable, Identifiable {
         days = (c.strings(.days) ?? []).map { SzDayState(rawValue: $0) ?? .future }
         verdict = c.str(.verdict); outcome = c.str(.outcome); decision = c.str(.decision)
         canExtend = c.bool(.canExtend) ?? false
+        yesMean = c.dbl(.yesMean); noMean = c.dbl(.noMean)
     }
     public init(id: String, expertKey: String, title: String, totalDays: Int = 14, days: [SzDayState] = [],
                 metricLabel: String? = nil, status: String? = nil, dayIndex: Int? = nil, verdict: String? = nil,
-                outcome: String? = nil, decision: String? = nil, canExtend: Bool = false) {
+                outcome: String? = nil, decision: String? = nil, canExtend: Bool = false, yesMean: Double? = nil,
+                noMean: Double? = nil) {
+        self.yesMean = yesMean; self.noMean = noMean
         self.id = id; self.expertKey = expertKey; self.title = title; self.totalDays = totalDays; self.days = days
         self.metricLabel = metricLabel; self.status = status; self.dayIndex = dayIndex; self.verdict = verdict
         self.outcome = outcome; self.decision = decision; self.canExtend = canExtend
+    }
+}
+
+/// One expert prediction as the page lists it (`SzakertokPrediction`): pending ones first, then the resolved ones.
+public struct SzPredictionData: Codable, Equatable, Sendable, Identifiable {
+    public enum Status: String, Codable, Sendable { case pending, hit, miss }
+    public var id: String
+    public var expertKey: String
+    public var status: Status
+    public var sentence: String?
+    /// The threshold, „< 6,5”.
+    public var value: String?
+    /// What the threshold counts, „óra alvás”.
+    public var metricLabel: String?
+    /// Pending: when it turns out; resolved: what was measured.
+    public var note: String?
+    public var expert: SzExpertKey { SzExpertKey(wire: expertKey) }
+    public init(id: String, expertKey: String, status: Status, sentence: String? = nil, value: String? = nil,
+                metricLabel: String? = nil, note: String? = nil) {
+        self.id = id; self.expertKey = expertKey; self.status = status; self.sentence = sentence; self.value = value
+        self.metricLabel = metricLabel; self.note = note
+    }
+    enum Keys: String, CodingKey { case id, expertKey, status, sentence, value, metricLabel, note }
+    /// Throws for a missing id or an unknown status, so the list reader drops the item.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let id = c.str(.id), let status = c.str(.status).flatMap(Status.init(rawValue:)) else {
+            throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "prediction without id or status")
+        }
+        self.init(id: id, expertKey: c.str(.expertKey) ?? "boop", status: status, sentence: c.str(.sentence),
+                  value: c.str(.value), metricLabel: c.str(.metricLabel), note: c.str(.note))
     }
 }
 
@@ -283,15 +326,18 @@ public struct SzakertokPageData: Codable, Equatable, Sendable {
     public var opinions: [SzOpinionData]
     /// How much measured data the experiments and predictions have; nil from an older server.
     public var dataStatus: SzDataStatus?
+    /// Pending predictions, then the last resolved ones; empty from an older server.
+    public var predictions: [SzPredictionData]
 
     public init(available: Bool = false, experts: [String] = [], opinionCount: Int = 0, running: SzExperimentData? = nil,
                 closed: [SzExperimentData] = [], records: [SzRecordData] = [], opinions: [SzOpinionData] = [],
-                dataStatus: SzDataStatus? = nil) {
+                dataStatus: SzDataStatus? = nil, predictions: [SzPredictionData] = []) {
+        self.predictions = predictions
         self.available = available; self.experts = experts; self.opinionCount = opinionCount; self.running = running
         self.closed = closed; self.records = records; self.opinions = opinions; self.dataStatus = dataStatus
     }
 
-    enum Keys: String, CodingKey { case available, experts, opinionCount, running, closed, records, opinions, dataStatus }
+    enum Keys: String, CodingKey { case available, experts, opinionCount, running, closed, records, opinions, dataStatus, predictions }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         self.init(available: c.bool(.available) ?? false, experts: c.strings(.experts) ?? [],
@@ -300,7 +346,8 @@ public struct SzakertokPageData: Codable, Equatable, Sendable {
                   closed: (try? c.decodeIfPresent(LenientList<SzExperimentData>.self, forKey: .closed))??.items ?? [],
                   records: (try? c.decodeIfPresent(LenientList<SzRecordData>.self, forKey: .records))??.items ?? [],
                   opinions: (try? c.decodeIfPresent(LenientList<SzOpinionData>.self, forKey: .opinions))??.items ?? [],
-                  dataStatus: (try? c.decodeIfPresent(SzDataStatus.self, forKey: .dataStatus)) ?? nil)
+                  dataStatus: (try? c.decodeIfPresent(SzDataStatus.self, forKey: .dataStatus)) ?? nil,
+                  predictions: (try? c.decodeIfPresent(LenientList<SzPredictionData>.self, forKey: .predictions))??.items ?? [])
     }
 }
 

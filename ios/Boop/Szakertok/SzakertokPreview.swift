@@ -4,9 +4,10 @@ import HTTPTypes
 import OpenAPIRuntime
 
 // Fixture answers for Boop szakértői (mezo-r36n9.362). Invented data, „például” only. Launch:
-// `-preview shell -szakertok confirm|confirmlong|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin|predictionnew|predictionhit|predictionmiss|scoreboard|waiting`
-// (+ `-szakertokPage YES` opens the page, `-szakertokScroll futo|lezart|velemeny|merleg`). The default is the open
-// question. The experiment states answer the tick, the measurement and the decision like the server does.
+// `-preview shell -szakertok confirm|confirmlong|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin|predictionnew|predictionhit|predictionmiss|scoreboard|waiting|ready|rich|pageempty`
+// (+ `-szakertokPage YES` opens the page, `-szakertokScroll futo|joslat|merleg|velemeny`). The default is the open
+// question. `rich` fills every page section (running + closed experiments, pending and resolved predictions, records,
+// a long opinion); `pageempty` is an available page with nothing in it yet (every section's calm card). The experiment states answer the tick, the measurement and the decision like the server does.
 
 enum SzakertokPreview {
     static let ops: Set<String> = ["getSzakertokToday", "getSzakertokPage", "submitCharacterClaimFeedback",
@@ -21,7 +22,14 @@ enum SzakertokPreview {
 
     static var state: String { UserDefaults.standard.string(forKey: "szakertok") ?? "confirm" }
 
-    private static var opinions: [(id: String, expert: String, text: String)] { state == "confirmlong" ? [longOpinion] + baseOpinions.dropFirst() : baseOpinions }
+    private static var opinions: [(id: String, expert: String, text: String)] {
+        switch state {
+        case "confirmlong": [longOpinion] + baseOpinions.dropFirst()
+        case "rich": baseOpinions + [longOpinion, ("c-edzo-2", "edzo", "Pihenőnap után rendre több ismétlést csinálsz.")]
+        case "pageempty": []
+        default: baseOpinions
+        }
+    }
 
     /// A real-length opinion (150+ characters) — the phone walk 2026-12-11 showed these overflowing the card.
     private static let longOpinion = (id: "c-pszichologus-long", expert: "pszichologus", text: "A hét eleji reggeleken a fáradtság láthatóan rányomja a bélyegét az egész napodra, és ilyenkor a naplódban is gyakrabban írsz feszültségről, mint a hét többi napján.")
@@ -49,12 +57,23 @@ enum SzakertokPreview {
                 if state == "waiting" {
                     return json(["available": true, "day": today, "cards": [waitingCard]])
                 }
+                if state == "ready" {
+                    let first = opinions[0]
+                    return json(["available": true, "day": today, "cards": [[
+                        "kind": "CONFIRM", "expertKey": first.expert, "claimId": first.id, "answered": answered.contains(first.id),
+                        "title": "Boop · a Táplálkozód szerint", "body": first.text] as [String: Any], readyCard]])
+                }
+                if state == "pageempty" {
+                    return json(["available": true, "day": today, "cards": [[
+                        "kind": "RECORD", "expertKey": "boop", "answered": false, "title": "Hét szakértő figyel rád",
+                        "body": "0 véleményük van rólad"] as [String: Any]]])
+                }
                 if state == "record" {
                     return json(["available": true, "day": today, "cards": [[
                         "kind": "RECORD", "expertKey": "boop", "answered": false, "title": "Hét szakértő figyel rád",
                         "body": "\(remaining.count) véleményük van rólad"] as [String: Any]]])
                 }
-                if state.hasPrefix("tick") || state.hasPrefix("offer") || state.hasPrefix("result") {
+                if state.hasPrefix("tick") || state.hasPrefix("offer") || state.hasPrefix("result") || state == "rich" {
                     return json(["available": true, "day": today, "cards": experimentCards()])
                 }
                 if state.hasPrefix("prediction") || state == "scoreboard" {
@@ -70,10 +89,13 @@ enum SzakertokPreview {
                     return json(["available": false, "experts": [], "opinionCount": 0, "closed": [], "records": [], "opinions": []])
                 }
                 var page: [String: Any] = ["available": true, "experts": SzakertokPreview.opinions.map(\.expert),
-                                           "opinionCount": remaining.count, "closed": closedExperiments, "records": pageRecords,
+                                           "opinionCount": remaining.count,
+                                           "closed": state == "pageempty" ? [] : closedExperiments, "records": pageRecords,
+                                           "predictions": pagePredictions,
                              "opinions": remaining.map { ["claimId": $0.id, "expertKey": $0.expert, "text": $0.text] }]
                 if state == "waiting" { page["dataStatus"] = waitingStatus }
-                if state.hasPrefix("tick") {
+                if state == "ready" { page["dataStatus"] = readyStatus }
+                if state.hasPrefix("tick") || state == "rich" {
                     page["running"] = ["id": "e-1", "expertKey": "szomnologus", "title": "Képernyő nélkül 22:30 után",
                                        "metricLabel": "alvásminőség", "status": "active", "dayIndex": 6, "totalDays": 14,
                                        "days": days(ticked: ticked)] as [String: Any]
@@ -93,6 +115,39 @@ enum SzakertokPreview {
                 return json(["id": id])
             }
         }
+    }
+
+    private static var readyStatus: [String: Any] { [
+        "needed": 4, "waiting": false,
+        "metrics": [["key": "sleep_avg", "label": "alvás", "covered": 4],
+                    ["key": "sleep_quality", "label": "alvásminőség", "covered": 4],
+                    ["key": "energy", "label": "energia", "covered": 1]]] }
+
+    /// Enough data, nothing proposed yet: the 05:40 job brings the first experiment and prediction tomorrow morning.
+    private static var readyCard: [String: Any] {
+        ["kind": "WAITING", "expertKey": "boop", "answered": false, "ready": true, "title": "Boop · holnap reggel érkezik",
+         "value": "Az első kísérlet és jóslat úton van",
+         "body": "Holnap reggel 6 óra körül egy szakértő javasol egy kéthetes kísérletet, és tesz egy jóslatot.",
+         "dataStatus": readyStatus]
+    }
+
+    /// The page's predictions: pending first (soonest deadline), then the resolved ones (newest first).
+    private static var pagePredictions: [[String: Any]] {
+        guard state.hasPrefix("prediction") || state == "scoreboard" || state == "rich" else { return [] }
+        return [
+            ["id": "p-1", "expertKey": "edzo", "status": "pending",
+             "sentence": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
+             "value": "< 6", "metricLabel": "óra alvás", "note": "Holnapután reggel kiderül."],
+            ["id": "p-3", "expertKey": "szomnologus", "status": "pending",
+             "sentence": "A hétvégén legalább fél órával tovább alszol.", "value": "> 7,5", "metricLabel": "óra alvás",
+             "note": "december 15-én reggel kiderül."],
+            ["id": "p-2", "expertKey": "doki", "status": "hit",
+             "sentence": "A nehéz edzés utáni reggelen fáradtabbnak érzed magad.", "value": "< 6", "metricLabel": "energia",
+             "note": "mért: 5,0"],
+            ["id": "p-4", "expertKey": "pszichologus", "status": "miss",
+             "sentence": "A barátokkal töltött este után jobb lesz a kedved.", "value": "> 7", "metricLabel": "energia",
+             "note": "mért: 6,2"],
+        ]
     }
 
     private static var waitingStatus: [String: Any] { [
@@ -116,7 +171,7 @@ enum SzakertokPreview {
 
     /// Each expert's record on the page: one with ten or more (percentage), one with five, one with two.
     private static var pageRecords: [[String: Any]] {
-        guard state.hasPrefix("prediction") || state == "scoreboard" else { return [] }
+        guard state.hasPrefix("prediction") || state == "scoreboard" || state == "rich" else { return [] }
         return [
             ["expertKey": "edzo", "total": 12, "hits": 9, "percent": 75,
              "recent": [true, true, false, true, true, true, false, true, true, true]],
@@ -147,10 +202,10 @@ enum SzakertokPreview {
 
     private static var closedExperiments: [[String: Any]] { [
         ["id": "e-c1", "expertKey": "szomnologus", "title": "Képernyő nélkül 22:30 után", "status": "completed",
-         "totalDays": 14, "verdict": "better", "decision": "kept",
+         "totalDays": 14, "verdict": "better", "decision": "kept", "yesMean": 7.4, "noMean": 6.6,
          "outcome": "A te adataidban az Igen napokon alvásminőség átlag 7,4 volt, a Nem napokon 6,6."],
         ["id": "e-c2", "expertKey": "edzo", "title": "Reggeli séta edzés előtt", "status": "completed", "totalDays": 14,
-         "verdict": "same", "decision": "dropped",
+         "verdict": "same", "decision": "dropped", "yesMean": 6.1, "noMean": 6.0,
          "outcome": "A te adataidban az Igen napokon energia átlag 6,1 volt, a Nem napokon 6,0."],
     ] }
 
