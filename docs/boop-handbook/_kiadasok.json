@@ -3037,5 +3037,18 @@
       "mezo-r36n9.401"
     ],
     "mi_valtozott": "A „Figyeljük” most eljut Boophoz: tovább teszteli a mintát, és ha elég sokszor igaz, magától megtartja. A figyelt minták nem jönnek vissza kérdésként, „A heted” oldalon a Figyelem polcon látod őket. Hetente 3 új minta jön, a többi gombnyomásra elérhető."
+  },
+  "2b662393f": {
+    "cim": "Kompakt Szakértők kártya, új sorrend a Ma oldalon",
+    "datum": "2026-12-11",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.400"
+    ],
+    "mi_valtozott": "A Szakértők a Szokásokhoz hasonló kis kártya lett: felül a futó kísérlet gyűrűje, alatta egy „Most jön” sor a nap legfontosabb teendőjével (a tegnap esti kérdésre ott helyben Igen / Nem), a többi kártya a „+N további ma” mögött. A Ma oldal napi fontossági sorrendben jön: Boop, Heti tanulás, A mai napod, Szokások, Rutin, Szakértők, Idővonal."
   }
 }
