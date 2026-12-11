@@ -93,10 +93,10 @@ struct MaBoopScene: View {
     }
 }
 
-// MARK: - Rutin as a full-width scene (owner 2026-12-10: „a rutin izgalmas”)
+// MARK: - Rutin (owner 2026-12-10: „a rutin izgalmas”; a painted card since 2026-12-11, mezo-r36n9.400)
 
-/// The running Rutin as a scene of its own: no card, a green band edge to edge, the name big, the weeks as a
-/// segmented road, the weight curve with its target, and the three pillars as big figures.
+/// The running Rutin as a painted card (`MaPaintedCard`, green): the name big, the weeks as a segmented road, the
+/// weight curve with its target, and the three pillars as big figures.
 struct MaRutinScene: View {
     let overview: EvadOverview
     let tap: () -> Void
@@ -104,15 +104,18 @@ struct MaRutinScene: View {
     var body: some View {
         let h = overview.head, p = overview.pillars
         Button(action: tap) {
-            VStack(alignment: .leading, spacing: 20) {
-                HStack {
-                    Text("RUTIN · \(h.week). HÉT / \(h.weeks)").font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(VK.regen2)
-                    Spacer()
-                    Image(systemName: "arrow.right").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                        .frame(width: 40, height: 40).background(VK.fg.opacity(0.10), in: .circle)
+            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ground: {
+                LinearGradient(colors: [VK.regen.opacity(0.55), VK.alvas.opacity(0.22), VK.ground.opacity(0.9)],
+                               startPoint: .topTrailing, endPoint: .bottomLeading)
+            }) {
+                HStack(spacing: 8) {
+                    MaChip(text: "Rutin")
+                    MaChip(text: "\(h.week). hét / \(h.weeks)", tint: VK.regen2)
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                    Spacer(minLength: 0)
                 }
-                Text(h.title).font(.system(size: 40, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(h.title).font(.system(size: 34, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 80)
                 weeks(h.week, h.weeks)
                 weightCurve
                 HStack(alignment: .top, spacing: 0) {
@@ -120,17 +123,6 @@ struct MaRutinScene: View {
                     figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "kaja-ikon-bed")
                     figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell")
                 }
-            }
-            .padding(.horizontal, 24).padding(.vertical, 30)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                LinearGradient(colors: [VK.regen.opacity(0.0), VK.regen.opacity(0.30), VK.alvas.opacity(0.14), VK.regen.opacity(0.0)],
-                               startPoint: .top, endPoint: .bottom)
-                    .overlay(alignment: .topTrailing) {
-                        Circle().fill(VK.regen2.opacity(0.20)).frame(width: 280).blur(radius: 80).offset(x: 90, y: 30)
-                    }
-                    .padding(.vertical, -20)
-                    .vkSceneFade()
             }
             .contentShape(Rectangle())
         }

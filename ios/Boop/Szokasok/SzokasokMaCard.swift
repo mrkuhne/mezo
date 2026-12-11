@@ -57,14 +57,14 @@ struct SzokasokMaCard: View {
         return VStack(alignment: .leading, spacing: 14) {
             Button(action: onOpenRoom) {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text("Szokások").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    HStack(spacing: 8) {
+                        MaChip(text: "Szokások")
                         if store.phase == .offline {
                             Text("nincs net").font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
                                 .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(VK.track))
                         }
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                        Spacer(minLength: 0)
                     }
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 12) {
@@ -96,7 +96,7 @@ struct SzokasokMaCard: View {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2)
             }
         }
-        .padding(16).background { VKGlass() }.vkTint(hue.color, strength: 0.12)
+        .maPainted(hue.color, art: "kaja-\(hue.art)")   // the Ma painted card (mezo-r36n9.400)
         .sensoryFeedback(.success, trigger: lead?.isComplete == true)
     }
 
@@ -194,7 +194,7 @@ struct SzokasokMaCard: View {
                 Spacer()
                 Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
             }
-            .padding(16).background { VKGlass() }.vkTint(VK.terheles, strength: 0.14)
+            .maPainted(VK.terheles, art: nil)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -6,15 +6,17 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B8]
-osszefoglalo: A Ma oldalon egy kompakt Szakértők kártya kérdez a rólad szóló véleményekről és kéthetes kísérletet javasol napi pipával — a jóslat még hátravan.
+osszefoglalo: A Ma oldalon egy festett Szakértők kártya kérdez a rólad szóló véleményekről és kéthetes kísérletet javasol napi pipával — a jóslat még hátravan.
 ---
 
 ## Mit csinál
-A Ma oldalon, a Rutin alatt egy kompakt **Szakértők** kártya áll (2026-12-11, a Szokások kártya mintájára; előtte egy
-nagy, lapozós kártyasor volt). Felül a futó kísérlet gyűrűje („6. nap a 14-ből”) és, ha van, a jóslatok találati
-pöttyei; erre koppintva nyílik Boop szakértői oldala. Alatta egy **„Most jön”** sor a nap legfontosabb kártyájával:
-előbb a tegnap esti kísérleti kérdés (**Igen / Nem** ott helyben), aztán egy lezárult kísérlet döntése, egy vélemény
-megerősítése, egy új próba ajánlata; ha mindenre válaszoltál, a legfrissebb hír. A **„+N további ma”** sor egy lapot
+A Ma oldalon, a Rutin alatt egy **Szakértők** kártya áll (2026-12-11; előtte egy nagy, lapozós kártyasor volt). A Ma
+oldal többi festett kártyájának formáját viseli: a soros szakértő festett égboltja, jobb felül a fényes ikonja, bal
+felül „SZAKÉRTŐK” és a szakértő nevének címkéje (erre koppintva nyílik Boop szakértői oldala). Nagy, talpas betűs
+címként a nap egyetlen teendője áll: előbb a tegnap esti kísérleti kérdés (**Igen / Nem** ott helyben), aztán egy
+lezárult kísérlet döntése, egy vélemény megerősítése, egy új próba ajánlata; ha mindenre válaszoltál, a legfrissebb
+hír. Alatta egy kis grafika: a futó kísérlet 14 napja pöttyökkel („6. nap a 14-ből”), különben a jóslatok találati
+pöttyei vagy a hét szakértő gömbje. A **„+N további ma”** sor egy lapot
 nyit a mai összes kártyával, ugyanazokkal a gombokkal, mint eddig. Boop beszél, és megnevezi, melyik szakértő szerint
 igaz valami rólad („Boop · a Táplálkozód szerint”). Mind a **hét szakértőnek** saját festett égboltja és saját fényes
 tárgya van.

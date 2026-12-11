@@ -19,7 +19,8 @@ pipálod.
 meg a lánc egymás után, és a hét napjai pöttyökkel. Alatta a **„Most jön”** sor: a lánc következő szokása egy
 „Rögzítem” vagy pipa gombbal. Ha egy lánc ma teljes, kis ünneplés jár. Este 18 órától (vagy az esti emlékeztetőd
 idejétől, ha az korábbi) az esti lánc kerül előre. Ha még nincs láncod, a kártya „Építsd fel a reggeli láncod” gombbal
-indítja a varázslót.
+indítja a varázslót. A kártya a Ma oldal festett kártyáinak formáját viseli (2026-12-11): a soros lánc színe
+(reggel narancs, este lila), bal felül „SZOKÁSOK” címke, jobb felül a felkelő nap vagy az esti ég fényes ikonja.
 
 **A sorozat megbocsátó:** egy kihagyott nap hét napon belül nem töri meg (megtartja, de nem ad hozzá), a második igen.
 A szünetelő lánc és a kímélő mód napjai nem számítanak, és nem is törnek. Szüneteltetés alatt a lánc megtartja a

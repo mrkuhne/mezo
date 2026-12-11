@@ -32,9 +32,10 @@ struct SzMaDigest {
     }
 }
 
-/// Ma's Szakértők card (mezo-r36n9.400), built like the Szokások card: the head and a two-half summary (the running
-/// experiment's ring · the prediction record) open the experts' page; one „Most jön” row carries the day's most
-/// important card with its button; „+N további ma” opens all of today's cards.
+/// Ma's Szakértők card (mezo-r36n9.400, owner 2026-12-11): a painted card (`MaPaintedCard`) in the leading expert's
+/// sky with its glossy object in the corner, the day's one card as a big headline with its mini graphic (the experiment's 14 days, or the
+/// prediction record, or the council) and its button. The arrow opens the experts' page; „+N további ma” opens all of
+/// today's cards.
 struct SzakertokMaCard: View {
     let cards: [SzCardData]
     let errorLine: String?
@@ -45,23 +46,39 @@ struct SzakertokMaCard: View {
 
     var body: some View {
         let d = SzMaDigest(cards)
-        let hue = (d.lead ?? d.experiment)?.expert ?? .boop
-        VStack(alignment: .leading, spacing: 14) {
+        let e = (d.lead ?? d.experiment)?.expert ?? .boop
+        MaPaintedCard(art: e.art, glow: e.hue, ground: { sky(e) }) {
             Button(action: onOpenPage) {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text("Szakértők").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
-                    }
-                    summary(d)
+                HStack(spacing: 8) {
+                    MaChip(text: "Szakértők")
+                    if e != .boop { MaChip(text: e.name, tint: e.light) }
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                    Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
             .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
-
-            if let lead = d.lead { leadRow(lead, allAnswered: d.allAnswered) }
+            if let lead = d.lead {
+                let t = Self.copy(lead, allAnswered: d.allAnswered)
+                Button(action: onOpenToday) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(t.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        Text(t.text).font(.system(size: 30, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
+                            .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
+                    }
+                    .padding(.trailing, 92)   // clear of the glossy object
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHint("Megnyitja a szakértők mai kártyáit")
+            }
+            graphic(d, expert: e)
+            if let lead = d.lead { actions(lead) }
             if d.more > 0 {
                 Button(action: onOpenToday) {
                     HStack(spacing: 6) {
@@ -69,130 +86,74 @@ struct SzakertokMaCard: View {
                         Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink3)
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 4).contentShape(Rectangle())
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")
             }
             if let errorLine { Text(errorLine).font(.footnote).foregroundStyle(VK.ink2) }
         }
-        .padding(16).background { VKGlass() }.vkTint(hue.hue, strength: 0.12)
     }
 
-    // MARK: Summary
+    /// The expert's painted mesh sky with a glow under the glossy object.
+    private func sky(_ e: SzExpertKey) -> some View {
+        ZStack(alignment: .topTrailing) {
+            MeshGradient(width: 3, height: 3, points: [
+                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
+            ], colors: e.sky)
+            Circle().fill(e.hue.opacity(0.35)).frame(width: 220).blur(radius: 60).offset(x: 60, y: -20)
+        }
+    }
 
-    @ViewBuilder private func summary(_ d: SzMaDigest) -> some View {
-        ViewThatFits(in: .horizontal) {
+    /// The scene's mini graphic: the running experiment's days, else the prediction record, else the council.
+    @ViewBuilder private func graphic(_ d: SzMaDigest, expert: SzExpertKey) -> some View {
+        if let c = d.experiment, let days = c.days, let n = c.dayIndex {
+            VStack(alignment: .leading, spacing: 8) {
+                SzDayDots(days: days, expert: c.expert, size: 13)
+                Text("\(c.title ?? "Kísérlet") · \(n). nap a \(szBol(c.totalDays ?? days.count))")
+                    .font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+        } else if let r = d.record {
             HStack(spacing: 12) {
-                experimentHalf(d.experiment)
-                if let r = d.record {
-                    Rectangle().fill(VK.hairline).frame(width: 1, height: 60)
-                    recordHalf(r, expert: d.lead?.expert ?? .boop)
-                }
+                SzHitDots(recent: r, expert: expert, size: 13)
+                Text("Jóslatok: \(szRecordLine(r)) bejött").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
             }
-            VStack(alignment: .leading, spacing: 12) {
-                experimentHalf(d.experiment)
-                if let r = d.record { recordHalf(r, expert: d.lead?.expert ?? .boop) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Jóslatok: \(szRecordLabel(r))")
+        } else {
+            HStack(spacing: -8) {
+                ForEach(SzExpertKey.council) { SzExpertOrb(expert: $0, size: 32).shadow(color: $0.hue.opacity(0.5), radius: 6) }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Hét szakértő figyel rád")
         }
-    }
-
-    @ViewBuilder private func experimentHalf(_ c: SzCardData?) -> some View {
-        HStack(spacing: 10) {
-            if let c, let n = c.dayIndex {
-                let total = c.totalDays ?? 14
-                let done = c.days?.filter { $0 == .done }.count ?? max(n - 1, 0)
-                SzRing(total: total, done: min(done, total), hue: c.expert.light, size: 52, line: 6, label: "\(n)")
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(c.title ?? "Kísérlet").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                        .lineLimit(2).minimumScaleFactor(0.8)
-                    Text("Kísérlet · \(n). nap a \(szBol(total))").font(.caption).foregroundStyle(VK.ink2)
-                }
-            } else {
-                HStack(spacing: -10) {
-                    ForEach(SzExpertKey.council.prefix(4)) { SzExpertOrb(expert: $0, size: 28) }
-                }
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Hét szakértő figyel").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                    Text("Most nincs futó kísérlet").font(.caption).foregroundStyle(VK.ink2)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func recordHalf(_ recent: [Bool], expert: SzExpertKey) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Jóslatok").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-            SzHitDots(recent: recent, expert: expert, size: 11)
-            Text(szRecordLine(recent) + " bejött").font(.caption).foregroundStyle(VK.ink2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Jóslatok: \(szRecordLabel(recent))")
-    }
-
-    // MARK: Most jön
-
-    private func leadRow(_ c: SzCardData, allAnswered: Bool) -> some View {
-        let t = Self.copy(c, allAnswered: allAnswered)
-        return HStack(spacing: 12) {
-            Button(action: onOpenToday) {
-                HStack(spacing: 12) {
-                    SzExpertOrb(expert: c.expert, size: 38).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(t.label).font(.caption.weight(.semibold)).foregroundStyle(c.expert.light)
-                        Text(t.text).font(.headline).foregroundStyle(VK.ink)
-                            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 4)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint("Megnyitja a szakértők mai kártyáit")
-            actions(c)
-        }
-        .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
     }
 
     @ViewBuilder private func actions(_ c: SzCardData) -> some View {
         switch c.kind {
         case .tick where !c.answered:
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { tickPills }
-                VStack(spacing: 8) { tickPills }
+                HStack(spacing: 10) { wide("Igen", primary: true) { onTick(true) }; wide("Nem", primary: false) { onTick(false) } }
+                VStack(spacing: 10) { wide("Igen", primary: true) { onTick(true) }; wide("Nem", primary: false) { onTick(false) } }
             }
-        case .tick: pill("Rögzítem", hue: c.expert, action: onOpenToday)        // the missing measurement
-        case .experimentResult where !c.answered: pill("Döntök", hue: c.expert, action: onOpenToday)
-        case .confirm where !c.answered: pill("Válaszolok", hue: c.expert, action: onOpenToday)
-        case .experimentOffer where !c.answered: pill("Megnézem", hue: c.expert, action: onOpenToday)
-        case .waiting where !c.ready: if let onCheckin { pill("Kitöltöm", hue: c.expert, action: onCheckin) }
+        case .tick: wide("Rögzítem a mérést", primary: true, action: onOpenToday)
+        case .experimentResult where !c.answered: wide("Döntök", primary: true, action: onOpenToday)
+        case .confirm where !c.answered: wide("Válaszolok", primary: true, action: onOpenToday)
+        case .experimentOffer where !c.answered: wide("Megnézem a próbát", primary: true, action: onOpenToday)
+        case .waiting where !c.ready: if let onCheckin { wide("Reggeli kérdés kitöltése", primary: true, action: onCheckin) }
         default: EmptyView()
         }
     }
 
-    @ViewBuilder private var tickPills: some View {
-        pill("Igen", hue: SzMaDigest(cards).lead?.expert ?? .boop) { onTick(true) }
-            .accessibilityHint("A tegnap estét késznek jelöli")
-        Button { onTick(false) } label: {
-            Text("Nem").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                .padding(.horizontal, 14).padding(.vertical, 10).background(Capsule().fill(Color.black.opacity(0.22)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("A tegnap estét kihagyottnak jelöli")
-    }
-
-    private func pill(_ title: String, hue: SzExpertKey, action: @escaping () -> Void) -> some View {
+    private func wide(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ground)
-                .padding(.horizontal, 14).padding(.vertical, 10).background(Capsule().fill(hue.light))
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(primary ? VK.ground : VK.ink)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Capsule().fill(primary ? AnyShapeStyle(VK.fg) : AnyShapeStyle(Color.black.opacity(0.25))))
+                .contentShape(.capsule)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
     }
 
     /// The small label and the one sentence of the „Most jön” row, per card kind.
@@ -201,11 +162,11 @@ struct SzakertokMaCard: View {
         let yours = e.yours.prefix(1).uppercased() + e.yours.dropFirst()
         switch c.kind {
         case .tick where c.answered:
-            return ("Kísérlet · \(e.name)", c.ask?.label ?? "Még egy mérés hiányzik")
+            return ("Kísérlet · egy mérés hiányzik", c.ask?.label ?? "Még egy mérés hiányzik")
         case .tick:
-            return ("Most jön · \(e.name)", c.body ?? c.title ?? "Megcsináltad tegnap este?")
+            return ("Most jön · kísérlet", c.body ?? c.title ?? "Megcsináltad tegnap este?")
         case .experimentResult:
-            return ("Kísérlet kész · \(e.name)", c.answered ? "Rögzítve" : (c.title ?? c.body ?? "Megvan az eredmény"))
+            return ("Kísérlet kész", c.answered ? "Rögzítve" : (c.title ?? c.body ?? "Megvan az eredmény"))
         case .confirm:
             return ("\(yours) szerint", c.answered ? "Rögzítve" : "„\(c.body ?? "")”")
         case .experimentOffer:

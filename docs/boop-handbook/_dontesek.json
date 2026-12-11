@@ -3623,5 +3623,17 @@
     "valasztas": "Minden statisztikai minta rendes mondatot kap arról, mit mutatott az adat és mennyire, alatta egy sort arról, miért érdemes figyelni. A már meglévő mintákat és a belőlük lett tényeket is átírjuk; amit te magad átírtál, az marad.",
     "miert": "A nyilas cím nem mond semmit. A tulajdonos: „ez nem mond semmit a usernek. hogy kerülnek akkor még ide?”, majd: „Mondatokra cseréld”.",
     "kovetkezmeny": "Az új minták azonnal mondatként jönnek. A régiek egyszeri átírást kapnak (a tulajdonos külön jóváhagyásával), és egy ellenőrzés figyeli, hogy nyilas cím többé ne kerülhessen ki."
+  },
+  "d-2026-12-11-ma-festett-kartyak": {
+    "cim": "Ma oldal: Boop a hős, minden más festett kártya",
+    "datum": "2026-12-11",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Boop üzenete az egyetlen nyitott jelenet; a Szokások, a Rutin és a Szakértők a Heti tanulás formáját kapja (festett kártya, sötét címke, saját fényes ikon). Az Idővonal üveglista marad.",
+    "miert": "A tulajdonos: „nem zavaró, hogy nagyon eltérő kártya designok vannak most a Ma oldalon?” — három különböző forma volt, a Rutin és a Szakértők jelenet összefolyt. Választása: „legyen az A”.",
+    "kovetkezmeny": "Egységes, nyugodt oldal; minden blokk a saját színéről ismerhető fel. A Rutin már nem teljes szélességű jelenet."
   }
 }
