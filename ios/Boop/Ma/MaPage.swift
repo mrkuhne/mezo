@@ -32,6 +32,7 @@ struct MaPage: View {
     @Environment(SzakertokStore.self) private var szakertok: SzakertokStore?
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @State private var szokasokRoom = false
+    @State private var szokasWizard: SzWizardLaunch?
     /// The Rutin wizard and page (mezo-r36n9.317), behind `RutinFeature.enabled`.
     @State private var rutinLaunch: RutinLaunch?
     @State private var rutinPage = false
@@ -88,6 +89,14 @@ struct MaPage: View {
         .task(id: aHeted != nil) { await aHeted?.load() }
         .task(id: szakertok != nil) { await szakertok?.load() }
         .task(id: szokasok != nil) { if SzokasokFeature.enabled { await szokasok?.refresh() } }
+        .fullScreenCover(item: $szokasWizard) { l in
+            if let szokasok { SzokasVarazslo(store: szokasok, draft: l.draft) { szokasWizard = nil } }
+        }
+        .onChange(of: RitmusRouter.shared.szokasokChain, initial: true) { _, chain in
+            guard chain != nil else { return }
+            RitmusRouter.shared.szokasokChain = nil
+            if szokasok != nil { szokasokRoom = true }
+        }
         .navigationDestination(isPresented: $szokasokRoom) {
             if let szokasok { SzokasokRoom(store: szokasok, onOpenLog: { onRoom($0.room) }).vkPage() }
         }   // decides whether the Szakértők row exists at all
@@ -232,8 +241,8 @@ struct MaPage: View {
             if let szakertok { SzakertokRow(store: szakertok).id("szakertok") }
         case .szokasok:
             if let szokasok {
-                // the wizard arrives in S2; until then the empty card opens the room too
-                SzokasokMaCard(store: szokasok, onOpenRoom: { szokasokRoom = true }, onOpenWizard: { szokasokRoom = true },
+                SzokasokMaCard(store: szokasok, onOpenRoom: { szokasokRoom = true },
+                               onOpenWizard: { szokasWizard = SzWizardLaunch.new(szokasok) },
                                onOpenLog: { onRoom($0.room) })
                     .id("szokasok")
             }

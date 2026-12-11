@@ -26,7 +26,7 @@ struct SzokasokMaCard: View {
     // MARK: Filled
 
     private func filled(_ chains: [SzChainView]) -> some View {
-        let lead = HabitChains.active(chains, now: now(), eveningFrom: SzokasokFeature.eveningFrom)
+        let lead = HabitChains.active(chains, now: now(), eveningFrom: store.eveningLead)
         let hue = lead?.hue ?? .morning
         return VStack(alignment: .leading, spacing: 14) {
             Button(action: onOpenRoom) {

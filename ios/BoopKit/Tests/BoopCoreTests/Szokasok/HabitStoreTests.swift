@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BoopCore
 
-final class SzClock: @unchecked Sendable {
+final class SzTestClock: @unchecked Sendable {
     var now: Date
     init(_ now: Date) { self.now = now }
 }
@@ -98,7 +98,7 @@ struct HabitStoreTests {
     }
 
     @Test func todayKeyFollowsClock() async {
-        let clock = SzClock(Self.local(2026, 12, 11, 23, 50))
+        let clock = SzTestClock(Self.local(2026, 12, 11, 23, 50))
         let stub = StubTransport()
         Self.script(stub, day: "2026-12-11"); Self.script(stub, day: "2026-12-12")
         stub.on("checkHabit", .status(204))
@@ -127,6 +127,35 @@ extension HabitStoreTests {
         #expect(stub.sent.last?.body?.contains("2026-12-10") == true)
         await store.toggleYesterday("feny")
         #expect(store.yesterday["feny"] == .done && store.errorLine != nil)
+    }
+}
+
+extension HabitStoreTests {
+    static func fullCatalogJSON() -> String {
+        let defs = (0..<5).map { i in
+            #"{"id":"d\#(i)","habitKey":"h\#(i)","chainKey":"reggeli","position":\#(i),"title":"H\#(i)","mode":"MANUAL","metric":"manual","isActive":true}"#
+        }.joined(separator: ",")
+        return #"{"chains":[{"id":"c1","chainKey":"reggeli","title":"Reggeli lánc","daypart":"MORNING","position":0,"isActive":true,"defs":["# + defs + "]}]}"
+    }
+
+    @Test func saveParksThenCreates_andClearsTheDraft() async {
+        let stub = StubTransport()
+        stub.on("getHabitCatalog", .json(200, Self.fullCatalogJSON()))
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        stub.on("updateHabitDef", .json(200, #"{"id":"d4","habitKey":"h4","chainKey":"reggeli","position":4,"title":"H4","mode":"MANUAL","metric":"manual","isActive":false}"#))
+        stub.on("createHabitDef", .json(201, #"{"id":"d9","habitKey":"h9","chainKey":"reggeli","position":5,"title":"Víz","mode":"MANUAL","metric":"manual","isActive":true}"#))
+        for op in ["getHabitCatalog", "getHabitDay", "getHabitStreaks"] { stub.on(op, .json(200, op == "getHabitCatalog" ? Self.fullCatalogJSON() : op == "getHabitDay" ? #"{"date":"2026-12-11","habits":[]}"# : #"{"chains":[]}"#)) }
+        let drafts = HabitDraftStore(directory: Self.tempDir("drafts"))
+        let store = HabitStore(client: Self.client(stub), cache: nil, drafts: drafts, clock: { Self.local(2026, 12, 11, 9) })
+        await store.refresh()
+        var d = HabitDraft(chainKey: "reggeli"); d.act = "Víz"; d.anchor = .habit("h3"); d.parkDefId = "d4"
+        drafts.save(d)
+        #expect(await store.save(d))
+        let ops = stub.ops.filter { $0 == "updateHabitDef" || $0 == "createHabitDef" }
+        #expect(ops == ["updateHabitDef", "createHabitDef"])
+        #expect(stub.sent.first { $0.op == "updateHabitDef" }?.body?.contains(#""isActive":false"#) == true)
+        #expect(drafts.load() == nil)
     }
 }
 

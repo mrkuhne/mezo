@@ -202,6 +202,7 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
         if route == MealJobWatcher.notificationRoute { RitmusRouter.shared.go(.room(RoomEntry(.fuel))) }
         else if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
         else if RitmusRouter.shared.openWorkout(route: route) {}
+        else if let chain = SzokasReminders.chainKey(route: route) { RitmusRouter.shared.openSzokasok(chain) }
         // Évad and Emlékeztetők are hidden (`mezo-r36n9.288.3`): a late tap on their notification opens nothing
         else if route == WeeklyReviewReminder.route { if !HiddenAreas.isHidden(HiddenArea.evad) { RitmusRouter.shared.openReview() } }
         else if ReminderRoute(route: route) != nil { if !HiddenAreas.isHidden(.emlekeztetok) { RitmusRouter.shared.openReminders() } }

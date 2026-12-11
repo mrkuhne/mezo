@@ -132,6 +132,7 @@ struct RootView: View {
             }
         }
         .background { if let ritmus, case .ready = session.state { RitmusTriggers(env: ritmus, morning: morning) } }
+        .background { if let szokasok, SzokasokFeature.enabled, case .ready = session.state { SzokasReminderTriggers(store: szokasok, morning: morning, evad: evad) } }
         .background {
             if case .ready(let me) = session.state, let store = ReminderHub.store {
                 WidgetTriggers(store: store, morning: morning).id(me.id)
@@ -210,7 +211,8 @@ struct RootView: View {
                 dayReviews = DayReviewStore(client: DayReviewClient(raw: tdRaw), cache: cache)
                 tudas = TudasStore(client: TudasClient(raw: tdRaw), cache: cache)
                 szakertok = SzakertokStore(client: SzakertokClient(raw: tdRaw), cache: cache, outbox: ritmus?.outbox)
-                szokasok = HabitStore(client: nil, cache: cache)
+                szokasok = HabitStore(client: nil, cache: cache,
+                                      drafts: HabitDraftStore(directory: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent()))
                 Task { await SzokasokPreview.primeCache(previewCache) }
                 aHeted = UserDefaults.standard.string(forKey: "previewAHeted") == nil ? nil : AHetedPreview.store(flagsURL: nil)
                 learningPause = LearningPauseStore(client: LearningPauseClient(raw: tdRaw))
@@ -250,7 +252,8 @@ struct RootView: View {
             dayReviews = DayReviewStore(client: DayReviewClient(raw: session.raw), cache: cache)
             tudas = TudasStore(client: TudasClient(raw: session.raw), cache: cache)
             szakertok = SzakertokStore(client: SzakertokClient(raw: session.raw), cache: cache, outbox: ritmus?.outbox)
-            szokasok = HabitStore(client: HabitClient(raw: session.raw), cache: cache, outbox: ritmus?.outbox)
+            szokasok = HabitStore(client: HabitClient(raw: session.raw), cache: cache, outbox: ritmus?.outbox,
+                                  drafts: HabitDraftStore(directory: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent()))
             aHeted = AHetedStore(client: AHetedClient(raw: session.raw), tudas: TudasClient(raw: session.raw), cache: cache,
                                  flagsURL: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent()
                                      .appendingPathComponent("aheted-flags.json"))

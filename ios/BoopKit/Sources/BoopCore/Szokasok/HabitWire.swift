@@ -251,6 +251,13 @@ public struct SzDefCreate: Codable, Equatable, Sendable {
     public var anchorHabitKey: String?
     public var celebration: String?
     public var position: Int?
+    public init(chainKey: String, title: String, why: String? = nil, anchorCopy: String? = nil, mode: String,
+                metric: String? = nil, skillKey: String, xp: Int, framework: String? = nil, anchorHabitKey: String? = nil,
+                celebration: String? = nil, position: Int? = nil) {
+        self.chainKey = chainKey; self.title = title; self.why = why; self.anchorCopy = anchorCopy; self.mode = mode
+        self.metric = metric; self.skillKey = skillKey; self.xp = xp; self.framework = framework
+        self.anchorHabitKey = anchorHabitKey; self.celebration = celebration; self.position = position
+    }
 }
 
 /// A partial update: nil fields are left out of the JSON, so the server keeps them.
