@@ -2945,5 +2945,19 @@
       "mezo-r36n9.391"
     ],
     "mi_valtozott": "A rólad tanult tények és a karakterleírás a kérés elejére kerültek, ahol a szolgáltató ismétlési kedvezményt ad rájuk, és az előkészítő lépés rövidített emlékeket kap. A válaszok ugyanazok, kevesebb pénzért. A „legutóbbi edzésem” típusú kérdést már nem veszi beszélgetés-kérdésnek."
+  },
+  "356500dc2": {
+    "cim": "Gyors felfelé lendítésnél is eltűnnek az ajánlott kérdések",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.390"
+    ],
+    "mi_valtozott": "Ha gyorsan felfelé lendíted a csevegést, az ajánlott kérdések ugyanúgy eltűnnek, mint lassú görgetésnél, így nem takarják a régebbi sorokat."
   }
 }
