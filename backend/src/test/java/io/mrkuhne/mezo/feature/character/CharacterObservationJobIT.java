@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.character;
 
+import io.mrkuhne.mezo.support.populator.CheckInPopulator;
+import io.mrkuhne.mezo.support.populator.MealPopulator;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.character.entity.CharacterObservationEntity;
@@ -37,6 +39,8 @@ class CharacterObservationJobIT {
 
         @Autowired private CharacterObservationJob job;
         @Autowired private CharacterObservationRepository observationRepository;
+        @Autowired private MealPopulator mealPopulator;
+        @Autowired private CheckInPopulator checkInPopulator;
         @Autowired private UserPopulator userPopulator;
 
         @Test
@@ -44,8 +48,10 @@ class CharacterObservationJobIT {
             UUID owner = userPopulator.createPremiumUser().getId();
             UUID free = userPopulator.createUser().getId();
             LocalDate yesterday = LocalDate.now().minusDays(1);
-            // nothing seeded for the owner -> logging-gap + journal-silence fire (drill) for
-            // every finished day in the window, including the catch-up days before yesterday
+            // a lapsed habit -> logging-gap + journal-silence fire (drill) for every finished day
+            // in the window, including the catch-up days before yesterday
+            mealPopulator.createBareMeal(owner, yesterday.minusDays(20), "lunch");
+            checkInPopulator.createCheckIn(owner, yesterday.minusDays(20), "07:30", 3, 3, "rendben");
 
             job.run();
 

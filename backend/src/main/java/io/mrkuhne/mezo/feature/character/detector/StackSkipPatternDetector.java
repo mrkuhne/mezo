@@ -25,6 +25,9 @@ import org.springframework.stereotype.Component;
  * added — fabricated misses. This is spec §4.3's "a day with no active protocol contributes
  * nothing (absent, not zero)" applied at the item-day level.
  *
+ * <p>Only days on which the checklist was actually used (a day point exists) are judged: no tick at
+ * all means unknown, not skipped, or an owner who stopped ticking is told he skipped everything.
+ *
  * <p>Overfiring: the state is the OFFENDING ITEM KEY ALONE (spec §6 — a band, a direction, a
  * headline bucket, an offender key). It deliberately carries no miss count: a count moves every
  * night as the window slides, which would re-announce an unchanged — or even an IMPROVING —
@@ -60,7 +63,7 @@ public class StackSkipPatternDetector implements CharacterDetector {
         }
         String summary = "Kiegészítő-kihagyás: a(z) " + today.name() + " " + today.missedDays()
                 + " napon maradt ki a tervezett " + today.expectedDays()
-                + " napból (14 napos ablak).";
+                + " rögzített napból (14 napos ablak).";
         return List.of(new DetectorSignal(key(), "drill", summary, 3));
     }
 
@@ -88,11 +91,11 @@ public class StackSkipPatternDetector implements CharacterDetector {
                     ? item.startedOn()
                     : windowStart;
             for (LocalDate d = start; !d.isAfter(asOf); d = d.plusDays(1)) {
-                if (!expectedOn(item, d, gymDates)) {
+                if (!takenByDate.containsKey(d) || !expectedOn(item, d, gymDates)) {
                     continue;
                 }
                 expected++;
-                if (!takenByDate.getOrDefault(d, Set.of()).contains(item.pantryItemId())) {
+                if (!takenByDate.get(d).contains(item.pantryItemId())) {
                     missed++;
                     if (d.equals(asOf)) {
                         missedToday = true;

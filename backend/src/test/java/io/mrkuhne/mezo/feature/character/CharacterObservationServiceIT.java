@@ -68,6 +68,12 @@ class CharacterObservationServiceIT extends ApiIntegrationTest {
         return databasePopulator.populateUser(ownerProperties.ownerEmail());
     }
 
+    /** A habit older than the 14-day window: without one, no gap detector has anything to report. */
+    private void seedLapsedHabit(UUID owner, LocalDate day) {
+        mealPopulator.createBareMeal(owner, day.minusDays(20), "lunch");
+        checkInPopulator.createCheckIn(owner, day.minusDays(20), "07:30", 3, 3, "rendben");
+    }
+
     @Test
     void marker_mirroredInFakeLlm_staysInSync() {
         assertThat(FakeCompanionLlm.OBSERVATION_MARKER_MIRROR)
@@ -103,7 +109,8 @@ class CharacterObservationServiceIT extends ApiIntegrationTest {
     @Test
     void signalDay_cannedFakeAnswer_writesObservationWithSignalsEnvelope() {
         UUID owner = owner();
-        // nothing seeded for DAY or the 13 prior days -> logging-gap + journal-silence (both "drill") fire
+        // logged before, nothing for DAY or the 13 prior days -> logging-gap + journal-silence (both "drill") fire
+        seedLapsedHabit(owner, DAY);
         int written = observationService.generateForDay(owner, DAY);
 
         assertThat(written).isEqualTo(1); // the fake's canned single-observation array

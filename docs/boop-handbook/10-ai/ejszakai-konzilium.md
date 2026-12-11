@@ -35,6 +35,8 @@ adatlekérési keretbe ütközik. Ezért *Részben kész*.
 - A szakértők **mindig a legfrissebb, legfeljebb 14 napos** megfigyelésekkel kezdenek. Eddig a legrégebbivel
   kezdtek, és egy hónapos lemaradásban voltak.
 - A „7 napja nincs naplóbejegyzés” jelzés a Boop napi kérdéseit is beszámítja, így nem állítja többé, hogy abbahagytad.
+- Hiányt csak annál jelez, aki korábban már rögzített: új vagy sosem használt fióknak nem mondja, hogy abbahagyta. A kímélő napokon felírt étkezés is rögzítettnek számít.
+- Kihagyott kiegészítőt csak olyan napon számol, amikor legalább egyet kipipáltál; az étkezésként felírt kiegészítő (például a gombakávé) ilyenkor bevettnek számít.
 - **A régi vélemények kiöregszenek:** éjszakánként legfeljebb 2 olyan véleményt, amely 60 napja nem változott, a szakértője
   újranéz a friss adatok alapján, és megtartja, gyengíti, átírja vagy visszavonja. Téged nem kérdez meg.
 

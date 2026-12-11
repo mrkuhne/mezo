@@ -859,6 +859,29 @@ class CharacterSignalReadsIT extends ApiIntegrationTest {
 
         assertThat(input.trend().mealDays()).extracting(DetectorInput.MealDayPoint::date)
                 .containsExactly(DAY.minusDays(2));
+        // unjudged is not unlogged: the gap detectors still see the meals
+        assertThat(input.mealDates()).containsExactlyInAnyOrder(DAY, DAY.minusDays(1), DAY.minusDays(2));
+    }
+
+    /** A protocol item eaten as part of a meal (a coffee logged under Ital) counts on a ticked day. */
+    @Test
+    void gather_stack_countsAMealLoggedItemAsTaken_onlyOnDaysWithATick() {
+        UUID owner = owner();
+        var creatine = pantryPopulator.createSupplement(owner, "Kreatin");
+        var coffee = pantryPopulator.createSupplement(owner, "Gombakávé");
+        var protocol = fuelPopulator.createActiveProtocol(owner);
+        fuelPopulator.createProtocolItem(owner, protocol.getId(), creatine.getId(), "wake", null);
+        fuelPopulator.createProtocolItem(owner, protocol.getId(), coffee.getId(), "wake", null);
+        supplementIntakePopulator.createIntake(owner, creatine.getId(), DAY, "wake");
+        mealPopulator.createPantryMeal(owner, coffee, DAY);
+        mealPopulator.createPantryMeal(owner, coffee, DAY.minusDays(1));
+
+        DetectorInput input = signalReads.gather(owner, DAY);
+
+        assertThat(input.trend().stack().days()).singleElement().satisfies(d -> {
+            assertThat(d.date()).isEqualTo(DAY);
+            assertThat(d.takenPantryItemIds()).containsExactlyInAnyOrder(creatine.getId(), coffee.getId());
+        });
     }
 
     /** An injury day (MAINTENANCE) stays in, judged against a target without the goal deficit. */

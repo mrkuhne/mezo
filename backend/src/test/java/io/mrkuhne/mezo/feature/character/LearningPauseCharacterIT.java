@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.character;
 
+import io.mrkuhne.mezo.support.populator.CheckInPopulator;
+import io.mrkuhne.mezo.support.populator.MealPopulator;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
@@ -35,6 +37,8 @@ class LearningPauseCharacterIT extends AbstractIntegrationTest {
     @Autowired private CharacterReplyPopulator characters;
     @Autowired private FakeCompanionLlm llm;
     @Autowired private PausePopulator pauses;
+    @Autowired private MealPopulator mealPopulator;
+    @Autowired private CheckInPopulator checkInPopulator;
     @Autowired private UserPopulator users;
 
     private long observationCount(UUID owner) {
@@ -47,6 +51,11 @@ class LearningPauseCharacterIT extends AbstractIntegrationTest {
         UUID control = users.createUser("lp-char-control@test.local").getId();
         pauses.closed(paused, DAY.atStartOfDay(LearningPauseService.ZONE).toInstant(),
                 DAY.plusDays(1).atStartOfDay(LearningPauseService.ZONE).toInstant());
+
+        for (UUID owner : java.util.List.of(paused, control)) {
+            mealPopulator.createBareMeal(owner, DAY.minusDays(20), "lunch");
+            checkInPopulator.createCheckIn(owner, DAY.minusDays(20), "07:30", 3, 3, "rendben");
+        }
 
         int before = llm.completeCallCount();
         assertThat(observations.generateForDay(paused, DAY)).isZero();

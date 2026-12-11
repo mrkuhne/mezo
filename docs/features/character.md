@@ -337,6 +337,16 @@ never automatically refuted. A completed contextual answer closes that post's QU
 HYPOTHESIS items remain for evidence review. Defaults are three due items, a three-day recheck
 and a thirty-day maximum horizon. `ConferenceResponse.followups` exposes this owned state.
 
+**No gap without a habit (`mezo-r36n9.378`, 2026-12-11).** Three false "something is missing" sources:
+- `logging-gap` and `journal-silence` fired for accounts that never logged anything. Both now need earlier
+  activity in the 8-week trend window (a meal; a journal entry or check-in).
+- `DetectorInput.mealDates` was derived from the judged `mealDays`, so a kímélő-mód day with logged meals
+  looked unlogged. It now comes from the raw meal read.
+- `stack-skip-pattern` scored every day without a `supplement_intake` row as a skip. Only days with at least
+  one tick exist in `StackContext.days` and only those are judged; on such a day a protocol item eaten as a
+  meal line counts as taken. Trade-off: a day on which nothing was ticked is never reported as skipped.
+Claims already published from the false signals are not rewritten; `StaleClaimReview` and owner feedback age them.
+
 **Premium gate, fresh window and claim ageing (`mezo-r36n9.344`, 2026-12-10).** Prod showed 34 of
 36 conferences empty: most runs were on near-empty accounts, the owner's nights died in the
 skeptic round (fixed in `.323`), the queue debated month-old observations, and claims never aged.

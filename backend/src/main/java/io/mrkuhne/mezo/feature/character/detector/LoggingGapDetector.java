@@ -18,6 +18,10 @@ public class LoggingGapDetector implements CharacterDetector {
 
     @Override
     public List<DetectorSignal> detect(DetectorInput in) {
+        // Only someone who logged before can have a gap: a new or never-using account has not stopped anything.
+        if (in.mealDates().isEmpty() && in.trend().mealDays().isEmpty()) {
+            return List.of();
+        }
         int streak = 0;
         LocalDate d = in.day();
         while (!in.mealDates().contains(d) && streak < 14) {
