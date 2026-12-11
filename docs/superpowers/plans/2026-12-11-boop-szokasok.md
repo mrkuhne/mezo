@@ -16,7 +16,7 @@ Screens port the approved spike (`spike/boop-szokasok`, `ios/Boop/Szokasok/Szoka
 **Tech Stack:** Spring Boot 3 / Java 21, no schema change · SwiftUI iOS 26, BoopKit (BoopCore,
 BoopDesign Világos `VK*` kit, Rutin `RT*` blocks), XCTest / Swift Testing.
 
-**Spec:** `docs/superpowers/specs/2026-12-11-boop-szokasok-design.md` (decision #235). Issue `mezo-r36n9.380`.
+**Spec:** `docs/superpowers/specs/2026-12-11-boop-szokasok-design.md` (decision #236). Issue `mezo-r36n9.380`.
 
 ## Global Constraints
 
