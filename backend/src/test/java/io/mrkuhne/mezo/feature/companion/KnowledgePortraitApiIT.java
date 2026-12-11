@@ -20,6 +20,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** "Mit tud rólam Boop" — the stored portrait read model over HTTP (mezo-r36n9.319). */
 @ActiveProfiles("companion-fake")
@@ -107,9 +108,8 @@ class KnowledgePortraitApiIT extends ApiIntegrationTest {
 
         assertThat(fakeLlm.portraitCallCount()).isEqualTo(before + 1);
         assertThat(second.getText()).isEqualTo(first.getText());
-        // Postgres keeps micros; a freshly generated portrait carries the JVM clock's nanos (Linux CI).
-        assertThat(second.getGeneratedAt().truncatedTo(ChronoUnit.MICROS))
-                .isEqualTo(first.getGeneratedAt().truncatedTo(ChronoUnit.MICROS));
+        // Postgres rounds to micros; a freshly generated portrait carries the JVM clock's nanos (Linux CI).
+        assertThat(second.getGeneratedAt()).isCloseTo(first.getGeneratedAt(), within(1, ChronoUnit.MICROS));
     }
 
     @Test
@@ -165,8 +165,7 @@ class KnowledgePortraitApiIT extends ApiIntegrationTest {
         KnowledgePortraitResponse after = read();
 
         assertThat(after.getText()).isEqualTo(stored.getText());
-        assertThat(after.getGeneratedAt().truncatedTo(ChronoUnit.MICROS))
-                .isEqualTo(stored.getGeneratedAt().truncatedTo(ChronoUnit.MICROS));
+        assertThat(after.getGeneratedAt()).isCloseTo(stored.getGeneratedAt(), within(1, ChronoUnit.MICROS));
     }
 
     @Test
