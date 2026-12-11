@@ -2959,5 +2959,32 @@
       "mezo-r36n9.390"
     ],
     "mi_valtozott": "Ha gyorsan felfelé lendíted a csevegést, az ajánlott kérdések ugyanúgy eltűnnek, mint lassú görgetésnél, így nem takarják a régebbi sorokat."
+  },
+  "fc6604dbc": {
+    "cim": "Visszajöttek a szokások: Reggeli és Esti lánc a Ma oldalon",
+    "datum": "2026-12-11",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Szokások",
+    "jegyek": [
+      "mezo-r36n9.380"
+    ],
+    "mi_valtozott": "A szerver megbocsátó sorozatot számol lánconként (hetente egy kihagyott nap elengedve), és éjszaka a meg sem nyitott napot is lezárja. Az appba bekerült a Ma kártya (két telő kör, „Most jön”, sorozat), a Szokások szoba és a szokás oldala — egyelőre kikapcsolva, a kiadásig."
+  },
+  "89e5195ea": {
+    "cim": "Szokásépítő varázsló, lánc-szerkesztő, emlékeztetők és Boop javaslatai",
+    "datum": "2026-12-11",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "Szokások",
+    "jegyek": [
+      "mezo-r36n9.380"
+    ],
+    "mi_valtozott": "Hétlépéses varázsló új szokáshoz (mi után jön, pici tett, nehézség, pipálás, ünneplés, Vállalom), ugyanez szerkesztéshez; lánc-szerkesztő (átnevezés, szünet, sorrend, törlés); reggeli és esti emlékeztető a Rutinod ébredéséhez és lefekvéséhez igazítva; „Boop javasol” a szobában — egyelőre kikapcsolva, a kiadásig."
   }
 }

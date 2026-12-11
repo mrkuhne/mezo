@@ -2038,61 +2038,71 @@
   "habit-napi-rutin": {
     "cim": "Reggeli és esti rutin",
     "terulet": "Napló és napi ritmus",
-    "app": "Nem kell",
+    "app": "Kész",
     "mit_tud": "Reggeli és esti szokásláncokat ad, ahol egy-egy szokást kipipálsz vagy visszavonsz, napra lebontva.",
-    "app_megjegyzes": "A „szokások” elrejtéséről 2026-11-11-én döntöttél, és a #52 döntés kivezetésre jelölte; a végleges jóváhagyás az ellenőrzési ponton jön.",
+    "app_megjegyzes": "Az iPhone-on a Szokások: Reggeli és Esti lánc a Ma kártyán és a Szokások szobában, pipa net nélkül is (2026-12-11, mezo-r36n9.380).",
     "jegyek": [
-      "mezo-r36n9.97"
+      "mezo-r36n9.380"
     ],
-    "kezikonyv": [],
+    "kezikonyv": [
+      "02-ma/szokasok"
+    ],
     "csomag": "habit"
   },
   "habit-automatikus": {
     "cim": "Magától kipipálódó szokások",
     "terulet": "Napló és napi ritmus",
-    "app": "Nem kell",
+    "app": "Kész",
     "mit_tud": "Sok szokást a már rögzített adatokból pipál ki (edzés, mérlegelés, alvás), és éjszaka lezárja a napot.",
-    "app_megjegyzes": "A „szokások” elrejtéséről 2026-11-11-én döntöttél, és a #52 döntés kivezetésre jelölte; a végleges jóváhagyás az ellenőrzési ponton jön.",
+    "app_megjegyzes": "A magától pipálódó szokások a telefonon is így működnek; éjszaka a szerver a meg sem nyitott napot is lezárja (2026-12-11, mezo-r36n9.380).",
     "jegyek": [
-      "mezo-r36n9.97"
+      "mezo-r36n9.380"
     ],
-    "kezikonyv": [],
+    "kezikonyv": [
+      "02-ma/szokasok"
+    ],
     "csomag": "habit"
   },
   "habit-erosseg": {
     "cim": "Szokás-erősség és összesítő",
     "terulet": "Napló és napi ritmus",
-    "app": "Nem kell",
+    "app": "Kész",
     "mit_tud": "Megmutatja a szokások 28 napos erősségét, a sorozatokat és hogy egy szokás hogyan rögzül.",
-    "app_megjegyzes": "A „szokások” elrejtéséről 2026-11-11-én döntöttél, és a #52 döntés kivezetésre jelölte; a végleges jóváhagyás az ellenőrzési ponton jön.",
+    "app_megjegyzes": "A szobában minden szokás a 28 napos erősségével; új: megbocsátó sorozat lánconként, a hét napjaival (2026-12-11, mezo-r36n9.380).",
     "jegyek": [
-      "mezo-r36n9.97"
+      "mezo-r36n9.380"
     ],
-    "kezikonyv": [],
+    "kezikonyv": [
+      "02-ma/szokasok"
+    ],
     "csomag": "habit"
   },
   "habit-rutinepito": {
     "cim": "Rutinépítő",
     "terulet": "Napló és napi ritmus",
-    "app": "Nem kell",
+    "app": "Kész",
     "mit_tud": "Saját szokásláncokat és szokásokat lehet létrehozni, szerkeszteni, sorrendezni és törölni egy kész szokáslistából.",
-    "app_megjegyzes": "A „szokások” elrejtéséről 2026-11-11-én döntöttél, és a #52 döntés kivezetésre jelölte; a végleges jóváhagyás az ellenőrzési ponton jön.",
+    "app_megjegyzes": "Hétlépéses varázsló, lánc-szerkesztő (átnevezés, szünet, sorrend, törlés), és a Rutin „A láncaid” lépése (2026-12-11, mezo-r36n9.380).",
     "jegyek": [
-      "mezo-r36n9.97"
+      "mezo-r36n9.380"
     ],
-    "kezikonyv": [],
+    "kezikonyv": [
+      "02-ma/szokasok"
+    ],
     "csomag": "habit"
   },
   "habit-ai-javaslat": {
     "cim": "AI szokásjavaslat",
     "terulet": "Napló és napi ritmus",
-    "app": "Nem kell",
+    "app": "Kész",
     "mit_tud": "Az AI új szokásokat javasol a céljaidhoz.",
-    "app_megjegyzes": "A „szokások” elrejtéséről 2026-11-11-én döntöttél, és a #52 döntés kivezetésre jelölte; a végleges jóváhagyás az ellenőrzési ponton jön.",
+    "app_megjegyzes": "„Boop javasol” a Szokások szobában: 3–5 szokás egy láncba, egy koppintással a varázslóba (2026-12-11, mezo-r36n9.380).",
     "jegyek": [
-      "mezo-r36n9.97"
+      "mezo-r36n9.380"
     ],
-    "kezikonyv": [],
+    "kezikonyv": [
+      "02-ma/szokasok"
+    ],
     "csomag": "habit"
   },
   "needs-zaras-pillanatkep": {
