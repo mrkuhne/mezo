@@ -35,11 +35,31 @@ public final class ChatPhotoCache: @unchecked Sendable {
     private let directory: URL?
     private let fetch: @Sendable (String) async throws -> Data
 
-    public init(directory: URL?, folder: String = "chat-photos", fetch: @escaping @Sendable (String) async throws -> Data) {
+    /// `maxBytes` (mezo-r36n9.347): the folder is trimmed to this size at start, oldest files first. nil keeps all.
+    public init(directory: URL?, folder: String = "chat-photos", maxBytes: Int? = nil,
+                fetch: @escaping @Sendable (String) async throws -> Data) {
         self.directory = directory?.appendingPathComponent(folder, isDirectory: true)
         self.fetch = fetch
         memory.totalCostLimit = 40 << 20
         if let dir = self.directory { try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
+        if let maxBytes { trim(toBytes: maxBytes) }
+    }
+
+    /// Deletes the oldest files (by modification date) until the folder fits `toBytes`.
+    func trim(toBytes cap: Int) {
+        guard let directory else { return }
+        let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys) else { return }
+        var entries = urls.compactMap { url -> (url: URL, size: Int, date: Date)? in
+            guard let v = try? url.resourceValues(forKeys: Set(keys)) else { return nil }
+            return (url, v.fileSize ?? 0, v.contentModificationDate ?? .distantPast)
+        }
+        var total = entries.reduce(0) { $0 + $1.size }
+        entries.sort { $0.date < $1.date }
+        for e in entries where total > cap {
+            try? FileManager.default.removeItem(at: e.url)
+            total -= e.size
+        }
     }
 
     /// What is already on the phone (no network).

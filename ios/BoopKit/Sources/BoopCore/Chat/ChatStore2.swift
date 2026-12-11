@@ -47,6 +47,13 @@ public final class ChatStore2 {
     /// A picked file of a question not uploaded yet, by question id.
     @ObservationIgnored private var pendingFiles: [String: ChatPickedFile] = [:]
 
+    /// mezo-r36n9.347: the chat-files folder is trimmed to this at start (oldest first).
+    static let filesCacheBytes = 100 << 20
+
+    /// Draft thread (a new thread before its first delivery) each queued question was typed into, by outbox item id.
+    @ObservationIgnored private var draftOf: [UUID: UUID] = [:]
+    @ObservationIgnored private var currentDraft = UUID()
+
     public init(api: ChatAPI, stream: ChatStreamClient?, outbox: Outbox?, directory: URL?,
                 clock: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current,
                 sleep: @escaping @Sendable (Double) async -> Void = { try? await Task.sleep(for: .seconds($0)) }) {
@@ -54,7 +61,7 @@ public final class ChatStore2 {
         let fetch = api.photo
         self.photos = ChatPhotoCache(directory: directory, fetch: { try await fetch($0) })
         let fetchFile = api.file
-        self.files = ChatPhotoCache(directory: directory, folder: "chat-files", fetch: { try await fetchFile($0) })
+        self.files = ChatPhotoCache(directory: directory, folder: "chat-files", maxBytes: Self.filesCacheBytes, fetch: { try await fetchFile($0) })
         var greg = Calendar(identifier: .gregorian)
         greg.timeZone = calendar.timeZone
         self.calendar = greg
@@ -141,6 +148,7 @@ public final class ChatStore2 {
     public func newThread() {
         guard !busy else { return }   // the arriving answer belongs to the open conversation
         thread = nil; draftingThread = true; messages = []; lookingUp = []
+        currentDraft = UUID()
     }
 
     private func refreshThreads() async {
@@ -221,6 +229,29 @@ public final class ChatStore2 {
         await settle()   // a delivery that arrived during the retried answer is read back (mezo-r36n9.316 d)
     }
 
+    /// „Elvetem” on a question that did not go out: it leaves the conversation, the outbox and the phone, and what was
+    /// already uploaded for it is deleted on the server (best effort — a failure changes nothing here).
+    public func drop(_ id: String) async {
+        guard let i = messages.firstIndex(where: { $0.id == id && $0.mine && $0.state == .failed }) else { return }
+        let question = messages[i]
+        messages.remove(at: i)
+        pendingPhotos[id] = nil
+        pendingFiles[id] = nil
+        if id.hasPrefix("local-"), let uuid = UUID(uuidString: String(id.dropFirst("local-".count))) {
+            draftOf[uuid] = nil
+            if let outbox { await outbox.remove(uuid) }
+        }
+        for photo in question.photos {
+            photos.remove(photo)
+            if !photo.hasPrefix("local-") { try? await api.deleteUpload(photo, false) }
+        }
+        if let file = question.file {
+            files.remove(file.id)
+            if !file.id.hasPrefix("local-") { try? await api.deleteUpload(file.id, true) }
+        }
+        saveCache()
+    }
+
     private func retryLocked(at i: Int, online: Bool) async {
         var question = messages[i]
         if !question.mine {
@@ -239,7 +270,7 @@ public final class ChatStore2 {
         await deliver(question, online: online)
     }
 
-    private func deliver(_ question: ChatMessage, online: Bool) async {
+    private func deliver(_ question: ChatMessage, online: Bool, reuploaded: Bool = false) async {
         let withPhotos = !question.photos.isEmpty || question.file != nil
         guard online else {
             if withPhotos { mark(question.id, .failed) } else { await enqueue(question) }
@@ -267,6 +298,10 @@ public final class ChatStore2 {
                 }
                 append(answer: answer, for: question.id)
             } catch {
+                if case PlanFetchError.rejected = error, withPhotos, !reuploaded,
+                   await reupload(question.id, to: threadId) {
+                    await deliver(question, online: online, reuploaded: true); return
+                }
                 if case PlanFetchError.offline = error { await enqueue(question) } else { mark(question.id, .failed) }
             }
             return
@@ -299,6 +334,12 @@ public final class ChatStore2 {
         } catch ChatStreamError.offline where !started && !heard && !withPhotos {
             await enqueue(question)
             return
+        } catch ChatStreamError.http(400) where !started && !heard && withPhotos && !reuploaded {
+            // the uploads belong to another conversation (the thread changed since): upload them into this one, once
+            if await reupload(question.id, to: threadId) {
+                await deliver(question, online: online, reuploaded: true)
+                return
+            }
         } catch {
             log.info("chat stream broke: \(String(describing: error), privacy: .public)")
         }
@@ -415,6 +456,40 @@ public final class ChatStore2 {
         return ids
     }
 
+    /// mezo-r36n9.347: a question whose uploads sit in another conversation (HTTP 400): uploads its photos and file again
+    /// from the phone's cache into `threadId` and points the question at the new ids. False when a byte is missing or
+    /// an upload failed. The old uploads are deleted best-effort.
+    private func reupload(_ questionId: String, to threadId: String) async -> Bool {
+        guard let i = messages.firstIndex(where: { $0.id == questionId }) else { return false }
+        let old = messages[i]
+        var newPhotos: [String] = []
+        var newFile: ChatFileRef?
+        do {
+            for id in old.photos {
+                guard let data = photos.cached(id) else { return false }
+                let made = try await api.uploadPhoto(threadId, data)
+                photos.put(data, for: made)
+                newPhotos.append(made)
+            }
+            if let ref = old.file {
+                guard let data = files.cached(ref.id), let picked = try? ChatPickedFile(name: ref.name, data: data) else { return false }
+                let made = try await api.uploadFile(threadId, picked)
+                files.put(data, for: made.id)
+                newFile = made
+            }
+        } catch {
+            log.info("chat re-upload failed: \(String(describing: error), privacy: .public)")
+            return false
+        }
+        guard let j = messages.firstIndex(where: { $0.id == questionId }) else { return false }
+        messages[j].photoIds = newPhotos
+        if let newFile { messages[j].file = newFile }
+        for id in old.photos where !id.hasPrefix("local-") { photos.remove(id); try? await api.deleteUpload(id, false) }
+        if let ref = old.file, !ref.id.hasPrefix("local-") { files.remove(ref.id); try? await api.deleteUpload(ref.id, true) }
+        saveCache()
+        return true
+    }
+
     /// What a photo sent without words asks.
     public static let photoOnlyQuestion = "Mit látsz a képen?"
     /// What a file sent without words asks.
@@ -468,6 +543,7 @@ public final class ChatStore2 {
         let id = UUID(uuidString: String(question.id.dropFirst("local-".count))) ?? UUID()
         let item = OutboxItem(id: id, kind: .chatQuestion, date: Self.dayString(clock(), calendar), capturedAt: clock(),
                               payload: RitmusPayload.encode(payload), attempts: 0)
+        if thread == nil && draftingThread { draftOf[id] = currentDraft }
         do { try await outbox.enqueue(item) } catch { mark(question.id, .failed) }
         saveCache()
     }
@@ -478,11 +554,29 @@ public final class ChatStore2 {
         guard item.kind == .chatQuestion else { return }
         let reply = body.flatMap { RitmusPayload.decode(ChatReply.self, from: $0) }
         let target = reply?.conversationId.uuidString.lowercased()
+        await adoptDraft(of: item, into: reply?.conversationId)
         guard !busy else { reloadAfterAnswer = true; return }
         await refreshThreads()
         if let target, thread == nil || thread?.id.lowercased() == target {
             messages.removeAll { $0.id == "local-\(item.id.uuidString)" }
             await open(target)
+        }
+    }
+
+    /// mezo-r36n9.316: a new thread's first question created its conversation; the other questions typed into the same
+    /// draft while offline still wait with no conversation and a title — they would each create a thread of their
+    /// own. Rewrite them to join the one just made.
+    private func adoptDraft(of item: OutboxItem, into conversation: UUID?) async {
+        guard let draft = draftOf.removeValue(forKey: item.id), let conversation, let outbox else { return }
+        let siblings = draftOf.filter { $0.value == draft }.map(\.key)
+        for id in siblings {
+            draftOf[id] = nil
+            guard var queued = await outbox.queued(id), queued.kind == .chatQuestion,
+                  var p = RitmusPayload.decode(ChatQuestionPayload.self, from: queued.payload), p.conversationId == nil else { continue }
+            p.conversationId = conversation
+            p.title = nil
+            queued.payload = RitmusPayload.encode(p)
+            try? await outbox.enqueue(queued)
         }
     }
 

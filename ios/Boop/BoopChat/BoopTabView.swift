@@ -88,6 +88,7 @@ struct BoopTabView: View {
     @State private var file: ChatPickedFile?
     @State private var fileImporterOpen = false
     @State private var fileViewer: FileViewing?
+    @State private var previewURL: URL?
     @FocusState private var typing: Bool
 
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
@@ -197,11 +198,15 @@ struct BoopTabView: View {
         .fileImporter(isPresented: $fileImporterOpen, allowedContentTypes: ChatFileTypes.all) { result in
             switch result {
             case .success(let url):
-                do { file = try ChatPickedFile.make(url: url) } catch { toast = ChatFileTypes.line(for: error) }
+                Task {
+                    do { file = try await ChatPickedFile.load(url: url) } catch { toast = ChatFileTypes.line(for: error) }
+                }
             case .failure: toast = ChatFileTypes.line(for: ChatFileError.unreadable)
             }
         }
-        .sheet(item: $fileViewer) { v in
+        .sheet(item: $fileViewer, onDismiss: {
+            if let url = previewURL { ChatFilePreview.removeTemporary(url); previewURL = nil }
+        }) { v in
             ChatFilePreview(url: v.url) { fileViewer = nil }.ignoresSafeArea()
         }
         .fullScreenCover(item: $viewer) { v in
@@ -403,6 +408,12 @@ struct BoopTabView: View {
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Nem sikerült elküldeni, újra")
+                Button { drop(m.id) } label: {
+                    Text("Elvetem").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Elvetem ezt a kérdést")
             } else if m.state == .queued {
                 Text("Vár a netre").font(.caption).foregroundStyle(VK.ink3)
             }
@@ -461,6 +472,7 @@ struct BoopTabView: View {
                   let url = ChatFilePreview.temporaryURL(name: ref.name, data: data) else {
                 toast = "Most nem tudom megnyitni a fájlt"; return
             }
+            previewURL = url
             fileViewer = FileViewing(url: url)
         }
     }
@@ -489,6 +501,11 @@ struct BoopTabView: View {
     private func retry(_ id: String) {
         guard let chat, let ritmus else { return }
         Task { await chat.retry(id, online: ritmus.online) }
+    }
+
+    private func drop(_ id: String) {
+        guard let chat else { return }
+        Task { await chat.drop(id) }
     }
 
     /// One tap to talk, one to stop; what was heard fills the field (he sends it).

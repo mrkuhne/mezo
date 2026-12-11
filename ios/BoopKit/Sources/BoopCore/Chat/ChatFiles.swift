@@ -75,8 +75,23 @@ public struct ChatPickedFile: Equatable, Sendable {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard ChatFileKind(name: url.lastPathComponent) != nil else { throw ChatFileError.unsupported }
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maxBytes { throw ChatFileError.tooLarge }
-        guard let data = try? Data(contentsOf: url) else { throw ChatFileError.unreadable }
+        guard let data = Self.coordinatedRead(url) else { throw ChatFileError.unreadable }
         return try ChatPickedFile(name: url.lastPathComponent, data: data)
+    }
+
+    /// mezo-r36n9.347: the same, off the main actor — a not-yet-downloaded iCloud file takes a while to arrive.
+    public static func load(url: URL) async throws -> ChatPickedFile {
+        try await Task.detached(priority: .userInitiated) { try make(url: url) }.value
+    }
+
+    /// A coordinated read, so a file that only exists in iCloud is downloaded first instead of failing.
+    static func coordinatedRead(_ url: URL) -> Data? {
+        var coordinationError: NSError?
+        var data: Data?
+        NSFileCoordinator(filePresenter: nil).coordinate(readingItemAt: url, options: [], error: &coordinationError) { readable in
+            data = try? Data(contentsOf: readable)
+        }
+        return coordinationError == nil ? data : nil
     }
 
     /// „Excel · 1,2 MB” — before upload the page count is unknown.

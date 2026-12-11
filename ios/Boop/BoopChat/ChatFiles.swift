@@ -105,6 +105,7 @@ struct ChatFilePreview: UIViewControllerRepresentable {
 
     /// Writes the bytes under the file's own name in a fresh temporary folder (so the preview knows the kind).
     static func temporaryURL(name: String, data: Data) -> URL? {
+        sweepTemporary()
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("chat-file-\(UUID().uuidString)", isDirectory: true)
         let safe = name.replacingOccurrences(of: "/", with: "-")
         do {
@@ -113,6 +114,21 @@ struct ChatFilePreview: UIViewControllerRepresentable {
             try data.write(to: url, options: .completeFileProtection)
             return url
         } catch { return nil }
+    }
+}
+
+extension ChatFilePreview {
+    /// mezo-r36n9.347: removes the temporary folder a preview file was written to.
+    static func removeTemporary(_ url: URL) {
+        let dir = url.deletingLastPathComponent()
+        if dir.lastPathComponent.hasPrefix("chat-file-") { try? FileManager.default.removeItem(at: dir) }
+    }
+
+    /// Folders left behind by an earlier run (a crash, a swipe away) go with the next opening.
+    static func sweepTemporary() {
+        let tmp = FileManager.default.temporaryDirectory
+        let left = (try? FileManager.default.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil)) ?? []
+        for url in left where url.lastPathComponent.hasPrefix("chat-file-") { try? FileManager.default.removeItem(at: url) }
     }
 }
 
