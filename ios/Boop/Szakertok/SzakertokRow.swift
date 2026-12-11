@@ -8,6 +8,10 @@ struct SzakertokRow: View {
     let store: SzakertokStore
     @State private var pageOpen = false
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
+    @Environment(HabitStore.self) private var szokasok: HabitStore?
+    /// „Megtartom" opens the habit wizard pre-filled (spec §4.10); the experiments that made it into a chain.
+    @State private var keepWizard: SzWizardLaunch?
+    @State private var builtIn: Set<String> = []
 
     /// One height for the carousel: a tick card with its extra measurement row needs more room than the others.
     private func height(of cards: [SzCardData]) -> CGFloat {
@@ -36,6 +40,7 @@ struct SzakertokRow: View {
                 VKSceneCarousel(items: today.cards, height: height(of: today.cards), fullBleed: true) { card in
                     SzCardView(card: card,
                                decision: card.experimentId.flatMap { store.decisions[$0] },
+                               builtIn: SzokasokFeature.enabled && szokasok != nil ? card.experimentId.map(builtIn.contains) : nil,
                                onAnswer: { answer in
                                    if let id = card.claimId { Task { await store.answer(claimID: id, kind: answer) } }
                                },
@@ -43,6 +48,11 @@ struct SzakertokRow: View {
                                onMeasure: { value in Task { await store.measure(value) } },
                                onDecide: { decision in
                                    if let id = card.experimentId { Task { await store.decide(experimentID: id, decision) } }
+                                   if decision == .keep, SzokasokFeature.enabled, let szokasok, let title = card.title {
+                                       let d = HabitDraft.kept(title: title, hints: [card.metricLabel, card.body].compactMap { $0 },
+                                                               chains: szokasok.chains)
+                                       keepWizard = SzWizardLaunch(draft: d, experimentId: card.experimentId)
+                                   }
                                },
                                onAll: { pageOpen = true },
                                onCheckin: router.map { r in { r.open(.checkin) } })
@@ -54,6 +64,12 @@ struct SzakertokRow: View {
             }
         }
         .fullScreenCover(isPresented: $pageOpen) { SzakertokPage(store: store, onClose: { pageOpen = false }) }
+        .fullScreenCover(item: $keepWizard) { l in
+            if let szokasok {
+                SzokasVarazslo(store: szokasok, draft: l.draft, onClose: { keepWizard = nil },
+                               onSaved: { if let id = l.experimentId { builtIn.insert(id) } })
+            }
+        }
         .task { await store.load() }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "szakertokPage") { pageOpen = true } }

@@ -201,11 +201,24 @@ public final class HabitStore {
     /// updates) the habit, clears the draft and refreshes. Returns false with a Hungarian line when it did not go out.
     public func save(_ draft: HabitDraft) async -> Bool {
         errorLine = nil
-        guard let client, let chain = chains.first(where: { $0.key == draft.chainKey }) else {
+        guard let client else {
             errorLine = "Most nem tudom elmenteni — nincs kapcsolat."
             return false
         }
         do throws(PlanFetchError) {
+            let chain: SzChainView
+            if let have = chains.first(where: { $0.key == draft.chainKey }) {
+                chain = have
+            } else if draft.chainKey == "MORNING" || draft.chainKey == "EVENING" {
+                // no such chain yet (a first habit, or the evening one never built): make it, then add to it
+                let evening = draft.chainKey == "EVENING"
+                let made = try await client.createChain(title: evening ? "Esti lánc" : "Reggeli lánc", daypart: draft.chainKey)
+                chain = SzChainView(key: made.chainKey, chainId: made.id, daypart: draft.chainKey, title: made.title,
+                                    hue: evening ? .evening : .morning, isActive: true, habits: [], streak: nil)
+            } else {
+                errorLine = "Ez a lánc már nincs meg — válassz egy másikat."
+                return false
+            }
             if let park = draft.parkDefId, draft.needsPark(chain: chain) {
                 _ = try await client.updateDef(id: park, SzDefPatch(isActive: false))
             }

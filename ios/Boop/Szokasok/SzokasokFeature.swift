@@ -17,6 +17,8 @@ import BoopCore
 struct SzWizardLaunch: Identifiable {
     let id = UUID()
     let draft: HabitDraft
+    /// A kept Szakértők experiment this launch builds into a chain.
+    var experimentId: String? = nil
 
     /// The half-done draft if there is one, else a fresh one in the given (or the morning) chain.
     @MainActor static func new(_ store: HabitStore, chainKey: String? = nil) -> SzWizardLaunch {

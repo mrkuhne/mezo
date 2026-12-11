@@ -63,6 +63,22 @@ public struct HabitDraft: Codable, Equatable, Sendable {
 
     public init(chainKey: String) { self.chainKey = chainKey }
 
+    /// A kept Szakértők experiment as a habit (spec §4.10): the evening chain when it is about the night (bed, screen,
+    /// caffeine, dinner), else the morning one; after the chain's last habit; opens on „Vállalom". A missing chain is
+    /// named by its daypart and made on save.
+    public static func kept(title: String, hints: [String], chains: [SzChainView]) -> HabitDraft {
+        let text = ([title] + hints).joined(separator: " ").lowercased()
+        let evening = ["lefekv", "ágy", "képernyő", "telefon", "koffein", "kávé", "vacsor", "este", "éjjel", "alvás előtt", "olvas"]
+            .contains { text.contains($0) }
+        let daypart = evening ? "EVENING" : "MORNING"
+        let chain = chains.first { $0.daypart == daypart && $0.isActive } ?? chains.first { $0.daypart == daypart }
+        var d = HabitDraft(chainKey: chain?.key ?? daypart)
+        d.act = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let last = chain?.habits.last { d.anchor = .habit(last.key) }
+        d.step = 7
+        return d
+    }
+
     /// 5 for the smallest step, 15 for the hardest.
     public var xp: Int { 5 + Int((Double(effort.reduce(0, +)) / 8 * 10).rounded()) }
 

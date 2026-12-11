@@ -38,3 +38,25 @@ private func chain(_ daypart: String, _ habits: [SzHabitView]) -> SzChainView {
         #expect(p.morning.filter(\.isNew).count == 1)
     }
 }
+
+@Suite struct KeptExperimentDraftTests {
+    let chains = [chain("MORNING", [hv("ebred", metric: "sleep_wake_window"), hv("viz", metric: "manual", derived: false)]),
+                  chain("EVENING", [hv("koff", metric: "no_stim_after")])]
+
+    @Test func eveningKeywordsPickTheEveningChainAfterItsLastHabit() {
+        let d = HabitDraft.kept(title: "Képernyő le 22:00 után", hints: ["Alvás minősége"], chains: chains)
+        #expect(d.chainKey == "EVENING" && d.anchor == .habit("koff") && d.act == "Képernyő le 22:00 után" && d.step == 7)
+        #expect(HabitDraft.kept(title: "Nincs koffein délután", hints: [], chains: chains).chainKey == "EVENING")
+        #expect(HabitDraft.kept(title: "Korábbi vacsora", hints: [], chains: chains).chainKey == "EVENING")
+    }
+
+    @Test func otherwiseTheMorningChain() {
+        let d = HabitDraft.kept(title: "10 perc séta reggeli után", hints: ["energia"], chains: chains)
+        #expect(d.chainKey == "MORNING" && d.anchor == .habit("viz") && d.tick == .manual)
+    }
+
+    @Test func noChainsStillGivesADraft() {
+        let d = HabitDraft.kept(title: "Lefekvés előtt olvasás", hints: [], chains: [])
+        #expect(d.chainKey == "EVENING" && d.anchor == nil)
+    }
+}

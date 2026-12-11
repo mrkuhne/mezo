@@ -158,6 +158,25 @@ extension HabitStoreTests {
         #expect(drafts.load() == nil)
     }
 
+    @Test func saveIntoAMissingDaypartChainCreatesTheChainFirst() async {
+        let stub = StubTransport()
+        stub.on("getHabitCatalog", .json(200, #"{"chains":[]}"#))
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        let store = HabitStore(client: Self.client(stub), cache: nil, drafts: HabitDraftStore(directory: Self.tempDir("nochain")),
+                               clock: { Self.local(2026, 12, 11, 9) })
+        await store.refresh()
+        stub.on("createHabitChain", .json(201, #"{"id":"c2","chainKey":"esti","title":"Esti lánc","daypart":"EVENING","position":0,"isActive":true,"defs":[]}"#))
+        stub.on("createHabitDef", .json(201, #"{"id":"d1","habitKey":"k1","chainKey":"esti","position":0,"title":"Olvasás","mode":"MANUAL","metric":"manual","isActive":true}"#))
+        stub.on("getHabitCatalog", .json(200, #"{"chains":[]}"#))
+        stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+        stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        var d = HabitDraft(chainKey: "EVENING"); d.act = "Olvasás"
+        #expect(await store.save(d))
+        #expect(stub.sent.first { $0.op == "createHabitChain" }?.body?.contains(#""daypart":"EVENING""#) == true)
+        #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""chainKey":"esti""#) == true)
+    }
+
     @Test func lancaidCreatesMissingChainAndHabits_andAFailureKeepsItPending() async {
         let stub = StubTransport()
         let catalog = Self.fullCatalogJSON()   // only the morning chain exists

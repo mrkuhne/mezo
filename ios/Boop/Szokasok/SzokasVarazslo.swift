@@ -8,6 +8,8 @@ struct SzokasVarazslo: View {
     let store: HabitStore
     @State var draft: HabitDraft
     var onClose: () -> Void
+    /// Called once the habit is saved (before the cover closes).
+    var onSaved: () -> Void = {}
 
     @State private var ownAnchor = ""
     @State private var ownCheer = ""
@@ -189,7 +191,7 @@ struct SzokasVarazslo: View {
         saving = true
         let ok = await store.save(draft)
         saving = false
-        if ok { saved += 1; try? await Task.sleep(for: .milliseconds(450)); onClose() }
+        if ok { saved += 1; onSaved(); try? await Task.sleep(for: .milliseconds(450)); onClose() }
     }
 
     // MARK: Head
