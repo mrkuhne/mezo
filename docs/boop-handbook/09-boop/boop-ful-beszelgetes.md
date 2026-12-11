@@ -113,6 +113,8 @@ indíthatsz; ennek az első kérdésed lesz a címe.
    emlékek) a végén jönnek. Az előkészítő lépés, amely csak azt dönti el, kell-e utánanézni, az emlékekből csak az
    első pár sort kapja; a válasz maga továbbra is mindet egészben. A „legutóbbi edzésem” típusú kérdést már nem veszi
    múltra vonatkozó beszélgetés-kérdésnek.
+   Ugyanezen a napon a beszélgetés eddigi része is kedvezményes lett: a változó háttér most a kérdés után megy
+   ki, így minden új kérdésnél az addigi beszélgetést a szolgáltató már ismeri.
    Minden kérdés mellé megkapja **a szakértők véleményét rólad** (a karakter-dosszié, legfeljebb kb. 1800 karakter) és
    **a kapcsolati térkép** kérdéshez illő szeletét (például „késői evés → kiváltja → rossz alvás”), ha van ilyen.
 2. Ezután a mesterséges intelligencia megnézi, milyen adatokra van szüksége (alvás, étkezés, edzés, naptár, napi
