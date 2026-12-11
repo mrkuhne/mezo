@@ -4536,5 +4536,8 @@
     "szakasz": "B8 Az egy AI",
     "terulet": ["AI és memória"],
     "munkamenet": "Drill — téves hiányjelzések"
-  }
+  },
+  "mezo-r36n9.370": {"cim": "A Notion-frissítés egyik hibája", "mit_kapsz": "A döntések listája gond nélkül átkerül a Notionbe.", "tipus": "Hiba", "szakasz": "B8 Az egy AI", "terulet": ["AI és memória"], "munkamenet": "Egyéb nyitott feladatok"},
+  "mezo-r36n9.376": {"cim": "Gyorsabb gyakorlatkereső és info gomb", "mit_kapsz": "A gyakorlatkereső gördülékenyebb lesz, és az ajánlott gyakorlat leírása egy gombbal megnyitható.", "tipus": "Feladat", "szakasz": "B8 Az egy AI", "terulet": ["Edzés"], "munkamenet": "Egyéb nyitott feladatok"},
+  "mezo-r36n9.377": {"cim": "Notion pótfrissítés: beszélgetés-emlékek", "mit_kapsz": "A beszélgetés-emlékekről szóló rész is megjelenik a Notionben.", "tipus": "Feladat", "szakasz": "B8 Az egy AI", "terulet": ["AI és memória"], "munkamenet": "Egyéb nyitott feladatok"}
 }

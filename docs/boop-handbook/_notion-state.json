@@ -872,7 +872,7 @@
     },
     "kezikonyv:10-ai/ejszakai-konzilium": {
       "page_id": "4168968e-752b-8153-a6f8-fded87d845ce",
-      "hash": "1c9c5d4fc50d"
+      "hash": "c44809c45af2"
     },
     "kezikonyv:10-ai/emlekezet": {
       "page_id": "4168968e-752b-81e2-93c5-c28f35524cc0",
@@ -5508,7 +5508,7 @@
     },
     "jegyek:mezo-r36n9.369": {
       "page_id": "4328968e-752b-8160-9aaf-df3e887f80f3",
-      "hash": "c3b98a701c20"
+      "hash": "db59b3407f26"
     },
     "jegyek:mezo-r36n9.368": {
       "page_id": "4328968e-752b-81f3-983f-f82f71bc8716",
@@ -5572,7 +5572,7 @@
     },
     "kezikonyv:10-ai/szakertok": {
       "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
-      "hash": "39868e0c126b"
+      "hash": "06f3ed629c81"
     },
     "kiadasok:0b77e50ff": {
       "page_id": "4328968e-752b-81bf-ae75-dc8c95bded27",
@@ -5605,6 +5605,30 @@
     "funkciok:character-szakertoi-joslat": {
       "page_id": "4328968e-752b-816c-a351-dd7294588776",
       "hash": "6d2073642ee1"
+    },
+    "jegyek:mezo-r36n9.378": {
+      "page_id": "4338968e-752b-81b5-aee1-e5adb9c87572",
+      "hash": "2b77fb2b8212"
+    },
+    "kiadasok:671c87f55": {
+      "page_id": "4338968e-752b-8158-8b8d-cac100e13d77",
+      "hash": "d5d304b11fc7"
+    },
+    "kiadasok:c1321701c": {
+      "page_id": "4338968e-752b-8105-9ec7-f6bc7c635fe8",
+      "hash": "3cb811dd0642"
+    },
+    "jegyek:mezo-r36n9.377": {
+      "page_id": "4338968e-752b-810d-ae3e-c8f9c4c5d20d",
+      "hash": "fee3bb3984f4"
+    },
+    "jegyek:mezo-r36n9.376": {
+      "page_id": "4338968e-752b-8178-bc9f-e2927499118d",
+      "hash": "00ef8c10f095"
+    },
+    "jegyek:mezo-r36n9.370": {
+      "page_id": "4338968e-752b-81a0-b013-eedf8b8cc8f3",
+      "hash": "3655ffc572c6"
     }
   }
 }
