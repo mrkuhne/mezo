@@ -59,7 +59,6 @@ public final class HabitStreakCalculator {
                         states.put(d.date(), WeekState.MISSED);
                     }
                 }
-                default -> throw new IllegalStateException();
             }
         }
         boolean forgivenNow = run > 0 && forgiven != null

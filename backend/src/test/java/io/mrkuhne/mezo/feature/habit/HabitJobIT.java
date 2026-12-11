@@ -41,7 +41,10 @@ class HabitJobIT extends AbstractIntegrationTest {
 
         job.runClose();
 
-        var rows = repository.findByCreatedByAndHabitDate(owner, yesterday);
+        // the job also materialises yesterday's other habits (spec 2026-12-11 §4.10) — judge only the two seeded rows
+        var rows = repository.findByCreatedByAndHabitDate(owner, yesterday).stream()
+            .filter(r -> r.getHabitKey().equals("morning_sunlight") || r.getHabitKey().equals("caffeine_cutoff"))
+            .toList();
         assertThat(rows).extracting(HabitDayEntity::getStatus)
             .containsExactlyInAnyOrder("missed", "done"); // sunlight missed, cutoff honestly done
     }
