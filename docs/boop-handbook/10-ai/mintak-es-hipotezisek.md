@@ -20,6 +20,11 @@ A **Ma › Boop észrevette** kártyák (jobbra húzás „Igaz”, balra „Nem
    és **a nap telítettsége** (a napi kapacitás: mennyit kért a nap ahhoz képest, amit elbírtál) is benne vannak, nyolc új
    párral — például „a többlépéses napok után jobban alszol?”, „zsúfolt napon nehezebbnek érzed az edzést?”. Ahol egy
    napon nincs óraadat, az nem nulla, hanem kimarad.
+   2026-12-11 óta egy ilyen minta **rendes mondatként** jelenik meg: azt mondja ki, amit az adat mutatott, és azt, hogy
+   mennyire („kicsit”, „érezhetően”, „jóval”). Például: „A jobb alvás után érezhetően könnyebbnek érződött az edzés.”
+   Alatta egy sor arról, miért érdemes ezt figyelni, és hány nap adatából jött ki. Ha fordítva jön ki, mint amire
+   számítani lehetett, ezt is kimondja. A régi, nyilas cím („Alvásminőség ↔ másnapi edzés-RPE”) és a statisztikai
+   szöveg („negatív együttjárás…”) megszűnt. Egy ellenőrzés figyeli, hogy ilyen ne kerülhessen vissza.
 2. **AI-hipotézisek (éjjel, okos modell):** egy AI javasol, egy második lépés kritizálja, egy harmadik javít — csak a
    kritikán átment hipotézis lesz minta.
 3. **Életút:** egy minta „javasolt” → „figyelt” → „megerősített” vagy „elvetett”; a további napok adatai erősítik vagy

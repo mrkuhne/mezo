@@ -3611,5 +3611,17 @@
     "valasztas": "Boop nem javasol olyan mintát, amely definíció szerint igaz (például ugyanazon az éjszakán a lefekvés, az ébredés és az alvás hossza; kalória és makrók; egy szám és a belőle számolt szám). A már nyitott ilyen mintákat éjjel félreteszi; amit már igaznak jelöltél, az marad.",
     "miert": "Ezek mindig „igazolódnak”, de semmit nem tanítanak, és elveszik a heti 3 kérdés helyét. A tulajdonos: „csináld meg a magától értetődő minták szűrését is”.",
     "kovetkezmeny": "Kevesebb, de érdekesebb kérdés „A heted” oldalon; az élesben nyitott 4 ilyen minta az első éjszakai futáskor eltűnik."
+  },
+  "d-2026-12-11-mintak-mondatok": {
+    "cim": "Minták: nyilas címek helyett rendes mondatok",
+    "datum": "2026-12-11",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "A „valami ↔ valami” mintacímek és a „negatív együttjárás…” magyarázat.",
+    "valasztas": "Minden statisztikai minta rendes mondatot kap arról, mit mutatott az adat és mennyire, alatta egy sort arról, miért érdemes figyelni. A már meglévő mintákat és a belőlük lett tényeket is átírjuk; amit te magad átírtál, az marad.",
+    "miert": "A nyilas cím nem mond semmit. A tulajdonos: „ez nem mond semmit a usernek. hogy kerülnek akkor még ide?”, majd: „Mondatokra cseréld”.",
+    "kovetkezmeny": "Az új minták azonnal mondatként jönnek. A régiek egyszeri átírást kapnak (a tulajdonos külön jóváhagyásával), és egy ellenőrzés figyeli, hogy nyilas cím többé ne kerülhessen ki."
   }
 }

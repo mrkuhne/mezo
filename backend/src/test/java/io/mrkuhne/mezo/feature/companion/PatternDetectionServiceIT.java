@@ -105,7 +105,9 @@ class PatternDetectionServiceIT extends AbstractIntegrationTest {
         assertThat(pattern.getR().doubleValue()).isLessThan(-0.9);
         assertThat(pattern.getN()).isEqualTo(10);
         assertThat(pattern.getConfidence()).isNull(); // honest small-n — never fabricated
-        assertThat(pattern.getMechanism()).contains("negatív");
+        // mezo-r36n9.403: plain sentences — the direction sentence as title, the why-line + data basis
+        assertThat(pattern.getTitle()).isEqualTo("A stresszesebb napok után jóval rosszabbul aludtál.");
+        assertThat(pattern.getMechanism()).doesNotContain("együttjárás").endsWith("10 nap adatából, az elmúlt 60 napból.");
         assertThat(pattern.getEvidence().items()).anyMatch(e -> e.startsWith("n=10"));
     }
 

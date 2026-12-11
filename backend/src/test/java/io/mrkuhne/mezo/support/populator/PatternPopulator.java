@@ -18,6 +18,11 @@ public class PatternPopulator {
 
     private final PatternRepository patternRepository;
 
+    /** The plain wording (mezo-r36n9.403) of the sleep-quality → RPE pair at r = -0.55, n = 12. */
+    public static final String PLAIN_TITLE = "A jobb alvás után érezhetően könnyebbnek érződött az edzés.";
+    public static final String PLAIN_MECHANISM =
+            "A rosszabb alvás másnap nehezebbnek érződő edzést hozhat. 12 nap adatából, az elmúlt 60 napból.";
+
     /** Any valid statistical pattern (proposed, unique pair key). */
     public PatternEntity statistical(UUID createdBy) {
         return statistical(createdBy, "pair-" + UUID.randomUUID().toString().substring(0, 8),
@@ -31,8 +36,8 @@ public class PatternPopulator {
         entity.setPairKey(pairKey);
         entity.setCategory("physiology");
         entity.setCategoryLabel("Fiziológia");
-        entity.setTitle("Alvásminőség ↔ másnapi edzés-RPE");
-        entity.setMechanism("Közepes erősségű negatív együttjárás.");
+        entity.setTitle(PLAIN_TITLE);
+        entity.setMechanism(PLAIN_MECHANISM);
         entity.setEvidence(new PatternEvidenceEnvelope(List.of("r=-0.55", "n=12 nap")));
         entity.setR(new BigDecimal("-0.5500"));
         entity.setN(12);

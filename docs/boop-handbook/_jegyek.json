@@ -4834,5 +4834,16 @@
     "mit_kapsz": "Boop nem kérdez rá olyan mintákra, amelyek maguktól igazak (például: ha később fekszel, később kelsz), így a hetente kérdezett helyekre érdekesebb minták jutnak.",
     "session": "Minták — Figyeljük javítása",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.403": {
+    "cim": "Minták: nyilas címek helyett rendes mondatok",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "A minták és a belőlük lett tények nem „A ↔ B” formában jelennek meg, hanem rendes mondatként, ami kimondja, mit mutatott az adat és mennyire (például: „A jobb alvás után érezhetően könnyebbnek érződött az edzés.”).",
+    "session": "Minták — nyilas címek mondatra cserélése",
+    "szulo": "mezo-r36n9"
   }
 }
