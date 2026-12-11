@@ -60,8 +60,8 @@ indíthatsz; ennek az első kérdésed lesz a címe.
   még egy koppintás visszavonja.
 - **Javasolt folytatások:** a legutóbbi válasz után legfeljebb három rövid kérdés áll a beíró mező fölött, jobbra
   igazítva. Egy koppintással elküldhető. Ha az ujjaddal visszahúzod a beszélgetést a korábbi sorokhoz, egy rövid út után a
-  kérdések finoman elhalványulnak, hogy ne takarják a szöveget; egy gyors lendítés visszapattanása nem tünteti el
-  őket. Lefelé görgetve a beszélgetés közepén sem jönnek elő; amint az utolsó sor újra látszik, visszajönnek, és ahogy elengeded, a csevegés finoman a legaljára csúszik, így nem takarnak el semmit.
+  kérdések finoman elhalványulnak, hogy ne takarják a szöveget — egy gyors felfelé lendítésnél is; a beszélgetés
+  alján egy lendítés visszapattanása nem tünteti el őket. Lefelé görgetve a beszélgetés közepén sem jönnek elő; amint az utolsó sor újra látszik, visszajönnek, és ahogy elengeded, a csevegés finoman a legaljára csúszik, így nem takarnak el semmit.
 - **Válaszmód** a beíró mezőben: *Magától vált* (alap), *Alapos* (tovább gondolkodik, többnek néz utána), *Gyors*
   (rövid, azonnali válasz).
 - **Mit tanult Boop:** ha a kérdésedből megjegyzett valamit, a válasz alatt látszik („Megjegyeztem” — *Visszavonom*),
