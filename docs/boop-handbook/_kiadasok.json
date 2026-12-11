@@ -3090,5 +3090,18 @@
       "mezo-r36n9.400"
     ],
     "mi_valtozott": "Boop üzenete az egyetlen nyitott jelenet a Ma oldal tetején; alatta a Szokások, a Rutin és a Szakértők ugyanolyan festett kártya lett, mint a Heti tanulás: saját szín, sötét címke, saját fényes ikon. A Szakértők a soros szakértő égboltjával, nagy betűs napi kérdéssel és Igen / Nem gombbal jön."
+  },
+  "1ba86fe9b": {
+    "cim": "Minták: nyilas címek helyett rendes mondatok",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.403"
+    ],
+    "mi_valtozott": "A minták nem „valami ↔ valami” formában jönnek, hanem rendes mondatként, ami kimondja, mit mutatott az adat és mennyire (például: „A jobb alvás után érezhetően könnyebbnek érződött az edzés.”). Alattuk egy sor arról, miért érdemes figyelni, és hány nap adatából jött ki. A javasolt és figyelt minták éjjel maguktól átíródnak; a már megerősítettek és a belőlük lett tények egyszeri átírásra várnak."
   }
 }
