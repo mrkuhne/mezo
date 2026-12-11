@@ -2845,5 +2845,18 @@
       "mezo-r36n9.381"
     ],
     "mi_valtozott": "Aktív használat mellett a belépés soha nem jár le: a szerver naponta egyszer friss, újabb 30 napos belépőjegyet ad, a telefon eltárolja. Ha mégis lejár, az app a belépő képernyőt hozza „Lejárt a belépésed” üzenettel — eddig ilyenkor tévesen „Nem érem el a szervert” jött, és nem lehetett újra belépni."
+  },
+  "460864f11": {
+    "cim": "Múltra vonatkozó kérdésnél Boop mindig utánanéz",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.382"
+    ],
+    "mi_valtozott": "Ha korábbi beszélgetésről vagy emlékről kérdezel („Mit beszéltünk…”, „Emlékszel…”), Boop mindig keres az emlékeid között, így a nagyító és az Utánanézett lap mindig ott van, és nem a saját régi válaszát mondja vissza."
   }
 }
