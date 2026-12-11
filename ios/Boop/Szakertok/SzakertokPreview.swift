@@ -4,7 +4,7 @@ import HTTPTypes
 import OpenAPIRuntime
 
 // Fixture answers for Boop szakértői (mezo-r36n9.362). Invented data, „például” only. Launch:
-// `-preview shell -szakertok confirm|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin|predictionnew|predictionhit|predictionmiss|scoreboard`
+// `-preview shell -szakertok confirm|confirmlong|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin|predictionnew|predictionhit|predictionmiss|scoreboard`
 // (+ `-szakertokPage YES` opens the page, `-szakertokScroll futo|lezart|velemeny|merleg`). The default is the open
 // question. The experiment states answer the tick, the measurement and the decision like the server does.
 
@@ -21,7 +21,12 @@ enum SzakertokPreview {
 
     static var state: String { UserDefaults.standard.string(forKey: "szakertok") ?? "confirm" }
 
-    private static let opinions: [(id: String, expert: String, text: String)] = [
+    private static var opinions: [(id: String, expert: String, text: String)] { state == "confirmlong" ? [longOpinion] + baseOpinions.dropFirst() : baseOpinions }
+
+    /// A real-length opinion (150+ characters) — the phone walk 2026-12-11 showed these overflowing the card.
+    private static let longOpinion = (id: "c-pszichologus-long", expert: "pszichologus", text: "A hét eleji reggeleken a fáradtság láthatóan rányomja a bélyegét az egész napodra, és ilyenkor a naplódban is gyakrabban írsz feszültségről, mint a hét többi napján.")
+
+    private static let baseOpinions: [(id: String, expert: String, text: String)] = [
         ("c-taplalkozo", "taplalkozo", "A hét közepén rendre kevesebb fehérjét eszel."),
         ("c-edzo", "edzo", "A hét második felében erősebb vagy, mint hétfőn."),
         ("c-szomnologus", "szomnologus", "Hétvégén átlag másfél órával később fekszel le."),

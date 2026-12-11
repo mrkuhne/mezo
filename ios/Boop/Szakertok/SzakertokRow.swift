@@ -10,7 +10,10 @@ struct SzakertokRow: View {
 
     /// One height for the carousel: a tick card with its extra measurement row needs more room than the others.
     private func height(of cards: [SzCardData]) -> CGFloat {
-        cards.contains { $0.kind == .tick && $0.ask != nil } ? 470 : 360
+        if cards.contains(where: { $0.kind == .tick && $0.ask != nil }) { return 470 }
+        // a long opinion or prediction sentence gets a taller card rather than a cramped one
+        if cards.contains(where: { ($0.body?.count ?? 0) > 110 }) { return 420 }
+        return 360
     }
 
     var body: some View {
