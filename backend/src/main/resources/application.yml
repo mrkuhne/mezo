@@ -1150,11 +1150,14 @@ mezo:
       # Safe beta rollout: legacy context serves while unified retrieval is audited in the background.
       serving-mode: ${MEZO_MEMORY_SERVING_MODE:SHADOW}
       serving:
-        # Candidates requested from each retriever before fusion.
-        candidate-limit: 30
-        # Maximum chat memory-context budget in estimated tokens. mezo-r36n9.371 (owner 2026-12-10, "Bőkezű,
-        # ~45 emlék"): 6000 ≈ 40–45 memories, shared by quota (MemoryPlatformProperties.CHAT_QUOTAS).
-        chat-max-tokens: 6000
+        # Candidates requested from each retriever before fusion. mezo-r36n9.379: 60 so a ~45-memory budget can
+        # fill (the dense retriever hit its 30 cap on the first live question).
+        candidate-limit: 60
+        # Maximum chat memory-context budget in estimated tokens. mezo-r36n9.371 set 6000 for "~45 emlék", but real
+        # items run long (a past-conversation turn is up to item-max-chars) and 6000 fit ~20 on production
+        # (2026-12-11). mezo-r36n9.379 (owner 2026-12-11, "Kb. 45 emlék, ~50 Ft"): 12000, shared by quota
+        # (MemoryPlatformProperties.CHAT_QUOTAS). Measured cost before: ~33 Ft per question.
+        chat-max-tokens: 12000
         # mezo-r36n9.371: raw dense-cosine floor of the chat recall — below it a memory stays out even when the
         # budget has room. Median topic cut over 10 short probe memories on production (2026-12-10, embedding
         # openai-text-embedding-3-small-768-v1; cuts 0.42–0.62, median 0.565), rounded down to 0.05. The lexical
@@ -1208,8 +1211,10 @@ mezo:
         retriever-queue-wait-ms: 2000
         # The one query-embedding hop, taken ONCE before the fan-out. Sized off measured provider
         # latency (p50 ~270 ms, p95 ~675 ms, slowest observed success 1430 ms) with headroom, so it
-        # bounds a hung provider without ever cutting off a normal call.
-        query-embedding-timeout-ms: 2500
+        # bounds a hung provider without ever cutting off a normal call. mezo-r36n9.379: 6000 — the first call
+        # after an idle stretch (cold connection) overran 2500 on ~1 in 4 chat turns (2026-12-06…11), which
+        # silently dropped meaning-based recall from the whole answer.
+        query-embedding-timeout-ms: 6000
       reranker:
         # Off by default: normal chat never requires an LLM reranker.
         enabled: false
