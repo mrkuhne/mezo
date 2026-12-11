@@ -81,6 +81,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `LearningPauseService`, `LearningPauseSql`, `PersonaContext`, `PromptPersona`, `UserFanOut`, `UserLanguage`
   - **controllers→contract:** `AdminController`→`AdminApi`, `AuthController`→`AuthApi`,
     `LearningPauseController`→`LearningPauseApi`
+  - **config:** `TokenRenewalFilter`
   - **other:** `AuthProperties`, `AuthStartupGuard`, `OwnerProperties`, `OwnerSeedData`
 - **Contract** `api/feature/admin/admin.yml` — 6 operations
   - **endpoints:** POST /api/admin/invites · GET /api/admin/invites · DELETE /api/admin/invites/{id} ·
@@ -89,11 +90,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **endpoints:** POST /api/auth/login · POST /api/auth/register · PUT /api/auth/me · GET /api/auth/me ·
     PUT /api/auth/me/language · POST /api/auth/change-password · POST /api/auth/onboarding-complete ·
     GET /api/auth/learning-pause · PUT /api/auth/learning-pause · DELETE /api/auth/learning-pause
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/auth` — 17 IT + 5 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/auth` — 18 IT + 5 unit
   - **ITs:** `AccountUpdateIT`, `AdminInviteIT`, `AdminUserIT`, `AuthControllerIT`, `AuthIsolationIT`, `AuthMeIT`,
     `AuthOnboardingIT`, `AuthRegisterIT`, `CurrentUserIT`, `LanguageIT`, `LearningPauseControllerIT`,
     `LearningPauseExpiryIT`, `LearningPauseRepositoryIT`, `LearningPauseServiceIT`, `OwnerSeedDataIT`,
-    `PromptPersonaIT`, `UserFanOutIT`
+    `PromptPersonaIT`, `TokenRenewalIT`, `UserFanOutIT`
   - **populators:** `PausePopulator`, `UserPopulator`
 
 ### biometrics

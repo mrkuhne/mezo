@@ -4579,5 +4579,16 @@
     "mit_kapsz": "Boop tényleg kb. 45 emléket kap, az első kérdésnél sem marad ki a keresés; az utólagos ellenőrzés minden felhasznált emléket megjelöl; a korábbi beszélgetések Te/Boop párbeszédként látszanak, az Utánanézett lapon az emlékkeresés dátumos kártyákon.",
     "session": "Boop chat — emlékek és források",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.381": {
+    "cim": "A belépés használat közben magától megújul",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Aktív használat mellett soha nem jár le a belépésed; ha mégis lejár, az app a belépő képernyőt hozza „Lejárt a belépésed” üzenettel a félrevezető „Nem érem el a szervert” helyett.",
+    "session": "Boop chat — emlékek és források",
+    "szulo": "mezo-r36n9"
   }
 }
