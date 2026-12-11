@@ -113,8 +113,10 @@ class ChatServiceAmbientRecallIT extends AbstractIntegrationTest {
             assertThat(item.getGist()).isEqualTo("futás után jobban aludtam");
             assertThat(item.getSimilarity()).isCloseTo(1.0, within(1e-6));
         });
-        // …and on the committed row, so history re-renders the same disclosure
+        // …and on the committed row, so history re-renders the same disclosure. The after-answer check
+        // (AnswerAttribution, mezo-r36n9.371) runs async and may already have appended the facts it credits.
         assertThat(lastAssistantRow(conversation.getId(), userId).getRecalledMemories().items())
+                .filteredOn(item -> !RecalledMemoriesEnvelope.KIND_KNOWLEDGE_FACT.equals(item.kind()))
                 .extracting(RecalledMemoriesEnvelope.Item::occurredOn, RecalledMemoriesEnvelope.Item::kind,
                         RecalledMemoriesEnvelope.Item::label, RecalledMemoriesEnvelope.Item::gist)
                 .containsExactly(Tuple.tuple(LocalDate.now().minusDays(3),
