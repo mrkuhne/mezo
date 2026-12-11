@@ -331,6 +331,156 @@ def sec_other(O):
     <tr><td>Egészségadat a szerver naplójában</td><td>{leaks}</td></tr></table>"""
 
 
+# ---------------------------------------------------------------- the colourful summary on page 1
+
+BLUE, BLUE_HI, BLUE_LO = "#257de0", "#1757ac", "#b6d5f8"
+STATUS = {"good": "#0aac23", "warning": "#fbb315", "serious": "#f18a59", "critical": "#dc3c3d", "info": "#8e8e93"}
+STATUS_LABEL = {"good": "rendben", "warning": "figyelendő", "serious": "komoly", "critical": "kritikus", "info": "info"}
+
+
+def spark(values, w=120, h=30):
+    """8-day mini column chart: the last column (yesterday) is the dark one."""
+    vals = [float(v or 0) for v in values]
+    if not vals:
+        return ""
+    top = max(vals) or 1
+    n, gap = len(vals), 2
+    bw = (w - gap * (n - 1)) / n
+    bars = ""
+    for i, v in enumerate(vals):
+        bh = max(v / top * (h - 2), 1.5)
+        x, y = i * (bw + gap), h - bh
+        bars += (f"<path d='M{x:.1f},{h} V{y + 2:.1f} Q{x:.1f},{y:.1f} {x + 2:.1f},{y:.1f} H{x + bw - 2:.1f} "
+                 f"Q{x + bw:.1f},{y:.1f} {x + bw:.1f},{y + 2:.1f} V{h} Z' fill='{BLUE_HI if i == n - 1 else BLUE_LO}'/>")
+    return f"<svg width='{w}' height='{h}' viewBox='0 0 {w} {h}'>{bars}</svg>"
+
+
+def tile(label, value, status, sub="", delta=None, values=None):
+    arrow = ""
+    if delta is not None:
+        d, good_when_up = delta
+        if d is not None:
+            up = d >= 0
+            ok = up == good_when_up or abs(d) < 0.1
+            col = STATUS["good"] if ok else STATUS["serious"]
+            arrow = (f"<span class='delta'><span style='color:{col}'>{'▲' if up else '▼'}</span> "
+                     f"{abs(d):.0%} a heti átlaghoz</span>")
+    sp = f"<div class='spark'>{spark(values)}</div>" if values else ""
+    return (f"<div class='tile' style='border-top-color:{STATUS[status]}'>"
+            f"<div class='tl'>{e(label)}<span class='badge' style='background:{STATUS[status]}'>"
+            f"{STATUS_LABEL[status]}</span></div>"
+            f"<div class='tv'>{value}</div><div class='ts'>{arrow}{(' · ' if arrow and sub else '') + sub}</div>{sp}</div>")
+
+
+def hbars(rows, unit_fmt, color=BLUE, w=330, label_w=150):
+    """Horizontal bars with direct value labels; rows = [(label, value)]."""
+    if not rows:
+        return "<p class='muted'>nincs adat</p>"
+    top = max(v for _, v in rows) or 1
+    rh, out = 17, ""
+    bw_max = w - label_w - 60
+    for i, (lab, v) in enumerate(rows):
+        y = i * rh
+        bw = max(v / top * bw_max, 2)
+        out += (f"<text x='{label_w - 6}' y='{y + 12}' text-anchor='end' class='bl'>{e(lab)}</text>"
+                f"<path d='M{label_w},{y + 3} H{label_w + bw - 4} Q{label_w + bw},{y + 3} {label_w + bw},{y + 7} "
+                f"V{y + 11} Q{label_w + bw},{y + 15} {label_w + bw - 4},{y + 15} H{label_w} Z' fill='{color}'/>"
+                f"<text x='{label_w + bw + 5}' y='{y + 12}' class='bv'>{unit_fmt(v)}</text>")
+    return f"<svg width='100%' preserveAspectRatio='xMinYMin meet' height='{(len(rows) * rh + 4) * 1.12:.0f}' viewBox='0 0 {w} {len(rows) * rh + 4}'>{out}</svg>"
+
+
+def okfail_bars(rows, w=330, label_w=150):
+    """Per retriever: green = worked, red = failed, 2px gap between; legend above."""
+    if not rows:
+        return "<p class='muted'>nincs adat</p>"
+    rh, out, bw_max = 19, "", w - label_w - 50
+    for i, (lab, ok, bad) in enumerate(rows):
+        y, tot = i * rh, (ok + bad) or 1
+        okw, badw = ok / tot * bw_max, bad / tot * bw_max
+        out += f"<text x='{label_w - 6}' y='{y + 13}' text-anchor='end' class='bl'>{e(lab)}</text>"
+        if okw:
+            out += f"<rect x='{label_w}' y='{y + 3}' width='{max(okw - (2 if badw else 0), 1):.1f}' height='12' rx='3' fill='{STATUS['good']}'/>"
+        if badw:
+            out += f"<rect x='{label_w + okw:.1f}' y='{y + 3}' width='{badw:.1f}' height='12' rx='3' fill='{STATUS['critical']}'/>"
+        out += f"<text x='{label_w + bw_max + 5}' y='{y + 13}' class='bv'>{bad}/{ok + bad} hiba</text>"
+    legend = (f"<div class='legend'><span><i style='background:{STATUS['good']}'></i>sikerült</span>"
+              f"<span><i style='background:{STATUS['critical']}'></i>kiesett</span></div>")
+    return legend + f"<svg width='100%' preserveAspectRatio='xMinYMin meet' height='{(len(rows) * rh + 4) * 1.12:.0f}' viewBox='0 0 {w} {len(rows) * rh + 4}'>{out}</svg>"
+
+
+def dashboard(d):
+    D, tiles = d["day"], []
+    L, R, M, J, G, O, Q = (d[k] for k in ("llm", "retrieval", "memory", "jobs", "logs", "other", "quality"))
+    if not broken(L):
+        days = L["days"][-8:]
+        y = next((x for x in days if x["day"] == D), dict(calls=0, errors=0, usd=0, p50=0))
+        prev = [x for x in days if x["day"] < D][-7:]
+        avg = lambda k: (sum(float(x[k] or 0) for x in prev) / len(prev)) if prev else 0
+        rel = lambda k: ((float(y[k] or 0) - avg(k)) / avg(k)) if avg(k) else None
+        col = lambda k: [x[k] for x in days]
+        tiles.append(tile("AI-hívások tegnap", y["calls"], "good" if y["calls"] else "critical",
+                          f"átlag {avg('calls'):.0f}", (rel("calls"), True), col("calls")))
+        c, a = float(y["usd"] or 0), avg("usd")
+        tiles.append(tile("AI költség tegnap", usd(c), "warning" if a and c > 1.5 * a and c - a > 0.2 else "good",
+                          f"átlag {usd(a)} · havi ütemben ~{c * 30:.0f} $", (rel("usd"), False), col("usd")))
+        rate = y["errors"] / y["calls"] if y["calls"] else 0
+        tiles.append(tile("Elbukott AI-hívás", f"{y['errors']} <small>({rate:.0%})</small>",
+                          "good" if not y["errors"] else "critical" if rate > .2 else "warning",
+                          f"a héten {sum(x['errors'] for x in days if x['day'] > prev[0]['day'] if prev)}",
+                          None, col("errors")))
+        tiles.append(tile("Tipikus válaszidő", secs(y["p50"]), "good" if (y["p50"] or 0) < 10000 else "warning",
+                          f"leglassabb 5%: {secs(y['p95'])}", (rel("p50"), False), col("p50")))
+    if not broken(R):
+        runs = sum(x["runs"] for x in R["by_policy"]) or 0
+        part = sum(x["partial"] for x in R["by_policy"])
+        full = (runs - part) / runs if runs else 1
+        tiles.append(tile("Teljes emlékezet-keresés", f"{full:.0%}",
+                          "good" if full >= .8 else "warning" if full >= .6 else "critical",
+                          f"{runs - part} / {runs} keresés hiba nélkül (7 nap)"))
+    if not broken(M):
+        tiles.append(tile("Új emlék a héten", len(M["new"]), "good" if M["new"] else "warning",
+                          f"összesen {sum(x['n'] for x in M['totals'] if x['state'] == 'active')} aktív · "
+                          f"{len(M['dupes'])} hasonló pár"))
+    if not broken(J):
+        ok = sum(1 for j in J if j["ok"])
+        tiles.append(tile("Ütemezett munkák", f"{ok} / {len(J)}",
+                          "good" if ok == len(J) else "critical" if any(j["ok"] is False for j in J) else "warning",
+                          "lefutott tegnap 00:00 – ma 09:00"))
+    if not broken(G):
+        real = sum(int(g["c"]) for g in G["groups"] if g.get("log.level") == "ERROR" and g.get("error.message") not in NOISE)
+        noise = sum(int(g["c"]) for g in G["groups"] if g.get("error.message") in NOISE)
+        tiles.append(tile("Valódi szerverhiba", real, "good" if real == 0 else "warning" if real < 30 else "serious",
+                          f"+ {noise} ártalmatlan „nem található”"))
+    if not broken(Q):
+        h = sum(x["hit"] for x in Q["hit"]); m = sum(x["miss"] for x in Q["hit"])
+        if h + m:
+            tiles.append(tile("Jóslatok találati aránya", f"{h / (h + m):.0%}", "good" if h / (h + m) >= .5 else "warning",
+                              f"{h} bejött, {m} nem (összesen)"))
+    if not broken(O):
+        sd = O["sleep_days_14"]
+        tiles.append(tile("Alvásadat a szakértőknek", f"{sd} / 14 nap", "good" if sd >= 7 else "warning" if sd >= O["min_sleep_days"] else "critical",
+                          f"legalább {O['min_sleep_days']} kell"))
+        tiles.append(tile("Szerver verzió", e(O["running"]), "good" if O["running"] == O["latest"] else "warning",
+                          "a legfrissebb" if O["running"] == O["latest"] else f"legfrissebb: {e(O['latest'])}"))
+        tiles.append(tile("Tanulási szünet", "be" if O["pause"] else "ki", "info" if O["pause"] else "good",
+                          "a Boop tanul" if not O["pause"] else "a Boop most nem tanul"))
+    charts = ""
+    if not broken(L):
+        agg = {}
+        for x in L["by_feature"]:
+            agg[feat(x["feature"])] = agg.get(feat(x["feature"]), 0) + float(x["usd_d"] or 0)
+        rows = sorted(agg.items(), key=lambda kv: -kv[1])
+        top, rest = rows[:7], sum(v for _, v in rows[7:])
+        if rest:
+            top.append(("Egyéb", rest))
+        charts += f"<div class='chart'><h4>Mire ment a pénz tegnap</h4>{hbars(top, usd)}</div>"
+    if not broken(R):
+        rr = [(RETRIEVERS.get(x["retriever"], x["retriever"]).replace(" keresés", "").replace("-keresés", ""),
+               x["runs"] - x["failed"] - x["skipped"], x["failed"]) for x in R["retrievers"]]
+        charts += f"<div class='chart'><h4>Emlékezet-keresési módok (7 nap)</h4>{okfail_bars(rr)}</div>"
+    return f"<div class='tiles'>{''.join(tiles)}</div><div class='charts'>{charts}</div>"
+
+
 CSS = """
 @page { size: A4; margin: 14mm 12mm; }
 body { font: 9.2pt/1.4 -apple-system, 'Helvetica Neue', sans-serif; color: #1d1d1f; }
@@ -346,7 +496,20 @@ table.small { font-size: 8pt; } .muted { color: #6e6e73; } .q { color: #333; fon
 .dot-red, .bad { color: #d70015; } .dot-yellow, .warn { color: #b25000; } .dot-green, .ok { color: #1a7f37; }
 .dot-info { color: #6e6e73; } .chat { margin: 2mm 0; padding: 2mm 3mm; background: #f7f7f9; border-radius: 2mm;
 page-break-inside: avoid; } .chat ol { margin: 1mm 0 0 4mm; padding: 0; } .summary { margin: 2mm 0 3mm; }
-.err { color: #d70015; } .foot { margin-top: 8mm; font-size: 7.5pt; color: #8e8e93; }
+.err { color: #d70015; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 3mm 0; }
+.tile { border: 0.5px solid #e2e2e6; border-top: 3px solid; border-radius: 2.5mm; padding: 2.2mm 2.8mm;
+page-break-inside: avoid; background: #fff; } .tl { font-size: 7.8pt; color: #6e6e73; display: flex;
+justify-content: space-between; align-items: center; gap: 1mm; } .badge { color: #fff; font-size: 6.5pt;
+font-weight: 600; padding: 0.3mm 1.6mm; border-radius: 3mm; } .tv { font-size: 17pt; font-weight: 650;
+margin: 0.8mm 0 0.3mm; letter-spacing: -0.3px; } .tv small { font-size: 10pt; color: #6e6e73; font-weight: 500; }
+.ts { font-size: 7.4pt; color: #6e6e73; min-height: 3mm; } .delta { color: #1d1d1f; } .spark { margin-top: 1mm; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-bottom: 3mm; page-break-inside: avoid; }
+.chart { border: 0.5px solid #e2e2e6; border-radius: 2.5mm; padding: 2.5mm 3mm; } .chart h4 { margin: 0 0 2mm;
+font-size: 9pt; } .bl { font-size: 7.6px; fill: #3a3a3c; } .bv { font-size: 7.6px; fill: #1d1d1f; font-weight: 600; }
+.legend { font-size: 7.4pt; color: #3a3a3c; margin-bottom: 1.5mm; } .legend span { margin-right: 3mm; }
+.legend i { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: 0.6mm; margin-right: 1mm;
+vertical-align: -0.3mm; } .foot { margin-top: 8mm; font-size: 7.5pt; color: #8e8e93; }
 """
 
 
@@ -364,7 +527,7 @@ def render(d, summary_md=None):
     <h1>Napi állapot — {e(d['day'])}</h1>
     <div class='muted'>A Boop és az AI előző napja és elmúlt hete, az éles rendszerből (csak olvasás).
     Készült: {e(d['generated_at'])}. A példaszövegekben minden számot „…” takar (a dátum és az időpont kivétel), hogy egészségadat ne kerüljön a jelentésbe.</div>
-    <div class='head {level}'>{e(title)}</div>{summ}{items}
+    <div class='head {level}'>{e(title)}</div>{dashboard(d)}{summ}<h3>Amit érdemes tudni</h3>{items}
     <h2>1. AI: költség, sebesség, sikeresség</h2>{sec_llm(d['llm'], d['day'])}
     <h2>2. Emlékezet: mi került be, mi esett ki</h2>{sec_memory(d['memory'])}
     <h2>3. Használt-e a Boop releváns emléket?</h2>{sec_retrieval(d['retrieval'])}
