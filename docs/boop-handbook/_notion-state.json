@@ -820,7 +820,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "f5b7aede0519"
+      "hash": "b4e7ba851c59"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -5709,6 +5709,26 @@
     "kiadasok:8cff01884": {
       "page_id": "4338968e-752b-81ab-a097-d5c042cc26e6",
       "hash": "9e858f0852fd"
+    },
+    "jegyek:mezo-r36n9.391": {
+      "page_id": "4338968e-752b-8107-a08a-cc467f2a09e0",
+      "hash": "188bef8aab4e"
+    },
+    "jegyek:mezo-r36n9.390": {
+      "page_id": "4338968e-752b-81b7-b67d-e4631b470f10",
+      "hash": "903f2d5fa66b"
+    },
+    "dontesek:d-2026-12-11-szokasok": {
+      "page_id": "4338968e-752b-81ad-bd83-c3c5c5587865",
+      "hash": "c4dda93c4383"
+    },
+    "kiadasok:283c7897c": {
+      "page_id": "4338968e-752b-818d-b142-dd072f01218a",
+      "hash": "e68a52514867"
+    },
+    "kiadasok:356500dc2": {
+      "page_id": "4338968e-752b-8185-b527-ea259ac4c6e2",
+      "hash": "7c9b86134f67"
     }
   }
 }
