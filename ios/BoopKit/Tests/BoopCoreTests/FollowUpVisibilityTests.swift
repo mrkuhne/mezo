@@ -29,23 +29,17 @@ struct FollowUpVisibilityTests {
         #expect(v.shown)
     }
 
-    @Test func scrollingDownBringsThemBackMidConversation() {
+    /// mezo-r36n9.383: scrolling down mid-conversation keeps them out of the way; only the bottom brings them back.
+    @Test func scrollingDownMidConversationKeepsThemHidden() {
         var v = FollowUpVisibility()
         scroll(&v, to: bottom - 300)
         scroll(&v, to: bottom - 800)
         #expect(!v.shown)
         scroll(&v, to: bottom - 750)
-        #expect(v.shown)
-    }
-
-    @Test func theTurnIsMeasuredFromTheFurthestPoint() {
-        var v = FollowUpVisibility()
-        scroll(&v, to: bottom - 300)
-        scroll(&v, to: bottom - 900)  // hidden, furthest up so far
-        scroll(&v, to: bottom - 1_200)
-        scroll(&v, to: bottom - 1_190) // a 10-point drift back is not a turn
+        scroll(&v, to: bottom - 400)
+        scroll(&v, to: bottom - 100)
         #expect(!v.shown)
-        scroll(&v, to: bottom - 1_150)
+        scroll(&v, to: bottom - 40)
         #expect(v.shown)
     }
 
@@ -71,12 +65,14 @@ struct FollowUpVisibilityTests {
         #expect(!v.shown)
     }
 
-    @Test func coastingDownBringsThemBack() {
+    @Test func coastingDownMidConversationKeepsThemHidden() {
         var v = FollowUpVisibility()
         scroll(&v, to: bottom - 600)
         scroll(&v, to: bottom - 1_000)
         #expect(!v.shown)
-        v.scrolled(offset: bottom - 950, distanceToBottom: 950, dragging: false)
+        v.scrolled(offset: bottom - 500, distanceToBottom: 500, dragging: false)
+        #expect(!v.shown)
+        v.scrolled(offset: bottom, distanceToBottom: 0, dragging: false)
         #expect(v.shown)
     }
 
