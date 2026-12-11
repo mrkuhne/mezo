@@ -433,62 +433,212 @@ struct SZHabitPage: View {
     }
 }
 
-// MARK: - 4 · The habit wizard
+// MARK: - 4 · The habit wizard (round 2: icon tiles, motion, colour, a "miért?" on every pick)
+
+struct SZOption {
+    let title: String
+    var line: String? = nil
+    let art: String
+    let why: String
+    var tag: String? = nil
+}
+
+/// A floating glossy icon with a soft halo that breathes.
+struct SZFloatIcon: View {
+    let art: String, hue: Color
+    var size: CGFloat = 34
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { ctx in
+            let t = ctx.date.timeIntervalSinceReferenceDate
+            ZStack {
+                Circle().fill(RadialGradient(colors: [hue.opacity(0.55), hue.opacity(0)], center: .center, startRadius: 0, endRadius: size * 1.9))
+                    .frame(width: size * 3.6, height: size * 3.6).scaleEffect(1 + 0.06 * sin(t * 1.6))
+                Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1.5)
+                    .frame(width: size * 2.6, height: size * 2.6).scaleEffect(1 + 0.12 * ((t * 0.5).truncatingRemainder(dividingBy: 1)))
+                    .opacity(1 - (t * 0.5).truncatingRemainder(dividingBy: 1))
+                VKGlossIcon(symbol: "circle", hue: hue, size: size, art: art)
+                    .offset(y: 5 * sin(t * 1.3)).rotationEffect(.degrees(4 * sin(t * 0.9)))
+            }
+        }
+        .frame(height: size * 2.9).accessibilityHidden(true)
+    }
+}
+
+/// A sparkle burst fired by a counter.
+struct SZBurst: View {
+    let trigger: Int, hue: Color
+    var body: some View {
+        ZStack {
+            ForEach(0..<14, id: \.self) { i in
+                let a = Double(i) / 14 * 2 * .pi
+                RoundedRectangle(cornerRadius: 2).fill([hue, VK.regen, VK.alvas, VK.terheles2][i % 4])
+                    .frame(width: i.isMultiple(of: 2) ? 7 : 5, height: i.isMultiple(of: 2) ? 7 : 12)
+                    .keyframeAnimator(initialValue: 1.0, trigger: trigger) { v, p in
+                        v.rotationEffect(.degrees(p * 220)).offset(x: cos(a) * p * 70, y: sin(a) * p * 70 + p * p * 18)
+                            .opacity(p >= 1 ? 0 : 1 - p * 0.9).scaleEffect(1.1 - p * 0.5)
+                    } keyframes: { _ in
+                        LinearKeyframe(0.0, duration: 0.001)
+                        CubicKeyframe(1.0, duration: 0.75)
+                    }
+            }
+        }
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+/// One picture tile: glossy icon, title, quiet line, a tag; picked = hue wash, rim, corner tick, a wiggle.
+struct SZTile: View {
+    let o: SZOption, hue: Color, on: Bool
+    let tap: () -> Void
+    @State private var pop = 0
+    var body: some View {
+        Button { pop += 1; tap() } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top) {
+                    VKGlossIcon(symbol: "circle", hue: hue, size: 19, art: o.art).frame(width: 44, height: 44)
+                        .keyframeAnimator(initialValue: 0.0, trigger: pop) { v, k in
+                            v.scaleEffect(1 + 0.25 * sin(k * .pi)).rotationEffect(.degrees(12 * sin(k * 3 * .pi)))
+                        } keyframes: { _ in LinearKeyframe(0.0, duration: 0.001); CubicKeyframe(1.0, duration: 0.5) }
+                    Spacer(minLength: 4)
+                    if let tag = o.tag {
+                        Text(tag).font(.caption2.weight(.bold)).foregroundStyle(on ? VK.onHue : hue)
+                            .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(on ? hue : hue.opacity(0.16)))
+                    }
+                }
+                Text(o.title).font(.headline).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let line = o.line {
+                    Text(line).font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14).frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+            .background {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(LinearGradient(colors: [hue.opacity(on ? 0.30 : 0.07), hue.opacity(on ? 0.12 : 0.03)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(on ? hue : VK.hairline, lineWidth: on ? 2 : 1)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                RTTick(color: hue, size: 24).padding(10).scaleEffect(on ? 1 : 0.01).opacity(on ? 1 : 0)
+            }
+            .overlay { SZBurst(trigger: pop, hue: hue) }
+            .scaleEffect(on ? 1.0 : 0.97)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .animation(.spring(duration: 0.45, bounce: 0.45), value: on)
+        .sensoryFeedback(.selection, trigger: pop)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// Boop's "why" bubble: swaps in with a little lift whenever the reason changes.
+struct SZWhy: View {
+    let title: String, line: String, hue: Color
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VKGlossIcon(symbol: "circle", hue: hue, size: 15, art: "ikon-chat").frame(width: 34, height: 34)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
+                Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(hue.opacity(0.13))
+            RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(hue.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+        }
+        .id(line)
+        .transition(.asymmetric(insertion: .offset(y: 14).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
+        .accessibilityElement(children: .combine)
+    }
+}
 
 struct SZWizard: View {
     @State var step: Int
-    @State private var anchor = 2
+    @State private var chainPick = 0
+    @State private var anchor = 1
     @State private var act = "kiiszom egy pohár vizet"
-    @State private var effort = [0, 0, 0, 0]
+    @State private var effort = [0, 0, 1, 0]
     @State private var how = 0
     @State private var cheer = 1
-    @State private var chainPick = 0
     @State private var vowed = false
+    @State private var vowBurst = 0
+    @State private var landed = false
     let count = 7
-    let anchors = ["kész az ébredés", "kész a mérlegelés", "felkeltem", "megittam a kávét", "Saját szavakkal…"]
-    let cheers = ["ökölrázás", "„Igen!”", "mosoly a tükörbe", "mély levegő", "Saját szavakkal…"]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var meta: (String, String, String) {
+    var hue: Color { chainPick == 0 ? VK.terheles : VK.alvas }
+    var hue2: Color { chainPick == 0 ? VK.terheles2 : VK.regen }
+
+    let anchors: [SZOption] = [
+        SZOption(title: "Kész az ébredés", line: "a lánc 1. szeme", art: "ikon-sleep-time", why: "A lánc előző szeme a legjobb horgony: az ébredés már 82%-ban magától megy, rá lehet építeni.", tag: "láncból"),
+        SZOption(title: "Kész a mérlegelés", line: "a lánc 3. szeme", art: "ikon-weight", why: "Pont utána jön, ugyanott állsz. Tegyél egy poharat a mérleg mellé, és a jel magától ott lesz.", tag: "láncból"),
+        SZOption(title: "Felkeltem", line: "minden reggel", art: "ikon-morning", why: "Biztosan megtörténik, de nincs éles vége. Működik, csak kicsit lazább jel, mint egy konkrét mozdulat."),
+        SZOption(title: "Megittam a kávét", line: "minden reggel", art: "ikon-caffeine", why: "Erős jel, mert pontosan érzed, mikor ér véget. Csak hétvégén is iszol kávét? Ha nem, válassz mást."),
+        SZOption(title: "Saját szavakkal", line: "bármi, ami naponta megvan", art: "ikon-text", why: "Bármi jó, ami naponta egyszer, ugyanott és ugyanúgy történik — és tudod, mikor van vége."),
+    ]
+    let ideas: [SZOption] = [
+        SZOption(title: "kiiszom egy pohár vizet", art: "water", why: ""),
+        SZOption(title: "veszek egy mély levegőt", art: "ikon-yoga", why: ""),
+        SZOption(title: "felveszem a cipőm", art: "ikon-steps", why: ""),
+        SZOption(title: "elolvasok egy oldalt", art: "ikon-journal", why: ""),
+    ]
+    let cheers: [SZOption] = [
+        SZOption(title: "Ökölrázás", art: "ikon-react-good", why: "Egy mozdulat a testeddel: ezt nem lehet csak fejben letudni, ezért működik a legjobban."),
+        SZOption(title: "„Igen!”", art: "ikon-chat", why: "Egy kimondott szó azonnal jó érzést ad — az agyad ezt a tetthez köti, és legközelebb könnyebb lesz."),
+        SZOption(title: "Mosoly a tükörbe", art: "ikon-react-neutral", why: "Csendes, de igazi: a mosoly önmagában is jó érzést indít el. Reggel a fürdőben tökéletes."),
+        SZOption(title: "Mély levegő", art: "ikon-yoga", why: "Megnyugtat és lezár. Az esti láncban különösen jó, mert segít lelassulni."),
+        SZOption(title: "Saját szavakkal", art: "ikon-text", why: "Bármi lehet, ami rögtön jó érzést ad. A lényeg: pár másodpercen belül jöjjön a tett után."),
+    ]
+
+    var meta: (eyebrow: String, title: String, line: String, art: String) {
         switch step {
-        case 1: ("Lánc", "Melyik láncba kerül?", "A reggeli a nap indítása, az esti a jó alvás előszobája.")
-        case 2: ("Horgony", "Mihez kötöd?", "Valami, ami minden nap megtörténik, és tudod, mikor ér véget.")
-        case 3: ("Pici tett", "Mi a pici tett?", "Olyan pici legyen, hogy ne lehessen kihagyni. A többi jön magától.")
-        case 4: ("Mennyibe kerül", "Mennyibe kerül neked?", "Négy kérdés. Ha nehéz, segítek picivé tenni.")
-        case 5: ("Pipálás", "Honnan tudjuk, hogy megvolt?", "Ha az adataidból látszik, magától kipipálódik.")
-        case 6: ("Ünneplés", "Hogyan ünnepled?", "Rögtön utána. Ettől rögzül — nem vicc.")
-        default: ("Vállalom", "Így néz ki a szokásod", "A pipa egy ígéret, nem beállítás.")
+        case 1: ("Lánc", "Melyik láncba kerül?", "A reggeli elindítja a napot, az esti előkészíti az alvást.", chainPick == 0 ? "ikon-morning" : "ikon-evening")
+        case 2: ("Horgony", "Mi után jön?", "Egy szokás akkor ragad, ha egy biztos pillanathoz kötöd.", "ikon-bell")
+        case 3: ("Pici tett", "Mi a pici tett?", "Olyan pici legyen, hogy a legrosszabb napon is megcsináld.", "ikon-steps")
+        case 4: ("Mennyibe kerül", "Mennyire nehéz?", "Négy gyors kérdés. Ha sok, segítek kisebbre venni.", "ikon-load")
+        case 5: ("Pipálás", "Honnan tudjuk, hogy megvolt?", "Ha az adataidból látszik, nem kell pipálnod.", "ikon-checkin")
+        case 6: ("Ünneplés", "Hogyan ünnepled?", "Rögtön utána. Ettől rögzül — tényleg.", "ikon-react-good")
+        default: ("Vállalom", "Ilyen lesz a láncod", "Egy ígéret magadnak, nem egy beállítás.", "ikon-target")
         }
     }
+
     var body: some View {
         let m = meta
         ScrollView {
-            VStack(spacing: 22) {
+            VStack(spacing: 20) {
                 VStack(spacing: 0) {
                     HStack {
                         VKCloseButton(symbol: "chevron.left", label: "Vissza") { go(-1) }
                         Spacer()
-                        Text("Új szokás · \(step) / \(count)").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+                        Text("Új szokás").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         Spacer()
                         VKCloseButton(label: "Félbehagyom") {}
                     }.padding(.horizontal, 16).padding(.top, 8)
-                    progress.padding(.horizontal, 24).padding(.top, 10)
-                    VStack(spacing: 8) {
-                        Text(m.0).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        Text(m.1).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
-                        Text(m.2).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                    }.padding(.horizontal, 24).padding(.top, 22)
+                    dots.padding(.top, 12)
+                    SZFloatIcon(art: m.art, hue: hue).padding(.top, 8).id("icon\(step)\(chainPick)")
+                        .transition(.scale(scale: 0.5).combined(with: .opacity))
+                    VStack(spacing: 6) {
+                        Text(m.eyebrow.uppercased()).font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(VK.ink2)
+                        Text(m.title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+                        Text(m.line).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                    }.padding(.horizontal, 24)
                     sentence.padding(.horizontal, 20).padding(.top, 18)
                 }
-                .padding(.bottom, 26).frame(maxWidth: .infinity)
-                .background { RTLivingHero(tone: .terheles) }
-                VStack(spacing: 22) { content }.padding(.horizontal, 20)
-                Color.clear.frame(height: 20)
+                .padding(.bottom, 24).frame(maxWidth: .infinity)
+                .background { RTLivingHero(tone: chainPick == 0 ? .terheles : .alvas).animation(.easeInOut(duration: 0.6), value: chainPick) }
+                VStack(spacing: 16) { content }.padding(.horizontal, 20)
+                    .id(step)
+                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .move(edge: .leading).combined(with: .opacity)))
+                Color.clear.frame(height: 24)
             }
-            .id(step)
-            .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .move(edge: .leading).combined(with: .opacity)))
         }
-        .animation(.spring(duration: 0.5, bounce: 0.18), value: step)
+        .animation(.spring(duration: 0.5, bounce: 0.2), value: step)
+        .animation(.spring(duration: 0.45, bounce: 0.3), value: chainPick)
         .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             VKButton(step == count ? "Vállalom" : "Tovább") { go(1) }
@@ -499,117 +649,352 @@ struct SZWizard: View {
         .vkScheme()
     }
     func go(_ d: Int) { step = min(max(step + d, 1), count) }
-    var progress: some View {
-        GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(VK.track)
-                Capsule().fill(LinearGradient(colors: [VK.terheles, VK.terheles2], startPoint: .leading, endPoint: .trailing))
-                    .frame(width: g.size.width * Double(step) / Double(count))
+
+    /// Seven beads: done ones filled, the current one stretched and glowing.
+    var dots: some View {
+        HStack(spacing: 6) {
+            ForEach(1...count, id: \.self) { i in
+                Capsule().fill(i <= step ? AnyShapeStyle(LinearGradient(colors: [hue, hue2], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(VK.track))
+                    .frame(width: i == step ? 30 : 9, height: 9)
+                    .shadow(color: i == step ? hue.opacity(0.6) : .clear, radius: 6)
             }
-        }.frame(height: 6)
+        }
+        .animation(.spring(duration: 0.5, bounce: 0.4), value: step)
+        .accessibilityElement().accessibilityLabel("\(step). lépés a \(count)-ból")
     }
-    /// The recipe sentence filling up live; unfilled slots dashed.
+
+    /// The recipe sentence filling up live; each filled slot pops in with its picture.
     var sentence: some View {
-        let a = step >= 2 ? anchors[anchor].replacingOccurrences(of: "kész az ", with: "megvolt az ").replacingOccurrences(of: "kész a ", with: "megvolt a ") : nil
-        let t = step >= 3 ? act : nil
-        let c = step >= 6 ? cheers[cheer] : nil
+        let a: SZOption? = step >= 2 ? anchors[anchor] : nil
+        let aText = a.map { $0.title.replacingOccurrences(of: "Kész az ", with: "megvolt az ").replacingOccurrences(of: "Kész a ", with: "megvolt a ").lowercased() }
         return VStack(spacing: 10) {
-            HStack(spacing: 2) {
-                slot("Miután", a); Text(",").font(.headline).foregroundStyle(VK.ink2)
-            }
-            slot(nil, t)
-            HStack(spacing: 6) { Text("Ünneplésül:").font(.headline).foregroundStyle(VK.ink2); slot(nil, c) }
+            HStack(spacing: 6) { Text("Miután").font(.headline).foregroundStyle(VK.ink2); slot(aText, a?.art) }
+            slot(step >= 3 ? act : nil, ideas.first { $0.title == act }?.art ?? "ikon-steps")
+            HStack(spacing: 6) { Text("Ünneplésül:").font(.headline).foregroundStyle(VK.ink2); slot(step >= 6 ? cheers[cheer].title : nil, cheers[cheer].art) }
         }
         .padding(16).frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 22).fill(VK.track))
-        .animation(.spring(duration: 0.4), value: step)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
+        }
+        .animation(.spring(duration: 0.5, bounce: 0.45), value: step)
+        .animation(.spring(duration: 0.5, bounce: 0.45), value: anchor)
+        .animation(.spring(duration: 0.5, bounce: 0.45), value: cheer)
+        .accessibilityElement(children: .combine)
     }
-    func slot(_ lead: String?, _ v: String?) -> some View {
-        HStack(spacing: 6) {
-            if let lead { Text(lead).font(.headline).foregroundStyle(VK.ink2) }
-            if let v { Text(v).font(.headline).foregroundStyle(VK.ink).padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Capsule().fill(VK.terheles.opacity(0.25))).transition(.scale.combined(with: .opacity)) }
-            else { Capsule().strokeBorder(VK.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])).frame(width: 110, height: 30) }
+    @ViewBuilder func slot(_ v: String?, _ art: String?) -> some View {
+        if let v {
+            HStack(spacing: 6) {
+                if let art { VKGlossIcon(symbol: "circle", hue: hue, size: 9, art: art).frame(width: 20, height: 20) }
+                Text(v).font(.headline).foregroundStyle(VK.ink).lineLimit(2)
+            }
+            .padding(.leading, 6).padding(.trailing, 12).padding(.vertical, 5)
+            .background(Capsule().fill(LinearGradient(colors: [hue.opacity(0.35), hue2.opacity(0.22)], startPoint: .leading, endPoint: .trailing)))
+            .id(v).transition(.scale(scale: 0.4).combined(with: .opacity))
+        } else {
+            Capsule().strokeBorder(VK.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])).frame(width: 120, height: 30)
+                .transition(.opacity)
         }
     }
+
+    let grid = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
     @ViewBuilder var content: some View {
         switch step {
-        case 1:
-            RTChoice(title: "Reggeli lánc", line: "Most 5 szokás · a végére kerül", art: "ikon-morning", hue: VK.terheles, on: chainPick == 0) { chainPick = 0 }
-            RTChoice(title: "Esti lánc", line: "Most 4 szokás · a végére kerül", art: "ikon-evening", hue: VK.alvas, on: chainPick == 1) { chainPick = 1 }
-            RTInfo(title: "Boop", line: "A reggeli láncban 5 szokás van, ez a felső határ. Ha ezt hozzáteszed, egyet pihentetünk — kiválaszthatod a végén.")
+        case 1: chainStep
         case 2:
-            RTSection(title: "A láncod szokásai után") {
-                RTFlow(items: Array(anchors.prefix(2))) { i in chip(anchors[i], anchor == i) { anchor = i } }
+            SZWhy(title: "Miért jó ez horgonynak?", line: anchors[anchor].why, hue: hue)
+                .animation(.spring(duration: 0.45), value: anchor)
+            LazyVGrid(columns: grid, spacing: 12) {
+                ForEach(anchors.indices, id: \.self) { i in SZTile(o: anchors[i], hue: hue, on: anchor == i) { anchor = i } }
             }
-            RTSection(title: "Mindennapi pillanatok") {
-                RTFlow(items: Array(anchors.suffix(3))) { i in chip(anchors[i + 2], anchor == i + 2) { anchor = i + 2 } }
-            }
-        case 3:
-            RTCard(tint: VK.terheles) {
-                Text("A tett").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                TextField("pl. kiiszom egy pohár vizet", text: $act).font(.title3).foregroundStyle(VK.ink)
-                HStack(spacing: 8) { Image(systemName: "mic.fill").foregroundStyle(VK.ink2); Text("Mondd el, leírom").font(.footnote).foregroundStyle(VK.ink2) }
-            }
-            RTInfo(title: "Boop", line: "Tipp: ne „edzek”, hanem „felveszem a cipőt”. Ne „meditálok”, hanem „egy mély levegő”.")
-        case 4:
-            effortRow(0, "Idő", ["2 perc alatt", "2–15 perc", "15 perc fölött"])
-            effortRow(1, "Fizikai", ["alig", "érezhetően", "sokat"])
-            effortRow(2, "Fejben", ["magától megy", "kell figyelem", "komoly erőfeszítés"])
-            effortRow(3, "Belefér a napodba", ["már belefér", "át kell rendezni", "teljesen új"])
-            RTInfo(title: "Boop", line: effort.reduce(0, +) <= 2 ? "Könnyű — pont ilyennel érdemes kezdeni." : "Ez már erős. Mi lenne, ha az első két hétben csak a felét csinálnád?")
-        case 5:
-            RTChoice(title: "Én pipálom", line: "Egy koppintás a Ma oldalon", art: "ikon-checkin", hue: VK.terheles, on: how == 0) { how = 0 }
-            RTChoice(title: "Az adataimból", line: "Pl. mérlegelés, edzés, fehérjés reggeli, lefekvés", art: "ikon-trend", hue: VK.regen, on: how == 1) { how = 1 }
+        case 3: actStep
+        case 4: effortStep
+        case 5: howStep
         case 6:
-            RTFlow(items: cheers) { i in chip(cheers[i], cheer == i) { cheer = i } }
-            RTInfo(title: "Boop", line: "Az ünneplés a pipánál is megjelenik, a te szavaiddal.")
-        default:
-            RTSection(title: "A Reggeli láncod így néz ki") {
-                RTGroup {
-                    ForEach(Array(["Ébredés időben", "Pohár víz", "Mérlegelés", "Fehérjés reggeli"].enumerated()), id: \.offset) { i, t in
-                        HStack {
-                            Text("\(i + 1).").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink3)
-                            Text(t).font(.subheadline).foregroundStyle(VK.ink)
-                            Spacer()
-                        }.padding(.horizontal, 16).padding(.vertical, 10)
-                        RTLine()
-                    }
-                    HStack {
-                        Text("–").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink3)
-                        Text("5 perc fény").font(.subheadline).strikethrough().foregroundStyle(VK.ink3)
-                        Spacer()
-                        Text("pihen").font(.caption.weight(.bold)).foregroundStyle(VK.ink2).padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(VK.track))
-                    }.padding(.horizontal, 16).padding(.vertical, 10)
-                    RTLine()
-                    HStack {
-                        Text("5.").font(.subheadline.weight(.bold)).foregroundStyle(VKHue.terheles.text)
-                        Text(act).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                        Spacer()
-                        Text("új").font(.caption.weight(.bold)).foregroundStyle(VK.onHue).padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(VK.terheles))
-                    }.padding(.horizontal, 16).padding(.vertical, 10)
-                }
+            SZWhy(title: "Miért ünnepelj?", line: cheers[cheer].why, hue: hue)
+                .animation(.spring(duration: 0.45), value: cheer)
+            LazyVGrid(columns: grid, spacing: 12) {
+                ForEach(cheers.indices, id: \.self) { i in SZTile(o: cheers[i], hue: hue, on: cheer == i) { cheer = i } }
             }
-            Button { withAnimation(.spring(duration: 0.4, bounce: 0.4)) { vowed.toggle() } } label: {
-                HStack(spacing: 12) {
-                    RTTick(color: VK.terheles, size: 30, filled: vowed)
-                    Text("Vállalom: holnaptól a láncom része").font(.headline).foregroundStyle(VK.ink)
-                    Spacer()
-                }.padding(16).background { VKGlass() }
-            }.buttonStyle(.plain).sensoryFeedback(.success, trigger: vowed)
+        default: vowStep
         }
     }
-    func chip(_ t: String, _ on: Bool, _ tap: @escaping () -> Void) -> some View {
-        Button(action: tap) {
-            Text(t).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 9)
-                .foregroundStyle(on ? VK.onHue : VK.ink).background(Capsule().fill(on ? VK.terheles : VK.track))
-        }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+
+    // Step 1 — two lanes in their own colours, each showing its beads and the empty seat for the new one.
+    var chainStep: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 12) {
+                lane(0, "Reggeli lánc", "ikon-morning", VK.terheles, VK.terheles2, filled: 5)
+                lane(1, "Esti lánc", "ikon-evening", VK.alvas, VK.regen, filled: 4)
+            }
+            SZWhy(title: chainPick == 0 ? "Miért reggel?" : "Miért este?",
+                  line: chainPick == 0 ? "Reggel még tiszta a fejed, és kevesebb dolog szól közbe. A reggeli láncban már 5 szokás van, ez a határ — ha ezt hozzáteszed, egyet pihentetünk."
+                                       : "Az esti lánc a jó alvást készíti elő: ami este rendben van, az reggel energiaként jön vissza. Itt még van hely.",
+                  hue: hue)
+                .animation(.spring(duration: 0.45), value: chainPick)
+        }
     }
-    func effortRow(_ k: Int, _ title: String, _ grades: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-            RTPills(items: grades, on: Binding(get: { effort[k] }, set: { effort[k] = $0 }), hue: VK.terheles)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+    func lane(_ i: Int, _ name: String, _ art: String, _ c1: Color, _ c2: Color, filled: Int) -> some View {
+        let on = chainPick == i
+        return Button { chainPick = i } label: {
+            VStack(spacing: 10) {
+                VKGlossIcon(symbol: "circle", hue: c1, size: 26, art: art).frame(width: 60, height: 60)
+                    .scaleEffect(on ? 1.15 : 0.95).rotationEffect(.degrees(on ? -8 : 0))
+                Text(name).font(.headline).foregroundStyle(VK.ink)
+                HStack(spacing: 4) {
+                    ForEach(0..<5, id: \.self) { k in
+                        Circle().fill(k < filled ? c1 : .clear).frame(width: 9, height: 9)
+                            .overlay(Circle().strokeBorder(c1, lineWidth: 1.5))
+                    }
+                    Circle().strokeBorder(on ? c1 : VK.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2])).frame(width: 12, height: 12)
+                        .overlay { if on { Text("+").font(.caption2.weight(.heavy)).foregroundStyle(c1) } }
+                }
+                Text(filled >= 5 ? "tele · egy pihen" : "van hely").font(.caption.weight(.semibold)).foregroundStyle(VK.ink2)
+            }
+            .padding(.vertical, 18).frame(maxWidth: .infinity)
+            .background {
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(LinearGradient(colors: [c1.opacity(on ? 0.40 : 0.10), c2.opacity(on ? 0.18 : 0.04)], startPoint: .top, endPoint: .bottom))
+                RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(on ? c1 : VK.hairline, lineWidth: on ? 2 : 1)
+            }
+            .shadow(color: on ? c1.opacity(0.35) : .clear, radius: 14, y: 6)
+            .scaleEffect(on ? 1 : 0.96)
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: on)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    // Step 3 — the field, a size meter that reacts to the words, and tappable ideas.
+    var actStep: some View {
+        let words = act.split(separator: " ").count
+        let small = words <= 5
+        return VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("A tett").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Spacer()
+                    HStack(spacing: 4) {
+                        ForEach(0..<3, id: \.self) { k in
+                            Capsule().fill(k < min(3, max(1, (words + 2) / 3)) ? (small ? VK.regen : VK.worse) : VK.track).frame(width: 14, height: 6)
+                        }
+                        Text(small ? "pici — jó" : "lehetne kisebb").font(.caption.weight(.bold)).foregroundStyle(small ? VK.regen : VK.worse)
+                            .contentTransition(.interpolate)
+                    }.animation(.spring(duration: 0.4), value: words)
+                }
+                TextField("pl. kiiszom egy pohár vizet", text: $act).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                HStack(spacing: 8) {
+                    VKGlossIcon(symbol: "circle", hue: hue, size: 9, art: "ikon-mic").frame(width: 22, height: 22)
+                    Text("Mondd el, leírom").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                }
+            }
+            .padding(16).background { VKGlass() }
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Ötletek egy koppintásra").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                LazyVGrid(columns: grid, spacing: 10) {
+                    ForEach(ideas.indices, id: \.self) { i in
+                        let on = act == ideas[i].title
+                        Button { withAnimation(.spring(duration: 0.4, bounce: 0.4)) { act = ideas[i].title } } label: {
+                            HStack(spacing: 8) {
+                                VKGlossIcon(symbol: "circle", hue: hue, size: 12, art: ideas[i].art).frame(width: 28, height: 28)
+                                    .scaleEffect(on ? 1.15 : 1)
+                                Text(ideas[i].title).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(10).frame(maxWidth: .infinity, minHeight: 58)
+                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(hue.opacity(on ? 0.25 : 0.07)))
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(on ? hue : .clear, lineWidth: 1.5))
+                        }.buttonStyle(.plain).sensoryFeedback(.selection, trigger: on)
+                    }
+                }
+            }
+            SZWhy(title: "Miért ilyen pici?", line: small
+                  ? "A pici tettet a legrosszabb napon is megcsinálod — így nem szakad meg a sorozat. Ha kedved van, csinálj többet; a pipához ennyi elég."
+                  : "Ez már egy egész feladat. Vedd ki belőle az első mozdulatot: ne „edzek”, hanem „felveszem a cipőm”.", hue: small ? VK.regen : VK.worse)
+                .animation(.spring(duration: 0.45), value: small)
+        }
+    }
+
+    // Step 4 — four picture questions with bar-meter answers, and a gauge that swings with the total.
+    var effortStep: some View {
+        let total = effort.reduce(0, +)
+        let level = total <= 2 ? 0 : (total <= 5 ? 1 : 2)
+        let gaugeHue = [VK.regen, VK.terheles, VK.worse][level]
+        return VStack(spacing: 14) {
+            gauge(total: total, color: gaugeHue, label: ["Könnyű", "Közepes", "Nehéz"][level])
+            effortCard(0, "Mennyi idő?", "ikon-sleep-time", ["2 perc alatt", "2–15 perc", "több"])
+            effortCard(1, "Mennyire fárasztó?", "ikon-load", ["alig", "érezhetően", "nagyon"])
+            effortCard(2, "Mennyi figyelem kell?", "ikon-memory", ["magától megy", "oda kell figyelni", "sok"])
+            effortCard(3, "Belefér a reggeledbe?", "ikon-target", ["már belefér", "át kell rendezni", "teljesen új"])
+            SZWhy(title: "Miért kérdezem?", line: [
+                "Könnyű — pont ilyennel érdemes kezdeni. Az első hetekben a rendszeresség számít, nem a méret.",
+                "Közepes. Megy, de a fáradt napokon ez fog először kimaradni. Kezdhetnénk a felével?",
+                "Ez most nehéz. Javaslom, az első két hétben csak az első lépést csináld — utána én szólok, mikor jöhet több.",
+            ][level], hue: gaugeHue)
+                .animation(.spring(duration: 0.45), value: level)
+        }
+    }
+    func gauge(total: Int, color: Color, label: String) -> some View {
+        let f = Double(total) / 8
+        return ZStack {
+            Circle().trim(from: 0.5, to: 1).stroke(VK.track, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+            Circle().trim(from: 0.5, to: 0.5 + 0.5 * max(0.04, f))
+                .stroke(AngularGradient(colors: [VK.regen, VK.terheles, VK.worse], center: .center, startAngle: .degrees(180), endAngle: .degrees(360)),
+                        style: StrokeStyle(lineWidth: 14, lineCap: .round))
+            Capsule().fill(VK.ink).frame(width: 4, height: 62).offset(y: -31)
+                .rotationEffect(.degrees(-90 + 180 * f))
+            Circle().fill(VK.ink).frame(width: 14, height: 14)
+            VStack(spacing: 0) {
+                Text(label).font(.title2.weight(.bold)).foregroundStyle(color).contentTransition(.interpolate)
+                Text("ennyibe kerül most").font(.caption).foregroundStyle(VK.ink2)
+            }.offset(y: 34)
+        }
+        .frame(width: 180, height: 180).frame(height: 130, alignment: .top).padding(.top, 6)
+        .animation(.spring(duration: 0.6, bounce: 0.35), value: total)
+        .accessibilityElement().accessibilityLabel("Nehézség: \(label)")
+    }
+    func effortCard(_ k: Int, _ title: String, _ art: String, _ grades: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                VKGlossIcon(symbol: "circle", hue: hue, size: 12, art: art).frame(width: 28, height: 28)
+                Text(title).font(.headline).foregroundStyle(VK.ink)
+            }
+            HStack(spacing: 8) {
+                ForEach(0..<3, id: \.self) { g in
+                    let on = effort[k] == g
+                    let c = [VK.regen, VK.terheles, VK.worse][g]
+                    Button { withAnimation(.spring(duration: 0.4, bounce: 0.45)) { effort[k] = g } } label: {
+                        VStack(spacing: 6) {
+                            HStack(alignment: .bottom, spacing: 3) {
+                                ForEach(0..<3, id: \.self) { b in
+                                    Capsule().fill(b <= g ? (on ? c : VK.ink3) : VK.track).frame(width: 6, height: CGFloat(8 + b * 6))
+                                }
+                            }.frame(height: 22, alignment: .bottom)
+                            Text(grades[g]).font(.caption.weight(.semibold)).foregroundStyle(on ? VK.ink : VK.ink2)
+                                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.vertical, 10).padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 70)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? c.opacity(0.22) : VK.track.opacity(0.5)))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(on ? c : .clear, lineWidth: 1.5))
+                        .scaleEffect(on ? 1.04 : 1)
+                    }
+                    .buttonStyle(.plain).sensoryFeedback(.selection, trigger: on)
+                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+        }
+        .padding(14).background { VKGlass() }
+    }
+
+    // Step 5 — two tall tiles, each acting out how the tick will happen.
+    var howStep: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 12) {
+                howTile(0, "Én pipálom", "Egy koppintás a Ma oldalon", hue)
+                howTile(1, "Az adataimból", "Magától kipipálódik", VK.regen)
+            }
+            SZWhy(title: how == 0 ? "Miért pipálj te?" : "Honnan látom?", line: how == 0
+                  ? "A pohár vizet nem látja a telefon. A koppintás egyben a pillanat is, amikor megünnepled."
+                  : "Ha a tett nyomot hagy — mérlegelés, edzés, fehérjés reggeli, lefekvés —, a pipa magától jön, neked csak csinálnod kell.",
+                  hue: how == 0 ? hue : VK.regen)
+                .animation(.spring(duration: 0.45), value: how)
+        }
+    }
+    func howTile(_ i: Int, _ title: String, _ line: String, _ c: Color) -> some View {
+        let on = how == i
+        return Button { how = i } label: {
+            VStack(spacing: 12) {
+                TimelineView(.animation(minimumInterval: 1.2, paused: reduceMotion || !on)) { ctx in
+                    let beat = Int(ctx.date.timeIntervalSinceReferenceDate / 1.2) % 2 == 0
+                    ZStack {
+                        Circle().fill(c.opacity(0.15)).frame(width: 74, height: 74)
+                        if i == 0 {
+                            RTTick(color: c, size: 44, filled: !on || beat)
+                                .scaleEffect(on && beat ? 1.1 : 1)
+                        } else {
+                            VStack(spacing: 4) {
+                                VKGlossIcon(symbol: "circle", hue: c, size: 14, art: "ikon-trend").frame(width: 32, height: 32)
+                                Text("adatból").font(.caption2.weight(.bold)).foregroundStyle(VK.onHue)
+                                    .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(c))
+                                    .opacity(!on || beat ? 1 : 0.35)
+                            }
+                        }
+                    }
+                    .animation(.spring(duration: 0.5, bounce: 0.5), value: beat)
+                }
+                Text(title).font(.headline).foregroundStyle(VK.ink)
+                Text(line).font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+            }
+            .padding(.vertical, 18).padding(.horizontal, 10).frame(maxWidth: .infinity)
+            .background {
+                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(c.opacity(on ? 0.22 : 0.06))
+                RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(on ? c : VK.hairline, lineWidth: on ? 2 : 1)
+            }
+            .scaleEffect(on ? 1 : 0.96)
+        }
+        .buttonStyle(.plain)
+        .animation(.spring(duration: 0.45, bounce: 0.4), value: on)
+        .sensoryFeedback(.selection, trigger: on)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    // Step 7 — the chain as beads on a rope; the new bead drops into its seat, the resting one greys out.
+    var vowStep: some View {
+        let beads: [(String, String)] = [("Ébredés időben", "ikon-sleep-time"), ("Pohár víz", "water"), ("Mérlegelés", "ikon-weight"), ("Fehérjés reggeli", "meal-breakfast")]
+        return VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(beads.enumerated()), id: \.offset) { i, b in bead(b.0, b.1, state: 0, last: false) }
+                bead("5 perc fény", "ikon-morning", state: 1, last: false)
+                bead(act, ideas.first { $0.title == act }?.art ?? "ikon-steps", state: 2, last: true)
+                    .offset(y: landed || reduceMotion ? 0 : -40).opacity(landed || reduceMotion ? 1 : 0).scaleEffect(landed || reduceMotion ? 1 : 0.6, anchor: .leading)
+            }
+            .padding(16).background { VKGlass() }
+            .onAppear { withAnimation(.spring(duration: 0.7, bounce: 0.5).delay(0.35)) { landed = true } }
+            Button {
+                withAnimation(.spring(duration: 0.4, bounce: 0.5)) { vowed.toggle() }
+                if vowed { vowBurst += 1 }
+            } label: {
+                HStack(spacing: 12) {
+                    RTTick(color: hue, size: 32, filled: vowed).scaleEffect(vowed ? 1.1 : 1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Vállalom").font(.headline).foregroundStyle(VK.ink)
+                        Text("Holnap reggeltől a láncom része").font(.footnote).foregroundStyle(VK.ink2)
+                    }
+                    Spacer()
+                }
+                .padding(16)
+                .background {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous).fill(LinearGradient(colors: [hue.opacity(vowed ? 0.32 : 0.08), hue2.opacity(vowed ? 0.18 : 0.03)], startPoint: .leading, endPoint: .trailing))
+                    RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(vowed ? hue : VK.hairline, lineWidth: vowed ? 2 : 1)
+                }
+                .overlay(alignment: .leading) { SZBurst(trigger: vowBurst, hue: hue).padding(.leading, 32) }
+            }
+            .buttonStyle(.plain).sensoryFeedback(.success, trigger: vowBurst)
+            SZWhy(title: "Mi történik ezután?", line: "Holnap reggel a Ma oldalon az 5. helyen vár. Az első 5 pipa után megmutatom, mennyire megy már magától — és szólok, ha a horgony nem működik.", hue: hue)
+        }
+    }
+    /// state: 0 = in the chain, 1 = resting, 2 = the new one.
+    func bead(_ title: String, _ art: String, state: Int, last: Bool) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            ZStack {
+                if !last { Rectangle().fill(state == 1 ? VK.track : hue.opacity(0.45)).frame(width: 3).offset(y: 26) }
+                Circle().fill(state == 2 ? AnyShapeStyle(LinearGradient(colors: [hue, hue2], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(state == 1 ? VK.track : hue.opacity(0.18)))
+                    .frame(width: 40, height: 40)
+                    .shadow(color: state == 2 ? hue.opacity(0.55) : .clear, radius: 10)
+                VKGlossIcon(symbol: "circle", hue: hue, size: 11, art: art).frame(width: 26, height: 26)
+                    .saturation(state == 1 ? 0 : 1).opacity(state == 1 ? 0.5 : 1)
+            }
+            .frame(width: 40, height: 52)
+            Text(title).font(state == 2 ? .headline : .subheadline).foregroundStyle(state == 1 ? VK.ink3 : VK.ink)
+                .strikethrough(state == 1)
+            Spacer()
+            if state > 0 {
+                Text(state == 1 ? "pihen" : "új").font(.caption.weight(.bold)).foregroundStyle(state == 1 ? VK.ink2 : VK.onHue)
+                    .padding(.horizontal, 9).padding(.vertical, 4).background(Capsule().fill(state == 1 ? VK.track : hue))
+            }
+        }
     }
 }
 
