@@ -59,6 +59,8 @@ A Naplóban, a napi bejelentkezések alatt egész héten ott van „A heted” s
   zárás előtt (#229). Pontszám, XP vagy jelvény nincs.
 - A „Figyeljük” eddig nem jutott el Boophoz, ezért 30-szor igazolódott minták is beragadtak és hetente visszajöttek;
   most pozitív jelzés, és a figyelt minták a polcra kerülnek (2026-12-11).
+- Magától értetődő mintára (például ugyanazon az éjszakán: később fekszel → később kelsz, kalória ↔ fehérje)
+  Boop nem kérdez rá: ilyet nem javasol, a már nyitottakat pedig éjjel csendben félreteszi (2026-12-11).
 - Hetente 3 kérdés, hogy ne legyen fárasztó, de semmi nem vész el: a „Még N minta vár” gomb hozza a többit.
 - Az életesemény-jelöltek eddig sehol nem kérdeződtek, és 30 nap után elvesztek; most a tényekkel együtt kérdezzük
   őket (#230).

@@ -3599,5 +3599,17 @@
     "valasztas": "A Szakértők lapozósor helyett a Szokások mintájú kompakt kártya (egy „Most jön” sor, a többi egy lapon). A Ma sorrendje: Boop üzenete, Heti tanulás, A mai napod, Szokások, Rutin, Szakértők, Idővonal.",
     "miert": "A tulajdonos: „a szakértők kártya túl sok helyet foglal… le kéne cserélni valami olyasmire mint a Szokásokat”; a sorrendről: „szerintem így van prio sorrendben amit minden nap látni akarsz”.",
     "kovetkezmeny": "A Szakértők kártya kb. a felére zsugorodik; a mai összes kártya egy koppintással elérhető. A még el nem indult Rutin kártyája is a Szokások alá kerül (eddig legfelül állt)."
+  },
+  "d-2026-12-11-mintak-trivialis": {
+    "cim": "Minták: magától értetődő minta nem kerül eléd",
+    "datum": "2026-12-11",
+    "suly": "Kicsi",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Boop nem javasol olyan mintát, amely definíció szerint igaz (például ugyanazon az éjszakán a lefekvés, az ébredés és az alvás hossza; kalória és makrók; egy szám és a belőle számolt szám). A már nyitott ilyen mintákat éjjel félreteszi; amit már igaznak jelöltél, az marad.",
+    "miert": "Ezek mindig „igazolódnak”, de semmit nem tanítanak, és elveszik a heti 3 kérdés helyét. A tulajdonos: „csináld meg a magától értetődő minták szűrését is”.",
+    "kovetkezmeny": "Kevesebb, de érdekesebb kérdés „A heted” oldalon; az élesben nyitott 4 ilyen minta az első éjszakai futáskor eltűnik."
   }
 }

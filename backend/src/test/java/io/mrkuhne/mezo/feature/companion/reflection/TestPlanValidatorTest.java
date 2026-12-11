@@ -58,6 +58,25 @@ class TestPlanValidatorTest {
                 new RawTestPlan("people:anna", "People:Anna", 1, "positive"))).isEmpty();
     }
 
+    /** mezo-r36n9.402: pairs that are true by construction never become a test. */
+    @Test
+    void testIsTrivial_shouldFlagSameDayDefinitionalPairs_only() {
+        assertThat(TestPlanEnvelope.isTrivial("bedtime-hour", "wakeup-hour", 0)).isTrue();
+        assertThat(TestPlanEnvelope.isTrivial("sleep-duration-h", "bedtime-hour", 0)).isTrue();
+        assertThat(TestPlanEnvelope.isTrivial("sleep-awakenings", "sleep-duration-h", 0)).isTrue();
+        assertThat(TestPlanEnvelope.isTrivial("daily-kcal", "daily-protein-g", 0)).isTrue();
+        assertThat(TestPlanEnvelope.isTrivial("combined-load-min", "gym-volume-kg", 0)).isTrue();
+        assertThat(TestPlanEnvelope.isTrivial("habits-done", "daily-xp", 0)).isTrue();
+        assertThat(TestPlanEnvelope.isTrivial("people:anna", "People:Anna", 2)).isTrue();
+        // across days the same pair is a habit, not arithmetic
+        assertThat(TestPlanEnvelope.isTrivial("bedtime-hour", "wakeup-hour", 1)).isFalse();
+        // two different activities, and real cross-domain findings, stay testable
+        assertThat(TestPlanEnvelope.isTrivial("sport-load-min", "gym-volume-kg", 0)).isFalse();
+        assertThat(TestPlanEnvelope.isTrivial("bedtime-hour", "habits-done", 0)).isFalse();
+        assertThat(TestPlanEnvelope.isTrivial("sleep-duration-h", "checkin-energy", 0)).isFalse();
+        assertThat(TestPlanEnvelope.isTrivial("gym-volume-kg", "daily-kcal", 1)).isFalse();
+    }
+
     @Test
     void testValidate_shouldReject_whenPlanIsNullOrKeysAreBlank() {
         assertThat(validator.validate(OWNER, null)).isEmpty();

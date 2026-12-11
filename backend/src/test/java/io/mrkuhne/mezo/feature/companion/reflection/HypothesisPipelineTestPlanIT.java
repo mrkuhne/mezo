@@ -99,6 +99,21 @@ class HypothesisPipelineTestPlanIT extends AbstractIntegrationTest {
         assertThat(row.getPairKey()).startsWith("hyp-");
     }
 
+    /** mezo-r36n9.402: a true-by-construction plan drops the hypothesis whole — no qualitative fallback. */
+    @Test
+    void testRun_shouldDropTheHypothesis_whenTheTestPlanIsTrueByConstruction() {
+        UUID owner = seededUser();
+        seedProposal(owner, """
+                [{"title":"A későbbi lefekvéshez későbbi ébredés társul",\
+                "mechanism":"Ha később fekszel le, később is kelsz.",\
+                "category":"physiology",\
+                "testPlan":{"seriesA":"bedtime-hour","seriesB":"wakeup-hour",\
+                "lagDays":0,"expectedDirection":"positive"}}]""");
+
+        assertThat(pipeline.run(owner, null)).isZero();
+        assertThat(patternRepository.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)).isEmpty();
+    }
+
     @Test
     void testRun_shouldNotReProposeTheSamePlan_whenOnlyTheWordingChanged() {
         UUID owner = seededUser();

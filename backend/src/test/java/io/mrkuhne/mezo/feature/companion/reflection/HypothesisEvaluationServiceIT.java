@@ -82,6 +82,27 @@ class HypothesisEvaluationServiceIT extends AbstractIntegrationTest {
         assertThat(events.get(0).getPayload().r()).isNotNull();
     }
 
+    /** mezo-r36n9.402: an open true-by-construction row is retired, a user-confirmed one is left alone. */
+    @Test
+    void testEvaluate_shouldRetireOpenTrivialRow_andLeaveConfirmedOneAlone() {
+        UUID owner = userPopulator.createUser().getId();
+        TestPlanEnvelope trivial = new TestPlanEnvelope("bedtime-hour", "wakeup-hour", 0,
+                TestPlanEnvelope.DIRECTION_POSITIVE, 8, 3, 60);
+        PatternEntity open = patternPopulator.reflection(owner, trivial, PatternEntity.STATUS_MONITORING);
+        PatternEntity kept = patternPopulator.reflection(owner, new TestPlanEnvelope("bedtime-hour",
+                "sleep-duration-h", 0, TestPlanEnvelope.DIRECTION_NEGATIVE, 8, 3, 60), PatternEntity.STATUS_CONFIRMED);
+
+        assertThat(evaluationService.evaluate(owner, TODAY)).isZero();
+
+        assertThat(patternRepository.findById(open.getId()).orElseThrow().getStatus())
+                .isEqualTo(PatternEntity.STATUS_TRIVIAL);
+        assertThat(events(owner, open.getId())).extracting(PatternEventEntity::getKind)
+                .containsExactly(PatternEventEntity.KIND_TRIVIAL);
+        assertThat(patternRepository.findById(kept.getId()).orElseThrow().getStatus())
+                .isEqualTo(PatternEntity.STATUS_CONFIRMED);
+        assertThat(patternService.list(owner)).extracting(r -> r.getId()).doesNotContain(open.getId());
+    }
+
     /** mezo-r36n9.401: the iPhone "Figyeljük" (L2 decide=monitor) is the positive word the engine needs. */
     @Test
     void testEvaluate_shouldConfirm_afterThreeHits_whenUserSaidFigyeljukOnThePhone() {

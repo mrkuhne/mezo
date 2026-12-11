@@ -718,6 +718,14 @@ Three rules this wiring depends on, each learned the hard way in an earlier slic
   positive reply `HypothesisLifecycle` requires before it may confirm a monitoring row; without it
   the phone's „Figyeljük” left 30-hit rows stuck. Backfill changeset
   `202612111800_mezo-r36n9.401_pattern_watch_backfill` (`channel=decision_backfill`).
+  **2026-12-11 (`mezo-r36n9.402`) — true-by-construction plans:** `TestPlanEnvelope.isTrivial`
+  (same series, or a lag-0 pair from one definitional group: one night's bedtime/wake/duration/
+  awakenings, bedtime ↔ its variability, combined load ↔ its parts / ACWR / monotony, habits ↔ XP,
+  weight delta ↔ trend, calories ↔ macros; sport minutes ↔ gym volume is NOT trivial). Such a
+  proposal is dropped whole (`HypothesisPipelineService.persist`, `GroundedHypothesisPublisher`,
+  `TestPlanValidator`), the propose prompt asks for none, and `HypothesisEvaluationService` retires an
+  open row to the terminal status `trivial` (event `trivial`; a promoted fact stays — it is true).
+  `PatternService.list` hides it; changeset `202612111900_mezo-r36n9.402_pattern_trivial_status`.
 
 **The gate extracted into `PatternGate` + a live monitor (`mezo-viqs`, group-balance extension
 `mezo-0469`):** the
