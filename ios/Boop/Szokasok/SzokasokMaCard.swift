@@ -1,0 +1,177 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// Ma's Szokások card (spec 2026-12-11 §4.2): the two chains side by side — ring and forgiving streak — and the
+/// habit that comes next in the leading chain with its one button. The card itself opens the room.
+struct SzokasokMaCard: View {
+    let store: HabitStore
+    let onOpenRoom: () -> Void
+    let onOpenWizard: () -> Void
+    let onOpenLog: (SzLogTarget) -> Void
+    var now: () -> Date = { Date() }
+
+    @State private var celebrate = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let chains = store.chains.filter(\.isActive)
+        if chains.allSatisfy({ $0.habits.isEmpty }) {
+            empty
+        } else {
+            filled(chains)
+        }
+    }
+
+    // MARK: Filled
+
+    private func filled(_ chains: [SzChainView]) -> some View {
+        let lead = HabitChains.active(chains, now: now(), eveningFrom: SzokasokFeature.eveningFrom)
+        let hue = lead?.hue ?? .morning
+        return VStack(alignment: .leading, spacing: 14) {
+            Button(action: onOpenRoom) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        Text("Szokások").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        if store.phase == .offline {
+                            Text("nincs net").font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
+                                .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(VK.track))
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
+                    }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            ForEach(Array(chains.prefix(2).enumerated()), id: \.element.key) { i, c in
+                                if i > 0 { Rectangle().fill(VK.hairline).frame(width: 1, height: 70) }
+                                half(c)
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(chains.prefix(2)) { half($0) }
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Megnyitja a Szokások szobát")
+
+            if let lead {
+                if let n = HabitChains.next(in: lead, after: store.lastTicked) {
+                    nextRow(n, hue: lead.hue)
+                } else if lead.isComplete {
+                    perfect(lead)
+                } else {
+                    waiting(lead)
+                }
+            }
+            if let line = store.errorLine {
+                Text(line).font(.footnote).foregroundStyle(VK.ink2)
+            }
+        }
+        .padding(16).background { VKGlass() }.vkTint(hue.color, strength: 0.12)
+        .sensoryFeedback(.success, trigger: lead?.isComplete == true)
+    }
+
+    private func half(_ c: SzChainView) -> some View {
+        HStack(spacing: 10) {
+            SzRing(total: c.total, done: c.done, hue: c.hue.color)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
+                SzStreakView(streak: c.streak, hue: c.hue.color, compact: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func nextRow(_ n: SzHabitView, hue: SzHue) -> some View {
+        let target = n.derived ? SzLogTarget.of(metric: n.metric) : nil
+        return HStack(spacing: 12) {
+            VKGlossIcon(symbol: "circle", hue: hue.color, size: 15, art: n.art(hue)).frame(width: 38, height: 38)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Most jön").font(.caption.weight(.semibold)).foregroundStyle(hue.text)
+                Text(n.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                if let a = n.anchorCopy, !a.isEmpty { Text(a).font(.caption).foregroundStyle(VK.ink2) }
+                else if let s = n.sourceLine { Text(s).font(.caption).foregroundStyle(VK.ink2) }
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 4)
+            if !n.derived {
+                pill("Megvan", hue: hue) { Task { await store.tick(n.key) } }
+                    .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a pipáláshoz")
+            } else if let target {
+                pill("Rögzítem", hue: hue) { onOpenLog(target) }
+                    .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a rögzítéshez")
+            }
+        }
+        .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+    }
+
+    private func pill(_ title: String, hue: SzHue, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
+                .padding(.horizontal, 16).padding(.vertical, 10).background(Capsule().fill(hue.color))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func perfect(_ c: SzChainView) -> some View {
+        let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
+        return HStack(spacing: 10) {
+            RTTick(color: c.hue.color, size: 26)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(c.hue.perfect).font(.headline).foregroundStyle(VK.ink)
+                Text("Ünneplésül: \(cheer)").font(.footnote).foregroundStyle(VK.ink2)
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(c.hue.color.opacity(0.18)))
+        .scaleEffect(celebrate || reduceMotion ? 1 : 0.96).opacity(celebrate || reduceMotion ? 1 : 0.6)
+        .onAppear { withAnimation(.spring(duration: 0.6, bounce: 0.4)) { celebrate = true } }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Only habits that decide themselves later are left (the evening): nothing to tap now.
+    private func waiting(_ c: SzChainView) -> some View {
+        HStack(spacing: 10) {
+            VKGlossIcon(symbol: "circle", hue: c.hue.color, size: 14, art: c.hue.art).frame(width: 34, height: 34)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Minden megvan, amit most tehetsz").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                Text("A többi este dől el, vagy holnap reggel az alvásodból.").font(.footnote).foregroundStyle(VK.ink2)
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Empty
+
+    private var empty: some View {
+        Button(action: onOpenWizard) {
+            HStack(spacing: 12) {
+                ZStack {
+                    SzRing(total: 3, done: 0, hue: VK.terheles, size: 52, line: 6, label: "")
+                    VKGlossIcon(symbol: "circle", hue: VK.terheles, size: 14, art: "ikon-morning").frame(width: 30, height: 30)
+                }
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Szokások").font(.caption.weight(.semibold)).foregroundStyle(VKHue.terheles.text)
+                    Text("Építsd fel a reggeli láncod").font(.headline).foregroundStyle(VK.ink)
+                    Text("3 pici lépés, egymásra fűzve. Kb. 3 perc.").font(.footnote).foregroundStyle(VK.ink2)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
+            }
+            .padding(16).background { VKGlass() }.vkTint(VK.terheles, strength: 0.14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+}

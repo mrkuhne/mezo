@@ -14,6 +14,8 @@ key_files:
 related: [boop-ios, ritual, intention, journal, companion, today]
 ---
 
+> **2026-12-11 — reviewed after Szokások S1 (`mezo-r36n9.380`, no change).** `RitmusClient` routes two more outbox kinds (`habitTick` / `habitUntick`, sent by `HabitSender`, order group `habit|<day>|<key>` so a tick then an untick keep their order); the day close is untouched.
+
 > **2026-12-11 — reviewed after Szakértők S1 (`mezo-r36n9.362`, no change).** `RitmusClient` gained one more outbox kind (`szakertokAnswer`, sent by `SzakertokSender`) and its `send` switch one more case; the daily loop's kinds, ordering and the day-close write are untouched.
 
 > **2026-12-07 — Világos S3 (`mezo-r36n9.288.5`): no day-close change.** `RitmusClient` gained `sendDayMarker`/`fetchDayMarkers` and the outbox a `dayMarker` kind for the Napló tab's quick marks ([`day-markers.md`](day-markers.md)); the evening close is untouched.

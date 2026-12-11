@@ -61,3 +61,17 @@ struct MaHeadDateTests {
         #expect(maHeadDate(d) == "Dec. 10., Csütörtök")
     }
 }
+
+struct MaSzokasokSectionTests {
+    @Test func szokasokSitsUnderSzakertok() {
+        #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: true, rutin: nil, hasProblem: false,
+                           hasSzakertok: true, hasSzokasok: true)
+                == [.boop, .szakertok, .szokasok, .tanulas, .napCarousel, .timeline])
+        #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: false, rutin: nil, hasProblem: false,
+                           hasSzokasok: true) == [.szokasok])
+    }
+    @Test func szokasokTodayOnly() {
+        #expect(!maSections(isToday: false, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false,
+                            hasSzokasok: true).contains(.szokasok))
+    }
+}

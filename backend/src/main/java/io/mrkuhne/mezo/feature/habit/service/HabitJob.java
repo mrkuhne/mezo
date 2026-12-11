@@ -33,6 +33,7 @@ public class HabitJob {
         LocalDate today = LocalDate.now();
         userFanOut.forEachActiveUser("Habit close", user -> {
             try {
+                habitService.materializeDay(user.getId(), today.minusDays(1));
                 habitService.closePast(user.getId(), today);
                 // mezo-0cbh: a zárás UTÁN, ugyanabban a per-user try-ban — a formálódás a nap
                 // lezárt sorait olvassa, és egy értesítés-ág sosem viheti el a zárást (a fanout

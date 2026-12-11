@@ -1461,6 +1461,26 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   re-sends yesterday … today + 8 (B7 K1). **B1:** the code also wakes on new Health data in the background (`HKObserverQuery` +
   background delivery) — present but **unverified on a device** (the free team accepts the entitlement; verification is the paid-team follow-up `mezo-r36n9.19`).
 
+### Szokások — the two habit chains (`mezo-r36n9.380`, S1 2026-12-11, behind `SzokasokFeature`, default off)
+
+The **Reggeli lánc** and the **Esti lánc** (habit stacking: each habit „miután" the one before). **Ma** shows a card
+right under the Szakértők row (`MaSection.szokasok`, today only): the two chains side by side, each with a filling ring
+(one segment per habit) and its forgiving streak („N nap" or „Kezdjük újra", this week's seven dots, a hollow dot = the
+forgiven miss), and below them the habit that comes next in the leading chain — the morning until 18:00 (S2: the Esti
+reminder time), then the evening. A manual habit gets **„Megvan"** (ticks at once, offline into the outbox as
+`OutboxKind.habitTick`), a derived one **„Rögzítem"** (opens the room that records it: Súly, Étel, Mozgás, Alvás), and an
+end-of-day or next-morning one no button („este dől el", „holnap reggel az alvásodból derül ki"). After a tick a habit
+anchored to it comes next. A complete chain shows „Tökéletes reggel/este" with his celebration line and a success haptic.
+No chains yet → „Építsd fel a reggeli láncod" (until the S2 wizard it opens the room). The card opens the **Szokások
+room**: a hero with both rings and best streaks, then each chain as a rope of its habits (tick circle — manual ones tap to
+tick or undo — „adatból" badge, what it follows, strength %), „Tegnap is megvolt?" on yesterday's manual habits, and a
+note when a chain holds more than five. A habit opens its **page**: the recipe sentence, „Mennyire megy már magától"
+(four stages from `getHabitFormation`; „Még gyűlik az adat: N ismétlés a becslésig" under the minimum; „még 3–6 hét";
+„Beérett: magától megy. Láncolj rá újat."), the last 8 weeks and what helps it (same time of day, the anchor,
+regularity). State: `HabitStore` (`BoopCore/Szokasok/`, cache `szokasok/day`, cache first, fresh behind; a refused tick
+rolls back with a quiet line; after midnight the next tick refreshes the new day first). Code `ios/Boop/Szokasok/`.
+DEBUG: `-preview shell -szokasokEnabled YES [-szokasokPreview empty|complete]`.
+
 ## 3. Architecture & data flow
 
 - **Room look — a room may wear its own paint (`mezo-r36n9.229`, 2026-12-02; `BoopDesign/Napkelte/RoomLook.swift`).** `NKRoomLook` is an environment value (`\.nkRoomLook`); **every field defaults to today's look**, so a room that sets nothing is pixel-identical (`RoomLookTests.defaultsAreTodaysLook`; the Pénz, Energia, Alvás and Nap rooms were compared against a plain `main` build: 0 pixels differ by more than 3/255). Fields: `card` (`NKCardPaint`: an opaque gradient and edge; nil = white 7 % glass; read by `nkGlass`), `ground` (nil = the sky's deep ground), `accent` (the section head's tick and glyph) and `hot` (a lit number), `soft` (secondary text opacity: never below the element's own, full with Increase Contrast; `softNeverGoesBelowTheElementsOwn`), `naturalPhotos` (photos untoned; head photos stay toned), `landOpacity` and `landFades` (the mirrored land, faded at its lower edge so the page does not end in a line), `headInk` and `headShade` (the area head's name and icons on the light top of the sky, a soft shade behind its words and a dark patch behind the orb's number), `proseScales` (`NKHueText` grows with the text size). It reaches `NKGlass`, `NKBare`/`NKSectionCard` heads, `NKArea` heads, `Frames` and `Landscape`. Only Étel sets it (`EtelLook.room`, on `EtelRoom`, the weekly menu wherever it opens, the composer wherever it opens, and every drawer that is its own sheet). A sheet is a separate presentation: the look has to be handed to it.
@@ -1641,6 +1661,13 @@ Five GETs under `/api/train/sport/` — `overview` (the week's two lanes, totals
 unmatched Watch workout for pre-fill, hints), `load` (6 weeks, session-RPE × minutes), `body` (muscle heat gym /
 sport / together), `shoulder`, `gaps`. Rules and shapes: [`train.md`](train.md) §4 *Sport / volleyball · cross ·
 TRX*. Not yet in the app's generator filter — S3 (`mezo-r36n9.203`) adds them and builds the Sport area.
+
+### Szokások calls (`mezo-r36n9.380`, 2026-12-11, hand-decoded by `HabitClient` over `RawJSONClient`)
+
+`getHabitDay`, `getHabitCatalog`, `getHabitStreaks`, `checkHabit` / `uncheckHabit` (also for yesterday — the server's
+backfill window), `getHabitFormation`, and for S2 the chain/def editors (`createHabitChain`, `updateHabitChain`,
+`reorderHabitChain`, `createHabitDef`, `updateHabitDef`, `deleteHabitDef`) and `suggestHabits`. Wire shapes in
+`BoopCore/Szokasok/HabitWire.swift`, read leniently (an unknown status is `pending`, a row without a key is dropped).
 
 ### Szakértők calls (`mezo-r36n9.362`, 2026-12-11, in the generator filter; hand-decoded by `SzakertokClient`)
 

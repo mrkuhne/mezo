@@ -96,6 +96,22 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/habit/streaks:
+    get:
+      tags: [Habit]
+      operationId: getHabitStreaks
+      summary: Forgiving per-chain streaks — one missed day per rolling 7 days is forgiven; paused-chain and kímélő days are skipped (Habits)
+      responses:
+        '200':
+          description: One entry per chain
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HabitStreaksResponse' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
   /api/habit/formation/{key}:
     get:
       tags: [Habit]
@@ -366,6 +382,33 @@ components:
         days:
           type: array
           items: { $ref: '#/components/schemas/HabitFormationDay' }
+    HabitStreakDay:
+      type: object
+      required: [date, state]
+      properties:
+        date: { type: string, format: date }
+        state: { type: string, enum: [done, missed, forgiven, skipped, ahead] }
+    HabitChainStreak:
+      type: object
+      required: [chainKey, daypart, streakDays, bestStreakDays, forgivenThisWeek, week]
+      properties:
+        chainKey: { type: string }
+        daypart: { type: string, enum: [MORNING, DAY, EVENING] }
+        streakDays: { type: integer }
+        bestStreakDays: { type: integer }
+        forgivenThisWeek: { type: boolean, description: 'a miss in the last 7 days is being forgiven right now' }
+        lastCountedDate: { type: string, format: date, nullable: true }
+        week:
+          type: array
+          description: Current ISO week, Monday first (7 entries)
+          items: { $ref: '#/components/schemas/HabitStreakDay' }
+    HabitStreaksResponse:
+      type: object
+      required: [chains]
+      properties:
+        chains:
+          type: array
+          items: { $ref: '#/components/schemas/HabitChainStreak' }
     HabitSummaryResponse:
       type: object
       required: [perfectMorningDays30, perfectEveningDays30, habits]

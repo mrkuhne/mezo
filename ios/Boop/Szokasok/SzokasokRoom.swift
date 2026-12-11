@@ -1,0 +1,200 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// The Szokások room (spec 2026-12-11 §4.3): both chains' rings and best streaks in the hero, then each chain as a
+/// rope of its habits — ticks, „adatból", what it follows, how strong it is — with yesterday's forgotten ticks.
+struct SzokasokRoom: View {
+    let store: HabitStore
+    var onOpenLog: (SzLogTarget) -> Void = { _ in }
+    @Environment(\.dismiss) private var dismiss
+    @State private var habit: SzHabitView?
+    @State private var habitHue: SzHue = .morning
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: VK.gap) {
+                hero
+                VStack(spacing: VK.gap) {
+                    if store.chains.isEmpty {
+                        status
+                    }
+                    ForEach(store.chains) { c in chain(c) }
+                    if let line = store.errorLine {
+                        Text(line).font(.footnote).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Text("Egy kihagyott nap hetente nem szakítja meg a sorozatot. A kímélő napok nem számítanak.")
+                        .font(.footnote).foregroundStyle(VK.ink3)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.bottom, 60)
+        }
+        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
+        .overlay(alignment: .topLeading) {
+            VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8)
+        }
+        .navigationBarBackButtonHidden()
+        .task { await store.refresh(); await store.loadYesterday() }
+        .refreshable { await store.refresh(); await store.loadYesterday() }
+        .navigationDestination(item: $habit) { h in SzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
+        .vkScheme()
+    }
+
+    // MARK: Hero
+
+    private var hero: some View {
+        VStack(spacing: 12) {
+            Spacer().frame(height: 64)
+            Text("Szokások").font(.largeTitle.weight(.bold)).foregroundStyle(.white)
+            Text("Pici lépések, egymásra fűzve").font(.subheadline).foregroundStyle(.white.opacity(0.85))
+            if !store.chains.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 28) { ForEach(store.chains) { heroChain($0) } }
+                    VStack(spacing: 18) { ForEach(store.chains) { heroChain($0) } }
+                }
+                .padding(.top, 6)
+            }
+        }
+        .padding(.horizontal, 16).padding(.bottom, 26).frame(maxWidth: .infinity)
+        .background { RTLivingHero(tone: .ma) }
+    }
+
+    private func heroChain(_ c: SzChainView) -> some View {
+        VStack(spacing: 8) {
+            SzRing(total: c.total, done: c.done, hue: c.hue.color, size: 104, line: 11)
+            Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+            HStack(spacing: 4) {
+                Text("\(c.streak?.streakDays ?? 0) nap").font(.footnote.weight(.bold))
+                if let best = c.streak?.bestStreakDays, best > 0 { Text("· legjobb \(best)").font(.footnote) }
+            }
+            .foregroundStyle(.white.opacity(0.9))
+            if !c.isActive { Text("szünetel").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var status: some View {
+        switch store.phase {
+        case .failed:
+            RTCard(tint: VK.terheles) {
+                Text("Most nem értem el a szokásaidat.").font(.subheadline).foregroundStyle(VK.ink)
+                Button("Újra") { Task { await store.refresh() } }.font(.subheadline.weight(.bold)).foregroundStyle(VKHue.terheles.text)
+            }
+        case .offline:
+            RTCard(tint: VK.terheles) { Text("Nincs net, és még nincs elmentett állapot.").font(.subheadline).foregroundStyle(VK.ink) }
+        default:
+            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
+        }
+    }
+
+    // MARK: A chain
+
+    private func chain(_ c: SzChainView) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center) {
+                VKGlossIcon(symbol: "circle", hue: c.hue.color, size: 15, art: c.hue.art).frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(c.title).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+                    Text(c.isActive ? "\(c.done) / \(c.total) ma" : "szünetel").font(.footnote).foregroundStyle(VK.ink2)
+                }
+                Spacer()
+                SzStreakView(streak: c.streak, hue: c.hue.color)
+            }
+            if c.habits.isEmpty {
+                Text("Még nincs benne szokás.").font(.subheadline).foregroundStyle(VK.ink2)
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
+                    row(h, index: i, chain: c)
+                }
+            }
+            if c.overCap {
+                Text("Ebben a láncban több mint \(HabitChains.cap) szokás van — egyet érdemes pihentetni.")
+                    .font(.footnote).foregroundStyle(VK.ink2)
+            }
+        }
+        .padding(16).background { VKGlass() }.vkTint(c.hue.color, strength: 0.10)
+        .opacity(c.isActive ? 1 : 0.7)
+    }
+
+    private func row(_ h: SzHabitView, index i: Int, chain c: SzChainView) -> some View {
+        let last = i == c.habits.count - 1
+        return HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 0) {
+                Button { tap(h) } label: {
+                    ZStack {
+                        if h.status == .done { RTTick(color: c.hue.color, size: 30) }
+                        else {
+                            Circle().fill(VK.track).frame(width: 30, height: 30)
+                            Text("\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                        }
+                    }
+                    .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .disabled(h.derived || !c.isActive)
+                .accessibilityLabel("\(h.title), \(h.accessibilityState)")
+                .accessibilityHint(h.derived ? "" : (h.status == .done ? "koppints a visszavonáshoz" : "koppints a pipáláshoz"))
+                if !last {
+                    Rectangle().fill(c.habits[i + 1].anchorKey != nil ? c.hue.color.opacity(0.55) : VK.track)
+                        .frame(width: 3, height: 26)
+                }
+            }
+            Button { habitHue = c.hue; habit = h } label: {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(h.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 6) {
+                            if h.derived {
+                                Text("adatból").font(.caption2.weight(.bold)).foregroundStyle(c.hue.text)
+                                    .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(c.hue.color.opacity(0.15)))
+                            }
+                            Text(caption(h, index: i, chain: c)).font(.caption).foregroundStyle(VK.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if !h.derived, let y = store.yesterday[h.key] { yesterdayToggle(h, y, hue: c.hue) }
+                    }
+                    Spacer()
+                    if let s = h.strengthPct {
+                        VStack(alignment: .trailing, spacing: 3) {
+                            Text("\(s)%").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                            RTFillLine(fraction: Double(s) / 100, color: c.hue.color, delay: 0.4 + Double(i) * 0.05).frame(width: 44)
+                        }
+                        .accessibilityElement().accessibilityLabel("erősség \(s) százalék")
+                    }
+                }
+                .padding(.top, 7)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Megnyitja a szokás oldalát")
+        }
+    }
+
+    private func yesterdayToggle(_ h: SzHabitView, _ s: SzStatus, hue: SzHue) -> some View {
+        Button { Task { await store.toggleYesterday(h.key) } } label: {
+            HStack(spacing: 5) {
+                Image(systemName: s == .done ? "checkmark.circle.fill" : "circle").font(.caption)
+                Text(s == .done ? "Tegnap megvolt" : "Tegnap is megvolt?").font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(s == .done ? hue.text : VK.ink2)
+            .padding(.top, 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(s == .done ? "\(h.title) tegnap megvolt, koppints a visszavonáshoz" : "\(h.title) tegnap is megvolt? Koppints a pipáláshoz")
+    }
+
+    private func caption(_ h: SzHabitView, index i: Int, chain c: SzChainView) -> String {
+        if let s = h.sourceLine, h.timing != .now { return s }
+        if let a = h.anchorCopy, !a.isEmpty { return a }
+        if let k = h.anchorKey, let anchor = c.habits.first(where: { $0.key == k }) { return "miután: \(anchor.title.lowercased())" }
+        return i == 0 ? "a lánc eleje" : "miután: \(c.habits[i - 1].title.lowercased())"
+    }
+
+    private func tap(_ h: SzHabitView) {
+        Task { if h.status == .done { await store.untick(h.key) } else { await store.tick(h.key) } }
+    }
+}

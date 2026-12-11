@@ -2,15 +2,30 @@
 title: Habit — Morning & Evening Routine Engine
 type: feature-domain
 status: done
-updated: 2026-11-19
+updated: 2026-12-11
 tags: [today, nap, me, growth, fuel, train, backend, frontend, data-layer, progression]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/habit
+  - backend/src/main/java/io/mrkuhne/mezo/feature/habit/service/HabitStreakCalculator.java
   - api/feature/habit/habit.yml
 related: [today, growth, me, fuel, train, intention, _platform-data-layer, _platform-api-backend]
 ---
 
 # Habit — Morning & Evening Routine Engine
+
+> **2026-12-11 — Boop Szokások S1 (`mezo-r36n9.380`).** Two server changes for the Boop habit chains. (1) **Forgiving
+> streaks:** `GET /api/habit/streaks` (`getHabitStreaks`) returns, per chain, `streakDays`, `bestStreakDays`,
+> `forgivenThisWeek`, `lastCountedDate` and this week's seven days (Monday first: `done|missed|forgiven|skipped|ahead`).
+> A chain day counts when every active habit of it is done; **one missed day in any 7 is forgiven** (holds the run, adds
+> nothing); a second ends it. A paused chain and a kímélő day (`RecoveryPeriodService.fuelDays`) are `skipped` — they
+> neither count nor break. Today is `ahead` until it counts. Pure rule: `HabitStreakCalculator`; reader:
+> `HabitStreakService` (365-day window, `activeOrderedWithoutBootstrap`). (2) **An unopened day is a real miss:**
+> `HabitJob.runClose` first calls `HabitService.materializeDay(user, yesterday)`, which creates the missing rows of every
+> active habit in an active chain for that day — only for a user with any `habit_day` row in the last 30 days, idempotent
+> — so `closePast` then closes them (manual → `missed`, derived → evaluated). Before this a day he never opened left no
+> rows and silently did not count against him. Finding: the wake/bed habits are evaluated correctly; on production they
+> stay unticked because his logged times sit outside the sleep-goal window and most Health nights never reach
+> `sleep_log` (`mezo-r36n9.389`).
 
 > **2026-11-19 — the XP world left the server (`mezo-r36n9.97.5`, #52).** Completing or un-checking a habit no longer awards or reverts progression XP; the contract's `levelUps` arrays are always empty, and the row still stamps its own `xp_awarded`. The skill-key list habits are validated against moved unchanged from `progression/ProgressionTaxonomy` to `feature/habit/SkillTaxonomy`. See [`growth.md`](growth.md) §9.
 
@@ -201,6 +216,7 @@ NapHubPage (the Rutin tile) / NapRutinPage (the chains + the „Rutinok szerkesz
 | `GET /api/habit/day/{date}` | `getHabitDay` | `HabitDayResponse{date, habits[], levelUps[]}` — lazily creates+evaluates today's rows | — |
 | `POST /api/habit/{key}/check` | `checkHabit` (`{date}`) | `HabitWriteResponse{habit, levelUps[]}` | 404 `HABIT_UNKNOWN`; 409 `HABIT_NOT_MANUAL` / `HABIT_TOO_OLD` / `HABIT_ALREADY_DONE` |
 | `DELETE /api/habit/{key}/check?date=` | `uncheckHabit` | `HabitResponse` — MANUAL un-check within the backfill window | 404 `HABIT_UNKNOWN`; 409 `HABIT_NOT_MANUAL` / `HABIT_TOO_OLD` / `HABIT_NOT_DONE` |
+| `GET /api/habit/streaks` | `getHabitStreaks` | `HabitStreaksResponse{chains[HabitChainStreak{chainKey, daypart, streakDays, bestStreakDays, forgivenThisWeek, lastCountedDate?, week[7]}]}` — the forgiving chain streaks (2026-12-11) | — |
 | `GET /api/habit/summary` | `getHabitSummary` | `HabitSummaryResponse{perfectMorningDays30, perfectEveningDays30, habits[HabitStrength{key, strengthPct?, done28, missed28}]}` | — |
 
 `HabitResponse{id, key, chain, position, title, why, anchorCopy, mode, status, doneAt?, xp, strengthPct?, linkUrl?, hint?}`; `strengthPct` is the trailing-28-day `done/(done+missed)` ratio, **`null` under min-sample** (5 closed days). `linkUrl` is an **optional** catalog-sourced external URL (nullable, absent for all habits but `morning_video`) that the row renders as a clickable link. **`hint` (`mezo-czol`)** is a nullable, server-computed explainer for a row that cannot tick right now — v1's only producer is `wake_on_time`: still-`pending` **and** a sleep log exists for the day but its wakeup misses the goal window → `"%s — a célablakon kívül (%s ± %d′)"` (wakeup, goal wake `HH:mm`, `mezo.habit.wake-window-min`); every other row, and `wake_on_time` itself once `done`/`missed` or with no sleep log yet, gets `null`. `HabitService.wakeHint` computes it in the `getDay` mapping loop via `HabitEvaluator.wakeupOf(userId, date)` (a thin wrapper the evaluator already had privately for M1) + `HabitTargets.resolve(userId).wake()` + `HabitProperties.wakeWindowMin()`; the format string is a plain `private static final` constant on `HabitService` — this domain's non-error, dynamic user copy has **no `messages.properties` precedent** (that catalog is wired exclusively through `SystemMessage`/`GlobalExceptionHandler` for REQUEST/FIELD *errors*), so the house "no precedent → code constant" rule applies rather than growing a new message-resolution path for one string. **Since `mezo-n5e9.1` `chain` is a plain `string`, not the old two-value enum** (custom chains get server-generated keys that don't fit a closed enum) — the seed chains still emit the literal `"MORNING"`/`"EVENING"` on the wire, so this is behavior-identical for every existing consumer; the frontend's own `HabitChain` type (`frontend/src/data/types.ts`) is unchanged. Errors go through `SystemRuntimeErrorException` + `SystemMessage` per [`error_handling.md`](../references/error_handling.md).
