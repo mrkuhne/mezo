@@ -48,6 +48,10 @@ final class RitmusRouter {
         return destination
     }
 
+    /// A chain reminder's tap: the Ma page opens the Szokások room (it takes and clears it once it is up).
+    var szokasokChain: String?
+    func openSzokasok(_ chainKey: String) { szokasokChain = chainKey; go(.nap(.ma)) }
+
     /// The Sunday weekly review (`mezo-r36n9.196`): asked for by its notification, the Ma wall card, Évad › Most and
     /// Évad › Hét; the shell presents it at page level and clears it on close.
     var review = false

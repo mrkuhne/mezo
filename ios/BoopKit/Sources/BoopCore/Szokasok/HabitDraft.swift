@@ -118,4 +118,15 @@ public struct HabitDraftStore: Sendable {
     }
 
     public func clear() { try? FileManager.default.removeItem(at: file) }
+
+    private var remindersFile: URL { file.deletingLastPathComponent().appendingPathComponent("szokas-emlekezteto.json") }
+
+    public func loadReminders() -> SzReminderSettings? {
+        (try? Data(contentsOf: remindersFile)).flatMap { try? JSONDecoder().decode(SzReminderSettings.self, from: $0) }
+    }
+
+    public func saveReminders(_ s: SzReminderSettings) {
+        try? FileManager.default.createDirectory(at: remindersFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(s).write(to: remindersFile, options: .atomic)
+    }
 }

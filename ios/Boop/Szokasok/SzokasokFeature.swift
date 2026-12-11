@@ -9,7 +9,6 @@ enum SzokasokFeature {
         return d.object(forKey: "szokasokEnabled") == nil ? defaultOn : d.bool(forKey: "szokasokEnabled")
     }
     /// Until the reminders arrive (S2) the evening chain leads Ma from this time.
-    static let eveningFrom = DateComponents(hour: 18, minute: 0)
 }
 
 import BoopCore

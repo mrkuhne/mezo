@@ -92,6 +92,11 @@ struct MaPage: View {
         .fullScreenCover(item: $szokasWizard) { l in
             if let szokasok { SzokasVarazslo(store: szokasok, draft: l.draft) { szokasWizard = nil } }
         }
+        .onChange(of: RitmusRouter.shared.szokasokChain, initial: true) { _, chain in
+            guard chain != nil else { return }
+            RitmusRouter.shared.szokasokChain = nil
+            if szokasok != nil { szokasokRoom = true }
+        }
         .navigationDestination(isPresented: $szokasokRoom) {
             if let szokasok { SzokasokRoom(store: szokasok, onOpenLog: { onRoom($0.room) }).vkPage() }
         }   // decides whether the Szakértők row exists at all

@@ -39,10 +39,26 @@ public final class HabitStore {
 
     /// The one half-done wizard (nil in previews and tests that do not need it).
     public let drafts: HabitDraftStore?
+    /// His choices for the chain reminders, kept on the phone.
+    public var reminders: SzReminderSettings { didSet { if reminders != oldValue { drafts?.saveReminders(reminders) } } }
+    /// The Rutin's wake and bed times as the app last saw them (nil = not known; the reminders fall back to 06:30 / 22:30).
+    public var wake: SzClock?
+    public var bed: SzClock?
+    /// The two reminder times as they ring now.
+    public var reminderTimes: (morning: SzClock, evening: SzClock) {
+        let t = HabitReminders.times(wake: wake, bed: bed)
+        return (reminders.morningAt ?? t.morning, reminders.eveningAt ?? t.evening)
+    }
+    /// From when Ma leads with the evening chain: 18:00, or the evening reminder when that is earlier.
+    public var eveningLead: DateComponents {
+        let e = reminderTimes.evening
+        return e.hour * 60 + e.minute < 18 * 60 ? DateComponents(hour: e.hour, minute: e.minute) : DateComponents(hour: 18, minute: 0)
+    }
 
     public init(client: HabitClient?, cache: ServerCache?, outbox: Outbox? = nil, drafts: HabitDraftStore? = nil,
                 clock: @escaping @Sendable () -> Date = { Date() }) {
         self.client = client; self.cache = cache; self.outbox = outbox; self.drafts = drafts; self.clock = clock
+        self.reminders = drafts?.loadReminders() ?? SzReminderSettings()
     }
 
     /// Today's calendar day on the phone, `yyyy-MM-dd` — it moves at midnight even with the app open.

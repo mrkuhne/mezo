@@ -22,6 +22,7 @@ struct SzokasokRoom: View {
                         status
                     }
                     ForEach(store.chains) { c in chain(c) }
+                    if !store.chains.isEmpty { reminders }
                     VKSectionTitle("Építs újat")
                     HStack(spacing: 12) {
                         build("Új szokás", "a varázslóval, 3 perc", "ikon-target", VK.regen) { wizard = SzWizardLaunch.new(store) }
@@ -205,6 +206,67 @@ struct SzokasokRoom: View {
         if let a = h.anchorCopy, !a.isEmpty { return a }
         if let k = h.anchorKey, let anchor = c.habits.first(where: { $0.key == k }) { return "miután: \(anchor.title.lowercased())" }
         return i == 0 ? "a lánc eleje" : "miután: \(c.habits[i - 1].title.lowercased())"
+    }
+
+    // MARK: Emlékeztetők
+
+    private var reminders: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VKSectionTitle("Emlékeztetők")
+            VStack(spacing: 0) {
+                reminderRow(evening: false)
+                RTLine()
+                reminderRow(evening: true)
+            }
+            .background { VKGlass() }
+        }
+    }
+
+    private func reminderRow(evening: Bool) -> some View {
+        let hue: SzHue = evening ? .evening : .morning
+        let on = evening ? store.reminders.eveningOn : store.reminders.morningOn
+        let own = evening ? store.reminders.eveningAt : store.reminders.morningAt
+        let at = evening ? store.reminderTimes.evening : store.reminderTimes.morning
+        let source: String = own != nil ? "a saját időpontod"
+            : evening ? (store.bed.map { "lefekvés (\($0.text)) előtt egy órával" } ?? "nincs lefekvési célod, ezért 22:30")
+                      : (store.wake.map { "ébredés (\($0.text)) után 10 perccel" } ?? "nincs ébredési időd, ezért 06:30")
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                VKGlossIcon(symbol: "circle", hue: hue.color, size: 13, art: "ikon-bell").frame(width: 32, height: 32)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(evening ? HabitReminders.eveningTitle : HabitReminders.morningTitle).font(.headline).foregroundStyle(VK.ink)
+                    Text(on ? "\(at.text) · \(source)" : "kikapcsolva").font(.footnote).foregroundStyle(VK.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                RTSwitch(label: evening ? "Esti emlékeztető" : "Reggeli emlékeztető", on: on) {
+                    if evening { store.reminders.eveningOn.toggle() } else { store.reminders.morningOn.toggle() }
+                    if !on { Task { await SzokasReminders.refresh(store, askPermission: true) } }
+                }
+            }
+            if on {
+                HStack(spacing: 10) {
+                    DatePicker("Időpont", selection: Binding(
+                        get: { Calendar.current.date(bySettingHour: at.hour, minute: at.minute, second: 0, of: Date()) ?? Date() },
+                        set: { d in
+                            let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+                            let clock = SzClock(c.hour ?? 0, c.minute ?? 0)
+                            if evening { store.reminders.eveningAt = clock } else { store.reminders.morningAt = clock }
+                        }), displayedComponents: .hourAndMinute)
+                        .labelsHidden().tint(hue.color)
+                    if own != nil {
+                        Button("Rutin szerint") {
+                            if evening { store.reminders.eveningAt = nil } else { store.reminders.morningAt = nil }
+                        }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(hue.text)
+                    }
+                    Spacer()
+                }
+                .padding(.leading, 44)
+            }
+        }
+        .padding(14)
     }
 
     private func build(_ t: String, _ l: String, _ art: String, _ hue: Color, action: @escaping () -> Void) -> some View {

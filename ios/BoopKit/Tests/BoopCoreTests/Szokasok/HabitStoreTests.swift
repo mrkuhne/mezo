@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BoopCore
 
-final class SzClock: @unchecked Sendable {
+final class SzTestClock: @unchecked Sendable {
     var now: Date
     init(_ now: Date) { self.now = now }
 }
@@ -98,7 +98,7 @@ struct HabitStoreTests {
     }
 
     @Test func todayKeyFollowsClock() async {
-        let clock = SzClock(Self.local(2026, 12, 11, 23, 50))
+        let clock = SzTestClock(Self.local(2026, 12, 11, 23, 50))
         let stub = StubTransport()
         Self.script(stub, day: "2026-12-11"); Self.script(stub, day: "2026-12-12")
         stub.on("checkHabit", .status(204))

@@ -132,6 +132,7 @@ struct RootView: View {
             }
         }
         .background { if let ritmus, case .ready = session.state { RitmusTriggers(env: ritmus, morning: morning) } }
+        .background { if let szokasok, SzokasokFeature.enabled, case .ready = session.state { SzokasReminderTriggers(store: szokasok, morning: morning, evad: evad) } }
         .background {
             if case .ready(let me) = session.state, let store = ReminderHub.store {
                 WidgetTriggers(store: store, morning: morning).id(me.id)
