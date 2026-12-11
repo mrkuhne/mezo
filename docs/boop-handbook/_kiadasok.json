@@ -2776,10 +2776,29 @@
     "cim": "A Drill nem mond többé alaptalan hiányt",
     "datum": "2026-12-11",
     "tipus": "Javítás",
-    "hova": ["Háttérrendszer"],
+    "hova": [
+      "Háttérrendszer"
+    ],
     "szakasz": "B8 Az egy AI",
-    "jegyek": ["mezo-r36n9.378"],
+    "jegyek": [
+      "mezo-r36n9.378"
+    ],
     "mi_valtozott": "A fegyelem-szakértő csak akkor jelez kihagyott étkezést vagy naplót, ha korábban volt ilyen, a kímélő napokon felírt étkezést is látja, kiegészítőt pedig csak olyan napon számol kihagyottnak, amikor legalább egyet kipipáltál.",
     "verzio": "3.91.2"
+  },
+  "fe02c7fc7": {
+    "cim": "Szakértők: látszik, ha a kísérlet és a jóslat adatra vár",
+    "datum": "2026-12-11",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.362"
+    ],
+    "mi_valtozott": "Ha még kevés a mérés egy kísérlethez vagy jóslathoz, a Szakértők sor végén egy kártya mutatja, hány nap van meg a szükséges négyből (alvás, alvásminőség, energia külön sávval), és egy gombbal kitöltheted a reggeli kérdést. A Boop szakértői lapon is látszik egy sorban.",
+    "verzio": "3.92.0"
   }
 }
