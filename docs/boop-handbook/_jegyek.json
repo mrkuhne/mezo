@@ -4678,5 +4678,61 @@
     "mit_kapsz": "Ugyanolyan válaszok kevesebb pénzért: a ritkán változó háttér a kérés elejére került, ahol a szolgáltató kedvezményt ad rá, és az előkészítő lépés rövidített emlékeket kap.",
     "session": "Boop chat — emlékek és források",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.385": {
+    "cim": "Napi reggeli állapotjelentés a Boopról és az AI-ról",
+    "tipus": "Feladat",
+    "szakasz": "Üzemeltetés",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "mit_kapsz": "Minden reggel 9-kor egy színes, részletes PDF a Notion „Napi állapot” táblájában: mennyibe került az AI, gyors volt-e, mi bukott el, mit jegyzett meg a Boop és milyen emléket használt, lefutottak-e az éjszakai munkák — példákkal, egészségadat nélkül.",
+    "session": "Napi jelentés — reggeli AI-állapot",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.393": {
+    "cim": "Az emlékezet szó szerinti keresése mindig túllépi az időkorlátot",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "A Boop minden emlékkeresésnél újra minden forrásból merít, nem csak egy részükből — pontosabb emlékek a chatben és a reggeli üzenetben.",
+    "session": "Napi jelentés — reggeli AI-állapot",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.394": {
+    "cim": "Az app feleslegesen kérdezgeti a tanulási szünetet",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Az app nem kérdezi naponta kb. 90-szer hiába a tanulási szünetet — kevesebb forgalom, tisztább hibanapló.",
+    "session": "Napi jelentés — reggeli AI-állapot",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.395": {
+    "cim": "A „nem található” válaszok ne hibaként kerüljenek a naplóba",
+    "tipus": "Feladat",
+    "szakasz": "Üzemeltetés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A szerver naplójában csak a valódi hibák látszanak, így a napi jelentés hamarabb észreveszi a bajt.",
+    "session": "Napi jelentés — reggeli AI-állapot",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.396": {
+    "cim": "A telefon jelentse az app verzióját a szervernek",
+    "tipus": "Feladat",
+    "szakasz": "Üzemeltetés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A napi jelentés megmutatja, melyik Boop-verzió fut a telefonodon, és szól, ha elmaradt egy frissítés.",
+    "session": "Napi jelentés — reggeli AI-állapot",
+    "szulo": "mezo-r36n9"
   }
 }

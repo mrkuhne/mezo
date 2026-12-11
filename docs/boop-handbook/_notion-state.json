@@ -15,14 +15,16 @@
       "kezikonyv": "8372d442-b232-4c87-8c50-b9da819af7e2",
       "dontesek": "ccaa7a5d-4bf9-426c-806a-2dd4299825a3",
       "kiadasok": "d8bcc79d-3118-435d-be1c-cea532cbc3cb",
-      "funkciok": "41e8968e-752b-8192-beb4-dd62308e7313"
+      "funkciok": "41e8968e-752b-8192-beb4-dd62308e7313",
+      "napi_allapot": "4338968e-752b-8195-b30b-d203e223f176"
     },
     "data_sources": {
       "jegyek": "d0505f04-a5ea-4760-a175-f2be4bac286d",
       "kezikonyv": "641c72fe-187c-40dd-b696-9b41871609f8",
       "dontesek": "c0206fd3-d07d-4224-bb18-6d92913a8566",
       "kiadasok": "6f4407de-1d94-4ba4-b846-0a1dba28a909",
-      "funkciok": "41e8968e-752b-8101-8626-000b95ce9ea9"
+      "funkciok": "41e8968e-752b-8101-8626-000b95ce9ea9",
+      "napi_allapot": "collection://4338968e-752b-8151-a6e4-000b321ab517"
     }
   },
   "records": {
