@@ -155,7 +155,10 @@ function lintSql(file, absPath) {
   const allow = GRANDFATHERED[file] ?? new Set();
 
   // ── Rule 2: seed-data ban ──────────────────────────────────────────────────
-  if (/\bINSERT\s+INTO\b/i.test(sql) && !allowInsert) {
+  // A dollar-quoted body ($fn$ ... $fn$, $$ ... $$) is a function or trigger definition, not seed data: an INSERT
+  // inside it runs per triggering row at runtime (mezo-r36n9.369 — the learning-pause taint trigger).
+  const sqlOutsideBodies = sql.replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, ' ');
+  if (/\bINSERT\s+INTO\b/i.test(sqlOutsideBodies) && !allowInsert) {
     report(file, 'INSERT INTO found — seed data belongs in Java @Profile("demodata"); for a genuine backfill add `-- lint-liquibase: allow-insert`');
   }
 

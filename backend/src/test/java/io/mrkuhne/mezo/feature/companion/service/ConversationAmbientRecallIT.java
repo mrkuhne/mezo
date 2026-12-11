@@ -36,7 +36,6 @@ class ConversationAmbientRecallIT extends AbstractIntegrationTest {
     @Autowired private AiConversationPopulator conversationPopulator;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private MemoryEmbeddingPopulator memoryEmbeddingPopulator;
-    @Autowired private io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator factPopulator;
 
     // gear-audited: conversation-first does not classify messages; the call sites carry the audited strings.
     private static SendMessageRequest request(String content) {
@@ -68,14 +67,8 @@ class ConversationAmbientRecallIT extends AbstractIntegrationTest {
             assertThat(item.getGist()).isEqualTo("futás után jobban aludtam");
         });
         assertThat(lastAssistantRow(conversation.getId(), userId).getRecalledMemories().items()).hasSize(1);
-        // a confirmed fact that bears on the question joins the disclosure as kind=knowledge_fact
-        factPopulator.fact(userId, "Futás után rosszul alszik", "health", 1);
-        MessageResponse withFact = chatService.sendMessage(userId, conversation.getId(),
-                request("[fake-embed:1] miért alszom rosszul futás után?"));
-        assertThat(withFact.getRecalled()).anySatisfy(item -> {
-            assertThat(item.getKind()).isEqualTo("knowledge_fact");
-            assertThat(item.getGist()).isEqualTo("Futás után rosszul alszik");
-        });
+        // Confirmed facts no longer join the disclosure at send time (the lexical RelevantFacts guess was removed in
+        // mezo-r36n9.371): the post-hoc AnswerAttribution writes the facts the answer actually used — see its IT.
         // the streamed path's prepare step carries the same recall
         var turn = chatService.prepareTurn(userId, conversation.getId(), request("[fake-embed:1] és tegnap?"));
         assertThat(turn.turnContext()).contains("futás után jobban aludtam");
