@@ -143,13 +143,22 @@ class DetectorTest {
     @Test
     void loggingGap_capsHonestly_whenStreakExceedsWindow() {
         LoggingGapDetector d = new LoggingGapDetector();
-        // no meals anywhere in the 14-day window -> streak hits the cap, no "utolsó:" clause possible
-        List<DetectorSignal> fired = d.detect(input(Set.of(), Map.of(), List.of(), Map.of()));
+        // logged before, none in the 14-day window -> streak hits the cap, no "utolsó:" clause possible
+        List<DetectorSignal> fired = d.detect(trendInput(new TrendBuilder()
+                .meals(List.of(meal(DAY.minusDays(20), "2000", "150", null))).build()));
         assertThat(fired).singleElement().satisfies(s -> {
             assertThat(s.salience()).isEqualTo(5);
             assertThat(s.summary()).isEqualTo("legalább 14 napja nincs étkezés logolva.");
             assertThat(s.summary()).doesNotContain("14. napja");
         });
+    }
+
+    @Test
+    void gapDetectors_quietForSomeoneWhoNeverLogged() {
+        // a brand-new (or never-using) account has not "stopped" anything
+        DetectorInput nothing = input(Set.of(), Map.of(DAY, 0), List.of(), Map.of());
+        assertThat(new LoggingGapDetector().detect(nothing)).isEmpty();
+        assertThat(new JournalSilenceDetector().detect(nothing)).isEmpty();
     }
 
     @Test
@@ -185,13 +194,19 @@ class DetectorTest {
                     assertThat(s.summary()).contains("Ma nehéz nap volt.");
                 });
         JournalSilenceDetector silence = new JournalSilenceDetector();
-        assertThat(silence.detect(input(Set.of(), Map.of(), List.of(), Map.of())))
+        DetectorInput quietAfterHabit = trendInput(new TrendBuilder()
+                .checkins(List.of(checkin(DAY.minusDays(20), "7", "4", "7"))).build());
+        assertThat(silence.detect(quietAfterHabit))
                 .singleElement().satisfies(s -> assertThat(s.expertKey()).isEqualTo("drill"));
+        // journal entries older than the 7 quiet days are a habit too
+        assertThat(silence.detect(input(Set.of(), Map.of(), List.of(), Map.of(DAY.minusDays(10), List.of("x")))))
+                .hasSize(1);
         assertThat(silence.detect(input(Set.of(), Map.of(), List.of(),
                 Map.of(DAY.minusDays(2), List.of("x"))))).isEmpty();
         // mezo-r36n9.344: a Boop check-in in the window is not silence; a zero-count day still is
         assertThat(silence.detect(input(Set.of(), Map.of(DAY.minusDays(3), 1), List.of(), Map.of()))).isEmpty();
-        assertThat(silence.detect(input(Set.of(), Map.of(DAY.minusDays(3), 0), List.of(), Map.of()))).hasSize(1);
+        assertThat(silence.detect(input(Set.of(), Map.of(DAY.minusDays(3), 0), List.of(),
+                Map.of(DAY.minusDays(10), List.of("x"))))).hasSize(1);
     }
 
     @Test
@@ -975,6 +990,16 @@ class DetectorTest {
     }
 
     @Test
+    void stackSkip_quietWhenNothingWasTickedAtAll() {
+        // no day point = the checklist was not used that day: unknown, not skipped
+        DetectorInput.StackContext stack = new DetectorInput.StackContext(
+                List.of(new DetectorInput.StackItem(UUID.randomUUID(), "Kreatin", "wake", null,
+                        DAY.minusDays(60))), List.of());
+        assertThat(new StackSkipPatternDetector()
+                .detect(trendInput(new TrendBuilder().stack(stack).build()))).isEmpty();
+    }
+
+    @Test
     void stackSkip_firesOnRepeatedMissesOfAnEverydayItem() {
         StackSkipPatternDetector d = new StackSkipPatternDetector();
         UUID creatine = UUID.randomUUID();
@@ -1023,7 +1048,7 @@ class DetectorTest {
                         DAY.minusDays(3))), days);
         assertThat(d.detect(trendInput(new TrendBuilder().stack(stack).build())))
                 .singleElement().satisfies(s ->
-                        assertThat(s.summary()).contains("4 napon maradt ki a tervezett 4 napból"));
+                        assertThat(s.summary()).contains("4 napon maradt ki a tervezett 4 rögzített napból"));
     }
 
     @Test

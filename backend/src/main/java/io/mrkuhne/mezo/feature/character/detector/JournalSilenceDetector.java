@@ -28,6 +28,10 @@ public class JournalSilenceDetector implements CharacterDetector {
                 return List.of();
             }
         }
+        // Silence needs an earlier habit: someone who never wrote or checked in has not stopped.
+        if (in.journalTexts().isEmpty() && in.trend().checkinDays().isEmpty()) {
+            return List.of();
+        }
         return List.of(new DetectorSignal(key(), "drill", "7 napja nincs naplóbejegyzés.", 2));
     }
 }

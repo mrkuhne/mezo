@@ -180,9 +180,11 @@ public class CharacterSignalReads {
         LocalDate windowStart = day.minusDays(WINDOW_DAYS - 1);
         LocalDate trendStart = day.minusWeeks(TREND_WEEKS).plusDays(1);
 
-        List<DetectorInput.MealDayPoint> mealDays = gatherMealDays(owner, trendStart, day);
-        Set<LocalDate> mealDates = mealDays.stream()
-                .map(DetectorInput.MealDayPoint::date)
+        List<MealEntity> meals = mealRepository.findWithItemsBetween(owner, trendStart, day);
+        List<DetectorInput.MealDayPoint> mealDays = gatherMealDays(owner, meals, trendStart, day);
+        // Presence comes from the RAW meals: a kímélő-mód day is unjudged, not unlogged.
+        Set<LocalDate> mealDates = meals.stream()
+                .map(MealEntity::getMealDate)
                 .filter(d -> !d.isBefore(windowStart))
                 .collect(java.util.stream.Collectors.toCollection(HashSet::new));
 
@@ -255,7 +257,7 @@ public class CharacterSignalReads {
 
         DetectorInput.MesoContext meso = gatherMeso(owner, windowStart, trendStart, day);
 
-        DetectorInput.StackContext stack = gatherStack(owner, trendStart, day);
+        DetectorInput.StackContext stack = gatherStack(owner, meals, trendStart, day);
         DetectorInput.MedContext medCycle = gatherMedCycle(owner, trendStart, day);
 
         List<DetectorInput.IntentionDayPoint> intentionDays =
@@ -572,7 +574,8 @@ public class CharacterSignalReads {
      * different dates (round-2 spec §4.3). What IS decided here is the item's {@code startedOn} —
      * the one bound the detector cannot derive from the day series alone.
      */
-    private DetectorInput.StackContext gatherStack(UUID owner, LocalDate from, LocalDate to) {
+    private DetectorInput.StackContext gatherStack(UUID owner, List<MealEntity> meals, LocalDate from,
+                                                   LocalDate to) {
         ProtocolEntity protocol = protocolRepository
                 .findByCreatedByAndStatusAndDeletedFalse(owner, "active").orElse(null);
         if (protocol == null) {
@@ -603,6 +606,15 @@ public class CharacterSignalReads {
             }
             takenByDate.computeIfAbsent(si.getTakenDate(), k -> new HashSet<>())
                     .add(si.getPantryItemId());
+        }
+        // A day exists here only if something was ticked: an unused checklist is unknown, not skipped. On such a
+        // day an item eaten as part of a meal (the coffee logged under Étel) counts as taken too.
+        for (MealEntity m : meals) {
+            Set<UUID> taken = takenByDate.get(m.getMealDate());
+            if (taken != null) {
+                m.getItems().stream().map(MealItemEntity::getPantryItemId)
+                        .filter(java.util.Objects::nonNull).forEach(taken::add);
+            }
         }
         List<DetectorInput.StackDayPoint> days = new ArrayList<>();
         for (Map.Entry<LocalDate, Set<UUID>> e : takenByDate.entrySet()) {
@@ -799,8 +811,8 @@ public class CharacterSignalReads {
      * {@code FuelDayService} exactly: kcal is the SERVED target ({@link #kcalTarget}, via
      * {@link DayTargetProjector}), protein the active goal's week segment, else the config.
      */
-    private List<DetectorInput.MealDayPoint> gatherMealDays(UUID owner, LocalDate from, LocalDate to) {
-        List<MealEntity> meals = mealRepository.findWithItemsBetween(owner, from, to);
+    private List<DetectorInput.MealDayPoint> gatherMealDays(UUID owner, List<MealEntity> meals, LocalDate from,
+                                                           LocalDate to) {
         if (meals.isEmpty()) {
             return List.of();
         }

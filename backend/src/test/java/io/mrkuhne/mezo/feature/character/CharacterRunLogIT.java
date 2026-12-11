@@ -74,6 +74,12 @@ class CharacterRunLogIT extends ApiIntegrationTest {
         journalPopulator.createEntry(owner, DAY.minusDays(3), "Csendes nap volt.", "quickinput");
     }
 
+    /** A habit older than the 14-day window: without one, no gap detector has anything to report. */
+    private void seedLapsedHabit(UUID owner, LocalDate day) {
+        mealPopulator.createBareMeal(owner, day.minusDays(20), "lunch");
+        checkInPopulator.createCheckIn(owner, day.minusDays(20), "07:30", 3, 3, "rendben");
+    }
+
     @Test
     void nightly_quietDay_writesZeroRow() {
         UUID owner = owner();
@@ -95,8 +101,9 @@ class CharacterRunLogIT extends ApiIntegrationTest {
     @Test
     void nightly_signalDay_writesCountsAndKeys() {
         UUID owner = owner();
-        // nothing seeded for DAY or the prior window -> logging-gap + journal-silence (both
-        // "drill") fire, mirroring CharacterObservationServiceIT's signal-day setup
+        // logged before, nothing in the window -> logging-gap + journal-silence (both "drill") fire,
+        // mirroring CharacterObservationServiceIT's signal-day setup
+        seedLapsedHabit(owner, DAY);
         int written = observationService.generateForDay(owner, DAY);
         assertThat(written).isEqualTo(1);
 
@@ -194,6 +201,7 @@ class CharacterRunLogIT extends ApiIntegrationTest {
         // as an already-logged day — asserting the observation pipeline completes normally
         // regardless of what the run-log decided to do with this day
         runRepository.saveAndFlush(newRunEntity(owner, "NIGHTLY", DAY));
+        seedLapsedHabit(owner, DAY);
 
         int written = observationService.generateForDay(owner, DAY);
 
