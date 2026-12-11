@@ -2904,5 +2904,19 @@
       "mezo-r36n9.384"
     ],
     "mi_valtozott": "Az Emlékek lapon felül az, amire Boop épített; a többi emlék fajtánként egy-egy összecsukott sorban (Korábbi beszélgetések, Napok, Saját írásaid …). Lenyitva rövid sorok, egy sorra koppintva a teljes emlék. Az Utánanézett lap emlékkeresése ugyanígy. Nem kell többé végtelenül görgetni."
+  },
+  "6360b3169": {
+    "cim": "Az ajánlott kérdések már az utolsó sor látszásakor visszajönnek",
+    "datum": "2026-12-11",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.387"
+    ],
+    "mi_valtozott": "Nem kell túlhúzni a csevegés alját: amint az utolsó sor újra látszik, az ajánlott kérdések visszajönnek, és elengedéskor a csevegés finoman a legaljára csúszik, így nem takarnak el semmit."
   }
 }
