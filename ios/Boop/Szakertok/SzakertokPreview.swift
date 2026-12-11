@@ -4,7 +4,7 @@ import HTTPTypes
 import OpenAPIRuntime
 
 // Fixture answers for Boop szakértői (mezo-r36n9.362). Invented data, „például” only. Launch:
-// `-preview shell -szakertok confirm|confirmlong|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin|predictionnew|predictionhit|predictionmiss|scoreboard`
+// `-preview shell -szakertok confirm|confirmlong|answered|record|empty|offline|error|tick|tickhours|tickplain|offer|result|resultthin|predictionnew|predictionhit|predictionmiss|scoreboard|waiting`
 // (+ `-szakertokPage YES` opens the page, `-szakertokScroll futo|lezart|velemeny|merleg`). The default is the open
 // question. The experiment states answer the tick, the measurement and the decision like the server does.
 
@@ -46,6 +46,9 @@ enum SzakertokPreview {
             switch op {
             case "getSzakertokToday":
                 if state == "empty" { return json(["available": false, "day": today, "cards": []]) }
+                if state == "waiting" {
+                    return json(["available": true, "day": today, "cards": [waitingCard]])
+                }
                 if state == "record" {
                     return json(["available": true, "day": today, "cards": [[
                         "kind": "RECORD", "expertKey": "boop", "answered": false, "title": "Hét szakértő figyel rád",
@@ -69,6 +72,7 @@ enum SzakertokPreview {
                 var page: [String: Any] = ["available": true, "experts": SzakertokPreview.opinions.map(\.expert),
                                            "opinionCount": remaining.count, "closed": closedExperiments, "records": pageRecords,
                              "opinions": remaining.map { ["claimId": $0.id, "expertKey": $0.expert, "text": $0.text] }]
+                if state == "waiting" { page["dataStatus"] = waitingStatus }
                 if state.hasPrefix("tick") {
                     page["running"] = ["id": "e-1", "expertKey": "szomnologus", "title": "Képernyő nélkül 22:30 után",
                                        "metricLabel": "alvásminőség", "status": "active", "dayIndex": 6, "totalDays": 14,
@@ -89,6 +93,19 @@ enum SzakertokPreview {
                 return json(["id": id])
             }
         }
+    }
+
+    private static var waitingStatus: [String: Any] { [
+        "needed": 4, "waiting": true,
+        "metrics": [["key": "sleep_avg", "label": "alvás", "covered": 2],
+                    ["key": "sleep_quality", "label": "alvásminőség", "covered": 2],
+                    ["key": "energy", "label": "energia", "covered": 1]]] }
+
+    /// Nothing to start from yet: a pending-free, experiment-free account with two nights of sleep.
+    private static var waitingCard: [String: Any] {
+        ["kind": "WAITING", "expertKey": "boop", "answered": false, "title": "Boop · a kísérlet és a jóslat adatra vár",
+         "value": "2/4", "body": "Két hétből legalább 4 napnyi alvás vagy reggeli kérdés kell. Most a legtöbb: 2 nap alvás.",
+         "dataStatus": waitingStatus]
     }
 
     private static func days(ticked: Bool?) -> [String] {

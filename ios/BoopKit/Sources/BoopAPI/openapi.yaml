@@ -39465,6 +39465,7 @@ components:
             - PREDICTION_NEW
             - CONFIRM
             - RECORD
+            - WAITING
         expertKey:
           type: string
         answered:
@@ -39490,7 +39491,7 @@ components:
         note:
           type: string
           description: >-
-            one extra line: a new prediction's deadline („Holnapután reggel kiderül.”)
+            one extra line: a new prediction's deadline („Holnap este kiderül.”)
             or a result's measured value („mért: 6,1 óra”)
         days:
           type: array
@@ -39520,6 +39521,46 @@ components:
           type: boolean
         ask:
           $ref: '#/components/schemas/SzakertokAsk'
+        dataStatus:
+          $ref: '#/components/schemas/SzakertokDataStatus'
+    SzakertokDataStatus:
+      type: object
+      description: >-
+        How much measured data the experiments and predictions have to start
+        from: per measured value, on how many of the last 14 days (paused days
+        excluded) it has data, and how many are needed. waiting = no value
+        reaches it.
+      required:
+        - needed
+        - metrics
+        - waiting
+      properties:
+        needed:
+          type: integer
+        waiting:
+          type: boolean
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/SzakertokDataMetric'
+    SzakertokDataMetric:
+      type: object
+      required:
+        - key
+        - label
+        - covered
+      properties:
+        key:
+          type: string
+          enum:
+            - sleep_avg
+            - sleep_quality
+            - energy
+        label:
+          type: string
+          description: 'alvás, alvásminőség, energia'
+        covered:
+          type: integer
     SzakertokAsk:
       type: object
       description: >-
@@ -39569,6 +39610,8 @@ components:
             type: string
         opinionCount:
           type: integer
+        dataStatus:
+          $ref: '#/components/schemas/SzakertokDataStatus'
         running:
           $ref: '#/components/schemas/SzakertokExperiment'
         closed:

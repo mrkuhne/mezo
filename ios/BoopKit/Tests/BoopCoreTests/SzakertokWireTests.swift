@@ -74,4 +74,20 @@ struct SzakertokWireTests {
         #expect(cards[1].kind == .predictionResult && cards[1].recent == [true, false, true] && cards[1].hits == 2)
         #expect(cards[1].id == "PREDICTION_RESULT|p2")
     }
+
+    @Test func testDecode_waitingCardAndPageStatus() throws {
+        let status = #"{"needed":4,"waiting":true,"metrics":[{"key":"sleep_avg","label":"alvás","covered":2},{"key":"energy","label":"energia","covered":0},{"label":"x"}]}"#
+        let json = """
+        {"available":true,"day":"2026-12-11","cards":[{"kind":"WAITING","expertKey":"boop","answered":false,"value":"2/4","dataStatus":\(status)}]}
+        """
+        let card = try JSONDecoder().decode(SzakertokToday.self, from: Data(json.utf8)).cards[0]
+        #expect(card.kind == .waiting)
+        let s = try #require(card.dataStatus)
+        #expect(s.needed == 4 && s.waiting && s.metrics.count == 2 && s.best == 2)
+        #expect(s.line == "Adatra vár: két hétből 4 nap kell, most 2.")
+        #expect(s.metrics[0].spoken(needed: s.needed) == "alvás: 14 napból 2, 4 kell")
+        let page = try JSONDecoder().decode(SzakertokPageData.self, from: Data(#"{"available":true,"dataStatus":\#(status)}"#.utf8))
+        #expect(page.dataStatus?.needed == 4)
+        #expect(try JSONDecoder().decode(SzakertokPageData.self, from: Data(#"{"available":true}"#.utf8)).dataStatus == nil)
+    }
 }

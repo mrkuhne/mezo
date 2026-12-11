@@ -79,6 +79,11 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         return claimRepository.save(entity);
     }
 
+    /** The day's pick without the always-last WAITING signal card (it is not part of the one-card pick). */
+    private static List<SzakertokCard> picked(List<SzakertokCard> cards) {
+        return cards.stream().filter(c -> c.getKind() != SzakertokCard.KindEnum.WAITING).toList();
+    }
+
     private static Instant daysAgo(int days) {
         return Instant.now().minus(days, ChronoUnit.DAYS);
     }
@@ -115,7 +120,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
         assertThat(today.getAvailable()).isTrue();
-        assertThat(today.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(today.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM);
             assertThat(card.getClaimId()).isEqualTo(oldest.getId());
             assertThat(card.getExpertKey()).isEqualTo("szomnologus");
@@ -141,7 +146,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(today.getCards()).singleElement()
+        assertThat(picked(today.getCards())).singleElement()
                 .satisfies(card -> assertThat(card.getClaimId()).isEqualTo(old.getId()));
     }
 
@@ -161,7 +166,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
                 headers, HttpStatus.OK, CharacterClaimDto.class);
 
         SzakertokToday after = getForBody(TODAY, headers, HttpStatus.OK, SzakertokToday.class);
-        assertThat(after.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(after.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM);
             assertThat(card.getClaimId()).isEqualTo(first.getId());
             assertThat(card.getAnswered()).isTrue();
@@ -179,7 +184,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
         assertThat(today.getAvailable()).isTrue();
-        assertThat(today.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(today.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD);
             assertThat(card.getTitle()).isEqualTo("Hét szakértő figyel rád");
             assertThat(card.getBody()).isEqualTo("1 véleményük van rólad");
@@ -276,7 +281,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(today.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(today.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_RESULT);
             assertThat(card.getExperimentId()).isEqualTo(result.getId());
             assertThat(card.getAnswered()).isFalse();
@@ -327,7 +332,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
                 ownerAuthHeaders(), HttpStatus.OK, io.mrkuhne.mezo.api.dto.SzakertokExperiment.class);
 
         SzakertokToday again = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
-        assertThat(again.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(again.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
             assertThat(card.getAnswered()).isTrue();
         });
@@ -429,7 +434,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(today.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(today.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_RESULT);
             assertThat(card.getPredictionId()).isEqualTo(fresh.getId());
             assertThat(card.getExpertKey()).isEqualTo("edzo");
@@ -441,13 +446,13 @@ class SzakertokFeedIT extends ApiIntegrationTest {
             assertThat(card.getHits()).isEqualTo(4);
         });
         // the same card on a refetch the same day; and never again on a later day (a day row of the past is the proof)
-        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+        assertThat(picked(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards()))
                 .singleElement().satisfies(card -> assertThat(card.getPredictionId()).isEqualTo(fresh.getId()));
         dayRepository.findAll().forEach(row -> {
             row.setDay(row.getDay().minusDays(1));
             dayRepository.saveAndFlush(row);
         });
-        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+        assertThat(picked(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards()))
                 .singleElement().satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD));
     }
 
@@ -459,7 +464,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(today.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(today.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_NEW);
             assertThat(card.getPredictionId()).isEqualTo(p.getId());
             assertThat(card.getTitle()).isEqualTo("Boop · a Szomnológusod jósol");
@@ -479,7 +484,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(today.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(today.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_RESULT);
             assertThat(card.getPredictionId()).isEqualTo(resolved.getId());
             assertThat(card.getValue()).isEqualTo("Bejött");
@@ -541,7 +546,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(today.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(today.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD);
             assertThat(card.getExpertKey()).isEqualTo("edzo");
             assertThat(card.getTitle()).isEqualTo("Edző mérlege: 4/5 bejött");
@@ -558,7 +563,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         SzakertokPage page = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class);
 
         assertThat(page.getRecords()).isEmpty();
-        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+        assertThat(picked(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards()))
                 .singleElement().satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.RECORD));
     }
 
@@ -570,7 +575,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday first = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(first.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(first.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
             assertThat(card.getExperimentId()).isEqualTo(offer.getId());
         });
@@ -584,7 +589,7 @@ class SzakertokFeedIT extends ApiIntegrationTest {
 
         SzakertokToday second = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
 
-        assertThat(second.getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(second.getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.PREDICTION_RESULT);
             assertThat(card.getPredictionId()).isEqualTo(result.getId());
         });
@@ -605,22 +610,77 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         Instant at0600 = day.atTime(6, 0).atZone(zone).toInstant();
 
         // 04:00: before the job (05:40) — the opinion question is picked and stored
-        assertThat(feed.today(owner, day, at0400).getCards()).singleElement()
+        assertThat(picked(feed.today(owner, day, at0400).getCards())).singleElement()
                 .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM));
         jdbc.update("update character_szakertok_day set created_at = ?", java.sql.Timestamp.from(at0400));
         // the job then made an offer
         var offer = experimentPopulator.council(owner, "edzo", "energy", "up", null);
 
         // 05:00: still before the job time — the stored pick stays
-        assertThat(feed.today(owner, day, at0500).getCards()).singleElement()
+        assertThat(picked(feed.today(owner, day, at0500).getCards())).singleElement()
                 .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM));
         // 06:00: the job time has passed since the pick — picked once more, now with the offer
-        assertThat(feed.today(owner, day, at0600).getCards()).singleElement().satisfies(card -> {
+        assertThat(picked(feed.today(owner, day, at0600).getCards())).singleElement().satisfies(card -> {
             assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER);
             assertThat(card.getExperimentId()).isEqualTo(offer.getId());
         });
         // and that pick is stored now (created after the job time): it stays
-        assertThat(feed.today(owner, day, at0600).getCards()).singleElement()
+        assertThat(picked(feed.today(owner, day, at0600).getCards())).singleElement()
                 .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.EXPERIMENT_OFFER));
+    }
+
+    @Test
+    void testToday_waitingCardLast_whenCoverageLow_andPageCarriesDataStatus() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        sleepLogPopulator.createSleepLog(owner, NOW.minusDays(1), new BigDecimal("7.0"), 6);
+        sleepLogPopulator.createSleepLog(owner, NOW.minusDays(2), new BigDecimal("6.5"), 5);
+
+        var cards = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards();
+
+        assertThat(cards).hasSize(2);
+        assertThat(cards.get(0).getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM);
+        SzakertokCard waiting = cards.getLast();
+        assertThat(waiting.getKind()).isEqualTo(SzakertokCard.KindEnum.WAITING);
+        assertThat(waiting.getTitle()).isEqualTo("Boop · a kísérlet és a jóslat adatra vár");
+        assertThat(waiting.getValue()).isEqualTo("2/10");
+        assertThat(waiting.getBody()).contains("legalább 10 napnyi").contains("Most a legtöbb: 2 nap alvás.");
+        assertThat(waiting.getDataStatus().getMetrics()).extracting("key", "covered")
+                .containsExactly(org.assertj.core.api.Assertions.tuple(
+                                io.mrkuhne.mezo.api.dto.SzakertokDataMetric.KeyEnum.SLEEP_AVG, 2),
+                        org.assertj.core.api.Assertions.tuple(
+                                io.mrkuhne.mezo.api.dto.SzakertokDataMetric.KeyEnum.SLEEP_QUALITY, 2),
+                        org.assertj.core.api.Assertions.tuple(
+                                io.mrkuhne.mezo.api.dto.SzakertokDataMetric.KeyEnum.ENERGY, 0));
+        assertThat(dayRepository.findAll()).noneMatch(r -> "WAITING".equals(r.getKind()));
+
+        var status = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getDataStatus();
+        assertThat(status.getNeeded()).isEqualTo(10);
+        assertThat(status.getWaiting()).isTrue();
+        assertThat(status.getMetrics()).hasSize(3);
+    }
+
+    @Test
+    void testToday_noWaitingCard_whenAnExperimentRuns() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        experimentPopulator.council(owner, "szomnologus", "sleep_quality", "up", NOW.minusDays(5));
+
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+                .noneMatch(c -> c.getKind() == SzakertokCard.KindEnum.WAITING);
+    }
+
+    @Test
+    void testToday_noWaitingCard_whenCoverageReached() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
+        for (int d = 1; d <= 10; d++) {
+            sleepLogPopulator.createSleepLog(owner, NOW.minusDays(d), new BigDecimal("7.0"), 6);
+        }
+
+        assertThat(getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class).getCards())
+                .noneMatch(c -> c.getKind() == SzakertokCard.KindEnum.WAITING);
+        var status = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getDataStatus();
+        assertThat(status.getWaiting()).isFalse();
     }
 }

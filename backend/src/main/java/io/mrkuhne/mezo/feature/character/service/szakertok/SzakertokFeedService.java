@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.character.service.szakertok;
 
 import io.mrkuhne.mezo.api.dto.SzakertokCard;
+import io.mrkuhne.mezo.api.dto.SzakertokDataMetric;
+import io.mrkuhne.mezo.api.dto.SzakertokDataStatus;
 import io.mrkuhne.mezo.api.dto.SzakertokOpinion;
 import io.mrkuhne.mezo.api.dto.SzakertokPage;
 import io.mrkuhne.mezo.api.dto.SzakertokRecord;
@@ -68,6 +70,8 @@ public class SzakertokFeedService {
     private final io.mrkuhne.mezo.feature.character.config.SzakertokProperties properties;
     /** Absent when the companion or proactive switch is off — then there are no experiments, only opinions. */
     private final ObjectProvider<CouncilExperimentService> experimentService;
+    /** Absent without the companion / proactive switches — then no data signal is given either. */
+    private final ObjectProvider<SzakertokProposer> proposer;
 
     public SzakertokToday today(UUID owner) {
         return today(owner, LocalDate.now(ZONE));
@@ -98,6 +102,7 @@ public class SzakertokFeedService {
         if (cards.isEmpty()) {
             cards.add(recordCard(owner, active.size()));
         }
+        waitingCard(owner, day).ifPresent(cards::add);
         return SzakertokToday.builder().available(true).day(day).cards(cards).build();
     }
 
@@ -108,6 +113,7 @@ public class SzakertokFeedService {
                 .available(available)
                 .experts(SzakertokCatalog.SHOWN)
                 .opinionCount(opinions.size())
+                .dataStatus(available ? dataStatus(owner, LocalDate.now(ZONE)).map(SzakertokFeedService::toDto).orElse(null) : null)
                 .running(experiments().flatMap(c -> c.active(owner).map(e -> c.toDto(e, LocalDate.now(ZONE)))).orElse(null))
                 .closed(experiments().map(c -> c.closed(owner, PAGE_CLOSED).stream()
                         .map(e -> c.toDto(e, LocalDate.now(ZONE))).toList()).orElse(List.of()))
@@ -115,6 +121,59 @@ public class SzakertokFeedService {
                 .opinions(opinions.stream().limit(PAGE_OPINIONS).map(c -> SzakertokOpinion.builder()
                         .claimId(c.getId()).expertKey(c.getProposedBy()).text(c.getText()).build()).toList())
                 .build();
+    }
+
+    private Optional<SzakertokProposer.DataStatus> dataStatus(UUID owner, LocalDate day) {
+        return Optional.ofNullable(proposer.getIfAvailable()).map(p -> p.dataStatus(owner, day));
+    }
+
+    private static SzakertokDataStatus toDto(SzakertokProposer.DataStatus s) {
+        return SzakertokDataStatus.builder().needed(s.needed()).waiting(s.waiting())
+                .metrics(s.metrics().stream().map(m -> SzakertokDataMetric.builder()
+                        .key(SzakertokDataMetric.KeyEnum.fromValue(m.key()))
+                        .label(metricName(m.key())).covered(m.covered()).build()).toList())
+                .build();
+    }
+
+    /** „alvás”, „alvásminőség”, „energia” — the short name of a measured value. */
+    private static String metricName(String metric) {
+        return switch (metric) {
+            case DailyMetricReader.SLEEP_AVG -> "alvás";
+            case DailyMetricReader.SLEEP_QUALITY -> "alvásminőség";
+            default -> "energia";
+        };
+    }
+
+    /**
+     * The last card, never stored and not part of the one-card pick: nothing can start (no value has enough data), no
+     * experiment runs, is offered or waits for a decision, and no expert prediction is pending — so the owner can see why.
+     */
+    private Optional<SzakertokCard> waitingCard(UUID owner, LocalDate day) {
+        Optional<CouncilExperimentService> c = experiments();
+        if (c.isEmpty() || c.get().active(owner).isPresent() || c.get().offer(owner).isPresent()
+                || c.get().undecidedResult(owner).isPresent()
+                || predictions.existsByCreatedByAndExpertKeyIsNotNullAndStatus(owner, PredictionEntity.STATUS_PENDING)) {
+            return Optional.empty();
+        }
+        return dataStatus(owner, day).filter(SzakertokProposer.DataStatus::waiting).map(s -> {
+            SzakertokDataMetric best = toDto(s).getMetrics().stream()
+                    .max(Comparator.comparingInt(SzakertokDataMetric::getCovered)).orElseThrow();
+            return SzakertokCard.builder()
+                    .kind(SzakertokCard.KindEnum.WAITING)
+                    .expertKey(BOOP)
+                    .answered(false)
+                    .title("Boop · a kísérlet és a jóslat adatra vár")
+                    .value(s.best() + "/" + s.needed())
+                    .body(waitingText(s.needed(), s.best(), best.getLabel()))
+                    .dataStatus(toDto(s))
+                    .build();
+        });
+    }
+
+    /** „Két hétből legalább 4 napnyi alvás vagy reggeli kérdés kell. Most a legtöbb: 2 nap alvás.” */
+    static String waitingText(int needed, int best, String metric) {
+        return "Két hétből legalább " + needed + " napnyi alvás vagy reggeli kérdés kell. Most a legtöbb: "
+                + best + " nap " + metric + ".";
     }
 
     /** Premium account and the council has produced at least one opinion. */
