@@ -60,6 +60,12 @@ private func chain(_ daypart: String, _ habits: [SzHabitView]) -> SzChainView {
         #expect(d.chainKey == "MORNING" && d.anchor == .habit("viz") && d.tick == .manual)
     }
 
+    @Test func aKeptHabitComesWithACelebration() {
+        // the kept wizard opens at step 7 and never shows the celebration step
+        #expect(HabitDraft.kept(title: "Képernyő le", hints: [], chains: chains).celebration == HabitDraft.defaultCelebration)
+        #expect(!HabitDraft.defaultCelebration.isEmpty)
+    }
+
     @Test func noChainsStillGivesADraft() {
         let d = HabitDraft.kept(title: "Lefekvés előtt olvasás", hints: [], chains: [])
         #expect(d.chainKey == "EVENING" && d.anchor == nil)

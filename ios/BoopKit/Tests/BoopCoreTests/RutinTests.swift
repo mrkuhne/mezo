@@ -71,6 +71,9 @@ struct RutinTests {
         #expect(RutinStep.intro.number == nil && RutinStep.etelKoz.number == nil)
         #expect(RutinStep.resume(index: 99) == RutinStep.flow.firstIndex(of: .jovahagy), "never resumes past the approve step")
         #expect(RutinStep.resume(index: -1) == 0)
+        let l = RutinStep.flow.firstIndex(of: .lancaid)!
+        #expect(RutinStep.resume(index: l) == l)
+        #expect(RutinStep.resume(index: l, lancaidOn: false) == l + 1, "a hidden Láncaid step never opens on resume")
     }
 
     // MARK: warnings

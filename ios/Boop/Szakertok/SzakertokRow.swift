@@ -46,7 +46,6 @@ struct SzakertokTodaySheet: View {
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     /// „Megtartom" opens the habit wizard pre-filled (spec §4.10); the experiments that made it into a chain.
     @State private var keepWizard: SzWizardLaunch?
-    @State private var builtIn: Set<String> = []
 
     /// One height for the carousel: a tick card with its extra measurement row needs more room than the others.
     private func height(of cards: [SzCardData]) -> CGFloat {
@@ -70,7 +69,7 @@ struct SzakertokTodaySheet: View {
                 VKSceneCarousel(items: today.cards, height: height(of: today.cards), fullBleed: true) { card in
                     SzCardView(card: card,
                                decision: card.experimentId.flatMap { store.decisions[$0] },
-                               builtIn: SzokasokFeature.enabled && szokasok != nil ? card.experimentId.map(builtIn.contains) : nil,
+                               builtIn: SzokasokFeature.enabled && szokasok != nil ? card.experimentId.map { szokasok?.builtInExperiments.contains($0) ?? false } : nil,
                                onAnswer: { answer in
                                    if let id = card.claimId { Task { await store.answer(claimID: id, kind: answer) } }
                                },
@@ -98,7 +97,7 @@ struct SzakertokTodaySheet: View {
         .fullScreenCover(item: $keepWizard) { l in
             if let szokasok {
                 SzokasVarazslo(store: szokasok, draft: l.draft, onClose: { keepWizard = nil },
-                               onSaved: { if let id = l.experimentId { builtIn.insert(id) } },
+                               onSaved: { if let id = l.experimentId { szokasok.markBuiltIn(id) } },
                                keepsDraft: l.keepsDraft)
             }
         }

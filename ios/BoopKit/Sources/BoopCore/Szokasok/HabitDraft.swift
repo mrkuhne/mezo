@@ -66,6 +66,9 @@ public struct HabitDraft: Codable, Equatable, Sendable {
     /// A kept Szakértők experiment as a habit (spec §4.10): the evening chain when it is about the night (bed, screen,
     /// caffeine, dinner), else the morning one; after the chain's last habit; opens on „Vállalom". A missing chain is
     /// named by its daypart and made on save.
+    /// The celebration a kept experiment's habit starts with (the first of the wizard's cheers).
+    public static let defaultCelebration = "Ökölrázás"
+
     public static func kept(title: String, hints: [String], chains: [SzChainView]) -> HabitDraft {
         let text = ([title] + hints).joined(separator: " ").lowercased()
         let evening = ["lefekv", "ágy", "képernyő", "telefon", "koffein", "kávé", "vacsor", "este", "éjjel", "alvás előtt", "olvas"]
@@ -75,6 +78,7 @@ public struct HabitDraft: Codable, Equatable, Sendable {
         var d = HabitDraft(chainKey: chain?.key ?? daypart)
         d.act = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if let last = chain?.habits.last { d.anchor = .habit(last.key) }
+        d.celebration = defaultCelebration   // the kept wizard opens at step 7, past the celebration step
         d.step = 7
         return d
     }
@@ -145,6 +149,18 @@ public struct HabitDraftStore: Sendable {
         guard let p else { try? FileManager.default.removeItem(at: lancaidFile); return }
         try? FileManager.default.createDirectory(at: lancaidFile.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? JSONEncoder().encode(p).write(to: lancaidFile, options: .atomic)
+    }
+
+    private var builtInFile: URL { file.deletingLastPathComponent().appendingPathComponent("szokas-beepult.json") }
+
+    /// Szakértők experiments he kept and built into a chain (the card reads „beépült a láncodba”).
+    public func loadBuiltIn() -> Set<String> {
+        (try? Data(contentsOf: builtInFile)).flatMap { try? JSONDecoder().decode(Set<String>.self, from: $0) } ?? []
+    }
+
+    public func saveBuiltIn(_ ids: Set<String>) {
+        try? FileManager.default.createDirectory(at: builtInFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(ids).write(to: builtInFile, options: .atomic)
     }
 
     private var remindersFile: URL { file.deletingLastPathComponent().appendingPathComponent("szokas-emlekezteto.json") }

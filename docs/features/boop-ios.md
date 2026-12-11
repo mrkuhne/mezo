@@ -1525,7 +1525,14 @@ Both `applyLancaid` and `save` read the server first when the chain is not loade
 (`lancaidRunning`; Ma hides „Befejezem" meanwhile). Paused habits' readings (`HabitStore.restingMetrics`) are never
 proposed again; changing a running Rutin (`RutinDraft(modifying:)`) sets `lancaid = .skip`, so it leaves his chains alone.
 A „Megtartom" wizard opened while he has a half-done habit draft never saves over or clears it (`keepsDraft`,
-`save(_:clearingDraft:)`). Pausing a chain still resets its streak on the server: follow-up `mezo-r36n9.397`.
+`save(_:clearingDraft:)`). Pausing a chain keeps its streak since `mezo-r36n9.397` (server pause periods, `habit.md`).
+**Minors (`mezo-r36n9.398`):** a kept habit starts with `HabitDraft.defaultCelebration` (the kept wizard opens past the
+celebration step); kept-and-built experiments persist (`HabitStore.builtInExperiments` / `markBuiltIn`,
+`szokas-beepult.json`), so the card still reads „beépült a láncodba” after a relaunch; Ma's „N szokás még nem került be”
+counts only what is still missing (`HabitStore.lancaidRemaining`: a reading already in a chain or resting is not counted);
+a Rutin draft saved on the Láncaid step reopens past it when the feature is off (`RutinStep.resume(index:lancaidOn:)`);
+the chain reminders' permission is also asked after the first saved habit and after the Láncaid chains are created, not
+only from the room's toggle.
 
 ## 3. Architecture & data flow
 
