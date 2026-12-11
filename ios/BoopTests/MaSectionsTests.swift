@@ -7,11 +7,11 @@ import BoopCore
 struct MaSectionsTests {
     @Test func todayRunningRutin() {
         #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: true, rutin: .active(week: 7, weeks: 12), hasProblem: false)
-                == [.boop, .tanulas, .rutinScene, .napCarousel, .timeline])
+                == [.boop, .tanulas, .napCarousel, .rutinScene, .timeline])
     }
     @Test func todayRutinNotRunning() {
         #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: true, rutin: .planned(start: "2026-12-14"), hasProblem: false)
-                == [.rutinCard, .boop, .tanulas, .napCarousel, .timeline])
+                == [.boop, .tanulas, .napCarousel, .rutinCard, .timeline])
     }
     @Test func rutinOffShowsNoRutin() {
         #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false)
@@ -22,7 +22,7 @@ struct MaSectionsTests {
                 == [.boop, .napCarousel, .timeline])
     }
     @Test func noBrief() {
-        #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: true, rutin: RutinCardState.none, hasProblem: false) == [.rutinCard, .tanulas])
+        #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: true, rutin: RutinCardState.none, hasProblem: false) == [.tanulas, .rutinCard])
     }
     @Test func runningRutinShowsWithoutBrief() {
         #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: false, rutin: .active(week: 7, weeks: 12), hasProblem: false)
@@ -30,7 +30,7 @@ struct MaSectionsTests {
     }
     @Test func problemNoteRightBeforeBoop() {
         #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: false, rutin: .ended, hasProblem: true)
-                == [.rutinCard, .problem, .boop, .napCarousel, .timeline])
+                == [.problem, .boop, .napCarousel, .rutinCard, .timeline])
     }
 }
 
@@ -38,7 +38,7 @@ struct MaSectionsTests {
 struct MaSzakertokSectionTests {
     @Test func testSections_insertsSzakertokAfterBoop_whenTodayAndAvailable() {
         #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: true, rutin: nil, hasProblem: false, hasSzakertok: true)
-                == [.boop, .szakertok, .tanulas, .napCarousel, .timeline])
+                == [.boop, .tanulas, .napCarousel, .szakertok, .timeline])
     }
     @Test func testSections_noSzakertok_onPastDay() {
         #expect(maSections(isToday: false, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false, hasSzakertok: true)
@@ -54,6 +54,20 @@ struct MaSzakertokSectionTests {
     }
 }
 
+/// The daily-priority order (owner 2026-12-11, mezo-r36n9.400).
+struct MaPriorityOrderTests {
+    @Test func everyBlockInTheOwnersOrder() {
+        #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: true, rutin: .active(week: 7, weeks: 12), hasProblem: false,
+                           hasSzakertok: true, hasSzokasok: true)
+                == [.boop, .tanulas, .napCarousel, .szokasok, .rutinScene, .szakertok, .timeline])
+    }
+    @Test func withoutBriefTheTodayCardsKeepTheirOrder() {
+        #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: true, rutin: .planned(start: "2026-12-14"), hasProblem: false,
+                           hasSzakertok: true, hasSzokasok: true)
+                == [.tanulas, .szokasok, .rutinCard, .szakertok])
+    }
+}
+
 struct MaHeadDateTests {
     @Test func monthAndDayCapitalised() {
         var c = DateComponents(); c.year = 2026; c.month = 12; c.day = 10; c.hour = 12
@@ -66,7 +80,7 @@ struct MaSzokasokSectionTests {
     @Test func szokasokSitsUnderSzakertok() {
         #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: true, rutin: nil, hasProblem: false,
                            hasSzakertok: true, hasSzokasok: true)
-                == [.boop, .szakertok, .szokasok, .tanulas, .napCarousel, .timeline])
+                == [.boop, .tanulas, .napCarousel, .szokasok, .szakertok, .timeline])
         #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: false, rutin: nil, hasProblem: false,
                            hasSzokasok: true) == [.szokasok])
     }
