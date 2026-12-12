@@ -233,7 +233,17 @@ Tip `3b724a79f`; `ios` diff vs `origin/main`: 126 files, +4972/-193, mostly ~70 
 
 ## 6. Baseline tests
 
-pending — filled by the lead
+Measured before any Atlas code was written, on the tree whose content equals `origin/main` at `cba03ee2d`
+(2026-12-11), on the lead's machine with Docker:
+
+| Gate | Command | Result |
+|---|---|---|
+| Whole backend suite | `./mvnw clean test -Dmezo.test.use-testcontainers=true -Dmezo.test.forks=3` | **Tests run: 10500, Failures: 0, Errors: 0, Skipped: 0** — BUILD SUCCESS, 19:50 min |
+| CI on `main` for the same commit | `gh run list --branch main --limit 1` | `ci` success (51 min), `deploy-watch` success |
+| Contract merge | `cd api/generate && npm ci && npm run generate:api` | succeeds; `api/openapi.yml` regenerated with the Atlas fragments |
+
+The iOS suites were not run: this program changes no file under `ios/` (a parallel session owns the client).
+The end-of-program numbers and the comparison with this baseline are in `ATLAS-INTELLIGENCE-EVALUATIONS.md`.
 
 ## 7. Final report
 
