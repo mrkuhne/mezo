@@ -57,7 +57,8 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-look eredeti\|atlas\|atlas2` | picks the look before the first view (DEBUG; default and release: `eredeti`). `atlas` is the Living Atlas review look of Ma, `atlas2` the illustrated pass with the engraved plates (`mezo-r36n9.415`, branch-only until approved) |
 | `-lookSwitch YES\|NO` | shows or hides the floating review handle that switches the look and light/dark at run time (DEBUG) |
 | `-previewMaState offline\|failed\|empty` | Ma shows its "Nem frissült" card (with or without the no-network wording) or the day with no brief (DEBUG; combine with `-preview shell`) |
-| `-maSportArt volleyball\|running\|rest\|bike` · `-maExpertArt <expert key>` | illustrated look only: show the Sport slide's or the Szakértők card's other drawings on the same preview day (DEBUG) |
+| `-maSportArt <sport>\|rest` · `-maExpertArt <expert key>` · `-maBoopArt evening\|morning` | illustrated look only: show the Sport slide's plate for any sport (`volleyball`, `running`, `hike`, `bike`, `swim`, `tennis`, `trx`, `other`, …) or a rest day, the Szakértők card's other drawings, or Boop's evening scene, on the same preview day (DEBUG) |
+| `-maFirstSlide sport\|health` | shows that slide of „A mai napod" first, so a screenshot needs no swipe (DEBUG) |
 | `-boop.appearance light` | opens the app in the light look (the user's own setting, so it works in every preview) |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |
 | `-previewHome nap\|napok\|chat\|evad\|alvas\|etel\|edzes\|energia\|suly\|forma\|penz\|level` | opens the home already moved on: the Nap room (`nap`, alias `nap-oldal`; `napok` = its Napok tab), Boop's chat, the Évad room, or an area room. No flag = the ring (the home has no bottom bar since 2026-11-28; `-previewTab` and `-previewSwitch` are removed) |

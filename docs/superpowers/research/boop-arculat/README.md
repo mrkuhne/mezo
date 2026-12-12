@@ -21,6 +21,7 @@ arculatát keresi. Ez a mappa a megbízás 14–16. fejezetét tartalmazza, kieg
 | 9 | [A Ma képernyő leltára](09-ma-leltar.md) | A valódi Ma képernyő minden eleme, gombja és útvonala — a megfelelőségi lista alapja | 10 perc |
 | 10 | [Living Atlas — a Ma képernyő az új arculatban](10-living-atlas-ma.md) | Az első mérföldkő bizonyítékcsomagja: előtte–utána képek, videó, megfelelőségi lista, szélső helyzetek, eltérések (ág: `spike/boop-atlas-ma`, jóváhagyásra vár) | 8 perc |
 | 11 | [Living Atlas — illusztrációs kör a Ma képernyőn](11-living-atlas-illusztralt.md) | A második mérföldkő bizonyítékcsomagja: különbségelemzés, a 46 képes illusztrációs család, a három megjelenés egymás mellett, költség, ami még eltér a referenciáktól (ág: `spike/boop-atlas-ma`, jóváhagyásra vár) | 8 perc |
+| 12 | [Living Atlas — végső finomító kör a Ma képernyőn](12-living-atlas-vegso-finomitas.md) | A harmadik mérföldkő: a jóváhagyott illusztrált irány nyolcpontos finomítása (gazdagabb színek, három kártyaszint, a rajz a kompozíció része, betűk, mélység, sötét mód, körmérők, tartalomhoz illő rajzok), előtte–utána képek világosban és sötétben. Új képgenerálás nélkül. |
 
 Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
 

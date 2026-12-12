@@ -3781,5 +3781,17 @@
     "miert": "Nem minden kártyának kell egyformának lennie: egységes nyelv, háromféle erősséggel (nyugodt, színezett, mélyen színes kiemelt). A referenciaképek hangulatot adnak, nem elrendezést; a működés és az elrendezés forrása az eredeti Boop.",
     "levaltotta": "—",
     "kovetkezmeny": "A Ma képernyő készül el először; a többi képernyő csak a jóváhagyásod után."
+  },
+  "d-2026-12-12-arculat-illusztralt-jovahagyva": {
+    "datum": "2026-12-12",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Új arculat: az illusztrált Living Atlas és a rajzcsalád jóváhagyva; egy utolsó finomító kör a Ma képernyőn",
+    "suly": "Nagy",
+    "levaltotta": "—",
+    "valasztas": "Az illusztrált Living Atlas irány és az új illusztrációs család elfogadva. Több tervezési felfedezés nem kell. Egy utolsó finomító kör készül a Ma képernyőn nyolc ponttal: gazdagabb óceánkék, erdőzöld és petrol felületek; három kártyaszint (csendes, kifejező, kiemelt); a rajz a kompozíció része; magabiztosabb címek és elegáns számok; finomabb szegélyek és árnyékok; sötét módban jobban elváló felületek; finomított körmérők; a rajz mindig ahhoz a sporthoz, szakértőhöz és tartalomhoz illik, amit a kártya mutat.",
+    "miert": "A második kör iránya jó, de a színek kimosottak és pasztellesek voltak, minden kártya ugyanaz a semleges lap volt egy rajzzal a sarkában, és sötétben minden felület ugyanaz a petrol árnyalat volt.",
+    "kovetkezmeny": "A meglévő rajzokból dolgozunk, új fizetős képgenerálás nélkül; új funkció és felépítésbeli változás nincs. Előtte–utána képek készülnek világos és sötét módban. A többi képernyőre csak a végső jóváhagyás után kerül át a megjelenés; az éles alkalmazás addig nem változik."
   }
 }
