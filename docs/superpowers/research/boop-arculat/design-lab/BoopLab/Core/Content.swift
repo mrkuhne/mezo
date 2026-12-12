@@ -410,7 +410,7 @@ enum Fx {
         case (.naplo, .empty): StateCopy(title: "Ma még nincs napló-sor.", text: "", action: nil)
         case (.naplo, .offline): StateCopy(title: "Még nincs elküldve", text: "Amit most rögzítesz, a telefonon marad, amíg vissza nem jön a net.", action: nil)
         case (.naplo, .error): StateCopy(title: "Most nem sikerült elmenteni — próbáld újra.", text: "", action: "Újra")
-        case (.edzes, .loading): StateCopy(title: "Betöltöm…", text: "Betöltöm a mai edzésedet.", action: nil)
+        case (.edzes, .loading): StateCopy(title: "Betöltöm…", text: "A mai edzésed mindjárt itt van.", action: nil)
         case (.edzes, .empty): StateCopy(title: "Ma nincs edzés", text: "Nincs futó mezociklusod, ami mára edzést tervezne.", action: "Rutin építése")
         case (.edzes, .offline), (.edzes, .error): StateCopy(title: "Most nem érem el", text: "A mai edzéstervedet most nem érem el. Ha visszajön a net, itt lesz.", action: nil)
         case (.test, .loading): StateCopy(title: "Betöltöm…", text: "Az Egészség adataidat olvasom.", action: nil)

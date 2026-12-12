@@ -33,13 +33,25 @@ struct ERubric: View {
     let title: String
     var note: String? = nil
     @Environment(\.pal) private var pal
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         VStack(spacing: 0) {
             ERule(weight: .thick)
-            HStack(alignment: .firstTextBaseline) {
-                ECaps(title, size: 12)
-                Spacer(minLength: 10)
-                if let note { Text(note).font(.sf(12, .regular, relativeTo: .caption)).foregroundStyle(pal.graphite).multilineTextAlignment(.trailing) }
+            Group {
+                if typeSize.isAccessibilitySize {
+                    // Title over note: side by side the title column is too narrow and splits words.
+                    VStack(alignment: .leading, spacing: 4) {
+                        ECaps(title, size: 12).lineLimit(2).minimumScaleFactor(0.6)
+                        if let note { Text(note).font(.sf(12, .regular, relativeTo: .caption)).foregroundStyle(pal.graphite) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(alignment: .firstTextBaseline) {
+                        ECaps(title, size: 12)
+                        Spacer(minLength: 10)
+                        if let note { Text(note).font(.sf(12, .regular, relativeTo: .caption)).foregroundStyle(pal.graphite).multilineTextAlignment(.trailing) }
+                    }
+                }
             }
             .padding(.vertical, 7)
             ERule(weight: .thin)

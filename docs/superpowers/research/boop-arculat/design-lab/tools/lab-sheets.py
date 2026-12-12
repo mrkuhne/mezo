@@ -12,6 +12,7 @@ SHOTS = LAB / "build" / "shots"
 OUT = LAB.parent / "kepek-lab"
 AVENIR = "/System/Library/Fonts/Avenir Next.ttc"
 NAMES = {"A": "Carbon Ledger", "B": "Graphite Atelier", "C": "Kinetic Line", "D": "Bioform Atlas", "E": "Daily Print"}
+MAGYAR = {"A": "Szén-főkönyv", "B": "Grafitműhely", "C": "Mozgásvonal", "D": "Élő térkép", "E": "Napi lenyomat"}
 TABS = {"ma": "Ma", "naplo": "Napló", "edzes": "Edzés", "test": "Test"}
 GROUND, INK, MUTED = (236, 235, 230), (20, 20, 20), (110, 110, 106)
 W, GAP, PAD, HEAD = 400, 16, 28, 92
@@ -61,7 +62,7 @@ def sheet(out, title, columns, rows, row_labels=None):
 
 
 def main():
-    concepts = [(f"{c} · {NAMES[c]}", "") for c in "ABCDE"]
+    concepts = [(f"{c} · {MAGYAR[c]}", NAMES[c]) for c in "ABCDE"]
     for tab, name in TABS.items():
         sheet(f"lab-{tab}.jpg", f"{name} — az öt irány, világos változat (felülről lefelé görgetve)", concepts,
               [[f"{c}-{tab}-light-{y}" for c in "ABCDE"] for y in (0, 800, 1600)])
@@ -82,7 +83,7 @@ def main():
           [("Mozgásvonal · Edzés", "előtte"), ("", "utána"), ("Élő térkép · Edzés", "előtte"), ("", "utána"), ("Élő térkép · Napló", "előtte"), ("", "utána")],
           [["shots-r1:C-edzes-light-0", "C-edzes-light-0", "shots-r1:D-edzes-light-0", "D-edzes-light-0", "shots-r1:D-naplo-light-800", "D-naplo-light-800"]])
     for c in "ABCDE":
-        sheet(f"lab-{c.lower()}-negy-kepernyo.jpg", f"{c} · {NAMES[c]} — a négy képernyő világosban és sötétben",
+        sheet(f"lab-{c.lower()}-negy-kepernyo.jpg", f"{c} · {MAGYAR[c]} ({NAMES[c]}) — a négy képernyő világosban és sötétben",
               [(TABS[t], "") for t in TABS], [[f"{c}-{t}-light-0" for t in TABS], [f"{c}-{t}-light-800" for t in TABS], [f"{c}-{t}-dark-0" for t in TABS]])
 
 

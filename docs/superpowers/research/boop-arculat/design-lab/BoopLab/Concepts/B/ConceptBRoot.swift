@@ -101,6 +101,7 @@ struct BSection<Content: View>: View {
     private var head: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.avenir(10.5, .demi, relativeTo: .caption2)).textCase(.uppercase).tracking(1.1).foregroundStyle(pal.ink)
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : nil).minimumScaleFactor(typeSize.isAccessibilitySize ? 0.6 : 1)
             if let note { Text(note).font(.avenir(11, relativeTo: .caption2)).foregroundStyle(pal.graphite) }
         }
         .accessibilityAddTraits(.isHeader)

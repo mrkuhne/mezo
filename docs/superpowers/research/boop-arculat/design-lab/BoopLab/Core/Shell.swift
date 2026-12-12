@@ -37,7 +37,7 @@ struct LabPrototype: View {
                         .frame(minWidth: 64, minHeight: 36)
                 }
                 .accessibilityLabel("Lab: koncepció, kinézet, állapot")
-                .padding(.top, -6)
+                .padding(.top, -16)   // sits right under the Dynamic Island, above every concept's title
             }
         }
         .overlay(alignment: .bottom) {

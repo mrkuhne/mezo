@@ -118,6 +118,7 @@ struct CEdzesScreen: View {
                         Text(fact.value).font(.condensed(36, .heavy, relativeTo: .title)).foregroundStyle(p.ink).lineLimit(1).minimumScaleFactor(0.6)
                         Text(fact.label).font(.avenir(14, relativeTo: .footnote)).foregroundStyle(p.graphite)
                     }
+                    .padding(.trailing, 10)   // keeps the three figures apart on the narrowest phone
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
                 }

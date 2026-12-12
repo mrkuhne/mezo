@@ -166,16 +166,34 @@ javítás utáni állapot:
 | Négy nagy, szinte üres kártya a nap átlagainál | Élő térkép, Napló | egy kártya, négy sorral |
 | A grafika a kis betűs szöveg mögé futott | Mozgásvonal, Ma | halványabb lett |
 | A mikrofon jele rajzszögnek látszott | Mozgásvonal | újrarajzolva |
-| Betöltéskor kétszer szerepelt ugyanaz a mondat | Szén-főkönyv | javítva |
+| Betöltéskor a cím és a mondat egy sorba folyt össze | Szén-főkönyv | külön sorba kerültek |
 | Legnagyobb betűméretnél szó közben törő fejléc, összeérő alsó sáv, széteső heti sáv | négy irány | javítva (lásd a fenti képet) |
 
 Előtte és utána a három legfontosabb javításról:
 
 ![Javítások előtte és utána](kepek-lab/lab-javitasok.jpg)
 
-**Második kör** — a javítások után az egész sorozatot újra lefényképeztem, és újra végignéztem:
+**Második kör** — a javítások után az egész sorozatot újra lefényképeztem (nagy telefon, kis telefon, legnagyobb
+betűméret):
 
-MASODIK_KOR
+| Mit láttam | Hol | Mi lett vele |
+|---|---|---|
+| A kisebb plakátcím után a három edzésadat összeért a legkisebb telefonon („68 perc5”) | Mozgásvonal, Edzés | térköz került közéjük |
+| A nagy betűs javítás mellékhatásaként a fejléc rendes betűméretnél is két sorba tört | Mozgásvonal, Ma | rendes méretnél újra egy sor, két sor csak nagy betűnél |
+| A legnagyobb betűméretnél a fülnevek még összeértek | Mozgásvonal, alsó sáv | javítva |
+| A heti sáv jelmagyarázata szó közben tört a legnagyobb betűméretnél | Napi lenyomat, Edzés | nagy betűnél egymás alá kerül |
+| A szakaszcím szó közben tört a legnagyobb betűméretnél („BEJELENTKEZÉS-E”) | Grafitműhely, Mozgásvonal, Napi lenyomat — Napló | a cím ilyenkor annyit zsugorodik, hogy a szó egyben maradjon |
+| Betöltéskor kétszer állt egymás alatt a „Betöltöm” szó | mind az öt, Edzés | a második mondat más lett |
+| A kis „Lab” fül rálógott a képernyő címére | mind az öt | feljebb került, a cím fölé |
+
+Amit a második körben rendben találtam: az „Indítás” gomb mind az öt irányban az első képernyőn van a nagy
+telefonon; a legnagyobb betűméretnél a Ma, a Napló és az Edzés tetején már sehol nem törik szó közben a fejléc,
+a szakaszcím, a heti sáv és az alsó sáv; a sötét változatok és a betöltés állapota rendben van.
+
+Mit néztem meg a második körben és mit nem: a javítások által érintett képernyőket egyenként néztem újra, a
+négy képernyő tetejét mind az öt irányban világosban és sötétben az összehasonlító táblákon. A lejjebb görgetett
+részeket, a közös lapokat és az edzésfolyamatot az első körben néztem végig; ezeken a második körben csak a fenti
+javítások változtattak. A legnagyobb betűméretet a Test képernyőn és a lejjebb görgetett részeken nem próbáltam.
 
 Amit szándékosan nem javítottam, mert az irány jelleméhez tartozik, és az értékelésben számoltam vele: a
 Mozgásvonal hangossága a Naplón és a Testen; a Grafitműhely nagyon vékony számai; az Élő térkép apró feliratai;

@@ -50,7 +50,8 @@ Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadatta
 
 ## Amit ez a kör nem fed le
 
-- A legkisebb iPhone-ról nincs kép (a prototípus-körben lesz ellenőrizve).
+- A legkisebb iPhone-ról az első négy fejezetben nincs kép; a prototípus-kör pótolta (7. fejezet, „Kis telefon és
+  legnagyobb betűméret”).
 - Néhány betűtípus-adat nem volt megerősíthető az interneten (a kritika táblázatában „?” jelöli); a
   fizetős betűk pontos ára nincs meg — az első körben nem is kellenek.
 - A fal.ai árak a szolgáltató oldalairól származnak, de két oldala egy tételnél ellentmond egymásnak; a

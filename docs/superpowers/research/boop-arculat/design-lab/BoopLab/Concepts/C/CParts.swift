@@ -115,11 +115,14 @@ struct CLabel: View {
     let text: String
     var color: Color? = nil
     @Environment(\.pal) private var pal
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         Text(text)
             .font(.avenir(12, .demi, relativeTo: .caption))
             .textCase(.uppercase).tracking(1.4)
             .foregroundStyle(color ?? pal.graphite)
+            // At the accessibility sizes a long word shrinks to fit instead of splitting.
+            .lineLimit(typeSize.isAccessibilitySize ? 2 : nil).minimumScaleFactor(typeSize.isAccessibilitySize ? 0.6 : 1)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -215,11 +218,13 @@ struct CHeader<Trailing: View>: View {
     let title: String
     var sub: String? = nil
     @ViewBuilder var trailing: () -> Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         CBand(.paper, top: 16, bottom: 20) { p in
             HStack(alignment: .top, spacing: 6) {
                 VStack(alignment: .leading, spacing: 6) {
-                    CTitle(text: title, size: 38, lines: 2)
+                    // One line at ordinary sizes (it shrinks to fit); two lines only at the accessibility sizes.
+                    CTitle(text: title, size: 38, lines: typeSize.isAccessibilitySize ? 2 : 1)
                     if let sub { Text(sub).font(.avenir(15, relativeTo: .subheadline)).foregroundStyle(p.graphite) }
                     Rectangle().fill(p.load).frame(width: 64, height: 6).padding(.top, 2).accessibilityHidden(true)
                 }
