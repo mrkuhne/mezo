@@ -38,4 +38,11 @@ public interface ProtocolItemRepository extends JpaRepository<ProtocolItemEntity
 
     /** The owner's live stack items added on or after {@code since} (their add days). */
     List<ProtocolItemEntity> findByCreatedByAndDeletedFalseAndCreatedAtGreaterThanEqual(UUID owner, Instant since);
+
+    /** Takes a soft delete back (a chat card's undo, mezo-r36n9.417). */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query(
+        value = "update protocol_item set is_deleted = false where id = :id and created_by = :owner", nativeQuery = true)
+    int restore(@org.springframework.data.repository.query.Param("id") UUID id,
+                @org.springframework.data.repository.query.Param("owner") UUID owner);
 }

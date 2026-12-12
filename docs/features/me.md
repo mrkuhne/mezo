@@ -14,6 +14,8 @@ key_files:
 related: [dayclose, _platform-data-layer, _platform-design-system, _platform-notifications, today, insights, journal, companion, proactive, lifegoal, goal-engine]
 ---
 
+> **2026-12-12 — A weigh-in from the chat can be corrected (`mezo-r36n9.417`).** `WeightLogService.correct` changes it in place, `restore` brings a deleted one back; the caller recomputes the goal. See [`companion.md`](companion.md) §Everyday cards.
+
 > **2026-12-09 — `AthleteBodyPort.weightOnOrBefore` (`mezo-r36n9.326`).** `TrainAthleteBodyAdapter` answers the latest weigh-in on or before a day (`WeightLogRepository.findFirstByCreatedByAndDeletedFalseAndDateLessThanEqualOrderByDateDescCreatedAtDesc`) — the body-weight share of the Aznapi mozgás muscular load. See [`train.md`](train.md) §4 *Day movement*.
 
 # Me Area — Feature Documentation

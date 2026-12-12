@@ -130,15 +130,29 @@ public class MealActionHandler implements ChatActionHandler {
         ActionPayload p = new ActionPayload(payload);
         LocalDate date = p.date("date", null);
         String slot = p.requireText("slot");
-        List<MealItemRequest> items = new ArrayList<>();
-        for (Map<String, Object> line : p.list("items")) {
-            items.add(onShelf(owner, objectMapper.convertValue(line, MealItemRequest.class)));
-        }
+        List<MealItemRequest> items = requests(owner, p.list("items"));
         OffsetDateTime moment = moment(date, p.time("time"));
         MealResponse saved = meals.create(owner, MealRequest.builder().slot(slot).title(p.text("title")).items(items)
             .capturedAt(moment).clientRef(ref).window(window(owner, date, slot, moment.toLocalTime()))
             .provenance(MealProvenance.builder().origin("ai-text").rawText(p.text("text")).build()).build());
         return ActionPayload.of("id", saved.getId().toString(), "state", fingerprint(saved));
+    }
+
+    /** The app's estimate of {@code text} as card lines (a correction in words re-estimates the whole meal). */
+    List<Map<String, Object>> lines(UUID owner, String text) {
+        List<Map<String, Object>> out = estimate(owner, text).getItems().stream().map(this::line).toList();
+        if (out.isEmpty() || out.size() > MAX_ITEMS) {
+            throw ChatActionErrors.field("newText");
+        }
+        return out;
+    }
+
+    List<MealItemRequest> requests(UUID owner, List<Map<String, Object>> lines) {
+        List<MealItemRequest> items = new ArrayList<>();
+        for (Map<String, Object> line : lines) {
+            items.add(onShelf(owner, objectMapper.convertValue(checked(line), MealItemRequest.class)));
+        }
+        return items;
     }
 
     /** A food the draft took from the catalog goes on his shelf now, with the tap (see {@code MealAiDraftService.preview}). */
@@ -213,7 +227,7 @@ public class MealActionHandler implements ChatActionHandler {
             + "; összesen kb. " + Math.round(kcal) + " kcal";
     }
 
-    private static double kcal(Map<String, Object> line) {
+    static double kcal(Map<String, Object> line) {
         ActionPayload p = new ActionPayload(line);
         return p.decimal("kcal").doubleValue() * p.decimal("amount").doubleValue() / p.decimal("per").doubleValue();
     }

@@ -126,7 +126,7 @@ struct VilagosShell: View {
 
     @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {
         if entry.hue == .fuel {   // the Kaja page (mezo-r36n9.288.8)
-            KajaRoot(onClose: pop)
+            KajaRoot(onClose: pop, start: entry.sub.flatMap(KajaRoot.Week.init(rawValue:)))
         } else { roomPageReal(entry) }
     }
 
@@ -144,6 +144,8 @@ struct VilagosShell: View {
         case "edzes": open(.tab(.edzes))
         case "test": open(.tab(.test))
         case "etel": push(.room(RoomEntry(.fuel)))
+        case "lista": push(.room(RoomEntry(.fuel, sub: "list")))
+        case "menu": push(.room(RoomEntry(.fuel, sub: "menu")))
         case "alvas": push(.room(RoomEntry(.alvas)))
         case "suly": push(.room(RoomEntry(.suly)))
         case "testadatok": push(.testadatok(.page))
@@ -215,7 +217,7 @@ struct VilagosShell: View {
         }
         if let h = d.string(forKey: "previewRoom") {
             let hue: Hue? = switch h { case "alvas": .alvas; case "suly": .suly; case "etel": .fuel; case "sport": .sport; default: nil }
-            if let hue { push(.room(RoomEntry(hue))) }
+            if let hue { push(.room(RoomEntry(hue, sub: d.string(forKey: "previewRoomSub")))) }
         }
     }
     #endif

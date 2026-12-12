@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.chataction.tools;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionHandler;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionHandlers;
+import io.mrkuhne.mezo.feature.chataction.service.EntryChoice;
 import io.mrkuhne.mezo.feature.chataction.service.OpenCards;
 import io.mrkuhne.mezo.feature.chataction.service.PlanDraft;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionDraft;
@@ -54,6 +55,8 @@ public class ActionDrafter {
             return "[HIÁNYZIK] Nem készült kártya: hiányzik vagy nem érvényes ez az adat: " + first.getFieldName()
                 + ("dayBalance".equals(first.getFieldName()) ? " (milyen napja volt összességében, 1–10)." : ".");
         }
-        return "[NEM LEHET] Nem készült kártya: " + messages.text(e.getMessage());
+        String options = e instanceof EntryChoice choice && !choice.getOptions().isEmpty()
+            ? " Ezek vannak: " + String.join("; ", choice.getOptions()) + "." : "";
+        return "[NEM LEHET] Nem készült kártya: " + messages.text(e.getMessage()) + options;
     }
 }

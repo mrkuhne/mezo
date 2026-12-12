@@ -62,6 +62,26 @@ dolgot kérdez, egyszerre egyet, aztán vázlatot ad. Ha azt mondod, „csináld
   allergénadat, azt a kártya kiírja.
 - **Menühöz és kísérlethez futó Rutin kell.** Ha nincs, Boop megmondja, és felajánlja, hogy összerakjátok.
 
+## Mindennapi dolgok egy mondatból
+| Kártya | Mit végez el |
+|---|---|
+| Kipipálás | Szokást, kiegészítőt és a bevásárlólista sorait pipálja ki, több tételt egyetlen koppintással |
+| Sport | Rögzíti a futást, meccset, úszást; a kalóriát az app becsüli |
+| Sport a naptárba | Beírja a közelgő meccset vagy túrát |
+| Kamra | Felvesz egy ételt; ha nem ismert, megbecsüli a tápértékét, és a kártyán átírhatod |
+| Kiegészítő | Felvesz, más napszakra tesz, átírja az adagját, vagy leveszi |
+| Étrendi beállítás | Étrendi stílus, fehérje, víz, napi étkezések száma, koffeinhatár, érzékenység |
+| Javítás | Étkezés, súly, sport vagy naplóbejegyzés javítása: „három tojás volt, nem kettő” |
+| Törlés | Egy étkezés, pohár víz, súlymérés, sport, naplóbejegyzés vagy pipa törlése |
+
+- **Ha több is illik rá, kérdez.** „Töröld a tegnapi nasit”: ha kettő volt, megkérdezi, melyiket.
+- **Egy kártya egy bejegyzést töröl.** Mindent egyszerre a beszélgetésből nem lehet törölni.
+- **A visszavonás az eredetit hozza vissza.** Kivétel a törölt étkezés fotója, ezt a kártya előre kiírja.
+- **Adagot Boop nem talál ki.** Ha nem mondtad, a kártyán beírhatod.
+- **Érzékenység enyhítése külön kártya,** és az app még egyszer rákérdez.
+- **Az Apple Healthből jött súlyt nem javítja és nem törli,** azt az Apple Healthben lehet.
+- **Ha fut a Rutinod, és az szabja meg az étrendi stílust,** azt a Rutinban lehet átírni.
+
 ## Hogyan működik
 - A napi blokkot a háttérrendszer állítja össze a meglévő adatokból, határozottan rövidre (célja: kb. 1 200 egység
   szöveg alatt), és minden körben elküldi — nem kell kérni.
@@ -91,10 +111,10 @@ magától. A B3 ezt pótolja. A naptárcímek magánszféra-ok miatt maradnak ki
 | `ai_message` | A válaszhoz használt adatlekérések nyoma (90 nap után a részletek törlődnek) |
 
 ## Mi jön még
-- **A többi terület:** kamra, kiegészítők, sport rögzítése, beállítások, emberek, Pénz (3. kör).
+- **Pénz:** a kiadások is kártyára kerülhetnek, ha a Pénz rész elkészül.
 - **B6:** a Terv szabályai (engedett receptek, edzésblokk) minden AI-szövegbe bekerülnek.
 - **B8:** a chat mindent lát, a Tervet is, és az emlékezetben strukturált napi adatok is lesznek.
 
 ## Mi marad ki
 A naptáresemények címe (B7 döntéséig). Gyógyszeradagot, jelszót, fiókok összekötését és
-teljes előzmény törlését Boop a beszélgetésből nem intézi. Meglévő receptet vagy szokást nem ír át, futó Rutint nem zár le; a sorozatokat edzés közben az edzéslejátszóban rögzíted.
+teljes előzmény törlését Boop a beszélgetésből nem intézi. Gyógyszert nem vesz fel, mert az app nem kezel gyógyszert. Emlékeztetőt, ébresztőt és megjelenést nem állít. Meglévő receptet vagy szokást nem ír át, futó Rutint nem zár le; a sorozatokat edzés közben az edzéslejátszóban rögzíted.

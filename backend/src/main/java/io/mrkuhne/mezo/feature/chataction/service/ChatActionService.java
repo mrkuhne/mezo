@@ -30,6 +30,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @ChatActionsEnabled
 public class ChatActionService {
 
+    /** What he set on the card does not work, but the card itself still does: he can pick something else. */
+    private static final java.util.Set<String> EDIT_REFUSED = java.util.Set.of("CHAT_ACTION_SUPPLEMENT_THERE", "CHAT_ACTION_NOTHING_CHANGES");
+
     private final ChatActionRepository repository;
     private final ChatActionHandlers handlers;
     private final ChatActionMapper mapper;
@@ -48,7 +51,7 @@ public class ChatActionService {
             return inTransaction(() -> execute(owner, id, edited));
         } catch (SystemRuntimeErrorException e) {
             // The failed attempt is rolled back as a whole, so marking the card is a transaction of its own.
-            boolean badEdit = edited != null && e.getStatus() == HttpStatus.BAD_REQUEST;
+            boolean badEdit = edited != null && (e.getStatus() == HttpStatus.BAD_REQUEST || EDIT_REFUSED.contains(e.getMessage()));
             if (badEdit || !e.getStatus().is4xxClientError() || e.getStatus() == HttpStatus.TOO_MANY_REQUESTS) {
                 throw e;
             }

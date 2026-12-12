@@ -40,4 +40,11 @@ public interface JournalEntryRepository extends JpaRepository<JournalEntryEntity
     long countByCreatedBy(UUID createdBy);
 
     boolean existsByCreatedByAndCreatedAtAfter(UUID createdBy, Instant createdAt);
+
+    /** Takes a soft delete back (a chat card's undo, mezo-r36n9.417). */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query(
+        value = "update journal_entry set is_deleted = false where id = :id and created_by = :owner", nativeQuery = true)
+    int restore(@org.springframework.data.repository.query.Param("id") UUID id,
+                @org.springframework.data.repository.query.Param("owner") UUID owner);
 }

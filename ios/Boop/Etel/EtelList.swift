@@ -271,6 +271,7 @@ struct EvadStaplesPage: View {
 
 /// The shopping list as its own page; past lists and staples open over it (page-level covers).
 struct EtelListPage: View {
+    var crumb = "Étel › Hét"
     let close: @MainActor @Sendable () -> Void
     let openMenu: @MainActor @Sendable () -> Void
     @Environment(EvadStore.self) private var store: EvadStore?
@@ -279,7 +280,7 @@ struct EtelListPage: View {
     enum EtelListSub: String, Identifiable { case past, staples; var id: String { rawValue } }
 
     var body: some View {
-        NKAreaSubPage(hue: etelMenuHue, crumb: "Étel › Hét", eyebrow: "Bevásárlás", title: "Bevásárlólista",
+        NKAreaSubPage(hue: etelMenuHue, crumb: crumb, eyebrow: "Bevásárlás", title: "Bevásárlólista",
                       sentence: "A jóváhagyott menü hozzávalói, polcok szerint. Pipáld ki, ami a kosárban van.", onBack: close) {
             if let store {
                 EtelListBody(menu: store.menu, openPast: { sub = .past }, openStaples: { sub = .staples }, openMenu: openMenu)

@@ -13,6 +13,9 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 
 # Habit — Morning & Evening Routine Engine
 
+> **2026-12-12 — A tick from the chat (`mezo-r36n9.417`).** `HabitService.takeBack / putBack` undo a card past the
+> backfill window, with the original moment ([`companion.md`](companion.md) §Everyday cards).
+
 > **2026-12-12 — A habit from the chat (`mezo-r36n9.414`).** Boop's card creates a manual habit through
 > `HabitAdminService.createDef`; `find` and `everDone` back its undo ([`companion.md`](companion.md) §Plan cards).
 

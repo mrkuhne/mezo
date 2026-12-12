@@ -91,4 +91,4 @@ ikonjával), a keresés és a recept- és kamralista soraiban. Betűk („F / Sz
 - Az étkezés részletein a vitaminok soronként.
 
 ## Mi marad ki
-- A heti menü és a bevásárlólista egyelőre rejtve marad; a receptek és a kamra visszakerültek.
+- A heti menü és a bevásárlólista 2026-12-12 óta a Kaja oldal kártyájáról nyílik; a chatben jóváhagyott menü is ide kerül.
