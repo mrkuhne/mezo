@@ -3709,5 +3709,29 @@
     "miert": "Boop ne hasson töltésjelzőnek: a pontnak saját jelleme és állapotfüggő viselkedése legyen. A betűkezelés legyen egységesebb, a letisztultság pedig ne menjen az információ és a használhatóság rovására.",
     "levaltotta": "—",
     "kovetkezmeny": "Az 1. generálási kör 1,60 dolláros plafonnal futott (1,19 dollár lett), több fizetős generálás nincs. Az éles alkalmazás változatlan, a munka külön ágon marad; irányt a szimulátoros összehasonlítás után választasz."
+  },
+  "d-2026-12-12-arculat-irany-reset": {
+    "datum": "2026-12-12",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Új arculat: az öt irány elvetve, az eredeti Boop marad a kiindulópont",
+    "suly": "Nagy",
+    "valasztas": "A Design Lab öt iránya közül egyiket sem viszed tovább, a javasolt Grafitműhely-keveréket sem. Az eredeti alkalmazás felépítése, kártyái, lapozósorai, körmérői, ikonjai és gombjai megmaradnak; a megjelenés fejlődik tovább (nagyjából 80 % meglévő, 20 % új). Először csak a Ma képernyő készül el, a valódi alkalmazáson, két változatban; utána sorban az Edzés, a Test, a Napló, a beszélgetés és a többi.",
+    "miert": "Az öt irány túl újságszerű, túl egyszínű, túl szöveges és túl álló volt, és túl messze került az eredeti alkalmazástól. A gond a kártyák megjelenése volt, nem az, hogy vannak kártyák.",
+    "levaltotta": "d-2026-12-12-arculat-elso-kor",
+    "kovetkezmeny": "A majdnem teljesen fekete-fehér szabály megszűnt. A meglévő grafikakönyvtár megmarad és kártyahátterekbe, hátterekbe kerül; új fizetős generálás nincs. A munka külön ágon marad, a fő ágba csak a külön jóváhagyásod után kerül."
+  },
+  "d-2026-12-12-arculat-living-atlas": {
+    "datum": "2026-12-12",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Új arculat: a végső irány a Living Atlas",
+    "suly": "Nagy",
+    "valasztas": "A 02-es referencia (Living Atlas) az alap: ásványfehér, finoman texturált háttér, kék és zöld, finomvonalas szintvonalak, rétegzett körmérők, lekerekített kártyák mélységgel, grafika a kártyák hátterében. A 04-es (Organic Pulse) a kifejező réteg: mély petrol, kék és zöld felületek, színes lekerekített gombok, világos módban is egy-egy sötét kiemelt kártya, hullámok és grafitszemcsék. Kiinduló színek: ásványfehér #F3F4F1, puha kő #E5E8E5, grafit #171D21, óceánkék #24668B, erdőzöld #287B58, mély petrol #154B50.",
+    "miert": "Nem minden kártyának kell egyformának lennie: egységes nyelv, háromféle erősséggel (nyugodt, színezett, mélyen színes kiemelt). A referenciaképek hangulatot adnak, nem elrendezést; a működés és az elrendezés forrása az eredeti Boop.",
+    "levaltotta": "—",
+    "kovetkezmeny": "A Ma képernyő készül el először; a többi képernyő csak a jóváhagyásod után."
   }
 }
