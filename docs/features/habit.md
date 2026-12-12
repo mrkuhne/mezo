@@ -35,8 +35,9 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 > active habit in an active chain for that day — only for a user with any `habit_day` row in the last 30 days, idempotent
 > — so `closePast` then closes them (manual → `missed`, derived → evaluated). Before this a day he never opened left no
 > rows and silently did not count against him. Finding: the wake/bed habits are evaluated correctly; on production they
-> stay unticked because his logged times sit outside the sleep-goal window and most Health nights never reach
-> `sleep_log` (`mezo-r36n9.389`).
+> stay unticked because his logged times sit outside the sleep-goal window and most nights have no measurement at all. (Checked on
+> the phone 2026-12-12, `mezo-r36n9.389`: every night Apple Health holds is in `sleep_log`; the gaps are nights when
+> Sleep Cycle was not started and the watch was not worn. The ingest has no bug.)
 
 > **2026-11-19 — the XP world left the server (`mezo-r36n9.97.5`, #52).** Completing or un-checking a habit no longer awards or reverts progression XP; the contract's `levelUps` arrays are always empty, and the row still stamps its own `xp_awarded`. The skill-key list habits are validated against moved unchanged from `progression/ProgressionTaxonomy` to `feature/habit/SkillTaxonomy`. See [`growth.md`](growth.md) §9.
 

@@ -4776,7 +4776,7 @@
     "terulet": [
       "Alvás"
     ],
-    "mit_kapsz": "Az éjszakáid az Egészség appból minden nap megérkeznek, így az ébredés és a lefekvés szokás is magától kipipálódik.",
+    "mit_kapsz": "Kivizsgálva, nem volt hiba: minden éjszaka, amit a telefonod Egészség appja ismer, megvan a Boopban. A hiányzó éjszakákat semmi nem mérte, mert akkor nem futott a Sleep Cycle, és az óra sem volt rajtad.",
     "session": "Szokások a Boopba",
     "szulo": "mezo-r36n9"
   },
