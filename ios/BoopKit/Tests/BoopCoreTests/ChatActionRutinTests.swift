@@ -7,7 +7,7 @@ struct ChatActionRutinTests {
     private func card(season: String? = nil, start: String = "2026-12-14") throws -> ChatAction {
         let editing = season.map { #""editing":true,"seasonId":"\#($0)","# } ?? ""
         return try JSONDecoder().decode(ChatAction.self, from: Data("""
-        {"id":"a","type":"rutin","status":"pending","payload":{\(editing)"goalKind":"cut","startKg":84,"targetWeightKg":80.6,"weeks":8,
+        {"id":"a","type":"rutin","rawStatus":"pending","payload":{\(editing)"goalKind":"cut","startKg":84,"targetWeightKg":80.6,"weeks":8,
          "draft":{"title":"Rutin","trajectory":"cut","targetWeightKg":80.6,"startDate":"\(start)","weeks":8,"gymDays":[0,2,4],
          "gymTime":"07:00","sport":[],"sleepAnchor":{"anchor":"WAKE","time":"06:15"},"allowedRecipeIds":[],
          "rutin":{"goalKind":"cut","sleepMinutes":460,"gymTimes":[{"dayOfWeek":0,"time":"07:00"},{"dayOfWeek":2,"time":"07:00"},

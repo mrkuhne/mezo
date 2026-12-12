@@ -18,6 +18,9 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-12 — Plan cards in the chat (`mezo-r36n9.414`).** A habit, an experiment, a recipe, a weekly menu and a Rutin
+> draft as cards; the Rutin opens in the guided flow on its summary. Details: §Action cards.
+
 > **2026-12-12 — Action cards in the chat (`mezo-r36n9.407`).** Under an answer Boop shows what he would write: meal, water,
 > weight, check-in, journal, evening close, workout move / time / skip, meal skip, kímélő mód, or a screen to open. One tap
 > writes, *Módosítom* edits on the card, *Visszavonom* for 24 h. Details: §Action cards.
@@ -1491,7 +1494,16 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   and the rest redraws as a single card. `ChatActionText.writable` turns the button off when an edit leaves nothing to
   write (emptied text, unchanged start); a 400 asks him to look at the value, not to try again.
 - **Offline:** the card shows, its button does not work. Cards never enter the outbox.
-- **Simulator:** `-preview shell -previewLayer chat -previewOpen chatCards -chatCard move|meal|multi|more|skips|states`,
+- **Plan cards (`mezo-r36n9.414`):** `BoopChat/ChatPlanCards.swift`. Each is a card of its own (never in the shared one);
+  a recipe and a week open on a page (`ChatPlanPage`, servings and amounts can be changed there); what moved since the
+  previous card carries „változott”. „Kérek másikat” sends a message in his name.
+- **Rutin hand-over:** „Átnézem a végigvezetőben” never calls the server. `ChatAction.rutinDraft` → `RutinDraft(chat:)` →
+  `RutinHub.chatLaunch` saves it as the half-done draft and opens the wizard on the summary; a half-done one asks first
+  („Lecseréled a félbehagyott Rutinodat?”), a Rutin changed since gets a toast. The talk picks no programme, so a new one
+  cannot be approved until he does (`RutinDraft.needsProgramme` → the muscle step).
+- **A goal or pace picked in the wizard drops the draft's target weight** (`RTModel.goal / pace`); it used to win silently.
+- **Plan refresh:** `RitmusEnvironment.planCardTick` → `PlanCardTriggers` in `RootView` (habits, experiments, menu and list).
+- **Simulator:** `-preview shell -previewLayer chat -previewOpen chatCards -chatCard move|meal|multi|more|skips|states|habit|habit2|experiment|recipe|menu|rutin|plans` (the Rutin hand-over needs `-evadState empty`),
   `-chatCardEdit YES`, `-chatCardFail YES`, `-previewOffline YES`.
 
 ### Szokások — the two habit chains (`mezo-r36n9.380`, S1–S3 2026-12-11, `SzokasokFeature` on by default; `-szokasokEnabled NO` hides it)

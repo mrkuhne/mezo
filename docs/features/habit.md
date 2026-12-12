@@ -2,7 +2,7 @@
 title: Habit — Morning & Evening Routine Engine
 type: feature-domain
 status: done
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [today, nap, me, growth, fuel, train, backend, frontend, data-layer, progression]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/habit
@@ -12,6 +12,9 @@ related: [today, growth, me, fuel, train, intention, _platform-data-layer, _plat
 ---
 
 # Habit — Morning & Evening Routine Engine
+
+> **2026-12-12 — A habit from the chat (`mezo-r36n9.414`).** Boop's card creates a manual habit through
+> `HabitAdminService.createDef`; `find` and `everDone` back its undo ([`companion.md`](companion.md) §Plan cards).
 
 > **2026-12-11 — the iPhone app builds and runs the chains (Boop Szokások S2–S3, `mezo-r36n9.380`).** The habit
 > engine is now driven from the iPhone: the Ma card, the Szokások room, a seven-step stacking wizard (create + edit via

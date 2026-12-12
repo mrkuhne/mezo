@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [Háttérrendszer, AI, Apple Health, Naptár]
 szulo: 00-attekintes
 szakasz: [B3, B8]
-osszefoglalo: Boop minden kérdésnél megkapja a mai nap összefoglalóját, a rólad tanult tényeket, és ha kell, maga néz utána a régebbi adatoknak. A napi dolgaidat el is intézi: kártyát készít, te egy koppintással jóváhagyod.
+osszefoglalo: Boop minden kérdésnél megkapja a mai nap összefoglalóját, a rólad tanult tényeket, és ha kell, maga néz utána a régebbi adatoknak. A napi dolgaidat és a nagyobb terveidet el is intézi: kártyát készít, te egy koppintással jóváhagyod.
 ---
 
 ## Mit csinál
@@ -41,6 +41,27 @@ Boop a válasza alá kártyát tesz arról, amit beírna. **Semmi nem íródik b
 - **24 óráig visszavonható.** Ha közben máshol módosítottad a tételt, Boop nem írja felül, hanem szól.
 - A beírt „igen” nem elég: a kártyára kell koppintani. Net nélkül a kártya látszik, de nem koppintható.
 
+## Nagyobb tervek, végigbeszélve
+Akkor is kezdhetsz bele, ha még nem tudod pontosan, mit szeretnél. Boop előbb megnézi, amit rólad tud, legfeljebb három
+dolgot kérdez, egyszerre egyet, aztán vázlatot ad. Ha azt mondod, „csináld, ahogy gondolod”, rögtön a vázlat jön.
+
+| Kártya | Mit végez el |
+|---|---|
+| Szokás | Új szokást tesz a reggeli vagy az esti láncodba |
+| Recept | Receptet ír a kamrádból, hozzávalókkal, lépésekkel és tápanyagokkal |
+| Heti menü | A Rutinodba beválogatott receptekből összerak egy hetet, és elkészíti a bevásárlólistát |
+| Kísérlet | Pár hétre elindít egy kipróbálást; a végén Boop összeveti az előtte lévő időszakkal |
+| Rutin | Vázlatot készít célról, súlyról, edzésnapokról, ételről és alvásról, vagy a futó Rutinod módosítását |
+
+- **Szóban javíthatod:** „inkább este”, „legyen hat hét”, „kedden ne legyen hús”. Új kártya jön, és a megváltozott sor
+  mellett ott áll: „változott”.
+- **A terv kártyája 7 napig él,** és koppintáskor Boop újra ellenőrzi, hogy még illik-e a hetedre.
+- **A Rutint nem a kártya indítja el.** A végigvezetőben nyílik meg kitöltve; ott választasz edzésprogramot, és ott fogadod
+  el. Ha van félbehagyott Rutinod, előbb megkérdezi, lecseréled-e.
+- **Amire nem ad kártyát:** túl gyors fogyás, és olyan recept, amelyben tiltott hozzávaló van. Ha egy hozzávalóról nincs
+  allergénadat, azt a kártya kiírja.
+- **Menühöz és kísérlethez futó Rutin kell.** Ha nincs, Boop megmondja, és felajánlja, hogy összerakjátok.
+
 ## Hogyan működik
 - A napi blokkot a háttérrendszer állítja össze a meglévő adatokból, határozottan rövidre (célja: kb. 1 200 egység
   szöveg alatt), és minden körben elküldi — nem kell kérni.
@@ -70,11 +91,10 @@ magától. A B3 ezt pótolja. A naptárcímek magánszféra-ok miatt maradnak ki
 | `ai_message` | A válaszhoz használt adatlekérések nyoma (90 nap után a részletek törlődnek) |
 
 ## Mi jön még
-- **Nagy tervek végigvezetve:** súlycél, heti menü, recept, edzésblokk, évad, rutin, kísérlet (2. kör).
 - **A többi terület:** kamra, kiegészítők, sport rögzítése, beállítások, emberek, Pénz (3. kör).
 - **B6:** a Terv szabályai (engedett receptek, edzésblokk) minden AI-szövegbe bekerülnek.
 - **B8:** a chat mindent lát, a Tervet is, és az emlékezetben strukturált napi adatok is lesznek.
 
 ## Mi marad ki
 A naptáresemények címe (B7 döntéséig). Gyógyszeradagot, jelszót, fiókok összekötését és
-teljes előzmény törlését Boop a beszélgetésből nem intézi; a sorozatokat edzés közben az edzéslejátszóban rögzíted.
+teljes előzmény törlését Boop a beszélgetésből nem intézi. Meglévő receptet vagy szokást nem ír át, futó Rutint nem zár le; a sorozatokat edzés közben az edzéslejátszóban rögzíted.

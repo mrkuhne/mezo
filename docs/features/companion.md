@@ -15,6 +15,9 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 
 > **2026-12-11 — Statistical patterns speak in plain sentences (`mezo-r36n9.403`, decision #237).** The pair catalog's `A ↔ B` titles reached the phone (A heted deck, Figyelem shelf) and, via `FactTextComposer` (statistical keeps the title), 18 live knowledge facts. New pure `PatternWording`: `title(pair, r)` = the pair's `when-positive-hu`/`when-negative-hu` with `{erősség}` filled (`kicsit` < 0.3 ≤ `érezhetően` < 0.6 ≤ `jóval`), capitalised, full stop; `mechanism(pair, r, n, lookback)` = the catalog why-line (or „Ez fordítva jött ki…” when r runs against `expected-direction`) + „N nap adatából, az elmúlt 60 napból.”. `PatternDetectionService` writes both (the inbox notification quotes the new title); catalog `title` = the pair's `question` (no arrow left), jargon why-lines plainified. Old rows: `PatternWordingBackfillService` (plan = dry-run / apply; rewords statistical title + mechanism from the stored r/n, and a promoted fact only while its text still equals the old title; publishes `KnowledgeFactChangedEvent`), run by `FactTextBackfillRunner` under the same `MEZO_COMPANION_FACTTEXTBACKFILL_MODE` switch. Guard: `PatternWordingTest.shippedCatalog_*` renders every shipped pair both ways and forbids `↔`, `<>`, braces, `együttjárás`, `a(z)`. Tests: `PatternWordingTest`, `PatternWordingBackfillServiceIT`, `PatternDetectionServiceIT`, `CompanionToolsRenderIT`.
+> **2026-12-12 — Plan cards: habit, recipe, weekly menu, experiment, Rutin (`mezo-r36n9.414`).** Boop talks a bigger plan
+> through (at most three questions, never what the app knows) and hands it over as a card; see
+> [§Plan cards](#plan-cards-mezo-r36n9414).
 > **2026-12-12 — Action cards: Boop can act, the tap writes (`mezo-r36n9.407`).** The chat proposes, the owner's one tap
 > writes, *Visszavonom* for 24 h. New slice `feature/chataction` behind the companion-owned `ChatActionPort`; see
 > [§Action cards](#action-cards-mezo-r36n9407). Switch `mezo.companion.actions.enabled`.
@@ -2202,6 +2205,29 @@ catalogue next to the read tools. A tool checks and drafts (`ActionDrafter` → 
 - **Excluded:** medication dose, passwords and account links, deleting a whole history, logging sets.
 - **Trial:** `ChatActionEvalIT` (opt-in, real model) — 23 invented conversations, 23 right on 2026-12-12; $0.030 per
   question with cards, $0.024 without (`-Dmezo.eval.actions=false`), 5.4 s on average both ways.
+
+### Plan cards (`mezo-r36n9.414`)
+
+Five more types on the same machinery. `ChatActionHandler.validFor()` gives them **7 days** instead of the rest of the
+day, and everything is checked again at the tap. Types in `mezo.companion.actions.types`.
+
+| Type | Draft | Tap | Undo refused when |
+|---|---|---|---|
+| `habit` | title, anchor, chain; a chain holds at most 5 | `HabitAdminService.createDef` (manual, no framework) | ticked on any day, or edited |
+| `experiment` | needs a running Rutin, only one at a time, 7–28 days | `ExperimentService` create | a day was marked |
+| `recipe` | `RecipeWorkshopService.preview`: the model writes it from the pantry, nothing is stored | shelf items (catalogue food, or an `ai_estimate` food per 100 g/ml or per piece), then `RecipeService.create` | eaten or edited; shelf items stay |
+| `menu` | `MenuService.propose / adjust`: a week in memory | `MenuService.approveChosen`: the SHOWN week, scaled to today's budgets, approved, with its list | a list line was ticked, or a meal swapped |
+| `rutin` | `firstDraft`, or the running season's draft, with his wishes; numbers from the season preview | nothing: the phone opens the guided flow with `payload.draft` | – |
+
+- **A correction carries only the change.** `ActionDrafter` adds the open card as `previous` (`ChatActionAdapter.OpenCards`);
+  `PlanDraft.merged` fills the rest and `PlanDraft.marked` names what moved in `changed` (the card shows „változott”).
+- **No card, but a reason,** when something is missing (`CHAT_ACTION_NEEDS_RUTIN / NEEDS_RECIPES / NEEDS_HABITS /
+  NEEDS_WEIGHT / CHAIN_FULL / HABIT_EXISTS / NO_RECIPE_FITS`, `MENU_NOT_PROPOSED`): Boop says what is needed.
+- **Guards:** an ingredient he excluded (`RecipeCardFoods.unknownFor`: the food's allergens, or a word in its name) refuses
+  the recipe; nothing known while he has an allergy → a `note` on the card. A cut above 1 % of body weight a week, or one
+  the season preview warns about, refuses the Rutin. Changing only the days of a running Rutin is not a pace question.
+- **Rules of talk:** `TurnPlanner.PLAN_RULES` (only when a plan tool is on offer) and `ConversationTurnService`.
+- **The recipe's model call** is its own `recipe_card` feature in `llm_log`, 30 s at most (the propose step ends at 45 s).
 
 ### Complete personal source access (`mezo-rj214.10`)
 

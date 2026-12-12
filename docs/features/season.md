@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-10
+updated: 2026-12-12
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -35,6 +35,10 @@ related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 > **App side (the Rutin, [`boop-ios.md`](boop-ios.md) §2 *The Rutin*).** The Ma card and the Rutin page read the season overview; the 21-step wizard approves through `POST /api/seasons/rutin`, then the phone writes the supplements and the first weekly menu best-effort. **„Rutin módosítása”** reopens the wizard prefilled from the running season (`RutinDraft.init(modifying:seasonId:)`): the running block and the season's start day are kept unless he picks a new programme. **„Rutin lezárása”** uses the existing close call (`closeSeason`): the season ends today, its running block keeps running until a new Rutin replaces it (`closeSeason` never ends the block), data stays. Goal, sleep-goal and block start / stop / restart / delete are no longer editable anywhere else in the app (Testadatok, Kaja goals, Étel rhythm sheet meals-per-day, Edzés); the year plan (Éves terv, Következik) is dropped — one Rutin = one block.
 
 # Évad — the season (Boop B6) — Feature Documentation
+
+> **2026-12-12 — Menu, experiment and Rutin from the chat (`mezo-r36n9.414`).** `MenuService.propose / adjust` plan a week
+> without a write, `approveChosen` saves the shown one (409 `MENU_WEEK_CHANGED` when it no longer fits), `revert` takes it
+> back with its list; `ExperimentService.startable` is a read-only check. Rutin cards write nothing ([`companion.md`](companion.md) §Plan cards).
 
 > **2026-11-28 — iPhone only, no backend change (`mezo-r36n9.196`).** The Évad page became the Évad room (Most · Hét · Terv · Kísérlet; the Hatás tab is now Kísérlet), the weekly menu + shopping list moved to Étel › Hét, recipes are marked „Menübe jöhet" on the recipe itself (the same `PUT` of the whole allowed-recipe set) and a guided Sunday weekly review was added — see [`boop-ios.md`](boop-ios.md) §2 *Évad room*.
 
