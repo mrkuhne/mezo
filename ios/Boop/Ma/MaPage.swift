@@ -104,6 +104,7 @@ struct MaPage: View {
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
+        .animation(reduceMotion ? nil : VKMotion.reveal, value: waiting)   // the skeleton fades into the brief
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load(); await szakertok?.load(); if SzokasokFeature.enabled { await szokasok?.refresh() }
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
         .connectCover(link, isPresented: $connecting)

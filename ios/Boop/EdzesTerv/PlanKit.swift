@@ -193,8 +193,9 @@ struct PlanStateView: View {
             PlanCloseButton(action: onClose)
             Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            VKSkeletonList(text, heights: [170, 120, 120, 120])
-            Spacer(minLength: 0)
+            // the bones never push the close button off a short screen
+            ScrollView { VKSkeletonList(text, heights: [170, 120, 120, 120]).padding(.bottom, 40) }
+                .scrollDisabled(true).scrollClipDisabled()
         }
         .padding(.horizontal, 16).padding(.top, 8)
     }

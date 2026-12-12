@@ -505,7 +505,7 @@ struct EdzesRoom: View {
     @ViewBuilder private var vilagosFace: some View {
         EdzesFulView(model: fulModel, actions: fulActions)
         .navigationDestination(item: $fulLayer) { layer in
-            fulLayerView(layer).nkToast($toast).vkPage()
+            fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
         .sheet(isPresented: $fulCalendar) {
             VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
@@ -522,6 +522,7 @@ struct EdzesRoom: View {
                 Task { if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r } }
                 toast = "\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve"
             }
+            .vkSheetStyle([.large])
         }
         .task {
             if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }
@@ -696,6 +697,7 @@ struct EdzesRoom: View {
                     if store.session != nil { toast = "Már fut egy edzés — előbb fejezd be, utána indíthatod ezt."; return }
                     if let message = await store.pick(uuid) { toast = message; return }
                     fulLayer = nil
+                    try? await Task.sleep(for: .milliseconds(450))   // the cover opens after the page has gone back
                     // An own workout is extra: today's mezociklus day being done does not stop it (no `doneToday`).
                     Task { await store.load(force: true) }
                     phase = .briefing

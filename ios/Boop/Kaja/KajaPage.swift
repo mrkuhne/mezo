@@ -20,6 +20,7 @@ struct KajaRoot: View {
     @State private var moment = MealMomentModel()
     @State private var sub: Sub?
     @State private var factor: KVFactor?
+    @State private var lastFactor: KVFactor?
     /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
     @State private var factorDays: [String] = []
     @State private var factorWeek: [String: [KVFactor]] = [:]
@@ -40,6 +41,7 @@ struct KajaRoot: View {
     /// Background meal analyses (mezo-r36n9.303): the cards on the page and the „Kész a naplózás" drawer.
     @State private var watcher = MealJobWatcher()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openCapture) private var openCapture
 
     enum Sub: String, Identifiable { case score, search, goals; var id: String { rawValue } }
 
@@ -61,6 +63,7 @@ struct KajaRoot: View {
 
     var body: some View {
         page
+        .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
         .background(VK.ground.ignoresSafeArea())
         .navigationDestination(item: $sub) { which in
             if let model {
@@ -70,7 +73,7 @@ struct KajaRoot: View {
                                                  onLog: { start in composer = start },
                                                  onOpenRecipe: { id in Task {
                                                      if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
-                                                     subRecipe = KajaRecipeRef(id: id)
+                                                     if sub == .search { subRecipe = KajaRecipeRef(id: id) }   // he may have gone back while it loaded
                                                  } },
                                                  onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
@@ -80,19 +83,23 @@ struct KajaRoot: View {
                     }
                 }
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
-                .vkPage()
+                .modifier(subPage)
             }
         }
         .navigationDestination(isPresented: Binding(get: { factor != nil }, set: { if !$0 { factor = nil } })) {
-            if let factor, let model {
+            if let factor = factor ?? lastFactor, let model {   // the closing page keeps its content
                 KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
                                onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
                                onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
                                onClose: { self.factor = nil },
                                onMeal: openMeal)
                     .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
-                    .vkPage()
+                    .modifier(subPage)
             }
+        }
+        .onChange(of: factor) { _, f in if let f { lastFactor = f } }
+        .onChange(of: sub == nil && factor == nil) { _, closed in
+            if closed { subMeal = nil; subRecipe = nil; subPantry = nil }
         }
         .modifier(itemPages(meal: $detailMeal, recipe: $recipePage, pantry: $pantryPage))
         .sheet(item: $kamraSheet) { sheet in
@@ -271,6 +278,11 @@ struct KajaRoot: View {
                       onRefine: { row, route in kamraSheet = .refine(row, route) })
     }
 
+    /// What every sub-page keeps from the Kaja page under it: the toasts with „Visszavonás", the „+", the job watch.
+    private var subPage: KajaSubPageChrome {
+        KajaSubPageChrome(toast: $toast, undo: undo, onPlus: { openCapture() }, watch: { await watchJobs() })
+    }
+
     private func openMeal(_ id: UUID) {
         if let m = etel.day?.meals.first(where: { $0.id == id }) {
             if sub != nil || factor != nil { subMeal = m } else { detailMeal = m }
@@ -331,6 +343,20 @@ private struct KajaItemPages: ViewModifier {
 }
 
 /// Before the first read lands: a quiet loader, or why there is nothing (no network and no cache).
+private struct KajaSubPageChrome: ViewModifier {
+    @Binding var toast: String?
+    let undo: MealUndo
+    let onPlus: () -> Void
+    let watch: () async -> Void
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) { VKFloatingPlus(raised: true, action: onPlus) }
+            .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
+            .task { await watch() }
+            .vkPage()
+    }
+}
+
 struct KajaEmptyState: View {
     let problem: FoodFetchError?
     let loading: Bool

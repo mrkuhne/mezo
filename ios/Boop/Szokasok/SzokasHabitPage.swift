@@ -83,15 +83,15 @@ struct SzokasHabitPage: View {
     private var recipe: some View {
         var t = Text("")
         if let a = anchorTitle {
-            t = t + Text(a.prefix(1).uppercased() + a.dropFirst()).bold().foregroundStyle(.white)
-                + Text(" → ").foregroundStyle(.white.opacity(0.8))
+            t = t + Text(a.prefix(1).uppercased() + a.dropFirst()).bold().foregroundStyle(VK.ink)
+                + Text(" → ").foregroundStyle(VK.ink2)
         }
-        t = t + Text(habit.title).bold().foregroundStyle(.white)
+        t = t + Text(habit.title).bold().foregroundStyle(VK.ink)
         if let c = habit.celebration, !c.isEmpty {
-            t = t + Text(". Ünneplésül: ").foregroundStyle(.white.opacity(0.8)) + Text(c).bold().foregroundStyle(.white)
+            t = t + Text(". Ünneplésül: ").foregroundStyle(VK.ink2) + Text(c).bold().foregroundStyle(VK.ink)
         }
         return t.font(.title3).multilineTextAlignment(.center)
-            .padding(16).background(RoundedRectangle(cornerRadius: 20).fill(.white.opacity(0.14)))
+            .padding(16).background(RoundedRectangle(cornerRadius: 20).fill(VK.fg.opacity(0.14)))
     }
 
     private var stage: Int? {

@@ -304,15 +304,15 @@ struct RutinPage: View {
             VStack(spacing: 10) {
                 VKPageHead(o.head.title, line: "\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))").padding(.top, 6).padding(.bottom, 8)
                 ZStack {
-                    Circle().stroke(Color.white.opacity(0.18), lineWidth: 12)
-                    Circle().trim(from: 0, to: ring).stroke(Color.white, style: StrokeStyle(lineWidth: 12, lineCap: .round)).rotationEffect(.degrees(-90))
+                    Circle().stroke(VK.fg.opacity(0.18), lineWidth: 12)
+                    Circle().trim(from: 0, to: ring).stroke(VK.fg, style: StrokeStyle(lineWidth: 12, lineCap: .round)).rotationEffect(.degrees(-90))
                     VStack(spacing: 0) { Text("\(o.head.week).").font(.system(size: 40, weight: .bold, design: .rounded)); Text("hét / \(o.head.weeks)").font(.subheadline) }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(VK.ink)
                 }
                 .frame(width: 140, height: 140).accessibilityElement(children: .combine).accessibilityLabel("\(o.head.week). hét a \(o.head.weeks)-ból")
                 if let kg = w.trendKg { Text("Trend \(rtDec(kg)) kg").font(.subheadline).foregroundStyle(VK.ink2) }
-                Text(Self.pace(o.head.status)).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 14).padding(.vertical, 7).background(Capsule().fill(Color.white.opacity(0.2)))
+                Text(Self.pace(o.head.status)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    .padding(.horizontal, 14).padding(.vertical, 7).background(Capsule().fill(VK.fg.opacity(0.2)))
             }
             .padding(.horizontal, 16).padding(.bottom, 26).frame(maxWidth: .infinity)
             .background { RTLivingHero(tone: .regeneracio) }

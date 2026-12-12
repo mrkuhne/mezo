@@ -188,6 +188,21 @@ struct MorningClientTests {
         #expect(!s.conflictKept)
     }
 
+    @Test func aMovedSessionNeverComesBackWithItsOldTime() async {
+        let cache = ServerCache(directory: folder())
+        stub.on("getBoopBrief", .json(200, briefJSON()))
+        let s = store(cache: cache)
+        await s.load(date: day(2026, 11, 10))
+        stub.on("setSessionTime", .json(200, #"{"date":"2026-11-10","time":"18:30"}"#))
+        stub.on("getBoopBrief", .fail(URLError(.notConnectedToInternet)))
+        await s.moveSession(to: "18:30")
+        #expect(s.brief?.day.session?.time == "18:30")
+        stub.on("getBoopBrief", .fail(URLError(.notConnectedToInternet)))
+        let next = store(cache: cache)
+        await next.load(date: day(2026, 11, 10))
+        #expect(next.brief == nil)   // the saved copy still said the old time
+    }
+
     @Test func movingIsTrueOnlyWhileAMoveIsInFlight() async {
         stub.on("getBoopBrief", .json(200, briefJSON()))
         stub.on("setSessionTime", .json(200, #"{"date":"2026-11-10","time":"19:00","plannedTime":"17:30"}"#))

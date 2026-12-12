@@ -77,13 +77,13 @@ struct SzokasokRoom: View {
     private func heroChain(_ c: SzChainView) -> some View {
         VStack(spacing: 8) {
             SzRing(total: c.total, done: c.done, hue: c.hue.color, size: 104, line: 11)
-            Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+            Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
             HStack(spacing: 4) {
                 Text("\(c.streak?.streakDays ?? 0) nap").font(.footnote.weight(.bold))
                 if let best = c.streak?.bestStreakDays, best > 0 { Text("· legjobb \(best)").font(.footnote) }
             }
-            .foregroundStyle(.white.opacity(0.9))
-            if !c.isActive { Text("szünetel").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)) }
+            .foregroundStyle(VK.ink)
+            if !c.isActive { Text("szünetel").font(.caption.weight(.semibold)).foregroundStyle(VK.ink2) }
         }
         .accessibilityElement(children: .combine)
     }
