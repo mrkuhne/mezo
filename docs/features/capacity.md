@@ -183,6 +183,7 @@ Unit: `DemandCalculatorTest`, `CapacityCalculatorTest`, `RuleEventScoreTest`, `L
 
 ## 9. Decisions, gotchas & deferred
 
+- **Own moves without a proposal (`mezo-r36n9.407`).** `DayAdjustmentService.applyOwn / checkOwn / moveTargets` give the chat's move and time cards the same rules a proposal has (same week, a day without training, undo by the adjustment) ([`companion.md`](companion.md) §Action cards).
 - 2026-12-12 (`mezo-r36n9.405`): the feedback sheet („jó hír / teher”) opens in the shared sheet look (`vkSheetStyle`), same height and answers.
 - 2026-12-07 (`mezo-r36n9.288.2`): the Boop brief now also carries the Terhelés daily score ([`boop-ios.md`](boop-ios.md) §Formulas). It is independent of capacity: neither reads the other. Since 2026-12-12 (`mezo-r36n9.288.20`) it is on the owner's own 28-day scale and carries a weekly label (an unlogged walk counts as movement there, not training); still independent.
 

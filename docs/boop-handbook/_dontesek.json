@@ -1,5 +1,17 @@
 {
   "_leiras": "Tulajdonosi döntések magyarul (forrás: docs/superpowers/research/boop-standalone/14-decisions.md + a Boop specek). Új döntés = új sor, a kulcs soha nem változik.",
+  "d-2026-12-12-boop-kartyak": {
+    "cim": "Boop a beszélgetésből el is intézi a dolgokat, de mindig te koppintasz",
+    "datum": "2026-12-12",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "A beszélgetés csak olvasott: Boop sokat tudott, de semmit nem tudott megtenni.",
+    "valasztas": "Kártya a beszélgetésben és egy koppintás. Három kör: napi dolgok, nagy tervek végigvezetve, végül a többi. Amihez nincs kártya, ahhoz Boop a megfelelő képernyőt nyitja meg.",
+    "miert": "A tulajdonos szava: a beszélgetésnek akkor van igazán hozzáadott értéke, „ha az ember bizonytalan”, és Boop segít tisztázni, vagy reflektál a kérdésekre.",
+    "kovetkezmeny": "Boop bizonytalan helyzetben előbb kérdez, és csak utána ad kártyát. Koppintás nélkül semmi nem íródik be, és 24 óráig minden visszavonható. Gyógyszeradagot, jelszót és teljes előzmény törlését nem intéz."
+  },
   "d-2026-11-09-nativ-app": {
     "cim": "Saját iPhone-app lesz a Mezóból, a neve Boop",
     "datum": "2026-11-09",

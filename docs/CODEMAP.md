@@ -73,7 +73,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-10, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-10, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`, `LearningPauseEntity`→`learning_pause`
@@ -100,7 +100,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### biometrics
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
@@ -331,7 +331,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-11, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -382,15 +382,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-11, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-11, mixed) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-11, done) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-11-25, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-10, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
@@ -673,7 +673,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### dayclose
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-12, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-11, done)
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
   - **entities→tables:** `DayCloseEntity`→`day_close`, `DayCloseLineCacheEntity`→`day_close_line_cache`
@@ -705,7 +705,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -736,7 +736,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### goal
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
@@ -897,7 +897,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-11, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`
@@ -960,7 +960,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
@@ -1061,7 +1061,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **sub-features:** `port`
@@ -1222,7 +1222,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### people
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/people`
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`
@@ -1444,7 +1444,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-12, done)

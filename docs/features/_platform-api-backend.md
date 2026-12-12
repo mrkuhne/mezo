@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-10
+updated: 2026-12-12
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -487,6 +487,7 @@ cd frontend && pnpm generate:api           # regenerate src/data/_client/api.gen
 
 ## 9. Decisions, gotchas & deferred
 
+- **`feature/chataction` (`mezo-r36n9.407`).** A slice that may call companion's port and the domains' services; nothing depends on it, so the slice graph stays cycle-free.
 - **`techcore/text/DigitGuard` (B7 K3, `mezo-r36n9.17`).** The "the model never brings a number" check is shared from techcore: a model text passes only if every digit run in it is already in the rule text. Used by the brief's capacity reason (`BoopVerdictWriter.acceptReason`) and the proposal words (`ProposalWordingWriter`); it lives in techcore because capacity already depends on boop, so neither feature may host it.
 - **Web-only AI generators switched off (2026-11-19, `mezo-r36n9.97.8`, #52).** New `FeaturesConfiguration.FEED_REACTIONS_SWITCH` (`mezo.feature.feed-reactions.enabled`, gates `CompanionMessageEventListener`); it and the feed / challenge / weekly-suggestion / setup-check job switches plus `team-chat` / `team-edition` are false in `application.yml`. Audit and the kept-for-B8 list: [`proactive.md`](proactive.md) §9, [`character.md`](character.md) §9; guard `WebOnlyGeneratorsOffIT`.
 - **Web-only areas leave the server (2026-11-19, `mezo-r36n9.97.4`, #52).** `feature/tutorial`, `feature/telemetry` and `feature/admin` are gone with their fragments (`tutorial`, `telemetry`, `admin-insights`, `admin-data`, `admin-memory`) and `FeaturesConfiguration` switches; `api/feature/admin/admin.yml` (invites/users, served by `feature/auth`) stays. `RetiredAreasGoneIT` guards that no bean, route or job of a retired area returns, and `scripts/check-ios-contract.mjs` (cheap gates) fails when a fragment the iPhone filter needs is removed. Tables stay; no Liquibase change.

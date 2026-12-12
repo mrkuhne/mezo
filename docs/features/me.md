@@ -2,7 +2,7 @@
 title: Me Area
 type: feature-domain
 status: mixed
-updated: 2026-12-10
+updated: 2026-12-12
 tags: [me, biometrics, progression, frontend, backend, data-layer, notification]
 key_files:
   - api/feature/goal/goal.yml
@@ -680,6 +680,7 @@ cd frontend && VITE_USE_MOCK=true pnpm test     # mock
 
 ## 9. Decisions, gotchas & deferred
 
+- **A weight can be deleted (`mezo-r36n9.407`).** `WeightLogService.delete` backs the chat card's undo; the caller recomputes the active goal (a call to goal from here would close a slice cycle) ([`companion.md`](companion.md) §Action cards).
 - **Web screens retired 2026-11-19 (#52, mezo-r36n9.97.3).** The web app was switched off; the frontend paths this doc used to list are in git history.
 - **Back control = „vissza oda, ahonnan jöttél" (Folyadék F1, `mezo-n4wf5.1`, 2026-10-09).** This area's pure-navigation back handlers (`PageHead` / `FrameBack`) now pass `history` + a `fallback` route (the route the page used to hard-code): inside the app frame the shell title bar draws the back control and it pops history when there is in-app history, else goes to the fallback; the page draws its own button only where no title bar is mounted, so back-chip labels in this doc describe that fallback button. Stateful backs (wizards, replace/state navigations, inline closers) keep their own handler. See [`_platform-design-system.md`](_platform-design-system.md) §3 *The frame*.
 

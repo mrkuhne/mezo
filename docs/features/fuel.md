@@ -2,7 +2,7 @@
 title: Fuel (Nutrition)
 type: feature-domain
 status: done
-updated: 2026-12-10
+updated: 2026-12-12
 tags: [fuel, kaja, kaja-score, frontend, data-layer, boop, b4-etel, day-plan, meal-photos, client-ref]
 key_files:
   - api/feature/fuel/fuel.yml
@@ -705,6 +705,7 @@ When Slice C lands, add MSW handlers so real-mode hook tests exercise `fuelApi`,
 
 ## 9. Decisions, gotchas & deferred
 
+- **Meals and water from the chat (`mezo-r36n9.407`).** The meal card drafts with `MealAiDraftService.draft`, which no longer holds a transaction while the AI answers (two short ones around the call); undo deletes the meal only if it is untouched ([`companion.md`](companion.md) §Action cards).
 - **Even nutrition mode on a kímélő maintenance day** (`mezo-r36n9.317`): `DayTargetProjector.even` adds a negative daily energy balance back to the week's kcal (a surplus stays), so the served target is maintenance, still floored at BMR.
 
 - **Photo drafts use OpenAI (2026-11-24, `mezo-h38eq`).** `MealAiDraftService` still sends the ephemeral image through its `MealDraftLlm` port and runs the same deterministic validation and pantry matching. The companion's shared `VISION` route now serves it with `gpt-5.6-luna` in production ([ADR 0059](../decisions/0059-route-vision-to-openai.md)); this also covers recipe and pantry-label extraction. It replaces the exhausted Gemini route, which answered `402` before the draft could be built. The iPhone and meal API did not change.

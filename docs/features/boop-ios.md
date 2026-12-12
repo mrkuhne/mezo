@@ -18,6 +18,10 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-12 — Action cards in the chat (`mezo-r36n9.407`).** Under an answer Boop shows what he would write: meal, water,
+> weight, check-in, journal, evening close, workout move / time / skip, meal skip, kímélő mód, or a screen to open. One tap
+> writes, *Módosítom* edits on the card, *Visszavonom* for 24 h. Details: §Action cards.
+
 > **2026-12-12 — Regeneráció from the signals that arrive (`mezo-r36n9.288.21`, plan [`2026-12-12-boop-regeneracio.md`](../superpowers/plans/2026-12-12-boop-regeneracio.md)).** No 14-night gate and no stand-in pulse: the score is the weighted mean of what is known, and the page explains it as a sum („Miből jött össze”, `RegeneracioSumCard`) with the week's sleep, a „Több jel egyszerre” card and an honest „Nincs mai adat” (the „14/14 éjszaka” bug is gone, `ScoreRing.learning` removed). The HRV card and trend show only when a device sends HRV. The check-in summary row says how the morning answers moved it. Preview: `-previewRegen full|nopulse|estimate|warning|nodata|kimelo|absent`.
 
 > **2026-12-12 — Uniform pages: head, transition, loading, button, sheet (`mezo-r36n9.405`, decision #239).** New pages use only these kit pieces (`ios/BoopKit/Sources/BoopDesign/Vilagos/`): `VKPageHead(title, line:)` + `.vkPageBar(onBack:trailing:)` (`VKPage.swift`; the buttons stay pinned, the title scrolls), `VKRoundButton`, `VKPressStyle` / `VKMotion`; `VKSkeleton` / `VKSkeletonCard` / `VKSkeletonList` / `VKBone` + `.vkShimmer()` (`VKSkeleton.swift`; appears after 200 ms, only for a first load with nothing saved, still under Reduce Motion); `VKButton(_:style:icon:trailing:busy:height:)` + `.vkHug()` (content-wide, full row at accessibility sizes) and `.vkSheetStyle(_:)` (`VKSheet.swift`). Spinners remain only inside a pressed button or row and while the AI works. Removed: `VKWButton`, `MezoButton`, `NaploPillButton`, `EdzesFulBigButton`, `VKTopButtons`, `KVBackButton`. Egyedi edzés, Aznapi mozgás and the Szakértők page became real pushes (one-step swipe back); Tudás stays a full-screen cover because it opens from inside sheets. `MorningStore(cache:)` serves the same local day's saved brief first (`ServerCache`, endpoint `brief`, per-user folder, never another day's), then refreshes. Not covered: Étel composer, recipe, meal and pantry pages (round 2). Review switch `-holdLoading YES` (`ReviewSwitch`, DEBUG) holds Ma, Kaja and Testadatok in their loading look. A pushed page covers its host's overlays, so it carries its own toast and „+” (Kaja: `KajaSubPageChrome`); the saved brief is dropped when the owner moves the session or judges a pattern.
@@ -1471,6 +1475,21 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 - **Refresh on open**: every return to the foreground re-syncs (10-minute debounce); a calendar change
   re-sends yesterday … today + 8 (B7 K1). **B1:** the code also wakes on new Health data in the background (`HKObserverQuery` +
   background delivery) — present but **unverified on a device** (the free team accepts the entitlement; verification is the paid-team follow-up `mezo-r36n9.19`).
+
+### Action cards (`mezo-r36n9.407`, 2026-12-12)
+
+- **Data:** `BoopCore/Chat/ChatAction.swift` (lenient: an unknown type is not drawn, an unknown state cannot be tapped),
+  `ChatActionText.swift` (every word and number of a card, plus the edit helpers), `ChatStore2.confirm / undo / dismiss /
+  reopen`. Nothing is optimistic: a card turns *Kész* when the server says so.
+- **View:** `BoopChat/ChatActionCard.swift` under the answer in `ChatAnswerView`. Two or more untapped cards of one answer
+  are one card with one tap (each row can be opened and left out); closed ones are rows of their own. Guessed amounts are
+  coloured and start with „kb.”; an amount he sets is no longer a guess.
+- **Refresh:** `RitmusEnvironment.cardWritten` raises the area's existing tick (food, weight, workouts, the day), so the
+  screens re-read as after a delivery from the phone's own queue.
+- **Open a screen:** `VilagosShell.openScreen`, a closed list: ma, naplo, edzes, test, etel, alvas, suly, testadatok, a_heted.
+- **Offline:** the card shows, its button does not work. Cards never enter the outbox.
+- **Simulator:** `-preview shell -previewLayer chat -previewOpen chatCards -chatCard move|meal|multi|more|skips|states`,
+  `-chatCardEdit YES`, `-chatCardFail YES`, `-previewOffline YES`.
 
 ### Szokások — the two habit chains (`mezo-r36n9.380`, S1–S3 2026-12-11, `SzokasokFeature` on by default; `-szokasokEnabled NO` hides it)
 

@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -15,6 +15,10 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 
 > **2026-12-11 — Statistical patterns speak in plain sentences (`mezo-r36n9.403`, decision #237).** The pair catalog's `A ↔ B` titles reached the phone (A heted deck, Figyelem shelf) and, via `FactTextComposer` (statistical keeps the title), 18 live knowledge facts. New pure `PatternWording`: `title(pair, r)` = the pair's `when-positive-hu`/`when-negative-hu` with `{erősség}` filled (`kicsit` < 0.3 ≤ `érezhetően` < 0.6 ≤ `jóval`), capitalised, full stop; `mechanism(pair, r, n, lookback)` = the catalog why-line (or „Ez fordítva jött ki…” when r runs against `expected-direction`) + „N nap adatából, az elmúlt 60 napból.”. `PatternDetectionService` writes both (the inbox notification quotes the new title); catalog `title` = the pair's `question` (no arrow left), jargon why-lines plainified. Old rows: `PatternWordingBackfillService` (plan = dry-run / apply; rewords statistical title + mechanism from the stored r/n, and a promoted fact only while its text still equals the old title; publishes `KnowledgeFactChangedEvent`), run by `FactTextBackfillRunner` under the same `MEZO_COMPANION_FACTTEXTBACKFILL_MODE` switch. Guard: `PatternWordingTest.shippedCatalog_*` renders every shipped pair both ways and forbids `↔`, `<>`, braces, `együttjárás`, `a(z)`. Tests: `PatternWordingTest`, `PatternWordingBackfillServiceIT`, `PatternDetectionServiceIT`, `CompanionToolsRenderIT`.
+> **2026-12-12 — Action cards: Boop can act, the tap writes (`mezo-r36n9.407`).** The chat proposes, the owner's one tap
+> writes, *Visszavonom* for 24 h. New slice `feature/chataction` behind the companion-owned `ChatActionPort`; see
+> [§Action cards](#action-cards-mezo-r36n9407). Switch `mezo.companion.actions.enabled`.
+
 > **2026-12-11 — The conversation history reads from the prompt cache (`mezo-r36n9.399`).** After `.391` the live cached count stayed flat (10,776 plan / 4,817 stream) while the history grew 12k→29k chars: GPT-5.6 writes its cache only at the end of the initial system block and of the last user message (`mezo-renhu`), and the volatile `SystemMessage` sat between the history and the question, so no earlier write point was a prefix of the next request. `SpringAiCompanionLlm.request` now sends `[system, history…, user, system(turnContext)]` when there is history (the user message, photos and file included, is built by `userMessage(..)`); with no history it keeps `[system, system(context), user]` for `mezo-renhu`. Test: `GeminiCompanionLlmPromptOrderTest`.
 > **2026-12-11 — Cheaper Boop answers: a cacheable prefix and a lighter planner (`mezo-r36n9.391`).** Measured before: `cached_tokens` 0 on most chat calls, 34–62 Ft a question (two `conversation_plan` calls of 13–30k tokens + the stream). The conversation path now sends `ChatService.stableContext` (facts-always `[Rólad tanultam]` + `[Karakter]`, ~12k chars, changing at most nightly) at the end of the STABLE system prompt — after the voice for the answerer, after the prompt + tool catalogue for the planner (`TurnPlanner.planConversation(stable, context, …)`, threaded through `RoutedContext`/`PreparedTurn.stableContext` and `ConversationTurnService.prepare`) — so the provider caches it with the prefix; `conversationContext` no longer carries them. The planner's copy of the volatile context goes through `PlannerContext.trimMemories` (each `[Hosszú távú memória]` item cut to 400 chars, label/date/`[source=…]` kept; markdown bullets inside a past answer are not items). Also `PastRecall`: `legutóbb` only as a whole word („a legutóbbi edzésem” is not a past-talk question). Tests: `PlannerContextTest`, `PastRecallTest`, `ConversationDeepContextIT` (dossier in `systemPrompt`/`stableContext`, not `turnContext`).
 > **2026-12-11 — A past question always searches memory (`mezo-r36n9.382`, decision #235).** `ConversationTurnService.prepare`: on round 0, when `PastRecall.asksAboutPast(message)` (beszéltünk / beszélgettünk / emlékszel / emlékeid / mondtam / meséltem / említettem / írtam / korábban / múltkor / legutóbb) and the plan has no `search_personal_memory` step, a step with the question itself as `query` is put first — also when the planner said `needsData=false`. The conversation planner prompt says the same. Cause: at 13:00 the ambient recall held the 11:21 answer to the same question, the planner skipped the search and Boop retold its own summary (no Utánanézett). Tests: `PastRecallTest`, `ConversationAmbientRecallIT.testSendMessage_shouldAlwaysSearchMemory_whenAskedAboutThePast`.
@@ -2163,6 +2167,35 @@ sections below. Existing historical integration fixtures explicitly exercise rol
 `ConversationFirstIT` suite opts into the shipped path. The tradeoff is an extra smart preparation
 call even for general chat. [ADR 0043](../decisions/0043-conversation-first-companion.md) records why.
 
+
+### Action cards (`mezo-r36n9.407`)
+
+**The AI only proposes.** Twelve `propose_<type>` tools (`feature/chataction/tools/ProposeTools`) sit in the planner's
+catalogue next to the read tools. A tool checks and drafts (`ActionDrafter` → `ChatActionHandler.prepare`), puts a
+`ChatActionDraft` into `ToolCallAudit` and returns `[KÁRTYA KÉSZ] …`, `[HIÁNYZIK] …`, `[NEM LEHET] …` or
+`[NEM SIKERÜLT] …`; it never writes domain data (the plan executor is parallel and can time a step out).
+`ChatService` stores the drafts with the answer in the same transaction (`ChatActionPort.store`).
+
+| Piece | Where |
+|---|---|
+| Port (companion-owned, ADR 0012) | `companion/port/ChatActionPort` — no bean = the read-only chat |
+| Table | `chat_action`: owner, conversation, message, type, payload, undo, status, `expires_at`, `executed_at` |
+| States | `pending → done → undone`; `dismissed` (can still be confirmed), `superseded`, `expired` |
+| Endpoints | `POST /api/companion/actions/{id}/confirm` (optional edited payload = full replacement), `/undo`, `/dismiss`; cards travel in `MessageResponse.actions[]` |
+| Handlers | one per type, each over the domain's own service: water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery; `open_screen` has no write |
+
+- **Confirm** locks the row, runs `prepare` again on the (edited) payload and writes once; a repeated confirm returns the
+  done card. A domain refusal (4xx) turns the card `expired` with a localized `reason`; a bad edited field is a plain 400.
+- **Undo** only when nothing changed since: 409 `CHAT_ACTION_CHANGED` / `CHAT_ACTION_UNDO_EXPIRED` otherwise.
+- **Rules of talk** live in `ConversationTurnService.WITH_CARDS` (the answer) and `TurnPlanner.PROPOSE_RULES` (the plan):
+  unsure → data first, one question, no card; clear → card at once; a typed „igen” points to the card; only the owner's
+  message can cause a card, never a file, photo or looked-up text.
+- **A plan of only ready cards ends the look-up loop** — one planning call less. A tool's result arrives as a JSON string
+  in quotes: match the marker with `contains`, not `startsWith`.
+- `ChatActionPort.withoutMarkers` cleans a marker the model copied into its answer.
+- **Excluded:** medication dose, passwords and account links, deleting a whole history, logging sets.
+- **Trial:** `ChatActionEvalIT` (opt-in, real model) — 23 invented conversations, 23 right on 2026-12-12; $0.030 per
+  question with cards, $0.024 without (`-Dmezo.eval.actions=false`), 5.4 s on average both ways.
 
 ### Complete personal source access (`mezo-rj214.10`)
 

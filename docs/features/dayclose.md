@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -99,6 +99,7 @@ Contract first (`api/feature/dayclose/dayclose.yml`, `scripts/gen` regenerates D
 
 ## 9. Decisions, gotchas & deferred
 
+- **The chat writes here too (`mezo-r36n9.407`).** The check-in and evening-close cards go through the ledger's own write path; undo puts the previous state back, or removes a slot that was empty ([`companion.md`](companion.md) §Action cards).
 - **Dual-write is a bridge.** Readers of the evening (ritual recap, insights, proactive) still read the legacy stores; **`mezo-r36n9.26`** migrates them to `day_close` and retires the legacy writes. Until then `day_close` and the legacy rows must never disagree — the PUT writes both in one transaction.
 - **Transcript only in `journal_entry`** (`source = boop`); the web's `reflection_text` is never touched.
 - **„A nap mérlege” (`mezo-r36n9.340`).** A `dayBalance` close stores the balance as-is in the 20:00 check-in (`day` item) and `day_rating = ceil(dayBalance / 2)` on `day_close`, so every 1–5 reader keeps working; a request with neither or both is 400. Old phones still send `dayRating` (its ×2 goes to the check-in, as before).
