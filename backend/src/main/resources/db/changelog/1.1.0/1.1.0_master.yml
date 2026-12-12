@@ -937,3 +937,13 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: drop table atlas_preference; drop table atlas_event;
+  - changeSet:
+      id: "1.1.0:202612130100_mezo-r36n9.420_atlas_agent"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612130100_mezo-r36n9.420_atlas_agent.sql
+      rollback:
+        - sql:
+            sql: drop table atlas_plan_step;
