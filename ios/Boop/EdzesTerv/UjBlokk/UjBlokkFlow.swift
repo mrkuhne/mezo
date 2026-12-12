@@ -95,13 +95,12 @@ struct UjBlokkHead: View {
     let eyebrow: String
     let title: String
     var sentence: String? = nil
-    var back = false
     let onClose: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                VKCloseButton(symbol: back ? "chevron.left" : "chevron.down", label: back ? "Vissza" : "Bezárás", action: onClose)
+                VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onClose)
                 Text(eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -194,10 +193,14 @@ struct UjBlokkNotice: View {
     var body: some View {
         VKGlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                if loading { ProgressView().tint(VK.fg) } else { edzesIcon(PlanMark.symbol(.shield), hue: PlanInk.accent, size: 21.6).frame(width: 36, height: 36) }
+                if !loading { edzesIcon(PlanMark.symbol(.shield), hue: PlanInk.accent, size: 21.6).frame(width: 36, height: 36) }
                 Text(title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                if loading {
+                    VStack(alignment: .leading, spacing: 12) { VKBone(height: 44); VKBone(height: 44); VKBone(180, height: 12) }
+                        .vkShimmer().padding(.top, 6).accessibilityHidden(true)
+                }
                 if let retry { VKButton("Újra", primary: false, action: retry).padding(.top, 4) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

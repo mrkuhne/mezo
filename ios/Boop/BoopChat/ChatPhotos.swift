@@ -40,8 +40,7 @@ struct ChatAttachSheet: View {
             row("kaja-meal-main", "Étel rögzítése", onMeal)
         }
         .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 8)
-        .presentationDetents([.height(370)])
-        .presentationDragIndicator(.visible)
+        .vkSheetStyle([.height(370)])
     }
 
     private func row(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {

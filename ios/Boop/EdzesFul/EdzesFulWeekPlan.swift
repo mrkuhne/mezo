@@ -22,13 +22,7 @@ struct EdzesFulCustomPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Button(action: onBack) {
-                        Image(systemName: "chevron.left").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                            .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Vissza")
-                    Text("Egyedi edzés").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                    VKPageHead("Egyedi edzés")
                     Text("A mezociklustól függetlenül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem.")
                         .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
@@ -41,7 +35,7 @@ struct EdzesFulCustomPage: View {
                             EdzesCardHead(icon: "plus.circle.fill", title: "Új saját edzés", arrow: false)
                             Text("Adj neki nevet, válaszd ki a gyakorlatokat, és már indíthatod is.")
                                 .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                            EdzesFulBigButton(title: "Összeállítom", icon: "plus", action: onNew)
+                            VKButton("Összeállítom", style: .hue(EdzesFulHue.gym), icon: "plus", height: 46, action: onNew)
                         }
                     }
                     if !workouts.isEmpty { VKSectionTitle("Saját edzéseim") }
@@ -63,16 +57,17 @@ struct EdzesFulCustomPage: View {
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("\(w.name) szerkesztése")
                                 }
-                                EdzesFulBigButton(title: "Indítás", icon: "play.fill") { onStart(w) }
+                                VKButton("Indítás", style: .hue(EdzesFulHue.gym), icon: "play.fill", height: 46) { onStart(w) }
                             }
                         }
                     }
                 }
                 .padding(.horizontal, 16)
             }
-            .padding(.bottom, 60)
+            .padding(.bottom, 120)   // clear of the „Kérdezd Boopot" bar
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onBack)
     }
 }

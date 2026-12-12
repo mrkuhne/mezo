@@ -334,7 +334,7 @@ struct SupplementsSheet: View {
     var body: some View {
         VKSheetFrame(tone: .regeneracio, eyebrow: quickEyebrow, title: "Kiegészítők") {
             if !store.groupsLoaded {
-                HStack(spacing: 10) { ProgressView().tint(VK.ink2); quickHint("Töltöm a listádat…") }
+                VKSkeletonList("Töltöm a listádat", heights: [170])
             } else if store.groups.isEmpty {
                 VKNote(icon: "pills", title: "Még nincs kiegészítő listád",
                        line: "Az Étel szoba beállításaiban állítod össze; utána innen egy koppintás a bevétel.")

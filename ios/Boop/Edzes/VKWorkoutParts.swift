@@ -70,41 +70,6 @@ extension View {
     }
 }
 
-// MARK: Buttons
-
-/// The workout's big buttons: white capsule with dark ink (primary) or glass with white ink, 56 pt tall — a hand
-/// with chalk on it must hit it. An optional leading or trailing symbol.
-struct VKWButton: View {
-    let title: String
-    var primary = true
-    var leading: String?
-    var trailing: String?
-    var height: CGFloat = 56
-    let action: () -> Void
-    @Environment(\.isEnabled) private var enabled
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if let leading { Image(systemName: leading).font(.subheadline.weight(.bold)) }
-                Text(title).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7)
-                    .multilineTextAlignment(.center)
-                if let trailing { Image(systemName: trailing).font(.footnote.weight(.bold)) }
-            }
-            .foregroundStyle(primary ? VK.ground : VK.ink)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: height)
-            .background {
-                if primary { Capsule().fill(VK.fg) }
-                else { Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
-            }
-            .contentShape(Capsule())
-            .opacity(enabled ? 1 : 0.45)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 // MARK: The rest countdown
 
 /// The rest: the time big, and a bar that drains under it (a bar, never a ring — the owner's rule for this screen).

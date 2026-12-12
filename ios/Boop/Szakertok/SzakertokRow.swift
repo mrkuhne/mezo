@@ -5,6 +5,7 @@ import BoopDesign
 /// „Szakértők” on Ma: the compact card (mezo-r36n9.400, replacing the full-width carousel of mezo-r36n9.362). The
 /// card's head opens „Boop szakértői”; „Most jön” and „+N további ma” open today's cards in a sheet.
 struct SzakertokRow: View {
+    private static let zoom = "szakertok-card"
     let store: SzakertokStore
     @State private var pageOpen = false
     @State private var todayOpen = false
@@ -17,16 +18,19 @@ struct SzakertokRow: View {
                                 onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
                                 onTick: { did in Task { await store.tick(did: did) } },
                                 onCheckin: router.map { r in { r.open(.checkin) } })
+                .environment(\.colorScheme, .dark)   // the card's sky stays night in the light look, so its words stay light
+                .vkZoomSource(Self.zoom)
             } else if let line = store.errorLine {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)
             }
         }
-        .fullScreenCover(isPresented: $pageOpen) { SzakertokPage(store: store, onClose: { pageOpen = false }) }
+        .navigationDestination(isPresented: $pageOpen) {
+            SzakertokPage(store: store, onClose: { pageOpen = false }).vkZoomPage(Self.zoom).vkPage()
+        }
         .sheet(isPresented: $todayOpen) {
             SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
                                 onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
-                .presentationDetents([.large]).presentationDragIndicator(.visible)
-                .presentationBackground(VK.ground)
+                .vkSheetStyle([.large])
         }
         .task { await store.load() }
         #if DEBUG

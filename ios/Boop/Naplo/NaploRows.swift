@@ -188,7 +188,7 @@ struct NaploRow: View {
 
         Group {
             if let onTap {
-                Button(action: onTap) { content.contentShape(.rect) }.buttonStyle(PressStyle())
+                Button(action: onTap) { content.contentShape(.rect) }.buttonStyle(VKPressStyle())
             } else {
                 content
             }
@@ -227,7 +227,7 @@ struct NaploRow: View {
                     .padding(.horizontal, 12).frame(minHeight: 36)
                     .background(VK.fg.opacity(0.10), in: .capsule)
             }
-            .buttonStyle(PressStyle())
+            .buttonStyle(VKPressStyle())
             .accessibilityHidden(true)
         case .arrow:
             Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
@@ -267,7 +267,7 @@ struct NaploRow: View {
                 .frame(width: 40, height: 36)
                 .contentShape(.rect)
         }
-        .buttonStyle(PressStyle())
+        .buttonStyle(VKPressStyle())
         .disabled(!enabled)
     }
 }

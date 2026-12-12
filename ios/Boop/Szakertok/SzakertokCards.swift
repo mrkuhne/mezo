@@ -239,6 +239,7 @@ struct SzSceneCard<Content: View>: View {
             .background { SzSky(expert: expert) }
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
+            .environment(\.colorScheme, .dark)   // the sky stays night in the light look, so its words stay light
             .accessibilityElement(children: .contain)
     }
 }

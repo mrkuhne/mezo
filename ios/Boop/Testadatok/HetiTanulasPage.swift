@@ -68,11 +68,10 @@ struct HetiTanulasPage: View {
             #endif
         }
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
         .sheet(item: $daySheet) { t in
             TDDaySheet(tile: t, store: store) { await loadDays() }
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
-                .presentationCornerRadius(34)
+                .vkSheetStyle()
         }
         .vkToast($toast)
         .task(id: week?.weekStart) { await loadDays() }

@@ -14,6 +14,7 @@ public struct VKCalendarButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Naptár")
         .accessibilityHint("Nap választása")
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 

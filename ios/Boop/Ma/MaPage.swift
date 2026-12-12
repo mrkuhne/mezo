@@ -51,7 +51,8 @@ struct MaPage: View {
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
 
-    private var brief: Brief? { pastDay == nil ? morning?.brief : pastBrief }
+    private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
+    private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -59,11 +60,10 @@ struct MaPage: View {
             VStack(spacing: VK.gap) {
                 hero.id("top")
                 VStack(spacing: VK.gap) {
+                    if waiting { MaPlaceholderCards().transition(.opacity) }
                     ForEach(sections, id: \.self) { section($0) }
                     if brief == nil {
-                        if morning?.loading ?? false || (pastDay != nil && !pastFailed) {
-                            MaPlaceholderCards()
-                        } else if pastDay == nil, problemNote == nil {
+                        if !waiting, pastDay == nil, problemNote == nil {
                             emptyCard(napEmptyState(link))
                         }
                     }
@@ -104,6 +104,7 @@ struct MaPage: View {
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         .animation(reduceMotion ? nil : .smooth, value: testadatok?.card)
+        .animation(reduceMotion ? nil : VKMotion.reveal, value: waiting)   // the skeleton fades into the brief
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load(); await loadFood(); await testadatok?.loadCard(); await aHeted?.load(); await szakertok?.load(); if SzokasokFeature.enabled { await szokasok?.refresh() }
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
         .connectCover(link, isPresented: $connecting)
@@ -112,7 +113,7 @@ struct MaPage: View {
             NapErtekelesSheet(review: review,
                               eyebrow: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
                               onAsk: { yesterdayOpen = nil; onChat() })
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .sheet(isPresented: $calendarOpen) {
@@ -120,8 +121,7 @@ struct MaPage: View {
                 calendarOpen = false
                 pick(picked)
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(VK.ground)
+            .vkSheetStyle()
         }
         #if DEBUG
         // Simulator review: `-maCalendar YES` opens the calendar.
@@ -144,7 +144,7 @@ struct MaPage: View {
             HStack(alignment: .top, spacing: 4) {
                 ForEach(dailyScores(brief)) { ring in
                     Button { onScore(ring.kind) } label: {
-                        MaDialScore(ring: ring)
+                        MaDialScore(ring: ring, waiting: waiting)
                     }
                     .buttonStyle(.plain)
                     .vkZoomSource(ShellPage.score(ring.kind))
@@ -180,6 +180,7 @@ struct MaPage: View {
                 Image(systemName: "person.crop.circle").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                     .frame(width: 44, height: 44)
                     .glassEffect(.regular.interactive(), in: .circle)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Fiók")
@@ -365,6 +366,8 @@ extension ScoreRing {
 struct MaDialScore: View {
     let ring: ScoreRing
     var size: CGFloat = 100
+    /// The first brief is on its way: a bone instead of „Nincs mai adat”.
+    var waiting = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -374,14 +377,16 @@ struct MaDialScore: View {
             VStack(spacing: 2) {
                 Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
+                if waiting { VKBone(62, height: 10).vkShimmer().padding(.top, 4) } else {
                 Text(ring.caption).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ring.accessibility)
+        .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
     }
 }
 

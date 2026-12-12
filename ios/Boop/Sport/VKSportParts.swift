@@ -111,8 +111,7 @@ struct SportQuiet: View {
 struct SportSkeleton: View {
     var height: CGFloat = 54
     var body: some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.06)).frame(height: height)
-            .accessibilityLabel("Töltöm")
+        VKSkeleton("Töltöm") { VKBone(height: height, radius: 14).vkShimmer() }
     }
 }
 

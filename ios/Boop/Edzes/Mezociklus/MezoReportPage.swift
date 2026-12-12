@@ -21,7 +21,7 @@ struct MezoReportPage: View {
     var body: some View {
         let r = model.report
         VKFlowFrame(tone: .terheles, crumb: "Mezociklusaim", eyebrow: eyebrow(r), title: r?.title ?? "Zárójelentés",
-                    sub: r.map(mezoReportSentence) ?? "", onBack: onBack) {
+                    sub: r.map(mezoReportSentence) ?? "", onBack: onBack, page: true) {
             switch model.phase {
             case .loading:
                 VKBlockState(title: "Zárójelentés")

@@ -41,11 +41,11 @@ struct MezoRestartSheet: View {
                 Text(error).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            MezoButton(title: "Újraindítás ma", style: .destructive, busy: model.busy) {
+            VKButton("Újraindítás ma", style: .destructive, busy: model.busy) {
                 Task { if await model.restart(running: card, updateTemplate: updateTemplate) != nil { onDone() } }
             }
             .disabled(model.busy)
-            MezoButton(title: "Mégse", style: .secondary, action: onCancel)
+            VKButton("Mégse", style: .secondary, action: onCancel)
                 .disabled(model.busy)
         }
         .interactiveDismissDisabled(model.busy)

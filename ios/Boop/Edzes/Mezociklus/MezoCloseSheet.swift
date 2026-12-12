@@ -35,12 +35,12 @@ struct MezoCloseSheet: View {
                 Text(error).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            MezoButton(title: "Lezárás", style: .destructive, busy: model.busy) {
+            VKButton("Lezárás", style: .destructive, busy: model.busy) {
                 noteFocused = false
                 Task { if let closed = await model.close(running: card, selfEval: note) { onClosed(closed) } }
             }
             .disabled(model.busy)
-            MezoButton(title: "Mégse", style: .secondary, action: onCancel)
+            VKButton("Mégse", style: .secondary, action: onCancel)
                 .disabled(model.busy)
         }
         .scrollDismissesKeyboard(.interactively)

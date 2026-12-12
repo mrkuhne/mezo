@@ -67,34 +67,79 @@ public struct VKCloseButton: View {
     }
 }
 
-/// The two buttons of the new look: primary = white capsule, dark ink; secondary = glass capsule, white ink.
+/// Boop's full-width button, in one place (mezo-r36n9.405): primary = white capsule with dark ink, secondary = glass
+/// capsule, destructive = red for what cannot be undone, hue = an area's own quiet tint. It sinks and ticks when
+/// pressed (`VKPressStyle`); `busy` shows a spinner in place of the label and takes no taps.
 public struct VKButton: View {
+    public enum Style: Equatable, Sendable { case primary, secondary, destructive, hue(VKHue) }
     let title: String
-    let primary: Bool
-    var icon: String?
+    let style: Style
+    let icon: String?
+    let trailing: String?
+    let busy: Bool
+    let height: CGFloat
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
-    public init(_ title: String, primary: Bool = true, icon: String? = nil, action: @escaping () -> Void) {
-        self.title = title; self.primary = primary; self.icon = icon; self.action = action
+
+    public init(_ title: String, style: Style, icon: String? = nil, trailing: String? = nil, busy: Bool = false,
+                height: CGFloat = 54, action: @escaping () -> Void) {
+        self.title = title; self.style = style; self.icon = icon; self.trailing = trailing; self.busy = busy
+        self.height = height; self.action = action
     }
-    public var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if let icon { Image(systemName: icon).font(.body.weight(.semibold)).accessibilityHidden(true) }
-                Text(title).font(.body.weight(.semibold))
-            }
-                .foregroundStyle(primary ? VK.ground : VK.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .padding(.horizontal, 18)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background {
-                    if primary { Capsule().fill(VK.fg) }
-                    else { Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule) }
-                }
-                .opacity(enabled ? 1 : 0.45)
+    public init(_ title: String, primary: Bool = true, icon: String? = nil, trailing: String? = nil, busy: Bool = false,
+                height: CGFloat = 54, action: @escaping () -> Void) {
+        self.init(title, style: primary ? .primary : .secondary, icon: icon, trailing: trailing, busy: busy, height: height,
+                  action: action)
+    }
+
+    private var ink: Color {
+        switch style {
+        case .primary: VK.ground
+        case .secondary, .destructive: VK.ink
+        case .hue(let h): Color.vk(h.light, light: .white)
         }
-        .buttonStyle(.plain)
     }
+
+    public var body: some View {
+        Button { if !busy { action() } } label: {
+            HStack(spacing: 8) {
+                if busy { ProgressView().tint(ink) } else {
+                    if let icon { Image(systemName: icon).font(.body.weight(.semibold)).accessibilityHidden(true) }
+                    Text(title).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                    if let trailing { Image(systemName: trailing).font(.footnote.weight(.bold)).accessibilityHidden(true) }
+                }
+            }
+            .foregroundStyle(ink)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background { ground }
+            .opacity(enabled ? 1 : 0.45)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(VKPressStyle())
+        .accessibilityLabel(title)
+    }
+
+    @ViewBuilder private var ground: some View {
+        switch style {
+        case .primary: Capsule().fill(VK.fg)
+        case .secondary: Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
+        case .destructive: Capsule().fill(VK.worse)
+        case .hue(let h):
+            Capsule().fill(Color.vk(h.strong.opacity(0.22), light: h.strong))
+                .overlay(Capsule().strokeBorder(h.light.opacity(0.35), lineWidth: 1))
+        }
+    }
+}
+
+public extension View {
+    /// A `VKButton` only as wide as its words; at the accessibility sizes it takes the row, so long words never push the page wider.
+    func vkHug() -> some View { modifier(VKHug()) }
+}
+
+private struct VKHug: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var type
+    func body(content: Content) -> some View { content.fixedSize(horizontal: !type.isAccessibilitySize, vertical: false) }
 }
 
 /// A chip that toggles: quiet card fill when off, white with dark ink when on.
@@ -115,7 +160,8 @@ public struct VKChip: View {
                     else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(VKPressStyle(tick: false))
+        .sensoryFeedback(.selection, trigger: on)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -147,7 +193,7 @@ public struct VKTile: View {
             .vkTint(hue, at: .topLeading, strength: 0.16, radius: 20)
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(VKPressStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sub.map { "\(title) · \($0)" } ?? title)
         .accessibilityAddTraits(.isButton)
@@ -282,5 +328,6 @@ public extension View {
             .presentationBackground(VK.ground)
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
+            .vkScheme()
     }
 }

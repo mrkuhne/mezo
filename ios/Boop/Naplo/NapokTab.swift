@@ -32,7 +32,7 @@ struct NapokTab: View {
                     case .empty(let date): NaploEmptyDayRow(date: date, today: env.today, calendar: env.calendar)
                     }
                 }
-                .buttonStyle(PressStyle())
+                .buttonStyle(VKPressStyle())
             }
         }
     }

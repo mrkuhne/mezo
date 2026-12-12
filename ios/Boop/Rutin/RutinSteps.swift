@@ -507,7 +507,7 @@ struct RTRolad: View {
         }
         .sheet(item: $editor) { e in
             if let store = d.body {
-                TDEditSheet(editor: e, store: store, healthFat: nil, onSaved: { _ in Task { await d.refresh() } }).vkScheme()
+                TDEditSheet(editor: e, store: store, healthFat: nil, onSaved: { _ in Task { await d.refresh() } }).vkSheetStyle([.large])
             }
         }
     }
@@ -703,7 +703,7 @@ struct RTHowSheet: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .presentationDragIndicator(.visible)
+        .vkSheetStyle([.large])
         .task { for i in 1...5 { try? await Task.sleep(for: .milliseconds(i == 1 ? 500 : 650)); withAnimation(.spring(duration: 0.7, bounce: 0.25)) { shown = i } } }
     }
 
@@ -1173,6 +1173,7 @@ struct RTFill: View {
         }
         .sheet(item: $reviewing) { f in
             RTFillReview(food: d.food, profile: d.sensitivity, draft: f.draft) { saved in d.keepFilled(f.id, saved: saved); reviewing = nil }
+                .vkSheetStyle([.large])
         }
     }
 

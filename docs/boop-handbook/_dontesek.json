@@ -3660,5 +3660,17 @@
     "valasztas": "A „személyre szabott” irány: 100 % a saját kemény napod az elmúlt 4 hétből, heti összevetéssel. A sport a kondival egy skálán számít.",
     "miert": "A szám rólad szóljon, ne egy átlagemberről. A tulajdonos kérése: „a sportokat is bele kéne számolni szerintem, nem csak a gym edzést”.",
     "kovetkezmeny": "A sétálós napok alacsonyabbak, a hosszú pihenős edzés nem látszik keményebbnek. A naptár és a stressz a Regenerációhoz tartozik."
+  },
+  "d-2026-12-12-egyseges-oldalak": {
+    "cim": "Egységes oldalak az egész appban",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "Oldalanként eltérő fejlécek, betöltési képek és gombok.",
+    "valasztas": "Öt közös szabály: egyféle fejléc rögzített vissza gombbal, egyféle oldalváltás, egyféle betöltési kép, egyféle fő gomb, egyféle felugró lap. Az Étel rögzítő, recept, étkezés és kamra oldalai a második körben.",
+    "miert": "Az átnézés tízféle fejlécet és ötféle betöltést talált; a tulajdonos a minta után jóváhagyta: „mehet a terv és végrehajtás”.",
+    "kovetkezmeny": "Új oldal csak a közös elemekből épülhet; a Ma oldal a mentett napindítóval indul."
   }
 }

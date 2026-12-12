@@ -38,14 +38,15 @@ struct DetailSheetView: View {
                 NavigationStack {
                     DaySheet(brief: brief, store: store, ctx: ctx, close: close)
                         .toolbar(.hidden, for: .navigationBar)
-                        .containerBackground(.clear, for: .navigation)   // keep the sheet's NK.ground
+                        .containerBackground(.clear, for: .navigation)   // keep the sheet's ground
                 }
             }
         }
         .presentationDetents([.medium, .large], selection: $detent)
-        .presentationBackground(kind == .sleep ? VK.ground : NK.ground)   // the sleep sheet is in the new look (S6)
+        .presentationBackground(VK.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
+        .vkScheme()
         .onAppear {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "previewDetent") == "large" { detent = .large }

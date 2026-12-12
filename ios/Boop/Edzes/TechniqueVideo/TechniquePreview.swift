@@ -17,9 +17,7 @@ struct TechniquePreviewRoot: View {
         VK.ground.ignoresSafeArea()
             .sheet(isPresented: .constant(true)) {
                 TechniqueSheet(target: target, videos: model, hue: .mozgas, restEnds: restEnds, onBack: nil, preset: preset)
-                    .presentationDetents([.large])
-                    .presentationBackground(VK.ground)
-                    .presentationCornerRadius(34)
+                    .vkSheetStyle([.large])
                     .interactiveDismissDisabled()
                     .environment(\.techniquePlayer, UserDefaults.standard.bool(forKey: "previewTechniqueLive") ? .live : stub)
             }

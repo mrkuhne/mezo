@@ -71,10 +71,7 @@ struct WorkoutBriefing: View {
                     }
                 }
             }
-            .presentationDetents([.medium])
-            .presentationBackground(VK.ground)
-            .presentationCornerRadius(34)
-            .presentationDragIndicator(.visible)
+            .vkSheetStyle([.medium])
         }
     }
 
@@ -281,7 +278,7 @@ struct WorkoutBriefing: View {
     }
 
     private var startButton: some View {
-        VKWButton(title: startLabel, leading: "bolt.fill", height: 58, action: onStart)
+        VKButton(startLabel, icon: "bolt.fill", height: 58, action: onStart)
             .padding(.top, 4)
             .frameProbe("brief.start")
     }

@@ -40,10 +40,8 @@ struct SzokasokRoom: View {
             }
             .padding(.bottom, 60)
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topLeading) {
-            VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8)
-        }
+        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .task { await store.refresh(); await store.loadYesterday() }
         .refreshable { await store.refresh(); await store.loadYesterday() }
@@ -52,6 +50,7 @@ struct SzokasokRoom: View {
             BoopJavasolSheet(store: store) { l in
                 Task { try? await Task.sleep(for: .milliseconds(450)); wizard = l }   // after the sheet is gone
             }
+            .vkSheetStyle([.large])
         }
         .navigationDestination(item: $editChain) { k in LancSzerkeszto(store: store, chainKey: k).vkPage() }
         .navigationDestination(item: $habit) { h in SzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
@@ -62,9 +61,7 @@ struct SzokasokRoom: View {
 
     private var hero: some View {
         VStack(spacing: 12) {
-            Spacer().frame(height: 64)
-            Text("Szokások").font(.largeTitle.weight(.bold)).foregroundStyle(.white)
-            Text("Pici lépések, egymásra fűzve").font(.subheadline).foregroundStyle(.white.opacity(0.85))
+            VKPageHead("Szokások", line: "Pici lépések, egymásra fűzve").padding(.top, 6).padding(.bottom, 2)
             if !store.chains.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 28) { ForEach(store.chains) { heroChain($0) } }
@@ -80,13 +77,13 @@ struct SzokasokRoom: View {
     private func heroChain(_ c: SzChainView) -> some View {
         VStack(spacing: 8) {
             SzRing(total: c.total, done: c.done, hue: c.hue.color, size: 104, line: 11)
-            Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+            Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
             HStack(spacing: 4) {
                 Text("\(c.streak?.streakDays ?? 0) nap").font(.footnote.weight(.bold))
                 if let best = c.streak?.bestStreakDays, best > 0 { Text("· legjobb \(best)").font(.footnote) }
             }
-            .foregroundStyle(.white.opacity(0.9))
-            if !c.isActive { Text("szünetel").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)) }
+            .foregroundStyle(VK.ink)
+            if !c.isActive { Text("szünetel").font(.caption.weight(.semibold)).foregroundStyle(VK.ink2) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -101,7 +98,7 @@ struct SzokasokRoom: View {
         case .offline:
             RTCard(tint: VK.terheles) { Text("Nincs net, és még nincs elmentett állapot.").font(.subheadline).foregroundStyle(VK.ink) }
         default:
-            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
+            VKSkeletonList("Töltöm a szokásaidat", heights: [260, 200])
         }
     }
 

@@ -45,12 +45,11 @@ struct ClosingNoteSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VKWButton(title: "Mentem") { onSave(draft) }
+            VKButton("Mentem") { onSave(draft) }
                 .padding(.horizontal, 20).padding(.vertical, 12)
                 .background(VK.ground)
         }
-        .presentationDetents([.medium, .large])
-        .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+        .vkSheetStyle()
         .vkScheme()
         .onAppear { focused = true }
     }

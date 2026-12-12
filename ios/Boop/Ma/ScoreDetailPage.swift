@@ -62,28 +62,18 @@ struct ScoreDetailPage: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .overlay(alignment: .top) {
-            VKTopButtons(onBack: onBack, onInfo: { info = true })
-                .padding(.horizontal, 16).padding(.top, 4)
-        }
+        .vkPageBar(onBack: onBack) { VKRoundButton("info.circle", label: "Mit jelent ez a pontszám?") { info = true } }
         .task { await vitals?.load() }
         .sheet(isPresented: $info) {
             ScoreInfoSheet(kind: kind)
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle()
         }
         .toolbar(.hidden, for: .navigationBar)
     }
 
     private func hero(_ c: ScoreDetailContent) -> some View {
         VStack(spacing: 14) {
-            VStack(spacing: 4) {
-                Text(kind.title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Ma, \(maShortDate(Date()))").font(.title3).foregroundStyle(VK.ink2)
-            }
-            .padding(.top, 58)
+            VKPageHead(kind.title, line: "Ma · \(maShortDate(Date()))").padding(.top, 6)
             // the app's dial (owner 2026-12-07, `.288.15`): the Terhelés target band lights the rim, over 100 % a
             // bright bar at the arc's end; the word under the number is the score's verdict
             VStack(spacing: 6) {

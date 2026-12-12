@@ -51,7 +51,10 @@ struct SulyRoom: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .overlay(alignment: .top) { topButtons.padding(.horizontal, 16).padding(.top, 4) }
+        .refreshable { await store?.load(force: true) }
+        .vkPageBar(onBack: { if let closeRoom { closeRoom() } else { dismiss() } }) {
+            VKRoundButton("plus", label: "Súly rögzítése") { openPick(.quick(.weight)) }
+        }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
         .vkToast($toast)
@@ -73,21 +76,9 @@ struct SulyRoom: View {
         .vkScheme()
     }
 
-    /// Back on the left; refresh and „Súly rögzítése" on the right (the old head's two actions).
-    private var topButtons: some View {
-        HStack(spacing: 10) {
-            VKCloseButton(symbol: "chevron.left", label: "Vissza") { if let closeRoom { closeRoom() } else { dismiss() } }
-            Spacer()
-            VKCloseButton(symbol: "arrow.clockwise", label: "Frissítés") { Task { await store?.load(force: true) } }
-            VKCloseButton(symbol: "plus", label: "Súly rögzítése") { openPick(.quick(.weight)) }
-        }
-    }
-
     private func hero(_ h: (headline: String, sentence: String), score: Int?) -> some View {
         VStack(spacing: 12) {
-            Text("Súly").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 58)
+            VKPageHead("Súly").padding(.top, 6).padding(.horizontal, -4)
             // the app's one dial (owner 2026-12-07, `.288.16`)
             VKDialRing(value: score.map(Double.init), word: nil, hue: VKHue(strong: VK.terheles, light: sulyGold),
                        state: score == nil ? .nodata : .normal, size: 170, accessibilityName: "Ütem")

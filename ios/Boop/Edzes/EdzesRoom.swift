@@ -122,6 +122,7 @@ struct EdzesRoom: View {
     @Environment(SportStore.self) private var sportStore: SportStore?
     @State private var fulDay: String?
     @State private var fulLayer: EdzesFulLayer?
+    @State private var fulMovementDay = ""
     /// Days with any done workout, logged or watch-only, for the last half year (Aznapi mozgás, mezo-r36n9.326).
     @State private var movementDays: Set<String> = []
     @State private var fulCalendar = false
@@ -171,13 +172,13 @@ struct EdzesRoom: View {
         .sheet(isPresented: $showRestEnd) {
             if let key = ReminderHub.userKey {
                 RestEndSheet(hue: hue, userKey: key, onChanged: { Task { await ReminderHub.restEnd?.modeChanged() } })
-                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .vkSheetStyle([.large])
             }
         }
         .sheet(isPresented: $showGym) {
             if let store {
                 GymSheet(store: store, hue: hue)
-                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .vkSheetStyle([.large])
             }
         }
         // The per-user folders are built when the session signs in, which can land a render
@@ -330,8 +331,7 @@ struct EdzesRoom: View {
                 showOtherDays = false
                 Task { if let message = await store?.pick(id) { toast = message } }
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            .vkSheetStyle()
         }
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
@@ -503,14 +503,9 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        ZStack {
-            EdzesFulView(model: fulModel, actions: fulActions)
-            if let layer = fulLayer {
-                fulLayerView(layer)
-                    .background(VK.ground.ignoresSafeArea())
-                    .transition(.move(edge: .trailing))
-                    .zIndex(2)
-            }
+        EdzesFulView(model: fulModel, actions: fulActions)
+        .navigationDestination(item: $fulLayer) { layer in
+            fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
         .sheet(isPresented: $fulCalendar) {
             VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
@@ -518,8 +513,7 @@ struct EdzesRoom: View {
                 fulCalendar = false
                 fulPick(EdzesFulBuild.ymd(picked))
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(VK.ground)
+            .vkSheetStyle()
         }
         .sheet(isPresented: $fulSportLog) {
             SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
@@ -528,6 +522,7 @@ struct EdzesRoom: View {
                 Task { if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r } }
                 toast = "\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve"
             }
+            .vkSheetStyle([.large])
         }
         .task {
             if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }
@@ -544,10 +539,6 @@ struct EdzesRoom: View {
 
     private func fulPick(_ date: String) {
         withAnimation(.smooth(duration: 0.25)) { fulDay = date == fulToday ? nil : date }
-    }
-
-    private func fulShow(_ layer: EdzesFulLayer?) {
-        withAnimation(.smooth(duration: 0.3)) { fulLayer = layer }
     }
 
     /// The cached marks at once, the fresh read behind them; a failed read keeps what was there.
@@ -682,29 +673,31 @@ struct EdzesRoom: View {
             buildOrStart: { openBuild() },
             openSport: { openDestination(.room(RoomEntry(.sport))) },
             logSport: { fulSportLog = true },
-            customWorkout: { fulShow(.custom) },
+            customWorkout: { fulLayer = .custom },
             customSport: { fulSportLog = true },
             calendar: { fulCalendar = true },
             pickDay: { fulPick($0) },
             openSettings: { showGym = true },
             openScore: {},
-            movement: { fulShow(.movement(fulDay ?? fulToday)) })
+            movement: { fulMovementDay = fulDay ?? fulToday; fulLayer = .movement })
     }
 
     @ViewBuilder private func fulLayerView(_ layer: EdzesFulLayer) -> some View {
         switch layer {
-        case .movement(let date):
-            NapiMozgasPage(date: date, marks: movementDays, train: train, cache: cache,
-                           onBack: { fulShow(nil) }, onPick: { fulShow(.movement($0)) })
-                .id(date)
+        case .movement:
+            NapiMozgasPage(date: fulMovementDay, marks: movementDays, train: train, cache: cache,
+                           onBack: { fulLayer = nil },
+                           onPick: { day in withAnimation(VKMotion.change) { fulMovementDay = day } })
+                .id(fulMovementDay)
         case .custom:
-            EdzesFulCustomLayer(onBack: { fulShow(nil) }, onStart: { id in
+            EdzesFulCustomLayer(onBack: { fulLayer = nil }, onStart: { id in
                 Task {
                     guard let store, let uuid = UUID(uuidString: id) else { return }
                     // The server answers today's read with a running workout before any picked day.
                     if store.session != nil { toast = "Már fut egy edzés — előbb fejezd be, utána indíthatod ezt."; return }
                     if let message = await store.pick(uuid) { toast = message; return }
-                    fulShow(nil)
+                    fulLayer = nil
+                    try? await Task.sleep(for: .milliseconds(450))   // the cover opens after the page has gone back
                     // An own workout is extra: today's mezociklus day being done does not stop it (no `doneToday`).
                     Task { await store.load(force: true) }
                     phase = .briefing

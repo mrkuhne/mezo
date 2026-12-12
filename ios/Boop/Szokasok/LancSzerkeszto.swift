@@ -33,10 +33,8 @@ struct LancSzerkeszto: View {
                 Color.clear.frame(height: 120)   // clear of the „Kérdezd Boopot" bar
             }
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topLeading) {
-            VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8)
-        }
+        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .disabled(busy)
         .onAppear { title = chain?.title ?? "" }
@@ -46,11 +44,9 @@ struct LancSzerkeszto: View {
 
     private func head(_ c: SzChainView) -> some View {
         VStack(spacing: 10) {
-            Spacer().frame(height: 56)
+            VKPageHead(c.title, line: "A lánc szerkesztése").padding(.top, 6).padding(.horizontal, 16)
             VKGlossIcon(symbol: "circle", hue: c.hue.color, size: 26, art: c.hue.art).frame(width: 64, height: 64)
                 .accessibilityHidden(true)
-            Text("A lánc szerkesztése").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-            Text(c.title).font(.largeTitle.weight(.bold)).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
         }
         .padding(.bottom, 24).frame(maxWidth: .infinity)
         .background { RTLivingHero(tone: c.hue == .evening ? .alvas : .terheles) }

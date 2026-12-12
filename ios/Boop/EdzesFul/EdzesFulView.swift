@@ -24,7 +24,16 @@ struct EdzesFulView: View {
                     // today and the block
                     VStack(spacing: 18) {
                         // With no mezociklus and nothing today the build card says it all — no second „nincs edzés" card.
-                        if model.today.showsPoster {
+                        if model.today.kind == .loading {
+                            VKSkeleton("Töltöm a mai edzésedet") {
+                                VStack(alignment: .leading, spacing: 18) {
+                                    VKBone(90, height: 12); VKBone(250, height: 38); VKBone(130)
+                                    HStack(spacing: 24) { ForEach(0..<3, id: \.self) { _ in VKBone(height: 40, radius: 12) } }
+                                    VKBone(height: 54)
+                                }
+                                .padding(.horizontal, 8).padding(.vertical, 24).vkShimmer()
+                            }
+                        } else if model.today.showsPoster {
                             EdzesPosterScene(today: model.today, ageText: model.ageText, actions: actions).padding(.horizontal, -16)
                         } else if model.mezo != nil || model.today.kind != .none {
                             EdzesFulTodayCard(today: model.today, ageText: model.ageText, actions: actions)
@@ -85,15 +94,16 @@ private struct EdzesFulHero: View {
             HStack(alignment: .center, spacing: 12) {
                 VKCalendarButton(action: actions.calendar)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(model.dayTitle).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                    Text("Edzés").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text(model.dateLine).font(.subheadline).foregroundStyle(VK.ink2)
+                    Text("\(model.dayTitle) · \(model.dateLine)").font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 Spacer()
                 Button(action: actions.openSettings) {
                     Image(systemName: "slider.horizontal.3").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                         .frame(width: 44, height: 44)
                         .glassEffect(.regular.interactive(), in: .circle)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Mi van a termemben")
@@ -257,12 +267,12 @@ private struct EdzesFulTodayCard: View {
             HStack(spacing: 10) {
                 primary
                 if today.canPickOtherDay && today.primary != .none {
-                    EdzesFulBigButton(title: "Másik nap", icon: "arrow.left.arrow.right", filled: false, action: actions.otherDay)
+                    VKButton("Másik nap", primary: false, icon: "arrow.left.arrow.right", height: 46, action: actions.otherDay)
                         .frame(maxWidth: 150)
                 }
             }
             if today.movement && today.primary == .none {
-                EdzesFulBigButton(title: "Aznapi mozgás", icon: "figure.mixed.cardio", filled: false, action: actions.movement)
+                VKButton("Aznapi mozgás", primary: false, icon: "figure.mixed.cardio", height: 46, action: actions.movement)
             }
             if today.movement && today.primary != .none { link("Aznapi mozgás", action: actions.movement) }
             if today.canPickOtherDay && today.primary == .none { link("Másik napot csinálok ma", action: actions.otherDay) }
@@ -290,9 +300,9 @@ private struct EdzesFulTodayCard: View {
 
     @ViewBuilder private var primary: some View {
         switch today.primary {
-        case .start: EdzesFulBigButton(title: "Indítás", icon: "play.fill", action: actions.start)
-        case .resume: EdzesFulBigButton(title: "Folytatom", icon: "play.fill", action: actions.start)
-        case .result: EdzesFulBigButton(title: "Megnézem a mai eredményt", icon: "medal.fill", filled: false, action: actions.result)
+        case .start: VKButton("Indítás", style: .hue(EdzesFulHue.gym), icon: "play.fill", height: 46, action: actions.start)
+        case .resume: VKButton("Folytatom", style: .hue(EdzesFulHue.gym), icon: "play.fill", height: 46, action: actions.start)
+        case .result: VKButton("Megnézem a mai eredményt", primary: false, icon: "medal.fill", height: 46, action: actions.result)
         case .none: EmptyView()
         }
     }
@@ -317,37 +327,6 @@ struct EdzesFulGlyphOrb: View {
     var size: CGFloat = 56
     var body: some View {
         edzesIcon(icon, hue: hue.strong, size: size * 0.62).frame(width: size, height: size)
-    }
-}
-
-/// The card's main button (owner round 3: „ne legyen rikító, ne legyen túl nagy"): a tinted capsule in the hue, the
-/// label in the light end — or a quiet glass one for a secondary act.
-struct EdzesFulBigButton: View {
-    let title: String
-    let icon: String
-    var filled = true
-    var hue: VKHue = EdzesFulHue.gym
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: icon).font(.subheadline.weight(.semibold))
-                Text(title).font(.subheadline.weight(.semibold))
-            }
-            .foregroundStyle(filled ? Color.vk(hue.light, light: .white) : VK.ink)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .background {
-                if filled {
-                    Capsule().fill(Color.vk(hue.strong.opacity(0.22), light: hue.strong))
-                        .overlay(Capsule().strokeBorder(hue.light.opacity(0.35), lineWidth: 1))
-                } else {
-                    Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.14), lineWidth: 1))
-                }
-            }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -503,7 +482,7 @@ private struct EdzesFulBuildCard: View {
                 Text(RutinFeature.enabled ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
                      : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
                     .font(.body).foregroundStyle(VK.ink2).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
-                EdzesFulBigButton(title: RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", icon: "plus", action: onOpen)
+                VKButton(RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", style: .hue(EdzesFulHue.gym), icon: "plus", height: 46, action: onOpen)
             }
         }
         .overlay(alignment: .topTrailing) {
