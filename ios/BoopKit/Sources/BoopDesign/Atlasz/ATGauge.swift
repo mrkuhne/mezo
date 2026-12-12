@@ -22,8 +22,8 @@ struct ATDialFace: View, @preconcurrency Animatable {
     static let sweep = 270.0
 
     var body: some View {
-        let w = size * 0.118                 // the arc's thickness
-        let inset = size * 0.075             // plate edge → groove
+        let w = size * 0.128                 // the arc's thickness
+        let inset = size * 0.07              // plate edge → groove
         let share = lit && max > 0 ? Swift.max(0, Swift.min(1, shown / max)) : 0
         let living = VKLook.current.living
         ZStack {

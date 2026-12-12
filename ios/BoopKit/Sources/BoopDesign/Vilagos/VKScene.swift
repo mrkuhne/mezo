@@ -45,6 +45,8 @@ public struct VKSceneCarousel<Item: Identifiable, Page: View>: View {
                 .scrollTargetBehavior(.viewAligned(limitBehavior: fullBleed ? .always : .automatic))
                 .scrollPosition(id: $current, anchor: .leading)
                 .scrollIndicators(.hidden)
+                // Living Atlas (mezo-r36n9.415): the cards carry their own depth, so their shadows must not be cut
+                .scrollClipDisabled(VKLook.current.atlas)
                 .padding(.horizontal, -16)
                 if items.count > 1 {
                     HStack(spacing: 6) {
@@ -89,6 +91,8 @@ public struct VKEyebrow: View {
     let color: Color
     public init(_ text: String, _ color: Color) { self.text = text; self.color = color }
     public var body: some View {
-        Text(text.uppercased()).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(color)
+        // Living Atlas (mezo-r36n9.415): no shouting capitals, no wide tracking
+        if VKLook.current.atlas { Text(text).font(.caption.weight(.bold)).foregroundStyle(color) }
+        else { Text(text.uppercased()).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(color) }
     }
 }

@@ -39,12 +39,12 @@ struct AHetedStreakChip: View {
     let weeks: Int
     var body: some View {
         HStack(spacing: 6) {
-            ahIcon("kaja-ikon-target", 22)
+            if VKLook.current.atlas { ATDomainIcon(.target, size: 18, color: VK.ink, accent: AT.sea) } else { ahIcon("kaja-ikon-target", 22) }
             Text("\(weeks). hét sorban").font(.footnote.weight(.bold)).foregroundStyle(VK.ink)
         }
         .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(Capsule().fill(.black.opacity(0.25)))
-        .overlay(Capsule().strokeBorder(VK.terheles2.opacity(0.5)))
+        .background(Capsule().fill(VK.maInset))
+        .overlay(Capsule().strokeBorder(VKLook.current.atlas ? VK.fg.opacity(0.12) : VK.terheles2.opacity(0.5)))
         .accessibilityElement(children: .combine)
     }
 }

@@ -31,7 +31,7 @@ public enum ATIcon: String, CaseIterable, Sendable {
         case "ikon-sleep-time": .moon
         case "ikon-weight": .trend
         case "ikon-caffeine", "water": .cup
-        case "ikon-facts": .journal
+        case "ikon-facts": .spark
         case "plants": .bowl
         case "ikon-heart-rate": .pulse
         default: nil

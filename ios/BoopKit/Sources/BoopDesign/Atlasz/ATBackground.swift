@@ -110,11 +110,15 @@ public struct ATFlowLines: View {
     /// Vertical centre of the ribbon (0 top … 1 bottom) and how tall it is, relative to the view.
     var centre: Double
     var spread: Double
+    /// How strongly the ribbon is filled between its lines (0 = lines only).
+    var body_: Double
+    /// The ribbon's slope: how far its centre climbs from the leading to the trailing edge (in view heights).
+    var rise: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     public init(colors: [Color], lines: Int = 22, animated: Bool = false, seed: Double = 0, lineWidth: CGFloat = 0.9,
-                centre: Double = 0.5, spread: Double = 0.32) {
+                centre: Double = 0.5, spread: Double = 0.32, fill: Double = 0.12, rise: Double = 0) {
         self.colors = colors; self.lines = lines; self.animated = animated; self.seed = seed; self.lineWidth = lineWidth
-        self.centre = centre; self.spread = spread
+        self.centre = centre; self.spread = spread; self.body_ = fill; self.rise = rise
     }
     public var body: some View {
         let moving = animated && !reduceMotion
@@ -130,22 +134,30 @@ public struct ATFlowLines: View {
     private func draw(_ ctx: inout GraphicsContext, _ size: CGSize, _ t: Double) {
         guard size.width > 2, size.height > 2, lines > 1 else { return }
         let shading = GraphicsContext.Shading.linearGradient(Gradient(colors: colors), startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0))
-        let steps = 56
+        let steps = 64
+        func point(_ u: Double, _ s: Int) -> CGPoint {
+            let x = Double(s) / Double(steps)
+            let mid = centre - rise * (x - 0.5) + 0.10 * sin(x * 3.1 + t * 0.9) + 0.04 * sin(x * 7.3 - t * 0.7)
+            // the ribbon turns over along its length: where the cosine crosses zero the lines meet
+            let turn = cos(x * 3.4 + t * 0.55 + 0.6) * 0.82 + 0.26 * sin(x * 1.7 - t * 0.3)
+            let swell = 0.62 + 0.38 * sin(x * 2.2 + t * 0.4 + 1.1)
+            return CGPoint(x: x * size.width, y: (mid + u * spread * turn * swell * 2) * size.height)
+        }
+        if body_ > 0 {
+            // the silk between the outer lines
+            var band = Path()
+            for s in 0...steps { let p = point(-0.5, s); s == 0 ? band.move(to: p) : band.addLine(to: p) }
+            for s in stride(from: steps, through: 0, by: -1) { band.addLine(to: point(0.5, s)) }
+            band.closeSubpath()
+            ctx.opacity = body_
+            ctx.fill(band, with: shading)
+        }
         for i in 0..<lines {
             let u = Double(i) / Double(lines - 1) - 0.5          // −0.5 … 0.5 across the ribbon
             var path = Path()
-            for s in 0...steps {
-                let x = Double(s) / Double(steps)
-                let mid = centre + 0.13 * sin(x * 3.1 + t * 0.9) + 0.05 * sin(x * 7.3 - t * 0.7)
-                // the ribbon turns over along its length: where the cosine crosses zero the lines meet
-                let turn = cos(x * 3.6 + t * 0.55 + 0.6) * 0.82 + 0.26 * sin(x * 1.7 - t * 0.3)
-                let swell = 0.62 + 0.38 * sin(x * 2.2 + t * 0.4 + 1.1)
-                let y = mid + u * spread * turn * swell * 2
-                let p = CGPoint(x: x * size.width, y: y * size.height)
-                if s == 0 { path.move(to: p) } else { path.addLine(to: p) }
-            }
+            for s in 0...steps { let p = point(u, s); s == 0 ? path.move(to: p) : path.addLine(to: p) }
             let edge = 1 - abs(u) * 1.2
-            ctx.opacity = 0.30 + 0.55 * edge
+            ctx.opacity = 0.28 + 0.55 * edge
             ctx.stroke(path, with: shading, style: StrokeStyle(lineWidth: i % 5 == 0 ? lineWidth * 1.5 : lineWidth, lineCap: .round, lineJoin: .round))
         }
     }

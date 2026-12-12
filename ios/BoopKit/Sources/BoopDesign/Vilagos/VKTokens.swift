@@ -18,8 +18,10 @@ public enum VK {
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
     public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11),
                                     atlasDark: AT.chalk, atlasLight: AT.graphite)
-    public static let track = Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
-    public static let hairline = Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
+    public static let track = Color.vk(.white.opacity(0.08), light: .black.opacity(0.07),
+                                       atlasDark: AT.chalk.opacity(0.09), atlasLight: AT.rgb(0x16292E).opacity(0.075))
+    public static let hairline = Color.vk(.white.opacity(0.08), light: .black.opacity(0.08),
+                                          atlasDark: AT.chalk.opacity(0.09), atlasLight: AT.rgb(0x16292E).opacity(0.09))
 
     // score hues: strong end, light end
     // Atlas looks: terhelés = ocean blue, regeneráció = forest green, alvás = teal (owner palette 2026-12-12).

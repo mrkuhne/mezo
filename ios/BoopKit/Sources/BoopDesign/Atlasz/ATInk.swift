@@ -10,8 +10,10 @@ public enum ATInkStore {
     private static var cache: [String: UIImage] = [:]
     public static func image(_ name: String) -> UIImage? {
         if let hit = cache[name] { return hit }
-        let url = Bundle.module.url(forResource: name, withExtension: "heic")
-            ?? Bundle.module.url(forResource: name, withExtension: "heic", subdirectory: "Atlasz")
+        // the library's stills are stored as `ink-<name>.heic`; the paper grain under its own name
+        let url = Bundle.module.url(forResource: "ink-" + name, withExtension: "heic")
+            ?? Bundle.module.url(forResource: name, withExtension: "heic")
+            ?? Bundle.module.url(forResource: "ink-" + name, withExtension: "heic", subdirectory: "Atlasz")
         guard let url, let image = UIImage(contentsOfFile: url.path) else { return nil }
         cache[name] = image
         return image

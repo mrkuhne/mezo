@@ -123,6 +123,17 @@ struct SzExpertOrb: View {
     let expert: SzExpertKey
     let size: CGFloat
     var body: some View {
+        if VKLook.current.atlas {
+            // Living Atlas (mezo-r36n9.415): the expert's fine-line icon on a quiet plate
+            Circle().fill(VK.fg.opacity(0.10))
+                .overlay(Circle().strokeBorder(VK.fg.opacity(0.22), lineWidth: 1))
+                .overlay(ATDomainIcon(ATIcon.forArt(expert.art) ?? .expert, size: size * 0.58, color: VK.ink, accent: AT.sea))
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else { orb }
+    }
+
+    private var orb: some View {
         Circle()
             .fill(LinearGradient(colors: [expert.sky[2], expert.sky[6]], startPoint: .topTrailing, endPoint: .bottomLeading))
             .overlay(Circle().strokeBorder(expert.light.opacity(0.35), lineWidth: 1))

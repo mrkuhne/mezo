@@ -91,7 +91,7 @@ private struct MaBoopAtlasArt: View {
     let dark: Bool
     var body: some View {
         let lines: [Color] = living
-            ? [AT.tealLit.opacity(0.0), AT.tealLit.opacity(0.85), AT.forestLit, AT.chalk.opacity(0.75)]
+            ? [AT.tealLit.opacity(0.0), AT.tealLit.opacity(0.80), AT.forestLit.opacity(0.9), AT.rgb(0xBFEBD6).opacity(0.8)]
             : (dark ? [AT.oceanLit.opacity(0.0), AT.oceanLit.opacity(0.7), AT.forestLit.opacity(0.8)]
                     : [AT.ocean.opacity(0.0), AT.ocean.opacity(0.55), AT.forest.opacity(0.65)])
         ZStack {
@@ -100,13 +100,21 @@ private struct MaBoopAtlasArt: View {
                 LinearGradient(colors: [AT.blue.opacity(0.16), AT.green.opacity(0.14)], startPoint: .leading, endPoint: .trailing)
                     .mask(LinearGradient(colors: [.clear, .black], startPoint: .init(x: 0.5, y: 0.35), endPoint: .bottom))
             }
-            ATFlowLines(colors: lines, lines: living ? 26 : 20, animated: living, lineWidth: living ? 1.0 : 0.9, centre: 0.42, spread: 0.30)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .black.opacity(0.35), location: 0.38),
-                                             .init(color: .black, location: 0.8)], startPoint: .leading, endPoint: .trailing))
-            ATInkArt("sport-ridge", color: (living || dark ? AT.chalk : AT.graphite).opacity(living ? 0.34 : 0.26), fill: true, alignment: .bottomTrailing)
-                .mask(LinearGradient(colors: [.clear, .black], startPoint: .init(x: 0.2, y: 0.5), endPoint: .trailing))
-            ATDustField(count: living ? 220 : 130, gather: 0.72, focus: UnitPoint(x: 0.84, y: 0.34), seed: 11,
-                        color: (living || dark ? AT.chalk : AT.graphite).opacity(living ? 0.55 : 0.40))
+            // the wide ribbon under the words: from the lower left up to the trailing edge
+            ATFlowLines(colors: lines, lines: living ? 30 : 24, animated: living, lineWidth: living ? 1.0 : 0.9,
+                        centre: 0.80, spread: 0.24, fill: living ? 0.16 : 0.13, rise: 0.22)
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .black.opacity(0.5), location: 0.3),
+                                             .init(color: .black, location: 0.75)], startPoint: .leading, endPoint: .trailing))
+            // its echo beside the header
+            ATFlowLines(colors: lines, lines: 16, animated: living, seed: 2.6, lineWidth: 0.8, centre: 0.12, spread: 0.16, fill: 0.08, rise: -0.10)
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: .black, location: 0.95)],
+                                     startPoint: .leading, endPoint: .trailing))
+            if living {
+                ATInkArt("sport-ridge", color: AT.chalk.opacity(0.28), fill: true, alignment: .bottom)
+                    .mask(LinearGradient(colors: [.clear, .black], startPoint: .init(x: 0.5, y: 0.55), endPoint: .bottom))
+            }
+            ATDustField(count: living ? 240 : 150, gather: 0.74, focus: UnitPoint(x: 0.86, y: 0.20), seed: 11,
+                        color: (living || dark ? AT.chalk : AT.graphite).opacity(living ? 0.55 : 0.42))
         }
     }
 }
@@ -125,7 +133,7 @@ struct MaAtlasArt: View {
         ZStack {
             ATInkArt(ink, color: tint.opacity(0.62), fill: false)
                 .frame(width: size * 1.45, height: size * 1.45)
-            ATDomainIcon(icon, size: size * 0.56, color: VK.ink, accent: tint, weight: Swift.max(1.8, size / 62), drawn: drawn)
+            ATDomainIcon(icon, size: size * 0.60, color: VK.ink, accent: tint, weight: Swift.max(1.8, size / 62), drawn: drawn)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

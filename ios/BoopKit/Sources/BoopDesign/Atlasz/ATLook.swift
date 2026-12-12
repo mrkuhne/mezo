@@ -57,7 +57,7 @@ extension EnvironmentValues {
 
 /// The Living Atlas palette (owner, 2026-12-12) and the shades derived from it.
 public enum AT {
-    static func rgb(_ hex: UInt32) -> Color {
+    public static func rgb(_ hex: UInt32) -> Color {
         Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
     }
     // the six given colours
