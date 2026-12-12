@@ -1,4 +1,728 @@
 openapi: 3.0.3
-info: { title: mezo atlas discovery fragment, version: 1.0.0 }
-# Atlas Intelligence (mezo-r36n9.420) — filled in by the discovery workstream. See docs/atlas-intelligence/ATLAS-INTELLIGENCE-ARCHITECTURE.md.
-paths: {}
+info: { title: mezo atlas discovery and experiment fragment, version: 1.0.0 }
+# Atlas Intelligence (mezo-r36n9.420), workstream W4: Discoveries 2.0 and the personal-experiment life cycle.
+# Wire rules: additive optional fields only; discriminators and states are plain strings with the known values listed in
+# the description (never an enum on a response); every number the owner sees is computed by code from his data.
+tags:
+  - name: AtlasDiscovery
+    description: >-
+      Discoveries 2.0 (mezo-r36n9.420): a read model over the pattern engine's rows with honest statistics recomputed
+      at read time. An association is never worded as a cause.
+  - name: AtlasExperiment
+    description: >-
+      Personal experiments (mezo-r36n9.420): draft, safety screen, start, daily observations, result with its limits,
+      the owner's decision. Season and council experiments appear in the list read-only.
+paths:
+  /api/atlas/discoveries:
+    get:
+      tags: [AtlasDiscovery]
+      operationId: listAtlasDiscoveries
+      summary: The owner's discoveries, strongest and most certain first (AtlasDiscovery)
+      description: >-
+        Statistics are recomputed from the owner's day series on every call. Trivial pairs, near-duplicates and
+        discoveries the owner already rejected are not listed. One that does not survive the multiple-comparison
+        correction is listed but labelled exploratory (uncertainty). The first time a discovery becomes listable a
+        discovery_new event is recorded.
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, pattern: '^(new|watching|confirmed)$' } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: The listable discoveries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasDiscoveryList' }
+        '400':
+          description: Invalid status or limit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/discoveries/{id}:
+    get:
+      tags: [AtlasDiscovery]
+      operationId: getAtlasDiscovery
+      summary: One discovery with its renderable evidence (AtlasDiscovery)
+      description: >-
+        The discovery and a typed view: an evidence block with the paired day points, a time_series block of both
+        variables and an insight block (basis statistical). The wording may be model-written from the computed fact
+        sheet when the narration switch is on; numbers always come from the data.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The discovery and its view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasDiscoveryDetail' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such (listable) discovery for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/discoveries/{id}/feedback:
+    post:
+      tags: [AtlasDiscovery]
+      operationId: sendAtlasDiscoveryFeedback
+      summary: The owner's verdict on a discovery (AtlasDiscovery)
+      description: >-
+        useful keeps watching it, wrong rejects it, obvious and not_now are recorded and hide it (not_now for a while).
+        The verdict is routed through the pattern engine's own reply/decision path so its belief update keeps working.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasDiscoveryFeedbackRequest' }
+      responses:
+        '200':
+          description: The discovery as it stands after the verdict
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasDiscovery' }
+        '400':
+          description: Unknown verdict or a too long note
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such discovery for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/discoveries/{id}/experiment-draft:
+    post:
+      tags: [AtlasDiscovery]
+      operationId: draftAtlasExperimentFromDiscovery
+      summary: A safe experiment draft that tests a discovery (AtlasDiscovery)
+      description: >-
+        Builds a draft from the discovery's pair with a safe protocol template for its domain. Nothing is created until
+        the owner starts it (POST /api/atlas/experiments).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The draft, with its safety screen
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperimentDraft' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such discovery for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: No safe protocol template exists for this pair
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments/drafts:
+    post:
+      tags: [AtlasExperiment]
+      operationId: draftAtlasExperiment
+      summary: Validate an experiment draft; creates nothing (AtlasExperiment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasExperimentDraftRequest' }
+      responses:
+        '200':
+          description: The draft with the safety screen, overlaps and a baseline preview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperimentDraft' }
+        '400':
+          description: Invalid parameters (unknown metric, days out of bounds, missing text)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: The source discovery is not the owner's
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments/drafts/from-text:
+    post:
+      tags: [AtlasExperiment]
+      operationId: draftAtlasExperimentFromText
+      summary: Parse a free text into an experiment draft with the model; creates nothing (AtlasExperiment)
+      description: >-
+        The text is fenced as untrusted data. The parsed metrics must be known metric keys and the days within bounds;
+        everything the model proposes passes the same safety screen as a typed draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasExperimentTextRequest' }
+      responses:
+        '200':
+          description: The parsed draft with its safety screen
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperimentDraft' }
+        '400':
+          description: Empty or too long text, or the model's answer could not be turned into a valid draft
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '503':
+          description: No model is available to parse the text
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments:
+    get:
+      tags: [AtlasExperiment]
+      operationId: listAtlasExperiments
+      summary: Every experiment of the owner in one view (AtlasExperiment)
+      description: >-
+        Atlas experiments, season experiments and council (and proactive) experiments together. The ones other
+        features own are read-only (editable false).
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, pattern: '^(running|completed|aborted)$' } }
+      responses:
+        '200':
+          description: The experiments, newest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperimentList' }
+        '400':
+          description: Unknown status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+    post:
+      tags: [AtlasExperiment]
+      operationId: startAtlasExperiment
+      summary: Create and start an experiment from a validated draft (AtlasExperiment)
+      description: >-
+        The draft is validated again. An unsafe draft is refused (409); an overlap with a running experiment needs
+        acknowledgeOverlap true. The baseline is the same number of days before the start.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasExperimentDraftRequest' }
+      responses:
+        '201':
+          description: The running experiment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperiment' }
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: The source discovery is not the owner's
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Refused by the safety screen, or an overlap that was not acknowledged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments/{id}:
+    get:
+      tags: [AtlasExperiment]
+      operationId: getAtlasExperiment
+      summary: One experiment (AtlasExperiment)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The experiment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperiment' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments/{id}/observations/{date}:
+    put:
+      tags: [AtlasExperiment]
+      operationId: putAtlasExperimentObservation
+      summary: The day's adherence observation (idempotent; the last answer wins) (AtlasExperiment)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasExperimentObservationRequest' }
+      responses:
+        '200':
+          description: The experiment with its updated adherence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperiment' }
+        '400':
+          description: A day outside the experiment's period or in the future, or a too long note
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: The experiment is not running, or belongs to another feature (read-only)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments/{id}/abort:
+    post:
+      tags: [AtlasExperiment]
+      operationId: abortAtlasExperiment
+      summary: Stop a running experiment (AtlasExperiment)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasExperimentAbortRequest' }
+      responses:
+        '200':
+          description: The aborted experiment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperiment' }
+        '400':
+          description: A too long reason
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: The experiment is not running, or belongs to another feature (read-only)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments/{id}/result:
+    get:
+      tags: [AtlasExperiment]
+      operationId: getAtlasExperimentResult
+      summary: The result so far or the final one, with its limits (AtlasExperiment)
+      description: >-
+        Per metric baseline against during, difference, Cliff's delta, outliers, adherence and confounders, and the
+        verdict decided by code. A running experiment answers verdict running.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The result and its renderable view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperimentResultView' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/experiments/{id}/decision:
+    post:
+      tags: [AtlasExperiment]
+      operationId: decideAtlasExperiment
+      summary: The owner's decision about a finished experiment (AtlasExperiment)
+      description: >-
+        keep and drop are stored; extend prolongs the experiment; repeat returns a new draft. The result is written
+        back to the source discovery through the pattern engine's event path and experiment_closed is recorded.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasExperimentDecisionRequest' }
+      responses:
+        '200':
+          description: The experiment with the decision stored (and a new draft for repeat)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasExperimentDecisionResponse' }
+        '400':
+          description: Unknown decision or a too long note
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: The experiment has not ended (or was already decided), or belongs to another feature
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  schemas:
+    AtlasPeriod:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+    AtlasDiscoveryVariable:
+      type: object
+      required: [metric, label, role]
+      properties:
+        metric: { type: string, maxLength: 60, description: "Metric key (wire form, for example sleep-duration-h)." }
+        label: { type: string, maxLength: 80 }
+        role: { type: string, description: "Known values: x (the earlier variable), y (the one read later)." }
+    AtlasDiscoveryEffect:
+      type: object
+      required: [measure, value, magnitude]
+      properties:
+        measure: { type: string, description: "Known values: pearson_r, cliffs_delta." }
+        value: { type: number }
+        intervalLow: { type: number, description: Lower end of the interval; absent when the sample is too small or the measure has none. }
+        intervalHigh: { type: number }
+        intervalLevel: { type: number, description: "For example 0.95." }
+        magnitude: { type: string, description: "Known values: negligible, small, medium, large." }
+    AtlasDiscoverySignificance:
+      type: object
+      required: [testedTogether, survivesCorrection]
+      properties:
+        pValue: { type: number, description: Two-sided p-value of the association; absent when it cannot be computed. }
+        testedTogether: { type: integer, minimum: 1, description: How many pairs the engine tested for this owner in the same window. }
+        survivesCorrection: { type: boolean, description: Still significant after the Benjamini-Hochberg correction over all tested pairs. False means exploratory. }
+    AtlasDiscoveryConfounder:
+      type: object
+      required: [metric, label, weakens, note]
+      properties:
+        metric: { type: string, maxLength: 60, description: "Metric key, or a marker such as recovery_days, alcohol_days, caffeine_days." }
+        label: { type: string, maxLength: 80 }
+        partialValue: { type: number, description: The association between the pair with this third thing held constant. }
+        weakens: { type: boolean, description: True when the association shrinks by more than the configured share or changes sign. }
+        note: { type: string, maxLength: 240 }
+    AtlasDiscoveryAlternative:
+      type: object
+      required: [code, text]
+      properties:
+        code: { type: string, description: "Known values: reverse_direction, shared_cause_workload, weekday_effect, self_report_bias, measurement_gap, small_sample, recent_change." }
+        text: { type: string, maxLength: 300 }
+    AtlasDiscoveryFeedback:
+      type: object
+      required: [state]
+      properties:
+        state: { type: string, description: "Known values: none, useful, obvious, wrong, not_now." }
+        reasons:
+          type: array
+          items: { type: string, maxLength: 400 }
+    AtlasDiscoveryLinks:
+      type: object
+      properties:
+        twinNodeId: { type: string, format: uuid, description: The digital-twin node of this pattern when there is one. }
+        experimentId: { type: string, format: uuid, description: The owner's latest experiment testing this discovery. }
+    AtlasDiscovery:
+      type: object
+      description: >-
+        One association between two of the owner's day series, with honest statistics. It is an association, never a
+        cause. The id is the id of the pattern row it reads.
+      required: [id, patternId, status, title, statement, variables, period, sampleSize, coverage, direction, effect, significance, uncertainty, confounders, alternativeExplanations, feedback, evidenceRefs, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        patternId: { type: string, format: uuid }
+        status: { type: string, description: "Known values: new, watching, confirmed." }
+        title: { type: string, maxLength: 200 }
+        statement: { type: string, maxLength: 400, description: "Associative wording only; built by code from a template, optionally reworded by a model under guards." }
+        variables:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items: { $ref: '#/components/schemas/AtlasDiscoveryVariable' }
+        lagDays: { type: integer, minimum: 0, description: How many days after x the y value is read. }
+        period: { $ref: '#/components/schemas/AtlasPeriod' }
+        sampleSize: { type: integer, minimum: 0 }
+        coverage: { type: number, minimum: 0, maximum: 1 }
+        direction: { type: string, description: "Known values: positive, negative, none." }
+        effect: { $ref: '#/components/schemas/AtlasDiscoveryEffect' }
+        significance: { $ref: '#/components/schemas/AtlasDiscoverySignificance' }
+        uncertainty: { $ref: '#/components/schemas/AtlasUncertainty' }
+        confounders:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasDiscoveryConfounder' }
+        alternativeExplanations:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasDiscoveryAlternative' }
+        feedback: { $ref: '#/components/schemas/AtlasDiscoveryFeedback' }
+        evidenceRefs:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        links: { $ref: '#/components/schemas/AtlasDiscoveryLinks' }
+        updatedAt: { type: string, format: date-time }
+    AtlasDiscoveryList:
+      type: object
+      required: [discoveries]
+      properties:
+        discoveries:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasDiscovery' }
+    AtlasDiscoveryDetail:
+      type: object
+      required: [discovery, view]
+      properties:
+        discovery: { $ref: '#/components/schemas/AtlasDiscovery' }
+        view: { $ref: '#/components/schemas/AtlasResponse' }
+    AtlasDiscoveryFeedbackRequest:
+      type: object
+      required: [verdict]
+      properties:
+        verdict: { type: string, pattern: '^(useful|obvious|wrong|not_now)$' }
+        note: { type: string, maxLength: 400 }
+    AtlasExperimentMetricInput:
+      type: object
+      required: [metric]
+      properties:
+        metric: { type: string, maxLength: 60, description: Metric key in wire form (for example sleep-duration-h). }
+        primary: { type: boolean, description: The metric the verdict is decided on; the first one when none is flagged. }
+    AtlasExperimentDraftRequest:
+      type: object
+      description: >-
+        The same body validates a draft (POST /api/atlas/experiments/drafts) and starts it (POST /api/atlas/experiments).
+      required: [hypothesis, protocol, metrics, expectedDirection, plannedDays]
+      properties:
+        title: { type: string, maxLength: 120 }
+        hypothesis: { type: string, minLength: 3, maxLength: 400 }
+        goal: { type: string, maxLength: 300 }
+        protocol: { type: string, minLength: 3, maxLength: 600 }
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items: { $ref: '#/components/schemas/AtlasExperimentMetricInput' }
+        expectedDirection: { type: string, pattern: '^(up|down)$', description: Which way the primary metric is expected to move. }
+        plannedDays: { type: integer, minimum: 1, maximum: 90 }
+        baselineDays: { type: integer, minimum: 1, maximum: 90, description: Defaults to plannedDays. }
+        sourceDiscoveryId: { type: string, format: uuid }
+        acknowledgeOverlap: { type: boolean, description: Needed to start when another running experiment shares a metric. }
+    AtlasExperimentTextRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 1500 }
+    AtlasExperimentMetric:
+      type: object
+      required: [metric, label, primary]
+      properties:
+        metric: { type: string, maxLength: 60 }
+        label: { type: string, maxLength: 80 }
+        primary: { type: boolean }
+    AtlasExperimentReason:
+      type: object
+      required: [code, text]
+      properties:
+        code: { type: string, description: "Safety classes: medication_change, extended_fasting, low_energy_intake, rapid_weight_change, sleep_restriction, training_jump, substance_use, ignore_pain, recovery_load, too_long. Warnings: no_baseline_data, thin_baseline, no_direction_hint." }
+        text: { type: string, maxLength: 300 }
+    AtlasExperimentSafety:
+      type: object
+      required: [allowed, reasons]
+      properties:
+        allowed: { type: boolean }
+        reasons:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperimentReason' }
+        safeAlternative: { type: string, maxLength: 300, description: A safe neighbour of a refused protocol. }
+    AtlasExperimentOverlap:
+      type: object
+      required: [title, source, metrics]
+      properties:
+        experimentId: { type: string, format: uuid }
+        title: { type: string, maxLength: 200 }
+        source: { type: string, description: "Known values: atlas, season, council, proactive." }
+        metrics:
+          type: array
+          items: { type: string, maxLength: 60 }
+    AtlasExperimentBaselinePreview:
+      type: object
+      required: [metric, label, n, coverage]
+      properties:
+        metric: { type: string, maxLength: 60 }
+        label: { type: string, maxLength: 80 }
+        n: { type: integer, minimum: 0 }
+        coverage: { type: number, minimum: 0, maximum: 1 }
+    AtlasExperimentDraft:
+      type: object
+      description: A validated draft. Nothing is stored; start it with POST /api/atlas/experiments.
+      required: [title, hypothesis, protocol, metrics, expectedDirection, plannedDays, baselineDays, safety, overlapsWith, baselinePreview, warnings]
+      properties:
+        title: { type: string, maxLength: 120 }
+        hypothesis: { type: string, maxLength: 400 }
+        goal: { type: string, maxLength: 300 }
+        protocol: { type: string, maxLength: 600 }
+        metrics:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperimentMetric' }
+        expectedDirection: { type: string, description: "Known values: up, down." }
+        plannedDays: { type: integer }
+        baselineDays: { type: integer }
+        sourceDiscoveryId: { type: string, format: uuid }
+        safety: { $ref: '#/components/schemas/AtlasExperimentSafety' }
+        overlapsWith:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperimentOverlap' }
+        baselinePreview:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperimentBaselinePreview' }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperimentReason' }
+    AtlasExperimentAdherence:
+      type: object
+      required: [followedDays, observedDays, share]
+      properties:
+        followedDays: { type: integer, minimum: 0 }
+        observedDays: { type: integer, minimum: 0 }
+        share: { type: number, minimum: 0, maximum: 1, description: Followed days over the days that have passed (an unanswered day counts as not followed). }
+    AtlasExperiment:
+      type: object
+      required: [id, source, title, hypothesis, protocol, metrics, status, editable]
+      properties:
+        id: { type: string, format: uuid }
+        source: { type: string, description: "Known values: atlas, season, council, proactive." }
+        title: { type: string, maxLength: 200 }
+        hypothesis: { type: string, maxLength: 400 }
+        goal: { type: string, maxLength: 300 }
+        protocol: { type: string, maxLength: 600 }
+        metrics:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperimentMetric' }
+        expectedDirection: { type: string, description: "Known values: up, down." }
+        status: { type: string, description: "Known values: draft, running, completed, aborted." }
+        baseline: { $ref: '#/components/schemas/AtlasPeriod' }
+        period:
+          type: object
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+            plannedDays: { type: integer }
+        adherence: { $ref: '#/components/schemas/AtlasExperimentAdherence' }
+        dataQuality: { $ref: '#/components/schemas/AtlasUncertainty' }
+        overlapsWith:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperimentOverlap' }
+        verdict: { type: string, description: "Known values: running, supported, not_supported, no_change, inconclusive, insufficient_data, not_followed, aborted." }
+        decision: { type: string, description: "Known values: keep, drop, extend, repeat. Absent until decided." }
+        followUp: { type: string, maxLength: 400 }
+        sourceDiscoveryId: { type: string, format: uuid }
+        evidenceRefs:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        editable: { type: boolean, description: "False for experiments another feature owns (season, council, proactive)." }
+    AtlasExperimentList:
+      type: object
+      required: [experiments]
+      properties:
+        experiments:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasExperiment' }
+    AtlasExperimentObservationRequest:
+      type: object
+      required: [followed]
+      properties:
+        followed: { type: boolean }
+        note: { type: string, maxLength: 300 }
+    AtlasExperimentAbortRequest:
+      type: object
+      properties:
+        reason: { type: string, maxLength: 300 }
+    AtlasExperimentDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, pattern: '^(keep|drop|extend|repeat)$' }
+        note: { type: string, maxLength: 400 }
+        extraDays: { type: integer, minimum: 1, maximum: 28, description: For extend; defaults to the configured number. }
+    AtlasExperimentDecisionResponse:
+      type: object
+      required: [experiment]
+      properties:
+        experiment: { $ref: '#/components/schemas/AtlasExperiment' }
+        nextDraft: { $ref: '#/components/schemas/AtlasExperimentDraft' }
+    AtlasExperimentResultView:
+      type: object
+      required: [experiment, verdict, result, view]
+      properties:
+        experiment: { $ref: '#/components/schemas/AtlasExperiment' }
+        verdict: { type: string, description: Same values as AtlasExperiment.verdict. }
+        result: { $ref: '#/components/schemas/AtlasExperimentResultPayload' }
+        dataQuality: { $ref: '#/components/schemas/AtlasUncertainty' }
+        view: { $ref: '#/components/schemas/AtlasResponse' }

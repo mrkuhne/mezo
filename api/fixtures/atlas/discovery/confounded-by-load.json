@@ -1,0 +1,612 @@
+{
+  "discovery": {
+    "id": "00000000-0000-4000-8000-000000000103",
+    "patternId": "00000000-0000-4000-8000-000000000103",
+    "status": "new",
+    "title": "Jobb alvásminőség, magasabb szívritmus-változékonyság",
+    "statement": "Ez egy közepes együttjárás: amikor a(z) alvásminőség magasabb, a(z) szívritmus-változékonyság hajlamos magasabb lenni (r = 0,46, 28 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+    "variables": [
+      {
+        "metric": "sleep-quality",
+        "label": "alvásminőség",
+        "role": "x"
+      },
+      {
+        "metric": "hrv-ms",
+        "label": "szívritmus-változékonyság",
+        "role": "y"
+      }
+    ],
+    "lagDays": 0,
+    "period": {
+      "from": "2026-11-07",
+      "to": "2026-12-11"
+    },
+    "sampleSize": 28,
+    "coverage": 0.8,
+    "direction": "positive",
+    "effect": {
+      "measure": "pearson_r",
+      "value": 0.464,
+      "intervalLow": 0.11,
+      "intervalHigh": 0.714,
+      "intervalLevel": 0.95,
+      "magnitude": "medium"
+    },
+    "significance": {
+      "pValue": 0.0129,
+      "testedTogether": 4,
+      "survivesCorrection": true
+    },
+    "uncertainty": {
+      "level": "moderate",
+      "reasons": [
+        "confounded"
+      ],
+      "sampleSize": 28,
+      "coverage": 0.8,
+      "note": "Egy harmadik tényező gyengíti az összefüggést, óvatosan értelmezd."
+    },
+    "confounders": [
+      {
+        "metric": "combined-load-min",
+        "label": "kombinált terhelés",
+        "partialValue": 0.13,
+        "weakens": true,
+        "note": "Ha a(z) kombinált terhelés állandó, az összefüggés 0,46-ről 0,13-re csökken."
+      }
+    ],
+    "alternativeExplanations": [
+      {
+        "code": "shared_cause_workload",
+        "text": "Egy harmadik dolog, például a hét terhelése vagy általános üteme mindkettőt mozgathatja, anélkül hogy a kettő közt közvetlen kapcsolat lenne."
+      },
+      {
+        "code": "reverse_direction",
+        "text": "Lehet, hogy fordítva igaz: nem az első változik a második előtt, hanem a második hat az elsőre, vagy mindkettő egyszerre mozog."
+      }
+    ],
+    "feedback": {
+      "state": "none",
+      "reasons": []
+    },
+    "evidenceRefs": [
+      {
+        "id": "pattern:00000000-0000-4000-8000-000000000103",
+        "kind": "pattern",
+        "label": "Jobb alvásminőség, magasabb szívritmus-változékonyság",
+        "entityId": "00000000-0000-4000-8000-000000000103",
+        "metric": null,
+        "from": null,
+        "to": null
+      },
+      {
+        "id": "metric:SLEEP_QUALITY:2026-11-07..2026-12-11",
+        "kind": "metric_series",
+        "label": "alvásminőség",
+        "entityId": null,
+        "metric": "SLEEP_QUALITY",
+        "from": "2026-11-07",
+        "to": "2026-12-11"
+      },
+      {
+        "id": "metric:HRV_MS:2026-11-07..2026-12-11",
+        "kind": "metric_series",
+        "label": "szívritmus-változékonyság",
+        "entityId": null,
+        "metric": "HRV_MS",
+        "from": "2026-11-07",
+        "to": "2026-12-11"
+      }
+    ],
+    "links": {
+      "twinNodeId": null,
+      "experimentId": null
+    },
+    "updatedAt": "2026-12-12T07:05:00Z"
+  },
+  "view": {
+    "responseId": "00000000-0000-4000-8000-000000000903",
+    "schemaVersion": 1,
+    "narrative": null,
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "insight",
+        "title": "Jobb alvásminőség, magasabb szívritmus-változékonyság",
+        "fallbackText": "Ez egy közepes együttjárás: amikor a(z) alvásminőség magasabb, a(z) szívritmus-változékonyság hajlamos magasabb lenni (r = 0,46, 28 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "text": "Ez egy közepes együttjárás: amikor a(z) alvásminőség magasabb, a(z) szívritmus-változékonyság hajlamos magasabb lenni (r = 0,46, 28 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+          "basis": "statistical"
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000103",
+          "metric:SLEEP_QUALITY:2026-11-07..2026-12-11",
+          "metric:HRV_MS:2026-11-07..2026-12-11"
+        ],
+        "uncertainty": {
+          "level": "moderate",
+          "reasons": [
+            "confounded"
+          ],
+          "sampleSize": 28,
+          "coverage": 0.8,
+          "note": "Egy harmadik tényező gyengíti az összefüggést, óvatosan értelmezd."
+        }
+      },
+      {
+        "id": "b2",
+        "type": "evidence",
+        "title": "A mögötte álló napok",
+        "fallbackText": "Ez egy közepes együttjárás: amikor a(z) alvásminőség magasabb, a(z) szívritmus-változékonyság hajlamos magasabb lenni (r = 0,46, 28 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "statement": "Ez egy közepes együttjárás: amikor a(z) alvásminőség magasabb, a(z) szívritmus-változékonyság hajlamos magasabb lenni (r = 0,46, 28 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+          "sampleSize": 28,
+          "coverage": 0.8,
+          "x": "alvásminőség",
+          "y": "szívritmus-változékonyság",
+          "points": [
+            {
+              "date": "2026-11-07",
+              "x": 5.2,
+              "y": 38.0
+            },
+            {
+              "date": "2026-11-08",
+              "x": 6.9,
+              "y": 41.0
+            },
+            {
+              "date": "2026-11-09",
+              "x": 7.6,
+              "y": 39.0
+            },
+            {
+              "date": "2026-11-10",
+              "x": 5.9,
+              "y": 40.0
+            },
+            {
+              "date": "2026-11-12",
+              "x": 5.0,
+              "y": 38.0
+            },
+            {
+              "date": "2026-11-13",
+              "x": 6.4,
+              "y": 40.0
+            },
+            {
+              "date": "2026-11-14",
+              "x": 7.0,
+              "y": 39.0
+            },
+            {
+              "date": "2026-11-15",
+              "x": 7.7,
+              "y": 41.0
+            },
+            {
+              "date": "2026-11-17",
+              "x": 5.2,
+              "y": 43.0
+            },
+            {
+              "date": "2026-11-18",
+              "x": 5.1,
+              "y": 39.0
+            },
+            {
+              "date": "2026-11-19",
+              "x": 7.3,
+              "y": 41.0
+            },
+            {
+              "date": "2026-11-20",
+              "x": 7.0,
+              "y": 39.0
+            },
+            {
+              "date": "2026-11-22",
+              "x": 8.2,
+              "y": 41.0
+            },
+            {
+              "date": "2026-11-23",
+              "x": 7.6,
+              "y": 41.0
+            },
+            {
+              "date": "2026-11-24",
+              "x": 6.4,
+              "y": 40.0
+            },
+            {
+              "date": "2026-11-25",
+              "x": 6.2,
+              "y": 40.0
+            },
+            {
+              "date": "2026-11-27",
+              "x": 9.3,
+              "y": 42.0
+            },
+            {
+              "date": "2026-11-28",
+              "x": 6.2,
+              "y": 39.0
+            },
+            {
+              "date": "2026-11-29",
+              "x": 5.6,
+              "y": 40.0
+            },
+            {
+              "date": "2026-11-30",
+              "x": 5.2,
+              "y": 39.0
+            },
+            {
+              "date": "2026-12-02",
+              "x": 6.6,
+              "y": 42.0
+            },
+            {
+              "date": "2026-12-03",
+              "x": 6.7,
+              "y": 40.0
+            },
+            {
+              "date": "2026-12-04",
+              "x": 6.1,
+              "y": 40.0
+            },
+            {
+              "date": "2026-12-05",
+              "x": 6.4,
+              "y": 40.0
+            },
+            {
+              "date": "2026-12-07",
+              "x": 6.8,
+              "y": 41.0
+            },
+            {
+              "date": "2026-12-08",
+              "x": 7.3,
+              "y": 40.0
+            },
+            {
+              "date": "2026-12-09",
+              "x": 7.7,
+              "y": 42.0
+            },
+            {
+              "date": "2026-12-10",
+              "x": 6.7,
+              "y": 40.0
+            }
+          ],
+          "effect": "r = 0,464"
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000103",
+          "metric:SLEEP_QUALITY:2026-11-07..2026-12-11",
+          "metric:HRV_MS:2026-11-07..2026-12-11"
+        ],
+        "uncertainty": {
+          "level": "moderate",
+          "reasons": [
+            "confounded"
+          ],
+          "sampleSize": 28,
+          "coverage": 0.8,
+          "note": "Egy harmadik tényező gyengíti az összefüggést, óvatosan értelmezd."
+        }
+      },
+      {
+        "id": "b3",
+        "type": "time_series",
+        "title": "alvásminőség / szívritmus-változékonyság",
+        "fallbackText": "Ez egy közepes együttjárás: amikor a(z) alvásminőség magasabb, a(z) szívritmus-változékonyság hajlamos magasabb lenni (r = 0,46, 28 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "from": "2026-11-07",
+          "to": "2026-12-11",
+          "series": [
+            {
+              "metric": "sleep-quality",
+              "label": "alvásminőség",
+              "points": [
+                {
+                  "date": "2026-11-07",
+                  "value": 5.2
+                },
+                {
+                  "date": "2026-11-08",
+                  "value": 6.9
+                },
+                {
+                  "date": "2026-11-09",
+                  "value": 7.6
+                },
+                {
+                  "date": "2026-11-10",
+                  "value": 5.9
+                },
+                {
+                  "date": "2026-11-12",
+                  "value": 5.0
+                },
+                {
+                  "date": "2026-11-13",
+                  "value": 6.4
+                },
+                {
+                  "date": "2026-11-14",
+                  "value": 7.0
+                },
+                {
+                  "date": "2026-11-15",
+                  "value": 7.7
+                },
+                {
+                  "date": "2026-11-17",
+                  "value": 5.2
+                },
+                {
+                  "date": "2026-11-18",
+                  "value": 5.1
+                },
+                {
+                  "date": "2026-11-19",
+                  "value": 7.3
+                },
+                {
+                  "date": "2026-11-20",
+                  "value": 7.0
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 8.2
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 7.6
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 6.4
+                },
+                {
+                  "date": "2026-11-25",
+                  "value": 6.2
+                },
+                {
+                  "date": "2026-11-27",
+                  "value": 9.3
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 6.2
+                },
+                {
+                  "date": "2026-11-29",
+                  "value": 5.6
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 5.2
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 6.6
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 6.7
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 6.1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 6.4
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 6.8
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 7.3
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 7.7
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 6.7
+                }
+              ]
+            },
+            {
+              "metric": "hrv-ms",
+              "label": "szívritmus-változékonyság",
+              "points": [
+                {
+                  "date": "2026-11-07",
+                  "value": 38.0
+                },
+                {
+                  "date": "2026-11-08",
+                  "value": 41.0
+                },
+                {
+                  "date": "2026-11-09",
+                  "value": 39.0
+                },
+                {
+                  "date": "2026-11-10",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-11-12",
+                  "value": 38.0
+                },
+                {
+                  "date": "2026-11-13",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-11-14",
+                  "value": 39.0
+                },
+                {
+                  "date": "2026-11-15",
+                  "value": 41.0
+                },
+                {
+                  "date": "2026-11-17",
+                  "value": 43.0
+                },
+                {
+                  "date": "2026-11-18",
+                  "value": 39.0
+                },
+                {
+                  "date": "2026-11-19",
+                  "value": 41.0
+                },
+                {
+                  "date": "2026-11-20",
+                  "value": 39.0
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 41.0
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 41.0
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-11-25",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-11-27",
+                  "value": 42.0
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 39.0
+                },
+                {
+                  "date": "2026-11-29",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 39.0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 42.0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 41.0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 40.0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 42.0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 40.0
+                }
+              ]
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000103",
+          "metric:SLEEP_QUALITY:2026-11-07..2026-12-11",
+          "metric:HRV_MS:2026-11-07..2026-12-11"
+        ],
+        "uncertainty": {
+          "level": "moderate",
+          "reasons": [
+            "confounded"
+          ],
+          "sampleSize": 28,
+          "coverage": 0.8,
+          "note": "Egy harmadik tényező gyengíti az összefüggést, óvatosan értelmezd."
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "pattern:00000000-0000-4000-8000-000000000103",
+        "kind": "pattern",
+        "label": "Jobb alvásminőség, magasabb szívritmus-változékonyság",
+        "entityId": "00000000-0000-4000-8000-000000000103",
+        "metric": null,
+        "from": null,
+        "to": null
+      },
+      {
+        "id": "metric:SLEEP_QUALITY:2026-11-07..2026-12-11",
+        "kind": "metric_series",
+        "label": "alvásminőség",
+        "entityId": null,
+        "metric": "SLEEP_QUALITY",
+        "from": "2026-11-07",
+        "to": "2026-12-11"
+      },
+      {
+        "id": "metric:HRV_MS:2026-11-07..2026-12-11",
+        "kind": "metric_series",
+        "label": "szívritmus-változékonyság",
+        "entityId": null,
+        "metric": "HRV_MS",
+        "from": "2026-11-07",
+        "to": "2026-12-11"
+      }
+    ],
+    "suggestedActions": [],
+    "uncertainty": {
+      "level": "moderate",
+      "reasons": [
+        "confounded"
+      ],
+      "sampleSize": 28,
+      "coverage": 0.8,
+      "note": "Egy harmadik tényező gyengíti az összefüggést, óvatosan értelmezd."
+    },
+    "followUpQuestions": [],
+    "generatedAt": "2026-12-12T07:05:00Z"
+  }
+}

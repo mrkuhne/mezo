@@ -1,0 +1,465 @@
+{
+  "discovery": {
+    "id": "00000000-0000-4000-8000-000000000102",
+    "patternId": "00000000-0000-4000-8000-000000000102",
+    "status": "new",
+    "title": "Többet lépsz, jobb a hangulatod?",
+    "statement": "Ez egy gyenge együttjárás: amikor a(z) lépésszám magasabb, a(z) hangulat hajlamos magasabb lenni (r = 0,26, 16 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+    "variables": [
+      {
+        "metric": "steps",
+        "label": "lépésszám",
+        "role": "x"
+      },
+      {
+        "metric": "checkin-mood",
+        "label": "hangulat",
+        "role": "y"
+      }
+    ],
+    "lagDays": 0,
+    "period": {
+      "from": "2026-11-21",
+      "to": "2026-12-11"
+    },
+    "sampleSize": 16,
+    "coverage": 0.76,
+    "direction": "positive",
+    "effect": {
+      "measure": "pearson_r",
+      "value": 0.261,
+      "intervalLow": -0.269,
+      "intervalHigh": 0.67,
+      "intervalLevel": 0.95,
+      "magnitude": "small"
+    },
+    "significance": {
+      "pValue": 0.3284,
+      "testedTogether": 9,
+      "survivesCorrection": false
+    },
+    "uncertainty": {
+      "level": "high",
+      "reasons": [
+        "small_sample",
+        "noisy_signal"
+      ],
+      "sampleSize": 16,
+      "coverage": 0.76,
+      "note": "Feltáró jel: ennyi egyszerre vizsgált pár mellett könnyen lehet véletlen."
+    },
+    "confounders": [
+      {
+        "metric": "sleep-duration-h",
+        "label": "alváshossz",
+        "partialValue": 0.243,
+        "weakens": false,
+        "note": "Ha a(z) alváshossz állandó, az összefüggés nagyjából marad (0,24)."
+      }
+    ],
+    "alternativeExplanations": [
+      {
+        "code": "reverse_direction",
+        "text": "Lehet, hogy fordítva igaz: nem az első változik a második előtt, hanem a második hat az elsőre, vagy mindkettő egyszerre mozog."
+      },
+      {
+        "code": "small_sample",
+        "text": "Kevés nap áll a becslés mögött, véletlenül is kijöhet ilyen összefüggés."
+      },
+      {
+        "code": "self_report_bias",
+        "text": "Legalább az egyik érték saját megítélésen alapul, ezért a hangulatod színezheti mindkettőt."
+      }
+    ],
+    "feedback": {
+      "state": "none",
+      "reasons": []
+    },
+    "evidenceRefs": [
+      {
+        "id": "pattern:00000000-0000-4000-8000-000000000102",
+        "kind": "pattern",
+        "label": "Többet lépsz, jobb a hangulatod?",
+        "entityId": "00000000-0000-4000-8000-000000000102",
+        "metric": null,
+        "from": null,
+        "to": null
+      },
+      {
+        "id": "metric:STEPS:2026-11-21..2026-12-11",
+        "kind": "metric_series",
+        "label": "lépésszám",
+        "entityId": null,
+        "metric": "STEPS",
+        "from": "2026-11-21",
+        "to": "2026-12-11"
+      },
+      {
+        "id": "metric:CHECKIN_MOOD:2026-11-21..2026-12-11",
+        "kind": "metric_series",
+        "label": "hangulat",
+        "entityId": null,
+        "metric": "CHECKIN_MOOD",
+        "from": "2026-11-21",
+        "to": "2026-12-11"
+      }
+    ],
+    "links": {
+      "twinNodeId": null,
+      "experimentId": null
+    },
+    "updatedAt": "2026-12-12T07:05:00Z"
+  },
+  "view": {
+    "responseId": "00000000-0000-4000-8000-000000000902",
+    "schemaVersion": 1,
+    "narrative": null,
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "insight",
+        "title": "Többet lépsz, jobb a hangulatod?",
+        "fallbackText": "Ez egy gyenge együttjárás: amikor a(z) lépésszám magasabb, a(z) hangulat hajlamos magasabb lenni (r = 0,26, 16 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "text": "Ez egy gyenge együttjárás: amikor a(z) lépésszám magasabb, a(z) hangulat hajlamos magasabb lenni (r = 0,26, 16 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+          "basis": "statistical"
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000102",
+          "metric:STEPS:2026-11-21..2026-12-11",
+          "metric:CHECKIN_MOOD:2026-11-21..2026-12-11"
+        ],
+        "uncertainty": {
+          "level": "high",
+          "reasons": [
+            "small_sample",
+            "noisy_signal"
+          ],
+          "sampleSize": 16,
+          "coverage": 0.76,
+          "note": "Feltáró jel: ennyi egyszerre vizsgált pár mellett könnyen lehet véletlen."
+        }
+      },
+      {
+        "id": "b2",
+        "type": "evidence",
+        "title": "A mögötte álló napok",
+        "fallbackText": "Ez egy gyenge együttjárás: amikor a(z) lépésszám magasabb, a(z) hangulat hajlamos magasabb lenni (r = 0,26, 16 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "statement": "Ez egy gyenge együttjárás: amikor a(z) lépésszám magasabb, a(z) hangulat hajlamos magasabb lenni (r = 0,26, 16 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+          "sampleSize": 16,
+          "coverage": 0.76,
+          "x": "lépésszám",
+          "y": "hangulat",
+          "points": [
+            {
+              "date": "2026-11-21",
+              "x": 6252.0,
+              "y": 2.1
+            },
+            {
+              "date": "2026-11-22",
+              "x": 9404.0,
+              "y": 4.0
+            },
+            {
+              "date": "2026-11-23",
+              "x": 5205.0,
+              "y": 4.2
+            },
+            {
+              "date": "2026-11-24",
+              "x": 6789.0,
+              "y": 4.0
+            },
+            {
+              "date": "2026-11-26",
+              "x": 10087.0,
+              "y": 4.0
+            },
+            {
+              "date": "2026-11-27",
+              "x": 9600.0,
+              "y": 1.9
+            },
+            {
+              "date": "2026-11-28",
+              "x": 8933.0,
+              "y": 2.7
+            },
+            {
+              "date": "2026-11-30",
+              "x": 7227.0,
+              "y": 3.2
+            },
+            {
+              "date": "2026-12-01",
+              "x": 6903.0,
+              "y": 3.1
+            },
+            {
+              "date": "2026-12-02",
+              "x": 8462.0,
+              "y": 3.9
+            },
+            {
+              "date": "2026-12-04",
+              "x": 6100.0,
+              "y": 3.1
+            },
+            {
+              "date": "2026-12-05",
+              "x": 9466.0,
+              "y": 1.8
+            },
+            {
+              "date": "2026-12-06",
+              "x": 5106.0,
+              "y": 0.3
+            },
+            {
+              "date": "2026-12-08",
+              "x": 7956.0,
+              "y": 3.0
+            },
+            {
+              "date": "2026-12-09",
+              "x": 7913.0,
+              "y": 4.8
+            },
+            {
+              "date": "2026-12-10",
+              "x": 4656.0,
+              "y": 1.9
+            }
+          ],
+          "effect": "r = 0,261"
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000102",
+          "metric:STEPS:2026-11-21..2026-12-11",
+          "metric:CHECKIN_MOOD:2026-11-21..2026-12-11"
+        ],
+        "uncertainty": {
+          "level": "high",
+          "reasons": [
+            "small_sample",
+            "noisy_signal"
+          ],
+          "sampleSize": 16,
+          "coverage": 0.76,
+          "note": "Feltáró jel: ennyi egyszerre vizsgált pár mellett könnyen lehet véletlen."
+        }
+      },
+      {
+        "id": "b3",
+        "type": "time_series",
+        "title": "lépésszám / hangulat",
+        "fallbackText": "Ez egy gyenge együttjárás: amikor a(z) lépésszám magasabb, a(z) hangulat hajlamos magasabb lenni (r = 0,26, 16 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "from": "2026-11-21",
+          "to": "2026-12-11",
+          "series": [
+            {
+              "metric": "steps",
+              "label": "lépésszám",
+              "points": [
+                {
+                  "date": "2026-11-21",
+                  "value": 6252.0
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 9404.0
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 5205.0
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 6789.0
+                },
+                {
+                  "date": "2026-11-26",
+                  "value": 10087.0
+                },
+                {
+                  "date": "2026-11-27",
+                  "value": 9600.0
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 8933.0
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 7227.0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 6903.0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 8462.0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 6100.0
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 9466.0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 5106.0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 7956.0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 7913.0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 4656.0
+                }
+              ]
+            },
+            {
+              "metric": "checkin-mood",
+              "label": "hangulat",
+              "points": [
+                {
+                  "date": "2026-11-21",
+                  "value": 2.1
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 4.0
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 4.2
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 4.0
+                },
+                {
+                  "date": "2026-11-26",
+                  "value": 4.0
+                },
+                {
+                  "date": "2026-11-27",
+                  "value": 1.9
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 2.7
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 3.2
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 3.1
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 3.9
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 3.1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 1.8
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0.3
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 3.0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 4.8
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 1.9
+                }
+              ]
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000102",
+          "metric:STEPS:2026-11-21..2026-12-11",
+          "metric:CHECKIN_MOOD:2026-11-21..2026-12-11"
+        ],
+        "uncertainty": {
+          "level": "high",
+          "reasons": [
+            "small_sample",
+            "noisy_signal"
+          ],
+          "sampleSize": 16,
+          "coverage": 0.76,
+          "note": "Feltáró jel: ennyi egyszerre vizsgált pár mellett könnyen lehet véletlen."
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "pattern:00000000-0000-4000-8000-000000000102",
+        "kind": "pattern",
+        "label": "Többet lépsz, jobb a hangulatod?",
+        "entityId": "00000000-0000-4000-8000-000000000102",
+        "metric": null,
+        "from": null,
+        "to": null
+      },
+      {
+        "id": "metric:STEPS:2026-11-21..2026-12-11",
+        "kind": "metric_series",
+        "label": "lépésszám",
+        "entityId": null,
+        "metric": "STEPS",
+        "from": "2026-11-21",
+        "to": "2026-12-11"
+      },
+      {
+        "id": "metric:CHECKIN_MOOD:2026-11-21..2026-12-11",
+        "kind": "metric_series",
+        "label": "hangulat",
+        "entityId": null,
+        "metric": "CHECKIN_MOOD",
+        "from": "2026-11-21",
+        "to": "2026-12-11"
+      }
+    ],
+    "suggestedActions": [],
+    "uncertainty": {
+      "level": "high",
+      "reasons": [
+        "small_sample",
+        "noisy_signal"
+      ],
+      "sampleSize": 16,
+      "coverage": 0.76,
+      "note": "Feltáró jel: ennyi egyszerre vizsgált pár mellett könnyen lehet véletlen."
+    },
+    "followUpQuestions": [],
+    "generatedAt": "2026-12-12T07:05:00Z"
+  }
+}

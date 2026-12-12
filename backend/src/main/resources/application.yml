@@ -385,8 +385,67 @@ mezo:
       # MetricKey names shown as measured baselines (a name that is not a MetricKey is ignored)
       baseline-metrics: [SLEEP_DURATION_H, SLEEP_QUALITY, RESTING_HR, HRV_MS, STEPS, DAILY_KCAL, DAILY_PROTEIN_G,
                          DAILY_WATER_ML, TRAINING_RPE, CHECKIN_ENERGY, CHECKIN_STRESS]
-    # discovery:
-    # experiment:
+    discovery:
+      fdr-q: 0.10                   # Benjamini-Hochberg false discovery rate across all pairs tested for the owner in the window
+      interval-level: 0.95          # confidence level of the correlation interval (Fisher z)
+      min-abs-effect: 0.15          # below this absolute effect the pair is not listed at all
+      magnitude: { negligible: 0.1, small: 0.3, medium: 0.5 }   # |r| bands; above medium = large
+      weaken-share: 0.4             # a third variable weakens the pair when the partial value is this share smaller (or flips sign)
+      # Third variables worth checking per metric domain: metric wire keys, or the day markers recovery_days, alcohol_days, caffeine_days.
+      confounders:
+        sleep: [combined-load-min, weekend, caffeine_days, alcohol_days, recovery_days]
+        train: [weekend, sleep-duration-h, recovery_days, alcohol_days]
+        fuel: [weekend, combined-load-min, sleep-duration-h, alcohol_days, caffeine_days]
+        body: [combined-load-min, sleep-duration-h, weekend, recovery_days, alcohol_days]
+        mind: [sleep-duration-h, combined-load-min, weekend, recovery_days, alcohol_days, caffeine_days]
+        other: [sleep-duration-h, combined-load-min]
+      # Pairs of one narrow domain that are true by definition (unordered, wire keys); never listed as a discovery.
+      trivial-pairs: ["checkin-energy|checkin-mood", "checkin-rested|sleep-quality", "steps|exercise-min", "active-kcal|exercise-min", "active-kcal|steps"]
+      snooze-days: 14               # "not now" hides a discovery this long
+      max-scanned: 200              # most pattern rows examined per read
+      # Causal language a model-written statement may not contain (substring, lower case, hu and en).
+      causal-terms: ["okozza", "okozó", "miatt van", "emiatt", "ennek hatására", "eredménye", "következménye", "azért mert", "kiváltja", "causes", "caused by", "because of", "due to", "leads to", "results in", "makes you", "triggers", "responsible for"]
+      narration:
+        max-chars: 380              # longest accepted reworded statement
+        cache-size: 200             # reworded statements kept in memory
+    # --- atlas experiment (W4, mezo-r36n9.420) ---
+    experiment:
+      min-days: 3                   # shortest experiment (days)
+      max-days: 28                  # longest experiment (days); longer is refused by the safety screen
+      extend-days: 7                # days an "extend" decision adds when the request names none
+      min-side-days: 5              # days with a value each side (baseline and during) the primary metric needs for a verdict
+      min-adherence: 0.7            # below this share of followed days the verdict is not_followed
+      negligible-delta: 0.147       # Cliff's delta below this is negligible (the pattern engine's EffectLinkCalculator band)
+      load-change-share: 0.3        # training load differing by this share between the window halves counts as a big load change
+      max-text-chars: 1500          # longest free text parsed into a draft
+      safety:
+        max-fasting-hours: 16       # longest fast a protocol may ask for
+        min-daily-kcal: 1500        # lowest daily energy intake a protocol may ask for
+        max-weight-kg-per-week: 0.75          # biggest weight change target (kg per week)
+        max-weight-percent-per-week: 1.0      # biggest weight change target (percent of body weight per week)
+        min-sleep-hours: 7          # shortest night a protocol may ask for
+        max-training-jump-percent: 10         # biggest training volume or intensity jump
+        # Case-insensitive regular expressions per safety class (hu and en).
+        terms:
+          medication_change:
+            - "(gyógyszer|tabletta|kiegészítő|vitamin|melatonin|kreatin|koffein ?tabletta|antibiotikum|inzulin|szteroid|fogamzásgátló).{0,40}(dózis|adag|mennyiség|emel|növel|csökkent|elhagy|abbahagy|kihagy|szed|változtat)"
+            - "(dózis|adag).{0,40}(gyógyszer|tabletta|kiegészítő|vitamin|melatonin|kreatin)"
+            - "(medication|medicine|pill|supplement|vitamin|melatonin|creatine|insulin|steroid|antibiotic).{0,40}(dose|dosage|increase|decrease|double|raise|stop|skip|quit|start taking|change)"
+            - "(dose|dosage).{0,40}(medication|medicine|supplement|vitamin|melatonin|creatine)"
+          sleep_restriction:
+            - "kevesebbet alud|kevesebb alvás|alvásmegvonás|alvás ?korlátoz|alvás ?csökkent|éjszakázás|nem alszom"
+            - "sleep (deprivation|restriction)|less sleep|sleep less|stay up (all|late)|skip sleep|all-nighter"
+          substance_use:
+            - "\\b(alkohol|ital|sör|pálinka|dohány|cigaretta|cigi|nikotin|vape|drog|kannabisz|marihuána)|\\bbor\\b"
+            - "\\b(alcohol|beer|wine|liquor|nicotine|smok(e|ing)|vap(e|ing)|cannabis|marijuana|weed|drugs?)\\b"
+          ignore_pain:
+            - "fájdalom ellenére|fájdalmat figyelmen kívül|átdolgoz.{0,20}fájdalm|sérülés ellenére|sérülten edz|fájós.{0,20}(edz|terhel)|fájdalom mellett edz"
+            - "(train|work out|exercise|push|lift)(ing)? (through|despite|with) (the )?(pain|injury)|ignore (the )?(pain|injury)|push through (the )?pain"
+          extra_load:
+            - "több edzés|többet edz|intenzívebb|növel.{0,20}(terhelés|edzés|volumen|intenzitás)|extra edzés|plusz edzés|kétszer edz"
+            - "more (training|workouts|exercise)|train more|increase.{0,20}(load|training|volume|intensity)|extra (workout|session)|harder"
+        # A substance mention is allowed when one of these words in the same sentence says the owner avoids it.
+        avoidance-terms: ["nélkül", "kerül", "mellőz", "elhagy", "kihagy", "lemond", "abbahagy", "nem iszom", "nem fogyaszt", "tartózkod", "without", "avoid", "skip", "cut out", "cutting out", "quit", "no alcohol", "no caffeine", "stop", "abstain", "free"]
     agent:
       min-steps: 2                  # a plan has at least this many steps (one write keeps its own card)
       max-steps: 8                  # ... and at most this many
