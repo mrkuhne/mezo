@@ -319,8 +319,37 @@ mezo:
       max-page: 100                 # most events one read returns
     # --- per-capability regions (each workstream fills its own, nothing else) ---
     # view:
-    # living:
-    # dashboard:
+    living:                          # W2 living interface state (LivingProperties)
+      boundaries:                    # owner-zone clock; each group must ascend
+        early-morning: "04:00"       # timeOfDay early_morning starts (night runs from `night` to here)
+        morning: "07:00"
+        midday: "11:00"
+        afternoon: "14:00"
+        evening: "18:00"
+        late-evening: "21:00"
+        night: "23:00"
+        rise-from: "04:00"           # dayPhase rise (the client's 04-10 / 10-18 / 18-04 rule, moved server-side)
+        day-from: "10:00"
+        wind-down-from: "18:00"
+      workout:
+        lead-minutes: 90             # a window starting within this makes pre_workout / workout_soon
+        post-minutes: 180            # after a finished window the day stays post_workout this long
+        default-minutes: 60          # length of a window without an end time
+      checkin:
+        due-window-minutes: 120      # a not-done slot is due from its time until this many minutes later
+      energy:
+        baseline-days: 28            # days of check-ins before the day that form the owner's baseline
+        min-baseline-days: 5         # fewest days with a value for the baseline to count
+        high-z: 0.5                  # z >= this = high energy
+        low-z: 0.5                   # z <= -this = low energy
+      missing:
+        sleep-after: "09:00"         # the night that ended today counts as missing from here
+        meals-after: "14:00"         # no meal logged counts as missing from here
+    dashboard:                       # W2 adaptive dashboard decision (DashboardProperties)
+      routine:
+        streak-milestones: [3, 7, 14, 30, 60, 100]   # consecutive closed days that make a routine milestone
+      events:
+        window-days: 7               # an unseen discovery / experiment / review event this young still counts
     # interaction:
     # twin:
     # discovery:
